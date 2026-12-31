@@ -12,3 +12,4 @@
 1798731630 HB alive
 1798731797 HB waits for done-lint-policy-symbols
 1798731866 CKPT pairs live; trying the checker on the real tree snapshot 37cbaf9dbc3d
+1798731881 HB waits for done-lint-brief-symbols
