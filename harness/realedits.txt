@@ -1,0 +1,9 @@
+PLAN tests/features_inputs.py 4 lanes: longest 50 s of 84 s; shares [0.593, 0.3, 0.163, 0.086]; blocks [1, 1, 1, 35]; 0 statements touched
+edit 1: whole rc 0, 0 FAIL lines | lanes rc 0 0 0 0 , 0 FAIL lines | CARRIED: 1 statements new or changed, 1 touched, in 1 of 38 blocks | pass  # null control: an edit that changes nothing
+edit 2: whole rc 0, 0 FAIL lines | lanes rc 0 0 0 0 , 0 FAIL lines | CARRIED: 1 statements new or changed, 1 touched, in 1 of 38 blocks | _in_const.POWER_UNIT_TO_KW["w"] = 0.01
+edit 3: whole rc 0, 0 FAIL lines | lanes rc 0 0 0 0 , 0 FAIL lines | CARRIED: 1 statements new or changed, 1 touched, in 1 of 38 blocks | _in_const.PRICE_ENERGY_TO_KWH["mwh"] = 0.01
+edit 4: whole rc 1, 8 FAIL lines | lanes rc 0 0 0 0 , 0 FAIL lines | CARRIED: 1 statements new or changed, 1 touched, in 1 of 38 blocks | _in_const.FLOW_UNIT_TO_KG_S.clear()
+edit 5: whole rc 1, 9 FAIL lines | lanes rc 0 0 0 0 , 0 FAIL lines | CARRIED: 1 statements new or changed, 1 touched, in 1 of 38 blocks | _in_const.INPUT_MAX_AGE_MINUTES.update({k: 0.001 for k in _in_const.INPUT_MAX_AGE_MINUTES})
+edit 6: whole rc 0, 0 FAIL lines | lanes rc 0 0 0 0 , 0 FAIL lines | CARRIED: 1 statements new or changed, 1 touched, in 1 of 38 blocks | heat_energy.math = None
+repaired rule, _in_const.FLOW_UNIT_TO_KG_S.clear(): lanes rc 0 0 0 1 , 8 FAIL lines
+repaired rule, _in_const.INPUT_MAX_AGE_MINUTES.update({k: 0.001 for k in _in_const.INPUT_MAX_AGE_MINUTES}): lanes rc 0 0 0 1 , 9 FAIL lines

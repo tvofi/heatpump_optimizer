@@ -1,0 +1,30 @@
+== lane
+a1-alias-closure           whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,0,0   SILENT
+a2-alias-slots             whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,0,0   SILENT
+a3-registry-import         whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,0,0   SILENT
+a4-registry-call           whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,0,0   SILENT
+a5-patched-attr            whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,1,0   caught
+a6-patched-instance        whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,0,0   SILENT
+a7-patched-table           whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,0,0   SILENT
+a8-patched-stdlib          whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,0,0   SILENT
+a9-control-list            whole 0 lanes 0,0,0   | bad value: whole 1 lanes 1,0,0   caught
+b1-edit-adds-table-write   whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,0,0   SILENT
+b2-edit-drops-restore      whole 0 lanes 0,0,0   | a9-control-list              rc 0        0,0,0         rc 1        0,0,1         caught (inputs differ/other)
+b1-edit-adds-table-write     rc 0        0,0,0         rc 1        0,1,0         caught (inputs differ/other)
+b2-edit-drops-restore        rc 0        0,0,0         rc 1        0,0,1         caught (inputs differ/other)
+b3-edit-sets-env             rc 0        0,0,0         rc 1        0,1,0         caught (inputs differ/other)
+b4-edit-adds-register        rc 0        0,0,0         rc 1        0,1,0         caught (inputs differ/other)
+b5-edit-fills-alias          rc 0        0,0,0         rc 1        0,0,1         caught (inputs differ/other)
+b6-control-edit-list         rc 0        0,5,0         rc 1        0,1,0         caught (inputs differ/other)
+caught
+a5-patched-attr            whole 0 lanes 0,0,0   | bad value: whole 1 lanes 1,0,0   caught
+a6-patched-instance        whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,0,1   caught
+a7-patched-table           whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,1,0   caught
+a8-patched-stdlib          whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,0,1   caught
+a9-control-list            whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,0,1   caught
+b1-edit-adds-table-write   whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,1,0   caught
+b2-edit-drops-restore      whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,1,0   caught
+b3-edit-sets-env           whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,1,0   caught
+b4-edit-adds-register      whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,1,0   caught
+b5-edit-fills-alias        whole 0 lanes 0,0,0   | bad value: whole 1 lanes 0,0,0   SILENT
+b6-control-edit-list       whole 0 lanes 0,5,0   | bad value: whole 1 lanes 0,1,0   caught

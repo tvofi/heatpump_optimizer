@@ -1,0 +1,66 @@
+
+pull_request: 579 runs, 576 heads, 2026-12-10..2026-12-30; replay of today equals the seen end within 0.00 min; median 90.7
+  1a-1c      83.0 min, saving   8.5 %
+  +1d        83.0 min, saving   8.5 %
+  +2         76.4 min, saving  15.7 %
+  +3         65.2 min, saving  28.1 %
+  +5         61.9 min, saving  31.7 %
+  one part left out, all others in (min, saving; heads later than today by over half a minute):
+    without 1a         61.9 min  31.7 %   later 10 %
+    without 1b         65.1 min  28.2 %   later 11 %
+    without 1c         63.0 min  30.6 %   later 10 %
+    without 1d         62.5 min  31.1 %   later 9 %
+    without 2+3        80.9 min  10.9 %   later 0 %
+    without 3          74.2 min  18.2 %   later 17 %
+    without 5          65.2 min  28.1 %   later 9 %
+    without nothing    61.9 min  31.7 %   later 9 %
+  one assumption changed at a time, all parts in:
+    as the design                                              61.9 min  31.7 %
+      heads resampled: 90 % in 29..33, below 30 in 29 %; whole days resampled (21 days): 25..34, below 30 in 45 %
+      2026-12-10..2026-12-14   n=210  today   98.0, saving  23.9 %
+      2026-12-15..2026-12-19   n=144  today   79.5, saving  34.8 %
+      2026-12-20..2026-12-24   n=173  today   92.3, saving  30.8 %
+      2026-12-25..2026-12-30   n=52   today   95.9, saving  32.6 %
+      scoped                   n=264  today   98.7, saving  26.6 %
+      full                     n=139  today   97.5, saving  37.8 %
+      green                    n=259  today   79.7, saving  30.5 %
+      red                      n=320  today   97.6, saving  30.0 %
+    pins save half as much (0.85)                              63.8 min  29.7 %
+    pins save nothing                                          65.2 min  28.1 %
+    pins help only a random half of the heads                  63.1 min  30.4 %
+    checkout saves 0.4                                         63.5 min  30.0 %
+    checkout saves nothing                                     65.1 min  28.2 %
+    lanes cost 10 % more                                       62.6 min  30.9 %
+    lanes cost 25 % more (recording's price)                   66.1 min  27.2 %
+    shard set-up 3 min                                         62.6 min  30.9 %
+    closing job waits twice                                    62.8 min  30.8 %
+    edited script whole                                        67.7 min  25.3 %
+    pins x0.85, checkout 0.4, lanes +10 %                      65.5 min  27.8 %
+    features.py cut too                                        58.3 min  35.7 %
+      heads resampled: 90 % in 33..37, below 30 in 0 %; whole days resampled (21 days): 28..38, below 30 in 7 %
+      2026-12-10..2026-12-14   n=210  today   98.0, saving  23.9 %
+      2026-12-15..2026-12-19   n=144  today   79.5, saving  40.0 %
+      2026-12-20..2026-12-24   n=173  today   92.3, saving  34.7 %
+      2026-12-25..2026-12-30   n=52   today   95.9, saving  37.0 %
+      scoped                   n=264  today   98.7, saving  30.7 %
+      full                     n=139  today   97.5, saving  41.0 %
+      green                    n=259  today   79.7, saving  35.8 %
+      red                      n=320  today   97.6, saving  31.9 %
+    features.py cut too, no pins                               62.6 min  30.9 %
+    features.py cut, pins x0.85, checkout 0.4, lanes +10 %     63.8 min  29.7 %
+
+push: 87 runs, 87 heads, 2026-12-10..2026-12-30; replay of today equals the seen end within 0.00 min; median 91.0
+  1a-1c      88.7 min, saving   2.6 %
+  +1d        72.5 min, saving  20.4 %
+  +2         64.0 min, saving  29.7 %
+  +3         55.1 min, saving  39.5 %
+  +5         55.1 min, saving  39.5 %
+  one part left out, all others in (min, saving; heads later than today by over half a minute):
+    without 1a         55.1 min  39.5 %   later 1 %
+    without 1b         57.5 min  36.9 %   later 1 %
+    without 1c         55.1 min  39.5 %   later 1 %
+    without 1d         78.6 min  13.6 %   later 1 %
+    without 2+3        72.5 min  20.4 %   later 0 %
+    without 3          64.0 min  29.7 %   later 2 %
+    without 5          55.1 min  39.5 %   later 1 %
+    without nothing    55.1 min  39.5 %   later 1 %

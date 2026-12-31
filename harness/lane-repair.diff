@@ -1,0 +1,21 @@
+--- lane.py (design)
++++ lane.py (repaired)
+@@ -325,7 +325,7 @@
+         if isinstance(x, ast.Call) and isinstance(x.func, ast.Attribute) and x.func.attr in MUT: out.add(root(x.func))
+         if isinstance(x, ast.Expr) and isinstance(x.value, ast.Call) and root(x.value.func) not in COUNTER:
+             out |= {a.id for a in x.value.args if isinstance(a, ast.Name)} | ({root(x.value.func)} if isinstance(x.value.func, ast.Attribute) else set())
+-    return out - {None} - COUNTER - IMPORTED
++    return out - {None} - COUNTER
+ 
+ 
+ def stored(i):
+@@ -427,8 +427,7 @@
+         dep[i] |= {binder[x] for x in R[i] if x in binder} | {j for x in R[i] for j in wr[x] if x not in COUNTER}
+         if i in back: fwd = {m[o] for o in old["dep"][back[i]] if o in m and m[o] > i}; dep[i] |= fwd
+         for x in binds(i): binder[x] = i; wr[x] = set()
+-        if i in back:
+-            for x in writes(i, old["wrote"].get(str(back[i]), ())): wr[x].add(i)
++        for x in writes(i, old["wrote"].get(str(back[i]), ()) if i in back else ()): wr[x].add(i)
+         if t and not isinstance(n, FUN):
+             for x in R[i] - inert - COUNTER: wr[x].add(i)
+     for i, d in enumerate(dep):

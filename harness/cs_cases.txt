@@ -1,0 +1,39 @@
+python 3.14.7
+case                   two needs one  rule             BAD=1 whole  BAD=1 needs+two 
+a1-alias-closure       NO             -                1 fail       0 fail          
+a2-alias-slots         NO             -                1 fail       0 fail          
+a3-registry-import     yes            recorded         1 fail       1 fail          
+a4-registry-call       yes            recorded         1 fail       1 fail          
+a5-patched-attr        yes            static+recorded  1 fail       1 fail          
+a6-patched-instance    yes            static           1 fail       1 fail          
+a7-patched-table       yes            static           1 fail       1 fail          
+a8-patched-stdlib      yes            static           1 fail       1 fail          
+a9-control-list        yes            static+recorded  1 fail       1 fail          
+
+a1-alias-closure: needs(two)=[] static=[] recorded=[]
+  one moved {'names': ['vals'], 'mods': [], 'state': []}
+  two files ['tests/prod.py', 'tests/reg.py', 'tests/res.py', 'tests/t.py']
+a2-alias-slots: needs(two)=[] static=[] recorded=[]
+  one moved {'names': ['grab'], 'mods': [], 'state': []}
+  two files ['tests/prod.py', 'tests/reg.py', 'tests/res.py', 'tests/t.py']
+a3-registry-import: needs(two)=['one'] static=[] recorded=['one']
+  one moved {'names': ['plug'], 'mods': ['tests/reg.py'], 'state': []}
+  two files ['tests/reg.py', 'tests/res.py', 'tests/t.py']
+a4-registry-call: needs(two)=['one'] static=[] recorded=['one']
+  one moved {'names': [], 'mods': ['tests/reg.py'], 'state': []}
+  two files ['tests/reg.py', 'tests/res.py', 'tests/t.py']
+a5-patched-attr: needs(two)=['one'] static=['one'] recorded=['one']
+  one moved {'names': [], 'mods': ['tests/prod.py'], 'state': []}
+  two files ['tests/prod.py', 'tests/res.py', 'tests/t.py']
+a6-patched-instance: needs(two)=['one'] static=['one'] recorded=[]
+  one moved {'names': [], 'mods': [], 'state': []}
+  two files ['tests/prod.py', 'tests/res.py', 'tests/t.py']
+a7-patched-table: needs(two)=['one'] static=['one'] recorded=[]
+  one moved {'names': [], 'mods': [], 'state': []}
+  two files ['tests/prod.py', 'tests/res.py', 'tests/t.py']
+a8-patched-stdlib: needs(two)=['one'] static=['one'] recorded=[]
+  one moved {'names': [], 'mods': [], 'state': []}
+  two files ['tests/prod.py', 'tests/reg.py', 'tests/res.py', 'tests/t.py']
+a9-control-list: needs(two)=['one'] static=['one'] recorded=['one']
+  one moved {'names': ['vals'], 'mods': [], 'state': []}
+  two files ['tests/res.py', 'tests/t.py']

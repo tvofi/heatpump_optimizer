@@ -1,0 +1,8 @@
+clean rc 0 | planted FAIL lines 0
+  null: unchanged                                                today: lives   stop: lives   | NO-FAIL rc=0 after 0.0s
+  equivalent for every check, moves a number in a planted line   today: lives   stop: lives   | NO-FAIL rc=0 after 0.0s
+  real fault, its FAIL line has a planted line's name            today: killed  stop: killed  | FIRST-FAIL after 0.0s
+  real fault with its own name                                   today: killed  stop: killed  | FIRST-FAIL after 0.0s
+  never read                                                     today: lives   stop: lives   | NO-FAIL rc=0 after 0.0s
+  driver only refuses (exit 2, no check red)                     today: lives   stop: killed  | NO-FAIL rc=2 after 0.0s
+  crash before any check                                         today: killed  stop: killed  | NO-FAIL rc=1 after 0.0s

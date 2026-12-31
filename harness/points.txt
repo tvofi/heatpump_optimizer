@@ -1,0 +1,21 @@
+as wanted      closing: null control: no fault
+as wanted      closing: end mark False, all checks there: ['no end mark: t::c#1']
+as wanted      closing: block stopped after its last check but one: ['4 checks, main has 5: t::c#1']
+as wanted      closing: second of two equal titles missing: ['never ran: t::same#2']
+as wanted      closing: first of two equal titles twice, second never: ['never ran: t::same#2', 'ran too often or not of this tree: t::same#1']
+as wanted      closing: both shards say 1 of 2: ['shard receipts are not 1..N once each']
+as wanted      closing: end mark missing from the receipt: ['no end mark: t::c#1']
+as wanted      closing: one check swapped for another, same count: no fault
+note: a receipt as lane.py writes it (no tree, shard, of) is refused with KeyError: 'of'
+as wanted      old contents: git show OLD:file            host answers  git rc 0    job green
+as wanted      old contents: git show OLD:file            host silent   git rc 128  job red
+as wanted      old contents: git diff OLD NEW             host answers  git rc 0    job green
+as wanted      old contents: git diff OLD NEW             host silent   git rc 128  job red
+as wanted      old contents: git cat-file -e              host answers  git rc 0    job green
+as wanted      old contents: git cat-file -e              host silent   git rc 128  job red
+as wanted      old contents: git log -p                   host answers  git rc 0    job green
+as wanted      old contents: git log -p                   host silent   git rc 128  job red
+as wanted      old contents: null: a path that never was  host answers  git rc 128  job green
+as wanted      old contents: null: a path that never was  host silent   git rc 128  job green
+as wanted      old contents: null: git diff --name-only   host answers  git rc 0    job green
+as wanted      old contents: null: git diff --name-only   host silent   git rc 0    job green
