@@ -5,7 +5,7 @@ Metric: per cell, `late` = entity-minutes of steps k..k+1, from two minutes afte
         plan's row (rig.wanted; the lifecycle rows of the brief), less the same minutes of the state's fault-free run;
         `kwh` = |energy the simulated pump drew - the fault-free run's| over the same minutes; `starts` likewise.
         An `idle` control arm per state runs with no fault. A site not entered in a state is printed `closed`.
-Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/cells.py [--fault NAME] [--state NAME] [--p1]
+Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/cells.py [--fault NAME] [--state NAME] [--p1 | --owe-displace]
 Expected: cells=1022 exact, silent=0 (every site entered in some state); late as REPORT.md; --p1 moves control_wrong up.
 Hooks: every `log_held` and `hass.services.async_call` the enumerator prints, attributed by caller line; driven through
        coordinator._apply_action/_async_step_tail, pump_arbiter.apply/supply_tick, async_run_optimization, off_restore.
@@ -49,10 +49,10 @@ HIT = []  # (minute, site, active-or-payload)
 NOW = [-1]
 
 
-def site(frame):
+def site(frame, call=False):
     f = frame.f_code.co_filename
     f = f[f.index("custom_components/"):] if "custom_components/" in f else f
-    if f.endswith("/disinfection.py") and frame.f_code.co_name == "_write":
+    if call and f.endswith("/disinfection.py") and frame.f_code.co_name == "_write":  # the reference at coordinator.py:2488
         return next(s for s in SITES if "_disinfection_switch" in s)
     return SPAN.get(f, {}).get(frame.f_lineno)
 
@@ -74,7 +74,7 @@ _real_call = FakeServices.async_call
 
 
 def call_spy(self, domain, service, data=None, *a, **k):
-    s = site(sys._getframe(1))
+    s = site(sys._getframe(1), True)
     if s:
         HIT.append((NOW[0], s, f"{service} {({**(data or {})}).get('entity_id') or (data or {}).get('topic')}"))
     return _real_call(self, domain, service, data, *a, **k)
@@ -107,15 +107,15 @@ class Pump:
         on, mode, target, tset = g(SUP) == "on", g(MODE), float(g(SPACE)), float(g(DHW))
         house, water, used = mode in ("Heating", "Heating + DHW"), mode in ("DHW", "Heating + DHW"), 0.0
         for _ in range(6):
-            dt = 1 / 6
+            dt, ran = 1 / 6, self.kw > 0  # a duty change on a running compressor is no start
             if not on or self.duty == "dhw" and (not water or self.tank >= tset) \
                     or self.duty == "space" and (not house or self.ret + 4 >= target + 1):
                 self.duty, self.kw = None, 0.0
             if on and self.duty is None:
                 if water and self.tank <= tset - 5:
-                    self.duty, self.kw, self.starts = "dhw", 2.0, self.starts + 1
+                    self.duty, self.kw, self.starts = "dhw", 2.0, self.starts + (not ran)
                 elif house and self.ret + 4 <= target - 1:
-                    self.duty, self.kw, self.prog, self.starts = "space", 1.9, 3.0, self.starts + 1
+                    self.duty, self.kw, self.prog, self.starts = "space", 1.9, 3.0, self.starts + (not ran)
             if self.duty == "space":
                 self.prog -= dt
                 if self.prog <= 0:
@@ -133,6 +133,8 @@ class R(Rig):
     def __init__(self, *a, pump=None, **k):
         self.real, self.bad_topics, self.topics = {}, set(), {}
         super().__init__(*a, **k)
+        if k.get("hass") is None:
+            self.hass.states.get(MODE).state = "Heating + DHW"  # an install at rest allows both circuits
         self.pump = pump or Pump()
         old = self.now - timedelta(hours=2)
         for e, s, at, u in ((OFFSET, "0", {"min": -5, "max": 5, "step": 1}, "°C"), (DIS, "off", {}, None), (VVC, "off", {}, None)):
@@ -155,6 +157,8 @@ class R(Rig):
         self.now = T0 + m * MIN
         dt_util.freeze(self.now)
         self.pump.sense(self)
+        if getattr(self, "shift", 0) == m and m:  # a set-up entry's first refresh
+            await self.cycle()
         if self.hook:
             await self.hook(m)
         real_t0, self.t0 = self.t0, T0
@@ -227,21 +231,22 @@ async def solve(r, bad):
         if bad:
             timeout()
         return booked
-    c._prices = [{"start": (T0 + timedelta(hours=h)).isoformat(), "startsAt": (T0 + timedelta(hours=h)).isoformat(), "total": 1.0 + .1 * (h % 5)}
+    c._prices = [{"starts_at": (T0 + timedelta(hours=h)).isoformat(), "total": 1.0 + .1 * (h % 5)}
                  for h in range(-24, 48)]
     real, CO._await_process = CO._await_process, proc
     try:
         r.why = await c.async_run_optimization()
     finally:
         CO._await_process = real
-    assert c._optimization_result is booked, "the plan in force changed"
+    now_ = c._optimization_result
+    assert now_.power_schedule == booked.power_schedule and now_.dhw_power_schedule == booked.dhw_power_schedule, "the plan in force changed"
 
 
 async def horizon(r, kind, bad):
     c, day = r.coord, T0.replace(hour=0)
-    rows = [{"startsAt": (T0 + timedelta(hours=h)).isoformat(), "total": 1.0} for h in range(-24, 48)]
+    rows = [{"starts_at": (T0 + timedelta(hours=h)).isoformat(), "total": 1.0} for h in range(-24, 48)]
     keep = c._prices, c._weather_forecast
-    c._prices = [] if bad and kind == "no" else [x for x in rows if x["startsAt"] > (T0 + timedelta(days=1)).isoformat()] if bad and kind == "late" else rows
+    c._prices = [] if bad and kind == "no" else [x for x in rows if x["starts_at"] > (T0 + timedelta(days=1)).isoformat()] if bad and kind == "late" else rows
     c._weather_forecast = [] if bad and kind == "weather" else [{"datetime": (T0 + timedelta(hours=h)).isoformat(), "temperature": 2.0} for h in range(48)]
     try:
         r.arr = c._forecast_arrays(r.now)
@@ -252,24 +257,22 @@ async def horizon(r, kind, bad):
 async def pv(r, bad):
     r.hass.states.set("sensor.pv", FakeState("unknown" if bad else "1.0", last_updated=r.now, attributes={} if bad else {
         "watts": {(T0 + 15 * MIN * i).isoformat(): 500 for i in range(-48, 192)}}))
-    r.coord._pv_forecast(T0.replace(hour=0), 96, 48)
+    MODS["pv_forecast"].read_forecast(r.entry, lambda: CO._live_reader(r.coord), ["sensor.pv"], T0.replace(hour=0), 96, 48)
 
 
 async def solar(r, loc, home):
     c, r.hass.config.latitude, r.hass.config.longitude = r.coord, home, home
-    cfg = c._config if hasattr(c, "_config") else CO._ctx_of(c)._config
-    old = {k: cfg.get(k) for k in ("solar_forecast_source", "solar_location")}
-    cfg.update(solar_forecast_source="open_meteo", solar_location=loc)
-    from heatpump_optimizer import coordinator as _c
-    real = _c.OpenMeteoSolar.async_refresh
+    cfg = getattr(c, "_ctx", c)._config
+    object.__setattr__(cfg, "solar_forecast_source", "open_meteo")
+    object.__setattr__(cfg, "solar_location", loc)
+    c._solar_forecast_source = lambda: "open_meteo"
+    real = CO.OpenMeteoSolar.async_refresh
     async def no_net(self, now): return None
-    _c.OpenMeteoSolar.async_refresh = no_net
+    CO.OpenMeteoSolar.async_refresh = no_net
     try:
         await c._fetch_solar_forecast()
     finally:
-        _c.OpenMeteoSolar.async_refresh = real
-        cfg.update({k: v for k, v in old.items() if v is not None})
-        [cfg.pop(k, None) for k, v in old.items() if v is None]
+        CO.OpenMeteoSolar.async_refresh = real
 
 
 async def tibber(r, bad):
@@ -374,9 +377,8 @@ async def before_stop(r, kind):
 async def disinfect(r, kind):
     g = r.coord._legionella
     sw = g.disinfect
-    sees = getattr(sw, "observe", None)
-    if sees:
-        sees()
+    sees = lambda: sw.observe(CO._live_reader(r.coord))  # noqa: E731
+    sees()
     if kind == "raise":
         r.refuse = lambda e: e == DIS
         await g._drive_switch(True)
@@ -385,10 +387,15 @@ async def disinfect(r, kind):
         await g._drive_switch(True)
     elif kind == "on":
         await g._drive_switch(True)
+    elif kind == "hand":  # switched off by hand: the record is dropped, no write
+        await g._drive_switch(True)
+        r.put(DIS, "off")
+        sees()
+        await sw.release(r.now)
     elif kind == "lost":
         await g._drive_switch(True)
         r.away(DIS, True)
-        sees and sees()
+        sees()
         sw._readings[DIS] = (None, "missing_entity")
         await sw.release(r.now)
         await sw.release(r.now + 31 * MIN)
@@ -399,11 +406,11 @@ async def disinfect(r, kind):
         sw.end_boost()
         await g._drive_switch(True)
         r.dis_on = r.hass.states.get(DIS).state
-        sees and sees()
+        sees()
         await g._drive_switch(False)
         r.dis_off = r.hass.states.get(DIS).state
         r.hass.states.get(DIS).state = "off"
-        sees and sees()
+        sees()
         await g._drive_switch(False)
 
 
@@ -490,7 +497,7 @@ FAULTS = {
     "curve_unit": attrs(OFFSET, {"unit": "bar"}), "curve_narrow": attrs(OFFSET, {"attributes": {"min": 0, "max": 0}}),
     "curve_deaf": ({}, deaf_curve, curve_end), "curve_cap": ({}, cap, uncap),
     "pers_unit": attrs(OFFSET, {"unit": "bar"}, PERS), "pers_narrow": attrs(OFFSET, {"attributes": {"min": 0, "max": 0}}, PERS),
-    "pers_raises": (PERS, refuse(OFFSET)[1], refuse(OFFSET)[2]), "pers_missed": (PERS, missed_persistent, nothing),
+    "pers_raises": (PERS, refuse(OFFSET)[1], refuse(OFFSET)[2]), "pers_same": (PERS, nothing, nothing), "pers_missed": (PERS, missed_persistent, nothing),
     "valve_flow_one_zone": ({"mixing_valve_write_target_kind": "flow"}, nothing, nothing),
     "space_misdeclared": ("indoor", attrs(SPACE, {"attributes": {"min": 25, "max": 60}})[1], attrs(SPACE, {})[2]),
     "limit_dropped": ({"space_setpoint_max_flow": 21.0}, nothing, nothing),
@@ -506,15 +513,16 @@ FAULTS = {
     "restore_fails": called(L(restore_fail, True), L(restore_fail, False)), "release_raises": called(L(release_raises, True), L(release_raises, False)),
     "stop_hook_raises": called(L(before_stop, "raise"), L(before_stop, "end")), "stop_hook_slow": called(L(before_stop, "slow"), L(before_stop, "end")),
     "baseline_unread": arm_unread(VALVE), "disinfect_raises": called(L(disinfect, "raise"), L(disinfect, "end")),
-    "disinfect_deaf": called(L(disinfect, "deaf"), L(disinfect, "end")), "disinfect_lost": called(L(disinfect, "lost"), L(disinfect, "end")),
+    "disinfect_deaf": called(L(disinfect, "deaf"), L(disinfect, "end")), "disinfect_by_hand": called(L(disinfect, "hand"), L(disinfect, "end")), "disinfect_lost": called(L(disinfect, "lost"), L(disinfect, "end")),
     "cooling": ({"no_cooling_circuit": True}, L(cooling, False), cooling_end),
-    "cooling_raises": ({"no_cooling_circuit": True}, L(cooling, True), cooling_end), "ai_task": called(ai, nothing),
+    "cooling_raises": ({"no_cooling_circuit": True}, L(cooling, True), cooling_end), "cooling_mid": ({"no_cooling_circuit": True}, L(cooling, False), cooling_end), "ai_task": called(ai, nothing),
 }
 
 
 async def _topics(r, bad): r.bad_topics = bad
 
 
+AT = {"restore_fails": 16, "release_raises": 16, "stop_hook_raises": 16, "stop_hook_slow": 16, "space_misdeclared": 14, "cooling_mid": 17}
 WIN, OUT = (14, 19), 21  # the fault's minutes; the row is owed again from OUT
 
 
@@ -523,15 +531,15 @@ def scenario(state, fault, p1=False):
     extra, begin, end = FAULTS[fault]
     unit = "indoor" if extra == "indoor" else "flow"
     extra = {} if extra == "indoor" else extra
-    seq = {"idle": ["partial", "idle", "partial", "idle"], "baseline": ["partial"]}.get(state) or \
+    seq = {"idle": ["partial", "idle", "partial", "idle"], "baseline": ["partial"], "disinfection": ["dhw-only", "partial", "full", "idle"]}.get(state) or \
         ["idle", state if state in KW else "partial", "full", "idle"]
     duty = state if state in ("observe", "off") else "control"
-    kw = dict(unit=unit, tank=40, inlet=28, duty=duty, extra={**BASE, **extra}, phase=5, on="on" if seq[0] != "idle" else "off")
+    kw = dict(unit=unit, tank=40, inlet=28, duty=duty, extra={**BASE, **extra}, phase=22 if fault == "pers_same" else 5, on="on" if seq[0] != "idle" else "off")
     err = []
 
     async def hook(m, r):
         try:
-            if m == WIN[0]:
+            if m == max(WIN[0], AT.get(fault, 0)):
                 await begin(r)
             if state == "unavailable" and m in (WIN[0], WIN[1]) and fault != "space_gone":
                 r.away(SPACE, m == WIN[0])
@@ -539,10 +547,11 @@ def scenario(state, fault, p1=False):
                 await end(r)
             if state == "boost-partial" and m in (15, 30):
                 boost.held_for(r.coord).set("space", m == 15, r.now, duration=timedelta(hours=1))
-                r.coord._cut_action(); r.coord._overlay_boost()
-            if state == "disinfection" and m in (15, 30):
+                await r.coord.async_apply_held()
+            if state == "disinfection" and m == 0:  # the plan's own disinfection command on step k opens and holds the cycle
+                g, act = r.coord._legionella, r.coord._legionella._action
                 r.coord._thermal_params.dhw_legionella_enabled = True
-                r.coord._legionella.disinfect.memo = True if m == 15 else None
+                g._action = lambda: {**act(), **({"dhw_reason": MODS["legionella"].REASON_LEGIONELLA} if NOW[0] < 30 else {})}
         except Exception:  # noqa: BLE001 - a rig fault is a red cell, never a pass
             err.append(traceback.format_exc(limit=-4))
     if state in ("restart", "upgrade"):
@@ -554,7 +563,7 @@ def scenario(state, fault, p1=False):
             for k, v in doc["disk"].items():
                 storage._DISK[k.replace(doc["entry"], first.entry.entry_id)] = v.replace(doc["entry"], first.entry.entry_id)
             storage._VERSIONS.update({k.replace(doc["entry"], first.entry.entry_id): v for k, v in doc["versions"].items()})
-        r = R(seq, unit=unit, now=T0 + 13 * MIN, entry=first.entry, hass=first.hass, phase=5, pump=first.pump)
+        r = R(seq, unit=unit, now=T0 + 13 * MIN, entry=first.entry, hass=first.hass, phase=kw["phase"], pump=first.pump)
         r.topics, r.shift, span = first.topics, 13, 32
         r.set_plan(first.coord._optimization_result)
         r.t0 = T0
@@ -590,12 +599,15 @@ def scenario(state, fault, p1=False):
                 w = {MODE: "Heating + DHW", DHW: 50.0}
             else:
                 w = wanted(seq[k], k, m % 15, plan_.optimal_setpoints, plan_.valve_target_schedule[k], unit, "fork")
-                w["topic"] = plan_.displace_schedule[k]
+                w["topic"] = w["offset"] = plan_.displace_schedule[k]
+                if fault.startswith("pers"):
+                    w.pop("offset")
                 w.pop(FREQ, None)  # D16-s2-01 owns it
                 if duty != "control":
                     w = {x: w[x] for x in (SUP,)}
                 if state == "boost-partial" and k == 1:
-                    w[SPACE] = 63.0
+                    w.pop("topic"), w.pop("offset", None)  # a boost commands the displace band's top, not the plan's
+                    w[SPACE] = 63.0 if unit == "flow" else r.coord._opt_config.max_temp
                 if state == "disinfection" and k == 1:
                     w[MODE], w[DHW] = "Heating + DHW", float(r.coord._thermal_params.dhw_cycle_temp or 0)
             fresh = s[SUP] == "on" and prev != "on"
@@ -614,6 +626,20 @@ def scenario(state, fault, p1=False):
             "starts": r.pump.starts, "err": err, "why": getattr(r, "why", None),
             "sent": [(int((t - T0) / MIN), e, v) for t, e, v, _ in r.sent if t >= T0 + 14 * MIN],
             "left": getattr(r, "left", None), "dis": [getattr(r, "dis_on", None), getattr(r, "dis_off", None)]}
+
+
+def owe_displace():
+    """The perturbation of D16-s2-02's displace seam: a publish that did not go out answers owed, so the next tick sends it."""
+    real = Coord.async_publish_current_action
+
+    async def owed(self, *a, **k):
+        await real(self, *a, **k)
+        return bool(self._current_action) and not self._ecl110_last_payload and not CO._space_let_go(self)
+    Coord.async_publish_current_action = owed
+
+
+if "--owe-displace" in sys.argv:
+    owe_displace()
 
 
 def work(a):
@@ -644,7 +670,7 @@ if __name__ == "__main__":
     jobs = [(s, f, p1) for s in pick("--state", STATES) for f in (["none"] if p1 else ["none"] + [x for x in pick("--fault", list(FAULTS)) if x != "none"])]
     with ProcessPoolExecutor(3) as ex:
         out = list(ex.map(work, jobs, chunksize=4))
-    (HERE / ("cells_p1.json" if p1 else "cells.json")).write_text(json.dumps(out))
+    (HERE / ("cells_p1.json" if p1 else "cells_part.json" if "--fault" in sys.argv or "--state" in sys.argv or "--owe-displace" in sys.argv else "cells.json")).write_text(json.dumps(out))
     ctl = {o["state"]: o for o in out if o["fault"] == "none"}
     seen, tot = defaultdict(set), 0
     for o in out:
@@ -656,6 +682,10 @@ if __name__ == "__main__":
         if o["late"] or o["err"] or o["fault"] == "none":
             print(f"RUN state={o['state']} fault={o['fault']} late={len(o['late'])} wrong={len(o['wrong'])} dkwh={o['dk']} starts={o['starts']} "
                   f"{o['late'][:2] or o['wrong'][:2]} {o['err'][:1]}")
+    for f in FAULTS:
+        mine = [o for o in out if o["fault"] == f]
+        if any(o["late"] for o in mine):
+            print(f"RESULT late_{f}={sum(len(o['late']) for o in mine)} min over {sum(bool(o['late']) for o in mine)} states")
     for s in SITES:
         print("SITE", s.replace("custom_components/heatpump_optimizer/", ""), len(seen[s]), "closed in:", ",".join(x for x in STATES if x not in seen[s]) or "-")
     print(f"RESULT runs={len(out)} count\nRESULT cells={len(SITES) * len(STATES)} count\nRESULT entered={sum(len(v) for v in seen.values())} count")
