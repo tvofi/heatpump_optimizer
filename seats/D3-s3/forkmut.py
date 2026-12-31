@@ -238,7 +238,7 @@ def swap(mut, null=False):
     return n
 
 
-def child(mut, null, i, body, path, flags, ns, log, follow, cap):
+def child(mut, null, i, body, path, flags, ns, log, follow, cap, secs):
     os.setsid()
     fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_TRUNC)
     os.dup2(fd, 1); os.dup2(fd, 2)
@@ -257,6 +257,8 @@ def child(mut, null, i, body, path, flags, ns, log, follow, cap):
                 return r
             type(res).check = check
         for j in range(i, len(body)):
+            if j > i and (j >= len(secs) or secs[j] > 0.3):
+                break  # a heavy follow-on unit is driven at its own fork when it reaches the line
             step(body[j], path, flags, ns)
             if fails(ns) > base:
                 os._exit(3)
@@ -306,7 +308,7 @@ def drive(script, cover, muts, out, jobs, cap_units):
                 log = f"{tmp}/{k}"
                 pid = os.fork()
                 if pid == 0:
-                    child(*todo[k], i, body, path, flags, ns, log, 12, max(1.5, C["secs"][i]))
+                    child(*todo[k], i, body, path, flags, ns, log, 12, max(1.5, C["secs"][i]), C["secs"])
                 live[pid] = (k, log, time.time())
                 k += 1
             pid, st = os.waitpid(-1, os.WNOHANG)
