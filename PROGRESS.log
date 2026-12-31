@@ -24,3 +24,4 @@
 1798678918 CKPT void row: main dfbf802919 prints void=1 too; same handler, not reached there either (optimizer.py:573 on main); N-swallowed-failure counts 53 on both and its controls move, so the void one is another class snapshot 4ecd6c9047db
 1798678923 HB waits for done-cap_w
 1798679158 HB waits for done-cap_w
+1798679379 HB waits for done-cap_main
