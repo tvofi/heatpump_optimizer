@@ -22,7 +22,7 @@ The ruleset main-protect-checks is switched off around the merge (80 of the 88 p
 
 Of 174 non-exempt merges, 16 carry no `Fix review: merge <sha>` on the pull request; for 10 of those no merge verdict is on the pull-request-named review refs either: 7 have none and 3 have `blocked` as the newest before the merge.
 
-The approval is posted with the tvofi account under the mandate and does not need the verdict tools/pr/app_approve.sh demands. #4965 merged 10 h after `blocked` with its three false user-facing claims in place (late review of 2026-12-30). #4959 and #4801 were cleared by the approver, not by a new verdict from the reviewer. Bodies of the batches state `Fix review: merge` for members; the programme's own late reviews found no such verdict for most. #4954 has a merge verdict committed 7 minutes after its merge. `policy_lint.mjs --stats` prints merges without a verdict and nothing refuses them.
+The approval is posted with the tvofi account under the mandate and does not need the verdict tools/pr/app_approve.sh demands. #4965 merged 10 h after `blocked` with its three false user-facing claims in place (late review of 2026-12-30). #4959 was cleared by the approver, not by a new verdict; the approval of #4801 cites a reviewer commit, and no merge verdict is on record. Bodies of the batches state `Fix review: merge` for members; the programme's own late reviews found no such verdict for most. #4954 has a merge verdict committed 7 minutes after its merge. `policy_lint.mjs --stats` prints merges without a verdict and nothing refuses them.
 
 - Harness: `python3 dev/audit/rounds/round13/D11/s2/unreviewed.py --prs $HOME/work/prs --repo $REPO` gives 16
 - Perturbation: one hex digit dropped from every verdict SHA in memory (--perturb): 50
@@ -88,7 +88,7 @@ The moves to dev/governance/, tools/pr/ and tools/policy/ did not reach the deci
 | disposition line or row | 207/213 |
 | each red check at the head named under Red checks | 163/213 |
 
-The verdict rows include 39 exempt pull requests. A missing pr-contract run is mostly a run cancelled before it finished.
+The verdict rows include 39 exempt pull requests. The pr-contract row counts a head with no finished run as not met.
 
 ## Standards scorecard
 
@@ -252,6 +252,7 @@ Mechanise first: 01, 02, 06 and 07 are checks. 03, 04 and 05 are texts a script 
 
 - host blocked (www.bestpractices.dev, genai.owasp.org, www.iso.org): the current text of each public standard (OpenSSF Scorecard, SLSA, OpenSSF Best Practices, NIST AI 100-1 and 600-1, OWASP Top 10 for LLM Applications, ISO/IEC 42001) and the score against it
 - host blocked (api.securityscorecards.dev): the published Scorecard result; the ten checks were evaluated by hand
+- ISO/IEC 42001 continual improvement: obstacle: www.iso.org is blocked from this box and refuses automated reads; the task forbids trying it or answering from memory
 
 ## Exposure
 
