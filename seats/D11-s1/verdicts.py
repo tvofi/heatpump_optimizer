@@ -2,9 +2,9 @@
 """Metric: verdict lines (the statement that turns a computed red into a refusal) that can be removed so a red
 input is ACCEPTED while the instrument's own CI control stays green; one count per instrument.
 
-Command (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/verdicts.py [--with-controls]
+Command (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/verdicts.py [--with-controls] [CASE ...]
 Hooks: tests/coverage_ratchet.py:main, tests/ci_ratchet.py:main, tests/cycle_lane.py:main,
-  tools/ci/codescan_wait.py:run, tools/ci/ruleset_cutover.py:disable -- each driven with a red input.
+  tools/ci/codescan_wait.py:run, tools/ci/prelude.py:main, tools/ci/ruleset_cutover.py:disable -- each driven with a red input.
 Perturbation: replace the verdict's `if` test by a false one (refusals.py) -> outcome moves refused -> ACCEPTED;
   add a control that asserts the refusal -> `control` moves 0 -> 1 and accepted_and_green falls by one (down).
 Null control: a green input through the unmodified instrument is accepted (null column).
@@ -70,10 +70,18 @@ def cutover(m, red):
         return m.disable(gh, "/x", {}, "h", 1)
 
 
+def prelude(m, red):
+    ev = C.WORK / "event.json"; ev.write_text("{}")
+    with mock.patch.object(m, "outputs", lambda *a, **k: ({"workset": ""}, "planted refusal" if red else "")), mock.patch.object(m, "context", lambda *a: {}), \
+         mock.patch.object(m, "report", lambda *a: None):
+        return m.main([], get=lambda *a, **k: None, env={"GITHUB_EVENT_PATH": str(ev), "GITHUB_EVENT_NAME": "pull_request"})
+
+
 CASES = {  # instrument: (file, driver, predicate on the verdict's site, its own control)
     "coverage_ratchet": ("tests/coverage_ratchet.py", coverage, lambda s: s[2] == "failures", None),
     "ci_ratchet": ("tests/ci_ratchet.py", ci_ratchet, lambda s: s[2] == "grew", C.command("tests/ci_ratchet.py")),
     "cycle_lane": ("tests/cycle_lane.py", cycle, lambda s: s[2] == "bad", ["python3", "-B", "tests/cycle_lane.py", "--self-check"]),
+    "prelude": ("tools/ci/prelude.py", prelude, lambda s: s[2] == "why", C.command("tools/ci/prelude.py")),
     "codescan_wait": ("tools/ci/codescan_wait.py", codescan, lambda s: s[2] == "not ok", C.command("tools/ci/codescan_wait.py")),
     "ruleset_cutover": ("tools/ci/ruleset_cutover.py", cutover, lambda s: s[2] == "not same(after, want)" and "DISABLE" in s[3], C.command("tools/ci/ruleset_cutover.py")),
 }
@@ -89,8 +97,10 @@ def outcome(f, m, red):
 
 
 def main():
-    d = C.clone("v0"); n = 0
+    only = [a for a in sys.argv[1:] if a in CASES]; d = C.clone("v_" + "_".join(only or ["all"])); n = 0
     for k, (rel, drv, pick, ctl) in CASES.items():
+        if only and k not in only:
+            continue
         os.chdir(d); src = (d / rel).read_text(); s = [x for x in R.py_sites(src) if pick(x)]
         assert len(s) == 1, (k, len(s))
         m = load(d, rel, k + "_ok"); null, base = outcome(drv, m, False), outcome(drv, m, True)
@@ -103,7 +113,7 @@ def main():
             (d / rel).write_text(src)
         hit = null == "ACCEPTED" and base == "refused" and got == "ACCEPTED" and c in ("none", "rc=0"); n += hit
         print(f"{k} {rel}:{s[0][0]} null={null} red={base} red,verdict-removed={got} control={c}")
-    print(f"RESULT accepted_and_green={n} count\nRESULT verdicts={len(CASES)} count")
+    print(f"RESULT accepted_and_green={n} count\nRESULT verdicts={len(only or CASES)} count")
     print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
 
 

@@ -28,6 +28,7 @@ ARMS = {  # arm: (file, predicate on the site's (line, kind, test, body))
     "host_probe": ("tests/host_probe.py", lambda s: "CHECKSUM" in s[2]),
     "setup_outcomes": ("tests/setup_outcomes.py", lambda s: s[1] == "append" and s[3].startswith(("errs", "fails"))),
     "codescan_verdict": ("tools/ci/codescan_wait.py", lambda s: s[2] == "not ok"),
+    "prelude_verdict": ("tools/ci/prelude.py", lambda s: s[2] == "why"),
     "gate_title": ("tools/ci/gate.py", lambda s: s[2] == "t is None" and "unreadable title" in s[3]),
     "ci_ratchet_verdict": ("tests/ci_ratchet.py", lambda s: s[2] == "grew" or s[2] == "problems"),
     "plan_audit_verdict": ("tools/audit/seat/plan_audit.py", lambda s: s[2] == "bad" and s[0] > 900),
@@ -70,8 +71,14 @@ def main():
     for arm in sys.argv[1:]:
         d = C.clone("g_" + arm)
         n = 0
+        if arm == "bombs":                       # crash the hand-only controls: green means no driver reaches them
+            import hand_only as H
+            for rel in H.CASES:
+                if rel not in H.NULLS:
+                    H.plant(d, rel); n += 1
+            rel, pick = ARMS["prelude_verdict"]; n += neuter(d, rel, pick)
         # `all` neuters every arm but `structure` in one clone: green there means every arm is green
-        for a in ([] if arm == "null" else [x for x in ARMS if x not in ("structure", "coverage_floor")] if arm == "all" else [arm]):
+        for a in ([] if arm in ("null", "bombs") else [x for x in ARMS if x not in ("structure", "coverage_floor")] if arm == "all" else [arm]):
             rel, pick = ARMS[a]; k = neuter(d, rel, pick); n += k; print("  neutered", a, k, flush=True)
         got = drive(d)
         data = json.loads(res.read_text()) if res.exists() else {}

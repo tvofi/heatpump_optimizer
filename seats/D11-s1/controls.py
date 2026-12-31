@@ -78,7 +78,8 @@ def tools(root):
     for d in ("tests", ".claude/hooks"):
         for p in sorted((root / d).iterdir()):
             if p.suffix in (".py", ".sh", ".mjs") and re.search(r"--self-test|self-test\)", p.read_text(errors="replace")):
-                out.append(f"{d}/{p.name}")
+                if p.name != "run.sh":      # it names other scripts' self-tests and has none: the flag would run the suite
+                    out.append(f"{d}/{p.name}")
     return out
 
 
