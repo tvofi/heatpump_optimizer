@@ -9,3 +9,5 @@
 1798736396 HB waits for never
 1798736675 CKPT synthetic 11 rounds started snapshot 25940d73406d
 1798736680 HB waits for done-syn
+1798736953 HB alive
+1798736954 HB waits for done-syn
