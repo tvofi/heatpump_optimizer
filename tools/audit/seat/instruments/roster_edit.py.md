@@ -51,4 +51,4 @@
 
 ## The done check at the push
 
-Every write of a roster from round 13 on re-derives each `done` stage (`roster_lib.derive_done`) before the commit: an unproven one is written `carries-open` and printed with its reason. A clone that is shallow or has no `origin/main` refuses the write instead. `record-commit <group> <sha>` and `mark-carry` over a sha that is not on main are the repairs (`roster_lib.py.md`).
+Every write of a roster from round 13 on re-derives each `done` stage (`roster_lib.derive_done`) before the commit: an unproven one is written `carries-open` and printed with its reason. A clone that is shallow or has no `origin/main` refuses the write instead. `record-commit <group> <sha>` and `mark-carry` over a mark that does not prove its group, because its sha is not on main or is on main but touches none of the group's `files`, are the repairs (`roster_lib.py.md`).
