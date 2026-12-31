@@ -258,10 +258,7 @@ def followed(name: str, seed: int, loss: float, every: int, learn: int) -> dict[
     missed, water_kwh = 0.0, 0.0
     if hot:
         missed = float(hot_water_breach_cost(np.array(need), np.array(tank), day.prices) * config.price_weight)
-        if own.dhw_store.combi:
-            held += (own.dhw_store.capacity_kwh_per_c - own.buffer_is_store * own.buffer_tank_thermal_mass) * state.buffer_tank_temperature
-        else:
-            water_kwh = own.dhw_tank_thermal_mass * state.dhw_temperature / plant.compute_cop_dhw(out, own.dhw_setpoint)
+        water_kwh = own.dhw_tank_thermal_mass * state.dhw_temperature / plant.compute_cop_dhw(out, own.dhw_setpoint)
     bill = float(0.25 * day.prices @ np.array(power))
     end_credit = float((held / plant.compute_cop(out) + water_kwh) * om._refill_price(day.prices))
     score = bill + float(breach[0]) + float(pull[0]) + missed + starts * config.start_price - end_credit
@@ -298,7 +295,7 @@ def matrix():
     def sized(plant):
         return {**plant, **{k: v for k, v in floors.items() if k in plant}}
 
-    for i, (_name, plant, since) in enumerate(gm.combi_rows()):
+    for i, (_name, plant, since, *_) in enumerate(gm.combi_rows()):
         rows[f"d12c_{i:02d}"] = (array[0], sized(plant), since)
     slab = {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON,
             **gm.TWO_ZONE_KEYS, const.CONF_MIXING_VALVE_MODE: "manual", const.CONF_WOOD_TANK_TOP_ENTITY: None}
@@ -313,7 +310,7 @@ def matrix():
         if built(row).several_zones:
             params = built(row, grouped)
             assert params.nzone_active, i
-            kind = (params.mixing_valve_mode, params.topology_layout, params.buffer_is_store, params.dhw_store.combi, params.dhw_enabled)
+            kind = (params.mixing_valve_mode, params.topology_layout, params.buffer_is_store, params.one_store, params.dhw_enabled)
             if kind not in kinds:
                 kinds.add(kind)
                 rows[f"d12g_{i:02d}"] = (row, grouped, 20.0)

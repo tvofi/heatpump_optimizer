@@ -750,6 +750,20 @@ _CERT_BARS = {
     # (+0.5614%); Haswell ships 87.776365. Kept in _CERT_BARS, not _CERT_CLAIMS,
     # so Haswell does not read stale.
     "dhw|two|winter_typical|winter_cold": 0.006,
+    # R3 F6: bounded instead of exempt; measured 0.94% on arm64 (820242c65b), 1.0022% on x86_64 Linux.
+    "dhw|two|winter_extreme|winter_cold": 0.011,
+    # R3 F6 bounded it at the unrepaired 2.55 %; with hot water held to the hour in every
+    # solve (da370ea4b4) it measures 0 on Haswell and 0.26 % on SkylakeX.
+    "dhw|two|winter_moderate|winter_cold": 0.004,
+    # Claimed cells: the limit on a gap that is allowed to stay, the larger of the
+    # Haswell and SkylakeX figures on 7d848033a9's tree (14.4763/12.9443 %,
+    # 0.4170/0.4168 %, 1.7448/1.7447 %).
+    "one|summer_negative|shoulder": 0.1448,
+    "one|shoulder|winter_cold": 0.0042,
+    "dhw|one|summer_negative|shoulder": 0.0175,
+    # Stated by the lead: 0.147 % on Haswell and SkylakeX, and the plan itself is
+    # 0.6 % cheaper than the one that measured 0 % (18.931 against 19.050).
+    "dhw|one|winter_narrow|shoulder": 0.0016,
 }
 
 
@@ -765,22 +779,12 @@ _CERT_CLAIMS = {
         "the optimum stores more than the baseline's energy and production's "
         "anchors stop at 1.0x it; closing needs the production anchor ladder, "
         "refused on cost (#1294).",
-    "dhw|one|winter_narrow|shoulder":
-        "the same missing anchors, 0.24 % on a hot-water day; the ladder is "
-        "refused on cost (#1294).",
-    "dhw|two|winter_extreme|winter_cold":
-        "the ladder reaches a basin 0.37 % cheaper on a two-zone hot-water day; "
-        "refused on cost (#1294, #4713).",
     "one|shoulder|winter_cold":
         "a start of the anchor ladder reaches a cheaper plan than production's "
         "set; the ladder, refused on cost (#1294).",
     "dhw|one|summer_negative|shoulder":
         "production stops short of its own fixed point on a plan worth about "
         "one krona; a tighter stop rule, refused on money (#1293, #4570).",
-    "dhw|two|winter_moderate|winter_cold":
-        "a start at three quarters of the headroom reaches a cheaper basin; "
-        "in closed loop that start earned no money its flat twin did not, so "
-        "it is refused as a production seed (#4713).",
 }
 
 
@@ -931,13 +935,13 @@ for _dhw, _tz, _pp, _wp in [(False, *c) for c in _CERT_CELLS] + [(True, *c) for 
     print(f" cert {_name:32s} obj {_f0:9.6f}  re-polish {100*_gp:+.4f}%  "
           f"ladder {100*_gl:+.4f}%  claimed={_claimed}")
     _bar = _cert_bar(_name)
-    R.check(f"{_name}: no unclaimed gap above the bar (re-polish + ladder)",
-            _claimed or _gap <= _bar,
+    R.check(f"{_name}: no gap above the bar (re-polish + ladder)",
+            _gap <= _bar,
             f"re-polish {100*_gp:.4f}%, ladder {100*_gl:.4f}%, bar "
             f"{100*_bar:.4f}%")
     R.check(f"{_name}: a recorded claim still has a gap (not stale)",
-            (not _claimed) or _gap > _bar,
-            f"claimed but gap {100*_gap:.4f}% is at or below the bar -- the "
+            (not _claimed) or _gap > _CERT_BAR,
+            f"claimed but gap {100*_gap:.4f}% is at or below {100*_CERT_BAR:.4f}% -- the "
             f"claim closed and should be removed")
 for _dhw in (False, True):
     R.check(f"the {'hot-water' if _dhw else 'space-only'} grid holds both a clean (null) and a claimed (gapped) cell",
@@ -1062,8 +1066,7 @@ _SEED_CELLS = {
     "away-setback": dict(_seed_golden.SCENARIOS["away_setback"]),
     "combi": dict(config_overrides={
         "mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve_write",
-        "buffer_tank_volume": 504.0,
-        "dhw_combi_tank_enabled": True, "combi_potable_volume_l": 40.0}),
+        "combi_store": "layered", "dhw_tank_volume": 272.0, "buffer_tank_volume": 272.0, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0}),
     "priced-stops": dict(two_zone=True, opt_overrides={
         "cycling_cost": 0.5, "duty_switch_stop_probability": (0.3, 0.3),
         "duty_switch_off_seconds": (600.0, 600.0)}),

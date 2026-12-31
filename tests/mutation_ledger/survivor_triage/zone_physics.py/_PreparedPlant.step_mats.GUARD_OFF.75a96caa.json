@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_PreparedPlant.step_mats GUARD_OFF 75a96caa",
+  "old": "        if u_bytes == self.u0_bytes:",
+  "reason": "Equivalent (GUARD_OFF, `if False:`). A shortcut to the still weather's modes: `eigh0` is what `_eigh_modes` gives for the same bytes, so the other branch reads the same floats. Measured: 300 random plants (one zone, two floors, zone groups, one and two tanks, with and without a valve), 150 on the Haswell and 150 on the SkylakeX kernel, walked as batches and step by step: every output the same to the bit.",
+  "verdict": "equivalent"
+}

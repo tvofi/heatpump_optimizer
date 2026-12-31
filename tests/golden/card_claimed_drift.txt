@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.3.5
+# claims-for: 12.0.0
 #
-# v11.3.5: Fix v11.3.4 Lovelace card syntax error and add slow-device fallback. The stamp empties the list; the
+# v12.0.0: Round 12. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
@@ -899,3 +899,4 @@
 # R12-SIMPLIFY-P17: the process view loses the frame round the charging pump and
 # the figure "Δ = 0.00 kg/s". Every state's <style> loses their two rules
 # (.pv-laddomat, .pv-bal-delta) and nothing else in the state moves.
+

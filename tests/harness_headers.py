@@ -544,7 +544,7 @@ LEGACY_CONTRACT_EXEMPT: dict[str, tuple[str, ...]] = {
     'dev/audit/harnesses/r10_band_census.py': ('pin',),
     'dev/audit/harnesses/r10_buffer_store.py': ('pin', 'thread_factor'),
     'dev/audit/harnesses/r10_channel_running_rule.py': ('pin',),
-    'dev/audit/harnesses/r10_combi_tank.py': ('pin', 'thread_factor'),
+    'dev/audit/harnesses/r10_combi_tank.py': ('pin',),
     'dev/audit/harnesses/r10_configflow_pages.py': ('pin',),
     'dev/audit/harnesses/r10_cop_gate.py': ('pin',),
     'dev/audit/harnesses/r10_cop_gate_band.py': ('pin',),

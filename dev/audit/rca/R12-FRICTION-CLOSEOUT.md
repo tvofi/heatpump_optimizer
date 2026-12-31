@@ -15,29 +15,28 @@ windows (`v11.0.6`, `v11.0.7`, `v11.0.9`).
 
 - **Count**: `5` PRs / `5` entries in `dca835c1..origin/main` (down from `56/70`
   in R11 Window A); trailing windows `v11.0.6` (`1`), `v11.0.7` (`0`), `v11.0.9`
-  (`1`) — three consecutive windows below threshold 3.
+  (`1`) — three nested windows, each below threshold 3.
 - **Cause & process state**: **(c)** as established in `R12-FRICTION-CLASS-OPEN.md`
   (hand-written predicate domains narrower than the stated claim).
 - **Cost test**: trailing recurrence `<= 1` PR/window (`~0.67` PR/cycle) across
   unrelated syntax shapes; a generic static scanner has `0` common AST target and
   non-zero maintenance/false-positive cost, so `cost(countermeasure, recurring) >
   cost(defect) x P(recurrence)`.
-- **Outcome**: recorded refusal (no additional countermeasure), closing #3313.
+- **Outcome**: recorded refusal (no additional countermeasure), proposed: close #3313 (open).
 
 ## 2. #3369 (`other (untaught) (family)`)
 
-- **Count**: `6` PRs / `6` entries in `dca835c1..origin/main` (carried from the
-  pre-fix half of the rolling window); trailing windows `v11.0.6` (`1`), `v11.0.7`
-  (`0`), `v11.0.9` (`0`) — three consecutive windows below threshold 3, with two
-  consecutive windows at `0`.
+- **Count**: `6` PRs / `6` entries in `dca835c1..origin/main`; trailing
+  windows `v11.0.6` (`1`), `v11.0.7` (`0`), `v11.0.9` (`0`) — three nested
+  windows, each below threshold 3.
 - **Cause & process state**: **(b)** as established in `R12-FRICTION-UNTAUGHT.md`
   (no step checked the verdict word at posting).
 - **Cost test**: `R12-FRICTION-UNTAUGHT.md` landed `code-defect` + `--verdict-class`
   refusal at posting (`<0.05 s/verdict`, vs `~10 min/occurrence` triage noise
   across 37 R11 PRs).
 - **Outcome**: `R12-FRICTION-UNTAUGHT.md` stated "#3369 stays open until one
-  weekly window after this change reads below three." Three consecutive windows
-  (`1`, `0`, `0`) satisfy that exit criterion, closing #3369.
+  weekly window after this change reads below three." No weekly window after the
+  change has been read, so #3369 stays open.
 
 ## 3. #4980 (`dev/governance/rules/gate-scoping.md`)
 
@@ -51,4 +50,4 @@ windows (`v11.0.6`, `v11.0.7`, `v11.0.9`).
   refusing prose disclosures fails the cost test (refused).
 - **Outcome**: the proposed countermeasure from `R12-FRICTION-gate-scoping.md` §5
   is implemented in #4961 (P849: `tools/pr/ci_predict.py` + `tools/pr/prepr.sh`
-  route lease-exceeding scripts to `closures-autofix`), closing #4980.
+  route lease-exceeding scripts to `closures-autofix`), proposed: close #4980 (open).

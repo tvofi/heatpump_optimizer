@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/zone_learning.py:split_keys RETURN_DEL 3ecfcdf1",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/guard_pins.py",
   "old": "    return tuple(g.group_id for g in params.zone_groups[1:]) or (LOWER,) * (len(params.zones) - 1)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=5."
 }

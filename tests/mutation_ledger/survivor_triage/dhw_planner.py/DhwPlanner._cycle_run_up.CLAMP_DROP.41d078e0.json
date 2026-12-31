@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._cycle_run_up CLAMP_DROP 41d078e0",
-  "old": "            need = (need + drawn - gain - rise) / max(decay, 1e-6)",
-  "reason": "decay = exp(-dt * u_loss / c_dhw) stays strictly above 1e-6 for every legal physical tank volume and heat-loss parameter (typical decay > 0.95/step); dropping the 1e-6 defensive floor changes no reachable physical plan.",
-  "verdict": "equivalent"
-}

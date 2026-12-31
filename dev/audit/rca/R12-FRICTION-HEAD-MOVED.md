@@ -15,8 +15,8 @@ and the trailing release windows (`v11.0.2`, `v11.0.7`, `v11.0.9`).
 
 ## 2. Cause
 
-As established in `R11-FRICTION-HEAD-MOVED.md` §2, 142 of 147 prior head moves
-were merges of `origin/main` (or bot autofix commits) into an already-reviewed
+As established in `R11-FRICTION-HEAD-MOVED.md` §2, 142 of the 147 deltas
+contained a merge of `main` into an already-reviewed
 PR branch while waiting in the merge queue. Each `main` merge changes the head
 SHA; even when the PR own diff (`git diff merge-base...HEAD`) is unchanged, a
 merge commit that edits `claimed_drift.txt` or resolves a conflict forces a
@@ -47,7 +47,7 @@ queued across a version stamp and shared `tests/closures.json` /
 
 ## 6. Countermeasure
 
-Addressed by `R12-OWNER-MERGE-METHODS` (merge-train overlap & verdict-carry
-handling) and single-pass `claims-for:` refresh at stamp boundaries. No new
+Left to `R12-OWNER-MERGE-METHODS` (merge-train overlap & verdict-carry
+handling), whose design is approved and whose build is round 13's, and to a single-pass `claims-for:` refresh at stamp boundaries. No new
 refusal is added; trailing windows `v11.0.2` (1), `v11.0.7` (1), and `v11.0.9`
-(2) are all below threshold 3, closing #3961.
+(2) are all below threshold 3, proposed: close #3961 (open).

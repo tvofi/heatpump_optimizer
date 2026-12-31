@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:PlanLimits.of CLAMP_DROP 8575de7e",
-  "killed_by": "tests/guard_pins.py",
-  "old": "                   np.fmin(np.full(n, p_max), padded(h.power_caps_extra, n)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(np.full(n, p_max)))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

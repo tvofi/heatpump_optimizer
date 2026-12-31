@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_with_dhw_power RETURN_DEL 3093d640",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return replace(weather, dhw_power_kw=dhw_power_kw, store_below_kw=below)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=9."
+}

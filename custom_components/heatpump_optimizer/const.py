@@ -18,9 +18,10 @@ PRIVATE_ENTITY_ID: Final = re.compile(r"\b(?:person|device_tracker|calendar)\.[a
 CONFIG_ENTRY_VERSION: Final = 7
 # The minor version: 2 stores each key in its one place (``entry_config.placed``).
 # 3 moves price_source, tibber_token and weather_entity into entry.data (#4505).
+# 4 migrates dhw_combi_tank_enabled to combi_store as two ordinary tanks (R12-OWNER-COMBI-LAYERED).
 # Minor, so a release that knows only 7.1 still loads the entry: it refuses only
 # a newer major, and reads ``{**data, **options}``, which placing leaves equal.
-CONFIG_ENTRY_MINOR_VERSION: Final = 3
+CONFIG_ENTRY_MINOR_VERSION: Final = 4
 
 # How many intervals the forecast-accuracy ring keeps, and the cap on the
 # tariff's whole-house samples and the store's accuracy domain. At the default
@@ -1080,14 +1081,32 @@ CONF_DHW_ELASTIC_LEGIONELLA_ENABLED: Final = "dhw_elastic_legionella_enabled"
 DEFAULT_DHW_ELASTIC_LEGIONELLA_ENABLED: Final = False
 CONF_DHW_LEGIONELLA_MIN_INTERVAL_DAYS: Final = "dhw_legionella_min_interval_days"
 DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS: Final = 5.0
-#: #3225 (R10-COMBI-TANK) — the buffer store is also the hot water tank: hot
+#: #3225 — a combi store: one volume is both the buffer and the hot water tank: hot
 #: water is made through an exchanger in the heating water. The model reads
-#: two numbers only, the exchanger effectiveness eps = (T_tap - T_in) /
-#: (T_store - T_in) at the typical draw flow and the litres of potable water
-#: held inside the store; the type select is the options flow's pre-fill of
-#: those two numbers and nothing reads it below the flow.
+#: the exchanger effectiveness eps = (T_tap - T_in) / (T_store - T_in) at the
+#: typical draw flow, the litres of potable water held inside the store, and
+#: ``combi_charge_below`` (share of a hot-water charge that warms the lower
+#: zone). Pre-7.4 entries carrying ``dhw_combi_tank_enabled`` migrate once via
+#: ``thermal_model.store_as_two_tanks``.
+#: Share of a combi store's volume above the heating return (the hot-water zone).
+COMBI_UPPER_SHARE: Final = 0.5
+#: K the tank is held above what the tap minimum needs, so that a draw before the pump's restart still meets it.
+COMBI_TAP_MARGIN_K: Final = 4.0
+#: Share of a hot-water charge that warms the lower part of a store without a clear difference between top and bottom.
+COMBI_CHARGE_BELOW_UNIFORM: Final = 0.7
+#: Minimum exchanger effectiveness so the tap-to-store transform divisor stays finite.
+COMBI_DHW_EFFECTIVENESS_FLOOR: Final = 0.1
+CONF_COMBI_STORE: Final = "combi_store"
+CONF_COMBI_CHARGE_BELOW: Final = "combi_charge_below"
+COMBI_STORE_SEPARATE: Final = "separate"
+COMBI_STORE_LAYERED: Final = "layered"
+COMBI_STORE_UNIFORM: Final = "uniform"
+COMBI_STORE_TANK_IN_TANK: Final = "tank_in_tank"
+COMBI_STORE_UNASKED: Final = "unasked"
+COMBI_STORE_MODES: Final = (COMBI_STORE_LAYERED, COMBI_STORE_UNIFORM, COMBI_STORE_TANK_IN_TANK)
+COMBI_STORE_VALUES: Final = (*COMBI_STORE_MODES, COMBI_STORE_UNASKED)
+ISSUE_COMBI_STORE_LAYERED: Final = "combi_store_layered"
 CONF_DHW_COMBI_TANK_ENABLED: Final = "dhw_combi_tank_enabled"
-DEFAULT_DHW_COMBI_TANK_ENABLED: Final = False
 CONF_DHW_COMBI_TANK_TYPE: Final = "dhw_combi_tank_type"
 CONF_COMBI_DHW_EFFECTIVENESS: Final = "combi_dhw_effectiveness"
 CONF_COMBI_POTABLE_VOLUME_L: Final = "combi_potable_volume_l"

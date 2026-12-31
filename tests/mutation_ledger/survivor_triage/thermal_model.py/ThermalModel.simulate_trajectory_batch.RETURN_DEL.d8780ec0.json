@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch RETURN_DEL d8780ec0",
-  "old": "                return {\"room\": room, \"slab\": slab, \"upper\": upper, \"lower\": lower, \"buffer\": buf, \"wood\": wood, \"refused\": refused, \"source\": source, \"upper_slab\": upper_slab}",
-  "reason": "Early return after batch_direct; deleting the return falls through to the general loop which overwrites the exact same output arrays with bitwise-identical floats and returns an equal dict.",
-  "verdict": "equivalent"
-}

@@ -48,7 +48,7 @@ Reproduced here:
 **Tested together with `main` as it then was?** The heads contained it: `e82b54a87b` had merged `1206c588d5`, and `00bcade9a1` had merged `c7a197c4b1`, each the `main` tip at the merge. The checks had not run on that joined tree:
 
 - #4992: the receipt names head `e82b54a87b`, but its `ci.json` holds runs on `f3a8cd8d8d` against `0028090ae3`, carried forward. `arch-score` and `policy-docs` are not in it.
-- #4997: the receipt names the right head and the right `main`. It holds no log and no exit code, and names none of `features.py`, `entities.py` or `doc_claims.py`.
+- #4997: the receipt names the right head and the right `main`. It holds no log, and its one exit code is `PRE-PR rc=0`; it names none of `features.py`, `entities.py` or `doc_claims.py`.
 
 ## 3. Process state: (c)
 
@@ -67,7 +67,7 @@ It is not (a), since the checks existed and ran on `main`. It is not (b), since 
 
 Yes. The code causes are three unrelated edits. The process cause is one: a merge before a judged run, on a receipt that did not say what it covered.
 
-**Reach.** Between the two tags, 21 pull requests merged and 5 were red-`main` hotfixes. #4994 names #4966 as the merge that brought its red. #4966 also merged before its `fast` shards finished. #4995 names no merge, and this analysis did not trace it. By branch name, December has 7 red-`main` hotfixes in 536 merges, counting #5003; hotfixes named otherwise are not in that count.
+**Reach.** Between the two tags, 21 pull requests merged and 5 were red-`main` hotfixes. #4994 names #4966 as the merge that brought its red. #4966 also merged before its `fast` shards finished. #4995 names no merge, and this analysis did not trace it. By branch name, December up to #5003 has 8 red-`main` hotfixes in 527 merges, that one counted; hotfixes named otherwise are not in that count.
 
 **A second effect.** Of the 12 `main` push runs from 00:39 to 05:07, 11 ended `cancelled` when the next merge superseded them. A red merge was therefore often not named before the next one landed.
 

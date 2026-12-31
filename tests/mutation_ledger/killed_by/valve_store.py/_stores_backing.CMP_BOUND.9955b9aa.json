@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_stores_backing CMP_BOUND 9955b9aa",
+  "killed_by": "tests/validate.py",
+  "old": "    backed = np.divide(delivered, drawn, out=np.ones(np.shape(drawn)), where=delivered < drawn)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`backed = np.divide(delivered, drawn, out=np.ones(np.shape(drawn)), where=delivered <= drawn)`) took tests/validate.py from rc=0 failed=0 to rc=1 failed=4."
+}

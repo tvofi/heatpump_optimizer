@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:hold_to_the_hour GUARD_OFF 87f1b94e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if trial[hour] >= least_kw and may_charge(trial, temps, int(hour)) and np.all(left <= least_short + SHORTFALL_K) and float(np.sum(left)) < float(np.sum(short)) - 1e-3:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=7."
+}

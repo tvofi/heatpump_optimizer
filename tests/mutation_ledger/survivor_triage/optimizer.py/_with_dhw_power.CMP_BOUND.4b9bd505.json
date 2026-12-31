@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_with_dhw_power CMP_BOUND 4b9bd505",
+  "old": "            charge_below_kw(p, dhw_heat_kw(p, model.marginal_cop(float(out), \"dhw\", tank_c, h), tank_c, float(kw), lev)) if kw > 0 else np.zeros_like(lev)",
+  "reason": "Equivalent (CMP_BOUND). At kw equal to 0.0, dhw_heat_kw returns 0.0 and charge_below_kw returns 0.0 (matching np.zeros_like(lev)), so kw > 0 and kw >= 0 produce the identical array.",
+  "verdict": "equivalent"
+}

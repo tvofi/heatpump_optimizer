@@ -19,7 +19,7 @@ from types import SimpleNamespace
 sys.path.insert(0, "tests")
 sys.path.insert(0, "custom_components")
 
-from harness import EndedTask, FakeEntry, FakeHass, FakeState, Results  # noqa: E402
+from harness import SEPARATE_TANK, EndedTask, FakeEntry, FakeHass, FakeState, Results  # noqa: E402
 from heatpump_optimizer import boost as boost_mod  # noqa: E402
 from heatpump_optimizer import duty_ledger  # noqa: E402
 from heatpump_optimizer import entity as entity_mod  # noqa: E402
@@ -1042,7 +1042,7 @@ def _combi_snap(force, **booking):
     """``_dhw_snap`` on an active combi store holding 2 L of potable water, under the limit."""
     snap = _dhw_snap(**booking)
     return replace(snap, params=replace(
-        snap.params, dhw_enabled=True, dhw_combi_tank_enabled=True, combi_potable_volume_l=2.0,
+        snap.params, dhw_enabled=True, one_store=True, combi_potable_volume_l=2.0,
         dhw_combi_legionella_force=force, mixing_valve_mode="manual", buffer_tank_volume=300.0,
     ))
 
@@ -1620,7 +1620,7 @@ def hysteresis_checks() -> None:
     from heatpump_optimizer.dhw_planner import DhwPlanner
     floor_kw = 1.0
     handed = np.array([floor_kw, floor_kw - 1e-9, floor_kw - 2e-9, 0.4, 0.0])
-    clamp_ctx = SimpleNamespace(outdoor_temps=None, dt=0.25, humidity=None, tank_exo_kw=None,
+    clamp_ctx = SimpleNamespace(outdoor_temps=None, dt=0.25, humidity=None,
                                 min_run_power=floor_kw)
     clamp_self = SimpleNamespace(_clamp_dhw_to_capacity=lambda *args: handed.copy())
     check("a step the capacity clamp leaves below a runnable block is zeroed; one on the block, to the 1e-9 the rule allows, is kept",
@@ -1822,7 +1822,7 @@ def hysteresis_checks() -> None:
         at = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
         return arb._flow_target(SimpleNamespace(
             mode="auto", config=full, hass=FakeHass(states), state=state, thermal=SimpleNamespace(params=None),
-            params=SimpleNamespace(min_electrical_power=1.5, max_electrical_power=5.5),
+            params=SimpleNamespace(min_electrical_power=1.5, max_electrical_power=5.5, **SEPARATE_TANK),
             plan=SimpleNamespace(timestamps=[at], power_schedule=[1.5]), action=None,
         ), "space", at)
 

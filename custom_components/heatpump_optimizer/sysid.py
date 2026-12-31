@@ -57,10 +57,7 @@ from .thermal_model import (
     planned_draw_runs,
     power_for_heat_kw,
 )
-from .emitters import (
-    BENT_MIN_K, BENT_REPEATS, House, bent, house_emitters, kept_slabs, opened_house, slabs, through_slabs, zone_conductances, zone_heat,
-)
-from .valve_store import floor_weighted_room
+from .emitters import zone_heat, bent, house_emitters, House, opened_house, slabs, zone_conductances
 from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
 _LOGGER = logging.getLogger(__name__)
@@ -229,101 +226,66 @@ def _zone_heat_loss(plant: ThermalParameters) -> float:
 def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> tuple[ThermalState, float]:
     """The candidate's steady state and hold heat power (kW), sensor at ``observed``.
 
-    The house held its temperature before the experiment, so the hidden
-    stores start where the candidate's own heat balance puts them. One zone:
-    a slab sits the hold's offset above the room. Two zones (#1524): the
-    sensor is the upper zone, the hold's heat Q splits by
-    ``radiator_power_fraction`` between it and the hidden lower zone, each
-    through its floor's slab where it has one, and the two zones' balance is linear in (Q, T_lower). Behind a
-    throttling valve (R8-P5c) the tank is a hidden store too: wide open, each
-    circuit draws its emitter UA times (tank - its zone), so the balance of the
-    two zones, the slab and the tank is linear in (Q, T_lower, T_slab, T_tank).
-    Zone groups solve the same balance over every group (:func:`_held_groups`).
+    The house held its temperature before the experiment, so the hidden stores
+    start where the candidate's own heat balance puts them (:func:`_held_groups`).
     """
-    p = model.params
-    if p.nzone_active:
-        return _held_groups(model, observed, outdoor)
-    gains = p.internal_gains
-    house = house_emitters(p)
-    if not p.two_zone_enabled:
-        ua = p.heat_loss_coefficient * p.house_heat_loss_scale
-        q_hold = ua * (observed - outdoor) - gains
-        warm: dict[str, Any] = {
-            slab.field: observed + (q_hold - zone_heat(house, [c.share * q_hold for c in house.circuits])[1][0]) / slab.transfer for slab in slabs(p)}
-        return ThermalState(
-            room_temperature=observed, **warm,
-            outdoor_temperature=outdoor,
-            upper_floor_temperature=observed,
-        ), float(q_hold)
-    above, below = floors = house.floors
-    k_slab = p.slab_heat_transfer_floored
-    area, k_i = p.upper_floor_area_ratio, p.inter_zone_transfer
-    u_up = model.effective_heat_loss_coefficient(p.upper_floor_heat_loss)
-    u_lo = model.effective_heat_loss_coefficient(p.lower_floor_heat_loss_learned)
-    up_rhs = u_up * (observed - outdoor) + k_i * observed - gains * area
-    lo_rhs = -u_lo * outdoor - k_i * observed - gains * (1.0 - area)
-    if not is_throttling(p.mixing_valve_mode):
-        rad = zone_heat(house, [c.share for c in house.circuits])[0][0]
-        (q_hold, lower), *_ = np.linalg.lstsq(
-            np.array([[rad, k_i], [1.0 - rad, -(u_lo + k_i)]]),
-            np.array([up_rhs, lo_rhs]), rcond=None,
-        )
-        every, beside = zone_heat(house, [c.share * q_hold for c in house.circuits])
-        upper_kw, slab = every[0] - beside[0], lower + (every[1] - beside[1]) / k_slab
-        tank = ThermalState.buffer_tank_temperature
-    else:
-        ua, k_b = house.ua, p.buffer_tank_heat_loss_coefficient
-        uas = [c.share * ua for c in house.circuits]
-        for _ in range(BENT_REPEATS if house.bend else 1):  # a bent circuit's at the last answer
-            (_, a_f), (_, a_l) = zone_heat(house, uas)  # the lower floor's circuits: all, and those into its air beside a slab
-            a_r, a_f = through_slabs(house, uas)[0], a_f - a_l
-            (q_hold, lower, slab, tank), *_ = np.linalg.lstsq(
-                np.array([
-                    [0.0, k_i, 0.0, a_r],
-                    *([[0.0, -(u_lo + k_i + k_slab + a_l), k_slab, a_l], [0.0, k_slab, -(a_f + k_slab), a_f]] if below is not None else
-                      [[0.0, -(u_lo + k_i), -a_f, a_f], [0.0, 1.0, -1.0, 0.0]]),  # the lower circuits heat the air itself
-                    [1.0, a_l, a_f, -(a_r + a_l + a_f + k_b)],
-                ]),
-                np.array([up_rhs + a_r * observed, lo_rhs, 0.0, -a_r * observed - p.buffer_room_temp * k_b]),
-                rcond=None,
-            )
-            uas = [bent(c.share * ua, max(tank - (lower if c.zone else observed), BENT_MIN_K), c.bend) for c in house.circuits]
-        upper_kw = (a_r - zone_heat(house, uas)[1][0]) * (tank - observed)
-    slab_c, upper_slab = kept_slabs(
-        floors, (observed if above is None else float(observed + upper_kw / above.transfer), float(slab)), float(slab))
-    return ThermalState(
-        room_temperature=floor_weighted_room(observed, lower, area),
-        slab_temperature=slab_c,
-        upper_slab_temperature=upper_slab,
-        outdoor_temperature=outdoor,
-        upper_floor_temperature=observed,
-        lower_floor_temperature=float(lower),
-        buffer_tank_temperature=float(tank),
-    ), float(q_hold)
+    return _held_groups(model, observed, outdoor)
+
+
+def _held_linear_terms(
+    p: ThermalParameters, zones: Any, h: Any, base_bal: np.ndarray, valved: bool,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Steady-state balance matrix, total heat shares, and slab heat shares for linear emitters."""
+    if valved:
+        ua = np.array(zone_conductances(p))
+        gives = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)
+        return base_bal + np.diag(gives), gives, gives
+    if h is not None and not h.alone:
+        every, beside = zone_heat(h, [c.share for c in h.circuits])
+        return base_bal, np.array(every, dtype=np.float64), np.array([e - b for e, b in zip(every, beside)], dtype=np.float64)
+    return base_bal, zones.emitter_share, zones.emitter_share
 
 
 def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[ThermalState, float]:
-    """:func:`_held_equilibrium` of zone groups, the first one's thermometer at ``observed``.
+    """:func:`_held_equilibrium` over ``params.zones``, the first zone's thermometer at ``observed``.
 
-    A slab passes on what its emitter gives it, so each group's air takes
-    ``share * Q``, or behind a wide-open valve ``draw * (tank - air)``. The groups'
+    A slab passes on what its emitter gives it, so each zone's air takes
+    ``share * Q``, or behind a wide-open valve ``draw * (tank - air)``. The zones'
     air is then linear in one figure, ``Q`` or the tank, which ``observed`` fixes.
     """
-    p, zones = model.params, zone_arrays(model.params.zone_groups)
+    p, zones = model.params, zone_arrays(model.params.zones)
     loss = zone_loss(model, [0.0], [0.0])[0]
     free = loss * outdoor + p.internal_gains * zones.area_share
-    balance = np.diag(loss + zones.conductance.sum(axis=1)) - zones.conductance
+    base_bal = np.diag(loss + zones.conductance.sum(axis=1)) - zones.conductance
     valved = is_throttling(p.mixing_valve_mode)
-    gives = zones.emitter_share
-    if valved:
-        ua = np.array(zone_conductances(p))
-        gives = ua / (1.0 + np.divide(ua, zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab))
-        balance = balance + np.diag(gives)
-    rest, per_unit = np.linalg.solve(balance, np.stack([free, gives], axis=1)).T
-    driver = (observed - rest[0]) / per_unit[0]
-    air = rest + per_unit * driver
-    heat = gives * (driver - air) if valved else gives * driver
-    slab = air + np.divide(heat, zones.k_slab, out=np.zeros_like(air), where=zones.is_slab)
+    h = None if p.nzone_active else house_emitters(p)
+    def _solve_held(bal: np.ndarray, gv: np.ndarray) -> tuple[float, np.ndarray]:
+        rest, per_unit = np.linalg.solve(bal, np.stack([free, gv], axis=1)).T
+        drv = float((observed - rest[0]) / per_unit[0])
+        return drv, rest + per_unit * drv
+
+    if valved and h is not None and (bool(h.bend) or not h.alone):
+        k_n = len(zones.c_air)
+        air, slab, driver = np.full(k_n, observed), np.full(k_n, observed), observed + 15.0
+        for _ in range(30):
+            ua_air, ua_slab = np.zeros(k_n), np.zeros(k_n)
+            for c in h.circuits:
+                nd = float(air[c.zone] if c.slab is None else slab[c.zone])
+                u_eff = bent(c.ua, max(driver - nd, 0.1), c.bend)
+                if c.slab is None:
+                    ua_air[c.zone] += u_eff
+                else:
+                    ua_slab[c.zone] += u_eff
+            series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
+            gives = ua_air + series
+            driver, air = _solve_held(base_bal + np.diag(gives), gives)
+            slab = np.divide(ua_slab * driver + zones.k_slab * air, ua_slab + zones.k_slab, out=air.copy(), where=zones.is_slab & (ua_slab + zones.k_slab > 0.0))
+        heat = gives * (driver - air)
+    else:
+        balance, gives, slab_share = _held_linear_terms(p, zones, h, base_bal, valved)
+        driver, air = _solve_held(balance, gives)
+        heat = gives * (driver - air) if valved else gives * driver
+        slab = air + np.divide(heat if valved else slab_share * driver, zones.k_slab, out=np.zeros_like(air), where=zones.is_slab & (zones.k_slab > 0.0))
     tank = driver if valved else ThermalState.buffer_tank_temperature
     stood = p.buffer_tank_heat_loss_coefficient * (driver - p.buffer_room_temp) if valved else 0.0
     state = ThermalState(outdoor_temperature=outdoor, buffer_tank_temperature=float(tank))
@@ -861,7 +823,7 @@ def _simulate_slab_path(
 #: tau in [0.1, 200] -- so this band only stops the *divergence* the audit
 #: measured (R6 D7-03 #1396/#1397): a candidate whose log-UA walks outward
 #: makes ``np.exp`` overflow to +inf (an OverflowError inside
-#: ``ThermalModel._substeps_and_loss``' ``int(np.ceil(...))``) or, staying
+#: ``zone_physics.nzone_substeps``' ``math.ceil(...)``) or, staying
 #: finite at ~1e19 kW/K, drives the rollout's substep count to ~2.6e17 and
 #: hangs the event loop. ``exp`` over this band is finite and keeps the worst
 #: substep count bounded (each band spans 6 decades total: 1e-4..1e2 and

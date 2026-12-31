@@ -41,7 +41,7 @@ blueprint:
       name: Input gone stale
       description: >-
         When a tracked input (required or optional) has not updated for longer
-        than its limit.
+        than its limit; inputs that report only on change are exempt.
       default: true
       selector:
         boolean: {}

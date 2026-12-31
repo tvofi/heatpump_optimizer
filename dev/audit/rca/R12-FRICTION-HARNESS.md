@@ -10,12 +10,11 @@ friction ledger on #4978 across `dca835c1354b63bba7d9bed71309c0c2dea0c132..origi
 
 ## 2. Cause
 
-Three distinct PRs hit reviewer `harness` blocks in the Round 12 batch wave:
+One cause of the recorded blocks, and one gap found beside them:
 1. A fixer harness did not reproduce the finder harness perturbation or omitted
-   the null-control arm required by `fixer.md` step 6.
-2. Live-header or BLAS/thread pin drift in `dev/audit/harnesses/` escaped local
-   checks because `tests/harness_headers.py` previously globbed only
-   `dev/audit/rounds/round*/D*/*.py` (#4632, fixed in #4963).
+   the null-control arm required by `fixer.md` step 3.
+2. A latent gap, not a recorded block: the live-header check read only `rounds/`
+   (#4632, repaired in #4963).
 
 ## 3. Process state
 
@@ -46,4 +45,4 @@ enforcement in #4963).
 The structural half is fixed in #4963 (`tests/harness_headers.py` `_live_candidates`
 covering `dev/audit/harnesses/*.py` + `p11_write_record.py --controls`). No
 further refusal is added; semantic harness quality remains the reviewer seat
-gate per `fix-review.md`, closing #4978.
+gate per `fix-review.md`, proposed: close #4978 (open).

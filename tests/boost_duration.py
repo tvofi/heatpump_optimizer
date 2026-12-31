@@ -542,10 +542,47 @@ def _block_persistence() -> None:
           lambda: stepped.blocked[SPACE] == NOW + 3 * H)
 
 
+def _disinfection_store_max() -> None:
+    """R3 F3: combi store max vs pump max outlet disinfection notices and limits."""
+    from types import SimpleNamespace
+    from heatpump_optimizer import legionella as leg_mod, legionella_notices as ln_mod, running_cycle as rc_mod
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    base_cfg = {"combi_store": "layered", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0,
+                "dhw_enabled": True, "dhw_legionella_enabled": True, "dhw_legionella_temp": 60.0}
+    p55 = ThermalParameters.from_config({**base_cfg, "buffer_max_temperature": 55.0, "heat_pump_max_outlet_temp": 52.0})
+    sw_on = SimpleNamespace(controlling=True, memo=True)
+    sw_off = SimpleNamespace(controlling=True, memo=False)
+    sw_obs = SimpleNamespace(controlling=False, memo=True)
+    check("R3 F3: _cycle_limits_c ignores outlet only when switch controls and is ON",
+          lambda: leg_mod._cycle_limits_c(p55, sw_on) == (None, 55.0)
+          and leg_mod._cycle_limits_c(p55, sw_off) == (52.0, 55.0)
+          and leg_mod._cycle_limits_c(p55, sw_obs) == (52.0, 55.0))
+
+    def j(out, st, cause="unshown"):
+        return rc_mod.judge(peak=53.0, target=60.0, why=None, cause=cause, unhonoured=False, probe=True,
+                            pending=False, attempt_peak=None, margin_k=2.0, limits_c=(out, st))
+
+    check("R3 F3: judge picks store_max or max_outlet by lower limit, respects strict threshold and programme_off",
+          lambda: j(None, 55.0).notice == "store_max" and j(50.0, 55.0).notice == "max_outlet"
+          and j(55.0, 50.0).notice == "store_max" and j(None, 58.0).notice == "unshown"
+          and j(58.0, None).notice == "unshown" and j(None, 55.0, "programme_off").notice == "programme_off")
+
+    h1, h2 = FakeHass(), FakeHass()
+    ln_mod.mark_unreachable(h1, "e1", True, 53.0, 60.0, "store_max", None, store_max_c=55.0)
+    ln_mod.mark_unreachable(h2, "e2", True, 53.0, 60.0, "store_max", None, store_max_c=None)
+    i1 = [i[2] for i in getattr(h1, "issues", []) if i[1] == "dhw_legionella_unreachable"][-1]
+    i2 = [i[2] for i in getattr(h2, "issues", []) if i[1] == "dhw_legionella_unreachable"][-1]
+    check("R3 F3: mark_unreachable sets store_max placeholder only when cause is store_max and value is present",
+          lambda: i1["translation_key"] == "dhw_legionella_unreachable_store_max"
+          and i1["translation_placeholders"].get("store_max") == "55"
+          and "store_max" not in i2["translation_placeholders"])
+
+
 def main() -> int:
     for section in (_length_and_extension, _clock_step, _interval_boosted, _persistence,
                     _attributes, _set_boost_service, _one_helper, _tail,
-                    _block_panel_service, _block_persistence):
+                    _block_panel_service, _block_persistence, _disinfection_store_max):
         try:
             section()
         except Exception as exc:  # noqa: BLE001 - a section that raises is red, the rest still run

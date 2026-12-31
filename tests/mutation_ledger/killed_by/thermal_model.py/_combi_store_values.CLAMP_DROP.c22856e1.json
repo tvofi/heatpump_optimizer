@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_combi_store_values CLAMP_DROP c22856e1",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    eps = const.DEFAULT_COMBI_DHW_EFFECTIVENESS if raw_eps is None else min(1.0, max(const.COMBI_DHW_EFFECTIVENESS_FLOOR, raw_eps))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`eps = const.DEFAULT_COMBI_DHW_EFFECTIVENESS if raw_eps is None else (1.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

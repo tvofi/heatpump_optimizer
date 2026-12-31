@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_with_dhw CMP_BOUND 19e6f8d4",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        coupled_below, limits = (True if self.params.dhw_charge_below > 0.0 else None), direct_limits(self.params, dt_hours)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`coupled_below, limits = (True if self.params.dhw_charge_below >= 0.0 else None), direct_limits(self.params, dt_hours)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

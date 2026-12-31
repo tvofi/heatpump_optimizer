@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:single_valve_rates GUARD_OFF feec035c",
-  "old": "        if all((len(house.circuits) == 1, not house.circuits[0].bend)):",
-  "reason": "Fast path for single unbent circuit in single_valve_rates; disabling the guard executes the general else branch with identical IEEE arithmetic.",
-  "verdict": "equivalent"
-}

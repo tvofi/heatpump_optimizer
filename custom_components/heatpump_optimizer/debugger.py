@@ -64,6 +64,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from . import const, issued_forecasts, pump_arbiter, replay_doc, setup_history
+from . import solve_gate
 from .accuracy import AccuracyTracker
 from .const import (
     CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
@@ -166,6 +167,7 @@ def cycle_row(
     """The pre-study's slim row for one published payload; absent fields are omitted."""
     action = data.get("current_action") or {}
     samples = coordinator.accuracy.samples
+    gate = solve_gate.peek(coordinator)
     row = {
         "t": now.isoformat(),
         "mode": data.get("mode"),
@@ -174,6 +176,9 @@ def cycle_row(
         "heat_pump_on": action.get("heat_pump_on"),
         "solve_wall_ms": solve_wall_ms,
         "payload_solve_time_ms": data.get("solve_time_ms"),
+        "work_budget": gate.work_budget if gate is not None else None,
+        "work_spent": (gate.work_spent or None) if gate is not None else None,
+        "work_dropped": (dict(gate.work_dropped) or None) if gate is not None else None,
         "solve_failures": coordinator.solve_failures,
         "prices_rows": coordinator.price_rows,
         "weather_stale_h": data.get("weather_forecast_stale_hours"),
