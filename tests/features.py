@@ -5882,6 +5882,61 @@ R.check(
     _pw("weekdays 06:00-07:00, 18:00-19:00")[5] == [(18.0, 19.0)],
     "same reading the flat grammar gives a bare range",
 )
+# The same promise whatever the order: a range with no selector holds on all
+# seven days, typed before a selector, after it, or between two. Before the
+# first selector it used to be dropped from every day, the named ones too.
+_WK_DAILY, _WK_END = (6.0, 8.0), (9.0, 10.0)
+for _where, _spec in (
+    ("before a selector", "06:00-08:00, weekend 09:00-10:00"),
+    ("after a selector", "weekend 09:00-10:00, 06:00-08:00"),
+    ("spelled daily, before a selector", "daily 06:00-08:00, weekend 09:00-10:00"),
+):
+    R.check(
+        f"a dayless segment {_where}, holds on all seven days",
+        _pw(_spec) == [[_WK_DAILY]] * 5 + [[_WK_DAILY, _WK_END]] * 2,
+        f"{_spec!r} -> {_pw(_spec)}",
+    )
+_wk_mid = _pw("Mo 05:00-05:30, 06:00-08:00, weekend 09:00-10:00")
+R.check(
+    "a dayless segment between two selectors holds on all seven days",
+    _wk_mid == [[(5.0, 5.5), _WK_DAILY]] + [[_WK_DAILY]] * 4 + [[_WK_DAILY, _WK_END]] * 2,
+    f"{_wk_mid}",
+)
+_wk_night = _pw("22:00-02:00, weekend 09:00-10:00")
+R.check(
+    "a dayless window across midnight before a selector splits and holds daily",
+    _wk_night is not None
+    and _wk_night[0] == [(0.0, 2.0), (22.0, 24.0)]
+    and _wk_night[5] == [(0.0, 2.0), (9.0, 10.0), (22.0, 24.0)],
+    f"{_wk_night}",
+)
+_wk_over = _pw("06:00-09:30, weekend 09:00-10:00")
+R.check(
+    "a dayless window overlapping a selected one merges on that day only",
+    _wk_over is not None and _wk_over[0] == [(6.0, 9.5)] and _wk_over[5] == [(6.0, 10.0)],
+    f"{_wk_over}",
+)
+R.check(
+    "dayless or daily segments alone still carry no weekly structure",
+    _pw("06:00-08:00, daily 17:00-18:00") is None,
+    f"{_pw('06:00-08:00, daily 17:00-18:00')}",
+)
+# What the card's schedule editor serialises for two daily rows and a weekend
+# row added under them (formatWindows: row order, no selector for "daily").
+_wk_card = "06:00-08:30, 17:00-22:00, weekend 08:00-09:30"
+R.check(
+    "the card's rows with a weekend row added last keep the daily rows, "
+    "and the rendered form of that reads back the same",
+    _pw(_wk_card) == [[(6.0, 8.5), (17.0, 22.0)]] * 5 + [[(6.0, 9.5), (17.0, 22.0)]] * 2
+    and _pw(_fw(_pw(_wk_card))) == _pw(_wk_card),
+    f"{_pw(_wk_card)}",
+)
+for _bad in ("06:00-08:00, Mo 25:00-26:00", "banana, weekend 09:00-10:00", "06:00-08:00, weekend"):
+    R.check(
+        f"a malformed segment beside a dayless one is still refused ({_bad!r})",
+        isinstance(_try_exc(lambda: _pw(_bad)), Exception),
+        "",
+    )
 R.check(
     "a wrapping weekly window splits at midnight like the flat one",
     _pw("weekend 22:00-06:00")[5] == [(0.0, 6.0), (22.0, 24.0)],
@@ -6416,6 +6471,13 @@ R.check(
     "a Saturday plan requires it in the weekend window instead",
     _sat_req and min(_sat_req) >= 10.0 and max(_sat_req) < 12.0,
     f"requirement hours {_sat_req}",
+)
+_mixed_mon = _weekly_requirement_hours(
+    "06:00-08:00, weekend 10:00-12:00", _WDT(2026, 1, 5))
+R.check(
+    "a Monday plan requires hot water in a dayless window typed before the weekend one",
+    _mixed_mon == [6.0 + i * 0.25 for i in range(8)],
+    f"requirement hours {_mixed_mon}",
 )
 R.check(
     "the two requirement sets do not overlap at all",
