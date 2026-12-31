@@ -4,6 +4,8 @@ Metric: per switch, whether the delivered result (plan arrays, payload, writes) 
 surface (repair issue, problem_inputs, warning log, payload text) differs from the feature-off install.
 Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/switches.py [name ...]
 Instrumented: heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_update_data.
+Scope: the switches whose option text says the sensor is required and whose form accepts the empty slot; the frequency and disinfection
+switches are refused at save, the second heat source shows no_cost, the peak guard logs, and the rest work without their sensor.
 Key: the delivered payload and plan. Perturbation: mapping the sensor (arm on+sensor) must change the payload.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86_64, Python 3.14.7."""
 import concurrent.futures as cf, json, multiprocessing as mp, os, sys
@@ -13,19 +15,7 @@ N = ["CONF_INDOOR_TEMP_ENTITY","CONF_OUTDOOR_TEMP_ENTITY"]
 S = {
  "grid_fee_entity": ({"grid_fee_mode":"entity"}, {"grid_fee_mode":"none"}, ["CONF_GRID_FEE_ENTITY"]),
  "valve_smart_write": ({"mixing_valve_mode":"smart_write"}, {"mixing_valve_mode":"none"}, ["CONF_MIXING_VALVE_WRITE_ENTITY"]),
- "valve_smart_read": ({"mixing_valve_mode":"smart_read"}, {"mixing_valve_mode":"none"}, ["CONF_MIXING_VALVE_TARGET_ENTITY"]),
- "duty_control": ({"pump_duty_mode":"control"}, {"pump_duty_mode":"off"}, ["CONF_SPACE_SETPOINT_ENTITY","CONF_HEAT_PUMP_SWITCH_ENTITY"]),
- "external_heat": ({"external_heat_detection_enabled":True}, {}, ["CONF_EXTERNAL_HEAT_ENTITY"]),
- "hybrid": ({"hybrid_source_enabled":True}, {}, ["CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY","CONF_HYBRID_SOURCE_COST_ENTITY"]),
- "pv": ({"pv_enabled":True,"pv_peak_kw":0.0}, {}, ["CONF_PV_PRODUCTION_ENTITY","CONF_PV_FORECAST_ENTITIES"]),
- "away": ({"away_enabled":True}, {}, ["CONF_AWAY_PRESENCE_ENTITY"]),
- "wood_furnace": ({"wood_furnace_enabled":True}, {}, ["CONF_WOOD_TANK_TOP_ENTITY","CONF_WOOD_TANK_BOTTOM_ENTITY"]),
- "freq_control": ({"freq_control_mode":"control"}, {"freq_control_mode":"observe"}, ["CONF_COMPRESSOR_FREQ_ENTITY"]),
- "disinfection": ({"dhw_disinfection_mode":"control"}, {}, ["CONF_DHW_DISINFECTION_SWITCH_ENTITY"]),
- "peak_guard": ({"peak_guard_enabled":True}, {}, ["CONF_HOUSE_POWER_ENTITY"]),
- "fuse_guard": ({"fuse_guard_enabled":True}, {}, ["CONF_HOUSE_POWER_ENTITY"]),
  "mold_guard": ({"mold_guard_enabled":True}, {}, ["CONF_INDOOR_HUMIDITY_ENTITY"]),
- "immersion_feedback": ({"immersion_feedback_enabled":True}, {}, ["CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY"]),
 }
 DROP = {"solve_time_ms"}
 def flat(v, pre=""):
