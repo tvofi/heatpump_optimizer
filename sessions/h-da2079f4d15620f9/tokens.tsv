@@ -1,0 +1,8 @@
+t	seat_class	tokens	input_tokens	output_tokens	cache_creation_input_tokens	cache_read_input_tokens	session	agent	group	role	dimension	model	seat	telemetry
+2026-12-31T21:20:18.777Z	cloud	11793377	101	78413	287712	11427151	h-da2079f4d15620f9	-	-	-	-	claude-opus-5-6	-	recorded
+2026-12-31T20:16:47.698Z	cloud	729202	32	19742	62896	646532	h-da2079f4d15620f9	a220a557643a1b1e2	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T20:26:32.006Z	cloud	3103527	98	33966	92253	2977210	h-da2079f4d15620f9	a2573a1e2914cce6a	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T21:00:23.730Z	cloud	144496	12	5653	24638	114193	h-da2079f4d15620f9	a34adc37a567b5a98	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T20:16:26.813Z	cloud	337049	22	11734	43979	281314	h-da2079f4d15620f9	ac2048b4e64e5f0c3	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T20:16:40.499Z	cloud	600936	28	12707	55892	532309	h-da2079f4d15620f9	aebc7a923c0251c94	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T20:44:35.548Z	cloud	228040	14	8944	36187	182895	h-da2079f4d15620f9	aebcb403de3c7e107	-	-	-	claude-haiku-5-5	-	recorded
