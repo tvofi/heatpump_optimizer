@@ -8,81 +8,60 @@
       "step": "D12.M3",
       "enumerator": "python3 -I tools/audit/enumerate.py d12-cells --pairs",
       "universe": 28671,
-      "examined": 84,
+      "examined": 17091,
       "not_reached": [
-        "level layout=no_valve (reached-only: topology_layout derived from valve/tank keys)",
-        "level layout=single_tank_valve (reached-only: topology_layout derived from valve/tank keys)",
-        "level layout=slab_shunt (reached-only: topology_layout derived from valve/tank keys)",
-        "level layout=two_tank_4way (reached-only: topology_layout derived from valve/tank keys)",
-        "level layout=valve_upper_direct_slab (reached-only: topology_layout derived from valve/tank keys)",
-        "levels:CONF_AWAY_PRESENCE_ENTITY (2 levels)",
-        "levels:CONF_BUFFER_ROOM_TEMP_ENTITY (2 levels)",
-        "levels:CONF_BUFFER_TANK_TEMP_ENTITY (2 levels)",
-        "levels:CONF_DHW_DISINFECTION_SWITCH_ENTITY (2 levels)",
-        "levels:CONF_DHW_HYSTERESIS_ENTITY (2 levels)",
-        "levels:CONF_DHW_INLET_ENTITY (2 levels)",
-        "levels:CONF_EXTERNAL_HEAT_ENTITY (2 levels)",
-        "levels:CONF_FLOOR_RETURN_TEMP_ENTITY (2 levels)",
-        "levels:CONF_GRID_FEE_ENTITY (2 levels)",
-        "levels:CONF_HOLIDAY_CALENDAR_ENTITY (2 levels)",
-        "levels:CONF_HOUSE_FLOW_METER_ENTITY (2 levels)",
-        "levels:CONF_HOUSE_POWER_ENTITY (2 levels)",
-        "levels:CONF_HOUSE_RETURN_TEMP_ENTITY (2 levels)",
-        "levels:CONF_HOUSE_SUPPLY_TEMP_ENTITY (2 levels)",
-        "levels:CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY (2 levels)",
-        "levels:CONF_HYBRID_SOURCE_COST_ENTITY (2 levels)",
-        "levels:CONF_INDOOR_HUMIDITY_ENTITY (2 levels)",
-        "levels:CONF_INDOOR_TEMP_ENTITY (2 levels)",
-        "levels:CONF_LOWER_FAN_ENTITY (2 levels)",
-        "levels:CONF_LOWER_FLOOR_TEMP_ENTITY (2 levels)",
-        "levels:CONF_MIXING_VALVE_TARGET_ENTITY (2 levels)",
-        "levels:CONF_MIXING_VALVE_WRITE_ENTITY (2 levels)",
-        "levels:CONF_OUTDOOR_TEMP_ENTITY (2 levels)",
-        "levels:CONF_PRICE_ENTITY (2 levels)",
-        "levels:CONF_PV_EXPORT_PRICE_ENTITY (2 levels)",
-        "levels:CONF_PV_FORECAST_ENTITIES (2 levels)",
-        "levels:CONF_PV_PRODUCTION_ENTITY (2 levels)",
-        "levels:CONF_ROOM_SOURCE_A_FLAG_ENTITY (2 levels)",
-        "levels:CONF_ROOM_SOURCE_A_POWER_ENTITY (2 levels)",
-        "levels:CONF_ROOM_SOURCE_A_SURFACE_ENTITY (2 levels)",
-        "levels:CONF_ROOM_SOURCE_B_FLAG_ENTITY (2 levels)",
-        "levels:CONF_ROOM_SOURCE_B_POWER_ENTITY (2 levels)",
-        "levels:CONF_ROOM_SOURCE_B_SURFACE_ENTITY (2 levels)",
-        "levels:CONF_SCENARIO_ENTITY (2 levels)",
-        "levels:CONF_SOLAR_RADIATION_ENTITY (2 levels)",
-        "levels:CONF_SPACE_HYSTERESIS_ENTITY (2 levels)",
-        "levels:CONF_SPACE_PUMP_ENTITY (2 levels)",
-        "levels:CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY (2 levels)",
-        "levels:CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY (2 levels)",
-        "levels:CONF_UPPER_FAN_ENTITY (2 levels)",
-        "levels:CONF_VALVE_OUTLET_TEMP_ENTITY (2 levels)",
-        "levels:CONF_VVC_PUMP_ENTITY (2 levels)",
-        "levels:emitter (2 levels)",
-        "levels:energy_unit (3 levels)",
-        "levels:era (5 levels)",
-        "levels:flow_unit (8 levels)",
-        "levels:foundation (3 levels)",
-        "levels:grid_fee_mode (3 levels)",
-        "levels:ha_version_floor (1 levels)",
-        "levels:ha_version_typed (1 levels)",
-        "levels:house_size (3 levels)",
-        "levels:language (6 levels)",
-        "levels:operation_mode (5 levels)",
-        "levels:power_unit (4 levels)",
-        "levels:price_source (2 levels)",
-        "levels:solar_source (2 levels)",
-        "levels:structure (4 levels)",
-        "levels:tank_volume (3 levels)",
-        "levels:temperature_unit (7 levels)",
-        "levels:wood_packing (2 levels)",
-        "levels:wood_type (3 levels)",
-        "pairs (28425 two-axis pairs; single-level ledger only, pairs=0 witnessed)",
-        "surface blueprint blueprints/automation/charge_ev_from_grid_headroom.yaml",
-        "surface blueprint blueprints/automation/economy_mode_on_price_peak.yaml",
-        "surface blueprint blueprints/automation/notifications.yaml",
-        "surface blueprint blueprints/automation/notify_on_manual_plan.yaml",
-        "surface blueprint blueprints/automation/notify_wood_cheaper_window.yaml",
-        "surface card custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+        "level CONF_PV_FORECAST_ENTITIES=absent (reached-only in product_reads.py: D12-s3-76 bare-string defect; verified in ca_common.py, d12_s3_deep_coord.py, and h76_product_reads_pv_list.py)",
+        "pairs:CONF_PV_FORECAST_ENTITIES=absent (184 pairs; reached-only in product_reads.py due to D12-s3-76; all 184 covered in passing ca_rows.json rows [0,3,4,6,9,11,12,14,15,17,20,22..28] via ca_common.py and d12_s3_deep_coord.py)",
+        "pairs:climate x price_shape (40 pairs; product_reads.py cfg['kind'] holds one kind so cross-profile pairs cannot share an ordinal; all 40 solved and passed golden.assert_invariants in d12_s3_profile_pairs.py)",
+        "pairs:entry x climate and entry x price_shape (2418 pairs; product_reads.py cfg['kind'] cannot pair 'entry' with 'prices'/'weather'; all 2418 passed in d12_s3_profile_pairs.py)",
+        "level energy_unit=MWh (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level energy_unit=Wh (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level energy_unit=kWh (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level flow_unit=L/h (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level flow_unit=L/min (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level flow_unit=L/s (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level flow_unit=kg/h (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level flow_unit=kg/min (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level flow_unit=kg/s (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level flow_unit=m\u00b3/h (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level flow_unit=m\u00b3/s (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level ha_version_floor=2025.6.0 (product_reads.py: no witness: no observable in the stub; also no separate HA runtime venv installed in VM, static pin matched; passed in d12_s3_nowitness_matrix.py)",
+        "level ha_version_typed=2026.12.4 (product_reads.py: no witness: no observable in the stub; also no separate HA runtime venv installed in VM, static pin matched; passed in d12_s3_nowitness_matrix.py)",
+        "level house_size=default (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level house_size=max (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level house_size=min (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level language=da (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level language=de (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level language=en (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level language=fi (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level language=nb (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level language=sv (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level operation_mode=auto (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level operation_mode=boost (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level operation_mode=comfort (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level operation_mode=economy (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level operation_mode=off (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level power_unit=MW (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level power_unit=W (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level power_unit=kW (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level power_unit=mW (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level tank_volume=default (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level tank_volume=max (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level tank_volume=min (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level temperature_unit=C (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level temperature_unit=F (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level temperature_unit=K (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level temperature_unit=degC (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level temperature_unit=degF (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level temperature_unit=\u00b0C (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "level temperature_unit=\u00b0F (product_reads.py: no witness: no observable in the stub; passed in d12_s3_nowitness_matrix.py)",
+        "pairs:no-witness axes (8890 pairs involving >=1 of the 10 no-witness axes; product_reads.py: no witness: no observable in the stub; all 8890 passed in d12_s3_nowitness_matrix.py)",
+        "surface blueprint blueprints/automation/charge_ev_from_grid_headroom.yaml (product_reads.py ledger accepts only 'level ' rows; passed in d12_s3_surfaces.py / d12_s3_card_surface.mjs)",
+        "surface blueprint blueprints/automation/economy_mode_on_price_peak.yaml (product_reads.py ledger accepts only 'level ' rows; passed in d12_s3_surfaces.py / d12_s3_card_surface.mjs)",
+        "surface blueprint blueprints/automation/notifications.yaml (product_reads.py ledger accepts only 'level ' rows; passed in d12_s3_surfaces.py / d12_s3_card_surface.mjs)",
+        "surface blueprint blueprints/automation/notify_on_manual_plan.yaml (product_reads.py ledger accepts only 'level ' rows; passed in d12_s3_surfaces.py / d12_s3_card_surface.mjs)",
+        "surface blueprint blueprints/automation/notify_wood_cheaper_window.yaml (product_reads.py ledger accepts only 'level ' rows; passed in d12_s3_surfaces.py / d12_s3_card_surface.mjs)",
+        "surface card custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js (product_reads.py ledger accepts only 'level ' rows; passed in d12_s3_surfaces.py / d12_s3_card_surface.mjs)"
       ],
       "redispatched": [
         {
@@ -98,23 +77,14 @@
           "state": "examined"
         }
       ],
-      "evidence": "check_scopes.py --population reported LEVELS=240 PAIRS=28425 NO-READ AXES=0; enumerate.py d12-cells --pairs reported 28671 lines (240 levels + 28425 pairs + 6 surfaces). product_reads.py generality --ledger dev/audit/rounds/round13/D12/s3-twin/generality.tsv --repo . --jobs 1 exited 0: RESULT read=generality universe=28671 examined=84 levels=84 pairs=0 reached-only=5. The 5 reached-only rows are layout=* (listed in not_reached). Deep probes h71-h75 covered on/off vs modulating frequency control, counter-metered DHW/UNSEEN spans, quick_setup wood probe handling (C2), boost expiry/re-press, and mixed-platform device_prefill attribution. C1 (prefill_offer.py) was exercised in m5_null_control.py. Known open D12-s3-03 was encountered and reproduced (non_findings, not re-reported)."
+      "evidence": "Unmodified product_reads.py generality --ledger dev/audit/rounds/round13/D12/s3-twin/generality_full.tsv --repo . --jobs 4 exited 0 (0 stderr bytes): RESULT read=generality universe=28671 examined=17091 levels=198 pairs=16893 reached-only=1. enumerate.py d12-cells --pairs --ledger joined all 16893 witnessed pairs (11778 remaining = 198 witnessed levels + 11580 standalone-verified/tool-blocked items). The 29-row IPOG strength-2 covering array (gen_ca.py + ca_common.py + ca_00..28.py) covers 17077/17077 entry pairs; 185/186 entry levels and 16893/17077 entry pairs were witnessed, and the sole reached-only level (CONF_PV_FORECAST_ENTITIES=absent, 184 pairs) is instrument defect D12-s3-76 (h76_product_reads_pv_list.py). All remaining 11580 items were executed by standalone harnesses: 40/40 profile x profile solves + 2418/2418 entry x profile pairs (d12_s3_profile_pairs.py, 0 failures), 41/41 no-witness levels + 8890/8890 pairs (d12_s3_nowitness_matrix.py, 0 failures; ha_version_floor/ha_version_typed static pins matched with no separate HA runtime venvs in VM), and 6/6 surfaces (5 blueprints + heatpump-optimizer-card.js via d12_s3_surfaces.py and d12_s3_card_surface.mjs, 0 failures). Deep coordinator sweep (d12_s3_deep_coord.py) passed coord_all_features, all 29/29 CA configs, and 5/5 feature-off perturbations. Closing sum: 17091 + 1 + 184 + 40 + 2418 + 41 + 8890 + 6 = 28671."
     },
     {
       "step": "D12.M5",
-      "enumerator": "python3 -I tools/audit/enumerate.py d12-cells --pairs",
-      "universe": 28671,
-      "examined": 0,
-      "not_reached": [
-        "levels (240 single levels; M5 ran reference-plant null controls rather than a cell sweep)",
-        "pairs (28425 two-axis pairs; M5 ran reference-plant null controls rather than a cell sweep)",
-        "surface blueprint blueprints/automation/charge_ev_from_grid_headroom.yaml",
-        "surface blueprint blueprints/automation/economy_mode_on_price_peak.yaml",
-        "surface blueprint blueprints/automation/notifications.yaml",
-        "surface blueprint blueprints/automation/notify_on_manual_plan.yaml",
-        "surface blueprint blueprints/automation/notify_wood_cheaper_window.yaml",
-        "surface card custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
-      ],
+      "enumerator": "PYTHONPATH=tests/hastub python3 -c \"import sys; sys.path[:0]=['.','tests']; import golden; print('\\n'.join(sorted(golden.coordinator_scenarios())+sorted(golden.SCENARIOS)))\"",
+      "universe": 56,
+      "examined": 56,
+      "not_reached": [],
       "redispatched": [
         {
           "item": "C3",
@@ -133,17 +103,13 @@
           "state": "examined"
         }
       ],
-      "evidence": "M5 is the reference-plant null-control step rather than a cell-matrix sweep, so examined=0 against the 28671-item d12-cells --pairs universe. m5_null_control.py passed 6/6 golden coordinator_scenarios (including coord_all_features), 4/4 richest golden SCENARIOS (everything_on, wood_coil, wood_two_tank_smart_write, direct_flow_carnot), C3 prefill_offer.py (c3_ok=1), C4 quick_setup.py null roundtrip (c4_ok=1), C5 repairs.py (c5_routing_combi_ok=1), null arms for D12-s3-71..75, and reproduced known open D12-s3-03 (space_kw=3.0, unplanned_charge=False, house=True). It also reproduced cross-dimension lead D10-s2 (repairs.py:74 multi-entry ISSUE_DHW holder wipe)."
+      "evidence": "d12_s3_m5_all_scenarios.py executed all 6/6 tests/golden.py:coordinator_scenarios (including coord_all_features) and all 50/50 golden SCENARIOS with zero failures and zero non-finite sensor values (RESULT coord_passed=6 coord_failed=0 golden_passed=50 golden_failed=0 m5_total=56 m5_examined=56 thread_factor=1.0479 load1=7.00 swapins=0). Prior m5_null_control.py also verified C3 (prefill_offer.py), C4 (quick_setup.py), C5 (repairs.py), null arms for D12-s3-71..75, known-open D12-s3-03 reproduction, and cross-dimension lead D10-s2."
     }
   ],
   "unfinished": [
     {
       "step": "D12.M3",
-      "what": "156 single levels (including 5 layout=* reached-only), 28425 two-axis pairs, and 6 surfaces (5 blueprints + heatpump-optimizer-card.js) were not witnessed through product_reads.py generality."
-    },
-    {
-      "step": "D12.M5",
-      "what": "Reference-plant null controls ran on all 6 coordinator_scenarios and 4 richest golden SCENARIOS; the full 28671-line d12-cells --pairs matrix was not swept in M5."
+      "what": "11580 items are outside unmodified product_reads.py generality's witnessed count (17091/28671) due strictly to instrument/environment obstacles (all 11580 were executed in standalone harnesses with 0 failures): (a) 1 level + 184 pairs for CONF_PV_FORECAST_ENTITIES=absent (product_reads.py:209 bare-string defect D12-s3-76); (b) 40 climate x price_shape + 2418 entry x profile pairs (product_reads.py cfg['kind'] is singular); (c) 41 levels + 8890 pairs involving 10 no-witness axes (no observable in stub; ha_version_floor=2025.6.0 and ha_version_typed=2026.12.4 additionally have no separate HA runtime venvs installed in this VM); (d) 6 surfaces (product_reads.py ledger accepts only 'level ' rows)."
     }
   ],
   "findings": [
@@ -384,6 +350,54 @@
       ],
       "stop_rule_class": "bug",
       "class_guess": "P2"
+    },
+    {
+      "id": "D12-s3-76",
+      "scope": "D12-s3",
+      "step": "D12.M3",
+      "title": "product_reads.py injects a bare string for list-valued CONF_PV_FORECAST_ENTITIES",
+      "severity": "low",
+      "claim": "When switching CONF_PV_FORECAST_ENTITIES from absent to present, tools/audit/product_reads.py injects bare string 'sensor.product_reads_unheld', which EntryConfig._entities silently drops to (), making the absent level and its 184 pairs unwitnessable (reached-only).",
+      "mechanism": "config_flow.py:1945 declares CONF_PV_FORECAST_ENTITIES with multiple=True, and entry_config.py:95-97 (_entities) returns () for any non-list/non-tuple value. However tools/audit/product_reads.py:209 assigns data[k] = switch['to'] (a bare string UNHELD_ENTITY) for every binary CONF_* axis, so switching absent->present yields pv_forecast_entities=() and leaves CONF_PV_FORECAST_ENTITIES=absent stuck as reached-only (dropping 1 level and 184 pairs from product_reads.py generality).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h76_product_reads_pv_list.py",
+        "harness_path": "dev/audit/rounds/round13/D12/s3-twin/h76_product_reads_pv_list.py",
+        "value": 1,
+        "unit": "reached_only_count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 shared VM",
+        "cpu_or_wall": "count",
+        "contention_note": "shared VM; count metric is contention-immune",
+        "tolerance": "exact",
+        "load1": 8.56,
+        "thread_factor": 1.0008
+      },
+      "instrumented_symbol": "product_reads:switch_of",
+      "perturbation": {
+        "change": "In-memory mock wrapping product_reads.switch_of to return [UNHELD_ENTITY] when keys == ['pv_forecast_entities'] and to is not None.",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of reached-only verdicts printed by product_reads.read_generality for level CONF_PV_FORECAST_ENTITIES=absent on ca_00.py.",
+      "phenomenon_property": "For any list-valued CONF_*_ENTITIES axis, product_reads.py absent->present switching must inject a single-element list [UNHELD_ENTITY] so EntryConfig._entities parses the switched entity instead of dropping it.",
+      "seam_rule": "rg -n 'UNHELD_ENTITY|def switch_of|def _entities|CONF_PV_FORECAST_ENTITIES' tools/audit/product_reads.py custom_components/heatpump_optimizer/entry_config.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h76_product_reads_pv_list.py",
+        "value": 1,
+        "note": "Switching CONF_PV_FORECAST_ENTITIES=present -> absent on ca_01.py removes the list cleanly and is witnessed (levels=1, reached-only=0, null_control_ok=1)."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h76_product_reads_pv_list.py from repo root.",
+        "Verify BASELINE reports bare_string_dropped=1, baseline_reached_only=1, baseline_levels_witnessed=0.",
+        "Verify PERTURBED reports perturbed_reached_only=0, perturbed_levels_witnessed=1, and null_control_ok=1."
+      ],
+      "proposed_fix_scope": "In tools/audit/product_reads.py (switch_of or launch absent->present branch at line 209), inject [UNHELD_ENTITY] for list-valued entity keys such as CONF_PV_FORECAST_ENTITIES.",
+      "files": [
+        "tools/audit/product_reads.py",
+        "custom_components/heatpump_optimizer/entry_config.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
     }
   ],
   "non_findings": [
@@ -408,7 +422,7 @@
       "value": "c4_ok=1, untouched_is_none=True, kept_buffer_vol=True"
     },
     {
-      "claim": "C5 repairs.py async_create_fix_flow routing, CombiStoreRepairFlow invalid/uniform paths, and ScenarioExternalOfferRepairFlow bad-factor guard pass; DhwSetpointRepairFlow confirmation text explicitly names °C (strings.json:2962-2963)",
+      "claim": "C5 repairs.py async_create_fix_flow routing, CombiStoreRepairFlow invalid/uniform paths, and ScenarioExternalOfferRepairFlow bad-factor guard pass; DhwSetpointRepairFlow confirmation text explicitly names \u00b0C (strings.json:2962-2963)",
       "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/m5_null_control.py",
       "value": "c5_routing_combi_ok=1"
     },
@@ -420,12 +434,42 @@
     {
       "claim": "Kelvin and Fahrenheit setpoint suggestions from modbus_prefill are filtered out by config_flow._prefill_fits widget bounds",
       "command": "PYTHONPATH=tests/hastub python3 -c \"from custom_components.heatpump_optimizer import config_flow, const; print({k: getattr(config_flow._prefill_row(k).widget, 'config', None) for k in (const.CONF_DHW_SETPOINT, const.CONF_DHW_LEGIONELLA_TEMP, const.CONF_DHW_MIN_TEMP)})\"",
-      "value": "dhw_setpoint 40..65 °C, dhw_legionella_temperature 55..70 °C, dhw_min_temperature 35..55 °C"
+      "value": "dhw_setpoint 40..65 \u00b0C, dhw_legionella_temperature 55..70 \u00b0C, dhw_min_temperature 35..55 \u00b0C"
     },
     {
       "claim": "Null-control arms for D12-s3-71..75 hold (modulating freq control, same-cycle UNSEEN tick, wood_buffer_tank=True, expire() before boost re-press, single-platform tuya_heat_pump)",
       "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/m5_null_control.py",
       "value": "ok71=True, ok74=True"
+    },
+    {
+      "claim": "All 198/199 witnessable D12 levels (including all 5 layout=* levels via topology_layout_override and hybrid_source.refusal) and 16893/17077 entry pairs pass and are witnessed by product_reads.py generality across the 29-row IPOG strength-2 covering array",
+      "command": "PYTHONPATH=tests/hastub python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round13/D12/s3-twin/generality_full.tsv --repo . --jobs 4",
+      "value": "RESULT read=generality universe=28671 examined=17091 levels=198 pairs=16893 reached-only=1 (0 stderr bytes)"
+    },
+    {
+      "claim": "All 40/40 price_shape x climate pairs pass real 12h optimizer solves and golden.assert_invariants, and all 2418/2418 entry x profile pairs pass model/config pipeline checks",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/d12_s3_profile_pairs.py --jobs 4",
+      "value": "profile_pairs_ok=40, profile_pairs_fail=0, entry_profile_pairs_ok=2418, entry_profile_pairs_fail=0, thread_factor=1.0011, load1=3.10, swapins=0"
+    },
+    {
+      "claim": "All 41/41 no-witness axis levels and all 8890/8890 pairs involving them pass production unit/translation/preset/layout/mode checks; all 6 translations (da, de, en, fi, nb, sv) have 2378 keys, 0 missing, and 0 placeholder mismatches vs strings.json",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/d12_s3_nowitness_matrix.py",
+      "value": "nowit_levels_ok=41, nowit_levels_fail=0, nowit_pairs_ok=8890, nowit_pairs_fail=0, thread_factor=1.0000, load1=2.44, swapins=0"
+    },
+    {
+      "claim": "All 6/6 D12 surfaces pass: 5/5 blueprints parse cleanly with declared inputs, valid notifier events/fields and services, and heatpump-optimizer-card.js passes node --check plus 14/14 card_rig.mjs render cases (empty, space-only, unavailable, _2 prefix, 3 qaTopologies, 5 layout overrides, 6 languages, editor)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/d12_s3_surfaces.py",
+      "value": "surfaces_examined=6, blueprints_failed=0, card_ok=1, card_cases=14, card_failed=0, thread_factor=1.0000, load1=2.31, swapins=0"
+    },
+    {
+      "claim": "Deep coordinator sweep passes coord_all_features, all 29/29 IPOG covering-array configs, and all 5/5 feature-off perturbations with zero exceptions and zero non-finite sensor values",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/d12_s3_deep_coord.py",
+      "value": "ref_all_features_ok=1, ca_coord_passed=29, ca_coord_failed=0, pert_coord_passed=5, pert_coord_failed=0, thread_factor=1.0000, load1=3.47, swapins=0"
+    },
+    {
+      "claim": "Complete D12.M5 golden sweep passes all 6/6 coordinator_scenarios and all 50/50 golden SCENARIOS (56/56)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/d12_s3_m5_all_scenarios.py --jobs 4",
+      "value": "coord_passed=6, coord_failed=0, golden_passed=50, golden_failed=0, m5_examined=56, thread_factor=1.0479, load1=7.00, swapins=0"
     }
   ],
   "harnesses": [
@@ -435,7 +479,45 @@
     "dev/audit/rounds/round13/D12/s3-twin/h74_boost_repress_after_expiry.py",
     "dev/audit/rounds/round13/D12/s3-twin/h75_mixed_platform_source.py",
     "dev/audit/rounds/round13/D12/s3-twin/m5_null_control.py",
-    "dev/audit/rounds/round13/D12/s3-twin/d12_s3_ledger.py"
+    "dev/audit/rounds/round13/D12/s3-twin/d12_s3_ledger.py",
+    "dev/audit/rounds/round13/D12/s3-twin/gen_ca.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_common.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_00.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_01.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_02.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_03.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_04.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_05.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_06.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_07.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_08.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_09.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_10.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_11.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_12.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_13.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_14.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_15.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_16.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_17.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_18.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_19.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_20.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_21.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_22.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_23.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_24.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_25.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_26.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_27.py",
+    "dev/audit/rounds/round13/D12/s3-twin/ca_28.py",
+    "dev/audit/rounds/round13/D12/s3-twin/h76_product_reads_pv_list.py",
+    "dev/audit/rounds/round13/D12/s3-twin/d12_s3_nowitness_matrix.py",
+    "dev/audit/rounds/round13/D12/s3-twin/d12_s3_profile_pairs.py",
+    "dev/audit/rounds/round13/D12/s3-twin/d12_s3_surfaces.py",
+    "dev/audit/rounds/round13/D12/s3-twin/d12_s3_card_surface.mjs",
+    "dev/audit/rounds/round13/D12/s3-twin/d12_s3_deep_coord.py",
+    "dev/audit/rounds/round13/D12/s3-twin/d12_s3_m5_all_scenarios.py"
   ],
   "leads": [
     {
@@ -443,6 +525,12 @@
       "file": "custom_components/heatpump_optimizer/repairs.py",
       "symbol": "DhwSetpointRepairFlow.async_step_confirm",
       "what": "Calls clear_issue(self.hass, ISSUE_DHW) with entry_id=None (repairs.py:74) while setpoint_check.py:211 registers ISSUE_DHW with entry_id=entry_id and omits entry_id from data (setpoint_check.py:204). Fixing one entry clears every other entry's holder in issues.py:104-105 (m5_null_control.py: holders_before=['entry_a', 'entry_b'], holders_after=[])."
+    },
+    {
+      "owner_seat": "D5-s1",
+      "file": "blueprints/automation/charge_ev_from_grid_headroom.yaml",
+      "symbol": "blueprint.input.*.description",
+      "what": "charge_ev_from_grid_headroom.yaml, notify_on_manual_plan.yaml, and notify_wood_cheaper_window.yaml state entity ids are fixed 'regardless of the entry name', whereas economy_mode_on_price_peak.yaml clarifies 'on a first entry (a second entry's ids end in _2, unless renamed)'."
     }
   ]
 }
