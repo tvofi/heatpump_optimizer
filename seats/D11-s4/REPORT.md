@@ -59,11 +59,11 @@ selftest_wiring.py enumerates files that mention a self-test and asks whether CI
 - Seams: `for f in $(git ls-files 'tools/audit/seat/*.sh' 'tools/audit/seat/*.py'); do grep -qE 'self[-_]?test' $f || echo $f; done`
 - Fix: Make --check refuse an instrument without a self-test unless listed with a reason; delete the uncalled ones and give autofix_statuses.sh and nightly_ha_local.sh a stubbed one.
 
-### D11-s4-05 (medium, bug): 345 of 909 refusal sites can be turned into success with the tool's self-test still green
+### D11-s4-05 (medium, bug): 377 of 909 refusal sites can be turned into success with the tool's self-test still green
 
-Of 909 refusal sites (nonzero exit or return, raise, die) in the seat's self-tested instruments, 345 can be neutralised and `--self-test` still exits 0; the six named in survivor_check.py include handoff_push.sh's `code head is not under handoff` and `MERGE CONFLICT`.
+Of 909 refusal sites (nonzero exit or return, raise, die) in the seat's self-tested instruments, 377 can be neutralised and `--self-test` still exits 0; the six named in survivor_check.py include handoff_push.sh's `code head is not under handoff` and `MERGE CONFLICT`.
 
-326 of them are never executed by the self-test, 19 are executed and nothing is asserted. Most are `could not read` arms: the case a fail-closed tool exists for. 318 sites are held.
+348 of them are never executed by the self-test, 29 are executed and nothing is asserted. Most are `could not read` arms: the case a fail-closed tool exists for. 491 sites are held.
 
 - Number: 6 (of 6 refusal sites named in survivor_check.py, neutralised one at a time, those after which `--self-test` exits 0). `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/survivor_check.py`
 - Perturbation: add `main(['--bogus']) == 2` to gh_calls.py's self-test -> 5
@@ -104,10 +104,10 @@ Held: neutralised, self-test red. Green: neutralised, self-test still 0. Never r
 | autofix_statuses.sh | 2 | no self-test | - | - |
 | bare_array.py | 2 | 2 | 0 | 0 |
 | batch_build.py | 20 | 20 | 0 | 0 |
-| beatd.py | 23 | 0 | 0 | 0 |
+| beatd.py | 23 | 9 | 14 | 0 |
 | body_patch.sh | 36 | 18 | 18 | 0 |
 | body_push.sh | 15 | 2 | 13 | 0 |
-| bus.sh | 199 | 26 | 0 | 110 |
+| bus.sh | 199 | 44 | 4 | 110 |
 | carry_fold.py | 2 | 0 | 2 | 0 |
 | churn_guard.py | 11 | 11 | 0 | 0 |
 | ci-watch.sh | 4 | 2 | 2 | 0 |
@@ -121,7 +121,7 @@ Held: neutralised, self-test red. Green: neutralised, self-test still 0. Never r
 | closeout.py | 11 | 6 | 5 | 0 |
 | cloud-setup.sh | 3 | 3 | 0 | 0 |
 | cloud_dispatch.py | 58 | 45 | 13 | 0 |
-| cloud_relay.sh | 59 | 0 | 0 | 21 |
+| cloud_relay.sh | 59 | 37 | 1 | 21 |
 | content_guard.py | 8 | 2 | 6 | 0 |
 | corpus_mirror.py | 13 | 9 | 4 | 0 |
 | daemonize.py | 1 | 0 | 1 | 0 |
@@ -135,28 +135,28 @@ Held: neutralised, self-test red. Green: neutralised, self-test still 0. Never r
 | handoff_push.sh | 10 | 1 | 9 | 0 |
 | head_ready.py | 3 | 1 | 2 | 0 |
 | heartbeat.sh | 6 | 4 | 2 | 0 |
-| hooks_setup.py | 3 | 0 | 0 | 0 |
+| hooks_setup.py | 3 | 3 | 0 | 0 |
 | hpo_exec.sh | 3 | 2 | 1 | 0 |
 | ledger.py | 25 | 10 | 15 | 0 |
 | loop_ledger.py | 1 | 1 | 0 | 0 |
 | merge_pr.sh | 23 | 18 | 0 | 5 |
-| merge_train.py | 153 | 0 | 0 | 55 |
+| merge_train.py | 153 | 95 | 3 | 55 |
 | mutant_router.py | 5 | 5 | 0 | 0 |
 | mutant_run.py | 25 | 21 | 1 | 3 |
 | nightly_ha_local.sh | 2 | no self-test | - | - |
 | offline_spy.py | 2 | 0 | 2 | 0 |
 | open_driver.py | 4 | 4 | 0 | 0 |
-| open_pr.sh | 10 | 0 | 0 | 0 |
+| open_pr.sh | 10 | 1 | 0 | 9 |
 | orchestrator_tick.py | 2 | 0 | 2 | 0 |
 | origin_scan.py | 4 | 2 | 2 | 0 |
 | outside_intake.py | 5 | 1 | 4 | 0 |
 | owed_unactioned.py | 11 | 8 | 3 | 0 |
 | owed_watch.py | 9 | 9 | 0 | 0 |
-| owner_only.py | 12 | 0 | 0 | 1 |
+| owner_only.py | 12 | 10 | 2 | 0 |
 
-Totals: 918 sites, 318 held, 150 green, 195 never run, 9 without a self-test, 246 not driven.
+Totals: 918 sites, 491 held, 174 green, 203 never run, 9 without a self-test, 41 not driven.
 
-A kill can come from the self-test's own mutant arm finding its anchor text changed, so `held` is an upper bound and the finding's count a lower one. Sites that guard the host's or an account's name are in the totals and are not named here.
+A kill can come from the self-test's own mutant arm finding its anchor text changed, so `held` is an upper bound and the finding's count a lower one. Two survivors are fixture stubs that sites.py cannot tell from production (beatd.py:912, corpus_mirror.py:1096); the total is overstated by those. Sites that guard the host's or an account's name are in the totals and are not named here.
 
 Emptied functions, self-test green: `agy_cloud_health.py:_fmt_age`, `agy_cloud_health.py:main`, `beat_jobs.py:fold`, `beat_jobs.py:_last_err`, `beat_jobs.py:main`, `bottleneck_check.py:live_metrics`, `bottleneck_check.py:main`, `flow_metrics.py:main`, `gantt_drift.py:run`, `gantt_drift.py:main`, `flow_metrics.py:report`, `handover_prompt.py:main`, `moved_paths.py:main`, `beatd.jobs.json:unknown key`. `main` emptied never starts the self-test and exits 0; the CI step's tally grep is what catches that.
 
@@ -176,8 +176,8 @@ Ranked by the standard they serve: D11-s4-01 (NIST AI 100-1 GOVERN; OpenSSF Bran
 ## Non-findings
 
 - Every cell that owns a self-test passes it unperturbed at the baseline (beatd.py once its checkout is not behind origin/main; bus.sh was red in 2 of its first 4 unmodified runs, on the loaded box, the failing check not captured): exit 0 for each; 6 further cells own no --self-test of their own. `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/control.py CLONES OUT.jsonl 4`
-- A sound share of refusals is held by the self-tests: 318 of 909 neutralised sites turn the self-test red. `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/mutants.py mutate CLONES OUT.jsonl 4`
-- The reach log is trustworthy: no site it calls unreached can turn the self-test red: 0 of 127 driven. `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/mutants.py mutate CLONES OUT.jsonl 4`
+- A sound share of refusals is held by the self-tests: 491 of 909 neutralised sites turn the self-test red. `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/mutants.py mutate CLONES OUT.jsonl 4`
+- The reach log is trustworthy: no site it calls unreached can turn the self-test red: 0 of 128 driven. `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/mutants.py mutate CLONES OUT.jsonl 4`
 - bus.sh's self-test reddens on behaviour, not on the file having been edited: exit 0. `comment-only edit of bus.sh, then bash tools/audit/seat/bus.sh --self-test`
 - merge_pr.sh, churn_guard.py, batch_build.py, mutant_router.py, open_driver.py, owed_watch.py and cloud-setup.sh hold every refusal their self-test reaches: 0 reached survivors. `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/mutants.py mutate CLONES OUT.jsonl 4`
 - A job table beatd.py would refuse does not pass CI: hooks_setup.py's self-test goes red on it (beatd, beat_jobs, carry_fold and selftest_wiring stay green): controls_red=1, null 0. `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/job_table.py`
@@ -188,7 +188,7 @@ Ranked by the standard they serve: D11-s4-01 (NIST AI 100-1 GOVERN; OpenSSF Bran
 
 ## Coverage
 
-- D11.M4: 75 of 75. Below the 75 cells the unit is the refusal site: `python3 dev/audit/rounds/round13/D11/s4/sites.py` prints 918. 9 sit in the five instruments without a self-test (each refusal driven by hand, and it fires); of the other 909, 318 are held by the self-test, 150 were neutralised with it green and 195 are never executed by it (reach log; of 127 unreached sites also driven, 0 turned it red). 246 sites undriven. The 7 .py cells with no site had each top-level function emptied: 90 mutants, 13 green, 7 of those `main`. The 5 *_selftest.py cells are the controls of their parents and were perturbed through them; beatd.jobs.json by an unknown key. C11's file was removed before the baseline (e5f88abab7). C1-C5, C14-C88 and C90 lie in other D11 seats' cells; of C89 and C91 this seat's share is examined, the rest is theirs.
+- D11.M4: 75 of 75. Below the 75 cells the unit is the refusal site: `python3 dev/audit/rounds/round13/D11/s4/sites.py` prints 918. 9 sit in the five instruments without a self-test (each refusal driven by hand, and it fires); of the other 909, 491 are held by the self-test, 174 were neutralised with it green and 203 are never executed by it (reach log; of 128 unreached sites also driven, 0 turned it red). 41 sites undriven. The 7 .py cells with no site had each top-level function emptied: 90 mutants, 13 green, 7 of those `main`. The 5 *_selftest.py cells are the controls of their parents and were perturbed through them; beatd.jobs.json by an unknown key. C11's file was removed before the baseline (e5f88abab7). C1-C5, C14-C88 and C90 lie in other D11 seats' cells; of C89 and C91 this seat's share is examined, the rest is theirs.
 - D11.M5: 75 of 75. `dev/audit/rounds/round13/D11/s4/wired.py`: 59 of 75 cells are named by code outside their self-test, 16 are run by hand, 4 of those named by no page (one, open_driver_selftest.py, is imported by its parent). The mechanisation proposals are in REPORT.md.
 
 ## Leads
@@ -199,7 +199,7 @@ Ranked by the standard they serve: D11-s4-01 (NIST AI 100-1 GOVERN; OpenSSF Bran
 
 ## Unfinished
 
-refusal sites not driven: beatd.py:147, beatd.py:150, beatd.py:154, beatd.py:159, beatd.py:164, beatd.py:168, beatd.py:170, beatd.py:174, beatd.py:177, beatd.py:179, beatd.py:181, beatd.py:183, beatd.py:185, beatd.py:276, beatd.py:278, beatd.py:284, beatd.py:286, beatd.py:451, beatd.py:511, beatd.py:521, beatd.py:546, beatd.py:657, beatd.py:912, bus.sh:492, bus.sh:493, bus.sh:494, bus.sh:511, bus.sh:512, bus.sh:519, bus.sh:527, bus.sh:530, bus.sh:569, bus.sh:573, bus.sh:601, bus.sh:617, bus.sh:630, bus.sh:631, bus.sh:633, bus.sh:650, bus.sh:655, bus.sh:657, bus.sh:694, bus.sh:697, bus.sh:717, bus.sh:756, bus.sh:771, bus.sh:799, bus.sh:809, bus.sh:818, bus.sh:825, bus.sh:832, bus.sh:837, bus.sh:854, bus.sh:944, bus.sh:955, bus.sh:956, bus.sh:971, bus.sh:980, bus.sh:1001, bus.sh:1018, bus.sh:1020, bus.sh:1030, bus.sh:1045, bus.sh:1049, bus.sh:1078, bus.sh:1086, bus.sh:1123, bus.sh:1133, bus.sh:1136, bus.sh:1144, bus.sh:1170, bus.sh:1205, bus.sh:1207, bus.sh:1208, bus.sh:1245, bus.sh:1252, bus.sh:1263, bus.sh:1269, bus.sh:1305, bus.sh:1347, bus.sh:1360, bus.sh:1364, bus.sh:3197, bus.sh:3209, bus.sh:3211, bus.sh:3212, cloud_relay.sh:181, cloud_relay.sh:231, cloud_relay.sh:232, cloud_relay.sh:233, cloud_relay.sh:237, cloud_relay.sh:239, cloud_relay.sh:248, cloud_relay.sh:252, cloud_relay.sh:264, cloud_relay.sh:265, cloud_relay.sh:280, cloud_relay.sh:287, cloud_relay.sh:322, cloud_relay.sh:327, cloud_relay.sh:331, cloud_relay.sh:360, cloud_relay.sh:364, cloud_relay.sh:386, cloud_relay.sh:387, cloud_relay.sh:556, cloud_relay.sh:566, cloud_relay.sh:570, cloud_relay.sh:571, cloud_relay.sh:594, cloud_relay.sh:600, cloud_relay.sh:644, cloud_relay.sh:691, cloud_relay.sh:699, cloud_relay.sh:709, cloud_relay.sh:775, cloud_relay.sh:786, cloud_relay.sh:787, cloud_relay.sh:1000, cloud_relay.sh:1002, cloud_relay.sh:1022, cloud_relay.sh:1129, cloud_relay.sh:1236, cloud_relay.sh:1243, hooks_setup.py:120, hooks_setup.py:568, hooks_setup.py:570, merge_train.py:326, merge_train.py:633, merge_train.py:649, merge_train.py:652, merge_train.py:1212, merge_train.py:1409, merge_train.py:1412, merge_train.py:1414, merge_train.py:1895, merge_train.py:2084, merge_train.py:2277, merge_train.py:2282, merge_train.py:2289, merge_train.py:2456, merge_train.py:2620, merge_train.py:2622, merge_train.py:2686, merge_train.py:2704, merge_train.py:2714, merge_train.py:2748, merge_train.py:2771, merge_train.py:2793, merge_train.py:2806, merge_train.py:2920, merge_train.py:3072, merge_train.py:3149, merge_train.py:3323, merge_train.py:3604, merge_train.py:3614, merge_train.py:3624, merge_train.py:3702, merge_train.py:3708, merge_train.py:3800, merge_train.py:3808, merge_train.py:3814, merge_train.py:3829, merge_train.py:3834, merge_train.py:3866, merge_train.py:3880, merge_train.py:3911, merge_train.py:3932, merge_train.py:3977, merge_train.py:3986, merge_train.py:4124, merge_train.py:4134, merge_train.py:4142, merge_train.py:4170, merge_train.py:4299, merge_train.py:4315, merge_train.py:4340, merge_train.py:4346, merge_train.py:4363, merge_train.py:4375, merge_train.py:4462, merge_train.py:4468, merge_train.py:4470, merge_train.py:4473, merge_train.py:4478, merge_train.py:4482, merge_train.py:4501, merge_train.py:4513, merge_train.py:4520, merge_train.py:4536, merge_train.py:4552, merge_train.py:4576, merge_train.py:4582, merge_train.py:4597, merge_train.py:4609, merge_train.py:4612, merge_train.py:5015, merge_train.py:5158, merge_train.py:5166, merge_train.py:5325, merge_train.py:5353, merge_train.py:5375, merge_train.py:5378, merge_train.py:5440, merge_train.py:5640, merge_train.py:5664, merge_train.py:5666, merge_train.py:5717, merge_train.py:5755, merge_train.py:5834, merge_train.py:5969, merge_train.py:5985, merge_train.py:6004, merge_train.py:6079, merge_train.py:6378, merge_train.py:6392, merge_train.py:6443, merge_train.py:6516, merge_train.py:6526, merge_train.py:6542, merge_train.py:8716, merge_train.py:14925, merge_train.py:14929, merge_train.py:14940, merge_train.py:15017, open_pr.sh:28, open_pr.sh:31, open_pr.sh:32, open_pr.sh:33, open_pr.sh:34, open_pr.sh:38, open_pr.sh:40, open_pr.sh:42, open_pr.sh:125, open_pr.sh:143, owner_only.py:296, owner_only.py:298, owner_only.py:323, owner_only.py:326, owner_only.py:329, owner_only.py:334, owner_only.py:344, owner_only.py:348, owner_only.py:353, owner_only.py:399, owner_only.py:677
+refusal sites not driven: bus.sh:697, bus.sh:799, bus.sh:809, bus.sh:818, bus.sh:825, bus.sh:832, bus.sh:837, bus.sh:854, bus.sh:944, bus.sh:955, bus.sh:956, bus.sh:971, bus.sh:980, bus.sh:1001, bus.sh:1018, bus.sh:1020, bus.sh:1030, bus.sh:1045, bus.sh:1049, bus.sh:1078, bus.sh:1086, bus.sh:1123, bus.sh:1133, bus.sh:1136, bus.sh:1144, bus.sh:1170, bus.sh:1205, bus.sh:1207, bus.sh:1208, bus.sh:1245, bus.sh:1252, bus.sh:1263, bus.sh:1269, bus.sh:1305, bus.sh:1347, bus.sh:1360, bus.sh:1364, bus.sh:3197, bus.sh:3209, bus.sh:3211, bus.sh:3212
 
 ## Exposure
 
