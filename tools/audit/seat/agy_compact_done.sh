@@ -37,9 +37,12 @@ run_self_test() {
   if out=$(env -u HPO_STATE_DIR -u PLUGIN_ROOT -u HPO_PLUGIN_ROOT -u HPO_PLUGIN_STATE_DIR /bin/bash "$self" "$sha" 2>&1); then
     echo "  FAIL refuses unset HPO_STATE_DIR"
     failed=$((failed + 1))
-  else
+  elif grep -q "HPO_STATE_DIR must be set" <<<"$out"; then
     echo "  ok   refuses unset HPO_STATE_DIR"
     passed=$((passed + 1))
+  else
+    echo "  FAIL refuses unset HPO_STATE_DIR ($out)"
+    failed=$((failed + 1))
   fi
 
   if out=$(env HPO_STATE_DIR="$sdir" PLUGIN_ROOT="$pdir" HPO_SKIP_DAEMON_CHECK=1 HPO_SKIP_SYNC_CHECK=1 HPO_SKIP_OVERLAYS_CHECK=1 /bin/bash "$self" "deadbeef0000" 2>&1); then
