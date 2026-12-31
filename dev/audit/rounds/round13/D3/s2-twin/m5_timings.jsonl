@@ -7,3 +7,7 @@
 {"script": "tests/setup_check.py", "rc": 0, "wall_s": 83.61, "load1": 4.14, "stdout_tail": "ALL 396 SETUP CHECK CHECKS PASSED", "stderr_tail": "Setup check: history unread: database is locked"}
 {"script": "tests/config_flow_steps.py", "rc": 0, "wall_s": 118.1, "load1": 4.1, "stdout_tail": "ALL 1445 checks PASSED", "stderr_tail": "Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule"}
 {"script": "tests/class_ratchet.py", "rc": 0, "wall_s": 218.67, "load1": 5.38, "stdout_tail": "RESULT classes=27 controls_run=25 void=1 failed=0", "stderr_tail": ""}
+{"script": "tests/cycle_lane.py", "rc": 0, "wall_s": 276.51, "load1": 4.21, "stdout_tail": "ALL 30 checks PASSED", "stderr_tail": ""}
+{"script": "tests/backtest.py", "rc": 0, "wall_s": 160.7, "load1": 4.41, "stdout_tail": "ALL 25 BACKTEST CHECKS PASSED", "stderr_tail": ""}
+{"script": "tests/features_dhw.py", "rc": 0, "wall_s": 241.76, "load1": 3.98, "stdout_tail": "ALL 217 FEATURE CHECKS (DHW SEAM) PASSED", "stderr_tail": "DHW anti-legionella cycle reached only 53.0 \u00b0C against a 60 \u00b0C target; the completion was not confirmed"}
+{"script": "tests/arch_score_head.py", "rc": 0, "wall_s": 219.54, "load1": 4.68, "stdout_tail": "ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED", "stderr_tail": ""}
