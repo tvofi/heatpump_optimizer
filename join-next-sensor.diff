@@ -1,0 +1,117 @@
+diff --git a/custom_components/heatpump_optimizer/sensor.py b/custom_components/heatpump_optimizer/sensor.py
+index 94edb15a1b..062c53968a 100644
+--- a/custom_components/heatpump_optimizer/sensor.py
++++ b/custom_components/heatpump_optimizer/sensor.py
+@@ -58,7 +58,7 @@ from .payload import Payload, PlanHorizon
+ from .silent_mode import held_fraction
+ from .ledger import savings_wait_reason
+ from .mixing_valve import is_throttling
+-from .thermal_model import ThermalParameters, dhw_enabled_from_config, feedback_gaps, probe_install
++from .thermal_model import ThermalParameters, dhw_enabled_from_config, probe_install
+ from .wood_fuel import saving_includes_wood, saving_wood_cost
+ 
+ if TYPE_CHECKING:
+@@ -142,7 +142,10 @@ def _sensor_advisor_attribute(coordinator: Any) -> dict[str, Any]:
+     attributes it did before the feature.
+     """
+     ranking = (coordinator.data or {}).get("sensor_advisor")
+-    return {"sensor_advisor": ranking} if ranking else {}
++    if not ranking:
++        return {}
++    rows = topology.next_sensors(coordinator.effective_config, advisor=ranking)
++    return {"sensor_advisor": {**ranking, "candidates": topology.sensor_rows(rows, "advisor")}}
+ 
+ 
+ def _reading_ok(coordinator: Any, key: str) -> bool:
+@@ -2957,7 +2960,7 @@ class SensorGapAdvisorSensor(HeatPumpOptimizerSensorBase):
+         )
+         self._attr_native_unit_of_measurement = coordinator.currency
+ 
+-    def _gaps(self) -> list[dict[str, Any]]:
++    def _next(self) -> list[dict[str, Any]]:
+         config = self.coordinator.effective_config
+         data = self._data()
+         # Sanitise once, HERE, so every reader below sees numbers only --
+@@ -2967,7 +2970,7 @@ class SensorGapAdvisorSensor(HeatPumpOptimizerSensorBase):
+         house = _numeric_samples(data.get("house_power_series") or ())
+         hp = _numeric_samples(data.get("heat_pump_power_series") or ())
+         peak = data.get("peak_tariff") or {}
+-        return topology.rank_sensor_gaps(
++        gaps = topology.rank_sensor_gaps(
+             config,
+             house_kw=house,
+             hp_kw=hp,
+@@ -2982,22 +2985,24 @@ class SensorGapAdvisorSensor(HeatPumpOptimizerSensorBase):
+                 _gap_energy_rate(data, config),
+             ),
+         )
++        return topology.next_sensors(config, gaps, data.get("sensor_advisor"))
+ 
+     @property
+     def native_value(self) -> float | None:
+-        gaps = [g for g in self._gaps() if g.get("empty") and g.get("sek_per_month")]
++        gaps = [g for g in topology.sensor_rows(self._next(), "gap") if g.get("empty") and g.get("sek_per_month")]
+         if not gaps:
+             return 0.0
+         return float(gaps[0]["sek_per_month"])
+ 
+     @property
+     def extra_state_attributes(self) -> dict[str, Any]:
+-        gaps = self._gaps()
++        rows = self._next()
++        gaps = topology.sensor_rows(rows, "gap")
+         top = next((g for g in gaps if g.get("empty") and g.get("sek_per_month")), None)
+         return {
+             "gaps": gaps,
+             "top_slot": None if top is None else top.get("key"),
+-            "feedback_gaps": feedback_gaps(self.coordinator.effective_config),
++            "feedback_gaps": topology.sensor_rows(rows, "feedback"),
+         }
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
+index d999438abf..b429ce8677 100644
+--- a/custom_components/heatpump_optimizer/topology.py
++++ b/custom_components/heatpump_optimizer/topology.py
+@@ -63,7 +63,7 @@ from .const import (
+     buffer_cooling_rate_bounds,
+ )
+ from .setup_slots import SLOTS as _SLOTS, slot_driven
+-from .thermal_model import ThermalModel, ThermalParameters, ThermalState, dhw_enabled_from_config
++from .thermal_model import ThermalModel, ThermalParameters, ThermalState, dhw_enabled_from_config, feedback_gaps
+ from .zone_groups import ZoneGroupSpec, zone_place
+ 
+ 
+@@ -1723,3 +1723,32 @@ def rank_sensor_advisor(
+         "basis": "history" if samples else "config",
+         "candidates": rows,
+     }
++
++
++def next_sensors(
++    config: Mapping[str, Any],
++    gaps: Sequence[Mapping[str, Any]] = (),
++    advisor: SensorAdvisor | None = None,
++) -> list[dict[str, Any]]:
++    """Every sensor suggestion in one order, each row naming its ``source``.
++
++    Priced by money first, then by model spread, then the unpriced; ties keep
++    the order their source gave them.
++    """
++    rows: list[dict[str, Any]] = [{**row, "source": "gap"} for row in gaps]
++    rows += [{**row, "source": "advisor"} for row in (advisor or {}).get("candidates", ())]
++    rows += [{**row, "source": "feedback"} for row in feedback_gaps(config)]
++
++    def order(row: Mapping[str, Any]) -> tuple[int, float]:
++        if row.get("empty") and row.get("sek_per_month"):
++            return 0, -float(row["sek_per_month"])
++        if row.get("priced"):
++            return 1, -float(row["spread_c"])
++        return 2, 0.0
++
++    return sorted(rows, key=order)
++
++
++def sensor_rows(rows: Sequence[Mapping[str, Any]], source: str) -> list[dict[str, Any]]:
++    """One source's rows of :func:`next_sensors`, as they are published."""
++    return [{k: v for k, v in row.items() if k != "source"} for row in rows if row["source"] == source]

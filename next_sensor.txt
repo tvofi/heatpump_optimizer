@@ -1,0 +1,12 @@
+== nothing
+ gaps     [('outdoor_temp_entity', 151.44), ('house_power_entity', 56.25), ('dhw_temp_entity', 30.0)]
+ advisor  [('buffer_tank_temp_entity', 14.99), ('indoor_temp_entity', 5.27), ('floor_return_temp_entity', 'unpriced'), ('outdoor_temp_entity', 'unpriced')]
+ feedback ['heat_pump_power_entity', 'heat_pump_energy_entity', 'compressor_freq_sensor', 'flow_meter_entity']
+== pump power meter only
+ gaps     [('outdoor_temp_entity', 151.44), ('house_power_entity', 56.25), ('dhw_temp_entity', 30.0)]
+ advisor  [('buffer_tank_temp_entity', 14.99), ('indoor_temp_entity', 5.27), ('floor_return_temp_entity', 'unpriced'), ('outdoor_temp_entity', 'unpriced')]
+ feedback []
+== all three priced slots filled
+ gaps     []
+ advisor  [('buffer_tank_temp_entity', 14.99), ('indoor_temp_entity', 5.27), ('floor_return_temp_entity', 'unpriced')]
+ feedback ['heat_pump_power_entity', 'heat_pump_energy_entity', 'compressor_freq_sensor', 'flow_meter_entity']

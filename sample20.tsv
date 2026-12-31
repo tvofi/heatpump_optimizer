@@ -1,0 +1,25 @@
+C5	strings.json:options.step.rooms.data_description.room_temperature_entities	Up to 32 climate entities (room thermostats) or temperature sensors
+C4	services.yaml:apply_schedule.day_start_hour	min=0 max=23 default=None
+C5	strings.json:services.suggest_settings.fields.answer.description	The assistant's hpo-suggest/1 JSON response (up to 12 setting items)
+C5	strings.json:options.step.learning_features.sections.model.data_description.solar_aperture_learning_enabled	This compares sunny-hour predictions with what actually happened and scales the solar gain accordingly, between 0
+C5	strings.json:config.error.assistant_ai_task_failed	The AI Task entity did not return a usable answer within 60 seconds
+C4	services.yaml:set_thermal_parameters.radiator_power_fraction	min=0.0 max=1.0 default=None
+C5	strings.json:options.step.entities.sections.indoor.data_description.frost_hold	On an idle step below the threshold below, or while the outdoor reading is stale or missing (with no outdoor sensor: the weather forecast), the power switch is left on, a
+C1	heatpump-optimizer-card.js:18196	day_start_hour falls back to 7
+C5	strings.json:options.step.entities.sections.indoor.data_description.flow_min_lift_k	A controller that takes the number as its return-water target is assumed to run its compressor harder the further the target sits above the return, so it likely wants les
+C5	strings.json:options.step.entities_pump.data_description.no_cooling_circuit	While the operating mode above reads Cooling or Cooling + DHW, the optimizer then writes Heating (or Heating + DHW) to it, at most once every 5 minutes, so the heat the p
+C4	services.yaml:apply_schedule.silent_mode_power_fraction	min=0.6 max=1.0 default=None
+C5	strings.json:issues.scenario_external_offer.fix_flow.error.scenario_invalid_number	Enter a currency conversion factor between 0
+C5	strings.json:options.step.grid.data_description.peak_tariff_window_minutes	Some newer ones measure every 15 minutes, which is much less forgiving
+C5	strings.json:options.error.too_many_rooms	At most 32 room thermometers can be listed
+C4	services.yaml:simulate_plan.comfort_temp_day	min=16 max=26 default=None
+C5	strings.json:options.step.assistant.data_description.open_window_relax_enabled	This additionally lowers the coldest indoor temperature the plan accepts by 1 °C, never below 15 °C, while a window appears to be open, so the heat pump stops paying to h
+C2	heatpump-optimizer-card.js:6222	zones read, no entity module names it
+C5	strings.json:selector.building_era.options.post_2005	After 2005
+C4	services.yaml:set_thermal_parameters.window_area	min=0.01 max=50 default=None
+C5	strings.json:options.step.heat_curve.data_description.heat_curve_offset_band_k	3 K is an estimate between a +1 to +2 step SG-Ready boost and the ±5 K user correction one controller offers (Luxtronik's)
+RESULT C1=1
+RESULT C2=1
+RESULT C4=5
+RESULT C5=13
+RESULT total=20

@@ -1,0 +1,175 @@
+C2	heatpump-optimizer-card.js:6222	zones read, no entity module names it
+C2	heatpump-optimizer-card.js:6250	zone_forecast read, no entity module names it
+C1	heatpump-optimizer-card.js:18196	day_start_hour falls back to 7
+C1	heatpump-optimizer-card.js:18197	day_end_hour falls back to 22
+C1	heatpump-optimizer-card.js:18324	comfort_temp_day falls back to 21
+C1	heatpump-optimizer-card.js:18330	dhw_min_temperature falls back to DHW_MIN_FALLBACK
+C1	heatpump-optimizer-card.js:18383	silent_mode_power_fraction falls back to 1
+C1	heatpump-optimizer-card.js:23600	dhw_min_temperature falls back to DHW_MIN_FALLBACK
+C6	away.py:77	away_temperature=16.0; DEFAULT_AWAY_TEMPERATURE=16.0
+C6	optimizer.py:2570	pv_export_price=0.0; DEFAULT_PV_EXPORT_PRICE=0.0
+C6	optimizer.py:2646	target_temp=21.0; DEFAULT_TARGET_TEMP=21.0
+C6	optimizer.py:2647	min_temp=19.0; DEFAULT_MIN_TEMP=19.0
+C6	optimizer.py:2649	max_temp=23.0; DEFAULT_MAX_TEMP=23.0
+C6	optimizer.py:2650	comfort_temp_day=21.0; DEFAULT_COMFORT_TEMP_DAY=21.0
+C6	optimizer.py:2651	comfort_temp_night=19.5; DEFAULT_COMFORT_TEMP_NIGHT=19.5
+C6	optimizer.py:2652	day_start_hour=7; DEFAULT_DAY_START_HOUR=7
+C6	optimizer.py:2653	day_end_hour=22; DEFAULT_DAY_END_HOUR=22
+C6	optimizer.py:2673	price_weight=1.0; DEFAULT_PRICE_WEIGHT=1.0
+C6	optimizer.py:2674	comfort_weight=5.0; DEFAULT_COMFORT_WEIGHT=5.0
+C6	optimizer.py:2729	pv_export_price=0.0; DEFAULT_PV_EXPORT_PRICE=0.0
+C6	thermal_model.py:227	mixing_valve_target=0.0; DEFAULT_MIXING_VALVE_TARGET=0.0
+C6	thermal_model.py:332	buffer_max_temp=70.0; DEFAULT_BUFFER_MAX_TEMP=70.0
+C6	thermal_model.py:507	buffer_cooling_rate=0.0; DEFAULT_BUFFER_COOLING_RATE=6.0
+C6	thermal_model.py:554	dhw_inlet_seasonal_amplitude=0.0; DEFAULT_DHW_INLET_SEASONAL_AMPLITUDE=0.0
+C6	thermal_model.py:561	greywater_recovery=0.0; DEFAULT_GREYWATER_RECOVERY=0.0
+C6	thermal_model.py:569	dhw_legionella_min_interval_days=5.0; DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS=5.0
+C4	services.yaml:set_boost.duration	min=15 max=480 default=None
+C4	services.yaml:set_boost.extend	min=15 max=480 default=None
+C4	services.yaml:set_thermal_parameters.house_thermal_mass	min=0.5 max=80 default=None
+C4	services.yaml:set_thermal_parameters.house_heat_loss_coefficient	min=0.01 max=1.0 default=None
+C4	services.yaml:set_thermal_parameters.slab_thermal_mass	min=0.1 max=60 default=None
+C4	services.yaml:set_thermal_parameters.slab_heat_transfer	min=0.02 max=5.0 default=None
+C4	services.yaml:set_thermal_parameters.heat_pump_cop_nominal	min=1.5 max=6.0 default=None
+C4	services.yaml:set_thermal_parameters.upper_floor_thermal_mass	min=0.25 max=60 default=None
+C4	services.yaml:set_thermal_parameters.lower_floor_thermal_mass	min=0.25 max=60 default=None
+C4	services.yaml:set_thermal_parameters.inter_zone_heat_transfer	min=0.01 max=3.0 default=None
+C4	services.yaml:set_thermal_parameters.radiator_power_fraction	min=0.0 max=1.0 default=None
+C4	services.yaml:set_thermal_parameters.window_area	min=0.01 max=50 default=None
+C4	services.yaml:set_thermal_parameters.solar_heat_gain_coefficient	min=0.1 max=1.0 default=None
+C4	services.yaml:set_thermal_parameters.dhw_tank_volume	min=50 max=1500 default=None
+C4	services.yaml:set_thermal_parameters.dhw_setpoint	min=40 max=65 default=None
+C4	services.yaml:set_thermal_parameters.dhw_min_temperature	min=35 max=55 default=None
+C4	services.yaml:set_thermal_parameters.dhw_daily_consumption	min=50 max=1500 default=None
+C4	services.yaml:set_thermal_parameters.dhw_cooling_rate	min=0.05 max=3.0 default=None
+C4	services.yaml:set_thermal_parameters.buffer_cooling_rate	min=0.5 max=30.0 default=None
+C4	services.yaml:set_thermal_parameters.silent_mode_power_fraction	min=0.6 max=1.0 default=None
+C4	services.yaml:set_thermal_parameters.dhw_idle_min_temperature	min=10 max=55 default=None
+C4	services.yaml:set_thermal_parameters.dhw_legionella_temperature	min=55 max=70 default=None
+C4	services.yaml:set_thermal_parameters.dhw_legionella_interval_days	min=1 max=30 default=None
+C4	services.yaml:set_thermal_parameters.wind_sensitivity_factor	min=0.0 max=0.5 default=None
+C4	services.yaml:set_thermal_parameters.rain_heat_loss_multiplier	min=1.0 max=1.5 default=None
+C4	services.yaml:set_thermal_parameters.ecl110_pid_time_constant_hours	min=0.25 max=6.0 default=None
+C4	services.yaml:set_thermal_parameters.ecl110_displace_min	min=-30 max=0 default=None
+C4	services.yaml:set_thermal_parameters.ecl110_displace_max	min=0 max=30 default=None
+C4	services.yaml:simulate_plan.target_temp	min=15 max=28 default=None
+C4	services.yaml:simulate_plan.min_temp	min=14 max=25 default=None
+C4	services.yaml:simulate_plan.max_temp	min=18 max=28 default=None
+C4	services.yaml:simulate_plan.comfort_weight	min=0.1 max=20 default=None
+C4	services.yaml:simulate_plan.comfort_temp_day	min=16 max=26 default=None
+C4	services.yaml:simulate_plan.comfort_temp_night	min=15 max=24 default=None
+C4	services.yaml:simulate_plan.dhw_setpoint	min=40 max=65 default=None
+C4	services.yaml:simulate_plan.dhw_min_temperature	min=35 max=55 default=None
+C4	services.yaml:simulate_plan.day_start_hour	min=0 max=23 default=None
+C4	services.yaml:simulate_plan.day_end_hour	min=1 max=24 default=None
+C4	services.yaml:simulate_plan.silent_mode_power_fraction	min=0.6 max=1.0 default=None
+C4	services.yaml:simulate_plan.wood_price_sek_m3	min=1 max=10000 default=None
+C4	services.yaml:simulate_plan.wood_furnace_efficiency	min=10 max=95 default=None
+C4	services.yaml:assign_entity.manual_setpoint	min=0 max=30 default=None
+C4	services.yaml:apply_schedule.day_start_hour	min=0 max=23 default=None
+C4	services.yaml:apply_schedule.day_end_hour	min=1 max=24 default=None
+C4	services.yaml:apply_schedule.silent_mode_power_fraction	min=0.6 max=1.0 default=None
+C4	services.yaml:apply_schedule.comfort_temp_day	min=16 max=26 default=None
+C4	services.yaml:apply_schedule.dhw_setpoint	min=40 max=65 default=None
+C4	services.yaml:apply_schedule.target_temperature	min=15 max=28 default=None
+C4	services.yaml:apply_schedule.dhw_min_temperature	min=35 max=55 default=None
+C5	strings.json:config.step.user.data_description.name	Entity display names use this entry's title (default Heat Pump Optimizer); use distinct titles when adding multiple entries (Home Assistant appends _2 to a second entry's
+C5	strings.json:config.step.temperature.data_description.min_temperature	5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C
+C5	strings.json:config.step.building_extras.data_description.heat_pump_cop_nominal	Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source
+C5	strings.json:config.step.thermal.data_description.heat_pump_cop_nominal	Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source
+C5	strings.json:config.step.thermal.data_description.buffer_tank_volume	The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volu
+C5	strings.json:config.step.user_sensors.data_description.heat_pump_fault_entity	With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears
+C5	strings.json:config.step.user_sensors.sections.plant.data_description.heat_pump_fault_entity	With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears
+C5	strings.json:config.step.quick_setup.data_description.buffer_tank	On records a store-sized volume (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat)
+C5	strings.json:config.step.quick_setup.data_description.wood_tank_top_entity	Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 °C
+C5	strings.json:config.step.device_prefill.data_description.heat_pump_fault_entity	With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears
+C5	strings.json:config.step.assistant_setup.data_description.assistant_answer	Copy the prompt above into your AI assistant, paste its hpo-suggest/1 JSON reply here (at most 12 items), and submit to pre-fill Quick setup
+C5	strings.json:config.error.silent_mode_fraction_uncapped	A kept silent mode schedule needs the power kept in silent mode below 1
+C5	strings.json:config.error.dhw_min_too_close	A hot water minimum this close to the setpoint leaves the tank no working band; keep it at least 5 °C below the setpoint
+C5	strings.json:config.error.assistant_too_many	Ask the assistant for at most 12 settings and paste again
+C5	strings.json:config.error.assistant_ai_task_failed	The AI Task entity did not return a usable answer within 60 seconds
+C5	strings.json:config.error.zone_label_too_long	Use a name of at most 40 characters
+C5	strings.json:config.error.too_many_rooms	At most 32 room thermometers can be listed
+C5	strings.json:exceptions.windows_selector_without_range.message	Invalid time window: the days "{token}" have no time range after them (for example weekdays 06:00-08:30)
+C5	strings.json:exceptions.assistant_too_many.message	Ask the assistant for at most 12 settings and paste again
+C5	strings.json:exceptions.assistant_ai_task_failed.message	The AI Task entity did not return a usable answer within 60 seconds
+C5	strings.json:options.step.entities.sections.indoor.data_description.flow_min_lift_k	A controller that takes the number as its return-water target is assumed to run its compressor harder the further the target sits above the return, so it likely wants les
+C5	strings.json:options.step.entities.sections.indoor.data_description.flow_heat_c	For a Return temperature entity choose it above the highest return you see in normal heating plus the lift, and no higher than the controller accepts; on a low-temperatur
+C5	strings.json:options.step.entities.sections.indoor.data_description.frost_hold	On an idle step below the threshold below, or while the outdoor reading is stale or missing (with no outdoor sensor: the weather forecast), the power switch is left on, a
+C5	strings.json:options.step.entities.sections.indoor.data_description.space_setpoint_power_feedback	While running, the water set-point is held at the controlled temperature (return on Return, supply on Flow; unread supply turns the loop off) plus an in-memory sensor off
+C5	strings.json:options.step.entities.sections.indoor.data_description.space_setpoint_low_limit_entity	A temperature sensor that reports the lowest value the controller accepts for the set-point entity above (for example a Luxtronik through ha-luxtronik-shi: "Temperature: 
+C5	strings.json:options.step.entities.sections.indoor.data_description.space_setpoint_high_limit_entity	A temperature sensor that reports the highest value the controller accepts for the set-point entity above (for example a Luxtronik through ha-luxtronik-shi: "Temperature:
+C5	strings.json:options.step.entities.sections.frost.data_description.frost_hold	On an idle step below the threshold below, or while the outdoor reading is stale or missing (with no outdoor sensor: the weather forecast), the power switch is left on, a
+C5	strings.json:options.step.comfort.sections.band.data_description.min_temperature	5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C
+C5	strings.json:options.step.comfort.sections.mold.data_description.mold_guard_enabled	The coldest spot in the house — a window reveal, a corner behind a wardrobe — sits well below room temperature, and mold starts growing where its surface humidity stays a
+C5	strings.json:options.step.building.sections.valve.data_description.flow_curve_cop_enabled	The learned offset can lower the supply at most 15 K below the model's curve and can raise it at most to a 75 °C supply
+C5	strings.json:options.step.building.sections.buffer.data_description.buffer_tank_volume	The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volu
+C5	strings.json:options.step.building.sections.combi.data_description.combi_dhw_effectiveness	A station's effectiveness falls as the flow rises, so read its table at your typical flow; manufacturers recommend at most 60 °C on the primary side against scaling
+C5	strings.json:options.step.building.sections.combi.data_description.combi_store	Is the water at the top clearly warmer than at the bottom, usually by more than 10 degrees? Yes: hot water is planned on top and heating water below
+C5	strings.json:options.step.building.sections.wood.data_description.wood_tank_top_entity	Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 °C
+C5	strings.json:options.step.tuning.sections.wear.data_description.compressor_replacement_cost	Divided by the rated starts below it prices every realised compressor start; leave at 0 to keep the start counter pure observation with no money attached
+C5	strings.json:options.step.tuning.sections.risk.data_description.price_tiles_enabled	After each scheduled optimization, price one what-if tile — the comfort schedule one degree lower, one degree higher, and power capped at 75 %, in rotation, each averaged
+C5	strings.json:options.step.heat_curve.data_description.ecl110_displace_set_topic	Nothing is published while this and the legacy command topic below are empty: leave them empty if your controller does not take its offset over MQTT (a Danfoss ECL110 thr
+C5	strings.json:options.step.heat_curve.data_description.heat_curve_offset_band_k	3 K is an estimate between a +1 to +2 step SG-Ready boost and the ±5 K user correction one controller offers (Luxtronik's)
+C5	strings.json:options.step.heat_curve.data_description.heat_curve_persistent_band_k	3 K is an estimate between a +1 to +2 step SG-Ready boost and the ±5 K user correction one controller offers (Luxtronik's)
+C5	strings.json:options.step.heat_curve.data_description.heat_curve_persistent_writes_per_day	Above 19 exceeds that quota
+C5	strings.json:options.step.thermal_model.data_description.heat_pump_cop_nominal	Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source
+C5	strings.json:options.step.thermal_model.data_description.heat_pump_cop_partload_derate	0 leaves power out of the COP; typical air-to-water units lose 0
+C5	strings.json:options.step.grid.data_description.peak_tariff_window_minutes	Some newer ones measure every 15 minutes, which is much less forgiving
+C5	strings.json:options.step.solar_pv.data_description.pv_forecast_entities	Up to 8 sensors whose attributes carry a production forecast series (such as forecast, detailedForecast, detailedHourly or watts)
+C5	strings.json:options.step.quick_setup.data_description.buffer_tank	On records a store-sized volume (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat)
+C5	strings.json:options.step.quick_setup.data_description.wood_tank_top_entity	Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 °C
+C5	strings.json:options.step.rooms.data_description.room_temperature_entities	Up to 32 climate entities (room thermostats) or temperature sensors
+C5	strings.json:options.step.rooms.data_description.room_lift_enabled	When on, a room thermostat in heat or auto mode that reads further below its own target than the house reads below yours raises the plan's minimum temperature, by at most
+C5	strings.json:options.step.entities_pump.data_description.no_cooling_circuit	While the operating mode above reads Cooling or Cooling + DHW, the optimizer then writes Heating (or Heating + DHW) to it, at most once every 5 minutes, so the heat the p
+C5	strings.json:options.step.entities_pump.data_description.pump_duty_mode	Control writes the operating mode above (hot water only on hot-water-only steps, heating only on space-heating-only steps, unchanged on idle steps (except when space heat
+C5	strings.json:options.step.entities_pump.data_description.heat_pump_fault_text_entities	Up to 4 entities whose state is the pump's fault description: OK, or a comma list of codes such as "E5, P3" - the Tuya integration's Fault Description, or the GCHV Modbus
+C5	strings.json:options.step.entities_pump.data_description.fault_hold	Once the fault alarm above has been on for 10 minutes, the optimizer stops changing the heat pump's mode, set-points, compressor frequency and heat-curve offset, never sw
+C5	strings.json:options.step.hot_water_tank.sections.inlet.data_description.dhw_inlet_temp	The Swedish default of 10 °C is right for most homes; change it only if you have measured yours
+C5	strings.json:options.step.hot_water_tank.sections.disinfection.data_description.dhw_elastic_legionella_enabled	With a 14-day interval and the default 5 days, that is up to 9 days early
+C5	strings.json:options.step.hot_water_tank.sections.disinfection.data_description.dhw_free_disinfection_enabled	Off, it counts at once; on, only after the tank has held that temperature for 20 minutes, so a short peak credits nothing
+C5	strings.json:options.step.grid_connection.data_description.main_fuse_phases	Nearly every Swedish house is 3-phase
+C5	strings.json:options.step.grid_fees.data_description.grid_fee_rules	A comma between digits is a decimal separator, so "0,25" reads as 0
+C5	strings.json:options.step.learning_features.sections.weather.data_description.open_window_relax_enabled	This additionally lowers the coldest indoor temperature the plan accepts by 1 °C, never below 15 °C, while a window appears to be open, so the heat pump stops paying to h
+C5	strings.json:options.step.learning_features.sections.model.data_description.capacity_curve_enabled	It can only trim optimism — at least 60% of nameplate always stays available
+C5	strings.json:options.step.learning_features.sections.model.data_description.internal_gains_learning_enabled	This learns a per-hour profile from dark-hour prediction errors, bounded between 0 and 3 times the configured value with no pull back toward it
+C5	strings.json:options.step.learning_features.sections.model.data_description.solar_aperture_learning_enabled	This compares sunny-hour predictions with what actually happened and scales the solar gain accordingly, between 0
+C5	strings.json:options.step.modbus_prefill.data_description.heat_pump_fault_entity	With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears
+C5	strings.json:options.step.assistant.data_description.assistant_answer	Copy the prompt above into your AI assistant, paste its hpo-suggest/1 JSON reply here (at most 12 items), and submit to review each proposed change
+C5	strings.json:options.step.assistant.data_description.dhw_inlet_temp	The Swedish default of 10 °C is right for most homes; change it only if you have measured yours
+C5	strings.json:options.step.assistant.data_description.flow_curve_cop_enabled	The learned offset can lower the supply at most 15 K below the model's curve and can raise it at most to a 75 °C supply
+C5	strings.json:options.step.assistant.data_description.combi_dhw_effectiveness	A station's effectiveness falls as the flow rises, so read its table at your typical flow; manufacturers recommend at most 60 °C on the primary side against scaling
+C5	strings.json:options.step.assistant.data_description.price_tiles_enabled	After each scheduled optimization, price one what-if tile — the comfort schedule one degree lower, one degree higher, and power capped at 75 %, in rotation, each averaged
+C5	strings.json:options.step.assistant.data_description.open_window_relax_enabled	This additionally lowers the coldest indoor temperature the plan accepts by 1 °C, never below 15 °C, while a window appears to be open, so the heat pump stops paying to h
+C5	strings.json:options.step.assistant.data_description.capacity_curve_enabled	It can only trim optimism — at least 60% of nameplate always stays available
+C5	strings.json:options.step.assistant.data_description.solar_aperture_learning_enabled	This compares sunny-hour predictions with what actually happened and scales the solar gain accordingly, between 0
+C5	strings.json:options.step.assistant.data_description.internal_gains_learning_enabled	This learns a per-hour profile from dark-hour prediction errors, bounded between 0 and 3 times the configured value with no pull back toward it
+C5	strings.json:options.error.silent_mode_fraction_uncapped	A kept silent mode schedule needs the power kept in silent mode below 1
+C5	strings.json:options.error.dhw_min_too_close	A hot water minimum this close to the setpoint leaves the tank no working band; keep it at least 5 °C below the setpoint
+C5	strings.json:options.error.cop_map_outdoor_range	Outdoor temperatures in the map must be between -40 and 40 °C
+C5	strings.json:options.error.cop_map_supply_range	Supply temperatures in the map must be between 20 and 80 °C
+C5	strings.json:options.error.cop_map_cop_range	COP values in the map must be between 1
+C5	strings.json:options.error.partload_derate_above_limit	Keep it below band / (band + maximum power), where band is maximum minus minimum power: at most 0
+C5	strings.json:options.error.combi_needs_store	A combi store needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water
+C5	strings.json:options.error.too_many_rooms	At most 32 room thermometers can be listed
+C5	strings.json:options.error.too_many_fault_text_entities	At most 4 fault text entities can be listed
+C5	strings.json:options.error.too_many_pv_forecast_entities	Choose at most 8 PV production forecast sensors
+C5	strings.json:options.error.assistant_too_many	Ask the assistant for at most 12 settings and paste again
+C5	strings.json:options.error.assistant_ai_task_failed	The AI Task entity did not return a usable answer within 60 seconds
+C5	strings.json:options.error.zone_label_too_long	Use a name of at most 40 characters
+C5	strings.json:selector.building_era.options.post_2005	After 2005
+C5	strings.json:issues.accuracy_drift_rolled_back.description	If predictions stay off, review the Model Restart Advisor, which offers a refit of the house heat-loss scale after three settled days of evidence, with its uncertainty of
+C5	strings.json:issues.solve_shortened.description	The last 48 heating plans were shortened, because a full calculation does not finish on this computer within 30 minutes
+C5	strings.json:issues.pump_mode_cooling_kept_cool.description	The optimizer writes it again at each planning cycle, or every 5 minutes while the plan keeps the heat pump on/off switch on
+C5	strings.json:issues.pump_mode_cooling_kept_cooldhw.description	The optimizer writes it again at each planning cycle, or every 5 minutes while the plan keeps the heat pump on/off switch on
+C5	strings.json:issues.scenario_external_offer.fix_flow.error.scenario_invalid_number	Enter a currency conversion factor between 0
+C5	strings.json:issues.combi_store_layered.fix_flow.step.confirm.title	Is the water at the top of the tank clearly warmer than at the bottom, usually by more than 10 degrees?
+C5	strings.json:services.set_mode.fields.mode.description	Available modes: - auto: Full MPC optimization with predictive weather anticipation (recommended) - comfort: Maintain comfort temperature, ignore price optimization - eco
+C5	strings.json:services.set_thermal_parameters.fields.solar_heat_gain_coefficient.description	Typical values: 0
+C5	strings.json:services.suggest_settings.fields.answer.description	The assistant's hpo-suggest/1 JSON response (up to 12 setting items)
+RESULT C1=6
+RESULT C2=2
+RESULT C4=49
+RESULT C5=94
+RESULT C6=18
+RESULT total=169

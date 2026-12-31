@@ -1,0 +1,53 @@
+diff --git a/custom_components/heatpump_optimizer/entity.py b/custom_components/heatpump_optimizer/entity.py
+index bf7c619faa..7a1fc62c38 100644
+--- a/custom_components/heatpump_optimizer/entity.py
++++ b/custom_components/heatpump_optimizer/entity.py
+@@ -29,6 +29,7 @@ from .const import (
+     CONF_ECL110_STATE_TOPIC,
+     DEFAULT_DEVICE_NAME,
+     ENTITY_FAMILY_OVERRIDES,
++    finite_float,
+ )
+ from . import heat_curve
+ from .payload import REASON_BLOCK, Payload
+@@ -273,7 +274,7 @@ def _finite(value: Any) -> Any:
+     """
+     kind = type(value)
+     if kind is float:
+-        return value if math.isfinite(value) else None
++        return finite_float(value)
+     if kind in _FINITE_LEAVES:
+         return value
+     if kind is dict:  # a leaf is passed here, not by a call of its own: nearly all of the walk is leaves
+@@ -292,7 +293,7 @@ def _finite_foreign(value: Any) -> Any:
+     if isinstance(value, np.generic):
+         value = value.item()
+     if isinstance(value, float):
+-        return value if math.isfinite(value) else None
++        return finite_float(value)
+     if isinstance(value, dict):
+         return {key: _finite(item) for key, item in value.items()}
+     if isinstance(value, list):
+diff --git a/custom_components/heatpump_optimizer/sensor.py b/custom_components/heatpump_optimizer/sensor.py
+index 94edb15a1b..4a4c0f33fa 100644
+--- a/custom_components/heatpump_optimizer/sensor.py
++++ b/custom_components/heatpump_optimizer/sensor.py
+@@ -38,6 +38,7 @@ from .const import (
+     OPERATION_MODES,
+     SOLAR_APERTURE_MIN_SAMPLES,
+     WATER_SPECIFIC_HEAT,
++    finite_float,
+ )
+ from .coordinator import (
+     HeatPumpOptimizerConfigEntry,
+@@ -82,8 +83,8 @@ def _as_str(value: Any, default: str | None = None) -> str | None:
+ 
+ 
+ def _as_float(value: Any) -> float | None:
+-    number = payload_number(value)
+-    return None if number is None else float(number)
++    # Text is a producer's bug here, as for ``payload_number``.
++    return None if isinstance(value, str) else finite_float(value)
+ 
+ 
+ def _as_datetime(value: Any) -> datetime | None:

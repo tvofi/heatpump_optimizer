@@ -1,0 +1,48 @@
+diff --git a/dev/governance/dimensions/D7.md b/dev/governance/dimensions/D7.md
+index 99e4186712..22dcc67442 100644
+--- a/dev/governance/dimensions/D7.md
++++ b/dev/governance/dimensions/D7.md
+@@ -28,9 +28,11 @@ Read `COMMON.md` first. Report counts and ratios; never timing.
+ 7. **Arch-score.** `tools/audit/archscore/score.py`, all counters on: admissible,
+    tests green, sound argument, 0.0000 reverted. Bar: 150% of cells' 30% share
+    (trigger, not target; blind-spot gains void; floor cells test counters).
+-8. **Duplicated shapes.** Per rule written twice, enumerate implementations by
+-   a seam rule written as code, drive all with the same probes (an agreement
+-   test), report disagreements, name one owner. `shape_copies` is a floor
+-   below the clone window, never the census.
++8. **One fact, two deciders** (`fixer.md` step 17), different code included:
++   rules, defaults, bounds, rankings, texts; Python, card, services, strings.
++   List them by a command and, per question the product answers for a user,
++   every place that answers it. Drive all with the same probes; report each
++   disagreement, and each agreeing pair no check compares; name one owner.
++   `shape_copies` is a floor below the clone window, never the census.
+ 9. **Special cases.** Enumerate all (command, no sample); each needs a general
+    reason + objective gain (`audit/r12-special-cases-judge`), else remove.
+diff --git a/dev/governance/roles/architect-planner.md b/dev/governance/roles/architect-planner.md
+index 8d1940dc08..81897982f5 100644
+--- a/dev/governance/roles/architect-planner.md
++++ b/dev/governance/roles/architect-planner.md
+@@ -19,7 +19,7 @@ start (`check_scopes.py --round <N> --open-cards`).
+ 
+ 1. **Draw the component view** at the fork SHA from the code, not last round's
+    view: the owning seams (one owner per concern) and the calls between them.
+-   A seam with two owners is itself a finding.
++   A seam or a fact with two owners is a finding.
+ 2. **Write the quality scenarios**, two or three per quality the owner's briefs
+    name, marking the sensitivity and tradeoff points touched.
+ 3. **Triage every verified finding** as keep, merge (same root at one seam),
+diff --git a/dev/governance/roles/fixer.md b/dev/governance/roles/fixer.md
+index fbe15d5d63..d224c854fa 100644
+--- a/dev/governance/roles/fixer.md
++++ b/dev/governance/roles/fixer.md
+@@ -230,7 +230,9 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L,
+     - missing or invalid input returns `None` or refuses, never a guess;
+     - the existing mechanism, never a parallel one: entity descriptions,
+       repairs, diagnostics, translations, the store's versioned migration;
+-    - the smallest public surface, testable without HA; no concept duplicated;
++    - the smallest public surface, testable without HA;
++    - one place decides each fact, rule, default, ranking or text; the rest read
++      it, or a named check compares them on every run;
+     - `tests/structure.py` and `tools/audit/archscore/score.py --diff` not
+       regressed, or the raise path below where only it lands the better
+       architecture; a production diff also takes sound score gains in code it

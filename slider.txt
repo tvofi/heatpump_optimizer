@@ -1,0 +1,3 @@
+configured 24 -> slider holds 24
+configured 25 -> slider holds 24
+configured 26 -> slider holds 24

@@ -1,0 +1,53 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 3b76a17e7a..0f2bc19ec6 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -57,6 +57,15 @@ from scipy.optimize import minimize
+ 
+ from . import heat_price, mixing_valve, pv, slot_drivers
+ from .const import (
++    DEFAULT_COMFORT_TEMP_DAY,
++    DEFAULT_COMFORT_TEMP_NIGHT,
++    DEFAULT_COMFORT_WEIGHT,
++    DEFAULT_DAY_END_HOUR,
++    DEFAULT_DAY_START_HOUR,
++    DEFAULT_MAX_TEMP,
++    DEFAULT_MIN_TEMP,
++    DEFAULT_PRICE_WEIGHT,
++    DEFAULT_TARGET_TEMP,
+     DEFAULT_CYCLING_COST, DEFAULT_NIGHT_MIN_OFFSET,
+     DEFAULT_PRICE_RISK_LAMBDA,
+     DEFAULT_TANK_ROOM_TEMP, ECONOMY_ABSOLUTE_FLOOR, HYBRID_SOURCE,
+@@ -2643,14 +2652,14 @@ CLAMPED_DEFAULT_START_PRICE: float = 0.1
+ class OptimizationConfig:
+     """Configuration for the optimizer."""
+ 
+-    target_temp: float = 21.0
+-    min_temp: float = 19.0
++    target_temp: float = DEFAULT_TARGET_TEMP
++    min_temp: float = DEFAULT_MIN_TEMP
+     night_min_offset: float = DEFAULT_NIGHT_MIN_OFFSET  # K under min_temp at night
+-    max_temp: float = 23.0
+-    comfort_temp_day: float = 21.0
+-    comfort_temp_night: float = 19.5
+-    day_start_hour: int = 7
+-    day_end_hour: int = 22
++    max_temp: float = DEFAULT_MAX_TEMP
++    comfort_temp_day: float = DEFAULT_COMFORT_TEMP_DAY
++    comfort_temp_night: float = DEFAULT_COMFORT_TEMP_NIGHT
++    day_start_hour: int = DEFAULT_DAY_START_HOUR
++    day_end_hour: int = DEFAULT_DAY_END_HOUR
+     comfort_temp_day_weekend: float | None = None
+     comfort_temp_night_weekend: float | None = None
+     day_start_hour_weekend: int | None = None
+@@ -2670,8 +2679,8 @@ class OptimizationConfig:
+ 
+     horizon_hours: float = 24.0
+     time_step_minutes: float = 15.0
+-    price_weight: float = 1.0
+-    comfort_weight: float = 5.0
++    price_weight: float = DEFAULT_PRICE_WEIGHT
++    comfort_weight: float = DEFAULT_COMFORT_WEIGHT
+ 
+     # --- Compressor cycling (item 10) ---------------------------------
+     # Every compressor start has real costs: oil dilution and wear, the loss
