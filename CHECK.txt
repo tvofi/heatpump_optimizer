@@ -5,3 +5,4 @@ ok D16-s1
 ok D16-s2
 ok D16-s1
 ok D5-s5
+ok D5-s5
