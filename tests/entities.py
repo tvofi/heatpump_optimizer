@@ -37001,12 +37001,13 @@ def _pt_seams(docs: dict) -> "set[str]":
 # to the job -- intended or not -- is a mismatch until this literal is edited
 # with it, in the same reviewed diff. The intended variation is none.
 _PT_JOB_CANON = _yaml.safe_load(r'''
-needs: [coverage]
 if: ${{ !cancelled() && github.event_name == 'pull_request' }}
 runs-on: ubuntu-latest
 timeout-minutes: 20
 env:
   HPO_JOB_GRADES: nothing
+outputs:
+  coverage_ratchet: ${{ steps.changed.outputs.coverage_ratchet }}
 steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     with:
@@ -37059,21 +37060,6 @@ steps:
         echo "governance=true" >> "$GITHUB_OUTPUT"
         echo "a pinned governance grader changed: its own copy runs below"
       fi
-
-  # R9-CI-SKIP: both arms stand down when `coverage` skipped -- there is no
-  # fresh coverage.json to grade and the recorded green already passed the
-  # ratchet on the identical inputs. The canon matches the workflow's arm.
-  - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-    if: steps.changed.outputs.coverage_ratchet == 'true' && needs.coverage.result != 'skipped'
-    with:
-      name: coverage-json
-      path: ${{ runner.temp }}/coverage
-
-  - name: The pull request's coverage_ratchet.py, as `coverage-ratchet` runs it
-    if: steps.changed.outputs.coverage_ratchet == 'true' && needs.coverage.result != 'skipped'
-    run: |
-      python3 tests/coverage_ratchet.py \
-        --coverage "$RUNNER_TEMP/coverage/coverage.json"
 
   - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
     if: ${{ !cancelled() && steps.changed.outputs.governance == 'true' }}
@@ -37186,6 +37172,22 @@ R.check(
     "and in _PT_JOB_CANON together, or give it a reason in _PT_EXEMPT",
 )
 _PT_DIFF = 'git diff --quiet "$BASE"..."$HEAD" --'
+# R13 CI time, part 1c: the arm waits for no lane, and the head copy of
+# coverage_ratchet.py, which needs `coverage`'s JSON, waits in its own job.
+_PT_COV = _PT_DOCS["tests.yml"]["jobs"].get("coverage-grader-head-copy") or {}
+_PT_COV_RUN = [" ".join(str(_s.get("run")).split()) for _s in _PT_COV.get("steps", []) if _s.get("run")]
+R.check(
+    "graders-head-copy waits for no lane, and the head's coverage_ratchet.py still runs, after coverage, when it changed",
+    "needs" not in _PT_DOCS["tests.yml"]["jobs"]["graders-head-copy"]
+    and _PT_COV.get("needs") == ["graders-head-copy", "coverage"]
+    and " ".join(str(_PT_COV.get("if")).split()) == (
+        "!cancelled() && github.event_name == 'pull_request' && "
+        "needs.graders-head-copy.outputs.coverage_ratchet == 'true' && needs.coverage.result != 'skipped'")
+    and "continue-on-error" not in _PT_COV
+    and not any({"if", "continue-on-error"} & set(_s) for _s in _PT_COV.get("steps", []))
+    and _PT_COV_RUN == ['python3 tests/coverage_ratchet.py \\ --coverage "$RUNNER_TEMP/coverage/coverage.json"'],
+    f"needs={_PT_COV.get('needs')} if={_PT_COV.get('if')!r} runs={_PT_COV_RUN}",
+)
 R.check(
     "and the arm fires on exactly the pathspec policy-docs restores from the base",
     _pt_spec(_PT_DOCS, "tests.yml", "graders-head-copy", _PT_DIFF)
@@ -46606,6 +46608,57 @@ R.check(
 )
 _mut_shutil.rmtree(_MUT_PROBE_DIR, ignore_errors=True)
 
+# R13 CI time, part 5: a mutant's run ends at the first failure the driver's own
+# `R` counts. Planted drivers in a scratch tree, each run with stop=True.
+_MUT_ST_DIR = Path(tempfile.mkdtemp(prefix="mut-stop-"))
+_MUT_ST_HEAD = ("import subprocess, sys\n"
+                f"sys.path[:0] = [{str(_mut.ROOT / 'tests')!r}, {str(_mut.ROOT / 'tests' / 'hastub')!r}]\n"
+                "from harness import Results\n"
+                "R = Results('p')\n")
+_MUT_ST_DRIVERS = {
+    # A real red, with a child left holding the captured pipes.
+    "real": "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(50)'])\n"
+            "R.check('real', False)\nprint('AFTER')\nsys.exit(R.close('P'))\n",
+    # A planted FAIL line and a control's own counter going red: both green.
+    "planted": "print('  FAIL planted line 7')\nC = Results('control')\n"
+               "C.check('planted', False)\nR.check('ok', True)\n"
+               "print('AFTER')\nsys.exit(R.close('P'))\n",
+    "refuses": "R.check('ok', True)\nprint('AFTER')\nraise SystemExit(2)\n",
+    # Its exit status is not R's, so it runs to its end.
+    "other": "R.check('red', False)\nprint('AFTER')\nsys.exit(1 if R.failures else 0)\n",
+    # A forked child's red is not the driver's; `os._exit` sits in a function
+    # so the driver is still admitted.
+    "forked": "import os\ndef child():\n    R.check('in child', False)\n    os._exit(0)\n"
+              "p = os.fork()\nif p == 0:\n    child()\nos.waitpid(p, 0)\n"
+              "R.check('ok', True)\nprint('AFTER')\nsys.exit(R.close('P'))\n",
+    # The FAIL line goes to a redirected stdout: only `stopped` says killed.
+    "hidden": "import contextlib, io\n"
+              "with contextlib.redirect_stdout(io.StringIO()):\n"
+              "    R.check('hidden', False)\n"
+              "print('AFTER')\nsys.exit(R.close('P'))\n",
+}
+_MUT_ST = {}
+for _n, _body in _MUT_ST_DRIVERS.items():
+    (_MUT_ST_DIR / f"{_n}.py").write_text(_MUT_ST_HEAD + _body)
+    _MUT_ST[_n] = _mut.run_script(f"{_n}.py", _MUT_ST_DIR, 40, stop=True)
+_MUT_ST_OK = _mut.ScriptRun(0, 0, 0.0)
+_MUT_ST_SAW = {_n: (_r.stopped, _r.rc, "AFTER" in _r.stdout,
+                    _mut.killed(f"{_n}.py", _r, _MUT_ST_OK))
+               for _n, _r in _MUT_ST.items()}
+R.check(
+    "a mutant run stops at the first failure its own R counts, and only there",
+    _MUT_ST_SAW == {"real": (True, 1, False, True),
+                    "planted": (False, 0, True, False),
+                    "refuses": (False, 2, True, False),
+                    "other": (False, 1, True, True),
+                    "forked": (False, 0, True, False),
+                    "hidden": (True, 1, False, True)}
+    and _MUT_ST["real"].seconds < 30,
+    f"(stopped, rc, ran on, killed)={_MUT_ST_SAW} "
+    f"real={_MUT_ST['real'].seconds:.0f}s",
+)
+_mut_shutil.rmtree(_MUT_ST_DIR, ignore_errors=True)
+
 # The `mutation` job's schedule (the mutation-timeout root cause). A run with
 # one survivor cost two full sweeps of the driver net back to back -- the
 # baseline serial on one tree, then the survivor's every driver on the one
@@ -48525,9 +48578,14 @@ def _mut_an_stale(cwd):
         {"killed_by": rows["killed_by"]}, sites))
 
 
-def _mut_an_run(script, cwd, timeout, extra_args=None, extra_env=None):
+_MUT_AN_STOPS = []
+
+
+def _mut_an_run(script, cwd, timeout, extra_args=None, extra_env=None, stop=False):
     text = (cwd / _MUT_AN_REL).read_text()
     base = _MUT_AN_BASE["text"]
+    _MUT_AN_STOPS.append(("baseline" if text == base else
+                          "null" if text == _mut_an_nulled(base) else "mutant", stop))
     red = ((script == _MUT_AN_KILL and text not in (base, _mut_an_nulled(base)))
            or (script == _MUT_AN_JUDGE and _mut_an_stale(cwd)))
     return _mut.ScriptRun(1 if red else 0, 1 if red else 0, 0.1,
@@ -48568,6 +48626,12 @@ def _mut_anchor(pinned, drivers=(_MUT_AN_KILL, _MUT_AN_PASS), text=_MUT_AN_TEXT)
 
 _MUT_AN_HAS = _MUT_AN in _MUT_AN_BUDGETS.get("killed_by", {})
 _MUT_AN_REAL = _mut_anchor(_MUT_AN_KILL) if _MUT_AN_HAS else (None, "")
+_MUT_AN_REAL_STOPS = set(_MUT_AN_STOPS)
+R.check(
+    "main() drives the null control and the mutant with stop, the baseline without",
+    _MUT_AN_REAL_STOPS == {("baseline", False), ("null", True), ("mutant", True)},
+    f"(run, stop)={sorted(_MUT_AN_REAL_STOPS)}",
+)
 _MUT_AN_WRONG = _mut_anchor(_MUT_AN_PASS) if _MUT_AN_HAS else (None, "")
 R.check(
     "--anchor re-drives one site: the real pin is reproduced, a pin planted on "

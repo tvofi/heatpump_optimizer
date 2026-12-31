@@ -1217,7 +1217,7 @@ jobs:
       # through `$GITHUB_ENV`, or use the runner's sudo). This file is
       # @tvofi's, so that review keeps it true; `codeowners_gap.py --check` is
       # a lint that refuses the forms known to break it. The pull
-      # request's own copy runs in `graders-head-copy`, which is not required.
+      # request's own copy runs in `coverage-grader-head-copy`, which is not required.
       - name: Ratchet the floor and the pragma count with the base's grader
         if: env.STAND_DOWN != 'true' && steps.covjson.outcome == 'success'
         env:
@@ -1778,15 +1778,13 @@ jobs:
   # pinned graders from the workflows and refuses one with neither a step
   # here nor a recorded reason.
   graders-head-copy:
-    needs: [coverage]
-    # R9-CI-SKIP: the coverage-json download below is gated the same way, so
-    # a skipped `coverage` (no fresh artifact, its download step stands down)
-    # cannot redden this job on a missing artifact.
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       HPO_JOB_GRADES: nothing
+    outputs:
+      coverage_ratchet: ${{ steps.changed.outputs.coverage_ratchet }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1840,26 +1838,6 @@ jobs:
             echo "a pinned governance grader changed: its own copy runs below"
           fi
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: >-
-          steps.changed.outputs.coverage_ratchet == 'true'
-          && needs.coverage.result != 'skipped'
-        with:
-          name: coverage-json
-          path: ${{ runner.temp }}/coverage
-
-      # R9-CI-SKIP: the two steps above this line and the one below stand
-      # down together when `coverage` skipped (no fresh JSON exists); every
-      # other grader below runs regardless, so a skipped lane never reddens
-      # its own downstream graders.
-      - name: The pull request's coverage_ratchet.py, as `coverage-ratchet` runs it
-        if: >-
-          steps.changed.outputs.coverage_ratchet == 'true'
-          && needs.coverage.result != 'skipped'
-        run: |
-          python3 tests/coverage_ratchet.py \
-            --coverage "$RUNNER_TEMP/coverage/coverage.json"
-
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: ${{ !cancelled() && steps.changed.outputs.governance == 'true' }}
         with:
@@ -1876,6 +1854,37 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node tools/policy/field_coverage.mjs
+
+  # The head's copy of `coverage_ratchet.py` grades the JSON `coverage`
+  # measured, so it alone waits for that lane, and only when the pull request
+  # changes the grader: `graders-head-copy` names that and waits for nothing
+  # (R13 CI time, part 1c). R9-CI-SKIP: a skipped `coverage` uploaded no JSON.
+  coverage-grader-head-copy:
+    needs: [graders-head-copy, coverage]
+    if: >-
+      !cancelled() && github.event_name == 'pull_request'
+      && needs.graders-head-copy.outputs.coverage_ratchet == 'true'
+      && needs.coverage.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HPO_JOB_GRADES: nothing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-json
+          path: ${{ runner.temp }}/coverage
+
+      - name: The pull request's coverage_ratchet.py, as `coverage-ratchet` runs it
+        run: |
+          python3 tests/coverage_ratchet.py \
+            --coverage "$RUNNER_TEMP/coverage/coverage.json"
 
   # The closures the scoped PR gate trusts, re-derived from real runs and
   # compared against what is committed. A closure that MISSES a file a run
