@@ -1,0 +1,33 @@
+ok setup_outcomes curated=nv_room_source_b_instant 3.178 s: 
+ok setup_outcomes curated=nv_dhw_tank_winter 3.542 s: 
+ok setup_outcomes breadth=breadth_001 87.204 s: 
+ok setup_outcomes breadth=breadth_002 3.051 s: 
+ok setup_outcomes breadth=breadth_003 0.905 s: 
+ok setup_outcomes breadth=breadth_000 87.883 s: 
+reach rows [(0, 2384), (1, 2260), (2, 2198), (3, 1919)] [('nv_dhw_tank_winter', 2000), ('nv_room_source_b_instant', 2023)]
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+RESULT setup_outcomes curated=2 refused=6 houses=4 described=7 described_status=ok suspect_identical=0 failed=0 combi24_ok=True combi4942_ok=True combi39_41_ok=True cooling_ok=True
+exit 0

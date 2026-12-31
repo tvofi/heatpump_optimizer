@@ -1,0 +1,11 @@
+reached 2, run 2, left to the night 0 passes={'pass1': 1, 'pass2': 0, 'pass3': 1, 'pass4': 0}
+reach artifact missing; fallback runs curated+probes directly (['probe'])
+reached 2, run 2, left to the night 0 passes={'pass1': 2, 'pass2': 0, 'pass3': 0, 'pass4': 0}
+reached 2, run 2, left to the night 0 passes={'pass1': 1, 'pass2': 0, 'pass3': 1, 'pass4': 0}
+FAIL setup_outcomes breadth=breadth_000: over_max=0.5
+ok setup_outcomes curated=nv_direct_nordic_winter 0.001 s: 
+ok setup_outcomes curated=nv_dhw_tank_winter 0.001 s: 
+FAIL setup_outcomes breadth=breadth_000 0.002 s: over_max=0.5
+RESULT setup_outcomes curated=2 refused=1 houses=1 described=7 described_status=ok suspect_identical=0 failed=1 combi24_ok=True combi4942_ok=True combi39_41_ok=True cooling_ok=True
+SELF-TEST passed (89 arms)
+exit 0

@@ -1,0 +1,41 @@
+195 houses; 36 keys
+open_window_relax_enabled | 165 | event: open window | not explained 0 [] | read though closed 0
+away_enabled | 165 | old key: migration removes it, no form shows it | not explained 0 [] | read though closed 0
+system_identification_enabled | 165 | event: identification armed | not explained 0 [] | read though closed 0
+dhw_combi_tank_type | 165 | acts when the form is saved | not explained 0 [] | read though closed 0
+peak_guard_enabled | 165 | read at set-up, which the test skips | not explained 0 [] | read though closed 0
+building_preset_enabled | 165 | acts when the form is saved | not explained 0 [] | read though closed 0
+outage_recovery_enabled | 165 | event: restart after an outage | not explained 0 [] | read though closed 0
+tibber_token | 153 | a price entity is used | not explained 0 [] | read though closed 4
+grid_fee_rules | 148 | fee mode is not rules | not explained 0 [] | read though closed 0
+mixing_valve_write_target_kind | 133 | valve not written | not explained 0 [] | read though closed 0
+grid_fee_fixed | 125 | fee mode none | not explained 0 [] | read though closed 0
+space_setpoint_unit | 113 | no setpoint entity or pump not controlled | not explained 0 [] | read though closed 25
+dhw_quantile_targets_enabled | 110 | no hot-water schedule | not explained 0 [] | read though closed 0
+heat_curve_target_kind | 95 | no heat-curve entity | not explained 0 [] | read though closed 0
+space_setpoint_low_limit_entity | 88 | test gives the setpoint entity the state 'off' | not explained 0 [] | read though closed 3
+room_source_a_surface_entity | 87 | no room source of that kind | not explained 0 [] | read though closed 0
+upper_fan_entity | 86 | no fan convectors | not explained 0 [] | read though closed 0
+space_setpoint_high_limit_entity | 85 | test gives the setpoint entity the state 'off' | not explained 0 [] | read though closed 5
+room_source_b_surface_entity | 84 | no room source of that kind | not explained 0 [] | read though closed 0
+lower_fan_entity | 84 | no fan convectors | not explained 0 [] | read though closed 0
+room_source_a_power_entity | 83 | no room source of that kind | not explained 0 [] | read though closed 0
+room_source_b_flag_entity | 82 | no room source of that kind | not explained 0 [] | read though closed 0
+hybrid_source_availability_entity | 81 | hybrid source off | not explained 0 [] | read though closed 0
+room_source_b_power_entity | 77 | no room source of that kind | not explained 0 [] | read though closed 0
+room_source_a_flag_entity | 75 | no room source of that kind | not explained 0 [] | read though closed 0
+pv_forecast_entities | 73 | PV off | not explained 0 [] | read though closed 0
+house_return_temp_entity | 73 | the three house probes are not all there | not explained 0 [] | read though closed 0
+scenario_entity | 72 | scenario source not external | not explained 0 [] | read though closed 0
+flow_meter_entity | 71 | another heat meter goes first, or no pair of temperatures | not explained 0 [] | read though closed 0
+hybrid_source_cost_entity | 71 | hybrid source off | not explained 0 [] | read though closed 0
+pv_production_entity | 69 | PV off | not explained 0 [] | read though closed 0
+mixing_valve_write_entity | 55 | valve mode is not smart_write | not explained 0 [] | read though closed 0
+heat_pump_thermal_power_entity | 36 | heat energy meter goes first | not explained 0 [] | read though closed 0
+house_flow_meter_entity | 27 | same, and no loop check | not explained 0 [] | read though closed 33
+house_supply_temp_entity | 21 | same, or a valve outlet probe goes first | not explained 0 [] | read though closed 25
+pv_export_price | 11 | an export price entity is used | not explained 0 [] | read though closed 0
+tp_diff Counter({'valve_curve_shift_k': 4}) oc 0 ec 0 cap 0
+corrected rules: head.jsonl 0 red {}
+corrected rules: main.jsonl 2 red {'house:030': ['status=not_run', 'twin:status=not_run'], 'house:072': ['status=not_run', 'twin:status=not_run', 'unread']}
+corrected rules: rel.jsonl 2 red {'house:030': ['status=not_run', 'twin:status=not_run'], 'house:072': ['status=not_run', 'twin:status=not_run', 'unread']}

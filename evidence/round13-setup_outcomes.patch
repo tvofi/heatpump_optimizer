@@ -1,0 +1,217 @@
+--- a/tests/setup_outcomes.py
++++ b/tests/setup_outcomes.py
+@@ -58,6 +58,7 @@
+ import hashlib  # noqa: E402
+ import json  # noqa: E402
+ import logging  # noqa: E402
++import multiprocessing  # noqa: E402
+ import subprocess  # noqa: E402
+ import sys  # noqa: E402
+ import tempfile  # noqa: E402
+@@ -66,7 +67,7 @@
+ import warnings  # noqa: E402
+ from collections import Counter  # noqa: E402
+ from collections.abc import Mapping  # noqa: E402
+-from concurrent.futures import ProcessPoolExecutor  # noqa: E402
++from concurrent.futures import ProcessPoolExecutor, as_completed  # noqa: E402
+ from dataclasses import fields  # noqa: E402
+ from datetime import datetime, timedelta, timezone  # noqa: E402
+ from pathlib import Path  # noqa: E402
+@@ -164,6 +165,7 @@
+     "ambient_humidity",
+     "dhw_hourly_draw_pattern",
+     "buffer_room_current",
++    "valve_curve_shift_k",
+ }
+ EC_FIELDS = {f.name for f in fields(ec_mod.EntryConfig) if f.name != "raw"}
+ 
+@@ -199,6 +201,45 @@
+ )
+ 
+ 
++_ROOM_STORED = ("masonry", "stove", "fireplace", "other-stored")
++_ROOM_INSTANT = ("air-to-air", "electric-panel", "other-instant")
++
++
++def _unread_by_design(cfg: Mapping[str, Any]) -> set[str]:
++    """The stored settings no plain cycle of this house may be expected to read: their feature is off here, a better
++    source goes first, or they act on a saved form or an event. Any other unread setting is a fault."""
++    on = lambda *keys: all(cfg.get(k) for k in keys)
++    valve = cfg.get("mixing_valve_mode") == "smart_write" and on("mixing_valve_write_entity")
++    energy, probes = on("heat_pump_heat_energy_entity"), on("house_flow_meter_entity", "house_supply_temp_entity", "house_return_temp_entity")
++    a, b = cfg.get("room_source_a_kind"), cfg.get("room_source_b_kind")
++    gates = {
++        # a saved form, an event or set-up; away_enabled is an old key a migration removes
++        "away_enabled": False, "building_preset_enabled": False, "dhw_combi_tank_type": False, "open_window_relax_enabled": False,
++        "outage_recovery_enabled": False, "peak_guard_enabled": False, "system_identification_enabled": False,
++        # the harness gives the setpoint entity the state "off": no number, so no limits (round 13: feed numbers, then gate on the unit)
++        "space_setpoint_low_limit_entity": False, "space_setpoint_high_limit_entity": False,
++        "space_setpoint_unit": on("space_setpoint_entity") and cfg.get("pump_duty_mode") == "control",
++        "tibber_token": not on("price_entity"), "grid_fee_rules": cfg.get("grid_fee_mode") == "rules",
++        "grid_fee_fixed": cfg.get("grid_fee_mode", "none") != "none",
++        "mixing_valve_write_entity": valve, "mixing_valve_write_target_kind": valve,
++        "heat_curve_target_kind": on("heat_curve_displace_entity"),
++        "dhw_quantile_targets_enabled": bool(cfg.get("dhw_enabled", True)) and on("dhw_schedule_enabled"),
++        "hybrid_source_availability_entity": on("hybrid_source_enabled"), "hybrid_source_cost_entity": on("hybrid_source_enabled"),
++        "upper_fan_entity": on("zone_emitters"), "lower_fan_entity": on("zone_emitters"),
++        "scenario_entity": cfg.get("scenario_source") == "external_integration",
++        "pv_forecast_entities": on("pv_enabled"), "pv_production_entity": on("pv_enabled"),
++        "pv_export_price": on("pv_enabled") and not on("pv_export_price_entity"),
++        "heat_pump_thermal_power_entity": not energy,
++        "flow_meter_entity": not energy and not on("heat_pump_thermal_power_entity")
++        and on("heat_pump_supply_temp_entity", "heat_pump_return_temp_entity"),
++        "house_flow_meter_entity": probes, "house_supply_temp_entity": probes, "house_return_temp_entity": probes,
++        "room_source_a_surface_entity": a in _ROOM_STORED, "room_source_b_surface_entity": b in _ROOM_STORED,
++        "room_source_a_power_entity": a in _ROOM_INSTANT, "room_source_b_power_entity": b in _ROOM_INSTANT,
++        "room_source_a_flag_entity": a in _ROOM_STORED + _ROOM_INSTANT, "room_source_b_flag_entity": b in _ROOM_STORED + _ROOM_INSTANT,
++    }
++    return {key for key, live in gates.items() if not live}
++
++
+ def _is_known_d2_combi_only(entry: Mapping[str, Any], errs: list[str]) -> bool:
+     """Return True only for a combi house failing solely on pre-D2 combi defects."""
+     if not errs:
+@@ -1176,9 +1217,10 @@
+             )
+ 
+     ents = _extract_entities(cfg)
+-    unread_ents = sorted(k for k, ids in ents.items() if any(e not in asked for e in ids))
++    by_design = _unread_by_design(cfg)
++    unread_ents = sorted(k for k, ids in ents.items() if k not in by_design and any(e not in asked for e in ids))
+     unread_stored = (
+-        sorted(k for k in cfg if k in KNOWN and k != "name" and k not in read_keys)
++        sorted(k for k in cfg if k in KNOWN and k != "name" and k not in read_keys and k not in by_design)
+         if track_reads
+         else []
+     )
+@@ -2714,6 +2756,23 @@
+     return {"job_id": job["id"], "kind": "breadth", "out": out, "errs": errs}
+ 
+ 
++def _nightly_job(args: tuple[dict[str, Any], dict[str, Any]]) -> dict[str, Any]:
++    """One job of the night with the functions it reached and its processor time."""
++    t0 = time.process_time()
++    with ReachRecorder(ROOT) as rr:
++        res = _run_job_worker(args)
++    return {**res, "funcs": sorted(rr.hits), "cpu_s": round(time.process_time() - t0, 3)}
++
++
++def run_nightly_jobs(jobs: list[dict[str, Any]], spec: dict[str, Any], workers: int) -> Any:
++    """Yield every job's result as it comes, and print its line at once, so a cancelled night still says what it found."""
++    with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("fork")) as pool:
++        for fut in as_completed([pool.submit(_nightly_job, (j, spec)) for j in jobs]):
++            res = fut.result()
++            print(f"{'FAIL' if res['errs'] else 'ok'} setup_outcomes {res['kind']}={res['job_id']} {res['cpu_s']} s: {', '.join(res['errs'])}", flush=True)
++            yield res
++
++
+ def execute_jobs_parallel(
+     jobs: list[dict[str, Any]],
+     spec: dict[str, Any],
+@@ -2805,7 +2864,12 @@
+ def _cycle_failure_reasons(res: Mapping[str, Any], *, prefix: str = "") -> list[str]:
+     errs: list[str] = []
+     if res.get("refused"):
+-        errs.append(f"{prefix}refused")
++        errs.append(f"{prefix}refused " + " ".join(
++            f"{f}={res[f]}" for f in ("unknown", "ec_diff", "tp_diff", "oc_diff", "cap_diff", "unread_ents", "unread_stored") if res.get(f)))
++    if res.get("status", "optimal") != "optimal":
++        errs.append(f"{prefix}status={res.get('status')!r}")
++    if any(c[1] < 1 for c in res.get("cycles") or ()):
++        errs.append(f"{prefix}cycle without a solve")
+     if res.get("finite") is not True:
+         errs.append(f"{prefix}finite={res.get('finite')!r}")
+     over_max = res.get("over_max")
+@@ -2971,7 +3035,13 @@
+         C.CONF_PV_FORECAST_ENTITIES: ["sensor.matrix_pv_forecast_unused"],
+         C.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.matrix_room_unused"],
+     }
+-    list_res = proof(list_cfg, list_cfg)
++    arm("a setting of a feature that is off is no fault", C.CONF_PV_FORECAST_ENTITIES not in proof(list_cfg, list_cfg)["unread_ents"])
++    by_design = globals()["_unread_by_design"]
++    globals()["_unread_by_design"] = lambda _cfg: set()
++    try:
++        list_res = proof(list_cfg, list_cfg)
++    finally:
++        globals()["_unread_by_design"] = by_design
+     arm(
+         "unread list-valued entity caught with ec_diff=[]",
+         list_res["refused"] and list_res["ec_diff"] == [] and C.CONF_PV_FORECAST_ENTITIES in list_res["unread_ents"],
+@@ -3566,7 +3636,7 @@
+     parser = argparse.ArgumentParser(description="Whole-house setup outcome checks and PR reach selector.")
+     parser.add_argument("--self-test", action="store_true", help="Run fast deterministic self-tests.")
+     parser.add_argument("--allow-known-d2-red", action="store_true", help="Document pre-D2 combi #4942/#4938/#4939/#4941 red instead of failing.")
+-    parser.add_argument("--nightly", action="store_true", help="Run full nightly suite (curated + 163 breadth + 55 combi + cooling).")
++    parser.add_argument("--nightly", action="store_true", help="Run full nightly suite (curated + breadth + 55 combi + cooling).")
+     parser.add_argument("--curated-only", action="store_true", help="Run Pass 0 refused fixtures and curated realistic houses only.")
+     parser.add_argument("--emit-reach", type=Path, help="Write v2 sys.monitoring reach map JSON (with catalog_hash + materialized_houses).")
+     parser.add_argument("--select", action="store_true", help="Run Pass 0 probes and 4-pass PR selector within budget.")
+@@ -3680,51 +3750,27 @@
+             if not rr["ok"]:
+                 failed += 1
+                 print(f"FAIL refused={rr['id']}: actual={rr['actual']} expected={rr['expected']}", file=sys.stderr)
+-        curated_reach: list[dict[str, Any]] = []
+-        all_outs: list[dict[str, Any]] = []
+-        for entry in curated["houses"]:
+-            t0 = time.process_time()
+-            with ReachRecorder(ROOT) as rr:
+-                out = run_curated_house(entry, do_twin=True)
+-            cpu_s = round(time.process_time() - t0, 3)
+-            curated_reach.append({
+-                "id": str(entry["id"]),
+-                "tier": str(entry["tier"]),
+-                "axis_a": out["axis_a"],
+-                "axis_b": out["axis_b"],
+-                "cpu_s": cpu_s,
+-                "funcs": sorted(rr.hits),
+-            })
+-            all_outs.append(out)
+-            errs = _realistic_failure_reasons(out)
+-            if errs:
+-                if args.allow_known_d2_red and _is_known_d2_combi_only(entry, errs):
+-                    print(f"EXPECTED_RED_D2 curated={entry['id']} errs={json.dumps(errs)}")
+-                else:
+-                    failed += 1
+-                    print(f"FAIL curated={entry['id']}: {', '.join(errs)}", file=sys.stderr)
+-
+-        built = M.houses()
+-        rows = built["houses"]
++        rows = M.houses()["houses"]
+         _, _, spec = M.load_population()
++        entries = {str(e["id"]): e for e in curated["houses"]}
++        jobs = [{"kind": "curated", "id": k, "entry": e} for k, e in entries.items()]
++        jobs += [{"kind": "breadth", "id": f"breadth_{i:03d}", "i": i, "row": row} for i, row in enumerate(rows)]
++        index = {j["id"]: j["i"] for j in jobs if j["kind"] == "breadth"}
++        curated_reach: list[dict[str, Any]] = []
+         reach_entries: list[dict[str, Any]] = []
+-        for i, row in enumerate(rows):
+-            t0 = time.process_time()
+-            with ReachRecorder(ROOT) as rr:
+-                out = run_house(i, row, spec, do_twin=True)
+-            cpu_s = round(time.process_time() - t0, 3)
+-            reach_entries.append({
+-                "i": i,
+-                "axis_a": out["axis_a"],
+-                "axis_b": out["axis_b"],
+-                "cpu_s": cpu_s,
+-                "funcs": sorted(rr.hits),
+-            })
++        all_outs: list[dict[str, Any]] = []
++        for res in run_nightly_jobs(jobs, spec, args.workers):
++            out, errs, entry = res["out"], res["errs"], entries.get(res["job_id"])
+             all_outs.append(out)
+-            errs = _house_failure_reasons(out)
+-            if errs:
++            reach = {"axis_a": out["axis_a"], "axis_b": out["axis_b"], "cpu_s": res["cpu_s"], "funcs": res["funcs"]}
++            if entry is not None:
++                curated_reach.append({"id": res["job_id"], "tier": str(entry["tier"]), **reach})
++            else:
++                reach_entries.append({"i": index[res["job_id"]], **reach})
++            if errs and not (args.allow_known_d2_red and entry is not None and _is_known_d2_combi_only(entry, errs)):
+                 failed += 1
+-                print(f"FAIL setup_outcomes house={i}: {', '.join(errs)}", file=sys.stderr)
++        curated_reach.sort(key=lambda r: list(entries).index(r["id"]))
++        reach_entries.sort(key=lambda r: r["i"])
+         suspects = detect_suspect_identical(all_outs)
+         for s in suspects:
+             print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")

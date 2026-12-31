@@ -1,219 +1,101 @@
-INCOMPLETE
+No house has a fault that keeps the tag: 0 of the 165 breadth houses and 0 of the 30 curated houses.
 
-# all-houses-v12, first table
+# all-houses-v12
 
-Head e8abc421c1b92c34d0c03020c4e1b03354bd2833. 209 of 273 jobs done (of the 163 breadth houses: 97). No missing plan, exception, logged traceback, non-finite plan, over_max, over_cap or form error so far. Every breadth house prints `refused`; no curated house does.
+Head e8abc421c1b92c34d0c03020c4e1b03354bd2833, compared with main dfbf802919 and v11.3.5. Python 3.14.7, numpy 2.5.5, 4 cores, one thread per house.
 
-Open: slow solves (house 28: one solve 79 s, one cycle 145 s of processor time) are still to be compared with main and v11.3.5; the refused keys are being traced.
+## 1. What ran
+- 165 breadth houses (the list has numbers 0 to 164, not 0 to 162), 30 curated houses, 6 refused fixtures, 55 combi rows over 24 h, both combi checks and the 16 cooling cases: all finished.
+- Houses ran through `_run_job_worker`, one process each. The driver kept the log and warnings the worker switches off; a planted warning and a planted error were both recorded.
+- Not run: the wood, assistant, set-up and options flows; this test drives the coordinator only.
 
-| job | errors | exception | longest solve s | longest cycle s |
-|---|---|---|---|---|
-| combi4939 | - | - | - | - |
-| combi4942 | - | - | - | - |
-| house:030 | refused, twin:refused | - | 13.757 | 23.822 |
-| house:072 | refused, cold_rerun:refused, twin:refused | - | 21.148 | 21.185 |
-| ref:refused_flow_target_single_zone | - | - | - | - |
-| ref:refused_flow_curve_with_valve | - | - | - | - |
-| ref:refused_price_entity_missing | - | - | - | - |
-| ref:refused_combi_small_buffer | - | - | - | - |
-| ref:refused_room_source_no_input | - | - | - | - |
-| ref:refused_hybrid_no_valve | - | - | - | - |
-| cur:nv_direct_nordic_winter | - | - | 0.494 | 0.547 |
-| cur:nv_dhw_tank_winter | - | - | 1.448 | 1.49 |
-| cur:nv_dhw_grid_fee_rules | - | - | 1.376 | 1.411 |
-| cur:nv_dhw_grid_fee_entity | - | - | 1.339 | 1.381 |
-| cur:nv_dhw_quiet_hours | - | - | 1.37 | 1.405 |
-| cur:nv_dhw_away_mild | - | - | 2.054 | 2.107 |
-| cur:nv_dhw_own_solar | - | - | 0.22 | 0.276 |
-| cur:nv_dhw_pump_held_off | - | - | 1.354 | 1.385 |
-| cur:nv_onoff_duty_control | - | - | 1.926 | 1.962 |
-| cur:nv_dhw_power_tariff | - | - | 2.622 | 2.675 |
-| cur:stv_store_dhw_tank | - | - | 6.203 | 6.235 |
-| cur:stv_store_combi_internal_coil | - | - | 6.471 | 6.503 |
-| cur:stv_store_combi_tank_in_tank | - | - | 5.81 | 5.849 |
-| cur:stv_small_dhw_tank | - | - | 24.32 | 24.353 |
-| cur:stv_store_hybrid_dhw_tank | - | - | 14.034 | 14.08 |
-| cur:stv_store_combi_hybrid | - | - | 14.377 | 14.415 |
-| cur:stv_small_no_dhw | - | - | 31.983 | 32.017 |
-| cur:nv_room_source_a_masonry | - | - | 1.805 | 1.839 |
-| cur:nv_room_source_b_instant | - | - | 1.167 | 1.209 |
-| cur:vuds_two_zone_dhw_tank | - | - | 3.355 | 3.389 |
-| cur:two_tank_wood_store | - | - | 10.623 | 10.659 |
-| cur:edge_stv_combi_external_station | - | - | 4.648 | 4.7 |
-| cur:two_tank_wood_coil | - | - | 14.706 | 14.741 |
-| cur:edge_vuds_grid_fee_rules | - | - | 4.19 | 4.233 |
-| cur:edge_dual_room_sources_away | - | - | 1.694 | 1.727 |
-| cur:edge_nv_large_tank_onoff_solar | - | - | 0.273 | 0.323 |
-| cur:edge_stv_store_high_risk_lambda | - | - | 5.496 | 5.528 |
-| combi24:00 | - | - | - | - |
-| combi24:01 | - | - | - | - |
-| combi24:02 | - | - | - | - |
-| combi24:03 | - | - | - | - |
-| combi24:04 | - | - | - | - |
-| combi24:05 | - | - | - | - |
-| combi24:06 | - | - | - | - |
-| combi24:07 | - | - | - | - |
-| cur:edge_two_tank_wood_coil_pump_off | - | - | 19.599 | 19.635 |
-| combi24:09 | - | - | - | - |
-| combi24:10 | - | - | - | - |
-| combi24:08 | - | - | - | - |
-| cur:edge_stv_small_quiet_hours | - | - | 32.379 | 32.412 |
-| combi24:12 | - | - | - | - |
-| combi24:14 | - | - | - | - |
-| combi24:15 | - | - | - | - |
-| combi24:16 | - | - | - | - |
-| combi24:17 | - | - | - | - |
-| combi24:18 | - | - | - | - |
-| combi24:19 | - | - | - | - |
-| combi24:13 | - | - | - | - |
-| combi24:11 | - | - | - | - |
-| combi24:22 | - | - | - | - |
-| combi24:23 | - | - | - | - |
-| combi24:24 | - | - | - | - |
-| combi24:21 | - | - | - | - |
-| combi24:26 | - | - | - | - |
-| combi24:27 | - | - | - | - |
-| combi24:28 | - | - | - | - |
-| combi24:29 | - | - | - | - |
-| combi24:30 | - | - | - | - |
-| combi24:31 | - | - | - | - |
-| combi24:32 | - | - | - | - |
-| combi24:25 | - | - | - | - |
-| cur:edge_stv_hybrid_low_cap_peak | - | - | 41.154 | 41.19 |
-| combi24:35 | - | - | - | - |
-| combi24:36 | - | - | - | - |
-| combi24:37 | - | - | - | - |
-| combi24:38 | - | - | - | - |
-| combi24:20 | - | - | - | - |
-| combi24:40 | - | - | - | - |
-| combi24:41 | - | - | - | - |
-| combi24:42 | - | - | - | - |
-| combi24:33 | - | - | - | - |
-| combi24:44 | - | - | - | - |
-| combi24:45 | - | - | - | - |
-| combi24:34 | - | - | - | - |
-| combi24:39 | - | - | - | - |
-| combi24:43 | - | - | - | - |
-| combi24:47 | - | - | - | - |
-| combi24:48 | - | - | - | - |
-| combi24:51 | - | - | - | - |
-| combi24:49 | - | - | - | - |
-| combi24:53 | - | - | - | - |
-| combi24:50 | - | - | - | - |
-| combi24:55 | - | - | - | - |
-| combi24:56 | - | - | - | - |
-| combi24:57 | - | - | - | - |
-| combi24:58 | - | - | - | - |
-| combi24:59 | - | - | - | - |
-| combi24:54 | - | - | - | - |
-| combi24:61 | - | - | - | - |
-| combi24:62 | - | - | - | - |
-| combi24:52 | - | - | - | - |
-| combi24:60 | - | - | - | - |
-| combi24:65 | - | - | - | - |
-| combi24:64 | - | - | - | - |
-| combi24:46 | - | - | - | - |
-| combi24:68 | - | - | - | - |
-| combi24:69 | - | - | - | - |
-| combi24:70 | - | - | - | - |
-| combi24:71 | - | - | - | - |
-| combi24:66 | - | - | - | - |
-| combi24:72 | - | - | - | - |
-| house:000 | refused, cold_rerun:refused, twin:refused | - | 0.078 | 0.119 |
-| cooling | - | - | - | - |
-| combi24:67 | - | - | - | - |
-| combi24:63 | - | - | - | - |
-| house:002 | refused, twin:refused | - | 1.503 | 1.547 |
-| house:005 | refused, cold_rerun:refused, twin:refused | - | 0.104 | 0.17 |
-| house:006 | refused, cold_rerun:refused | - | 1.112 | 1.14 |
-| house:004 | refused, cold_rerun:refused, twin:refused | - | 1.738 | 1.757 |
-| house:001 | refused, twin:refused | - | 1.786 | 3.478 |
-| house:007 | refused, twin:refused | - | 0.188 | 0.397 |
-| house:009 | refused, twin:refused | - | 0.052 | 0.085 |
-| house:010 | refused, cold_rerun:refused, twin:refused | - | 0.04 | 0.123 |
-| house:003 | refused, twin:refused | - | 2.325 | 4.54 |
-| house:008 | refused, twin:refused | - | 0.885 | 1.566 |
-| house:013 | refused, twin:refused | - | 1.109 | 1.149 |
-| house:011 | refused, twin:refused | - | 1.355 | 2.323 |
-| house:014 | refused | - | 0.905 | 1.745 |
-| house:015 | refused, cold_rerun:refused, twin:refused | - | 0.102 | 0.204 |
-| house:016 | refused, twin:refused | - | 0.737 | 1.454 |
-| house:019 | refused, cold_rerun:refused, twin:refused | - | 0.158 | 0.191 |
-| house:012 | refused, cold_rerun:refused, twin:refused | - | 3.997 | 4.019 |
-| house:020 | refused, twin:refused | - | 0.899 | 0.937 |
-| house:021 | refused, cold_rerun:refused, twin:refused | - | 0.212 | 0.418 |
-| house:023 | refused, twin:refused | - | 0.082 | 0.202 |
-| house:017 | refused, twin:refused | - | 4.109 | 4.148 |
-| house:018 | refused, cold_rerun:refused, twin:refused | - | 2.851 | 2.887 |
-| house:022 | refused | - | 1.249 | 2.271 |
-| house:026 | refused, cold_rerun:refused, twin:refused | - | 0.249 | 0.35 |
-| house:025 | refused, twin:refused | - | 4.687 | 8.116 |
-| house:029 | refused, cold_rerun:refused | - | 0.341 | 0.383 |
-| house:031 | refused, twin:refused | - | 1.878 | 2.198 |
-| house:027 | refused, twin:refused | - | 16.144 | 23.773 |
-| house:033 | refused, cold_rerun:refused, twin:refused | - | 3.895 | 6.655 |
-| house:034 | refused, cold_rerun:refused, twin:refused | - | 0.584 | 0.877 |
-| house:035 | refused, cold_rerun:refused, twin:refused | - | 2.193 | 2.526 |
-| house:036 | refused, twin:refused | - | 8.113 | 8.153 |
-| house:037 | refused, cold_rerun:refused, twin:refused | - | 0.28 | 0.357 |
-| house:032 | refused, cold_rerun:refused, twin:refused | - | 12.132 | 22.803 |
-| house:024 | refused, cold_rerun:refused, twin:refused | - | 34.069 | 34.105 |
-| house:040 | refused, cold_rerun:refused, twin:refused | - | 0.301 | 0.325 |
-| house:038 | refused, twin:refused | - | 8.24 | 8.425 |
-| house:039 | refused, cold_rerun:refused | - | 22.128 | 22.243 |
-| house:042 | refused, twin:refused | - | 7.578 | 7.641 |
-| house:044 | refused, twin:refused | - | 1.872 | 1.892 |
-| house:045 | refused, cold_rerun:refused, twin:refused | - | 1.711 | 1.75 |
-| house:043 | refused, twin:refused | - | 8.407 | 8.467 |
-| house:047 | refused | - | 0.532 | 0.59 |
-| house:046 | refused, cold_rerun:refused, twin:refused | - | 12.244 | 12.386 |
-| house:041 | refused, cold_rerun:refused, twin:refused | - | 27.554 | 27.65 |
-| house:050 | refused, twin:refused | - | 3.659 | 3.73 |
-| house:051 | refused, twin:refused | - | 6.142 | 9.511 |
-| house:049 | refused | - | 19.051 | 31.317 |
-| house:048 | refused, cold_rerun:refused, twin:refused | - | 23.928 | 36.612 |
-| house:053 | refused, twin:refused | - | 7.502 | 7.518 |
-| house:054 | refused, cold_rerun:refused, twin:refused | - | 0.306 | 0.361 |
-| house:056 | refused, twin:refused | - | 0.399 | 0.601 |
-| house:057 | refused, twin:refused | - | 8.37 | 8.425 |
-| house:058 | refused, cold_rerun:refused | - | 0.198 | 0.438 |
-| house:052 | refused, twin:refused | - | 12.767 | 24.73 |
-| house:055 | refused, cold_rerun:refused, twin:refused | - | 19.67 | 19.743 |
-| house:059 | refused, twin:refused | - | 10.891 | 11.025 |
-| house:060 | refused, twin:refused | - | 13.425 | 13.485 |
-| house:061 | refused, cold_rerun:refused, twin:refused | - | 10.097 | 10.146 |
-| house:062 | refused | - | 4.573 | 4.641 |
-| house:065 | refused, cold_rerun:refused, twin:refused | - | 0.198 | 0.225 |
-| house:028 | refused, twin:refused | - | 79.385 | 144.991 |
-| house:064 | refused, twin:refused | - | 1.655 | 1.886 |
-| house:068 | refused, cold_rerun:refused, twin:refused | - | 4.809 | 4.858 |
-| house:069 | refused, twin:refused | - | 0.43 | 0.765 |
-| house:066 | refused, cold_rerun:refused, twin:refused | - | 10.932 | 11.145 |
-| house:067 | refused, twin:refused | - | 7.89 | 12.847 |
-| house:071 | refused, cold_rerun:refused, twin:refused | - | 3.986 | 6.496 |
-| house:063 | refused, twin:refused | - | 24.646 | 44.518 |
-| house:073 | refused, cold_rerun:refused, twin:refused | - | 29.796 | 29.844 |
-| house:074 | refused, twin:refused | - | 17.674 | 31.756 |
-| house:075 | refused, cold_rerun:refused, twin:refused | - | 7.583 | 13.213 |
-| house:078 | refused, twin:refused | - | 0.278 | 0.339 |
-| house:076 | refused, twin:refused | - | 8.376 | 14.304 |
-| house:080 | refused, cold_rerun:refused, twin:refused | - | 0.642 | 0.688 |
-| house:077 | refused, cold_rerun:refused | - | 8.559 | 16.886 |
-| house:079 | refused, cold_rerun:refused, twin:refused | - | 9.053 | 9.096 |
-| house:082 | refused, twin:refused | - | 4.178 | 7.231 |
-| house:081 | refused | - | 7.75 | 15.094 |
-| house:085 | refused, twin:refused | - | 1.109 | 1.79 |
-| house:083 | refused, cold_rerun:refused, twin:refused | - | 11.102 | 11.162 |
-| house:084 | refused, twin:refused | - | 10.791 | 10.859 |
-| house:088 | refused, twin:refused | - | 0.851 | 1.438 |
-| house:086 | refused, twin:refused | - | 7.397 | 13.05 |
-| house:090 | refused, cold_rerun:refused | - | 0.387 | 0.43 |
-| house:089 | refused, cold_rerun:refused, twin:refused | - | 2.083 | 2.144 |
-| house:091 | refused, cold_rerun:refused, twin:refused | - | 2.723 | 2.799 |
-| house:093 | refused, twin:refused | - | 2.062 | 2.103 |
-| house:092 | refused, twin:refused | - | 11.577 | 12.676 |
-| house:095 | refused, twin:refused | - | 0.288 | 0.582 |
-| house:096 | refused, twin:refused | - | 7.382 | 13.52 |
-| house:070 | refused, twin:refused | - | 58.221 | 104.64 |
-| house:097 | refused, twin:refused | - | 7.837 | 8.04 |
-| house:099 | refused, cold_rerun:refused, twin:refused | - | 0.265 | 0.591 |
+## 2. Faults apart from `refused`
+None at the head: every run of every house (as set, colder rerun, twin) has status optimal, three cycles with a solve in each, finite power, nothing over the maximum or a cap, no form error, no exception, no logged traceback, no numeric warning. The combi and cooling checks pass.
+
+Main and v11.3.5 were run on 16 jobs, not on all: houses 30 and 72 and the 14 with a solve over 30 s.
+- Houses 30 and 72 get no plan on both (the known ValueError). Both plan at the head.
+- Slow solves are not new. Longest solve / longest cycle, processor seconds:
+
+| house | e8abc421c1 | main | v11.3.5 |
+|---|---|---|---|
+| house:030 | 14 / 24 | 1 / 1 no plan | 1 / 1 no plan |
+| house:072 | 21 / 21 | 4 / 4 no plan | 4 / 4 no plan |
+| house:028 | 79 / 145 | 82 / 142 | 85 / 147 |
+| house:087 | 98 / 167 | 84 / 149 | 84 / 144 |
+| house:133 | 58 / 58 | 60 / 60 | 59 / 59 |
+| house:070 | 58 / 105 | 61 / 117 | 62 / 118 |
+| house:122 | 54 / 96 | 65 / 120 | 67 / 115 |
+| house:108 | 39 / 39 | 54 / 54 | 55 / 55 |
+| house:109 | 45 / 88 | 62 / 118 | 66 / 118 |
+| cur:stv_small_no_dhw | 32 / 32 | 23 / 23 | 27 / 27 |
+| cur:edge_stv_small_quiet_hours | 32 / 32 | 20 / 20 | 20 / 21 |
+| cur:edge_stv_hybrid_low_cap_peak | 41 / 41 | 100 / 100 | 103 / 103 |
+| house:124 | 34 / 34 | 35 / 35 | 39 / 40 |
+| house:152 | 30 / 30 | 34 / 34 | 36 / 36 |
+| house:024 | 34 / 34 | 36 / 36 | 37 / 37 |
+| house:129 | 39 / 39 | 49 / 49 | 48 / 48 |
+
+The 14 slow houses together took 3807 s at the head, 4276 s on main and 4245 s on v11.3.5. House 87 and two curated houses are slower than on main (98 against 84 s, 32 against 23 s, 32 against 20 s); these are single runs. The median solve is 1.0 s and the longest 98 s; the program stops a solve at 1800 s. A Raspberry Pi was not measured.
+
+## 3. `refused`
+Every breadth house prints it and no curated house does. 36 keys are named. In each of the 195 houses a feature that is off, a source that goes first, or a form or event explains every named key (0 left over, evidence/gates.txt). No setting a user can set was found that does nothing. The breadth list stores settings without switching their feature on.
+
+`valve_curve_shift_k` (4 houses) is measured by the program each cycle and is not a stored setting, so the test compares it with nothing. No key was unstored (`ec_diff`), unknown, or different in the optimizer settings or caps.
+
+| key | houses | why it is not read there | shown to work |
+|---|---|---|---|
+| open_window_relax_enabled | 165 | event: open window | probe: on widens the floor by 1 K, off does not |
+| away_enabled | 165 | old key: migration removes it, no form shows it | no use; removed by migration |
+| system_identification_enabled | 165 | event: identification armed | by reading only: sysid.arm_refusal refuses when off |
+| dhw_combi_tank_type | 165 | acts when the form is saved | code and tests/config_flow_steps.py: a changed type writes the two numbers the model reads |
+| peak_guard_enabled | 165 | read at set-up, which the test skips | probe: on listens to the power sensor, off does not |
+| building_preset_enabled | 165 | acts when the form is saved | probe: derives heat loss, masses and slab transfer |
+| outage_recovery_enabled | 165 | event: restart after an outage | tests/features.py checks it on and off |
+| tibber_token | 153 | a price entity is used | read in curated houses |
+| grid_fee_rules | 148 | fee mode is not rules | read in houses with the mode on |
+| mixing_valve_write_target_kind | 133 | valve not written | probe: read when its feature is on |
+| grid_fee_fixed | 125 | fee mode none | read in houses with the mode on |
+| space_setpoint_unit | 113 | no setpoint entity or pump not controlled | probe: read when its feature is on |
+| dhw_quantile_targets_enabled | 110 | no hot-water schedule | read in houses with a schedule |
+| heat_curve_target_kind | 95 | no heat-curve entity | read in houses with the entity |
+| space_setpoint_low_limit_entity | 88 | test gives the setpoint entity the state 'off' | probe: read when its feature is on |
+| room_source_a_surface_entity | 87 | no room source of that kind | probe: read when its feature is on |
+| upper_fan_entity | 86 | no fan convectors | probe: read when its feature is on |
+| space_setpoint_high_limit_entity | 85 | test gives the setpoint entity the state 'off' | probe: read when its feature is on |
+| room_source_b_surface_entity | 84 | no room source of that kind | probe: read when its feature is on |
+| lower_fan_entity | 84 | no fan convectors | probe: read when its feature is on |
+| room_source_a_power_entity | 83 | no room source of that kind | probe: read when its feature is on |
+| room_source_b_flag_entity | 82 | no room source of that kind | probe: read when its feature is on |
+| hybrid_source_availability_entity | 81 | hybrid source off | probe: read when its feature is on |
+| room_source_b_power_entity | 77 | no room source of that kind | probe: read when its feature is on |
+| room_source_a_flag_entity | 75 | no room source of that kind | probe: read when its feature is on |
+| pv_forecast_entities | 73 | PV off | read in houses with PV |
+| house_return_temp_entity | 73 | the three house probes are not all there | probe: read when its feature is on |
+| scenario_entity | 72 | scenario source not external | probe: read when its feature is on |
+| flow_meter_entity | 71 | another heat meter goes first, or no pair of temperatures | probe: read when its feature is on |
+| hybrid_source_cost_entity | 71 | hybrid source off | probe: read when its feature is on |
+| pv_production_entity | 69 | PV off | read in houses with PV |
+| mixing_valve_write_entity | 55 | valve mode is not smart_write | probe: read when its feature is on |
+| heat_pump_thermal_power_entity | 36 | heat energy meter goes first | read in houses without the energy meter |
+| house_flow_meter_entity | 27 | same, and no loop check | probe: read when its feature is on |
+| house_supply_temp_entity | 21 | same, or a valve outlet probe goes first | probe: read when its feature is on |
+| pv_export_price | 11 | an export price entity is used | read in houses with PV |
+
+Setpoint limits: the test gives the setpoint entity the state "off". With a number there the limits are read, and limits of 25 to 30 changed the write. A few houses do read them (3 low, 5 high); I did not trace why.
+
+## 4. Divide by zero
+It cannot change a plan. House 72 prints it on main and v11.3.5 (526 times, dhw_charges.py:408); no job at the head prints it. A zero rise gives an infinite share, or none when the room is zero too, and neither counts as a fill. On main, house 72 with the division guarded returned the same 8138 results bit for bit. An arm made wrong on purpose returned others, so the comparison can see a change. House 72 has no plan on main for the other reason, so what is compared is this function's results, not a finished plan.
+
+## 5. Repairs
+Program: none needed, so refs/heads/handoff-wip/r12-all-houses was not made.
+
+Test, for round 13: evidence/round13-setup_outcomes.patch, applies to the head and to main.
+1. A missing plan is red. Today houses 30 and 72 on main end with status `not_run` and the test says only `refused`.
+2. `refused` names its keys, and leaves out settings whose feature is off and `valve_curve_shift_k`.
+3. The night runs in 4 processes and prints each house as it ends. The jobs took 10328 processor seconds (172 min) here against a limit of 120 min, so one process cannot finish; four took 45 min here, without the reach recording.
+
+Tried: self-test passes (89 arms). On houses 30, 72, 95, 113 and two curated ones the night path ends green at the head, and red on main for houses 30 and 72 only. The whole patched night was not run; the same rules replayed over all 195 stored results give 0 red at the head.
+
+Left for round 13: feed numbers to the setpoint entity and its limits, and add houses with the hybrid source, room sources, fans, external scenario and smart_write on.
+
+Evidence: evidence/*.jsonl (every result), drive.py (driver), probe.py and switches.py (probes), div.py (division).
