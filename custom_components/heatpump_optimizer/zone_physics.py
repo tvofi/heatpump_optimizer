@@ -21,7 +21,7 @@ import math
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
-from dataclasses import dataclass, fields, replace
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from operator import attrgetter
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
@@ -729,12 +729,27 @@ def _stamp(p: ThermalParameters) -> object:
     return p.__dict__.get("_stamp") or p.__dict__.setdefault("_stamp", object())
 
 
+_SCALARS = frozenset((float, int, bool, str, type(None)))  # most fields: known to be fixed without asking for a hash
+
+
 def _editable(value: Any) -> bool:
     """Whether ``value`` can change without being replaced."""
     with suppress(TypeError):
         hash(value)
         return False
     return True
+
+
+def _own_copy(p: ThermalParameters) -> tuple[ThermalParameters, attrgetter[Any]]:
+    """A copy of ``p`` that no edit of ``p`` reaches, and what reads the fields to compare at each step.
+
+    Judged by value, so that a field added later is covered: what can be edited in place is copied, the rest is shared.
+    An assignment changes the stamp and an edit in place does not, so those fields alone are read (a cache, ``_...``, never)."""
+    held = p.__dict__.copy()  # in one go: another thread's write cannot resize it under the scan
+    inside = {n: copy.deepcopy(v) for n, v in held.items() if type(v) not in _SCALARS and _editable(v)}
+    own = object.__new__(type(p))
+    own.__dict__.update(held, **inside)
+    return own, attrgetter("two_zone_enabled", *(n for n in inside if not n.startswith("_")))
 
 
 class _PreparedPlant:
@@ -751,9 +766,7 @@ class _PreparedPlant:
     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
         p = model.params
         self.stamp = _stamp(p)  # before the copy: a field assigned in between is then seen at the next step
-        self.params, self.emitter_factor = copy.deepcopy(p), emitter_factor  # its own copy, so that an edit inside a field is seen
-        # An assigned field changes the stamp; a list or table edited in place does not, so those alone are compared.
-        self.watch = attrgetter("two_zone_enabled", *(f.name for f in fields(p) if f.compare and _editable(getattr(p, f.name))))
+        (self.params, self.watch), self.emitter_factor = _own_copy(p), emitter_factor
         self.seen = self.watch(self.params)
         zones = zone_arrays(p.zones)
         self.zones, self.circuits = zones, zone_circuits(p, emitter_factor)
