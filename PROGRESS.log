@@ -1,3 +1,4 @@
 1798723239 INIT r12-review-r13-step-speed-2
 1798723244 HB alive
 1798723395 CKPT thread, crash, stale, ident re-run at the head; golden and pins started snapshot c01793323517
+1798723401 HB waits for done-cheap
