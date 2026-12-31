@@ -165,17 +165,64 @@ function isBudgetKey(symbol) {
   return _budgetKeys.has(symbol)
 }
 
-let _policySpec = null
+// The files a cited symbol may resolve in, read into this process: one `git grep`
+// per symbol walked the whole tree each time. The index stamp guards the list and
+// each file's stamp its bytes, so a tree changed inside the run is read again.
+let _indexPath = null
+let _searched = { stamp: null, files: [] }
+const _fileBytes = new Map()
+
+function statStamp(file) {
+  const s = fs.lstatSync(file, { throwIfNoEntry: false })
+  return s?.isFile() ? `${s.ino}:${s.size}:${s.mtimeMs}:${s.ctimeMs}` : null
+}
+
+function searchedFiles() {
+  _indexPath ??= path.resolve(ROOT, git(['rev-parse', '--git-path', 'index'], { allowFail: true }).trim())
+  const stamp = statStamp(_indexPath)
+  if (stamp === null || stamp !== _searched.stamp) {
+    const spec = [':!.claude', ':!.cursor', ':!tools/audit/round2', ...policyFiles().map((f) => `:!${f}`)]
+    const out = git(['ls-files', '-z', '--', '.', ...excludeMoved(spec)], { allowFail: true })
+    _searched = { stamp, files: out.split('\0').filter(Boolean) }
+  }
+  return _searched.files
+}
+
+// A tracked file's bytes, or null for what `git grep -I` passes over: a file
+// gone from the work tree, and a binary one (a NUL in its first 8000 bytes).
+function textBytes(rel) {
+  const file = path.join(ROOT, rel)
+  const stamp = statStamp(file)
+  if (stamp === null) return null
+  let held = _fileBytes.get(rel)
+  if (held?.stamp !== stamp) {
+    const raw = fs.readFileSync(file)
+    held = { stamp, bytes: raw.subarray(0, 8000).includes(0) ? null : raw }
+    _fileBytes.set(rel, held)
+  }
+  return held.bytes
+}
+
+// `git grep -w -F`: the text as it stands, with no word byte on either side.
+const WORD_BYTE_RE = /^[A-Za-z0-9_]$/
+const isWordByte = (b) => b !== undefined && WORD_BYTE_RE.test(String.fromCharCode(b))
+function holdsWord(bytes, word) {
+  for (let i = bytes.indexOf(word); i !== -1; i = bytes.indexOf(word, i + 1)) {
+    if (!isWordByte(bytes[i - 1]) && !isWordByte(bytes[i + word.length])) return true
+  }
+  return false
+}
+
 function symbolElsewhere(symbol, exceptRel) {
   if (isMcpTool(symbol)) return true
   if (isBudgetKey(symbol)) return true
-  if (!_policySpec) _policySpec = policyFiles().map((f) => `:!${f}`)
-  const spec = _policySpec.includes(`:!${exceptRel}`) ? _policySpec : [..._policySpec, `:!${exceptRel}`]
-  const out = git(
-    ['grep', '-I', '-l', '-w', '-F', symbol, '--', '.', ...excludeMoved([':!.claude', ':!.cursor', ':!tools/audit/round2', ...spec])],
-    { allowFail: true }
-  )
-  return !!(out && out.trim())
+  const except = excludeMoved([`:!${exceptRel}`]).map((s) => s.slice(2))
+  const word = Buffer.from(symbol)
+  return searchedFiles().some((rel) => {
+    if (except.some((x) => rel === x || rel.startsWith(`${x}/`))) return false
+    const bytes = textBytes(rel)
+    return bytes !== null && holdsWord(bytes, word)
+  })
 }
 
 // A path or symbol cited alongside a tag SHA is checked AT that tag, which is
