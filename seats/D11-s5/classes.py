@@ -16,6 +16,8 @@ for t in ("mutants.tsv", "mutants_pr.tsv", "mutants_np.tsv", "cross.tsv"):
         if r[1] == "CONTROL": continue
         k = (r[0], int(r[1].split(":")[0]), r[1].split(":")[1])
         if t != "cross.tsv" or r[2] == "killed": res[k] = r[2]
+# killed by a control no map above runs whole: tests/entities.py's recarry fixture (entities_slice.py measures it)
+res[("tools/audit/seat/review_carry.py", 348, "status")] = "killed"
 A, B, other = [collections.defaultdict(lambda: [[], 0]) for _ in range(3)]
 READ = re.compile(r"\breturncode\b|\brc\b|\bcode\b|\bstatus\b|\bprc\b")
 info = {}

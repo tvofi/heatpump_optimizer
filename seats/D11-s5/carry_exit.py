@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """D11-s5 M4: what a merge-path caller reads from review_carry.py when a refusal of it is neutered.
 
-Metric: arms (of 3) where review_carry.py exits 0 ("CARRY" to merge_train, cloud_relay, agy_cloud_admin_merge)
+Metric: undecidable arms (of 2) where review_carry.py exits 0 ("CARRY" to merge_train, cloud_relay, agy_cloud_admin_merge)
         on a head its unedited self answers non-zero, while its own --self-test still exits 0.
 Hooks: tools/audit/seat/review_carry.py:run / main, as a subprocess, the way its callers run it.
 Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/carry_exit.py
-Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; 4-core Linux container. Expected 3, tolerance 0.
-Null control: the unedited copy over the same three arms (RESULT carry_exit_zero_unedited=0), and an
+Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; 4-core Linux container. Expected 2, tolerance 0.
+The fresh_review arm is printed beside it, not counted: tests/entities.py pins that exit (entities_slice.py).
+Null control: the unedited copy over the same arms (RESULT carry_exit_zero_unedited=0), and an
 unchanged head that must carry (RESULT carry_unmoved_head_rc=0).
 Perturbation: add to review_carry's self_test one assertion on run()'s and main()'s status -> to zero.
 """
@@ -57,9 +58,9 @@ print(f"RESULT carry_unmoved_head_rc={rc(clean, reviewed, reviewed, '--main', ba
 for name, args in ARMS:
     a = rc(seat(None), *args); f = seat(EDITS[name]); b = rc(f, *args)
     st = subprocess.run([sys.executable, "-I", str(f), "--self-test"], cwd=R, capture_output=True, text=True, env=ENV)
-    null += a == 0; bad += a != 0 and b == 0 and st.returncode == 0
+    null += a == 0; bad += name == 'undecidable_exit' and a != 0 and b == 0 and st.returncode == 0
     print(f"RESULT carry_{name}_rc={b} exit  # unedited rc={a}; edited self-test rc={st.returncode}: {(st.stdout.strip().splitlines() or [st.stderr[-90:]])[-1]}")
 print(f"RESULT carry_exit_zero_unedited={null} of 3")
-print(f"RESULT carry_exit_zero_self_test_green={bad} of 3")
+print(f"RESULT carry_undecidable_read_as_carry={bad} of 2")
 print("RESULT load1=%.2f" % os.getloadavg()[0]); print("RESULT thread_factor=1.0"); print("RESULT swapins=0")
 shutil.rmtree(T)

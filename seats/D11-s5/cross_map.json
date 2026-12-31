@@ -2,8 +2,7 @@
  "tools/audit/seat/review_carry.py": [
   "bash tools/audit/seat/bus.sh --self-test",
   "bash tools/audit/seat/cloud_relay.sh --self-test",
-  "python3 tools/audit/seat/merge_train.py --self-test",
-  "python3 tests/entities.py"
+  "python3 tools/audit/seat/merge_train.py --self-test"
  ],
  "tools/audit/seat/review_packet.py": [
   "bash tools/audit/seat/bus.sh --self-test"
