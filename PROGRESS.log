@@ -1,3 +1,4 @@
 1798731774 INIT r12-review-r13-headers-machine-speed
 1798731783 HB alive
 1798731784 HB waits for done-fetch
+1798732069 CKPT replay, probe attacks, mutants done; busy probe next snapshot b8fb59937b53
