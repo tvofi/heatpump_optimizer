@@ -15,12 +15,14 @@ from homeassistant.helpers import storage
 
 TAG = "v12.0.0"
 ENTITIES = (*WRITTEN.values(), *NIGHT, "mqtt:ecl110/displace/set", "mqtt:ecl110/command")
+#: the Modbus arm also drives the heat curve's persistent kind, in both releases
+KIND = {"switch": {}, "modbus": {"heat_curve_target_kind": "persistent", "heat_curve_persistent_min_dwell_minutes": 15}}
 STEPS = {"s": True, "d": True, "b": True, "-": False}
 
 
 async def old_run(night, duties):
     """In the old release: set up, run one plan pass, and stop without an unload (a crash or a restart)."""
-    hass, entry = plant(night)
+    hass, entry = plant(night, **KIND[night])
     base = read(hass, ENTITIES)
     await start(hass, entry, duties * 8, STEPS[duties])
     return {"base": base, "held": read(hass, ENTITIES), "disk": dict(storage._DISK), "versions": dict(storage._VERSIONS),
@@ -32,7 +34,7 @@ async def new_run(old, night, duties, release):
     storage._VERSIONS.clear()
     storage._DISK.update({k: v for k, v in old["disk"].items() if "--perturb" not in sys.argv or "off_restore" not in k})
     storage._VERSIONS.update(old["versions"])
-    hass, made = plant(night)
+    hass, made = plant(night, **KIND[night])
     for e, v in old["held"].items():
         hass.states.get(e).state = v
     entry = FakeEntry(data=dict(made.data), entry_id=old["id"])
