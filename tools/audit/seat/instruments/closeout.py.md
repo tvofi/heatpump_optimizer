@@ -6,7 +6,7 @@
   step; the dry plan runs at any time). A dry plan by default: it writes
   nothing. `--apply` refuses first, naming each group other than
   R<N>-CLOSEOUT-CLEANUP (derived from `--roster-file`) that is not done, or, from round 13, while rotation.json at main lacks a closed row for a step it lists of a
-  dimension not owner-only (D15 without a bundle closes only under `--accept-open no-bundle`), then runs five gated steps: (1) roster
+  dimension not owner-only, then runs five gated steps: (1) roster
   and the four state docs in main, no policy path citing a doomed ref bare,
   brief_lint green; (2) archive tags then deletes by batched `git push`;
   (3) seat worktrees removed (one with an unpushed commit or uncommitted work is

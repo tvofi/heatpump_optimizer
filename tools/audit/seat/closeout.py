@@ -29,8 +29,7 @@ naming each group, while any group other than the round's own closeout group
 the round's last act, so the instrument enforces that itself. The dry plan
 runs at any time and prints what the refusal would name. From round 13 it also
 refuses while rotation.json at main lacks a closed row for any step it lists of
-any dimension not owner-only (`round_open`); D15 with no bundle closes only
-under `--accept-open no-bundle`.
+any dimension not owner-only (`round_open`).
 
 THE STEPS, each gated by the one before (STEPS below is the order):
   1 in-main    the roster and the four state docs are in main (the roster
@@ -102,9 +101,6 @@ CITED_RE = re.compile(r"(?<![\w./-])((?:handoff|handoff-body|fix|design|design-v
                       r"/[A-Za-z0-9._/-]*[A-Za-z0-9_])")
 CITED_GREP = ("(handoff|handoff-body|fix|design|design-verdict|review|probe|claim|dispatch|"
               "record|verdict|ci-probe|wip-sync|brief)/[A-Za-z0-9._/-]+")
-#: audit-find.js's own sentence (its NO_BUNDLE), written into each D15 step of a
-#: round no bundle was handed to; the self-test holds the two equal.
-NO_BUNDLE = "no bundle was handed to this round"
 STEPS = ("in-main", "refs", "local", "issues", "report")   # the order is the gate
 
 
@@ -130,8 +126,7 @@ def round_open(c) -> list:
     Each step the ledger itself lists (rotation.json at main, `steps`) of each
     dimension that is not owner-only (scopes.json at main) owes one row whose
     counts close: no row, 0 of 0, short counts, something not reached or
-    unfinished each keep it open. A step D15 left for want of a bundle closes
-    only where the call accepts that reason by name (`--accept-open no-bundle`).
+    unfinished each keep it open, D15 without a bundle among them.
     An unread or missing record is a reason too: an empty list is the only pass."""
     n = roster_lib.roster_round(str(c.roster_path))
     if n < 13:
@@ -158,14 +153,8 @@ def round_open(c) -> list:
             continue
         cov, unfinished = ran.get("coverage") or {}, ran.get("unfinished") or []
         for m in [*steps, *sorted(({u.get("step") for u in unfinished} | set(cov)) - set(steps), key=str)]:
-            why = row_open(cov.get(m))
-            whats = [str(u.get("what", "")) for u in unfinished if u.get("step") == m]
-            if d == "D15" and any(w.endswith(NO_BUNDLE) for w in whats) and why != "no row" \
-                    and "the whole step" not in (cov[m].get("not_reached") or []):
-                if "no-bundle" not in c.accept_open:
-                    left.append(f"{d}.{m}: {NO_BUNDLE} (--accept-open no-bundle)")
-                continue
-            why = why or (f"unfinished: {whats[0][:80]}" if whats else "")
+            why = "; ".join(filter(None, [row_open(cov.get(m)), *(
+                f"unfinished: {str(u.get('what', ''))[:80]}" for u in unfinished if u.get("step") == m)]))
             if why:
                 left.append(f"{d}.{m}: {why}")
     return left
@@ -202,8 +191,6 @@ def state_doc_paths(n: int, doc: str) -> tuple:
 class Ctx:
     """The checkout, the roots and the readers. A test overrides the reads."""
 
-    accept_open: tuple = ()       # the reasons the call closes over, by name
-
     def __init__(self, a, roster: dict):
         self.repo, self.remote, self.main = a.repo, a.remote, a.main
         self.roster, self.roster_path = roster, a.roster_file
@@ -213,7 +200,6 @@ class Ctx:
         self.keep_orch = tuple(a.keep_orch)
         self.report_dir = Path(a.report_dir)
         self.successor = a.successor
-        self.accept_open = tuple(getattr(a, "accept_open", ()))
         self.issues_file = a.issues_file
         self.verdicts_drained = a.verdicts_drained
         self.now = time.time()
@@ -498,8 +484,6 @@ def run(c: Ctx, apply: bool, out=print) -> int:
     if apply:   # the record is read at main as the remote has it
         c.git("fetch", "--quiet", "--no-tags", c.remote, "main")
     still = round_open(c)
-    if c.accept_open:
-        out(f"accepted open, by name: {', '.join(c.accept_open)}")
     if still:
         out(("REFUSED" if apply else "DRY: --apply would REFUSE")
             + f": the round is open on {len(still)}: " + ", ".join(still[:10]))
@@ -636,9 +620,9 @@ def self_test() -> int:
 
     pub = {"D1": {"steps": ["M1", "M2"]}, "D15": {"steps": ["M1"]}, "DX0": {"owner_only": True}}
 
-    def opened(n, record, rc=0, accept=(), scopes=pub):
+    def opened(n, record, rc=0, scopes=pub):
         x = Ctx.__new__(Ctx)
-        x.roster_path, x.main, x.accept_open = f"wave-r{n}-groups.json", "origin/main", list(accept)
+        x.roster_path, x.main = f"wave-r{n}-groups.json", "origin/main"
         x.git = lambda *a, **k: subprocess.CompletedProcess(
             a, rc, json.dumps(scopes if a[1].endswith("scopes.json") else record), "")
         return round_open(x)
@@ -674,17 +658,19 @@ def self_test() -> int:
     check("round_open: a dimension with no entry of the round keeps it open", names(opened(13, gone)) == ["D15"])
     del gone["D15"]
     check("round_open: a dimension the scopes hold and the ledger lost keeps it open", names(opened(13, gone)) == ["D15"])
-    bare = ledger(whole, d15=row(1, 0, ["install-1"]), d15_left=[{"step": "M1", "what": NO_BUNDLE}])
-    check("round_open: D15 with no bundle is open with that reason",
-          names(opened(13, bare)) == ["D15.M1"] and NO_BUNDLE in opened(13, bare)[0])
-    check("round_open: ... and closes only where the call accepts it by name", opened(13, bare, accept=["no-bundle"]) == [])
-    check("round_open: ... which accepts nothing else, a whole D15 step deferred among it",
-          names(opened(13, ledger({**whole, "M2": row(0, 0)}), accept=["no-bundle"])) == ["D1.M2"]
-          and names(opened(13, ledger(whole, d15=row(1, 0, ["install-1"])), accept=["no-bundle"])) == ["D15.M1"]
-          and names(opened(13, ledger(whole, d15=row(1, 0, ["the whole step"]), d15_left=[{"step": "M1", "what": NO_BUNDLE}]),
-                           accept=["no-bundle"])) == ["D15.M1"])
-    check("round_open: the reason is audit-find.js's own sentence",
-          f"const NO_BUNDLE = '{NO_BUNDLE}'" in (ROOT / ".claude/workflows/audit-find.js").read_text(encoding="utf-8"))
+    bundle = "no bundle was handed to this round"
+
+    def d15(left=(), u=1, x=0, nr=("install-1",)):
+        got = opened(13, ledger(whole, d15=row(u, x, nr), d15_left=[{"step": "M1", "what": w} for w in (bundle, *left)]))
+        return got[0] if names(got) == ["D15.M1"] else ""
+    check("round_open: D15 with no bundle is open, naming it and the count",
+          "examined 0 of 1" in d15() and bundle in d15())
+    check("round_open: ... a crashed rehearsal is named beside it",
+          "the synthetic rehearsal crashed" in d15(["the synthetic rehearsal crashed"]))
+    check("round_open: ... a relaunch that examined 1 of 3 names that count",
+          "examined 1 of 3, 2 not reached" in d15(u=3, x=1, nr=("install-2", "install-3")))
+    check("round_open: ... an overdue carried item is named beside it",
+          "C1 (M1) is overdue" in d15(["D15-s1: C1 (M1) is overdue and was not examined"]))
     check("round_open: no record of the round, no ledger or no scopes is a reason",
           bool(opened(14, ledger(whole))) and bool(opened(13, {}, rc=128)) and bool(opened(13, ledger(whole), scopes={})))
     check("round_open: round 12 is not held to it", opened(12, {}, rc=128) == [])
@@ -1112,8 +1098,6 @@ def main(argv=None) -> int:
     ap.add_argument("--issues-file", default="")
     ap.add_argument("--successor", type=int, default=0)
     ap.add_argument("--verdicts-drained", action="store_true")
-    ap.add_argument("--accept-open", action="append", choices=("no-bundle",), default=[],
-                    help="close over this reason: D15 had no bundle this round")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
