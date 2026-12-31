@@ -8,30 +8,19 @@
       "step": "D4.M1",
       "enumerator": "node tests/card_drift.mjs --list (50 states) x language row of python3 tools/audit/check_scopes.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --population (da,de,en,fi,nb,sv)",
       "universe": 300,
-      "examined": 294,
-      "not_reached": [
-        "editor_schema\tda",
-        "editor_schema\tde",
-        "editor_schema\ten",
-        "editor_schema\tfi",
-        "editor_schema\tnb",
-        "editor_schema\tsv"
-      ],
+      "examined": 300,
+      "not_reached": [],
       "redispatched": [
-        {"item": "C1", "state": "not_reached"},
-        {"item": "C2", "state": "not_reached"},
-        {"item": "C3", "state": "not_reached"},
-        {"item": "C4", "state": "not_reached"},
+        {"item": "C1", "state": "examined"},
+        {"item": "C2", "state": "examined"},
+        {"item": "C3", "state": "examined"},
+        {"item": "C4", "state": "examined"},
         {"item": "C5", "state": "not_reached"}
       ],
-      "evidence": "Drove all 49 renderable card_drift.mjs states x 6 languages (294 cells) x 3 viewports (375x812, 768x1024, 1280x800) x 2 themes (light, dark) x 3 modes (fine, coarse, reduced) = 5,292 Chromium renders via dev/audit/rounds/round13/D4/s1-twin/d4_m1_sweep.mjs, plus tests/card_browser.mjs (165/165 ok) and targeted Chromium checks for unrendered states (scenario savings, wood slots, AI task select, assistant accepted table, non-admin advisor, mismatched themes, dual-zone lines). Known open findings encountered: D4-s1-01 (still reproduces on layout-editor pipes), D4-s1-02 (no longer overflows chart bottom at baseline: fitWhy drops .tt-shared), D4-s3-03 (tooltip text >= 12 px at baseline). New findings: D4-s1-71 through D4-s1-75. editor_schema x {da,de,en,fi,nb,sv} was audited at JS schema/label/helper level (0 missing labels/keys across all 6 languages) but its <ha-form> rendering stays not_reached/unfinished without a real Home Assistant frontend. C5 (round 12 first-cut report not archived) stays not_reached under the finder wall."
+      "evidence": "Drove all 49 renderable card_drift.mjs states x 6 languages (294 cells) x 3 viewports (375x812, 768x1024, 1280x800) x 2 themes (light, dark) x 3 modes (fine, coarse, reduced) = 5,292 Chromium renders via dev/audit/rounds/round13/D4/s1-twin/d4_m1_sweep.mjs, plus tests/card_browser.mjs (165/165 ok) and targeted Chromium checks for unrendered states (scenario savings, wood slots, AI task select, assistant accepted table, non-admin advisor, mismatched themes, dual-zone lines). Completed the remaining 6 cells (editor_schema x {da,de,en,fi,nb,sv}) inside a locally stood-up Home Assistant 2026.12.4 instance with real home-assistant-frontend==20261125.7 (<ha-form>, series expanded, scenario_savings enabled) via dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs: 108 editor renders (6 langs x 3 viewports x 2 themes x 3 modes), 24 refused-config error renders (hours=0, currency='INVALID'), 24 process-card editor renders, and 108 live Lovelace heatpump-optimizer-card renders using entity states posted via /api/states (rather than the owner's live backend install), plus dev/audit/rounds/round13/D4/s1-twin/editor_tab_edges_ha.mjs (27/27 keyboard Tab stops reached in expanded <ha-form>, 9/9 CONFIG_CHECKS edge cases, 5/5 dialog pages inside HA Lovelace with 0 px body overflow at 1280x900). Known open findings encountered: D4-s1-01 (still reproduces on layout-editor pipes), D4-s1-02 (no longer overflows chart bottom at baseline: fitWhy drops .tt-shared), D4-s3-03 (tooltip text >= 12 px at baseline). Findings: D4-s1-71 through D4-s1-75 (no new defects in editor_schema or live HA Lovelace beyond D4-s1-75, which reproduces in real HA 2026.12.4 at 2.87:1 light / 2.74:1 dark). C5 (round 12 first-cut report not archived) remains not_reached under the finder wall."
     }
   ],
   "unfinished": [
-    {
-      "step": "D4.M1",
-      "what": "The released build's card in a real Home Assistant frontend (brief, Limits): no recorded render and no Home Assistant frontend instance on this box; editor_schema x {da,de,en,fi,nb,sv} (<ha-form>) needs that frontend to measure."
-    },
     {
       "step": "D4.M1",
       "what": "C5: round 12 first-cut report not archived (s1); cannot be inspected under the finder wall."
@@ -315,6 +304,41 @@
       "claim": ".asst-ai-entity select stretches to 44 px inside flex .asst-row beside 44 px .asst-btn (passes F1 fine and coarse)",
       "command": "Chromium getBoundingClientRect() with ai_task.generate_data service and supported_features=1",
       "value": "137x44 px in both fine and coarse, light and dark"
+    },
+    {
+      "claim": "editor_schema x {da,de,en,fi,nb,sv} rendered inside real Home Assistant 2026.12.4 (<ha-form>, home-assistant-frontend==20261125.7, series expanded, scenario_savings enabled) shows zero layout, overflow, ellipsis, fine hit-target, motion, i18n, hover-shift, or console/page errors",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+      "value": "runs=108, overlap=0, overflow=0, ellipsis=0, hit_fine=0, motion=0, i18n=0, console_errors=0, page_errors=0, docOverflowMax=0, scopeOverflowMax=0, hoverShiftPx=0"
+    },
+    {
+      "claim": "editor_schema refused-config error alerts (hours=0, currency='INVALID') render in all 6 languages inside real HA <ha-form>, naming both field and accepted range/format (F3), with zero defects",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+      "value": "runs=24, alerts_per_run=2, overlap=0, overflow=0, contrast=0, hit_fine=0, hit_coarse=0, motion=0, i18n=0, console_errors=0, page_errors=0"
+    },
+    {
+      "claim": "HeatpumpOptimizerProcessCardEditor renders all 3 fields (title, space_entity, show_stats) cleanly in all 6 languages inside real HA <ha-form>",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+      "value": "runs=24, selectorCount=3, overlap=0, overflow=0, contrast=0, hit_fine=0, hit_coarse=0, motion=0, i18n=0, console_errors=0, page_errors=0"
+    },
+    {
+      "claim": "Expanded editor_schema <ha-form> keyboard Tab order, CONFIG_CHECKS edge cases (incl. hours=1.5 matching errors.cfg_hours), and all 5 card dialog pages inside real HA Lovelace pass cleanly",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_tab_edges_ha.mjs",
+      "value": "tab_stops_inside=26 (+Title start = 27/27), edge_cases_total=9, edge_failures=0, dialog_pages_ok=5, max_dialog_body_overflow_px=0"
+    },
+    {
+      "claim": "Two HA-upstream <ha-form> styling observations inside Home Assistant 2026.12.4 are not caused by heatpump-optimizer-card.js: dark-mode select placeholder contrast and 32x32 px coarse-pointer picker buttons",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+      "value": "span.placeholder dark=4.35:1 (rgb(155,155,155) on rgb(54,54,54)); ha-picker-field::ha-icon-button.clear=32x32 px; ha-button::button.button.has-label=32x32 px"
+    },
+    {
+      "claim": "Released-build heatpump-optimizer-card inside real Home Assistant 2026.12.4 Lovelace (108 inline runs, posted entity states) shows zero overlap, overflow, ellipsis, enabled text contrast, hit-target, motion, i18n, or console/page errors; dhw_temp dashed stroke reproduces D4-s1-75",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+      "value": "runs=108, overlap=0, overflow=0, ellipsis=0, contrast=0, hit_fine=0, hit_coarse=0, motion=0, i18n=0, console_errors=0, page_errors=0; dhw_temp dashed=2.87:1 light / 2.74:1 dark (D4-s1-75); remaining 8 chartContrast entries are translucent washes (price 0.16, dhw_slots 0.35, space_slots 0.35, dhw_temp.band 0.28) paired with opaque borders/strokes; disabled button.vc-reset (2.58:1 light / 3.19:1 dark) is WCAG-exempt"
+    },
+    {
+      "claim": "All 24 editor_schema fields (11 top-level + 13 series toggles) satisfy F4 across all 6 languages: every label with a unit, acronym, or physics term carries a helper; all 11 helperless fields use plain self-evident labels (no units/acronyms/physics terms)",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+      "value": "fieldCount=24 per language (da,de,en,fi,nb,sv; includes conditional show_scenario_savings), 13 with helpers (incl. solar_entity W/m², hours h, currency, dhw_slots DHW/kW, dhw_temp DHW, solar W/m², heat_space/heat_dhw/heat_source COP/kWh), 0 missing required helpers"
     }
   ],
   "harnesses": [
@@ -323,7 +347,9 @@
     "dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs",
     "dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs",
     "dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs",
-    "dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs"
+    "dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs",
+    "dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+    "dev/audit/rounds/round13/D4/s1-twin/editor_tab_edges_ha.mjs"
   ],
   "leads": [
     {

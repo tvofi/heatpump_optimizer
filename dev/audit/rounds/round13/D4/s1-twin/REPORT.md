@@ -2,7 +2,7 @@
 
 - **Dimension / Scope / Step:** `D4` / `D4-s1` / `D4.M1` (independent twin `D4-s1-twin`)
 - **Baseline SHA:** `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`
-- **Machine:** Linux x86_64, 4 vCPU, 15 GiB RAM, Chromium headless shell 161.0.8219.4 (Playwright 1.66.1)
+- **Machine:** Linux x86_64, 4 vCPU, 15 GiB RAM, Chromium headless shell 161.0.8219.4 / 159.0.8154.6 (Playwright 1.66.1), Home Assistant 2026.12.4 / `home-assistant-frontend==20261125.7`
 - **Exposure:** none (worked strictly from stripped baseline; did not inspect paired finder directory or earlier reports)
 
 ## Method & Coverage
@@ -11,14 +11,14 @@ Enumerated the full `D4.M1` universe: 50 states from `node tests/card_drift.mjs 
 
 | step | universe | examined | not_reached | notes |
 | --- | ---: | ---: | ---: | --- |
-| `D4.M1` | 300 | 294 | 6 | All 49 renderable states × 6 languages × 3 viewports (`375×812`, `768×1024`, `1280×800`) × 2 themes (`light`, `dark`) × 3 modes (`fine`, `coarse`, `reduced`) = **5,292** real Chromium renders via `d4_m1_sweep.mjs`. `editor_schema` × 6 languages cannot measure `<ha-form>` without a real Home Assistant frontend. |
+| `D4.M1` | 300 | 300 | 0 | All 49 renderable states × 6 languages × 3 viewports (`375×812`, `768×1024`, `1280×800`) × 2 themes (`light`, `dark`) × 3 modes (`fine`, `coarse`, `reduced`) = **5,292** real Chromium renders via `d4_m1_sweep.mjs`. Completed the remaining 6 cells (`editor_schema` × 6 languages) inside a locally stood-up Home Assistant 2026.12.4 instance with `home-assistant-frontend==20261125.7` (`<ha-form>`, `series` expanded, `scenario_savings` enabled) via `editor_schema_ha_frontend.mjs` (108 editor renders + 24 error-state renders + 24 process-card editor renders + 108 live Lovelace card renders using entity states posted via `/api/states`) and `editor_tab_edges_ha.mjs` (keyboard Tab order, `CONFIG_CHECKS` edge cases, and all 5 expanded dialog pages inside HA Lovelace). |
 
 Redispatched items from the prior round:
-- `C1` (`editor_schema\tde`): `not_reached` (needs real HA `<ha-form>` frontend)
-- `C2` (`editor_schema\ten`): `not_reached` (needs real HA `<ha-form>` frontend)
-- `C3` (`editor_schema\tsv`): `not_reached` (needs real HA `<ha-form>` frontend)
-- `C4` (`unfinished`: real HA frontend render / `editor_schema`): `not_reached`
-- `C5` (`unfinished`: round 12 first-cut report not archived): `not_reached`
+- `C1` (`editor_schema\tde`): `examined` (measured in real HA 2026.12.4 `<ha-form>` across 3 viewports × 2 themes × 3 modes)
+- `C2` (`editor_schema\ten`): `examined` (measured in real HA 2026.12.4 `<ha-form>` across 3 viewports × 2 themes × 3 modes)
+- `C3` (`editor_schema\tsv`): `examined` (measured in real HA 2026.12.4 `<ha-form>` across 3 viewports × 2 themes × 3 modes)
+- `C4` (`unfinished`: real HA frontend render / `editor_schema`): `examined` (stood up local HA 2026.12.4 + `home-assistant-frontend==20261125.7` with posted entity states)
+- `C5` (`unfinished`: round 12 first-cut report not archived): `not_reached` (cannot be inspected under the finder wall)
 
 ## Findings (5 new, all class `P9`)
 
@@ -85,6 +85,13 @@ Redispatched items from the prior round:
 - `editor_schema` JS-level check across all 6 languages: 23 fields, 0 missing labels, 938/938 `STRINGS` keys per language; `sv` `stats.delta_detail_same` `{verdict}` placeholder is populated at line 16905.
 - `dialog.expanded .tooltip` at `max-width:600px` sets `line-height:1.1` (`13.2 px` at `12 px`), yielding `0.8 px` Range bounding-box touch without visible glyph collision.
 - `.asst-ai-entity` stretches to `44 px` in flex `.asst-row` next to `.asst-btn` (passes F1).
+- `editor_schema` × 6 languages in real Home Assistant 2026.12.4 (`home-assistant-frontend==20261125.7`, `<ha-form>`, `series` expanded, `scenario_savings` enabled, 108 runs via `editor_schema_ha_frontend.mjs`): `0` overlap, `0` overflow, `0` ellipsis, `0` fine hit-target failures, `0` reduced-motion animations, `0` i18n leaks, `0` console/page errors, `docOverflowMax=0`, `scopeOverflowMax=0`, `hoverShiftPx=0`.
+- `editor_schema` refused-config error state (`hours=0`, `currency="INVALID"`, 24 runs across 6 languages × `{375×812, 1280×800}` × `{light, dark}`): `2` `<ha-alert alert-type="error">` banners per run naming the field and accepted range/format (F3), `0` issues.
+- `HeatpumpOptimizerProcessCardEditor` (24 runs across 6 languages × `{375×812, 1280×800}` × `{light, dark}`): `selectorCount=3`, `0` issues.
+- Expanded `editor_schema` `<ha-form>` keyboard Tab order (`editor_tab_edges_ha.mjs`): `26` Tab stops inside after Title start (`27/27` controls reached in visual order), `9/9` `CONFIG_CHECKS` edge cases (`hours=1.5` accepted matching `errors.cfg_hours`; `0`, `169`, `"abc"`, `"eu"`, `"123"` refused), and `5/5` card dialog pages (`plan`, `setup`, `savings`, `advisor`, `health`) rendered inside HA Lovelace with `max_dialog_body_overflow_px=0`.
+- Two HA-upstream `<ha-form>` styling observations (not caused by `heatpump-optimizer-card.js`): dark-mode `span.placeholder` on `<ha-selector-select>` measures `4.35:1` (`rgb(155,155,155)` on `rgb(54,54,54)`), and `<ha-picker-field>` clear/dropdown buttons measure `32×32 px` under coarse pointer.
+- Live released-build `heatpump-optimizer-card` inside real HA 2026.12.4 Lovelace (108 inline runs, posted entity states): `0` overlap, `0` overflow, `0` ellipsis, `0` enabled text contrast failures, `0` fine/coarse hit-target failures, `0` reduced-motion animations, `0` i18n leaks, `0` console/page errors. `path.series[data-key=dhw_temp]` dashed stroke reproduces `D4-s1-75` (`2.87:1` light / `2.74:1` dark); the other 8 `chartContrast` hits are translucent fill washes (`price` `0.16`, `dhw_slots` `0.35`, `space_slots` `0.35`, `dhw_temp.band` `0.28`) paired with opaque borders/strokes; `button.vc-reset` (`disabled`, `2.58:1` light / `3.19:1` dark) is WCAG-exempt.
+- F4 helper check across all 24 `editor_schema` fields × 6 languages (including conditional `show_scenario_savings`): `13` carry helpers (covering `solar_entity` `W/m²`, `hours` `h`, `currency`, `dhw_slots` `DHW`/`kW`, `dhw_temp` `DHW`, `solar` `W/m²`, `heat_space`/`heat_dhw`/`heat_source` `COP`/`kWh`); the `11` helperless fields use plain labels without units, acronyms, or physics terms.
 
 ## Harnesses
 
@@ -94,13 +101,15 @@ Redispatched items from the prior round:
 - `dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs`
 - `dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs`
 - `dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs`
+- `dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs`
+- `dev/audit/rounds/round13/D4/s1-twin/editor_tab_edges_ha.mjs`
 
-Screenshots: `screens/advisor-unpriced-en-375.png`, `screens/savings-de-375.png`, `screens/savings-fi-scen-375.png`, `screens/wi-dhw-fi-375.png`, `screens/plan-inline-375.png`.
+Screenshots: `screens/advisor-unpriced-en-375.png`, `screens/savings-de-375.png`, `screens/savings-fi-scen-375.png`, `screens/wi-dhw-fi-375.png`, `screens/plan-inline-375.png`, `screens/editor-en-375-light.png`, `screens/editor-en-1280-dark.png`, `screens/editor-de-375-light.png`, `screens/editor-error-en-375-light.png`, `screens/editor-series-expanded-en-1280-light.png`, `screens/ha-card-en-375-light.png`, `screens/ha-card-en-1280-dark.png`, `screens/ha-dialog-plan-en-1280-light.png`.
 
 ## Unfinished
 
-- Released build card inside a real Home Assistant frontend (and `editor_schema` `<ha-form>` rendering in `da`, `de`, `en`, `fi`, `nb`, `sv`): no recorded render and no HA frontend instance on this box.
-- `C5`: round 12 first-cut report not archived (`s1`).
+- `C5`: round 12 first-cut report not archived (`s1`); cannot be inspected under the finder wall.
+- Note: the real HA frontend measurements ran against a locally stood-up Home Assistant 2026.12.4 instance with `home-assistant-frontend==20261125.7` and entity states posted via `/api/states` rather than the owner's live installation with the `heatpump_optimizer` backend loaded.
 
 ## Leads
 
