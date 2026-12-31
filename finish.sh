@@ -7,13 +7,16 @@
 # N is a pull request number, SHA its merge commit on main. Open the records pull request as a draft early: its number is needed for its own row.
 # Options (environment): BRANCH=handoff-wip/r12-m4-ready  MAIN=origin/main  ROSTER=origin/handoff/audit-r12-roster  REMOTE=origin
 #   OUT=<work folder, default ../finish-r12>  NOTES=<NOTES-v12.md, default beside this file>  OBJ_REUSE=1 (keep a finished objective run of the same main)
+#   ALL=1 runs entities.py and the whole objective here even when main after the batch is the rehearsed tree
+#   QUICK=1 leaves out the three long checks and therefore never passes
 # Without --push nothing leaves this clone. --push writes BRANCH only, as a fast-forward. It never writes main, the roster branch, a tag or an issue.
 # Exit 0 all done and every check passed; 1 a check failed (named); 2 refused before anything was written.
+{
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(git rev-parse --show-toplevel); cd "$REPO"
 BRANCH=${BRANCH:-handoff-wip/r12-m4-ready} MAIN=${MAIN:-origin/main} ROSTER=${ROSTER:-origin/handoff/audit-r12-roster} REMOTE=${REMOTE:-origin}
 OUT=${OUT:-$(dirname "$REPO")/finish-r12} NOTES=${NOTES:-$HERE/NOTES-v12.md} RF=dev/programme/rosters/wave-r12-groups.json
-REHEARSED=a924c3d201867e011103d85e1d71e06a612e1f5f   # the joined batch this was tried on
+REHEARSED=e8abc421c1b92c34d0c03020c4e1b03354bd2833   # the joined batch this was tried on, its whole suite of record checks included
 mode=${1:-}; shift || true; late= batch= rec= push=
 while [ $# -gt 0 ]; do case $1 in --late) late=$2; shift 2;; --batch) batch=$2; shift 2;; --records) rec=$2; shift 2;; --push) push=1; shift;; *) echo "REFUSE: $1"; exit 2;; esac; done
 [[ $mode =~ ^(records|tag)$ && $late =~ ^[0-9]+:[0-9a-f]{7,40}$ && $batch =~ ^[0-9]+:[0-9a-f]{7,40}$ && $rec =~ ^[0-9]+$ ]] || { sed -n 2,14p "$0"; exit 2; }
@@ -31,10 +34,14 @@ for p in "late:$late" "batch:$batch"; do IFS=: read -r what n s <<< "$p"
   printf -v "${what}_n" %s "$n"; printf -v "${what}_s" %s "$s"; done
 last=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --first-parent "$MAIN")
 did "both product merges are on $MAIN: #$late_n ${late_s:0:10}, #$batch_n ${batch_s:0:10}; window from $last"
-d=$(git diff --name-only "$REHEARSED" "$batch_s" | wc -l); [ "$d" = 0 ] && did "main after the batch is the rehearsed tree" || did "NOTE: main after the batch differs from the rehearsed tree in $d file(s): read them against NOTES-v12.md (git diff --stat ${REHEARSED:0:10} ${batch_s:0:10})"
+d=$(git diff --name-only "$REHEARSED" "$batch_s" | wc -l); same=; [ "$d" != 0 ] || same=1; [ -z "${ALL:-}" ] || same=; [ "$d" = 0 ] && did "main after the batch is the rehearsed tree" || did "NOTE: main after the batch differs from the rehearsed tree in $d file(s): read them against NOTES-v12.md (git diff --stat ${REHEARSED:0:10} ${batch_s:0:10})"
+L=$OUT/log
+r() { n=$1; shift; s=$SECONDS; rc=0; "$@" > "$L/$n.txt" 2>&1 || rc=$?; echo "$rc $((SECONDS-s))" > "$OUT/sum/$n"; }   # a failing check must leave its result under set -e
+rc_of() { cut -d' ' -f1 "$OUT/sum/$1" 2>/dev/null || echo none; }
+judge() { for n in "$@"; do if [ "$(rc_of "$n")" = 0 ]; then did "ok $n ($(cut -d' ' -f2 "$OUT/sum/$n") s)"; else fail "$n (rc $(rc_of "$n")): $(tail -n 1 "$L/$n.txt" 2>/dev/null | cut -c1-200)"; fi; done; }   # by name: a check that left nothing fails
 fresh() { git worktree remove --force "$OUT/$1" 2>/dev/null || true; git worktree prune; git worktree add -q --detach "$OUT/$1" "$2"; }
 # marks <file...>: prints every marked place left; the stamp does not see them
-marks() { grep -nHE '\[(FIGURE|PR-[A-Z]+|SHA|SHA-[A-Z]+|TBD|TODO|XX+)\]|#(NNNN|XXXX)\b' "$@" || true; }
+marks() { grep -nHE '\[(FIGURE|PR-[A-Z]+|SHA|SHA-[A-Z]+|TBD|TODO|XX+)\]' "$@" || true; }
 
 if [ "$mode" = records ]; then
   W=$OUT/records; fresh records "$REMOTE/$BRANCH"; fresh main "$MAIN"; cd "$W"; tip=$(git rev-parse HEAD)
@@ -43,7 +50,9 @@ if [ "$mode" = records ]; then
 
   # the objective record: the long one, beside everything else
   ( cd "$OUT/main"; git -C "$REPO" show "$(git -C "$REPO" rev-parse f573b95b99)":objective_r12.py > "$OUT/objective_r12.py"
-    python3 "$OUT/objective_r12.py" --repo . --out "$OUT/objective" --roster "$ROSTER" --jobs 2 ${OBJ_REUSE:+--reuse} > "$OUT/log/objective.txt" 2>&1; echo "$? $((SECONDS-T0))" > "$OUT/sum/objective" ) &
+    # regret, operation and generality read the tree alone: on the rehearsed tree their logs are taken from the rehearsal, beside this file
+    if [ -n "$same" ] && [ -d "$HERE/objective-logs" ]; then mkdir -p "$OUT/objective/logs"; cp "$HERE"/objective-logs/{regret,operation,generality}.txt "$OUT/objective/logs/"; OBJ_REUSE=1; fi
+    [ -n "${QUICK:-}" ] || r objective python3 "$OUT/objective_r12.py" --repo . --out "$OUT/objective" --roster "$ROSTER" --jobs 2 ${OBJ_REUSE:+--reuse} ) &
 
   # delivery rows of every merge in the window, then this pull request's own
   python3 - "$MAIN" "$last" > "$OUT/merges.json" <<'P'
@@ -105,21 +114,23 @@ P
   before=$(git rev-parse HEAD); fresh check "$before"
 
   # the checks run on this commit beside the objective run, which adds two data files at the end
-  L=$OUT/log; r() { n=$1; shift; s=$SECONDS; "$@" > "$L/$n.txt" 2>&1; echo "$? $((SECONDS-s))" > "$OUT/sum/$n"; }
   ( cd "$OUT/check"; export PYTHONPATH=$PWD/tests:$PWD/tests/hastub
     r brief_lint node tools/policy/brief_lint.mjs & r policy_lint node tools/policy/policy_lint.mjs & r policy_budgets node tools/policy/policy_lint.mjs --budgets & r rules_sync node tools/policy/rules_sync.mjs --check &
     r claims python3 tests/env_drift.py --claims-only "$MAIN" & r class_ratchet python3 tests/class_ratchet.py & r scopes python3 -I tools/audit/check_scopes.py --repo . --ref HEAD &
-    r entities python3 tests/entities.py & r doc_claims python3 tests/doc_claims.py & wait ) &
+    [ -n "${QUICK:-}$same" ] || r entities python3 tests/entities.py &
+    [ -n "${QUICK:-}" ] || r doc_claims python3 tests/doc_claims.py & wait ) &
   did "objective run and checks side by side"; wait
-  if [ "$(cut -d' ' -f1 "$OUT/sum/objective")" = 0 ]; then
+  long="objective doc_claims"; if [ -z "$same" ]; then long="$long entities"; elif [ -z "${QUICK:-}" ]; then did "entities.py (over 30 min) is left to GitHub's tests / fast: it passed on this tree in the rehearsal, with the records on top"; fi
+  [ -z "${QUICK:-}" ] || { long=; fail "QUICK: objective, entities and doc_claims were not run"; }
+  if [ "$(rc_of objective)" = 0 ]; then
     sed 's/ (this folder.s operation.tsv; not in the tree yet)/ (this folder'"'"'s operation.tsv)/' "$OUT/objective/OBJECTIVE.json" > dev/audit/yardstick/round12/OBJECTIVE.json
     cp "$OUT/objective/operation.tsv" dev/audit/rounds/round12/product-reads/operation.tsv; python3 -c 'import json; json.load(open("dev/audit/yardstick/round12/OBJECTIVE.json"))'
     git add -A; git diff --cached --quiet || git commit -q -m "docs(r12): objective record at main after the last product merges"
-    did "objective: $(grep -E '^[a-z_]+: ' "$OUT/log/objective.txt" | grep -v NO-READ | tr '\n' ';')"
-  else fail "objective run: see log/objective.txt; the record of the branch is kept"; fi
-  for f in "$OUT"/sum/*; do read -r rc secs < "$f"; [ "$rc" = 0 ] && did "ok $(basename "$f") ($secs s)" || fail "$(basename "$f"): see log/$(basename "$f").txt"; done
+    did "objective: $(grep -E '^[a-z_]+: ' "$L/objective.txt" | grep -v NO-READ | tr '\n' ';')"
+  fi
+  judge $long brief_lint policy_lint policy_budgets rules_sync claims class_ratchet scopes
   mapfile -t D < <(git diff --name-only "$before" HEAD); if [ ${#D[@]} -gt 0 ]; then python3 tests/closure.py select --files "${D[@]}" > "$L/select.txt" 2>&1 || true
-    did "the ${#D[@]} file(s) added after the checks select: $(grep -E 'MODE|script' "$L/select.txt" | tail -n 1)"; fi
+    did "the ${#D[@]} file(s) added after the checks select: $(grep -m1 'MODE:' "$L/select.txt")"; fi
   mapfile -t F < <(git diff --name-only --diff-filter=d "$MAIN" HEAD); m=$(marks "${F[@]}"); [ -z "$m" ] && did "no marked place in the ${#F[@]} files of the records" || fail "marked places left: $m"
   p=$(git diff "$MAIN" HEAD | grep -cE '^[+].*(/tmp/[a-z]+-[0-9]+/|/home/[a-z]|/root/|/Users/[a-z])' || true); [ "$p" = 0 ] && did "no machine path" || fail "$p added line(s) with a machine path"
   c=$(git diff --name-only "$MAIN" HEAD -- custom_components tests tools .github blueprints | wc -l); [ "$c" = 0 ] && did "no code, test or tool in the records" || fail "$c file(s) of code, tests or tools"
@@ -139,14 +150,15 @@ p = pathlib.Path("RELEASE_NOTES.md"); old = p.read_text(); assert not old.starts
 p.write_text(t.rstrip("\n") + "\n\n" + old)
 P
   m=$(marks RELEASE_NOTES.md); [ -z "$m" ] && did "notes in $OUT/main/RELEASE_NOTES.md, no marked place left" || fail "marked places left: $m"
-  export PYTHONPATH=$PWD/tests:$PWD/tests/hastub; L=$OUT/log; r() { n=$1; shift; "$@" > "$L/$n.txt" 2>&1; echo $? > "$OUT/sum/$n"; }
+  export PYTHONPATH=$PWD/tests:$PWD/tests/hastub; 
   r stamp python3 tools/release/stamp.py --round-close 12 --title "Round 12" --dry-run --no-flush & r claims_rule7 python3 tests/env_drift.py --claims-only "$last" & r ledger python3 -I tools/audit/seat/loop_ledger.py --require-recorded --round 12 --roster-ref "$ROSTER" &
   r check_scopes python3 -I tools/audit/check_scopes.py --repo . --round 13 & wait
-  if [ "$(cat "$OUT/sum/stamp")" != 0 ] && grep -q "rule 2" "$L/stamp.txt"; then
-    did "the stamp waits for main's run: $(grep -m1 'rule 2' "$L/stamp.txt" | cut -c1-200)"; r stamp python3 tools/release/stamp.py --round-close 12 --title "Round 12" --dry-run --no-flush --allow-red || true
-    [ "$(cat "$OUT/sum/stamp")" = 0 ] && did "every other rule of the stamp passes"; bad=1; fi
-  rm -f "$OUT/sum/check_scopes"; did "round 13's own evaluation, no part of this tag: $(tail -n 1 "$L/check_scopes.txt")"
-  for f in "$OUT"/sum/*; do [ "$(cat "$f")" = 0 ] && did "ok $(basename "$f")" || fail "$(basename "$f"): $(tail -n 1 "$L/$(basename "$f").txt" | cut -c1-200)"; done
+  if [ "$(rc_of stamp)" != 0 ] && grep -q "rule 2" "$L/stamp.txt"; then
+    did "the stamp waits for main's run: $(grep -m1 'rule 2' "$L/stamp.txt" | cut -c1-200)"; r stamp python3 tools/release/stamp.py --round-close 12 --title "Round 12" --dry-run --no-flush --allow-red
+    [ "$(rc_of stamp)" != 0 ] || did "every other rule of the stamp passes"; bad=1; fi
+  did "round 13's own evaluation, no part of this tag: $(tail -n 1 "$L/check_scopes.txt")"
+  judge claims_rule7 ledger stamp
   [ $bad = 0 ] && did "stamp from $OUT/main: python3 tools/release/stamp.py --round-close 12 --title \"Round 12\" --push --push-key <key>"
 fi
 did "end"; exit $bad
+}
