@@ -1,0 +1,490 @@
+{
+  "box": "D17-s3",
+  "missing": [],
+  "reports": {
+    "D17-s3": {
+      "dimension": "D17",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D17/s3/REPORT.md",
+      "exposure": "README.md, docs/ and strings.json read as the oracle; code comments citing earlier ids seen in passing",
+      "coverage": [
+        {
+          "step": "D17.M1",
+          "enumerator": "for k in service entity blueprint; do python3 tools/audit/enumerate.py d17-features --kind $k; done",
+          "universe": 41,
+          "examined": 41,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C6",
+              "state": "examined"
+            }
+          ],
+          "evidence": "All 41 lines (18 services, 18 entities, 5 blueprints) have a documented effect in strings.json, README.md or docs/; none is without one."
+        },
+        {
+          "step": "D17.M2",
+          "enumerator": "for k in service entity blueprint; do python3 tools/audit/enumerate.py d17-features --kind $k; done",
+          "universe": 41,
+          "examined": 41,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C7",
+              "state": "examined"
+            }
+          ],
+          "evidence": "The oracles are the check texts of h_services_a.py, h_services_b.py, h_entities.py and h_blueprints.py, written from the documents; after first runs, rig inputs were corrected and a few checks restated where a fuller reading of the documents qualified the promise."
+        },
+        {
+          "step": "D17.M3",
+          "enumerator": "for k in service entity blueprint; do python3 tools/audit/enumerate.py d17-features --kind $k; done",
+          "universe": 41,
+          "examined": 41,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "not_reached"
+            },
+            {
+              "item": "C2",
+              "state": "not_reached"
+            },
+            {
+              "item": "C3",
+              "state": "not_reached"
+            },
+            {
+              "item": "C4",
+              "state": "not_reached"
+            },
+            {
+              "item": "C5",
+              "state": "not_reached"
+            },
+            {
+              "item": "C8",
+              "state": "examined"
+            }
+          ],
+          "evidence": "424 checks over the four harnesses, 3 failing; the failing ones are findings 02, 05 and 06. C1 to C5 are option and config-field rows, in the cells of D17-s1 and D17-s2."
+        }
+      ],
+      "unfinished": [
+        {
+          "step": "D17.M3",
+          "what": "restore_learned_snapshot with source refit was driven only to its refusal; accepting a real refit needs the drift alarm raised and three settled days of evidence."
+        },
+        {
+          "step": "D17.M3",
+          "what": "suggest_settings through an AI Task entity was driven only to its refusal (no entity); the 60-second path with an answering entity was not run."
+        },
+        {
+          "step": "D17.M3",
+          "what": "A call without entry_id over two loaded entries (all entries acted on, or the whole call refused) was not run; one entry per instance was."
+        }
+      ],
+      "findings": [
+        {
+          "id": "D17-s3-01",
+          "scope": "D17-s3",
+          "step": "D17.M3",
+          "title": "Forcing space heating off is dropped whole when the house would cool later, so the pump runs at once",
+          "severity": "medium",
+          "claim": "apply_manual_plan with space_slots [] plans a mean 8.26 kWh of space heat in the first 4 hours of a 21 \u00b0C house with a 19 \u00b0C floor, as much as the automatic plan, although 4 hours off leaves the room at 19.7 \u00b0C or warmer.",
+          "mechanism": "optimizer._safety_release_steps attributes a breach hours ahead to its forced-off step, and _expand_off_blocks releases the whole contiguous off block back to the current step instead of the run-up the breach needs. strings.json services.apply_manual_plan promises release when \"the house drops below its comfort floor\". The release is reported in manual_override; a short expires_at is the workaround.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F1",
+            "harness_path": "dev/audit/rounds/round13/D17/s3/h_findings.py",
+            "value": 8.264,
+            "unit": "kWh",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64 cloud box, 4 cores",
+            "cpu_or_wall": "n/a",
+            "contention_note": "two other processes of this seat running; the value is not a timing",
+            "tolerance": "\u00b11.0",
+            "load1": 1.65,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "optimizer:HeatPumpOptimizer._expand_off_blocks",
+          "perturbation": {
+            "change": "--perturb: _expand_off_blocks grows a breach back over the 12 steps before it only",
+            "expected_direction": "down",
+            "observed_value": 0.417
+          },
+          "metric_definition": "kWh of space heat planned in the first 4 h of apply_manual_plan(space_slots=[]) at 21 \u00b0C, floor 19 \u00b0C, mean of 6 houses",
+          "phenomenon_property": "A forced-off slot is released only as far ahead of a predicted floor breach as the recovery needs; earlier slots stay off.",
+          "seam_rule": "grep -n '_expand_off_blocks\\|_safety_release_steps' custom_components/heatpump_optimizer/optimizer.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F1",
+            "value": 0.0,
+            "note": "Same houses forced off for 4 h only: 0 kWh in every cell, coldest room 19.72 \u00b0C, so the hours were feasible off."
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F1",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F1 --perturb"
+          ],
+          "proposed_fix_scope": "The release rule for both channels (space and hot water share _expand_off_blocks): release the run-up, re-solve, extend only if the breach stands.",
+          "files": [
+            "custom_components/heatpump_optimizer/optimizer.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "new",
+          "leave_one_out": {
+            "cells": 6,
+            "min": 1.557,
+            "max": 14.279,
+            "drop_most_favourable": 7.061
+          }
+        },
+        {
+          "id": "D17-s3-02",
+          "scope": "D17-s3",
+          "step": "D17.M3",
+          "title": "Block Space Heating lets the room fall to 15.25 \u00b0C, not to the documented economy floor",
+          "severity": "medium",
+          "claim": "With Block Space Heating on, heat is let through only at 15.25 \u00b0C whatever the comfort floor, on average 2.25 K below the economy floor (comfort floor less 1.5 \u00b0C) at which README.md:714-715 says the block is held off.",
+          "mechanism": "boost._space_floor compares the room with the absolute 15 \u00b0C constant plus a margin; the economy floor the plan uses is the configured minimum less 1.5 \u00b0C, never below 15 \u00b0C.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F2",
+            "harness_path": "dev/audit/rounds/round13/D17/s3/h_findings.py",
+            "value": 2.25,
+            "unit": "K",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64 cloud box, 4 cores",
+            "cpu_or_wall": "n/a",
+            "contention_note": "two other processes of this seat running; the value is not a timing",
+            "tolerance": "\u00b10.25",
+            "load1": 1.65,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "boost:_space_floor",
+          "perturbation": {
+            "change": "--perturb: boost.ECONOMY_ABSOLUTE_FLOOR 15 -> 17",
+            "expected_direction": "down",
+            "observed_value": 0.3
+          },
+          "metric_definition": "mean K between max(15, floor-1.5) and the warmest room at which the block is released, comfort floors 18 to 20 \u00b0C",
+          "phenomenon_property": "A block is held off at the economy floor in force for the entry, the same number economy mode plans to.",
+          "seam_rule": "grep -n 'ECONOMY_ABSOLUTE_FLOOR' custom_components/heatpump_optimizer/*.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F2",
+            "value": 15.25,
+            "note": "The release temperature is the same at five comfort floors: it does not follow the setting."
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F2",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F2 --perturb"
+          ],
+          "proposed_fix_scope": "boost._space_floor reads the entry's economy floor, or the documents state 15 \u00b0C.",
+          "files": [
+            "custom_components/heatpump_optimizer/boost.py",
+            "README.md",
+            "docs/dashboard-card.md"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "P2",
+          "leave_one_out": {
+            "cells": 5,
+            "min": 1.25,
+            "max": 3.25,
+            "drop_most_favourable": 2.0
+          }
+        },
+        {
+          "id": "D17-s3-03",
+          "scope": "D17-s3",
+          "step": "D17.M3",
+          "title": "A boost pressed while the optimizer is off heats nothing but is shown running and booked as energy and cost",
+          "severity": "high",
+          "claim": "In Off, a two-hour space boost reads on, publishes 5.0 kW and action boost, and books 10.0 kWh and 10.0 SEK on an install without a power meter, while the pump receives no write.",
+          "mechanism": "boost.apply lays the overlay on the action in every mode, and _apply_action returns before any write in Off; the energy totals book the overlaid action. The hot-water boost does the same (8.0 kWh). set_boost does not refuse the call.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F3",
+            "harness_path": "dev/audit/rounds/round13/D17/s3/h_findings.py",
+            "value": 10.0,
+            "unit": "kWh",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64 cloud box, 4 cores",
+            "cpu_or_wall": "n/a",
+            "contention_note": "two other processes of this seat running; the value is not a timing",
+            "tolerance": "\u00b10.5",
+            "load1": 1.65,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "boost:apply",
+          "perturbation": {
+            "change": "--perturb: boost.overlay leaves the action alone while the mode is off",
+            "expected_direction": "to_zero",
+            "observed_value": 0.0
+          },
+          "metric_definition": "kWh added to Total energy over a 2 h boost pressed in Off, with no pump write in the same 2 h",
+          "phenomenon_property": "An overlay that cannot be actuated in the mode in force is refused or shown inert, and never published or booked as heat.",
+          "seam_rule": "grep -n '_overlay_boost\\|adopt_action\\|adopt_plan' custom_components/heatpump_optimizer/*.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F3",
+            "value": 0.0,
+            "note": "Off without a boost books 0 kWh; the same boost in Auto books 10 kWh with 5 pump writes."
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F3",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F3 --perturb"
+          ],
+          "proposed_fix_scope": "The overlay and its switches in Off: refuse the press, or show it inert; booking follows what is actuated.",
+          "files": [
+            "custom_components/heatpump_optimizer/boost.py",
+            "custom_components/heatpump_optimizer/coordinator.py",
+            "custom_components/heatpump_optimizer/services.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "new"
+        },
+        {
+          "id": "D17-s3-04",
+          "scope": "D17-s3",
+          "step": "D17.M3",
+          "title": "Away has no effect in Comfort or Boost mode, and nothing says so",
+          "severity": "medium",
+          "claim": "In both Comfort and Boost mode the Away switch turns on and stays on, while the Away Mode sensor reads off and the set-point and power are unchanged (21.0 \u00b0C and 3.5 kW in Comfort).",
+          "mechanism": "coordinator._resolve_away runs only in the prepare step of a solve, and the fixed-mode action does not read the away state. set_away and the switch accept the call; no document limits Away to Auto and Economy.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F4",
+            "harness_path": "dev/audit/rounds/round13/D17/s3/h_findings.py",
+            "value": 2,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64 cloud box, 4 cores",
+            "cpu_or_wall": "count",
+            "contention_note": "two other processes of this seat running; the value is not a timing",
+            "tolerance": "exact",
+            "load1": 1.65,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator.async_set_away",
+          "perturbation": {
+            "change": "--perturb: the same press in Auto mode, where the setback applies (set-point 16.0 \u00b0C, 0 kW)",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "modes of {comfort, boost} in which switch.away is on, Away Mode is off, and neither set-point nor power fell after 2 h",
+          "phenomenon_property": "An away override that reads on sets the house back in every mode that heats it, or the mode in which it cannot is stated where it is pressed.",
+          "seam_rule": "grep -n '_resolve_away\\|_fixed_mode_action' custom_components/heatpump_optimizer/coordinator.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F4 --perturb",
+            "value": 0,
+            "note": "Auto: Away Mode on, set-point 21.8 -> 16.0 \u00b0C, power 3.8 -> 0 kW."
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F4",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F4 --perturb"
+          ],
+          "proposed_fix_scope": "The fixed-mode action reads the away state, or the switch and service say that the mode ignores it.",
+          "files": [
+            "custom_components/heatpump_optimizer/coordinator.py",
+            "custom_components/heatpump_optimizer/switch.py",
+            "README.md"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-dead-input"
+        },
+        {
+          "id": "D17-s3-05",
+          "scope": "D17-s3",
+          "step": "D17.M3",
+          "title": "With its defaults the notifications blueprint never delivers the monthly receipt",
+          "severity": "medium",
+          "claim": "At three month ends out of three the receipt event fired between 00:07 and 00:15 and the blueprint, with every input at its default, sent no message.",
+          "mechanism": "The event fires at the first cycle after the month closes, always inside the default quiet hours 22:00-07:00, and the blueprint drops an event in quiet hours. notify_receipt defaults to true.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F5",
+            "harness_path": "dev/audit/rounds/round13/D17/s3/h_findings.py",
+            "value": 3,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64 cloud box, 4 cores",
+            "cpu_or_wall": "count",
+            "contention_note": "two other processes of this seat running; the value is not a timing",
+            "tolerance": "exact",
+            "load1": 1.65,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "notifier:Notifier.handle",
+          "perturbation": {
+            "change": "--perturb: quiet_start and quiet_end set equal, which turns quiet hours off",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "receipt events fired less messages sent by notifications.yaml at default inputs, over 3 month ends",
+          "phenomenon_property": "Each event the blueprint offers on by default is delivered at the time the integration fires it under the default inputs.",
+          "seam_rule": "grep -n 'not quiet' blueprints/automation/notifications.yaml",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F5 --perturb",
+            "value": 0,
+            "note": "Quiet hours off: one message per month end."
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F5",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F5 --perturb"
+          ],
+          "proposed_fix_scope": "Hold the receipt until quiet hours end, or fire or send it in the morning.",
+          "files": [
+            "blueprints/automation/notifications.yaml",
+            "docs/automations.md"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "new"
+        },
+        {
+          "id": "D17-s3-06",
+          "scope": "D17-s3",
+          "step": "D17.M3",
+          "title": "The manual-plan blueprint notifies again for the same override after every reload",
+          "severity": "low",
+          "claim": "Three reloads of the entry under one unchanged override give three further notifications; the blueprint promises one per override.",
+          "mechanism": "The entity is unavailable during a reload and then carries no manual_override attribute, so the condition compares an absent expires_at with the same expiry and passes. The wood blueprint guards from_state against unavailable; this one does not.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F6",
+            "harness_path": "dev/audit/rounds/round13/D17/s3/h_findings.py",
+            "value": 3,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64 cloud box, 4 cores",
+            "cpu_or_wall": "count",
+            "contention_note": "two other processes of this seat running; the value is not a timing",
+            "tolerance": "exact",
+            "load1": 1.65,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "sensor:manual_override attribute of the space heating plan sensor, read by notify_on_manual_plan.yaml",
+          "perturbation": {
+            "change": "--perturb: a condition that from_state is not unavailable or unknown",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "notifications beyond the first for one override across 3 entry reloads",
+          "phenomenon_property": "A state-triggered blueprint treats a return from unavailable as no change of the attribute it watches.",
+          "seam_rule": "grep -n 'from_state' blueprints/automation/*.yaml",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F6",
+            "value": 0,
+            "note": "Two solves without a reload: no further notification."
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F6",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F6 --perturb"
+          ],
+          "proposed_fix_scope": "One condition in the blueprint, as notify_wood_cheaper_window.yaml has.",
+          "files": [
+            "blueprints/automation/notify_on_manual_plan.yaml"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "new"
+        },
+        {
+          "id": "D17-s3-07",
+          "scope": "D17-s3",
+          "step": "D17.M3",
+          "title": "apply_schedule's comfort target does not change the temperature the plan holds",
+          "severity": "medium",
+          "claim": "Raising target_temperature from 19.5 to 22.5 \u00b0C with apply_schedule moves the planned daytime room by 0.003 K; the field is described as \"Indoor temperature the plan holds\".",
+          "mechanism": "The plan aims at comfort_temp_day and comfort_temp_night. strings.json says so for the options field, while services.apply_schedule.fields.target_temperature, named Comfort target, promises the opposite. The thermostat entity sets the same value and has the same effect; it holds only in Comfort mode.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F7",
+            "harness_path": "dev/audit/rounds/round13/D17/s3/h_findings.py",
+            "value": 0.003,
+            "unit": "K",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64 cloud box, 4 cores",
+            "cpu_or_wall": "n/a",
+            "contention_note": "two other processes of this seat running; the value is not a timing",
+            "tolerance": "\u00b10.05",
+            "load1": 1.65,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "services:handle_apply_schedule",
+          "perturbation": {
+            "change": "--perturb: comfort_temp_day is sent with the target",
+            "expected_direction": "up",
+            "observed_value": 1.58
+          },
+          "metric_definition": "planned mean room 10:00-21:00 at target_temperature 22.5 less that at 19.5, comfort weight 15",
+          "phenomenon_property": "A field described as the temperature the plan holds moves the planned room, or its text names the field that does.",
+          "seam_rule": "grep -n 'target_temp' custom_components/heatpump_optimizer/services.yaml custom_components/heatpump_optimizer/strings.json",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F7",
+            "value": 1.58,
+            "note": "Control: comfort_temp_day 19.5 -> 22.5 on the same house moves the planned room 1.58 K."
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F7",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_findings.py F7 --perturb"
+          ],
+          "proposed_fix_scope": "The field's text and name, or the service writing the day comfort with it; the thermostat follows the same decision.",
+          "files": [
+            "custom_components/heatpump_optimizer/services.py",
+            "custom_components/heatpump_optimizer/strings.json",
+            "custom_components/heatpump_optimizer/climate.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-dead-input"
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "run_optimization, set_mode, set_away, set_boost, apply_manual_plan and clear_manual_plan keep their documented promises outside findings 01 to 04, restarts included",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_services_a.py",
+          "value": "114 of 115 checks pass"
+        },
+        {
+          "claim": "set_thermal_parameters (31 fields), simulate_plan (19), apply_schedule (10), assign_entity (every slot), apply_topology, learner, debug and assistant services keep theirs, the administrator gate and refusals included",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_services_b.py",
+          "value": "204 of 204 checks pass"
+        },
+        {
+          "claim": "climate, optimizer, hybrid, external-heat, experiment, comfort-weight and away entities keep theirs, restarts, weekend, holiday and presence included",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_entities.py",
+          "value": "78 of 78 checks pass"
+        },
+        {
+          "claim": "the five blueprints do what they describe outside findings 05 and 06",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_blueprints.py",
+          "value": "25 of 27 checks pass"
+        },
+        {
+          "claim": "A per-floor field on an entry whose two-zone switch is auto or unset is accepted and turns two zones on; the document refuses it only where the entry would still run one zone, so this holds",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_services_b.py thermal_refuse",
+          "value": "refused with two_zone_mode off, for both fields tried"
+        },
+        {
+          "claim": "A silent window caps the plan only where a switch can hold it, as documented",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3/h_services_b.py schedule",
+          "value": "3.5 kW at most inside the window at fraction 0.7 of 5 kW"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D17/s3/h_findings.py",
+        "dev/audit/rounds/round13/D17/s3/h_services_a.py",
+        "dev/audit/rounds/round13/D17/s3/h_services_b.py",
+        "dev/audit/rounds/round13/D17/s3/h_entities.py",
+        "dev/audit/rounds/round13/D17/s3/h_blueprints.py",
+        "dev/audit/rounds/round13/D17/s3/rig.py",
+        "dev/audit/rounds/round13/D17/s3/bp.py"
+      ],
+      "leads": [
+        {
+          "owner_seat": "unknown",
+          "file": "blueprints/automation/notifications.yaml",
+          "symbol": "Monthly receipt message",
+          "what": "A month that cost more than the thermostat reads \"-2 SEK (-169 %) less than a plain thermostat would have\"."
+        },
+        {
+          "owner_seat": "unknown",
+          "file": "custom_components/heatpump_optimizer/services.py",
+          "symbol": "handle_simulate_plan",
+          "what": "Inside the rate limit a call with other fields gets the previous call's answer with nothing in the response saying so; documented, but a caller cannot tell."
+        }
+      ]
+    }
+  }
+}
