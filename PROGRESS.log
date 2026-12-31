@@ -1,3 +1,4 @@
 1798754738 INIT r13-finder-D10-s3
 1798754870 HB alive
 1798754870 HB load 1.95
+1798755174 HB load 0.37; ruler running 0m lines=9 last=  ok   every third-party requirement is installed; typing ended rc=1 lines=36 last=UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa3 in position 45: invalid
