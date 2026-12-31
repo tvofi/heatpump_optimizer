@@ -577,6 +577,10 @@ def self_test() -> int:
         ck("the log names no home directory", ref_privacy.refusal("ci-probe/log", [("log", Path(log).read_text())]) is None)
         ck("a session scratch path in a dismissal message is refused",
            refused(p.do_dismiss, "3", "9", "see /tmp/" + "claude-1000/x"))
+        before = Path(log).read_text()
+        why = refused(p.record, "close", "see /tmp/" + "claude-1000/x", "ok")
+        ck("a log line naming this host is refused, and nothing is written",
+           (why or "").startswith("the log line would publish this host:") and Path(log).read_text() == before)
 
         # the namespace guard, against a throwaway bare remote
         bare, work = t / "origin.git", t / "work"
