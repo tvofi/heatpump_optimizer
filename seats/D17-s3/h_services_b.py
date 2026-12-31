@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rig import *  # noqa: F401,F403,E402
 from rig import check, run_all  # noqa: E402
 
-NAMES = ["simulate", "topo", "thermal_house", "thermal_dhw", "thermal_ecl", "thermal_legionella", "thermal_2z", "thermal_refuse", "schedule", "assign", "learners",
+NAMES = ["simulate", "topo", "topo_switches", "thermal_house", "thermal_dhw", "thermal_ecl", "thermal_legionella", "thermal_2z", "thermal_refuse", "schedule", "assign", "learners",
          "factory", "diagnose", "debug", "assistant", "gates"]
 iso = lambda t: t.isoformat()  # noqa: E731
 
@@ -100,7 +100,7 @@ async def simulate():
             check("simulate_plan", f"{k} answered", False, repr(e))
     x = await r.call("simulate_plan", {"dhw_windows": ""}); check("simulate_plan", "an empty dhw_windows is priced", isinstance(x, dict), _nums(x))
     check("simulate_plan", "operation undisturbed: config, pump, live plan", json.dumps(r.cfg(), default=str) == cfg0 and r.act == act0 and not r.writes() and sig(r) == plan0, (r.act == act0, sig(r) == plan0))
-    check("simulate_plan", "unparseable windows fail with an error", await r.refused("simulate_plan", {"dhw_windows": "zz"}), "")
+    r.now += timedelta(seconds=61); r.touch(); check("simulate_plan", "unparseable windows fail with an error", await r.refused("simulate_plan", {"dhw_windows": "zz"}), "")
     r2 = Rig(price=lambda t: .5, entry_id="e2"); r2.price = None; await r2.start()
     e = await r2.refused("simulate_plan", {"target_temp": 22}); check("simulate_plan", "no plan yet: an error", e, e)
 
@@ -191,6 +191,10 @@ async def topo():
     p = sorted(topology.POSITION_PLACES)[0]; s2 = sig(r); c0 = {k: v for k, v in r.cfg().items() if k != "topology_positions"}
     await r.call("apply_topology", {"positions": {p: [12.0, 34.0]}}); await r.reload()
     check("apply_topology", "positions are stored and never touch the physics", r.cfg()["topology_positions"][p] == [12.0, 34.0] and sig(r) == s2 and {k: v for k, v in r.cfg().items() if k != "topology_positions"} == c0, sig(r) == s2)
+
+
+async def topo_switches():
+    r = await Rig({"two_zone_mode": "on", "mixing_valve_mode": "manual", "topology_layout": "two_tank_4way", "buffer_tank_volume": 500.0, "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wood", "wood_tank_volume": 750.0}, states={"sensor.wood": ("60", {"unit_of_measurement": "°C"})}).start()
     for n, d in {"coupling on one tank": {"layout": "single_tank_valve", "tank_coupling": "joined"}, "layout needing no wood probe": {"layout": "valve_upper_direct_slab"}, "two tanks as wood goes off": {"layout": "two_tank_4way", "wood": False}, "unselectable": {"layout": "slab_shunt"}, "slab": {"layout": "no_valve"}}.items():
         b = json.dumps(r.cfg(), default=str, sort_keys=True); e = await r.refused("apply_topology", d); check("apply_topology", f"refused, nothing stored: {n}", e and b == json.dumps(r.cfg(), default=str, sort_keys=True), e)
     await r.call("apply_topology", {"dhw": False}); await r.reload(); check("apply_topology", "dhw false: not planned", not r.c.data["dhw_enabled"] and not any(r.c.data["horizon"]["dhw_power"] or [0]), r.c.data["dhw_enabled"])

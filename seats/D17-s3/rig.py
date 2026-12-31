@@ -285,7 +285,7 @@ def run_all(mod, names, only=None):
     import multiprocessing as mp
     names = [n for n in names if not only or n in only]
     tot = bad = 0
-    with ProcessPoolExecutor(3, mp_context=mp.get_context("spawn"), max_tasks_per_child=1) as ex:
+    with ProcessPoolExecutor(int(os.environ.get("RIG_PROCS", "3")), mp_context=mp.get_context("spawn"), max_tasks_per_child=1) as ex:
         for name, dt, rows in ex.map(_one, [(mod, n) for n in names]):
             print(f"## {name} ({dt:.0f}s)")
             for item, oracle, ok, detail in rows:

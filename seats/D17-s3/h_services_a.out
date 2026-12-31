@@ -61,16 +61,8 @@ PASS | switch.dhw_boost | in mode comfort | (None, 4.0, True, True, [('switch', 
 PASS | switch.dhw_boost | in mode economy | (0.0, 4.0, True, True, [('select', 'select_option', {'entity_id': 'select.mode', 'option': 'DHW (Hot Water)'}), ('number', 'set_value', {'entity_id': 'number.dhw', 'value': 55}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})])
 PASS | switch.dhw_boost | in mode off | (None, 4.0, True, True, [])
 PASS | set_boost | dhw refused with no tank | ServiceValidationError: No hot water is configured for e2: there is no tank to boost
-FAIL | boost_dhw | scenario ran | ~~~~~~~~~~~~~~~~~~~~~~^^^^^^
-  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
-    return future.result()
-           ~~~~~~~~~~~~~^^
-  File "/root/audit-r13-baseline/dev/audit/rounds/round13/D17/s3/h_services_a.py", line 173, in boost_dhw
-    check("switch.dhw_boost", "unavailable and disabled by default without hot water", not s.available and not _sw(r, "block_dhw").available and s._attr_entity_registry_enabled_default is False, (s.available, s._attr_entity_registry_enabled_default))
-                                                                                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AttributeError: 'BoostDhwSwitch' object has no attribute '_attr_entity_registry_enabled_default'. Did you mean: 'entity_registry_enabled_default'?
-
-## boost_space (14s)
+PASS | switch.dhw_boost | unavailable and disabled by default without hot water | (False, False)
+## boost_space (13s)
 PASS | set_boost | space: starts, maximum heat | (0.0, 5.0, [('select', 'select_option', {'entity_id': 'select.mode', 'option': 'Heating'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('number', 'set_value', {'entity_id': 'number.dhw', 'value': 55}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 55}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})], {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T14:07:00+00:00', 'd
 PASS | set_boost | space: two hours by default | {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T14:07:00+00:00', 'duration': '2:00:00'}
 PASS | set_boost | space: extend adds 60 min, start kept | {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T15:07:00+00:00', 'duration': '3:00:00'}
@@ -87,7 +79,7 @@ PASS | set_boost | space: active false stops it | 0.0
 PASS | switch.boost_space | in mode comfort | (3.5, 5.0, True, True, [('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})])
 PASS | switch.boost_space | in mode economy | (0.0, 5.0, True, True, [('select', 'select_option', {'entity_id': 'select.mode', 'option': 'Heating'}), ('number', 'set_value', {'entity_id': 'number.dhw', 'value': 55}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 55}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})])
 PASS | switch.boost_space | in mode off | (0.0, 5.0, True, True, [])
-## block (38s)
+## block (33s)
 PASS | switch.block_space | holds the duty at zero | (5.0, 0.0, [('select', 'select_option', {'entity_id': 'select.mode', 'option': 'DHW (Hot Water)'}), ('number', 'set_value', {'entity_id': 'number.dhw', 'value': 40}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 25}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})], {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T14:07:00+00
 PASS | switch.block_space | a single duty leaves the supply on | ('on', {})
 PASS | switch.block_space | survives a restart | (0.0, {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T14:07:00+00:00', 'duration': '2:00:00'})
@@ -107,17 +99,17 @@ PASS | set_boost | block all cleared: supply back on | (('on', {}), [('switch', 
 PASS | set_boost | all without block refused | 
 PASS | set_boost | a single channel's block takes no length | 
 PASS | switch.block_space | both switches: supply off | (('off', {}), [('number', 'set_value', {'entity_id': 'number.dhw', 'value': 40}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 25}), ('switch', 'turn_off', {'entity_id': 'switch.hp'}), ('switch', 'turn_off', {'entity_id': 'switch.hp'}), ('switch', 'turn_off', {'entity_id': 'switch.hp'})])
-FAIL | switch.block_space | economy floor holds the block off and the switch says why | (0.0, {'started_at': '2026-01-14T12:52:00+00:00', 'finishes_at': '2026-01-14T14:52:00+00:00', 'duration': '2:00:00'})
+FAIL | switch.block_space | economy floor holds the block off and the switch says why (F2) | (0.0, {'started_at': '2026-01-14T12:52:00+00:00', 'finishes_at': '2026-01-14T14:52:00+00:00', 'duration': '2:00:00'})
 PASS | switch.block_space | resumes for its remaining time | {'started_at': '2026-01-14T12:52:00+00:00', 'finishes_at': '2026-01-14T14:52:00+00:00', 'duration': '2:00:00'}
-## manual (26s)
-FAIL | apply_manual_plan | space runs only in its slot until expiry | (['2026-01-14T15:00:00+00:00', '2026-01-14T15:15:00+00:00', '2026-01-14T15:30:00+00:00'], 52, 19.407409338471137, 'None')
-PASS | apply_manual_plan | dhw omitted stays automatic | (11, 11)
-PASS | apply_manual_plan | the plan sensor carries manual_override, expiry 20 h | {'active': True, 'expires_at': '2026-01-15T08:10:00+00:00', 'space_slots': [{'start': '2026-01-14T15:00:00+00:00', 'end': '2026-01-14T17:00:00+00:00'}], 'dhw_slots': None, 'released_space': [{'step': 20, 'reason': 'safety'}, {'step': 21, 'reason': 'safety'}, {'step': 22, 'reason': 'safety'}, {'step': 23, 'reason': 'safety'}, {'step': 24, 'reason': 'safety'}, {'step': 25, 'reason': 'safety'}, {'step': 26, 'reason': 's
+## manual (19s)
+PASS | apply_manual_plan | space runs only in its slot until expiry | (['2026-01-14T15:00:00+00:00', '2026-01-14T15:15:00+00:00', '2026-01-14T15:30:00+00:00'], 8, 20.12288585796535, 'None')
+PASS | apply_manual_plan | dhw omitted stays automatic | (8, 8)
+PASS | apply_manual_plan | the plan sensor carries manual_override, expiry 20 h | {'active': True, 'expires_at': '2026-01-15T08:10:00+00:00', 'space_slots': [{'start': '2026-01-14T15:00:00+00:00', 'end': '2026-01-14T17:00:00+00:00'}], 'dhw_slots': None, 'released_space': [], 'released_dhw': [], 'not_run_space': [], 'not_run_dhw': []}
 PASS | apply_manual_plan | a rejected call leaves the pin | ServiceValidationError: "x" is not an ISO 8601 date and time
 PASS | apply_manual_plan | a past expiry refused | ServiceValidationError: The expiry 2026-01-14T11:10:00+00:00 is not in the future
 PASS | apply_manual_plan | a later expiry is shortened, response carries requested_expires_at | {'applied': {'e1': {'expires_at': '2026-01-15T08:10:00+00:00', 'requested_expires_at': '2026-01-16T04:10:00+00:00', 'space_slots': [{'start': '2026-01-14T15:00:00+00:00', 'end': '2026-01-14T17:00:00+00:00'}], 'dhw_slots': None, 'pinned_space_steps': 8, 'pinned_dhw_steps': 0}}}
 PASS | apply_manual_plan | survives a restart | ['2026-01-14T15:00:00+00:00', '2026-01-14T15:15:00+00:00', '2026-01-14T15:30:00+00:00']
-PASS | clear_manual_plan | drops the pins; plan automatic again | ['2026-01-14T12:30:00+00:00', '2026-01-14T12:45:00+00:00', '2026-01-14T13:00:00+00:00']
+PASS | clear_manual_plan | drops the pins; plan automatic again | ['2026-01-15T04:30:00+00:00', '2026-01-15T04:45:00+00:00', '2026-01-15T05:30:00+00:00']
 PASS | clear_manual_plan | stays cleared after a restart | 
 PASS | apply_manual_plan | ends at its own expiry | None
 PASS | apply_manual_plan | dhw_slots refused where there is no hot water | 
@@ -130,12 +122,12 @@ PASS | apply_manual_plan | boost: a slot pinned on now runs | 5.0
 PASS | clear_manual_plan | boost: automatic again | (5.0, 5.0)
 PASS | apply_manual_plan | off reports no active override | ({'slots': [{'start': '2026-01-14T12:00:00+00:00', 'end': '2026-01-14T16:30:00+00:00', 'duration_hours': 4.5, 'avg_power_kw': 2.16, 'energy_kwh': 9.706, 'avg_price': 0.5, 'cost': 4.85, 'reason': 'cheap_price', 'reasons': ['cheap_price']}, {'start': '2026-01-15T00:15:00+00:00', 'end': '2026-01-15T05:30:00+00:00', 'duration_hours': 5.25, 'avg_power_kw': 3.03, 'energy_kwh': 15.897, 'avg_price': 0.5, 'cost': 7.95, 'reaso
 PASS | clear_manual_plan | off: automatic again | (0.0, 0.0)
-## manual_safety (7s)
-FAIL | apply_manual_plan | empty lists force both off | (3.76, 0.0)
+## manual_safety (5s)
+PASS | apply_manual_plan | empty lists force both off | (0.0, 0.0)
 PASS | apply_manual_plan | house below its floor: space released | (5.0, None)
-PASS | apply_manual_plan | tank below its minimum in a window: hot water released | (4.0, "{'slots': [{'start': '2026-01-14T17:30:00+00:00', 'end': '2026-01-14T19:45:00+00:00', 'duration_hours': 2.25, 'avg_power_kw': 1.62, 'energy_kwh': 3.638, 'avg_price': 0.5, 'cost': 1.82, 'reason': 'dhw_window', 'reasons': ['dhw_window']}, {'start': '2026-01-15T05:15:00+00:00', 'end': '2026-01-15T06:00")
+PASS | apply_manual_plan | tank below its minimum in a window: hot water released | (4.0, "{'slots': [{'start': '2026-01-14T17:30:00+00:00', 'end': '2026-01-14T18:00:00+00:00', 'duration_hours': 0.5, 'avg_power_kw': 3.66, 'energy_kwh': 1.83, 'avg_price': 0.5, 'cost': 0.92, 'reason': 'dhw_window', 'reasons': ['dhw_window']}, {'start': '2026-01-14T19:45:00+00:00', 'end': '2026-01-14T20:45:0")
 RESULT checks=115 count
-RESULT failed=4 count
-RESULT thread_factor=2.130
-RESULT load1=1.44
+RESULT failed=1 count
+RESULT thread_factor=2.690
+RESULT load1=1.73
 RESULT swapins=0

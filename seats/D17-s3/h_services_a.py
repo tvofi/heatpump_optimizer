@@ -170,7 +170,7 @@ async def boost_dhw():
     r = Rig({"dhw_enabled": False}, drop=("dhw_tank_volume", "dhw_temp_entity", "dhw_setpoint_entity"), entry_id="e2"); await r.start()
     e = await r.refused("set_boost", {"channel": "dhw"}); s = _sw(r, "boost_dhw")
     check("set_boost", "dhw refused with no tank", e and "tank" in e, e)
-    check("switch.dhw_boost", "unavailable and disabled by default without hot water", not s.available and not _sw(r, "block_dhw").available and s._attr_entity_registry_enabled_default is False, (s.available, s._attr_entity_registry_enabled_default))
+    check("switch.dhw_boost", "unavailable and disabled by default without hot water", not s.available and not _sw(r, "block_dhw").available and s.entity_registry_enabled_default is False, (s.available, s.entity_registry_enabled_default))
 
 
 async def boost_space():
@@ -204,7 +204,7 @@ async def block():
     await _sw(r, "block_space").async_turn_on(); await _sw(r, "block_dhw").async_turn_on(); await r.settle()
     check("switch.block_space", "both switches: supply off", r.act["switch.hp"][0] == "off", (r.act["switch.hp"], r.writes()))
     r.vals["sensor.indoor"] = ("17.0", "°C"); await r.cycle(15, 2)
-    check("switch.block_space", "economy floor holds the block off and the switch says why", r.c.data["current_action"]["power"] > 0, (r.c.data["current_action"]["power"], _sw(r, "block_space").extra_state_attributes))
+    check("switch.block_space", "economy floor holds the block off and the switch says why (F2)", r.c.data["current_action"]["power"] > 0, (r.c.data["current_action"]["power"], _sw(r, "block_space").extra_state_attributes))
     r.vals["sensor.indoor"] = ("21.0", "°C"); await r.cycle(15)
     check("switch.block_space", "resumes for its remaining time", _sw(r, "block_space").is_on and r.c.data["current_action"]["power"] == 0, _sw(r, "block_space").extra_state_attributes)
 
@@ -213,7 +213,8 @@ def _on(r, key="space_power"): return [t for t, p in zip(H(r)["t"], H(r)[key]) i
 
 
 async def manual():
-    r = await Rig(price=lambda t: .5).start(); r.vals["sensor.tank"] = ("54", "°C"); await r.cycle(3)
+    r = Rig(price=lambda t: .5, t_out=8.0)  # mild: no pin needs releasing, F1 is the cold case
+    r.vals["sensor.tank"], r.vals["sensor.indoor"] = ("54", "°C"), ("22", "°C"); await r.start(); await r.cycle(3)
     s0 = r.now.replace(minute=0) + timedelta(hours=3); slot = [{"start": iso(s0), "end": iso(s0 + timedelta(hours=2))}]
     dfree = _on(r, "dhw_power")
     resp = await r.call("apply_manual_plan", {"space_slots": slot}); await r.settle()
@@ -254,7 +255,7 @@ async def manual_modes():
 
 
 async def manual_safety():
-    r = Rig(price=lambda t: .5); r.vals["sensor.tank"] = ("50", "°C"); await r.start()
+    r = Rig(price=lambda t: .5, t_out=9.0); r.vals["sensor.tank"] = ("50", "°C"); await r.start()
     await r.call("apply_manual_plan", {"space_slots": [], "dhw_slots": []}); await r.settle(); r.writes()
     check("apply_manual_plan", "empty lists force both off", r.c.data["current_action"]["power"] == 0 and r.c.data["current_action"]["dhw_power"] == 0, (r.c.data["current_action"]["power"], r.c.data["current_action"]["dhw_power"]))
     r.vals["sensor.indoor"] = ("17.5", "°C"); await r.cycle(15)
