@@ -1,0 +1,1 @@
+ci: the receipt lane's admin merge goes; merge calls, dependabot auto-merge aside, read a green gate
