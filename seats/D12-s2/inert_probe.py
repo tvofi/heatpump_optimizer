@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """D12.M4: does mapping the low-limit or the heating-start hysteresis sensor change any delivered output? Pairs of installs, sensor mapped against left out.
 Metric: install pairs whose delivered digest (witnesslib.delivered) differs. Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/inert_probe.py
+Limit (part 2): the traced 06:00 pass of this grid charges hot water, so the heating floor is not written and the hysteresis arm is blind there; witness_start_lift.py is the heating-step install where the sensor does move the write.
 Instrumented: heatpump_optimizer.pump_arbiter (the set-point writes) through the coordinator cycle. Perturbation: the low-limit pairs are the positive control: some must differ.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86_64, 4 vCPU, Python 3.14.7."""
 import sys,itertools,json,concurrent.futures as cf,multiprocessing as mp,contextlib,io,random

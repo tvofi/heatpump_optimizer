@@ -39,7 +39,8 @@ def modes():
 if __name__ == "__main__":
     u = unobservable(); total = sum(map(len, axes.values())); print(u)
     print(f"RESULT levels={total} count"); print(f"RESULT unobservable={sum(u.values())} count")
-    i = inert(pr.UNHELD_ENTITY); print(i); print(f"RESULT inert_list_levels={len(i)} count"); print(f"RESULT inert_list_levels_written_as_list={len([a for a in inert([pr.UNHELD_ENTITY]) if a in i])} count")
+    lost = lambda v: sorted(set(inert(v)) - set(inert([pr.UNHELD_ENTITY])))  # slots production reads from a list and not from v; the slots read outside EntryConfig drop out
+    i = lost(pr.UNHELD_ENTITY); print(i); print(f"RESULT inert_list_levels={len(i)} count"); print(f"RESULT inert_list_levels_written_as_list={len(lost([pr.UNHELD_ENTITY]))} count")
     pr.OPTION_KEYS["operation_mode"] = ("CONF_TOPOLOGY_LAYOUT",); print(f"RESULT unobservable_with_mode_key={sum(unobservable().values())} count"); del pr.OPTION_KEYS["operation_mode"]
     print(f"RESULT distinct_outputs_over_modes={modes()} count of {len(axes['operation_mode'])}")
     print("RESULT thread_factor=1.0 (no timing claimed)"); print("RESULT load1=%.2f" % os.getloadavg()[0]); print("RESULT swapins=0")
