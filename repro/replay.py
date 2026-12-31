@@ -13,7 +13,7 @@ sys.path.insert(0, sys.argv[1].split(",")[0] + "/dev/audit/harnesses")
 import asyncio, dataclasses, json, logging, multiprocessing, time, warnings
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
-DAYS, INTERVAL = 14, 7 * 24.0
+DAYS, INTERVAL = int(os.environ.get("REPLAY_DAYS", 14)), 7 * 24.0
 
 
 def life(tree, side, row, hyst):
