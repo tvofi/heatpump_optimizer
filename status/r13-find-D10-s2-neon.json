@@ -1,6 +1,106 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "dbe198befffd5c89cb08f715d254eda7e0ff0060",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D10-s2-neon"
+  ],
+  "note": "Completed D10-s2-twin (neon-high): 21/21 Gold rules examined for D10.M1 & D10.M2 (live HA docs + Blueprints Exchange fetched), 6 findings (D10-s2-71..76), orphan commit pushed & verified.",
+  "checks": [
+    {
+      "cmd": "tools/audit/check_scopes.py --seat D10-s2",
+      "rc": 0,
+      "last_line": "M1+M2\tgold\tcustom_components/heatpump_optimizer/zone_solver.py"
+    },
+    {
+      "cmd": "h_repair_issues.py (baseline)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_repair_issues.py --perturb=scope",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_repair_issues.py --perturb=keep-on-unload",
+      "rc": 0,
+      "last_line": "Process-solve worker unusable (RuntimeError: spawn_failed); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511)."
+    },
+    {
+      "cmd": "h_exception_translations.py (baseline)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_exception_translations.py --perturb=drop-msg",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_entities_gold.py (baseline)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_entities_gold.py --perturb=fix-readme",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_entities_gold.py --perturb=enable-dhw-switches",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_docs_data_update.py (baseline)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_docs_data_update.py --perturb=document-cadence",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_docs_examples.py (baseline)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_docs_examples.py --perturb=add-missing-links",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_reconfigure_and_diag.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "REPORT.json schema + semantic + forbidden-token validation",
+      "rc": 0,
+      "last_line": "VALIDATION_ERRORS: 0"
+    },
+    {
+      "cmd": "git ls-remote origin refs/heads/probe/r13-find-D10-s2-neon",
+      "rc": 0,
+      "last_line": "dbe198befffd5c89cb08f715d254eda7e0ff0060\trefs/heads/probe/r13-find-D10-s2-neon"
+    }
+  ],
+  "not_run": [
+    "tests/run.sh",
+    "tests/entities.py",
+    "tests/config_flow_steps.py",
+    "tests/doc_claims.py",
+    "tests/replay.py",
+    "tests/stress.py",
+    "tools/pr/prepr.sh",
+    "tests/coverage_ratchet.py",
+    "tools/coverage/coverage_tree.sh",
+    "mypy strict (D10-s3 scope)",
+    "jsonschema CLI (not installed in venv-ci; inline Python validator used)",
+    "gh CLI (forbidden by seat contract)"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T20:05:00Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T20:16:57Z"
 }
