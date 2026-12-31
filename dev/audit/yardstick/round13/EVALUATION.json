@@ -1,0 +1,35 @@
+{
+ "_rule": "Round 13's start evaluation, decision 0018 section 6. INCOMPLETE: a first version pushed so that a restart resumes; objects and cards are not yet written.",
+ "round": 13,
+ "status": "INCOMPLETE",
+ "reads": "dev/audit/yardstick/round12/OBJECTIVE.json",
+ "evaluator": "evaluator-r13-cloud (claude-fable-5-2)",
+ "reviewer": null,
+ "review": null,
+ "graded": {
+  "sha": "d04c3bef186f3f4df0bc8d4eead12773a32b869c",
+  "tag": "v12.0.0",
+  "window": "2026-12-21T15:14:23Z..2026-12-31T10:04:17Z",
+  "roster": "4600f0adf5efea702ec73d9a87db32bbfc412428:dev/programme/rosters/wave-r12-groups.json"
+ },
+ "progress": {
+  "done": [
+   "fetch of every branch and tag",
+   "term re-runs: generality denominator, first_pass (both scripts), machinery_ratchet --measure, loop_ledger, round_metrics report (lead_time; product_green pending the job listings), fold_ledger yield and check, review_strength --by clause, instrument_cost"
+  ],
+  "running": [
+   "product_reads operation",
+   "CI job listings for product_green"
+  ],
+  "todo": [
+   "product_reads generality",
+   "regret grid",
+   "objects (233)",
+   "cards",
+   "probe RESULT.md"
+  ]
+ },
+ "terms": {},
+ "objects": {},
+ "cards": {}
+}
