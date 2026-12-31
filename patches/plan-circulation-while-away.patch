@@ -1,0 +1,257 @@
+From 371ba88f31c6bd412a2c303283d5e684461a6b88 Mon Sep 17 00:00:00 2001
+From: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 14:11:36 +0000
+Subject: [PATCH] Away: the hot-water circulation pump drops its windows with
+ the plan
+
+The plan expects no hot-water draws while away (#4437), but the VVC pump
+kept running the home demand windows in an empty house. It now asks the same
+owner, away.draws_expected (the predicate solve_bands already used), and
+holds the pump off until recovery starts. A disinfection cycle, the pump's
+own disinfection programme, a hot-water boost, and a schedule-less or
+hot-water-off install keep the previous behaviour.
+
+The command moved to circulation.async_drive_dhw. Structure budgets recorded
+lower: class_excess_loc 13990->13985, max_class_loc 5446->5441,
+module_excess_loc 16678->16673.
+---
+ custom_components/heatpump_optimizer/away.py  |  7 ++-
+ .../heatpump_optimizer/circulation.py         | 19 +++++++
+ .../heatpump_optimizer/coordinator.py         | 19 +++----
+ docs/configuration.md                         |  2 +-
+ docs/how-it-works.md                          |  4 +-
+ tests/features.py                             | 56 ++++++++++++++++++-
+ tests/structure_budgets.json                  |  8 +--
+ 7 files changed, 94 insertions(+), 21 deletions(-)
+
+diff --git a/custom_components/heatpump_optimizer/away.py b/custom_components/heatpump_optimizer/away.py
+index afeb2e3546..0ca3d09f2f 100644
+--- a/custom_components/heatpump_optimizer/away.py
++++ b/custom_components/heatpump_optimizer/away.py
+@@ -479,6 +479,11 @@ def delivered_band(
+         for when in utc_step_starts(now, 96, timedelta(minutes=15)))
+ 
+ 
++def draws_expected(state: AwayState | None) -> bool:
++    """Whether anyone draws hot water: not while away, until recovery starts (#4437)."""
++    return state is None or not state.active or state.recovery_active
++
++
+ def solve_bands(
+     opt_config: OptimizationConfig,
+     thermal_params: _SetbackThermal,
+@@ -511,7 +516,7 @@ def solve_bands(
+     dhw: dict[str, float | None] = {**floors}
+     if state is None or not state.active:
+         return config, dhw
+-    if not state.recovery_active:
++    if not draws_expected(state):
+         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
+         dhw = {**{n: min(v, floor) for n, v in floors.items()},
+                "dhw_daily_consumption": 0.0, "dhw_window_ready_energy": None, "dhw_ready_margin_c": 0.0}
+diff --git a/custom_components/heatpump_optimizer/circulation.py b/custom_components/heatpump_optimizer/circulation.py
+index 552d7c2293..acd5bafe4b 100644
+--- a/custom_components/heatpump_optimizer/circulation.py
++++ b/custom_components/heatpump_optimizer/circulation.py
+@@ -175,6 +175,25 @@ def _house(config: EntryConfig, space: SpaceFacts) -> pump_schedule.TankHouse:
+         fired_c=pump_schedule.fired_store_c(params, config, health, space.external_heat), ceiling_c=params.buffer_max_temp)
+ 
+ 
++async def async_drive_dhw(
++    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig, params: ThermalParameters,
++    now: datetime, holidays: frozenset[date], away_state: away.AwayState, flushing: bool,
++) -> None:
++    """The hot-water pump's command: the windows in force, none in an empty house.
++
++    With hot water off or no schedule there is no frame and the loop is left on,
++    never abandoned in whatever state the last command left it. While no draws
++    are expected (``away.draws_expected``) a schedule holds it off, unless
++    ``flushing``: a disinfection cycle or a hot-water boost keeps the windows.
++    """
++    scheduled = params.dhw_enabled and params.dhw_windows_active
++    on, reason = pump_schedule.vvc_should_run_at(
++        now, params if scheduled else None, config.vvc_lead_minutes, holidays)
++    if scheduled and not flushing and not away.draws_expected(away_state):
++        on, reason = False, "away: no hot water is drawn"
++    await command(hass, entry, config, DHW, on, reason)
++
++
+ async def async_drive_space(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, space: SpaceFacts) -> None:
+     """The space pump's command: today's answer, less the stop a proven tank adds (``pump_schedule``)."""
+     held = _standing(entry)
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 97a7aeb581..c50ba74be3 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -3466,24 +3466,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         owns the write, its record and its restore). Off writes nothing.
+         """
+         ctx = getattr(self, "_ctx", self)
+-        vvc_entity = ctx._config.vvc_pump_entity
+         space_entity = None if self._mode == MODE_OFF else _space_pump_to_drive(self)
+         if space_entity is None:
+             circulation.forget_stop(self.entry)
+         if self._mode == MODE_OFF:
+             return
+         now = dt_util.now()
+-        params = ctx._thermal_params
+-        if vvc_entity:
+-            # With hot water disabled (or no schedule) there is no frame to
+-            # exploit and the loop is simply left on — never abandoned in
+-            # whatever state the last schedule-driven command left it.
+-            scheduled = params.dhw_enabled and params.dhw_windows_active
+-            on, reason = pump_schedule.vvc_should_run_at(
+-                now, params if scheduled else None, ctx._config.vvc_lead_minutes,
+-                away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, now),
+-            )
+-            await circulation.command(self.hass, self.entry, ctx._config, circulation.DHW, on, reason)
++        if ctx._config.vvc_pump_entity:
++            guard = self._legionella
++            await circulation.async_drive_dhw(
++                self.hass, self.entry, ctx._config, ctx._thermal_params, now,
++                away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, now), self._away_state,
++                guard.boost_active or bool(guard.disinfect.observed)
++                or self._mode == MODE_BOOST or boost.held_for(self).active(boost.CHANNEL_DHW, now))
+         if space_entity:
+             await circulation.async_drive_space(self.hass, self.entry, ctx._config, _space_facts(self, now))
+ 
+diff --git a/docs/configuration.md b/docs/configuration.md
+index 8d4bc830bb..9f25adc599 100644
+--- a/docs/configuration.md
++++ b/docs/configuration.md
+@@ -1672,7 +1672,7 @@ The DHW loop pump. The heating-circuit circulation pump lives on
+ 
+ | Setting | Default | Range | What it means |
+ |---|---|---|---|
+-| Hot water circulation pump switch | none | `switch` / `input_boolean` | When set, the circulation loop pump runs only during your hot water time frames plus the lead time below. With hot water off or no time frames, it is left on. |
++| Hot water circulation pump switch | none | `switch` / `input_boolean` | When set, the circulation loop pump runs only during your hot water time frames plus the lead time below. With hot water off or no time frames, it is left on. While you are away it stays off until recovery starts, except during a disinfection cycle or a hot-water boost. |
+ | Start circulation before a time frame | 20 min | 0–120, 5 steps | So the loop is already hot when the time frame opens. |
+ 
+ ### Solar panels
+diff --git a/docs/how-it-works.md b/docs/how-it-works.md
+index e43ab79d52..a94bd7db5f 100644
+--- a/docs/how-it-works.md
++++ b/docs/how-it-works.md
+@@ -751,7 +751,9 @@ Everything here is inert until configured or until evidence exists:
+   days — read-only, the decision stays yours.
+ - **Circulation pumps** (opt-in): a VVC loop pump runs only around your demand
+   frames, with a lead (default 20 minutes) so the loop is hot when they open;
+-  with hot water off or no frames it is left on.
++  with hot water off or no frames it is left on. While you are away it stays
++  off until recovery starts, except during a disinfection cycle or a hot-water
++  boost.
+   The space circulation pump pauses in provably idle, warm slots: no heat is
+   planned and the heat curve is not being driven. Behind a mixing valve with an
+   entered buffer tank of 100 litres or more that does not also make the hot
+diff --git a/tests/features.py b/tests/features.py
+index f11f87f038..442b1c616e 100644
+--- a/tests/features.py
++++ b/tests/features.py
+@@ -20813,6 +20813,58 @@ R.check(
+     "meant one unavailable moment froze the pump state forever",
+ )
+ 
++# #4437's sibling: the plan drops hot-water draws while away, so the loop pump
++# drops its windows with them. A disinfection cycle, the pump's own programme
++# and a hot-water boost keep today's circulation, and so does recovery.
++from heatpump_optimizer import away as _vvc_away  # noqa: E402
++from heatpump_optimizer import boost as _vvc_boost  # noqa: E402
++from heatpump_optimizer import circulation as _vvc_circ  # noqa: E402
++
++_VVC_0700 = datetime(2026, 1, 14, 7, 0, tzinfo=UTC)
++_VVC_EMPTY = {"active": True, "target_temperature": 16.0}
++
++
++def _vvc_told(away=None, arrange=lambda c: None, **extra):
++    """The states the DHW pump is commanded to at 07:00, inside "06:00-08:30"."""
++    coord = _t2_coord(**{"vvc_pump_entity": "switch.vvc", "dhw_enabled": True,
++                         "dhw_schedule_enabled": True, "dhw_windows": "06:00-08:30", **extra})
++    coord._away_state = _vvc_away.AwayState(**(away or {}))
++    arrange(coord)
++    told = []
++
++    async def _cmd(hass, entry, config, pump, on, reason):
++        if pump == _vvc_circ.DHW:
++            told.append(on)
++
++    with _d17_mock.patch.object(_d17_dt_util, "now", lambda: _VVC_0700), \
++            _d17_mock.patch.object(_vvc_circ, "command", _cmd):
++        _asyncio.run(coord._async_drive_pumps())
++    return told
++
++
++def _vvc_dhw_boost(coord):
++    _vvc_boost.held_for(coord).until[_vvc_boost.CHANNEL_DHW] = _VVC_0700 + timedelta(hours=1)
++
++
++_vvc_got = {
++    "home": _vvc_told(),
++    "away": _vvc_told(_VVC_EMPTY),
++    "recovery": _vvc_told({**_VVC_EMPTY, "recovery_active": True}),
++    "disinfection": _vvc_told(_VVC_EMPTY, lambda c: setattr(c._legionella, "boost_active", True)),
++    "programme": _vvc_told(_VVC_EMPTY, lambda c: setattr(c._legionella.disinfect, "observed", True)),
++    "boost": _vvc_told(_VVC_EMPTY, _vvc_dhw_boost),
++    "boost mode": _vvc_told(_VVC_EMPTY, lambda c: setattr(c, "_mode", "boost")),
++    "hot water off": _vvc_told(_VVC_EMPTY, dhw_enabled=False),
++    "no pump": _vvc_told(_VVC_EMPTY, vvc_pump_entity=None),
++}
++R.check(
++    "away with no hot-water draws holds the VVC pump off inside a window; home, recovery, "
++    "disinfection, a hot-water boost and no schedule keep it on",
++    _vvc_got == {"home": [True], "away": [False], "recovery": [True], "disinfection": [True],
++                 "programme": [True], "boost": [True], "boost mode": [True], "hot water off": [True], "no pump": []},
++    f"{_vvc_got}",
++)
++
+ # R7 D1-02 / #1449: `_apply_action` returns without actuating a plan
+ # `_plan_is_stale` has declared unfit, and `_async_drive_pumps` runs one call
+ # later off the SAME retained plan -- so it kept commanding the expired
+@@ -20925,7 +20977,7 @@ R.check(
+ # The class D1-02 states, as a rule rather than an instance: every actuation
+ # seam the cycle reaches (a `hass.services.async_call` whose service verb
+ # writes, `async_publish_current_action`, or a `command` seam -- the circulation
+-# pumps' and the frequency watchdog's) is either
++# pumps' (their `async_drive_*` writers) and the frequency watchdog's) is either
+ # gated on `_plan_is_stale` -- itself or through a module-level helper it
+ # calls by name -- or is named below with the reason it is not. The rule reads
+ # the source, so a write path added to the cycle is returned by it and has to
+@@ -20947,7 +20999,7 @@ import inspect as _d102_inspect  # noqa: E402
+ from heatpump_optimizer import coordinator as _d102_mod  # noqa: E402
+ 
+ _D102_VERBS = {"turn_on", "turn_off", "set_value", "set_temperature"}
+-_D102_DIRECT = {"async_publish_current_action", "command", "_write_supply"}  # _write_supply: the supply write `_apply_action` sends
++_D102_DIRECT = {"async_publish_current_action", "command", "async_drive_dhw", "async_drive_space", "_write_supply"}  # async_drive_*: the circulation writers; _write_supply: `_apply_action`'s supply write
+ _D102_FUNCS = (_d102_ast.FunctionDef, _d102_ast.AsyncFunctionDef)
+ 
+ 
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 31d60f1d83..f183457426 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 13990,
++ "class_excess_loc": 13985,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 101,
+  "coordinator_module_reach": 9,
+@@ -16,13 +16,13 @@
+  "in_function_copies": 0,
+  "inherited_excess_loc": 747,
+  "max_cc": 44,
+- "max_class_loc": 5446,
++ "max_class_loc": 5441,
+  "max_method_loc": 333,
+  "methods_over_150": 7,
+  "methods_over_200": 4,
+- "module_excess_loc": 16678,
++ "module_excess_loc": 16673,
+  "name_kept_members": 33,
+- "recorded_at": "a5b4956115a9a399e00bf0a157b2f22779569653",
++ "recorded_at": "9fdad610b6dde673db474719a0c1ba8b0383131c",
+  "seam_cut_total": 306,
+  "unloaded_package_imports": 0
+ }
+-- 
+2.43.0
+

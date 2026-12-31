@@ -1,0 +1,62 @@
+From 1dfd2013f6d63684352f3c95d77ba3bbb8520189 Mon Sep 17 00:00:00 2001
+From: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 14:21:10 +0000
+Subject: [PATCH] Legionella: clamp counted_from too after a clock set back
+
+async_observe pulled last_cycle and last_attempt back to now when the clock
+had been set back under them, but not counted_from, the countdown's start
+on a record with no confirmed cycle. Its age then read zero for the length
+of the step, or until a restart (the store bounds it on load), and the first
+disinfection came that much later.
+---
+ .../heatpump_optimizer/legionella.py           |  6 +++---
+ tests/features_dhw.py                          | 18 ++++++++++++++++++
+ 2 files changed, 21 insertions(+), 3 deletions(-)
+
+diff --git a/custom_components/heatpump_optimizer/legionella.py b/custom_components/heatpump_optimizer/legionella.py
+index 0fa4fc56f9..917f05f0d5 100644
+--- a/custom_components/heatpump_optimizer/legionella.py
++++ b/custom_components/heatpump_optimizer/legionella.py
+@@ -686,9 +686,9 @@ class LegionellaGuard:
+         """One cycle: the observer on a reading, kept for the step tail's follower; ``hours_since``."""
+         # A stamp ahead of the clock (set back since) reads as now, as the store's load bounds it.
+         now = dt_util.now()
+-        last, attempt = not_ahead(self.last_cycle, now), not_ahead(self.attempt, now)
+-        if (last, attempt) != (self.last_cycle, self.attempt):
+-            self.last_cycle, self.attempt = last, attempt
++        stamps = not_ahead(self.last_cycle, now), not_ahead(self.counted_from, now), not_ahead(self.attempt, now)
++        if stamps != (self.last_cycle, self.counted_from, self.attempt):
++            self.last_cycle, self.counted_from, self.attempt = stamps
+             await self.async_save()
+         if dhw_temp is not None:
+             await self.async_track(dhw_temp)
+diff --git a/tests/features_dhw.py b/tests/features_dhw.py
+index 5fcacfe842..41c33ff5ab 100644
+--- a/tests/features_dhw.py
++++ b/tests/features_dhw.py
+@@ -3508,4 +3508,22 @@ R.check(
+     f"store_only={_r3f3_store_only} outlet_lower={_r3f3_outlet_lower} store_lower={_r3f3_store_lower} null={_r3f3_null}",
+ )
+ 
++
++
++def _r12_set_back():
++    """A countdown nothing ever confirmed, the clock set back 48 h under it."""
++    rig = _R12Rig("r12_set_back")
++    rig.guard.counted_from = _R12_T0
++    seen = []
++    for hours in (-48.0, -24.0):
++        _dh_dt.freeze(_R12_T0 + timedelta(hours=hours))
++        seen.append(_asyncio.run(rig.guard.async_observe(None, None)))
++    _dh_dt.freeze(None)
++    return seen
++
++
++_r12_back = _r12_set_back()
++R.check("R12: a countdown stamped ahead of a clock set back counts from now, as the completion's stamp does",
++        _r12_back == [0.0, 24.0], f"hours since at -48 h and a day later: {_r12_back}")
++
+ sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
+-- 
+2.43.0
+
