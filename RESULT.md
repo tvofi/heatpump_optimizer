@@ -57,7 +57,11 @@ Six test commits: new checks in guard_pins.py and ledger rows. The reasons of th
 
 ## Notes
 
-1. `zone_physics.direct_limits` takes the slab's mass for the radiators' share too, so over very light air (0.5 kWh/K and under; none at 1 kWh/K) it passes pump heat the exact law refuses. The branch's own ledger records it as a gap. No house of that air mass is known.
+1. **Asked: the bound `direct_limits` over very light air. Carry, not block.** It is new in this batch (e4cb52b381): main takes `sure` by circuit, the batch by zone, so a radiator beside floor heating is judged by the slab's mass.
+   - Can a user enter it? Yes. The options form and the service accept 0.5 kWh/K for a house of one zone and 0.25 for a floor, and both emitters in one zone. Stored zone groups have one emitter each and are safe. A learner does not get there: no line found that writes a learned air mass.
+   - Size, fixed random power, no valve (`light_air.py`, 24 walks per row; main: 0 walks differ in every row): 0.5 kWh/K at 6 kW 5 walks, at 12 kW 18, up to 9.7 K; 1 kWh/K at 12 kW still 5 walks, up to 2.5 K, so "none at 1" does not hold; from 2 kWh/K none.
+   - Does a house notice? Not found. 120 whole solves (`light_air_solve.py`: 0.5 to 3 kWh/K, 6 to 12 kW, steps of 15 to 60 minutes, 48 of them at -14 C behind an outlet of 40 or 45 C): the plans are the same with main's bound, and the exact law refuses none of their heat. The rooms' limits stop a plan before the emitters do.
+   - Repair: the least over the circuits, `mass / (share * dt)`, as in main. Tried in the harness only.
    - Carry: R12-ONE-ENGINE
 2. The ledger row `_nzone_pump_heat.RETURN_DEL.2d933fc7` says nothing in the package reads the `known` attribute. `zone_physics._direct_span` reads it. The verdict of the row holds all the same: without the attribute the span asks for the same heat step by step. `known_fault.py`, 150 random houses without a valve: every output the same to the bit. Only the sentence is wrong.
    - Carry: R12-ONE-ENGINE

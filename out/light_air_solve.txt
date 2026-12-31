@@ -1,0 +1,120 @@
+outlet 40, mean -14 C: 0.5 kWh/K 6 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 17.91, money 190.80, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 17.91, 190.80, 0.00
+outlet 40, mean -14 C: 0.5 kWh/K 6 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 17.91, money 142.07, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 17.91, 142.07, 0.00
+outlet 40, mean -14 C: 0.5 kWh/K 6 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 17.91, money 191.24, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 17.91, 191.24, 0.00
+outlet 40, mean -14 C: 0.5 kWh/K 6 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 17.91, money 141.04, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 17.91, 141.04, 0.00
+outlet 40, mean -14 C: 0.5 kWh/K 6 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 17.89, money 191.63, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 17.89, 191.63, 0.00
+outlet 40, mean -14 C: 0.5 kWh/K 6 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 17.89, money 143.24, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 17.89, 143.24, 0.00
+outlet 40, mean -14 C: 0.5 kWh/K 12 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 171.19, refused 0.00 kWh, top 10.3 kW | by circuit: 0.00 K, 18.50, 171.19, 0.00
+outlet 40, mean -14 C: 0.5 kWh/K 12 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 122.34, refused 0.00 kWh, top 11.3 kW | by circuit: 0.00 K, 18.50, 122.34, 0.00
+outlet 40, mean -14 C: 0.5 kWh/K 12 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 167.79, refused 0.00 kWh, top 11.7 kW | by circuit: 0.00 K, 18.50, 167.79, 0.00
+outlet 40, mean -14 C: 0.5 kWh/K 12 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 117.24, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 117.24, 0.00
+outlet 40, mean -14 C: 0.5 kWh/K 12 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 168.49, refused 0.00 kWh, top 11.6 kW | by circuit: 0.00 K, 18.50, 168.49, 0.00
+outlet 40, mean -14 C: 0.5 kWh/K 12 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 124.97, refused 0.00 kWh, top 11.5 kW | by circuit: 0.00 K, 18.50, 124.97, 0.00
+outlet 40, mean -14 C: 1.0 kWh/K 6 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.10, money 187.32, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.10, 187.32, 0.00
+outlet 40, mean -14 C: 1.0 kWh/K 6 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.10, money 135.21, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.10, 135.21, 0.00
+outlet 40, mean -14 C: 1.0 kWh/K 6 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.09, money 187.33, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.09, 187.33, 0.00
+outlet 40, mean -14 C: 1.0 kWh/K 6 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.09, money 135.68, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.09, 135.68, 0.00
+outlet 40, mean -14 C: 1.0 kWh/K 6 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.09, money 188.52, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.09, 188.52, 0.00
+outlet 40, mean -14 C: 1.0 kWh/K 6 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.09, money 136.54, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.09, 136.54, 0.00
+outlet 40, mean -14 C: 1.0 kWh/K 12 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 153.87, refused 0.00 kWh, top 11.7 kW | by circuit: 0.00 K, 18.50, 153.87, 0.00
+outlet 40, mean -14 C: 1.0 kWh/K 12 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 106.50, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 106.50, 0.00
+outlet 40, mean -14 C: 1.0 kWh/K 12 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 147.25, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 147.25, 0.00
+outlet 40, mean -14 C: 1.0 kWh/K 12 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 104.51, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 104.51, 0.00
+outlet 40, mean -14 C: 1.0 kWh/K 12 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 147.81, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 147.81, 0.00
+outlet 40, mean -14 C: 1.0 kWh/K 12 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 103.70, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 103.70, 0.00
+outlet 45, mean -14 C: 0.5 kWh/K 6 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 17.91, money 190.80, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 17.91, 190.80, 0.00
+outlet 45, mean -14 C: 0.5 kWh/K 6 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 17.91, money 142.07, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 17.91, 142.07, 0.00
+outlet 45, mean -14 C: 0.5 kWh/K 6 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 17.91, money 191.24, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 17.91, 191.24, 0.00
+outlet 45, mean -14 C: 0.5 kWh/K 6 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 17.91, money 141.04, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 17.91, 141.04, 0.00
+outlet 45, mean -14 C: 0.5 kWh/K 6 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 17.89, money 191.63, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 17.89, 191.63, 0.00
+outlet 45, mean -14 C: 0.5 kWh/K 6 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 17.89, money 143.24, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 17.89, 143.24, 0.00
+outlet 45, mean -14 C: 0.5 kWh/K 12 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 171.19, refused 0.00 kWh, top 10.3 kW | by circuit: 0.00 K, 18.50, 171.19, 0.00
+outlet 45, mean -14 C: 0.5 kWh/K 12 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 122.34, refused 0.00 kWh, top 11.3 kW | by circuit: 0.00 K, 18.50, 122.34, 0.00
+outlet 45, mean -14 C: 0.5 kWh/K 12 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 167.79, refused 0.00 kWh, top 11.7 kW | by circuit: 0.00 K, 18.50, 167.79, 0.00
+outlet 45, mean -14 C: 0.5 kWh/K 12 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 117.24, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 117.24, 0.00
+outlet 45, mean -14 C: 0.5 kWh/K 12 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 168.49, refused 0.00 kWh, top 11.6 kW | by circuit: 0.00 K, 18.50, 168.49, 0.00
+outlet 45, mean -14 C: 0.5 kWh/K 12 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 124.97, refused 0.00 kWh, top 11.5 kW | by circuit: 0.00 K, 18.50, 124.97, 0.00
+outlet 45, mean -14 C: 1.0 kWh/K 6 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.10, money 187.32, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.10, 187.32, 0.00
+outlet 45, mean -14 C: 1.0 kWh/K 6 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.10, money 135.21, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.10, 135.21, 0.00
+outlet 45, mean -14 C: 1.0 kWh/K 6 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.09, money 187.33, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.09, 187.33, 0.00
+outlet 45, mean -14 C: 1.0 kWh/K 6 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.09, money 135.68, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.09, 135.68, 0.00
+outlet 45, mean -14 C: 1.0 kWh/K 6 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.09, money 188.52, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.09, 188.52, 0.00
+outlet 45, mean -14 C: 1.0 kWh/K 6 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.09, money 136.54, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.09, 136.54, 0.00
+outlet 45, mean -14 C: 1.0 kWh/K 12 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 153.87, refused 0.00 kWh, top 11.7 kW | by circuit: 0.00 K, 18.50, 153.87, 0.00
+outlet 45, mean -14 C: 1.0 kWh/K 12 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 106.50, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 106.50, 0.00
+outlet 45, mean -14 C: 1.0 kWh/K 12 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 147.25, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 147.25, 0.00
+outlet 45, mean -14 C: 1.0 kWh/K 12 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 104.51, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 104.51, 0.00
+outlet 45, mean -14 C: 1.0 kWh/K 12 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 147.81, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 147.81, 0.00
+outlet 45, mean -14 C: 1.0 kWh/K 12 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 103.70, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 103.70, 0.00
+0.5 kWh/K 6 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 81.41, refused 0.00 kWh, top 5.4 kW | by circuit: 0.00 K, 18.50, 81.41, 0.00
+0.5 kWh/K 6 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.54, money 58.43, refused 0.00 kWh, top 5.4 kW | by circuit: 0.00 K, 18.54, 58.43, 0.00
+0.5 kWh/K 6 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 78.43, refused 0.00 kWh, top 5.6 kW | by circuit: 0.00 K, 18.50, 78.43, 0.00
+0.5 kWh/K 6 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 56.55, refused 0.00 kWh, top 5.4 kW | by circuit: 0.00 K, 18.50, 56.55, 0.00
+0.5 kWh/K 6 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 77.78, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 77.78, 0.00
+0.5 kWh/K 6 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 56.24, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 56.24, 0.00
+0.5 kWh/K 9 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.51, money 82.86, refused 0.00 kWh, top 5.4 kW | by circuit: 0.00 K, 18.51, 82.86, 0.00
+0.5 kWh/K 9 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 57.86, refused 0.00 kWh, top 7.4 kW | by circuit: 0.00 K, 18.50, 57.86, 0.00
+0.5 kWh/K 9 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 78.45, refused 0.00 kWh, top 5.8 kW | by circuit: 0.00 K, 18.50, 78.45, 0.00
+0.5 kWh/K 9 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 57.02, refused 0.00 kWh, top 5.4 kW | by circuit: 0.00 K, 18.50, 57.02, 0.00
+0.5 kWh/K 9 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 79.88, refused 0.00 kWh, top 6.2 kW | by circuit: 0.00 K, 18.50, 79.88, 0.00
+0.5 kWh/K 9 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.56, money 57.19, refused 0.00 kWh, top 6.2 kW | by circuit: 0.00 K, 18.56, 57.19, 0.00
+0.5 kWh/K 12 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 82.26, refused 0.00 kWh, top 5.2 kW | by circuit: 0.00 K, 18.50, 82.26, 0.00
+0.5 kWh/K 12 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 57.28, refused 0.00 kWh, top 6.4 kW | by circuit: 0.00 K, 18.50, 57.28, 0.00
+0.5 kWh/K 12 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 78.41, refused 0.00 kWh, top 7.0 kW | by circuit: 0.00 K, 18.50, 78.41, 0.00
+0.5 kWh/K 12 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 54.64, refused 0.00 kWh, top 6.5 kW | by circuit: 0.00 K, 18.50, 54.64, 0.00
+0.5 kWh/K 12 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 78.73, refused 0.00 kWh, top 5.6 kW | by circuit: 0.00 K, 18.50, 78.73, 0.00
+0.5 kWh/K 12 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 57.86, refused 0.00 kWh, top 5.5 kW | by circuit: 0.00 K, 18.50, 57.86, 0.00
+1.0 kWh/K 6 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 73.04, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 73.04, 0.00
+1.0 kWh/K 6 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 49.38, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 49.38, 0.00
+1.0 kWh/K 6 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 72.32, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 72.32, 0.00
+1.0 kWh/K 6 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 48.49, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 48.49, 0.00
+1.0 kWh/K 6 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.60, money 69.55, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.60, 69.55, 0.00
+1.0 kWh/K 6 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 48.01, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 48.01, 0.00
+1.0 kWh/K 9 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.54, money 73.24, refused 0.00 kWh, top 7.0 kW | by circuit: 0.00 K, 18.54, 73.24, 0.00
+1.0 kWh/K 9 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 48.52, refused 0.00 kWh, top 6.8 kW | by circuit: 0.00 K, 18.50, 48.52, 0.00
+1.0 kWh/K 9 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 66.39, refused 0.00 kWh, top 7.0 kW | by circuit: 0.00 K, 18.50, 66.39, 0.00
+1.0 kWh/K 9 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 47.79, refused 0.00 kWh, top 6.6 kW | by circuit: 0.00 K, 18.50, 47.79, 0.00
+1.0 kWh/K 9 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 68.51, refused 0.00 kWh, top 6.9 kW | by circuit: 0.00 K, 18.50, 68.51, 0.00
+1.0 kWh/K 9 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.52, money 44.94, refused 0.00 kWh, top 8.1 kW | by circuit: 0.00 K, 18.52, 44.94, 0.00
+1.0 kWh/K 12 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.51, money 72.18, refused 0.00 kWh, top 7.0 kW | by circuit: 0.00 K, 18.51, 72.18, 0.00
+1.0 kWh/K 12 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 46.79, refused 0.00 kWh, top 7.6 kW | by circuit: 0.00 K, 18.50, 46.79, 0.00
+1.0 kWh/K 12 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 69.69, refused 0.00 kWh, top 7.7 kW | by circuit: 0.00 K, 18.50, 69.69, 0.00
+1.0 kWh/K 12 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.51, money 45.43, refused 0.00 kWh, top 8.0 kW | by circuit: 0.00 K, 18.51, 45.43, 0.00
+1.0 kWh/K 12 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 71.62, refused 0.00 kWh, top 7.6 kW | by circuit: 0.00 K, 18.50, 71.62, 0.00
+1.0 kWh/K 12 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 44.55, refused 0.00 kWh, top 8.3 kW | by circuit: 0.00 K, 18.50, 44.55, 0.00
+1.5 kWh/K 6 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.51, money 67.42, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.51, 67.42, 0.00
+1.5 kWh/K 6 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 44.42, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 44.42, 0.00
+1.5 kWh/K 6 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 67.47, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 67.47, 0.00
+1.5 kWh/K 6 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 43.06, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 43.06, 0.00
+1.5 kWh/K 6 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 66.44, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 66.44, 0.00
+1.5 kWh/K 6 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 43.76, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 43.76, 0.00
+1.5 kWh/K 9 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 64.54, refused 0.00 kWh, top 8.6 kW | by circuit: 0.00 K, 18.50, 64.54, 0.00
+1.5 kWh/K 9 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.51, money 42.07, refused 0.00 kWh, top 8.5 kW | by circuit: 0.00 K, 18.51, 42.07, 0.00
+1.5 kWh/K 9 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 60.59, refused 0.00 kWh, top 8.5 kW | by circuit: 0.00 K, 18.50, 60.59, 0.00
+1.5 kWh/K 9 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 41.32, refused 0.00 kWh, top 9.0 kW | by circuit: 0.00 K, 18.50, 41.32, 0.00
+1.5 kWh/K 9 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 59.21, refused 0.00 kWh, top 8.4 kW | by circuit: 0.00 K, 18.50, 59.21, 0.00
+1.5 kWh/K 9 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.62, money 43.40, refused 0.00 kWh, top 7.3 kW | by circuit: 0.00 K, 18.62, 43.40, 0.00
+1.5 kWh/K 12 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 66.09, refused 0.00 kWh, top 8.7 kW | by circuit: 0.00 K, 18.50, 66.09, 0.00
+1.5 kWh/K 12 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 43.75, refused 0.00 kWh, top 7.4 kW | by circuit: 0.00 K, 18.50, 43.75, 0.00
+1.5 kWh/K 12 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 62.42, refused 0.00 kWh, top 8.6 kW | by circuit: 0.00 K, 18.50, 62.42, 0.00
+1.5 kWh/K 12 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.52, money 43.34, refused 0.00 kWh, top 7.4 kW | by circuit: 0.00 K, 18.52, 43.34, 0.00
+1.5 kWh/K 12 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 61.51, refused 0.00 kWh, top 8.8 kW | by circuit: 0.00 K, 18.50, 61.51, 0.00
+1.5 kWh/K 12 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 41.82, refused 0.00 kWh, top 7.7 kW | by circuit: 0.00 K, 18.50, 41.82, 0.00
+3.0 kWh/K 6 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.58, money 58.23, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.58, 58.23, 0.00
+3.0 kWh/K 6 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.58, money 36.52, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.58, 36.52, 0.00
+3.0 kWh/K 6 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.76, money 59.30, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.76, 59.30, 0.00
+3.0 kWh/K 6 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.54, money 36.08, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.54, 36.08, 0.00
+3.0 kWh/K 6 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.91, money 59.49, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.91, 59.49, 0.00
+3.0 kWh/K 6 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 36.33, refused 0.00 kWh, top 6.0 kW | by circuit: 0.00 K, 18.50, 36.33, 0.00
+3.0 kWh/K 9 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 50.96, refused 0.00 kWh, top 9.0 kW | by circuit: 0.00 K, 18.50, 50.96, 0.00
+3.0 kWh/K 9 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 32.94, refused 0.00 kWh, top 8.9 kW | by circuit: 0.00 K, 18.50, 32.94, 0.00
+3.0 kWh/K 9 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 49.30, refused 0.00 kWh, top 9.0 kW | by circuit: 0.00 K, 18.50, 49.30, 0.00
+3.0 kWh/K 9 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.51, money 33.19, refused 0.00 kWh, top 8.9 kW | by circuit: 0.00 K, 18.51, 33.19, 0.00
+3.0 kWh/K 9 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.54, money 48.63, refused 0.00 kWh, top 9.0 kW | by circuit: 0.00 K, 18.54, 48.63, 0.00
+3.0 kWh/K 9 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.52, money 32.14, refused 0.00 kWh, top 9.0 kW | by circuit: 0.00 K, 18.52, 32.14, 0.00
+3.0 kWh/K 12 kW 15 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 48.03, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.50, 48.03, 0.00
+3.0 kWh/K 12 kW 15 min seed 1 | shipped: plan off by 0.00 K, coldest 18.51, money 32.80, refused 0.00 kWh, top 10.7 kW | by circuit: 0.00 K, 18.51, 32.80, 0.00
+3.0 kWh/K 12 kW 30 min seed 0 | shipped: plan off by 0.00 K, coldest 18.50, money 45.87, refused 0.00 kWh, top 11.9 kW | by circuit: 0.00 K, 18.50, 45.87, 0.00
+3.0 kWh/K 12 kW 30 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 31.44, refused 0.00 kWh, top 11.2 kW | by circuit: 0.00 K, 18.50, 31.44, 0.00
+3.0 kWh/K 12 kW 60 min seed 0 | shipped: plan off by 0.00 K, coldest 18.51, money 45.81, refused 0.00 kWh, top 12.0 kW | by circuit: 0.00 K, 18.51, 45.81, 0.00
+3.0 kWh/K 12 kW 60 min seed 1 | shipped: plan off by 0.00 K, coldest 18.50, money 29.39, refused 0.00 kWh, top 11.7 kW | by circuit: 0.00 K, 18.50, 29.39, 0.00
