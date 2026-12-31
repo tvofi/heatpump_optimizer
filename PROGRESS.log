@@ -23,3 +23,4 @@
 1798688702 HB waits for done-idA
 1798688798 CKPT CMD 3 done: combi_store_direct_slab cleared; of v11.3.5's ids only three lost their text snapshot 070f2be71820
 1798688804 HB alive
+1798688806 HB waits for done-idA
