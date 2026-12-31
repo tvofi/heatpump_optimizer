@@ -1949,9 +1949,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": "fix/r12-batch-g",
-    "commit": "ba7b69f92ef524468937d3bd5febb9bc5264544f",
+    "commit": "5c02221e0631806c14849bac466b1954407f3f4f",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when its after edges have merged (revision 5)",
     "note": "p2 back to in-progress: batch F moved the fuse advisor to fuse_advisor.py, so port to fuse_advisor.py with p2b, one head (live seat fix-r12-class-close-product-p2b-replay; join base probe/r12-batch-g-join f0ebb9673cce8c28da3fa9c80c57ed9567822b94). | set-bugs 8 row(s)",
@@ -4587,9 +4587,9 @@
    "brief": "F1 and F7: one way into main.",
    "carry": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "",
-    "commit": null,
+    "commit": "0875fa9d26dcabd0adacbb5033cac146ce5ca599",
     "last_step": "",
     "next_step": "",
     "note": "seeded at the round 13 switch; prepared at design/r13-gate-three-v3; probe/pre-t-build-r13-gate-1a",
@@ -4678,7 +4678,10 @@
    "gates_finders": false,
    "brief": "F3: a reviewer is not a writer of the branch.",
    "carry": [
-    "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): From R12-GOV-merge-integrity (#4885) through R12-GOV-merge-classes, not built. (1) Who may push verdict/<pr> and probe/ci-* is not authenticated (#4645, closed, D11-k2-7). (2) #4597 (D11-k2-6), pending owner confirmation: hpo-approver[bot] shares the custody of the orchestrator with hpo-author (decision 0011). At main 3080188d92: decision 0011 says nothing of either. The second is not acted on until tvofi or the contract moves."
+    "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): From R12-GOV-merge-integrity (#4885) through R12-GOV-merge-classes, not built. (1) Who may push verdict/<pr> and probe/ci-* is not authenticated (#4645, closed, D11-k2-7). (2) #4597 (D11-k2-6), pending owner confirmation: hpo-approver[bot] shares the custody of the orchestrator with hpo-author (decision 0011). At main 3080188d92: decision 0011 says nothing of either. The second is not acted on until tvofi or the contract moves.",
+    "`tools/pr/push.sh` does not refuse `main` as `app_push.sh` does (not caused by this branch). Carry: R13-GATE-writer-reviewer",
+    "`gate_at` could answer `wait` while a `ci.yml` run at the head is unfinished and compare the check's app; `record_row.py` and `selftest_absorb.py` need the same reads. Carry: R13-GATE-writer-reviewer",
+    "`dev/governance/roles/orchestrator.md` tells the merge step without naming `gate`. Carry: R13-GATE-writer-reviewer"
    ],
    "resume": {
     "stage": "not-started",
@@ -4976,7 +4979,7 @@
     "last_step": "",
     "next_step": "",
     "note": "seeded at the round 13 switch; prepared at handoff-wip/r13-loops-end",
-    "pr": null
+    "pr": 5038
    }
   },
   {
