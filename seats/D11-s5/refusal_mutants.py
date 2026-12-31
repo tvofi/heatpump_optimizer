@@ -108,7 +108,7 @@ mount --bind "$W" "$W"
 mount -t tmpfs tmpfs /tmp
 mount -o remount,bind,ro /
 ip link set lo up 2>/dev/null || true
-cd "$W"; exec env -i PATH="$PATH" HOME=/tmp TMPDIR=/tmp LANG=C.UTF-8 PYTHONPATH=tests/hastub PYTHONDONTWRITEBYTECODE=1 \
+cd "$W"; exec env -i PATH="$PATH" HOME=/tmp TMPDIR=/tmp LANG=C.UTF-8 PYTHONPATH=tests/hastub PYTHONDONTWRITEBYTECODE=1 SEAT_TREE="$SEAT_TREE" \
  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t \
  bash -c "$CMD"
 """
@@ -121,7 +121,7 @@ PIDNS = [] if os.environ.get("NOPID") else ["-p", "--fork", "--kill-child", "--m
 def run(w, cmd, limit):
     t = time.time()
     p = subprocess.Popen(["unshare", "-n", "-m", *PIDNS, "bash", "-c", BOX],
-                         env={"PATH": os.path.dirname(sys.executable) + ":" + os.environ["PATH"], "W": w, "CMD": cmd},
+                         env={"PATH": os.path.dirname(sys.executable) + ":" + os.environ["PATH"], "W": w, "CMD": cmd, "SEAT_TREE": os.getcwd()},
                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     try:
         o, _ = p.communicate(timeout=limit); rc = p.returncode

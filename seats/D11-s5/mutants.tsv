@@ -700,3 +700,26 @@ tools/audit/seat/train.sh	135:die:7953	SURVIVED	37.6
 tools/audit/seat/train.sh	167:die:9779	SURVIVED	39.1	
 tools/audit/seat/train.sh	178:die:10431	SURVIVED	39.4	
 tools/audit/seat/train.sh	186:die:10705	SURVIVED	39.1	
+tools/audit/seat/train.sh	191:die:10857	SURVIVED	39.0	
+tools/audit/seat/train.sh	208:die:11784	SURVIVED	40.2	
+tools/audit/seat/train.sh	212:die:11903	SURVIVED	39.5	
+tools/audit/seat/train.sh	126:die:7682	killed	138.7	TIMEOUT 
+tools/audit/seat/train.sh	221:die:12253	SURVIVED	40.8	
+tools/audit/seat/train.sh	226:die:12395	SURVIVED	39.9	
+tools/audit/seat/train.sh	237:die:12789	SURVIVED	42.7	
+tools/audit/seat/train.sh	237:refuse:12828	SURVIVED	40.7	
+tools/audit/seat/train.sh	240:die:12892	SURVIVED	40.1	
+tools/audit/seat/train.sh	256:die:13743	SURVIVED	40.6	
+tools/audit/seat/train.sh	258:die:13857	SURVIVED	41.7	
+tools/audit/seat/train.sh	262:die:14056	SURVIVED	40.5	
+tools/audit/seat/train.sh	266:die:14263	SURVIVED	41.1	
+tools/audit/seat/train.sh	287:die:15535	SURVIVED	41.1	
+tools/audit/seat/train.sh	291:die:15770	SURVIVED	41.2	
+tools/audit/seat/train.sh	310:die:16811	SURVIVED	39.2	
+tools/audit/seat/train.sh	314:die:17018	SURVIVED	38.6	
+tools/audit/seat/train.sh	323:die:17538	SURVIVED	38.7	
+tools/audit/seat/train.sh	333:die:18087	SURVIVED	38.0	
+tools/audit/seat/train.sh	337:die:18264	SURVIVED	38.0	
+tools/audit/seat/train.sh	342:die:18536	SURVIVED	36.5	
+tools/audit/seat/train.sh	348:die:18817	SURVIVED	36.3	
+tools/audit/seat/train.sh	352:die:19066	SURVIVED	36.5	

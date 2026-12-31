@@ -1,0 +1,30 @@
+{
+ "tools/audit/seat/review_carry.py": [
+  "python3 $SEAT_TREE/dev/audit/rounds/round13/D11/s5/pins.py exit"
+ ],
+ "tools/audit/seat/roster_sync.py": [
+  "python3 $SEAT_TREE/dev/audit/rounds/round13/D11/s5/pins.py read"
+ ],
+ "ONLY": [
+  [
+   "tools/audit/seat/review_carry.py",
+   348
+  ],
+  [
+   "tools/audit/seat/review_carry.py",
+   805
+  ],
+  [
+   "tools/audit/seat/review_carry.py",
+   812
+  ],
+  [
+   "tools/audit/seat/roster_sync.py",
+   152
+  ],
+  [
+   "tools/audit/seat/roster_sync.py",
+   174
+  ]
+ ]
+}

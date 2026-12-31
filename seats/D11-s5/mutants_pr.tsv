@@ -1,0 +1,2 @@
+tools/audit/seat/update_pr.sh	CONTROL	ok	540.9	bash tools/audit/seat/update_pr.sh --self-test -> 0 update_pr: scoped-default and --no-ff self-test ok (8 checks)
+tools/audit/seat/pr_args.sh	CONTROL	ok	543.8	bash tools/audit/seat/pr_args.sh --self-test -> 0 pr_args self-test: 307 checks, 0 failed
