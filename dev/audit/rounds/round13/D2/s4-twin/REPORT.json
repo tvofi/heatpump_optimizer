@@ -1,0 +1,486 @@
+{
+  "dimension": "D2",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D2/s4-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D2.M5",
+      "enumerator": "python3 tools/audit/enumerate.py d2-identities --cells | grep '^M5 '",
+      "universe": 29,
+      "examined": 29,
+      "not_reached": [],
+      "redispatched": [],
+      "evidence": "All 29 D2.M5 cells executed via 8 standalone harnesses under dev/audit/rounds/round13/D2/s4-twin/: m5_booked_vs_metered.py (10 cells: 5 layouts x 2 emitters), m5_covariate_moved.py (4 cells: flow, indoor, outdoor, tank), m5_cross_covariate.py (3 cells: white, quantised_0.1C, drifting), m5_draw_range.py (2 cells: uncensored, censored_at_minimum_power), m5_learner_clamps.py (2 cells: zero, on_clamp), m5_power_source.py (2 cells: metered, pump_estimate), m5_sysid_bias.py (3 cells: white, quantised_0.1C, drifting), m5_tank_fall.py (3 cells: external_station, internal_coil, tank_in_tank). Known open D2-s3-06 (tariff.py peak_cost) is outside D2.M5 estimators and was not re-reported or triggered."
+    }
+  ],
+  "unfinished": [],
+  "findings": [
+    {
+      "id": "D2-s4-71",
+      "scope": "D2-s4",
+      "step": "D2.M5",
+      "title": "_slab_ua_told_halfwidth omits unmeasured COP uncertainty, admitting +-17.2% biased UA fits",
+      "severity": "medium",
+      "claim": "sysid._slab_ua_told_halfwidth omits the unmeasured-COP axis promised by SysIdResult.ua_told_halfwidth, so a +-20 % COP error passes adoption_decision at 0.40-0.57 blend weight with +-17.2 % UA bias.",
+      "mechanism": "SysIdResult.ua_told_halfwidth (sysid.py:582-584) specifies told-quantity uncertainty for slab pair, unmeasured COP, and outdoor offset, but _slab_ua_told_halfwidth (sysid.py:1163-1181) only perturbs (slab_mass, slab_transfer, outdoor_offset). On a plant without metered heat, power_kw bias scales directly into fitted UA with no told-halfwidth inflation.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_sysid_bias.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s4-twin/m5_sysid_bias.py",
+        "value": 17.21,
+        "unit": "pct",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared container; load1=4.10; wall/CPU/RSS numbers provisional",
+        "tolerance": "±0.5 %",
+        "load1": 4.1,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.sysid:_slab_ua_told_halfwidth",
+      "perturbation": {
+        "change": "m5_sysid_bias.py --perturb sets power_bias=1.0 (removing +-20 % unmeasured COP error)",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "metric_definition": "Relative UA error (%) of an admitted identify_slab fit under +20 % power_kw bias (cop_bias_p20_ua_err_pct; -20 % gives -17.20 % at weight=0.4048, hw=5.84 %, told_hw=1.96 %).",
+      "phenomenon_property": "When sysid relies on unmeasured COP for power_kw, ua_told_halfwidth includes a COP prior-SD perturbation axis so COP-biased fits do not clear the +-10 % adoption gate with a falsely tight interval.",
+      "seam_rule": "dev/audit/rounds/round13/D2/s4-twin/m5_sysid_bias.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_sysid_bias.py",
+        "value": 0.0,
+        "note": "slab_clean (power_bias=1.0) admits with ua_err_pct=0.00, weight=0.5061, hw_pct=4.82, told_hw_pct=1.70"
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_sysid_bias.py",
+        "Inspect cop_bias_p20_admit=1, cop_bias_p20_weight=0.5747, cop_bias_p20_ua_err_pct=17.21, cop_bias_p20_hw_pct=4.14, cop_bias_p20_told_hw_pct=1.55",
+        "Run with --perturb and confirm cop_bias_p20_ua_err_pct=0.00"
+      ],
+      "proposed_fix_scope": "custom_components/heatpump_optimizer/sysid.py (_slab_ua_told_halfwidth and _told_path_error)",
+      "files": [
+        "custom_components/heatpump_optimizer/sysid.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-confounded-learner"
+    },
+    {
+      "id": "D2-s4-72",
+      "scope": "D2-s4",
+      "step": "D2.M5",
+      "title": "_reading_noise_attenuation uses steps.min(), collapsing 102x on one 0.01 C blip",
+      "severity": "medium",
+      "claim": "sysid._reading_noise_attenuation estimates quantisation variance from steps.min()**2 / 12, so a single 0.01 C step in a 0.1 C-quantised series collapses the attenuation term from 0.262500 to 0.002570 log UA (ratio 0.0098).",
+      "mechanism": "At sysid.py:1215-1217, quantum_var is computed from the smallest positive adjacent difference in rooms. One sub-quantum reading (from averaging, rounding, or sensor calibration blip) reduces quantum_var by 100x and can understate ua_noise_halfwidth on quantised sensors.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_sysid_bias.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s4-twin/m5_sysid_bias.py",
+        "value": 0.0098,
+        "unit": "ratio",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared container; load1=4.10; wall/CPU/RSS numbers provisional",
+        "tolerance": "±0.001",
+        "load1": 4.1,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.sysid:_reading_noise_attenuation",
+      "perturbation": {
+        "change": "m5_sysid_bias.py --perturb patches sysid._reading_noise_attenuation to use np.median(steps) instead of steps.min()",
+        "expected_direction": "up",
+        "observed_value": 0.2962
+      },
+      "metric_definition": "Ratio of _reading_noise_attenuation after adding a single 0.01 C blip to a 0.1 C-quantised series versus the unperturbed series (0.002570 / 0.262500).",
+      "phenomenon_property": "Quantisation-step estimation is robust to a single sub-quantum difference and does not collapse quantum_var by two orders of magnitude.",
+      "seam_rule": "dev/audit/rounds/round13/D2/s4-twin/m5_sysid_bias.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_sysid_bias.py",
+        "value": 0.2625,
+        "note": "Clean 0.1 C-quantised series produces quant_attenuation_clean=0.262500 log_ua"
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_sysid_bias.py",
+        "Compare quant_attenuation_clean=0.262500 vs quant_attenuation_single_001_step=0.002570 (drop_ratio=0.0098)",
+        "Run with --perturb and confirm drop_ratio rises to 0.2962 (single_001_step=0.077740)"
+      ],
+      "proposed_fix_scope": "custom_components/heatpump_optimizer/sysid.py (_reading_noise_attenuation)",
+      "files": [
+        "custom_components/heatpump_optimizer/sysid.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    },
+    {
+      "id": "D2-s4-73",
+      "scope": "D2-s4",
+      "step": "D2.M5",
+      "title": "_fold_aperture zero-origin EWMA warm-up biases solar_aperture -42.6% to -48.1% on constant surplus",
+      "severity": "medium",
+      "claim": "ThermalLearning._fold_aperture initializes mx and my at 0.0 and updates cov immediately with alpha=0.02, biasing solar_aperture.scale from 1.0000 to 0.5738 (-42.62 %) clean and 0.5195-0.5466 (-45.34 % to -48.05 %) under noise when given a pure constant -1.0 kW surplus.",
+      "mechanism": "At thermal_learning.py:92-93 and 1299-1319, _fresh_solar_aperture sets mx=my=cov=var=0. While mx and my warm up from zero with SOLAR_APERTURE_ALPHA=0.02, the cross-term dx*(y-my) accumulates the uncentered product x*y rather than covariance, so a zero-slope constant offset (e.g. UA or gains error) produces a large spurious slope when n>=30 and even after n=100 (scale=0.7841 at n=120).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_cross_covariate.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s4-twin/m5_cross_covariate.py",
+        "value": -42.62,
+        "unit": "pct",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared container; load1=2.98; wall/CPU/RSS numbers provisional",
+        "tolerance": "±0.5 %",
+        "load1": 2.98,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.thermal_learning:ThermalLearning._fold_aperture",
+      "perturbation": {
+        "change": "m5_cross_covariate.py --perturb raises thermal_learning.SOLAR_APERTURE_MIN_SAMPLES from 30 to 100",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "metric_definition": "Percentage error of solar_aperture.scale at n=30 under true aperture 1.0 and a constant -1.0 kW surplus (zero correlation with irradiance); white=-48.05 %, quantised_0.1C=-45.87 %, drifting=-45.34 %.",
+      "phenomenon_property": "A constant irradiance-independent surplus produces ~0 covariance update in solar_aperture.scale once the regression updates.",
+      "seam_rule": "dev/audit/rounds/round13/D2/s4-twin/m5_cross_covariate.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_cross_covariate.py",
+        "value": 0.9657,
+        "note": "aperture_white_ua100_cop100 (zero constant surplus) stays at 0.9657 vs 0.7487 with ua_err=1.25 and 0.8355 with cop_err=1.20"
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_cross_covariate.py",
+        "Observe aperture_const_clean_n30_scale=0.5738 (err -42.62 %), n120_scale=0.7830; white n30_err=-48.05 %",
+        "Run with --perturb and confirm n30_err=0.00 % (while n120 still shifts to 0.7841 due to persistent zero-origin bias in cov)"
+      ],
+      "proposed_fix_scope": "custom_components/heatpump_optimizer/thermal_learning.py (_fold_aperture, _fresh_solar_aperture)",
+      "files": [
+        "custom_components/heatpump_optimizer/thermal_learning.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-confounded-learner"
+    },
+    {
+      "id": "D2-s4-74",
+      "scope": "D2-s4",
+      "step": "D2.M5",
+      "title": "SENSOR_LEARNERS omits emitter_output, return/flow/power/thermal/solar sensors, and accuracy/comfort",
+      "severity": "medium",
+      "claim": "fabric_learning.SENSOR_LEARNERS omits emitter_output, accuracy, dhw_accuracy, comfort, and the sensor keys flow_meter_entity, heat_pump_return_temp_entity, house_flow_meter_entity, valve_outlet_temp_entity, house_supply_temp_entity, power_entity, thermal_power_entity, and solar_radiation_entity, so swapped sensors retain stale learned state across reload.",
+      "mechanism": "without_swapped (fabric_learning.py:505-556) only clears learners listed in SENSOR_LEARNERS. EmitterLearner consumes indoor, outdoor, buffer, supply/return/flow, and power readings (thermal_learning.py:643-658); flow_heat reads flow_meter_entity and heat_pump_return_temp_entity (thermal_model.py:1506-1507); solar_aperture reads solar_radiation_entity (thermal_learning.py:1289); coordinator._async_load_accuracy runs without_swapped on accuracy_store (coordinator.py:5797) yet accuracy, dhw_accuracy, and comfort are absent from SENSOR_LEARNERS.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_covariate_moved.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s4-twin/m5_covariate_moved.py",
+        "value": 0,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; load1=3.20; wall/CPU/RSS numbers provisional",
+        "tolerance": "exact",
+        "load1": 3.2,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.fabric_learning:SENSOR_LEARNERS",
+      "perturbation": {
+        "change": "m5_covariate_moved.py --perturb augments fabric_learning.SENSOR_LEARNERS with the omitted active sensor keys and learner entries",
+        "expected_direction": "up",
+        "observed_value": 6
+      },
+      "metric_definition": "flow_heat_pump_return_temp_entity_swapped_count (also 0 for flow_meter, house_flow, valve_outlet, house_supply, power, thermal_power, and solar_radiation entities).",
+      "phenomenon_property": "Swapping any sensor entity that feeds a persisted learner clears that learner's stale evidence on reload via without_swapped.",
+      "seam_rule": "dev/audit/rounds/round13/D2/s4-twin/m5_covariate_moved.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_covariate_moved.py",
+        "Observe swapped_count=0 for heat_pump_return_temp_entity, flow_meter_entity, power_entity, thermal_power_entity, solar_radiation_entity and emitter_retained=1 / accuracy_retained=1 on every swap",
+        "Run with --perturb and confirm return/flow/thermal swapped_count rises 0 -> 6, power 0 -> 7, solar 0 -> 2, and emitter_retained / accuracy_retained drop 1 -> 0"
+      ],
+      "proposed_fix_scope": "custom_components/heatpump_optimizer/fabric_learning.py (SENSOR_LEARNERS, learner_entities)",
+      "files": [
+        "custom_components/heatpump_optimizer/fabric_learning.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D2-s4-75",
+      "scope": "D2-s4",
+      "step": "D2.M5",
+      "title": "DhwProfileLearner.async_learn_dynamics discards deferred due usage samples on occupied close",
+      "severity": "medium",
+      "claim": "When a settling DHW interval defers an occupied usage observation in charge_settle.pending and the quiet closing interval turns occupied-frozen, async_learn_dynamics clears pending via charge_settle.advance and returns early without replaying due.",
+      "mechanism": "At dhw_learning.py:702-712, charge_settle.advance pops self.pending into due and sets self.open=False before checking if occupied: await self._learn_released(falls); return occupied. Those deferred observations were recorded during an occupied settling interval and are permanently dropped on all combi constructions (live on external_station and internal_coil, which migrate to unasked with dhw_probe_isolated=True).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_tank_fall.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s4-twin/m5_tank_fall.py",
+        "value": 0,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; load1=3.38; wall/CPU/RSS numbers provisional",
+        "tolerance": "exact",
+        "load1": 3.38,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.dhw_learning:DhwProfileLearner.async_learn_dynamics",
+      "perturbation": {
+        "change": "m5_tank_fall.py --perturb leaves Sample.TANK_DRAW unfrozen on the closing quiet interval",
+        "expected_direction": "up",
+        "observed_value": 2
+      },
+      "metric_definition": "scenB_due_replayed count across external_station, internal_coil, and tank_in_tank when pending_before=1 transitions to pending_after=0 and open_after=0.",
+      "phenomenon_property": "Deferred usage observations popped by ChargeSettle.advance from prior unfrozen settling intervals are replayed even if the closing interval itself is occupied-frozen.",
+      "seam_rule": "dev/audit/rounds/round13/D2/s4-twin/m5_tank_fall.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_tank_fall.py",
+        "Observe scenB_pending_before=1, scenB_pending_after=0, scenB_open_after=0, scenB_due_replayed=0 on all three combi types",
+        "Run with --perturb and confirm scenB_due_replayed=2 (1 deferred + 1 current)"
+      ],
+      "proposed_fix_scope": "custom_components/heatpump_optimizer/dhw_learning.py (DhwProfileLearner.async_learn_dynamics)",
+      "files": [
+        "custom_components/heatpump_optimizer/dhw_learning.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    },
+    {
+      "id": "D2-s4-76",
+      "scope": "D2-s4",
+      "step": "D2.M5",
+      "title": "UnflaggedCharge fall release checks closing interval's since instead of held fall's opening time",
+      "severity": "low",
+      "claim": "When DhwProfileLearner.async_learn_dynamics releases held UnflaggedCharge falls at dhw_learning.py:714, it passes since=previous_time (the closing interval's start) rather than the held fall's opening timestamp, admitting a held fall whose own opening window is TANK_DRAW-frozen.",
+      "mechanism": "Line 714 calls await self._learn_fall(fall, since=previous_time) inside the loop over released falls. _learn_fall forwards since to self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW, ..., since=since), so the freeze window of the closing interval rather than fall.now - timedelta(hours=fall.dt_h) is consulted.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_tank_fall.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s4-twin/m5_tank_fall.py",
+        "value": 0.3367,
+        "unit": "kwh",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared container; load1=3.38; wall/CPU/RSS numbers provisional",
+        "tolerance": "±0.001 kWh",
+        "load1": 3.38,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.dhw_learning:DhwProfileLearner.async_learn_dynamics",
+      "perturbation": {
+        "change": "m5_tank_fall.py --perturb patches _learn_fall to pass since=fall.now - timedelta(hours=fall.dt_h)",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "metric_definition": "scenC2_frozen_open_admitted_kwh booked into draw_stats when the closing-time freeze predicate reports frozen for since <= t_open_fall and clear for the closing interval (all 3 combi types).",
+      "phenomenon_property": "Releasing a held UnflaggedCharge fall queries the draw-freeze predicate with that fall's own opening timestamp, not the closing interval's.",
+      "seam_rule": "dev/audit/rounds/round13/D2/s4-twin/m5_tank_fall.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_tank_fall.py",
+        "Observe scenC_since_is_closing_not_held=1 and scenC2_frozen_open_admitted_kwh=0.3367 across external_station, internal_coil, tank_in_tank",
+        "Run with --perturb and confirm scenC2_frozen_open_admitted_kwh=0.0000"
+      ],
+      "proposed_fix_scope": "custom_components/heatpump_optimizer/dhw_learning.py (DhwProfileLearner.async_learn_dynamics line 714)",
+      "files": [
+        "custom_components/heatpump_optimizer/dhw_learning.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D2-s4-77",
+      "scope": "D2-s4",
+      "step": "D2.M5",
+      "title": "heat_loss_basis and emitter_learner.load classify CONF_POWER_SOURCE='estimate' as metered",
+      "severity": "low",
+      "claim": "With CONF_POWER_SOURCE='estimate' and no thermal entity, thermal_model.heat_loss_basis returns 'metered' (HEAT_LOSS_BASES[1]) and ThermalLearning._load_folds sets emitter_learner metered=True, diverging from #4671's guard on cop_estimated and heat_estimated.",
+      "mechanism": "InstallCapability.measured_power (thermal_model.py:1538) checks only bool(cfg.get(CONF_POWER_ENTITY)). While _install_estimates and metered_heat_basis (#4671) exclude vendor estimates from HEAT_LOSS_BASES[2] and measured COP, heat_loss_basis (thermal_model.py:1730) and emitter_learner.load (thermal_learning.py:802) still read cap.measured_power directly (and coordinator.py:7039, 7723 feed draw_range/freq_map with it).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_power_source.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s4-twin/m5_power_source.py",
+        "value": "metered",
+        "unit": "basis",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "n/a",
+        "contention_note": "shared container; load1=3.20; wall/CPU/RSS numbers provisional",
+        "tolerance": "exact",
+        "load1": 3.2,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.thermal_model:heat_loss_basis",
+      "perturbation": {
+        "change": "m5_power_source.py --perturb wraps thermal_model.probe_install to clear measured_power when _estimated(power_source, power_entity) is True",
+        "expected_direction": "down",
+        "observed_value": "commanded"
+      },
+      "metric_definition": "pump_est_no_heat_entity_heat_loss_basis_earned (HEAT_LOSS_BASES rank: metered=1 -> commanded=0; emitter_metered_flag also flips 1 -> 0).",
+      "phenomenon_property": "A vendor-estimated power entity (CONF_POWER_SOURCE='estimate') is not promoted to HEAT_LOSS_BASES[1] ('metered') or metered=True in emitter_learner.load.",
+      "seam_rule": "dev/audit/rounds/round13/D2/s4-twin/m5_power_source.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_power_source.py",
+        "Observe pump_est_no_heat_entity_cop_estimated=1 alongside pump_est_no_heat_entity_heat_loss_basis_earned=metered and emitter_metered_flag=1",
+        "Run with --perturb and confirm basis drops to commanded and emitter_metered_flag drops to 0"
+      ],
+      "proposed_fix_scope": "custom_components/heatpump_optimizer/thermal_model.py (heat_loss_basis / InstallCapability) and thermal_learning.py (_load_folds)",
+      "files": [
+        "custom_components/heatpump_optimizer/thermal_model.py",
+        "custom_components/heatpump_optimizer/thermal_learning.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D2-s4-78",
+      "scope": "D2-s4",
+      "step": "D2.M5",
+      "title": "StandbyCooling.apply and ComfortLearner.from_dict pass NaN/inf past np.clip",
+      "severity": "low",
+      "claim": "StandbyCooling.apply propagates NaN through np.clip into self.rate (and reset), and ComfortLearner.from_dict propagates NaN learned_weight and NaN/inf evidence without finiteness checks (defense-in-depth; store_schema guards JSON loads from disk).",
+      "mechanism": "Unlike ThermalLearning._apply_* (decorated with _refuses_non_finite), StandbyCooling.apply (dhw_learning.py:321-326) and ComfortLearner.from_dict (comfort_learning.py:299-306) call np.clip or float() without checking math.isfinite/np.isfinite. coordinator._apply_learner_payloads (coordinator.py:6647) calls ComfortLearner.from_dict on in-memory snapshot dicts.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_learner_clamps.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s4-twin/m5_learner_clamps.py",
+        "value": 3,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; load1=2.63; wall/CPU/RSS numbers provisional",
+        "tolerance": "exact",
+        "load1": 2.63,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.dhw_learning:StandbyCooling.apply",
+      "perturbation": {
+        "change": "m5_learner_clamps.py --perturb wraps StandbyCooling.apply and ComfortLearner.from_dict with math.isfinite guards",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of clamp/finiteness check violations across all estimator classes (sb_nan=nan, cmf_from_nan=w=nan/ev=nan, cmf_from_inf=w=40.0/ev=inf).",
+      "phenomenon_property": "Non-finite rate, learned_weight, or evidence values are refused at StandbyCooling.apply and ComfortLearner.from_dict, matching ThermalLearning._refuses_non_finite.",
+      "seam_rule": "dev/audit/rounds/round13/D2/s4-twin/m5_learner_clamps.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_learner_clamps.py",
+        "Observe violations=3 (sb_nan_val=nan, cmf_from_nan_val=w=nan,ev=nan, cmf_from_inf_val=w=40.0,ev=inf)",
+        "Run with --perturb and confirm violations=0"
+      ],
+      "proposed_fix_scope": "custom_components/heatpump_optimizer/dhw_learning.py (StandbyCooling.apply) and comfort_learning.py (ComfortLearner.from_dict)",
+      "files": [
+        "custom_components/heatpump_optimizer/dhw_learning.py",
+        "custom_components/heatpump_optimizer/comfort_learning.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "P1"
+    },
+    {
+      "id": "D2-s4-79",
+      "scope": "D2-s4",
+      "step": "D2.M5",
+      "title": "DrawRange._run_asked uses config[0] not floor_in_force_kw, stalling ask_evidence for 276+ samples",
+      "severity": "medium",
+      "claim": "After DrawRange lifts floor_kw from configured 0.8 kW to true 1.6 kW, DrawRange._run_asked still filters asks against self.config[0] (0.8 kW), so stale pre-lift censored pairs keep ask_evidence at 'does_not_follow' across 276 consecutive exact-tracking samples (5.75x MIN_SAMPLES) until the entire 336-sample window turns over.",
+      "mechanism": "At draw_range.py:590, _run_asked uses floor = self.config[0] instead of floor_in_force_kw(self). Even once update_floor raises floor_kw to 1.6 kW and the pump tracks every ask >= 1.6 kW with zero error, the 60 old (drawn=1.6, asked=0.85) pairs remain admitted by _run_asked and keep COP ratio learning blocked (COP_REFUSED_OFF_ASK) for up to 336 samples.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_draw_range.py",
+        "harness_path": "dev/audit/rounds/round13/D2/s4-twin/m5_draw_range.py",
+        "value": 1,
+        "unit": "flag",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; load1=3.85; wall/CPU/RSS numbers provisional",
+        "tolerance": "exact",
+        "load1": 3.85,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.draw_range:DrawRange._run_asked",
+      "perturbation": {
+        "change": "m5_draw_range.py --perturb patches DrawRange._run_asked to filter with floor_in_force_kw(self) instead of self.config[0]",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "post_lift_blocked_at_276 flag (1 when ask_evidence remains 'does_not_follow' after 60 pre-lift pairs at (1.6, 0.85) followed by 276 exact pairs in [1.6, 3.7] kW).",
+      "phenomenon_property": "Once update_floor raises floor_kw, ask_evidence evaluates pairs asked at or above floor_in_force_kw rather than remaining pinned to 'does_not_follow' by pre-lift censored asks.",
+      "seam_rule": "dev/audit/rounds/round13/D2/s4-twin/m5_draw_range.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_draw_range.py",
+        "Observe post_lift_floor_kw=1.6, post_lift_50/150/276_ask_evidence=does_not_follow, post_lift_336_ask_evidence=follows, post_lift_blocked_at_276=1",
+        "Run with --perturb and confirm post_lift_50/150/276/336_ask_evidence=follows and post_lift_blocked_at_276=0"
+      ],
+      "proposed_fix_scope": "custom_components/heatpump_optimizer/draw_range.py (DrawRange._run_asked)",
+      "files": [
+        "custom_components/heatpump_optimizer/draw_range.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-staleness"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "booked-against-metered stored thermal energy telescopes cleanly on all 8 non-wood layout x emitter cells and calibration equals 1.0 under exact plant match",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_booked_vs_metered.py",
+      "value": "stored_diff_plan_kwh=0.0000 and cal=1.0 on no_valve, single_tank_valve, slab_shunt, valve_upper_direct_slab x {floor, radiators}"
+    },
+    {
+      "claim": "two_tank_4way excludes the wood tank trajectory from _settlement_schedule by documented design (optimizer.py:927-929)",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_booked_vs_metered.py",
+      "value": "two_tank_4way_floor stored_diff_plan_kwh=4.5623, two_tank_4way_radiators stored_diff_plan_kwh=5.6732"
+    },
+    {
+      "claim": "24 h thermostat baseline energy is consistent across all layouts once the morning setback recovery discharges at evening setback",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 -c '<24h _compute_baseline_power sweep>'",
+      "value": "floor 27.57..28.75 kWh, radiators 23.18..23.47 kWh across no_valve, single_tank_valve, slab_shunt, valve_upper_direct_slab"
+    },
+    {
+      "claim": "identify_slab AR(1) drift gate refuses linear room-sensor drift (-0.08 C/h) and admits clean slab fits at 0.00 % UA error",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_sysid_bias.py",
+      "value": "rad_drift_m08 admit=0 (hw=38.07 %, noise_hw=28.43 %); perturb disables drift hw -> admit=1 (hw=9.33 %); slab_clean admit=1, ua_err_pct=0.00, hw_pct=4.82"
+    },
+    {
+      "claim": "JointGainsMoments minimum sample gate (192) lies above internal_gains_gate_open (house_loss_confidence(192)=0.9793 >= 0.9)",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 -c 'from heatpump_optimizer.fabric_learning import house_loss_confidence, internal_gains_gate_open, JOINT_GAINS_MIN_SAMPLES; print(JOINT_GAINS_MIN_SAMPLES, house_loss_confidence(192), internal_gains_gate_open(192))'",
+      "value": "JOINT_GAINS_MIN_SAMPLES=192.0, conf=0.9793, gate=True"
+    },
+    {
+      "claim": "CONF_POWER_SOURCE='estimate' blocks measured_cop, cop_baseline, and capacity_envelope while preserving cop_scale training per owner ruling, and heat+electric counters override estimated power",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_power_source.py",
+      "value": "pump_estimate: cop_estimated=1, cop_measured_space=0, measured_cop_recorded=0, cop_baseline_keys=0, cop_observability=estimated_inputs, cop_scale_delta=0.00600; pump_est_with_heat_and_elec_counter: cop_measured_space=1"
+    },
+    {
+      "claim": "Zero-evidence and clamp/corrupt-load checks held on ThermalLearning scalars/solar, CurveLearner, EmitterLearner, FlowCurveBias, DefrostDerate, DrawStats, dhw_approach.Approach, Cusum, zone_learning.Split, MeasuredCop, and DrawRange",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_learner_clamps.py",
+      "value": "All 27 non-StandbyCooling/ComfortLearner checks passed ok=1 (only sb_nan, cmf_from_nan, cmf_from_inf failed)"
+    },
+    {
+      "claim": "dhw_approach.km_median handles uncensored, right-censored, tied, and unraised cases per docstring; draw_range.solve_band keeps plan_writes_power and ceiling_contradicted intact",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_draw_range.py",
+      "value": "km_unc=3.0, km_cen_hi=5.0, km_cen_all=4.0, km_tie=4.0, km_half_tail_cen=10.0, km_half_tail_pass=8.0, km_est_all_cen_unraised=0.0; freq_min_reason=plan_writes_power; ceil_contradicted=1"
+    },
+    {
+      "claim": "Charge-start dip occurring on a heated->unheated interval and recovering inside the settle window books 0.0000 kWh across all 3 combi types; pre-charge dip ending on first heated sample intentionally retains the draw",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/rounds/round13/D2/s4-twin/m5_tank_fall.py",
+      "value": "scenA2_booked_kwh=0.0000 and scenA_booked_kwh=0.4396 on external_station, internal_coil, tank_in_tank"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D2/s4-twin/m5_booked_vs_metered.py",
+    "dev/audit/rounds/round13/D2/s4-twin/m5_covariate_moved.py",
+    "dev/audit/rounds/round13/D2/s4-twin/m5_cross_covariate.py",
+    "dev/audit/rounds/round13/D2/s4-twin/m5_draw_range.py",
+    "dev/audit/rounds/round13/D2/s4-twin/m5_learner_clamps.py",
+    "dev/audit/rounds/round13/D2/s4-twin/m5_power_source.py",
+    "dev/audit/rounds/round13/D2/s4-twin/m5_sysid_bias.py",
+    "dev/audit/rounds/round13/D2/s4-twin/m5_tank_fall.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "unknown",
+      "file": "custom_components/heatpump_optimizer/thermal_model.py",
+      "symbol": "store_as_two_tanks",
+      "what": "Line 1233 sets unset CONF_COMBI_DHW_EFFECTIVENESS to DEFAULT_COMBI_DHW_EFFECTIVENESS (0.85, internal_coil) rather than COMBI_TANK_PRESETS[kind].effectiveness (0.75 for external_station, 0.95 for tank_in_tank), as printed by m5_tank_fall.py (*_eps_preset vs *_eps_migrated)."
+    },
+    {
+      "owner_seat": "D2-s3",
+      "file": "custom_components/heatpump_optimizer/zone_solver.py",
+      "symbol": "thermostat_demand_kw",
+      "what": "On unvalved/direct-slab floor layouts (no_valve, valve_upper_direct_slab), a morning setback step drives the thermostat baseline to 6.0 kW saturation for 3.5-4 h (32.607 kWh vs 19.775 kWh for slab_shunt over a 12 h window ending after recovery), because there is no valve curve cap and the monthly ledger settles stored heat for the plan alone (24 h totals converge to 27.57..28.75 kWh)."
+    }
+  ]
+}
