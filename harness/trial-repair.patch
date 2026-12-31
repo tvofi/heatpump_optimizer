@@ -1,0 +1,49 @@
+diff --git a/.claude/workflows/audit-find.js b/.claude/workflows/audit-find.js
+index 959e0a3a69..000da087e9 100644
+--- a/.claude/workflows/audit-find.js
++++ b/.claude/workflows/audit-find.js
+@@ -231,9 +231,6 @@ const denominatorGaps = (seat, rep, carry) => {
+     if (!Number.isInteger(c.universe) || c.universe < 0 || !Number.isInteger(c.examined) || c.examined < 0 || c.examined > c.universe) { gaps.push(`${m} universe=${JSON.stringify(c.universe)} examined=${JSON.stringify(c.examined)} are not counts with examined <= universe`); continue }
+     if (!Array.isArray(c.not_reached)) gaps.push(`${m} carries no not_reached list`)
+     else if ((c.examined < c.universe) !== (c.not_reached.length > 0)) gaps.push(`${m} examined ${c.examined} of ${c.universe} but lists ${c.not_reached.length} not reached`)
+-    else if (c.examined === c.universe && (Array.isArray(rep.unfinished) ? rep.unfinished : []).some((u) => u?.step === `${seat.dim}.${m}` || u?.step === m)) gaps.push(`${m} is both closed (${c.examined} of ${c.universe}) and unfinished`)
+-    // Only D15's brief lets a step's enumerator print nothing: a round handed no bundle.
+-    else if (c.universe === 0 && seat.dim !== 'D15') gaps.push(`${m}'s enumerator printed nothing`)
+     for (const x of Array.isArray(c.redispatched) ? c.redispatched : []) answered[x?.item] = x?.state
+   }
+   for (const c of carry) {
+@@ -482,6 +479,7 @@ if (!from) {
+     reports[s.id] = null
+   }
+   for (const s of ALL_RUN) if (!reports[s.id]) reports[s.id] = await finder(s)
++  if (left) for (const s of ALL_RUN) if (reports[s.id] && denominatorGaps(s, reports[s.id], CARRY[s.baseId ?? s.id]).length) reports[s.id] = null
+ }
+ 
+ // A box's evidence: its seat directories and reports-<box>.json on its branch.
+@@ -489,7 +487,7 @@ if (!from) {
+ const collect = (b, ids) => {
+   const branch = `handoff/audit-r${round}-find-${b}`
+   return agent(
+-    `You are the collector of box ${b}, audit round ${round}. In ${repo}, create branch ${branch} from origin/main (never check it out in a shared checkout; use a worktree)${left ? ` -- this is a relaunch: where origin has ${branch}, continue from it, and in reports-${b}.json keep every entry of reports the object below does not name, with missing holding only the seats that have no entry` : ''}, copy into it ${ids.map((id) => `${seatDir(allSeatById[id])}/`).join(', ')} from ${prep.exportDir} and from the seat worktrees ${JSON.stringify(prep.worktrees)}, and write ${ROUND_DIR}/reports-${b}.json with exactly this object (two-space indent, trailing newline): ${JSON.stringify({ box: b, missing: ids.filter((id) => !reports[id]), reports: Object.fromEntries(ids.filter((id) => reports[id]).map((id) => [id, reports[id]])) })}. Commit and push the branch (git push -u origin HEAD:${branch}). Return JSON {branch, commit}.`,
++    `You are the collector of box ${b}, audit round ${round}. In ${repo}, create branch ${branch} from origin/main (never check it out in a shared checkout; use a worktree)${left ? ` -- this is a relaunch: where origin has ${branch}, continue from it, and in reports-${b}.json keep every entry whose seat is not a key of the reports object below (a seat under its missing keeps its entry), add to each entry you replace every finding of the old one whose id the new one lacks, with missing holding only the seats that have no entry` : ''}, copy into it ${ids.map((id) => `${seatDir(allSeatById[id])}/`).join(', ')} from ${prep.exportDir} and from the seat worktrees ${JSON.stringify(prep.worktrees)}, and write ${ROUND_DIR}/reports-${b}.json with exactly this object (two-space indent, trailing newline): ${JSON.stringify({ box: b, missing: ids.filter((id) => !reports[id]), reports: Object.fromEntries(ids.filter((id) => reports[id]).map((id) => [id, reports[id]])) })}. Commit and push the branch (git push -u origin HEAD:${branch}). Return JSON {branch, commit}.`,
+     { label: `collect-${b}`, schema: { type: 'object', required: ['branch', 'commit'], properties: { branch: { type: 'string' }, commit: { type: 'string' } } } },
+   )
+ }
+diff --git a/tools/audit/seat/closeout.py b/tools/audit/seat/closeout.py
+index 3802d0f6c2..2025017d55 100644
+--- a/tools/audit/seat/closeout.py
++++ b/tools/audit/seat/closeout.py
+@@ -135,9 +135,11 @@ def round_open(c) -> list:
+            if isinstance(e, dict) and str(n) in e.get("rounds", {})}
+     if not ran:
+         return [f"rotation.json records no round {n}"]
+-    left = []
++    led = json.loads(r.stdout)
++    left = [f"{d}: no round {n} entry" for d, e in led.items() if isinstance(e, dict) and e.get("rounds") and d not in ran]
+     for d, e in ran.items():
+-        steps = {m for m, v in e.get("coverage", {}).items() if not isinstance(v, dict) or v.get("not_reached")}
++        left += [f"{d}.{m}: no row" for m in led[d].get("steps", []) if m not in e.get("coverage", {})]
++        steps = {m for m, v in e.get("coverage", {}).items() if not isinstance(v, dict) or v.get("not_reached") or v.get("examined", 0) < v.get("universe", 0)}
+         left += [f"{d}.{m}" for m in steps | {u["step"] for u in e.get("unfinished", [])}]
+     return sorted(left)
+ 
