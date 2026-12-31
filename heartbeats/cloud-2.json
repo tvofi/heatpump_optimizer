@@ -1,11 +1,11 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T22:56:33Z",
+  "updated_at": "2026-12-31T22:56:52Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
-  "load_avg": 0.34,
-  "mem_free_mb": 15238,
-  "note": "finished r13-find-D10-s1-neon-full (done); 0/3 active"
+  "load_avg": 0.4,
+  "mem_free_mb": 15228,
+  "note": "idle; queue empty; ready for 2026-12-30T11:30Z+ jobs"
 }
