@@ -1,4 +1,4 @@
 INCOMPLETE
+6d1eb7ec38f99b513436f13b63d0e92009309a95
 
-Head for the review: f2d7113d32923f7956b41aa1b7b0f9d72a417d03 on refs/heads/handoff-wip/r12-last-hold-speed (base e8abc421c1).
-Parts 1 to 4 and the notes' commits (F01 anchor, README, the retired combi notice) stand. Still running: replay, mutation_table, env_drift, entities, features_plan, optimality, install-away.
+The ledger commit is the head of refs/heads/handoff-wip/r12-last-hold-speed; mutation_table --scope changed --base origin/main --max 0 passes there.
