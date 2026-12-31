@@ -1,6 +1,6 @@
 """Run a flat test script as K-of-N lanes: each block (`R.section`) in one lane, with the statements it needs.
 
-    blocks.py record SCRIPT --rec R.json              the whole script; writes who changed what, seconds, checks, input digests
+    blocks.py record SCRIPT --rec R.json [--twin Q.json]   the whole script; writes who changed what, seconds, checks, input digests
     blocks.py plan   SCRIPT --rec R.json --of N       what each lane would hold; runs nothing
     blocks.py lane   SCRIPT --rec R.json --lane K/N --receipt F [--no-inputs]
     blocks.py join   SCRIPT --rec R.json --receipts F...   refuses unless the receipts are the whole script, once
@@ -13,8 +13,8 @@ no fingerprint shows (a file written through a path, a registration in sys.modul
 variable or working directory changed and put back ties both statements; one never put back is run by every lane.
 
 A lane is red when a check fails, a block does not end or prints fewer checks than recorded, or a statement of its own reads an input of
-another kind or size than in the whole run. An input difference is never excused: a check could pass for another reason. `--no-inputs` is
-for a head that changes production, where inputs differ honestly. Set PYTHONHASHSEED to one value for `record` and `lane`.
+another kind or size than in the whole run. Such a difference is not excused, as a check could pass for another reason; only an input that
+also differs between two whole runs (`--twin`, the earlier one: clock, set order) is not compared. `--no-inputs` is for a head that changes production, where inputs differ honestly. Set PYTHONHASHSEED to one value for `record` and `lane`.
 """
 from __future__ import annotations
 
@@ -45,6 +45,9 @@ SCALARS = (type(None), bool, int, float, complex, str, bytes)
 UNMOVED = (types.ModuleType, types.FunctionType, type)
 MUTATORS = {"append", "add", "update", "extend", "insert", "pop", "clear", "remove", "setdefault", "discard", "sort", "popitem"}
 STDLIB_PATCHED = ("time", "random", "subprocess", "json", "asyncio", "datetime")
+# Tables a repository module keeps for the whole process, so that any earlier block may have filled them, and what their readers can tell from
+# an entry. store.py waits for a read that is in flight; a finished one and none are the same to it.
+PROCESS_TABLES = {("heatpump_optimizer.store", "_READS"): lambda e: bool(e.tasks) or e.latest is not None and not e.latest.done()}
 CHECK_LINE = re.compile(r"\s+(ok|FAIL|SKIP)\s")
 
 
@@ -243,6 +246,11 @@ def shape(o, exact: bool, depth: int = 4, left: list | None = None):
         return "+"
     if not exact and depth < 4 and isinstance(o, (int, float, str, bytes)) and not isinstance(o, bool):
         return type(o).__name__
+    if not exact:
+        for (module, name), told in PROCESS_TABLES.items():
+            table = getattr(sys.modules.get(module), name, None)
+            if table and type(o) in {type(e) for e in table.values()} and any(o is e for e in table.values()):
+                return (name, told(o))
     if isinstance(o, float):
         return repr(o) if exact else "f"
     if isinstance(o, (str, bytes)):
@@ -601,6 +609,22 @@ def seen_at(rec: dict, name: str, i: int) -> str | None:
     return seen[at - 1][1] if at else None
 
 
+def settle(rec: dict, twin: dict) -> list:
+    """Stops comparing, in `rec`, every input that differs between it and another whole run of the same text. -> their names"""
+    if twin["sha"] != rec["sha"]:
+        raise ValueError("the twin records another text of the script")
+    varies = []
+    for x, seen in rec["inputs_seen"].items():
+        both = []
+        for i in sorted({i for i, _ in seen} | {i for i, _ in twin["inputs_seen"].get(x, ())}):
+            h = seen_at(rec, x, i)
+            both.append([i, h if h == seen_at(twin, x, i) else None])
+        if any(h is None for _, h in both):
+            varies.append(x)
+            rec["inputs_seen"][x] = both
+    return varies
+
+
 def lane(path: str, rec: dict, k: int, of: int, inputs: bool = True) -> dict:
     s = Script(path)
     links = Links(s, rec)
@@ -610,8 +634,8 @@ def lane(path: str, rec: dict, k: int, of: int, inputs: bool = True) -> dict:
     def before(i: int) -> None:
         if s.block[i] not in names or i in s.tail or i in links.touched or isinstance(s.nodes[i], DEFS):
             return
-        # a name of the script that is missing here is no quiet difference: reading it raises
-        bad = sorted(x for x, h in r.inputs(r.live_reach(i)).items() if x not in s.counter and h != seen_at(rec, x, links.old[i]))
+        # None: it varies between whole runs, or no statement had read it yet. A name that is missing here raises when it is read
+        bad = sorted(x for x, h in r.inputs(r.live_reach(i)).items() if x not in s.counter and seen_at(rec, x, links.old[i]) not in (h, None))
         if bad:
             differ.append([s.nodes[i].lineno, s.block[i], bad])
             print(f"  LANE-INPUT line {s.nodes[i].lineno}: {', '.join(bad[:6])} differ from the whole run")
@@ -743,6 +767,11 @@ def selftest() -> int:
             Script.writes_by_text = text
         check("a lost link is an input difference", any("other inputs" in x for x in join_faults(s, rec, lost)), join_faults(s, rec, lost))
 
+        twin = json.loads(json.dumps(rec))
+        twin["inputs_seen"]["box"][-1][1] = "other"
+        check("only an input that varies between whole runs stops being compared", settle(json.loads(json.dumps(rec)), twin) == ["box"]
+              and settle(json.loads(json.dumps(rec)), rec) == [])
+
         put(FIXTURE.replace('box.get("b") == 2', 'box.get("b") == 3'))
         reds = [fresh(lane, f, rec, k, 3) for k in (1, 2, 3)]
         check("a fault in an edited block is red in its lane alone", sorted(q["rc"] for q in reds) == [0, 0, 1], [q["rc"] for q in reds])
@@ -763,6 +792,7 @@ def main() -> int:
     ap.add_argument("mode", choices=("record", "plan", "lane", "join", "selftest"))
     ap.add_argument("script", nargs="?")
     ap.add_argument("--rec")
+    ap.add_argument("--twin")
     ap.add_argument("--of", type=int, default=4)
     ap.add_argument("--lane")
     ap.add_argument("--receipt")
@@ -775,9 +805,10 @@ def main() -> int:
         ap.error(f"{a.mode} needs SCRIPT and --rec")
     if a.mode == "record":
         rec = record(a.script)
+        varies = settle(rec, json.loads(Path(a.twin).read_text(encoding="utf-8"))) if a.twin else []
         Path(a.rec).write_text(json.dumps(rec), encoding="utf-8")
         short = [b["name"] for b in rec["blocks"] if not b["end"]]
-        print(f"BLOCKS: recorded {len(rec['blocks']) - 1} blocks, {sum(len(b['lines']) for b in rec['blocks'])} checks, rc {rec['rc']}, no end {short}")
+        print(f"BLOCKS: recorded {len(rec['blocks']) - 1} blocks, {sum(len(b['lines']) for b in rec['blocks'])} checks, rc {rec['rc']}, no end {short}, not compared {varies}")
         return rec["rc"] or int(bool(short))
     rec = json.loads(Path(a.rec).read_text(encoding="utf-8"))
     if a.mode == "plan":
