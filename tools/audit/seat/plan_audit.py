@@ -1373,6 +1373,8 @@ def self_test() -> int:
              [rows_group("A", "done", rows_move("OUT"), own), rows_out("y")]),
             ("a ring A to OUT to A", ("open", "open"), {"A"},
              [rows_group("A", "done", rows_move("OUT"), own), rows_out(rows_move("A"))]),
+            ("a ring whose first group also holds the text", ("open", "open"), {"A"},
+             [rows_group("A", "done", rows_move("OUT"), "x [dismissed: not needed]", own), rows_out(rows_move("A"))]),
             ("a chain A to B to OUT, B kept, OUT holds the text", ("done", "done"), {"A", "B"},
              [rows_group("A", "done", rows_move("B"), own), rows_group("B", "done", rows_move("OUT"), own), rows_out("x")]),
         ):
