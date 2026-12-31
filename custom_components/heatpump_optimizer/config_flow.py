@@ -3294,9 +3294,9 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         The page asks whether the house HAS hot water and stores the explicit
         ``dhw_enabled`` answer (R9 D12-s3-01): every other field is defaulted
         and optional, so an untouched submit stores tank volume and windows,
-        whose presence alone used to configure the tank. An untouched page
-        answers "no"; a quick-setup "yes" earlier on the path is suggested
-        back rather than flipped off.
+        whose presence alone used to configure the tank. Unanswered, the
+        suggestion is what the answers already held plan (a tank sensor), and
+        the page's own defaults do not count; a stored answer is suggested back.
         """
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -3326,7 +3326,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                     vol.Optional(
                         CONF_DHW_ENABLED,
                         description={
-                            "suggested_value": bool(held.get(CONF_DHW_ENABLED, False))
+                            "suggested_value": bool(held.get(CONF_DHW_ENABLED, dhw_enabled_from_config(self._data)))
                         },
                     ): selector.BooleanSelector(),
                     **_wizard_fields(
