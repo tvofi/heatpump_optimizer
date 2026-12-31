@@ -4,3 +4,4 @@
 1798728125 CKPT delta read, checks run, recordings and self-tests running snapshot 4702a5fbcbe6
 1798728351 HB waits for done-rec
 1798728460 HB alive
+1798728624 HB waits for done-rec
