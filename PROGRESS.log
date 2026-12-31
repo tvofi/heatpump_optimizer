@@ -7,3 +7,4 @@
 1798724512 HB waits for entities.done
 1798724562 HB alive
 1798724815 CKPT closure checks and mutation proof done; clean entities run started snapshot ec692ddc2392
+1798724820 HB waits for ent2.done
