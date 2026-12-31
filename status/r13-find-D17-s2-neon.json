@@ -1,10 +1,7 @@
 {
-  "id": "r13-find-D17-s2-neon",
+  "job_id": "r13-find-D17-s2-neon",
   "state": "done",
-  "worker": "cloud-5",
-  "updated_at": "2026-12-31T20:01:27Z",
-  "note": "07adbe6631d15ee5d6122025fc44b4e8ed94a3ad 3 findings (D17-s2-71..73); D17.M1/M2/M3 160/160 examined, 0 unfinished",
-  "pushed_refs": [
-    "refs/heads/probe/r13-find-D17-s2-neon"
-  ]
+  "worker": "cloud-6",
+  "updated_at": "2026-12-31T20:02:18Z",
+  "note": "82998fe206ea80f09569c5eca6293f1c4638fc25 final: D17-s2-twin; 160/160 coverage, 3 findings (D17-s2-71..73: 1 high, 1 medium, 1 low), 8 non-findings, 2 leads"
 }
