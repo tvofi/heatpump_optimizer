@@ -25,3 +25,4 @@
 1798285173 HB waits for done-ent
 1798285444 HB waits for done-ent
 1798750656 CKPT stale job: already in main snapshot fe921b794653
+1798750660 DONE DONE 07761b5142015ba0e9e5234181932b0f02e719f3 -- no new work: already handed off, reviewed merge and in origin/main; nothing pushed
