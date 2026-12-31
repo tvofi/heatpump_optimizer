@@ -1,0 +1,76 @@
+  74 unpinned site(s) of 13363 candidate sites, 13 at the ratchet base a5b4956115a9a399e00bf0a157b2f22779569653; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 48 production file(s) whose code this diff adds or modifies
+pin drivers: 1 of 1 recorded closures (scope changed: the scoped gate's selection; --scope full drives every closure)
+PIN KILLED -- 61 new unpinned site(s) against a5b4956115a9a399e00bf0a157b2f22779569653 to drive
+  61 mutant(s) over 48 file(s); drivers in play: tests/guard_pins.py
+  null control: custom_components/heatpump_optimizer/sysid.py:73 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/sysid.py:73 NULL_COMMENT survived every driver
+  15 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/guard_pins.py: rc=0 failed=0 35s
+  null control custom_components/heatpump_optimizer/sysid.py:73 NULL_COMMENT survived tests/guard_pins.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  UNPINNED custom_components/heatpump_optimizer/sysid.py:241 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/sysid.py:279 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/sysid.py:282 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2127 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2128 BOOLOP -- lives
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2131 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2135 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2140 RETURN_DEL -- lives
+  UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2801 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:771 CLAMP_DROP -- killed by tests/guard_pins.py, but its anchor also covers a site no run killed
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:771 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:771 CLAMP_DROP -- killed by tests/guard_pins.py, but its anchor also covers a site no run killed
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:832 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:832 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:955 BOOLOP -- lives
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:1033 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:1035 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:1037 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/valve_store.py:1117 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:148 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:150 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:151 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:158 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:159 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:162 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:292 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:440 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:443 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:443 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:447 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:447 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:466 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:485 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:611 BOOLOP -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:613 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:766 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:774 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:774 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:780 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:785 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:789 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:794 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/zone_physics.py:796 GUARD_OFF -- lives
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:801 CLAMP_DROP -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:802 CLAMP_DROP -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:803 CLAMP_DROP -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:805 GUARD_OFF -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:812 GUARD_OFF -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:814 GUARD_OFF -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:817 RETURN_DEL -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:823 GUARD_OFF -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:840 BOOLOP -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:841 BOOLOP -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:849 GUARD_OFF -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:852 RETURN_DEL -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:858 GUARD_OFF -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:862 GUARD_OFF -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:873 BOOLOP -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:889 GUARD_OFF -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:933 BOOLOP -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/zone_physics.py:942 GUARD_OFF -- killed by tests/guard_pins.py
+
+PIN KILLED: 18 pinned, 43 left unpinned (43 survived, 0 not started for the budget, 0 exclusive tails cut, 0 timed out, 0 skipped) -- a survivor needs a killing check or a survivor_triage verdict, which no tool writes
+rc=1

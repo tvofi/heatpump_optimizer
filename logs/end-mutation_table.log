@@ -1,0 +1,60 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/sysid.py:241 CMP_BOUND: gives = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.
+    ADDED UNPINNED custom_components/heatpump_optimizer/sysid.py:279 CMP_BOUND: series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=n
+    ADDED UNPINNED custom_components/heatpump_optimizer/sysid.py:282 CMP_BOUND: slab = np.divide(ua_slab * driver + zones.k_slab * air, ua_slab + zones.
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2127 GUARD_OFF: if not throttled:  # no tank to read: the whole horizon's heat is known 
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2128 BOOLOP: can_cache = type(model)._batch_cop is ThermalModel._batch_cop and "_batc
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2131 GUARD_OFF: if cached is not None and cached[:2] == (p, cop_key):
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2135 GUARD_OFF: if can_cache:
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2140 RETURN_DEL: return direct_heat
+    ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2801 GUARD_OFF: if step.electrical_power == 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:771 CLAMP_DROP*3: avail_buf = np.maximum(thermal_power - q_buf_loss + C_buf * np.maximum(0
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:832 CMP_BOUND*2: return tuple((k, 0.0, u * ks / (u + ks) if s and ks > 0.0 and u > 0.0 el
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:955 BOOLOP: if not p.nzone_active and any(b for _, b, _ in circs):
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:1033 CMP_BOUND: series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=n
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:1035 CMP_BOUND: slab_to_air = np.divide(rhs_slab * zones.k_slab, ua_slab + zones.k_slab,
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:1037 CMP_BOUND: slab = np.divide(rhs_slab + zones.k_slab * air, ua_slab + zones.k_slab, 
+    ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:1117 GUARD_OFF: if T_wood is None and not excess.any():  # a valve that passes nothing a
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:148 GUARD_OFF: if two_tank:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:150 CLAMP_DROP: tanks = max(tanks, ua / c_w)
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:151 GUARD_OFF: if tanks_coupled(p):
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:158 CMP_BOUND: worst = max(tanks, float(np.where(drawn > 0.0, (drawn + own) / zones.c_n
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:159 GUARD_OFF: if p.nzone_active:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:162 CMP_BOUND: rows = [(ua + out) / mass for (ua, mass), out, slab in zip(house.air, be
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:292 CMP_BOUND: if np.maximum.reduce(pump_kw) > limits.sure * (ceiling - np.maximum.redu
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:440 GUARD_OFF: if not sum(shares.tolist()):
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:443 CMP_BOUND: if peaks is not None and max(peaks) <= 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:443 GUARD_OFF: if peaks is not None and max(peaks) <= 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:447 CMP_BOUND*2: if limits is not None and peaks is not None and peaks[at] > 0.0 and peak
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:466 GUARD_OFF: if plan.store_below_kw is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:485 GUARD_OFF: if not isinstance(kw, float):
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:611 BOOLOP: if not throttled and weather.store_below_kw is None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:613 GUARD_OFF: if p.buffer_tank_heat_loss_coefficient == 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:766 GUARD_OFF: if (hit := self.horizon_cache.get(key)) is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:774 CMP_BOUND: if len(self.horizon_cache) >= 16:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:774 GUARD_OFF: if len(self.horizon_cache) >= 16:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:780 GUARD_OFF: if not self.throttled:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:785 GUARD_OFF: if two_tank:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:789 CLAMP_DROP: return max(1, math.ceil(worst * dt_hours / EULER_MONOTONE_MAX_RATIO))
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:794 GUARD_OFF: if hit is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_physics.py:796 GUARD_OFF: if u_bytes == self.u0_bytes:
+MUTATION TABLE REFUSED -- 56 unpinned site(s) against 13 at the ratchet base a5b4956115a9a399e00bf0a157b2f22779569653, 43 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+    custom_components/heatpump_optimizer/dhw_planner.py:1603 CMP_BOUND: usable = headroom > 1e-6
+    custom_components/heatpump_optimizer/fabric_learning.py:434 CLAMP_DROP: target_scale = float(np.clip(ua_hat / base_u, HOUSE_HEAT_LOSS_SCALE_MIN,
+    custom_components/heatpump_optimizer/freq_control.py:213 CMP_BOUND: if hz < max(1.0, float(hz_min)) or hz > float(hz_max) * 1.05:
+    custom_components/heatpump_optimizer/freq_control.py:213 CMP_BOUND: if hz < max(1.0, float(hz_min)) or hz > float(hz_max) * 1.05:
+    custom_components/heatpump_optimizer/repairs.py:90 CMP_BOUND: if factor is None or not (0.001 <= factor <= 1000.0):
+    custom_components/heatpump_optimizer/repairs.py:90 CMP_BOUND: if factor is None or not (0.001 <= factor <= 1000.0):
+    custom_components/heatpump_optimizer/sysid.py:241 CMP_BOUND: gives = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.
+    custom_components/heatpump_optimizer/sysid.py:279 CMP_BOUND: series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=n
+    custom_components/heatpump_optimizer/sysid.py:282 CMP_BOUND: slab = np.divide(ua_slab * driver + zones.k_slab * air, ua_slab + zones.
+    custom_components/heatpump_optimizer/sysid.py:1190 CMP_BOUND: if not np.isfinite(cost3) or cost3 <= 0.0:
+    custom_components/heatpump_optimizer/sysid.py:1190 GUARD_OFF: if not np.isfinite(cost3) or cost3 <= 0.0:
+    custom_components/heatpump_optimizer/sysid.py:1196 GUARD_OFF: if not bool(np.all(np.isfinite(x4))):
+    custom_components/heatpump_optimizer/sysid.py:1204 CLAMP_DROP: rho = float(np.clip(float(e4c[:-1] @ e4c[1:]) / den, 0.0, 0.99)) if e4c.
+    custom_components/heatpump_optimizer/sysid.py:1204 CMP_BOUND: rho = float(np.clip(float(e4c[:-1] @ e4c[1:]) / den, 0.0, 0.99)) if e4c.
+    custom_components/heatpump_optimizer/sysid.py:1204 CMP_BOUND: rho = float(np.clip(float(e4c[:-1] @ e4c[1:]) / den, 0.0, 0.99)) if e4c.
+    custom_components/heatpump_optimizer/sysid.py:1279 CLAMP_DROP: hold = max(q_hold, 0.0)
+    custom_components/heatpump_optimizer/thermal_model.py:2127 GUARD_OFF: if not throttled:  # no tank to read: the whole horizon's heat is known 
+    custom_components/heatpump_optimizer/thermal_model.py:2128 BOOLOP: can_cache = type(model)._batch_cop is ThermalModel._batch_cop and "_batc
+    custom_components/heatpump_optimizer/thermal_model.py:2131 GUARD_OFF: if cached is not None and cached[:2] == (p, cop_key):
+    custom_components/heatpump_optimizer/thermal_model.py:2135 GUARD_OFF: if can_cache:

@@ -1,0 +1,8 @@
+features_surface rc=0 114s ALL 1474 FEATURE CHECKS (surface) PASSED
+optimality rc=1 179s 1 of 116 OPTIMALITY CHECKS FAILED
+features_inputs rc=0 65s ALL 391 FEATURE CHECKS (inputs) PASSED
+generality_matrix rc=0 31s RESULT generality_matrix rows=73 passed=73 failed=0 accepted=11 expected_refused=62 levels=240/240 pairs=28425/28425 mis
+features_dhw rc=0 171s ALL 211 FEATURE CHECKS (DHW SEAM) PASSED
+physics_metamorphic rc=0 12s ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+features_model rc=0 439s ALL 1190 FEATURE CHECKS (MODEL SEAM) PASSED
+features_plan rc=0 1394s ALL 689 FEATURE CHECKS (PLAN SEAM) PASSED

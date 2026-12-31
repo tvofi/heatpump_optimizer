@@ -1,0 +1,10 @@
+Haswell base peak [32, 16] at-bound 9600 refused 0.0 a1ec65a01cd00afe
+Haswell 03 peak [33, 16] at-bound 9600 refused 0.0 a1ec65a01cd00afe
+Haswell 18 peak [32, 16] at-bound 9600 refused 0.0 a1ec65a01cd00afe
+Haswell 06 peak [32, 17] at-bound 9600 refused 0.0 a1ec65a01cd00afe
+Haswell 15 peak [32, 16] at-bound 9600 refused 0.0 a1ec65a01cd00afe
+SkylakeX 06 peak [32, 17] at-bound 9600 refused 0.0 a1ec65a01cd00afe
+SkylakeX base peak [32, 16] at-bound 9600 refused 0.0 a1ec65a01cd00afe
+SkylakeX 18 peak [32, 16] at-bound 9600 refused 0.0 a1ec65a01cd00afe
+SkylakeX 15 peak [32, 16] at-bound 9600 refused 0.0 a1ec65a01cd00afe
+SkylakeX 03 peak [33, 16] at-bound 9600 refused 0.0 a1ec65a01cd00afe
