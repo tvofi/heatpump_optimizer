@@ -8552,6 +8552,19 @@
    "objects": false,
    "git": []
   },
+  "dependabot-stale-hash": {
+   "run_sha": "2445013550ce957318f15c2ab16451f8eac57f423b25649f89329298292eeb9e",
+   "files": [
+    "dev/audit/harnesses/dependabot_stale_hash.py"
+   ],
+   "probes": [
+    "."
+   ],
+   "dirs": [],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "dependency-graph-census": {
    "run_sha": "2fc275964d5628cecf27226ec91672f83abf35c8fd29a39db34fe589e240479d",
    "files": [
