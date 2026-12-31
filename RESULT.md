@@ -83,7 +83,7 @@ Carry: r13-ha-deps
 - The head merges cleanly with main and with 5037, 5040, 5041, 5043 and 5044. 5041 adds nothing to it.
 - `tests/closures.json` is also changed by 5040 and 5044. It merges cleanly without the local merge driver too.
 - No text still says the stubs are installed, outside archives. No `threadpoolctl` text is made wrong.
-- `tests/entities.py` on the merge with 5043 was still running, with no result. I did not check the counts in the texts of 5037 and 5044.
+- `tests/entities.py` on the merge with 5043, which changes it too: all 3530 checks pass. I did not check the counts in the texts of 5037 and 5044.
 
 ## 6. The builder's found defect: real, but Home Assistant stops it first
 
