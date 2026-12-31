@@ -7,3 +7,4 @@
 1798736709 HB waits for done-headers
 1798736714 HB waits for done-headers
 1798736718 HB waits for done-headers
+1798736946 CKPT harness_headers rc=0 (120 checks); replay launched detached on python 3.13 snapshot 1bb29b8e6729
