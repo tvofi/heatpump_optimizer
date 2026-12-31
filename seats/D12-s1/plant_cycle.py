@@ -128,7 +128,7 @@ def slot_states(cfg, row, now, outdoor, drop=()):
         out[eid] = FakeState(str(rows[24]["value"]), unit="SEK/kWh", attributes={"raw_today": rows[:96], "raw_tomorrow": rows[96:]}, last_updated=now)
     if eid := cfg.get(const.CONF_SCENARIO_ENTITY):
         out[eid] = FakeState(str(1.0), unit="SEK/kWh", attributes={"hypothetical": True, "raw_today": [
-            {"start": t.isoformat(), "value": 1.0} for t, _ in price_rows(row["price_shape"], START)[:96]]}, last_updated=now)
+            {"start": (START.replace(hour=0) + timedelta(minutes=15 * i)).isoformat(), "value": 1.0} for i in range(96)]}, last_updated=now)
     pv = cfg.get(const.CONF_PV_FORECAST_ENTITIES) or ()
     for eid in ([pv] if isinstance(pv, str) else pv):
         out[eid] = FakeState("0", last_updated=now, attributes={"detailedForecast": [

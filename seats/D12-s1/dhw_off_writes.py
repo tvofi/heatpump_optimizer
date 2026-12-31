@@ -3,7 +3,7 @@
 
 Metric (one line): written = houses with dhw_enabled off, duty control and a mapped dhw_setpoint_entity whose set-point entity the
 integration writes in one refresh; parked_hours = hours of one followed day that entity then stands at 30 degC or lower.
-Run (repository root):  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/dhw_off_writes.py [--part grid|day-cold|day-mild|null|all]
+Run (repository root):  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/dhw_off_writes.py [--part grid|day-cold|day-mild|mode|null|all]
 Expected: written=8 of 8, stuck_hours=24 of 24, perturbed 0 and 0 (tolerance 0). Counts only: immune to box load.
 Hooks: heatpump_optimizer.pump_arbiter:desired, through HeatPumpOptimizerCoordinator._async_update_data.
 Perturbation (in memory): desired() returns no hot-water value where params.dhw_enabled is false -> written 0, stuck_hours 0.
@@ -75,6 +75,13 @@ def main():
         if a.part in (f"day-{c}", "all"):
             low, top = day(cfg, f"hot water off, {c}", c)
             print(f"RESULT parked_hours_{c}={low} h\nRESULT day_max_{c}={top} degC")
+    if a.part in ("mode", "all"):
+        words = ["cool", "heat", "DHW", "COOLDHW", "HEATDHW"]
+        acting = {"acting": True, "states": {"CONF_HEAT_PUMP_MODE_ENTITY": ["HEATDHW", {"options": words}]}}
+        for label, on in (("off", False), ("on", True)):
+            _t, o = sent({**cfg, "dhw_enabled": on}, {**ROWS["cold"], **acting}, cycles=12)
+            seen = [x["option"] for _d, sv, x in o["writes"] if sv == "select_option"]
+            print(f"RESULT mode_words_hot_water_{label}={len(seen)} count {seen} dhw_setpoint={_t}", flush=True)
     if a.part in ("null", "all"):
         print(f"RESULT null_observe_writes={len(sent({**cfg, 'pump_duty_mode': 'observe'}, ROWS['cold'], cycles=6)[0])} count")
         print(f"RESULT null_unmapped_writes={len(sent({k: v for k, v in cfg.items() if k != 'dhw_setpoint_entity'}, ROWS['cold'], cycles=6)[0])} count")
