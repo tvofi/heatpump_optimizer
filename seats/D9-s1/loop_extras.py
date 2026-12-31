@@ -58,40 +58,6 @@ def registry(entities, per_device):
     return out
 
 
-class Session:
-    """aiohttp's shape, answering Open-Meteo's: 15-minutely rows as the request's own parameters ask."""
-
-    def __init__(self):
-        self.asked, self.rows = [], 0
-
-    def get(self, url, params=None, timeout=None):
-        from heatpump_optimizer import open_meteo as om
-        self.asked.append((url, dict(params or {})))
-        body = {}
-        start = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0, tzinfo=None) - timedelta(days=int(params.get("past_days", 0) or 0))
-        days = int(params.get("past_days", 0) or 0) + int(params.get("forecast_days", 3) or 3)
-        for block, minutes in (("minutely_15", 15), ("hourly", 60)):
-            if block in params:
-                n = days * 1440 // minutes
-                self.rows += n
-                body[block] = {"time": [(start + timedelta(minutes=minutes * i)).strftime("%Y-%m-%dT%H:%M") for i in range(n)],
-                               **{v: [float(i % 90) for i in range(n)] for v in str(params[block]).split(",")}}
-        text = json.dumps(body)
-
-        class Resp:
-            status = 200
-
-            async def __aenter__(self):
-                return self
-
-            async def __aexit__(self, *a):
-                return False
-
-            async def json(self, content_type=None):
-                return json.loads(text)
-        return Resp()
-
-
 def coordinator(**extra):
     import golden
     from harness import FakeEntry, FakeHass, FakeState
@@ -135,7 +101,7 @@ def main():
     # C3 open_meteo: the whole refresh, and the overlay on the horizon beside the null arm without a client
     c, _ = coordinator(solar_forecast_source="open_meteo")
     show("forecast_arrays_no_client", timed(lambda: c._forecast_arrays()))
-    session = Session()
+    session = _rig.Session()
     open_meteo.async_get_clientsession = lambda hass: session
     client = open_meteo.OpenMeteoSolar(c.hass, 59.3, 18.0)
     loop = asyncio.new_event_loop()

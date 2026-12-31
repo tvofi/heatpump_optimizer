@@ -15,7 +15,7 @@ _maybe_run_fuse_advisor, _maybe_refresh_price_tile, async_simulate,
 async_diagnose_interval; diagnosis:diagnose_record; tests/replay.py:run_fixture drives.
 Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic|owner [--heat] [--features] [--asks] [--profile] [--cycles N]
 ``--features`` turns on price tiles, the fuse guard and advisor, the peak guard and tariff,
-both circulation pumps and every learner; ``--asks`` adds one user what-if and one diagnosis after each cycle.
+both circulation pumps, Open-Meteo irradiance and every learner; ``--asks`` adds one user what-if and one diagnosis after each cycle.
 Perturbation: --features (tiles, advisor) moves solves per cycle up; --double-loop spins the
 loop thread again for the same time and doubles metric B; --maxiter 5 cuts solver CPU.
 Expected: counts exact; CPU numbers provisional, +-20 %.
@@ -40,7 +40,7 @@ FEATURES = {
     "peak_guard_enabled": True, "peak_tariff_enabled": True, "peak_tariff_price_per_kw": 45.0,
     "vvc_pump_entity": "switch.vvc", "space_circulation_pump_entity": "switch.space_pump",
     "comfort_learning_enabled": True, "system_identification_enabled": True, "curve_learning_enabled": True,
-    "confidence_margins_enabled": True, "external_heat_detection_enabled": True,
+    "solar_forecast_source": "open_meteo", "confidence_margins_enabled": True, "external_heat_detection_enabled": True,
 }
 
 
@@ -143,7 +143,11 @@ def main():
     update = C._async_update_data
     asked = []
 
+    solar_on, _ = _rig.with_open_meteo(C)
+
     async def cycle(self):
+        if "--features" in ARGS:
+            solar_on(self)
         cur.clear(); cur.update(fresh())
         cur["on"] = True
         t = time.thread_time()

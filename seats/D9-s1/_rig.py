@@ -2,6 +2,7 @@
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
+import json as _json
 import re
 import subprocess
 import sys
@@ -81,3 +82,53 @@ class SiteHits:
 
     def by_row(self):
         return {row: self.hits.get(key, 0) for key, rows in self.want.items() for row in rows}
+
+
+class Session:
+    """aiohttp's shape, answering Open-Meteo's: 15-minutely rows as the request's own parameters ask."""
+
+    def __init__(self):
+        self.asked, self.rows = [], 0
+
+    def get(self, url, params=None, timeout=None):
+        from heatpump_optimizer import open_meteo as om
+        self.asked.append((url, dict(params or {})))
+        body = {}
+        from datetime import timedelta
+        from homeassistant.util import dt as dt_util
+        start = dt_util.utcnow().replace(minute=0, second=0, microsecond=0, tzinfo=None) - timedelta(days=int(params.get("past_days", 0) or 0))
+        days = int(params.get("past_days", 0) or 0) + int(params.get("forecast_days", 3) or 3)
+        for block, minutes in (("minutely_15", 15), ("hourly", 60)):
+            if block in params:
+                n = days * 1440 // minutes
+                self.rows += n
+                body[block] = {"time": [(start + timedelta(minutes=minutes * i)).strftime("%Y-%m-%dT%H:%M") for i in range(n)],
+                               **{v: [float(i % 90) for i in range(n)] for v in str(params[block]).split(",")}}
+        text = _json.dumps(body)
+
+        class Resp:
+            status = 200
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *a):
+                return False
+
+            async def json(self, content_type=None):
+                return _json.loads(text)
+        return Resp()
+
+
+def with_open_meteo(coordinator_class):
+    """The class's own Open-Meteo fetch back on an instance the replay lane stubbed, answered by :class:`Session`."""
+    import types
+    from heatpump_optimizer import open_meteo
+    session = Session()
+    open_meteo.async_get_clientsession = lambda hass: session
+    real = coordinator_class._fetch_solar_forecast
+
+    def restore(coord):
+        coord._fetch_solar_forecast = types.MethodType(real, coord)
+        coord._solar_location = lambda: (59.3, 18.0)
+    return restore, session
