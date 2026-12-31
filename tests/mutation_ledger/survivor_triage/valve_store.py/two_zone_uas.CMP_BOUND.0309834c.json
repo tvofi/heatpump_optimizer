@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:two_zone_uas CMP_BOUND 0309834c",
-  "old": "    if p.emitter_evidence > 0.0:",
-  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`): at exactly 0, the one value the arms differ on, `emitter_circuits` returns `nameplate_emitters`, whose first two members are the same expressions as the nameplate tuple below, so both give the same bits.",
-  "verdict": "equivalent"
-}

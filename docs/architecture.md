@@ -121,7 +121,7 @@ custom_components/heatpump_optimizer/
 │                         #   non-finite numeric leaves
 ├── store_schema.py       # What each store may hold: the declared domain of
 │                         #   every stored field
-├── config_flow.py        # Setup flow plus 29 option pages in a three-level menu
+├── config_flow.py        # Setup flow plus 31 option pages in a three-level menu
 ├── assistant.py          # Pure AI setup assistant core: catalog projection,
 │                         #   shape guard, redacted brief table, hpo-suggest/1 parser
 ├── assistant_flow.py     # Flow mixins and 5-minute single-use staging slot
@@ -144,7 +144,7 @@ custom_components/heatpump_optimizer/
 │                         #   a relaxed plan ship, and the shortest run and pause
 ├── solve_pipeline.py     # One solve from horizon to action, and the buffer that alone writes what it leaves
 ├── solve_record.py       # What one solve plans with, and the settings turned into its fields
-├── fuse_advisor.py       # The monthly fuse what-if: its verdict and when it was reached
+├── fuse_advisor.py       # The monthly fuse what-if: its verdict and when it is due again
 ├── published_plan.py     # The solved half of the payload: the plan's horizon, slots and totals
 ├── plan_rows.py          # The horizon's steps as the row lists the plan sensors publish
 ├── plan_slots.py         # A channel's step schedule as the heating slots a plan publishes
@@ -158,7 +158,8 @@ custom_components/heatpump_optimizer/
 │                         # evaluated as one; same results as one after the other
 ├── fd_gradient.py        # The solver's finite-difference gradient, one batch per point
 ├── process_worker.py     # One-shot interpreter for GIL-bound solves
-├── worker_pipe.py        # The parent's end of that worker's pipe: a job and a reply, each under a deadline
+├── work.py               # What one solve may spend, in counted work: the meter, the budget after a killed solve, the houses that never get one
+├── worker_pipe.py        # The parent's end of that worker's pipe: a job and a reply, each under a deadline, and its reaping
 ├── open_meteo.py         # Irradiance forecast and satellite observation client
 ├── inputs.py             # Guarded state reads with a staleness watchdog
 ├── room_history.py       # Room history: the half-hour ring, its store document and the per-room identifiability report
@@ -205,7 +206,7 @@ custom_components/heatpump_optimizer/
 ├── mixing_valve.py       # The valve that lets a buffer tank actually store heat
 ├── valve_store.py        # The store behind the valve: circuit draw, charge, a priced source's lift
 ├── emitters.py           # What the emitters behind a valve take: the nameplate's figure, the house's own, the houses that stay
-├── emitter_evidence.py   # How far the house's tank has moved that figure: the draw, the two conditions, the store shape
+├── emitter_learning.py   # Per-zone emitter conductance learner: bounded ridge over store and daily balances
 ├── topology.py           # One description of the configured system, shared by
 │                         #   every picture of it
 ├── setup_slots.py        # Every optional entity role a setup picture may show:
@@ -236,6 +237,8 @@ custom_components/heatpump_optimizer/
 ├── sysid.py              # Active step-response identification
 ├── presets.py            # Building archetypes to thermal parameters
 ├── external_heat.py      # Wood-furnace detection with hysteresis and decay
+├── zone_answers.py       # A zone as a household describes it, and the groups those answers give
+├── zone_flow.py          # The zone editor's two pages, in the setup and options flows
 ├── zone_groups.py        # What a heated zone is: the stored group list, its checks, the
 │                         #   one-zone and two-floor house in the same shape
 ├── zone_learning.py      # Each zone's own share of the house's heat loss, learned from its thermometer
@@ -244,6 +247,9 @@ custom_components/heatpump_optimizer/
 ├── zone_solver.py        # The solver's arithmetic per zone: each group's own comfort, the breach cost, the
 │                         #   stored heat and the reference thermostat, over one table of zones
 ├── room_source.py        # Room-side heat sources outside the hydronic loop (#4244)
+├── setup_check.py        # Whether what is entered fits what was measured: one verdict per rule, pure
+├── setup_history.py      # The one reader of recorded states, the setup check's evidence and its repairs
+├── setup_page.py         # The setup check's options page, in the user's words
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
 ├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload
 ├── slab_seed.py          # Whether a floor-return reading, or a kept estimate, may seed the slab estimate
@@ -359,7 +365,7 @@ custom_components/heatpump_optimizer/
 ├── diagnostics.py        # Redacted config-entry diagnostics, that bundle included
 ├── repairs.py            # Fix flows Home Assistant loads by name when the user clicks Fix
 ├── scenario_offer.py     # Optional scenario offer store, external source filtering and D1 LTS backfill
-├── solve_gate.py         # When a solve runs: the one in-flight guard, the trailing refresh, the background budget, the user slot, the run-now path
+├── solve_gate.py         # When a solve runs: the one in-flight guard, the trailing refresh, the background budget, the pace after a killed solve, the user slot, the run-now path
 │
 ├── www/                  # The dashboard card, one self-contained file
 ├── brand/                # Icon and logo
@@ -381,9 +387,9 @@ custom_components/heatpump_optimizer/
 These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
-and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `cycle_draw`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
-`store`, `supply_hold`, `tank_memory`, `thermal_learning`. No module outside that set touches it: `inputs` takes
+and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
+`store`, `supply_hold`, `tank_memory`, `thermal_learning`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 
 Every other module is deliberately free of it, so each can be driven
@@ -504,12 +510,12 @@ Each bullet names the module that owns one rule, and what the rule is.
 - **The thermal parameters have one writer.** `_publish_params` in `coordinator.py` builds a new parameter set, which re-runs the divisor floor, and rebinds the coordinator context and the live model to it. A solve or a learner in the middle of an await keeps the set it read. The coordinator context is a frozen dataclass, replaced whole.
 - **A long computation works on a snapshot of the live state.** In `coordinator.py` a solve takes its own deep copy of the configuration, the parameters and the thermal state. The away recovery job and the diagnosis each take a copy of the thermal state.
 - **One owner per duplicated shape.** `inputs.py` owns the power conversion: `normalize_power_kw` converts by the entity's declared unit and refuses an unknown one, and `state_power_kw` refuses a reading that is not finite before or after conversion. `finite_float` in `const.py` gives a value as a finite float, or a default. Two functions own what the end of the day reads as: `quiet_windows.wall_clock` folds it to 00:00, and `dhw_schedule.format_clock` keeps a window label's 24:00.
-- **One payload read on the entity base.** `entity.py` owns the finite scrub, the payload-number rule, the zone set-point attributes and the combi store's `dhw_split` attribute. The hot-water cost and energy sensors and the climate entity all publish `dhw_split` from one function. A mixin in `sensor.py` reads the number at one path of the payload.
+- **One payload read on the entity base.** `entity.py` owns the finite scrub, the payload-number rule and the zone set-point attributes. A mixin in `sensor.py` reads the number at one path of the payload.
 - **A delivered-heat counter.** `heat_energy.py` owns the span a delivered-heat kWh counter measured and the time the pump spent in each duty. It also owns the one rule splitting an interval between space heating and hot water: the observed shares, else the plan's split. It imports nothing from Home Assistant; the coordinator reads the entities and calls in.
 - **An honest COP state.** `accuracy.cop_observability` owns the state: no electric meter, then an electric meter with no measured heat, which reads "not measurable", then estimated inputs or a heat meter.
 - **One rule for scores.** `compose_scores` in `coordinator.py` puts the grades on one scale; no evidence is no grade with one reason code, never zero. The insight payload takes the restart advice once and hands the same advice to the scores, and `house_loss_converged` is the convergence rule that both the envelope grade and the learning view's "learned" flag read.
 - **Learner progress in the payload.** `learner_progress.py` gives each thermal learner's phase, its progress and what it waits for. A house of zone groups has one more row for every group whose heat loss is learned on its own.
-- **One reading of the zone groups in the card.** `withZoneGroups` in the card file joins the groups the setup layout names to their published rows, by id. The chart, the setup drawing, the process view and the Health page all take the joined list. `tests/zone_rows.py` holds the shape the card is tested with, and `tests/features_surface.py` fails when the integration declares another one.
+- **One reading of the zone groups in the card.** `withZoneGroups` in the card file joins the groups the setup layout names to any published rows by id (no zone rows are published yet, so the card reads the setup layout alone). The chart, the setup drawing, the process view and the Health page all take the joined list. `tests/zone_rows.py` holds the shape the card is tested with, and `tests/features_surface.py` fails when the integration declares another one.
 - **One options page template.** `config_flow.py` builds the options pages that edit stored fields from one field registry. The setup overview, the factory reset, quick setup and the pre-fill preview build their own forms.
 
 ## Where to start reading

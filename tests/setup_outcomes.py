@@ -206,7 +206,7 @@ def _is_known_d2_combi_only(entry: Mapping[str, Any], errs: list[str]) -> bool:
     cfg = entry.get("config")
     if not isinstance(cfg, Mapping):
         return False
-    if not TM.ThermalParameters.from_config(cfg).combi_tank_active:
+    if not TM.ThermalParameters.from_config(cfg).one_store:
         return False
     return all(e.startswith(KNOWN_D2_COMBI_ERR_PREFIXES) for e in errs)
 
@@ -1285,7 +1285,7 @@ def classify_axis_b(
     tags: set[str] = set()
     if not p.dhw_enabled:
         tags.add("dhw_none")
-    elif p.combi_tank_active:
+    elif p.one_store:
         tags.add("dhw_combi")
         if p.combi_potable_volume_l <= C.COMBI_LEGIONELLA_POTABLE_LIMIT_L:
             tags.add("dhw_exchanger")
@@ -1300,7 +1300,7 @@ def classify_axis_b(
     is_hybrid = bool(hybrid_source.configured(ec.raw) and hybrid_source.refusal(ec.raw) is None)
     if is_hybrid:
         tags.add("hybrid")
-        if p.combi_tank_active:
+        if p.one_store:
             tags.add("combi_hybrid")
     if room_source.slot_active(ec, "a"):
         tags.add("room_source_a")
@@ -1551,10 +1551,7 @@ def _align_house_to_state(
     if s.combi:
         dhw_t = float(st.dhw_temperature if st.dhw_temperature is not None else buf_t)
         s.dhw = dhw_t
-        if dhw_t > buf_t:
-            s.S[0] = [dhw_t, max(18.0, 2.0 * buf_t - dhw_t)]
-        else:
-            s.S[0] = [buf_t, buf_t]
+        s.S[0] = [dhw_t, buf_t]
     else:
         if st.dhw_temperature is not None:
             s.dhw = float(st.dhw_temperature)
@@ -1596,9 +1593,7 @@ def check_plant_and_dhw_floor(
             o = float(ot[q % len(ot)])
             sol = float(so[q % len(so)])
             q_el = p_max if min(s.T) < target - 0.3 else (0.4 * p_max if min(s.T) < target else 0.0)
-            q_dhw = min(p_max, 2.0) if (s.has_dhw and not s.combi and s.dhw < 50.0) else 0.0
-            if s.combi and s.has_dhw and max(x[0] for x in s.S) < 50.0:
-                q_el = max(q_el, min(p_max, 2.0))
+            q_dhw = s.hot_water_ask(p_max)
             for mn in range(15):
                 q_el_m = 0.0 if (s.store and max(x[0] for x in s.S) >= s.top_max) else q_el
                 s.minute(q_el_m, q_dhw, 0.0, o, sol, h + mn / 60.0, target)
@@ -1631,18 +1626,21 @@ def check_plant_and_dhw_floor(
         default_step_min = 15
 
     max_buf = max(x[0] for x in s.S)
+    buf_traj = getattr(result, "buffer_temp_trajectory", None) or []
     for i in range(n_steps):
+        # A replay never plans anew, so the room heat a milder house leaves would warm a combi store's taps from below.
+        # The pump therefore holds the lower part at the temperature the plan asks for.
+        heat_stop = max(buf_traj[i:i + 2]) if s.combi and i + 1 < len(buf_traj) else float("inf")
         ts = timestamps[i] if i < len(timestamps) else NOW + timedelta(minutes=default_step_min * i)
         if i + 1 < len(timestamps):
             step_min = max(1, int(round((timestamps[i + 1] - timestamps[i]).total_seconds() / 60.0)))
         else:
             step_min = default_step_min
         h = ts.hour + ts.minute / 60.0
-        # Plant.step ignores q_dhw on combi stores; both channels charge the same tank.
-        q_el = float(pw[i] + dq[i]) if s.combi else float(pw[i])
-        q_dhw = 0.0 if s.combi else float(dq[i])
+        q_dhw = float(dq[i])
         extra = float(sq[i])
         for mn in range(step_min):
+            q_el = float(pw[i]) if s.S[0][1] < heat_stop else 0.0
             cur_h = h + mn / 60.0
             o = float(ot[int(cur_h * 4) % len(ot)])
             sol = float(so[int(cur_h * 4) % len(so)])
@@ -1660,7 +1658,6 @@ def check_plant_and_dhw_floor(
                 s.minute(q_el, q_dhw, extra, o, sol, cur_h, target)
         max_buf = max(max_buf, max(x[0] for x in s.S))
 
-    buf_traj = getattr(result, "buffer_temp_trajectory", None) or []
     plan_max_buf = float(np.nanmax(np.asarray(buf_traj[1:], dtype=float))) if len(buf_traj) > 1 else None
     dhw_traj = getattr(result, "dhw_temp_trajectory", None) or []
     dhw_floor_target = (
@@ -2043,9 +2040,9 @@ def check_combi_24h_lane(*, max_rows: int | None = None) -> dict[str, Any]:
     checked = 0
     over_pmax: list[dict[str, Any]] = []
     for i, r in enumerate(rows):
-        cfg = {**M.row_to_config(r, spec), C.CONF_DHW_COMBI_TANK_ENABLED: True}
+        cfg = TM.store_as_two_tanks({**M.row_to_config(r, spec), C.CONF_DHW_COMBI_TANK_ENABLED: True})
         p = TM.ThermalParameters.from_config(cfg)
-        if not p.combi_tank_active:
+        if not p.one_store:
             continue
         ot_raw, wi_raw, ra_raw, so_raw = weather(r["climate"], M.SMOKE_START)
         pr = np.asarray(prices(r["price_shape"], M.SMOKE_START), dtype=float)
@@ -2089,16 +2086,16 @@ def check_combi_cap_4942(row_indices: tuple[int, ...] = (6,)) -> dict[str, Any]:
     results = []
     for idx in row_indices:
         r = rows[idx]
-        cfg = {
+        cfg = TM.store_as_two_tanks({
             **M.row_to_config(r, spec),
             C.CONF_DHW_COMBI_TANK_ENABLED: True,
             C.CONF_HEAT_PUMP_MAX_POWER: 5.0,
             C.CONF_QUIET_SILENT_WINDOWS: "00:00-24:00",
             C.CONF_SILENT_MODE_FRACTION: 0.6,
             C.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.matrix_cap",
-        }
+        })
         p = TM.ThermalParameters.from_config(cfg)
-        if not p.combi_tank_active:
+        if not p.one_store:
             continue
         res = _run_coordinator_cycles(
             cfg,
@@ -2127,13 +2124,13 @@ def check_combi_step_size_4939_4941() -> dict[str, Any]:
     rows = M.generate_covering_array(axes)
     target_cfg = None
     for r in rows:
-        cand = {
+        cand = TM.store_as_two_tanks({
             **M.row_to_config(r, spec),
             C.CONF_DHW_COMBI_TANK_ENABLED: True,
             C.CONF_HEAT_PUMP_MAX_POWER: 6.0,
-        }
+        })
         p = TM.ThermalParameters.from_config(cand)
-        if p.combi_tank_active:
+        if p.one_store:
             target_cfg = cand
             break
     assert target_cfg is not None, "no combi-eligible row found"
@@ -3045,7 +3042,8 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     arm("fallback axis cover works with missing artifact", len(select_fallback_axis_cover([{"layout": "a"}, {"layout": "b"}, {"layout": "a"}])) == 2)
     with tempfile.TemporaryDirectory() as td:
         td_p = Path(td)
-        subprocess.run(["git", "init", "-q"], cwd=td_p, check=True)
+        from throwaway_git import throwaway_git_init
+        throwaway_git_init(td_p, "-q")
         subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=td_p, check=True)
         subprocess.run(["git", "config", "user.name", "Test"], cwd=td_p, check=True)
         (td_p / "tests").mkdir()
@@ -3220,6 +3218,28 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         and pc_unit["target_c"] == 16.5
         and pc_unit["plant_max_buf_c"] <= 70.0,
         json.dumps(pc_unit),
+    )
+
+    # 12c. A combi plan that leaves its hot-water charge out turns red, and room heat the house cannot use does not hide it.
+    k_cfg = {
+        **{k: v for k, v in u_cfg.items() if k != C.CONF_DHW_TEMP_ENTITY},
+        C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_COMBI_DHW_EFFECTIVENESS: 0.85,
+    }
+    k_p = TM.ThermalParameters.from_config(k_cfg)
+    k_init = dc_replace(u_init, room_temperature=21.0, dhw_temperature=54.0, buffer_tank_temperature=35.0)
+    k_missed = {
+        name: check_plant_and_dhw_floor(k_cfg, k_p, "winter_cold", SimpleNamespace(**{
+            **u_base_res.__dict__,
+            "timestamps": [NOW + timedelta(minutes=15 * i) for i in range(96)],
+            "power_schedule": [space] * 96, "dhw_power_schedule": [hot] * 96,
+            "buffer_temp_trajectory": [35.0] * 97, "dhw_temp_trajectory": [54.0] * 97,
+        }), initial_state=k_init)["missed_hw_h"]
+        for name, space, hot in (("charged", 2.0, 0.6), ("left_out", 2.0, 0.0), ("left_out_room_heat", 8.0, 0.0))
+    }
+    arm(
+        "a combi plan without its hot-water charge misses hot water, whatever the room heat",
+        k_p.one_store and k_missed["charged"] == 0.0 and k_missed["left_out"] > 1.0 and k_missed["left_out_room_heat"] > 1.0,
+        json.dumps(k_missed),
     )
 
     # 13. Curated fixture schema, taxonomy strict partition, and refused tier never starts coordinator.

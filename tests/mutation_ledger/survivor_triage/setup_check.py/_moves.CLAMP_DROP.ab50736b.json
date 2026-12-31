@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_moves CLAMP_DROP ab50736b",
+  "old": "        before, during = x[max(0, i - 2):i], x[i:i + 4][hot_water[i:i + 4] == 1]",
+  "reason": "Equivalent (CLAMP_DROP). np.flatnonzero((hot_water[1:] == 1) & (hot_water[:-1] == 0)) + 1 guarantees i >= 1. For i == 1, x[max(0, i - 2):i] is x[0:1] (length 1) and x[i - 2:i] is x[-1:1] (length 0); both fail len(before) < 2 on the next line and continue. For i >= 2, max(0, i - 2) == i - 2.",
+  "verdict": "equivalent"
+}

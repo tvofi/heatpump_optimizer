@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:read_fields CMP_BOUND b8a8781a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return tuple(field for field in slab_fields(p) if len(slabs(p)) < 2 or field == \"slab_temperature\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return tuple(field for field in slab_fields(p) if len(slabs(p)) <= 2 or field == \"slab_temperature\")`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

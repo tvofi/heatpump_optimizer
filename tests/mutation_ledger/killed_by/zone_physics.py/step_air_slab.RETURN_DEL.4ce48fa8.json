@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:step_air_slab RETURN_DEL 4ce48fa8",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "    return new_air, (1.0 - ops.alpha) * slab + ops.alpha * new_air + ops.beta * emitter_kw",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

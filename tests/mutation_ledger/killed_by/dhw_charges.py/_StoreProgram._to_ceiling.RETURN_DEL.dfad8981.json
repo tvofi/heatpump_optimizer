@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_StoreProgram._to_ceiling RETURN_DEL dfad8981",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return dhw_power_kw(self.params, reads, np.where(fills, share, 0.0) * full, cop, beside), fills",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

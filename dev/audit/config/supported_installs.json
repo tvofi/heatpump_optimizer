@@ -62,7 +62,7 @@
      "owner": "thermal_model.py"},
     {"id": "frost-hold", "label": "Frost hold", "gate": {"kind": "k1", "call": "config_flow._power_switch"}, "owner": "config_flow.py"},
     {"id": "curve", "label": "Heat-curve shift (offset or stored curve entity)", "gate": {"kind": "k2", "key": "CONF_HEAT_CURVE_DISPLACE_ENTITY"},
-     "owner": "entity.py", "note": "The MQTT topic path (for example a Danfoss ECL110) is set by its topics on the heat-curve page and is not a column here; see [heat-curve.md](heat-curve.md)."},
+     "owner": "heat_curve.py", "note": "The MQTT topic path (for example a Danfoss ECL110) is set by its topics on the heat-curve page and is not a column here; see [heat-curve.md](heat-curve.md)."},
     {"id": "curve-learning", "label": "Learned heat-curve correction (opt-in)", "gate": {"kind": "k1", "call": "heat_curve.commanded"},
      "owner": "coordinator.py", "note": "Offered, and run, only where a learned bias can reach the pump: the curve entity, or an ECL110 offset or legacy command topic on the heat-curve page; the state topic alone only reads. See [heat-curve.md](heat-curve.md)."},
     {"id": "water-setpoint", "label": "Flow lift and heating ceiling", "gate": {"kind": "k1", "call": "config_flow._water_space_setpoint"},
@@ -83,7 +83,7 @@
     {"id": "wood", "label": "Wood furnace planning and cheaper-window advice", "gate": {"kind": "k1", "call": "wood_fuel.wood_furnace_on"},
      "owner": "coordinator.py"},
     {"id": "wood-saving", "label": "Savings figure counts wood's heat", "gate": {"kind": "k5", "call": "wood_fuel.saving_includes_wood", "producer": "wood_fuel.build_wood_fuel_view", "payload": "wood_fuel", "reads": ["show_whatif"]},
-     "owner": "sensor.py", "note": "Where wood is configured, the saving counts the heat wood delivered and subtracts an estimated firewood cost when a firewood price and the sensors that estimate it are available (`saving_wood_cost` is `estimated` when counted, `not_counted` when missing price/sensors leave it uncounted)."},
+     "owner": "sensor.py", "note": "Where wood is configured, the saving counts the heat wood delivered and subtracts an estimated firewood cost when price, wood type, packing, the valve-outlet and wood-tank-top sensors are set and **Detect a wood furnace or other heat source** is on (`saving_wood_cost` is `estimated` when counted, `not_counted` otherwise)."},
     {"id": "hybrid", "label": "Second heat source (boiler) planned against its fuel price", "gate": {"kind": "k1", "call": "hybrid_source.offered"},
      "also_needs": {"key": "CONF_HYBRID_SOURCE_ENABLED", "present": true, "label": "the second heat source turned on"},
      "owner": "hybrid_source.py", "note": "A boiler, pellet stove or district-heat exchanger in series on the heating flow after the buffer tank, behind a throttling valve on one tank; the integration never switches it."},
@@ -98,6 +98,8 @@
      "note": "Offered only where it has something to hold back: electric hot water the plan heats, or a heat-curve output, which the ECL110 topics on the heat-curve page also provide. It also needs a power meter, the whole house's or the heat pump's own."}
   ],
   "not_user_facing": {
+    "lists_upper_fan": "where the entity of the upper floor's fans renders: only where that floor lists fan convectors; it reads whether the fan runs, not which features the install has",
+    "lists_lower_fan": "the same for the lower floor's fans, or one zone's",
     "_valve_without_wood": "where the outlet field renders: under the valve on a house without wood, in the wood block otherwise; the same key is stored either way",
     "day_overrides_enabled": "an option toggle on the hot-water page (per-day windows), not an install axis",
     "configured": "the hybrid source block's render gate (hybrid_source.configured): its own toggle on the same page, which the hybrid row names as also_needs",

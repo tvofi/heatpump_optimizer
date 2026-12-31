@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:_review_fields GUARD_OFF b19a4c3e",
+  "killed_by": "tests/assistant.py",
+  "old": "    if zones is not None:  # one approval of the whole list, not a field to edit",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # one approval of the whole list, not a field to edit`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=2."
+}

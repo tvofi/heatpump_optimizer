@@ -39,12 +39,12 @@ class _ShowFormParent(Protocol):
     ) -> ConfigFlowResult: ...
 
 from .const import (
-    finite_float, typed_number, FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
+    finite_float, same_setting, typed_number, DEFAULT_DEVICE_NAME, FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
     CONF_PRICE_SOURCE, CONF_PRICE_ENTITY, CONF_PRICE_VAT, CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SOURCE,
     DEFAULT_PRICE_VAT, DEFAULT_PRICE_SURCHARGE, PRICE_SOURCE_ENTITY, PRICE_SOURCES, CONF_WEATHER_ENTITY,
     CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SWITCH_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY, CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_HEAT_PUMP_FAULT_ENTITY,
-    CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, FAULT_TEXT_ENTITIES_MAX, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+    CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, FAULT_TEXT_ENTITIES_MAX, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, CONF_HEATER_ON_POWER_METER, HEATER_ON_METER_NO, HEATER_ON_METER_YES,
     CONF_HEAT_PUMP_DUTY_ENTITY, CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_SOLAR_RADIATION_ENTITY,
     CONF_SOLAR_FORECAST_SOURCE, CONF_SOLAR_LOCATION, DEFAULT_SOLAR_FORECAST_SOURCE, SOLAR_SOURCES,
@@ -77,9 +77,11 @@ from .const import (
     CONF_UPPER_FLOOR_HEAT_LOSS, CONF_LOWER_FLOOR_HEAT_LOSS, CONF_INTER_ZONE_TRANSFER,
     CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_BUFFER_TANK_VOLUME, CONF_TANK_ROOM_TEMP,
     CONF_BUFFER_ROOM_TEMP_ENTITY, COMBI_TANK_CUSTOM, COMBI_TANK_PRESETS, CONF_COMBI_DHW_EFFECTIVENESS,
-    CONF_COMBI_POTABLE_VOLUME_L, CONF_DHW_COMBI_LEGIONELLA_FORCE, CONF_DHW_COMBI_TANK_ENABLED,
+    COMBI_CHARGE_BELOW_UNIFORM, COMBI_STORE_MODES, COMBI_STORE_SEPARATE,
+    COMBI_STORE_UNASKED, COMBI_STORE_UNIFORM, CONF_COMBI_CHARGE_BELOW,
+    CONF_COMBI_POTABLE_VOLUME_L, CONF_COMBI_STORE, CONF_DHW_COMBI_LEGIONELLA_FORCE,
     CONF_DHW_COMBI_TANK_TYPE, DEFAULT_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_POTABLE_VOLUME_L,
-    DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_TYPE,
+    DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_TANK_TYPE,
     CONF_WINDOW_AREA, POSITIVE_PARAM_FLOOR, CONF_SOLAR_ORIENTATION_FACTOR, CONF_SOLAR_HEAT_GAIN_COEFF,
     CONF_DHW_TANK_VOLUME, CONF_DHW_SETPOINT, CONF_DHW_SETPOINT_ENTITY, CONF_DHW_MIN_TEMP,
     CONF_DHW_DAILY_CONSUMPTION, CONF_DHW_COOLING_RATE, CONF_DHW_SCHEDULE_ENABLED, CONF_DHW_WINDOWS,
@@ -331,9 +333,9 @@ from .const import (
     DEFAULT_AWAY_TEMPERATURE, DEFAULT_AWAY_DHW_MIN_TEMP, CONF_SYSID_ENABLED, DEFAULT_SYSID_ENABLED,
     CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT, CONF_COMFORT_LEARNING_ENABLED, DEFAULT_COMFORT_LEARNING_ENABLED,
     CONF_COMPRESSOR_MODULATION, COMPRESSOR_MODULATIONS, COMPRESSOR_MODULATION_AUTO,
-    CONF_TWO_ZONE_MODE, TWO_ZONE_MODES, TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON, TWO_ZONE_MODE_OFF,
+    CONF_TWO_ZONE_MODE, TWO_ZONE_MODES, TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON,
     CONF_DHW_ENABLED, CONF_BUILDING_PRESET_ENABLED, CONF_BUILDING_STRUCTURE, CONF_BUILDING_ERA,
-    CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
+    CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER, CONF_UPPER_FAN_ENTITY, CONF_LOWER_FAN_ENTITY,
     DEFAULT_BUILDING_PRESET_ENABLED, DEFAULT_HEATED_AREA,
     ROOM_SOURCE_KINDS, ROOM_SOURCE_KIND_NONE, ROOM_SOURCE_SLOTS, ROOM_SOURCE_ZONES, ROOM_SOURCE_ZONE_BOTH,
     CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_A_FLAG_ENTITY,
@@ -345,13 +347,14 @@ from .const import (
     CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR,
 )
 from . import heat_curve
-from .inputs import live_price_errors, number_reading
+from .inputs import live_price_errors, newly_read, number_reading
 from . import (
     assistant,
     assistant_flow,
     comfort_band,
     device_prefill,
     duty_legs,
+    emitters,
     freq_control,
     grid_fee,
     mixing_valve,
@@ -364,6 +367,7 @@ from . import (
     settings_index,
     setup_slots,
     topology,
+    zone_flow,
 )
 from .wood_fuel import wood_furnace_on
 from . import hybrid_source as hy
@@ -379,6 +383,7 @@ from .const import (
     CONF_HYBRID_SOURCE_OWNS_DHW,
     DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
 )
+from .presets import PRESET_WARNING
 from .entry_config import placed
 from . import cop_law, quiet_windows, silent_mode
 from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
@@ -401,7 +406,7 @@ from .dhw_schedule import (
     spec_problem as dhw_spec_problem,
 )
 from .freq_control import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE
-from . import scenario_offer
+from . import scenario_offer, setup_page
 
 # What the hot-water pages' error text quotes (audit D4-08, #171): the
 # shortest time frame the form accepts, which is one planning step.
@@ -455,20 +460,18 @@ async def tibber_token_error(hass: HomeAssistant, token: str | None) -> str | No
     return None if verdict == "ok" else "invalid_tibber_token" if verdict == "invalid_auth" else "cannot_connect"
 
 
-def _price_entity_in_force(current: Mapping[str, Any]) -> str | None:
-    """The price entity ``current`` reads its prices from; one left stored under Tibber is not."""
-    return current.get(CONF_PRICE_ENTITY) if current.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY else None
+def _reads_price_entity(config: Mapping[str, Any]) -> bool:
+    """Whether ``config`` takes its prices from an entity; one left stored under Tibber is not read."""
+    return bool(config.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY)
 
 
-def price_entity_error(hass: HomeAssistant, entity_id: str | None, kept: str | None = None) -> str | None:
-    """The form error for a price entity setup's own reader cannot read, keyed on its failure (#4463).
-
-    ``kept``, the entity already in force, is not re-read: a feed down for now
-    does not block saving the rest of the page.
-    """
+def price_entity_error(hass: HomeAssistant, view: Mapping[str, Any], current: Mapping[str, Any]) -> str | None:
+    """The form error for a price entity setup's own reader cannot read, keyed on its failure (#4463)."""
+    entity_id = view.get(CONF_PRICE_ENTITY)
     if not entity_id:
         return "price_entity_required"
-    return None if entity_id == kept else series_error(hass.states.get(entity_id), hass)
+    newly = newly_read(CONF_PRICE_ENTITY, view, current, _reads_price_entity)
+    return series_error(hass.states.get(entity_id), hass) if newly else None
 
 
 # The first-screen answers that identify the plant an entry describes
@@ -579,6 +582,45 @@ def _room_source_preset_fill(cleaned: dict[str, Any], stored: Mapping[str, Any])
     return cleaned
 
 
+def _combi_store_shown(cur: Mapping[str, Any]) -> str | None:
+    """The combi store answer shown in Options: unasked stays unset until answered, absent shows separate."""
+    val = cur.get(CONF_COMBI_STORE)
+    if val == COMBI_STORE_UNASKED:
+        return None
+    return val if val in COMBI_STORE_MODES else COMBI_STORE_SEPARATE
+
+
+def _combi_store_finish(cleaned: dict[str, Any]) -> dict[str, Any]:
+    """Write combi_charge_below to match combi_store (F4b); separate is stripped on merge."""
+    choice = cleaned.get(CONF_COMBI_STORE)
+    if choice == COMBI_STORE_UNIFORM:
+        cleaned[CONF_COMBI_CHARGE_BELOW] = COMBI_CHARGE_BELOW_UNIFORM
+    elif choice in COMBI_STORE_MODES:
+        cleaned[CONF_COMBI_CHARGE_BELOW] = 0.0
+    return cleaned
+
+
+def _combi_store_saved(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
+    """What this save would leave stored, a newly chosen type's two preset numbers included."""
+    return {**current, **(_combi_preset_fill(dict(submit), current) if CONF_DHW_COMBI_TANK_TYPE in submit else submit)}
+
+
+def _combi_store_page_text(hass: Any, step: str, text: Mapping[str, str] | None, config: Mapping[str, Any]) -> Mapping[str, str] | None:
+    """A page's placeholders with ``comfort_band.combi_store_text`` where the page can break the store."""
+    if step not in comfort_band.COMBI_STORE_PAGES:
+        return text
+    return {**(text or {}), **comfort_band.combi_store_text((hass.config.language or "en").split("-")[0], config)}
+
+
+def _merge_options(entry_options: Mapping[str, Any], user_input: Mapping[str, Any]) -> dict[str, Any]:
+    """Merge a page save onto ``entry_options``, removing combi keys when switched back to separate."""
+    options = {**entry_options, **user_input}
+    if options.get(CONF_COMBI_STORE) == COMBI_STORE_SEPARATE:
+        options.pop(CONF_COMBI_STORE, None)
+        options.pop(CONF_COMBI_CHARGE_BELOW, None)
+    return options
+
+
 def _combi_preset_fill(cleaned: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, Any]:
     """A combi type chosen in this save writes its preset's two numbers (#3225).
 
@@ -586,7 +628,7 @@ def _combi_preset_fill(cleaned: dict[str, Any], stored: Mapping[str, Any]) -> di
     and "custom" pre-fills nothing: the type is the flow's shortcut to the
     two numbers the model reads, never a branch below it.
     """
-    kind = cleaned.get(CONF_DHW_COMBI_TANK_TYPE)
+    kind = cleaned.get(CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE)
     preset = COMBI_TANK_PRESETS.get(kind) if isinstance(kind, str) else None
     if preset is not None and kind != stored.get(CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE):
         cleaned[CONF_COMBI_DHW_EFFECTIVENESS] = preset.effectiveness
@@ -671,19 +713,6 @@ RANGE_ZONE_THERMAL_MASS: Final = (0.25, 60.0)
 # lose more than the whole house, so the ceiling matches RANGE_HOUSE_HEAT_LOSS.
 RANGE_ZONE_HEAT_LOSS: Final = (0.001, 1.0)
 
-
-# Shown on the expert page while the questionnaire is armed, English the
-# fallback. hassfest rejects a free-standing sentence under a step (only
-# title/description/data/data_description/menu_options/submit/sections), and
-# the frontend substitutes a description *placeholder* verbatim: chosen here.
-PRESET_WARNING: Final = {
-    "en": "Deriving from the building type is switched on, so saving Building type and emitters recalculates the house thermal mass, heat loss, slab mass and slab transfer below (and the two-zone values) from the questionnaire, overwriting whatever is here. Changing any of those fields to a different value switches the derivation off, so your value stays; simply saving this page again does not.",
-    "sv": "Härledning från hustypen är påslagen, så när sidan Hustyp och värmesystem sparas räknas husets värmekapacitet, värmeförlust, plattans termiska massa och värmeöverföring nedan (samt tvåzonsvärdena) om från formuläret och skriver över det som står här. Ändrar du något av de fälten till ett annat värde stängs härledningen av, så att ditt värde blir kvar; att bara spara sidan igen gör det inte.",
-    "de": "Die Ableitung aus dem Gebäudetyp ist eingeschaltet. Beim Speichern der Seite „Gebäudetyp und Heizflächen“ werden deshalb die thermische Masse des Hauses, der Wärmeverlust sowie die thermische Masse und der Wärmeübergang des Estrichs unten (und die Zweizonenwerte) aus dem Fragebogen neu berechnet und überschreiben, was hier steht. Änderst du eines dieser Felder auf einen anderen Wert, wird die Ableitung ausgeschaltet und dein Wert bleibt erhalten; die Seite nur erneut zu speichern, genügt dafür nicht.",
-    "fi": "Johtaminen rakennustyypistä on päällä, joten kun sivu Rakennustyyppi ja lämmönluovuttimet tallennetaan, talon lämpömassa, lämpöhäviö, laatan lämpömassa ja laatan lämmönsiirto alla (sekä kahden vyöhykkeen arvot) lasketaan kyselyn perusteella uudelleen ja ne korvaavat tässä olevat arvot. Jos muutat jonkin näistä kentistä eri arvoon, johtaminen kytkeytyy pois päältä ja arvosi säilyy; pelkkä tämän sivun tallentaminen uudelleen ei kytke sitä pois.",
-    "nb": "Utledning fra bygningstypen er slått på, så når siden Bygningstype og varmeavgivere lagres, beregnes husets termiske masse, varmetap, platens termiske masse og platens varmeoverføring nedenfor (og verdiene for to soner) på nytt fra spørreskjemaet og overskriver det som står her. Endrer du ett av disse feltene til en annen verdi, slås utledningen av, slik at verdien din blir stående; å bare lagre denne siden på nytt gjør ikke det.",
-    "da": "Udledning fra bygningstypen er slået til, så når siden Bygningstype og varmeafgivere gemmes, genberegnes husets termiske masse, varmetab, pladens termiske masse og pladens varmeoverførsel nedenfor (og værdierne for to zoner) ud fra spørgeskemaet og overskriver det, der står her. Ændrer du et af disse felter til en anden værdi, slås udledningen fra, så din værdi bevares; blot at gemme denne side igen gør det ikke.",
-}
 
 # Everything ``presets.derive`` writes into the entry, in the order the
 # expert page shows them. The last six only exist in two-zone mode.
@@ -1153,6 +1182,13 @@ def _questionnaire_fields(
     }
 
 
+def _emitter_fields(current: dict[str, Any]) -> dict[Any, Any]:
+    """Each floor's kinds of emitter and their sizes, each optional: none picked, the one answer above stands."""
+    kinds = selector.SelectSelector(selector.SelectSelectorConfig(options=list(emitters.LAWS), translation_key="emitter", multiple=True, mode=selector.SelectSelectorMode.DROPDOWN))
+    units, shown = emitters.emitter_form(current, two_zone_from_config(current))
+    return {_suggested_optional(shown, field): _number(0, 1000, 0.1, unit) if unit else kinds for field, unit in units.items()}
+
+
 def _derive_preset(answers: dict[str, Any], current: dict[str, Any]) -> dict[str, Any]:
     """Turn questionnaire answers into thermal-parameter starting values.
 
@@ -1175,25 +1211,21 @@ def _quick_setup_schema(
 ) -> vol.Schema:
     """The quick-setup page: the house in five yes/no answers plus the questionnaire.
 
-    The five toggles are transient questions, not option keys — they are named
-    in ``quick_setup`` and mapped there, so the page never writes a key the
-    options flow would then have to un-write. The building questionnaire is the
-    same field list the ``building_describe`` and ``building_preset`` pages use,
-    so a house answered here derives the identical physics as one answered
-    there. The two wood-tank probe pickers ride the same page because a probe
-    is part of the two-tank model's gate: the wood-buffer-tank toggle alone
-    changes nothing the model reads, and the plan uses that model only on a
-    throttling mixing valve, which the Options pages set (D17-s2-03). Both callers share the field list: the initial
-    flow over its accumulating wizard data (which never holds the probes), and
-    the Configure page over the entry's effective config, where a stored probe
-    is suggested back rather than shown empty (#1258).
+    The five toggles are transient questions, named and mapped in
+    ``quick_setup``, so the page writes no key the options flow would have to
+    un-write. The questionnaire is the field list the ``building_describe`` and
+    ``building_preset`` pages use, so a house answered here derives the
+    identical physics. The two wood-tank probe pickers ride along because the
+    toggle alone changes nothing the model reads; the plan uses the two-tank
+    model only on a throttling mixing valve, set in Options (D17-s2-03). A
+    stored probe is suggested back rather than shown empty (#1258).
 
     ``suggest_stored`` is the Configure page's arm (#1273): the five questions
     suggest ``quick_setup.suggested_answers`` and carry no ``default``, which
     voluptuous would refill for a key a bare post left out: an answer nobody
     gave. An absent key stays absent, which ``quick_setup.reanswer`` reads.
     """
-    questions = dict.fromkeys(quick_setup.FIELD_QUESTIONS)
+    questions = dict.fromkeys(f for f in quick_setup.FIELD_QUESTIONS if not (suggest_stored and zone_flow.superseded(f, current)))
     if suggest_stored:
         stored_q = quick_setup.suggested_answers(current)
         question_fields = {
@@ -1224,7 +1256,7 @@ def _quick_setup_schema(
 def _user_credentials_fields() -> dict[Any, Any]:
     """Name, price source and weather; the source's own field is the next page's (#4424)."""
     return {
-        vol.Required(CONF_NAME, default="Heat Pump Optimizer"): str,
+        vol.Required(CONF_NAME, default=DEFAULT_DEVICE_NAME): str,
         **_wizard_fields(vol.Optional, {CONF_PRICE_SOURCE: DEFAULT_PRICE_SOURCE}, {}),
         vol.Required(CONF_WEATHER_ENTITY): _prefill_row(CONF_WEATHER_ENTITY).widget,
     }
@@ -1472,6 +1504,7 @@ _MENU_NODES: Final[tuple[_P | settings_index.Menu, ...]] = (
     _P("setup_overview", "Your system, as configured", _OVERVIEW),
     # #1258: the one-page house questions, a deliberate re-answer of the
     # whole questionnaire rather than a setting to revisit.
+    _P("setup_check", "Set-up check", _OVERVIEW),
     _P("quick_setup", "Quick setup", _OVERVIEW),
     _P("modbus_prefill", "Pre-fill from a heat pump device", _OVERVIEW),
     _P("assistant", "AI setup assistant", _OVERVIEW),
@@ -1496,6 +1529,7 @@ _MENU_NODES: Final[tuple[_P | settings_index.Menu, ...]] = (
     _M(_THERMAL, "Thermal model & zones (expert)", _HEATING),
     _P("thermal_model", "Thermal model (expert)", _THERMAL),
     _P("thermal_model_zones", "Two-zone model", _THERMAL),
+    _P("zone_groups", "Zone groups", _THERMAL),
     _P("entities", "Sensors and entities", _SENSORS),
     _P("entities_metering", "Power and solar sensors", _SENSORS),
     _P("entities_pump", "Heat pump telemetry", _SENSORS),
@@ -1687,6 +1721,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities_pump", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED, _flag_entity()),
     _F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_DUTY_ENTITY]))),
     _F("entities_pump", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED, _flag_entity()),
+    _F("entities_pump", CONF_HEATER_ON_POWER_METER, _STORED, _select([HEATER_ON_METER_YES, HEATER_ON_METER_NO], "heater_on_power_meter")),
     _F("entities_pump", CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, _STORED, _flag_entity()),
     # The water the pump is moving (#1067): card slots at the heat pump, so
     # the domains are the slot's, narrowed to thermometers like every other
@@ -1768,7 +1803,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
     _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room", suggest=True),
     _F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="plant_room"),
-    _F("building", CONF_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_ENABLED, selector.BooleanSelector(), group="combi"),
+    _F("building", CONF_COMBI_STORE, _Computed(lambda cur, hass: _combi_store_shown(cur)), _select([COMBI_STORE_SEPARATE, *COMBI_STORE_MODES], "combi_store"), group="combi"),
     _F("building", CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, _select([*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM], 'dhw_combi_tank_type'), group="combi"),
     _F("building", CONF_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_DHW_EFFECTIVENESS, _number(0.1, 1.0, 0.01), group="combi", suggest=True),
     _F("building", CONF_COMBI_POTABLE_VOLUME_L, DEFAULT_COMBI_POTABLE_VOLUME_L, _number(0, 500, 1, 'L'), group="combi"),
@@ -1798,6 +1833,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_HYBRID_SOURCE_OWNS_DHW, False, bool, when=hy.configured, group="hybrid"),
     *_room_source_fields(),
     _F("building", CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_SPACE_PUMP_ENTITY])), group="circulation"),
+    _F("building", CONF_UPPER_FAN_ENTITY, _STORED, _flag_entity(), when=emitters.lists_upper_fan, group="circulation"),
+    _F("building", CONF_LOWER_FAN_ENTITY, _STORED, _flag_entity(), when=emitters.lists_lower_fan, group="circulation"),
     # -- thermal_model
     _F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED, _number(*RANGE_HOUSE_THERMAL_MASS, 0.5, 'kWh/°C'), when=_single_zone, suggest=True),
     _F("thermal_model", CONF_HOUSE_HEAT_LOSS_COEFFICIENT, _SUGGESTED, _number(*RANGE_HOUSE_HEAT_LOSS, 0.01, 'kW/°C'), when=_single_zone, suggest=True),
@@ -1858,6 +1895,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("heat_curve", CONF_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, _number(*HEAT_CURVE_PERSISTENT_MIN_DWELL_RANGE_MINUTES, 15, 'min', slider=True), when=_heat_curve_persistent),
     # -- building_preset
     _F("building_preset", "", _DYNAMIC, _questionnaire_fields, group="questionnaire"),
+    _F("building_preset", "", _DYNAMIC, _emitter_fields, group="emitters"),
     _F("building_preset", CONF_BUILDING_PRESET_ENABLED, DEFAULT_BUILDING_PRESET_ENABLED, bool, group="derivation"),
     _F("building_preset", CONF_WINDOW_AREA, DEFAULT_WINDOW_AREA, _number(POSITIVE_PARAM_FLOOR, 50, 0.5, 'm²'), group="climate", suggest=True),
     _F("building_preset", CONF_SOLAR_HEAT_GAIN_COEFF, DEFAULT_SOLAR_HEAT_GAIN_COEFF, _number(0.1, 1.0, 0.05, slider=True), group="climate", suggest=True),
@@ -1976,7 +2014,8 @@ def _field_marker(row: _F, current: dict[str, Any], hass: HomeAssistant) -> Any:
         # number field accepts back.
         else default if (stored := current.get(row.key)) is None else stored
     )
-    return (vol.Required if row.required else vol.Optional)(row.key, default=value)
+    marker = vol.Required if row.required else vol.Optional
+    return marker(row.key) if value is None else marker(row.key, default=value)
 
 
 def _page_rows(step: str, current: dict[str, Any]) -> list[_F]:
@@ -1989,7 +2028,7 @@ def _page_rows(step: str, current: dict[str, Any]) -> list[_F]:
     return [
         row
         for row in _OPTION_FIELDS
-        if row.step == step and (row.when is None or row.when(current))
+        if row.step == step and (row.when is None or row.when(current)) and not zone_flow.superseded(row.key, current)
     ]
 
 
@@ -2497,10 +2536,10 @@ def _omit_unstored_computed(
         except Exception:  # noqa: BLE001 - leave a value we cannot recompute
             _LOGGER.debug("Computed default %s not recomputed; value kept", row.key, exc_info=True)
             continue
-        if _same_setting(computed, cleaned[row.key]):
+        if same_setting(computed, cleaned[row.key]):
             del cleaned[row.key]
     for key, value in list(cleaned.items()):
-        if key in current and _same_setting(current[key], value):
+        if key in current and same_setting(current[key], value):
             cleaned[key] = current[key]
     return cleaned
 
@@ -2513,13 +2552,13 @@ def _omit_unstored_computed(
 #: always stores it; the set-point limit sensors are read only in a running
 #: feedback loop, which no idle refresh reaches; the emitter answers reach the
 #: setup diagram only when given; the hybrid source's two entities and its
-#: hot-water flag are read only with that mode on. ``tests/config_flow_steps.py``
-#: derives this whole set and fails when it moves.
+#: hot-water flag are read only with that mode on, a fan's entity only on a floor
+#: listed with fans. ``tests/config_flow_steps.py`` derives this set and fails when it moves.
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
     CONF_WOOD_TYPE, CONF_WOOD_PACKING,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
-    CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
+    CONF_UPPER_EMITTER, CONF_LOWER_EMITTER, CONF_UPPER_FAN_ENTITY, CONF_LOWER_FAN_ENTITY,
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HYBRID_SOURCE_OWNS_DHW,
 })
 
@@ -2535,8 +2574,7 @@ def _absent_fallback(row: _F) -> Any:
     return row.default
 
 
-#: Every unstored key an untouched page may post, and the value that post
-#: carries while the integration already runs with exactly that value.
+#: Every unstored key an untouched page may post, with the value the integration already runs with.
 _ABSENT_FALLBACKS: Final[dict[str, Any]] = {
     key: fallback
     for key, fallback in [
@@ -2583,27 +2621,10 @@ def _omit_unstored_defaults(
         key: value
         for key, value in user_input.items()
         if not (no_dhw_entry and key not in current and key in _DHW_PRESENCE_PAIR_DEFAULTS
-                and (value == "" or _same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value)))
+                and (value == "" or same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value)))
         and (current.get(key) is not None or key not in _ABSENT_FALLBACKS
-             or not _same_setting(_ABSENT_FALLBACKS[key], value))
+             or not same_setting(_ABSENT_FALLBACKS[key], value))
     }
-
-
-def _same_setting(stored: Any, posted: Any) -> bool:
-    """True when a form rewrite did not change the setting, only its type."""
-    if (mixed := isinstance(stored, bool) != isinstance(posted, bool)) or stored == posted:
-        return not mixed
-    if isinstance(stored, str) and isinstance(posted, (int, float)):
-        try:
-            return stored == str(posted) or type(posted)(stored) == posted
-        except (TypeError, ValueError):
-            return False
-    if isinstance(posted, str) and isinstance(stored, (int, float)):
-        try:
-            return posted == str(stored) or type(stored)(posted) == stored
-        except (TypeError, ValueError):
-            return False
-    return False
 
 
 def _clear_absent(
@@ -2664,32 +2685,34 @@ async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dic
     cleaned = _clear_absent(flat, step, merged)
     errors = await check(flow, cleaned, stored) if check is not None else {}
     if errors := errors or _written_entity_collision(merged) or needs_probes(cleaned, stored) or house_meter_refusal(
-            cleaned, stored) or cop_entity_needs_power(cleaned, stored):
+            cleaned, stored) or cop_entity_needs_power(cleaned, stored) or comfort_band.combi_store_errors(step, _combi_store_saved(cleaned, stored), stored):
         return errors, cleaned
     return {}, house_meter_page(cleaned if finish is None else finish(cleaned, merged, stored), stored)
 
 
-async def _thermal_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
-                        ) -> tuple[dict[str, str], dict[str, Any]]:
-    """Sequence (b), the two thermal pages': power, part-load, COP-map and
-    silent-floor refusals and the on/off compressor's, then a hand-edited
-    derived value disarms the questionnaire."""
-    if errors := (
-            _power_errors(flat, stored) or _partload_errors(flat, stored)
-            or freq_control.modulation_errors(flat, stored)
-            or cop_law.map_errors(flat.get(CONF_COP_MAP), CONF_COP_MAP)
-            or _silent_floor_errors(flat, stored, CONF_HEAT_PUMP_MIN_POWER)
-    ):
+def _thermal_check(flat: dict[str, Any], stored: dict[str, Any]) -> tuple[dict[str, str], dict[str, Any]]:
+    """Sequence (b), pure: power, part-load, COP-map, silent-floor checks and preset disarm."""
+    if errors := (_power_errors(flat, stored) or _partload_errors(flat, stored)
+                  or freq_control.modulation_errors(flat, stored)
+                  or cop_law.map_errors(flat.get(CONF_COP_MAP), CONF_COP_MAP)
+                  or _silent_floor_errors(flat, stored, CONF_HEAT_PUMP_MIN_POWER)):
         return errors, flat
     saved = dict(flat)
     _disarm_preset_on_derived_edit(saved, stored)
+    return {}, saved
+
+async def _thermal_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]) -> tuple[dict[str, str], dict[str, Any]]:
+    errors, saved = _thermal_check(flat, stored)
+    if errors: return errors, saved
     return {}, saved
 
 
 async def _preset_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
                        ) -> tuple[dict[str, str], dict[str, Any]]:
     """Sequence (c), the questionnaire's: switched on, it derives the physics."""
-    saved = dict(flat)
+    errors, saved = emitters.answered_emitters(dict(flat), stored, two_zone_from_config(stored))
+    if errors:
+        return errors, flat
     if saved.get(CONF_BUILDING_PRESET_ENABLED):
         saved.update(_derive_preset(saved, stored))
     return {}, saved
@@ -2746,7 +2769,17 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
     #: ``_prefill`` shape, with the wizard's own data as the target, so a
     #: refusal re-renders the notes the preview showed.
     _device_prefill: tuple[tuple[str, ...], dict[str, str]] | None = None
+    #: What the device page read, its notes, and every key it has offered.
+    _device_read: tuple[Mapping[str, Any], dict[str, str]] = ({}, {})
+    _device_offered: frozenset[str] = frozenset()
+    #: The quick path is under way: its house questions follow the device page.
+    _quick_path = False
+    #: The questions the quick page has already shown a proposal for.
+    _proposed: frozenset[str] = frozenset()
     _assistant_multiline = staticmethod(_multiline_text)
+    _zone_rooms_widget = _prefill_row(CONF_ROOM_TEMPERATURE_ENTITIES).widget
+    async_step_zone_groups = zone_flow.groups_step
+    async_step_zone_group = zone_flow.zone_group_step
 
     def __init__(self) -> None:
         """Initialize the config flow."""
@@ -2783,7 +2816,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         """Name, price source and weather; the source's own field is the next page."""
         if user_input is not None:
             self._first_screen = dict(user_input)
-            if user_input.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY:
+            if _reads_price_entity(user_input):
                 return await self.async_step_price_sensor()
             return await self.async_step_price_tibber()
         fields = _user_credentials_fields()
@@ -2811,7 +2844,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
     ) -> ConfigFlowResult:
         """The sensor source's own field: a price entity setup can read (#4463)."""
         error = None if user_input is None else price_entity_error(
-            self.hass, user_input.get(CONF_PRICE_ENTITY), _price_entity_in_force(self._reconfigured))
+            self.hass, {**self._first_screen, **user_input}, self._reconfigured)
         return await self._price_page("price_sensor", CONF_PRICE_ENTITY, CONF_TIBBER_TOKEN, user_input, error)
 
     async def _price_page(
@@ -2893,32 +2926,17 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
     ) -> ConfigFlowResult:
         """Offer the device pre-fill for a pump added to this install (#1067 POST1).
 
-        Reached from the second screen's submit when the pre-fill offer is
-        switched on and a device in the registry resolves through G7b -- the
-        device the user has just added, at the moment the suggestion is worth
-        making. One page, submitted twice, exactly like the options flow's
-        pre-fill page: the first submit says which device to read and opens a
-        preview of what its entities suggest, the second keeps what the user
-        left in the form and lets the wizard continue.
+        Reached from the second screen's submit with the offer on and a device
+        that resolves (G7b), and first on the quick path. One page, submitted
+        twice, as the options flow's: the first says which device to read, the
+        second keeps what the user left in the form. An empty pick declines; a
+        device with too few roles is refused on the page.
 
-        Nothing is written until that second submit, and an empty device pick
-        is a decline rather than an error: the offer is the user's to leave,
-        and leaving it writes nothing. A device that resolves too few roles to
-        be worth the page is refused on the page rather than opened empty
-        (``prefill_offer.qualifies``), so a prompt never becomes an empty form.
-
-        What the user keeps lands in the entry's own setup data rather than in
-        options, because there is no entry yet: the wizard's own pages store
-        their answers the same way, and the coordinator reads setup data and
-        options alike. The omission rules are the options page's own
-        (#1107): a blank field, an unchanged value and an unstored default
-        are dropped by ``infer`` and ``_omit_unstored_defaults``, so accepting
-        the offer cannot rewrite a setting as itself.
+        What is kept lands in the wizard's own data, under the options page's
+        omission rules (#1107): accepting cannot rewrite a setting as itself.
         """
         if user_input is None:
-            # The page opened: which device's entities to read. Reopening
-            # after a refusal comes back here too, which is why the pick and
-            # the refusal render the same form.
+            # The page opened, or reopened after a refusal: which device to read.
             return self._device_prefill_form(
                 vol.Schema(_prefill_device_schema()),
                 modbus_prefill.notes({}),
@@ -2927,7 +2945,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         if self._device_prefill is None:
             device_id = user_input.get(_PREFILL_DEVICE)
             if not device_id:
-                return await self.async_step_finish_setup()
+                return await self._after_device_page()
             resolution, sourced = _device_source(self.hass, str(device_id))
             snapshot = (
                 modbus_prefill.snapshot(self.hass.states.get, resolution.roles)
@@ -2936,19 +2954,15 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
             )
             suggested = _suggestions(snapshot, self._data)
             if not suggested:
-                # A device no source recognises, one that filled too few
-                # roles, or one whose entities hold nothing to suggest: say so
-                # on the page rather than open an empty form.
+                # Nothing to suggest: say so rather than open an empty form.
                 return self._device_prefill_form(
                     vol.Schema(_prefill_device_schema()),
                     modbus_prefill.notes({}),
                     {"base": "prefill_device_unreadable"},
                 )
             notes = {**modbus_prefill.notes(snapshot), **sourced}
-            self._device_prefill = (tuple(suggested), notes)
-            return self._device_prefill_form(
-                vol.Schema(_prefill_fields(suggested, suggested, self._data)), notes, {}
-            )
+            self._device_read = (snapshot, notes)
+            return self._offer(suggested, notes)
         keys, notes = self._device_prefill
         saved = {
             key: value
@@ -2962,7 +2976,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
             )
         self._device_prefill = None
         # Hot water windows kept here switch the planning on, as the options
-        # page's do (#4433): quick setup may have switched it off (D17-s2-02).
+        # page's do (#4433); on the quick path the questions, asked last, decide (D17-s2-02).
         saved.update(dhw_windows_save_updates(saved, self._data, explicit=True))
         self._data.update(
             _omit_unstored_defaults(
@@ -2970,7 +2984,16 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                 self._data,
             )
         )
-        return await self.async_step_finish_setup()
+        return await self._after_device_page()
+
+    def _offer(self, suggested: dict[str, Any], notes: dict[str, str]) -> ConfigFlowResult:
+        """Show the device's suggestions; the next submit keeps or drops them."""
+        self._device_prefill = (tuple(suggested), notes)
+        self._device_offered |= suggested.keys()
+        return self._device_prefill_form(vol.Schema(_prefill_fields(suggested, suggested, self._data)), notes, {})
+
+    async def _after_device_page(self) -> ConfigFlowResult:
+        return await (self.async_step_quick_setup() if self._quick_path else self.async_step_finish_setup())
 
     async def _async_save_reconfigure(
         self, user_input: dict[str, Any]
@@ -3041,7 +3064,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         """Persist whatever the wizard has collected so far, each key in its one place."""
         data, options = placed(self._data)
         return self.async_create_entry(
-            title=self._data.get(CONF_NAME, "Heat Pump Optimizer"),
+            title=self._data.get(CONF_NAME, DEFAULT_DEVICE_NAME),
             data=data,
             options=options,
         )
@@ -3049,30 +3072,38 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
     async def async_step_quick_setup(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """The recommended path: five house questions, then the entity pre-fill.
+        """The recommended path: the entity pre-fill, then five house questions.
 
-        A fresh install's answers are few: whether the house has two zones, a
-        buffer store, a DHW tank, a wood furnace and a second wood tank, plus
-        the building questionnaire the full wizard already asks.
-        ``quick_setup.derive`` turns those answers into config keys, then the
-        existing device pre-fill step autodetects the heat pump's entities.
-        Everything the quick path leaves unanswered keeps a shipped default,
-        and the full wizard stays reachable from the same menu.
-
-        The device pre-fill is entered directly rather than gated by the
-        global ``CONF_PREFILL_OFFER`` switch: a user who chose the quick path
-        asked for autodetection, so it runs here regardless of that advanced
-        switch, which keeps governing only the auto-offer on the ordinary path.
+        The device page runs first, whatever the ``CONF_PREFILL_OFFER`` switch
+        says, so a sensor of a tank or a second floor proposes its answer
+        (``quick_setup.proposed_answers``). A probe picked on this page can
+        speak for an answer given as "no": the page returns once with that
+        answer switched on; one already proposed is the user's to switch off.
         """
-        if user_input is not None:
-            self._assistant_setup_suggestions = None
-            self._data.update(quick_setup.derive(user_input, self._data))
+        if user_input is None and not self._quick_path:
+            self._quick_path = True
             return await self.async_step_device_prefill()
-
+        given = user_input or {}
+        proposed = quick_setup.proposed_answers({**self._data, **given})
+        fresh = {field for field in proposed.keys() - self._proposed if not given.get(field)}
+        if user_input is not None and not fresh:
+            return await self._keep_answers(user_input)
+        self._proposed |= proposed.keys()
         return self.async_show_form(
             step_id="quick_setup",
-            data_schema=_quick_setup_schema(self._data, suggested=self._assistant_setup_suggestions),
+            data_schema=_quick_setup_schema(
+                {**self._data, **given},
+                suggested={**(self._assistant_setup_suggestions or {}), **given, **dict.fromkeys(fresh, True)}),
+            description_placeholders={"proposed": await setup_page.proposals(self.hass, proposed)},
         )
+
+    async def _keep_answers(self, answers: dict[str, Any]) -> ConfigFlowResult:
+        """Store the house answers, then offer what only they made fit, as the valve's write target needs two zones."""
+        self._quick_path, self._assistant_setup_suggestions = False, None
+        self._data.update(quick_setup.derive(answers, self._data))
+        snapshot, notes = self._device_read
+        late = {key: value for key, value in _suggestions(snapshot, self._data).items() if key not in self._device_offered}
+        return self._offer(late, notes) if late else await self.async_step_finish_setup()
 
     async def async_step_temperature(
         self, user_input: dict[str, Any] | None = None
@@ -3221,19 +3252,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         ``quick_setup.derive`` documents. An untouched page answers "no".
         """
         if user_input is not None:
-            answers = {
-                key: value
-                for key, value in user_input.items()
-                if key != quick_setup.FIELD_TWO_ZONE
-            }
-            if quick_setup.FIELD_TWO_ZONE in user_input:
-                answers[CONF_TWO_ZONE_MODE] = (
-                    TWO_ZONE_MODE_ON
-                    if user_input[quick_setup.FIELD_TWO_ZONE]
-                    else TWO_ZONE_MODE_OFF
-                )
-            self._data.update(answers)
-            return await self.async_step_dhw()
+            return await zone_flow.zones_submitted(self, user_input)
 
         mode = self._data.get(CONF_TWO_ZONE_MODE, TWO_ZONE_MODE_AUTO)
         return self.async_show_form(
@@ -3246,6 +3265,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                             "suggested_value": mode == TWO_ZONE_MODE_ON
                         },
                     ): selector.BooleanSelector(),
+                    vol.Optional(zone_flow.FIELD_EDITOR, description={"suggested_value": False}): selector.BooleanSelector(),
                     **_wizard_fields(
                         vol.Optional,
                         {
@@ -3463,7 +3483,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
 
     def _save(self, user_input: dict[str, Any]) -> ConfigFlowResult:
         """Persist one page without discarding settings from the other pages."""
-        options = {**self._entry.options, **user_input}
+        options = _merge_options(self._entry.options, user_input)
         # The identity half of ``_save_or_menu``'s write (D10-s1-01); the
         # options themselves are written by the flow manager, as always.
         if identity := identity_update(self.hass, self._entry, options=options):
@@ -3503,7 +3523,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         choice = user_input.pop(CONF_AFTER_SAVE, AFTER_SAVE_MENU)
         if choice == AFTER_SAVE_CLOSE:
             return self._save(user_input)
-        options = {**self._entry.options, **user_input}
+        options = _merge_options(self._entry.options, user_input)
         # An identity slot edited here is the plant's identity too
         # (D10-s1-01), exactly as the reconfigure step re-derives it.
         self.hass.config_entries.async_update_entry(
@@ -3527,7 +3547,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         than with the stored values the user was changing.
         """
         errors: dict[str, str] = {}
-        current = self._current
+        current, saved = self._current, dict[str, Any]()
         if user_input is not None:
             flat = _store_emptied(_flatten_section_input(user_input), step_id, current, self._rendered.get(step_id, current))
             errors, saved = await _SAVES[step_id](self, step_id, flat, current)
@@ -3535,6 +3555,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
                 return await self._save_or_menu(saved, step_id)
             current = {**current, **saved}
         self._rendered = {**self._rendered, step_id: current}
+        placeholders = _combi_store_page_text(self.hass, step_id, placeholders, _combi_store_saved(saved, self._current))
         if step_id in settings_index.LEARNED_PAGES:
             placeholders = {**(placeholders or {}), "learned_note": settings_index.learned_note(self.hass, self._entry, step_id, two_zone=two_zone_from_config(current))}
         return self.async_show_form(
@@ -3582,20 +3603,14 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     # #4244: the cross-page view of these pages is ``settings_index``'s.
     async_step_find_setting = settings_index.find_step(_OPTION_PAGES, _page_schema)
     async_step_all_settings = settings_index.text_step(_MENU_NODES, _page_schema)
+    async_step_zone_groups = zone_flow.groups_step
+    async_step_zone_group = zone_flow.zone_group_step
 
     async def async_step_setup_overview(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Item 32: a read-only picture of the configured system.
-
-        Rendered from the same ``describe_setup`` the card's setup page uses,
-        so the two can never disagree about what the system looks like. Empty
-        sensor slots are shown as empty on purpose — the point is to reveal
-        what is missing, and a diagram that silently omits an unconfigured
-        sensor looks complete. Click-to-assign is deliberately deferred: a
-        config flow renders a voluptuous schema, and a genuinely interactive
-        drawing means a custom panel. This page is the staging the item
-        recommends.
+        """Item 32: a read-only picture of the configured system, from the
+        ``describe_setup`` the card's setup page draws, empty slots included.
         """
         if user_input is not None:
             return await self._parent_menu("setup_overview")
@@ -3638,8 +3653,9 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             # before the answers reach the mapping and handed back to the save.
             answers = {key: value for key, value in user_input.items() if key != CONF_AFTER_SAVE}
             routing = {key: value for key, value in user_input.items() if key == CONF_AFTER_SAVE}
-            if (written := quick_setup.reanswer(answers, self._current, _QUESTIONNAIRE_DEFAULTS, _same_setting)) is not None:
+            if (written := quick_setup.reanswer(answers, self._current, _QUESTIONNAIRE_DEFAULTS, same_setting)) is not None:
                 derived, answered = written
+                _, derived = emitters.answered_emitters(derived, self._current, two_zone_from_config({**self._current, **derived}))
                 return await self._save_or_menu({**derived, **routing}, answered=answered)
             if routing.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE:
                 return self._save({})
@@ -3661,9 +3677,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         ``None`` (``_clear_absent``).
         """
         view = {**current, **submit}
-        if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) != PRICE_SOURCE_ENTITY:
-            return {}
-        error = price_entity_error(self.hass, view.get(CONF_PRICE_ENTITY), _price_entity_in_force(current))
+        error = price_entity_error(self.hass, view, current) if _reads_price_entity(view) else None
         return {CONF_PRICE_ENTITY: error} if error else {}
 
     # Solar, power and compressor frequency sensors.
@@ -3745,9 +3759,6 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             # the priced flow; the model refuses the curve lift there too, so
             # saving it would be a switch that does nothing.
             errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"
-        if merged.get(CONF_DHW_COMBI_TANK_ENABLED) and not params.combi_tank_active:
-            # #3225: judged by the model's own predicate, never a copy of it.
-            errors[CONF_DHW_COMBI_TANK_ENABLED] = "combi_needs_store"
         if refused := hy.refusal(merged):
             errors[CONF_HYBRID_SOURCE_ENABLED] = refused  # D7 (#4001)
         errors.update(rs.refusal(merged))
@@ -3756,7 +3767,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     @staticmethod
     def _building_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
         """The wood flag, then the combi and room-source preset pre-fills."""
-        filled = _combi_preset_fill(HeatPumpOptimizerOptionsFlow._building_wood_flag(cleaned, merged), stored)
+        filled = _combi_store_finish(_combi_preset_fill(HeatPumpOptimizerOptionsFlow._building_wood_flag(cleaned, merged), stored))
         return _room_source_preset_fill(filled, stored)
 
     @staticmethod
@@ -3970,9 +3981,9 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             for key, value in _flatten_section_input(user_input).items()
             if value not in (None, "")
         }
-        errors = _prefill_errors(saved, current)
+        errors = _prefill_errors(saved, current) or comfort_band.combi_store_errors("modbus_prefill", {**current, **saved}, current)
         if errors:
-            return self._prefill_form(_prefill_schema(keys, saved, current), notes, errors)
+            return self._prefill_form(_prefill_schema(keys, saved, current), {**notes, **comfort_band.combi_store_text("en", {**current, **saved})}, errors)
         if self._prefill_offer is not None:
             # Carried from the first submit, and written with the rest of what
             # the page keeps: an off switch left off is an unchanged default
@@ -3985,6 +3996,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         saved.update(dhw_windows_save_updates(saved, current, explicit=True))
         return await self._save_or_menu(saved)
 
+
+setup_page.bind_steps(HeatPumpOptimizerOptionsFlow, _MENU_NODES, _OPTION_FIELDS, _thermal_check)
 
 def _hot_water_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
     """Warn on legionella ceiling and enable DHW when windows change (#4433)."""
@@ -4015,6 +4028,7 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "building": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._plumbing_errors, finish=HeatPumpOptimizerOptionsFlow._building_finish),
     "thermal_model": _thermal_save,
     "thermal_model_zones": _thermal_save,
+    "zone_groups": zone_flow.save_suggested,
     "tuning": _registry_save,
     "heat_curve": partial(_registry_save, check=lambda flow, submit, stored: _heat_curve_errors(flow.hass, submit, stored)),
     "building_preset": _preset_save,
@@ -4035,6 +4049,6 @@ def assistant_runtime() -> assistant_flow.FlowContext:
         option_pages=_OPTION_PAGES, option_fields=_OPTION_FIELDS, page_rows=_page_rows,
         page_schema=_page_schema, prefill_fields=_prefill_fields, options_schema=_options_schema,
         saves=_SAVES, optional_entity_keys=_FLOW_OPTIONAL_ENTITY_KEYS, in_force=_in_force,
-        flatten_input=_flatten_section_input, same_setting=_same_setting,
-        dynamic_marker=_DYNAMIC, multiline_text=_multiline_text,
+        flatten_input=_flatten_section_input, same_setting=same_setting,
+        dynamic_marker=_DYNAMIC, multiline_text=_multiline_text, refusal_figures=lambda submit, stored: comfort_band.combi_store_text("en", _combi_store_saved(submit, stored)),
     )

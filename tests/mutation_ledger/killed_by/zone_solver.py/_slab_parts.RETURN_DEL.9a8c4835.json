@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:_slab_parts RETURN_DEL 9a8c4835",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return tuple(1.0 - a / kw if kw else 1.0 for kw, a in zip(*zone_heat(house, [c.share for c in house.circuits])))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._propagated_slab BOOLOP 33ae09d5",
-  "killed_by": "tests/features_cycle.py",
-  "old": "        if since is not None and (state := await self._replay_interval(since, \"Slab estimate\", self.measured_heat_kw())) is not None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if since is not None or (state := await self._replay_interval(since, \"Slab estimate\", self.measured_heat_kw())) is not None:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
-}

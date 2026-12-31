@@ -101,6 +101,7 @@ STEADY_REFRESH_HOURS = 6.0
 #: The hours of prices one solve is scaled from: a slow machine's figure stands no longer than those after its last sample.
 PRICE_PERIOD_HOURS = 24.0
 
+#: The tiles, in rotation order.
 TILE_NAMES = ("target_minus_1", "target_plus_1", "power_cap_75")
 
 
@@ -312,7 +313,7 @@ def specs(config: Any, max_kw: float) -> list[tuple[str, dict[str, float]]]:
 
     def degree(step: float) -> dict[str, float]:
         shift = {"zone_shift_c": step} if getattr(config, "zones", ()) else {}
-        return {key: round(float(v) + step, 1) for key, v in targets.items()} | shift
+        return {key: round(float(v) + step, 1) for key, v in targets.items() if v is not None} | shift
 
     return list(zip(TILE_NAMES, (
         degree(-1.0), degree(1.0), {"power_cap_kw": round(0.75 * max_kw, 2)})))

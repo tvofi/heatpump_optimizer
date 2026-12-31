@@ -26,10 +26,8 @@ from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
-    CONF_ECL110_COMMAND_TOPIC,
-    CONF_ECL110_DISPLACE_SET_TOPIC,
     CONF_ECL110_STATE_TOPIC,
-    CONF_HEAT_CURVE_DISPLACE_ENTITY,
+    DEFAULT_DEVICE_NAME,
     ENTITY_FAMILY_OVERRIDES,
 )
 from . import heat_curve
@@ -38,10 +36,6 @@ from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:  # coordinator imports this module
     from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
-
-
-#: The entry title the setup form offers, and the English device name.
-DEFAULT_DEVICE_NAME = "Heat Pump Optimizer"
 
 
 def device_naming(title: str | None) -> dict[str, Any]:
@@ -513,31 +507,6 @@ def has_hot_water(coordinator: Any) -> bool:
     return bool((getattr(coordinator, "data", None) or {}).get("dhw_enabled"))
 
 
-#: Which split the hot-water figures show on a combi store: the store is one
-#: node, so the pump's hot-water mode also buys the heat the space side draws
-#: from it (R10-COMBI-TANK's flux exchange), and nothing on the meter
-#: separates the two, so hot water is counted by the plan's use
-#: (``heat_energy.combi_dhw_fraction``). A static documentation string, like
-#: ``split_method``.
-COMBI_DHW_SPLIT = (
-    "counted by use: the heat pump's hot-water energy times the tap's share of "
-    "the heat the plan draws from the store over its day; space heat drawn from "
-    "the store counts as space heating"
-)
-
-
-def dhw_split_attributes(params: Any) -> dict[str, str]:
-    """``dhw_split`` where the install's hot water is a combi store, else nothing.
-
-    ``params`` is the coordinator's ``thermal_params``: the predicate the model
-    runs on. None (a test double without it) states nothing rather than a
-    guess, and every other install's attributes stay as they were.
-    """
-    if params is not None and params.combi_tank_active:
-        return {"dhw_split": COMBI_DHW_SPLIT}
-    return {}
-
-
 def input_configured(coordinator: Any, slot: str) -> bool:
     """Whether the user configured this input slot. Read from the config,
     because the registry asks before the first refresh builds a payload."""
@@ -545,20 +514,20 @@ def input_configured(coordinator: Any, slot: str) -> bool:
     return bool(config.get(slot))
 
 
-#: The heat-curve outputs: any one stored means the displace is commanded.
-ECL110_COMMAND_SLOTS = (CONF_ECL110_DISPLACE_SET_TOPIC, CONF_ECL110_COMMAND_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY)
 #: Any stored heat-curve topic or entity (R10-GENERIC-HEAT-CURVE); the state topic only reads.
-ECL110_TOPIC_SLOTS = (*ECL110_COMMAND_SLOTS, CONF_ECL110_STATE_TOPIC)
+ECL110_TOPIC_SLOTS = (*heat_curve.COMMAND_SLOTS, CONF_ECL110_STATE_TOPIC)
 
 
-def published_displace(data: Mapping[str, Any], config: Mapping[str, Any]) -> float | None:
-    """The heat-curve displacement every entity shows: the payload's own.
+def published_displace(
+    data: Mapping[str, Any], config: Mapping[str, Any], key: str = "ecl110_displace"
+) -> float | None:
+    """The heat-curve displacement every entity shows: the payload's own at ``key``.
 
     The payload falls back to the last displacement known where the action
     names none. Without a command output no displacement leaves the
     integration, so none is in force and none is shown (#4589).
     """
-    value: float | None = data.get("ecl110_displace") if heat_curve.commanded(config) else None
+    value: float | None = data.get(key) if heat_curve.commanded(config) else None
     return value
 
 

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_meter.py:house_meter_page BOOLOP 1a2c31f8",
+  "killed_by": "tests/setup_check.py",
+  "old": "    if any(two and saved.get(p) == saved.get(k) for two, p, k in zip(apart, FLOW_HEAT_KEYS[1:], probes)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if any(two or saved.get(p) == saved.get(k) for two, p, k in zip(apart, FLOW_HEAT_KEYS[1:], probes)):`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:_buffer_load_key GUARD_OFF 1b809862",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if _anchor_moved(stored, BUFFER_VOLUME_ANCHOR_KEY, _buffer_volume_anchor(params)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

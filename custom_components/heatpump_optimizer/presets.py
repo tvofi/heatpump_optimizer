@@ -27,7 +27,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any, Final
 
 from .const import (
     CONF_BUILDING_ERA,
@@ -41,8 +41,14 @@ from .const import (
     EMITTER_RADIATORS as EMITTER_RADIATORS,
     finite_float,
 )
-from .entry_config import EntryConfig
-from .thermal_model import ThermalParameters
+from .emitters import (
+    SLAB_MASS_PER_M2 as _EMITTER_SLAB_MASS_PER_M2, SLAB_TRANSFER_PER_M2 as _EMITTER_SLAB_TRANSFER_PER_M2,
+    setup_heat_share, upper_heat_share,
+)
+from .entry_config import EntryConfig, two_zone_from_config
+
+if TYPE_CHECKING:
+    from .thermal_model import ThermalParameters
 
 # --- Structure -------------------------------------------------------------
 #
@@ -121,21 +127,18 @@ _ERA_LOSS_W_PER_M2K = {
 # so floor heating raises effective thermal mass well beyond the same house
 # with radiators. Kept separate from the structural mass above because the two
 # are physically distinct: one is what the building is, the other is what the
-# heating system couples into.
+# heating system couples into (``emitters.SLAB_MASS_PER_M2`` and
+# ``SLAB_TRANSFER_PER_M2``, the figures the model's upper slab takes too).
 EMITTERS: tuple[str, ...] = (EMITTER_FLOOR, EMITTER_RADIATORS)
-_EMITTER_SLAB_MASS_PER_M2 = 0.045  # kWh/°C per m² of floor-heated area
 # Response time in hours, which bounds how far ahead load can usefully shift.
 _EMITTER_RESPONSE_HOURS = {EMITTER_FLOOR: 4.0, EMITTER_RADIATORS: 0.3}
-# Slab-to-room transfer, kW/°C per m² of floor-heated area.
-_EMITTER_SLAB_TRANSFER_PER_M2 = 0.010
 
-# A radiator circuit modelled in the same slot: the thermal model pushes every
-# watt of space heat through the "slab" store, so for a radiator house that
-# store has to *be* the radiators — a few litres of water and some steel, with
-# the good coupling radiators are sized for (0.002 kW/°C·m² is ~50 W/m² at a
-# 25 K flow-to-room difference). Giving it the building's slow mass instead,
-# behind the 0.05 kW/°C floor transfer, modelled a house where delivering 3 kW
-# needs the emitter 60 °C above the room — effectively unheatable.
+# What the slab's two fields hold where radiators stand in its place: a few litres
+# of water and some steel, with the good coupling radiators are sized for
+# (0.002 kW/°C·m² is ~50 W/m² at a 25 K flow-to-room difference). The model heats
+# the air directly there and reads neither, but a house whose answer is removed
+# falls back to the slab, and the building's slow mass behind the 0.05 kW/°C floor
+# transfer would be effectively unheatable.
 _EMITTER_RADIATOR_LOOP_MASS_PER_M2 = 0.002  # kWh/°C per m² served
 _EMITTER_RADIATOR_TRANSFER_PER_M2 = 0.002  # kW/°C per m² served
 
@@ -222,8 +225,7 @@ def derive(preset: BuildingPreset) -> dict[str, Any]:
         )
     slow_mass = slow_per_m2 * area * adjust["mass"]
 
-    # The model pushes every watt of space heat through the "slab" store, so
-    # these two keys describe the *emitter loop* — the slab circuit of the
+    # These two keys describe the *emitter loop* — the slab circuit of the
     # zone it serves, or the radiator circuit where there is no floor heating.
     # In two-zone mode that store feeds the lower zone; in single-zone, the
     # room. The structural slow mass goes to exactly one store, below.
@@ -266,6 +268,7 @@ def derive(preset: BuildingPreset) -> dict[str, Any]:
         upper_mass = fast_mass * upper_ratio
         lower_mass = fast_mass * lower_ratio
         if preset.upper_emitter == EMITTER_FLOOR:
+            # Stored in the air's figure; :func:`setup_floors` moves it to the floor's own slab.
             upper_mass += _EMITTER_SLAB_MASS_PER_M2 * area * upper_ratio
         if preset.lower_emitter == EMITTER_FLOOR:
             # The slow mass is already in ``slab_thermal_mass`` above — the
@@ -284,10 +287,8 @@ def derive(preset: BuildingPreset) -> dict[str, Any]:
                 "upper_floor_heat_loss": round(loss * upper_ratio, 4),
                 "lower_floor_heat_loss": round(loss * lower_ratio, 4),
                 "upper_floor_area_ratio": round(upper_ratio, 2),
-                # Power split follows the emitters: a radiator zone takes its
-                # heat directly, a floor zone takes it through the slab.
                 "radiator_power_fraction": round(
-                    _radiator_fraction(preset), 2
+                    setup_heat_share(upper_ratio, preset.upper_emitter, preset.lower_emitter), 2
                 ),
             }
         )
@@ -318,8 +319,26 @@ def preset_from_config(
         upper_emitter=answers.get(CONF_UPPER_EMITTER, EMITTER_RADIATORS),
         lower_emitter=answers.get(CONF_LOWER_EMITTER, EMITTER_FLOOR),
         upper_area_ratio=EntryConfig.from_mapping(current).upper_floor_area_ratio,
-        two_zone=ThermalParameters.from_config(dict(current)).two_zone_enabled,
+        two_zone=two_zone_from_config(current),
     ).validate()
+
+
+def setup_floors(params: ThermalParameters, config: Mapping[str, Any]) -> dict[str, Any]:
+    """The ``params`` fields the setup wrote before the model knew each floor's emitters, as it now reads them.
+
+    The share is the upper floor's part of the heat (:func:`emitters.upper_heat_share`). An upper slab's
+    mass, which :func:`derive` puts in that floor's air, leaves it only where the stored figure is
+    :func:`derive`'s own: a mass the user typed is kept."""
+    answers = (params.upper_floor_emitter, params.lower_floor_emitter)
+    if not params.two_zone_enabled or params.nzone_active or None in answers:
+        return {}
+    preset, air = preset_from_config(config, config), params.upper_floor_thermal_mass
+    if preset.upper_emitter == EMITTER_FLOOR and air == derive(preset)["upper_floor_thermal_mass"]:
+        air -= _EMITTER_SLAB_MASS_PER_M2 * preset.heated_area_m2 * preset.upper_area_ratio
+    return {
+        "heated_area_m2": preset.heated_area_m2, "upper_floor_thermal_mass": air,
+        "radiator_power_fraction": upper_heat_share(params.radiator_power_fraction, preset.upper_area_ratio, answers),
+    }
 
 
 #: The house grade's slope in log loss ratio: a pre-1960 house
@@ -353,7 +372,9 @@ def house_grade(
     there is nothing to disclose. A read that told them apart would fail
     that proof; the grade says so here rather than in a driver.
     """
-    typical = ThermalParameters.from_config(derive(preset_from_config(config, config)))
+    # With the answers beside the figures, so both houses keep the same mass in the same stores.
+    answers = {key: config.get(key) for key in (CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER)}
+    typical = params.from_config({**answers, **derive(preset_from_config(config, config))})
     logs = {
         "loss_vs_typical": math.log(params.house_heat_loss_base / typical.house_heat_loss_base),
         "learned_heat_loss": math.log(scale),
@@ -367,19 +388,6 @@ def house_grade(
         {"code": code, "points": (grade - 50.0) * value / total if total else 0.0}
         for code, value in logs.items()
     ]
-
-
-def _radiator_fraction(preset: BuildingPreset) -> float:
-    """Share of pump output that goes to radiators rather than the slab."""
-    if not preset.two_zone:
-        return 0.0 if preset.lower_emitter == EMITTER_FLOOR else 1.0
-    upper_ratio = preset.upper_area_ratio
-    fraction = 0.0
-    if preset.upper_emitter == EMITTER_RADIATORS:
-        fraction += upper_ratio
-    if preset.lower_emitter == EMITTER_RADIATORS:
-        fraction += 1.0 - upper_ratio
-    return max(0.0, min(1.0, fraction))
 
 
 def response_hours(preset: BuildingPreset) -> float:
@@ -397,3 +405,17 @@ def response_hours(preset: BuildingPreset) -> float:
     lower = _EMITTER_RESPONSE_HOURS[preset.lower_emitter]
     ratio = preset.upper_area_ratio
     return upper * ratio + lower * (1.0 - ratio)
+
+
+# Shown on the expert page while the questionnaire is armed, English the
+# fallback. hassfest rejects a free-standing sentence under a step (only
+# title/description/data/data_description/menu_options/submit/sections), and
+# the frontend substitutes a description *placeholder* verbatim: chosen here.
+PRESET_WARNING: Final = {
+    "en": "Deriving from the building type is switched on, so saving Building type and emitters recalculates the house thermal mass, heat loss, slab mass and slab transfer below (and the two-zone values) from the questionnaire, overwriting whatever is here. Changing any of those fields to a different value switches the derivation off, so your value stays; simply saving this page again does not.",
+    "sv": "Härledning från hustypen är påslagen, så när sidan Hustyp och värmesystem sparas räknas husets värmekapacitet, värmeförlust, plattans termiska massa och värmeöverföring nedan (samt tvåzonsvärdena) om från formuläret och skriver över det som står här. Ändrar du något av de fälten till ett annat värde stängs härledningen av, så att ditt värde blir kvar; att bara spara sidan igen gör det inte.",
+    "de": "Die Ableitung aus dem Gebäudetyp ist eingeschaltet. Beim Speichern der Seite „Gebäudetyp und Heizflächen“ werden deshalb die thermische Masse des Hauses, der Wärmeverlust sowie die thermische Masse und der Wärmeübergang des Estrichs unten (und die Zweizonenwerte) aus dem Fragebogen neu berechnet und überschreiben, was hier steht. Änderst du eines dieser Felder auf einen anderen Wert, wird die Ableitung ausgeschaltet und dein Wert bleibt erhalten; die Seite nur erneut zu speichern, genügt dafür nicht.",
+    "fi": "Johtaminen rakennustyypistä on päällä, joten kun sivu Rakennustyyppi ja lämmönluovuttimet tallennetaan, talon lämpömassa, lämpöhäviö, laatan lämpömassa ja laatan lämmönsiirto alla (sekä kahden vyöhykkeen arvot) lasketaan kyselyn perusteella uudelleen ja ne korvaavat tässä olevat arvot. Jos muutat jonkin näistä kentistä eri arvoon, johtaminen kytkeytyy pois päältä ja arvosi säilyy; pelkkä tämän sivun tallentaminen uudelleen ei kytke sitä pois.",
+    "nb": "Utledning fra bygningstypen er slått på, så når siden Bygningstype og varmeavgivere lagres, beregnes husets termiske masse, varmetap, platens termiske masse og platens varmeoverføring nedenfor (og verdiene for to soner) på nytt fra spørreskjemaet og overskriver det som står her. Endrer du ett av disse feltene til en annen verdi, slås utledningen av, slik at verdien din blir stående; å bare lagre denne siden på nytt gjør ikke det.",
+    "da": "Udledning fra bygningstypen er slået til, så når siden Bygningstype og varmeafgivere gemmes, genberegnes husets termiske masse, varmetab, pladens termiske masse og pladens varmeoverførsel nedenfor (og værdierne for to zoner) ud fra spørgeskemaet og overskriver det, der står her. Ændrer du et af disse felter til en anden værdi, slås udledningen fra, så din værdi bevares; blot at gemme denne side igen gør det ikke.",
+}

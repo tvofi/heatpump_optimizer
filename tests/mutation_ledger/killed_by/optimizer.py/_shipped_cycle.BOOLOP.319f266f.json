@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_shipped_cycle BOOLOP 319f266f",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        moved = store.limited and store.rating_max_temp > store.charge_max_temp",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`moved = store.limited or store.rating_max_temp > store.charge_max_temp`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

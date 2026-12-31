@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issues.py:sync_combi_store_issue BOOLOP 86d1e2dd",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        bool(one_store and combi_store == COMBI_STORE_UNASKED),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`bool(one_store or combi_store == COMBI_STORE_UNASKED),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

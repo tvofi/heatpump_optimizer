@@ -20,7 +20,7 @@ firing, the accumulated ``_data`` losing a page's answers on the way to
 This driver walks both paths through the flow, questionnaire and expert,
 
     user -> user_sensors -> finish_setup (menu)
-      -> quick_setup -> device_prefill -> finish_setup (menu)
+      -> device_prefill -> quick_setup -> finish_setup (menu)
       -> finish_now -> setup_overview -> create_entry
       -> temperature -> building (menu)
         -> building_describe -> building_extras -> dhw -> weather_sensitivity
@@ -2153,7 +2153,8 @@ async def page_save_table():
     writes what that row returns, nothing else (R11-AI-SETUP-ASSISTANT p1)."""
     R.section("options: every page's save is one row of the save table")
     saves = config_flow._SAVES
-    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"}
+    # zone_groups has no registry rows; its save row is the assistant's.
+    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"} | {"zone_groups"}
     R.check("the save table holds one row per registry page but the pre-fill page's own sequence",
             set(saves) == pages, f"extra={sorted(set(saves) - pages)} missing={sorted(pages - set(saves))}")
     calls = []
@@ -2517,6 +2518,147 @@ async def options_walk():
     LEDGER.rows["_options_close"] = int(round_trip_done)
 
 
+async def combi_store_rule() -> None:
+    """One rule on a combi store (``comfort_band.combi_store_fault``), seen from every page that can break it.
+
+    An answer that cannot work is refused; a store maximum the hot water needs more than is refused only
+    where the save makes it worse, so an upgraded house keeps its page (review of R12-BATCH-R-COMBI, findings 2 and 3).
+    """
+    house = {
+        const.CONF_DHW_ENABLED: True, const.CONF_DHW_SETPOINT: 50.0, const.CONF_DHW_MIN_TEMP: 45.0,
+        const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_MANUAL,
+        const.CONF_BUFFER_TANK_VOLUME: 265.0, const.CONF_DHW_TANK_VOLUME: 265.0,
+    }
+
+    async def save(page: str, stored: dict, change: dict) -> tuple[dict, dict, dict]:
+        """(result, errors, options) of one page saved as it is shown but for ``change``."""
+        flow, entry, _ = fresh_options(stored)
+        form = await getattr(flow, f"async_step_{page}")(None)
+        shown = {}
+        for marker, field in form["data_schema"].schema.items():
+            inner = getattr(getattr(field, "schema", None), "schema", None)
+            for key in inner if inner is not None else (marker,):
+                default = getattr(key, "default", vol.UNDEFINED)
+                suggested = (getattr(key, "description", None) or {}).get("suggested_value")
+                if default is not vol.UNDEFINED:
+                    shown[str(key)] = default()
+                elif suggested is not None:
+                    shown[str(key)] = suggested
+        result = await submit(flow, page, {**shown, **change, **SAVE_CLOSE})
+        said = result, result.get("errors") or {}, result.get("data") or dict(entry.options)
+        if said[1]:
+            await recover(flow, page, {**shown, **SAVE_CLOSE})
+        return said
+
+    layered = {const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED}
+    unasked = {const.CONF_COMBI_STORE: const.COMBI_STORE_UNASKED}
+    no_valve = {const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_NONE}
+    small = {const.CONF_BUFFER_TANK_VOLUME: 35.0, const.CONF_DHW_TANK_VOLUME: 50.0}
+    for name, stored, change in (
+        ("no throttling valve", {**house, **no_valve}, layered),
+        ("under 100 L in both parts", {**house, **small}, layered),
+        ("hot water off", {**house, const.CONF_DHW_ENABLED: False}, layered),
+        ("the valve removed from a layered store", {**house, **layered}, no_valve),
+        ("the valve removed from an unanswered store", {**house, **unasked}, no_valve),
+        ("another answer that cannot work either", {**house, **no_valve, **layered},
+         {const.CONF_COMBI_STORE: const.COMBI_STORE_UNIFORM}),
+    ):
+        _res, errors, _opts = await save("building", stored, change)
+        check("opt_building", "error", f"a combi store that cannot work is refused, with the reason: {name}",
+              errors.get(const.CONF_COMBI_STORE) == "combi_needs_store", str(errors))
+    _res, errors, options = await save("building", {**house, **layered}, {
+        **no_valve, const.CONF_COMBI_STORE: const.COMBI_STORE_SEPARATE})
+    check("opt_building", "happy", "the valve can go when the store is made two separate tanks in the same save",
+          not errors and const.CONF_COMBI_STORE not in options, str(errors))
+    room = {const.CONF_TANK_ROOM_TEMP: 19.0}
+    _res, errors, options = await save("building", {**house, **no_valve, **layered}, room)
+    check("opt_building", "happy", "a store that already stands so does not lock the page",
+          not errors and options.get(const.CONF_TANK_ROOM_TEMP) == 19.0, str(errors))
+
+    # Effectiveness 0.6, inlet 10, minimum 45: the tap takes 68.3 in the tank.
+    weak = {**house, **unasked, const.CONF_COMBI_DHW_EFFECTIVENESS: 0.6}
+    at55 = {const.CONF_BUFFER_MAX_TEMP: 55.0}
+    _res, errors, options = await save("building", {**weak, **at55}, room)
+    check("opt_building", "happy", "an upgraded store too cool for the tap still saves the rest of the page",
+          not errors and options.get(const.CONF_TANK_ROOM_TEMP) == 19.0, str(errors))
+    _res, errors, _opts = await save("building", {**weak, **at55}, {const.CONF_BUFFER_MAX_TEMP: 60.0})
+    check("opt_building", "happy", "raising its maximum part of the way is saved", not errors, str(errors))
+    for name, stored, change, needed, top in (
+        ("lowered under what the tap takes", weak, at55, "69", "55"),
+        ("lowered further", {**weak, **at55}, {const.CONF_BUFFER_MAX_TEMP: 50.0}, "69", "50"),
+        ("too low for the type chosen in this save", {**house, **layered, **at55},
+         {const.CONF_DHW_COMBI_TANK_TYPE: "external_station"}, "57", "55"),
+        ("too low when the store is chosen", {**house, const.CONF_DHW_SETPOINT: 60.0, **at55}, layered, "60", "55"),
+    ):
+        res, errors, _opts = await save("building", stored, change)
+        said = res.get("description_placeholders") or {}
+        check("opt_building", "error", f"a store maximum is refused and the needed temperature named: {name}",
+              errors.get(const.CONF_BUFFER_MAX_TEMP) == "combi_store_max_below_dhw"
+              and (said.get("store_needed"), said.get("store_max")) == (needed, top), f"{errors} {said}")
+
+    # The same rule from the pages of the other settings in the comparison.
+    for page, name, stored, change, key, code in (
+        ("hot_water", "the minimum raised", {**house, **layered, **at55, const.CONF_DHW_SETPOINT: 55.0},
+         {const.CONF_DHW_MIN_TEMP: 50.0}, const.CONF_DHW_MIN_TEMP, "combi_store_max_below_dhw"),
+        ("hot_water", "the limit raised", {**house, **layered, **at55},
+         {const.CONF_DHW_SETPOINT: 65.0}, const.CONF_DHW_SETPOINT, "combi_store_max_below_dhw"),
+        ("hot_water_tank", "colder inlet water", {**weak, const.CONF_BUFFER_MAX_TEMP: 69.0},
+         {const.CONF_DHW_INLET_TEMP: 5.0}, const.CONF_DHW_INLET_TEMP, "combi_store_max_below_dhw"),
+        ("hot_water_tank", "both parts under 100 L", {**house, **layered, const.CONF_BUFFER_TANK_VOLUME: 35.0},
+         {const.CONF_DHW_TANK_VOLUME: 50.0}, const.CONF_DHW_TANK_VOLUME, "combi_needs_store"),
+    ):
+        res, errors, _opts = await save(page, stored, change)
+        check(f"opt_{page}", "error", f"the combi store rule holds on this page too: {name}",
+              errors.get(key) == code and "store_needed" in (res.get("description_placeholders") or {}), str(errors))
+        res, errors, _opts = await save(page, {**stored, const.CONF_COMBI_STORE: None}, change)
+        check(f"opt_{page}", "happy", f"and asks nothing of two separate tanks: {name}", not errors, str(errors))
+        res, errors, _opts = await save(page, {**weak, **at55}, {})
+        check(f"opt_{page}", "happy", f"nor of an upgraded house saving the page unchanged: {name}", not errors, str(errors))
+    async def prefilled(stored: dict) -> dict:
+        """The refusal of a pre-fill page's second submit, a 65 °C limit kept."""
+        flow, _entry, _ = fresh_options(stored)
+        flow._prefill = (None, (const.CONF_DHW_SETPOINT,), {})
+        said = await flow.async_step_modbus_prefill({const.CONF_DHW_SETPOINT: 65.0})
+        if said.get("errors"):
+            await recover(flow, "modbus_prefill", {const.CONF_DHW_SETPOINT: 55.0, **SAVE_CLOSE})
+        return said
+
+    pre, null = await prefilled({**house, **layered, **at55}), await prefilled({**house, **at55})
+    check("opt_modbus_prefill", "error", "a pre-filled limit above the combi store's maximum is refused, and the needed temperature named",
+          (pre.get("errors") or {}).get("base") == "combi_store_max_below_dhw"
+          and (pre.get("description_placeholders") or {}).get("store_needed") == "65" and not null.get("errors"),
+          f"{pre.get('errors')} {null.get('errors')}")
+
+    # The pump's outlet limit is a fact about the pump: a note, never a refusal (design R12-OWNER-COMBI-LAYERED, section 3).
+    limited = {**weak, const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0}
+    for page in sorted(config_flow.comfort_band.COMBI_STORE_PAGES):
+        notes = []
+        for stored in (limited, weak, {**limited, const.CONF_COMBI_STORE: None}):
+            flow, _e, _ = fresh_options(stored)
+            form = await getattr(flow, f"async_step_{page}")(None)
+            notes.append((form.get("description_placeholders") or {}).get("combi_note"))
+        check(f"opt_{page}", "happy", "a store the outlet limit holds too cool for the tap is noted, others are not",
+              all(n in notes[0] for n in ("55 °C", "37 °C", "69 °C")) and notes[1:] == ["", ""], str(notes))
+    _res, errors, _opts = await save("thermal_model", weak, {const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0})
+    check("opt_thermal_model", "happy", "a true outlet limit is saved", not errors, str(errors))
+
+    flow, _e, _ = fresh_options({**weak, **at55})
+    form = await flow._render_assistant_review(submitted={const.CONF_BUFFER_MAX_TEMP: 50.0})
+    said = form.get("description_placeholders") or {}
+    check("opt_assistant", "error", "the assistant's review carries the figures of a refusal it repeats",
+          (said.get("store_needed"), said.get("store_max")) == ("69", "50"), str(said)[:300])
+    root = pathlib.Path(config_flow.__file__).parent
+    for path in (root / "strings.json", *sorted((root / "translations").glob("*.json"))):
+        options = json.loads(path.read_text(encoding="utf-8"))["options"]
+        words = options["error"]["combi_store_max_below_dhw"]
+        noted = [page for page in config_flow.comfort_band.COMBI_STORE_PAGES if "{combi_note}" in options["step"][page]["description"]]
+        check("opt_building", "error", f"{path.name}: the reasons are there, name the needed temperature, and leak no share",
+              options["error"].get("combi_needs_store") and "69" in words.format(store_needed="69", store_max="55")
+              and len(noted) == len(config_flow.comfort_band.COMBI_STORE_PAGES)
+              and (path.stem == "strings" or path.stem in config_flow.comfort_band.COMBI_STORE_NOTE)
+              and not re.search(r"\(\w+ 0([.,]7)?\)", path.read_text(encoding="utf-8")), f"{words} {noted}")
+
+
 async def options_advanced_pages():
     """The seven advanced pages, each on its own entry (they seed their own)."""
     R.section("options: the advanced pages")
@@ -2855,28 +2997,34 @@ async def options_advanced_pages():
         f"errors={result.get('errors')} options={sorted(entry.options)}",
     )
     await recover(flow, "building", {**BUILDING_PAGE_ANSWERS, **SAVE_CLOSE})
-    # #3225 (R10-COMBI-TANK): the combi switch is judged by the model's own
-    # predicate over what would be stored, so a switch the model would ignore
-    # (here: no throttling valve) is refused rather than saved.
-    flow, entry, _ = fresh_options({const.CONF_DHW_ENABLED: True})
+    # R12-OWNER-COMBI-LAYERED: a store maximum below the hot-water set-point
+    # is refused on a combi store.
+    flow, entry, _ = fresh_options({const.CONF_DHW_ENABLED: True, const.CONF_DHW_SETPOINT: 55.0})
     await flow.async_step_building(None)
     result = await submit(
         flow,
         "building",
-        {**BUILDING_PAGE_ANSWERS, const.CONF_DHW_COMBI_TANK_ENABLED: True},
+        {
+            **BUILDING_PAGE_ANSWERS,
+            const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_MANUAL,
+            const.CONF_BUFFER_TANK_VOLUME: 252.0,
+            const.CONF_BUFFER_MAX_TEMP: 50.0,
+            const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED,
+        },
     )
     check(
         "opt_building",
         "error",
-        "a combi tank without the buffer store (no throttling valve) is refused, not saved (#3225)",
+        "a combi store whose buffer max is below the hot-water set-point is refused",
         shows(result, "building")
-        and result.get("errors", {}).get(const.CONF_DHW_COMBI_TANK_ENABLED) == "combi_needs_store"
-        and const.CONF_DHW_COMBI_TANK_ENABLED not in entry.options,
+        and result.get("errors", {}).get(const.CONF_BUFFER_MAX_TEMP) == "combi_store_max_below_dhw"
+        and const.CONF_COMBI_STORE not in entry.options,
         f"errors={result.get('errors')} options={sorted(entry.options)}",
     )
     await recover(flow, "building", {**BUILDING_PAGE_ANSWERS, **SAVE_CLOSE})
-    # Null control: the same switch over a store (a throttling valve, 504 l)
-    # is saved, and a changed type writes its preset's two numbers.
+    await combi_store_rule()
+    # Null control: a valid combi store is saved, writes share 0.7 for uniform
+    # and resets to 0.0 when switched back to layered or tank_in_tank (F4b).
     flow, entry, _ = fresh_options({const.CONF_DHW_ENABLED: True})
     await flow.async_step_building(None)
     await submit(
@@ -2885,8 +3033,8 @@ async def options_advanced_pages():
         {
             **BUILDING_PAGE_ANSWERS,
             const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_MANUAL,
-            const.CONF_BUFFER_TANK_VOLUME: 504.0,
-            const.CONF_DHW_COMBI_TANK_ENABLED: True,
+            const.CONF_BUFFER_TANK_VOLUME: 252.0,
+            const.CONF_COMBI_STORE: const.COMBI_STORE_UNIFORM,
             const.CONF_DHW_COMBI_TANK_TYPE: "external_station",
             const.CONF_COMBI_DHW_EFFECTIVENESS: 0.85,
             const.CONF_COMBI_POTABLE_VOLUME_L: 40.0,
@@ -2896,20 +3044,41 @@ async def options_advanced_pages():
     check(
         "opt_building",
         "happy",
-        "a combi tank over the buffer store is saved, and a changed type writes its preset (#3225)",
-        saved.get(const.CONF_DHW_COMBI_TANK_ENABLED) is True
+        "a uniform combi store writes share 0.7 and changed type writes its preset",
+        saved.get(const.CONF_COMBI_STORE) == const.COMBI_STORE_UNIFORM
+        and saved.get(const.CONF_COMBI_CHARGE_BELOW) == const.COMBI_CHARGE_BELOW_UNIFORM
         and saved.get(const.CONF_COMBI_DHW_EFFECTIVENESS) == 0.75
         and saved.get(const.CONF_COMBI_POTABLE_VOLUME_L) == 0.0
-        and config_flow.ThermalParameters.from_config({**BASE_ENTRY_DATA, **saved}).combi_tank_active,
+        and config_flow.ThermalParameters.from_config({**BASE_ENTRY_DATA, **saved}).one_store,
         f"options={saved}",
     )
-    # The pre-fill compares with the STORED type: numbers edited under a kept
-    # type stand, and a change back to the default type writes its preset.
+    flow, entry, _ = fresh_options(saved)
+    await flow.async_step_building(None)
+    await submit(flow, "building", {**BUILDING_PAGE_ANSWERS, **saved, const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED})
+    _back_layered = dict(entry.options)
+    flow, entry, _ = fresh_options(saved)
+    await flow.async_step_building(None)
+    await submit(flow, "building", {**BUILDING_PAGE_ANSWERS, **saved, const.CONF_COMBI_STORE: const.COMBI_STORE_TANK_IN_TANK})
+    _back_tit = dict(entry.options)
+    flow, entry, _ = fresh_options(saved)
+    await flow.async_step_building(None)
+    await submit(flow, "building", {**BUILDING_PAGE_ANSWERS, **saved, const.CONF_COMBI_STORE: const.COMBI_STORE_SEPARATE})
+    _back_sep = dict(entry.options)
+    check(
+        "opt_building",
+        "happy",
+        "switching combi_store back to layered or tank_in_tank writes share 0.0; separate clears both (F4b)",
+        _back_layered.get(const.CONF_COMBI_CHARGE_BELOW) == 0.0
+        and _back_tit.get(const.CONF_COMBI_CHARGE_BELOW) == 0.0
+        and const.CONF_COMBI_STORE not in _back_sep
+        and const.CONF_COMBI_CHARGE_BELOW not in _back_sep,
+        f"layered={_back_layered.get(const.CONF_COMBI_CHARGE_BELOW)} tit={_back_tit.get(const.CONF_COMBI_CHARGE_BELOW)} sep={_back_sep.get(const.CONF_COMBI_STORE)}",
+    )
     combi_store = {
         const.CONF_DHW_ENABLED: True,
         const.CONF_MIXING_VALVE_MODE: config_flow.mixing_valve.MODE_MANUAL,
-        const.CONF_BUFFER_TANK_VOLUME: 504.0,
-        const.CONF_DHW_COMBI_TANK_ENABLED: True,
+        const.CONF_BUFFER_TANK_VOLUME: 252.0,
+        const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED,
         const.CONF_DHW_COMBI_TANK_TYPE: "external_station",
     }
     combi_saves = {}
@@ -3682,6 +3851,8 @@ async def entity_clear_survives_the_flow_manager():
         # The set-point limit sensors render only for a water unit, a field
         # of the same page.
         seed[config_flow.CONF_SPACE_SETPOINT_UNIT] = "return"
+        # A fan entity is asked of a floor listed with fan convectors.
+        seed.update(FANS_SEED)
         # The hybrid source's block (#4001) is refused beside wood and without a
         # valve (D7), so its slots are driven under their own gate.
         hybrid = {row.key for row in rows if row.group == "hybrid"}
@@ -4504,7 +4675,7 @@ async def residual_statement_branches():
         f"stored={dropped_entry.options.get(const.CONF_SOLAR_LOCATION)!r}",
     )
 
-    # _same_setting's coercion arms, str against number in both directions
+    # same_setting's coercion arms, str against number in both directions
     # and each way round the try: a form rewrite that changed only the
     # value's TYPE keeps the stored type. One that cannot be the stored
     # setting at all keeps the posted value.
@@ -5490,6 +5661,11 @@ async def options_cross_page_save_scope():
 #: assertions pass over a smaller tree than the flow really has. The per-day
 #: block (#1260) reveals on its own toggle the same way, and so do the heat
 #: curve's kind persistent rows on their stored kind.
+#: Two floors of fan convectors, which reveal a fan entity each.
+FANS_SEED = {
+    const.CONF_TWO_ZONE_MODE: "on",
+    const.CONF_ZONE_EMITTERS: {floor: [{"kind": const.EMITTER_FAN_CONVECTORS}] for floor in ("upper", "lower")},
+}
 REGISTRY_SEED = {
     const.CONF_WOOD_FURNACE_ENABLED: True,
     const.CONF_HYBRID_SOURCE_ENABLED: True,
@@ -5546,10 +5722,10 @@ def offered_entity_fields(result):
 
 
 def offered_clearable_fields(result):
-    """:func:`offered_entity_fields` and every number field too: the one
-    offered undefaulted (``space_setpoint_high_limit_c``) is a ``_STORED`` row
-    and clears the same way; a number with a default is never ``NO_DEFAULT``."""
-    return entity_field_defaults(result, ("EntitySelector", "NumberSelector"))
+    """:func:`offered_entity_fields` and every number and choice too: those
+    offered undefaulted (``space_setpoint_high_limit_c``, ``heater_on_power_meter``)
+    are ``_STORED`` rows and clear the same way; one with a default is never ``NO_DEFAULT``."""
+    return entity_field_defaults(result, ("EntitySelector", "NumberSelector", "SelectSelector"))
 
 
 def rendered_keys(result):
@@ -5582,7 +5758,9 @@ async def registry_drives_every_page():
         name[len("async_step_") :]
         for name in dir(Flow)
         if name.startswith("async_step_")
-    } - {"init", "back", *(n.step for n in config_flow._MENU_NODES
+    } - {"init", "back", "zone_group", config_flow.setup_page.APPLY_STEP,
+         *(f"take_over_{k}" for k in config_flow.setup_page.setup_check.SUGGESTED_SPECS),
+         *(n.step for n in config_flow._MENU_NODES
                           if isinstance(n, settings_index.Menu))}
     check(
         "registry",
@@ -5617,6 +5795,9 @@ async def registry_drives_every_page():
     # #4244: the find page's one field picks a page to open; it is flow control
     # and never saved (``options_find_setting`` asserts the entry is unchanged).
     transient["find_setting"] = {settings_index.FIND_FIELD}
+    # The zone list's pick opens a zone or finishes; the groups it saves are
+    # the editor's draft, never a posted field.
+    transient["zone_groups"] = {"zone_pick"}
     from heatpump_optimizer import assistant as _assistant_mod
     transient["assistant"] = {_assistant_mod.ANSWER_FIELD}
     # The rest of that page's fields are not its own declarations but the
@@ -5651,7 +5832,7 @@ async def registry_drives_every_page():
 
     undeclared = {}
     unrendered = {}
-    _RS_SWAP_RENDER_SEED = {**REGISTRY_RENDER_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
+    _RS_SWAP_RENDER_SEED = {**REGISTRY_RENDER_SEED, **FANS_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
     for page in pages:
         seeds = (REGISTRY_RENDER_SEED, _RS_SWAP_RENDER_SEED) if page == "building" else (REGISTRY_RENDER_SEED,)
         rendered = set()
@@ -5715,10 +5896,11 @@ async def registry_drives_every_page():
     # named ``away_return_entity`` -- a key no option page has ever offered --
     # and nothing failed, because its only reader is a seven-key hand list
     # that does not mention it.
-    # The one number on the roster (``space_setpoint_high_limit_c``) is read
+    # The one number on the roster (``space_setpoint_high_limit_c``) and its one
+    # choice (``heater_on_power_meter``, nothing chosen until answered) are read
     # with the pickers; the other undefaulted numbers are model parameters a
     # page suggests from the learned model, not ``_STORED`` rows.
-    _RS_SWAP_SEED = {**REGISTRY_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
+    _RS_SWAP_SEED = {**REGISTRY_SEED, **FANS_SEED, const.CONF_ROOM_SOURCE_A_KIND: "air-to-air", const.CONF_ROOM_SOURCE_B_KIND: "masonry"}
     two_armed = {}
     for seed in (REGISTRY_SEED, _RS_SWAP_SEED):
         for page in pages:
@@ -5726,7 +5908,7 @@ async def registry_drives_every_page():
             shown = await getattr(flow, f"async_step_{page}")(None)
             pickers = offered_entity_fields(shown)
             for key, default in offered_clearable_fields(shown).items():
-                if default is NO_DEFAULT and (key in pickers or key == const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C):
+                if default is NO_DEFAULT and (key in pickers or key in (const.CONF_SPACE_SETPOINT_HIGH_LIMIT_C, const.CONF_HEATER_ON_POWER_METER)):
                     two_armed.setdefault(key, [])
                     if page not in two_armed[key]:
                         two_armed[key].append(page)
@@ -5743,7 +5925,7 @@ async def registry_drives_every_page():
     # Both arms, on every page rather than on the ten the two hand-written
     # witnesses reach between them. A registry that attached a default to
     # every field would pass the second half and fail the first.
-    _rs_swap_keys = {const.CONF_ROOM_SOURCE_A_POWER_ENTITY, const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY}
+    _rs_swap_keys = {const.CONF_ROOM_SOURCE_A_POWER_ENTITY, const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY, const.CONF_UPPER_FAN_ENTITY, const.CONF_LOWER_FAN_ENTITY}
     per_page = {}
     for key, owners in two_armed.items():
         for page in owners:
@@ -6946,7 +7128,8 @@ _NOOP_ALT = {
 # by construction; config_flow.py is the writer under test; const.py names.
 # device_prefill.py reads no configuration: it is handed registry records, and
 # a key there is a role its tables resolve.
-_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py")
+# The zones page's submit lives in zone_flow.py, so it is skipped as a writer too.
+_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py", "zone_flow.py")
 
 
 def _noop_hass(now):
@@ -7151,7 +7334,7 @@ def _noop_static_reads(fallbacks):
     def judge(get, parent, mod, fb):
         if len(get.args) > 1:
             d = resolve(get.args[1], mod)
-            return d is not unknown and config_flow._same_setting(fb, d)
+            return d is not unknown and const.same_setting(fb, d)
         if fb is None:
             return True
         if isinstance(parent, ast.BoolOp) and isinstance(parent.op, ast.Or) and parent.values[0] is get:
@@ -7174,7 +7357,7 @@ def _noop_static_reads(fallbacks):
     absent = EntryConfig.from_mapping({})
     unproven = {
         f.name for f in fields(EntryConfig)
-        if f.metadata and f.name in fallbacks and not config_flow._same_setting(
+        if f.metadata and f.name in fallbacks and not const.same_setting(
             getattr(absent, f.name),
             getattr(EntryConfig.from_mapping({f.name: fallbacks[f.name]}), f.name))
     }
@@ -7190,7 +7373,7 @@ def _noop_static_reads(fallbacks):
             if isinstance(node, ast.Dict):
                 settled.update(id(k) for k in node.keys if k is not None)
             if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-                    and node.func.attr == "get" and node.args):
+                    and node.func.attr in ("get", "pop") and node.args):
                 key = key_of(node.args[0], mod, literal=True)
                 if key is not None:
                     settled.add(id(node.args[0]))
@@ -7288,7 +7471,7 @@ async def absent_fallbacks_are_proven():
         print(f"  .. unproven (unobserved and a named read not proven): {key}")
     # _omit_unstored_computed predates this and drops a computed default the
     # posted value EQUALS; that arm is not re-judged here. What this change
-    # added is its type-insensitive arm (_same_setting), which only the
+    # added is its type-insensitive arm (same_setting), which only the
     # string-valued window dropdown reaches -- so that key must be proven.
     R.check(
         "the peak window a retyped post now omits runs as its absence",
@@ -7309,7 +7492,7 @@ async def absent_fallbacks_are_proven():
     )
     R.check(
         "every listed fallback is the value the form shows while the key is absent",
-        all(config_flow._same_setting(candidates[k], v) for k, v in config_flow._ABSENT_FALLBACKS.items()),
+        all(const.same_setting(candidates[k], v) for k, v in config_flow._ABSENT_FALLBACKS.items()),
         str({k: (v, candidates.get(k)) for k, v in config_flow._ABSENT_FALLBACKS.items() if candidates.get(k) != v}),
     )
 
@@ -7381,15 +7564,23 @@ async def ordered_pairs_refuse_inversion():
                 seen.add((tag, step, low, high))
                 flow = fresh_flow() if tag == "config" else fresh_options()[0]
                 shown = await getattr(flow, f"async_step_{step}")(None)
-                posted = shown["data_schema"](_post_with(shown["data_schema"], {low: top, high: bottom}))
+                # A new zone has no name to suggest, so the census types one.
+                posted = shown["data_schema"](_post_with(
+                    shown["data_schema"], {"zone_label": "Zone", low: top, high: bottom}))
                 result = await getattr(flow, f"async_step_{step}")(posted)
                 if not (shows(result, step) and result.get("errors")):
                     accepted.append(f"{tag}/{step} {low}={top} {high}={bottom}")
+                elif (tag, step) == ("config", "zone_group"):
+                    # The wizard goes on from the zone list to hot water and the end.
+                    await recover(flow, step, {"zone_label": "Zone", "zone_emitter": "direct"},
+                                  (("zone_groups", {"zone_pick": "done"}), ("dhw", DHW_SCREEN_ANSWERS), *DHW_FINISH))
                 elif tag == "options":
                     # One submit finishes an options page; the config pages'
                     # codes are recovered by the walks that reach them.
-                    await recover(flow, step, {**shown["data_schema"](_untouched_post(shown["data_schema"])),
-                                               **SAVE_CLOSE})
+                    # A zone is one page of its editor: the list's "done" finishes it.
+                    rest = (("zone_groups", {"zone_pick": "done", **SAVE_CLOSE}),) if step == "zone_group" else ()
+                    untouched = shown["data_schema"](_post_with(shown["data_schema"], {"zone_label": "Zone"}))
+                    await recover(flow, step, {**untouched, **SAVE_CLOSE}, rest)
     check(
         "_census",
         "happy",
@@ -7611,7 +7802,7 @@ async def _migrated_seed_entry():
     """The nightly lane's seed entry as ``async_migrate_entry`` leaves it.
 
     The seed is one config-entry version behind, so real Home Assistant runs
-    the migration and its ``number_repairs`` before the a5 walk. The sweep
+    the migration and its ``stored_repairs`` before the a5 walk. The sweep
     above walks a fresh stub entry that no migration touched, which is how
     the 11-23 grid red reached only the nightly lane.
     """
@@ -7640,7 +7831,7 @@ async def nightly_a5_after_migration_fits_every_page():
     """The nightly seed after its migration: every page takes its untouched
     resubmit, and the grid page's peak-window select shows one of its options.
 
-    ``number_repairs`` stored the seed's text window ``'60'`` as ``60.0``,
+    ``stored_repairs`` stored the seed's text window ``'60'`` as ``60.0``,
     which the select (options ``'15'``/``'60'``) rendered as ``'60.0'`` and
     refused: the Grid page could not be saved untouched (nightly
     ``a5:pages_ok`` ``grid:InvalidData``, red from 2026-11-23, v10.1.3 on).
@@ -8403,7 +8594,14 @@ async def config_flow_quick_setup():
 
     flow = fresh_flow()
     await submit_first_screen(flow, FIRST_SCREEN)
-    form = await flow.async_step_quick_setup(None)
+    opened = await flow.async_step_quick_setup(None)
+    check(
+        "quick_setup", "happy",
+        "the quick path opens on the entity pre-fill, so a found sensor can answer",
+        shows(opened, "device_prefill"),
+        f"{opened.get('type')}/{opened.get('step_id')}",
+    )
+    form = await submit(flow, "device_prefill", {})
     check(
         "quick_setup", "happy",
         "the quick path asks the five house questions plus the building questionnaire",
@@ -8445,8 +8643,8 @@ async def config_flow_quick_setup():
     result = await submit(flow, "quick_setup", answers)
     check(
         "quick_setup", "happy",
-        "submitting the house questions hands off to the entity pre-fill",
-        shows(result, "device_prefill"),
+        "submitting the house questions returns to the menu",
+        result.get("type") == "menu" and result.get("step_id") == "finish_setup",
         f"{result.get('type')}/{result.get('step_id')}",
     )
     check(
@@ -8538,7 +8736,8 @@ async def options_quick_setup():
     # (Looked up by name so the whole section reports on a tree without the
     # step, rather than stopping at the first AttributeError.)
     initial = fresh_flow()
-    initial_form = await initial.async_step_quick_setup(None)
+    await initial.async_step_quick_setup(None)
+    initial_form = await initial.async_step_device_prefill({})
     quick = getattr(flow, "async_step_quick_setup", None)
     form = await quick(None) if quick else {}
     after_save_offered = any(
@@ -9181,6 +9380,7 @@ _NOT_A_PRICE = {
         "away_presence_entity", "holiday_calendar_entity", const.CONF_COMPRESSOR_FREQ_SENSOR, "space_hysteresis_entity",
         "dhw_hysteresis_entity", "heat_pump_fault_text_entities", "mixing_valve_target_entity",
         const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, "room_source_a_flag_entity", "room_source_b_flag_entity",
+        const.CONF_UPPER_FAN_ENTITY, const.CONF_LOWER_FAN_ENTITY,
         "room_temperature_entities", const.CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, const.CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
     ), "an observed value that is no price"),
 }
@@ -9960,6 +10160,9 @@ def _stored_seed(row, tag):
     )
     if isinstance(widget, selector.NumberSelector):
         return float(widget.config["min"]) + 1.0
+    if isinstance(widget, selector.SelectSelector):
+        first = widget.config["options"][0]
+        return first["value"] if isinstance(first, dict) else first
     # A list slot (a selector taking several entities) stores a list: a
     # string seeded there is a value no save writes, and the page's own
     # cap check refuses every submit carrying it.
@@ -10028,13 +10231,14 @@ async def options_rejected_page_rerenders_the_clear():
         base, bad = PAGE_REJECTIONS[step]
         flow = options_over(FakeEntry(data=dict(base)), FakeHass())
         result = await submit(flow, step, bad)
+        combi = ("store_needed", "store_max", "combi_note") if step == "hot_water" else ()
         check(
             f"opt_{step}",
             "error",
             f"a rejected {step} form keeps its description placeholders",
             shows(result, step)
             and bool(result.get("errors"))
-            and dict(result.get("description_placeholders") or {}) == dict(want),
+            and {k: v for k, v in (result.get("description_placeholders") or {}).items() if k not in combi} == dict(want),
             f"placeholders={result.get('description_placeholders')}",
         )
 
@@ -10294,7 +10498,7 @@ def stored_options_of_the_wrong_type() -> None:
     """R11-LATE-P1-OPTIONS: a stored option of the wrong type reads as its default.
 
     The migration repairs a non-number stored under a declared numeric option
-    (``entry_config.number_repairs``) only when it stamps the version, so a value
+    (``entry_config.stored_repairs``) only when it stamps the version, so a value
     written past it -- a hand edit, a restored backup -- still reaches the raw
     readers. Each reader below is driven through its own production symbol with
     non-number spellings (including ones ``float()`` accepts like ``True``/``nan``); each must return what it returns for the
@@ -10570,15 +10774,15 @@ async def helper_boundaries():
 
     # A number posted over a number of the other type is a change unless
     # the two are equal: int(1.5) == 1 must not read as "only its type".
-    same = [config_flow._same_setting(s, p) for s, p in ((1.5, 1), (1, 1.5), (1, 1.0), (None, "sensor.x"))]
+    same = [const.same_setting(s, p) for s, p in ((1.5, 1), (1, 1.5), (1, 1.0), (None, "sensor.x"))]
     check("_helpers", "error", "1.5 vs 1 differ both ways, 1 vs 1.0 is the same, the miss is False",
           same[:3] == [False, False, True] and same[3] is False, repr(same))
 
-    mixed = [config_flow._same_setting(s, p) for s, p in ((True, "1"), ("1", True), (1, True), (True, 1.0))]
-    alike = [config_flow._same_setting(s, p) for s, p in (("5", 5), (5, 5.0), (True, True))]
+    mixed = [const.same_setting(s, p) for s, p in ((True, "1"), ("1", True), (1, True), (True, 1.0))]
+    alike = [const.same_setting(s, p) for s, p in (("5", 5), (5, 5.0), (True, True))]
     check("_helpers", "error", "a boolean is never a number's other type; null: 5 as text or a float, and True twice, are",
           mixed == [False] * 4 and alike == [True] * 3, f"{mixed} {alike}")
-    kept = [assistant_flow._kept_review_changes({"k": new}, {"k"}, {"k": old}, config_flow._same_setting)
+    kept = [assistant_flow._kept_review_changes({"k": new}, {"k"}, {"k": old}, const.same_setting)
             for old, new in ((1, True), (5, "5"), (True, True))]
     check("_helpers", "error", "the assistant's review keeps True posted over a stored 1; null: it drops \"5\" over 5",
           kept == [{"k": True}, {}, {}], repr(kept))
@@ -10696,9 +10900,9 @@ async def options_settings_index_generic():
                if any(r.step == p.step for r in config_flow._OPTION_FIELDS)]
     pages_without_rows = sorted({p.step for p in config_flow._OPTION_PAGES} - set(indexed))
     check("opt_all_settings", "happy",
-          "the pages with no registry row are the overview, Quick setup, assistant, reset, find and all_settings",
-          pages_without_rows == sorted(["setup_overview", "quick_setup", "assistant", "factory_reset",
-                                        "find_setting", "all_settings"]), str(pages_without_rows))
+          "the pages with no registry row are the overview, the set-up check, Quick setup, assistant, reset, find and all_settings",
+          pages_without_rows == sorted(["setup_overview", "setup_check", "quick_setup", "assistant", "factory_reset",
+                                        "find_setting", "all_settings", "zone_groups"]), str(pages_without_rows))
     transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
     mismatched, raised, text_off, find_off = {}, [], [], []
     for name, cfg in [*installs.items(), ("bare_options", None)]:
@@ -10751,6 +10955,8 @@ _PREDICATE_PAIRS = {
     "room source A instant": ({const.CONF_ROOM_SOURCE_A_KIND: "air-to-air"}, {const.CONF_ROOM_SOURCE_A_KIND: "none"}),
     "room source B stored": ({const.CONF_ROOM_SOURCE_B_KIND: "stove"}, {const.CONF_ROOM_SOURCE_B_KIND: "none"}),
     "room source B instant": ({const.CONF_ROOM_SOURCE_B_KIND: "electric-panel"}, {const.CONF_ROOM_SOURCE_B_KIND: "none"}),
+    "upper fan convectors": (FANS_SEED, {const.CONF_TWO_ZONE_MODE: "on"}),
+    "lower fan convectors": (FANS_SEED, {const.CONF_TWO_ZONE_MODE: "on"}),
     "valve without wood": ({const.CONF_MIXING_VALVE_MODE: "manual"}, {const.CONF_MIXING_VALVE_MODE: "none"}),
 }
 
@@ -10842,9 +11048,84 @@ async def options_valve_outlet_field():
 
     plain_text, wood_text = await with_catalogue(options_catalogue("en"), overview)
     check("opt_building", "happy", "the setup overview names the outlet under the label of the row the house shows",
-          "after the mixing valve" in plain_text and "wood/heat-pump" not in plain_text
-          and "after the mixing valve (optional)" not in wood_text,
+          "Temperature after the mixing valve (optional)" in plain_text
+          and "Valve outlet temperature" in wood_text,
           f"{[l for t in (plain_text, wood_text) for l in t.splitlines() if 'valve_outlet' in l or outlet in l]}")
+
+
+async def options_emitters_of_each_floor():
+    """Each floor's kinds and sizes, and its fan's entity: saved, read back, cleared."""
+    R.section("options: several kinds of emitter on a floor, their sizes and their fan")
+    fan = const.EMITTER_FAN_CONVECTORS
+    two = {const.CONF_TWO_ZONE_MODE: "on", const.CONF_UPPER_EMITTER: "radiators", const.CONF_LOWER_EMITTER: "floor"}
+    one = {const.CONF_TWO_ZONE_MODE: "off", const.CONF_LOWER_EMITTER: "radiators"}
+
+    async def fields(options, step="building_preset"):
+        flow, _entry, _ = fresh_options(pre_options=options)
+        form = await getattr(flow, f"async_step_{step}")(None)
+        return {str(k): (getattr(k, "description", None) or {}).get("suggested_value") for k, _ in _schema_leaves(form["data_schema"])}
+
+    async def save(options, answers, step="building_preset"):
+        flow, entry, _ = fresh_options(pre_options=options)
+        result = await submit(flow, step, answers)
+        return result, dict(entry.options)
+
+    shown = await fields(two)
+    mine = [k for k in shown if "emitter_kinds" in k or k.endswith("_size")]
+    check("opt_building_preset", "happy", "two floors are each asked their kinds and one size per kind, one zone the lower floor's fields, all empty",
+          len(mine) == 8 and not any(shown[k] for k in mine) and [k for k in mine if k.startswith("lower")] == [
+              k for k in await fields(one) if "emitter_kinds" in k or k.endswith("_size")], f"{mine}")
+    result, untouched = await save(two, {})
+    check("opt_building_preset", "happy", "an untouched page stores no emitters", result.get("type") == "menu" and const.CONF_ZONE_EMITTERS not in untouched)
+
+    asked = {"upper_emitter_kinds": [fan], "lower_emitter_kinds": ["floor", "radiators"], "lower_radiators_size": 4.5, "lower_floor_size": 60.0}
+    want = {"upper": [{"kind": fan}], "lower": [{"kind": "radiators", "size": 4.5}, {"kind": "floor", "size": 60.0}]}
+    result, saved = await save(two, {**asked, const.CONF_UPPER_EMITTER: "radiators", const.CONF_LOWER_EMITTER: "floor"})
+    back = await fields(saved)
+    check("opt_building_preset", "happy", "kinds and sizes save as one key, and the reopened page shows them",
+          result.get("type") == "menu" and saved.get(const.CONF_ZONE_EMITTERS) == want and not any(k in saved for k in asked)
+          and back["upper_emitter_kinds"] == [fan] and sorted(back["lower_emitter_kinds"]) == ["floor", "radiators"]
+          and (back["lower_radiators_size"], back["lower_floor_size"], back["upper_fan_convectors_size"]) == (4.5, 60.0, None),
+          f"{result.get('errors')} {saved.get(const.CONF_ZONE_EMITTERS)} {back}")
+    params = config_flow.ThermalParameters.from_config(saved)
+    check("opt_building_preset", "happy", "the model reads what the page saved",
+          [[tuple(e) for e in zone] for _id, zone in params.zone_emitters] == [[(fan, None)], [("radiators", 4.5), ("floor", 60.0)]])
+    result, cleared = await save(saved, {const.CONF_UPPER_EMITTER: "radiators", const.CONF_LOWER_EMITTER: "floor", "upper_emitter_kinds": [], "lower_emitter_kinds": []})
+    check("opt_building_preset", "happy", "emptied kinds leave the answers alone in force, as before",
+          cleared.get(const.CONF_ZONE_EMITTERS) == {} and config_flow.ThermalParameters.from_config(cleared) == config_flow.ThermalParameters.from_config(two)
+          and not any(v for k, v in (await fields(cleared)).items() if k in mine), f"{cleared.get(const.CONF_ZONE_EMITTERS)}")
+    result, saved_one = await save(one, {const.CONF_LOWER_EMITTER: "radiators", "lower_emitter_kinds": [fan]})
+    check("opt_building_preset", "happy", "one zone is stored under its own name", saved_one.get(const.CONF_ZONE_EMITTERS) == {"house": [{"kind": fan}]},
+          f"{saved_one.get(const.CONF_ZONE_EMITTERS)}")
+
+    _result, requick = await save(saved, {const.CONF_LOWER_EMITTER: "radiators"}, "quick_setup")
+    _result, kept = await save(saved, {const.CONF_UPPER_EMITTER: "radiators"}, "quick_setup")
+    check("opt_quick_setup", "happy", "an answer changed in the quick setup takes the place of the list it contradicts, and of no other",
+          requick.get(const.CONF_ZONE_EMITTERS) == {"upper": want["upper"]} and requick.get(const.CONF_LOWER_EMITTER) == "radiators"
+          and kept.get(const.CONF_ZONE_EMITTERS) == want, f"{requick.get(const.CONF_ZONE_EMITTERS)} {kept.get(const.CONF_ZONE_EMITTERS)}")
+
+    for name, answers, errors in (
+        ("floor heating listed under an answer of radiators", {"upper_emitter_kinds": ["floor"]}, {"upper_emitter_kinds": "emitter_kinds_against_answer"}),
+        ("a list without the floor heating answered", {"lower_emitter_kinds": ["radiators"]}, {"lower_emitter_kinds": "emitter_kinds_against_answer"}),
+        ("a size without its kind", {"upper_radiators_size": 3.0}, {"upper_radiators_size": "emitter_size_without_kind"}),
+    ):
+        flow, entry, _ = fresh_options(pre_options=two)
+        result = await submit(flow, "building_preset", answers)
+        check("opt_building_preset", "error", f"{name} is refused on its field, and the page keeps what was typed",
+              errors.items() <= (result.get("errors") or {}).items() and const.CONF_ZONE_EMITTERS not in entry.options
+              and {str(k): (getattr(k, "description", None) or {}).get("suggested_value") for k, _ in _schema_leaves(result["data_schema"])}[next(iter(answers))]
+              == next(iter(answers.values())), f"{result.get('errors')}")
+        await recover(flow, "building_preset", SAVE_CLOSE)
+
+    entity = "binary_sensor.fan"
+    check("opt_building", "happy", "a floor's fan is asked for once that floor lists fan convectors, one zone's as the lower floor's",
+          [[k in await fields(o, "building") for k in (const.CONF_UPPER_FAN_ENTITY, const.CONF_LOWER_FAN_ENTITY)] for o in (two, saved, saved_one)]
+          == [[False, False], [True, False], [False, True]])
+    _result, fanned = await save(saved, {const.CONF_UPPER_FAN_ENTITY: entity}, "building")
+    _result, emptied = await save(fanned, {}, "building")
+    check("opt_building", "happy", "the fan's entity saves, reads back and clears",
+          fanned.get(const.CONF_UPPER_FAN_ENTITY) == entity and (await fields(fanned, "building"))[const.CONF_UPPER_FAN_ENTITY] == entity
+          and emptied.get(const.CONF_UPPER_FAN_ENTITY, entity) is None, f"{fanned.get(const.CONF_UPPER_FAN_ENTITY)} {emptied.get(const.CONF_UPPER_FAN_ENTITY)}")
 
 
 async def options_find_setting():
@@ -11634,9 +11915,10 @@ _ENTRY_WRITERS = {
     ("coordinator.py", "async_set_target_temperature"): "writes the target temperature alone",
     ("coordinator.py", "async_update_thermal_params"): "writes thermal numbers and quiet windows",
     ("debugger.py", "async_command"): "writes the debug-collection switch alone",
-    ("repairs.py", "_apply_connect"): "writes the scenario keys alone",
+    ("repairs.py", "_save_and_reload"): "shared helper for scenario keys and combi_store repair answer",
     ("services.py", "handle_apply_topology"): "writes the layout, plumbing and tank switches",
     ("services.py", "handle_apply_schedule"): "writes schedule keys",
+    ("setup_page.py", "_confirm_apply"): "writes one of four thermal/loss numbers and preset disarm; never an entity",
 }
 
 
@@ -11738,10 +12020,11 @@ async def page_texts_get_their_values():
             return repr(err)
         return form.get("description_placeholders")
 
-    got = {page: await opened(page) for page in ("hot_water", "building")}
+    got = {page: await opened(page) for page in ("hot_water", "comfort")}
+    combi = ("store_needed", "store_max", "combi_note")
     R.check("the hot water page's text gets the shortest window from the function the page registers",
-            got["hot_water"] == dict(config_flow._WINDOW_PLACEHOLDERS), repr(got))
-    R.check("null control: a page registered without values opens, and its text gets none", not got["building"], repr(got))
+            {k: v for k, v in got["hot_water"].items() if k not in combi} == dict(config_flow._WINDOW_PLACEHOLDERS), repr(got))
+    R.check("null control: a page registered without values opens, and its text gets none", not got["comfort"], repr(got))
 
 
 def _shown_values(result):
@@ -11774,7 +12057,7 @@ async def wizard_pages_keep_held_answers():
     for step in _HELD_PAGES:
         empty = await getattr(fresh_flow(), f"async_step_{step}")(None)
         widgets = {str(getattr(m, "schema", m)): w for m, w in _presented_fields(empty["data_schema"])}
-        shipped = {k: v for k, v in _shown_values(empty).items() if k not in ("two_zone", const.CONF_DHW_ENABLED)}
+        shipped = {k: v for k, v in _shown_values(empty).items() if k not in ("two_zone", "zone_editor", const.CONF_DHW_ENABLED)}
         held = {k: _another_value(k, v, widgets[k]) for k, v in shipped.items()}
         flow = fresh_flow(data=held)
         page = await getattr(flow, f"async_step_{step}")(None)
@@ -12180,7 +12463,11 @@ async def switched_slots_keep_what_the_form_did_not_show():
     slots = [r for r in config_flow._OPTION_FIELDS if r.default is config_flow._STORED and r.when is not None]
     kinds = {const.CONF_HYBRID_SOURCE_ENABLED: "the hybrid source", const.CONF_WOOD_FURNACE_ENABLED: "the wood furnace",
              const.CONF_SPACE_SETPOINT_UNIT: "a water set-point"}
-    wrong = {(kind, case): [] for kind in (*kinds.values(), "a room heat source") for case in ("on", "emptied", "off")}
+    cross_page = [
+        (const.CONF_ZONE_EMITTERS, {}, {"upper": [{"kind": const.EMITTER_FAN_CONVECTORS}]}),
+        (const.CONF_ZONE_EMITTERS, {}, {"lower": [{"kind": const.EMITTER_FAN_CONVECTORS}]}),
+    ]
+    wrong = {(kind, case): [] for kind in (*kinds.values(), "a room heat source", "fan convectors on another page") for case in ("on", "emptied", "off")}
     driven = {}
     for row in slots:
         value = 45.0 if _number_config(row) else "sensor.stored"
@@ -12195,6 +12482,18 @@ async def switched_slots_keep_what_the_form_did_not_show():
                 got = await _page_walk(row.step, start, change)
                 if "errors" in got or got.get(row.key) != want:
                     wrong[kind, case].append((row.key, got.get("errors", got.get(row.key))))
+        if row.key not in driven:
+            for switch, off, on in cross_page:
+                hidden, shown = {row.key: value, switch: off}, {row.key: value, switch: on}
+                if row.when(hidden) or not row.when(shown):
+                    continue
+                kind = driven[row.key] = "fan convectors on another page"
+                for case, start, change, want in (("on", hidden, {}, value),
+                                                  ("emptied", shown, {row.key: None}, None),
+                                                  ("off", shown, {}, value)):
+                    got = await _page_walk(row.step, start, change)
+                    if "errors" in got or got.get(row.key) != want:
+                        wrong[kind, case].append((row.key, got.get("errors", got.get(row.key))))
     check("opt_slots", "happy", "every entity slot under a switch is driven, and every kind of switch",
           {r.key for r in slots} == set(driven) and {k for k, _ in wrong} == set(driven.values()),
           f"undriven={sorted({r.key for r in slots} - set(driven))}")
@@ -12415,6 +12714,7 @@ async def main() -> int:
     await options_settings_index_predicates()
     await options_find_setting()
     await options_valve_outlet_field()
+    await options_emitters_of_each_floor()
     await options_all_settings()
     await options_settings_index_languages()
     await options_settings_index_private()
@@ -12546,4 +12846,52 @@ async def options_room_source_steps():
           and data6.get(const.CONF_ROOM_SOURCE_A_FIRING_KWH) == stove["firing_kwh"], str(data6))
 
 
+
+def _brc_cf_pins() -> None:
+    from heatpump_optimizer import assistant as ast_mod, config_flow as cf_mod, const as C
+    assert cf_mod._combi_store_shown({C.CONF_COMBI_STORE: C.COMBI_STORE_UNASKED}) is None
+    # B2: saving another field on Building keeps combi_store unasked and does not write combi_charge_below
+    _b2_entry = FakeEntry(data={
+        C.CONF_DHW_ENABLED: True, C.CONF_MIXING_VALVE_MODE: "smart_write",
+        C.CONF_BUFFER_TANK_VOLUME: 260.0, C.CONF_COMBI_STORE: C.COMBI_STORE_UNASKED,
+    })
+    _b2_flow = cf_mod.HeatPumpOptimizerOptionsFlow(_b2_entry)
+    _b2_flow.hass = FakeHass()
+    _b2_form = asyncio.run(_b2_flow.async_step_building(None))
+    def _b2_fill(schema):
+        out = {}
+        for _k, _v in schema.schema.items():
+            if hasattr(_v, "schema") and hasattr(_v.schema, "schema"):
+                out[str(_k)] = _b2_fill(_v.schema)
+            else:
+                _d = getattr(_k, "default", vol.UNDEFINED)
+                if _d is not vol.UNDEFINED:
+                    out[str(_k)] = _d()
+        return out
+    def _b2_set(d, key, val):
+        if key in d:
+            d[key] = val
+            return True
+        return any(isinstance(v, dict) and _b2_set(v, key, val) for v in d.values())
+    _b2_post = _b2_fill(_b2_form["data_schema"])
+    assert _b2_set(_b2_post, C.CONF_TANK_ROOM_TEMP, 19.0), _b2_post
+    _b2_post[C.CONF_AFTER_SAVE] = cf_mod.AFTER_SAVE_CLOSE
+    _b2_res = asyncio.run(_b2_flow.async_step_building(_b2_post))
+    _b2_after = {**_b2_entry.data, **(_b2_res.get("data") or {})}
+    assert _b2_after.get(C.CONF_COMBI_STORE) == C.COMBI_STORE_UNASKED and C.CONF_COMBI_CHARGE_BELOW not in _b2_after, _b2_after
+    # N3: combi store max below what exchanger needs to serve dhw_min_temp is refused
+    def _combi_errs(submit, stored):
+        return cf_mod.comfort_band.combi_store_errors("building", {**stored, **submit}, stored)
+    _n3_errs = _combi_errs(
+        {C.CONF_DHW_ENABLED: True, C.CONF_DHW_SETPOINT: 50.0, C.CONF_DHW_MIN_TEMP: 45.0,
+         C.CONF_BUFFER_TANK_VOLUME: 500.0, C.CONF_MIXING_VALVE_MODE: "manual"},
+        {C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_COMBI_DHW_EFFECTIVENESS: 0.6, C.CONF_BUFFER_MAX_TEMP: 55.0},
+    )
+    assert _n3_errs.get(C.CONF_BUFFER_MAX_TEMP) == "combi_store_max_below_dhw", _n3_errs
+    errs_cf = _combi_errs({C.CONF_DHW_ENABLED: True, C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 300.0, C.CONF_DHW_TANK_VOLUME: 100.0, C.CONF_BUFFER_MAX_TEMP: 55.0, C.CONF_DHW_SETPOINT: 50.0}, {})
+    assert C.CONF_BUFFER_MAX_TEMP not in errs_cf, str(errs_cf)
+    res_as = ast_mod.parse_setup_answer("{}")
+    assert res_as is not None
+
+_brc_cf_pins()
 sys.exit(asyncio.run(main()))

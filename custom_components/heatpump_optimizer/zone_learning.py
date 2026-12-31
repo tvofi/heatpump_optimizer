@@ -41,7 +41,7 @@ from .thermal_model import (
 )
 from .zone_groups import ZoneGroupSpec, house_temperatures, zone_arrays, zone_temperatures
 
-#: The lower floor's key among the splits. No group id has a space, so no group can take it.
+#: The lower floor's key among the splits. No group id has a space, so no group can take it, as one could take ``lower``.
 LOWER = "lower floor"
 
 
@@ -56,7 +56,7 @@ class SplitZone(NamedTuple):
     """A zone whose ratio can be measured: its loss, its mass and its temperature's place in a state.
 
     ``sensor_keys`` are the entry's inputs whose loss freezes it; a group's
-    thermometer is none of them, and ``place`` is that group's.
+    thermometer is none of them. ``place`` is the zone's among ``ThermalParameters.zones``.
     """
 
     zone_id: str
@@ -69,15 +69,23 @@ class SplitZone(NamedTuple):
         return state.zone_temperatures[self.place] if self.place and state.zone_temperatures else state.lower_floor_temperature
 
 
+def split_keys(params: ThermalParameters) -> tuple[str, ...]:
+    """The key each zone after the first has among the splits: a group's id, and ``LOWER`` for the lower floor."""
+    return tuple(g.group_id for g in params.zone_groups[1:]) or (LOWER,) * (len(params.zones) - 1)
+
+
+def inputs_set(key: str, config: Any) -> bool:
+    """Whether the entry names the thermometer the zone at ``key`` needs of it: the lower floor's. A group names its own."""
+    return key != LOWER or bool(config.lower_floor_temp_entity)
+
+
 def split_zones(params: ThermalParameters, config: Any) -> tuple[SplitZone, ...]:
-    """The zones after the first that have their own thermometer: groups, or the lower floor, or none."""
-    if params.nzone_active:
-        return tuple(
-            SplitZone(group.group_id, base, group.thermal_mass_kwh_per_k, place=i)
-            for i, (group, base) in enumerate(zip(params.zone_groups, params.zone_loss_bases)) if i and group.sensor_entity)
-    if not params.two_zone_enabled or not config.lower_floor_temp_entity:
-        return ()
-    return (SplitZone(LOWER, params.lower_floor_heat_loss, params.lower_floor_thermal_mass, (CONF_LOWER_FLOOR_TEMP_ENTITY,)),)
+    """The zones after the first that have their own thermometer."""
+    rows = zip(split_keys(params), params.zones[1:], params.zone_loss_bases[1:])
+    return tuple(
+        SplitZone(key, base, zone.thermal_mass_kwh_per_k, (CONF_LOWER_FLOOR_TEMP_ENTITY,) if key == LOWER else (), place)
+        for place, (key, zone, base) in enumerate(rows, 1)
+        if inputs_set(key, config) and (key == LOWER or zone.sensor_entity))
 
 
 def clipped(ratio: float) -> float:
@@ -194,21 +202,37 @@ def group_calls(groups: Sequence[ZoneGroupSpec], readings: Sequence[RoomReading]
     return tuple(share(group) for group in groups)
 
 
+def _apply_replay_open(params: ThermalParameters, shares: list[float], known: list[float], throttled: bool, learned: bool) -> ThermalParameters:
+    if not sum(shares) > 0.0:
+        if not (learned and throttled):
+            return params
+        return replace(
+            params, emitter_open_part=0.0,
+            zone_water_moves=tuple((g.group_id, False) for g in params.zone_groups),
+            zone_open_parts=tuple((g.group_id, 0.0) for g in params.zone_groups),
+        )
+    open_part = sum(shares) / sum(g.emitter_share for g in params.zone_groups)
+    moves = tuple((g.group_id, c > 0.0) for g, c in zip(params.zone_groups, known)) if throttled else ()
+    open_parts = tuple((g.group_id, float(c)) for g, c in zip(params.zone_groups, known)) if throttled else ()
+    return replace(
+        params, zone_groups=tuple(replace(g, emitter_share=kw) for g, kw in zip(params.zone_groups, shares)),
+        emitter_open_part=open_part if throttled else 1.0, zone_water_moves=moves, zone_open_parts=open_parts)
+
+
 def replay_params(params: ThermalParameters, calls: Sequence[float | None]) -> ThermalParameters:
     """``params`` with each group's heat weighed by its calling, for a replay; as they are where one is unknown.
 
-    Behind a valve a closed circuit draws nothing, so the open ones'
-    conductance is the open part of the design's. With no group calling, the heat splits as configured.
+    Behind a valve a closed circuit draws nothing through ``zone_water_moves``, and
+    ``emitter_open_part`` scales the open circuits in the owner's list. With no group
+    calling and learned emitters present, every group is closed so it draws 0; without
+    learned emitters, the heat splits as configured.
     """
     known = [c for c in calls if c is not None]
-    shares = [g.emitter_share * c for g, c in zip(params.zone_groups, known)]
-    if len(known) != len(params.zone_groups) or not sum(shares) > 0.0:
+    if len(known) != len(params.zone_groups):
         return params
-    open_part = sum(shares) / sum(g.emitter_share for g in params.zone_groups)
-    return replace(
-        params, zone_groups=tuple(replace(g, emitter_share=kw) for g, kw in zip(params.zone_groups, shares)),
-        emitter_design_delta_t=params.emitter_design_delta_t / (
-            open_part if mixing_valve.is_throttling(params.mixing_valve_mode) else 1.0))
+    shares = [g.emitter_share * c for g, c in zip(params.zone_groups, known)]
+    return _apply_replay_open(params, shares, known, mixing_valve.is_throttling(params.mixing_valve_mode),
+                              bool(params.emitter_output) or params.emitter_evidence > 0.0)
 
 
 def replay_model(owner: Any, live: ThermalModel, interval: Any) -> ThermalModel:
@@ -234,9 +258,9 @@ def carried(params: ThermalParameters, state: ThermalState, end: ThermalState | 
         zone_temperatures=tuple(float(own if ok else model) for own, model, ok in zip(air, end.zone_temperatures, read)))
 
 
-def carry(params: ThermalParameters, baseline: ThermalState | None, slab: float | None) -> dict[str, Any]:
-    """The state's fields the interval's replays give: the unsensed house ``slab``, and the zone groups' as carried in ``baseline``."""
-    fields: dict[str, Any] = {} if slab is None else {"slab_temperature": slab}
+def carry(params: ThermalParameters, baseline: ThermalState | None, slabs_c: Mapping[str, float]) -> dict[str, Any]:
+    """The state's fields the interval's replays give: the unsensed house's slabs, by field, and the zone groups' as carried in ``baseline``."""
+    fields: dict[str, Any] = {**slabs_c}
     if params.nzone_active and baseline is not None:
         fields |= {"zone_temperatures": baseline.zone_temperatures, "zone_slab_temperatures": baseline.zone_slab_temperatures}
     return fields
@@ -392,3 +416,71 @@ def reanchored(
         level, {zone: splits[zone] for zone in now}, (total, tuple(then.values())), (live["house_heat_loss_anchor"], tuple(now.values())),
         heat_loss_basis_voids(stored.get("house_heat_loss_basis"), live["house_heat_loss_basis"]))
     return None if new is None else (new[0], {zone: Split(*split) for zone, split in new[1].items()})
+
+
+#: Behind a valve with more than one circuit, a zone loss ratio learns only where
+#: its emitter gave less than this share of the zone's heat loss (design section 6).
+QUARTER_EMITTER_SHARE = 0.25
+
+
+def emitter_under_quarter(
+    params: ThermalParameters, zone: SplitZone, opening: ThermalState, emitter_kw: float | None,
+) -> bool:
+    """True when ``zone``'s emitter gave under a quarter of its configured loss, or the rule does not apply."""
+    if emitter_kw is None or not mixing_valve.is_throttling(params.mixing_valve_mode):
+        return True
+    circuit_count = len(params.zone_groups) if params.nzone_active else (2 if params.two_zone_enabled else 1)
+    if circuit_count <= 1:
+        return True
+    loss_kw = zone.base_u * params.house_heat_loss_scale * max(0.0, zone.air_c(opening) - opening.outdoor_temperature)
+    if loss_kw <= 1e-9:
+        return True
+    return emitter_kw < QUARTER_EMITTER_SHARE * loss_kw
+
+
+def _group_node_temp(g: Any, i: int, state: ThermalState) -> float:
+    temps, slabs = state.zone_temperatures or (), state.zone_slab_temperatures or ()
+    if g.emitter_kind == "slab" and i < len(slabs):
+        return slabs[i]
+    return temps[i] if i < len(temps) else state.room_temperature
+
+
+def _circuit_heat_kw(params: ThermalParameters, state: ThermalState, water_c: float, nodes: Sequence[float], c: Any, steepening: Any, floor_kind: str) -> float:
+    air = (state.upper_floor_temperature, state.lower_floor_temperature)[c.zone] if params.two_zone_enabled else state.room_temperature
+    node = nodes[c.zone] if c.kind == floor_kind and c.slab is not None else air
+    excess = max(0.0, (state.buffer_tank_temperature if params.slab_fed_direct and c.slab is not None else water_c) - node)
+    return float(c.ua * excess * float(steepening(excess, c.bend)))
+
+
+def zone_emitter_heat_kw(params: ThermalParameters, state: ThermalState, water_c: float | None) -> dict[str, float]:
+    """Estimated emitter heat per zone at ``water_c`` using the owner's conductances."""
+    if water_c is None or not mixing_valve.is_throttling(params.mixing_valve_mode):
+        return {}
+    from .emitters import EMITTER_FLOOR, circuit_nodes, emitter_circuits, floor_slabs, steepening, zone_conductances, zone_ids
+    if params.nzone_active:
+        return {
+            g.group_id: max(0.0, ua * max(0.0, water_c - _group_node_temp(g, i, state)))
+            for i, (g, ua) in enumerate(zip(params.zone_groups, zone_conductances(params)))
+        }
+    ids, nodes = zone_ids(params.two_zone_enabled), circuit_nodes(floor_slabs(params), state)
+    out: dict[str, float] = {zid: 0.0 for zid in ids}
+    for c in emitter_circuits(params):
+        out[ids[c.zone]] += _circuit_heat_kw(params, state, water_c, nodes, c, steepening, EMITTER_FLOOR)
+    return out
+
+
+def quarter_zones(open_: tuple[SplitZone, ...], params: ThermalParameters, state: ThermalState) -> tuple[SplitZone, ...]:
+    """Filter ``open_`` through the quarter rule when learned emitter outputs are active behind a valve."""
+    if not params.emitter_output:
+        return open_
+    water_c = state.buffer_tank_temperature if mixing_valve.is_throttling(params.mixing_valve_mode) else None
+    zone_kw = zone_emitter_heat_kw(params, state, water_c)
+    return tuple(z for z in open_ if emitter_under_quarter(params, z, state, zone_kw.get("lower" if z.zone_id == LOWER else z.zone_id)))
+
+
+def separable_zones(owner: Any, params: ThermalParameters) -> tuple[bool, ...]:
+    """Per-zone separability verdict for ``emitter_learning`` source 2."""
+    if params.nzone_active:
+        held = watch_of(owner, params).held
+        return tuple(i == 0 or g.group_id not in held for i, g in enumerate(params.zone_groups))
+    return (True, True) if params.two_zone_enabled else (True,)

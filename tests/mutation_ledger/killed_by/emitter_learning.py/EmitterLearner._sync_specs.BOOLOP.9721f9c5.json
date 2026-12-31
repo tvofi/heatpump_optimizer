@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner._sync_specs BOOLOP 9721f9c5",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                float(np.clip(prior_override[z], SCALE_MIN, SCALE_MAX)) if prior_override and z in prior_override else 1.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`float(np.clip(prior_override[z], SCALE_MIN, SCALE_MAX)) if prior_override or z in prior_override else 1.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}

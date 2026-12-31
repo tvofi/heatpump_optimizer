@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_run_untold BOOLOP 583e2283",
+  "killed_by": "tests/setup_check.py",
+  "old": "    return \"no_tank_sensor\" if role.startswith(\"pump\") and \"hot_water\" not in e.c else \"\"",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return \"no_tank_sensor\" if role.startswith(\"pump\") or \"hot_water\" not in e.c else \"\"`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
+}

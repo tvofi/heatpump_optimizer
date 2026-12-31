@@ -23,7 +23,7 @@ from typing import Any
 
 from . import mixing_valve
 from . import const
-from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float
+from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float, typed_number
 from .plan_step import PLAN_STEP_MINUTES
 from .zone_groups import ZoneGroupSpec, is_valid_group_id, validate_zone_groups_payload
 
@@ -118,8 +118,16 @@ def _zone_groups(value: Any, default: tuple[ZoneGroupSpec, ...]) -> tuple[ZoneGr
 
 
 def warn_refused_zone_groups(stored: Mapping[str, Any]) -> None:
-    """Log why ``stored``'s zone groups are not used, if they are refused. Setup calls it once."""
-    reason = _read_zone_groups(stored.get(const.CONF_ZONE_GROUPS))[1]
+    """Log why ``stored``'s zone groups are not used, if they are refused, and
+    name a zone no room source can name. Setup calls it once."""
+    groups, reason = _read_zone_groups(stored.get(const.CONF_ZONE_GROUPS))
+    for group in groups:
+        if group.group_id == const.ROOM_SOURCE_ZONE_BOTH:
+            _LOGGER.warning(
+                "The zone %s is stored under the id %s, which a room heat source reads as every zone."
+                " Open Zone groups under Configure and save the zones to give it another id",
+                group.label, group.group_id,
+            )
     if reason:
         _LOGGER.warning("The stored zone groups are not used, the house is read from its other settings: %s", reason)
 
@@ -342,6 +350,7 @@ class EntryConfig(Mapping[str, Any]):
     buffer_max_temperature: float = _key(const.DEFAULT_BUFFER_MAX_TEMP, finite_float)
     buffer_tank_heat_loss: float = _key(const.DEFAULT_BUFFER_TANK_LOSS, finite_float)
     buffer_tank_volume: float = _key(const.DEFAULT_BUFFER_TANK_VOLUME, finite_float)
+    combi_charge_below: float = _key(0.0, finite_float)
     combi_dhw_effectiveness: float = _key(const.DEFAULT_COMBI_DHW_EFFECTIVENESS, finite_float)
     combi_potable_volume_l: float = _key(const.DEFAULT_COMBI_POTABLE_VOLUME_L, finite_float)
     dhw_cooling_rate: float = _key(const.DEFAULT_DHW_COOLING_RATE, finite_float)
@@ -460,6 +469,7 @@ class EntryConfig(Mapping[str, Any]):
     room_source_b_zone: str = _rs_zone_slot()
     scenario_source: str = _key(const.DEFAULT_SCENARIO_SOURCE, _OneOf(frozenset(const.SCENARIO_SOURCES)))
     scenario_template: str = _key(const.DEFAULT_SCENARIO_TEMPLATE, _OneOf(frozenset(const.SCENARIO_TEMPLATES)))
+    combi_store: str = _key(const.COMBI_STORE_SEPARATE, _OneOf(frozenset((const.COMBI_STORE_SEPARATE, *const.COMBI_STORE_VALUES))))
     @classmethod
     def from_mapping(cls, merged: Mapping[str, Any]) -> EntryConfig:
         """Parse ``merged``: an absent key is its default, a present one its parse.
@@ -511,42 +521,35 @@ _DEFAULTED_NUMBERS: tuple[Parse, ...] = (
 )
 
 
-def number_repairs(stored: Mapping[str, Any]) -> dict[str, float | int | None]:
-    """Each defaulted numeric key ``stored`` holds a non-number for: its parse, or None.
+def _mistyped(parse: Any, value: Any) -> bool:
+    """Whether ``value`` is not of the type ``parse`` reads: text for a choice, a number for a defaulted number."""
+    if isinstance(parse, _OneOf):
+        return not isinstance(value, str)
+    return parse in _DEFAULTED_NUMBERS and typed_number(value) is None
+
+
+def stored_repairs(stored: Mapping[str, Any]) -> dict[str, Any]:
+    """Each key ``stored`` holds a value of the wrong type for: its parse, or None.
 
     An earlier release could store text, a list, a dict or ``None`` under a
-    numeric option (D1-s2-05). The parse reads numeric text as its number and
-    anything else as the default, but the thermal table and the comfort band
-    read the stored value and raised on it at setup or on every cycle.
-    Storing what the parse reads changes no parsed field, every raw reader
-    then reads what the parse does, and a key whose presence a reader takes (a
-    zone, the hot-water tank) stays present. A stored None is no value (v4.0.0
-    T3) and is dropped, as is a key whose default is None.
+    numeric option (D1-s2-05), and a list or a dict under a choice (#4484).
+    The parse reads numeric text as its number and anything else as the
+    default, but the thermal table and the comfort band read the stored value
+    and raised on it at setup or on every cycle. Storing what the parse reads
+    changes no parsed field, every raw reader then reads what the parse does,
+    and a key whose presence a reader takes (a zone, the hot-water tank) stays
+    present. A stored None is no value (v4.0.0 T3) and is dropped, as is a key
+    whose default is None.
     """
     return {
         f.name: None if value is None else f.metadata["parse"](value, f.default)
         for f in fields(EntryConfig)
-        if f.metadata
-        and f.metadata["parse"] in _DEFAULTED_NUMBERS
-        and f.name in stored
-        and (isinstance(value := stored[f.name], bool) or not isinstance(value, (int, float)))
+        if f.metadata and f.name in stored and _mistyped(f.metadata["parse"], value := stored[f.name])
     }
 
 
-def choice_repairs(stored: Mapping[str, Any]) -> dict[str, str | None]:
-    """Each choice key ``stored`` holds a non-string for: None drops None, else its default."""
-    return {
-        f.name: None if value is None else f.metadata["parse"](value, f.default)
-        for f in fields(EntryConfig)
-        if f.metadata
-        and isinstance(f.metadata["parse"], _OneOf)
-        and f.name in stored
-        and not isinstance(value := stored[f.name], str)
-    }
-
-
-def repaired_numbers(stored: Mapping[str, Any], repairs: Mapping[str, float | int | str | None]) -> dict[str, Any]:
-    """``stored`` with ``repairs`` applied: a number replaces its non-number, None drops the key."""
+def repaired(stored: Mapping[str, Any], repairs: Mapping[str, Any]) -> dict[str, Any]:
+    """``stored`` with ``repairs`` applied: None drops the key."""
     return {
         key: repairs.get(key, value)
         for key, value in stored.items()
@@ -574,8 +577,10 @@ _WIRING: dict[str, str] = {
     const.CONF_TWO_ZONE_MODE: "zone topology, written as the settings in force derive it",
     const.CONF_UPPER_EMITTER: "emitter topology",
     const.CONF_LOWER_EMITTER: "emitter topology",
+    const.CONF_ZONE_EMITTERS: "emitter topology: each floor's kinds and sizes",
     const.CONF_DHW_ENABLED: "tank topology, written as the settings in force derive it",
-    const.CONF_DHW_COMBI_TANK_ENABLED: "tank plumbing: hot water drawn from the buffer store",
+    const.CONF_COMBI_STORE: "tank plumbing: whether the two tanks are zones of one combi store",
+    const.CONF_COMBI_CHARGE_BELOW: "tank plumbing: share of a combi hot-water charge warming the lower zone",
     const.CONF_DHW_COMBI_TANK_TYPE: "tank plumbing: the combi tank's construction",
     const.CONF_BUFFER_TANK_VOLUME: "tank plumbing: a combi store needs its buffer volume to stay active",
     const.CONF_TANK_COUPLING: "tank plumbing: whether the two tanks are joined",
@@ -704,3 +709,43 @@ def factory_settings(
     pinned = dict(zip(FACTORY_PINNED, (const.TWO_ZONE_MODE_ON if two_zone else const.TWO_ZONE_MODE_OFF, dhw, wood)))
     data_side, options_side = with_settings((data, {**options, **pinned}), ({}, {}))
     return placed({**data_side, **options_side})
+
+
+#: The fields only one topology reads. On two zones every reader takes the
+#: floors' masses and losses instead of the whole house's (D17-s1-03,
+#: D17-s3-02). The two-zone keys' presence is what makes an "auto" config
+#: two-zone. On one zone nothing reads them (R11-LATE-P2-ZONE-GATE) but
+#: the solar orientation, which weighs the sun on a house forced to one zone
+#: too. They are the two-zone page's whole set (R12 D17-s1-03).
+SINGLE_ZONE_HOUSE_FIELDS: tuple[str, ...] = (
+    const.CONF_HOUSE_THERMAL_MASS,
+    const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT,
+)
+TWO_ZONE_FIELDS: tuple[str, ...] = (
+    const.CONF_UPPER_FLOOR_THERMAL_MASS, const.CONF_LOWER_FLOOR_THERMAL_MASS,
+    const.CONF_UPPER_FLOOR_HEAT_LOSS, const.CONF_LOWER_FLOOR_HEAT_LOSS,
+    const.CONF_INTER_ZONE_TRANSFER, const.CONF_RADIATOR_POWER_FRACTION,
+    const.CONF_UPPER_FLOOR_AREA_RATIO, const.CONF_SOLAR_ORIENTATION_FACTOR,
+)
+
+
+def two_zone_from_config(config: Mapping[str, Any]) -> bool:
+    """Whether the model runs two zones: the one answer every reader takes.
+
+    Two-zone and DHW are inferred from whether their settings are present
+    at all, rather than from a flag, so an entry written before either
+    existed keeps working. The mode key (v4.0.0) is an explicit override
+    on top: presence alone can never turn the model *off*, because an
+    options page saves a value and never removes a zone key. "auto" — the
+    default, so every entry without the key — is the presence rule
+    unchanged; an unknown value is
+    treated as "auto" rather than silently disabling a running model.
+    """
+    two_zone_mode = str(
+        config.get(const.CONF_TWO_ZONE_MODE, const.DEFAULT_TWO_ZONE_MODE)
+    )
+    if two_zone_mode == const.TWO_ZONE_MODE_ON:
+        return True
+    if two_zone_mode == const.TWO_ZONE_MODE_OFF:
+        return False
+    return any(key in config for key in TWO_ZONE_FIELDS)

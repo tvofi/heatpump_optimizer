@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:wood_surplus_k RETURN_DEL 4e49df0c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return mean - (hp_tank + WOOD_TANK_MIN_MARGIN)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

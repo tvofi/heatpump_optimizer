@@ -224,6 +224,7 @@
 /tools/audit/archscore/weights.sha256     @tvofi
 /tools/audit/archscore/calibration/expected.json  @tvofi
 /tests/arch_score.py                      @tvofi
+/tests/zone_rows.py                       @tvofi
 # The env-matrix job runs the head's copy of the matrix. The base copy still
 # starts .claude/workflows/policy_lint.mjs, which this tree does not contain
 # (job 112529653069), so a restore from the base would put that path back.

@@ -65,31 +65,24 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# (R12-PR4952 suspends valve_storage_smart_write's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (R12-PR4952 suspends wood_two_tank's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (R12-PR4952 suspends wood_two_tank_smart_write's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (R12-PR4952 suspends wood_coil's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) wood_coil -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (R12-PR4952 suspends valve_upper_direct_slab's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) valve_upper_direct_slab -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (R12-PR4952 suspends winter_two_zone_no_dhw's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) winter_two_zone_no_dhw -- #1208 polish-every-candidate, owner
-# (R12-PR4952 suspends shoulder_two_zone's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) shoulder_two_zone -- #1208 polish-every-candidate, third name
-# (R12-PR4952 suspends everything_on's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) everything_on -- #1207 keep-gate (2e-2 -> 2e-5), owner
-# (R12-PR4952 suspends winter_two_zone_dhw's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
-# (R12-PR4952 suspends tariff_plus_two_zone's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
-# (R12-PR4952 suspends valve_storage's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
-# claims-for: 11.3.3
+# claims-for: 12.0.0
 #
-# v11.3.3: Configurable night-minimum, confirmed disinfection cycles, editable learned parameters. The stamp empties the list; the
+# v12.0.0: Round 12. The stamp empties the list; the
+# next branch restates its own footprint, claims included.
+#
+# may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: wood_coil -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: valve_upper_direct_slab -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: winter_two_zone_no_dhw -- #1208 polish-every-candidate, owner
+# may-drift: shoulder_two_zone -- #1208 polish-every-candidate, third name
+# may-drift: everything_on -- #1207 keep-gate (2e-2 -> 2e-5), owner
+# may-drift: winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
+# may-drift: tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
+# may-drift: valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
+#
+# v11.3.5: Fix v11.3.4 Lovelace card syntax error and add slow-device fallback. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
@@ -926,22 +919,21 @@
 # those exact two keys by hand with no numeric leaf touched.
 
 # R12-PR4952 (solver objective + tank credit + frost hold + combi cure): exact 20 Xeon movers vs 15f1fb6415
-away_setback  # R12-PR4952: solver objective / baseline_cost + plan schedule move
-capacity_tariff  # R12-PR4952: solver objective / peak-tariff schedule move
-cool_rainy_summer  # R12-PR4952: solver objective / schedule move
-everything_on  # R12-PR4952: two-zone + valve + DHW baseline_cost and plan move
-horizon_48h  # R12-PR4952: 48h solver objective / schedule move
-mild_windy_rain  # R12-PR4952: solver objective / schedule move
-shoulder_two_zone  # R12-PR4952: two-zone reference baseline_cost and plan move
-tariff_plus_two_zone  # R12-PR4952: two-zone reference baseline_cost and plan move
-valve_storage  # R12-PR4952: valved store tank-credit baseline_cost and plan move
-valve_storage_flat_prices  # R12-PR4952: valved store tank-credit baseline_cost and plan move
-valve_storage_low_target  # R12-PR4952: valved store tank-credit baseline_cost and plan move
-valve_storage_small_tank  # R12-PR4952: valved store tank-credit baseline_cost and plan move
-valve_storage_smart_write  # R12-PR4952: valved store tank-credit baseline_cost and plan move
-valve_upper_direct_slab  # R12-PR4952: two-zone direct-slab tank-credit baseline_cost and plan move
-winter_two_zone_dhw  # R12-PR4952: two-zone reference baseline_cost and plan move
-winter_two_zone_no_dhw  # R12-PR4952: two-zone reference baseline_cost and plan move
-wood_coil  # R12-PR4952: two-tank wood-coil baseline_cost and plan move
-wood_two_tank  # R12-PR4952: two-tank tank-credit baseline_cost and plan move
-wood_two_tank_smart_write  # R12-PR4952: two-tank smart-write tank-credit baseline_cost and plan move
+
+# Batch R + Combi-Layered (R12-ONE-ENGINE + R12-SEAM-solver-tank-credit + R12-SIMPLIFY-P08 + R12-OWNER-COMBI-LAYERED):
+
+# R12-G1 (#5030): removing the merge-resurrected _start_anchor (two-zone starts
+# anchor on ref.baseline_power) moves both fixtures by itself; taking back
+# #5026's start-candidate doubling moves neither. Exactly two non-may-drift
+# fixtures move vs 5f85c2f174 (and identically vs 2ac50c3b08, which also carried
+# _start_anchor), both with baseline_cost unchanged:
+# - valve_storage_flat_prices (834 leaves): predicted_cost 86.095 -> 85.975,
+#   deferred_energy_cost 3.184 -> 3.308, predicted_savings 18.421 -> 18.418,
+#   savings_percentage 17.104 -> 17.101, compressor_starts 5 -> 7.
+# - valve_storage_small_tank (648 leaves): predicted_cost 51.391 -> 51.298,
+#   deferred_energy_cost 18.383 -> 18.444, predicted_savings 58.408 -> 58.440,
+#   savings_percentage 45.567 -> 45.591, compressor_starts 4 -> 4.
+# Both fixtures are claimed once, above, with the figures of the joined engine; the figures here are those of the tree before it.
+
+# R12-L1 Part B (setup catalogue text, topology.py): the six coord_* fixtures claimed once above (all_features, dhw, grid_fee, minimal,
+# pv_forecast_sensor, two_zone) also move 4 text leaves each: the two-zone standing-loss and wood-tank-probe wording. No number moves by it.

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:_group_node_temp BOOLOP 33ddd815",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if g.emitter_kind == \"slab\" and i < len(slabs):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if g.emitter_kind == \"slab\" or i < len(slabs):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

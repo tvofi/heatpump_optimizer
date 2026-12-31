@@ -15,7 +15,13 @@ from weakref import WeakKeyDictionary
 from homeassistant.helpers import issue_registry as ir
 
 from . import plan_breach
-from .const import DOMAIN, MODE_AUTO, MODE_ECONOMY
+from .const import (
+    COMBI_STORE_UNASKED,
+    DOMAIN,
+    ISSUE_COMBI_STORE_LAYERED,
+    MODE_AUTO,
+    MODE_ECONOMY,
+)
 from .solve_gate import SolveGate
 
 if TYPE_CHECKING:
@@ -35,11 +41,8 @@ _HOLDERS: WeakKeyDictionary[Any, dict[str, dict[str, dict[str, Any]]]] = WeakKey
 
 
 def _notice_holders(hass: Any, issue_id: str) -> dict[str, dict[str, Any]]:
-    """The entries that hold ``issue_id`` now; none for a ``hass`` that cannot be keyed."""
-    try:
-        return _HOLDERS.setdefault(hass, {}).setdefault(issue_id, {})
-    except TypeError:
-        return {}
+    """The entries that hold ``issue_id`` now."""
+    return _HOLDERS.setdefault(hass, {}).setdefault(issue_id, {})
 
 
 def create_issue(hass: Any, domain: str, issue_id: str, entry_id: str | None = None, **kwargs: Any) -> None:
@@ -151,11 +154,7 @@ def release(hass: Any, entry_id: str) -> None:
     raised it and left it up (D6-s6-03). A cause that stands raises it again.
     A persistent notice stays: its fact is in a store or the configuration.
     """
-    try:
-        notices = dict(_HOLDERS.get(hass, {}))
-    except TypeError:
-        return
-    for issue_id, held in notices.items():
+    for issue_id, held in dict(_HOLDERS.get(hass, {})).items():
         if not held.get(entry_id, {"is_persistent": True}).get("is_persistent"):
             clear_issue(hass, issue_id, entry_id)
         held.pop(entry_id, None)
@@ -197,3 +196,31 @@ def log_price_recovered(cycles: int | None, bridged: bool) -> None:
         _LOGGER.info("Tibber prices recovered after %d failed cycle(s)", cycles)
     else:
         _LOGGER.debug("Tibber prices recovered after %d failed cycle(s)", cycles)
+
+
+def sync_combi_store_issue(
+    hass: Any, entry: HeatPumpOptimizerConfigEntry | None, one_store: bool, combi_store: Any
+) -> None:
+    """Raise or clear the persistent combi-store migration notice for ``entry``."""
+    entry_id = getattr(entry, "entry_id", None)
+    set_issue(
+        hass,
+        ISSUE_COMBI_STORE_LAYERED,
+        bool(one_store and combi_store == COMBI_STORE_UNASKED),
+        fixable=True,
+        data={"entry_id": entry_id} if entry_id is not None else None,
+        entry_id=entry_id,
+    )
+
+
+#: Shortened plans in a row before the notice: a day of them at the default interval.
+SHORTENED_NOTICE_AFTER = 48
+
+
+def note_shortened(hass: Any, entry_id: str, in_a_row: int) -> None:
+    """The notice that this computer is too slow for a full plan: raised once, cleared by the first plan that is not
+    shortened. Not kept over a restart, which counts anew: nothing in it asks for an answer."""
+    if in_a_row == SHORTENED_NOTICE_AFTER:
+        set_issue(hass, "solve_shortened", True, entry_id=entry_id)
+    elif not in_a_row:
+        clear_issue(hass, "solve_shortened", entry_id)

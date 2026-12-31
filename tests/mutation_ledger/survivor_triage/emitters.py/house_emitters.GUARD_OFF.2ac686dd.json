@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:house_emitters GUARD_OFF 2ac686dd",
+  "old": "    if (hit := _HOUSE_CACHE.get(key)) is not None:",
+  "reason": "Pure value-keyed memo hit on _HOUSE_CACHE; skipping the cache hit executes the exact same deterministic house_emitters computation and returns an equal House object.",
+  "verdict": "equivalent"
+}

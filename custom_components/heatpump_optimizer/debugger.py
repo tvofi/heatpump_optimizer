@@ -57,15 +57,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
-from homeassistant.components.recorder import get_instance
-from homeassistant.components.recorder import history as recorder_history
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
-from . import const, issued_forecasts, pump_arbiter, replay_doc
+from . import const, issued_forecasts, pump_arbiter, replay_doc, setup_history
+from . import solve_gate
 from .accuracy import AccuracyTracker
 from .const import (
     CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
@@ -168,6 +167,7 @@ def cycle_row(
     """The pre-study's slim row for one published payload; absent fields are omitted."""
     action = data.get("current_action") or {}
     samples = coordinator.accuracy.samples
+    gate = solve_gate.peek(coordinator)
     row = {
         "t": now.isoformat(),
         "mode": data.get("mode"),
@@ -176,6 +176,9 @@ def cycle_row(
         "heat_pump_on": action.get("heat_pump_on"),
         "solve_wall_ms": solve_wall_ms,
         "payload_solve_time_ms": data.get("solve_time_ms"),
+        "work_budget": gate.work_budget if gate is not None else None,
+        "work_spent": (gate.work_spent or None) if gate is not None else None,
+        "work_dropped": (dict(gate.work_dropped) or None) if gate is not None else None,
         "solve_failures": coordinator.solve_failures,
         "prices_rows": coordinator.price_rows,
         "weather_stale_h": data.get("weather_forecast_stale_hours"),
@@ -950,6 +953,7 @@ class DebugCollector:
                 stores.get(accuracy_key, (None, None))[1], coordinator.accuracy)),
             ("solver", lambda: _solver_smoke(coordinator, rows)),
             ("sensors", lambda: sensor_sanity(rows, coordinator.data)),
+            ("setup", partial(setup_history.async_report, self._hass, self._entry_id)),
             ("feeds", lambda: feed_health(rows, streak)),
         ], SELF_TEST_BUDGET.total_seconds())
         # Unless the collection restarted meanwhile:
@@ -1050,16 +1054,11 @@ class DebugCollector:
         entity_ids = sorted(wants["inputs"] | set(wants["published"])
                             | set(wants["candidates"] or ()))
         try:
-            instance = get_instance(self._hass)
-            # Nothing to read asks nothing: an empty list is not relied on upstream.
-            history = await instance.async_add_executor_job(partial(
-                recorder_history.get_significant_states, self._hass, start, end, entity_ids,
-                include_start_time_state=True, significant_changes_only=False,
-            )) if entity_ids else {}
+            history, schema = await setup_history.async_history(self._hass, start, end, entity_ids)
         except Exception as err:  # noqa: BLE001 - diagnostics never breaks
             return None, _unread(err)
         build = partial(replay_document, wants, registry, history,
-                        time_zone=self._hass.config.time_zone, schema=instance.schema_version,
+                        time_zone=self._hass.config.time_zone, schema=schema,
                         conf=replay_doc.conf_keys(vars(const)))
         return (lambda since: build((since, end))), None
 

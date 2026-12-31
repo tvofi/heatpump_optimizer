@@ -92,6 +92,7 @@ class SolveEffects:
     experiment: Callable[[np.ndarray], Awaitable[None]]
     tail: Callable[[SolveRecord], Awaitable[None]]
     failed: Callable[[Exception], None]
+    keep_pace: Callable[[], Awaitable[None]] | None = None
 
 
 @dataclass
@@ -124,18 +125,29 @@ class SolvePipeline:
         if not solve_gate.begin_solve(self.reads.gate(), self.reads.mode()):
             _LOGGER.debug("An optimization is already in flight; one refresh follows it")  # #1754
             return None
+        reason: str | None = None
         try:
             self.effects.announce()  # inside the try: a raising listener must still free the gate (#4360)
-            return await self._plan_and_commit()
+            reason = await self._plan_and_commit()
         except Exception as err:
             if self.reads.stopping():
-                return "shutdown"  # the stop killed the worker; not a solve failure
-            self.effects.failed(err)
-            return "solve_failed"
+                reason = "shutdown"  # the stop killed the worker; not a solve failure
+            else:
+                solve_gate.solve_failed(self.reads.gate(), err, self.hub.result)
+                self.effects.failed(err)
+                reason = "solve_failed"
         finally:
-            solve_gate.end_solve(self.reads.gate(), self.reads.mode())
+            gate = self.reads.gate()
+            solve_gate.end_solve(gate, self.reads.mode())
+            rerun = solve_gate.take_rerun(gate)
             if not self.reads.released():
                 self.effects.announce()
+        if not self.reads.released():
+            if rerun and not solve_gate.mode_superseded(gate, self.reads.mode()):
+                reason = await self.run_solve()
+            if self.effects.keep_pace is not None:
+                await self.effects.keep_pace()
+        return reason
 
     async def _plan_and_commit(self) -> str | None:
         # One clock reading: the anchor and the forecast grid derive from the same instant.
@@ -164,6 +176,7 @@ class SolvePipeline:
         if str(result.status).startswith("failed"):  # #1644: a blown solve comes back as a plan
             raise RuntimeError(f"solver returned a failed plan: {result.status}")
         self.effects.note_release(result, pinned)  # before the commit: if it raises, the old plan stands
+        solve_gate.solve_finished(self.reads.gate(), result)
         self.hub.commit(result, record.band, self.reads.clock())
         self.effects.issued(solve_now, horizon, provenance)
         self.effects.landed(result, solve_now)

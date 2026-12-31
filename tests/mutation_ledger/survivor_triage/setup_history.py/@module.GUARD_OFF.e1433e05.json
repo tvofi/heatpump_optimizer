@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_history.py:<module> GUARD_OFF e1433e05",
+  "old": "if TYPE_CHECKING:",
+  "reason": "Equivalent (GUARD_OFF, `if False:`). TYPE_CHECKING is False whenever setup_history.py runs, so the imports under it are skipped either way, and `from __future__ import annotations` keeps all annotations deferred.",
+  "verdict": "equivalent"
+}

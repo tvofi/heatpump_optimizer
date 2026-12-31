@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_history.py:_power_series RETURN_DEL afdb47c4",
+  "killed_by": "tests/setup_check.py",
+  "old": "    return np.array([np.nan if value is None else value for value in read]) if read else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=9."
+}

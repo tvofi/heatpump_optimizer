@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:PlanLimits.of CMP_BOUND be945957",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return cls(np.full(n, bool(h.dhw_blocked)) | (padded(off, n) > 0.0), hot < 0.5, heat >= 0.5,",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return cls(np.full(n, bool(h.dhw_blocked)) | (padded(off, n) > 0.0), hot <= 0.5, heat >= 0.5,`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 3 sites under this anchor was killed."
-}

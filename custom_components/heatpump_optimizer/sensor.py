@@ -35,7 +35,7 @@ from .const import (
     DHW_MIN_TEMP_SETPOINT_MARGIN,
     HEAT_PUMP_ACTION_STATES,
     MANUAL_PLAN_WINDOW_HOURS,
-    OPTIMIZATION_MODE_STATES,
+    OPERATION_MODES,
     SOLAR_APERTURE_MIN_SAMPLES,
     WATER_SPECIFIC_HEAT,
 )
@@ -48,15 +48,17 @@ from .entity import ConfiguredInputMixin as _ConfiguredInputMixin
 from .entity import DHWEntityMixin as _DHWEntityMixin
 from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
-from .entity import ECL110_COMMAND_SLOTS, ECL110_TOPIC_SLOTS, published_displace
-from .entity import PayloadFlagMixin, dhw_split_attributes
+from .entity import ECL110_TOPIC_SLOTS, published_displace
+from .entity import PayloadFlagMixin
+from .emitters import slabs
 from .entry_config import EntryConfig
+from .heat_curve import COMMAND_SLOTS
 from . import plan_rows
 from .payload import Payload, PlanHorizon
 from .silent_mode import held_fraction
 from .ledger import savings_wait_reason
 from .mixing_valve import is_throttling
-from .thermal_model import dhw_enabled_from_config, feedback_gaps, probe_install
+from .thermal_model import ThermalParameters, dhw_enabled_from_config, feedback_gaps, probe_install
 from .wood_fuel import saving_includes_wood, saving_wood_cost
 
 if TYPE_CHECKING:
@@ -276,6 +278,8 @@ async def async_setup_entry(
     if EntryConfig.from_mapping(coordinator.effective_config).room_temperature_entities:
         entities += [RoomAverageTempSensor(coordinator, entry), RoomSpreadSensor(coordinator, entry),
                      RoomSeparabilitySensor(coordinator, entry)]
+    if len(slabs(ThermalParameters.from_config(coordinator.effective_config))) > 1:
+        entities.append(UpperSlabTempSensor(coordinator, entry))
     # The duty ledger runs while the pump duty option is not off; changing it reloads the entry.
     if pump_arbiter.duty_mode(coordinator.effective_config) != pump_arbiter.DUTY_OFF:
         entities.append(DutyStepSensor(coordinator, entry))
@@ -449,7 +453,7 @@ class OptimizationModeSensor(HeatPumpOptimizerSensorBase):
     # it is not free: Home Assistant enforces the option list on every write,
     # so it lives in const.py beside the producer that bounds it (#558 D3).
     _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = list(OPTIMIZATION_MODE_STATES)
+    _attr_options = list(OPERATION_MODES)
     _key, _attr_translation_key = "mode", "optimization_mode"
 
     @property
@@ -474,6 +478,8 @@ class OptimizationStatusSensor(HeatPumpOptimizerSensorBase):
             return {}
         return {
             "solve_time_ms": data.get("solve_time_ms", 0),
+            "plan_shortened": data.get("plan_shortened", False),
+            "plan_shortened_refused": data.get("plan_shortened_refused"),
             "prices_available": data.get("prices_available", 0),
             "weather_forecast_available": data.get("weather_forecast_available", 0),
             "two_zone_enabled": data.get("two_zone_enabled", False),
@@ -888,6 +894,21 @@ class SlabTempSensor(
     _key, _attr_translation_key = "slab_temp", "slab_temperature_estimated"
 
 
+class UpperSlabTempSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
+    """The heated upper floor's own slab, where the lower floor has one too. The model alone
+    moves it: the floor return reads the lower slab. So it is off until asked for."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_suggested_display_precision = 1
+    _attr_entity_registry_enabled_default = False
+
+    _payload_path = ("upper_slab_temperature",)
+    _payload_digits = 1
+    _key, _attr_translation_key = "upper_slab_temp", "slab_temperature_upper_estimated"
+
+
 class NextOptimizationSensor(HeatPumpOptimizerSensorBase):
     _attr_device_class = SensorDeviceClass.TIMESTAMP
     # The integration's own cycle clock (#179).
@@ -1045,9 +1066,8 @@ class ScheduleStepsSensor(HeatPumpOptimizerSensorBase):
     """How many steps the current schedule has, as a number (#558 D6).
 
     The numeric half of ``ScheduleSensor``, added beside it rather than
-    replacing its state. ``None`` before the first solve and ``0`` for a
-    solve that produced nothing -- a distinction the sentence collapses into
-    one string.
+    replacing its state. ``None`` before the first refresh payload, and
+    ``0`` before the first solve or for a solve that produced nothing.
 
     No state class and no unit. The count is the planning horizon, which
     D8-03 measured as constant across 170 of 170 cycles, so long-term
@@ -1330,19 +1350,12 @@ class DHWHeatingCostSensor(_PayloadNumberMixin, _DHWEntityMixin, HeatPumpOptimiz
 
     _payload_path = ("dhw_heating_cost",)
     _payload_digits = 2
-    # Static documentation, as ``split_method`` is on the accumulators.
-    _unrecorded_attributes = frozenset({"dhw_split"})
 
     def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
         super().__init__(
             coordinator, entry, "dhw_heating_cost", "dhw_heating_cost"
         )
         self._attr_native_unit_of_measurement = coordinator.currency
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any] | None:
-        """Which split the figure shows, on a combi store only."""
-        return dhw_split_attributes(getattr(self.coordinator, "thermal_params", None)) or None
 
 
 # ---------------------------------------------------------------------------
@@ -1428,7 +1441,7 @@ class ECL110DisplaceSensor(_PayloadNumberMixin, _ConfiguredInputMixin, HeatPumpO
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_suggested_display_precision = 1
     # Opt-in output: unavailable unless a command topic or curve entity is configured (#1302, #4589).
-    _input_slots = ECL110_COMMAND_SLOTS
+    _input_slots = COMMAND_SLOTS
     # Diagnostic like every other opt-in hardware advisory here (the
     # frequency advisor, the valve target): an opt-in path's readout belongs
     # with the machinery, not the headline (#177).
@@ -1847,7 +1860,7 @@ class _AccumulatingSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     # accumulator, but the recorder writes them once per accumulating sensor
     # per cycle for nothing — so every accumulator declares them unrecorded
     # and exactly one (TotalCostSensor) keeps them in the recorder (#1462).
-    _unrecorded_attributes = frozenset({"period", "split_method", "dhw_split"})
+    _unrecorded_attributes = frozenset({"period", "split_method"})
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -1855,8 +1868,7 @@ class _AccumulatingSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
             # Stated rather than implied: one meter cannot separate two circuits (``heat_energy``).
             "split_method": (
                 "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW "
-                "power split; on a combi store hot water is counted by use and space heat drawn from the store "
-                "books as space; the total is measured when a power entity is configured"
+                "power split; the total is measured when a power entity is configured"
             ),
             "measured": bool(
                 (self._data()).get("measured_power_available")
@@ -1874,8 +1886,6 @@ class _AccumulatingSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
         since = (self._data()).get("energy_totals_counting_since")
         if since:
             attrs["counting_since"] = since
-        if self._ledger_line == "dhw":
-            attrs.update(dhw_split_attributes(getattr(self.coordinator, "thermal_params", None)))
         if self._ledger_line:
             month = self.coordinator.month_channel_totals(self._ledger_line)
             if month is not None:

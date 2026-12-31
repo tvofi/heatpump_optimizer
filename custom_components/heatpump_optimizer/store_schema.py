@@ -304,7 +304,7 @@ _SENSOR_ID = Domain("text", null=True)
 
 DOMAINS: dict[str, dict[str, Domain | str]] = {
     "thermal_learning": {
-        "buffer_cooling_rate": Domain("real", _POS),  # tank-dependent clamp inside this
+        "buffer_cooling_rate": Domain("real", _POS), "buffer_tank_volume_anchor": Domain("real", 0.0, unread="re-derived from buffer_tank_volume on save; load resets cooling rate on size edit"),
         "house_heat_loss_anchor": Domain("real", _POS, unread=(
             "re-derived from the configured loss on save; the load reads it to re-anchor the scale")),
         "house_heat_loss_scale": Domain("real", c.HOUSE_HEAT_LOSS_SCALE_MIN, c.HOUSE_HEAT_LOSS_SCALE_MAX),
@@ -390,6 +390,24 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "emitter_evidence/scores/#": Domain("real", hi=0.0, whole=_EMITTERS),
         "emitter_evidence/ends/#": Domain("real", 0.0, whole=_EMITTERS, unread=(
             "re-derived from the configured end points; the load reads it to restart evidence scored between others")),
+        # Per-zone emitter learner (EmitterLearner.load): additive payload.
+        "emitter_output/count": _COUNT._replace(whole=_EMITTERS),
+        "emitter_output/prior_scales/#": Domain("real", 0.1, 5.0, whole=_EMITTERS),
+        "emitter_output/precision/#/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/rhs/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/excess_sum": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_output/excess_weight": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_output/excess_max": Domain("real", 0.0, whole=_EMITTERS),
+        **{f"emitter_output/{k}": Domain("choice", choices=(True, False), whole=_EMITTERS, unread="written True on save; _load_learner drops unconfirmed unmetered records" if k == "pump_off_confirmed" else "")
+           for k in ("states_disagree", "seeded_from_evidence", "pump_off_confirmed")},
+        "emitter_output/on_residuals/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/off_residuals/#": Domain("real", whole=_EMITTERS),
+        "emitter_output/zones/~": _TEXT._replace(whole=_EMITTERS),
+        "emitter_output/zones/*/value": Domain("real", 0.1, 5.0, unread="derived on save; _load_learner reconstructs scales from precision and rhs"),
+        "emitter_output/zones/*/first_value": Domain("real", 0.0, unread="derived on save from zone specs"),
+        "emitter_output/zones/*/count": _COUNT._replace(whole=_EMITTERS),
+        "emitter_output/zones/*/excess_max": Domain("real", 0.0, unread="derived on save from learner excess_max"),
+        "emitter_output/zones/*/fingerprint/#": Domain("real", 0.0, whole=_EMITTERS, unread="re-derived from zone specs; _sync_specs reads it to reset zones whose configured UA changed"),
         "updated_at": _AT,
     },
     "price_model": {
@@ -556,6 +574,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     },
     "away": {"active": _FLAG, "return_time": _AT0, "migrated_helpers": _FLAG},
     "hybrid_source": {"enabled": _FLAG, "manual": _FLAG},
+    # What this entry's solves took and how many were killed (``work.Pace``).
+    "solve_pace": {"need": _Z, "speed": _Z, "kills": _COUNT, "row": _COUNT, "waited": _COUNT},
     "pump_duty": {
         # Each written slot is one (value, at) record: ``load_record`` keeps
         # the pair whole or drops it, a value without its time being no write.
@@ -607,8 +627,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
            for leaf in ("samples/#/1", "samples/#/2", "raised")},
         "dhw_approach/short": Domain("int", 0, 10**9, whole=_APPROACH),
     },
-    # slab_keep.py: the last slab estimate and the instant it held (#4239).
-    "slab_state": {"slab_c": _R, "at": _AT._replace(ahead_told=True)},
+    # slab_keep.py: each slab's last estimate and the instant they held (#4239).
+    "slab_state": {"slab_c": _R, "upper_slab_c": _R, "at": _AT._replace(ahead_told=True)},
     # tank_memory.py: each tank's last real reading, its instant and its sensor.
     "tank_memory": {f"{tank}/{leaf}": domain for tank in ("dhw", "buffer") for leaf, domain in {
         "level_c": _R, "at": _AT._replace(ahead_told=True), "entity_id": _TEXT}.items()},
@@ -686,7 +706,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"rows/#/{k}": d._replace(whole=_CYCLE_ROW) for k, d in {
             "t": _AT, "mode": _TEXT, "action_mode": _TEXT, "heat_pump_on": _FLAG,
             **{k: _R for k in ("action_kw", "weather_stale_h", "indoor_temp", "outdoor_temp", "dhw_temp")},
-            **{k: _Z for k in ("solve_wall_ms", "payload_solve_time_ms")},
+            **{k: _Z for k in ("solve_wall_ms", "payload_solve_time_ms", "work_budget", "work_spent")},
+            "work_dropped/~": _TEXT, "work_dropped/*": _COUNT,
             **{k: _COUNT for k in ("solve_failures", "prices_rows")},
             # The accuracy tracker's own sample declarations.
             **{f"accuracy_sample/{k[len('samples/#/'):]}": d

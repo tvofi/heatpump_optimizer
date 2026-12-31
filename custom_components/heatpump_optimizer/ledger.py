@@ -89,7 +89,8 @@ REFERENCE_BASIS_META = "reference_basis"
 #: 5 opened a two-zone reference with its floors level, which no plant holds, and
 #: priced a tank's stored heat at one COP (released in v10.1.5), where
 #: R12-SEAM-solver-tank-credit opens it settled and prices the span.
-REFERENCE_BASIS = 6
+#: 6 stepped the reference's air and slabs explicitly, where R12-ONE-ENGINE's step is exact.
+REFERENCE_BASIS = 7
 
 #: What ``migrate_ledger_v1`` stamps: every month a v1 store booked savings in predates it.
 OLD_REFERENCE_BASIS = 0

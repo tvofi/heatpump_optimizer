@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner.seed_from_evidence GUARD_OFF 1c533338",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if self.seeded_from_evidence or self.count > 0 or any(self.zone_counts):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
