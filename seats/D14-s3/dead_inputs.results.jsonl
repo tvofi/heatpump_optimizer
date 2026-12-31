@@ -1,0 +1,5 @@
+{"fx": "ins", "key": "away_dhw_min_temperature", "was": 10.0, "now": 13.0, "moved": 0, "errs": []}
+{"fx": "ins", "key": "__none__", "was": null, "now": null, "moved": 0, "errs": []}
+{"fx": "ins", "key": "away_enabled", "was": false, "now": true, "moved": 0, "errs": []}
+{"fx": "ins", "key": "away_temperature", "was": 15.0, "now": 19.5, "moved": 0, "errs": []}
+{"fx": "ins", "key": "buffer_max_temperature", "was": 56.0, "now": 72.8, "moved": 28, "errs": []}

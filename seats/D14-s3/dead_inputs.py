@@ -12,7 +12,7 @@ import sys, json, pathlib, subprocess, tempfile, copy
 from datetime import datetime, timedelta
 H = pathlib.Path(__file__).resolve().parent; R = H.parents[5]
 OUT = H / "dead_inputs.results.jsonl"
-FX = {"ins": ("install-away", 1.0, 0.0), "syn": ("synthetic-dhw-only", 1.5, 11.0)}
+FX = {"ins": ("install-away", 0.25, 2.0), "syn": ("synthetic-dhw-only", 0.5, 13.0)}
 
 def keys(const):
     d = {}
@@ -25,6 +25,7 @@ def shard(i, n):
     sys.path[:0] = [str(R / "tests"), str(R / "custom_components"), str(R), str(H)]
     os.chdir(R)
     import stress, replay, replay_variants as rv  # noqa: F401
+    rv.quiet()
     from heatpump_optimizer import const
     from homeassistant.helpers import storage
     done = {(r["fx"], r["key"]) for r in map(json.loads, OUT.read_text().splitlines())} if OUT.exists() else set()

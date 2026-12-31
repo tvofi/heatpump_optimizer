@@ -1,0 +1,14 @@
+dev/audit/rounds/round6/D11/fix/codeowners_gap.py:1028: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+  ("find -exec", _run("find tools -name '*.sh' -exec {} \;")),
+RESULT files_scanned=1609 files
+RESULT seams_baseline=0 seams
+REFIND tests/nightly_ha.py@957f4a1ed7^:1274:return
+RESULT refind_prefix_957f4a1ed7=1 seams
+RESULT seams_reintroduced=1 seams (at custom_components/heatpump_optimizer/coordinator.py:1388)
+<reintroduced>:6: SyntaxWarning: 'return' in a 'finally' block
+RESULT runtime_swallowed_control=0 exceptions
+RESULT runtime_swallowed_reintroduced=1 exceptions
+RESULT thread_factor=1.000
+RESULT load1=6.90
+RESULT swapins=0
+RESULT seams=0 seams

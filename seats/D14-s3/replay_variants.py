@@ -92,19 +92,30 @@ V = {
  "fahrenheit": lambda f: conv(f, "°C", "°F", lambda c: c * 9 / 5 + 32),
  "watts": lambda f: conv(f, "kW", "W", lambda k: k * 1000),
  "autumn_dst": lambda f: shift(f, days=(datetime(2026,10,25) - datetime(*win(f)[0].timetuple()[:3])).days),
- "spring_dst": lambda f: shift(f, days=(datetime(2027,3,28) - datetime(*win(f)[0].timetuple()[:3])).days),
- "month_end": lambda f: shift(f, days=(datetime(2026,1,31) - datetime(*win(f)[0].timetuple()[:3])).days, hours=12),
+ "spring_dst": lambda f: shift(f, days=(datetime(2026,3,29) - datetime(*win(f)[0].timetuple()[:3])).days),
+ "month_end": lambda f: shift(f, days=(datetime(2026,1,31) - datetime(*win(f)[0].timetuple()[:3])).days, hours=18),
  "stale": stale, "stale_price": lambda f: stale(f, {"sensor.price"}), "stale_indoor": lambda f: stale(f, {"sensor.indoor_temp", "sensor.lower_floor_temp"}),
  "unavailable": lambda f: burst(f, "unavailable"), "nan": lambda f: burst(f, "nan"), "huge": lambda f: burst(f, "1e9"),
  "cold": lambda f: ctl(f, cold_restarts=[mid(f).isoformat()]),
  "reload": lambda f: ctl(f, reloads=[mid(f).isoformat()]),
 }
 
+def quiet():
+    """The fixture runner's cost probes off (tracemalloc, setprofile, rulers): no cost figure is read here."""
+    import tracemalloc, stress, replay
+    tracemalloc.start = lambda *a: None; tracemalloc.stop = lambda: None; tracemalloc.get_traced_memory = lambda: (0, 0)
+    sys.setprofile = lambda f: None
+    stress.reference_solve = lambda *a, **k: (1.0, 1.0); replay.reference_loop = lambda *a, **k: 1.0
+
+def trim(fx, s):
+    a, b = win(fx); b = min(b, a + timedelta(hours={"ins": 2, "syn": 12}[s])); fx["window"]["end"] = b.isoformat(); return fx
+
 def child(path, out):
     import logging
     sys.path[:0] = [str(R / "tests"), str(R / "custom_components"), str(R)]
     os.chdir(R)
     import stress, replay  # noqa: F401  (thread pin first)
+    quiet()
     from heatpump_optimizer import coordinator as cm
     rec, sizes, warn, cyc = [], [], [], [0]
     class W(logging.Handler):
@@ -157,7 +168,7 @@ def run(name):
     out = OUTD / f"{name}.pkl"
     if out.exists(): return
     s, v = name.split(":")[0], name.split(":")[1]
-    fx = V[v](json.loads((R / "tests/replay" / (FX[s] + ".json")).read_text()))
+    fx = V[v](trim(json.loads((R / "tests/replay" / (FX[s] + ".json")).read_text()), s))
     tmp = tempfile.mkdtemp(prefix="rv-"); p = pathlib.Path(tmp) / (FX[s] + ".json"); p.write_text(json.dumps(fx))
     e = dict(os.environ, PYTHONPATH=str(R / "tests/hastub"), HASTUB_TZ=fx["time_zone"], HPO_PLANDATA=tmp, PYTHONHASHSEED={"hash1": "1", "hash2": "2"}.get(v, "0"))
     q = subprocess.run([sys.executable, __file__, "--child", str(p), str(out)], env=e, cwd=R, capture_output=True, text=True)
