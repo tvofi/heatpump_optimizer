@@ -12,7 +12,7 @@ import asyncio, itertools, logging, sys, time
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace as NS
 
-sys.path[:0] = ["tests", "custom_components"]
+sys.path[:0] = [os.environ.get("D16_TESTS", "tests"), os.environ.get("D16_PKG", "custom_components")]
 import solve_state  # noqa: E402,F401  (the suite's own plan setter)
 from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402

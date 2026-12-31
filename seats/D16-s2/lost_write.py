@@ -62,6 +62,8 @@ def measure(entity, arm, way, every, duty):
             continue
         w = wanted(seq[m // 15], m // 15, m % 15, p.optimal_setpoints, p.valve_target_schedule[m // 15], "flow", "fork")
         w[CIRC] = "on" if way == "start" else None  # its stop follows the store's own rule, not the step alone
+        if entity in (MODE, SPACE) and s[SUP] != "on":
+            continue  # a stopped pump is asked for nothing: the slot is written when it starts
         bad += not holds(w.get(entity), s[entity])
     return bad
 
