@@ -19958,6 +19958,27 @@ R.check(
     and _man_assigned.get("manual_setpoint") == 21.0,
     f"options={dict(_svc_entry.options)} response={_man_assigned}",
 )
+# The set-point belongs to the mixing-valve slot: sent with another, it is
+# neither stored nor echoed. The stored target is lifted first so a write shows,
+# and the slot sent already holds this entity, so nothing else moves.
+_man_saved = dict(_svc_entry.options)
+_svc_entry.options.pop(const.CONF_MIXING_VALVE_TARGET, None)
+_man_other = _svc_call(
+    const.SERVICE_ASSIGN_ENTITY,
+    {
+        "key": "heat_pump_power_entity",
+        "entity_id": "sensor.hp_power",
+        "manual_setpoint": 21.0,
+    },
+)
+R.check(
+    "a manual setpoint sent with another slot is ignored",
+    const.CONF_MIXING_VALVE_TARGET not in _svc_entry.options
+    and "manual_setpoint" not in _man_other,
+    f"options={dict(_svc_entry.options)} response={_man_other}",
+)
+_svc_entry.options.clear()
+_svc_entry.options.update(_man_saved)
 _merged = {**_svc_entry.data, **_svc_entry.options}
 R.check(
     "and from_config uses that persisted number as the valve target",
