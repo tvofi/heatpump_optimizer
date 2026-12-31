@@ -1,0 +1,90 @@
+-- green: rc 0, first line ['PASS']; SHADOW lines 2
+same    green: unbroken against main
+same    green: attempts raises KeyError
+same    green: attempts returns None
+same    green: attempts returns junk
+same    green: by_record raises
+same    green: began raises
+same    green: lane raises
+same    green: gate with a record raises
+same    green: gate with a record raises MemoryError
+same    green: history read raises ApiError
+same    green: history read raises RateLimited
+same    green: history read spins past the bound
+same    green: history read swallows the alarm
+CHANGED green: SHADOW_RECORDS empty: (0, ['PASS', '']) want (0, ['PASS'])
+same    green: SHADOW_RECORDS malformed
+same    green: RECORD_UNITS holds every unit
+CHANGED green: SystemExit in the shadow: ('RAISED SystemExit', ['PASS']) want (0, ['PASS'])
+CHANGED green: an exception whose str raises: ('RAISED ValueError', ['PASS']) want (0, ['PASS'])
+same    green: non-ASCII error text
+same    green: a lone surrogate in the error text
+-- red: rc 1, first line ['FAIL tests / fast (3.14): failure (this run)']; SHADOW lines 2
+same    red: unbroken against main
+same    red: attempts raises KeyError
+same    red: attempts returns None
+same    red: attempts returns junk
+same    red: by_record raises
+same    red: began raises
+same    red: lane raises
+same    red: gate with a record raises
+same    red: gate with a record raises MemoryError
+same    red: history read raises ApiError
+same    red: history read raises RateLimited
+same    red: history read spins past the bound
+same    red: history read swallows the alarm
+CHANGED red: SHADOW_RECORDS empty: (1, ['FAIL tests / fast (3.14): failure (this run)', 'tests / arch-instrument: failure (this run)', 'tests / browser: failure (this run)', 'tests / briefs: failure (this run)', 'tests / typing: failure (this run)', 'tests / mutation: failure (this run)', 'tests / closures: failure (this run)', 'tests / closure-scope: failure (this run)', 'codeql / Analyze (actions): failure (this run)', 'codeql / Analyze (javascript-typescript): failure (this run)', 'codeql / Analyze (python): failure (this run)', 'governance / policy-docs: failure (this run)', 'governance / wave-script: failure (this run)', 'governance / env-matrix: failure (this run)', 'hassfest / hassfest: failure (this run)', 'validate / validate-hacs: failure (this run)', 'arch-score / arch-score: failure (this run)', 'budget-raise-gate / budget-raise-gate: failure (this run)', 'pr-contract / pr-contract: failure (this run)', '']) want (1, ['FAIL tests / fast (3.14): failure (this run)', 'tests / arch-instrument: failure (this run)', 'tests / browser: failure (this run)', 'tests / briefs: failure (this run)', 'tests / typing: failure (this run)', 'tests / mutation: failure (this run)', 'tests / closures: failure (this run)', 'tests / closure-scope: failure (this run)', 'codeql / Analyze (actions): failure (this run)', 'codeql / Analyze (javascript-typescript): failure (this run)', 'codeql / Analyze (python): failure (this run)', 'governance / policy-docs: failure (this run)', 'governance / wave-script: failure (this run)', 'governance / env-matrix: failure (this run)', 'hassfest / hassfest: failure (this run)', 'validate / validate-hacs: failure (this run)', 'arch-score / arch-score: failure (this run)', 'budget-raise-gate / budget-raise-gate: failure (this run)', 'pr-contract / pr-contract: failure (this run)'])
+same    red: SHADOW_RECORDS malformed
+same    red: RECORD_UNITS holds every unit
+CHANGED red: SystemExit in the shadow: ('RAISED SystemExit', ['FAIL tests / fast (3.14): failure (this run)', 'tests / arch-instrument: failure (this run)', 'tests / browser: failure (this run)', 'tests / briefs: failure (this run)', 'tests / typing: failure (this run)', 'tests / mutation: failure (this run)', 'tests / closures: failure (this run)', 'tests / closure-scope: failure (this run)', 'codeql / Analyze (actions): failure (this run)', 'codeql / Analyze (javascript-typescript): failure (this run)', 'codeql / Analyze (python): failure (this run)', 'governance / policy-docs: failure (this run)', 'governance / wave-script: failure (this run)', 'governance / env-matrix: failure (this run)', 'hassfest / hassfest: failure (this run)', 'validate / validate-hacs: failure (this run)', 'arch-score / arch-score: failure (this run)', 'budget-raise-gate / budget-raise-gate: failure (this run)', 'pr-contract / pr-contract: failure (this run)']) want (1, ['FAIL tests / fast (3.14): failure (this run)', 'tests / arch-instrument: failure (this run)', 'tests / browser: failure (this run)', 'tests / briefs: failure (this run)', 'tests / typing: failure (this run)', 'tests / mutation: failure (this run)', 'tests / closures: failure (this run)', 'tests / closure-scope: failure (this run)', 'codeql / Analyze (actions): failure (this run)', 'codeql / Analyze (javascript-typescript): failure (this run)', 'codeql / Analyze (python): failure (this run)', 'governance / policy-docs: failure (this run)', 'governance / wave-script: failure (this run)', 'governance / env-matrix: failure (this run)', 'hassfest / hassfest: failure (this run)', 'validate / validate-hacs: failure (this run)', 'arch-score / arch-score: failure (this run)', 'budget-raise-gate / budget-raise-gate: failure (this run)', 'pr-contract / pr-contract: failure (this run)'])
+CHANGED red: an exception whose str raises: ('RAISED ValueError', ['FAIL tests / fast (3.14): failure (this run)', 'tests / arch-instrument: failure (this run)', 'tests / browser: failure (this run)', 'tests / briefs: failure (this run)', 'tests / typing: failure (this run)', 'tests / mutation: failure (this run)', 'tests / closures: failure (this run)', 'tests / closure-scope: failure (this run)', 'codeql / Analyze (actions): failure (this run)', 'codeql / Analyze (javascript-typescript): failure (this run)', 'codeql / Analyze (python): failure (this run)', 'governance / policy-docs: failure (this run)', 'governance / wave-script: failure (this run)', 'governance / env-matrix: failure (this run)', 'hassfest / hassfest: failure (this run)', 'validate / validate-hacs: failure (this run)', 'arch-score / arch-score: failure (this run)', 'budget-raise-gate / budget-raise-gate: failure (this run)', 'pr-contract / pr-contract: failure (this run)']) want (1, ['FAIL tests / fast (3.14): failure (this run)', 'tests / arch-instrument: failure (this run)', 'tests / browser: failure (this run)', 'tests / briefs: failure (this run)', 'tests / typing: failure (this run)', 'tests / mutation: failure (this run)', 'tests / closures: failure (this run)', 'tests / closure-scope: failure (this run)', 'codeql / Analyze (actions): failure (this run)', 'codeql / Analyze (javascript-typescript): failure (this run)', 'codeql / Analyze (python): failure (this run)', 'governance / policy-docs: failure (this run)', 'governance / wave-script: failure (this run)', 'governance / env-matrix: failure (this run)', 'hassfest / hassfest: failure (this run)', 'validate / validate-hacs: failure (this run)', 'arch-score / arch-score: failure (this run)', 'budget-raise-gate / budget-raise-gate: failure (this run)', 'pr-contract / pr-contract: failure (this run)'])
+same    red: non-ASCII error text
+same    red: a lone surrogate in the error text
+-- absent: rc 1, first line ['FAIL hassfest / hassfest: ABSENT (this run)']; SHADOW lines 2
+same    absent: unbroken against main
+same    absent: attempts raises KeyError
+same    absent: attempts returns None
+same    absent: attempts returns junk
+same    absent: by_record raises
+same    absent: began raises
+same    absent: lane raises
+same    absent: gate with a record raises
+same    absent: gate with a record raises MemoryError
+same    absent: history read raises ApiError
+same    absent: history read raises RateLimited
+same    absent: history read spins past the bound
+same    absent: history read swallows the alarm
+CHANGED absent: SHADOW_RECORDS empty: (1, ['FAIL hassfest / hassfest: ABSENT (this run)', '']) want (1, ['FAIL hassfest / hassfest: ABSENT (this run)'])
+same    absent: SHADOW_RECORDS malformed
+same    absent: RECORD_UNITS holds every unit
+CHANGED absent: SystemExit in the shadow: ('RAISED SystemExit', ['FAIL hassfest / hassfest: ABSENT (this run)']) want (1, ['FAIL hassfest / hassfest: ABSENT (this run)'])
+CHANGED absent: an exception whose str raises: ('RAISED ValueError', ['FAIL hassfest / hassfest: ABSENT (this run)']) want (1, ['FAIL hassfest / hassfest: ABSENT (this run)'])
+same    absent: non-ASCII error text
+same    absent: a lone surrogate in the error text
+-- cancelled prelude, attempt 2: rc 1, first line ['FAIL prelude: cancelled']; SHADOW lines 2
+same    cancelled prelude, attempt 2: unbroken against main
+same    cancelled prelude, attempt 2: attempts raises KeyError
+same    cancelled prelude, attempt 2: attempts returns None
+same    cancelled prelude, attempt 2: attempts returns junk
+same    cancelled prelude, attempt 2: by_record raises
+same    cancelled prelude, attempt 2: began raises
+same    cancelled prelude, attempt 2: lane raises
+same    cancelled prelude, attempt 2: gate with a record raises
+same    cancelled prelude, attempt 2: gate with a record raises MemoryError
+same    cancelled prelude, attempt 2: history read raises ApiError
+same    cancelled prelude, attempt 2: history read raises RateLimited
+same    cancelled prelude, attempt 2: history read spins past the bound
+same    cancelled prelude, attempt 2: history read swallows the alarm
+CHANGED cancelled prelude, attempt 2: SHADOW_RECORDS empty: (1, ['FAIL prelude: cancelled', '']) want (1, ['FAIL prelude: cancelled'])
+same    cancelled prelude, attempt 2: SHADOW_RECORDS malformed
+same    cancelled prelude, attempt 2: RECORD_UNITS holds every unit
+CHANGED cancelled prelude, attempt 2: SystemExit in the shadow: ('RAISED SystemExit', ['FAIL prelude: cancelled']) want (1, ['FAIL prelude: cancelled'])
+CHANGED cancelled prelude, attempt 2: an exception whose str raises: ('RAISED ValueError', ['FAIL prelude: cancelled']) want (1, ['FAIL prelude: cancelled'])
+same    cancelled prelude, attempt 2: non-ASCII error text
+same    cancelled prelude, attempt 2: a lone surrogate in the error text
+same    a deciding ApiError
+same    a deciding RateLimited
+CHANGED green: ASCII stdout and a non-ASCII error text: RAISED UnicodeEncodeError want 0
+same    the real client hanging
+        took 2.0 s of a 2 s bound; ['SHADOW unread: RuntimeError: past its 2 s [event kind=code pr=7 base=main attempt=1]']
+RESULT shadow_attack=84 changed=13

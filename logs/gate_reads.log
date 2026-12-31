@@ -1,0 +1,16 @@
+RESULT readiness_cases=12000 distinct=2341 refusals=703 diff=0
+{'Stop selftests: x concluded cancelled, which reads no step'}
+MERGES  land/merge_pr | MERGES  record_row/absorb | one green: gate at aaaaaaaa: green (success)
+refuses land/merge_pr | refuses record_row/absorb | none: gate at aaaaaaaa: wait (absent)
+refuses land/merge_pr | refuses record_row/absorb | unreadable: gate at aaaaaaaa: wait (unreadable)
+refuses land/merge_pr | refuses record_row/absorb | neutral: gate at aaaaaaaa: red (neutral)
+refuses land/merge_pr | refuses record_row/absorb | skipped: gate at aaaaaaaa: red (skipped)
+refuses land/merge_pr | refuses record_row/absorb | stale: gate at aaaaaaaa: red (stale)
+refuses land/merge_pr | refuses record_row/absorb | green, then its re-run in the same suite is queued: gate at aaaaaaaa: wait (queued)
+MERGES  land/merge_pr | MERGES  record_row/absorb | the same, the queued run has no start time: gate at aaaaaaaa: green (success)
+refuses land/merge_pr | refuses record_row/absorb | red older suite, green newer: gate at aaaaaaaa: red (failure)
+refuses land/merge_pr | refuses record_row/absorb | green older suite, red newer: gate at aaaaaaaa: red (failure)
+MERGES  land/merge_pr | MERGES  record_row/absorb | green, and a later CI run whose prelude still runs, its gate not listed: gate at aaaaaaaa: green (success)
+MERGES  land/merge_pr | MERGES  record_row/absorb | green, posted by another app, none by Actions: gate at aaaaaaaa: green (success)
+refuses land/merge_pr | refuses record_row/absorb | green by Actions from another workflow file's job, ci.yml's red: gate at aaaaaaaa: red (failure)
+refuses land/merge_pr | refuses record_row/absorb | name `ci / gate`: gate at aaaaaaaa: wait (absent)
