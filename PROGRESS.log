@@ -26,3 +26,4 @@
 1798718116 HB alive
 1798718149 CKPT gate at pre-ruling head done; repair 28f429e4ae; measuring harness cpu at main snapshot 3bc27bc03264
 1798718155 HB waits for done-cpu
+1798718161 HB waits for done-cpu
