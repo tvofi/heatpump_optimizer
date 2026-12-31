@@ -2054,7 +2054,7 @@ QUEUE_OPEN = "queue.open"            # the live train's pid: the queue accepts a
 QUEUE_SPOOL = "queue-add.jsonl"      # one entry per line, appended by `add`
 QUEUE_PENDING = "queue.pending.json"  # the PRs still to run (running and later batches), read by review_packet
 QUEUE_SEEN = "queue.seen.json"        # every PR the live train held: {pr: {verdict, state[, class]}}
-ADD_SETTLE_SECONDS = 10              # how long `add` waits on a train.sh starting, or one closing
+ADD_SETTLE_SECONDS = 30              # how long `add` waits on a train.sh starting, or one closing
 
 
 # THE BLAST RANK (R11-TRAIN-THROUGHPUT-P2, carries 8ffdacdb and 8f089ac0; owner

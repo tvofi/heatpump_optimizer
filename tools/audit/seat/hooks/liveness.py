@@ -58,8 +58,10 @@ file each time, so its owner renews there. A head is what origin answers, never 
 """
 from __future__ import annotations
 
+import contextlib
 import datetime
 import hashlib
+import io
 import json
 import math
 import os
@@ -232,7 +234,7 @@ def origin_head(repo: str | None, head_ref: str) -> str | None:
     try:
         r = subprocess.run(["git", "-C", repo, "ls-remote", "--exit-code", "origin", ref], capture_output=True,
                            text=True, timeout=15, env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, ValueError, subprocess.TimeoutExpired):
         return None
     for ln in r.stdout.splitlines() if r.returncode == 0 else []:
         sha, _, name = ln.partition("\t")
@@ -417,6 +419,14 @@ def _run_check_lease(argv: list[str]) -> int:
     return rc
 
 
+def _say(line: str) -> None:
+    """Print a watcher line; a log that cannot be written (a full disk) must not end the watcher."""
+    try:
+        print(line, flush=True)
+    except OSError:
+        pass
+
+
 def watch_lease(registered: Path, pid: int, poll_s: float) -> int:
     """End the loop `pid`, this process's parent, by SIGTERM when its lease has ended.
 
@@ -437,25 +447,25 @@ def watch_lease(registered: Path, pid: int, poll_s: float) -> int:
                 ended, err = head_moved(lease)
         failed = failed + 1 if err else 0
         if err:
-            print(f"train.sh: LEASE REFUSE {nm}: {err}; failed reading {failed} of {MAX_FAILED_READINGS}", flush=True)
+            _say(f"train.sh: LEASE REFUSE {nm}: {err}; failed reading {failed} of {MAX_FAILED_READINGS}")
             if failed >= MAX_FAILED_READINGS:
                 ended = err
         if not ended and end <= wall:
             if last_wall < end and wall - last_wall >= SLEEP_GAP_S:  # once: a second sleep gets no new grace
                 grace_until = time.monotonic() + WAKE_GRACE_S
-                print(f"train.sh: LEASE RENEW {nm}: end_time passed during sleep (end={_fmt_utc(end)}, "
-                      f"gap={int(wall - last_wall)}s); {int(WAKE_GRACE_S)} s to renew", flush=True)
+                _say(f"train.sh: LEASE RENEW {nm}: end_time passed during sleep (end={_fmt_utc(end)}, "
+                     f"gap={int(wall - last_wall)}s); {int(WAKE_GRACE_S)} s to renew")
             if time.monotonic() >= grace_until:
                 ended = f"lease expired (end={_fmt_utc(end)})"
         if ended:
-            print(f"train.sh: LEASE END {nm}: {ended}; ending pid {pid}", flush=True)
+            _say(f"train.sh: LEASE END {nm}: {ended}; ending pid {pid}")
             if os.getppid() == pid:
                 os.kill(pid, signal.SIGTERM)
             return 1
         last_wall = wall
         left = end - time.time()
         time.sleep(max(0.05, min(poll_s, left)) if left > 0 else poll_s)
-    print(f"train.sh: LEASE UNWATCHED {nm}: pid {pid} is not this watcher's parent", flush=True)
+    _say(f"train.sh: LEASE UNWATCHED {nm}: pid {pid} is not this watcher's parent")
     return 0
 
 
@@ -509,7 +519,12 @@ def _self_test_judge(ck, tmp: Path, o: Path, c: Path, commit) -> None:
        and refused("requires head_ref", pinned_head=head))
     ck("a pin without a repo is refused, never read in the caller's directory", refused("head unreadable", repo=None, pinned_head=head, head_ref="HEAD"))
     subprocess.run(["git", "-C", str(c), "branch", "gone"], check=True)
-    ck("a head that origin does not hold is unreadable", all(refused("head unreadable", pinned_head=head, head_ref=r) for r in ("refs/heads/gone", "origin/gone", "main")))
+    ck("a head that origin does not hold is unreadable", all(refused("head unreadable", pinned_head=head, head_ref=r) for r in ("refs/heads/gone", "origin/gone", "main", "main\0")))
+    run, limits = subprocess.run, []
+    def hung(*a: object, **k: object) -> None: limits.append(k.get("timeout")); raise subprocess.TimeoutExpired("git", 15)
+    subprocess.run = hung
+    try: ck("an origin that hangs is no answer, and the reading is time-limited", origin_head(str(c), "origin/main") is None and limits == [15])
+    finally: subprocess.run = run
     away = o.with_name("judge-away")
     o.rename(away)
     ck("a head is unreadable while origin does not answer", all(refused("head unreadable", pinned_head=head, head_ref=r) for r in refs))
@@ -525,8 +540,6 @@ def _self_test_judge(ck, tmp: Path, o: Path, c: Path, commit) -> None:
 
 
 def _self_test_register(ck, tmp: Path, c: Path) -> None:
-    import contextlib
-    import io
     reg, src = tmp / "reg" / "leases" / "train-1.json", tmp / "reg-src.json"
     fields = ["--owner-session", "s", "--end-time", str(time.time() + 3600), "--sign-of-effect", "e"]
     base = {"owner_session": "s", "end_time": time.time() + 3600, "sign_of_effect": "e"}
@@ -542,7 +555,7 @@ def _self_test_register(ck, tmp: Path, c: Path) -> None:
     ck("inline fields are registered where check_leases reads them",
        cli(*fields)[0] == 0 and [x[1][:16] for x in check_leases(reg.parents[1])] == ["LEASE OK train-1"])
     ck("a missing field, an unknown option and an option without its value are refused",
-       (cli(*fields[:4])[0], cli(*fields, "--bogus", "x")[0], cli("--owner-session")[0]) == (2, 2, 2))
+       (cli(*fields[:4])[0], cli(*fields, "--bogus", "x")[0], cli("--owner-session")[0], cli(*fields, "--head", "x")[0]) == (2, 2, 2, 2))
     src.write_text(json.dumps(base))
     ok = cli("--lease", str(src))[0]
     src.write_text(json.dumps({**base, "end_time": time.time() - 9}))
@@ -554,6 +567,8 @@ def _self_test_register(ck, tmp: Path, c: Path) -> None:
     ck("any field beside a lease file is refused, a pin too",
        all("not both" in cli("--lease", str(src), k, "a" * 40)[1]
            for k in ("--owner-session", "--end-time", "--sign-of-effect", "--pinned-head", "--head-ref")))
+    src.write_text("[1]")
+    ck("a registered lease file that reads as a list is refused", evaluate_lease_file(reg)[0] == 2)
     rc, line = cli("--lease", str(tmp / "no-such.json"))
     ck("an unreadable lease file is refused by that name", rc == 2 and "unreadable lease (FileNotFoundError)" in line)
     rc, line = cli(*fields, out=src / "x" / "r.json")
@@ -594,8 +609,6 @@ sys.exit(m.watch_lease(pathlib.Path(reg), int(pid), 0.1))"""
 
 
 def _self_test_watch(ck, tmp: Path, o: Path, c: Path) -> None:
-    import contextlib
-    import io
     import signal
     from concurrent.futures import ThreadPoolExecutor
     head = origin_head(str(c), "origin/main")
@@ -723,6 +736,29 @@ def _self_test_watch(ck, tmp: Path, o: Path, c: Path) -> None:
     ck("watcher: a parent that goes between the reading and the signal is not signalled", rc == 1 and sent == [])
 
 
+def _self_test_full_log(ck, tmp: Path) -> None:
+    """A stdout that raises stands for a full disk under the log, so no mount is needed."""
+    f, full = tmp / "w-full.json", io.StringIO()
+    def no_space(_: str) -> int: raise OSError(28, "No space left on device")
+    def expired() -> None: f.write_text(json.dumps({"owner_session": "s", "end_time": time.time() - 5, "sign_of_effect": "e"}))
+    def freed(_: float) -> None: expired(); full.write = len
+    real = os.getppid, os.kill, time.sleep
+    for label, first, nap in (("E1: disk full at the end time", expired, real[2]),
+                              ("E2: disk full for one failed reading, then free", lambda: f.write_text("{"), freed)):
+        first()
+        sent: list[tuple] = []
+        full.write = no_space
+        os.getppid, os.kill, time.sleep = lambda: 77, lambda *a: sent.append(a), nap
+        try:
+            with contextlib.redirect_stdout(full):
+                watch_lease(f, 77, 0.1)
+        except OSError:
+            pass
+        finally:
+            os.getppid, os.kill, time.sleep = real
+        ck(f"watcher: {label}: the loop is still ended", [a[0] for a in sent] == [77])
+
+
 def self_test() -> int:
     import tempfile
     sys.path.insert(0, str(SEAT.parents[2] / "tests"))
@@ -747,6 +783,7 @@ def self_test() -> int:
         _self_test_register(ck, tmp, c)
         _self_test_report(ck, tmp, c)
         _self_test_watch(ck, tmp, o, c)
+        _self_test_full_log(ck, tmp)
 
     failed = results.count(False)
     print(f"liveness self-test: {len(results)} checks, {failed} failed")
