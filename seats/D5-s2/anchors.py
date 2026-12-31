@@ -32,9 +32,10 @@ def verdicts(perturb=False):
     for l in (HERE / "anchors.jsonl").read_text().splitlines():
         r = json.loads(l); v = r["v"]; code = r.get("code", "").strip(); p = r.get("file", "")
         if v in ("true", "false"):
+            if not p.endswith(".md"): code = re.sub(r"\s+(?:#|//)(?:\s.*)?$", "", code)  # a trailing comment is no anchor
             if perturb: code = code[:3] + "\u2603" + code[4:]
             L = live(p)
-            if p.endswith(".md") or L is None or len(code) < 6 or not any(code in x for x in L): v = "bad"
+            if p.endswith(".md") or L is None or len(code) < 8 or not any(code in x for x in L): v = "bad"
         out[r["unit"]] = (v, p, code, r.get("why", ""))
     return out
 if __name__ == "__main__":

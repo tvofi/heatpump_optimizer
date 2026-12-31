@@ -60,6 +60,8 @@ GOV = ".github/workflows/governance.yml"
 # (file, quoted words, corrected words, what the words state, the live fact)
 P = "custom_components/heatpump_optimizer/"
 CLAIMS = [
+ ("docs/configuration.md", "Leaving the review form unchanged or clearing proposed fields writes nothing", "Clearing a proposed field writes nothing for it; submitting the form as shown writes every proposal", {},
+  lambda: __import__("heatpump_optimizer.assistant_flow", fromlist=["x"])._kept_review_changes({"wind_sensitivity": 0.05}, {"wind_sensitivity"}, {"wind_sensitivity": 0.03}, lambda a, b: a == b)),
  ("README.md", "**The pump return and the floor loop return are the same sensor**", "(entry removed)", True, lambda: "return_sensor_shared" in src(P + "strings.json")),
  ("docs/configuration.md", "*Set-up check* and *All settings as text* are read-only", "*All settings as text* is read-only", True, lambda: "async_update_entry(" not in code(P + "setup_page.py")),
  ("docs/dashboard-card.md", "the first plan is still being calculated, for at most one optimization interval", "the first plan is still being calculated, for at most one interval and 30 minutes", 0.0, lambda: __import__("heatpump_optimizer.work", fromlist=["x"]).DEADLINE_S),

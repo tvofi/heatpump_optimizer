@@ -74,18 +74,16 @@
    "step": "D5.M3",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 14081,
-   "examined": 10903,
+   "examined": 13933,
    "not_reached": [
-    "docs/configuration.md: 1124 units",
-    "docs/dashboard-card.md: 577 units",
-    "README.md: 559 units",
-    "docs/how-it-works.md: 523 units",
-    "docs/setup.md: 170 units",
-    "docs/heat-curve.md: 124 units",
-    "docs/architecture.md: 48 units",
-    "docs/CONTRIBUTING.md: 28 units",
-    "docs/automations.md: 24 units",
-    "docs/ecl110.md: 1 units"
+    "docs/how-it-works.md: 44 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "README.md: 29 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "docs/dashboard-card.md: 29 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "docs/configuration.md: 18 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "docs/heat-curve.md: 17 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "docs/architecture.md: 5 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "docs/setup.md: 4 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "docs/automations.md: 2 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)"
    ],
    "redispatched": [
     {
@@ -137,214 +135,28 @@
      "state": "examined"
     }
    ],
-   "evidence": "ledger_m3.tsv: {'unverifiable': 3178, 'true': 1314, '-': 9569, 'false': 20}. All ten documents were read in full beside the code by delegated readers; every contradiction returned was re-checked by claims.py. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11."
+   "evidence": "ledger_m3.tsv: {'-': 10154, 'true': 3745, 'unverifiable': 148, 'false': 34}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11."
   },
   {
    "step": "D5.M4",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4222,
-   "examined": 2628,
+   "examined": 4205,
    "not_reached": [
-    "tests/features_actuation.py: 182 units",
-    "tools/pr/prepr.sh: 165 units",
-    "dev/audit/harnesses/r10_seat_selftests_mutants.py: 60 units",
-    "tools/pr/ci_predict.py: 48 units",
-    "tools/pr/app_approve.sh: 47 units",
-    "tools/pr/app_push.sh: 43 units",
-    "dev/audit/harnesses/r12_d14_gh_inputs.py: 30 units",
-    "tools/pr/prepr_receipt.py: 28 units",
-    "tools/pr/outside.py: 27 units",
-    "tools/pr/gh_comment.py: 24 units",
-    "docs/img/card/make_card_figures.mjs: 21 units",
-    "tools/pr/cancel_superseded.py: 19 units",
-    "dev/audit/harnesses/m4_effect.py: 18 units",
-    "tools/pr/push.sh: 18 units",
-    "dev/audit/harnesses/r10_product_page.mjs: 17 units",
-    "dev/audit/harnesses/r10_sav_wood_reference.py: 17 units",
-    "dev/audit/harnesses/r12_simplify_p08.py: 17 units",
-    "dev/audit/harnesses/superseded_runs.py: 17 units",
-    "dev/audit/harnesses/r10_gh_read_retry_mutants.py: 16 units",
-    "tools/pr/approve_held_runs.sh: 16 units",
-    "dev/audit/harnesses/r10_cop_gate_vent.py: 13 units",
-    "dev/audit/harnesses/r12_circulation_tank_stop.py: 13 units",
-    "dev/audit/harnesses/r12_unread_flags.py: 13 units",
-    "dev/audit/harnesses/r12_d6_flow_claims.py: 12 units",
-    "tools/pr/merge_main_bot.py: 12 units",
-    "dev/audit/harnesses/lane_reads_delivery.py: 11 units",
-    "dev/audit/harnesses/r10_carry_parser_mutants.py: 11 units",
-    "dev/audit/harnesses/r10_structure_alias.py: 11 units",
-    "dev/audit/harnesses/r11_owner_step_kick.py: 11 units",
-    "tools/pr/codeql_scope.py: 11 units",
-    "dev/audit/harnesses/r10_diag_ages_export.py: 10 units",
-    "dev/audit/harnesses/r12_slow_device_cycles.py: 10 units",
-    "dev/audit/harnesses/r12_zone_plan_plant.py: 10 units",
-    "dev/audit/harnesses/owner_only_channel.py: 9 units",
-    "dev/audit/harnesses/r10_rca_gate_busy_defer_2.py: 9 units",
-    "dev/audit/harnesses/r10_review_strength_mutants.py: 9 units",
-    "docs/img/model/make_model_figures.py: 9 units",
-    "dev/audit/harnesses/h9_basin_coverage.py: 8 units",
-    "dev/audit/harnesses/r10_advisor_degree.py: 8 units",
-    "dev/audit/harnesses/r10_errexit_capture.py: 8 units",
-    "dev/audit/harnesses/r12_emitter_rows.py: 8 units",
-    "dev/audit/harnesses/r12_order_trace.py: 8 units",
-    "dev/audit/harnesses/learner_state_bits.py: 7 units",
-    "dev/audit/harnesses/livehead_cancels.py: 7 units",
-    "dev/audit/harnesses/r10_ci_gate_core.py: 7 units",
-    "dev/audit/harnesses/r10_gate_defer_race.py: 7 units",
-    "dev/audit/harnesses/r11_honest_starts_runs.py: 7 units",
-    "dev/audit/harnesses/r12_refusal_reach.py: 7 units",
-    "tools/pr/app_comment.sh: 7 units",
-    "tools/pr/gate_priority.py: 7 units",
-    "dev/audit/harnesses/m4_freq.py: 6 units",
-    "dev/audit/harnesses/mutant_guard.py: 6 units",
-    "dev/audit/harnesses/r10_cop_partload.py: 6 units",
-    "dev/audit/harnesses/r10_hotfix_ci_critpath_4/replay.py: 6 units",
-    "dev/audit/harnesses/r10_slot_floor_twins.py: 6 units",
-    "dev/audit/harnesses/r10_store_load_leads.py: 6 units",
-    "dev/audit/harnesses/r12_d2_m5_booking.py: 6 units",
-    "dev/audit/harnesses/r12_power_switch_outage.py: 6 units",
-    "tools/pr/depgraph.py: 6 units",
-    "tools/pr/figure_block.py: 6 units",
-    "dev/audit/harnesses/plan_breach_matrix.py: 5 units",
-    "dev/audit/harnesses/r10_advisor_residue.py: 5 units",
-    "dev/audit/harnesses/r10_gate_defer_read_final.py: 5 units",
-    "dev/audit/harnesses/r10_tick_selftest_checkout.sh: 5 units",
-    "dev/audit/harnesses/r10_train_raise_hold_replay.py: 5 units",
-    "dev/audit/harnesses/r11_advisor_measures.py: 5 units",
-    "dev/audit/harnesses/r11_no_indoor_learners.py: 5 units",
-    "dev/audit/harnesses/r11_outside_hybrid_source.py: 5 units",
-    "dev/audit/harnesses/r12_charge_flag.py: 5 units",
-    "dev/audit/harnesses/r12_early_red_replay.py: 5 units",
-    "dev/audit/harnesses/roster_queue_stale_lint.py: 5 units",
-    "tools/pr/preflight.sh: 5 units",
-    "dev/audit/harnesses/host_zone_features.py: 4 units",
-    "dev/audit/harnesses/m4_drop.py: 4 units",
-    "dev/audit/harnesses/mode_legs.py: 4 units",
-    "dev/audit/harnesses/prepr_slot_nested.py: 4 units",
-    "dev/audit/harnesses/r10_duty_switch_price_section.py: 4 units",
-    "dev/audit/harnesses/r10_rca_gate_busy_defer_4.py: 4 units",
-    "dev/audit/harnesses/r10_rca_sweep_settle_loop.py: 4 units",
-    "dev/audit/harnesses/r10_relay_owed_class_reach.py: 4 units",
-    "dev/audit/harnesses/r10_replay_loopnorm.py: 4 units",
-    "dev/audit/harnesses/r10_scores_envelope.py: 4 units",
-    "dev/audit/harnesses/r10_train_raise_hold_mutants.sh: 4 units",
-    "dev/audit/harnesses/r10_train_upgrade_mutants.py: 4 units",
-    "dev/audit/harnesses/r10_water_setpoint_feedback.py: 4 units",
-    "dev/audit/harnesses/r11_chmod_census.py: 4 units",
-    "dev/audit/harnesses/r11_wallclock_dst.py: 4 units",
-    "dev/audit/harnesses/r12_capacity_envelope_roundtrip.py: 4 units",
-    "dev/audit/harnesses/r12_d6_golden_claims.py: 4 units",
-    "dev/audit/harnesses/r12_direct_slab_curve.py: 4 units",
-    "dev/audit/harnesses/r12_simplify_p09.py: 4 units",
-    "docs/img/model/make_card_weekly_figure.mjs: 4 units",
-    "docs/img/readme/make_readme_figures.py: 4 units",
-    "dev/audit/harnesses/k1725_blas_kernel_gap.py: 3 units",
-    "dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py: 3 units",
-    "dev/audit/harnesses/r10_codescan_wait_race.py: 3 units",
-    "dev/audit/harnesses/r10_merge_subject_differential.mjs: 3 units",
-    "dev/audit/harnesses/r10_night_folds_alternatives.py: 3 units",
-    "dev/audit/harnesses/r10_partload_pricing.py: 3 units",
-    "dev/audit/harnesses/r10_plan_page_mutants.py: 3 units",
-    "dev/audit/harnesses/r10_raise_paths.sh: 3 units",
-    "dev/audit/harnesses/r10_ratio_anchor.py: 3 units",
-    "dev/audit/harnesses/r10_rca_sav_estimate.py: 3 units",
-    "dev/audit/harnesses/r10_roster_push_race.sh: 3 units",
-    "dev/audit/harnesses/r10_sav_valuation_residue.py: 3 units",
-    "dev/audit/harnesses/r10_tick_train_mutants.sh: 3 units",
-    "dev/audit/harnesses/r10_train_rejoin_no_recarry_mutants.py: 3 units",
-    "dev/audit/harnesses/r10_triage_p391.py: 3 units",
-    "dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py: 3 units",
-    "dev/audit/harnesses/r11_owner_scenario_savings.py: 3 units",
-    "dev/audit/harnesses/r11_shared_files_p2_mutants.sh: 3 units",
-    "dev/audit/harnesses/r12_4546_approval_carry.py: 3 units",
-    "dev/audit/harnesses/r12_exact_zone_step.py: 3 units",
-    "dev/audit/harnesses/r12_outside_why_now.py: 3 units",
-    "dev/audit/harnesses/r12_whatif_fit.py: 3 units",
-    "dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py: 3 units",
-    "dev/audit/harnesses/scale_writer_seams.py: 3 units",
-    "dev/audit/harnesses/h8_single_scenario.py: 2 units",
-    "dev/audit/harnesses/learner_inputs_swap.py: 2 units",
-    "dev/audit/harnesses/nightly_drain_breakdown.py: 2 units",
-    "dev/audit/harnesses/r10_advisor_steady_seams.py: 2 units",
-    "dev/audit/harnesses/r10_band_census.py: 2 units",
-    "dev/audit/harnesses/r10_card_evidence_kinds.py: 2 units",
-    "dev/audit/harnesses/r10_card_user_text.mjs: 2 units",
-    "dev/audit/harnesses/r10_ci_layout_p1/critpath.py: 2 units",
-    "dev/audit/harnesses/r10_ci_slim/gate_satisfiable.py: 2 units",
-    "dev/audit/harnesses/r10_cloud_setup_toolchain.py: 2 units",
-    "dev/audit/harnesses/r10_configflow_pages.py: 2 units",
-    "dev/audit/harnesses/r10_cop_gate_slab.py: 2 units",
-    "dev/audit/harnesses/r10_cop_partload_equiv.py: 2 units",
-    "dev/audit/harnesses/r10_dead_rate_limit.py: 2 units",
-    "dev/audit/harnesses/r10_demand_overbook.py: 2 units",
-    "dev/audit/harnesses/r10_dhw_charge_settle_p90.py: 2 units",
-    "dev/audit/harnesses/r10_field_coverage_paths.sh: 2 units",
-    "dev/audit/harnesses/r10_flow_autotrain_mutants.sh: 2 units",
-    "dev/audit/harnesses/r10_flow_dispatch_mutants.py: 2 units",
-    "dev/audit/harnesses/r10_gate_defer_barrier_mutants.py: 2 units",
-    "dev/audit/harnesses/r10_live_away_heating.py: 2 units",
-    "dev/audit/harnesses/r10_merge_subject_argv_seam.mjs: 2 units",
-    "dev/audit/harnesses/r10_merge_subject_census.mjs: 2 units",
-    "dev/audit/harnesses/r10_night_folds_learners.py: 2 units",
-    "dev/audit/harnesses/r10_outside_intake_p2_mutants.py: 2 units",
-    "dev/audit/harnesses/r10_partload_residue.py: 2 units",
-    "dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh: 2 units",
-    "dev/audit/harnesses/r10_rca_cop_unmeasured.py: 2 units",
-    "dev/audit/harnesses/r10_rca_setpoint_latch.py: 2 units",
-    "dev/audit/harnesses/r10_red_list_lag.py: 2 units",
-    "dev/audit/harnesses/r10_row_head_carry.py: 2 units",
-    "dev/audit/harnesses/r10_sav_baseline.py: 2 units",
-    "dev/audit/harnesses/r10_setpoint_boost.py: 2 units",
-    "dev/audit/harnesses/r10_stress_intern_fill.py: 2 units",
-    "dev/audit/harnesses/r10_vent_bias_window.py: 2 units",
-    "dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py: 2 units",
-    "dev/audit/harnesses/r11_dead_state_mutants.sh: 2 units",
-    "dev/audit/harnesses/r11_dhw_start_drop_scan.py: 2 units",
-    "dev/audit/harnesses/r11_honest_dhw_runs.py: 2 units",
-    "dev/audit/harnesses/r11_inputs_freshness_current_weather.py: 2 units",
-    "dev/audit/harnesses/r11_kernel_step_agree.py: 2 units",
-    "dev/audit/harnesses/r11_owner_fault_latch.py: 2 units",
-    "dev/audit/harnesses/r11_owner_wood_cost_saving.py: 2 units",
-    "dev/audit/harnesses/r12_4645_review_domain.py: 2 units",
-    "dev/audit/harnesses/r12_d6_coordinator_claims.py: 2 units",
-    "dev/audit/harnesses/r12_seat_capacity.py: 2 units",
-    "dev/audit/harnesses/r9_dbg2_selftest_price.py: 2 units",
-    "dev/audit/harnesses/r9_fr3_family_consumer.mjs: 2 units",
-    "dev/audit/harnesses/record_api_calls.sh: 2 units",
-    "dev/audit/harnesses/room_source_learned_coeff.py: 2 units",
-    "dev/audit/harnesses/sav_reasons_booking.py: 2 units",
-    "dev/audit/harnesses/solve_inputs_parity.py: 2 units",
-    "dev/audit/harnesses/start_counter_edges.py: 2 units",
-    "dev/audit/harnesses/twozone_lower_carry.py: 2 units",
-    "docs/img/readme/render_mermaid.mjs: 2 units",
-    "tools/pr/app_mint.sh: 2 units",
-    "tools/pr/local_alerts.py: 2 units",
-    "dev/audit/harnesses/hotfile_conflicts.py: 1 units",
-    "dev/audit/harnesses/j5_gil.py: 1 units",
-    "dev/audit/harnesses/learner_freeze_mutants.py: 1 units",
-    "dev/audit/harnesses/mutation_draw_cost.py: 1 units",
-    "dev/audit/harnesses/owner_only_mutants.py: 1 units",
-    "dev/audit/harnesses/prepr_6d_arms.py: 1 units",
-    "dev/audit/harnesses/r10_2205_replay_cost_arms.py: 1 units",
-    "dev/audit/harnesses/r10_advisor_steady_carrier.py: 1 units",
-    "dev/audit/harnesses/r10_arch_docs_mutants.py: 1 units",
-    "dev/audit/harnesses/r10_archscore_any_spellings.py: 1 units",
-    "dev/audit/harnesses/r10_card_blocker_names.py: 1 units",
-    "dev/audit/harnesses/r10_carry_sweep_rows.py: 1 units",
-    "dev/audit/harnesses/r10_channel_running_rule.py: 1 units",
-    "dev/audit/harnesses/r10_ci_slim/c7_replay.py: 1 units",
-    "dev/audit/harnesses/r10_ci_slim/edit_runs.py: 1 units",
-    "dev/audit/harnesses/r10_cloud_setup_mutants.py: 1 units",
-    "dev/audit/harnesses/r10_combi_tank.py: 1 units",
-    "dev/audit/harnesses/r10_cop_conversions.py: 1 units",
-    "dev/audit/harnesses/r10_cop_gate.py: 1 units",
-    "dev/audit/harnesses/r10_cop_gate_band.py: 1 units",
-    "dev/audit/harnesses/r10_cop_gate_top.py: 1 units",
-    "dev/audit/harnesses/r10_dhw_start_hysteresis.py: 1 units",
-    "dev/audit/harnesses/r10_fahrenheit_setpoints.py: 1 units",
-    "dev/audit/harnesses/r10_fly_nightly_hb.py: 1 units",
-    "dev/audit/harnesses/r10_fly_orphans_landed.sh: 1 units",
-    "69 more files, 69 units (ledger rows unverifiable)"
+    "dev/audit/harnesses/r10_seat_selftests_mutants.py: 2 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "tools/pr/app_approve.sh: 2 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "tools/pr/cancel_superseded.py: 2 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/learner_state_bits.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r10_ci_gate_core.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r10_diag_ages_export.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r10_duty_switch_price_section.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r10_product_page.mjs: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r10_shape_claim_controls.sh: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r10_tick_train_mutants.sh: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r11_kernel_step_agree.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/superseded_runs.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
+    "tools/pr/prepr.sh: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)"
    ],
    "redispatched": [
     {
@@ -1808,7 +1620,7 @@
      "state": "examined"
     }
    ],
-   "evidence": "ledger_m4.tsv: {'-': 502, 'true': 2070, 'false': 56, 'unverifiable': 1594}; text_ledger.py check passes (check.out). Every file was read in full beside its code; a true row means its named anchors resolve and the reading found no contradiction, not that each sentence was executed. Known open met: D5-s5-01, D5-s5-02, D5-s5-03, D5-k1-51, D5-s10-07, D5-s2-04, D5-s2-06, D5-k2-1."
+   "evidence": "ledger_m4.tsv: {'-': 551, 'true': 3590, 'false': 64, 'unverifiable': 17}; text_ledger.py check passes (check.out). Every file was read in full beside its code; a true row means its named anchors, or the code line recorded in anchors.jsonl, stand in live code and the reading found no contradiction, not that each sentence was executed. Known open met: D5-s5-01, D5-s5-02, D5-s5-03, D5-k1-51, D5-s10-07, D5-s2-04, D5-s2-06, D5-k2-1."
   }
  ],
  "unfinished": [
@@ -1822,7 +1634,7 @@
   },
   {
    "step": "D5.M3",
-   "what": "3178 document units name nothing an executed check can take; they were read against the code and no contradiction was found."
+   "what": "148 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: history, a past measurement, an outside fact, or a disputed reading. No check of this tree settles them."
   },
   {
    "step": "D5.M3",
@@ -1830,7 +1642,7 @@
   },
   {
    "step": "D5.M4",
-   "what": "1594 comment units have no executed anchor: read beside the code, no contradiction found, rowed unverifiable."
+   "what": "17 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: history, a past measurement, an outside fact, or a disputed reading. No check of this tree settles them."
   },
   {
    "step": "D5.M4",
@@ -1846,20 +1658,20 @@
    "id": "D5-s2-01",
    "scope": "D5-s2",
    "step": "D5.M3",
-   "title": "README.md: 2 statements the code contradicts (C1)",
+   "title": "README.md: 3 statements the code contradicts (C1)",
    "severity": "low",
-   "claim": "README.md states 'Eight more exist only while their feature is configured' (states=8, live=9); 'is capped at a few writes a day' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "claim": "README.md states '**The pump return and the floor loop return are the same sensor**' (states=True, live=False); 'Eight more exist only while their feature is configured' (states=8, live=9); 'is capped at a few writes a day' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file README.md",
     "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
-    "value": 2,
+    "value": 3,
     "unit": "contradicted statements",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over README.md, against the code each row's check runs or parses",
@@ -1882,20 +1694,20 @@
    "id": "D5-s2-02",
    "scope": "D5-s2",
    "step": "D5.M3",
-   "title": "docs/configuration.md: 7 statements the code contradicts (C1)",
+   "title": "docs/configuration.md: 9 statements the code contradicts (C1)",
    "severity": "medium",
-   "claim": "docs/configuration.md states 'or toward 35 °C when no return sensor is configured' (states=1, live=4); 'return sits at least 5 K below the ceiling' (states=5.0, live=10.0); 'a system-identification experiment and unloading the integration all g' (states=True, live=False); 'nothing is written to the pump, not even the fallback row' (states=True, live=False); 'and the plan uses the rooms only with the setting below' (states=22.0, live=18.0); 'Turning it on adds the *Second Heat Source* and *Manual Control* switc' (states='Manual Control', live='Second Heat Source Manual Control'); 'Applied to entity-sourced prices as value × VAT + surcharge' (states=0.0, live=1.0), which fails criterion C1 or C2 of D5-criteria.md.",
+   "claim": "docs/configuration.md states 'Leaving the review form unchanged or clearing proposed fields writes n' (states={}, live={'wind_sensitivity': 0.05}); '*Set-up check* and *All settings as text* are read-only' (states=True, live=False); 'or toward 35 °C when no return sensor is configured' (states=1, live=4); 'return sits at least 5 K below the ceiling' (states=5.0, live=10.0); 'a system-identification experiment and unloading the integration all g' (states=True, live=False); 'nothing is written to the pump, not even the fallback row' (states=True, live=False); 'and the plan uses the rooms only with the setting below' (states=22.0, live=18.0); 'Turning it on adds the *Second Heat Source* and *Manual Control* switc' (states='Manual Control', live='Second Heat Source Manual Control'); 'Applied to entity-sourced prices as value × VAT + surcharge' (states=0.0, live=1.0), which fails criterion C1 or C2 of D5-criteria.md.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/configuration.md",
     "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
-    "value": 7,
+    "value": 9,
     "unit": "contradicted statements",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/configuration.md, against the code each row's check runs or parses",
@@ -1918,20 +1730,56 @@
    "id": "D5-s2-03",
    "scope": "D5-s2",
    "step": "D5.M3",
-   "title": "docs/how-it-works.md: 10 statements the code contradicts (C1)",
-   "severity": "medium",
-   "claim": "docs/how-it-works.md states 'so the two tanks cost the same per kWh at the same water temperature' (states=0.0, live=1.066); 'the lower zone starts from the room sensor and is carried forward by t' (states=False, live=True); 'but only when a buffer tank temperature sensor is configured' (states=False, live=True); 'the fit degrades to the two-column form and reports no gains figure' (states='identify', live='identify_slab'); 'All three detectors' (states=3, live=2); 'once that is established' (states=0.0, live=0.375); 'counts realised starts from the power meter' (states='sensor.power', live='sensor.freq'); 'A COP is *measured* only where both sides are meters' (states=False, live=True); '**The fuse advisor** answers, monthly,' (states=30, live=7); '`ThermalModel._zone_loss`' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "title": "docs/dashboard-card.md: 4 statements the code contradicts (C1)",
+   "severity": "low",
+   "claim": "docs/dashboard-card.md states 'the first plan is still being calculated, for at most one optimization' (states=0.0, live=1800.0); 'Press Enter to add a slot\"' (states='{lane} lane. Press Enter to add a slot', live='{lane} lane. Press Enter to add or edit a slot.'); 'offered under **More advice, once turned on** instead' (states='More advice, once turned on', live='More advice'); 'only the Simulate, Save and Apply buttons reach Home Assistant' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
    "evidence": {
-    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/how-it-works.md",
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/dashboard-card.md",
     "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
-    "value": 10,
+    "value": 4,
     "unit": "contradicted statements",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/dashboard-card.md, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/dashboard-card.md",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "docs/dashboard-card.md"
+   ]
+  },
+  {
+   "id": "D5-s2-04",
+   "scope": "D5-s2",
+   "step": "D5.M3",
+   "title": "docs/how-it-works.md: 16 statements the code contradicts (C1)",
+   "severity": "medium",
+   "claim": "docs/how-it-works.md states 'the shipped tank simulation perturbed by one kWh' (states=1.0, live=0.05); 'The external clamp predicts the tank without draw relief' (states=True, live=False); 'whole occurrences, weekdays and weekends separately' (states=True, live=False); 'once a hot top sits over a cold bottom, because that charge is nearly ' (states=True, live=False); \"with a Bayesian weight calibrated by the data's own noise\" (states=True, live=False); 'ease the heating target by 1 °C while the window is open' (states='target', live='min_temp'); 'so the two tanks cost the same per kWh at the same water temperature' (states=0.0, live=1.066); 'the lower zone starts from the room sensor and is carried forward by t' (states=False, live=True); 'but only when a buffer tank temperature sensor is configured' (states=False, live=True); 'the fit degrades to the two-column form and reports no gains figure' (states='identify', live='identify_slab'); 'All three detectors' (states=3, live=2); 'once that is established' (states=0.0, live=0.375); 'counts realised starts from the power meter' (states='sensor.power', live='sensor.freq'); 'A COP is *measured* only where both sides are meters' (states=False, live=True); '**The fuse advisor** answers, monthly,' (states=30, live=7); '`ThermalModel._zone_loss`' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/how-it-works.md",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 16,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/how-it-works.md, against the code each row's check runs or parses",
@@ -1951,23 +1799,59 @@
    ]
   },
   {
-   "id": "D5-s2-04",
+   "id": "D5-s2-05",
    "scope": "D5-s2",
-   "step": "D5.M4",
-   "title": "tests/features_actuation.py: 2 statements the code contradicts (C1)",
+   "step": "D5.M3",
+   "title": "docs/setup.md: '**System overview & setup → Quick setup** is the second page' is contradicted by the code",
    "severity": "low",
-   "claim": "tests/features_actuation.py states 'Minute 17 is 14:17' (states='14:17', live='06:17'); 'a warm heating pass 5 K colder than the top' (states=5.0, live=2.0), which fails criterion C1 or C2 of D5-criteria.md.",
+   "claim": "docs/setup.md states '**System overview & setup → Quick setup** is the second page of the fi' (states=2, live=3), which fails criterion C1 or C2 of D5-criteria.md.",
    "evidence": {
-    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tests/features_actuation.py",
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/setup.md",
     "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
-    "value": 2,
+    "value": 1,
     "unit": "contradicted statements",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/setup.md, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/setup.md",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "docs/setup.md"
+   ]
+  },
+  {
+   "id": "D5-s2-06",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "tests/features_actuation.py: 3 statements the code contradicts (C1)",
+   "severity": "low",
+   "claim": "tests/features_actuation.py states \"every case's null control is the first row\" (states=True, live=False); 'Minute 17 is 14:17' (states='14:17', live='06:17'); 'a warm heating pass 5 K colder than the top' (states=5.0, live=2.0), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tests/features_actuation.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 3,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tests/features_actuation.py, against the code each row's check runs or parses",
@@ -1987,7 +1871,79 @@
    ]
   },
   {
-   "id": "D5-s2-05",
+   "id": "D5-s2-07",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "tools/pr/app_comment.sh: 'the last arg defaults to the case's own verdict file' is contradicted by the code",
+   "severity": "low",
+   "claim": "tools/pr/app_comment.sh states \"the last arg defaults to the case's own verdict file\" (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/app_comment.sh",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/app_comment.sh, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/app_comment.sh",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "tools/pr/app_comment.sh"
+   ]
+  },
+  {
+   "id": "D5-s2-08",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "tools/pr/app_push.sh: 'The stub gh: only the open-pull-request query' is contradicted by the code",
+   "severity": "low",
+   "claim": "tools/pr/app_push.sh states 'The stub gh: only the open-pull-request query' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/app_push.sh",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/app_push.sh, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/app_push.sh",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "tools/pr/app_push.sh"
+   ]
+  },
+  {
+   "id": "D5-s2-09",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "tools/pr/ci_predict.py: 2 statements the code contradicts (C1)",
@@ -2003,7 +1959,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/ci_predict.py, against the code each row's check runs or parses",
@@ -2023,7 +1979,7 @@
    ]
   },
   {
-   "id": "D5-s2-06",
+   "id": "D5-s2-10",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "tools/pr/codeql_scope.py: 2 statements the code contradicts (C1)",
@@ -2039,7 +1995,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/codeql_scope.py, against the code each row's check runs or parses",
@@ -2059,7 +2015,7 @@
    ]
   },
   {
-   "id": "D5-s2-07",
+   "id": "D5-s2-11",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "tools/pr/lang_subsets.py: 'Exit 0 always (advisory)' is contradicted by the code",
@@ -2075,7 +2031,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/lang_subsets.py, against the code each row's check runs or parses",
@@ -2095,7 +2051,43 @@
    ]
   },
   {
-   "id": "D5-s2-08",
+   "id": "D5-s2-12",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "tools/pr/outside.py: 'each body produced by the writer itself, never copied here' is contradicted by the code",
+   "severity": "low",
+   "claim": "tools/pr/outside.py states 'each body produced by the writer itself, never copied here' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/outside.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/outside.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/outside.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "tools/pr/outside.py"
+   ]
+  },
+  {
+   "id": "D5-s2-13",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "tools/pr/preflight.sh: 'its `Before step 1:` line' is contradicted by the code",
@@ -2111,7 +2103,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/preflight.sh, against the code each row's check runs or parses",
@@ -2131,7 +2123,7 @@
    ]
   },
   {
-   "id": "D5-s2-09",
+   "id": "D5-s2-14",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "tools/pr/prepr.sh: 2 statements the code contradicts (C1)",
@@ -2147,7 +2139,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/prepr.sh, against the code each row's check runs or parses",
@@ -2167,7 +2159,7 @@
    ]
   },
   {
-   "id": "D5-s2-10",
+   "id": "D5-s2-15",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "h8_single_scenario.py: 'is run three times over its own' is contradicted by the code",
@@ -2183,7 +2175,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/h8_single_scenario.py, against the code each row's check runs or parses",
@@ -2203,7 +2195,7 @@
    ]
   },
   {
-   "id": "D5-s2-11",
+   "id": "D5-s2-16",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "host_zone_features.py: 'when a zone other than UTC reads it red' is contradicted by the code",
@@ -2219,7 +2211,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/host_zone_features.py, against the code each row's check runs or parses",
@@ -2239,7 +2231,7 @@
    ]
   },
   {
-   "id": "D5-s2-12",
+   "id": "D5-s2-17",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "hotfile_conflicts.py: 'refuses (exit 2)' is contradicted by the code",
@@ -2255,7 +2247,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/hotfile_conflicts.py, against the code each row's check runs or parses",
@@ -2275,7 +2267,7 @@
    ]
   },
   {
-   "id": "D5-s2-13",
+   "id": "D5-s2-18",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "lane_reads_delivery.py: 'under one `strace -f -y`' is contradicted by the code",
@@ -2291,7 +2283,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/lane_reads_delivery.py, against the code each row's check runs or parses",
@@ -2311,7 +2303,7 @@
    ]
   },
   {
-   "id": "D5-s2-14",
+   "id": "D5-s2-19",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "merge_collision_names.py: 'Exit 0 always' is contradicted by the code",
@@ -2327,7 +2319,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/merge_collision_names.py, against the code each row's check runs or parses",
@@ -2347,7 +2339,7 @@
    ]
   },
   {
-   "id": "D5-s2-15",
+   "id": "D5-s2-20",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "mode_legs.py: 'redraws the hot water of the step being served and the next ' is contradicted by the code",
@@ -2363,7 +2355,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/mode_legs.py, against the code each row's check runs or parses",
@@ -2383,7 +2375,7 @@
    ]
   },
   {
-   "id": "D5-s2-16",
+   "id": "D5-s2-21",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "prepr_slot_nested.py: 'no slot, no label (:4192)' is contradicted by the code",
@@ -2399,7 +2391,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/prepr_slot_nested.py, against the code each row's check runs or parses",
@@ -2419,7 +2411,7 @@
    ]
   },
   {
-   "id": "D5-s2-17",
+   "id": "D5-s2-22",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_advisor_steady_bracket.py: 'The last line times ``reference_day``' is contradicted by the code",
@@ -2435,7 +2427,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_advisor_steady_bracket.py, against the code each row's check runs or parses",
@@ -2455,7 +2447,7 @@
    ]
   },
   {
-   "id": "D5-s2-18",
+   "id": "D5-s2-23",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_carry_sink_barrier.py: 'count under that live owner's stage' is contradicted by the code",
@@ -2471,7 +2463,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_carry_sink_barrier.py, against the code each row's check runs or parses",
@@ -2491,7 +2483,7 @@
    ]
   },
   {
-   "id": "D5-s2-19",
+   "id": "D5-s2-24",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_channel_running_rule.py: 'on a payload carrying only ``dhw_schedule``' is contradicted by the code",
@@ -2507,7 +2499,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_channel_running_rule.py, against the code each row's check runs or parses",
@@ -2527,7 +2519,7 @@
    ]
   },
   {
-   "id": "D5-s2-20",
+   "id": "D5-s2-25",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_ci_layout_u4/unitcheck.sh: 'the caller passes no `with:`' is contradicted by the code",
@@ -2543,7 +2535,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh, against the code each row's check runs or parses",
@@ -2563,7 +2555,7 @@
    ]
   },
   {
-   "id": "D5-s2-21",
+   "id": "D5-s2-26",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_ci_layout_u5/unitcheck.py: 'Then three plants' is contradicted by the code",
@@ -2579,7 +2571,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py, against the code each row's check runs or parses",
@@ -2599,7 +2591,7 @@
    ]
   },
   {
-   "id": "D5-s2-22",
+   "id": "D5-s2-27",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_cop_gate_vent.py: 'Four arms, all through' is contradicted by the code",
@@ -2615,7 +2607,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_cop_gate_vent.py, against the code each row's check runs or parses",
@@ -2635,7 +2627,7 @@
    ]
   },
   {
-   "id": "D5-s2-23",
+   "id": "D5-s2-28",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_cop_partload.py: 'Four parts:' is contradicted by the code",
@@ -2651,7 +2643,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_cop_partload.py, against the code each row's check runs or parses",
@@ -2671,7 +2663,7 @@
    ]
   },
   {
-   "id": "D5-s2-24",
+   "id": "D5-s2-29",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_cop_partload_equiv.py: 'every RESULT count above must read 0' is contradicted by the code",
@@ -2687,7 +2679,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_cop_partload_equiv.py, against the code each row's check runs or parses",
@@ -2707,7 +2699,7 @@
    ]
   },
   {
-   "id": "D5-s2-25",
+   "id": "D5-s2-30",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_dhw_charge_settle_p90.py: 'Draw 5 min after the last heated sample.' is contradicted by the code",
@@ -2723,7 +2715,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_dhw_charge_settle_p90.py, against the code each row's check runs or parses",
@@ -2743,7 +2735,7 @@
    ]
   },
   {
-   "id": "D5-s2-26",
+   "id": "D5-s2-31",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_dhw_start_hysteresis.py: 'and judges raw set-point' is contradicted by the code",
@@ -2759,7 +2751,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_dhw_start_hysteresis.py, against the code each row's check runs or parses",
@@ -2779,7 +2771,43 @@
    ]
   },
   {
-   "id": "D5-s2-27",
+   "id": "D5-s2-32",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_gate_stale_jobs/recover.py: 'For each attempt whose every stale job was really success' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_gate_stale_jobs/recover.py states 'For each attempt whose every stale job was really success' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_gate_stale_jobs/recover.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_gate_stale_jobs/recover.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_gate_stale_jobs/recover.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_gate_stale_jobs/recover.py"
+   ]
+  },
+  {
+   "id": "D5-s2-33",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_gh_read_retry_mutants.py: 2 statements the code contradicts (C1)",
@@ -2795,7 +2823,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_gh_read_retry_mutants.py, against the code each row's check runs or parses",
@@ -2815,7 +2843,7 @@
    ]
   },
   {
-   "id": "D5-s2-28",
+   "id": "D5-s2-34",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_i1_sweep_guards.py: 'get_current_action's twelve sites' is contradicted by the code",
@@ -2831,7 +2859,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_i1_sweep_guards.py, against the code each row's check runs or parses",
@@ -2851,7 +2879,7 @@
    ]
   },
   {
-   "id": "D5-s2-29",
+   "id": "D5-s2-35",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_mandate_guard_instances.py: '`gh_comment.py post --dry-run` for #201' is contradicted by the code",
@@ -2867,7 +2895,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_mandate_guard_instances.py, against the code each row's check runs or parses",
@@ -2887,7 +2915,7 @@
    ]
   },
   {
-   "id": "D5-s2-30",
+   "id": "D5-s2-36",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_plan_page_mutants.py: 'and every one for M0' is contradicted by the code",
@@ -2903,7 +2931,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_plan_page_mutants.py, against the code each row's check runs or parses",
@@ -2923,7 +2951,7 @@
    ]
   },
   {
-   "id": "D5-s2-31",
+   "id": "D5-s2-37",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_pusher_reap_launch_mutants.sh: 'exact-once, or exit 3' is contradicted by the code",
@@ -2939,7 +2967,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh, against the code each row's check runs or parses",
@@ -2959,7 +2987,7 @@
    ]
   },
   {
-   "id": "D5-s2-32",
+   "id": "D5-s2-38",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_roster_sync_base.py: 'The fixture is built twice' is contradicted by the code",
@@ -2975,7 +3003,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_roster_sync_base.py, against the code each row's check runs or parses",
@@ -2995,7 +3023,7 @@
    ]
   },
   {
-   "id": "D5-s2-33",
+   "id": "D5-s2-39",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_sav_baseline_mutants.py: 'Three mutants are retired' is contradicted by the code",
@@ -3011,7 +3039,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_sav_baseline_mutants.py, against the code each row's check runs or parses",
@@ -3031,7 +3059,43 @@
    ]
   },
   {
-   "id": "D5-s2-34",
+   "id": "D5-s2-40",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_seat_selftests_mutants.py: 'the #201 line carries the whole sha' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_seat_selftests_mutants.py states 'the #201 line carries the whole sha' (states=201, live=3394), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_seat_selftests_mutants.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_seat_selftests_mutants.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_seat_selftests_mutants.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_seat_selftests_mutants.py"
+   ]
+  },
+  {
+   "id": "D5-s2-41",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_tick_owed_level.py: 'followed by four event lines' is contradicted by the code",
@@ -3047,7 +3111,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_tick_owed_level.py, against the code each row's check runs or parses",
@@ -3067,7 +3131,7 @@
    ]
   },
   {
-   "id": "D5-s2-35",
+   "id": "D5-s2-42",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_train_raise_hold_mutants.sh: 'runs both self-tests' is contradicted by the code",
@@ -3083,7 +3147,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_train_raise_hold_mutants.sh, against the code each row's check runs or parses",
@@ -3103,7 +3167,7 @@
    ]
   },
   {
-   "id": "D5-s2-36",
+   "id": "D5-s2-43",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_two_zone_hhl_inert.py: 'only when every two_zone_* line is 0' is contradicted by the code",
@@ -3119,7 +3183,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_two_zone_hhl_inert.py, against the code each row's check runs or parses",
@@ -3139,7 +3203,7 @@
    ]
   },
   {
-   "id": "D5-s2-37",
+   "id": "D5-s2-44",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_vent_probe_companion.py: 'side=-1)`` -- the primitive's default' is contradicted by the code",
@@ -3155,7 +3219,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_vent_probe_companion.py, against the code each row's check runs or parses",
@@ -3175,7 +3239,7 @@
    ]
   },
   {
-   "id": "D5-s2-38",
+   "id": "D5-s2-45",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r10_weekday_range_twins.py: 'range with its own wrap' is contradicted by the code",
@@ -3191,7 +3255,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_weekday_range_twins.py, against the code each row's check runs or parses",
@@ -3211,7 +3275,7 @@
    ]
   },
   {
-   "id": "D5-s2-39",
+   "id": "D5-s2-46",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r11_advisor_measures.py: 'beside the estimate's two ends at the loop's first solve' is contradicted by the code",
@@ -3227,7 +3291,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_advisor_measures.py, against the code each row's check runs or parses",
@@ -3247,7 +3311,7 @@
    ]
   },
   {
-   "id": "D5-s2-40",
+   "id": "D5-s2-47",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r11_dhw_unflagged_charge_heat.py: '(time, reading, heating, true_offset_k)' is contradicted by the code",
@@ -3263,7 +3327,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py, against the code each row's check runs or parses",
@@ -3283,7 +3347,7 @@
    ]
   },
   {
-   "id": "D5-s2-41",
+   "id": "D5-s2-48",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r11_nightly_gate_replay.py: 'against five lanes a night' is contradicted by the code",
@@ -3299,7 +3363,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_nightly_gate_replay.py, against the code each row's check runs or parses",
@@ -3319,7 +3383,7 @@
    ]
   },
   {
-   "id": "D5-s2-42",
+   "id": "D5-s2-49",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r11_owner_criteria.py: 'one met and one unmet plant per criteria file' is contradicted by the code",
@@ -3335,7 +3399,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_owner_criteria.py, against the code each row's check runs or parses",
@@ -3355,7 +3419,7 @@
    ]
   },
   {
-   "id": "D5-s2-43",
+   "id": "D5-s2-50",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r11_owner_flow_meter_house.py: 'and PC +30.00 (as scale 1.30)' is contradicted by the code",
@@ -3371,7 +3435,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_owner_flow_meter_house.py, against the code each row's check runs or parses",
@@ -3391,7 +3455,7 @@
    ]
   },
   {
-   "id": "D5-s2-44",
+   "id": "D5-s2-51",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r11_owner_scenario_savings.py: 'Analytical `flat` and `scaled`' is contradicted by the code",
@@ -3407,7 +3471,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_owner_scenario_savings.py, against the code each row's check runs or parses",
@@ -3427,7 +3491,7 @@
    ]
   },
   {
-   "id": "D5-s2-45",
+   "id": "D5-s2-52",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r11_owner_wood_cost_saving.py: 'Three arms, each printing' is contradicted by the code",
@@ -3443,7 +3507,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_owner_wood_cost_saving.py, against the code each row's check runs or parses",
@@ -3463,7 +3527,7 @@
    ]
   },
   {
-   "id": "D5-s2-46",
+   "id": "D5-s2-53",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r12_capacity_envelope_solve.py: 'dev/audit/rounds/round12/D2/m2_capacity_solve.py' is contradicted by the code",
@@ -3479,7 +3543,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_capacity_envelope_solve.py, against the code each row's check runs or parses",
@@ -3499,7 +3563,7 @@
    ]
   },
   {
-   "id": "D5-s2-47",
+   "id": "D5-s2-54",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r12_circulation_tank_stop.py: '``off`` (stands all day)' is contradicted by the code",
@@ -3515,7 +3579,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_circulation_tank_stop.py, against the code each row's check runs or parses",
@@ -3535,7 +3599,7 @@
    ]
   },
   {
-   "id": "D5-s2-48",
+   "id": "D5-s2-55",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r12_direct_slab_curve.py: 'refuses the row, but for an entity' is contradicted by the code",
@@ -3551,7 +3615,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_direct_slab_curve.py, against the code each row's check runs or parses",
@@ -3571,7 +3635,79 @@
    ]
   },
   {
-   "id": "D5-s2-49",
+   "id": "D5-s2-56",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r12_emitter_rows.py: 'its own ``emitter_evidence.EmitterEvidence``' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r12_emitter_rows.py states 'its own ``emitter_evidence.EmitterEvidence``' (states='emitter_evidence', live='emitter_evidence_p1'), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_emitter_rows.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_emitter_rows.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_emitter_rows.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r12_emitter_rows.py"
+   ]
+  },
+  {
+   "id": "D5-s2-57",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r12_inherited_selftest_steps.py: 'The (conclusion, red step names) of the self-test job' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r12_inherited_selftest_steps.py states 'The (conclusion, red step names) of the self-test job' (states=False, live=True), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_inherited_selftest_steps.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_inherited_selftest_steps.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_inherited_selftest_steps.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r12_inherited_selftest_steps.py"
+   ]
+  },
+  {
+   "id": "D5-s2-58",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r12_simplify_p09.py: '(30..120, multiple of 15)' is contradicted by the code",
@@ -3587,7 +3723,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_simplify_p09.py, against the code each row's check runs or parses",
@@ -3607,7 +3743,7 @@
    ]
   },
   {
-   "id": "D5-s2-50",
+   "id": "D5-s2-59",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r12_slow_device_cycles.py: 'Not one line of ThermalModel is in the plant.' is contradicted by the code",
@@ -3623,7 +3759,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_slow_device_cycles.py, against the code each row's check runs or parses",
@@ -3643,7 +3779,7 @@
    ]
   },
   {
-   "id": "D5-s2-51",
+   "id": "D5-s2-60",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "r9_rc_blas_kernel_red_f21_p3.py: 'every two-zone figure re-solved with the BLAS' is contradicted by the code",
@@ -3659,7 +3795,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py, against the code each row's check runs or parses",
@@ -3679,7 +3815,7 @@
    ]
   },
   {
-   "id": "D5-s2-52",
+   "id": "D5-s2-61",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "room_lift_solve.py: 'B and C at theirs' is contradicted by the code",
@@ -3695,7 +3831,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/room_lift_solve.py, against the code each row's check runs or parses",
@@ -3715,7 +3851,7 @@
    ]
   },
   {
-   "id": "D5-s2-53",
+   "id": "D5-s2-62",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "sav_reasons_booking.py: 'it always exits 0' is contradicted by the code",
@@ -3731,7 +3867,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/sav_reasons_booking.py, against the code each row's check runs or parses",
@@ -3751,7 +3887,7 @@
    ]
   },
   {
-   "id": "D5-s2-54",
+   "id": "D5-s2-63",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "ux10_flow_into_model.py: 2 statements the code contradicts (C1)",
@@ -3767,7 +3903,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/ux10_flow_into_model.py, against the code each row's check runs or parses",
@@ -3787,7 +3923,7 @@
    ]
   },
   {
-   "id": "D5-s2-55",
+   "id": "D5-s2-64",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "vendor_text_census.py: 'prints `thermia 1`' is contradicted by the code",
@@ -3803,7 +3939,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/vendor_text_census.py, against the code each row's check runs or parses",
@@ -3823,7 +3959,7 @@
    ]
   },
   {
-   "id": "D5-s2-56",
+   "id": "D5-s2-65",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "docs/img/card/make_card_figures.mjs: 'so the generator needs no closure entry' is contradicted by the code",
@@ -3839,7 +3975,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, contention-immune",
     "tolerance": "exact",
-    "load1": 0.12,
+    "load1": 0.5,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/img/card/make_card_figures.mjs, against the code each row's check runs or parses",
@@ -3859,7 +3995,7 @@
    ]
   },
   {
-   "id": "D5-s2-57",
+   "id": "D5-s2-66",
    "scope": "D5-s2",
    "step": "D5.M3",
    "title": "The card gives no idle reason for a 0.05-0.1 kW step dashboard-card.md calls idle",
@@ -3896,7 +4032,7 @@
    ]
   },
   {
-   "id": "D5-s2-58",
+   "id": "D5-s2-67",
    "scope": "D5-s2",
    "step": "D5.M4",
    "title": "tests/features_actuation.py: 16 comment units hold a sentence over 40 words (C5)",
@@ -4012,6 +4148,7 @@
  "harnesses": [
   "dev/audit/rounds/round13/D5/s2/claims.py",
   "dev/audit/rounds/round13/D5/s2/comment_check.py",
+  "dev/audit/rounds/round13/D5/s2/anchors.py",
   "dev/audit/rounds/round13/D5/s2/structure_check.py",
   "dev/audit/rounds/round13/D5/s2/reader_paths.py",
   "dev/audit/rounds/round13/D5/s2/card_idle_rule.mjs",

@@ -1,0 +1,8 @@
+RESULT anchor_rows=4772 units
+RESULT anchors_true=3951 units
+RESULT anchors_false=71 units
+RESULT anchors_none=742 units
+RESULT anchors_bad=8 units
+RESULT thread_factor=1.00
+RESULT load1=0.58
+RESULT swapins=0

@@ -1,3 +1,4 @@
+CONTRADICTED	docs/configuration.md#2ce98b85f0	'Leaving the review form unchanged or clearing proposed fields writes n'	states={}	live={'wind_sensitivity': 0.05}
 CONTRADICTED	README.md#bc13bff1b1	'**The pump return and the floor loop return are the same sensor**'	states=True	live=False
 CONTRADICTED	docs/configuration.md#99ac75706c	'*Set-up check* and *All settings as text* are read-only'	states=True	live=False
 CONTRADICTED	docs/dashboard-card.md#2e38c75868	'the first plan is still being calculated, for at most one optimization'	states=0.0	live=1800.0
@@ -97,9 +98,9 @@ CONTRADICTED	dev/audit/harnesses/r10_gh_read_retry_mutants.py#f9807556a9	'-> n-1
 CONTRADICTED	dev/audit/harnesses/r10_gh_read_retry_mutants.py#f9807556a9	'Each mutant runs `bash tools/pr/app_approve.sh --self-test`'	states=True	live=False
 CONTRADICTED	dev/audit/harnesses/r10_i1_sweep_guards.py#17bd9c8055	"get_current_action's twelve sites"	states=12	live=7
 CONTRADICTED	dev/audit/harnesses/r10_mandate_guard_instances.py#855018a512	'`gh_comment.py post --dry-run` for #201'	states=201	live=3394
-RESULT rows=99 claims
-RESULT contradicted=99 units
+RESULT rows=100 claims
+RESULT contradicted=100 units
 RESULT files=65 files
 RESULT thread_factor=1.00
-RESULT load1=0.40
+RESULT load1=0.50
 RESULT swapins=0
