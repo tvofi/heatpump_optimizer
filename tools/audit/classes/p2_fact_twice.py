@@ -763,7 +763,7 @@ def fixture():
 
 # -- perturbation: one one-line re-introduction per family ------------------------------
 PERTURB = {
-    "F01_unbounded_reap": ("coordinator.py", "worker.wait(timeout=_SHUTDOWN_LOCK_TIMEOUT_S)", "worker.wait()"),
+    "F01_unbounded_reap": ("worker_pipe.py", "worker.wait(timeout=wait_s)", "worker.wait()"),
     "F02_reader_settings": ("coordinator.py", "            enabled=ctx._config.staleness_watchdog_enabled,\n            scale=ctx._config.staleness_max_age_scale,\n        )\n        indoor", None),
     "F03_data_shadow": ("config_flow.py", "entry, data=data, unique_id=identity_update(self.hass, entry, data=data)",
                         "entry, data=data, unique_id=identity_update(self.hass, entry, data=data)"),
