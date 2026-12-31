@@ -1,62 +1,64 @@
-CELL winter_single_no_dhw matched=True track=0.0e+00 energy=1.04e-13 node=1.1e-14 dt60=0.301 dt15=0.083 dt_bad=1/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL winter_single_dhw matched=True track=7.1e-15 energy=1.16e-13 node=1.1e-14 dt60=0.164 dt15=0.035 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL summer_dhw_only matched=True track=0.0e+00 energy=1.34e-13 node=1.1e-14 dt60=0.273 dt15=0.056 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL winter_two_zone_no_dhw matched=True track=0.0e+00 energy=8.24e-14 node=1.4e-14 dt60=0.301 dt15=0.083 dt_bad=1/240 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL winter_two_zone_dhw matched=True track=0.0e+00 energy=8.62e-14 node=1.4e-14 dt60=0.164 dt15=0.035 dt_bad=0/240 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL extreme_prices matched=True track=7.1e-15 energy=1.16e-13 node=1.1e-14 dt60=0.170 dt15=0.036 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL negative_prices matched=True track=0.0e+00 energy=1.33e-13 node=1.1e-14 dt60=0.223 dt15=0.046 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL shoulder matched=True track=0.0e+00 energy=7.93e-14 node=7.1e-15 dt60=0.143 dt15=0.031 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL shoulder_two_zone matched=True track=0.0e+00 energy=1.43e-13 node=1.8e-14 dt60=1.340 dt15=0.252 dt_bad=0/240 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL flat_prices matched=True track=0.0e+00 energy=1.09e-13 node=1.1e-14 dt60=0.042 dt15=0.009 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL mild_windy_rain matched=True track=7.1e-15 energy=7.19e-14 node=7.1e-15 dt60=0.059 dt15=0.013 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL cool_rainy_summer matched=True track=0.0e+00 energy=8.70e-14 node=7.1e-15 dt60=0.144 dt15=0.030 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL legionella_due matched=True track=3.6e-15 energy=1.16e-13 node=1.1e-14 dt60=0.034 dt15=0.008 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL legionella_off matched=True track=0.0e+00 energy=1.06e-13 node=1.1e-14 dt60=0.163 dt15=0.035 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL legionella_due_low_setpoint matched=True track=3.6e-15 energy=1.16e-13 node=1.1e-14 dt60=0.032 dt15=0.007 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL dhw_learned_windows matched=True track=7.1e-15 energy=1.14e-13 node=1.1e-14 dt60=0.042 dt15=0.009 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL dhw_schedule_off matched=True track=0.0e+00 energy=1.35e-13 node=1.1e-14 dt60=0.065 dt15=0.014 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL dhw_cold_tank matched=True track=3.6e-15 energy=1.10e-13 node=7.1e-15 dt60=3.433 dt15=0.682 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL start_below_band matched=True track=0.0e+00 energy=1.03e-13 node=1.1e-14 dt60=0.165 dt15=0.035 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL dhw_large_tank matched=True track=3.6e-15 energy=1.16e-13 node=1.1e-14 dt60=0.137 dt15=0.029 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL start_above_band matched=True track=1.1e-14 energy=1.19e-13 node=1.1e-14 dt60=0.164 dt15=0.035 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL wide_band matched=True track=7.1e-15 energy=1.16e-13 node=1.1e-14 dt60=0.164 dt15=0.035 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL horizon_6h matched=True track=0.0e+00 energy=9.68e-14 node=7.1e-15 dt60=0.002 dt15=0.000 dt_bad=0/48 mono=0.00e+00  bounds=0.00e+00 steps=24
-CELL narrow_band matched=True track=7.1e-15 energy=1.19e-13 node=1.1e-14 dt60=0.165 dt15=0.035 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL horizon_48h matched=True track=7.1e-15 energy=1.15e-13 node=1.1e-14 dt60=0.163 dt15=0.035 dt_bad=0/384 mono=0.00e+00  bounds=0.00e+00 steps=192
-CELL capacity_tariff matched=True track=3.6e-15 energy=1.21e-13 node=1.1e-14 dt60=0.164 dt15=0.035 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL cycling_cost matched=True track=3.6e-15 energy=1.01e-13 node=1.1e-14 dt60=0.186 dt15=0.040 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL external_heat_active matched=True track=0.0e+00 energy=1.05e-13 node=1.1e-14 dt60=0.195 dt15=0.041 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL cop_scale_learned matched=True track=0.0e+00 energy=1.03e-13 node=1.1e-14 dt60=0.038 dt15=0.008 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL capacity_tariff_15min matched=True track=0.0e+00 energy=1.09e-13 node=1.1e-14 dt60=0.164 dt15=0.035 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL building_preset matched=True track=0.0e+00 energy=8.10e-14 node=3.6e-15 dt60=0.164 dt15=0.035 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL away_setback matched=True track=0.0e+00 energy=1.19e-13 node=1.1e-14 dt60=0.164 dt15=0.035 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL valve_storage matched=True track=0.0e+00 energy=7.66e-14 node=1.4e-14 dt60=1.385 dt15=0.471 dt_bad=2/240 mono=0.00e+00  bounds=1.98e+00 steps=96
-CELL valve_storage_low_target matched=True track=0.0e+00 energy=6.73e-14 node=1.4e-14 dt60=1.188 dt15=0.507 dt_bad=2/240 mono=0.00e+00  bounds=2.04e+00 steps=96
-CELL valve_storage_flat_prices matched=True track=0.0e+00 energy=8.53e-14 node=1.4e-14 dt60=1.035 dt15=0.359 dt_bad=2/240 mono=0.00e+00  bounds=5.49e-01 steps=96
-CELL valve_storage_smart_write matched=True track=0.0e+00 energy=7.75e-14 node=1.4e-14 dt60=1.105 dt15=0.473 dt_bad=5/240 mono=0.00e+00  bounds=2.07e+00 steps=96
-CELL wood_two_tank matched=True track=0.0e+00 energy=7.70e-14 node=1.4e-14 dt60=1.051 dt15=0.770 dt_bad=44/288 mono=-1.70e-03 space@4->13:wood bounds=2.21e+00 steps=96
-CELL wood_coil matched=True track=0.0e+00 energy=7.48e-14 node=1.4e-14 dt60=1.033 dt15=0.757 dt_bad=44/288 mono=-1.16e-03 space@4->12:wood bounds=2.32e+00 steps=96
-CELL valve_upper_direct_slab matched=True track=0.0e+00 energy=7.17e-14 node=1.1e-14 dt60=1.204 dt15=0.514 dt_bad=1/240 mono=0.00e+00  bounds=2.03e+00 steps=96
-CELL wood_two_tank_smart_write matched=True track=0.0e+00 energy=7.48e-14 node=1.4e-14 dt60=0.992 dt15=0.695 dt_bad=48/288 mono=-1.39e-03 space@52->59:wood bounds=2.19e+00 steps=96
-CELL tariff_plus_two_zone matched=True track=0.0e+00 energy=7.61e-14 node=1.4e-14 dt60=0.164 dt15=0.035 dt_bad=0/240 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL peak_masked matched=True track=7.1e-15 energy=1.16e-13 node=1.1e-14 dt60=0.164 dt15=0.035 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL everything_on matched=True track=0.0e+00 energy=7.02e-14 node=1.4e-14 dt60=0.072 dt15=0.015 dt_bad=0/240 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL price_risk matched=True track=7.1e-15 energy=1.16e-13 node=1.1e-14 dt60=0.681 dt15=0.137 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL capacity_curve matched=True track=0.0e+00 energy=1.01e-13 node=7.1e-15 dt60=0.053 dt15=0.012 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL fuse_guard matched=True track=0.0e+00 energy=1.22e-13 node=1.1e-14 dt60=0.053 dt15=0.012 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL precip_snow matched=True track=3.6e-15 energy=9.06e-14 node=1.1e-14 dt60=0.059 dt15=0.013 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL confidence_margins matched=True track=3.6e-15 energy=1.16e-13 node=1.1e-14 dt60=0.164 dt15=0.035 dt_bad=0/192 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL direct_flow_carnot matched=True track=0.0e+00 energy=6.04e-14 node=1.1e-14 dt60=0.821 dt15=0.165 dt_bad=2/240 mono=0.00e+00  bounds=0.00e+00 steps=96
-CELL valve_storage_small_tank matched=True track=0.0e+00 energy=3.75e-13 node=7.5e-14 dt60=0.301 dt15=0.083 dt_bad=4/240 mono=0.00e+00  bounds=3.45e+00 steps=96
+CELL winter_single_no_dhw matched=True track=0.0e+00 energy=1.04e-13 node=1.1e-14 dt60=0.253 dt15=0.055 dt3.75=0.011 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL winter_single_dhw matched=True track=7.1e-15 energy=1.16e-13 node=1.1e-14 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL summer_dhw_only matched=True track=0.0e+00 energy=1.34e-13 node=1.1e-14 dt60=0.277 dt15=0.060 dt3.75=0.012 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL winter_two_zone_dhw matched=True track=0.0e+00 energy=8.62e-14 node=1.4e-14 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/120 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL winter_two_zone_no_dhw matched=True track=0.0e+00 energy=8.24e-14 node=1.4e-14 dt60=0.253 dt15=0.055 dt3.75=0.011 dt_bad=0/120 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL extreme_prices matched=True track=7.1e-15 energy=1.16e-13 node=1.1e-14 dt60=0.172 dt15=0.039 dt3.75=0.008 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL negative_prices matched=True track=0.0e+00 energy=1.33e-13 node=1.1e-14 dt60=0.226 dt15=0.049 dt3.75=0.010 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL shoulder matched=True track=0.0e+00 energy=7.93e-14 node=7.1e-15 dt60=0.113 dt15=0.025 dt3.75=0.005 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL shoulder_two_zone matched=True track=0.0e+00 energy=1.43e-13 node=1.8e-14 dt60=1.357 dt15=0.269 dt3.75=0.052 dt_bad=0/120 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL legionella_due matched=True track=3.6e-15 energy=1.16e-13 node=1.1e-14 dt60=0.035 dt15=0.008 dt3.75=0.002 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL flat_prices matched=True track=0.0e+00 energy=1.09e-13 node=1.1e-14 dt60=0.034 dt15=0.008 dt3.75=0.002 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL mild_windy_rain matched=True track=7.1e-15 energy=7.19e-14 node=7.1e-15 dt60=0.060 dt15=0.014 dt3.75=0.003 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL legionella_off matched=True track=0.0e+00 energy=1.06e-13 node=1.1e-14 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL cool_rainy_summer matched=True track=0.0e+00 energy=8.70e-14 node=7.1e-15 dt60=0.146 dt15=0.032 dt3.75=0.006 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL legionella_due_low_setpoint matched=True track=3.6e-15 energy=1.16e-13 node=1.1e-14 dt60=0.032 dt15=0.008 dt3.75=0.002 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL dhw_schedule_off matched=True track=0.0e+00 energy=1.35e-13 node=1.1e-14 dt60=0.066 dt15=0.015 dt3.75=0.003 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL dhw_learned_windows matched=True track=7.1e-15 energy=1.14e-13 node=1.1e-14 dt60=0.042 dt15=0.010 dt3.75=0.002 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL dhw_cold_tank matched=True track=3.6e-15 energy=1.10e-13 node=7.1e-15 dt60=3.482 dt15=0.731 dt3.75=0.149 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL start_above_band matched=True track=1.1e-14 energy=1.19e-13 node=1.1e-14 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL dhw_large_tank matched=True track=3.6e-15 energy=1.16e-13 node=1.1e-14 dt60=0.139 dt15=0.032 dt3.75=0.006 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL start_below_band matched=True track=0.0e+00 energy=1.03e-13 node=1.1e-14 dt60=0.167 dt15=0.038 dt3.75=0.007 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL horizon_6h matched=True track=0.0e+00 energy=9.68e-14 node=7.1e-15 dt60=0.002 dt15=0.001 dt3.75=0.000 dt_bad=0/24 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=24
+CELL wide_band matched=True track=7.1e-15 energy=1.16e-13 node=1.1e-14 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL narrow_band matched=True track=7.1e-15 energy=1.19e-13 node=1.1e-14 dt60=0.168 dt15=0.038 dt3.75=0.007 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL horizon_48h matched=True track=7.1e-15 energy=1.15e-13 node=1.1e-14 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/192 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=192
+CELL cycling_cost matched=True track=3.6e-15 energy=1.01e-13 node=1.1e-14 dt60=0.188 dt15=0.042 dt3.75=0.008 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL capacity_tariff matched=True track=3.6e-15 energy=1.21e-13 node=1.1e-14 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL external_heat_active matched=True track=0.0e+00 energy=1.05e-13 node=1.1e-14 dt60=0.198 dt15=0.044 dt3.75=0.009 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL cop_scale_learned matched=True track=0.0e+00 energy=1.03e-13 node=1.1e-14 dt60=0.039 dt15=0.009 dt3.75=0.002 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL capacity_tariff_15min matched=True track=0.0e+00 energy=1.09e-13 node=1.1e-14 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL building_preset matched=True track=0.0e+00 energy=8.10e-14 node=3.6e-15 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL away_setback matched=True track=0.0e+00 energy=1.19e-13 node=1.1e-14 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL valve_storage matched=True track=0.0e+00 energy=7.66e-14 node=1.4e-14 dt60=1.414 dt15=0.502 dt3.75=0.096 dt_bad=0/120 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL valve_storage_low_target matched=True track=0.0e+00 energy=6.73e-14 node=1.4e-14 dt60=1.222 dt15=0.541 dt3.75=0.102 dt_bad=0/120 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL valve_storage_flat_prices matched=True track=0.0e+00 energy=8.53e-14 node=1.4e-14 dt60=0.651 dt15=0.293 dt3.75=0.054 dt_bad=0/120 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL valve_storage_smart_write matched=True track=0.0e+00 energy=7.75e-14 node=1.4e-14 dt60=1.137 dt15=0.505 dt3.75=0.096 dt_bad=0/120 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL wood_two_tank matched=True track=0.0e+00 energy=7.70e-14 node=1.4e-14 dt60=1.097 dt15=0.816 dt3.75=0.141 dt_bad=0/144 mono=-1.70e-03 space@4->13:wood mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL valve_upper_direct_slab matched=True track=0.0e+00 energy=7.17e-14 node=1.1e-14 dt60=1.238 dt15=0.548 dt3.75=0.103 dt_bad=0/120 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL wood_coil matched=True track=0.0e+00 energy=7.48e-14 node=1.4e-14 dt60=1.078 dt15=0.802 dt3.75=0.138 dt_bad=0/144 mono=-1.16e-03 space@4->12:wood mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL wood_two_tank_smart_write matched=True track=0.0e+00 energy=7.48e-14 node=1.4e-14 dt60=0.714 dt15=0.512 dt3.75=0.098 dt_bad=0/144 mono=-1.39e-03 space@52->59:wood mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL tariff_plus_two_zone matched=True track=0.0e+00 energy=7.61e-14 node=1.4e-14 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/120 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL peak_masked matched=True track=7.1e-15 energy=1.16e-13 node=1.1e-14 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL price_risk matched=True track=7.1e-15 energy=1.16e-13 node=1.1e-14 dt60=0.691 dt15=0.146 dt3.75=0.029 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL everything_on matched=True track=0.0e+00 energy=7.02e-14 node=1.4e-14 dt60=0.074 dt15=0.017 dt3.75=0.003 dt_bad=0/120 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL capacity_curve matched=True track=0.0e+00 energy=1.01e-13 node=7.1e-15 dt60=0.035 dt15=0.008 dt3.75=0.002 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL fuse_guard matched=True track=0.0e+00 energy=1.22e-13 node=1.1e-14 dt60=0.035 dt15=0.008 dt3.75=0.002 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL confidence_margins matched=True track=3.6e-15 energy=1.16e-13 node=1.1e-14 dt60=0.166 dt15=0.037 dt3.75=0.007 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL direct_flow_carnot matched=True track=0.0e+00 energy=6.04e-14 node=1.1e-14 dt60=0.832 dt15=0.176 dt3.75=0.034 dt_bad=0/120 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL precip_snow matched=True track=3.6e-15 energy=9.06e-14 node=1.1e-14 dt60=0.060 dt15=0.014 dt3.75=0.003 dt_bad=0/96 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
+CELL valve_storage_small_tank matched=True track=0.0e+00 energy=3.75e-13 node=7.5e-14 dt60=0.253 dt15=0.065 dt3.75=0.027 dt_bad=0/120 mono=0.00e+00  mono_total=0.00e+00 bounds=0.00e+00 steps=96
 RESULT cells=50 count
 RESULT energy_residual_max=3.746e-13 kWh
 RESULT energy_cells_over_1e-9=0 count
-RESULT dt_error_60min_max=3.4327 K
-RESULT dt_error_4x15min_max=0.7705 K
-RESULT dt_cells_not_converging=12 count
+RESULT dt_error_60min_max=3.4820 K
+RESULT dt_error_4x15min_max=0.8164 K
+RESULT dt_cells_not_converging=0 count
 RESULT monotone_worst=-1.696e-03 K
 RESULT monotone_cells_failing=3 count
-RESULT bounds_worst=3.455e+00 K
-RESULT thread_factor=7.519
-RESULT load1=1.92
+RESULT monotone_total_worst=0.000e+00 kWh
+RESULT monotone_total_cells_failing=0 count
+RESULT bounds_worst=0.000e+00 K
+RESULT thread_factor=1.043
+RESULT load1=2.16
 RESULT swapins=0

@@ -5,8 +5,9 @@ Metric: parity = count of (case, track, step) where a chain of simulate_step / t
 simulate_trajectory_batch in any bit. cap = max K a tank opened above buffer_max_temp departs from its physical
 cooling (state clamp would delete heat), and max K a tank opened below ends above it.
 fuzz = first-law residual kWh and most negative change of all stores' heat, kWh, after +0.25 kW.
-Run (export root): PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/synthetic_identities.py [--perturb parity|cap] [--part parity|cap|fuzz]
-Expected: parity 0, cap 0 +- 1e-9; --perturb parity / cap drives its own number above 0.
+Run (export root): PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/synthetic_identities.py [--perturb parity|cap|exact] [--part parity|cap|fuzz]
+Expected: cap 0; parity_two_zone 0; parity_one_zone > 0 (finding D2-s1-01), and 0 under --perturb exact, which returns a
+one-zone house's temperature as it is, not (c*T)/c. --perturb parity / cap drives its own number up.
 Key: delivered temperatures, never an input. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86-64, 4 vCPU.
 """
 import os
@@ -73,9 +74,10 @@ def differing(a, b):
 
 
 def parity(rng):
-    rows = {}
+    rows = {}; walk_bad = 0; worst_gap = 0.0; by_zone = {1: 0, 2: 0}
     for name, cases in INPUTS.items():
         bad = steps = 0
+        gap = 0.0
         first = ""
         for case in cases:
             m = TM.ThermalModel(params_of(**case)); p = m.params
@@ -83,6 +85,7 @@ def parity(rng):
             wood = bool(case.get("wood"))
             for _ in range(3):
                 st, wx = opening(rng, wood), world(rng, wood, name == "external_heat", name == "pv")
+                tap = rng.uniform(0.2, 2.0, N)
                 sp = rng.uniform(0, 4, (3, N)) * (rng.random((3, N)) < .7)
                 dw = rng.uniform(0, 3, N) * (rng.random(N) < .4) if case.get("dhw") else np.zeros(N)
                 vt = rng.uniform(22, 45, N) if name == "valve" else None
@@ -100,7 +103,7 @@ def parity(rng):
                     if wood:
                         fields["wood"] = "wood_tank_temperature"
                     if name == "coil":
-                        d = m.simulate_trajectory_with_dhw(st, sp[r], dw, replace(wx, dhw_power_kw=None), dt_hours=DT)
+                        d = m.simulate_trajectory_with_dhw(st, sp[r], dw, replace(wx, dhw_power_kw=None), dt_hours=DT, dhw_draw_rates=tap)
                         # the coil drains the wood tank between steps, which no batch models: the batch must match a walk whose draw is 0
                         z = m.simulate_trajectory_with_dhw(st, sp[r], dw, replace(wx, dhw_power_kw=None), dt_hours=DT, dhw_draw_rates=np.zeros(N))
                         got = {k: getattr(z, k) for k in fields}
@@ -108,6 +111,15 @@ def parity(rng):
                     elif name == "dhw":
                         z = m.simulate_trajectory_with_dhw(st, sp[r], dw, wx, dt_hours=DT)
                         got = {k: getattr(z, k) for k in fields}
+                        # a combi store whose charge also lands below: the published walk steps scalar, the objective batch
+                        if p.buffer_is_store:
+                            p.dhw_charge_below = 0.4
+                            o = np.zeros(N)
+                            c = m.simulate_trajectory_with_dhw(st, sp[r], o, wx, dt_hours=DT)
+                            q = m.simulate_trajectory_batch(st, sp[r:r + 1], wx, dt_hours=DT)
+                            p.dhw_charge_below = 0.0
+                            for k in fields:
+                                diff = np.abs(np.asarray(getattr(c, k)) - q[k][0]); walk_bad += int((diff > 0).sum()); gap = max(gap, float(diff.max()))
                     else:
                         got = {k: [getattr(x, f) for x in tr] for k, f in fields.items()}
                     for k, f in fields.items():
@@ -115,10 +127,13 @@ def parity(rng):
                         steps += 2 * N + 1
                         if q and not first:
                             first = f"{case}:{k}"
-                        bad += q
-        rows[name] = bad
-        print(f"CELL batch-parity input={name} cases={len(cases)} compared={steps} differing={bad} {first}", flush=True)
+                        bad += q; by_zone[2 if case.get('two') else 1] += q
+                        gap = max(gap, float(np.abs(np.asarray([getattr(x, f) for x in tr][1:]) - run[k][r][1:]).max()))
+        rows[name] = bad; worst_gap = max(worst_gap, gap)
+        print(f"CELL batch-parity input={name} cases={len(cases)} compared={steps} differing={bad} max_gap={gap:.1e} K {first}", flush=True)
     print(f"RESULT parity_cells={len(rows)} count")
+    print(f"RESULT parity_one_zone_differing={by_zone[1]} count\nRESULT parity_two_zone_differing={by_zone[2]} count")
+    print(f"RESULT parity_combi_walk_differing={walk_bad} count\nRESULT parity_max_gap={worst_gap:.3e} K")
     print(f"RESULT parity_bits_differing={sum(rows.values())} count")
 
 
@@ -161,7 +176,7 @@ def cap(rng):
 
 
 def fuzz(rng):
-    e_worst = m_worst = 0.0; count = 0; where = ""; ewhere = ""
+    lev_worst = 0.0; e_worst = m_worst = 0.0; count = 0; where = ""; ewhere = ""
     for name, cases in INPUTS.items():
         for case in cases:
             for below in ((0.0, 0.4) if case.get("dhw") else (0.0,)):
@@ -182,10 +197,12 @@ def fuzz(rng):
                             a = G.stores(p, G.step(m, st, sp, dw, wx, {}, i, DT), slabs)
                             b = G.stores(p, G.step(m, st, sp + .25 * (leg == "space"), dw + .25 * (leg == "dhw"), wx, {}, i, DT), slabs)
                             d = sum(caps[k] * (b[k] - a[k]) for k in a)
+                            if case.get("p_cop_partload_derate"):  # both legs share one compressor level: +dw lowers the space leg's COP too
+                                lev_worst = min(lev_worst, d); continue
                             if d < m_worst:
                                 m_worst, where = d, f"{name}:{case}:{leg} below={below} sp={sp:.2f} dw={dw:.2f} st={ {k: round(float(v), 1) for k, v in G.stores(p, st, slabs).items()} } d={ {k: round(float(b[k] - a[k]), 5) for k in a} }"
                         p.dhw_charge_below = 0.0
-    print(f"RESULT fuzz_steps={count} count\nRESULT fuzz_energy_residual_max={e_worst:.3e} kWh  ({ewhere})\nRESULT fuzz_monotone_total_worst={m_worst:.3e} kWh  ({where})")
+    print(f"RESULT fuzz_steps={count} count\nRESULT fuzz_energy_residual_max={e_worst:.3e} kWh  ({ewhere})\nRESULT fuzz_monotone_total_worst={m_worst:.3e} kWh  ({where})\nRESULT fuzz_monotone_total_worst_partload={lev_worst:.3e} kWh")
 
 
 if __name__ == "__main__":
@@ -193,6 +210,13 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.perturb == "parity":
         real = ZP._step_valved_fast; ZP._step_valved_fast = lambda *k: replace(real(*k), buffer_tank_temperature=float(np.nextafter(real(*k).buffer_tank_temperature, 99.0)))
+    if a.perturb == "exact":  # one group's temperature is the house's, not (c*T)/c
+        real_h = ZG.house_temperatures
+
+        def one(z, air, slab):
+            r, u, l, s = real_h(z, air, slab)
+            return (air[..., 0], u, l, slab[..., 0]) if len(z.c_air) == 1 else (r, u, l, s)
+        ZG.house_temperatures = ZP.house_temperatures = one
     if a.perturb == "cap":
         real_c = VS.tank_charge_rate
         ZP.tank_charge_rate = lambda p, r, kw, t, c, h, x=None: (np.minimum(r, (p.buffer_max_temp - t) / h), np.zeros_like(t))

@@ -181,12 +181,13 @@ def energy(m, st, sp, dw, wx, kw, i):
     if flows[0][6] is not None:
         de += p.wood_tank_thermal_mass * (nxt.wood_tank_temperature - st.wood_tank_temperature)
         inflow -= sum(coil)
+    # `heat` is what the store was given: a pump at its outlet ceiling makes less than `charge`
     s, t, heat, _, amb, (t2, refused, inj, debit) = dh[-1]
     tap = TM.dhw_draw_scale(s.tap_temp_for_store(t), s.inlet_c) * nominal
     if s.capacity_kwh_per_c > 0:
         de += s.capacity_kwh_per_c * (t2 - t)
         # what leaves at the tap is the nominal draw on the tap's own scale; the coil's part came out of the wood tank
-        inflow += (charge - s.ua_kw_per_c * (t - amb) - refused + inj) * DT - (tap * DT - sum(coil))
+        inflow += (heat - s.ua_kw_per_c * (t - amb) - refused + inj) * DT - (tap * DT - sum(coil))
     return de - inflow, float(np.abs(x - x_end).max()), len(flows)
 
 
