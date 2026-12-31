@@ -8,3 +8,4 @@
 1798760371 HB load 4.78; headers ended rc=0 lines=14 last=RESULT swapins=0; headers2 running 1m lines=5 last=RESULT header_run[draw_map_sweep_night]=crash rc=1 AttributeError: 'types.Simple; headers3 running 1m lines=5 last=RESULT header_run[draw_map_sweep_night]=crash rc=1 AttributeError: 'types.Simple
 1798760631 HB alive
 1798760631 HB load 3.65; dualci running 0m lines=0 last=; headers ended rc=0 lines=14 last=RESULT swapins=0; headers2 ended rc=0 lines=14 last=RESULT swapins=0; headers3 ended rc=0 lines=14 last=RESULT swapins=0; headers4 running 3m lines=5 last=RESULT header_run[draw_map_sweep_night]=crash rc=1 AttributeError: 'types.Simple
+1798760670 HB alive
