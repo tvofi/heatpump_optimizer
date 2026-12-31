@@ -1,0 +1,292 @@
+{
+  "dimension": "D4",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D4/s3-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D4.M3",
+      "enumerator": "node tests/card_drift.mjs --list (50 states) x language row of python3 tools/audit/check_scopes.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --population (da,de,en,fi,nb,sv)",
+      "universe": 300,
+      "examined": 300,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        },
+        {
+          "item": "C2",
+          "state": "examined"
+        }
+      ],
+      "evidence": "Executed m3_sweep.mjs across all 50 card_drift.mjs --list states x 6 languages (da,de,en,fi,nb,sv) x 3 viewports (375x812, 768x1024, 1280x800) x light/dark (universe_state_lang=300, examined_state_lang=300, total_renders=2072, state_errors=0, console_errors=0, page_errors=0, wall_s=300.9 provisional), plus theme-mismatch, unthemed, coarse-pointer/reduced-motion, 1920x1080 wide, standalone heatpump-optimizer-process-card, and 8 extra error/empty/scenario states. Also audited strings.json, translations/*.json (2378 keys each), card STRINGS (938 keys x 6 languages), icons.json, services.yaml, and blueprints/automation/*.yaml for M3 polish consistency. C1: all 21 previously unrendered card states rendered in Chromium and de/375x812 tooltip rendered at 12 px / line-height 13.2 px (real HA frontend config-flow visual render remains in unfinished per D4.md Limits). C2: fresh baseline sweep executed without relying on unarchived round 12 artifacts. Checked known-open list: D4-s3-03 (.tooltip, .sp-note, .layout-verdict) did not reproduce below 12 px at this baseline; D4-s2-02 and D4-s2-03 also did not reproduce in translations/de.json, strings.json, or translations/sv.json; D4-s1-01, D4-s1-02, D4-s2-04, D4-s2-06 are outside D4.M3 (D4-s1-02 shared+why tooltip branch noted in unfinished)."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D4.M3",
+      "what": "No real Home Assistant frontend available locally (D4.md Limits): visual rendering of config-flow/options pages, services UI, and blueprints UI is inferred from strings.json, translations/*.json, icons.json, services.yaml, and blueprints/automation/*.yaml only."
+    },
+    {
+      "step": "D4.M3",
+      "what": "For known-open D4-s1-02 check, tooltip_hover and shared_steps_hover rendered at 375x812 in de (12 px / 13.2 px, bottomOv -22.3 px) without triggering the combined .tt-shared + .tt-why idle-explanation branch on the recorded plan_view.py fixture."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D4-s3-71",
+      "scope": "D4-s3",
+      "step": "D4.M3",
+      "title": "What-if error/delta semantic colours fail WCAG AA under darkMode/theme mismatch",
+      "severity": "medium",
+      "claim": "In dialog.expanded, .dearer text (including pin-apply and save error messages and cost deltas) paints darkMode-keyed --hpo-crit directly onto --card-background-color, yielding 2.61:1 (dark vars, darkMode false) and 2.39:1 (light vars, darkMode true).",
+      "mechanism": "dialog.expanded sets background to var(--hpo-surface), which reads Home Assistant's --card-background-color, while .whatif .dearer/.cheaper/.wi-warn read --hpo-crit/--hpo-ok/--hpo-warn literals keyed only on hass.themes.darkMode rather than pairing ink and surface on one switch.",
+      "evidence": {
+        "command": "HPO_PLANDATA=$TMPDIR/plandata.json node dev/audit/rounds/round13/D4/s3-twin/m3_theme_contrast.mjs",
+        "harness_path": "dev/audit/rounds/round13/D4/s3-twin/m3_theme_contrast.mjs",
+        "value": 2.39,
+        "unit": "ratio",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 headless Chromium (playwright 1.66.1)",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared container; contrast ratio is contention-immune",
+        "tolerance": "exact ±0.02",
+        "load1": 1.22,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:cardStyleBlock",
+      "perturbation": {
+        "change": "Pair .whatif .dearer/.cheaper/.wi-warn with matching darkMode-keyed --hpo-crit-bg/--hpo-ok-bg/--hpo-warn-bg surfaces in the shadow root stylesheet after render.",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Minimum WCAG 2.2 contrast ratio (and count < 4.5:1: whatif_fail_count=4 -> 0) for live .whatif .dearer error/delta text under mismatched HA theme vars vs hass.themes.darkMode.",
+      "phenomenon_property": "Every semantic text colour painted on a card surface must derive from the same light/dark switch as the background surface it sits on, clearing 4.5:1 under both dark_vars_darkMode_false and light_vars_darkMode_true.",
+      "seam_rule": "rg -n '(color|fill):.*--hpo-(ok|warn|crit|accent)\\b' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+      "stop_rule_class": "bug",
+      "class_guess": "P9",
+      "files": [
+        "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+      ],
+      "proposed_fix_scope": "In cardStyleBlock, pair .whatif .wi-result/.wi-pin-result/.delta (.dearer, .cheaper) and .wi-hint.wi-warn with matching darkMode-keyed pill/row backgrounds (or paired text tokens) so they stay >= 4.5:1 when hass.themes.darkMode disagrees with HA CSS variables; extend card_browser.mjs R10 to cover extra_pin_fail, extra_save_fail, and draft_dirty_menu_open."
+    },
+    {
+      "id": "D4-s3-72",
+      "scope": "D4-s3",
+      "step": "D4.M3",
+      "title": "Chart SVG axis/lane labels, overflow marker, and now line bypass --hpo-ink/--hpo-plot tokens",
+      "severity": "medium",
+      "claim": "timeAxis, valueAxis, laneLabelMarkup, LaneEditor.laneGroupInner (.lane-more), and the .now line read HA CSS variables directly with sub-AA or light-only fallbacks instead of --hpo-ink/--hpo-ink-2/--hpo-plot, dropping to 1.06:1 (lane-more and .now), 2.78:1 (axis text), 3.54:1 (unthemed #888 fallback), and a 17.04:1 lane-label-plate mismatch against the plot surface.",
+      "mechanism": "While .now-label, .now-temp, and .estimated-label already use var(--hpo-ink, #212121) paired with rect.panel's --hpo-plot, sibling SVG elements in renderChart/timeAxis/valueAxis/laneLabelMarkup/laneGroupInner still reference --secondary-text-color (#888 fallback = 3.54:1 on white), --primary-text-color (#212121 fallback = 1.06:1 on dark plot), and --card-background-color (#fff/#1c1c1c plate opposite --hpo-plot).",
+      "evidence": {
+        "command": "HPO_PLANDATA=$TMPDIR/plandata.json node dev/audit/rounds/round13/D4/s3-twin/m3_theme_contrast.mjs",
+        "harness_path": "dev/audit/rounds/round13/D4/s3-twin/m3_theme_contrast.mjs",
+        "value": 11,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 headless Chromium (playwright 1.66.1)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contrast failure count is contention-immune",
+        "tolerance": "exact",
+        "load1": 1.22,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:timeAxis",
+      "perturbation": {
+        "change": "Rewrite chart SVG --secondary-text-color/--primary-text-color/--card-background-color attributes to --hpo-ink-2/--hpo-ink/--hpo-plot in-page before measuring.",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Failing chart SVG contrast checks across 2 theme-mismatch and 2 unthemed arms (chart_fail_count=11, min=1.06:1, plate_mismatch=3 -> all 0).",
+      "phenomenon_property": "Every text label, backing plate, and indicator line painted inside the chart SVG over --hpo-plot must use --hpo-ink/--hpo-ink-2/--hpo-plot tokens (with AA fallbacks) rather than HA card variables.",
+      "seam_rule": "rg -n 'var\\(--(primary|secondary)-text-color|var\\(--card-background-color' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+      "stop_rule_class": "bug",
+      "class_guess": "P9",
+      "files": [
+        "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+      ],
+      "proposed_fix_scope": "Switch chart SVG fill/stroke references in timeAxis, valueAxis, valueGrid, laneLabelMarkup, LaneEditor.laneGroupInner, and renderChart (.now, .estimated-edge, crosshair, hatch) from raw HA vars to --hpo-ink / --hpo-ink-2 / --hpo-plot via themeFallbacks (keeping grid opacity unchanged)."
+    },
+    {
+      "id": "D4-s3-73",
+      "scope": "D4-s3",
+      "step": "D4.M3",
+      "title": "Fixed-viewBox replay and setup SVGs render 9.00-11.37 px text at 375-768 px and 19.56-23.64 px at 1280 px",
+      "severity": "medium",
+      "claim": "The Savings plan_replay SVG (literal font-size 11/12 on viewBox 600) and setup-svg (12/13 px on viewBox 720) render 130 text nodes below the card's 12 px type floor across 375x812, 620x800, and 768x1024 (down to 9.00 px at 620x800 where @media (max-width: 600px) drops min-width: 560px), and scale those same labels to 19.56-23.64 px at 1280x800.",
+      "mechanism": "replayPanel and replayHtml hardcode font-size=\"11\" (ticks/units) and \"12\" (titles), and @media (max-width: 600px) clamps both .replay > svg (viewBox 600) and .setup-canvas svg (viewBox 720) to min-width: 560px (scales 0.933 and 0.778), while leaving 601-768 px unclamped (scales 0.913 and 0.750 at 620 px; 0.948 for setup-svg at 768 px). Resembles D4-s3-03 in crossing the 12 px floor, but operates on different elements (scaled SVGs, not HTML .tooltip/.sp-note/.layout-verdict).",
+      "evidence": {
+        "command": "HPO_PLANDATA=$TMPDIR/plandata.json node dev/audit/rounds/round13/D4/s3-twin/m3_svg_and_consistency.mjs",
+        "harness_path": "dev/audit/rounds/round13/D4/s3-twin/m3_svg_and_consistency.mjs",
+        "value": 130,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 headless Chromium (playwright 1.66.1)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; node count and scaled font-size px are contention-immune",
+        "tolerance": "exact",
+        "load1": 1.35,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:replayPanel",
+      "perturbation": {
+        "change": "Set min-width equal to viewBox width (600px for .replay > svg, 720px for .setup-canvas svg) unconditionally and raise replay font-size=\"11\" to \"12\".",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Total count of rendered SVG <text> nodes below 11.99 px in .replay > svg and .setup-svg across 375x812, 620x800, 768x1024, and 1280x800 (min=9.00 px -> 12.00 px after perturbation).",
+      "phenomenon_property": "Every fixed-viewBox diagram SVG whose text is authored in viewBox units must keep min-width >= viewBox width at all viewport widths (not only <= 600 px) and author text at >= 12 viewBox units.",
+      "seam_rule": "rg -n 'font-size=\"1[01]\"|min-width: 560px' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+      "stop_rule_class": "bug",
+      "class_guess": "P9",
+      "files": [
+        "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+      ],
+      "proposed_fix_scope": "Raise literal font-size=\"11\" in replayPanel and replayHtml to 12 (or --hpo-text-xs) and replace the @media (max-width: 600px) 560px floor with container-level overflow-x: auto plus min-width matching each SVG's viewBox width (600px replay, 720px setup-svg), and cap max-width on desktop to avoid 20-24 px inflation."
+    },
+    {
+      "id": "D4-s3-74",
+      "scope": "D4-s3",
+      "step": "D4.M3",
+      "title": "Inconsistent percent spacing ('19 %' vs '19%') on Savings tab, card STRINGS, and strings.json/en.json",
+      "severity": "low",
+      "claim": "On the same Savings tab in all 6 languages, receiptHtml prints '19 %' (space) while savingsPageHtml directly below it prints '19%' (no space); card STRINGS mixes 8 unspaced keys against spaced siblings, and strings.json/translations/en.json mix 7 spaced against 5 unspaced percentages.",
+      "mechanism": "receiptHtml formats percentages as `${row.savings_pct.toFixed(0)} %` (line 15942), savingsPageHtml uses `${n.toFixed(0)}%` (line 23282), STRINGS uses `{pct}%` in savings.scenario_estimated (all 6 languages) plus score.part_operation and headline.savings_pct in en, and strings.json/en.json mix '10 %'/'75 %' with '60%'/'80%'/'15%' (whereas da/de/fi/nb/sv translations are uniformly spaced 12/0).",
+      "evidence": {
+        "command": "HPO_PLANDATA=$TMPDIR/plandata.json node dev/audit/rounds/round13/D4/s3-twin/m3_svg_and_consistency.mjs",
+        "harness_path": "dev/audit/rounds/round13/D4/s3-twin/m3_svg_and_consistency.mjs",
+        "value": 6,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 headless Chromium (playwright 1.66.1)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; rendered string mismatch count is contention-immune",
+        "tolerance": "exact",
+        "load1": 1.35,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:receiptHtml",
+      "perturbation": {
+        "change": "Normalize receiptHtml's rendered percent string from '19 %' to '19%' in memory to match savingsPageHtml.",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Languages (of 6) where Savings renders conflicting % spacing between .receipt and .savings-table (plus card_strings_unspaced=8, strings.json 7 spaced vs 5 unspaced).",
+      "phenomenon_property": "Percentages rendered on the same card view or within the same language catalogue must follow one consistent spacing convention before '%'.",
+      "seam_rule": "rg -n '(\\{pct\\}|\\d+|toFixed\\(\\d+\\)\\})\\s*%' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js custom_components/heatpump_optimizer/strings.json custom_components/heatpump_optimizer/translations/*.json",
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-copy-style",
+      "files": [
+        "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+        "custom_components/heatpump_optimizer/strings.json",
+        "custom_components/heatpump_optimizer/translations/en.json"
+      ],
+      "proposed_fix_scope": "Pick one convention per language (e.g. non-breaking space before % in Nordic/de matching existing 12/0 translations, or no space in en) and apply it consistently across receiptHtml, savingsPageHtml, card STRINGS, strings.json, and translations/en.json."
+    },
+    {
+      "id": "D4-s3-75",
+      "scope": "D4-s3",
+      "step": "D4.M3",
+      "title": ".savings-scenario-banner diverges from sibling notice banners on all 4 layout/type properties",
+      "severity": "low",
+      "claim": ".savings-scenario-banner renders at 12 px, padding 8px 10px (10 px off the 4 px --hpo-space-* scale), border-radius 6 px, and no left accent stripe, diverging on all 4 measured properties from .wood-alert, .space-blocked-alert, and .hist-note (13 px, 8px 12px, 0 px, 3px left stripe).",
+      "mechanism": "SCENARIO_SAVINGS_CSS defines .savings-scenario-banner independently with hardcoded padding:8px 10px, border-radius:var(--hpo-radius-s, 6px), and font-size:var(--hpo-text-xs, 12px) instead of sharing the card's existing notice rule block at cardStyleBlock lines 10616-10628.",
+      "evidence": {
+        "command": "HPO_PLANDATA=$TMPDIR/plandata.json node dev/audit/rounds/round13/D4/s3-twin/m3_svg_and_consistency.mjs",
+        "harness_path": "dev/audit/rounds/round13/D4/s3-twin/m3_svg_and_consistency.mjs",
+        "value": 4,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 headless Chromium (playwright 1.66.1)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; computed CSS property comparison is contention-immune",
+        "tolerance": "exact",
+        "load1": 1.35,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:SCENARIO_SAVINGS_CSS",
+      "perturbation": {
+        "change": "Apply .wood-alert's font-size (13px), padding (8px 12px), border-radius (0px), and border-left (3px solid --hpo-warn) to .savings-scenario-banner in-page.",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of computed style properties among {fontSize, padding, borderRadius, borderLeftWidth} where .savings-scenario-banner differs from .wood-alert.",
+      "phenomenon_property": "All warning/status notice banners across the card share one typography, spacing-token, border-radius, and left-stripe rule.",
+      "seam_rule": "rg -n 'wood-alert|space-blocked-alert|hist-note|savings-scenario-banner' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-copy-style",
+      "files": [
+        "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+      ],
+      "proposed_fix_scope": "Join .savings-scenario-banner onto the shared .wood-alert/.space-blocked-alert notice rule in cardStyleBlock (13 px, --hpo-space-2 --hpo-space-3, 3px left --hpo-warn stripe, consistent radius)."
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "Known-open D4-s3-03 (.tooltip, .sp-note, .layout-verdict below 12 px) did not reproduce at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.",
+      "command": "HPO_PLANDATA=$TMPDIR/plandata.json node dev/audit/rounds/round13/D4/s3-twin/m3_sweep.mjs --out $TMPDIR/m3_sweep.json && HPO_PLANDATA=$TMPDIR/plandata.json node dev/audit/rounds/round13/D4/s3-twin/m3_svg_and_consistency.mjs",
+      "value": "sub12_html_distinct=0 across 2072 renders; tooltip=12px (375x812 de/en) and 13px (desktop), layout-verdict=12px, sp-note=12px"
+    },
+    {
+      "claim": "Known-open D4-s2-02 (de.json run_optimization_no_prices {entry_id} vs {entry_ids}) did not reproduce at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.",
+      "command": "python3 -c \"import json; print(json.load(open('custom_components/heatpump_optimizer/translations/de.json'))['exceptions']['run_optimization_no_prices']['message'])\"",
+      "value": "contains {entry_ids}, matching strings.json (0 placeholder mismatches across all 6 translations)"
+    },
+    {
+      "claim": "Known-open D4-s2-03 (literal '\\u00b0C' escape in strings.json/sv.json hot-water min error) did not reproduce at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.",
+      "command": "python3 -c \"import json; print(repr(json.load(open('custom_components/heatpump_optimizer/strings.json'))['config']['error']['dhw_min_too_close']))\"",
+      "value": "literal degree glyph '5 °C' in strings.json and sv.json; 0 literal \\u escapes across strings.json and translations/*.json"
+    },
+    {
+      "claim": "Series colours remain consistent across all states within light and dark themes and clear 3:1 against the plot panel.",
+      "command": "HPO_PLANDATA=$TMPDIR/plandata.json node dev/audit/rounds/round13/D4/s3-twin/m3_sweep.mjs --out $TMPDIR/m3_sweep.json",
+      "value": "low_series_contrast_distinct=0; solar dot rgba(0,0,0,0) in chip_vs_series_mismatch=2 is dotStyle()'s dashed repeating-linear-gradient, not a colour mismatch"
+    },
+    {
+      "claim": "Headline number row alignment, horizontal overflow, dialog scroll overflow, console errors, and page errors all pass across the full 300-pair sweep.",
+      "command": "HPO_PLANDATA=$TMPDIR/plandata.json node dev/audit/rounds/round13/D4/s3-twin/m3_sweep.mjs --out $TMPDIR/m3_sweep.json",
+      "value": "row_issues=0, overflows_distinct=0, dlg_scroll_overflows=0, console_errors=0, page_errors=0, state_errors=0 across 2072 renders (wall_s=300.9 provisional)"
+    },
+    {
+      "claim": "Opacity-scaled Savings/Advisor labels and Health model rows (real learning_model_status attributes) all clear WCAG AA 4.5:1.",
+      "command": "Inline Chromium verification of healthModelHtml (3 .model-bar rows) and savingsPageHtml (.savings-est, .savings-other, .savings-scenario-note, .savings-scenario-chip) across 6 theme/viewport arms",
+      "value": "healthLow=[], savingsLow=[]"
+    },
+    {
+      "claim": "Standalone heatpump-optimizer-process-card and scrolled setup-svg both clear WCAG AA 4.5:1 under theme/darkMode mismatch (earlier m3_sweep.json hits on setup-svg and pv-svg were off-viewport elementsFromPoint fallback artifacts).",
+      "command": "Inline Chromium verification scrolled into view under dark_vars_darkMode_false and light_vars_darkMode_true",
+      "value": "processCard pv-cap 4.81:1 (dark_vars_darkMode_false), 6.13:1 (light_vars_darkMode_true), 12 px at 375x812; setup-svg text sits on rect.setup-box (--hpo-surface-2) paired with --hpo-ink/--hpo-ink-2"
+    },
+    {
+      "claim": "Card STRINGS and HA translations/*.json have complete key parity across all 6 languages; sv stats.delta_detail_same receives {verdict} from the caller at line 16904-16905.",
+      "command": "Inline Node/Python parity audit over custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js, strings.json, and translations/*.json",
+      "value": "card STRINGS: 938 keys x 6 languages (0 missing/extra); HA catalogues: 2378 keys x 7 files (0 missing/extra, 0 placeholder mismatches, 0 unit-case errors)"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D4/s3-twin/m3_sweep.mjs",
+    "dev/audit/rounds/round13/D4/s3-twin/m3_theme_contrast.mjs",
+    "dev/audit/rounds/round13/D4/s3-twin/m3_svg_and_consistency.mjs"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D4-s1",
+      "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+      "symbol": "ExpandedDialog / htmlTargetFloor",
+      "what": "tests/card_browser.mjs R8 D4-01 failed at 375x812: Tab reading order jumped upward from plan input.wi-dhw-min@(150,1567) to button.dlg-tab@(24,73), and from advisor button.fact-act@(36,717) to button.dlg-tab@(24,73)."
+    },
+    {
+      "owner_seat": "D4-s1",
+      "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+      "symbol": "SCENARIO_SAVINGS_CSS:.savings-scenario-chip",
+      "what": "Measured height is 22 px at 375x812 and 620x800 (below WCAG 2.5.8 24 px minimum hit target); selector is absent from htmlTargetFloor."
+    },
+    {
+      "owner_seat": "D4-s2",
+      "file": "custom_components/heatpump_optimizer/translations/de.json",
+      "symbol": "services.set_mode.fields.mode.description",
+      "what": "de/en/nb contain an embedded newline plus double-space indent inside the description string while da/fi/sv do not."
+    }
+  ]
+}
