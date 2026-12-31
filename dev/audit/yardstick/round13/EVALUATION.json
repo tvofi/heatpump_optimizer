@@ -4,8 +4,13 @@
  "status": "pending-review",
  "reads": "dev/audit/yardstick/round12/OBJECTIVE.json",
  "evaluator": "evaluator-r13-cloud (claude-fable-5-2)",
- "reviewer": null,
- "review": null,
+ "reviewer": "review-evaluation-r13-cloud (claude-fable-5-2)",
+ "review": {
+  "verdict": "approve",
+  "sha": "39df9e3498359090889f76c38d31ca8b4080880b",
+  "round": 2,
+  "scope": "Independent review of dev/audit/yardstick/round13/EVALUATION.json; round 1 revise at 956bd5554af310f93f3767a3b83bdee907f9b03f, round 2 approve. Full text: refs/heads/probe/pre-t-review-evaluation-r13, c4cf99c25816b057cc4821a211dc04c0787870b6."
+ },
  "graded": {
   "sha": "d04c3bef186f3f4df0bc8d4eead12773a32b869c",
   "tag": "v12.0.0",
@@ -1170,8 +1175,9 @@
    "unowned": null,
    "objective_rank": 1,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes, with tool change\": part 3, the date of round 12's register, included. gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-ESCAPE-FIELDS": {
    "object": "tools/audit/seat/instruments/loop_ledger.py.md",
@@ -1189,8 +1195,9 @@
    "unowned": "NO-READ: every group above ruled an escape with owned_by `none` is an unowned item and takes a card of its own at that ruling; none can be named before it",
    "objective_rank": 2,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: asked item by item; \"Yes, missed bug (Recommended)\" for R12-OWNER-POWER-SWITCH-ON-STOP, R12-OWNER-EMITTER-CONDUCTANCE (its parts counted once), R12-OWNER-SLOW-DEVICE-FALLBACK, R12-OUTSIDE-REPORT-LEARN-WHY, R12-OWNER-PLATINUM-STRICT-TYPING and R12-OWNER-DISINFECTION-CYCLE; \"Yes, missed bug\" for R12-OWNER-COMBI-LAYERED, for issue 4942. The other groups of the card: new features or process work. gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-PRODUCT-GREEN": {
    "object": ".github/workflows/ci.yml",
@@ -1207,8 +1214,8 @@
    "recommendation": "Accept the measure for production merges and take the study's batch route for overlapping work, so the full run is paid once per batch. If you would rather not pay it, the honest alternative is to lower the floor by card; leaving both as they are keeps a layer-1 term missed in every round.",
    "objective_rank": 3,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "rejected",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"No\"."
   },
   "E13-BUNDLE": {
    "object": "dev/governance/dimensions/D15.md",
@@ -1225,8 +1232,9 @@
    "recommendation": "Accept. Three finder seats ran in round 12 and could examine nothing; either they get the bundle or D15 should not be dispatched.",
    "finder_critical": "yes: its own dimension only",
    "objective_rank": 4,
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes, but they should also use all diagnostics files we have from issues as well\". The bundle stays on the owner's computer. Only D15's own dispatch waits for it. gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-D16-LEDGER": {
    "object": "dev/governance/dimensions/D16.md",
@@ -1242,8 +1250,9 @@
    "recommendation": "Accept. Put the ledger format into D16's dispatch prompt before D16 is dispatched, as you ruled for E12-D16; the brief change builds beside. Round 12 does not test this: D16 ran no seat.",
    "finder_critical": "yes: its own dimension only",
    "objective_rank": 5,
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes (Recommended)\": the format as a paragraph of D16's dispatch prompt. gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-D12-LEDGER": {
    "object": "dev/governance/dimensions/D12.md",
@@ -1259,8 +1268,9 @@
    "recommendation": "Accept, in the same form as the operation ledger: the format in D12's dispatch prompt, levels only; the pairs go to R12-OWNER-SETUP-TESTS.",
    "finder_critical": "yes: its own dimension only",
    "objective_rank": 6,
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes (Recommended)\": the format as a paragraph of D12's dispatch prompt, levels only. gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-CAUSE-PER-BUG": {
    "object": "dev/governance/roles/root-cause.md",
@@ -1277,8 +1287,9 @@
    "recommendation": "Accept, routed to R12-OWNER-BUG-CAUSE. Do not use the 265 figure for anything until the sample is judged. Same group as card E13-ESCAPE-FIELDS: R12-OWNER-BUG-CAUSE.",
    "objective_rank": 7,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes (Recommended)\". gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-OPEN-AT-BASELINE": {
    "object": "dev/governance/roles/architect-planner.md",
@@ -1294,8 +1305,9 @@
    "recommendation": "Accept part 1 before the baseline for the 7 with no link and the 5 high at least; route it to R13-ARCHITECT-PLAN; part 2 costs a line in the finders' dispatch.",
    "objective_rank": 8,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes (Recommended)\": to R13-ARCHITECT-PLAN. gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-COVERAGE-SHORT": {
    "object": "dev/audit/config/scopes.json",
@@ -1314,8 +1326,9 @@
    "recommendation": "Accept the three additions into R13-POLICY-full-universe. Sampling is not offered: your ruling of 2026-12-31 excludes it.",
    "finder_critical": "no: R13-POLICY-full-universe is the gate",
    "objective_rank": 9,
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes (Recommended)\": into R13-POLICY-full-universe. gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-HELD-OUT-CHECKS": {
    "object": "dev/governance/roles/fix-review.md",
@@ -1331,8 +1344,9 @@
    "recommendation": "Accept in its smallest form (ten planted defects, five each side). It is the only thing here that tests the reviewers rather than counts them.",
    "objective_rank": 10,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes (Recommended)\": ten planted faults, five each side. gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-CARD-AFTER": {
    "object": "dev/governance/roles/evaluator.md",
@@ -1348,8 +1362,9 @@
    "recommendation": "Accept. It is what turns the cards on this page from text into changes; five of last round's were paid for and delivered nothing.",
    "objective_rank": 11,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes (Recommended)\". gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-TOKEN-LEDGER": {
    "object": "tools/audit/seat/instruments/token_ledger.py.md",
@@ -1366,8 +1381,9 @@
    "recommendation": "Accept and put the publish line into every dispatch prompt from round 13's first dispatch; a ledger that starts mid-round reads a partial, which counts as no read.",
    "finder_critical": "yes: one prompt line, no hold",
    "objective_rank": 12,
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes (Recommended)\": a prompt line, tried on one seat first; a failed report never costs the handoff. gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-GATE-RED-CAUSE": {
    "object": ".github/workflows/ci.yml",
@@ -1384,8 +1400,9 @@
    "recommendation": "Accept. If most of the 514 are a gate waiting on review, this also removes the largest single source of red marks seats have to read past.",
    "objective_rank": 13,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes (Recommended)\". gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-ROUND-METRICS-CLOSED": {
    "object": "tools/audit/seat/instruments/round_metrics.py.md",
@@ -1400,8 +1417,9 @@
    "recommendation": "Accept; small, and without it the next evaluator repeats this seat's workaround.",
    "objective_rank": 14,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes (Recommended)\". gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-T-band_model_gap": {
    "object": "dev/audit/config/objective.json",
@@ -1414,8 +1432,9 @@
    "recommendation": "Set 0.2 now. There is no measured basis for any figure until a bundle is read, and an unset value keeps the function's first term formally undecided for a third round.",
    "objective_rank": 15,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"20 % (Recommended)\": 0.2, provisional. gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-MERGE-GROUP-LINK": {
    "object": "tools/audit/seat/instruments/round_metrics.py.md",
@@ -1431,8 +1450,9 @@
    "recommendation": "Accept; otherwise the comparison of merge routes you asked for in round 12 cannot be read from the objective.",
    "objective_rank": 16,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes (Recommended)\". gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-RULE-LINK": {
    "object": "dev/audit/config/bugclasses.json",
@@ -1448,8 +1468,9 @@
    "recommendation": "Accept the per-round print; mark CLAUDE.md and AGENTS.md `no class`, since an index bars no single class.",
    "objective_rank": 17,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes (Recommended)\": CLAUDE.md and AGENTS.md no class, the other two linked. gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   },
   "E13-ROLE-CLAUSES": {
    "object": "tools/audit/seat/instruments/review_strength.py.md",
@@ -1465,8 +1486,9 @@
    "recommendation": "Defer behind the cards above unless a seat is free: it sharpens a read that already exists.",
    "objective_rank": 18,
    "finder_critical": "no",
-   "decision": "",
-   "ruling": ""
+   "decision": "accepted",
+   "ruling": "Given: tvofi, 2026-12-31, decision cards (AskUserQuestion) in the round-13 lead's session, one question per card, answers verbatim. Answer: \"Yes, do it now\", confirmed with \"Yes, both are right\". gates_finders false: put to the owner as holding no finder but those named.",
+   "gates_finders": false
   }
  },
  "e12_cards_after": {
