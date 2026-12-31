@@ -1,0 +1,128 @@
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other baseline
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | both	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other both
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other dhw-only
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | full	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other full
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | idle	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other idle
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other min-cold-tank
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | partial	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other partial
+hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus baseline
+hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | both	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus both
+hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus dhw-only
+hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | full	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus full
+hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | idle	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus idle
+hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus min-cold-tank
+hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | partial	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus partial
+hold custom_components/heatpump_optimizer/off_restore.py:563 _land | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other baseline
+hold custom_components/heatpump_optimizer/off_restore.py:563 _land | both	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other both
+hold custom_components/heatpump_optimizer/off_restore.py:563 _land | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other dhw-only
+hold custom_components/heatpump_optimizer/off_restore.py:563 _land | full	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other full
+hold custom_components/heatpump_optimizer/off_restore.py:563 _land | idle	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other idle
+hold custom_components/heatpump_optimizer/off_restore.py:563 _land | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other min-cold-tank
+hold custom_components/heatpump_optimizer/off_restore.py:563 _land | partial	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::refused baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | both	dev/audit/rounds/round13/D16/s1/ledger.py::refused both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::refused dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | full	dev/audit/rounds/round13/D16/s1/ledger.py::refused full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | idle	dev/audit/rounds/round13/D16/s1/ledger.py::refused idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::refused min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | partial	dev/audit/rounds/round13/D16/s1/ledger.py::refused partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | restart	dev/audit/rounds/round13/D16/s1/ledger.py::refused restart
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | both	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | full	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | idle	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | partial	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | restart	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus restart
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | both	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | full	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | idle	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | partial	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | restart	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus restart
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | both	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | full	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | idle	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | partial	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | restart	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus restart
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | both	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | full	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | idle	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | partial	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | restart	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus restart
+hold custom_components/heatpump_optimizer/store.py:301 save_held | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::store-save-fails baseline
+hold custom_components/heatpump_optimizer/store.py:301 save_held | both	dev/audit/rounds/round13/D16/s1/ledger.py::store-save-fails both
+hold custom_components/heatpump_optimizer/store.py:301 save_held | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::store-save-fails dhw-only
+hold custom_components/heatpump_optimizer/store.py:301 save_held | full	dev/audit/rounds/round13/D16/s1/ledger.py::store-save-fails full
+hold custom_components/heatpump_optimizer/store.py:301 save_held | idle	dev/audit/rounds/round13/D16/s1/ledger.py::store-save-fails idle
+hold custom_components/heatpump_optimizer/store.py:301 save_held | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::store-save-fails min-cold-tank
+hold custom_components/heatpump_optimizer/store.py:301 save_held | partial	dev/audit/rounds/round13/D16/s1/ledger.py::store-save-fails partial
+hold custom_components/heatpump_optimizer/store.py:301 save_held | restart	dev/audit/rounds/round13/D16/s1/ledger.py::store-save-fails restart
+hold custom_components/heatpump_optimizer/store.py:303 save_held | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus baseline
+hold custom_components/heatpump_optimizer/store.py:303 save_held | both	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus both
+hold custom_components/heatpump_optimizer/store.py:303 save_held | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus dhw-only
+hold custom_components/heatpump_optimizer/store.py:303 save_held | full	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus full
+hold custom_components/heatpump_optimizer/store.py:303 save_held | idle	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus idle
+hold custom_components/heatpump_optimizer/store.py:303 save_held | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus min-cold-tank
+hold custom_components/heatpump_optimizer/store.py:303 save_held | partial	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus partial
+hold custom_components/heatpump_optimizer/store.py:303 save_held | restart	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus restart
+hold custom_components/heatpump_optimizer/store.py:401 QuarantiningStore.async_load | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus baseline
+hold custom_components/heatpump_optimizer/store.py:401 QuarantiningStore.async_load | both	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus both
+hold custom_components/heatpump_optimizer/store.py:401 QuarantiningStore.async_load | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus dhw-only
+hold custom_components/heatpump_optimizer/store.py:401 QuarantiningStore.async_load | full	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus full
+hold custom_components/heatpump_optimizer/store.py:401 QuarantiningStore.async_load | idle	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus idle
+hold custom_components/heatpump_optimizer/store.py:401 QuarantiningStore.async_load | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus min-cold-tank
+hold custom_components/heatpump_optimizer/store.py:401 QuarantiningStore.async_load | observe	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus observe
+hold custom_components/heatpump_optimizer/store.py:401 QuarantiningStore.async_load | partial	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus partial
+hold custom_components/heatpump_optimizer/store.py:401 QuarantiningStore.async_load | restart	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus restart
+hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread baseline
+hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | both	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread both
+hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread dhw-only
+hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | full	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread full
+hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | idle	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread idle
+hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread min-cold-tank
+hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | observe	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread observe
+hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | partial	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread partial
+hold custom_components/heatpump_optimizer/store.py:416 QuarantiningStore.async_load | restart	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread restart
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::store-newer baseline
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | both	dev/audit/rounds/round13/D16/s1/ledger.py::store-newer both
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::store-newer dhw-only
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | full	dev/audit/rounds/round13/D16/s1/ledger.py::store-newer full
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | idle	dev/audit/rounds/round13/D16/s1/ledger.py::store-newer idle
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::store-newer min-cold-tank
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | observe	dev/audit/rounds/round13/D16/s1/ledger.py::store-newer observe
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | partial	dev/audit/rounds/round13/D16/s1/ledger.py::store-newer partial
+hold custom_components/heatpump_optimizer/store.py:475 QuarantiningStore._surface_version | restart	dev/audit/rounds/round13/D16/s1/ledger.py::store-newer restart
+hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread baseline
+hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | both	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread both
+hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread dhw-only
+hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | full	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread full
+hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | idle	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread idle
+hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread min-cold-tank
+hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | partial	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread partial
+hold custom_components/heatpump_optimizer/store.py:509 QuarantiningStore.async_save | restart	dev/audit/rounds/round13/D16/s1/ledger.py::store-unread restart
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus baseline
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | both	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus both
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus dhw-only
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | full	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus full
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | idle	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus idle
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus min-cold-tank
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | partial	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus partial
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | restart	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus restart
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus baseline
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | both	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus both
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | dhw-only	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus dhw-only
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | full	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus full
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | idle	tests/guard_pins.py::#1913 GCHV writes
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus min-cold-tank
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | partial	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus partial
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | restart	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/tuya restart

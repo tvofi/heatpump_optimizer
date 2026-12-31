@@ -29,23 +29,23 @@ N = len(SETPOINTS)
 _ids = itertools.count()
 
 
-def plan(state, k=2):
+def plan(state, k=2, steps=1):
     """k-1 idle, k the state under test, k+1 another state; optimal_setpoints distinct per step."""
     rows = [(0.0, 0.0)] * N
-    rows[k] = KW[state]
+    rows[k:k + steps] = [KW[state]] * steps
     return SimpleNamespace(
         timestamps=[T0 + timedelta(minutes=15 * i) for i in range(N)],
         power_schedule=[r[0] for r in rows], dhw_power_schedule=[r[1] for r in rows],
-        optimal_setpoints=list(SETPOINTS), room_temp_trajectory=[20.8] * N, duty_floor_kw=FLOOR,
+        optimal_setpoints=[SETPOINTS[i] if r[0] else 20.0 for i, r in enumerate(rows)], room_temp_trajectory=[20.8] * N, duty_floor_kw=FLOOR,
         solve_band={"planned_min_kw": FLOOR, "planned_max_kw": PMAX})
 
 
 def coordinator(state, *, options=TUYA, mode="Heating + DHW", unit="flow", switch=None, duty="control", tank=45.0, room=20.8,
-                water_max=60, water_reads="35", dhw_reads="50", plan_obj=None, entry_id=None, extra=None, space="number.water"):
-    states = {"sensor.indoor": FakeState(str(room), unit="°C"), "sensor.outdoor": FakeState("0", unit="°C"),
+                water_max=60, water_reads="35", dhw_reads="50", dhw_min=20, outdoor=0, plan_obj=None, entry_id=None, extra=None, space="number.water"):
+    states = {"sensor.indoor": FakeState(str(room), unit="°C"), "sensor.outdoor": FakeState(str(outdoor), unit="°C"),
               "sensor.tank": FakeState(str(tank), unit="°C"),
               "select.mode": FakeState(mode, attributes={"options": list(options)}),
-              "number.dhw": FakeState(dhw_reads, attributes={"min": 20, "max": 65, "step": 1}, unit="°C")}
+              "number.dhw": FakeState(dhw_reads, attributes={"min": dhw_min, "max": 65, "step": 1}, unit="°C")}
     lo_hi = {"min": 10, "max": 30, "step": 0.5} if unit == "indoor" else {"min": 20, "max": water_max, "step": 0.5}
     states["number.water"] = FakeState("20" if unit == "indoor" else water_reads, attributes=lo_hi, unit="°C")
     cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", "dhw_temp_entity": "sensor.tank",
@@ -102,6 +102,40 @@ def at(k, offset_min=7):
 def readings(coord):
     s = lambda e: coord.hass.states.get(e).state
     return s("select.mode"), float(s("number.dhw")), float(s("number.water"))
+
+
+def allowed(option):
+    """(house, tank) an operating-mode option serves, from its words alone."""
+    text = option.lower()
+    return "heat" in text, "dhw" in text
+
+
+def grade(coord, state, k, sent, *, unit, boost=False, offset=7):
+    """Violations of the brief's row for ``state``: a list of names. Reads the entities as they stand."""
+    mode, dhw, space = readings(coord)
+    tank, room = (float(coord.hass.states.get(e).state) for e in ("sensor.tank", "sensor.indoor"))
+    house_ok, tank_ok = allowed(mode)
+    gate = {"flow": 25.0, "return": 20.0}.get(unit)
+    asks_tank = tank_ok and dhw > tank
+    asks_house = house_ok and (space > room if unit == "indoor" else space > gate)
+    p, bad = coord._optimization_result, []
+    if state == "idle":
+        bad += ["mode-written"] * any(e == "select.mode" for e, _v in sent) + ["asks-tank"] * asks_tank + ["asks-house"] * asks_house
+    elif state in ("partial", "full", "min-cold-tank") or (state == "both" and offset >= 10):
+        bad += ["asks-tank"] * asks_tank + ["house-refused"] * (not house_ok)
+        if unit == "indoor":
+            bad += ["not-plan-setpoint"] * (not boost and space != p.optimal_setpoints[k])
+        else:
+            bad += ["water-at-gate"] * (space <= gate)
+    elif state == "dhw-only" or state == "both":
+        bad += ["asks-house"] * asks_house + ["tank-refused"] * (not tank_ok) + ["tank-setpoint"] * (dhw != 50.0)
+    elif state == "baseline":
+        bad += ["house-refused"] * (not house_ok) + ["tank-refused"] * (not tank_ok) + ["tank-setpoint"] * (dhw != 50.0)
+    for ent, v in sent:
+        a = coord.hass.states.get(ent).attributes if ent else {}
+        if "step" in a and (not a["min"] <= v <= a["max"] or abs(v / a["step"] - round(v / a["step"])) > 1e-6):
+            bad.append("off-grid")
+    return bad
 
 
 def footer(cpu0, th0):
