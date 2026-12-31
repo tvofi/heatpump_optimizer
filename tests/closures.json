@@ -2795,6 +2795,7 @@
    "tools/policy/rules_sync.mjs",
    "tools/policy/vendor/markdown-it.min.js",
    "tools/pr/app_approve.sh",
+   "tools/pr/app_mint.sh",
    "tools/pr/cancel_superseded.py",
    "tools/pr/codeql_scope.py",
    "tools/pr/dependabot_merge.py",
