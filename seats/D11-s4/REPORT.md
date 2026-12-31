@@ -59,11 +59,11 @@ selftest_wiring.py enumerates files that mention a self-test and asks whether CI
 - Seams: `for f in $(git ls-files 'tools/audit/seat/*.sh' 'tools/audit/seat/*.py'); do grep -qE 'self[-_]?test' $f || echo $f; done`
 - Fix: Make --check refuse an instrument without a self-test unless listed with a reason; delete the uncalled ones and give autofix_statuses.sh and nightly_ha_local.sh a stubbed one.
 
-### D11-s4-05 (medium, bug): 377 of 909 refusal sites can be turned into success with the tool's self-test still green
+### D11-s4-05 (medium, bug): 381 of 909 refusal sites can be turned into success with the tool's self-test still green
 
-Of 909 refusal sites (nonzero exit or return, raise, die) in the seat's self-tested instruments, 377 can be neutralised and `--self-test` still exits 0; the six named in survivor_check.py include handoff_push.sh's `code head is not under handoff` and `MERGE CONFLICT`.
+Of 909 refusal sites (nonzero exit or return, raise, die) in the seat's self-tested instruments, 381 can be neutralised and `--self-test` still exits 0; the six named in survivor_check.py include handoff_push.sh's `code head is not under handoff` and `MERGE CONFLICT`.
 
-348 of them are never executed by the self-test, 29 are executed and nothing is asserted. Most are `could not read` arms: the case a fail-closed tool exists for. 491 sites are held.
+348 of them are never executed by the self-test, 33 are executed and nothing is asserted. Most are `could not read` arms: the case a fail-closed tool exists for. 528 sites are held.
 
 - Number: 6 (of 6 refusal sites named in survivor_check.py, neutralised one at a time, those after which `--self-test` exits 0). `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/survivor_check.py`
 - Perturbation: add `main(['--bogus']) == 2` to gh_calls.py's self-test -> 5
@@ -107,7 +107,7 @@ Held: neutralised, self-test red. Green: neutralised, self-test still 0. Never r
 | beatd.py | 23 | 9 | 14 | 0 |
 | body_patch.sh | 36 | 18 | 18 | 0 |
 | body_push.sh | 15 | 2 | 13 | 0 |
-| bus.sh | 199 | 44 | 4 | 110 |
+| bus.sh | 199 | 81 | 8 | 110 |
 | carry_fold.py | 2 | 0 | 2 | 0 |
 | churn_guard.py | 11 | 11 | 0 | 0 |
 | ci-watch.sh | 4 | 2 | 2 | 0 |
@@ -154,9 +154,9 @@ Held: neutralised, self-test red. Green: neutralised, self-test still 0. Never r
 | owed_watch.py | 9 | 9 | 0 | 0 |
 | owner_only.py | 12 | 10 | 2 | 0 |
 
-Totals: 918 sites, 491 held, 174 green, 203 never run, 9 without a self-test, 41 not driven.
+Totals: 918 sites, 528 held, 178 green, 203 never run, 9 without a self-test, 0 not driven.
 
-A kill can come from the self-test's own mutant arm finding its anchor text changed, so `held` is an upper bound and the finding's count a lower one. Two survivors are fixture stubs that sites.py cannot tell from production (beatd.py:912, corpus_mirror.py:1096); the total is overstated by those. Sites that guard the host's or an account's name are in the totals and are not named here.
+A kill can come from the self-test's own mutant arm finding its anchor text changed, so `held` is an upper bound and the finding's count a lower one. Three survivors are fixture stubs that sites.py cannot tell from production (beatd.py:912, corpus_mirror.py:1096, merge_train.py:8716); the total is overstated by those. Sites that guard the host's or an account's name are in the totals and are not named here.
 
 Emptied functions, self-test green: `agy_cloud_health.py:_fmt_age`, `agy_cloud_health.py:main`, `beat_jobs.py:fold`, `beat_jobs.py:_last_err`, `beat_jobs.py:main`, `bottleneck_check.py:live_metrics`, `bottleneck_check.py:main`, `flow_metrics.py:main`, `gantt_drift.py:run`, `gantt_drift.py:main`, `flow_metrics.py:report`, `handover_prompt.py:main`, `moved_paths.py:main`, `beatd.jobs.json:unknown key`. `main` emptied never starts the self-test and exits 0; the CI step's tally grep is what catches that.
 
@@ -176,7 +176,7 @@ Ranked by the standard they serve: D11-s4-01 (NIST AI 100-1 GOVERN; OpenSSF Bran
 ## Non-findings
 
 - Every cell that owns a self-test passes it unperturbed at the baseline (beatd.py once its checkout is not behind origin/main; bus.sh was red in 2 of its first 4 unmodified runs, on the loaded box, the failing check not captured): exit 0 for each; 6 further cells own no --self-test of their own. `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/control.py CLONES OUT.jsonl 4`
-- A sound share of refusals is held by the self-tests: 491 of 909 neutralised sites turn the self-test red. `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/mutants.py mutate CLONES OUT.jsonl 4`
+- A sound share of refusals is held by the self-tests: 528 of 909 neutralised sites turn the self-test red. `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/mutants.py mutate CLONES OUT.jsonl 4`
 - The reach log is trustworthy: no site it calls unreached can turn the self-test red: 0 of 128 driven. `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/mutants.py mutate CLONES OUT.jsonl 4`
 - bus.sh's self-test reddens on behaviour, not on the file having been edited: exit 0. `comment-only edit of bus.sh, then bash tools/audit/seat/bus.sh --self-test`
 - merge_pr.sh, churn_guard.py, batch_build.py, mutant_router.py, open_driver.py, owed_watch.py and cloud-setup.sh hold every refusal their self-test reaches: 0 reached survivors. `PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/mutants.py mutate CLONES OUT.jsonl 4`
@@ -188,7 +188,7 @@ Ranked by the standard they serve: D11-s4-01 (NIST AI 100-1 GOVERN; OpenSSF Bran
 
 ## Coverage
 
-- D11.M4: 75 of 75. Below the 75 cells the unit is the refusal site: `python3 dev/audit/rounds/round13/D11/s4/sites.py` prints 918. 9 sit in the five instruments without a self-test (each refusal driven by hand, and it fires); of the other 909, 491 are held by the self-test, 174 were neutralised with it green and 203 are never executed by it (reach log; of 128 unreached sites also driven, 0 turned it red). 41 sites undriven. The 7 .py cells with no site had each top-level function emptied: 90 mutants, 13 green, 7 of those `main`. The 5 *_selftest.py cells are the controls of their parents and were perturbed through them; beatd.jobs.json by an unknown key. C11's file was removed before the baseline (e5f88abab7). C1-C5, C14-C88 and C90 lie in other D11 seats' cells; of C89 and C91 this seat's share is examined, the rest is theirs.
+- D11.M4: 75 of 75. Below the 75 cells the unit is the refusal site: `python3 dev/audit/rounds/round13/D11/s4/sites.py` prints 918. 9 sit in the five instruments without a self-test (each refusal driven by hand, and it fires); of the other 909, 528 are held by the self-test, 178 were neutralised with it green and 203 are never executed by it (reach log; of 128 unreached sites also driven, 0 turned it red). 0 sites undriven. The 7 .py cells with no site had each top-level function emptied: 90 mutants, 13 green, 7 of those `main`. The 5 *_selftest.py cells are the controls of their parents and were perturbed through them; beatd.jobs.json by an unknown key. C11's file was removed before the baseline (e5f88abab7). C1-C5, C14-C88 and C90 lie in other D11 seats' cells; of C89 and C91 this seat's share is examined, the rest is theirs.
 - D11.M5: 75 of 75. `dev/audit/rounds/round13/D11/s4/wired.py`: 59 of 75 cells are named by code outside their self-test, 16 are run by hand, 4 of those named by no page (one, open_driver_selftest.py, is imported by its parent). The mechanisation proposals are in REPORT.md.
 
 ## Leads
@@ -199,7 +199,7 @@ Ranked by the standard they serve: D11-s4-01 (NIST AI 100-1 GOVERN; OpenSSF Bran
 
 ## Unfinished
 
-refusal sites not driven: bus.sh:697, bus.sh:799, bus.sh:809, bus.sh:818, bus.sh:825, bus.sh:832, bus.sh:837, bus.sh:854, bus.sh:944, bus.sh:955, bus.sh:956, bus.sh:971, bus.sh:980, bus.sh:1001, bus.sh:1018, bus.sh:1020, bus.sh:1030, bus.sh:1045, bus.sh:1049, bus.sh:1078, bus.sh:1086, bus.sh:1123, bus.sh:1133, bus.sh:1136, bus.sh:1144, bus.sh:1170, bus.sh:1205, bus.sh:1207, bus.sh:1208, bus.sh:1245, bus.sh:1252, bus.sh:1263, bus.sh:1269, bus.sh:1305, bus.sh:1347, bus.sh:1360, bus.sh:1364, bus.sh:3197, bus.sh:3209, bus.sh:3211, bus.sh:3212
+Nothing in this seat's cells.
 
 ## Exposure
 
