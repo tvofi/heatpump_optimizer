@@ -28,6 +28,8 @@
 1798754406 HB alive
 1798754426 HB waits for done-gate
 1798754482 HB alive
-1798754698 HB waits for done-gate
-1798754969 HB waits for done-gate
-1798755089 HB alive
+1798754550 INIT r12-build
+1798754563 HB alive
+1798754712 HB waits for done-probe-features_dhw
+1798754872 HB waits for done-probe-features_cycle
+1798755154 HB waits for done-probe-features_cycle
