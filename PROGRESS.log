@@ -14,3 +14,4 @@
 1798731866 CKPT pairs live; trying the checker on the real tree snapshot 37cbaf9dbc3d
 1798731881 HB waits for done-lint-brief-symbols
 1798731942 HB waits for done-chk
+1798732104 HB waits for done-o
