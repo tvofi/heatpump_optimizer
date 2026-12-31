@@ -1,0 +1,9 @@
+fixture tests/replay/synthetic-dhw-only.json
+112bd310b5 "cpu_ratio": 3.0927 "loop_cpu_ratio": 0.2462 "ref_ms": 29.289892999999623 "loop_ref_ms": 84.48440099999921 
+52fc2a7f85 "cpu_ratio": 3.1103 "loop_cpu_ratio": 0.2395 "ref_ms": 27.914700999998487 "loop_ref_ms": 84.10166500000038 
+52fc2a7f85 "cpu_ratio": 2.9335 "loop_cpu_ratio": 0.2358 "ref_ms": 31.35766200000001 "loop_ref_ms": 86.99387799999991 
+112bd310b5 "cpu_ratio": 3.1017 "loop_cpu_ratio": 0.2404 "ref_ms": 28.78775599999983 "loop_ref_ms": 85.71242899999909 
+112bd310b5 "cpu_ratio": 3.1871 "loop_cpu_ratio": 0.2346 "ref_ms": 27.244154999999992 "loop_ref_ms": 84.85296000000008 
+52fc2a7f85 "cpu_ratio": 3.1947 "loop_cpu_ratio": 0.2388 "ref_ms": 27.65212100000003 "loop_ref_ms": 85.0930860000001 
+52fc2a7f85 "cpu_ratio": 3.0257 "loop_cpu_ratio": 0.2329 "ref_ms": 28.44933500000124 "loop_ref_ms": 85.19492900000003 
+112bd310b5 "cpu_ratio": 3.1223 "loop_cpu_ratio": 0.2486 "ref_ms": 28.31304799999934 "loop_ref_ms": 84.08714499999981 
