@@ -6904,7 +6904,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         # The await lets async_set_away write the live state; never revert its write.
         if self._away_state is written:
-            self._away_state = replace(resolved, migrated_helpers=written.migrated_helpers)
+            self._away_state = away_mode.with_tank_recovery(replace(resolved, migrated_helpers=written.migrated_helpers), self._thermal_model, ctx._current_state)
 
     def _adopt_away_override(self, payload: dict[str, Any]) -> away_mode.AwayState:
         """Publish a restored override onto the live away state, whole."""

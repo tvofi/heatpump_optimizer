@@ -4885,6 +4885,77 @@ R.check(
     cal.return_time is not None and cal.recovery_active,
 )
 
+# The tank's reheat is its own: a warm house needs none for the rooms, and hot
+# water planned to the away minimum until the rooms' hour of margin came back
+# short on a small pump (#4749).
+from heatpump_optimizer.optimizer import OptimizationConfig as _TkConfig
+
+_tk_params = ThermalParameters(dhw_enabled=True, dhw_tank_volume=300.0, dhw_min_temp=45.0, max_electrical_power=1.5)
+_tk_model = ThermalModel(_tk_params)
+
+
+def _tk_floor(hours, tank_c, return_h=True):
+    """The hot-water floor a solve plans with, ``hours`` before the return to a warm house."""
+    house = ThermalState(room_temperature=24.0, slab_temperature=24.0, outdoor_temperature=22.0, dhw_temperature=tank_c)
+    state = away_mode.with_tank_recovery(_away_resolve(
+        AWAY_CFG, now=now, presence_raw="on", presence_attributes=None,
+        return_raw=(now + timedelta(hours=hours)).isoformat() if return_h else None, comfort_temp=21.0,
+        estimate_recovery=_away_estimate(house, _tk_model, 22.0)), _tk_model, house)
+    return away_mode.solve_bands(_TkConfig(), _tk_params, state)[1]["dhw_min_temp"], state
+
+
+_tk_house = ThermalState(room_temperature=24.0, outdoor_temperature=22.0, dhw_temperature=22.0)
+_tk_hours = away_mode.tank_recovery_hours(_tk_model, _tk_house)
+_tk_heat = _tk_params.dhw_store.capacity_kwh_per_c * 23.0
+_tk_given = _tk_hours * 1.5 * _tk_model.compute_cop_dhw(22.0, 45.0)
+R.check(
+    "the tank's reheat is the heat it lacks at full power",
+    1.0 < _tk_hours < 4.0 and abs(_tk_given - _tk_heat) < 0.2 * _tk_heat,
+    f"{_tk_hours:.2f} h, {_tk_given:.2f} kWh against {_tk_heat:.2f}",
+)
+R.check(
+    "a cold tank in a warm house gets its configured minimum back a reheat and a margin before the return",
+    _tk_floor(_tk_hours + 0.9, 22.0)[0] == 45.0 and not _tk_floor(_tk_hours + 0.9, 22.0)[1].recovery_active,
+    str(_tk_floor(_tk_hours + 0.9, 22.0)),
+)
+R.check(
+    "null control: not earlier than that, not for a tank already at its minimum, not without a return",
+    [_tk_floor(_tk_hours + 1.1, 22.0)[0], _tk_floor(1.5, 46.0)[0], _tk_floor(1.5, 22.0, False)[0]] == [20.0] * 3,
+    str([_tk_floor(_tk_hours + 1.1, 22.0)[0], _tk_floor(1.5, 46.0)[0], _tk_floor(1.5, 22.0, False)[0]]),
+)
+R.check(
+    "a house without hot water, and a tank at its minimum, have nothing to reheat",
+    away_mode.tank_recovery_hours(ThermalModel(ThermalParameters(dhw_enabled=False)), _tk_house) == 0.0
+    and away_mode.tank_recovery_hours(_tk_model, ThermalState(room_temperature=24.0, dhw_temperature=55.0)) == 0.0,
+)
+
+# The coordinator hands its own tank to the resolve.
+import asyncio as _tk_aio
+
+from homeassistant.util import dt as _tk_dt
+from harness import FakeEntry as _TkEntry, FakeHass as _TkHass, FakeState as _TkState
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _TkCoordinator
+
+
+def _tk_live(tank_c):
+    """Whether a live coordinator, a warm house two hours before the return, starts its hot water."""
+    hass = _TkHass({"calendar.trip": _TkState("on", attributes={
+        "end_time": (_tk_dt.now() + timedelta(hours=2)).isoformat()})})
+    coord = _TkCoordinator(hass, _TkEntry(data={
+        "away_presence_entity": "calendar.trip", "dhw_enabled": True, "dhw_tank_volume": 300.0,
+        "heat_pump_max_power": 1.5}))
+    coord._current_state = ThermalState(
+        room_temperature=24.0, slab_temperature=24.0, outdoor_temperature=22.0, dhw_temperature=tank_c)
+    _tk_aio.run(coord._resolve_away())
+    return coord._away_state.active, coord._away_state.recovery_active, coord._away_state.dhw_recovery_active
+
+
+R.check(
+    "the live resolve starts a cold tank before the rooms' hour, and null control: not a hot one",
+    (_tk_live(22.0), _tk_live(50.0)) == ((True, False, True), (True, False, False)),
+    str((_tk_live(22.0), _tk_live(50.0))),
+)
+
 R.section("Two-hour boost overlays")
 _boost_now = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
 _boost_dhw = boost_mod.BoostState()

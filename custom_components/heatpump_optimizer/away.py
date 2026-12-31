@@ -38,6 +38,7 @@ from .entry_config import EntryConfig
 from .inputs import parse_bool
 from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
+from .thermal_model import power_for_heat_kw
 from .zone_solver import ZoneComfort, own_figures, widened_floor, with_house_band, zone_configs
 
 if TYPE_CHECKING:
@@ -88,6 +89,8 @@ class AwayState:
     hours_until_return: float | None = None
     #: True once the plan should be buying recovery heat rather than coasting.
     recovery_active: bool = False
+    #: True once the tank's own reheat must start (:func:`with_tank_recovery`).
+    dhw_recovery_active: bool = False
     recovery_hours: float | None = None
     target_temperature: float | None = None
     #: The away target itself; recovery overwrites ``target_temperature``.
@@ -287,6 +290,31 @@ def estimate_recovery_hours(
             sim, max_power, outdoor_temp, dt_hours=step_hours
         )
     return MAX_RECOVERY_HOURS
+
+
+def tank_recovery_hours(model: Any, thermal_state: Any) -> float:
+    """How long full power takes to bring the tank back to its configured minimum, in hours.
+
+    The rooms' estimate says nothing of it: a warm house needs no recovery,
+    and its tank may still stand at the away minimum.
+    """
+    p = model.params
+    if not p.dhw_enabled:
+        return 0.0
+    store = p.dhw_store
+    floor = store.store_temp_for_tap(p.dhw_min_temp)
+    heat = store.capacity_kwh_per_c * (floor - float(thermal_state.dhw_temperature))
+    if not heat > 0.0:
+        return 0.0
+    cop = max(float(model.compute_cop_dhw(thermal_state.outdoor_temperature, floor)), 1.0)
+    return min(MAX_RECOVERY_HOURS, power_for_heat_kw(p, cop, heat) / max(float(p.max_electrical_power), 1e-3))
+
+
+def with_tank_recovery(state: AwayState, model: Any, thermal_state: Any) -> AwayState:
+    """``state`` with the hot water's own recovery started its reheat and the margin before the return."""
+    left = state.hours_until_return
+    return replace(state, dhw_recovery_active=left is not None and left <= (
+        tank_recovery_hours(model, thermal_state) + RECOVERY_MARGIN_HOURS))
 
 
 def expire_override(
@@ -493,7 +521,7 @@ def solve_bands(
     solve buys the recovery heat in the cheapest hours before the return.
     A return it does not reach leaves one band for the whole plan, the
     configured one once recovery is active. Hot water has one band per plan
-    and gets its configured minimum back when recovery starts.
+    and gets its configured minimum back when recovery starts, or the tank's own reheat.
     A set-back solve also plans no hot-water draws, learned target or margin.
     Each of ``widen_by`` -- economy, an open window -- then lowers the
     floor, never below ``ECONOMY_ABSOLUTE_FLOOR`` and never raising one
@@ -511,7 +539,7 @@ def solve_bands(
     dhw: dict[str, float | None] = {**floors}
     if state is None or not state.active:
         return config, dhw
-    if not state.recovery_active:
+    if not (state.recovery_active or state.dhw_recovery_active):
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
         dhw = {**{n: min(v, floor) for n, v in floors.items()},
                "dhw_daily_consumption": 0.0, "dhw_window_ready_energy": None, "dhw_ready_margin_c": 0.0}
