@@ -398,167 +398,167 @@
  "unfinished": [
   {
    "step": "D12.M1",
-   "what": "level energy_unit=MWh: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level energy_unit=MWh: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level energy_unit=Wh: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level energy_unit=Wh: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level energy_unit=kWh: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level energy_unit=kWh: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=L/h: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level flow_unit=L/h: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=L/min: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level flow_unit=L/min: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=L/s: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level flow_unit=L/s: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=kg/h: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level flow_unit=kg/h: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=kg/min: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level flow_unit=kg/min: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=kg/s: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level flow_unit=kg/s: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=m³/h: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level flow_unit=m³/h: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=m³/s: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level flow_unit=m³/s: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level ha_version_floor=2025.6.0: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; run on a real Home Assistant 2025.6.0: 0 failures"
+   "what": "level ha_version_floor=2025.6.0: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; run on a real Home Assistant 2025.6.0: 0 failures"
   },
   {
    "step": "D12.M1",
-   "what": "level ha_version_typed=2026.12.4: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; run on a real Home Assistant 2026.12.4: 0 failures"
+   "what": "level ha_version_typed=2026.12.4: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; run on a real Home Assistant 2026.12.4: 0 failures"
   },
   {
    "step": "D12.M1",
-   "what": "level house_size=default: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level house_size=default: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level house_size=max: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level house_size=max: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level house_size=min: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level house_size=min: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level language=da: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level language=da: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level language=de: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level language=de: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level language=en: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level language=en: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level language=fi: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level language=fi: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level language=nb: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level language=nb: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level language=sv: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level language=sv: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level operation_mode=auto: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level operation_mode=auto: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level operation_mode=boost: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level operation_mode=boost: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level operation_mode=comfort: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level operation_mode=comfort: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level operation_mode=economy: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level operation_mode=economy: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level operation_mode=off: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level operation_mode=off: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level power_unit=MW: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level power_unit=MW: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level power_unit=W: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level power_unit=W: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level power_unit=kW: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level power_unit=kW: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level power_unit=mW: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level power_unit=mW: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level tank_volume=default: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level tank_volume=default: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level tank_volume=max: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level tank_volume=max: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level tank_volume=min: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level tank_volume=min: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level temperature_unit=C: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level temperature_unit=C: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level temperature_unit=F: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level temperature_unit=F: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level temperature_unit=K: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level temperature_unit=K: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level temperature_unit=degC: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level temperature_unit=degC: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level temperature_unit=degF: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level temperature_unit=degF: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level temperature_unit=°C: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level temperature_unit=°C: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level temperature_unit=°F: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level temperature_unit=°F: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   }
  ],
  "findings": [
