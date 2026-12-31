@@ -328,8 +328,9 @@ def roster_path(repo: str = ".", ref: str | None = None,
 # A group reads done only if every carry is answered and at least one is marked
 # `[implemented: <sha>]`. An implemented carry counts when its commit is on main
 # and touches one of the group's `files`; a dismissed one by its reason; a moved
-# one when its destination holds the text. Anything else reads open. Rosters
-# before round DERIVED_DONE_ROUND predate the marks and are read as written.
+# one when its destination is still open and holds the text. Anything else reads
+# open. Rosters before round DERIVED_DONE_ROUND predate the marks and are read
+# as written.
 DERIVED_DONE_ROUND = 13
 #: The key a read roster carries on each merged group that does not read done:
 #: why. `derive_done` sets it, `discharged` reads it, no file holds it.
@@ -408,11 +409,14 @@ def _implemented(groups) -> set:
 
 
 def _held(text: str, gid: str, groups: dict, seen: set) -> bool:
-    """Whether `gid` holds `text`, or passed it on to a group that does; a ring holds nothing."""
+    """Whether `gid` can still receive a carry and holds `text`, or passed it on
+    to a group for which this holds: a chain is judged at its last group, and a
+    ring holds nothing."""
     if gid in seen:
         return False
     marks = [carry_mark(d) or ("", "") for d in (groups.get(gid) or {}).get("carry") or [] if text in str(d)]
-    return any(kind != "moved" or _held(text, to, groups, seen | {gid}) for kind, to in marks)
+    return any(_held(text, to, groups, seen | {gid}) if kind == "moved" else carry_receivable(groups[gid])
+               for kind, to in marks)
 
 
 def done_why(group: dict, repo: str, ref: str = MAIN_REF, groups: "dict | None" = None,
@@ -432,7 +436,7 @@ def done_why(group: dict, repo: str, ref: str = MAIN_REF, groups: "dict | None" 
             proven = True
         elif kind == "moved":
             if not _held(carry_text(c), arg, groups or {}, {group.get("group")}):
-                return f"carry {i} is moved, and {arg} does not hold its text"
+                return f"carry {i} is moved, and {arg} leads to no open group that holds its text"
         elif not arg.strip():
             return f"carry {i} is {kind}"
     return None if proven else "no carry names a commit"
@@ -1654,6 +1658,25 @@ def _derived_self_test(check) -> None:
               why(impl(side), "x [moved: R13-B]") is None and why("x [moved: R13-B]") is not None)
         check("derived done: a moved carry whose destination lacks the text or is no group reads open",
               why(impl(side), "y [moved: R13-B]") is not None and why(impl(side), "x [moved: R13-Z]") is not None)
+        for name, stage, carry, held in (
+                ("an open group that holds it", "in-progress", "x", True),
+                ("a finished group", "done", "x [implemented: {}]".format(side), False),
+                ("a carries-open group", "carries-open", "x", False),
+                ("a refused group", "refused", "x", False),
+                ("a group that does not hold it", "in-progress", "other", False)):
+            got = done_why({"group": "G", "files": ["a.py"], "carry": [impl(side), "x [moved: R13-B]"]}, td,
+                           groups={"R13-B": {"group": "R13-B", "carry": [carry], "resume": {"stage": stage}}})
+            check(f"derived done: a carry moved to {name}",
+                  got is None if held else (got or "").startswith("carry 1 is moved"), got)
+        check("derived done: a carry moved to a group of an older roster reads open, naming the carry",
+              (why(impl(side), "x [moved: R12-B]") or "").startswith("carry 1 is moved"))
+        for name, mid, last, held in (("open last group", "done", "in-progress", True),
+                                      ("finished last group", "in-progress", "done", False)):
+            chain = {"R13-B": {"group": "R13-B", "carry": ["x [moved: R13-C]"], "resume": {"stage": mid}},
+                     "R13-C": {"group": "R13-C", "carry": ["x"], "resume": {"stage": last}}}
+            got = done_why({"group": "G", "files": ["a.py"], "carry": [impl(side), "x [moved: R13-B]"]},
+                           td, groups=chain)
+            check(f"derived done: a chain of moves is judged at its last group: {name}", (got is None) == held, got)
         check("derived done: a mark after a mark replaces it",
               why(f"{impl(lost)} [implemented: {side}]") is None
               and carry_text(f"{impl(lost)} [implemented: {side}]") == "c")

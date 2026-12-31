@@ -21,7 +21,7 @@
 
 - `[implemented: <sha>]`: the commit is on `origin/main` and touches one of the group's `files`.
 - `[dismissed: <reason>]`: the reason answers it.
-- `[moved: <GROUP>]`: that group exists and one of its carries holds the text.
+- `[moved: <GROUP>]`: one of that group's carries holds the text and the group can still receive a carry (`carry_receivable`). A chain of moves is judged at its last group. When that group finishes, this one reads `carries-open` again.
 
 Otherwise the group reads `carries-open`, and `replan` counts it open. `show_roster`, `load_roster_file` and `parse_roster` (for text a reader fetched itself) apply the rule, so read a roster through one of them. A copy under another name is judged by the round most of its group ids name. In a shallow clone, or one without `origin/main`, merged groups read open and one line on stderr says that done could not be checked.
 
