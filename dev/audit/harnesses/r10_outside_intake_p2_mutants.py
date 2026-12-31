@@ -93,17 +93,17 @@ MUTANTS = [
     ("beat-missing-key-runs", BEAT, 'got = ctx.need("bottleneck", "train_log", "plan_slots")',
      'got = [str(ctx.overlay.get("train_log")), str(ctx.overlay.get("plan_slots"))]', ()),
     ("mark-close-off", EDIT,
-     'closed = a.op == "mark-carry" and close_discharged(roster, a.group, legacy)',
+     'closed = a.op in ("mark-carry", "record-commit") and close_discharged(roster, a.group, legacy)',
      "closed = False", ()),
     ("mark-close-any-stage", EDIT,
      'if resume.get("stage") != HOLD_STAGE or roster_lib.pending_carries(g, legacy or {}):',
      "if roster_lib.pending_carries(g, legacy or {}):", ()),
     ("mark-close-no-hold", EDIT,
-     "        closed = a.op == \"mark-carry\" and close_discharged(roster, a.group, legacy)\n"
+     "        closed = a.op in (\"mark-carry\", \"record-commit\") and close_discharged(roster, a.group, legacy)\n"
      "        if closed or a.op == \"set-stage\"",
-     "        closed = a.op == \"mark-carry\" and close_discharged(roster, a.group, legacy)\n"
+     "        closed = a.op in (\"mark-carry\", \"record-commit\") and close_discharged(roster, a.group, legacy)\n"
      "        if a.op == \"set-stage\"", ()),
-    ("mark-legacy-dropped", EDIT, 'if a.op in ("set-stage", "set-resume", "mark-carry"):',
+    ("mark-legacy-dropped", EDIT, 'if a.op in ("set-stage", "set-resume", "mark-carry", "record-commit"):',
      'if a.op in ("set-stage", "set-resume"):', ()),
 ]
 
