@@ -1,0 +1,28 @@
+heatpump_optimizer_d16s1_upgradeindoor_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradeindoor_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradeindoor_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradeindoor_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradeindoor_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradeindoor_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradeflow_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradeflow_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradeflow_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradeflow_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradeflow_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradeflow_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradereturn_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradereturn_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradereturn_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradereturn_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradereturn_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+heatpump_optimizer_d16s1_upgradereturn_pump_duty: stored instant 2026-01-10T06:37:00+00:00 is ahead of the clock; bounded to 2026-01-10T06:35:00+00:00
+RESULT violations_restart=0 of 12 runs
+RESULT violations_unavailable_recorded=0 of 18 runs
+RESULT violations_unavailable_back=0 of 18 runs
+RESULT violations_observe=0 of 6 runs
+RESULT violations_off=0 of 6 runs
+RESULT violations_optimizer_off=0 of 6 runs
+RESULT violations_upgrade=0 of 6 runs
+RESULT thread_factor=1.00
+RESULT load1=3.15
+RESULT swapins=0 count

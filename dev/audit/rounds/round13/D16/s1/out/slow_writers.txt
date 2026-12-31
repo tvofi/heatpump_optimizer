@@ -1,0 +1,9 @@
+Disinfection follower skipped: 'types.SimpleNamespace' object has no attribute 'dhw_temp_trajectory' (first occurrence; repeats log at DEBUG)
+Heat-curve entity number.curve range narrower than the displace 2 K: sending 35.0
+Heat-curve entity number.curve range narrower than the displace 2 K: sending 35.0
+Heat-curve entity number.curve range narrower than the displace 4 K: sending 35.0
+Heat-curve entity number.curve range narrower than the displace 4 K: sending 35.0
+RESULT slow_writer_violations=0 of 21 cells
+RESULT thread_factor=1.00
+RESULT load1=3.08
+RESULT swapins=0 count
