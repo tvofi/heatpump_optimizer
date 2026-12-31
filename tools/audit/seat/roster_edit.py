@@ -2068,7 +2068,7 @@ def _self_test() -> int:
             drv = held
         pushed = json.loads(run(["git", "-C", str(origin), "show", f"edit-derived:{FIXTURE_ROSTER}"]))
         g = next(g for g in pushed["groups"] if g["group"] == "R9-B")
-        return rc, g["resume"]["stage"], g["carry"], out.getvalue(), g
+        return rc, g["resume"]["stage"], g.get("carry") or [], out.getvalue(), g
 
     first, roster_lib.DERIVED_DONE_ROUND = roster_lib.DERIVED_DONE_ROUND, 9
     try:
