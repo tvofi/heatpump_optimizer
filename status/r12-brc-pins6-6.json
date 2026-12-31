@@ -1,7 +1,10 @@
 {
   "job_id": "r12-brc-pins6-6",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-30T22:43:08Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/pre-t-brc-pins6-6"
+  ],
+  "updated_at": "2026-12-31T02:09:56Z",
+  "note": "pushed refs/heads/probe/pre-t-brc-pins6-6@28f119246ad4da068fae3a847581ff85b0f7d328 (base N=a5b4956115a9a399e00bf0a157b2f22779569653); tests/mutation_table.py --scope changed --base N --pin-killed --shard 6/6 rc=0 (MUTATION TABLE INCONCLUSIVE: red lazy baselines in tests/entities.py rc=1 failed=4 2479s and tests/features.py rc=1 failed=5 2520s; shard 6/6 pool=27/170; 0 driven, 0 killed, 0 surviving, 27 not run; 0 ledger files written; full output and 27 sites in RESULT.md) last_line: '      tests/features.py: coil off, or wood at the inlet reference, is byte-identical to HEAD  [off 7.209834 kWh vs HEAD 7.082905; max|diff|=0.0]; neutering the floor repair reopens the breach (mutation check)  [mutant shortfall 0.00 \u00b0C]; the whole-tail bound reproduces the cycle that never reaches temperature (mutation check)  [mutant peaks 41:60.00, 42:60.00, 43:60.00, 44:60.00, 45:60.00, 46:60.00, 47:60.00, 48:60.00, 49:60.00 against the shipped repair'\\''s 41:60.00, 42:60.00, 43:60.00, 44:60.00, 45:60.00, 46:60.00, 47:60.00, 48:60.00, 49:60.00]; the whole-tail bound puts the demand-window breach back (mutation check)  [16:00 since 150 h summer: -0.04 \u00b0C]'; NOT RUN: deferred(2)=tests/harness_headers.py,tests/stress.py; lazy_baseline_never_ran(25)=tests/arch_score_head.py,tests/backtest.py,tests/block_duty.py,tests/boost_drift_replay.py,tests/boost_duration.py,tests/class_ratchet.py,tests/cycle_lane.py,tests/debug_collect.py,tests/deployment_shape.py,tests/doc_claims.py,tests/edge.py,tests/features_actuation.py,tests/features_cycle.py,tests/features_inputs.py,tests/features_plan.py,tests/features_surface.py,tests/finite_boundary.py,tests/manual_plan.py,tests/optimality.py,tests/plan_view.py,tests/setup_check.py,tests/solar_alignment.py,tests/structure.py,tests/validate.py,tests/wood_advisor.py"
 }
