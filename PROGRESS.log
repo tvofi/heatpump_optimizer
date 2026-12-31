@@ -1,3 +1,4 @@
 1798749825 INIT r13-finder-D12-s3
 1798749993 HB alive
 1798749993 HB load 2.28
+1798750297 HB load 1.70; houses ended rc=0 lines=1 last=RESULT generality_houses houses=165 plants=150 accepted=1800 refused=0 twin_conf; matrix ended rc=0 lines=104 last=RESULT generality_matrix rows=73 passed=73 failed=0 accepted=11 expected_refused
