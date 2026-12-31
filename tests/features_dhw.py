@@ -3445,7 +3445,7 @@ _b1_res55 = HeatPumpOptimizer(ThermalModel(_b1_p55), OptimizationConfig()).optim
     start_time=datetime(2026, 1, 15, 0, 0)))
 _b1_peak55 = max(_b1_res55.dhw_temp_trajectory)
 _b1_v_buf = _b1_rc.judge(peak=_b1_peak55, target=60.0, why="ended", cause=None, unhonoured=False, probe=True, pending=False, attempt_peak=None, margin_k=2.0)
-_b1_v_out = _b1_rc.judge(peak=55.0, target=60.0, why="ended", cause=None, unhonoured=False, probe=True, pending=False, attempt_peak=None, margin_k=2.0, outlet_limit_c=55.0)
+_b1_v_out = _b1_rc.judge(peak=55.0, target=60.0, why="ended", cause=None, unhonoured=False, probe=True, pending=False, attempt_peak=None, margin_k=2.0, limits_c=(55.0, None))
 R.check(
     "R12-OWNER-COMBI-LAYERED B1: combi disinfection respects buffer_max_temp & pump_max_outlet_c, null controls reach 60 C, and running_cycle warns when short",
     _b1_p50.dhw_cycle_temp == 50.0 and _b1_p55.dhw_cycle_temp == 55.0 and _b1_pout.dhw_cycle_temp == 55.0

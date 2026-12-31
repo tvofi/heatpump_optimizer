@@ -1551,10 +1551,7 @@ def _align_house_to_state(
     if s.combi:
         dhw_t = float(st.dhw_temperature if st.dhw_temperature is not None else buf_t)
         s.dhw = dhw_t
-        if dhw_t > buf_t:
-            s.S[0] = [dhw_t, max(18.0, 2.0 * buf_t - dhw_t)]
-        else:
-            s.S[0] = [buf_t, buf_t]
+        s.S[0] = [dhw_t, buf_t]
     else:
         if st.dhw_temperature is not None:
             s.dhw = float(st.dhw_temperature)
@@ -1596,9 +1593,7 @@ def check_plant_and_dhw_floor(
             o = float(ot[q % len(ot)])
             sol = float(so[q % len(so)])
             q_el = p_max if min(s.T) < target - 0.3 else (0.4 * p_max if min(s.T) < target else 0.0)
-            q_dhw = min(p_max, 2.0) if (s.has_dhw and not s.combi and s.dhw < 50.0) else 0.0
-            if s.combi and s.has_dhw and max(x[0] for x in s.S) < 50.0:
-                q_el = max(q_el, min(p_max, 2.0))
+            q_dhw = s.hot_water_ask(p_max)
             for mn in range(15):
                 q_el_m = 0.0 if (s.store and max(x[0] for x in s.S) >= s.top_max) else q_el
                 s.minute(q_el_m, q_dhw, 0.0, o, sol, h + mn / 60.0, target)
@@ -1631,18 +1626,21 @@ def check_plant_and_dhw_floor(
         default_step_min = 15
 
     max_buf = max(x[0] for x in s.S)
+    buf_traj = getattr(result, "buffer_temp_trajectory", None) or []
     for i in range(n_steps):
+        # A replay never plans anew, so the room heat a milder house leaves would warm a combi store's taps from below.
+        # The pump therefore holds the lower part at the temperature the plan asks for.
+        heat_stop = max(buf_traj[i:i + 2]) if s.combi and i + 1 < len(buf_traj) else float("inf")
         ts = timestamps[i] if i < len(timestamps) else NOW + timedelta(minutes=default_step_min * i)
         if i + 1 < len(timestamps):
             step_min = max(1, int(round((timestamps[i + 1] - timestamps[i]).total_seconds() / 60.0)))
         else:
             step_min = default_step_min
         h = ts.hour + ts.minute / 60.0
-        # Plant.step ignores q_dhw on combi stores; both channels charge the same tank.
-        q_el = float(pw[i] + dq[i]) if s.combi else float(pw[i])
-        q_dhw = 0.0 if s.combi else float(dq[i])
+        q_dhw = float(dq[i])
         extra = float(sq[i])
         for mn in range(step_min):
+            q_el = float(pw[i]) if s.S[0][1] < heat_stop else 0.0
             cur_h = h + mn / 60.0
             o = float(ot[int(cur_h * 4) % len(ot)])
             sol = float(so[int(cur_h * 4) % len(so)])
@@ -1660,7 +1658,6 @@ def check_plant_and_dhw_floor(
                 s.minute(q_el, q_dhw, extra, o, sol, cur_h, target)
         max_buf = max(max_buf, max(x[0] for x in s.S))
 
-    buf_traj = getattr(result, "buffer_temp_trajectory", None) or []
     plan_max_buf = float(np.nanmax(np.asarray(buf_traj[1:], dtype=float))) if len(buf_traj) > 1 else None
     dhw_traj = getattr(result, "dhw_temp_trajectory", None) or []
     dhw_floor_target = (
@@ -3221,6 +3218,28 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         and pc_unit["target_c"] == 16.5
         and pc_unit["plant_max_buf_c"] <= 70.0,
         json.dumps(pc_unit),
+    )
+
+    # 12c. A combi plan that leaves its hot-water charge out turns red, and room heat the house cannot use does not hide it.
+    k_cfg = {
+        **{k: v for k, v in u_cfg.items() if k != C.CONF_DHW_TEMP_ENTITY},
+        C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_COMBI_DHW_EFFECTIVENESS: 0.85,
+    }
+    k_p = TM.ThermalParameters.from_config(k_cfg)
+    k_init = dc_replace(u_init, room_temperature=21.0, dhw_temperature=54.0, buffer_tank_temperature=35.0)
+    k_missed = {
+        name: check_plant_and_dhw_floor(k_cfg, k_p, "winter_cold", SimpleNamespace(**{
+            **u_base_res.__dict__,
+            "timestamps": [NOW + timedelta(minutes=15 * i) for i in range(96)],
+            "power_schedule": [space] * 96, "dhw_power_schedule": [hot] * 96,
+            "buffer_temp_trajectory": [35.0] * 97, "dhw_temp_trajectory": [54.0] * 97,
+        }), initial_state=k_init)["missed_hw_h"]
+        for name, space, hot in (("charged", 2.0, 0.6), ("left_out", 2.0, 0.0), ("left_out_room_heat", 8.0, 0.0))
+    }
+    arm(
+        "a combi plan without its hot-water charge misses hot water, whatever the room heat",
+        k_p.one_store and k_missed["charged"] == 0.0 and k_missed["left_out"] > 1.0 and k_missed["left_out_room_heat"] > 1.0,
+        json.dumps(k_missed),
     )
 
     # 13. Curated fixture schema, taxonomy strict partition, and refused tier never starts coordinator.
