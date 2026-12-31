@@ -1,2 +1,3 @@
 1798750671 INIT r12-fix-r12-simplify-p17-r2
 1798750686 CKPT stale job: already in main snapshot 2cc4a0410618
+1798750691 DONE DONE b65df290b4f9b0edc578e0fef64e931bbc745061 -- no new work: repair already handed off, reviewed merge and in origin/main; nothing pushed. Queue note: all 4 jobs this seat claimed (install-replay-r2, comments-tooling-tools-r2, comments-tooling-tests, simplify-p17-r2) were already merged; each had an archived claim ref -- check claim.sh against refs/tags/archive/claim/q12
