@@ -54,7 +54,8 @@ The last review's five open rows and its control, with its own harness (`close2.
 
 ## 3. The join with main d04c3bef186f3f4df0bc8d4eead12773a32b869c
 
-- `git merge-tree` of the branch commit 9eb53d0f8d and main gives the head's own tree, d5e42aec81, so nothing was resolved by hand. Main has not moved since.
+- `git merge-tree` of the branch commit 9eb53d0f8d and main gives the head's own tree, d5e42aec81, so nothing was resolved by hand.
+- Main moved to 718a1296a75310becb712074a1a93a5ffbb8ff2e during this review (#5036): two roster files, neither in this diff. The head merges with it cleanly (`git merge-tree` rc 0). The tests were run on the head, not on that join.
 - Both sides touched two files. `COMMON.md` holds main's "Examine again what an earlier round covered" and "never excused from them", and the branch's "re-run once, then open" and "relaunched on it in this round"; they agree. `closeout.py` holds main's living-document refusal and the branch's `round_open`, each asked in `run()` before anything is written.
 
 ## 4. Checks
