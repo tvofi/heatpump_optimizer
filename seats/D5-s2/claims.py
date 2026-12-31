@@ -58,7 +58,29 @@ def cops():
     return round(abs(float(m.marginal_cop(0.0, "buffer", store_temp=50.0)) - float(m.marginal_cop(0.0, "dhw", store_temp=50.0))), 3)
 GOV = ".github/workflows/governance.yml"
 # (file, quoted words, corrected words, what the words state, the live fact)
+P = "custom_components/heatpump_optimizer/"
 CLAIMS = [
+ ("README.md", "**The pump return and the floor loop return are the same sensor**", "(entry removed)", True, lambda: "return_sensor_shared" in src(P + "strings.json")),
+ ("docs/configuration.md", "*Set-up check* and *All settings as text* are read-only", "*All settings as text* is read-only", True, lambda: "async_update_entry(" not in code(P + "setup_page.py")),
+ ("docs/dashboard-card.md", "the first plan is still being calculated, for at most one optimization interval", "the first plan is still being calculated, for at most one interval and 30 minutes", 0.0, lambda: __import__("heatpump_optimizer.work", fromlist=["x"]).DEADLINE_S),
+ ("docs/dashboard-card.md", 'Press Enter to add a slot"', 'Press Enter to add or edit a slot"', "{lane} lane. Press Enter to add a slot", lambda: re.search(r'"slots\.lane_aria": "([^"]*)"', src(P + "www/heatpump-optimizer-card.js"))[1]),
+ ("docs/dashboard-card.md", "offered under **More advice, once turned on** instead", "offered under **More advice** instead", "More advice, once turned on", lambda: re.search(r'"advisor\.optin_heading": "([^"]*)"', src(P + "www/heatpump-optimizer-card.js"))[1]),
+ ("docs/dashboard-card.md", "only the Simulate, Save and Apply buttons reach Home Assistant", "the Simulate, Save and Apply buttons and the sliders reach Home Assistant", True, lambda: "setTimeout(() => this.run(), 400)" not in src(P + "www/heatpump-optimizer-card.js")),
+ ("docs/how-it-works.md", "the shipped tank simulation perturbed by one kWh", "the shipped tank simulation perturbed by 0.05 kWh", 1.0, lambda: float(re.search(r"\bkwh = ([\d.]+)", code("docs/img/model/make_model_figures.py"))[1])),
+ ("docs/how-it-works.md", "The external clamp predicts the tank without draw relief", "The external clamp counted no draw relief before v5.1.10", True, lambda: "+ q_draw + q_loss) / cop" not in code(P + "dhw_planner.py")),
+ ("docs/how-it-works.md", "whole occurrences, weekdays and weekends separately", "whole occurrences, all days pooled", True, lambda: bool(re.search(r"weekend|weekday", code(P + "dhw_draws.py")))),
+ ("docs/how-it-works.md", "once a hot top sits over a cold bottom, because that charge is nearly spent", "once the probes read no heat left", True, lambda: "wood_energy_kwh <= 0.0" not in fn(P + "external_heat.py", "_decay")),
+ ("docs/how-it-works.md", "with a Bayesian weight calibrated by the data's own noise", "with a fixed weight", True, lambda: "SLAB_INTERCEPT_PRIOR_SD_KW" not in fn(P + "sysid.py", "identify_slab") + pkg().split("SLAB_INTERCEPT_PRIOR_SD_KW = 0.1")[1]),
+ ("docs/how-it-works.md", "ease the heating target by 1 °C while the window is open", "lower the minimum temperature by 1 °C while the window is open", "target", lambda: "min_temp" if "'min_temp': widened_floor(" in code(P + "away.py") else "target"),
+ ("docs/setup.md", "**System overview & setup → Quick setup** is the second page of the first group", "**System overview & setup → Quick setup** is the third page of the first group", 2, lambda: re.findall(r'_P\("(\w+)", "[^"]*", _OVERVIEW\)', src(P + "config_flow.py")).index("quick_setup") + 1),
+ (H + "r10_seat_selftests_mutants.py", "the #201 line carries the whole sha", "the record line carries the whole sha", 201, lambda: ast.literal_eval(lit("tools/policy/budget_raise_gate.py", "RECORD_ISSUES"))[-1]),
+ (H + "r12_emitter_rows.py", "its own ``emitter_evidence.EmitterEvidence``", "its own copy ``emitter_evidence_p1.EmitterEvidence``", "emitter_evidence", lambda: re.search(r"from ([\w.]+) import EmitterEvidence", code(H + "r12_emitter_rows.py"))[1]),
+ (H + "r12_inherited_selftest_steps.py", "The (conclusion, red step names) of the self-test job", "The (name, conclusion, time, red step names) of the self-test job", False, lambda: "return max(mine, key=lambda r: r[2]) if mine else None" in code(H + "r12_inherited_selftest_steps.py")),
+ (H + "r10_gate_stale_jobs/recover.py", "For each attempt whose every stale job was really success", "For each attempt, labelled by whether every stale job was success,", True, lambda: "'TRUE-RED'" not in code(H + "r10_gate_stale_jobs/recover.py")),
+ ("tools/pr/app_comment.sh", "the last arg defaults to the case's own verdict file", "the caller names the verdict file", True, lambda: bool(re.search(r"\nrun\(\) *\{[^}]*(?:\$\{\d:-|set -- \"\$@\")", src("tools/pr/app_comment.sh")))),
+ ("tools/pr/app_push.sh", "The stub gh: only the open-pull-request query", "The stub gh: the open-pull-request query and the token", True, lambda: '"auth token")' not in src("tools/pr/app_push.sh")),
+ ("tools/pr/outside.py", "each body produced by the writer itself, never copied here", "each body in the writer's shape", True, lambda: "Carried by the train's clean recarry from {L} (delta: main's commits only);" not in src("tools/pr/outside.py")),
+ ("tests/features_actuation.py", "every case's null control is the first row", "each case's null control is the first row or its own", True, lambda: "dropout-null" not in src("tests/features_actuation.py")),
  ("docs/how-it-works.md", "so the two tanks cost the same per kWh at the same water temperature", "at the outlet each charge needs", 0.0, cops),
  ("docs/how-it-works.md", "the lower zone starts from the room sensor and is carried forward by the model's own dynamics", "the lower zone starts each cycle from the room sensor", False,
   lambda: "state.lower_floor_temperature = state.room_temperature" in code("custom_components/heatpump_optimizer/coordinator.py")),

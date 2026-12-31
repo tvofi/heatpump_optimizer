@@ -1,3 +1,24 @@
+CONTRADICTED	README.md#bc13bff1b1	'**The pump return and the floor loop return are the same sensor**'	states=True	live=False
+CONTRADICTED	docs/configuration.md#99ac75706c	'*Set-up check* and *All settings as text* are read-only'	states=True	live=False
+CONTRADICTED	docs/dashboard-card.md#2e38c75868	'the first plan is still being calculated, for at most one optimization'	states=0.0	live=1800.0
+CONTRADICTED	docs/dashboard-card.md#af69e86acd	'Press Enter to add a slot"'	states='{lane} lane. Press Enter to add a slot'	live='{lane} lane. Press Enter to add or edit a slot.'
+CONTRADICTED	docs/dashboard-card.md#e63f0ffee3	'offered under **More advice, once turned on** instead'	states='More advice, once turned on'	live='More advice'
+CONTRADICTED	docs/dashboard-card.md#80e903bf42	'only the Simulate, Save and Apply buttons reach Home Assistant'	states=True	live=False
+CONTRADICTED	docs/how-it-works.md#9f0a52c9e2	'the shipped tank simulation perturbed by one kWh'	states=1.0	live=0.05
+CONTRADICTED	docs/how-it-works.md#da15c5c883	'The external clamp predicts the tank without draw relief'	states=True	live=False
+CONTRADICTED	docs/how-it-works.md#e77f9d2b97	'whole occurrences, weekdays and weekends separately'	states=True	live=False
+CONTRADICTED	docs/how-it-works.md#20be1e94cd	'once a hot top sits over a cold bottom, because that charge is nearly '	states=True	live=False
+CONTRADICTED	docs/how-it-works.md#8c0eef230a	"with a Bayesian weight calibrated by the data's own noise"	states=True	live=False
+CONTRADICTED	docs/how-it-works.md#225d79e35b	'ease the heating target by 1 °C while the window is open'	states='target'	live='min_temp'
+CONTRADICTED	docs/setup.md#d67697d905	'**System overview & setup → Quick setup** is the second page of the fi'	states=2	live=3
+CONTRADICTED	dev/audit/harnesses/r10_seat_selftests_mutants.py#a0f814ab83	'the #201 line carries the whole sha'	states=201	live=3394
+CONTRADICTED	dev/audit/harnesses/r12_emitter_rows.py#f7228cf9d8	'its own ``emitter_evidence.EmitterEvidence``'	states='emitter_evidence'	live='emitter_evidence_p1'
+CONTRADICTED	dev/audit/harnesses/r12_inherited_selftest_steps.py#7fae092139	'The (conclusion, red step names) of the self-test job'	states=False	live=True
+CONTRADICTED	dev/audit/harnesses/r10_gate_stale_jobs/recover.py#b9cca92871	'For each attempt whose every stale job was really success'	states=True	live=False
+CONTRADICTED	tools/pr/app_comment.sh#3590b20b41	"the last arg defaults to the case's own verdict file"	states=True	live=False
+CONTRADICTED	tools/pr/app_push.sh#d004b230b6	'The stub gh: only the open-pull-request query'	states=True	live=False
+CONTRADICTED	tools/pr/outside.py#d0ce6e3905	'each body produced by the writer itself, never copied here'	states=True	live=False
+CONTRADICTED	tests/features_actuation.py#9a02afafd2	"every case's null control is the first row"	states=True	live=False
 CONTRADICTED	docs/how-it-works.md#abee764443	'so the two tanks cost the same per kWh at the same water temperature'	states=0.0	live=1.066
 CONTRADICTED	docs/how-it-works.md#8ce55066cf	'the lower zone starts from the room sensor and is carried forward by t'	states=False	live=True
 CONTRADICTED	docs/how-it-works.md#032f226091	'but only when a buffer tank temperature sensor is configured'	states=False	live=True
@@ -76,9 +97,9 @@ CONTRADICTED	dev/audit/harnesses/r10_gh_read_retry_mutants.py#f9807556a9	'-> n-1
 CONTRADICTED	dev/audit/harnesses/r10_gh_read_retry_mutants.py#f9807556a9	'Each mutant runs `bash tools/pr/app_approve.sh --self-test`'	states=True	live=False
 CONTRADICTED	dev/audit/harnesses/r10_i1_sweep_guards.py#17bd9c8055	"get_current_action's twelve sites"	states=12	live=7
 CONTRADICTED	dev/audit/harnesses/r10_mandate_guard_instances.py#855018a512	'`gh_comment.py post --dry-run` for #201'	states=201	live=3394
-RESULT rows=78 claims
-RESULT contradicted=78 units
-RESULT files=56 files
+RESULT rows=99 claims
+RESULT contradicted=99 units
+RESULT files=65 files
 RESULT thread_factor=1.00
-RESULT load1=0.12
+RESULT load1=0.40
 RESULT swapins=0
