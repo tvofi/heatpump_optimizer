@@ -1,0 +1,205 @@
+{
+  "box": "D13-s2",
+  "missing": [],
+  "reports": {
+    "D13-s2": {
+      "dimension": "D13",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D13/s2/REPORT.md",
+      "exposure": "GitHub API of tvofi/heatpump_optimizer: /commits/<sha>/pulls, /pulls/<n>, its issue comments and reviews for the pull requests merged in v10.0.0..baseline (847); the review, verdict and probe refs and their archive tags. Bodies and verdicts name earlier findings; none was used as evidence.",
+      "coverage": [
+        {
+          "step": "D13.M3",
+          "enumerator": "git log --first-parent --format=%H v11.0.0..9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+          "universe": 223,
+          "examined": 223,
+          "not_reached": [],
+          "redispatched": [],
+          "evidence": "223 first-parent commits: 197 merged pull requests, both endpoints read with every page, api_failures=0; the other 26 commits resolve to no pull request. All 30 blocked verdicts classed and bucketed, taught words with no verdict listed (block_classes.out). Beyond the enumerator: 880 probe/pre-* refs (pre_verdicts.out). D13-s1-01 met: 35 of 197 merges carry no parsable verdict."
+        },
+        {
+          "step": "D13.M6",
+          "enumerator": "node tools/policy/policy_lint.mjs --budgets | awk '$2 ~ /^[0-9]+$/ && $1 ~ /\\.md$/ {print $1}'",
+          "universe": 58,
+          "examined": 58,
+          "not_reached": [],
+          "redispatched": [],
+          "evidence": "Every id of every Friction entry on the 197 merges matched against all 58 paths; repeated since v10.0.0 (847 merges, 434 entries). D13-s2-04 met and no longer reproduces."
+        }
+      ],
+      "unfinished": [],
+      "findings": [
+        {
+          "id": "D13-s2-01",
+          "scope": "D13-s2",
+          "step": "D13.M3",
+          "title": "Block-class readers miss 161 blocked review rounds published on probe/pre-* refs",
+          "severity": "medium",
+          "claim": "Of the blocked review rounds published in v11.0.0..baseline, 161 stand only on probe/pre-<item>-<sha8> refs, which neither `policy_lint.mjs --stats` nor review_strength.py reads; 129 of their heads are ancestors of the baseline, and the two readers count 30 and 23 blocks.",
+          "mechanism": "batch_build.py's VERDICT_REF names verdict/<pr>, probe/rev-* and probe/pre-* as the homes a verdict is published at, and the batch route merges on them. fetchWindow reads only pull-request comments and reviews; review_strength.load reads only review/<pr>. When rounds moved ahead of the pull request, the pull request received only its final merge verdict. After 2026-12-24T02:18Z the readers count 0 blocks while 115 stand on probe/pre-*. The class-word check sits in bus.sh push-verdict and app_comment.sh, so 82 of the 161 carry a word VERDICT_CLASSES does not teach. A later home, RESULT.md on probe/pre-t-*, holds 15 more that batch_build cannot read either.",
+          "evidence": {
+            "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && python3 dev/audit/rounds/round13/D13/s2/pre_verdicts.py --fetch --bus $TMPDIR/bus --snapshot $TMPDIR/window.jsonl",
+            "harness_path": "dev/audit/rounds/round13/D13/s2/pre_verdicts.py",
+            "value": 161,
+            "unit": "blocked rounds",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B8, 4 cores, Intel Xeon 2.80GHz",
+            "cpu_or_wall": "count",
+            "contention_note": "counts only; contention-immune",
+            "tolerance": "exact while the archive tags stand",
+            "load1": 0.92,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tools/audit/seat/review_strength.py:load",
+          "perturbation": {
+            "change": "in a throwaway clone, republish one unseen probe/pre verdict as a review/1 commit with its own first line",
+            "expected_direction": "down",
+            "observed_value": 160
+          },
+          "metric_definition": "distinct (head, class word) blocked verdicts batch_build.read_verdicts reads on probe/pre-* in the window whose head no counted blocked verdict names",
+          "phenomenon_property": "Every ref or endpoint the merge route accepts a review verdict from is read by every instrument that reports first-pass yield, rounds or block classes.",
+          "seam_rule": "git ls-remote origin 'refs/heads/probe/pre-*' 'refs/tags/archive/probe/pre-*'",
+          "null_control": {
+            "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && python3 dev/audit/rounds/round13/D13/s2/pre_verdicts.py --fetch --bus $TMPDIR/bus --snapshot $TMPDIR/window.jsonl",
+            "value": 0,
+            "note": "blocks the readers do count after 2026-12-24T02:18Z; before it, over the same window, they count 30 and 23"
+          },
+          "leave_one_out": {
+            "cells": 5,
+            "min": 3,
+            "max": 42,
+            "drop_most_favourable": 119
+          },
+          "reproduction_steps": [
+            "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && python3 dev/audit/rounds/round13/D13/s2/pre_verdicts.py --fetch --bus $TMPDIR/bus --snapshot $TMPDIR/window.jsonl",
+            "read RESULT unseen_blocked_rounds; the recorded run is dev/audit/rounds/round13/D13/s2/pre_verdicts.out"
+          ],
+          "proposed_fix_scope": "One owner of the verdict homes, read by batch_build, review_strength and policy_lint --stats; rounds joined to the pull request that merged the head; the class-word check on the path that publishes a probe/pre verdict.",
+          "files": [
+            "tools/audit/seat/review_strength.py",
+            "tools/policy/policy_lint.mjs",
+            "tools/audit/seat/batch_build.py"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "P2"
+        },
+        {
+          "id": "D13-s2-02",
+          "scope": "D13-s2",
+          "step": "D13.M3",
+          "title": "review_strength.py books the taught class code-defect as bookkeeping, not a real catch",
+          "severity": "low",
+          "claim": "review_strength.py counts 13 of the bus's 23 blocks in the window as real catches and 14 once REAL_CATCH holds `code-defect`, the word VERDICT_CLASSES teaches for a defect in the fixed code.",
+          "mechanism": "VERDICT_CLASSES gained `code-defect` (#4511) and the posters now refuse `regression` and `defect`, which REAL_CATCH/REAL_EXTRA hold. REAL_CATCH was not extended, so a code defect named with the only accepted word reads as bookkeeping. The guardrail's last line names only words neither real nor taught, so a taught one is never listed there; the header's `taught bookkeeping` row does list it.",
+          "evidence": {
+            "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && python3 dev/audit/rounds/round13/D13/s2/pre_verdicts.py --fetch --bus $TMPDIR/bus --snapshot $TMPDIR/window.jsonl",
+            "harness_path": "dev/audit/rounds/round13/D13/s2/pre_verdicts.py",
+            "value": 13,
+            "unit": "real blocks",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud box B8, 4 cores, Intel Xeon 2.80GHz",
+            "cpu_or_wall": "count",
+            "contention_note": "counts only; contention-immune",
+            "tolerance": "exact while the archive tags stand",
+            "load1": 0.92,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tools/audit/seat/review_strength.py:REAL_CATCH",
+          "perturbation": {
+            "change": "load(..., REAL_CATCH | {'code-defect'})",
+            "expected_direction": "up",
+            "observed_value": 14
+          },
+          "metric_definition": "blocked bus verdicts in v11.0.0..baseline that review_strength.load marks real",
+          "phenomenon_property": "Every taught block class is judged real or bookkeeping on purpose; a newly taught class cannot default to bookkeeping in silence.",
+          "seam_rule": "python3 -c \"import sys;sys.path[:0]=['tools/audit/seat'];import review_strength as r;print(*r.class_sets(r.verdict_classes(open(r.WAVE_SCRIPT).read()),r.REAL_CATCH|r.REAL_EXTRA)['taught bookkeeping'],sep='\\n')\"",
+          "reproduction_steps": [
+            "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && python3 dev/audit/rounds/round13/D13/s2/pre_verdicts.py --fetch --bus $TMPDIR/bus --snapshot $TMPDIR/window.jsonl",
+            "read RESULT bus_real and bus_real_with_code_defect"
+          ],
+          "proposed_fix_scope": "Judge code-defect in REAL_CATCH, and have the self-test refuse a taught class that neither list judges.",
+          "files": [
+            "tools/audit/seat/review_strength.py",
+            ".claude/workflows/web-fix-wave.js"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-vocabulary-drift"
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "No blocked verdict on a merged pull request was spent on a body, figure, carry or root-cause answer: the brief's `high` condition does not hold",
+          "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && node dev/audit/rounds/round13/D13/s2/block_classes.mjs $TMPDIR/window.jsonl",
+          "value": "blocked=30: engineering=21 record_and_body=0 orchestration=9 unbucketed=0 (197 merges, api_failures=0)"
+        },
+        {
+          "claim": "Six blocks carry an untaught class word, each on its own row (double-fix, correctness, test-failure, logic-bug, fail-open, regression); all six predate the posters' refusal of 2026-12-25",
+          "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && node dev/audit/rounds/round13/D13/s2/block_classes.mjs $TMPDIR/window.jsonl",
+          "value": "untaught=6"
+        },
+        {
+          "claim": "One `Fix review:` line stands outside the grammar and is reported, not folded in (#4812, line 56 of a comment)",
+          "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && node dev/audit/rounds/round13/D13/s2/block_classes.mjs $TMPDIR/window.jsonl",
+          "value": "outside_grammar=1; perturbed: blocked 30 to 29, outside 1 to 2"
+        },
+        {
+          "claim": "fetchWindow's single 100-item page loses nothing in this window: the fully paginated snapshot holds no pull request with more than 100 comments or reviews",
+          "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl, then count items per pull request",
+          "value": "over100=0"
+        },
+        {
+          "claim": "Every Friction rule id in the window names exactly one --budgets file",
+          "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && node dev/audit/rounds/round13/D13/s2/friction_keys.mjs $TMPDIR/window.jsonl",
+          "value": "entries=2 one_file=2 ambiguous=0 unnamed=0 share=1.000; CLAUDE.md=1, dev/governance/rules/ci-autofix.md=1"
+        },
+        {
+          "claim": "README.md is ambiguous; ratchet-budgets.md and ratchet-budgets name the same one file",
+          "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && node dev/audit/rounds/round13/D13/s2/friction_keys.mjs $TMPDIR/window.jsonl",
+          "value": "perturbed README.md ambiguous=1; both ratchet spellings on_ratchet_file=1, ambiguous=0"
+        },
+        {
+          "claim": "The Friction id refusal (#4345) holds: after it every id resolves for production's keyer",
+          "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/wide.jsonl v10.0.0 && node dev/audit/rounds/round13/D13/s2/friction_keys.mjs $TMPDIR/wide.jsonl v10.0.0",
+          "value": "before 132 of 370 entries, after 64 of 64; one-file share since v10.0.0 193 of 434"
+        },
+        {
+          "claim": "Observation, no mechanism found, so not a finding: Friction entries fell from 432 over 650 merges (v10.0.0..v11.0.0) to 2 over 197 (v11.0.0..baseline). The refusal is not the cause: 62 of its 64 later entries precede v11.0.0. Gap: whether friction fell or seats stopped writing it cannot be told from merged bodies",
+          "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/wide.jsonl v10.0.0 && node dev/audit/rounds/round13/D13/s2/friction_keys.mjs $TMPDIR/wide.jsonl v10.0.0 && node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && node dev/audit/rounds/round13/D13/s2/friction_keys.mjs $TMPDIR/window.jsonl",
+          "value": "434 entries over 847 merges, 2 of them over the last 197"
+        },
+        {
+          "claim": "Known open D13-s2-04 no longer reproduces: --budgets prints the ten rules at their canonical path",
+          "command": "node tools/policy/policy_lint.mjs --budgets",
+          "value": "rows under .claude/rules/ = 0, under dev/governance/rules/ = 10"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D13/s2/fetch_window.mjs",
+        "dev/audit/rounds/round13/D13/s2/lib.mjs",
+        "dev/audit/rounds/round13/D13/s2/block_classes.mjs",
+        "dev/audit/rounds/round13/D13/s2/friction_keys.mjs",
+        "dev/audit/rounds/round13/D13/s2/pre_verdicts.py"
+      ],
+      "leads": [
+        {
+          "owner_seat": "D13-s1",
+          "file": "tools/policy/policy_lint.mjs",
+          "symbol": "statsRoundsLine",
+          "what": "First-verdict yield (138 of 162) and rounds per merge are read from pull-request comments and reviews only, so rounds reviewed on probe/pre-* before the pull request opened are absent from M1; see D13-s2-01."
+        },
+        {
+          "owner_seat": "D13-s1",
+          "file": "tools/audit/seat/scorecard.py",
+          "symbol": "Y_rev / M_first",
+          "what": "Both lines take verdicts.json; check whether its producer reads probe/pre-* refs."
+        },
+        {
+          "owner_seat": "unknown",
+          "file": "dev/governance/roles/fix-review.md",
+          "symbol": "Note: <class>: <text>",
+          "what": "The contract asks for a class word on each Note line of a merge verdict; no code reading those lines was located, and many class slots hold prose."
+        }
+      ]
+    }
+  }
+}

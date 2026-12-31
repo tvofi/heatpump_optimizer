@@ -1,0 +1,32 @@
+FILE CLAUDE.md  CLAUDE.md=1  production-key=CLAUDE.md
+FILE dev/governance/rules/ci-autofix.md  dev/governance/rules/ci-autofix.md=1  production-key=dev/governance/rules/ci-autofix.md
+RESULT budget_paths=58 files
+RESULT merges=197 merges
+RESULT api_failures=0 reads
+RESULT entries=2 entries
+RESULT one_file=2 entries
+RESULT ambiguous=0 entries
+RESULT unnamed=0 entries
+RESULT unparsed=0 entries
+RESULT one_file_share=1.000 ratio
+RESULT before_refusal_merges=0 merges
+RESULT before_refusal_with_section=0 merges
+RESULT before_refusal_entries=0 entries
+RESULT before_refusal_merges_with_entry=0 merges
+RESULT before_refusal_resolvable=0 entries
+RESULT before_refusal_keys_at_threshold=0 keys
+RESULT after_refusal_merges=197 merges
+RESULT after_refusal_with_section=180 merges
+RESULT after_refusal_entries=2 entries
+RESULT after_refusal_merges_with_entry=2 merges
+RESULT after_refusal_resolvable=2 entries
+RESULT after_refusal_keys_at_threshold=0 keys
+RESULT perturbed_README.md_ambiguous=1 entries
+RESULT perturbed_README.md_on_ratchet_file=0 entries
+RESULT perturbed_ratchet-budgets.md_ambiguous=0 entries
+RESULT perturbed_ratchet-budgets.md_on_ratchet_file=1 entries
+RESULT perturbed_ratchet-budgets_ambiguous=0 entries
+RESULT perturbed_ratchet-budgets_on_ratchet_file=1 entries
+RESULT thread_factor=1.0 (counts only: no thread, no BLAS; not a timing)
+RESULT load1=1.24 load
+RESULT swapins=0 (counts only)
