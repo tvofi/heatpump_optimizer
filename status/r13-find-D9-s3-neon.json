@@ -1,6 +1,87 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "8686e29a96853660b66260cad40fc73ee643e27e",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D9-s3-neon"
+  ],
+  "note": "Completed D9-s3-twin (neon-high): D9.M2 34/34 examined, 6 findings (D9-s3-71..76), orphan commit pushed & verified.",
+  "checks": [
+    {
+      "cmd": "m2_d9_solves_reach.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m2_instruments_check.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m2_stress_inject.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m2_stress_gaps.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "M2_ONLY=synthetic m2_release_replay.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "M2_ONLY=install M2_SIDE=prev M2_REPLAY_PAIRS=1 M2_INSTALL_STEP_MIN=120 m2_release_replay.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m2_release_stress.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "dev/audit/harnesses/h9_basin_coverage.py",
+      "rc": 1,
+      "last_line": "TypeError: work_drift_compare() missing 2 required positional arguments: 'observed_kernel' and 'baseline'"
+    },
+    {
+      "cmd": "dev/audit/harnesses/h8_single_scenario.py",
+      "rc": 1,
+      "last_line": "TypeError: work_drift_compare() missing 2 required positional arguments: 'observed_kernel' and 'baseline'"
+    },
+    {
+      "cmd": "REPORT.json schema + closure + hygiene validation",
+      "rc": 0,
+      "last_line": "FINDINGS=6 COVERAGE=1 LEADS=4 NON_FINDINGS=7 HARNESSES=6"
+    },
+    {
+      "cmd": "py_compile + hygiene check",
+      "rc": 0,
+      "last_line": "EXTRA_HYGIENE=CLEAN"
+    },
+    {
+      "cmd": "git ls-remote origin refs/heads/probe/r13-find-D9-s3-neon",
+      "rc": 0,
+      "last_line": "8686e29a96853660b66260cad40fc73ee643e27e\trefs/heads/probe/r13-find-D9-s3-neon"
+    }
+  ],
+  "not_run": [
+    "full tests/stress.py end-to-end gate run against GOLDEN_REF",
+    "full tests/replay.py (16 cycles of install-away.json)",
+    "tests/run.sh",
+    "dev/audit/harnesses/j5_gil.py",
+    "dev/audit/harnesses/k1725_blas_kernel_gap.py",
+    "dev/audit/harnesses/d907_kernel_band.py",
+    "dev/audit/harnesses/d9_retention_arm.py",
+    "tests/entities.py",
+    "tests/features.py",
+    "tests/rolling.py",
+    "tests/optimality.py",
+    "tests/backtest.py",
+    "tools/policy/check-wave-script.mjs"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T19:52:13Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T21:07:52Z"
 }
