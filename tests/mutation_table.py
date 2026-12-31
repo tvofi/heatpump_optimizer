@@ -2593,8 +2593,9 @@ class ScriptRun(NamedTuple):
 # lines. The shim arms `harness.Results.check` when the driver imports it, ends
 # the run when the module's own `R` -- the counter `sys.exit(R.close(...))`
 # reads -- counts a failure, and says so in a marker file, which no printed
-# line can forge. SIGKILL on its own process group takes the driver's children
-# with it, which would otherwise hold the captured pipes open.
+# line can forge. SIGKILL goes to the driver's descendants (from `ps`), which
+# would otherwise hold the captured pipes open, then to itself. The driver
+# stays in the caller's process group, so a signal to the run still reaches it.
 _STOP_SHIM = """\
 import importlib.abc, importlib.util, os, runpy, signal, sys
 marker, script = sys.argv[1], sys.argv[2]
@@ -2612,7 +2613,16 @@ def arm(results):
             sys.__stdout__.flush()
             sys.__stderr__.flush()
             open(marker, "w").close()
-            os.killpg(0, signal.SIGKILL)
+            rows = [r.split() for r in os.popen("ps -eo pid=,ppid=")]
+            tree = {str(main)}
+            while more := {p for p, up in rows if up in tree} - tree:
+                tree |= more
+            for pid in tree - {str(main)}:
+                try:
+                    os.kill(int(pid), signal.SIGKILL)
+                except OSError:
+                    pass
+            os.kill(main, signal.SIGKILL)
         return ok
     results.check = checked
 
@@ -2726,7 +2736,7 @@ def run_script(script: str, cwd: Path, timeout: int,
             proc = subprocess.run(
                 [sys.executable, *shim, script, *(extra_args or ())], cwd=cwd,
                 capture_output=True, text=True,
-                timeout=timeout, start_new_session=bool(marker),
+                timeout=timeout,
                 env={**os.environ, "PYTHONPATH": "tests/hastub", **(extra_env or {})},
             )
         except subprocess.TimeoutExpired:

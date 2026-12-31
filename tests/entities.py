@@ -46514,6 +46514,16 @@ _MUT_ST_DRIVERS = {
     "refuses": "R.check('ok', True)\nprint('AFTER')\nraise SystemExit(2)\n",
     # Its exit status is not R's, so it runs to its end.
     "other": "R.check('red', False)\nprint('AFTER')\nsys.exit(1 if R.failures else 0)\n",
+    # A forked child's red is not the driver's; `os._exit` sits in a function
+    # so the driver is still admitted.
+    "forked": "import os\ndef child():\n    R.check('in child', False)\n    os._exit(0)\n"
+              "p = os.fork()\nif p == 0:\n    child()\nos.waitpid(p, 0)\n"
+              "R.check('ok', True)\nprint('AFTER')\nsys.exit(R.close('P'))\n",
+    # The FAIL line goes to a redirected stdout: only `stopped` says killed.
+    "hidden": "import contextlib, io\n"
+              "with contextlib.redirect_stdout(io.StringIO()):\n"
+              "    R.check('hidden', False)\n"
+              "print('AFTER')\nsys.exit(R.close('P'))\n",
 }
 _MUT_ST = {}
 for _n, _body in _MUT_ST_DRIVERS.items():
@@ -46528,7 +46538,9 @@ R.check(
     _MUT_ST_SAW == {"real": (True, 1, False, True),
                     "planted": (False, 0, True, False),
                     "refuses": (False, 2, True, False),
-                    "other": (False, 1, True, True)}
+                    "other": (False, 1, True, True),
+                    "forked": (False, 0, True, False),
+                    "hidden": (True, 1, False, True)}
     and _MUT_ST["real"].seconds < 30,
     f"(stopped, rc, ran on, killed)={_MUT_ST_SAW} "
     f"real={_MUT_ST['real'].seconds:.0f}s",
@@ -48449,9 +48461,14 @@ def _mut_an_stale(cwd):
         {"killed_by": rows["killed_by"]}, sites))
 
 
-def _mut_an_run(script, cwd, timeout, extra_args=None, extra_env=None, **_kw):
+_MUT_AN_STOPS = []
+
+
+def _mut_an_run(script, cwd, timeout, extra_args=None, extra_env=None, stop=False):
     text = (cwd / _MUT_AN_REL).read_text()
     base = _MUT_AN_BASE["text"]
+    _MUT_AN_STOPS.append(("baseline" if text == base else
+                          "null" if text == _mut_an_nulled(base) else "mutant", stop))
     red = ((script == _MUT_AN_KILL and text not in (base, _mut_an_nulled(base)))
            or (script == _MUT_AN_JUDGE and _mut_an_stale(cwd)))
     return _mut.ScriptRun(1 if red else 0, 1 if red else 0, 0.1,
@@ -48492,6 +48509,12 @@ def _mut_anchor(pinned, drivers=(_MUT_AN_KILL, _MUT_AN_PASS), text=_MUT_AN_TEXT)
 
 _MUT_AN_HAS = _MUT_AN in _MUT_AN_BUDGETS.get("killed_by", {})
 _MUT_AN_REAL = _mut_anchor(_MUT_AN_KILL) if _MUT_AN_HAS else (None, "")
+_MUT_AN_REAL_STOPS = set(_MUT_AN_STOPS)
+R.check(
+    "main() drives the null control and the mutant with stop, the baseline without",
+    _MUT_AN_REAL_STOPS == {("baseline", False), ("null", True), ("mutant", True)},
+    f"(run, stop)={sorted(_MUT_AN_REAL_STOPS)}",
+)
 _MUT_AN_WRONG = _mut_anchor(_MUT_AN_PASS) if _MUT_AN_HAS else (None, "")
 R.check(
     "--anchor re-drives one site: the real pin is reproduced, a pin planted on "
