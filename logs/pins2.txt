@@ -1,0 +1,5 @@
+null: []
+stamp after the copy: ['a field assigned while the plant is made is seen at the next step']
+stamp popped, not renewed: ["an assignment does not resize the parameters' dict under another thread's copy"]
+stamp not renewed: ["no step runs on a stale prepared plant ['a field assigned']", 'a field assigned while the plant is made is seen at the next step', "a prepared plant is kept while the parameters stand and remade after each edit ['a field assigned']"]
+stamp written where none exists: []

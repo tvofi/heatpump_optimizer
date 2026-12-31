@@ -1,0 +1,16 @@
+ custom_components/heatpump_optimizer/zone_physics.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1 mutant s/if not name.startswith("_") and "_stamp" in params/if not name.startswith("_") or "_stamp" in params/
+  ok   the disinfection write-failed notice is raised once and cleared once
+Stale DSO catalog row stale_row failed parse; not writing
+Stale DSO catalog row stale_row failed parse; not writing
+  ok   R11-SEAM-cycle-reporting-p2 fafb0d2c solve_failures issue at the third failed solve
+  ok   R11-SEAM-cycle-reporting-p2 ceee2440 failed what-if on a fresh fuse advisor records the error
+ custom_components/heatpump_optimizer/zone_physics.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1 mutant s/ and "_stamp" in params.__dict__//
+  ok   the disinfection write-failed notice is raised once and cleared once
+Stale DSO catalog row stale_row failed parse; not writing
+Stale DSO catalog row stale_row failed parse; not writing
+  ok   R11-SEAM-cycle-reporting-p2 fafb0d2c solve_failures issue at the third failed solve
+  ok   R11-SEAM-cycle-reporting-p2 ceee2440 failed what-if on a fresh fuse advisor records the error

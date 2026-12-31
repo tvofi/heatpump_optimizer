@@ -1,0 +1,9 @@
+rc=1 golden-strict-head 158s
+rc=1 golden-strict-base 161s
+rc=0 guard_pins-join 37s
+rc=0 guard_pins-head 35s
+rc=0 structure-join 54s
+rc=0 golden-drift-join 316s
+rc=0 structure-head 50s
+rc=0 env_drift-join 288s
+rc=0 features_model-join 464s

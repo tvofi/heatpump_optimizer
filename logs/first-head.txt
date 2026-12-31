@@ -1,0 +1,1 @@
+head {'copies': 100221, 'dictionary changed size during iteration': 13677, 'first steps': 33407}

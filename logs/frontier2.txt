@@ -1,0 +1,9 @@
+ab61494a0002 round 1 core 2 head cpu=163.618
+ab61494a0002 round 1 core 1 prev cpu=177.661
+ab61494a0002 round 1 core 0 base cpu=208.369
+ab61494a0002 round 2 core 2 prev cpu=168.677
+ab61494a0002 round 2 core 0 head cpu=172.874
+ab61494a0002 round 2 core 1 base cpu=225.794
+ab61494a0002 round 3 core 0 prev cpu=185.373
+ab61494a0002 round 3 core 1 head cpu=188.283
+ab61494a0002 round 3 core 2 base cpu=237.825

@@ -1,0 +1,13 @@
+null: survived []
+_PreparedPlant.__init__.BOOLOP.21883af0: killed ['only what can be edited in place is watched (111 values)']
+_editable.RETURN_DEL.80a0007e: killed crash TypeError: object of type 'bool' has no len()
+_editable.RETURN_DEL.96c9f042: killed ['only what can be edited in place is watched (111 values)']
+_prepared_plant.BOOLOP.71ede672: killed crash AttributeError: 'NoneType' object has no attribute 'emitter_factor'
+_prepared_plant.BOOLOP.e632456b: killed ["no step runs on a stale prepared plant ['a field assigned', 'the parameters replaced']", 'a field assigned while the plant is made is seen at the next step', "a prepare
+_prepared_plant.GUARD_OFF.4ef17bfb: killed ["a prepared plant is kept while the parameters stand and remade after each edit ['the same value assigned', 'replaced by equal parameters']"]
+_prepared_plant.GUARD_OFF.71ede672: killed ["a prepared plant is kept while the parameters stand and remade after each edit ['nothing', 'a cache written', 'the same value assigned', 'replaced by equal parameters']
+_prepared_plant.GUARD_OFF.e632456b: killed ['a step between edits compares no whole parameters (27)']
+_prepared_plant.RETURN_DEL.6dcd5010~2: killed ["a prepared plant is kept while the parameters stand and remade after each edit ['the same value assigned', 'replaced by equal parameters']"]
+_stamp.RETURN_DEL.bff97a79: killed ["no step runs on a stale prepared plant ['a field assigned', 'the parameters replaced']", 'a field assigned while the plant is made is seen at the next step', "a prepare
+assign_dropping_stamp.BOOLOP.26676607: survived []
+assign_dropping_stamp.GUARD_OFF.26676607: killed ["no step runs on a stale prepared plant ['a field assigned']", 'a field assigned while the plant is made is seen at the next step', "a prepared plant is kept while the p

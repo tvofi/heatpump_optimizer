@@ -1,0 +1,1 @@
+v12 {'copies': 106047, 'first steps': 35349}

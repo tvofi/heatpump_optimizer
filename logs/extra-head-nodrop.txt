@@ -1,0 +1,10 @@
+dict size made/model/stepped/assigned/stepped 110 110 112 112 112 extra keys ['_stamp', '_layout_cache']
+copy edited          checks  4320 STALE 1800 ['1z:raw warm0 room_thermal_mass step, assign', '1z:raw warm0 room_thermal_mass swap in, assign', '1z:raw warm0 slab_thermal_mass step, assign']
+source untouched     checks  4320 STALE 0 []
+source edited        checks  4320 STALE 2700 ['1z:raw warm0 room_thermal_mass assign, step', '1z:raw warm0 room_thermal_mass step, assign', '1z:raw warm0 room_thermal_mass swap in, assign']
+copy after source    checks  4320 STALE 1800 ['1z:raw warm0 room_thermal_mass step, assign', '1z:raw warm0 room_thermal_mass swap in, assign', '1z:raw warm0 slab_thermal_mass step, assign']
+swapped              checks  4320 STALE 300 ['1z:raw warm1 room_thermal_mass assign, step', '1z:raw warm1 room_thermal_mass step, assign', '1z:raw warm1 room_thermal_mass swap in, assign']
+swapped back         checks  4320 STALE 300 ['1z:raw warm1 room_thermal_mass assign, step', '1z:raw warm1 room_thermal_mass step, assign', '1z:raw warm1 room_thermal_mass swap in, assign']
+before first plant   checks    80 STALE 0 []
+and after it         checks    80 STALE 50 ['1z:room_thermal_mass', '1z:slab_thermal_mass', '1z:heat_loss_coefficient']
+TOTAL 26080 STALE 6950

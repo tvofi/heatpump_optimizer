@@ -1,0 +1,10 @@
+dict size made/model/stepped/assigned/stepped 110 110 112 112 112 extra keys ['_stamp', '_layout_cache']
+copy edited          checks  4320 STALE 0 []
+source untouched     checks  4320 STALE 0 []
+source edited        checks  4320 STALE 0 []
+copy after source    checks  4320 STALE 0 []
+swapped              checks  4320 STALE 0 []
+swapped back         checks  4320 STALE 0 []
+before first plant   checks    80 STALE 0 []
+and after it         checks    80 STALE 0 []
+TOTAL 26080 STALE 0

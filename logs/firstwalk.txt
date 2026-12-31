@@ -1,0 +1,44 @@
+== v12
+1z {'first': 'ok + -', 'later': 'ok + -', 'assigned': 'ok + -'}
+1z-radiators {'first': 'ok + -', 'later': 'ok + -', 'assigned': 'ok + -'}
+2z {'first': 'RuntimeError +_layout_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+3z {'first': 'ok + -', 'later': 'ok + -', 'assigned': 'ok + -'}
+1z-valve {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+2z-valve-wood {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache,_wood_ua_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+2z-direct-slab {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+3z-valve {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+1z-combi {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+2z-dhw {'first': 'RuntimeError +_layout_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+== base
+1z {'first': 'ok + -', 'later': 'ok + -', 'assigned': 'ok + -'}
+1z-radiators {'first': 'ok + -', 'later': 'ok + -', 'assigned': 'ok + -'}
+2z {'first': 'RuntimeError +_layout_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+3z {'first': 'ok + -', 'later': 'ok + -', 'assigned': 'ok + -'}
+1z-valve {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+2z-valve-wood {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache,_wood_ua_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+2z-direct-slab {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+3z-valve {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+1z-combi {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+2z-dhw {'first': 'RuntimeError +_layout_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+== prev
+1z {'first': 'RuntimeError +_stamp -', 'later': 'ok + -', 'assigned': 'RuntimeError + -_stamp'}
+1z-radiators {'first': 'RuntimeError +_stamp -', 'later': 'ok + -', 'assigned': 'RuntimeError + -_stamp'}
+2z {'first': 'RuntimeError +_layout_cache,_stamp -', 'later': 'ok + -', 'assigned': 'RuntimeError + -_stamp'}
+3z {'first': 'RuntimeError +_stamp -', 'later': 'ok + -', 'assigned': 'RuntimeError + -_stamp'}
+1z-valve {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache,_stamp -', 'later': 'ok + -', 'assigned': 'RuntimeError + -_stamp'}
+2z-valve-wood {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache,_stamp,_wood_ua_cache -', 'later': 'ok + -', 'assigned': 'RuntimeError + -_stamp'}
+2z-direct-slab {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache,_stamp -', 'later': 'ok + -', 'assigned': 'RuntimeError + -_stamp'}
+3z-valve {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache,_stamp -', 'later': 'ok + -', 'assigned': 'RuntimeError + -_stamp'}
+1z-combi {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache,_stamp -', 'later': 'ok + -', 'assigned': 'RuntimeError + -_stamp'}
+2z-dhw {'first': 'RuntimeError +_layout_cache,_stamp -', 'later': 'ok + -', 'assigned': 'RuntimeError + -_stamp'}
+== head
+1z {'first': 'RuntimeError +_stamp -', 'later': 'ok + -', 'assigned': 'ok + -'}
+1z-radiators {'first': 'RuntimeError +_stamp -', 'later': 'ok + -', 'assigned': 'ok + -'}
+2z {'first': 'RuntimeError +_layout_cache,_stamp -', 'later': 'ok + -', 'assigned': 'ok + -'}
+3z {'first': 'RuntimeError +_stamp -', 'later': 'ok + -', 'assigned': 'ok + -'}
+1z-valve {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache,_stamp -', 'later': 'ok + -', 'assigned': 'ok + -'}
+2z-valve-wood {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache,_stamp,_wood_ua_cache -', 'later': 'ok + -', 'assigned': 'ok + -'}
+2z-direct-slab {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache,_stamp -', 'later': 'ok + -', 'assigned': 'ok + -'}
+3z-valve {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache,_stamp -', 'later': 'ok + -', 'assigned': 'ok + -'}
+1z-combi {'first': 'RuntimeError +_buffer_ua_cache,_layout_cache,_stamp -', 'later': 'ok + -', 'assigned': 'ok + -'}
+2z-dhw {'first': 'RuntimeError +_layout_cache,_stamp -', 'later': 'ok + -', 'assigned': 'ok + -'}
