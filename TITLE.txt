@@ -1,0 +1,1 @@
+ci: end a mutant's run at its first failure, and grade the head's coverage ratchet in its own job
