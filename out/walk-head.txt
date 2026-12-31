@@ -1,0 +1,1 @@
+walk compared 2380 stale 0 {'list': 107, 'slice': 113, 'scalar': 147, 'delete_cache': 157, 'table': 85, 'append': 150, 'back': 172, 'rows': 98, '(nothing)': 400, 'replace': 163, 'deep': 159, 'copycopy': 149, 'list_obj': 155, 'counts': 101, 'zones': 69, 'swap_model_param': 155}

@@ -1,0 +1,2 @@
+as built edits placed 20440 stale at the next step 0 {'assign buffer': 0, 'assign slab': 0, 'assign loss': 0, 'gains in place': 0, 'table in place': 0}
+CONTROL stamp and seen taken last edits placed 6815 stale at the next step 1568 {'assign buffer': 1341, 'assign slab': 227, 'assign loss': 0, 'gains in place': 0, 'table in place': 0}

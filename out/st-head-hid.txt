@@ -1,0 +1,14 @@
+NoHash   edited inside, then nothing                                   : right
+NoHash   edited inside, then the same object assigned again            : right
+NoHash   edited inside, then another field assigned to its own value   : right
+NoHash   edited inside, then another field assigned a new value        : right
+ByValue  edited inside, then nothing                                   : STALE
+ByValue  edited inside, then the same object assigned again            : STALE
+ByValue  edited inside, then another field assigned to its own value   : STALE
+ByValue  edited inside, then another field assigned a new value        : right
+ById     edited inside, then nothing                                   : STALE
+ById     edited inside, then the same object assigned again            : STALE
+ById     edited inside, then another field assigned to its own value   : STALE
+ById     edited inside, then another field assigned a new value        : right
+fields with a hash and an editable inside, over all matrix setups: {}
+editable fields met: {'dhw_windows': 360, 'dhw_hourly_draw_pattern': 360}

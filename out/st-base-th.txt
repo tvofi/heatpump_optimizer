@@ -1,0 +1,4 @@
+["RuntimeError('dictionary changed size during iteration')"]
+["RuntimeError('dictionary changed size during iteration')"]
+["RuntimeError('dictionary changed size during iteration')"]
+threads rounds 1980 steps under edits 101236 stale at rest 0 exceptions 284

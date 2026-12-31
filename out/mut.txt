@@ -1,0 +1,12 @@
+none                                       SURVIVES []
+stamp taken after the copy                 killed by ['a field assigned while the plant is made is seen at the next step']
+stamp after the copy, the BASE's pins      SURVIVES []
+nothing copied                             killed by ["a new field that can be edited in place is copied and watched ['later_", 'a prepared plant is kept while the parameters stand and remade after e']
+copied one level deep only                 killed by ["a new field that can be edited in place is copied and watched ['later_", 'a prepared plant is kept while the parameters stand and remade after e']
+judged by kind (list, dict), not by hash   killed by ['a field assigned while the plant is made is seen at the next step', "a new field that can be edited in place is copied and watched ['later_", 'a prepared plant is kept while the parameters stand and remade after e']
+nothing watched                            TypeError: object of type 'bool' has no len()
+caches watched                             killed by ["a plant's own parameters equal the model's, share what is fixed, and n"]
+everything but scalars copied              killed by ['a field assigned while the plant is made is seen at the next step', 'only what can be edited in place is watched (13 values)']
+whole deep copy, as the base               SURVIVES []
+seen read from the live parameters         killed by ["a new field that can be edited in place is copied and watched ['later_", "a plant's own parameters equal the model's, share what is fixed, and n", 'a prepared plant is kept while the parameters stand and remade after e']
+parameters shared                          killed by ['a field assigned while the plant is made is seen at the next step', "a new field that can be edited in place is copied and watched ['later_", 'a prepared plant is kept while the parameters stand and remade after e']
