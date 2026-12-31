@@ -2,6 +2,39 @@
 
 Starting point: the owner who wants to know what it saves, why it did what it did, what to do when something is wrong, and how it fits with the rest of the house. The list is in order of worth against effort.
 
+## The three to build if only three were possible
+
+1. **The house stays warm even if Home Assistant stops.** It protects against the worst day the product can cause, and it is what lets people dare to give control.
+2. **A savings figure that says where the money came from.** The number is the reason to have the product, and today it can hide that part of it is cooler rooms.
+3. **Messages on the phone without building anything.** All the watching is done already; it just does not reach the person who needs it.
+
+## All ideas at a glance
+
+| Rank | Idea | Size |
+|---|---|---|
+| 1 | The house stays warm even if Home Assistant stops | M |
+| 2 | A savings figure that says where the money came from | M |
+| 3 | Messages on the phone without building anything | S |
+| 4 | Pause until a time you choose | S |
+| 5 | Works with a fixed or day-and-night price, typed in by hand | S |
+| 6 | One line that says whether the house is fine | S |
+| 7 | A trial period before it touches the pump | M |
+| 8 | A change made by hand is respected for a while | M |
+| 9 | Look back at any day and see what happened | M |
+| 10 | Understands the usual price sources as they are | M |
+| 11 | 'Too cold' and 'too warm' buttons | S |
+| 12 | Shows what the electric backup heater costs, and stops it when it was not needed | M |
+| 13 | A diary of what was changed, what it did, and a way back | M |
+| 14 | The plan as an ordinary calendar | S |
+| 15 | One-off wishes: 'hot bath Saturday at 10', 'warm by 17 today' | M |
+| 16 | Twelve sensors to begin with, the rest on request | S |
+| 17 | One power limit that others in the house can set | M |
+| 18 | Is this winter really cheaper than the last one? | M |
+| 19 | Prove it: some days with, some days without | L |
+| 20 | Choose comfort by its result, not by seven sliders | M |
+| 21 | Knows that there is a home battery | L |
+| 22 | Two heat pumps that share one fuse | L |
+
 ## How I looked
 
 - Read the README and the setup and automation pages in full, and searched the rest of the documentation for each question.
@@ -21,6 +54,8 @@ Starting point: the owner who wants to know what it saves, why it did what it di
 | Mild, day and night price, lowest 19 °C | 33 | 67 | 28 (42 %) | 33 against 41 | 20.3 °C |
 
 The wish was 21 °C by day in every run. The currency and the prices are the test data's own, and its price differences are large.
+
+Pictures worth a look: [savings page](shots/savings-1280-light.png), [savings on a phone, dark](shots/savings-390-dark.png), [card on a phone](shots/card-390-light.png), [plan on a phone](shots/plan-390-light.png), [why now](shots/plan-why-1280-light.png), [health](shots/health-1280-dark.png), [advice](shots/advisor-1280-light.png), [setup on a phone](shots/setup-390-light.png), [fresh start](shots/nodata-390-light.png), [stopped](shots/unavailable-390-light.png).
 
 ## The ideas
 
@@ -163,3 +198,181 @@ The wish was 21 °C by day in every run. The currency and the prices are the tes
 - **Main risk:** Other projects change their format. Say clearly in a notice which source stopped being readable, and keep the example files under test.
 - **What would show it worked:** With only the official Nord Pool integration installed, setup is finished without writing any code.
 - **Needs AI:** No.
+
+### 11. 'Too cold' and 'too warm' buttons
+
+- **Today:** If a room feels wrong, the owner must find the right temperature among target, lowest, highest, day and night, or start extra heat for a number of hours. The learning of comfort, which is off from the start, only listens to changes of the thermostat.
+- **Instead:** Two buttons on the card, usable from any phone, wall switch or voice assistant. One tap changes the temperature by half a degree for the rest of the day and says what it costs: 'Warmer until 22:00, about 3 kr.' If the same wish comes three times at the same time of day, it asks whether to make it the rule.
+- **Who gains, how often:** The whole family, weekly in the cold season.
+- **Worth:** Comfort without learning any settings, and the clearest possible signal of what people actually want.
+- **What shows the need:** The temperature page of setup has seven sliders (docs/setup.md). Rooms average 19.5 °C in the daytime in the four cold days I ran with the normal settings, where the wish was 21 °C: many will feel that and not know which slider to touch.
+- **Which installations:** Every heat source, tank, emitter and number of rooms. With several room groups, the tap applies to the room it is given in.
+- **Size:** S
+- **Touches:** The card, two buttons, the short-term change that exists already for the thermostat.
+- **Main risk:** A tap that heats at the most expensive hour. Show the price in the same moment and let a second tap undo it.
+- **What would show it worked:** One tap changes the plan within a minute, the change ends by itself, and the third tap at the same hour gives the question.
+- **Needs AI:** No.
+
+### 12. Shows what the electric backup heater costs, and stops it when it was not needed
+
+- **Today:** Many pumps have an electric heater that steps in on cold days or for hot water and uses two to three times the power for the same heat. The owner can name the signals for it, and the month's account can have a line for it, but I found no message that it ran, why, or what could have been done.
+- **Instead:** 'The electric heater ran 11 hours this month: 64 kr more than the pump would have cost. 8 of the hours were hot water above 52 °C; lower the hot water by 3 degrees and it stays off.' A message comes the same day if it runs in mild weather, which usually means a fault.
+- **Who gains, how often:** Owners of air-to-water and ground-source pumps with a built-in heater, which is common. A few times each winter.
+- **Worth:** This is the classic hidden cost, and one of the few that can double a month's bill unnoticed.
+- **What shows the need:** The settings documentation has separate fields for the space heater and the hot-water booster, and the monthly account a line for its energy, but the text search found neither a warning nor advice. A Homey user wrote about finding 'a hidden (and potentially expensive) problem' with a heat pump only by looking at such data.
+- **Which installations:** Those with a signal for the heater, or a power meter that shows more than the pump can draw. Everyone else sees nothing new.
+- **Size:** M
+- **Touches:** The monthly account, the advice page, one message.
+- **Main risk:** Wrong blame when the meter also covers something else. Give advice only when the heater's own signal, or a meter for the pump alone, is available.
+- **What would show it worked:** In a simulated cold month with the heater on at known times, the hours and the cost agree with what was put in, and the advice names the right reason.
+- **Needs AI:** No.
+
+### 13. A diary of what was changed, what it did, and a way back
+
+- **Today:** There are more than 200 settings on about 40 pages. When a house behaves differently from last month, nobody can see what was changed and when. One change cannot be undone; only the learned values and a full reset have a way back.
+- **Instead:** A list: '12 Nov: lowest temperature 19 → 20. Since then +0.6 °C and about +4 kr a day, weather taken into account.' Each line has 'put back'. Updates of the integration, resets and changes accepted from the advice page are in the same list.
+- **Who gains, how often:** Owners who experiment, everyone in the first winter, and whoever helps them.
+- **Worth:** Courage to try things, and an end to 'it was better before, but I do not know what I did'.
+- **What shows the need:** Counted in the settings texts: 223 fields. A search for change history or undo of settings found none.
+- **Which installations:** Every heat source, tank, emitter and number of rooms. 
+- **Size:** M
+- **Touches:** Saving of settings, one page, a small stored list.
+- **Main risk:** The effect of a change is easily confused with the weather. Say 'cannot tell yet' until there are enough comparable days.
+- **What would show it worked:** Change three settings in a test house, put the second one back: only that one returns, and the line shows the right date and old value.
+- **Needs AI:** No.
+
+### 14. The plan as an ordinary calendar
+
+- **Today:** The plan is published as sensors with long lists inside. To let the washing machine, the car or a wall display follow it, the owner must write code that digs in those lists.
+- **Instead:** A calendar in Home Assistant named 'Heat pump plan', with events such as 'Heating 01:00-05:00, 24 kWh, cheapest hours' and 'Hot water 15:00-16:15'. It can be shown on any dashboard, read aloud, and used to start an automation without code, also some time before an event.
+- **Who gains, how often:** Everyone who uses the plan-only way, all who have other automations, and families with a wall display.
+- **Worth:** The easiest possible door to everything else in the house.
+- **What shows the need:** Plan only is the smallest setup the README recommends, 'for your own automations to act on', and the examples need code or a template. I found no calendar among the integration's entities, only a holiday calendar that is read.
+- **Which installations:** Every heat source, tank, emitter and number of rooms. 
+- **Size:** S
+- **Touches:** One new entity that reads the plan that is already there, and one page of examples.
+- **Main risk:** The plan is made anew every half hour, so events move. Keep the running event steady and say that later ones are a forecast.
+- **What would show it worked:** An automation built only by clicking starts a lamp ten minutes before the next hot-water run, also after the plan has moved.
+- **Needs AI:** No.
+
+### 15. One-off wishes: 'hot bath Saturday at 10', 'warm by 17 today'
+
+- **Today:** Hot-water times and temperatures are weekly routines. For guests, a bath or an early trip the owner must change the routine and remember to change it back, or press 'extra hot water', which starts now and not in the cheapest hours before the time.
+- **Instead:** 'I want hot water for a bath / 4 showers / 22 °C, ready by ...'. The optimizer finds the cheapest way there, says what it costs, and the wish disappears afterwards. It can also read such wishes from a calendar the family already uses.
+- **Who gains, how often:** Families and people with irregular days, a few times a month.
+- **Worth:** No cold shower for guests, and extra comfort bought in cheap hours instead of at the last minute.
+- **What shows the need:** Issue 4242: an owner wanted 45 °C at 10:40 on one Friday, outside the usual times, and had 32-36 °C. The answer today is to write a short window into the weekly schedule. Only holidays and presence are read from calendars.
+- **Which installations:** Hot-water wishes need a tank that the pump heats; warmth wishes work for every house.
+- **Size:** M
+- **Touches:** The times the plan must keep, the card, one service.
+- **Main risk:** A wish that cannot be met in time. Say so at once, with the earliest time that is possible.
+- **What would show it worked:** Give the wish from issue 4242 the evening before: the tank has 45 °C at 10:40, for less than an extra heating started at 09:00, and the weekly routine is unchanged on the next Friday.
+- **Needs AI:** No.
+
+### 16. Twelve sensors to begin with, the rest on request
+
+- **Today:** One heat pump brings 92 named entities, and only about a dozen of them are hidden from the start. 'Room Separability' and 'Predictive Optimization Insight' stand beside 'Indoor Temperature' in the same list.
+- **Instead:** A new installation shows about twelve that people use: status, next run, price now, saved this month, room and tank temperature, and the main controls. The rest are off and marked as details, and one switch in the settings turns on the whole set. Overlapping ones are joined.
+- **Who gains, how often:** Every new owner on day one, and everyone who searches for the right sensor for a dashboard or an automation.
+- **Worth:** A first impression that can be understood, and less for a small computer to store.
+- **What shows the need:** Counted in the text file with names: 68 sensors, 6 on/off sensors, 9 switches, 7 buttons and two more. Marked hidden from the start: 11 sensors and one on/off sensor.
+- **Which installations:** Every heat source, tank, emitter and number of rooms. Existing installations keep everything exactly as it is.
+- **Size:** S
+- **Touches:** Which entities are on from the start and their category, the documentation, the names of the overlapping ones.
+- **Main risk:** The card and the ready-made templates depend on some of them. Those must stay on, or the card must turn them on when it needs them.
+- **What would show it worked:** A fresh installation shows at most fifteen entities outside the details group, and every page of the card still works.
+- **Needs AI:** No.
+
+### 17. One power limit that others in the house can set
+
+- **Today:** The plan knows the main fuse and the monthly peak fee, but other systems cannot tell it 'you may use at most 2 kW until 18:00'. A signal from the grid company, a car charger's load balancer or a battery system therefore has to switch the pump off behind the optimizer's back.
+- **Instead:** One input: a sensor or number with the power the pump may use now, and optionally a list for the coming hours. The plan heats before and after, the card says 'Limited to 4.2 kW by the grid company until 18:20', and the time does not count as a fault or disturb what is learned.
+- **Who gains, how often:** Homes with a car charger, solar and battery control, or a contract that lets the grid company turn the pump down.
+- **Worth:** No fighting between systems, fewer needless stops, and lower grid fees where such contracts exist.
+- **What shows the need:** In Germany the grid company may turn a heat pump above 4.2 kW down to 4.2 kW but not off, in return for a lower fee. The field that sounds like it ('capacity limited') is the pump's own night-mode switch. The search found no input for a limit in kW.
+- **Which installations:** Every heat source, tank, emitter and number of rooms. Pumps with only on and off are held off where the limit is below what they need.
+- **Size:** M
+- **Touches:** Inputs, the plan's power ceiling, the card.
+- **Main risk:** A sensor that is stuck at zero would stop the heating. An old value must expire, and frost safety goes first.
+- **What would show it worked:** Send a two-hour limit to a test house: power stays below it, the room stays above its lowest temperature, and the learned values do not change.
+- **Needs AI:** No.
+
+### 18. Is this winter really cheaper than the last one?
+
+- **Today:** The monthly figures compare with a calculated thermostat. The question at home is another: did we use less than before, although this January was colder?
+- **Instead:** A page for the season: energy and cost this winter against the last, corrected for how cold it was and for the price level. 'You used 9 % less per cold day. The bill is 200 kr higher because power cost 30 % more.' Meter values from before the optimizer can be used if Home Assistant has them.
+- **Who gains, how often:** Every owner, once a month to a few times a winter. It is what people tell their neighbours.
+- **Worth:** The only comparison that needs no belief in a calculation, and it also shows a pump that is slowly getting worse.
+- **What shows the need:** The monthly table keeps 24 months but without outdoor temperature beside them (shots/savings-1280-light.png), and December in the picture shows -2 % with no hint whether the weather was the reason.
+- **Which installations:** Every heat source, tank, emitter and number of rooms. Needs an energy meter for the pump and an outdoor temperature. Without them the page says what is missing.
+- **Size:** M
+- **Touches:** Home Assistant's stored statistics, one page, a simple correction for the weather.
+- **Main risk:** Other things change too (people, rooms, insulation). Show the uncertainty, and let the owner mark such changes.
+- **What would show it worked:** Two simulated winters with the same control and different weather and prices give 'no change' within the stated range.
+- **Needs AI:** No.
+
+### 19. Prove it: some days with, some days without
+
+- **Today:** All savings are calculated against a thermostat that never ran. A doubtful owner cannot check it.
+- **Instead:** An optional test over four to six weeks: the optimizer lets the pump run in the ordinary way on some blocks of days chosen in advance, within the owner's temperatures, and compares them with its own days, corrected for weather. The result is given with a range: 'Between 11 and 19 % cheaper, rooms 0.4 °C cooler.'
+- **Who gains, how often:** Doubters, reviewers and the project itself. Once per house.
+- **Worth:** A measured figure instead of a modelled one, and the best possible argument for the product. The cost is a few weeks with somewhat less saving.
+- **What shows the need:** The documentation calls its own check of the monthly saving 'a low-side check, not a validation of the figure'. My runs show 5 to 52 % saved depending on price and weather, so one general promise cannot be made. No measured with-and-without comparison was found.
+- **Which installations:** Every heat source, tank, emitter and number of rooms. Needs a meter on the pump and that the optimizer has control.
+- **Size:** L
+- **Touches:** Control, the statistics, a page with the result. Best built after ideas 1, 2 and 4.
+- **Main risk:** Heat stored in the floor carries over from one block to the next. Use blocks of several days and leave out the first day of each.
+- **What would show it worked:** In simulated houses where the true saving is known, the range contains it at least nine times out of ten.
+- **Needs AI:** No.
+
+### 20. Choose comfort by its result, not by seven sliders
+
+- **Today:** Setup asks for target, lowest, highest, day and night temperatures and the day's hours. The text says that a wide gap saves money, but not what the rooms will be like or what a step costs before the choice is made.
+- **Instead:** Three choices with real consequences for this house and recent prices: 'Warmest: 20.8 °C on a cold day, 66 kr', 'Balanced', 'Cheapest: 19.5 °C, 63 kr'. The sliders remain behind 'adjust myself'.
+- **Who gains, how often:** All new owners once, and everyone who is freezing and wonders what more warmth would cost.
+- **Worth:** Many would pay the small difference if they knew it, and today they suffer or give up instead.
+- **What shows the need:** Own run, cold days: raising the lowest temperature from 19 to 20.5 °C lifted the daytime average from 19.5 to 20.8 °C and cost about 4 kr a day, while the plan still saved 52 kr instead of 56. The advice page already prices one degree up or down, after the choice.
+- **Which installations:** Every heat source, tank, emitter and number of rooms. Rooms with their own times keep them.
+- **Size:** M
+- **Touches:** The temperature page in setup and settings, and the existing price-a-change calculation.
+- **Main risk:** On the first day the house is not yet known, so the figures are rough. Show them rounded, and offer the choice again after two weeks.
+- **What would show it worked:** On the test houses, each choice gives a daytime average within 0.3 °C of what was promised.
+- **Needs AI:** No.
+
+### 21. Knows that there is a home battery
+
+- **Today:** I found nothing about a home battery in the integration. It sees the grid price, not that the evening's power comes from a battery filled at noon, and not that solar power it calls 'surplus' is on its way into that battery.
+- **Instead:** Three facts about the battery are enough: its charge now, its size and whether it follows prices. The plan then values the power correctly, does not take sun the battery would make better use of, and shows its own needs ahead for the battery's planner. It never controls the battery.
+- **Who gains, how often:** Homes with solar and a battery, a growing group, all year round.
+- **Worth:** Avoids two clever systems working against each other, such as emptying the battery to warm up a tank that sunshine would have heated for free next day.
+- **What shows the need:** 'Thermal battery' in the sensor list means the heat in the house and may well mislead a battery owner. Search for home battery or for other energy planners in the documentation gave no hits. EMHASS, a free planner for Home Assistant, plans battery and heat pump together.
+- **Which installations:** Only homes with a battery; every other plan stays the same to the last digit.
+- **Size:** L
+- **Touches:** The price of each hour, the solar surplus, the setup page for solar.
+- **Main risk:** Batteries follow rules nobody can see. Start by only valuing the power, and stop using the battery's data as soon as it does not act as expected.
+- **What would show it worked:** A simulated home with sun and battery, with and without the knowledge: the total bill for the house is lower, and never higher than today's on any of the test days.
+- **Needs AI:** No.
+
+### 22. Two heat pumps that share one fuse
+
+- **Today:** A second pump is a second installation with its own plan. I found nothing that makes them take turns, so both can choose the same cheapest hour and together set the month's highest peak.
+- **Instead:** The installations in one home know of each other. They share the fuse and the peak limit, one goes first and the other plans around it, and the card shows both in one picture with one saved total.
+- **Who gains, how often:** Houses with two pumps, a guest house or a workshop. A small group, but affected every cold day.
+- **Worth:** One avoided peak can be worth 30-90 kr per kW and month under the peak fees described in the README, and it avoids a blown main fuse.
+- **What shows the need:** Setup says that a second pump gets a second entry; a search for shared fuse or peak found no coordination. In my runs the plan uses full power (6 kW) in the cheapest hours, which is exactly when a second one would too.
+- **Which installations:** Homes with one pump see no difference.
+- **Size:** L
+- **Touches:** The peak and fuse limits, the order in which plans are made, the card.
+- **Main risk:** If one plan fails, the other must not wait for it.
+- **What would show it worked:** Two simulated pumps behind one fuse: the joint peak stays under the limit on the coldest day and both houses stay warm.
+- **Needs AI:** No.
+
+## Defects seen on the way
+
+- With one flat price all day, planned heating is still explained as 'cheap price'. See it: plan a mild winter day with every price set to 1.50 and read the reasons.
+- On a 390 pixel wide phone the last choice above the plan chart ('Space') is cut off at the right edge: shots/plan-390-light.png.
+- On the same width a temperature in the setup drawing is cut to '47.': shots/setup-390-light.png.
+- The first-start and stopped messages break technical names in the middle of words: shots/nodata-390-light.png and shots/unavailable-390-light.png.
+- In the plan chart the label 'Hot water' covers part of the first run, and '20.9 °C' lies on top of a curve: shots/plan-1280-light.png.
+- With the demo data the card shows a plan cost of 31.46 and its own 'saved plan' says 33.01, while the parts add up to 30.64. The cause is not checked and may be the demo data.
+- The README names ENTSO-E as an example of a price sensor with raw_today and raw_tomorrow. Not checked against that integration; worth a look, since the reader accepts only those names and today/tomorrow.
