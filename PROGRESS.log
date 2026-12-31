@@ -1,3 +1,4 @@
 1798714108 INIT r12-build-r13-ha-deps-pr3
 1798714125 HB alive
 1798714203 CKPT checkpoint 1: 62 errors, 10 files snapshot 68196f1f89dc
+1798714237 HB waits for never-1
