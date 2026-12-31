@@ -56,24 +56,23 @@ def outdoor(page):
         h,e,c,d,d2=first(page,{"outdoor_temp_entity":"sensor.out2"},[("sensor.out2",x,TC)]); v.append((d["outdoor_temperature"],d2["outdoor_temperature"],E(d),d["horizon"]["outdoor"][0]))
     return v[0][0]==-8 and v[1][0]==6 and v[0][1]==-8,v
 def switch(page):
-    h,e=build(page,{"heat_pump_switch_entity":"switch.hp"},[("switch.hp","on",{})],house=dict(indoor=22.8)); c=coord(h,e); log=[]
+    h,e=build(page,{"heat_pump_switch_entity":"switch.hp"},house=dict(indoor=21.0,outdoor=6.0,fc_out=6.0)); h.hold("switch.hp","on",THU-timedelta(hours=5)); log=[]; plan=[]
     async def sw(call):
-        log.append((h.now.hour,call.service)); h.set("switch.hp","on" if call.service=="turn_on" else "off")
+        log.append((h.now.strftime("%H:%M"),call.service)); h.hold("switch.hp","on" if call.service=="turn_on" else "off",h.now)
     for dom in ("switch","homeassistant"):
         for s in ("turn_on","turn_off"): h.hass.services.async_register(dom,s,sw)
-    for k in range(0,20): cycle(h,c,THU+timedelta(minutes=30*k+60*6))
-    off=[x for x in log if x[1]=="turn_off"]; st=h.hass.states.get("switch.hp").state
-    # force the off state, then unload: the switch must be handed back on
-    n=len(log); was=st
-    if st!="off": 
-        for k in range(20,60):
-            cycle(h,c,THU+timedelta(minutes=30*k+360)); was=h.hass.states.get("switch.hp").state
-            if was=="off": break
-    run(c.async_shutdown()); settle(); from heatpump_optimizer import off_restore
-    for t in h.hass.config_entries.entries[0]._on_unload if hasattr(h.hass.config_entries.entries[0],"_on_unload") else []: 
-        try: t()
-        except Exception: pass
-    settle(); return bool(off) and was=="off" and h.hass.states.get("switch.hp").state=="on",(log[:12],was,h.hass.states.get("switch.hp").state)
+    c=coord(h,e)
+    for k in range(20):
+        d=cycle(h,c,THU+timedelta(minutes=30*k)); plan.append((d["current_action"]["heat_pump_on"],h.hass.states.get("switch.hp").state=="on"))
+        if k>=16 and not plan[-1][1]: break   # leave the pump off, inside the 7-10 price peak
+    was=h.hass.states.get("switch.hp").state
+    import heatpump_optimizer as HP
+    from heatpump_optimizer import off_restore
+    try: run(HP.async_unload_entry(h.hass,e)); how="unload"
+    except Exception as x: how=repr(x)[:200]
+    settle(); after=h.hass.states.get("switch.hp").state
+    peak=all(not on for on,_ in plan[15:]); agree=sum(x==y for x,y in plan)
+    return any(x[1]=="turn_off" for x in log) and peak and was=="off" and after=="on",(log,f"plan/switch agree {agree}/{len(plan)}",was,after,how)
 def meteo(page,loc=None):
     from heatpump_optimizer import open_meteo as OM
     v={}

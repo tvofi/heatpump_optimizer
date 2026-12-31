@@ -54,6 +54,9 @@ class House:
         d=s.now.replace(hour=0,minute=0,second=0,microsecond=0)+timedelta(days=k)
         return [{"start":(d+timedelta(hours=h)).isoformat(),"end":(d+timedelta(hours=h+1)).isoformat(),"value":price_at(d+timedelta(hours=h),s.profile)} for h in range(24)]
     def set(s,eid,val,**attrs): s.extra[eid]=(val,attrs); s._put(eid,val,attrs)
+    def hold(s,eid,val,since,**attrs):
+        """A state that keeps its own age (a relay's), not re-stamped by tick()."""
+        s.extra.pop(eid,None); s.hass.states.set(eid,FakeState(str(val),attributes=dict(attrs),last_updated=since))
     def _put(s,eid,val,attrs):
         s.hass.states.set(eid,FakeState(str(val),attributes=dict(attrs),unit=attrs.get("unit_of_measurement"),last_updated=s.now))
     def tick(s,now):
@@ -127,11 +130,18 @@ def setup(house,path="thermal",trace=None,**ans):
     T.append(r["step_id"]); r=run(f.async_step_setup_overview({})); assert str(r["type"]).endswith("create_entry"),r
     e=FakeEntry(data=r["data"],options=r.get("options") or {}); e.title=r["title"]; e.unique_id=f.unique_id
     house.hass.config_entries.entries.append(e); return e
-def options(house,entry,step,answers):
-    """Submit one options page; answers are merged over what the page suggests/stores."""
+def options(house,entry,step,flat):
+    """Submit one options page: flat answers put into the sections the page shows, the rest as shown."""
     f=CF.HeatPumpOptimizerOptionsFlow(entry); f.hass=house.hass
-    form=run(getattr(f,"async_step_"+step)(None)); sch=shown(form)
-    r=run(getattr(f,"async_step_"+step)(sch({k:v for k,v in prefilled(sch,answers).items() if v!={} and v is not CLEAR})))
+    form=run(getattr(f,"async_step_"+step)(None)); sch=shown(form); left=dict(flat); ans={}
+    for m,v in sch.schema.items():
+        k=str(getattr(m,"schema",m)); inner=getattr(v,"schema",None)
+        if hasattr(inner,"schema"):
+            sub={str(getattr(x,"schema",x)) for x in inner.schema}; ans[k]={q:left.pop(q) for q in list(left) if q in sub}
+            ans[k]=prefilled(inner,ans[k])
+        elif k in left: ans[k]=left.pop(k)
+    assert not left,("not on page",step,left)
+    r=run(getattr(f,"async_step_"+step)(sch({**prefilled(sch,{}),**ans})))
     if r.get("errors"): raise Refused((step,r["errors"]))
     if str(r["type"]).endswith("create_entry"): entry.options=dict(r["data"])
     return r
