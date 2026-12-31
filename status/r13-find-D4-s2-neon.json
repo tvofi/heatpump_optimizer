@@ -1,6 +1,91 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "cd8d060a120b454678279d2303b06d60b3dbdd16",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D4-s2-neon"
+  ],
+  "note": "Completed D4-s2-twin (neon-high): D4.M2 130/130 examined, 7 findings (D4-s2-71..77), orphan commit pushed & verified.",
+  "checks": [
+    {
+      "cmd": "dev/audit/rounds/round13/D4/s2-twin/enumerate_m2.py",
+      "rc": 0,
+      "last_line": "card_editor:HeatpumpOptimizerProcessCardEditor"
+    },
+    {
+      "cmd": "dev/audit/rounds/round13/D4/s2-twin/h_stale_page_refs.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "dev/audit/rounds/round13/D4/s2-twin/h_assistant_untranslated.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "dev/audit/rounds/round13/D4/s2-twin/h_assistant_brief_error.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "dev/audit/rounds/round13/D4/s2-twin/h_blueprint_entry_id_claims.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "dev/audit/rounds/round13/D4/s2-twin/h_services_select_translations.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "dev/audit/rounds/round13/D4/s2-twin/h_entities_section_grouping.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "dev/audit/rounds/round13/D4/s2-twin/h_nan_numeric_stub.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "dev/audit/rounds/round13/D4/s2-twin/h_m2_known_and_coverage.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "REPORT.json schema + leak validation",
+      "rc": 0,
+      "last_line": "OK: schema valid, 7 findings, 9 harnesses, 0 leaks"
+    },
+    {
+      "cmd": "check_scopes.py --scopes dev/audit/config/scopes.json --seat D4-s2",
+      "rc": 0,
+      "last_line": "M2\t-\tcustom_components/heatpump_optimizer/zone_flow.py"
+    },
+    {
+      "cmd": "check_scopes.py --population + node tests/card_drift.mjs --list",
+      "rc": 0,
+      "last_line": "history_pending"
+    },
+    {
+      "cmd": "git ls-remote origin refs/heads/probe/r13-find-D4-s2-neon",
+      "rc": 0,
+      "last_line": "cd8d060a120b454678279d2303b06d60b3dbdd16\trefs/heads/probe/r13-find-D4-s2-neon"
+    }
+  ],
+  "not_run": [
+    "tests/run.sh",
+    "tests/replay.py",
+    "tests/stress.py",
+    "tools/pr/prepr.sh",
+    "tests/entities.py",
+    "tests/config_flow_steps.py",
+    "tests/card_browser.mjs",
+    "tests/card_drift.mjs (full render run)",
+    "tests/setup_qa_render.mjs",
+    "tests/ha_contract.py",
+    "tools/audit/check_scopes.py --round 13",
+    "gh CLI (forbidden by seat contract)"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T20:17:17Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T20:27:56Z"
 }
