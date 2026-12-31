@@ -26,6 +26,6 @@ RESULT D_card_clone_copies=38->34 count
 RESULT D_card_rule_copies=12->3 count
 ARM D admissible=True rises=[] terms={'card_clone_copies': 0.1561} missing=[]
 RESULT dS_D=0.1561 dS IMPROVES
-RESULT load1=6.71
+RESULT load1=2.87
 RESULT thread_factor=1.0 (no timing number; static counts)
 RESULT swapins=0 (not a memory number)

@@ -53,6 +53,9 @@ def compare(a, b):
             print("ONLY-ONE-SIDE", n)
             worse += 1
             continue
+        if not all((p / f"{n}.log").exists() for p in (a, b)):
+            print("NO-LOG", n)
+            continue
         la, lb = ([NUM.sub("#", x) for x in (p / f"{n}.log").read_text(errors="replace").splitlines()] for p in (a, b))
         fa, fb = (sorted(x for x in s if "FAIL" in x) for s in (la, lb))
         gone, new = [x for x in fa if x not in fb], [x for x in fb if x not in fa]

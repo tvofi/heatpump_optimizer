@@ -91,7 +91,7 @@ index 2c949dd8..1400bfb0 100644
      if any((slab[z_idx] if is_sl else air[z_idx]) >= t_c for (z_idx, is_sl), dc, t_c in zip(specs, circuits, top.tolist()) if dc.ua > 0.0):
          return None
 diff --git a/custom_components/heatpump_optimizer/zone_groups.py b/custom_components/heatpump_optimizer/zone_groups.py
-index 6bb22b3d..2860c5e3 100644
+index 6bb22b3d..bbfbcdc9 100644
 --- a/custom_components/heatpump_optimizer/zone_groups.py
 +++ b/custom_components/heatpump_optimizer/zone_groups.py
 @@ -13,7 +13,7 @@ from __future__ import annotations
@@ -103,7 +103,7 @@ index 6bb22b3d..2860c5e3 100644
  from dataclasses import asdict, dataclass, replace
  from functools import lru_cache, reduce
  from itertools import combinations
-@@ -444,6 +444,17 @@ class ZoneArrays:
+@@ -444,6 +444,18 @@ class ZoneArrays:
          """The temperature each group's emitter heats, of ``[..., K]`` air and slab."""
          return np.where(self.is_slab, slab, air)
  
@@ -111,8 +111,9 @@ index 6bb22b3d..2860c5e3 100644
 +        """``ua_slab`` into each slab in series with its ``k_slab``, 0 without one; ``numerator``, where given,
 +        stands for ``ua_slab`` above the line."""
 +        above = ua_slab if numerator is None else numerator
-+        return np.divide(above * self.k_slab, ua_slab + self.k_slab,
-+                         out=np.zeros_like(ua_slab), where=self.is_slab & (self.k_slab > 0.0))
++        series: np.ndarray = np.divide(above * self.k_slab, ua_slab + self.k_slab,
++                                       out=np.zeros_like(ua_slab), where=self.is_slab & (self.k_slab > 0.0))
++        return series
 +
 +    def to_air(self, ua: np.ndarray) -> np.ndarray:
 +        """Each group's conductance to its air of ``ua`` into its emitter, through the slab where it has one."""
@@ -121,7 +122,7 @@ index 6bb22b3d..2860c5e3 100644
  
  @lru_cache(maxsize=8)
  def zone_arrays(groups: tuple[ZoneGroupSpec, ...]) -> ZoneArrays:
-@@ -492,6 +503,20 @@ def sum_groups(values: np.ndarray) -> Any:
+@@ -492,6 +504,20 @@ def sum_groups(values: np.ndarray) -> Any:
      return reduce(add, [values[..., k] for k in range(values.shape[-1])])
  
  
