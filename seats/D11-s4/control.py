@@ -29,7 +29,9 @@ def command(f):
 def clone(dst):
     if not (dst / ".git").exists():
         subprocess.run(["git", "clone", "-q", "--no-hardlinks", str(ROOT), str(dst)], check=True)
-        subprocess.run(["git", "-C", str(dst), "checkout", "-q", SHA], check=True)
+        subprocess.run(["git", "-C", str(dst), "checkout", "-q", SHA], check=True, stderr=subprocess.DEVNULL)
+        # origin/main at the baseline: beatd.py's self-test moves a checkout that is behind it (beat_checkout.py)
+        subprocess.run(["git", "-C", str(dst), "update-ref", "refs/remotes/origin/main", SHA], check=True)
     return dst
 
 def env_for(tmp):
