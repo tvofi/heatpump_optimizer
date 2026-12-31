@@ -41,6 +41,8 @@ Usage: python3 -I tools/audit/enumerate.py <universe> [--repo DIR] [options]
                          refuses unless const.py's PUMP_DUTY_MODES equal the duty modes those states name
   d17-features [--kind K]   services.yaml keys, strings.json steps/fields/entities, blueprints; --kind prints
                          the lines of one prefix (KINDS)
+  --seat-counts          `<seat> <step> <lines>` for each step whose enumerator runs per seat (D5, D6, D15):
+                         where it prints 0, that seat's universe of 0 stands (audit-find.js, `standing`)
   --briefs               the acceptance of a brief that names a universe: every `enumerate.py <universe>`
                          a dev/governance/dimensions/D*.md cites, with its --cells or --pairs, runs
                          non-empty; an unknown universe or a tree citing none is refused
@@ -1689,6 +1691,45 @@ def self_test(production=False):
     return finish()
 
 
+def text_lines(kinds, dim=None):
+    """How many lines a text_ledger.py enumerator prints for one seat's files: outline rows of these kinds, or
+    the units of `dim`; `documents` keeps the files outline has a row for (D5.md step 3: "those documents")."""
+    def count(t, root, files):
+        outlined = {f: t.outline(f, t.read(root, f)) for f in files}
+        if dim is None:
+            return sum(k in kinds for rows in outlined.values() for _, k, _ in rows)
+        return len(list(t.enumerate_units(root, [f for f in files if outlined[f]] if kinds == "documents" else files, dim)))
+    return count
+
+
+# The steps whose brief names an enumerator that runs for one seat. A step not here prints no line.
+SEAT_LINES = {"D5.M1": text_lines(("document",)), "D5.M2": text_lines(("heading", "link")),
+              "D5.M3": text_lines("documents", "D6"), "D5.M4": text_lines("all", "D5"), "D6.M1": text_lines("all", "D6")}
+
+
+def seat_counts(root, git, ref):
+    """`<seat> <step> <lines>`: what each step's own enumerator prints for each seat that owns it, 0 among
+    them. audit-find.js takes a universe of 0 from a seat only where this prints 0. D15's universe is the
+    whole register, whichever seat owns the step."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import text_ledger
+    from concurrent.futures import ThreadPoolExecutor
+    scopes, out = json.loads((root / "dev/audit/config/scopes.json").read_text()), []
+    seats = [f"{d}-{k}" for d in ("D5", "D6") for k in scopes[d]["seats"]]
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+        cells = dict(zip(seats, pool.map(lambda x: text_ledger.seat_files(x, str(git), ref), seats)))
+    for dim in ("D5", "D6", "D15"):
+        for key, blocks in scopes[dim]["seats"].items():
+            steps = [m for m in scopes[dim]["steps"] if any(m in b["steps"] for b in blocks)]
+            files = cells.get(f"{dim}-{key}", [])
+            for m in steps:
+                if dim == "D15":
+                    out.append(f"{dim}-{key} {m} {len(run('d15-installs', root))}")
+                elif f"{dim}.{m}" in SEAT_LINES:
+                    out.append(f"{dim}-{key} {m} {SEAT_LINES[f'{dim}.{m}'](text_ledger, root, files)}")
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("universe", nargs="?", choices=sorted(UNIVERSES))
@@ -1708,12 +1749,18 @@ def main(argv=None):
     ap.add_argument("--briefs", action="store_true")
     ap.add_argument("--markdown", action="store_true")
     ap.add_argument("--installs", action="store_true")
+    ap.add_argument("--seat-counts", action="store_true", help="lines each per-seat enumerator prints, per seat and step")
+    ap.add_argument("--git", help="with --seat-counts: the checkout check_scopes.py reads --ref from (default --repo)")
+    ap.add_argument("--ref", default="HEAD")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test(production=a.production)
-    if not a.universe and not a.briefs:
+    if not a.universe and not a.briefs and not a.seat_counts:
         ap.error("universe required")
     try:
+        if a.seat_counts:
+            print("\n".join(seat_counts(Path(a.repo), a.git or a.repo, a.ref)))
+            return 0
         if a.universe == "d2-identities" and a.emitter_configs:
             print(json.dumps(emitter_configs(Path(a.repo)), sort_keys=True))
             return 0

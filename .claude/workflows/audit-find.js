@@ -17,7 +17,8 @@
 //                         from: "intake" -- optional: gather every box's reports, leads, intake
 //                         left: {"<seat id>": ["<what it left>", ...]} -- with box:
 //                                           run only these seats again, on what
-//                                           they left (a run's `open` is this shape)
+//                                           they left (a run's `open` is this shape); what
+//                                           the box branch already holds is kept
 //                         private_root: "<abs path>" -- the owner's launcher only: run the
 //                                           owner-only dimensions, and nothing else}
 //
@@ -53,7 +54,12 @@ const box = args?.box
 const from = args?.from
 const defer = Array.isArray(args?.defer) ? args.defer : []
 // A relaunch: the seats to run again and what each left, {<seat id>: [items]}.
-const left = args?.left
+// A survivor the quiet window did not gate is no finder's work: `from: "intake"`
+// gates every survivor again, so it is not dispatched here.
+const gateOnly = (what) => String(what).startsWith('D3.M3: survivor not gated: ')
+const left = args?.left && typeof args.left === 'object' && !Array.isArray(args.left)
+  ? Object.fromEntries(Object.entries(args.left).filter(([, v]) => !Array.isArray(v) || !v.length || !v.every(gateOnly)).map(([k, v]) => [k, Array.isArray(v) ? v.filter((x) => !gateOnly(x)) : v]))
+  : args?.left
 const judgeFlags = typeof args?.judge_flags === 'string' ? args.judge_flags : ''
 const debugBundles = [args?.debug_bundle ?? []].flat()
 const debugExport = typeof args?.debug_export === 'string' ? args.debug_export : ''
@@ -209,57 +215,114 @@ const seatCarry = (ledger, r, seat) => carryOf(ledger, r, seat.dim).filter((c) =
 // each of them every carried item and one seat holds its cell, so an item leaves
 // the ledger once any owner examined it; one no owner examined stays under its
 // own words, so it is handed over again and ages.
+const list = (x) => (Array.isArray(x) ? x : [])
+const stepOf = (dim, step) => String(step).replace(`${dim}.`, '')
 const leftUnreached = (rows, carry) => {
-  const answers = rows.flatMap(({ c, s }) => (c.redispatched ?? []).map((x) => ({ state: x.state, item: carry[s.id].find((k) => k.id === x.item)?.item })).filter((x) => x.item))
+  const answers = rows.flatMap(({ c, s }) => list(c.redispatched).map((x) => ({ state: x.state, item: carry[s.id].find((k) => k.id === x.item)?.item })).filter((x) => x.item))
   const examined = new Set(answers.filter((x) => x.state === 'examined').map((x) => x.item))
   const again = answers.filter((x) => x.state === 'not_reached' && !examined.has(x.item)).map((x) => x.item)
-  return [...new Set([...rows.flatMap(({ c }) => c.not_reached ?? []), ...again])]
+  return [...new Set([...rows.flatMap(({ c }) => list(c.not_reached)), ...again])]
 }
-// Why a seat's report is refused: a step it owns with no denominator row, a row
+// Why a seat is run again, once: a step it owns with no denominator row, a row
 // whose counts do not close, a handed-over item unanswered, an overdue item
 // left unreached. An empty list is the only pass; a refused step counts 0.
-// A short row whose counts close passes: what it left is openOf's.
-const denominatorGaps = (seat, rep, carry) => {
+// The report itself is never dropped for one: its findings are kept, and what
+// is wrong with it holds its seat open (standing). A short row whose counts
+// close passes: what it left is openOf's.
+const rowGaps = (seat, rep, carry) => {
   const gaps = []
-  const rows = Array.isArray(rep?.coverage) ? rep.coverage : []
+  const say = (step, what, row = false) => gaps.push({ step, what, row })
+  const rows = list(rep?.coverage)
   const answered = {}
   for (const m of seat.steps) {
     const mine = rows.filter((c) => c?.step === `${seat.dim}.${m}` || c?.step === m)
-    if (mine.length !== 1) { gaps.push(`${m} has ${mine.length} coverage row(s), not exactly one`); continue }
+    if (mine.length !== 1) { say(m, `${m} has ${mine.length} coverage row(s), not exactly one`, true); continue }
     const c = mine[0]
-    if (typeof c.enumerator !== 'string' || !c.enumerator.trim()) gaps.push(`${m} names no enumerator`)
-    if (!Number.isInteger(c.universe) || c.universe < 0 || !Number.isInteger(c.examined) || c.examined < 0 || c.examined > c.universe) { gaps.push(`${m} universe=${JSON.stringify(c.universe)} examined=${JSON.stringify(c.examined)} are not counts with examined <= universe`); continue }
-    if (!Array.isArray(c.not_reached)) gaps.push(`${m} carries no not_reached list`)
-    else if ((c.examined < c.universe) !== (c.not_reached.length > 0)) gaps.push(`${m} examined ${c.examined} of ${c.universe} but lists ${c.not_reached.length} not reached`)
-    else if (c.examined === c.universe && (Array.isArray(rep.unfinished) ? rep.unfinished : []).some((u) => u?.step === `${seat.dim}.${m}` || u?.step === m)) gaps.push(`${m} is both closed (${c.examined} of ${c.universe}) and unfinished`)
-    // Only D15's brief lets a step's enumerator print nothing: a round handed no bundle.
-    else if (c.universe === 0 && seat.dim !== 'D15') gaps.push(`${m}'s enumerator printed nothing`)
-    for (const x of Array.isArray(c.redispatched) ? c.redispatched : []) answered[x?.item] = x?.state
+    if (typeof c.enumerator !== 'string' || !c.enumerator.trim()) say(m, `${m} names no enumerator`, true)
+    for (const x of list(c.redispatched)) answered[x?.item] = x?.state
+    if (!Number.isInteger(c.universe) || c.universe < 0 || !Number.isInteger(c.examined) || c.examined < 0 || c.examined > c.universe) { say(m, `${m} universe=${JSON.stringify(c.universe)} examined=${JSON.stringify(c.examined)} are not counts with examined <= universe`, true); continue }
+    if (!Array.isArray(c.not_reached)) say(m, `${m} carries no not_reached list`, true)
+    else if ((c.examined < c.universe) !== (c.not_reached.length > 0)) say(m, `${m} examined ${c.examined} of ${c.universe} but lists ${c.not_reached.length} not reached`, true)
   }
   for (const c of carry) {
-    if (!['examined', 'not_reached'].includes(answered[c.id])) gaps.push(`${c.id} (${c.step}), handed over from the round before, is not answered under redispatched`)
-    else if (c.overdue && answered[c.id] !== 'examined') gaps.push(`${c.id} (${c.step}) is overdue under its rotation's bound and was not examined`)
+    if (!['examined', 'not_reached'].includes(answered[c.id])) say(c.step, `${c.id} (${c.step}), handed over from the round before, is not answered under redispatched`)
+    else if (c.overdue && answered[c.id] !== 'examined') say(c.step, `${c.id} (${c.step}) is overdue under its rotation's bound and was not examined`)
   }
   return gaps
 }
+const denominatorGaps = (seat, rep, carry) => rowGaps(seat, rep, carry).map((g) => g.what)
+// What `enumerate.py --seat-counts` printed: {<seat>: {<step>: lines}}. A step
+// with no line here has an enumerator the instrument cannot run per seat.
+const seatCounts = (text) => {
+  const out = {}
+  for (const [, seat, m, n] of String(text ?? '').matchAll(/^(D\w+-s\d+) (M\d+) (\d+)$/gm)) (out[seat] ??= {})[m] = Number(n)
+  return out
+}
+// What holds a seat open whatever its report says: the gaps above, and a
+// universe smaller than its enumerator prints. A universe of 0 passes only
+// where the enumerator was run for that seat and printed 0.
+const standing = (seat, rep, carry, counts = {}) => {
+  const out = rowGaps(seat, rep, carry)
+  for (const c of list(rep?.coverage)) {
+    const m = stepOf(seat.dim, c?.step)
+    if (!seat.steps.includes(m) || !Number.isInteger(c.universe) || c.universe < 0) continue
+    const lines = counts[seat.baseId ?? seat.id]?.[m]
+    if (c.universe < (lines ?? 1)) out.push({ step: m, what: `${m} states a universe of ${c.universe}, and ${lines === undefined ? 'no enumerator run confirms it' : `its enumerator prints ${lines} for this seat`}` })
+  }
+  return out
+}
+// D15 with no bundle: the reason its steps stay open, carried in the report
+// itself so it reaches intake from a box file. closeout.py closes over it only
+// where the closing call accepts it by name.
+const NO_BUNDLE = 'no bundle was handed to this round'
+const withNoBundle = (seat, rep) => (rep ? { ...rep, unfinished: [...list(rep.unfinished).filter((u) => u?.what !== NO_BUNDLE), ...seat.steps.map((m) => ({ step: `${seat.dim}.${m}`, what: NO_BUNDLE }))] } : rep)
+// Two reports of one seat as one, so a second run never loses what the first
+// found. The account (coverage, unfinished) is the later report's unless its
+// counts close worse; every finding, lead, non-finding and harness of both is
+// kept. The same id over a different step or title is two findings: the earlier
+// keeps the id, which its evidence is written under, and the later moves to a
+// free one. A step whose universe shrank between the two stays unfinished.
+const mergeReports = (seat, later, earlier, carry) => {
+  if (!later || !earlier) return later ?? earlier ?? null
+  const base = rowGaps(seat, later, carry).length > rowGaps(seat, earlier, carry).length ? earlier : later
+  const same = (a, b) => a?.id === b?.id && a?.step === b?.step && a?.title === b?.title
+  const [old, fresh] = [list(earlier.findings), list(later.findings)]
+  const used = new Set([...old, ...fresh].map((f) => f?.id))
+  const prefix = seat.baseId ?? seat.id
+  const free = () => {
+    const [hi, lo] = seat.isTwin ? [99, 71] : [50, 1]
+    for (let n = hi; n >= lo; n--) { const id = `${prefix}-${String(n).padStart(2, '0')}`; if (!used.has(id)) { used.add(id); return id } }
+    return undefined
+  }
+  const moved = fresh.map((f) => { if (!old.some((o) => o?.id === f?.id && !same(o, f))) return f; const id = free(); return id ? { ...f, id, renumbered_from: f.id } : f })
+  const kept = old.filter((o) => !fresh.some((f) => same(o, f)))
+  const join = (k) => { const seen = new Set(); return [...list(later[k]), ...list(earlier[k])].filter((x) => { const j = JSON.stringify(x); return !seen.has(j) && seen.add(j) }) }
+  const size = (rep, m) => list(rep.coverage).filter((c) => stepOf(seat.dim, c?.step) === m).reduce((n, c) => n + (Number.isInteger(c.universe) ? c.universe : 0), 0)
+  const shrank = base === later ? seat.steps.filter((m) => size(later, m) < size(earlier, m)).map((m) => ({ step: `${seat.dim}.${m}`, what: `its universe fell from ${size(earlier, m)} to ${size(later, m)} between two runs of this seat` })) : []
+  return { ...base, findings: [...kept, ...moved], non_findings: join('non_findings'), harnesses: join('harnesses'), leads: join('leads'), unfinished: [...list(base.unfinished), ...shrank] }
+}
 // What the round has not examined, per seat, in args.left's own shape: rows not
-// reached, carried items no owner examined, unfinished steps, D3 survivors the
-// quiet window did not gate, and deferred seats that did not report. `kept` is
-// the ledger's answer whether a carried item is still left.
-const openOf = (seats, reports, carry, defer, ungated = [], kept = () => true) => {
+// reached, carried items no owner examined, unfinished steps, what `standing`
+// holds against the report, D3 survivors the quiet window did not gate, and
+// seats that did not report. `kept` is the ledger's answer whether a carried
+// item is still left.
+const UNGATED = 'D3.M3: survivor not gated: '
+const openOf = (seats, reports, carry, defer, ungated = [], kept = () => true, counts = {}) => {
   const out = {}
   const add = (id, what) => { if (!(out[id] ??= []).includes(what)) out[id].push(what) }
   for (const s of seats) {
     const rep = reports[s.id]
-    if (!rep) { if (defer.includes(s.id)) add(s.id, 'the whole seat: deferred'); continue }
-    for (const c of rep.coverage ?? []) {
-      const m = String(c.step).replace(`${s.dim}.`, '')
-      const again = (c.redispatched ?? []).filter((x) => x.state === 'not_reached').map((x) => carry[s.baseId ?? s.id].find((k) => k.id === x.item)?.item).filter((x) => x && kept(s.dim, m, x))
-      for (const x of [...(c.not_reached ?? []), ...again]) add(s.id, `${s.dim}.${m}: ${x}`)
+    const mine = carry[s.baseId ?? s.id] ?? []
+    if (!rep) { add(s.id, `the whole seat: ${defer.includes(s.id) ? 'deferred' : 'not reported'}`); continue }
+    for (const c of list(rep.coverage)) {
+      const m = stepOf(s.dim, c?.step)
+      const again = list(c?.redispatched).filter((x) => x?.state === 'not_reached').map((x) => mine.find((k) => k.id === x.item)?.item).filter((x) => x && kept(s.dim, m, x))
+      for (const x of [...list(c?.not_reached), ...again]) add(s.id, `${s.dim}.${m}: ${x}`)
     }
-    for (const u of rep.unfinished ?? []) add(s.id, `${u.step}: unfinished: ${u.what}`)
+    for (const u of list(rep.unfinished)) add(s.id, `${u?.step}: unfinished: ${u?.what}`)
+    for (const g of standing(s, rep, mine, counts)) add(s.id, `${s.dim}.${g.step}: ${g.what}`)
   }
-  for (const u of ungated) add(String(u.finding_id).replace(/-\d+$/, ''), `D3.M3: survivor not gated: ${u.mutant} (${u.finding_id})`)
+  for (const u of ungated) { const [, id, n] = /^(.*)-(\d+)$/.exec(String(u.finding_id)) ?? [null, String(u.finding_id), 0]; add(Number(n) >= 71 ? `${id}-twin` : id, `${UNGATED}${u.mutant} (${u.finding_id})`) }
   return out
 }
 // THE OWNER-ONLY SET, from the scopes and nothing else: the one declaration
@@ -377,7 +440,7 @@ const RUN_TWINS = RUN_BOXES.flatMap(boxSeats).map((s) => twinByBase[s.id]).filte
 const ALL_RUN = [...RUN, ...RUN_TWINS]
 const unknown = Object.keys(left ?? {}).filter((id) => !allSeatById[id])
 if (unknown.length) throw new Error(`args.left names no seat of this round: ${unknown.join(', ')}`)
-if (left && !ALL_RUN.length) throw new Error(`args.left names no seat of box ${box}`)
+if (left && !ALL_RUN.length) throw new Error(`args.left names no seat of box ${box} a finder can finish (a survivor not gated is gated by from: "intake")`)
 // A round's evidence lives under dev/audit/rounds/ (R9-RO-8): where
 // tools/audit/fold_ledger.py reads JUDGE.json and the sweeps, and where
 // prepare_baseline.sh writes BASELINE.md. tools/audit/round<N>/ is the old home.
@@ -431,8 +494,9 @@ const prep = await agent(
 5. Read dev/audit/config/rotation.json in ${repo}. rotation_ok is true only if it parses and its per-dimension {steps, rounds, rotate (where the dimension has one)} are exactly these (compare parsed JSON): ${JSON.stringify(Object.fromEntries(PUBLIC.map((d) => [d, { steps: rotation[d]?.steps ?? null, rounds: rotation[d]?.rounds ?? null, ...(rotation[d]?.rotate ? { rotate: rotation[d].rotate } : {}) }])))}; otherwise false, with the difference in rotation_note.
 6. Read dev/audit/config/scopes.json in ${repo}. scopes_ok is true only if it parses to exactly this object (compare parsed JSON, not bytes): ${JSON.stringify(scopes)}; otherwise false, with the difference in scopes_note.
 7. From ${repo}, run \`python3 tools/audit/check_scopes.py --repo ${repo} --ref ${baseline} --round ${round}\` and return its exit status as scopes_rc (an integer, read from the shell, never inferred from the text) and its complete output as scopes_out.
-Return JSON {exportDir, worktrees: {<seat id>: <absolute path>} for the seats of step 2, python, node, rotation_ok, rotation_note, scopes_ok, scopes_note, scopes_rc, scopes_out}.`,
-  { label: 'prepare', schema: { type: 'object', required: ['exportDir', 'worktrees', 'python', 'rotation_ok', 'scopes_ok', 'scopes_rc', 'scopes_out'], properties: { exportDir: { type: 'string' }, worktrees: { type: 'object' }, python: { type: 'string' }, node: { type: 'string' }, rotation_ok: { type: 'boolean' }, rotation_note: { type: 'string' }, scopes_ok: { type: 'boolean' }, scopes_note: { type: 'string' }, scopes_rc: { type: 'integer' }, scopes_out: { type: 'string' } } } },
+8. From the export's root, run \`python3 tools/audit/enumerate.py --seat-counts --git ${repo} --ref ${baseline}\` and return its complete stdout, unedited, as seat_counts ('' if it exits non-zero, with its stderr in seat_counts_note).
+Return JSON {exportDir, worktrees: {<seat id>: <absolute path>} for the seats of step 2, python, node, rotation_ok, rotation_note, scopes_ok, scopes_note, scopes_rc, scopes_out, seat_counts, seat_counts_note}.`,
+  { label: 'prepare', schema: { type: 'object', required: ['exportDir', 'worktrees', 'python', 'rotation_ok', 'scopes_ok', 'scopes_rc', 'scopes_out', 'seat_counts'], properties: { seat_counts: { type: 'string' }, seat_counts_note: { type: 'string' }, exportDir: { type: 'string' }, worktrees: { type: 'object' }, python: { type: 'string' }, node: { type: 'string' }, rotation_ok: { type: 'boolean' }, rotation_note: { type: 'string' }, scopes_ok: { type: 'boolean' }, scopes_note: { type: 'string' }, scopes_rc: { type: 'integer' }, scopes_out: { type: 'string' } } } },
 )
 
 if (!prep) throw new Error('baseline preparation failed (agent returned null); relaunch')
@@ -444,17 +508,60 @@ if (!prep.scopes_ok) throw new Error(`args.scopes is not the committed dev/audit
 if (prep.scopes_rc !== 0) throw new Error(`check_scopes.py --ref ${baseline} exited ${JSON.stringify(prep.scopes_rc)}, not 0; fix dev/audit/config/scopes.json before the round:\n${prep.scopes_out ?? ''}`)
 log(`round ${round}${box ? ` box ${box}` : ''}: ${PUBLIC.length} dimension(s), ${RUN.length} finder seat(s) here of ${SEATS.length}: ${RUN.map((s) => `${s.id} [${s.steps.join('+')}]`).join(', ') || '(intake only)'}`)
 
+const COUNTS = seatCounts(prep.seat_counts)
+if (!Object.keys(COUNTS).length) log(`no enumerator was counted per seat, so every step of universe 0 stays open: ${prep.seat_counts_note ?? 'no output'}`)
+for (const s of SEATS.filter((x) => BUNDLE_DIMS.has(x.dim))) for (const m of s.steps) if (debugBundles.length > (COUNTS[s.id]?.[m] ?? 0)) (COUNTS[s.id] ??= {})[m] = debugBundles.length
+
 const workdir = (s) => (ISOLATED.has(s.dim) ? prep.worktrees[s.id] : prep.exportDir)
-const finder = (seat) => { const dim = seat.dim; const baseId = seat.baseId ?? seat.id; const b = boxOf(baseId); const carry = CARRY[baseId] ?? []; const paired = PAIRED_DIMS.has(dim); const pm = paired ? (pairModels[baseId] ?? pairModels.default ?? {}) : {}; const model = String((seat.isTwin ? (seat.modelB || pm.b) : (seat.modelA || pm.a)) ?? '').trim(); const otherDir = `${ROUND_DIR}/${dim}/${seat.isTwin ? seat.key : `${seat.key}-twin`}/`; const readOrder = seat.isTwin && seat.sameModel ? `Read dev/governance/dimensions/${dim}.md, then dev/audit/README.md, then dev/governance/roles/COMMON.md, and follow them exactly. Run your method steps in this reordered sequence (one model runs both finders): ${seat.steps.map((m) => `${dim}.${m}`).join(', ')}.` : `Read dev/governance/roles/COMMON.md, then dev/governance/dimensions/${dim}.md, then dev/audit/README.md, and follow them exactly. The brief's numbered method steps are ${dim}.M1, ${dim}.M2, ... in order.`; const idRule = seat.isTwin ? `Number your findings ${baseId}-${TWIN_FROM}, -${TWIN_FROM + 1}, ... (${baseId}-${TWIN_FROM}..99, never colliding with ${baseId}-01..50); every finding carries scope "${baseId}"` : `Number your findings ${baseId}-01, -02, ... (finding.schema.json's id pattern); every finding carries scope "${baseId}"`; return agent(
-  `${left?.[seat.id] ? `RELAUNCH: your earlier run in this round left: ${JSON.stringify(left[seat.id])}. Your earlier evidence is ${seatDir(seat)}/ on branch handoff/audit-r${round}-find-${b} of ${repo}'s origin: fetch it and copy that directory first. Examine what was left first; your report covers all your cells and keeps every finding of your earlier report.\n` : ''}You are finder seat ${seat.id}${seat.isTwin ? ` (independent twin of ${baseId}${seat.modelB ? `, model ${seat.modelB} vs ${seat.modelA}` : ''})` : ''} of audit round ${round}, dimension ${dim}, on box ${b} (${BOXES[b].heavy.includes(baseId) ? 'a compute-heavy seat: at most three share this box' : 'a light seat'}${CHROMIUM.has(baseId) ? '; the Chromium seat, alone on its box' : ''}). Work only in ${workdir(seat)} (an export/worktree of baseline ${baseline}; ${LEDGER_DIMS.has(dim) ? 'your brief is the exception to the earlier-findings wall: read dev/audit/config/bugclasses.json and the git history of the instances it lists (their pre-fix commits, from this worktree\'s .git), and record what you read under exposure' : 'the earlier-round files left in it are the ones the gate reads, not a record for you, and you must not go looking for earlier findings'}; ${API_DIMS.has(dim) ? 'your brief is the one exception to the GitHub wall -- read the history and the API it names, and record what you read under exposure' : 'do not run gh'}). Use the interpreter ${prep.python} with PYTHONPATH=tests/hastub from that directory's root.${BUNDLE_DIMS.has(dim) ? ` ${debugBundles.length ? `The real bundles are ${debugBundles.join(', ')}${debugExport ? ` and its export.py document ${debugExport}` : ' (no export.py document was named, so the timeline replay is unfinished)'}: read them in place, never copy one into a tree. A line \`python3 tools/audit/enumerate.py d15-installs\` prints with no bundle here is listed in your report and is not part of the round's universe (D15.md).` : 'No real bundle was named: rehearse on the synthetic week; the round has no line, so each step has universe 0, with no finding.'}` : ''}${paired ? ` Work independently: do not read or inspect your paired finder's directory (${otherDir}).` : ''}
+const finder = (seat, before) => { const dim = seat.dim; const baseId = seat.baseId ?? seat.id; const b = boxOf(baseId); const carry = CARRY[baseId] ?? []; const paired = PAIRED_DIMS.has(dim); const pm = paired ? (pairModels[baseId] ?? pairModels.default ?? {}) : {}; const model = String((seat.isTwin ? (seat.modelB || pm.b) : (seat.modelA || pm.a)) ?? '').trim(); const otherDir = `${ROUND_DIR}/${dim}/${seat.isTwin ? seat.key : `${seat.key}-twin`}/`; const readOrder = seat.isTwin && seat.sameModel ? `Read dev/governance/dimensions/${dim}.md, then dev/audit/README.md, then dev/governance/roles/COMMON.md, and follow them exactly. Run your method steps in this reordered sequence (one model runs both finders): ${seat.steps.map((m) => `${dim}.${m}`).join(', ')}.` : `Read dev/governance/roles/COMMON.md, then dev/governance/dimensions/${dim}.md, then dev/audit/README.md, and follow them exactly. The brief's numbered method steps are ${dim}.M1, ${dim}.M2, ... in order.`; const idRule = seat.isTwin ? `Number your findings ${baseId}-${TWIN_FROM}, -${TWIN_FROM + 1}, ... (${baseId}-${TWIN_FROM}..99, never colliding with ${baseId}-01..50); every finding carries scope "${baseId}"` : `Number your findings ${baseId}-01, -02, ... (finding.schema.json's id pattern); every finding carries scope "${baseId}"`; return agent(
+  `${left?.[seat.id] ? `RELAUNCH: your earlier run in this round left: ${JSON.stringify(left[seat.id])}. Your earlier evidence is ${seatDir(seat)}/ on branch handoff/audit-r${round}-find-${b} of ${repo}'s origin: fetch it and copy that directory first. Examine what was left first; your report covers all your cells and keeps every finding of your earlier report.\n` : ''}${before ? `RE-RUN: your earlier reply in this round did not close: ${before.gaps.join('; ')}. Its files are in ${seatDir(seat)}/: keep them. Its findings are already kept: ${JSON.stringify(before.findings)}; repeat one only under its own id and title, and number a new one after them. Return the whole report, with the counts closed.\n` : ''}You are finder seat ${seat.id}${seat.isTwin ? ` (independent twin of ${baseId}${seat.modelB ? `, model ${seat.modelB} vs ${seat.modelA}` : ''})` : ''} of audit round ${round}, dimension ${dim}, on box ${b} (${BOXES[b].heavy.includes(baseId) ? 'a compute-heavy seat: at most three share this box' : 'a light seat'}${CHROMIUM.has(baseId) ? '; the Chromium seat, alone on its box' : ''}). Work only in ${workdir(seat)} (an export/worktree of baseline ${baseline}; ${LEDGER_DIMS.has(dim) ? 'your brief is the exception to the earlier-findings wall: read dev/audit/config/bugclasses.json and the git history of the instances it lists (their pre-fix commits, from this worktree\'s .git), and record what you read under exposure' : 'the earlier-round files left in it are the ones the gate reads, not a record for you, and you must not go looking for earlier findings'}; ${API_DIMS.has(dim) ? 'your brief is the one exception to the GitHub wall -- read the history and the API it names, and record what you read under exposure' : 'do not run gh'}). Use the interpreter ${prep.python} with PYTHONPATH=tests/hastub from that directory's root.${BUNDLE_DIMS.has(dim) ? ` ${debugBundles.length ? `The real bundles are ${debugBundles.join(', ')}${debugExport ? ` and its export.py document ${debugExport}` : ' (no export.py document was named, so the timeline replay is unfinished)'}: read them in place, never copy one into a tree. You owe every bundle the register lists, older ones too: each step's universe is every line \`python3 tools/audit/enumerate.py d15-installs\` prints, and each bundle handed here that has no line yet. A line with no bundle here is not_reached, by its line (D15.md).` : `No real bundle was handed to this round: rehearse on the synthetic week, whose anomalies are leads. Each step's universe is still every line \`python3 tools/audit/enumerate.py d15-installs\` prints, each of them not_reached; D15 stays open because ${NO_BUNDLE}.`}` : ''}${paired ? ` Work independently: do not read or inspect your paired finder's directory (${otherDir}).` : ''}
 ${readOrder}
-YOUR CELLS. Your scope is ${baseId} in dev/audit/config/scopes.json: ${JSON.stringify(seat.blocks)}. List them resolved with \`python3 ${repo}/tools/audit/check_scopes.py --repo ${repo} --ref ${baseline} --seat ${baseId}\` (one line per step set, axis value set and file). Every step you own is a deep focus: ${seat.steps.map((m) => `${dim}.${m}`).join(', ')}. Measure only these cells, and ALL of them: a step ranges over everything its enumerator prints, not over a sample, ground an earlier round covered included. ${carry.length ? `FIRST WORK, then the whole of your cells -- what the round before left not reached in your steps: ${JSON.stringify(carry.map((c) => ({ id: c.id, step: `${dim}.${c.step}`, item: c.item, ...(c.overdue ? { overdue: true } : {}) })))}. Answer each by its id under its step's redispatched, examined or not_reached; an item marked overdue has reached its rotation's bound and a report leaving it not_reached is refused. An item in a cell another seat of the step holds is not_reached in yours: that seat's answer decides it.` : 'The round before handed your steps nothing not reached.'} Outside your cells, do not measure and write no harness: record a lead {owner_seat, file, symbol, what} in your report's leads, owner_seat being the seat whose cells hold it (\`--seat\` lists any seat's) or "unknown". Leads go to the leads seat after the fan-out.
+YOUR CELLS. Your scope is ${baseId} in dev/audit/config/scopes.json: ${JSON.stringify(seat.blocks)}. List them resolved with \`python3 ${repo}/tools/audit/check_scopes.py --repo ${repo} --ref ${baseline} --seat ${baseId}\` (one line per step set, axis value set and file). Every step you own is a deep focus: ${seat.steps.map((m) => `${dim}.${m}`).join(', ')}. Measure only these cells, and ALL of them: a step ranges over everything its enumerator prints, not over a sample, ground an earlier round covered included. ${carry.length ? `FIRST WORK, then the whole of your cells -- what the round before left not reached in your steps: ${JSON.stringify(carry.map((c) => ({ id: c.id, step: `${dim}.${c.step}`, item: c.item, ...(c.overdue ? { overdue: true } : {}) })))}. Answer each by its id under its step's redispatched, examined or not_reached; an item marked overdue has reached its rotation's bound and a report leaving it not_reached is re-run once and then stays open. An item in a cell another seat of the step holds is not_reached in yours: that seat's answer decides it.` : 'The round before handed your steps nothing not reached.'} Outside your cells, do not measure and write no harness: record a lead {owner_seat, file, symbol, what} in your report's leads, owner_seat being the seat whose cells hold it (\`--seat\` lists any seat's) or "unknown". Leads go to the leads seat after the fan-out.
 Write your harnesses under ${seatDir(seat)}/ and your report to ${seatDir(seat)}/REPORT.md. Every finding needs an executed number from a committed harness that hooks a named production symbol and moves under a named perturbation; a finding without those cannot be returned. Mark any wall/CPU/RSS number provisional: true -- the judge's batch re-runner re-takes it on a quiet container.
-Return the JSON report described by dev/audit/config/finding.schema.json (fields: dimension, baseline_sha, report_path, exposure, coverage, unfinished, findings, non_findings, harnesses, leads). ${idRule} and class_guess (an id in dev/audit/config/bugclasses.json, or "new"); coverage carries exactly one row per step of yours -- its enumerator (the command that prints the step's universe), universe (the lines it printed), examined, not_reached (every item not examined, by name; empty only when examined equals universe), redispatched and evidence -- and a report whose rows are missing or do not close is refused and the seat re-run; unfinished names each step you could not finish and what is left; every finding names its step.`,
+Return the JSON report described by dev/audit/config/finding.schema.json (fields: dimension, baseline_sha, report_path, exposure, coverage, unfinished, findings, non_findings, harnesses, leads). ${idRule} and class_guess (an id in dev/audit/config/bugclasses.json, or "new"); coverage carries exactly one row per step of yours -- its enumerator (the command that prints the step's universe), universe (the lines it printed), examined, not_reached (every item not examined, by name; empty only when examined equals universe), redispatched and evidence -- and a report whose rows are missing or do not close has the seat re-run once and then stays open; a universe of 0 stands only where the step's enumerator prints nothing for your seat; unfinished names each step you could not finish and what is left; every finding names its step.`,
   { ...(model ? { model } : {}), label: seat.id, schema: reportSchema },
 ) }
 
+const REPORT_LISTS = ['coverage', 'unfinished', 'findings', 'non_findings', 'harnesses', 'leads']
+const damaged = new Set()
+const readable = (id, rep) => {
+  if (!rep) return null
+  try {
+    const r = replyField(rep, 'object', `${id}'s report`)
+    const out = { ...r, ...Object.fromEntries(REPORT_LISTS.map((k) => [k, replyField(r[k] ?? [], 'array', `${id}'s report: ${k}`)])) }
+    damaged.delete(id)
+    return out
+  } catch (e) { damaged.add(id); log(`${e.message}; ${id} is read as not reported`); return null }
+}
+// One gatherer per box, in parallel (R10-TICK e): round 10's one gatherer
+// returned all 45 reports in one reply, which was cut off, and intake read
+// every seat as missing. Each reply now carries one box's reports. A seat
+// a box reports that BOXES places elsewhere (a seat re-run on another
+// container) is taken and logged; where two boxes report one seat, the box
+// BOXES places it on wins. The label stays `gather` on every box: the
+// base's check-wave-script.mjs keys its stub on it (decision 0013).
+const gatherBox = async (b) => {
+  const got = await agent(
+    `You are the gatherer of box ${b}, audit round ${round}. From ${repo}, fetch branch handoff/audit-r${round}-find-${b} and read ${ROUND_DIR}/reports-${b}.json from it. Return JSON {reports: {<seat id>: <report>}, absent_boxes: []} with each report exactly as the file holds it, or {reports: {}, absent_boxes: ["${b}"]} when the branch or the file is missing.`,
+    { label: 'gather', schema: { type: 'object', required: ['reports', 'absent_boxes'], properties: { reports: { type: 'object' }, absent_boxes: { type: 'array', items: { type: 'string' } } } } },
+  )
+  if (!got) return { b, error: 'the gatherer returned null' }
+  try {
+    return { b, reports: replyField(got.reports, 'object', `box ${b} gather: reports`), absent: replyField(got.absent_boxes, 'array', `box ${b} gather: absent_boxes`).includes(b) }
+  } catch (e) { return { b, error: e.message } }
+}
+
 const reports = {}
+// What a relaunch's box branch already holds, read before any seat runs: with
+// no copy of it here, nothing could show that the relaunch kept it.
+let earlier = {}
+if (left) {
+  const got = await gatherBox(box)
+  if (got.error || got.absent) throw new Error(`args.left: the evidence of box ${box} was not read (${got.error ?? 'its branch or file is missing'}), so a relaunch could lose it; no seat was run`)
+  earlier = Object.fromEntries(Object.entries(got.reports).map(([id, rep]) => [id, readable(id, rep)]))
+  const cut = Object.keys(earlier).filter((id) => !earlier[id])
+  if (cut.length) throw new Error(`args.left: box ${box}'s entry of ${cut.join(', ')} does not parse, so a relaunch could lose it; no seat was run`)
+}
 if (!from) {
   phase('Finders')
   // Boxes one after another, the seats of a box together: in a round split
@@ -472,54 +579,62 @@ if (!from) {
       twins.forEach((s, i) => { reports[s.id] = tresults[i] })
     }
   }
-  // A failed agent resolves to null, and so does one whose denominator does
-  // not close. Retry once; a seat still missing is reported as "not reported",
-  // never as "no findings". A short report that closes is kept: openOf's.
+  // A failed agent resolves to null: retried once, and a seat still missing is
+  // "not reported", never "no findings". A report whose denominator does not
+  // close is retried once too, and kept whatever the retry returns: the two are
+  // merged, and what still does not close holds the seat open (openOf).
+  const own = (s, rep) => (BUNDLE_DIMS.has(s.dim) && !debugBundles.length ? withNoBundle(s, rep) : rep)
   for (const s of ALL_RUN) {
-    const gaps = reports[s.id] ? denominatorGaps(s, reports[s.id], CARRY[s.baseId ?? s.id]) : []
-    if (!gaps.length) continue
-    log(`${s.id}: report refused, re-running the seat: ${gaps.join('; ')}`)
-    reports[s.id] = null
+    const first = own(s, readable(s.id, reports[s.id]))
+    const carry = CARRY[s.baseId ?? s.id]
+    const gaps = first ? denominatorGaps(s, first, carry) : []
+    reports[s.id] = first
+    if (first && !gaps.length) continue
+    if (first) log(`${s.id}: its denominator does not close, re-running the seat once: ${gaps.join('; ')}`)
+    const second = own(s, readable(s.id, await finder(s, first ? { gaps, findings: first.findings.map((f) => ({ id: f?.id, title: f?.title })) } : undefined)))
+    reports[s.id] = mergeReports(s, second, first, carry)
   }
-  for (const s of ALL_RUN) if (!reports[s.id]) reports[s.id] = await finder(s)
+  // A relaunch adds to what the box branch holds; nothing there is dropped.
+  for (const s of ALL_RUN) if (earlier[s.id]) reports[s.id] = mergeReports(s, reports[s.id], earlier[s.id], CARRY[s.baseId ?? s.id])
 }
 
 // A box's evidence: its seat directories and reports-<box>.json on its branch.
-// A relaunch continues that branch and replaces only the entries it ran.
-const collect = (b, ids) => {
+// A relaunch continues that branch, and the object it writes is the whole file:
+// the entries it did not run as they were read, the others merged.
+const collect = (b, ids, held = Object.fromEntries(ids.filter((id) => reports[id]).map((id) => [id, reports[id]])), all = ids) => {
   const branch = `handoff/audit-r${round}-find-${b}`
   return agent(
-    `You are the collector of box ${b}, audit round ${round}. In ${repo}, create branch ${branch} from origin/main (never check it out in a shared checkout; use a worktree)${left ? ` -- this is a relaunch: where origin has ${branch}, continue from it, and in reports-${b}.json keep every entry of reports the object below does not name, with missing holding only the seats that have no entry` : ''}, copy into it ${ids.map((id) => `${seatDir(allSeatById[id])}/`).join(', ')} from ${prep.exportDir} and from the seat worktrees ${JSON.stringify(prep.worktrees)}, and write ${ROUND_DIR}/reports-${b}.json with exactly this object (two-space indent, trailing newline): ${JSON.stringify({ box: b, missing: ids.filter((id) => !reports[id]), reports: Object.fromEntries(ids.filter((id) => reports[id]).map((id) => [id, reports[id]])) })}. Commit and push the branch (git push -u origin HEAD:${branch}). Return JSON {branch, commit}.`,
+    `You are the collector of box ${b}, audit round ${round}. In ${repo}, ${left ? `continue branch ${branch} from origin (this is a relaunch: the object below holds every entry that branch has; delete no file of it, and where a file you copy differs from the one there, keep the old one beside it as <name>.earlier)` : `create branch ${branch} from origin/main`} (never check it out in a shared checkout; use a worktree), copy into it ${ids.map((id) => `${seatDir(allSeatById[id])}/`).join(', ')} from ${prep.exportDir} and from the seat worktrees ${JSON.stringify(prep.worktrees)}, and write ${ROUND_DIR}/reports-${b}.json with exactly this object (two-space indent, trailing newline): ${JSON.stringify({ box: b, missing: all.filter((id) => !held[id]), reports: held })}. Commit and push the branch (git push -u origin HEAD:${branch}), never with force: where origin refuses the push, change nothing there and return commit "". Return JSON {branch, commit}.`,
     { label: `collect-${b}`, schema: { type: 'object', required: ['branch', 'commit'], properties: { branch: { type: 'string' }, commit: { type: 'string' } } } },
   )
 }
 
 if (box) {
   const mine = ALL_RUN.map((s) => s.id)
-  const missingHere = mine.filter((id) => !reports[id])
-  if (missingHere.length) log(`box ${box}: seats not reported after one retry: ${missingHere.join(', ')}`)
-  const collected = await collect(box, mine)
-  return { box, missing: missingHere, open: openOf(ALL_RUN, reports, CARRY, defer), collect: collected, reports }
+  const boxAll = ALL_SEATS.filter((s) => boxOf(s.baseId ?? s.id) === box)
+  const held = { ...earlier, ...Object.fromEntries(mine.filter((id) => reports[id]).map((id) => [id, reports[id]])) }
+  const missingHere = boxAll.map((s) => s.id).filter((id) => !held[id])
+  if (missingHere.length) log(`box ${box}: seats not reported: ${missingHere.join(', ')}`)
+  let collected = await collect(box, mine, held, boxAll.map((s) => s.id))
+  // The branch is read back after a relaunch: a finding it held before is on it
+  // still, or the run says which is not and holds its seat open.
+  let lost = []
+  if (left) {
+    const lostNow = async () => {
+      const got = await gatherBox(box)
+      const on = (id) => new Set(list(got.reports?.[id]?.findings).map((f) => f?.id))
+      return Object.keys(held).flatMap((id) => { const there = on(id); return held[id].findings.filter((f) => !there.has(f?.id)).map((f) => ({ seat: id, id: f?.id })) })
+    }
+    lost = await lostNow()
+    if (lost.length) { log(`box ${box}: ${lost.map((x) => x.id).join(', ')} not on the branch after the push; collecting once more`); collected = await collect(box, mine, held, boxAll.map((s) => s.id)); lost = await lostNow() }
+    if (lost.length) log(`box ${box}: NOT ON THE BRANCH: ${lost.map((x) => x.id).join(', ')}; take them from this run's reports`)
+  }
+  const open = openOf(boxAll, held, CARRY, defer, [], undefined, COUNTS)
+  for (const x of lost) (open[x.seat] ??= []).push(`finding ${x.id} is not on the box branch`)
+  return { box, missing: missingHere, open, lost, collect: collected, reports: held }
 }
 
 if (from) {
-  // One gatherer per box, in parallel (R10-TICK e): round 10's one gatherer
-  // returned all 45 reports in one reply, which was cut off, and intake read
-  // every seat as missing. Each reply now carries one box's reports. A seat
-  // a box reports that BOXES places elsewhere (a seat re-run on another
-  // container) is taken and logged; where two boxes report one seat, the box
-  // BOXES places it on wins. The label stays `gather` on every box: the
-  // base's check-wave-script.mjs keys its stub on it (decision 0013).
-  const gatherBox = async (b) => {
-    const got = await agent(
-      `You are the gatherer of box ${b}, audit round ${round}. From ${repo}, fetch branch handoff/audit-r${round}-find-${b} and read ${ROUND_DIR}/reports-${b}.json from it. Return JSON {reports: {<seat id>: <report>}, absent_boxes: []} with each report exactly as the file holds it, or {reports: {}, absent_boxes: ["${b}"]} when the branch or the file is missing.`,
-      { label: 'gather', schema: { type: 'object', required: ['reports', 'absent_boxes'], properties: { reports: { type: 'object' }, absent_boxes: { type: 'array', items: { type: 'string' } } } } },
-    )
-    if (!got) return { b, error: 'the gatherer returned null' }
-    try {
-      return { b, reports: replyField(got.reports, 'object', `box ${b} gather: reports`), absent: replyField(got.absent_boxes, 'array', `box ${b} gather: absent_boxes`).includes(b) }
-    } catch (e) { return { b, error: e.message } }
-  }
   const gathered = await pipeline(Object.keys(BOXES).filter((b) => boxSeats(b).length), gatherBox)
   for (const g of gathered) {
     if (g.error) { log(`box ${g.b}: ${g.error}; its seats stay missing (relaunch with from: "intake")`); continue }
@@ -535,25 +650,17 @@ if (from) {
 
 // Every report, a finder's reply or a box file's, has its collections checked
 // before any is read; one that fails is a seat not reported, never a seat
-// with no findings.
-const REPORT_LISTS = ['coverage', 'unfinished', 'findings', 'non_findings', 'harnesses', 'leads']
-for (const [id, rep] of Object.entries(reports)) {
-  if (!rep) continue
-  try {
-    const r = replyField(rep, 'object', `${id}'s report`)
-    reports[id] = { ...r, ...Object.fromEntries(REPORT_LISTS.map((k) => [k, replyField(r[k] ?? [], 'array', `${id}'s report: ${k}`)])) }
-  } catch (e) { log(`${e.message}; ${id} is read as not reported`); delete reports[id] }
-}
+// with no findings, and is missing even where it was deferred.
+for (const [id, rep] of Object.entries(reports)) reports[id] = readable(id, rep)
 
-// The denominator is intake's first refusal (COMMON.md): a report that does not
-// say what its steps range over, how much it examined and what it left is a
-// seat not reported -- a falling count of findings is otherwise unreadable.
+// The denominator (COMMON.md): a report that does not say what its steps range
+// over, how much it examined and what it left keeps its findings, counts those
+// steps 0 and holds its seat open.
 for (const s of ALL_SEATS) {
-  if (!reports[s.id]) continue
-  const gaps = denominatorGaps(s, reports[s.id], CARRY[s.baseId ?? s.id])
-  if (gaps.length) { log(`${s.id}'s report carries no closed denominator and is read as not reported: ${gaps.join('; ')}`); delete reports[s.id] }
+  const gaps = reports[s.id] ? denominatorGaps(s, reports[s.id], CARRY[s.baseId ?? s.id]) : []
+  if (gaps.length) log(`${s.id}'s denominator does not close, so the seat stays open: ${gaps.join('; ')}`)
 }
-const missing = ALL_SEATS.map((s) => s.id).filter((id) => !reports[id] && !defer.includes(id))
+const missing = ALL_SEATS.map((s) => s.id).filter((id) => !reports[id] && (damaged.has(id) || !defer.includes(id)))
 if (defer.length) log(`deferred to the catch-up batch (tvofi 2026-09-26): ${defer.join(', ')}`)
 if (missing.length) log(`seats not reported: ${missing.join(', ')}`)
 const REPORTED = ALL_SEATS.map((s) => s.id).filter((id) => reports[id])
@@ -617,15 +724,17 @@ Write your report to ${ROUND_DIR}/LEADS.md. Return JSON {report_path, findings (
 // dimension's seats raised and how many became findings: the round-9 plan,
 // section 10, so round 10 is judged against round 9 with numbers.
 const converted = leadsSeat?.converted ?? []
+const heldAgainst = Object.fromEntries(ALL_SEATS.filter((s) => reports[s.id]).map((s) => [s.id, standing(s, reports[s.id], CARRY[s.baseId ?? s.id], COUNTS)]))
+const count = (n) => (Number.isInteger(n) && n > 0 ? n : 0)
 const ledgerRound = Object.fromEntries(PUBLIC.map((d) => {
   const mine = SEATS.filter((s) => s.dim === d)
   const coverage = Object.fromEntries(rotation[d].steps.map((m) => {
-    const rows = mine.flatMap((s) => (reports[s.id]?.coverage ?? []).filter((c) => c.step === `${d}.${m}` || c.step === m).map((c) => ({ c, s })))
-    return [m, { enumerator: [...new Set(rows.map(({ c }) => c.enumerator))].join(' ; '), universe: rows.reduce((n, { c }) => n + c.universe, 0), examined: rows.reduce((n, { c }) => n + c.examined, 0), not_reached: [...new Set([...leftUnreached(rows, CARRY), ...(ALL_SEATS.some((s) => s.dim === d && defer.includes(s.id) && !reports[s.id] && s.steps.includes(m)) ? ['the whole step'] : [])])] }]
+    const rows = mine.flatMap((s) => list(reports[s.id]?.coverage).filter((c) => c?.step === `${d}.${m}` || c?.step === m).map((c) => ({ c, s, closes: !heldAgainst[s.id].some((g) => g.row && g.step === m) })))
+    return [m, { enumerator: [...new Set(rows.map(({ c }) => c.enumerator))].join(' ; '), universe: rows.reduce((n, { c }) => n + count(c.universe), 0), examined: rows.reduce((n, { c, closes }) => n + (closes ? c.examined : 0), 0), not_reached: [...new Set([...leftUnreached(rows, CARRY), ...(ALL_SEATS.some((s) => s.dim === d && defer.includes(s.id) && !reports[s.id] && s.steps.includes(m)) ? ['the whole step'] : [])])] }]
   }))
   // A twin's rows are not summed into coverage, so what it left is unfinished here.
-  const unfinished = [...mine.flatMap((s) => (reports[s.id]?.unfinished ?? []).map((u) => ({ step: String(u.step).replace(`${d}.`, ''), what: u.what }))),
-    ...TWINS.filter((s) => s.dim === d && reports[s.id]).flatMap((s) => [...(reports[s.id].unfinished ?? []), ...(reports[s.id].coverage ?? []).flatMap((c) => (c.not_reached ?? []).map((x) => ({ step: c.step, what: `not reached: ${x}` })))].map((u) => ({ step: String(u.step).replace(`${d}.`, ''), what: `${s.id}: ${u.what}` })))]
+  const unfinished = [...mine.flatMap((s) => [...list(reports[s.id]?.unfinished).map((u) => ({ step: stepOf(d, u?.step), what: u?.what })), ...(heldAgainst[s.id] ?? []).map((g) => ({ step: g.step, what: `${s.id}: ${g.what}` }))]),
+    ...TWINS.filter((s) => s.dim === d && reports[s.id]).flatMap((s) => [...list(reports[s.id].unfinished), ...list(reports[s.id].coverage).flatMap((c) => list(c?.not_reached).map((x) => ({ step: c.step, what: `not reached: ${x}` }))), ...heldAgainst[s.id]].map((u) => ({ step: String(u.step).replace(`${d}.`, ''), what: `${s.id}: ${u.what}` })))]
   const returned = Object.fromEntries(mine.map((s) => [s.key, accepted.filter((f) => f.scope === s.id && !f.from_lead).length]))
   const raised = leads.filter((l) => l.raised_by.startsWith(`${d}-`))
   return [d, { seats: mine.map((s) => s.steps), paired: PAIRED_DIMS.has(d), coverage, unfinished, returned, leads: { raised: raised.length, converted: converted.filter((c) => String(c.raised_by ?? '').startsWith(`${d}-`)).length } }]
@@ -633,9 +742,9 @@ const ledgerRound = Object.fromEntries(PUBLIC.map((d) => {
 
 // A round that ran every box in one launch leaves no box evidence; write it
 // where something is left, so args.left has a branch to relaunch into.
-const openNow = (ungated) => openOf(ALL_SEATS, reports, CARRY, defer, ungated, (d, m, item) => ledgerRound[d]?.coverage?.[m]?.not_reached?.includes(item))
-const leaveEvidence = async (open) => {
-  if (box || from || !(missing.length || Object.keys(open).length)) return
+const openNow = (ungated) => openOf(ALL_SEATS, reports, CARRY, defer, ungated, (d, m, item) => ledgerRound[d]?.coverage?.[m]?.not_reached?.includes(item), COUNTS)
+const leaveEvidence = async (open, always = false) => {
+  if (box || from || !(always || missing.length || Object.keys(open).length)) return
   for (const b of RUN_BOXES) await collect(b, ALL_RUN.filter((s) => boxOf(s.baseId ?? s.id) === b).map((s) => s.id))
 }
 phase('Intake')
@@ -659,6 +768,7 @@ Read the prescreened mutants in the D3 seats' reports (${d3Seats.map((id) => rep
 Return JSON {quiet_path, d3_confirmed: [{mutant, finding_id, survived, killed_by}], ungated: [{mutant, finding_id}]}.`,
     { label: 'quiet', schema: { type: 'object', required: ['quiet_path', 'd3_confirmed', 'ungated'], properties: { quiet_path: { type: 'string' }, d3_confirmed: { type: 'array', items: { type: 'object' } }, ungated: { type: 'array', items: { type: 'object' } } } } },
   )
+  if (!quiet) await leaveEvidence({}, true)
   if (!quiet) throw new Error('the D3 quiet window failed (agent returned null); relaunch to re-run it before intake')
   for (const u of quiet.ungated ?? []) ledgerRound.D3?.unfinished.push({ step: 'M3', what: `survivor not gated: ${u.mutant} (${u.finding_id})` })
 }
@@ -679,4 +789,5 @@ The accepted findings: ${JSON.stringify(accepted.map((f) => ({ id: f.id, seat: f
 Return JSON {branch, registered: [ids], rejected: [{id, reason}]}.`,
   { label: 'intake', schema: { type: 'object', required: ['branch', 'registered', 'rejected'], properties: { branch: { type: 'string' }, registered: { type: 'array', items: { type: 'string' } }, rejected: { type: 'array', items: { type: 'object' } } } } },
 )
+if (!intake) { log('the intake agent returned null: nothing was registered; relaunch with from: "intake"'); if (!Object.keys(open).length) await leaveEvidence(open, true) }
 return { missing, open, intake, rejected, leads: { raised: leads.length, converted: converted.length }, rotation_round: ledgerRound }
