@@ -213,12 +213,28 @@ CPU_LIMIT_OVERRIDES_S = {
 }
 WALL_LIMIT_S = 900
 CPU_HEADROOM = 0.5
+# The headroom is a cost on the reference host, so the runner's own probe (HPO_PROBE_S,
+# tests/host_probe.py) scales it, as it scales gate_lock.py's wait. The cap is the slowest
+# runner measured, 41.879 s against 3.14's 22.40 s (run 52749029538: 1.87). Under
+# 1 / CPU_HEADROOM the kill bound, which never scales, still lies above the grade.
+PROBE_FACTOR_CAP = 1.9
 # closure.py's record() sets this to "1": the run is recorded, not graded (stress.py
 # keys its timing verdicts on it too; closure.py's selftest pins both spellings).
 RECORDING_ENV = "HPO_CLOSURE_RECORDING"
 
 
-def headroom_verdict(cpu: float, bound: int, env) -> tuple[bool, bool]:
+def headroom_s(bound: int, env, py: str | None = None) -> float:
+    """CPU_HEADROOM of ``bound``, in this runner's CPU seconds. A missing or invalid
+    probe, or one past host_probe's own maximum (no runner is that slow), widens nothing."""
+    import host_probe
+    factor = host_probe.runner_speed_factor(
+        host_probe.env_probe_s(env), py, max_factor=float("inf"))
+    if factor > host_probe.DEFAULT_MAX_SPEED_FACTOR:
+        factor = 1.0
+    return bound * CPU_HEADROOM * min(factor, PROBE_FACTOR_CAP)
+
+
+def headroom_verdict(cpu: float, bound: int, env, py: str | None = None) -> tuple[bool, bool]:
     """``(graded, ok)`` for a harness's CPU cost against CPU_HEADROOM of its bound.
 
     A closure recording runs the harnesses under strace, which bills their CPU at a
@@ -230,7 +246,7 @@ def headroom_verdict(cpu: float, bound: int, env) -> tuple[bool, bool]:
     """
     if env.get(RECORDING_ENV) == "1":
         return False, True
-    return True, cpu <= bound * CPU_HEADROOM
+    return True, cpu <= headroom_s(bound, env, py)
 
 
 # RLIMIT_CPU sums the CPU of every thread, so a BLAS pool of N threads spends the
@@ -299,8 +315,8 @@ def run_harness(rel: str) -> str:
         R.check(
             f"{rel} costs at most {CPU_HEADROOM:.0%} of its CPU bound",
             ok,
-            f"cpu={cpu:.1f}s against {bound * CPU_HEADROOM:.0f}s "
-            f"({CPU_HEADROOM:.0%} of its {bound}s bound)",
+            f"cpu={cpu:.1f}s against {headroom_s(bound, os.environ):.0f}s ({CPU_HEADROOM:.0%} of its "
+            f"{bound}s bound at this runner's speed, HPO_PROBE_S={os.environ.get('HPO_PROBE_S')})",
         )
     return stdout
 
@@ -1243,6 +1259,8 @@ def main() -> int:
     R.check("a bounded child runs with every BLAS pool pinned to one thread",
             rc == 0 and out.split() == ["1", "1", "1"],
             f"rc={rc} OMP/OPENBLAS/MKL={out.split()!r}")
+    import host_probe
+
     # The headroom is a GRADE, and a closure recording grades nothing (R10-FLY-SUITE-ENV-FLAKES):
     # under strace on a slow runner the frontier's CPU-s ran 260-310 against a 240 s headroom
     # (probe #2656 and #2657's closures jobs; 166 s on the same head's re-run), the recording
@@ -1254,6 +1272,25 @@ def main() -> int:
             headroom_verdict(300.0, 480, {}) == (True, False), str(headroom_verdict(300.0, 480, {})))
     R.check("and an unrecorded run within it passes",
             headroom_verdict(100.0, 480, {}) == (True, True), str(headroom_verdict(100.0, 480, {})))
+    # The grade reads the runner's speed, here under 3.14's reference whatever interpreter runs this.
+    def probed(factor: float) -> dict[str, str]:
+        return {host_probe.ENV_PROBE_S: str(factor * host_probe._probe_reference_s()["3.14"])}
+
+    def on(factor: float, ref_cost: float) -> bool:
+        """The verdict on a harness of ``ref_cost`` reference seconds, billed on a host ``factor`` slow."""
+        return headroom_verdict(ref_cost * factor, 480, probed(factor), "3.14")[1]
+
+    # 190 s: the frontier's reference cost on the fleet's dearest host class (run 52971666786).
+    got = [(f, on(f, 190.0), on(f, 190.0 * 1.5)) for f in (1.0, 1.32, 1.84)]
+    R.check("one harness passes on a fast and a slow runner, and at 1.5 times its cost fails on both",
+            all(ok and not dear for _, ok, dear in got), str(got))
+    odd = {raw: headroom_s(480, {host_probe.ENV_PROBE_S: raw}, "3.14")
+           for raw in ("", "0", "-41", "nan", "inf", "fast", "1", "1000")}
+    R.check("a missing, zero or absurd probe widens nothing",
+            set(odd.values()) | {headroom_s(480, {})} == {240.0}, str(odd))
+    most = headroom_s(480, probed(2.4), "3.14")
+    R.check("the widening stops at the cap, under the bound the kernel kills at",
+            most == 240.0 * PROBE_FACTOR_CAP < 480, f"{most}")
     clean, detail = dirty_registers()
     R.check(
         "the executed harnesses leave their committed output byte-identical",
