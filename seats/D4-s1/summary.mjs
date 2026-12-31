@@ -16,6 +16,7 @@ const add = (k, r, x) => { const key = x.replace(/ "[^"]*"/g, "").replace(/-?\d+
 for (const k of K) { say(k, rows.reduce((s, r) => s + get(r, k).length, 0)); for (const r of rows) for (const x of get(r, k)) add(k, r, x); }
 for (const k of ["back", "noring", "missed", "pointerOnly"]) { say("tab_" + k, rows.reduce((s, r) => s + ((r.tab && r.tab[k]) || []).length, 0)); for (const r of rows) for (const x of (r.tab && r.tab[k]) || []) add("tab_" + k, r, x); }
 say("tab_stops", rows.reduce((s, r) => s + (r.tab ? r.tab.n : 0), 0));
+{ const w = rows.flatMap((r) => (r.pipes || []).map((x) => [x, r.cell])).sort((a, b) => a[0] - b[0]); if (w.length) { say("pipes", w.length); say("pipe_hit_width_min", w[0][0], "px"); say("pipe_hit_width_max", w.at(-1)[0], "px"); console.log("  narrowest " + w.slice(0, 3).map((x) => x.join(" @").replaceAll("\t", "/")).join("; ")); } }
 for (const r of rows) if (r.threw) add("threw", r, r.threw);
 if (process.argv.includes("--detail")) for (const [k, g] of Object.entries(groups)) { console.log("== " + k);
   for (const [, v] of Object.entries(g).sort((a, b) => b[1].cells.size - a[1].cells.size).slice(0, 40)) console.log(`  cells=${v.cells.size} n=${v.n} worst: ${v.ex}`); }

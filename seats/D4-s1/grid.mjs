@@ -54,7 +54,10 @@ ${rigBody.replace(/^function buildCard/m, "function buildCardStub")}
 function buildCard(Card, st, config, extra) {
   const c = document.createElement(CARD_TAG);
   c.setConfig({ type: "custom:" + CARD_TAG, ...(config || {}) });
-  const hass = { states: st, ...(extra || {}), language: window.__cell.lang, themes: { darkMode: window.__cell.dark }, ...(window.__cell.locale ? { locale: window.__cell.locale } : {}) };
+  const hass = { states: st, ...(extra || {}), language: window.__cell.lang, themes: { darkMode: window.__cell.dark }, ...(window.__cell.locale ? { locale: window.__cell.locale,
+    // what HA's frontend hands a card: its own locale-aware state formatter
+    formatEntityState: (x) => { const u = (x.attributes || {}).unit_of_measurement, d = (String(x.state).split(".")[1] || "").length;
+      return isFinite(x.state) && x.state !== "" ? new Intl.NumberFormat(window.__cell.lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(Number(x.state)) + (u ? " " + u : "") : x.state; } } : {}) };
   c.hass = hass; document.body.appendChild(c); c.hass = hass; window.__card = c; return c;
 }
 ${states}
@@ -130,6 +133,13 @@ H.walkEnd = () => { const a = deep(); if (a) a.blur(); window.scrollTo(0, 0);
   const domFirst = H.allEls().find((e) => reached.has(e)); const back = []; for (let i = 1; i < st.length; i++) { const p = st[i - 1], q = st[i]; if (q.el === domFirst) continue; // the modal's wrap
     if (p.y - q.y > 0.6 * Math.max(p.h, q.h, 16) && q.x <= p.x + p.w) back.push(p.n + "->" + q.n); }
   return { n: st.length, back, noring: st.filter((s) => !s.ring).map((s) => s.n), missed, pointerOnly }; };
+// The width a pointer really has across each editor pipe: hit-tested along the normal at its middle, not read from an attribute.
+H.pipes = () => H.scope().querySelectorAll ? [...H.scope().querySelectorAll(".layout-pipe-hit")].map((e) => { e.scrollIntoView({ block: "center", inline: "center" });
+  let best = 0; const L = e.getTotalLength(), m = e.getScreenCTM(); for (const f of [0.3, 0.4, 0.5, 0.6, 0.7]) { const a = e.getPointAtLength(L * f).matrixTransform(m), b = e.getPointAtLength(L * f + 1).matrixTransform(m);
+    const d = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / d, ny = (b.x - a.x) / d; const edge = e.dataset.hitEdge; let n = 0;
+    const mine = (t) => { const x = a.x + nx * t, y = a.y + ny * t, q = H.root().elementFromPoint(x, y); return q && (q === e || (q.dataset && (q.dataset.edge === edge || q.dataset.hitEdge === edge))); };
+    if (!mine(0)) continue; for (let t = 0; t < 60 && mine(t); t += 0.25) n += 0.25; for (let t = -0.25; t > -60 && mine(t); t -= 0.25) n += 0.25; best = Math.max(best, n); }
+  return +best.toFixed(2); }) : [];
 H.hoverables = () => { H.hv = H.targets().map((t) => t.el); return H.hv.length; };
 H.hoverAt = (i) => { const e = H.hv[i]; e.scrollIntoView({ block: "nearest", inline: "nearest" }); const r = e.getBoundingClientRect();
   H.snap = H.textRuns().filter((q) => !q.el.closest(".tooltip,.slot-menu")).map((q) => [q.el, q.el.getBoundingClientRect(), q.txt]);
@@ -198,6 +208,7 @@ for (const mode of pick("modes", ["light", "dark", "reduced", "coarse"])) for (c
           if (shared > 0) rec.ink.push(`${p.at} x ${p.bt} ${shared}`);
         }
         if (opt("shots")) await page.screenshot({ path: path.join(opt("shots"), cell.replaceAll("\t", "_") + ".png") });
+        if (name.startsWith("layout_editing")) rec.pipes = await page.evaluate(() => window.__p9.pipes());
         if (mode === "light") {
           rec.shift = [];
           const n = await page.evaluate(() => window.__p9.hoverables());
