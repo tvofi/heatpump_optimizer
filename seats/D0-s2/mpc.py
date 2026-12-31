@@ -6,6 +6,7 @@ METRIC, mode `mask` (one re-plan): from a cell's start state execute the first -
 METRIC, mode `loop`: --days days re-planned every --replan steps by production and by production plus seeds (race.py's
   structured seeds and the previous challenger plan); realised_gap = J(prod) - J(seeded), J = executed money + V of
   production's plan from the end state; plus below/above (degree-hours outside the band executed) and starts.
+  --arm dhw replaces the seeded arm by production's solve plus dhwmove.py's exchange of hot-water steps at every re-plan.
   The plant is the cell's own model, heat loss x --plant-error. Each executed step carries the plan's own
   `valve_target_schedule` entry (round 11's loop omitted it). From the second solve on, `_prev_shipped_plan` holds the last
   plan, as `solve_pipeline.SolvePipeline._optimizer` sets it.
@@ -22,7 +23,7 @@ import argparse, copy, json, sys, time  # noqa: E401,E402
 from datetime import timedelta  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
-import racelib as R  # noqa: E402
+import dhwmove, racelib as R  # noqa: E401,E402
 from profiles import prices as price_of, weather as weather_of  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalModel, WalkTrail, WeatherSeries  # noqa: E402
 
@@ -43,14 +44,17 @@ class House:
             setattr(params, k, getattr(params, k) * error)
         self.plant, self.cfg, self.n = ThermalModel(params), self.b["optimizer"].config, self.c["hours"] * 4
 
-    def solve(self, state, k, prev=None, seeds=(), ftol=None):
+    def problem(self, state, k, prev=None):
         sl = slice(k, k + self.n)
         b = {**self.b, "prices": self.p, "outdoor": self.w[0], "wind": self.w[1], "rain": self.w[2], "solar": self.w[3]}
         opt = R.om.HeatPumpOptimizer(ThermalModel(self.b["optimizer"].model.params), self.cfg)
         if prev is not None:
             opt._prev_shipped_plan = np.asarray(prev, float).copy()
         inp = R.L.inputs_of(b, state=state, start=START + timedelta(hours=k * R.DT), sl=sl)
-        return R.run(opt, inp, seeds, ftol)[0]
+        return opt, inp
+
+    def solve(self, state, k, prev=None, seeds=(), ftol=None):
+        return R.run(*self.problem(state, k, prev), seeds, ftol)[0]
 
     def execute(self, state, k, s, d, valve):
         """`len(s)` steps from `state` at step k: (end state, money, below, above)."""
@@ -110,13 +114,29 @@ def mask(cell, a):
                 step0_differs=abs(out["prod"]["s0"] - out["chal"]["s0"]) + abs(out["prod"]["d0"] - out["chal"]["d0"]) > 0.05, **out)
 
 
+def dhw_short(h, st, k):
+    """K the executed tank sits under 45 C (the window minimum the grid's house owes) at step k, inside a window."""
+    hour = (START.hour + k * R.DT) % 24
+    p = h.plant.params
+    return max(0.0, p.dhw_min_temp - st.dhw_temperature) if any(a <= hour <= b for a, b in WINDOWS) else 0.0
+
+
+WINDOWS = ((6.0, 8.5), (17.0, 22.0))  # the hours the planner's requirement reads 45 C on in the grid's house
+
+
 def loop(cell, a):
     h, res = House(cell, a.days, a.plant_error), {}
     for tag in ("prod", "chal"):
         st, prev, last, S, D = h.b["state"], None, None, [], []
-        money = lo = hi = 0.0
+        money = lo = hi = short = 0.0
+        tmin = st.dhw_temperature
         for k in range(0, int(a.days * 96), a.replan):
-            if tag == "prod" or a.perturb == "noseeds":
+            if a.arm == "dhw" and tag == "chal":
+                x = dhwmove.exchange(*h.problem(st, k, prev), "pinned" if a.perturb == "noseeds" else "")
+                r = x["r"]
+                if "D" in x:
+                    r.power_schedule, r.dhw_power_schedule = x["S"], x["D"]
+            elif tag == "prod" or a.perturb == "noseeds":
                 r = h.solve(st, k, prev)
             else:
                 base = h.solve(st, k, prev)
@@ -127,13 +147,14 @@ def loop(cell, a):
             m = a.replan
             st, c, b_, u = h.execute(st, k, s[:m], d[:m], valve_of(r, 0, m))
             money, lo, hi, prev, last = money + c, lo + b_, hi + u, s, s
+            tmin = min(tmin, st.dhw_temperature); short += dhw_short(h, st, k + m)
             S += s[:m].tolist(); D += d[:m].tolist()
         togo = R.value(h.solve(st, int(a.days * 96), prev))
         on = (np.array(S) + np.array(D)) > 0.05
-        res[tag] = dict(money=money, togo=togo, J=money + togo, below=lo, above=hi, kwh=float((np.sum(S) + np.sum(D)) * R.DT),
+        res[tag] = dict(money=money, togo=togo, J=money + togo, below=lo, above=hi, dhw_short=short, tank_min=float(tmin), tank_end=float(st.dhw_temperature), kwh=float((np.sum(S) + np.sum(D)) * R.DT),
                         starts=int(np.sum(on[1:] & ~on[:-1]) + on[0]))
     g = res["prod"]["J"] - res["chal"]["J"]
-    return dict(cell=cell, mode="loop", days=a.days, replan=a.replan, plant_error=a.plant_error, realised_gap=g,
+    return dict(cell=cell, mode="loop", arm=a.arm, days=a.days, replan=a.replan, plant_error=a.plant_error, realised_gap=g,
                 realised_pct=100 * g / max(abs(res["prod"]["J"]), 1e-9), **res)
 
 
@@ -142,6 +163,7 @@ def main():
     ap.add_argument("--mode", default="mask"); ap.add_argument("--cells", required=True); ap.add_argument("--replan", type=int, default=2)
     ap.add_argument("--days", type=float, default=1); ap.add_argument("--plant-error", type=float, default=1.0)
     ap.add_argument("--shard", default="0/1"); ap.add_argument("--out"); ap.add_argument("--perturb", default="")
+    ap.add_argument("--arm", default="seeds", choices=("seeds", "dhw"))
     a = ap.parse_args()
     t0 = (time.process_time(), time.thread_time())
     cells = open(a.cells[1:]).read().split() if a.cells.startswith("@") else a.cells.split(",")
