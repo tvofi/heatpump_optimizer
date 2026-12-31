@@ -1096,7 +1096,10 @@ that cannot save them anything should not be able to cost them anything.
 A week away is the largest single saving a heating system can offer: a deep
 setback plus hot water held only at its away minimum (20 °C unless you change
 it), while the legionella cycle keeps its usual interval. The plan expects no
-hot-water draws while away; they count again once recovery starts.
+hot-water draws while away; they count again once recovery starts, or once the
+tank's own reheat does. That reheat starts the time it needs at full power, plus
+an hour, before the stated return, also in a house that is still warm, and stays
+on until then.
 
 What makes this more than a manual setpoint is the **return time**. Knowing when
 the house must be comfortable again lets the recovery heat be bought in the
