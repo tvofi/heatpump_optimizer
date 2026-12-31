@@ -1,0 +1,22 @@
+== governance_cost.main() ==
+origin/main does not hold the merges of [4809, 4842, 4857, 4858, 4896, 4910, 4912, 4951]: fetch it; the main row is not read
+window 2026-12-12T14:15:42Z .. 2026-12-31T19:15:35Z  merges: 356  first-parent commits: 406
+RESULT merges=356
+RESULT head_governance_seconds_mean=3341 s/merge
+RESULT head_gate_seconds_mean=13198 s/merge
+RESULT head_governance_share=0.202
+RESULT earlier_heads_governance_seconds_mean=8564 s/merge
+RESULT earlier_heads_gate_seconds_mean=57440 s/merge
+RESULT earlier_heads_governance_share=0.13
+RESULT main_governance_seconds_mean=n/a s/merge
+RESULT main_gate_seconds_mean=n/a s/merge
+RESULT main_governance_share=n/a
+RESULT head_governance_seconds_median=3272 s/merge
+RESULT head_gate_seconds_median=11918 s/merge
+body rounds distribution: {0: 89, 1: 211, 2: 36, 3: 12, 4: 5, 5: 2, 6: 1}
+RESULT body_rounds_mean=1.0
+RESULT body_rounds_median=1
+RESULT body_rounds_max=6
+RESULT api_failures=0
+RESULT cache_dir=/root/work/d13s3-cache
+RESULT baseline_sha=7dd68dd327fe3dbfb09f3bd0fe38910c58877697
