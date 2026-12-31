@@ -12,4 +12,4 @@ What would unblock it, either one:
 - the owner sets FRUGAL_ALLOW_EXPENSIVE=1 in the cloud environment, and the box is fired again;
 - a NOTE on the inbox directing that seats run inline in this session, with no Agent spawn (round 11 did this for D3-s1), or naming the permitted agent type and model to use.
 
-The seats are marked missing, so `gate` lets each start later. The box polls its inbox while its container lives.
+The seats are marked missing, so `gate` lets each start later. The box polled its inbox for 30 minutes after this block, got no command that lifts it, and stopped polling: a new command needs this session woken or the box fired again.

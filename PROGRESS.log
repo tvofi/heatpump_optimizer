@@ -19,3 +19,4 @@
 1798745597 HB alive
 1798746205 HB alive
 1798746214 HB cannot: NOTE 1 is held for the next seat, but no seat can start; all 7 Agent spawns refused by the frugal hook, see BLOCKED.md for what unblocks it
+1798746800 HB BLOCKED: inbox polling ended, no finder ran
