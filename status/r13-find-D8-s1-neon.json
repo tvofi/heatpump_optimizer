@@ -1,7 +1,7 @@
 {
   "id": "r13-find-D8-s1-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-31T19:42:11Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2026-12-31T19:55:13Z",
+  "note": "49f6f91385fb9130b13d703040c79211eafc2c3e - D8-s1-twin complete (1152/1152 d8-cells, C1-C5): 5 findings (D8-s1-71..75), 3 leads, standalone perturbation-verified harnesses"
 }
