@@ -12,15 +12,17 @@ import concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, "tools/audit/seat"); import selftest_wiring as sw
 root = Path("."); S = "tools/audit/seat/"
+DRIVEN = {"wt_sync.sh"}  # ref_privacy.py's self-test runs it from a command list, which sw.loads does not read
 code = {p.as_posix(): sw.code_text(p) for p in Path("tools").rglob("*") if p.suffix in sw.CODE and "__pycache__" not in p.parts}
 tested, started = sw.wired(root); own = {"tools/" + t for t in sw.self_testing(root)}
-bare = [f for f in sorted(code) if re.match(re.escape(S) + "[p-z][^/]*$", f) and f not in own | tested | started
+bare = [f for f in sorted(code) if re.match(re.escape(S) + "[p-z][^/]*$", f) and f not in own | tested | started and Path(f).name not in DRIVEN
         and not any(g != f and Path(f).stem in t and sw.loads(g, t, Path(f).name) for g, t in code.items())]
 _, dev, un = sw.check_controls(root)
 print(f"RESULT uncontrolled={len(bare)} files  # {' '.join(Path(b).name for b in bare)}")
 print(f"RESULT uncontrolled_refused_by_wiring={len(set(bare) & set(dev + un))} files")
-T = Path(tempfile.mkdtemp()); shutil.copytree("tools", T / "t/tools"); (T / "t/tests").mkdir(parents=True)
-shutil.copy("tests/throwaway_git.sh", T / "t/tests")
+T = Path(tempfile.mkdtemp())
+subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", os.getcwd(), str(T / "t")], check=True)
+subprocess.run(["git", "-C", str(T / "t"), "checkout", "-q", "--detach", "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894"], check=True)
 r9 = T / "t" / S / "r9_rc_bus_fetchhead.sh"
 if "--repair" in sys.argv:
     s = r9.read_text(); a = 'git -C "$W/seat" remote add origin "$W/origin.git"\n'; assert s.count(a) == 1

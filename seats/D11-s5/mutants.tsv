@@ -723,3 +723,32 @@ tools/audit/seat/train.sh	337:die:18264	SURVIVED	38.0
 tools/audit/seat/train.sh	342:die:18536	SURVIVED	36.5	
 tools/audit/seat/train.sh	348:die:18817	SURVIVED	36.3	
 tools/audit/seat/train.sh	352:die:19066	SURVIVED	36.5	
+tools/audit/seat/train.sh	367:die:19843	SURVIVED	37.1	
+tools/audit/seat/train.sh	403:die:22286	SURVIVED	37.8	
+tools/audit/seat/train.sh	425:die:24109	SURVIVED	38.0	
+tools/audit/seat/train.sh	442:die:25226	SURVIVED	38.0	
+tools/audit/seat/train.sh	445:die:25477	SURVIVED	38.4	
+tools/audit/seat/train.sh	476:die:27882	SURVIVED	40.6	
+tools/audit/seat/train.sh	487:die:28561	SURVIVED	40.3	
+tools/audit/seat/train.sh	489:die:28815	SURVIVED	39.1	
+tools/audit/seat/train.sh	490:die:28882	SURVIVED	39.7	
+tools/audit/seat/train.sh	492:die:29020	SURVIVED	39.7	
+tools/audit/seat/train.sh	534:die:31041	killed	1.4	2 train.sh: REFUSE: self-test: an absent venv did not refuse (rc=1)
+tools/audit/seat/train.sh	504:die:29653	SURVIVED	39.2	
+tools/audit/seat/train.sh	506:die:29710	SURVIVED	36.6	
+tools/audit/seat/train.sh	511:die:29899	SURVIVED	38.9	
+tools/audit/seat/train.sh	541:die:31418	SURVIVED	37.2	
+tools/audit/seat/train.sh	543:die:31490	SURVIVED	37.2	
+tools/audit/seat/train.sh	551:exit:31798	SURVIVED	36.0	
+tools/audit/seat/tick_loop.sh	87:exit:7389	SURVIVED	117.5	
+tools/audit/seat/tick_loop.sh	90:exit:7566	SURVIVED	123.5	
+tools/audit/seat/tick_loop.sh	91:exit:7659	SURVIVED	123.8	
+tools/audit/seat/tick_loop.sh	168:return:12401	SURVIVED	121.9	
+tools/audit/seat/round_metrics_selftest.py	610:raise:44091	killed	309.0	1 round_metrics self-test: FAIL producer: transient job-listing ApiError skips to the rest and succeeds on retry // FAIL producer: transient job-listing ApiError skips to the rest and succeeds on retry // ok   mutant killed: producer retry pass (by 'producer: transient job-listing ApiError skips') // ok   mutant killed: producer per-run skip (by 'producer: transient job-listing ApiError skips') // round_metrics self-test: FAIL producer: transient job-listing ApiError skips to the rest and succeeds on retry
+tools/audit/seat/round_metrics_selftest.py	632:raise:44954	killed	333.5	1 round_metrics self-test: FAIL producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them // ok   producer: transient job-listing ApiError skips to the rest and succeeds on retry // FAIL producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them // ok   mutant killed: producer retry pass (by 'producer: transient job-listing ApiError skips') // ok   mutant killed: producer per-run skip (by 'producer: transient job-listing ApiError skips') // round_metrics self-test: FAIL producer: persistent job-listing failure caches the rest, leaves failed runs unc
+tools/audit/seat/round_metrics_selftest.py	634:raise:45043	killed	334.3	1 round_metrics self-test: FAIL producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them // ok   producer: transient job-listing ApiError skips to the rest and succeeds on retry // FAIL producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them // ok   mutant killed: producer retry pass (by 'producer: transient job-listing ApiError skips') // ok   mutant killed: producer per-run skip (by 'producer: transient job-listing ApiError skips') // round_metrics self-test: FAIL producer: persistent job-listing failure caches the rest, leaves failed runs unc
+tools/audit/seat/round_metrics_selftest.py	659:raise:46073	killed	334.2	1 round_metrics self-test: FAIL producer: RateLimited stops fetching after saving earlier runs and reports remaining // ok   producer: transient job-listing ApiError skips to the rest and succeeds on retry // FAIL producer: RateLimited stops fetching after saving earlier runs and reports remaining // ok   mutant killed: producer retry pass (by 'producer: transient job-listing ApiError skips') // ok   mutant killed: producer per-run skip (by 'producer: transient job-listing ApiError skips') // round_metrics self-test: FAIL producer: RateLimited stops fetching after saving earlier runs and reports remai
+tools/audit/seat/round_metrics_selftest.py	753:raise:50510	killed	376.6	1 round_metrics self-test: FAIL producer: failure note shows up to 10 ids and summarizes the rest // ok   producer: transient job-listing ApiError skips to the rest and succeeds on retry // FAIL producer: failure note shows up to 10 ids and summarizes the rest // ok   mutant killed: producer retry pass (by 'producer: transient job-listing ApiError skips') // ok   mutant killed: producer per-run skip (by 'producer: transient job-listing ApiError skips') // round_metrics self-test: FAIL producer: failure note shows up to 10 ids and summarizes the rest
+tools/audit/seat/round_metrics_selftest.py	935:append:66178	killed	389.2	1 round_metrics self-test: FAIL mutant rank index; mutant lead latest per group; mutant lead unknowable kept; mutant lead class filter; mutant green concluded; mu // ok   producer: transient job-listing ApiError skips to the rest and succeeds on retry // FAIL mutant killed: rank index (by 'rank: nearest rank') // FAIL mutant killed: lead latest per group (by 'lead_time: the latest merge') // FAIL mutant killed: lead unknowable kept (by 'lead_time: the latest merge') // FAIL mutant killed: lead class filter (by 'lead_time: each class') // FAIL mutant killed: green concluded (by 'product_green: concluded runs') // FAIL mutant killed: green gate (by 'product_green: a run failing outside') // FAIL mutant killed: green partial ledger (by 'product_green: a concluded run with no job listing') // FAIL mutant killed: gate latest attempt (by 'product_green: concluded runs')
+tools/audit/seat/round_metrics_selftest.py	943:append:66570	SURVIVED	388.4	
+tools/audit/seat/round_metrics_selftest.py	945:status:66724	SURVIVED	388.9	

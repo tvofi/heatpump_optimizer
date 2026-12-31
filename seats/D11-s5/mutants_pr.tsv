@@ -1,2 +1,11 @@
 tools/audit/seat/update_pr.sh	CONTROL	ok	540.9	bash tools/audit/seat/update_pr.sh --self-test -> 0 update_pr: scoped-default and --no-ff self-test ok (8 checks)
 tools/audit/seat/pr_args.sh	CONTROL	ok	543.8	bash tools/audit/seat/pr_args.sh --self-test -> 0 pr_args self-test: 307 checks, 0 failed
+tools/audit/seat/update_pr.sh	49:exit:4372	SURVIVED	497.3	
+tools/audit/seat/update_pr.sh	51:exit:4721	killed	7.9	1 update_pr: BOUND: the self-test left 3 process(es) of its session, now ended
+tools/audit/seat/update_pr.sh	48:exit:4222	SURVIVED	505.4	
+tools/audit/seat/update_pr.sh	46:exit:4014	SURVIVED	506.5	
+tools/audit/seat/update_pr.sh	50:exit:4570	killed	524.2	1 pr_args self-test: 307 checks, 1 failed // ok   host_refusal: the same FAIL rows under another exit status (the head's run stops short) are the head's // ok   host_refusal: an environment fault (exit 3, no FAIL row) on both trees is the host's // FAIL   mutants mut:oplock and mut:unpushed (both deleted): the row's push is refused, HEAD detached under it,  // ok   null control: a fetch git rejected is not fetched again (a second fetch would have succeeded), and is nam // ok   remerge_main: a push that pushed nothing prints its REFUSE, FAIL and full-log lines and names its kept lo // ok     mutant mut:remergegrep (its line deleted): the FAIL and full-log lines are lost
+tools/audit/seat/update_pr.sh	57:exit:5450	SURVIVED	531.9	
+tools/audit/seat/update_pr.sh	55:exit:5208	SURVIVED	534.3	
+tools/audit/seat/update_pr.sh	59:exit:5764	SURVIVED	535.0	
+tools/audit/seat/update_pr.sh	63:exit:6058	SURVIVED	526.2	
