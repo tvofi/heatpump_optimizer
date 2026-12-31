@@ -43,11 +43,9 @@ def instrument(path, src, log):
     for n, s in sorted(enumerate(sites(path)), key=lambda t: t[1], reverse=True):
         o = _orig(src, s)
         if path.endswith(".py"): new = f"open({log!r},'a').write('{n}\\n'); {o}"
-        elif s[4] == "die": new = f"_h {n} {o}"
+        elif s[4] == "die": new = f"{o.rstrip()} $(echo {n} >>{log})"   # an empty word part before the message; no helper, a self-test may cut functions out
         else: new = "{ echo %d >>%s; %s; }" % (n, log, o)
         src = replace(src, s, new)
-    if path.endswith(".sh"):
-        L = src.split("\n"); L[1] = '_h(){ echo $1 >>%s; shift; "$@"; }; ' % log + L[1]; src = "\n".join(L)
     return src
 
 def main():
