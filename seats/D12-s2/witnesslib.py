@@ -52,9 +52,15 @@ DIRECTED = {
 }
 p.HOLD_VALUES = SPECIAL
 DIRECTED.update({
- "auto_zone": ({"two_zone_mode":"auto","grid_fee_mode":"none","compressor_modulation":"auto","mixing_valve_mode":"smart_write","valve_write_target":"indoor"}, CORE+["CONF_LOWER_FLOOR_TEMP_ENTITY","CONF_MIXING_VALVE_WRITE_ENTITY","CONF_POWER_ENTITY"], {"grid_fee_rules":"Mon-Sun 00:00-24:00 = 0.25"}),
- "curve_offset": ({"heat_curve_target_kind":"offset","pump_duty_mode":"observe","two_zone_mode":"off","mixing_valve_mode":"none"}, CORE+["CONF_HEAT_CURVE_DISPLACE_ENTITY","CONF_POWER_ENTITY"], {"grid_fee_rules":"Mon-Sun 00:00-24:00 = 0.25"}),
+ "auto_zone": ({"two_zone_mode":"auto","grid_fee_mode":"none","compressor_modulation":"auto","mixing_valve_mode":"smart_write","valve_write_target":"indoor"}, CORE+["CONF_LOWER_FLOOR_TEMP_ENTITY","CONF_MIXING_VALVE_WRITE_ENTITY","CONF_POWER_ENTITY"], {"grid_fee_rules":"Mon-Fri 06:00-22:00 = 0.25"}),
+ "curve_offset": ({"heat_curve_target_kind":"offset","pump_duty_mode":"observe","two_zone_mode":"off","mixing_valve_mode":"none"}, CORE+["CONF_HEAT_CURVE_DISPLACE_ENTITY","CONF_POWER_ENTITY"], {"grid_fee_rules":"Mon-Fri 06:00-22:00 = 0.25"}),
  "curve_persistent": ({"heat_curve_target_kind":"persistent","pump_duty_mode":"observe","two_zone_mode":"off","mixing_valve_mode":"none"}, CORE+["CONF_HEAT_CURVE_DISPLACE_ENTITY","CONF_POWER_ENTITY"], {}),
+ "rooms_empty": ({}, CORE, rooms("electric-panel","electric-panel")),
+ "holiday_only": ({}, CORE+["CONF_HOLIDAY_CALENDAR_ENTITY"], {"holiday_comfort_temp_day":18.0,"holiday_comfort_temp_night":17.0}),
+ "limits": (dict(DUTY, space_setpoint_unit="flow"), CORE+["CONF_POWER_ENTITY","CONF_SPACE_SETPOINT_ENTITY","CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY","CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY","CONF_SPACE_HYSTERESIS_ENTITY"], {}),
+ "limits_empty": (dict(DUTY, space_setpoint_unit="flow"), CORE+["CONF_POWER_ENTITY","CONF_SPACE_SETPOINT_ENTITY"], {}),
+ "two_masses": ({"two_zone_mode":"auto","grid_fee_mode":"none"}, CORE+["CONF_LOWER_FLOOR_TEMP_ENTITY"], {"upper_floor_thermal_mass":3.0,"lower_floor_thermal_mass":8.0,"upper_floor_heat_loss":0.08,"lower_floor_heat_loss":0.07}),
+ "price_empty": ({"price_source":"entity"}, CORE, {}),
  "hybrid_empty": ({"layout":"single_tank_valve","mixing_valve_mode":"smart_write","two_zone_mode":"off"}, CORE+["CONF_BUFFER_TANK_TEMP_ENTITY"], {"hybrid_source_enabled":True,"wood_furnace_enabled":False,"pv_enabled":True}),
 })
 def main_directed(name):
