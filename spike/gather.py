@@ -29,7 +29,7 @@ def low(values): return round(float(min(values[1:])), 2) if values is not None a
 
 
 def gather(coord, records, symptom="A", card=None):
-    cfg = {**coord.entry.data, **coord.entry.options}
+    cfg, params = {**coord.entry.data, **coord.entry.options}, coord._ctx._thermal_params
     now, result, health = dt_util.now(), coord._optimization_result, coord._input_health
     ways, ents = paths(cfg)
     def answers(entity):
@@ -51,9 +51,14 @@ def gather(coord, records, symptom="A", card=None):
         "price_outage": coord._tibber_outage_cycles, "failures": coord._pipeline.hub.failures,
         "dhw_start": pump_arbiter._dhw_start_below_c(coord.arbiter_inputs()), "notice_above_k": plan_breach.NOTICE_ABOVE_K,
 "room_floor": floor_at(now), "low_room": near[0], "low_room_floor": near[1], "low_tank": low(getattr(result, "dhw_temp_trajectory", None)),
+        # the plan holds the tank to the tap's limit converted for the store; printed beside the tank's lowest point it must be the same scale
+        "low_tank_floor": round(params.dhw_store.store_temp_for_tap(params.dhw_idle_min_temp), 2),
+        "one_store": params.one_store, "zone_groups": bool(params.zone_groups),
         "unanswered": [q for q in quick_setup.FIELD_QUESTIONS if q not in quick_setup.stored_answers(cfg)],
         "detect": cfg.get("external_heat_detection_enabled", False), "mode_sensor": bool(cfg.get("heat_pump_mode_entity")),
         "mode_live": True if (coord.data.get("heat_pump_signals") or {}).get("mode_source") == "live" else None,
         "switch_price_learned": learned, "away_kind": None, "fault_text": None, "card": card, "program": "13.0.0"}
-    readings = {k: {"ok": r.ok, "problem": r.problem, "quiet": r.quiet} for k, r in health.readings.items() if r.entity_id} if health else {}
+    readings = {k: {"ok": r.ok, "problem": r.problem, "quiet": r.quiet, "entity": r.entity_id} for k, r in health.readings.items() if r.entity_id} if health else {}
+    if records["notices"]:  # the list is Home Assistant's own; its time is that of the first finished reading cycle, so an empty list at a start is no answer
+        records = {**records, "notices": {**records["notices"], "at": records["since"] if health is not None else None}}
     return Ev({"D": coord.data, "H": readings, "V": views, "C": facts, "R": records}, symptom)
