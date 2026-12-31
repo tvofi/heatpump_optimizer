@@ -33914,10 +33914,10 @@ R.check(
 # so the set IS the blast radius. The two autofix jobs have needed writes since
 # #523, and `mutation-autofix` the same two since it was argued for as the
 # ledger half of the mutation ratchet; `nightly-status` reads the Actions API.
-# Round 9 added two READ-ONLY widenings, each argued where it is used: the
+# Round 9 added two READ-ONLY widenings, each argued where it is used. The
 # `closures-shard` jobs query the artifacts API by name to consume the batch
-# proof's recordings (C2; `closures` did, before it only joined them), and `ci-ratchet` downloads the recent ci-metrics
-# window the same way. Reads only -- a write override here still has to be
+# proof's recordings (C2); `closures` did so before it only joined them.
+# `ci-ratchet` downloads the recent ci-metrics window the same way. Reads only -- a write override here still has to be
 # argued for on its own.
 _NS_OVERRIDES = sorted(
     _m.group(1) for _m in re.finditer(
