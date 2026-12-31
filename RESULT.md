@@ -1,4 +1,3 @@
-INCOMPLETE
 Trial run: REVIEWED
 
 `small-fix.js` works. It took one small change from the task text to a reviewed commit in 2 minutes 17 seconds, with three agents, no repair round, no repeated agent and no help. I then checked the commit myself and would accept it. The script did not have to change, so pair 1 does not have to be repeated.
@@ -11,7 +10,7 @@ Three things need fixing or deciding before the next pairs are measured:
 
 ## 1. `tests/entities.py` at `6a1c65f795`
 
-ENTITIES_PLACEHOLDER
+It ran whole, on a clean tree at that head: **all 3,498 checks passed**, exit code 0, in 26 minutes (16:13 to 16:39 UTC). That is longer than the 15 minutes after which the preparation stopped it. It was still running while the workflow ran.
 
 ## 2. The run
 
