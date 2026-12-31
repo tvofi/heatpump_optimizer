@@ -1,0 +1,16 @@
+ok  ordinary: homeassistant alone: rc=0 automerge accepted; []
+ok  ordinary: with a new dependency and its own: rc=0 automerge accepted; []
+ok  ordinary: a pin up beside it: rc=0 automerge accepted; []
+ok  a pin down, the target names it: rc=0 automerge accepted; []
+ok  ADDED, nobody requires it: rc=1 automerge refused; ['nothing that changed requires the added aaa-one==1.0']
+ok  ADDED, a longer name is required: rc=1 automerge refused; ['nothing that changed requires the added aaa-one==1.0']
+ok  ADDED, an unchanged pin's name only: rc=1 automerge refused; ['nothing that changed requires the added aaa-one==1.0']
+ok  ADDED, the target's list unread: rc=1 automerge refused; ['nothing that changed requires the added aaa-one==1.0']
+ok  DOWN, nobody requires it: rc=1 automerge refused; ["attrs==1.0 is below main's 26.1.0; it moves down and the target does not require it"]
+ok  DOWN, the target allows it by range only: rc=1 automerge refused; ["attrs==1.0 is below main's 26.1.0; it moves down and the target does not require it"]
+ok  DOWN, another changed pin asks for it: rc=1 automerge refused; ["attrs==1.0 is below main's 26.1.0; it moves down and the target does not require it"]
+ok  DOWN, a pre-release of the same version: rc=1 automerge refused; ["attrs==26.1.0rc1 is below main's 26.1.0; it moves down and the target does not require it"]
+ok  TWO ADDED, naming each other: rc=1 automerge refused; ['nothing that changed requires the added aaa-one==1.0', 'nothing that changed requires the added bbb-two==1.0']
+ok  ADDED, naming itself and the target: rc=1 automerge refused; ['nothing that changed requires the added aaa-one==1.0']
+14 rows, 0 not as wanted
+epochs in the real lock: 0

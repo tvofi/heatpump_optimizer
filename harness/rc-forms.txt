@@ -1,0 +1,9 @@
+0 -> open-ready
+1 -> open-draft
+-1 -> open-draft
+\ 0 -> open-ready
+0\ --x -> ha_typing_bump.py decide-pr-action: error: argument --mypy-rc: invalid int value: '0 --x'
+$'0\n::error::x' -> ha_typing_bump.py decide-pr-action: error: argument --mypy-rc: invalid int value: '0\n::error::x'
+'' -> ha_typing_bump.py decide-pr-action: error: argument --mypy-rc: invalid int value: ''
+0.0 -> ha_typing_bump.py decide-pr-action: error: argument --mypy-rc: invalid int value: '0.0'
+\##\[error\]x -> ha_typing_bump.py decide-pr-action: error: argument --mypy-rc: invalid int value: '##[error]x'

@@ -1,0 +1,4 @@
+wheel: rc=0 new release's code ran=False changed=['homeassistant==2099.1.0', 'zzq-review-four==1.0']
+new-dependency-source-only: rc=0 new release's code ran=True changed=['homeassistant==2099.1.0', 'zzq-review-four==1.0']
+target-source-only: rc=0 new release's code ran=True changed=['homeassistant==2099.1.0']
+mains-source-pin-newer: rc=0 new release's code ran=False changed=['homeassistant==2099.1.0']

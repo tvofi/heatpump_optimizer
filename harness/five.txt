@@ -1,0 +1,11 @@
+pass control: section rc=0 checks 24 failed 0; cache check rc=0 
+RED  1 the new rule is not called: section rc=1 checks 24 failed 1 | RED ha_typing_bump verify-bundle refuses an added pin that no changed pin's requirements lead to, and a pin that m; cache check rc=0 
+RED  2 publish does not compare the lock's digest: section rc=1 checks 24 failed 1 | RED ha-typing-bump.yml's publish step stops at a failed step, pushes nothing over a moved lock or a seat's commit,; cache check rc=0 
+RED  3 publish starts whatever check answered: section rc=1 checks 24 failed 1 | RED ha-typing-bump.yml satisfies privilege-split, CI-17, #1548, _ex_scan, token revocation, no auto-merge, and PR_; cache check rc=0 
+RED  4 new releases may be built from source: section rc=1 checks 24 failed 1 | RED ha_typing_bump compile lets uv build main's source-only pins alone, at main's hashes, with the hashed build to; cache check rc=0 
+RED  5 prepare restores a pip cache: section rc=1 checks 24 failed 1 | RED ha-typing-bump.yml satisfies privilege-split, CI-17, #1548, _ex_scan, token revocation, no auto-merge, and PR_; cache check rc=1 ["prepare: setup-python caches 'pip' on 'tests/requirements-*.txt'"]
+RED  6 check takes the artifact by name: section rc=1 checks 24 failed 1 | RED ha-typing-bump.yml satisfies privilege-split, CI-17, #1548, _ex_scan, token revocation, no auto-merge, and PR_; cache check rc=0 
+RED  7 an added pin counts as reached from an unread list: section rc=1 checks 24 failed 1 | RED ha_typing_bump verify-bundle refuses an added pin that no changed pin's requirements lead to, and a pin that m; cache check rc=0 
+RED  8 check gets a secret: section rc=1 checks 24 failed 1 | RED ha-typing-bump.yml satisfies privilege-split, CI-17, #1548, _ex_scan, token revocation, no auto-merge, and PR_; cache check rc=0 
+pass 9 an empty base digest is let through: section rc=0 checks 24 failed 0; cache check rc=0 
+RED  10 prepare may use pip's cache folder: section rc=0 checks 24 failed 0; cache check rc=1 ['prepare: setup-python caches None on None']

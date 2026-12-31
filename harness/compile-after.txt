@@ -1,0 +1,14 @@
+wheel: rc=0 new release's code ran=False changed=['homeassistant==2099.1.0', 'zzq-review-four==1.0']
+new-dependency-source-only: rc=1 new release's code ran=False changed=[]
+     raise RuntimeError(
+    RuntimeError: uv pip compile failed (primary rc=1, fallback rc=1):
+    warning: The `--require-build-hashes` option is experimental and may change without warning. Pass `--preview-features build-dependency-hashes` to disable this warning.
+     cause: Because zzq-review-four==1.0 has no usable wheels and only zzq-review-four==1.0 is available, we can conclude that all versions of zzq-review-four cannot be used.
+     And because homeassistant>=2099.1.0 depends on zzq-review-four and you require homeassistant==2099.1.0, we can conclude that your requirements are unsatisfiable.
+target-source-only: rc=1 new release's code ran=False changed=[]
+     raise RuntimeError(
+    RuntimeError: uv pip compile failed (primary rc=1, fallback rc=1):
+    warning: The `--require-build-hashes` option is experimental and may change without warning. Pass `--preview-features build-dependency-hashes` to disable this warning.
+     cause: Because homeassistant==2099.1.0 has no usable wheels and you require homeassistant==2099.1.0, we can conclude that your requirements are unsatisfiable.
+    hint: Wheels are required for `homeassistant` because building from source is disabled for all packages (i.e., with `--no-build`)
+mains-source-pin-newer: rc=0 new release's code ran=False changed=['homeassistant==2099.1.0']

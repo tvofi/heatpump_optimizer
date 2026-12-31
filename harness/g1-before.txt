@@ -1,0 +1,16 @@
+ok  ordinary: homeassistant alone: rc=0 automerge accepted; []
+ok  ordinary: with a new dependency and its own: rc=0 automerge accepted; []
+ok  ordinary: a pin up beside it: rc=0 automerge accepted; []
+ok  a pin down, the target names it: rc=0 automerge accepted; []
+NOT ADDED, nobody requires it: rc=0 automerge accepted; []
+NOT ADDED, a longer name is required: rc=0 automerge accepted; []
+NOT ADDED, an unchanged pin's name only: rc=0 automerge accepted; []
+NOT ADDED, the target's list unread: rc=0 automerge refused; []
+NOT DOWN, nobody requires it: rc=0 automerge accepted; []
+NOT DOWN, the target allows it by range only: rc=0 automerge accepted; []
+NOT DOWN, another changed pin asks for it: rc=0 automerge accepted; []
+NOT DOWN, a pre-release of the same version: rc=0 automerge accepted; []
+NOT TWO ADDED, naming each other: rc=0 automerge accepted; []
+NOT ADDED, naming itself and the target: rc=0 automerge accepted; []
+14 rows, 10 not as wanted
+epochs in the real lock: 0
