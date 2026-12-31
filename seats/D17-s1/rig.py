@@ -144,14 +144,60 @@ def prices(now, n=50, flat=False):
             for h in range(n)]
 
 
+UNITS = (("sensor.pw", "kW", "power"), ("sensor.th", "kW", "power"), ("sensor.house", "kW", "power"), ("sensor.pv", "W", "power"),
+         ("sensor.x_heat_pump_power", "kW", "power"), ("sensor.x_heat_pump_thermal_power", "kW", "power"),
+         ("sensor.x_house_power", "kW", "power"), ("sensor.x_room_source_a_power", "kW", "power"),
+         ("sensor.x_room_source_b_power", "kW", "power"), ("sensor.x_pv_production", "kW", "power"),
+         ("sensor.x_solar_radiation", "W/m²", "irradiance"),
+         ("sensor.x_heat_pump_energy", "kWh", "energy"), ("sensor.x_heat_pump_heat_energy", "kWh", "energy"),
+         ("sensor.x_flow_meter", "L/min", None), ("sensor.x_house_flow_meter", "L/min", None),
+         ("sensor.rh", "%", "humidity"), ("sensor.x_indoor_humidity", "%", "humidity"),
+         ("sensor.hz", "Hz", "frequency"), ("number.hz", "Hz", None), ("number.x_compressor", "Hz", None),
+         ("sensor.x_compressor", "Hz", "frequency"), ("sensor.x_space_hysteresis", "K", None),
+         ("sensor.x_dhw_hysteresis", "K", None), ("sensor.x_heat_pump_cop", None, None), ("sensor.fee", "SEK/kWh", None),
+         ("sensor.x_grid_fee", "SEK/kWh", None), ("sensor.x_hybrid_source_cost", "SEK/kWh", None),
+         ("sensor.x_pv_export", "SEK/kWh", None), ("sensor.x_price", "SEK/kWh", None))
+
+
+def as_state(eid, value, when=None):
+    """A state as Home Assistant publishes it: the unit and device class its integration declares."""
+    if isinstance(value, FakeState):
+        return value
+    dom, attrs = eid.split(".")[0], {}
+    if dom in ("sensor", "number"):
+        unit, cls = next(((u, c) for p, u, c in UNITS if eid.startswith(p)), ("°C", "temperature"))
+        attrs = {k: v for k, v in (("unit_of_measurement", unit), ("device_class", cls)) if v}
+    if dom in ("number", "input_number"):
+        attrs.update(min=-20.0 if "curve" in eid or "displace" in eid else 20.0,
+                     max=100.0 if "hz" in eid or "freq" in eid else 70.0, step=0.5)
+    if dom == "select":
+        attrs["options"] = ["Heating", "Hot water", "Heating + hot water", "Cooling", "Off"]
+    return FakeState(str(value), attributes=attrs, last_updated=when)
+
+
 def build_coord(entry, states=None, now=NOW, flat=False, seed=None):
     """A restart: a fresh coordinator from the entry's data and options."""
     dt_util.freeze(now)
     hass = FakeHass()
     for eid, st in {**BASE_STATES, **(states or {})}.items():
-        hass.states.set(eid, st if isinstance(st, FakeState) else FakeState(str(st)))
+        hass.states.set(eid, as_state(eid, st, now))
     hass.config_entries.entries.append(entry)
-    coord = HeatPumpOptimizerCoordinator(hass, entry)
+    async def _born():
+        """The constructor spawns the store reads as tasks: it needs a running loop, and they are let land."""
+        orig = hass.async_create_task
+        hass.async_create_task = lambda coro, *a, **k: asyncio.get_running_loop().create_task(coro)
+        try:
+            c = HeatPumpOptimizerCoordinator(hass, entry)
+        finally:
+            del hass.async_create_task
+        for _ in range(20):
+            rest = [t for t in asyncio.all_tasks() if t is not asyncio.current_task()]
+            if not rest:
+                break
+            await asyncio.wait(rest, timeout=0.5)
+        return c
+
+    coord = asyncio.run(_born())
     coord._prices = prices(now, flat=flat)
     coord._weather_forecast = [
         {"datetime": (now + timedelta(hours=h)).isoformat(), "temperature": -5.0,

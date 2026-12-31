@@ -94,3 +94,43 @@ STATE_FOR = {k: v for vs, ks in {
     "40.0": "wood_tank_bottom_entity space_setpoint_high_limit_entity", "3.0": "heat_pump_cop_entity",
     "0.9": "grid_fee_entity hybrid_source_cost_entity pv_export_price_entity", "5.0": "space_hysteresis_entity dhw_hysteresis_entity",
 }.items() for v in [vs] for k in ks.split()}
+
+STEP_CTX = {
+    "away": ["away", "base"], "building": ["valve", "meter", "base"], "building_preset": ["base", "zone"],
+    "comfort": ["base", "weekend", "holiday", "mold"], "entities": ["meter", "duty", "zone", "base"],
+    "entities_metering": ["meter", "base", "freq"], "entities_pump": ["meter", "duty", "base"],
+    "grid": ["tariff", "tariff_sat"], "grid_connection": ["fuse", "tariff", "meter"], "grid_fees": ["fee", "base"],
+    "heat_curve": ["curve", "curve_p", "mqtt"], "hot_water": ["base", "holiday", "byday"],
+    "hot_water_pumps": ["vvc"], "hot_water_tank": ["base", "meter", "disinf"], "learning": ["base", "meter"],
+    "learning_features": ["meter", "base", "curve"], "modbus_prefill": ["base", "meter"], "quick_setup": ["base", "wood", "zone"],
+    "rooms": ["base"], "scenario_savings": ["scen"], "solar_pv": ["pv"], "thermal_model": ["base", "meter"],
+    "thermal_model_zones": ["zone", "base"], "tuning": ["base", "tariff"], "assistant": ["base", "zone", "wood", "pv"],
+}
+def by(ctxs, fields): FIELD_CTX.update({f: ctxs for f in fields.split()})
+by(["combi", "valve"], "building.combi_store building.combi_dhw_effectiveness building.combi_potable_volume_l "
+   "building.dhw_combi_tank_type building.dhw_combi_legionella_force combi_dhw_effectiveness")
+by(["wood"], "building.wood_furnace_efficiency building.wood_lighting_lead_minutes building.wood_packing building.wood_price_sek_m3 "
+   "building.wood_tank_bottom_entity building.wood_tank_top_entity building.wood_tank_volume building.wood_type building.dhw_wood_coil_enabled "
+   "building.external_heat_entity building.external_heat_decay_minutes building.external_heat_min_rise building.external_heat_detection_enabled "
+   "wood_furnace_efficiency wood_lighting_lead_minutes external_heat_min_rise external_heat_decay_minutes")
+by(["hybrid"], " ".join(f"building.hybrid_source_{x}" for x in "availability_entity capacity_kw cost cost_entity design_spread hold_temp owns_dhw".split()))
+by(["room"], " ".join(f"building.room_source_{s}_{x}" for s in "ab" for x in
+   "burn_hours decay_hours factor firing_kwh flag_entity kind power_entity rated_kw surface_coeff surface_entity zone".split()))
+by(["duty"], "entities.space_setpoint_entity entities.space_setpoint_unit entities.flow_heat_c entities.flow_min_lift_k entities.space_setpoint_power_feedback "
+   "entities.space_setpoint_high_limit_c entities.space_setpoint_high_limit_entity entities.space_setpoint_low_limit_entity entities.frost_hold entities.frost_hold_below_c "
+   "entities_pump.dhw_hysteresis_entity entities_pump.space_hysteresis_entity entities_pump.mode_leg_dhw_min_minutes entities_pump.mode_leg_heat_min_minutes "
+   "entities_pump.no_cooling_circuit entities_pump.pump_duty_mode entities_pump.heat_pump_duty_entity entities_pump.fault_hold hot_water.dhw_setpoint_entity")
+by(["freq"], "entities_metering.compressor_freq_entity entities_metering.compressor_freq_sensor entities_metering.freq_control_mode "
+   "entities_metering.compressor_freq_min_hz entities_metering.compressor_freq_max_hz")
+by(["tariff_sat"], "grid.peak_tariff_weekdays_only grid.peak_tariff_hours")
+by(["fee_ent"], "grid_fees.grid_fee_entity")
+by(["mqtt"], " ".join(f"heat_curve.ecl110_{x}" for x in "command_topic displace_max displace_min displace_set_topic mqtt_qos mqtt_retain pid_time_constant_hours state_topic".split()))
+by(["curve_p"], "heat_curve.heat_curve_persistent_band_k heat_curve.heat_curve_persistent_min_dwell_minutes heat_curve.heat_curve_persistent_writes_per_day")
+by(["weekend"], "comfort.comfort_temp_day_weekend comfort.comfort_temp_night_weekend comfort.day_start_hour_weekend comfort.day_end_hour_weekend")
+by(["holiday"], "comfort.holiday_comfort_temp_day comfort.holiday_comfort_temp_night comfort.holiday_day_start_hour comfort.holiday_day_end_hour hot_water.holiday_dhw_windows")
+by(["mold"], "comfort.indoor_humidity_entity comfort.mold_floor_breach_margin comfort.mold_guard_enabled comfort.thermal_bridge_frsi")
+by(["byday"], " ".join(f"hot_water.dhw_windows_{d}" for d in "mon tue wed thu fri sat sun by_day".split()))
+by(["friday"], "hot_water.dhw_windows_fri hot_water.dhw_windows_sat")
+by(["disinf"], "hot_water_tank.dhw_disinfection_mode hot_water_tank.dhw_disinfection_switch_entity")
+by(["vvc"], "vvc_lead_minutes vvc_pump_entity")
+by(["pv"], "assistant.pv_system_efficiency")

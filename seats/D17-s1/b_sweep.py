@@ -17,7 +17,7 @@ import rig, asyncio, json, re, subprocess, traceback
 from datetime import timedelta
 from harness import FakeState
 from homeassistant.helpers import issue_registry as ir, storage
-from ctx import CTX, FIELD_CTX, FIELD_VALUE, STATE_FOR
+from ctx import CTX, STEP_CTX, FIELD_CTX, FIELD_VALUE, STATE_FOR
 
 VOL = re.compile(r"solve_time|_ms$|input_ages|last_optimization$|sensor_advisor")
 
@@ -37,8 +37,11 @@ def observe(entry, states, restarts=1, cycles=2, now=rig.NOW, seed=None):
     for r in range(restarts):
         t0 = now + timedelta(hours=2 * r)
         hass, coord = rig.build_coord(entry, states, now=t0, seed=seed)
+        n0 = len(hass.services.calls)
         for i in range(cycles):
-            rig.dt_util.freeze(t0 + timedelta(minutes=30 * i))
+            t = t0 + timedelta(minutes=30 * i); rig.dt_util.freeze(t)
+            for eid, v in {**rig.BASE_STATES, **states}.items():
+                if i and eid.split('.')[0] == 'sensor': hass.states.set(eid, rig.as_state(eid, v, t))
             data = rig.run_cycles(coord, 1)
         s = {f"data.{k}": v for k, v in flat(data).items() if not VOL.search(k)}
         s["writes"] = repr([c for c in hass.services.calls])
@@ -88,7 +91,7 @@ def values(field, key, sel, step):
 
 _BASE = {}
 def one(step, field, verbose=False):
-    names = FIELD_CTX.get(f"{step}.{field}", FIELD_CTX.get(field, ["base"]))
+    names = FIELD_CTX.get(f"{step}.{field}", FIELD_CTX.get(field, STEP_CTX.get(step, ["base"])))
     best = None
     for cn in names:
         c = CTX[cn]
@@ -121,6 +124,21 @@ def one(step, field, verbose=False):
             if d1: return best
     return best or ("NOVALUE", "", None, [], [], "")
 
+def fan(n=4):
+    """Run the shards side by side and print every row that is not MOVED, then the totals."""
+    here = os.path.abspath(__file__); rest = [a for a in sys.argv[1:] if a not in ("--fan", "--all")]
+    ps = [subprocess.Popen([sys.executable, here, "--shard", f"{i}/{n}", *rest], stdout=subprocess.PIPE, text=True) for i in range(n)]
+    rows, tot = [], {}
+    for p in ps:
+        for l in p.communicate()[0].splitlines():
+            if l.startswith("RESULT "):
+                k, v = l[7:].split("=", 1); v = float(v.split()[0])
+                tot[k] = max(tot.get(k, 0), v) if k in ("thread_factor", "load1") else tot.get(k, 0) + v
+            else: rows.append(l)
+    for l in sorted(rows):
+        if "--all" in sys.argv or not l.startswith("MOVED"): print(l[:260])
+    for k, v in tot.items(): print(f"RESULT {k}={v:g}")
+
 def main():
     lines = subprocess.run([sys.executable, "tools/audit/enumerate.py", "d17-features", "--kind", "option"],
                            capture_output=True, text=True).stdout.split("\n")
@@ -144,4 +162,4 @@ def main():
     for k, v in cnt.items(): print(f"RESULT {k.lower()}={v} count")
     print(f"RESULT items={len(items)} count"); print(f"RESULT thread_factor={rig.thread_factor()}"); print(f"RESULT load1={rig.load1()}")
 
-if __name__ == "__main__": main()
+if __name__ == "__main__": fan() if "--fan" in sys.argv else main()
