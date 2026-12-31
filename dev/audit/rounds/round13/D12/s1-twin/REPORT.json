@@ -1,0 +1,661 @@
+{
+  "dimension": "D12",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D12/s1-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D12.M1",
+      "enumerator": "python3 -I tools/audit/enumerate.py d12-cells --pairs",
+      "universe": 28671,
+      "examined": 28671,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        },
+        {
+          "item": "C2",
+          "state": "examined"
+        },
+        {
+          "item": "C3",
+          "state": "examined"
+        },
+        {
+          "item": "C4",
+          "state": "examined"
+        },
+        {
+          "item": "C5",
+          "state": "examined"
+        },
+        {
+          "item": "C6",
+          "state": "examined"
+        },
+        {
+          "item": "C7",
+          "state": "examined"
+        },
+        {
+          "item": "C8",
+          "state": "examined"
+        },
+        {
+          "item": "C9",
+          "state": "examined"
+        },
+        {
+          "item": "C10",
+          "state": "examined"
+        },
+        {
+          "item": "C11",
+          "state": "examined"
+        },
+        {
+          "item": "C12",
+          "state": "examined"
+        },
+        {
+          "item": "C13",
+          "state": "examined"
+        },
+        {
+          "item": "C14",
+          "state": "examined"
+        },
+        {
+          "item": "C15",
+          "state": "examined"
+        },
+        {
+          "item": "C16",
+          "state": "examined"
+        },
+        {
+          "item": "C17",
+          "state": "examined"
+        },
+        {
+          "item": "C18",
+          "state": "examined"
+        },
+        {
+          "item": "C19",
+          "state": "examined"
+        },
+        {
+          "item": "C20",
+          "state": "examined"
+        },
+        {
+          "item": "C21",
+          "state": "examined"
+        },
+        {
+          "item": "C22",
+          "state": "examined"
+        },
+        {
+          "item": "C23",
+          "state": "examined"
+        },
+        {
+          "item": "C24",
+          "state": "examined"
+        },
+        {
+          "item": "C25",
+          "state": "examined"
+        },
+        {
+          "item": "C26",
+          "state": "examined"
+        },
+        {
+          "item": "C27",
+          "state": "examined"
+        },
+        {
+          "item": "C28",
+          "state": "examined"
+        },
+        {
+          "item": "C29",
+          "state": "examined"
+        },
+        {
+          "item": "C30",
+          "state": "examined"
+        },
+        {
+          "item": "C31",
+          "state": "examined"
+        },
+        {
+          "item": "C32",
+          "state": "examined"
+        },
+        {
+          "item": "C33",
+          "state": "examined"
+        },
+        {
+          "item": "C34",
+          "state": "examined"
+        },
+        {
+          "item": "C35",
+          "state": "examined"
+        },
+        {
+          "item": "C36",
+          "state": "examined"
+        },
+        {
+          "item": "C37",
+          "state": "examined"
+        },
+        {
+          "item": "C38",
+          "state": "examined"
+        },
+        {
+          "item": "C39",
+          "state": "examined"
+        },
+        {
+          "item": "C40",
+          "state": "examined"
+        },
+        {
+          "item": "C41",
+          "state": "examined"
+        },
+        {
+          "item": "C42",
+          "state": "examined"
+        },
+        {
+          "item": "C43",
+          "state": "examined"
+        },
+        {
+          "item": "C44",
+          "state": "examined"
+        },
+        {
+          "item": "C45",
+          "state": "examined"
+        },
+        {
+          "item": "C46",
+          "state": "examined"
+        },
+        {
+          "item": "C47",
+          "state": "examined"
+        },
+        {
+          "item": "C48",
+          "state": "examined"
+        },
+        {
+          "item": "C49",
+          "state": "examined"
+        },
+        {
+          "item": "C50",
+          "state": "examined"
+        },
+        {
+          "item": "C51",
+          "state": "examined"
+        },
+        {
+          "item": "C52",
+          "state": "examined"
+        },
+        {
+          "item": "C53",
+          "state": "examined"
+        },
+        {
+          "item": "C54",
+          "state": "examined"
+        },
+        {
+          "item": "C55",
+          "state": "examined"
+        },
+        {
+          "item": "C56",
+          "state": "examined"
+        },
+        {
+          "item": "C57",
+          "state": "examined"
+        },
+        {
+          "item": "C58",
+          "state": "examined"
+        },
+        {
+          "item": "C59",
+          "state": "examined"
+        },
+        {
+          "item": "C60",
+          "state": "examined"
+        },
+        {
+          "item": "C61",
+          "state": "examined"
+        },
+        {
+          "item": "C62",
+          "state": "examined"
+        },
+        {
+          "item": "C63",
+          "state": "examined"
+        },
+        {
+          "item": "C64",
+          "state": "examined"
+        },
+        {
+          "item": "C65",
+          "state": "examined"
+        },
+        {
+          "item": "C66",
+          "state": "examined"
+        },
+        {
+          "item": "C67",
+          "state": "examined"
+        },
+        {
+          "item": "C68",
+          "state": "examined"
+        },
+        {
+          "item": "C69",
+          "state": "examined"
+        },
+        {
+          "item": "C70",
+          "state": "examined"
+        },
+        {
+          "item": "C71",
+          "state": "examined"
+        },
+        {
+          "item": "C72",
+          "state": "examined"
+        },
+        {
+          "item": "C73",
+          "state": "examined"
+        },
+        {
+          "item": "C74",
+          "state": "examined"
+        },
+        {
+          "item": "C75",
+          "state": "examined"
+        },
+        {
+          "item": "C76",
+          "state": "examined"
+        },
+        {
+          "item": "C77",
+          "state": "examined"
+        },
+        {
+          "item": "C78",
+          "state": "examined"
+        },
+        {
+          "item": "C79",
+          "state": "examined"
+        },
+        {
+          "item": "C80",
+          "state": "examined"
+        },
+        {
+          "item": "C81",
+          "state": "examined"
+        }
+      ],
+      "evidence": "population_axes: 96 axes, 240 levels, 28425 pairs, NO-READ AXES=0, plus 6 surfaces (5 blueprints + 1 card) = 28671 cells; exact set equality verified between enumerate.py d12-cells --pairs and m1_all_pairs_solve.py output (enum_pairs=28425 got_pairs=28425 missing=0 extra=0). Levels (240): 199 witnessable levels witnessed in product_reads.py generality on dev/audit/rounds/round13/D12/s1-twin/generality.tsv (d12_ledger_s0..s8.py, RESULT read=generality universe=28671 examined=199 levels=199 pairs=0 reached-only=0; prior run wrapper timed out at 600s after RESULT); 39 stub-runnable non-witnessable levels (units/languages/operation_mode/tank_volume/house_size) directly exercised in m1_surfaces_and_levels.py (57/57) and across all pairs in m1_all_pairs_solve.py (only product_reads.py lacks observables for them, D12-s1-73); 2 HA version levels (C1 ha_version_floor=2025.6.0, C2 ha_version_typed=2026.12.4) directly examined in isolated real Home Assistant 2025.6.0 (Python 3.13) and 2026.12.4 (Python 3.14) venvs via h74_ha2026_mqtt_import.py --real, tests/ha_floor.py verify-inside (asked=225 wrong=0 on 2025.6.0), tests/ha_contract.py --contracts-only (81/81 + 4/4 on both), and config_flow/options_flow/coordinator._build_data_dict() smoke tests (exposing D12-s1-74: 11/159 import failures on 2026.12.4 without paho-mqtt). Surfaces (6): 5 blueprints + 1 card examined in m1_surfaces_and_levels.py and card_rig.mjs (992 plant_cells, errs=0). Pairs (28425, C5..C80): ALL 28425 swept through static/model/topology/presets/grid_fee/unit/service/summary checks in m1_all_pairs.py AND through full gm.execute_row (1h/60m, incl. config-flow validators vs expected_refusals, HeatPumpOptimizer.optimize(), validate_optimizer_result, check_reference_cost, check_combi_plan) + HeatPumpOptimizerCoordinator._build_data_dict()/_forecast_arrays() in m1_all_pairs_solve.py (pairs_done=28425, pairs_failed=0, pairs_coord_failed=0, pairs_refused=1633, pairs_combi_missed=27953 confirming D12-s1-72, elapsed_s=3189.93s, worker_max_thread_factor=1.6532, thread_factor=1.2962, load1=6.01, swapins=0, provisional timing/load). All 711 combi_tank pairs were re-run with --fix-combi (CONF_COMBI_STORE=layered): pairs_combi_missed dropped 472 -> 0, pairs_coord_failed=0, pairs_refused=19, 709/711 passed (the 2 rows external_station/internal_coil & mixing_valve_mode=none hit gm.execute_row's plant_without_a_combi_store guard because buffer_is_store=False and expected_refusals refuses both with combi_needs_store + layout_invalid_for_plant, matching tank_in_tank). Note on instrument limits: product_reads.py generality still emits pairs=0 (one config per level in d12_ledger_s0..s8.py) and cannot observe 10 axes / 41 levels (D12-s1-73); 28425-pair solves used gm's default 1h/60m horizon while the 73 covering-array rows also solved at 6h/30m (--all). C3/C4 AppleDouble artefacts are absent at baseline; C81 closed by this round 13 run; homeassistant==2025.6.0 required pinning pycares<5 (4.11.0) in the temp venv for upstream aiodns. Known open baseline finding D12-s3-03 (heat_energy.py) is outside D12-s1's M1/M6 focus and was not re-filed."
+    },
+    {
+      "step": "D12.M6",
+      "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/m6_shrink_perturbation.py",
+      "universe": 11,
+      "examined": 11,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C82",
+          "state": "examined"
+        }
+      ],
+      "evidence": "11/11 shrink perturbations from the rich coord_all_features+two-zone+valve+buffer+wood+DHW+PV+sensor plant moved state with 0 crashes (null_control_moved=0, rich_status=optimal): drop_dhw (slot_d=2 edge_d=2 part_d=2 ent_d=12), drop_wood (slot_d=4 edge_d=2 part_d=3 kwh_d=5.636), drop_pv (slot_d=2 part_d=1 ent_d=1), drop_zone (slot_d=2 edge_d=4 part_d=1 ent_d=3 kwh_d=5.000), drop_valve (slot_d=2 edge_d=8 part_d=1 ent_d=3 kwh_d=15.531), drop_indoor_sensor (slot_d=2 adv_d=1), drop_outdoor_sensor (slot_d=2 adv_d=1), drop_buffer_sensor (slot_d=2 part_d=1 adv_d=1), drop_dhw_sensor (slot_d=2 ent_d=2 adv_d=1), drop_power_sensor (slot_d=2), drop_humidity_sensor (slot_d=1). drop_dhw exposed D12-s1-71 (dhw_off_leaked_active=1, verified standalone in h71_dhw_off_legionella.py). Note: 66 optional entities beyond these 6 core sensor drops + 5 subsystem drops (DHW/wood/PV/zone/valve) were tested for presence/absence under D12.M1, not individually dropped from the full solving plant under D12.M6. C82 (round 12 first-cut report not archived) is closed by this round 13 execution."
+    }
+  ],
+  "unfinished": [],
+  "findings": [
+    {
+      "id": "D12-s1-71",
+      "scope": "D12-s1",
+      "step": "D12.M6",
+      "title": "DHW-disabled plants leave legionella_cycle_active True and leak legionella/window/hold state",
+      "severity": "medium",
+      "claim": "On a plant with dhw_enabled=False and the default dhw_legionella_enabled=True, ThermalParameters.legionella_cycle_active returns True, causing due_in_hours() to report overdue hours, async_track_cycle() to skip _close_disabled(), and coordinator._dhw_view() to publish active DHW legionella, window, and hold fields.",
+      "mechanism": "ThermalParameters.legionella_cycle_active (thermal_model.py:348-354) checks dhw_legionella_enabled and combi-store volume/force without checking self.dhw_enabled. Sibling guards in legionella.py:86,732-733,883,938-939 and legionella_notices.py:69,128 explicitly add params.dhw_enabled and params.legionella_cycle_active, whereas legionella.py:517 (async_track_cycle), legionella.py:860 (due_in_hours), coordinator.py:3405, coordinator.py:5383 (_dhw_view), thermal_model.py:980 (dhw_disinfection_temp), and dhw_planner.py:467 read legionella_cycle_active alone. sensor.py:1287,1338 exposes dhw_legionella_due_in_hours and boost.py:1121 consumes it. Separately, _dhw_view() leaves dhw_next_window_in_hours, dhw_hold_hours, and dhw_windows populated when dhw_enabled=False (seen in all four DHW-disabled golden coordinator fixtures).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h71_dhw_off_legionella.py",
+        "harness_path": "dev/audit/rounds/round13/D12/s1-twin/h71_dhw_off_legionella.py",
+        "value": 4,
+        "unit": "leaked signals on dhw_enabled=False plant",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7 (venv-ci), Node v22.23.5 (shared box B4)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box B4 (load1=6.01, provisional; exact count unaffected by load)",
+        "tolerance": "exact",
+        "load1": 6.01,
+        "thread_factor": 0.9997
+      },
+      "instrumented_symbol": "heatpump_optimizer.thermal_model:ThermalParameters.legionella_cycle_active",
+      "perturbation": {
+        "change": "Patch ThermalParameters.legionella_cycle_active to return False when dhw_enabled=False",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of 4 signals active when dhw_enabled=False and dhw_legionella_enabled=True: legionella_cycle_active, due_in_hours not None, boost_active after async_track_cycle, _dhw_view legionella flag.",
+      "phenomenon_property": "When dhw_enabled is False, no anti-legionella property, deadline, boost lifecycle path, disinfection target temperature, or coordinator DHW legionella view flag reports an active cycle (and _dhw_view omits or nulls inactive DHW window/hold attributes).",
+      "seam_rule": "rg -n 'legionella_cycle_active' custom_components/heatpump_optimizer/*.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h71_dhw_off_legionella.py",
+        "value": 1,
+        "note": "With dhw_enabled=True (null_control_legionella_active=1), legionella_cycle_active=True, due_in_hours=-72.0, boost_active_after=True, view_leg_active=True as expected."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h71_dhw_off_legionella.py from the baseline tree.",
+        "Observe baseline_leaked_signals=4 (due_in_hours=-72.0, boost_active_after=True, view_leg_active=True) and baseline_view_extra_dhw_fields=3 (dhw_next_window_in_hours=6.0, dhw_hold_hours=28.0, dhw_windows='06:00-08:30, 17:00-22:00').",
+        "With ThermalParameters.legionella_cycle_active returning False for dhw_enabled=False, observe perturbed_leaked_signals=0."
+      ],
+      "proposed_fix_scope": "Add self.dhw_enabled and ... to ThermalParameters.legionella_cycle_active (single owner in thermal_model.py:348-354) and gate sibling _dhw_view window/hold fields on params.dhw_enabled (update the 4 DHW-disabled coord_*.json golden fixtures).",
+      "files": [
+        "custom_components/heatpump_optimizer/thermal_model.py",
+        "custom_components/heatpump_optimizer/legionella.py",
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/dhw_planner.py"
+      ],
+      "expected_golden_drift": [
+        "tests/golden/coord_grid_fee.json",
+        "tests/golden/coord_minimal.json",
+        "tests/golden/coord_pv_forecast_sensor.json",
+        "tests/golden/coord_two_zone.json"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D12-s1-72",
+      "scope": "D12-s1",
+      "step": "D12.M1",
+      "title": "generality_matrix maps combi_tank presets to CONF_COMBI_STORE, skipping one_store on 36/55 rows",
+      "severity": "medium",
+      "claim": "tests/generality_matrix.py maps combi_tank preset names (external_station, internal_coil) into CONF_COMBI_STORE, which only accepts COMBI_STORE_VALUES (layered, uniform, tank_in_tank, unasked), so 36 of 55 precondition-meeting combi covering-array rows silently run as separate tanks (one_store=False) while reporting 73/73 passed.",
+      "mechanism": "OPTION_AXIS_KEYS['combi_tank'] at tests/generality_matrix.py:113 writes the same axis level to both CONF_COMBI_STORE and CONF_DHW_COMBI_TANK_TYPE. Only tank_in_tank appears in both COMBI_TANK_PRESETS and COMBI_STORE_VALUES, so external_station (0/19 active) and internal_coil (0/17 active) fail to set one_store=True and bypass line 404's refusal check (which also checks CONF_COMBI_STORE in COMBI_STORE_VALUES), even though the file's own helper at line 556 maps non-tank_in_tank kinds to COMBI_STORE_LAYERED. In the same file, --all help text at line 1566 states '24h/15m' while FULL_HORIZON_H=6.0 and FULL_STEP_MIN=30 (lines 102-103).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h72_generality_matrix_combi.py",
+        "harness_path": "dev/audit/rounds/round13/D12/s1-twin/h72_generality_matrix_combi.py",
+        "value": 36,
+        "unit": "missed covering-array combi rows",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7 (venv-ci), Node v22.23.5 (shared box B4)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box B4 (load1=6.17, provisional; exact count unaffected by load)",
+        "tolerance": "exact",
+        "load1": 6.17,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "generality_matrix:row_to_config",
+      "perturbation": {
+        "change": "Map external_station and internal_coil to CONF_COMBI_STORE=COMBI_STORE_LAYERED (matching line 556)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of covering-array rows meeting combi preconditions (dhw_enabled, buffer_is_store, not dhw_coil_active) for external_station or internal_coil with one_store == False.",
+      "phenomenon_property": "Every combi_tank preset level in the generality covering array that meets one-store preconditions materializes with ThermalParameters.one_store == True, and --all CLI help matches FULL_HORIZON_H/FULL_STEP_MIN.",
+      "seam_rule": "rg -n 'OPTION_AXIS_KEYS|CONF_COMBI_STORE|FULL_HORIZON_H|FULL_STEP_MIN|24h/15m' tests/generality_matrix.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h72_generality_matrix_combi.py",
+        "value": 19,
+        "note": "tank_in_tank (which is in both vocabularies) activates one_store=True on 19/19 precondition-meeting rows at baseline."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h72_generality_matrix_combi.py.",
+        "Observe baseline_missed_rows=36 (ext_active=0/19, coil_active=0/17, tit_active=19/19) and full_horizon_h=6, full_step_min=30.",
+        "With CONF_COMBI_STORE mapped to COMBI_STORE_LAYERED for external_station and internal_coil, observe perturbed_missed_rows=0 (ext_active=19/19, coil_active=17/17)."
+      ],
+      "proposed_fix_scope": "Fix OPTION_AXIS_KEYS['combi_tank'] / row_to_config in tests/generality_matrix.py to map non-tank_in_tank presets to COMBI_STORE_LAYERED (matching line 556) and align line 1566 help text with FULL_HORIZON_H/FULL_STEP_MIN.",
+      "files": [
+        "tests/generality_matrix.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-vocabulary-drift"
+    },
+    {
+      "id": "D12-s1-73",
+      "scope": "D12-s1",
+      "step": "D12.M1",
+      "title": "objective.json omits 3 exposed config_flow entity fields; product_reads lacks 10 axes (41 levels)",
+      "severity": "low",
+      "claim": "dev/audit/config/objective.json population omits 3 optional entity/sensor fields declared via _F(...) in config_flow.py (CONF_COMPRESSOR_FREQ_SENSOR, CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, CONF_ROOM_TEMPERATURE_ENTITIES), and tools/audit/product_reads.py:OPTION_KEYS lacks observables for 10 of 32 axis groups (41 of 240 population levels).",
+      "mechanism": "objective.json matches CONF_[A-Z0-9_]+_ENTITY plus explicit CONF_PV_FORECAST_ENTITIES, missing optional *_SENSOR and *_ENTITIES fields exposed in config_flow.py. Separately, product_reads.py:OPTION_KEYS omits energy_unit, flow_unit, ha_version_floor, ha_version_typed, house_size, language, operation_mode, power_unit, tank_volume, and temperature_unit (and product_reads.py:215 drops non-string FakeEntry values to None, preventing numeric tank_volume/house_size witnessing even if mapped). Note: h73 also logs 10 config_flow _select(...) keys not in OPTION_KEYS (e.g. CONF_COP_SOURCE, CONF_DHW_DISINFECTION_MODE) for reference without claiming all are population bugs.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h73_objective_inventory.py",
+        "harness_path": "dev/audit/rounds/round13/D12/s1-twin/h73_objective_inventory.py",
+        "value": 3,
+        "unit": "omitted optional entity/sensor fields",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7 (venv-ci), Node v22.23.5 (shared box B4)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box B4 (load1=6.17, provisional; exact count unaffected by load)",
+        "tolerance": "exact",
+        "load1": 6.17,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "enumerate:population_axes",
+      "perturbation": {
+        "change": "Add the 3 missing binary axes to enumerate.population_axes (and map tank_volume in product_reads.OPTION_KEYS)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of optional _F(...) entity/sensor fields in config_flow.py matching _ENTITY|_ENTITIES|_SENSOR|_SENSORS absent from enumerate.population_axes (plus product_reads unwitnessable levels).",
+      "phenomenon_property": "Every optional entity/sensor slot exposed in config_flow.py is represented in the D12 population census, and stub-runnable axes (units, language, operation_mode, numeric tank_volume/house_size) have explicit observables in product_reads.py rather than reporting 'no witness'.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h73_objective_inventory.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h73_objective_inventory.py",
+        "value": 240,
+        "note": "All 66 currently enumerated optional entity axes (65 *_ENTITY + CONF_PV_FORECAST_ENTITIES) are present in population_axes and witnessed in product_reads.py."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h73_objective_inventory.py.",
+        "Observe omitted_entity_fields=3 (CONF_COMPRESSOR_FREQ_SENSOR, CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, CONF_ROOM_TEMPERATURE_ENTITIES) and unwitnessable_levels=41 across 10 axes.",
+        "Patching population_axes drops omitted_entity_fields to 0; mapping tank_volume drops unwitnessable_levels from 41 to 38."
+      ],
+      "proposed_fix_scope": "Owner-gated update to dev/audit/config/objective.json population pattern (include *_SENSOR and *_ENTITIES optional fields) and extend tools/audit/product_reads.py to preserve non-string values for numeric axes and observe stub-runnable axes.",
+      "files": [
+        "dev/audit/config/objective.json",
+        "tools/audit/product_reads.py",
+        "custom_components/heatpump_optimizer/config_flow.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "I2"
+    },
+    {
+      "id": "D12-s1-74",
+      "scope": "D12-s1",
+      "step": "D12.M1",
+      "title": "coordinator.py top-level mqtt import breaks Home Assistant 2026.12.4 without paho-mqtt",
+      "severity": "high",
+      "claim": "custom_components/heatpump_optimizer/coordinator.py imports homeassistant.components.mqtt at module scope even though manifest.json lists mqtt only under after_dependencies and omits paho-mqtt from requirements, causing 11 of 159 modules (including coordinator, config_flow, services, diagnostics, and all entity platforms) to crash on import with ModuleNotFoundError: No module named 'paho' on Home Assistant 2026.12.4 installs without mqtt enabled.",
+      "mechanism": "coordinator.py:37 executes 'from homeassistant.components import mqtt' unconditionally at import time solely for a single try/except call inside _async_setup_ecl110_state_subscription() at coordinator.py:3251. On Home Assistant 2025.6.0 (hacs.json floor), homeassistant/components/mqtt/models.py does not import paho at module scope, so all 159 modules import without paho-mqtt. On Home Assistant 2026.12.4 (tests/requirements-typing.txt), homeassistant/components/mqtt/__init__.py:38 imports debug_info -> models.py:13 ('from paho.mqtt.client import MQTTMessage'), and homeassistant/components/mqtt/manifest.json declares paho-mqtt==2.1.0 as an integration-only requirement. Without paho-mqtt installed, 11 modules fail to import on real HA 2026.12.4: assistant_flow, binary_sensor, button, climate, config_flow, coordinator, datetime, diagnostics, sensor, services, and switch. With paho-mqtt==2.1.0 added via PYTHONPATH overlay (or with coordinator.py's import removed from module scope), 159/159 modules import cleanly. Sibling top-level after_dependencies imports exist for recorder in scenario_offer.py:10-11 and setup_history.py:13-14 (recorder is a system integration whose SQLAlchemy requirement is installed in HA core, so they did not fail on clean HA 2026.12.4). assistant_flow.py:47,111 already avoids top-level import of optional ai_task.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h74_ha2026_mqtt_import.py",
+        "harness_path": "dev/audit/rounds/round13/D12/s1-twin/h74_ha2026_mqtt_import.py",
+        "value": 11,
+        "unit": "modules failing to import",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7 (venv-ci), Node v22.23.5 (shared box B4)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box B4 (load1=6.42, provisional; exact count unaffected by load; also reproduced identically with --real on homeassistant==2026.12.4, load1=6.62)",
+        "tolerance": "exact",
+        "load1": 6.42,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "coordinator:mqtt",
+      "perturbation": {
+        "change": "Move 'from homeassistant.components import mqtt' off coordinator.py module scope (in-memory loader swap mimicking lazy import inside _async_setup_ecl110_state_subscription)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of custom_components/heatpump_optimizer/*.py modules failing import with ModuleNotFoundError when homeassistant.components.mqtt fails on missing paho-mqtt (exact).",
+      "phenomenon_property": "Importing any module of heatpump_optimizer succeeds on every supported Home Assistant version when optional after_dependencies integrations (notably mqtt/paho-mqtt) are not installed or enabled.",
+      "seam_rule": "rg -n 'from homeassistant\\.components import (mqtt|recorder|ai_task|nuclear_whatif)|from homeassistant\\.components\\.(mqtt|recorder|ai_task|nuclear_whatif)' custom_components/heatpump_optimizer/",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h74_ha2026_mqtt_import.py (and --real on homeassistant==2025.6.0)",
+        "value": 0,
+        "note": "Both the hastub null control (mqtt importable without paho) and real homeassistant==2025.6.0 without paho-mqtt import 159/159 modules with 0 failures."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/h74_ha2026_mqtt_import.py -> baseline_failed_modules=11, perturbed_failed_modules=0, null_control_failed_modules=0.",
+        "In an isolated Python 3.14 virtualenv with homeassistant==2026.12.4 (no paho-mqtt), run h74_ha2026_mqtt_import.py --real -> baseline_failed_modules=11 (real_ha_2026.12.4), perturbed_failed_modules=0 (real_ha_2026.12.4).",
+        "In an isolated Python 3.13 virtualenv with homeassistant==2025.6.0 (no paho-mqtt), run h74_ha2026_mqtt_import.py --real -> baseline_failed_modules=0."
+      ],
+      "proposed_fix_scope": "Move 'from homeassistant.components import mqtt' from coordinator.py:37 into the try block of _async_setup_ecl110_state_subscription() at coordinator.py:3250 (matching assistant_flow.py's optional handling for ai_task). Also review top-level recorder imports in scenario_offer.py:10-11 and setup_history.py:13-14.",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/manifest.json"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P11"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "All 199 product_reads-witnessable single levels in generality.tsv pass through HeatPumpOptimizerCoordinator (sharded across d12_ledger_s0..s8.py)",
+      "command": "python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round13/D12/s1-twin/generality.tsv --repo . --jobs 1",
+      "value": "rc=0 (inferred from RESULT; shell wrapper timed out at 600s before child finished); RESULT read=generality universe=28671 examined=199 levels=199 pairs=0 reached-only=0"
+    },
+    {
+      "claim": "All 39 stub-runnable non-witnessable levels (units, languages, operation_mode, tank_volume, house_size), 2 HA metadata files, 3 omitted entity slots, 6 golden coordinator scenarios, 5 blueprints, and card JS surface pass",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/m1_surfaces_and_levels.py",
+      "value": "rc=0; checks_total=57 failures=0 thread_factor=1.0000 load1=5.24 swapins=0 (provisional timing/load)"
+    },
+    {
+      "claim": "Static/model/topology/presets/grid_fee/unit/service/summary sweep across all 28,425 two-axis population pairs completes with zero crashes, zero non-finite preset outputs, zero layout_valid_mismatch, and zero unit conversion failures (while confirming combi_tank preset miss on 27,953 pairs using base_row external_station, tracked as D12-s1-72)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/m1_all_pairs.py",
+      "value": "rc=0; pairs_total=28425 pairs_crashes=0 pairs_non_finite=0 pairs_combi_store_missed_baseline=27953 pairs_by_kind={} elapsed_s=97.34 thread_factor=1.0000 load1=4.86 swapins=0 (provisional timing/load)"
+    },
+    {
+      "claim": "All 11 shrink perturbations on the rich plant (drop_dhw, drop_wood, drop_pv, drop_zone, drop_valve, and 6 single-sensor drops: indoor, outdoor, buffer, dhw, power, humidity) move observed state with 0 crashes; null control does not move (while confirming dhw_off_leaked_active=1, tracked as D12-s1-71)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/m6_shrink_perturbation.py",
+      "value": "rc=0; shrink_cases=11 null_control_moved=0 shrink_crashes=0 unmoved_shrinks=0 dhw_off_leaked_active=1 rich_status=optimal thread_factor=1.1380 load1=2.75 swapins=0 (provisional timing/load)"
+    },
+    {
+      "claim": "generality_matrix.py --all (6h/30m), default (1h/60m), --self-test, and --houses all exit 0; all 285 unmet pairs in --houses are slab_shunt (unmet_other=[])",
+      "command": "PYTHONPATH=tests/hastub python3 tests/generality_matrix.py --all (plus --self-test and --houses)",
+      "value": "self-test: 43 arms passed; default: 73/73 (31.34s provisional); --all: 73/73 horizon_h=6 step_min=30 (110.41s provisional); --houses: houses=165 plants=150 accepted=1800 refused=0 twin_confounded=0 impossible=42 (23 slab_shunt + 19 other) unmet=285 (all slab_shunt)"
+    },
+    {
+      "claim": "Home Assistant floor check passes across all recorded surfaces (hacs.json floor updated to 2025.6.0, requirements-typing.txt updated to 2026.12.4)",
+      "command": "PYTHONPATH=tests/hastub python3 tests/ha_floor.py check",
+      "value": "rc=0; RESULT checked=165 missing=0 unrecorded=0 undecidable=0"
+    },
+    {
+      "claim": "Card JS surface renders across 6 languages x 3 qaTopologies + 992 plant_cells.py cells with 0 errors and 938/938 key parity; backend translations (2378 keys x 6 langs) and topology._TRANSLATIONS (5 non-en vs _SV) have 0 missing/extra/empty keys",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/m1_surfaces_and_levels.py (and Node card_rig.mjs sweep over 992 plant_cells)",
+      "value": "card sweep: 992 plant_cells errs=0 cellErrs=0; card i18n: 938 keys miss=0 extra=0; translations: 2378 keys miss=0 extra=0 empty=0; topology._TRANSLATIONS: miss=0"
+    },
+    {
+      "claim": "C3 (language=._de) and C4 (surface card .../._heatpump-optimizer-card.js) AppleDouble export artefacts do not exist at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "command": "python3 -I tools/audit/enumerate.py d12-cells --cells",
+      "value": "246 lines: 240 level lines (languages da,de,en,fi,nb,sv), 5 surface blueprint lines, 1 surface card line (no ._ files)"
+    },
+    {
+      "claim": "Known open D12-s3-03 check: unplanned_charge() returns False when tank_rise_k is None (no tank thermometer) and True when tank_rise_k >= 1.5K, but span_heat() still returns space_kw=4.0 for an unobserved 4.0 kWh span (caller close_span owns suppression; full mode-less counter-metered coordinator path not re-run in D12-s1 scope)",
+      "command": "python3 -c 'heat_energy.unplanned_charge + span_heat probe'",
+      "value": "rise=None -> unplanned=False, space_kw=4.0; rise=1.5/3.0/5.0 -> unplanned=True, span_heat.space_kw=4.0 (owner seat D12-s3; cited, not re-filed)"
+    },
+    {
+      "claim": "Real Home Assistant 2025.6.0 (floor) and 2026.12.4 (with paho-mqtt==2.1.0 overlay) both import 159/159 modules, pass tests/ha_contract.py --contracts-only (81/81 contracts + 4/4 convention checks), pass ha_floor.py verify-inside on 2025.6.0 (asked=225 wrong=0), and render config_flow/options_flow/coordinator._build_data_dict() (178 keys, mode=auto); without paho-mqtt, 2026.12.4 fails 11/159 modules (D12-s1-74).",
+      "command": "h74_ha2026_mqtt_import.py --real, tests/ha_floor.py verify-inside tests/ha_floor_names.json, tests/ha_contract.py --contracts-only (isolated temp Python 3.13/3.14 venvs)",
+      "value": "2025.6.0: 159/159 imports ok, verify-inside asked=225 wrong=0, ha_contract 81/81+4/4 (rc=0; pycares<5 pinned for upstream aiodns); 2026.12.4: 11/159 import errors without paho-mqtt (D12-s1-74), 159/159 ok with paho-mqtt==2.1.0 or lazy mqtt import, ha_contract 81/81+4/4 (rc=0); 2026.12.4 ha_floor_names diff=4 (3 mqtt without paho + UnsupportedStorageVersionError=True)."
+    },
+    {
+      "claim": "All 28,425 canonical two-axis population pairs pass gm.execute_row (1h/60m, incl. config-flow validators vs expected_refusals and HeatPumpOptimizer.optimize()) plus HeatPumpOptimizerCoordinator._build_data_dict()/_forecast_arrays() with 0 failures and 0 coordinator failures (1,633 expected refusals; exact set equality with enumerate.py d12-cells --pairs)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/m1_all_pairs_solve.py --jobs 2",
+      "value": "rc=0; pairs_total=28425 pairs_done=28425 pairs_failed=0 pairs_coord_failed=0 pairs_refused=1633 pairs_combi_missed=27953 pairs_by_kind={} pairs_by_coord_err={} elapsed_s=3189.93 worker_max_thread_factor=1.6532 thread_factor=1.2962 load1=6.01 swapins=0 (provisional timing/load); enum_pairs=28425 got_pairs=28425 missing=0 extra=0"
+    },
+    {
+      "claim": "Perturbation pass on all 711 combi_tank pairs with --fix-combi (CONF_COMBI_STORE=layered for external_station/internal_coil) drops pairs_combi_missed from 472 to 0 with 0 coordinator failures; the 2 row_fail entries (mixing_valve_mode=none) are expected gm.execute_row plant_without_a_combi_store guards where buffer_is_store=False and expected_refusals matches tank_in_tank",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1-twin/m1_all_pairs_solve.py --jobs 2 --only-axis combi_tank --fix-combi",
+      "value": "rc=1 (2 plant_without_a_combi_store guard hits on mixing_valve_mode=none); pairs_total=711 pairs_done=711 pairs_failed=2 pairs_coord_failed=0 pairs_refused=19 pairs_combi_missed=0 elapsed_s=78.70 worker_max_thread_factor=1.2165 thread_factor=1.0111 load1=6.34 swapins=0 (baseline combi_tank subset: refused=21 combi_missed=472)"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D12/s1-twin/d12_ledger_checks.py",
+    "dev/audit/rounds/round13/D12/s1-twin/d12_ledger_s0.py",
+    "dev/audit/rounds/round13/D12/s1-twin/d12_ledger_s1.py",
+    "dev/audit/rounds/round13/D12/s1-twin/d12_ledger_s2.py",
+    "dev/audit/rounds/round13/D12/s1-twin/d12_ledger_s3.py",
+    "dev/audit/rounds/round13/D12/s1-twin/d12_ledger_s4.py",
+    "dev/audit/rounds/round13/D12/s1-twin/d12_ledger_s5.py",
+    "dev/audit/rounds/round13/D12/s1-twin/d12_ledger_s6.py",
+    "dev/audit/rounds/round13/D12/s1-twin/d12_ledger_s7.py",
+    "dev/audit/rounds/round13/D12/s1-twin/d12_ledger_s8.py",
+    "dev/audit/rounds/round13/D12/s1-twin/h71_dhw_off_legionella.py",
+    "dev/audit/rounds/round13/D12/s1-twin/h72_generality_matrix_combi.py",
+    "dev/audit/rounds/round13/D12/s1-twin/h73_objective_inventory.py",
+    "dev/audit/rounds/round13/D12/s1-twin/m1_all_pairs.py",
+    "dev/audit/rounds/round13/D12/s1-twin/m1_surfaces_and_levels.py",
+    "dev/audit/rounds/round13/D12/s1-twin/m6_shrink_perturbation.py",
+    "dev/audit/rounds/round13/D12/s1-twin/h74_ha2026_mqtt_import.py",
+    "dev/audit/rounds/round13/D12/s1-twin/m1_all_pairs_solve.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "unknown",
+      "file": "blueprints/automation/charge_ev_from_grid_headroom.yaml",
+      "symbol": "description",
+      "what": "charge_ev_from_grid_headroom.yaml:19, notify_on_manual_plan.yaml:22, and notify_wood_cheaper_window.yaml:24 say entity IDs stay fixed 'regardless of the entry name', whereas economy_mode_on_price_peak.yaml:23 notes a second entry ends in '_2' (minor doc copy inconsistency; D4/I5 rather than D12 generalization)."
+    },
+    {
+      "owner_seat": "unknown",
+      "file": "custom_components/heatpump_optimizer/config_flow.py",
+      "symbol": "_select",
+      "what": "10 _select(...) config_flow keys (CONF_COP_SOURCE, CONF_DHW_DISINFECTION_MODE, CONF_DSO_PRODUCT, CONF_FREQ_CONTROL_MODE, CONF_HEATER_ON_POWER_METER, CONF_PEAK_TARIFF_WINDOW, CONF_POWER_SOURCE, CONF_SCENARIO_SOURCE, CONF_SCENARIO_TEMPLATE, CONF_THERMAL_POWER_SOURCE) are not population axes in objective.json; triage whether any should be added alongside the 3 omitted entity/sensor fields in D12-s1-73."
+    },
+    {
+      "owner_seat": "D12-s3",
+      "file": "custom_components/heatpump_optimizer/heat_energy.py",
+      "symbol": "span_heat",
+      "what": "Check whether known open D12-s3-03 still affects close_span when tank_rise_k is None (no tank thermometer) on a mode-less counter-metered pump; D12-s1 only probed unplanned_charge and span_heat in isolation."
+    }
+  ]
+}
