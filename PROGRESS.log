@@ -1,1 +1,2 @@
 1798747754 INIT r12-fix-r12-gov-selftest-refusals
+1798747758 DONE DONE head 76bdc70197dc919e1489dde94bd73622c3a6bcfd: stale job, already on origin/main; roster stage done, #4616 closed (other issues not checked). Nothing edited or pushed. Same cause as the earlier claims: archived claim refs free finished jobs in dispatch/q12-sonnet. 3 of 4 jobs this seat claimed were already delivered and the 4th moved to round 13. Please prune the queue.
