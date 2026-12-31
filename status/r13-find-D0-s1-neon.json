@@ -1,7 +1,7 @@
 {
   "id": "r13-find-D0-s1-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-31T20:03:58Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2026-12-31T21:13:36Z",
+  "note": "c106e1a241fb5c1b83ba38597ca1d57d1fa0fd29 - D0.M1-M3 130/130 d0-modules (C1-C3): 4 findings (D0-s1-71..74), 7 non-findings, 5 harnesses, 3 leads"
 }
