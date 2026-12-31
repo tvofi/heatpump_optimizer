@@ -378,7 +378,7 @@
      "state": "examined"
     }
    ],
-   "evidence": "28174 pairs on 165 accepted houses through _async_update_data, the other pairs on covering rows the options flow refuses by name (pairs_left=0); 199 levels witnessed by product_reads.py generality (part 2 added 13: the building presets through the options page's own save, and no PV forecast: form_levels.py); 6 surfaces. The 41 levels not reached are of 10 axes for which the read has no observable whatever the check (units, language, operation mode, versions, tank and house size). All were still driven outside it: unit_misreads=0, unread_levels.py direct_faults=0, two real cores for the versions. C1/C2 name the older floor and typed versions; the baseline's are 2025.6.0 and 2026.12.4, both run on the real core. C3/C4: the enumerator prints no ._ file at this baseline. Known open D12-s3-03 not met."
+   "evidence": "28174 pairs on 165 accepted houses through _async_update_data, the other pairs on covering rows the options flow refuses by name (pairs_left=0); 199 levels witnessed by product_reads.py generality (RESULT levels=199 reached-only=0, exit 0; part 2 added 13: the building presets through the options page's own save, and no PV forecast: form_levels.py); 6 surfaces. The 41 levels not reached are of 10 axes for which the read has no observable whatever the check (units, language, operation mode, versions, tank and house size). All were still driven outside it: unit_misreads=0, unread_levels.py direct_faults=0, two real cores for the versions. C1/C2 name the older floor and typed versions; the baseline's are 2025.6.0 and 2026.12.4, both run on the real core. C3/C4: the enumerator prints no ._ file at this baseline. Known open D12-s3-03 not met."
   },
   {
    "step": "D12.M6",
