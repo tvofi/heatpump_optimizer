@@ -1,0 +1,216 @@
+$ recount.py
+CLONES window>=30 nodes: across functions 0, inside one function 0
+CLONES window>=25 nodes: across functions 16, inside one function 3
+CLONES window>=20 nodes: across functions 73, inside one function 16
+RESULT recount_class_excess_loc=13990 count | ratchet 13990 ok
+RESULT recount_const_modules_over_50=4 count | ratchet 4 ok
+RESULT recount_duplication_copies=0 count | ratchet 0 ok
+RESULT recount_functions_cc_over_15=23 count | ratchet 23 ok
+RESULT recount_functions_cc_over_25=5 count | ratchet 5 ok
+RESULT recount_import_cycle_modules=0 count | ratchet 0 ok
+RESULT recount_in_function_copies=0 count | ratchet 0 ok
+RESULT recount_inherited_excess_loc=747 count | ratchet 747 ok
+RESULT recount_max_cc=44 count | ratchet 44 ok
+RESULT recount_max_class_loc=5446 count | ratchet 5446 ok
+RESULT recount_max_method_loc=333 count | ratchet 333 ok
+RESULT recount_methods_over_150=7 count | ratchet 7 ok
+RESULT recount_methods_over_200=4 count | ratchet 4 ok
+RESULT recount_module_excess_loc=16678 count | ratchet 16678 ok
+RESULT recount_unloaded_package_imports=0 count | ratchet 0 ok
+RESULT recount_rows=15 count
+RESULT recount_rows_agreeing=15 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.62 load
+RESULT swapins=0 count
+$ bands.py
+RESULT cc_functions_over_15=23 count
+RESULT cc_added_free=96 decision points
+RESULT cc_rows_moved=0 count
+RESULT cc_excess_over_15_before=222 count
+RESULT cc_excess_over_15_after=318 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.57 load
+RESULT swapins=0 count
+$ seam_recount.py
+  PAIR only through the ratchet's wider exits: seam core attr channel_pins via [('_async_update_data', '_pipeline'), ('_async_update_data', 'async_run_optimization'), ('_cut_action', '_pipeline'), ('_pipeline', '_solve_record'), ('_solve_record', '_manual_pins'), ('_update_current_state', '_pipeline'), ('adopt_action', '_pipeline'), ('async_run_optimization', '_pipeline'), ('coordinator._note_solve_failure', '_pipeline'), ('coordinator._republish_handover_ages', '_pipeline')]
+  PAIR only through the ratchet's wider exits: seam core attr humidity via [('_async_update_data', '_pipeline'), ('_async_update_data', 'async_run_optimization'), ('_cut_action', '_pipeline'), ('_pipeline', '_solve_record'), ('_update_current_state', '_pipeline'), ('adopt_action', '_pipeline'), ('async_run_optimization', '_pipeline'), ('coordinator._note_solve_failure', '_pipeline'), ('coordinator._republish_handover_ages', '_pipeline')]
+  PAIR only through the ratchet's wider exits: seam core attr outdoor_temps via [('_async_update_data', '_pipeline'), ('_async_update_data', 'async_run_optimization'), ('_cut_action', '_pipeline'), ('_pipeline', '_solve_record'), ('_update_current_state', '_pipeline'), ('adopt_action', '_pipeline'), ('async_run_optimization', '_pipeline'), ('coordinator._note_solve_failure', '_pipeline'), ('coordinator._republish_handover_ages', '_pipeline')]
+  PAIR only through the ratchet's wider exits: seam core attr prices via [('_async_update_data', '_pipeline'), ('_async_update_data', 'async_run_optimization'), ('_cut_action', '_pipeline'), ('_pipeline', '_solve_record'), ('_update_current_state', '_pipeline'), ('adopt_action', '_pipeline'), ('async_run_optimization', '_pipeline'), ('coordinator._note_solve_failure', '_pipeline'), ('coordinator._republish_handover_ages', '_pipeline')]
+  PAIR only through the ratchet's wider exits: seam core attr series via [('_async_update_data', '_pipeline'), ('_async_update_data', 'async_run_optimization'), ('_cut_action', '_pipeline'), ('_pipeline', '_solve_record'), ('_update_current_state', '_pipeline'), ('adopt_action', '_pipeline'), ('async_run_optimization', '_pipeline'), ('coordinator._note_solve_failure', '_pipeline'), ('coordinator._republish_handover_ages', '_pipeline')]
+  PAIR only through the ratchet's wider exits: seam core attr timestamp via [('_async_update_data', '_pipeline'), ('_async_update_data', 'async_run_optimization'), ('_cut_action', '_pipeline'), ('_pipeline', '_solve_record'), ('_update_current_state', '_pipeline'), ('adopt_action', '_pipeline'), ('async_run_optimization', '_pipeline'), ('coordinator._note_solve_failure', '_pipeline'), ('coordinator._republish_handover_ages', '_pipeline')]
+  PAIR only through the ratchet's wider exits: seam views attr _grid_fee_cache via [('_build_data_dict', '_grid_view')]
+RESULT seam_cut_recount_with_ratchet_exits=305 count
+RESULT seam_cut_recount=303 count
+RESULT seam_cut_ratchet=306 count
+RESULT units=268 count
+RESULT units_some_relabel_moves=230 count
+RESULT relabels_unmoved=350 count
+RESULT relabels=1340 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.53 load
+RESULT swapins=0 count
+$ members.py
+RESULT members=1608 count
+RESULT dead_methods_recount=0 count
+RESULT name_kept_recount=9 count
+RESULT name_kept_ratchet=33 count
+RESULT name_kept_in_both=7 count
+RESULT name_kept_ratchet_protocol_declarations=24 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.45 load
+RESULT swapins=0 count
+$ unread.py --ratchet --perturb
+  SPLAT coordinator 1526 vars(experiment)
+  SPLAT coordinator 3234 vars(st)
+  SPLAT debugger 322 dataclasses.asdict(record)
+  SPLAT debugger 1062 vars(const)
+  SPLAT entity 383 vars(k)
+  SPLAT entity 361 vars(k)
+  SPLAT entry_config 193 fields(EntryConfig)
+  SPLAT entry_config 546 fields(EntryConfig)
+  SPLAT entry_config 483 fields(cls)
+  SPLAT entry_config 504 fields(self)
+  SPLAT entry_config 616 vars(const)
+  SPLAT optimizer 5525 vars(played(space, dhw, heat))
+  SPLAT setup_history 303 asdict(verdict)
+  SPLAT sysid 1819 vars(experiment)
+  SPLAT thermal_model 3544 astuple(weather)
+  SPLAT zone_groups 228 asdict(group)
+  UNREAD field dhw_planner.py:206 DhwPlan.windows_learned
+  UNREAD field fd_gradient.py:198 _ThreadHandle.library
+  UNREAD field optimizer.py:2576 OptimizationResult.manual_pins_active
+  UNREAD field optimizer.py:2551 OptimizationResult.space_drivers
+  UNREAD field optimizer.py:2512 OptimizationResult.store_flux
+  UNREAD field optimizer.py:2515 OptimizationResult.upper_slab_temp_trajectory
+  UNREAD field optimizer.py:2500 OptimizationResult.wood_temp_trajectory
+  UNREAD field quiet_windows.py:120 QuietCompose.silent_dropped
+  UNREAD field solve_gate.py:203 SolveGate.recovered
+  UNREAD field sysid.py:556 SysIdResult.sensor_drift_c_per_h
+  UNREAD attribute emitter_learning.py:736 EmitterLearner._last_separable
+  UNREAD attribute sysid.py:1876 SystemIdentification._slab_fit_used
+  UNREAD attribute thermal_model.py:2789 ThermalModel._last_store_below_refused
+  UNREAD attribute thermal_model.py:2786 ThermalModel._step_buffer_refused
+  UNREAD attribute thermal_model.py:3220 ThermalModel._step_dhw_draw_kw
+  UNREAD attribute thermal_model.py:3219 ThermalModel._step_dhw_floor_injected
+  UNREAD attribute thermal_model.py:3219 ThermalModel._step_dhw_refused
+  UNREAD attribute thermal_model.py:2788 ThermalModel._step_store_below_refused
+  UNREAD attribute thermal_model.py:2787 ThermalModel._step_wood_refused
+RESULT unread_record_fields_perturbed=9 count
+  NamedTuple fields no name loads (an index or an unpacking may read them; not counted): ['dhw_planner._DhwLegionellaPlan.lp_max_temp', 'dhw_planner._DhwLegionellaPlan.runup_temps', 'draw_range.Span.end_s', 'emitters.House.curve_ua', 'emitters.House.through', 'name_match.Match.runner_up', 'store_schema.Domain.order_free', 'store_schema.Domain.whole', 'valve_store.MeteredStep.shortfall_kw', 'valve_store.MeteredStep.unconverged', 'valve_store.MeteredStep.unforced', 'valve_store.StepLimits.need_c', 'zone_physics.NZoneRun.emitted', 'zone_physics.NZoneRun.wood_refused', 'zone_physics._Flows.emitted', 'zone_physics._Flows.wood_refused']
+  of the unread fields, never even written: ['optimizer.OptimizationResult.space_drivers', 'optimizer.OptimizationResult.store_flux', 'quiet_windows.QuietCompose.silent_dropped']
+RESULT unread_members_a_ratchet_row_counts=3 count
+  ratchet dead rows before {'symbols': 4, 'methods': 0, 'kept': 33, 'constants': 4, 'nested': 0} after ten unread fields more {'symbols': 4, 'methods': 0, 'kept': 33, 'constants': 4, 'nested': 0}
+RESULT ratchet_dead_rows_moved_by_ten_more=0 count
+RESULT unread_record_fields_with_ten_more=20 count
+RESULT record_fields=2553 count
+RESULT unread_record_fields=10 count
+  top-level names no code loads: [('config_flow', 'HeatPumpOptimizerConfigFlow'), ('const', 'CONF_BUFFER_TANK_LOSS'), ('const', 'CONF_HOUSE_HEAT_LOSS_SCALE'), ('const', 'CONF_LOWER_FLOOR_LOSS_RATIO'), ('const', 'CONF_SOLAR_UPPER_FRACTION'), ('dhw_charges', 'padded'), ('entity', 'ConfiguredInputMixin'), ('fd_gradient', 'batch_fd_gradient'), ('fd_gradient', 'run_once'), ('grid_fee', 'max_abs_component'), ('grid_fee', 'min_component')]
+  nested defs no code loads: []
+RESULT instance_attributes=758 count
+RESULT unread_instance_attributes=9 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.64 load
+RESULT swapins=0 count
+$ foreign_private.py 
+  dhw_charges.py -> (('dhw_planner', 'DhwPlanner'),): 6 ['_clamp_dhw_to_capacity', '_ctx_clamp', '_ctx_temps', '_dhw_cop_profile', '_dhw_extend_temps'] lines [488, 290, 446, 497, 571, 581]
+  heat_price.py -> (('dhw_planner', 'DhwPlanner'),): 1 ['_dhw_cop_profile'] lines [125]
+  optimizer.py -> (('dhw_planner', 'DhwPlanner'),): 11 ['_baseline_dhw_economics', '_build_dhw_requirements', '_dhw_coil_wood_forecast', '_dhw_planner_draws', '_dhw_shortfall'] lines [476, 5473, 5532, 532, 1859, 4059, 1826, 1836, 1921, 4064, 521]
+  scenario_offer.py -> (('config_flow', 'HeatPumpOptimizerOptionsFlow'),): 4 ['_current', '_page'] lines [769, 771, 770, 774]
+  scenario_savings.py -> (('ledger', 'MonthlyLedger'),): 2 ['_month'] lines [301, 142]
+  settings_index.py -> (('config_flow', 'HeatPumpOptimizerOptionsFlow'),): 1 ['_current'] lines [334]
+  setup_page.py -> (('config_flow', 'HeatPumpOptimizerOptionsFlow'),): 3 ['_current'] lines [117, 139, 140]
+  whatif.py -> (('dhw_planner', 'DhwPlanner'),): 1 ['_baseline_dhw_economics'] lines [212]
+  whatif.py -> (('optimizer', 'HeatPumpOptimizer'),): 2 ['_compute_baseline_power', '_solve_objectives'] lines [210, 211]
+  zone_flow.py -> (('config_flow', 'HeatPumpOptimizerOptionsFlow'),): 4 ['_assistant_ctx', '_current', '_parent_menu', '_save_or_menu'] lines [287, 291, 298, 302]
+  zone_physics.py -> (('thermal_model', 'ThermalModel'),): 2 ['_step_pump_heat'] lines [879, 967]
+RESULT foreign_private_sites=37 count
+RESULT reaching_modules=10 count
+RESULT private_reach_ratchet=0 count
+RESULT foreign_private_sites_one_more=38 count
+RESULT private_reach_ratchet_one_more=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.95 load
+RESULT swapins=0 count
+$ protocol_rows.py
+  Protocol classes in the package: ['Named', '_AwayCoord', '_BoostCoord', '_GetThreadsFn', '_Horizon', '_PlannerConfig', '_SetThreadsFn', '_SetbackConfig', '_SetbackThermal', '_ShowFormParent']
+RESULT name_kept_base=33 count
+RESULT name_kept_on_protocol_declarations_base=24 count
+RESULT dead_methods_base=0 count
+RESULT name_kept_declare=34 count
+RESULT name_kept_on_protocol_declarations_declare=25 count
+RESULT dead_methods_declare=0 count
+RESULT name_kept_strip=7 count
+RESULT name_kept_on_protocol_declarations_strip=0 count
+RESULT dead_methods_strip=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.94 load
+RESULT swapins=0 count
+$ wr
+  STATIC buffer_publishable only mine ['tank_memory:TankMemory.adopt'] only ratchet []
+  STATIC buffer_tank_temperature only mine ['tank_memory:TankMemory.adopt'] only ratchet []
+  STATIC dhw_publishable only mine ['tank_memory:TankMemory.adopt'] only ratchet []
+  STATIC dhw_temperature only mine ['tank_memory:TankMemory.adopt'] only ratchet []
+  STATIC zone_temperatures only mine ['zone_learning:GroupWatch.observe'] only ratchet []
+  REACH coordinator CoordinatorContext publish 1817 _ctx write
+  REACH coordinator CoordinatorContext publish_config 1825 _ctx write
+  REACH coordinator CoordinatorDiagnostics of 1880 _tibber_outage_cycles read by getattr
+  REACH coordinator CoordinatorDiagnostics of 1881 _tibber_reauth_started read by getattr
+  REACH coordinator CoordinatorDiagnostics of 1882 _solve_failures read by getattr
+  REACH dhw_charges  _cop_column 290 _dhw_cop_profile read
+  REACH draw_range  ask_evidence 893 _run_asked read
+RESULT private_reach_static=2 count
+RESULT module_reach_static=9 count
+  RUNTIME store the ratchet does not list: _ctx ['coordinator:CoordinatorContext.publish', 'coordinator:CoordinatorContext.publish_config', 'coordinator:HeatPumpOptimizerCoordinator.__init__']
+  in the ratchet, never stored at run time here: []
+  names (a) alone lists, present on a built coordinator: [] absent: ['buffer_publishable', 'buffer_tank_temperature', 'dhw_publishable', 'dhw_temperature', 'zone_temperatures']
+RESULT attrs_static=106 count
+RESULT attrs_ratchet=101 count
+RESULT multiassigned_static=70 count
+RESULT multiassigned_ratchet=70 count
+RESULT attrs_observed=102 count
+RESULT attrs_observed_outside_ratchet=1 count
+RESULT writer_pairs_observed=128 count
+RESULT writer_pairs_observed_outside_ratchet=3 count
+RESULT run_errors=0 count
+RESULT scenarios=6 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.98 load
+RESULT swapins=0 count
+$ rr
+RESULT module_reach_ratchet_perturbed=6 count
+  beside coordinator:CoordinatorDiagnostics._read: ['_learned']
+  beside coordinator:CoordinatorDiagnostics.of: ['_accuracy', '_comfort_learner', '_learned', '_price_model', '_solve_failures', '_tibber_outage_cycles', '_tibber_reauth_started']
+RESULT module_reach_ratchet=9 count
+RESULT private_reach_ratchet=0 count
+RESULT observed_beside_pairs=8 count
+RESULT observed_beside_pairs_unlisted=5 count
+RESULT observed_outside_pairs=0 count
+RESULT observed_outside_pairs_unlisted=0 count
+RESULT run_errors=0 count
+  constant private paths in CoordinatorDiagnostics: {'_accuracy.summary': 1, '_comfort_learner.summary': 1, '_learned.curve_learner.summary': 1, '_price_model.summary': 1, '_tibber_outage_cycles': 1, '_tibber_reauth_started': 1, '_solve_failures': 1, '_learned.cop_scale': 1, '_learned.cop_samples': 1, '_learned.house_heat_loss_scale': 1}
+RESULT private_paths_in_diagnostics=10 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.14 load
+RESULT swapins=0 count
+$ rs
+  reads of the listed members: {}
+  other reads per owner (0 = not driven, proves nothing): {'OptimizationResult': 3772, 'DhwPlan': 0, 'QuietCompose': 24, 'SolveGate': 150, 'SysIdResult': 168, 'SystemIdentification': 423, 'EmitterLearner': 90, 'ThermalModel': 1350}
+RESULT cycles_with_a_plan=6 count
+RESULT run_errors=0 count
+RESULT reads_of_unread_members=0 count
+RESULT owners_driven=7 count
+RESULT owners=8 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.04 load
+RESULT swapins=0 count
+$ rs2
+  reads of the listed members: {('OptimizationResult', 'store_flux'): 1}
+  other reads per owner (0 = not driven, proves nothing): {'OptimizationResult': 613, 'DhwPlan': 0, 'QuietCompose': 4, 'SolveGate': 25, 'SysIdResult': 28, 'SystemIdentification': 70, 'EmitterLearner': 15, 'ThermalModel': 120}
+RESULT cycles_with_a_plan=1 count
+RESULT run_errors=0 count
+RESULT reads_of_unread_members=1 count
+RESULT owners_driven=7 count
+RESULT owners=8 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.87 load
+RESULT swapins=0 count
