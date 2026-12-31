@@ -1,6 +1,107 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "10e8258c8e7cfebf3817fab1f06203079c6dcc23",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D12-s1-neon"
+  ],
+  "note": "Completed D12-s1-twin (neon-high): D12.M1 205/28671 (199 product_reads-witnessed levels + 6 surfaces; 28425 static pairs swept), D12.M6 11/11, 3 findings (D12-s1-71..73), orphan commit + generality.tsv pushed & verified.",
+  "checks": [
+    {
+      "cmd": "h71_dhw_off_legionella.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h72_generality_matrix_combi.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h73_objective_inventory.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m1_all_pairs.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m1_surfaces_and_levels.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m6_shrink_perturbation.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "d12_ledger_checks.py --emit-sharded-ledger generality.tsv",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "d12_ledger_s0.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "product_reads.py generality --ledger generality.tsv --repo . --jobs 1 (completed post-600s wrapper timeout)",
+      "rc": 0,
+      "last_line": "RESULT read=generality universe=28671 examined=199 levels=199 pairs=0 reached-only=0"
+    },
+    {
+      "cmd": "validate_report.py",
+      "rc": 0,
+      "last_line": "RESULT valid=1 errors=0 findings=3 redispatched=82"
+    },
+    {
+      "cmd": "tests/generality_matrix.py --self-test",
+      "rc": 0,
+      "last_line": "SELF-TEST passed (43 arms)"
+    },
+    {
+      "cmd": "tests/generality_matrix.py",
+      "rc": 0,
+      "last_line": "RESULT generality_matrix rows=73 passed=73 failed=0 accepted=11 expected_refused=62 levels=240/240 pairs=28425/28425 missing_levels=0 missing_pairs=0 horizon_h=1 step_min=60 elapsed_s=31.34"
+    },
+    {
+      "cmd": "tests/generality_matrix.py --all",
+      "rc": 0,
+      "last_line": "RESULT generality_matrix rows=73 passed=73 failed=0 accepted=11 expected_refused=62 levels=240/240 pairs=28425/28425 missing_levels=0 missing_pairs=0 horizon_h=6 step_min=30 elapsed_s=110.41"
+    },
+    {
+      "cmd": "tests/generality_matrix.py --houses",
+      "rc": 0,
+      "last_line": "RESULT generality_houses houses=165 plants=150 accepted=1800 refused=0 twin_confounded=0 companion_clobber={'elastic_on_leg_off': 0, 'free_on_leg_off': 0} grid_fee_modes={'none': 125, 'entity': 23, 'rules': 17} impossible=42 unmet=285"
+    },
+    {
+      "cmd": "tests/ha_floor.py check",
+      "rc": 0,
+      "last_line": "RESULT checked=165 missing=0 unrecorded=0 undecidable=0"
+    },
+    {
+      "cmd": "git ls-remote origin refs/heads/probe/r13-find-D12-s1-neon",
+      "rc": 0,
+      "last_line": "10e8258c8e7cfebf3817fab1f06203079c6dcc23\trefs/heads/probe/r13-find-D12-s1-neon"
+    }
+  ],
+  "not_run": [
+    "tests/run.sh",
+    "tests/replay.py",
+    "tests/stress.py",
+    "tools/pr/prepr.sh",
+    "full optimizer-solve plane for all 28425 two-axis pairs",
+    "tests/entities.py",
+    "tests/features.py",
+    "tests/golden.py",
+    "tests/card.mjs",
+    "tests/card_browser.mjs",
+    "tools/audit/product_reads.py --self-test",
+    "live HA runtime tests for ha_version_floor/ha_version_typed",
+    "individual shrink drops of all 66 optional sensors under D12.M6"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T20:28:13Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T20:58:53Z"
 }
