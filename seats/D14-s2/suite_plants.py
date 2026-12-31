@@ -55,19 +55,18 @@ ARMS = {
               "N-no-expiry": "R10 N-no-expiry barrier", "P6": r"P6|payload key|producer|zz_never_produced"}),
  "p1": ("finite_boundary", [force(P+"store.py", "_poisoned", "return False")], {"P1": "."}),
  "instant": ("finite_boundary", [force(P+"store.py", "_bound_leaf", "return value")], {"N-future-instant": "."}),
- "p7": ("dst_checks", [sub(P+"dhw_schedule.py", "return utc_elapsed_seconds(min(opens), now) / 3600.0 if opens else None",
-        "return (min(opens).astimezone(zone).replace(tzinfo=None) - now.replace(tzinfo=None)).total_seconds() / 3600.0 if opens else None")], {"P7": "."}),
  "unit": ("features_inputs", [sub(P+"inputs.py", "return value * per_kwh / 100.0", "return value * per_kwh")], {"N-missing-unit-scale": "N-missing-unit-scale"}),
- "p3": ("features_cycle", [new("def planted(params):\n    return 1.0 / max(params.slab_thermal_mass, 0.5)\n")], {"P3": "."}),
+ "p3": ("features_cycle", [force(P+"thermal_model.py", "simulate_step", "_a = max(self.params.slab_thermal_mass, 0.5)"), force(P+"thermal_model.py", "compute_cop", "_b = max(self.params.slab_thermal_mass, 0.1)")], {"P3": "."}),
  "structure": ("structure", [new("def planted(a):\n" + "".join(f"    if a == {i}:\n        a += {i}\n" for i in range(400)) + "    return a\n")], {"N-structure-blind": "."}),
  "p11": ("ha_contract", [force("tests/hastub/homeassistant/util/dt.py", "parse_datetime", "return None")], {"P11": "."}),
- "staleness": ("features", [sub(P+"const.py", "    ), math.inf),\n    # Room humidity", "    ), 361.0),\n    # Room humidity")], {"N-staleness": r"on-change|quiet|polling"}),
+ "staleness": ("features", [sub(P+"dhw_schedule.py", "return utc_elapsed_seconds(min(opens), now) / 3600.0 if opens else None",
+        "return (min(opens).astimezone(zone).replace(tzinfo=None) - now.replace(tzinfo=None)).total_seconds() / 3600.0 if opens else None"), sub(P+"const.py", "    ), math.inf),\n    # Room humidity", "    ), 361.0),\n    # Room humidity")], {"N-staleness": r"on-change|quiet|polling", "P7": "real hours across a DST change"}),
 }
 res = out/"plants.jsonl"; done = {json.loads(l)["arm"] for l in open(res)} if res.exists() else set()
 def run(a):
     suite, plants, want = ARMS[a]
     with tempfile.TemporaryDirectory(prefix="d14s2-pl-") as t:
-        t = Path(t); subprocess.run(f"git archive HEAD | tar x -C {t}", shell=True, check=True)
+        t = Path(t); subprocess.run(f"git archive HEAD | tar x -C {t} && cd {t} && git init -q && git add -A -f && git -c user.name=x -c user.email=x@x commit -qm copy", shell=True, check=True)
         for p in plants: p(t)
         env = {**os.environ, "PYTHONPATH": f"{t}/tests:{t}/tests/hastub"}
         if suite == "dst_checks": env["HASTUB_TZ"] = "Europe/Stockholm"

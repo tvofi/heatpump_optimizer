@@ -20,6 +20,9 @@ from homeassistant.util import dt as dt_util
 from heatpump_optimizer import coordinator as C, store as S
 from heatpump_optimizer.manual_plan import ManualOverride
 K = C.HeatPumpOptimizerCoordinator
+class LoopHass(FakeHass):  # FakeHass closes its tasks; Home Assistant runs them, eagerly
+    def async_create_task(self, coro, name=None, eager_start=True):
+        return asyncio.eager_task_factory(asyncio.get_running_loop(), coro)
 def plan(h):
     now = dt_util.now().replace(minute=0, second=0, microsecond=0) + timedelta(hours=h)
     e = (now + timedelta(hours=1)).isoformat()
@@ -40,7 +43,7 @@ async def drive(stored, barrier):
     if not barrier: ps.append(um.patch.object(S.QuarantiningStore, "async_wait_for_read", quiet))
     for p in ps: p.start()
     try:
-        c = K(FakeHass({}), FakeEntry(data=dict(_LC_DATA)))
+        c = K(LoopHass({}), FakeEntry(data=dict(_LC_DATA)))
         async def mode():
             r = c.async_set_mode("comfort"); return await r if asyncio.iscoroutine(r) else r
         for _ in range(5): await asyncio.sleep(0)

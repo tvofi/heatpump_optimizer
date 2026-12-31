@@ -34,9 +34,9 @@ def arm(k):
         g = lambda x: int(re.findall(r"seams_total=(\d+)", x.stdout)[-1]) if x.returncode == 0 else None
         fails = [l for l in cm.stdout.splitlines() if re.search(r"^\s*(FAIL|✗|not ok)", l)][:3]
         return k, g(full), g(gate), cm.returncode, fails, (cm.stdout+cm.stderr).strip().splitlines()[-1:]
-missed = flagged = 0
+missed = flagged = tight = 0
 with ThreadPoolExecutor(2) as ex:
     for k, full, gate, rc, fails, tail in ex.map(arm, P):
         print(f"ARM {k} full={full} ratchet_form={gate} card_mjs_rc={rc} {fails} {tail}", flush=True)
-        if P[k] and full: flagged += 1; missed += gate == 0 and rc == 0
-print(f"RESULT flagged_by_full={flagged} count\nRESULT missed_by_gate={missed} count\nRESULT load1={os.getloadavg()[0]:.2f}")
+        if P[k] and full: flagged += 1; missed += gate == 0 and rc == 0; tight += full == 0 and rc == 0
+print(f"RESULT flagged_by_full={flagged} count\nRESULT missed_by_gate={missed} count\nRESULT perturbed_missed={tight} count (the ratchet judging with its card arm)\nRESULT load1={os.getloadavg()[0]:.2f}")
