@@ -1,0 +1,3370 @@
+{
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "rows": [
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step assistant_setup",
+      "clean_id": "assistant_setup",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.assistant_setup",
+      "label": "AI setup assistant",
+      "documented_effect": "Suggestions may be wrong.",
+      "full_description": "Suggestions may be wrong. You review every value on the next step before anything is saved. When using copy and paste, only the anonymized setup brief below leaves Home Assistant to whichever assistant you paste it into; comfort and hot-water temperatures are never proposed.\n\n{summary}",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step assistant_setup_ai_task",
+      "clean_id": "assistant_setup_ai_task",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.assistant_setup_ai_task",
+      "label": "AI setup assistant via an entity",
+      "documented_effect": "Suggestions may be wrong.",
+      "full_description": "Suggestions may be wrong. You review every value on the next step before anything is saved. Home Assistant sends the text shown here and the description you type to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention. Comfort and hot-water temperatures are never proposed.\n\n{summary}",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step building",
+      "clean_id": "building",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.building",
+      "label": "Your building",
+      "documented_effect": "The optimizer needs a thermal model of the house.",
+      "full_description": "The optimizer needs a thermal model of the house. Most people should describe the building and let the integration derive the physics; the values can always be refined later in the options. Enter values directly only if you have real figures, such as an energy declaration.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step building_describe",
+      "clean_id": "building_describe",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.building_describe",
+      "label": "Describe your building",
+      "documented_effect": "Questions a homeowner can actually answer, instead of kWh/\u00b0C.",
+      "full_description": "Questions a homeowner can actually answer, instead of kWh/\u00b0C. The answers set starting values only \u2014 the self-learning model refines them from how the house actually behaves.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step building_extras",
+      "clean_id": "building_extras",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.building_extras",
+      "label": "Your heat pump",
+      "documented_effect": "Three numbers from the nameplate.",
+      "full_description": "Three numbers from the nameplate. Everything the questionnaire derived can be reviewed later in the integration's options.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step device_prefill",
+      "clean_id": "device_prefill",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill",
+      "label": "Pre-fill from a heat pump device",
+      "documented_effect": "A heat pump device in this install can answer several of these settings from its own entities.",
+      "full_description": "A heat pump device in this install can answer several of these settings from its own entities. Pick it and submit: the next form suggests what its entities say, as ordinary fields you can edit or clear, and nothing is written until you submit that form. Leave the device empty to skip this and continue setup.\n\nEntities read: {found}. Backup heater type register: {backup_heater_type} - any value but 7 means the pump has electric heat of its own, which the heater slots on Heat pump telemetry are there to watch.\n\nRoles read from an entity's NAME rather than from a published definition - the page cannot verify those, so check each before saving: {name_matched}. Roles read from published definitions, by source: {matched_sources}.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step dhw",
+      "clean_id": "dhw",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw",
+      "label": "Domestic hot water (DHW) configuration",
+      "documented_effect": "Tell the optimizer when you actually need hot water.",
+      "full_description": "Tell the optimizer when you actually need hot water. It then aims to have a usable tank temperature ready during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step finish_setup",
+      "clean_id": "finish_setup",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.finish_setup",
+      "label": "Finish setup now?",
+      "documented_effect": "An entry is created only when this flow finishes.",
+      "full_description": "An entry is created only when this flow finishes. You can stop here and start with shipped defaults \u2014 temperatures, the building, hot water and weather sensitivity can be set later in Options \u2014 or continue through those screens now.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step price_sensor",
+      "clean_id": "price_sensor",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.price_sensor",
+      "label": "Price sensor",
+      "documented_effect": "Your electricity prices are read from a price sensor in Home Assistant.",
+      "full_description": "Your electricity prices are read from a price sensor in Home Assistant.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step price_tibber",
+      "clean_id": "price_tibber",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.price_tibber",
+      "label": "Tibber prices",
+      "documented_effect": "Your electricity prices are read from Tibber with an API token.",
+      "full_description": "Your electricity prices are read from Tibber with an API token.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step quick_setup",
+      "clean_id": "quick_setup",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup",
+      "label": "Quick setup",
+      "documented_effect": "Tell the optimizer what your system is and it does the rest.",
+      "full_description": "Tell the optimizer what your system is and it does the rest. An answer that a sensor you chose already gives is switched on, and only your submit saves it. Anything left out here starts from a sensible default you can refine later in Options.\n\n**Switched on because of what you chose**\n{proposed}",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step reauth_confirm",
+      "clean_id": "reauth_confirm",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.reauth_confirm",
+      "label": "Reauthenticate Tibber",
+      "documented_effect": "Tibber refused the configured token.",
+      "full_description": "Tibber refused the configured token. Enter a valid API token to restore price updates.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step scenario_savings",
+      "clean_id": "scenario_savings",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.scenario_savings",
+      "label": "Scenario savings",
+      "documented_effect": "Optional counterfactual savings comparison against an alternative electricity price scenario (currency: {currency}).",
+      "full_description": "Optional counterfactual savings comparison against an alternative electricity price scenario (currency: {currency}).",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step setup_overview",
+      "clean_id": "setup_overview",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.setup_overview",
+      "label": "Your system, as configured",
+      "documented_effect": "What the optimizer believes your system is, from the current configuration.",
+      "full_description": "What the optimizer believes your system is, from the current configuration. An empty slot is shown as empty on purpose \u2014 it is a sensor this setup could use and does not have.\n\n{setup_summary}",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step temperature",
+      "clean_id": "temperature",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.temperature",
+      "label": "Temperature settings",
+      "documented_effect": "How warm you want the house, and how far the optimizer may drift from that to save money.",
+      "full_description": "How warm you want the house, and how far the optimizer may drift from that to save money. The gap between the comfort temperatures and the minimum is what makes savings possible: the wider it is, the more the house can coast through expensive hours.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step thermal",
+      "clean_id": "thermal",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.thermal",
+      "label": "Thermal model & optimization",
+      "documented_effect": "Configure your house's thermal properties and heat pump.",
+      "full_description": "Configure your house's thermal properties and heat pump. Default values work for a typical well-insulated Scandinavian house with slab floor heating. Adjust if needed.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step user",
+      "clean_id": "user",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user",
+      "label": "Heat Pump Optimizer setup",
+      "documented_effect": "Choose a price source and a weather forecast.",
+      "full_description": "Choose a price source and a weather forecast. The next page asks for the Tibber token or the price sensor, and the optional sensors come after that. This is experimental software and a personal hobby project, provided as is with no warranty of any kind; any use is entirely at your own risk.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step user_sensors",
+      "clean_id": "user_sensors",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors",
+      "label": "Optional sensors",
+      "documented_effect": "Every sensor here is optional.",
+      "full_description": "Every sensor here is optional. Skip any you do not have \u2014 the optimizer still works, just with less accuracy.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step weather_sensitivity",
+      "clean_id": "weather_sensitivity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.weather_sensitivity",
+      "label": "Weather sensitivity parameters",
+      "documented_effect": "Configure how wind and rain affect heat loss predictions.",
+      "full_description": "Configure how wind and rain affect heat loss predictions. Higher wind sensitivity = more pre-heating before windy periods.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step zone_group",
+      "clean_id": "zone_group",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zone_group",
+      "label": "One zone",
+      "documented_effect": "Only the proportions between the zones matter for floor area and heat loss, so estimates are fine.",
+      "full_description": "Only the proportions between the zones matter for floor area and heat loss, so estimates are fine.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step zone_groups",
+      "clean_id": "zone_groups",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zone_groups",
+      "label": "Zone groups",
+      "documented_effect": "Split the house into zones when one or two are not enough: each zone has its own rooms, emitter, floor area and, if you like, its own target temperature.",
+      "full_description": "Split the house into zones when one or two are not enough: each zone has its own rooms, emitter, floor area and, if you like, its own target temperature.\n\n{zones}\n\nWhile zones are saved here they replace the one-zone or two-zone choice. Remove them all to go back to it.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-step",
+      "enumerator_line": "config-step zones",
+      "clean_id": "zones",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones",
+      "label": "Two-zone & solar configuration",
+      "documented_effect": "Optional: Configure two-zone heating (upper floor radiators + lower floor slab) and solar heat gain parameters.",
+      "full_description": "Optional: Configure two-zone heating (upper floor radiators + lower floor slab) and solar heat gain parameters. Leave defaults if you don't need the two-zone model.",
+      "oracle": {
+        "category": "step-flow",
+        "checks": [
+          "step_reachable",
+          "step_transition_matches_doc",
+          "persist_or_no_side_effect_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field assistant_setup.assistant_answer",
+      "clean_id": "assistant_setup.assistant_answer",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.assistant_setup.data_description.assistant_answer",
+      "label": "Assistant JSON reply",
+      "documented_effect": "Copy the prompt above into your AI assistant, paste its hpo-suggest/1 JSON reply here (at most 12 items), and submit to pre-fill Quick setup.",
+      "full_description": "Copy the prompt above into your AI assistant, paste its hpo-suggest/1 JSON reply here (at most 12 items), and submit to pre-fill Quick setup. Leave empty to go back.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field assistant_setup_ai_task.ai_task_entity",
+      "clean_id": "assistant_setup_ai_task.ai_task_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.assistant_setup_ai_task.data_description.ai_task_entity",
+      "label": "AI Task entity",
+      "documented_effect": "Home Assistant sends the text shown here and the description you type to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention.",
+      "full_description": "Home Assistant sends the text shown here and the description you type to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention. Leave empty to go back.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field assistant_setup_ai_task.assistant_notes",
+      "clean_id": "assistant_setup_ai_task.assistant_notes",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.assistant_setup_ai_task.data_description.assistant_notes",
+      "label": "Describe your house (optional)",
+      "documented_effect": "Free text added to the prompt above, for example floors, heated area, emitters.",
+      "full_description": "Free text added to the prompt above, for example floors, heated area, emitters. Not stored.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field building_describe.building_era",
+      "clean_id": "building_describe.building_era",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.building_describe.data_description.building_era",
+      "label": "Roughly when it was built",
+      "documented_effect": "Construction era is a good proxy for insulation standard, and a far better starting point than a single default.",
+      "full_description": "Construction era is a good proxy for insulation standard, and a far better starting point than a single default.",
+      "oracle": {
+        "category": "building-derive",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "building_derivation_effect"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field building_describe.building_foundation",
+      "clean_id": "building_describe.building_foundation",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.building_describe.data_description.building_foundation",
+      "label": "Foundation",
+      "documented_effect": "A crawl space adds heat loss; a heated basement adds both loss area and thermal mass.",
+      "full_description": "A crawl space adds heat loss; a heated basement adds both loss area and thermal mass.",
+      "oracle": {
+        "category": "building-derive",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "building_derivation_effect"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field building_describe.building_structure",
+      "clean_id": "building_describe.building_structure",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.building_describe.data_description.building_structure",
+      "label": "What the house is built from",
+      "documented_effect": "Heavy materials inside the insulation store heat, which is what lets the optimizer buy it cheaply and use it later.",
+      "full_description": "Heavy materials inside the insulation store heat, which is what lets the optimizer buy it cheaply and use it later.",
+      "oracle": {
+        "category": "building-derive",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "building_derivation_effect"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field building_describe.heated_area_m2",
+      "clean_id": "building_describe.heated_area_m2",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.building_describe.data_description.heated_area_m2",
+      "label": "Heated floor area",
+      "documented_effect": "Everything is scaled by this, so it is the number worth getting closest to right.",
+      "full_description": "Everything is scaled by this, so it is the number worth getting closest to right.",
+      "oracle": {
+        "category": "building-derive",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "building_derivation_effect"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field building_describe.lower_floor_emitter",
+      "clean_id": "building_describe.lower_floor_emitter",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.building_describe.data_description.lower_floor_emitter",
+      "label": "Lower floor heating",
+      "documented_effect": "A heated slab is a large store that gets actively charged, so it makes pre-heating both more valuable and more necessary.",
+      "full_description": "A heated slab is a large store that gets actively charged, so it makes pre-heating both more valuable and more necessary.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field building_describe.upper_floor_emitter",
+      "clean_id": "building_describe.upper_floor_emitter",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.building_describe.data_description.upper_floor_emitter",
+      "label": "Upper floor heating",
+      "documented_effect": "Radiators respond in minutes, floor heating in hours.",
+      "full_description": "Radiators respond in minutes, floor heating in hours. Only used for a two-zone house, where it sets the upper floor's heat store and how its heat is delivered. A single-zone house is modelled from the lower floor heating answer alone.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field building_extras.heat_pump_cop_nominal",
+      "clean_id": "building_extras.heat_pump_cop_nominal",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.building_extras.data_description.heat_pump_cop_nominal",
+      "label": "Heat pump nominal COP",
+      "documented_effect": "Units of heat produced per unit of electricity under normal conditions.",
+      "full_description": "Units of heat produced per unit of electricity under normal conditions. Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field building_extras.heat_pump_max_power",
+      "clean_id": "building_extras.heat_pump_max_power",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.building_extras.data_description.heat_pump_max_power",
+      "label": "Heat pump max power (kW)",
+      "documented_effect": "Electrical input at full output.",
+      "full_description": "Electrical input at full output. Caps how much cheap electricity can be stored per hour.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field building_extras.heat_pump_min_power",
+      "clean_id": "building_extras.heat_pump_min_power",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.building_extras.data_description.heat_pump_min_power",
+      "label": "Heat pump min power (kW)",
+      "documented_effect": "Lowest electrical input the pump can run at without cycling on and off.",
+      "full_description": "Lowest electrical input the pump can run at without cycling on and off.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.compressor_freq_sensor",
+      "clean_id": "device_prefill.compressor_freq_sensor",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.compressor_freq_sensor",
+      "label": "Actual frequency sensor (recommended for control)",
+      "documented_effect": "The device's compressor frequency sensor, matched by its name, suggested only while this slot is empty.",
+      "full_description": "The device's compressor frequency sensor, matched by its name, suggested only while this slot is empty. Check that it reads the actual frequency.",
+      "oracle": {
+        "category": "device-prefill",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "device_prefill_suggestion_and_role_effect"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.dhw_legionella_temperature",
+      "clean_id": "device_prefill.dhw_legionella_temperature",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.dhw_legionella_temperature",
+      "label": "Anti-legionella temperature",
+      "documented_effect": "Suggested from the device's anti-legionella set-point entity, matched by its name, with the value taken as that entity shows it.",
+      "full_description": "Suggested from the device's anti-legionella set-point entity, matched by its name, with the value taken as that entity shows it. Check the value first.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.dhw_min_temperature",
+      "clean_id": "device_prefill.dhw_min_temperature",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.dhw_min_temperature",
+      "label": "Hot water temperature you need",
+      "documented_effect": "Suggested from the device's economy hot water set-point entity, matched by its name, with the value taken as that entity shows it.",
+      "full_description": "Suggested from the device's economy hot water set-point entity, matched by its name, with the value taken as that entity shows it. Check the value.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.dhw_setpoint",
+      "clean_id": "device_prefill.dhw_setpoint",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.dhw_setpoint",
+      "label": "Highest tank temperature to charge to",
+      "documented_effect": "Suggested from the device's hot water set-point entity, matched by a published definition or by its name, with the value taken as that entity shows it.",
+      "full_description": "Suggested from the device's hot water set-point entity, matched by a published definition or by its name, with the value taken as that entity shows it. Check the value first.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.dhw_temp_entity",
+      "clean_id": "device_prefill.dhw_temp_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.dhw_temp_entity",
+      "label": "Hot water tank temperature sensor",
+      "documented_effect": "The heat pump's hot water tank temperature sensor, suggested only while this slot is empty.",
+      "full_description": "The heat pump's hot water tank temperature sensor, suggested only while this slot is empty.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.heat_pump_capacity_limited_entity",
+      "clean_id": "device_prefill.heat_pump_capacity_limited_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.heat_pump_capacity_limited_entity",
+      "label": "Capacity limited (night mode)",
+      "documented_effect": "The device's night mode (frequency reduction) switch, matched by a published definition, suggested only while this slot is empty.",
+      "full_description": "The device's night mode (frequency reduction) switch, matched by a published definition, suggested only while this slot is empty. It is the switch that turns night mode on, not a sensor that says it is active, so check it.",
+      "oracle": {
+        "category": "device-prefill",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "device_prefill_suggestion_and_role_effect"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.heat_pump_fault_entity",
+      "clean_id": "device_prefill.heat_pump_fault_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.heat_pump_fault_entity",
+      "label": "Fault alarm",
+      "documented_effect": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty.",
+      "full_description": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
+      "oracle": {
+        "category": "device-prefill",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "device_prefill_suggestion_and_role_effect"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.heat_pump_fault_text_entities",
+      "clean_id": "device_prefill.heat_pump_fault_text_entities",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.heat_pump_fault_text_entities",
+      "label": "Fault text",
+      "documented_effect": "The pump's fault description sensor (the Tuya integration's Fault Description), suggested only while this slot is empty.",
+      "full_description": "The pump's fault description sensor (the Tuya integration's Fault Description), suggested only while this slot is empty. Each fault's codes, start and end are then kept for Download diagnostics.",
+      "oracle": {
+        "category": "device-prefill",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "device_prefill_suggestion_and_role_effect"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.heat_pump_max_power",
+      "clean_id": "device_prefill.heat_pump_max_power",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.heat_pump_max_power",
+      "label": "Heat pump max power (kW)",
+      "documented_effect": "Suggested from the device's rated capacity entity, matched by its name and read as kW of heat, divided by the nominal COP in force.",
+      "full_description": "Suggested from the device's rated capacity entity, matched by its name and read as kW of heat, divided by the nominal COP in force. Check the value.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.heat_pump_return_temp_entity",
+      "clean_id": "device_prefill.heat_pump_return_temp_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.heat_pump_return_temp_entity",
+      "label": "Return water temperature",
+      "documented_effect": "The heat pump's entering water temperature (Tw-in) sensor, suggested only while this slot is empty.",
+      "full_description": "The heat pump's entering water temperature (Tw-in) sensor, suggested only while this slot is empty.",
+      "oracle": {
+        "category": "device-prefill",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "device_prefill_suggestion_and_role_effect"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.heat_pump_supply_temp_entity",
+      "clean_id": "device_prefill.heat_pump_supply_temp_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.heat_pump_supply_temp_entity",
+      "label": "Supply (flow) water temperature",
+      "documented_effect": "The heat pump's leaving water temperature (T1) sensor, suggested only while this slot is empty.",
+      "full_description": "The heat pump's leaving water temperature (T1) sensor, suggested only while this slot is empty.",
+      "oracle": {
+        "category": "device-prefill",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "device_prefill_suggestion_and_role_effect"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.outdoor_temp_entity",
+      "clean_id": "device_prefill.outdoor_temp_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.outdoor_temp_entity",
+      "label": "Outdoor temperature sensor",
+      "documented_effect": "The heat pump's outdoor air temperature sensor, suggested only while this slot is empty.",
+      "full_description": "The heat pump's outdoor air temperature sensor, suggested only while this slot is empty.",
+      "oracle": {
+        "category": "device-prefill",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "device_prefill_suggestion_and_role_effect"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field device_prefill.prefill_device",
+      "clean_id": "device_prefill.prefill_device",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.device_prefill.data_description.prefill_device",
+      "label": "Heat pump device",
+      "documented_effect": "The pump's own device.",
+      "full_description": "The pump's own device. Its entities are mapped to settings by that integration's published definitions, or by their names where nothing is published - not from a reading of your unit - so check the suggestions before keeping them. Leave it empty to continue setup without the pre-fill.",
+      "oracle": {
+        "category": "device-prefill",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "device_prefill_suggestion_and_role_effect"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field dhw.dhw_cooling_rate",
+      "clean_id": "dhw.dhw_cooling_rate",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw.data_description.dhw_cooling_rate",
+      "label": "Tank heat loss (learned)",
+      "documented_effect": "How fast the tank cools when nobody uses hot water, measured at 45 \u00b0C in a 20 \u00b0C room.",
+      "full_description": "How fast the tank cools when nobody uses hot water, measured at 45 \u00b0C in a 20 \u00b0C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field dhw.dhw_daily_consumption",
+      "clean_id": "dhw.dhw_daily_consumption",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw.data_description.dhw_daily_consumption",
+      "label": "Hot water used per day",
+      "documented_effect": "Roughly how many litres of hot water your household uses per day.",
+      "full_description": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field dhw.dhw_enabled",
+      "clean_id": "dhw.dhw_enabled",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw.data_description.dhw_enabled",
+      "label": "The house has a hot water tank",
+      "documented_effect": "On: hot water is planned and the tank charged.",
+      "full_description": "On: hot water is planned and the tank charged. Leave off unless the heat pump really heats a tank \u2014 the other fields only apply when this is on.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field dhw.dhw_idle_min_temperature",
+      "clean_id": "dhw.dhw_idle_min_temperature",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw.data_description.dhw_idle_min_temperature",
+      "label": "Let the tank cool to",
+      "documented_effect": "How cold the tank is allowed to get outside those periods.",
+      "full_description": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field dhw.dhw_legionella_enabled",
+      "clean_id": "dhw.dhw_legionella_enabled",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw.data_description.dhw_legionella_enabled",
+      "label": "Run an anti-legionella cycle",
+      "documented_effect": "Because the tank is now allowed to stay cool for long stretches, it is periodically heated to the temperature below.",
+      "full_description": "Because the tank is now allowed to stay cool for long stretches, it is periodically heated to the temperature below. Whether to run this cycle follows local guidance; ask your installer.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field dhw.dhw_legionella_interval_days",
+      "clean_id": "dhw.dhw_legionella_interval_days",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw.data_description.dhw_legionella_interval_days",
+      "label": "Anti-legionella interval",
+      "documented_effect": "How often the disinfection heat-up runs.",
+      "full_description": "How often the disinfection heat-up runs. It is placed in the cheapest hour before each deadline.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field dhw.dhw_legionella_temperature",
+      "clean_id": "dhw.dhw_legionella_temperature",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw.data_description.dhw_legionella_temperature",
+      "label": "Anti-legionella temperature",
+      "documented_effect": "The temperature each cycle heats the tank to.",
+      "full_description": "The temperature each cycle heats the tank to. Take the value from local guidance or your installer.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field dhw.dhw_min_temperature",
+      "clean_id": "dhw.dhw_min_temperature",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw.data_description.dhw_min_temperature",
+      "label": "Hot water temperature you need",
+      "documented_effect": "The temperature the plan aims to reach in the tank during the periods above.",
+      "full_description": "The temperature the plan aims to reach in the tank during the periods above. Around 45 \u00b0C is enough for a normal shower.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field dhw.dhw_schedule_enabled",
+      "clean_id": "dhw.dhw_schedule_enabled",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw.data_description.dhw_schedule_enabled",
+      "label": "Only plan hot water for set times",
+      "documented_effect": "On: the plan aims for hot water only during the times below, and the tank may cool down in between.",
+      "full_description": "On: the plan aims for hot water only during the times below, and the tank may cool down in between. Off: the tank is kept hot around the clock, which costs noticeably more.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field dhw.dhw_setpoint",
+      "clean_id": "dhw.dhw_setpoint",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw.data_description.dhw_setpoint",
+      "label": "Highest tank temperature to charge to",
+      "documented_effect": "An upper limit on charging, not a target.",
+      "full_description": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. On a combi store this is the limit of the hot-water part, and it gives way where Hot water temperature you need takes a hotter tank; the heating part may be charged to Maximum buffer tank temperature.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field dhw.dhw_tank_volume",
+      "clean_id": "dhw.dhw_tank_volume",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw.data_description.dhw_tank_volume",
+      "label": "Hot water tank size",
+      "documented_effect": "Litres.",
+      "full_description": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field dhw.dhw_windows",
+      "clean_id": "dhw.dhw_windows",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.dhw.data_description.dhw_windows",
+      "label": "When you need hot water",
+      "documented_effect": "Times hot water must be available, e.g.",
+      "full_description": "Times hot water must be available, e.g. 06:00-08:30, 17:00-22:00. Different days can get different times with a day selector: \"weekdays 06:00-08:30, weekend 08:00-09:30\", or specific days: \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Without a selector the times apply every day.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off",
+          "named_states:weekend"
+        ],
+        "named_states": [
+          "weekend"
+        ],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field price_sensor.price_entity",
+      "clean_id": "price_sensor.price_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.price_sensor.data_description.price_entity",
+      "label": "Price sensor (Nord Pool or similar)",
+      "documented_effect": "The sensor with today's and tomorrow's prices.",
+      "full_description": "The sensor with today's and tomorrow's prices. Typical attributes are raw_today and raw_tomorrow.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field price_sensor.tibber_token",
+      "clean_id": "price_sensor.tibber_token",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.price_sensor.data_description.tibber_token",
+      "label": "Tibber API token",
+      "documented_effect": "Stored, but not used while prices come from a sensor.",
+      "full_description": "Stored, but not used while prices come from a sensor. Leave it to keep it for later; clearing it removes it.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field price_tibber.price_entity",
+      "clean_id": "price_tibber.price_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.price_tibber.data_description.price_entity",
+      "label": "Price sensor (Nord Pool or similar)",
+      "documented_effect": "Stored, but not used while prices come from Tibber.",
+      "full_description": "Stored, but not used while prices come from Tibber. Leave it to keep it for later; clearing it removes it.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field price_tibber.tibber_token",
+      "clean_id": "price_tibber.tibber_token",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.price_tibber.data_description.tibber_token",
+      "label": "Tibber API token",
+      "documented_effect": "Used to read your quarter-hourly electricity prices (falling back to hourly prices if needed).",
+      "full_description": "Used to read your quarter-hourly electricity prices (falling back to hourly prices if needed). Create one at developer.tibber.com. Leave as-is unless it has changed.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.buffer_tank",
+      "clean_id": "quick_setup.buffer_tank",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.buffer_tank",
+      "label": "Buffer tank",
+      "documented_effect": "A tank between the heat pump and the heating circuits, large enough to store heat.",
+      "full_description": "A tank between the heat pump and the heating circuits, large enough to store heat. On records a store-sized volume (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat). The optimizer only plans around it as a store once a throttling mixing valve is set up too, in Options; without one this only sizes the tank in the model.",
+      "oracle": {
+        "category": "quick-setup",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "quick_setup_derivation_and_toggle_reset"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.building_era",
+      "clean_id": "quick_setup.building_era",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.building_era",
+      "label": "Roughly when it was built",
+      "documented_effect": "Construction era is a good proxy for insulation standard, and a far better starting point than a single default.",
+      "full_description": "Construction era is a good proxy for insulation standard, and a far better starting point than a single default.",
+      "oracle": {
+        "category": "quick-setup",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "quick_setup_derivation_and_toggle_reset"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.building_foundation",
+      "clean_id": "quick_setup.building_foundation",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.building_foundation",
+      "label": "Foundation",
+      "documented_effect": "A crawl space adds heat loss; a heated basement adds both loss area and thermal mass.",
+      "full_description": "A crawl space adds heat loss; a heated basement adds both loss area and thermal mass.",
+      "oracle": {
+        "category": "quick-setup",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "quick_setup_derivation_and_toggle_reset"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.building_structure",
+      "clean_id": "quick_setup.building_structure",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.building_structure",
+      "label": "What the house is built from",
+      "documented_effect": "Heavy materials inside the insulation store heat, which is what lets the optimizer buy it cheaply and use it later.",
+      "full_description": "Heavy materials inside the insulation store heat, which is what lets the optimizer buy it cheaply and use it later.",
+      "oracle": {
+        "category": "quick-setup",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "quick_setup_derivation_and_toggle_reset"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.dhw_tank",
+      "clean_id": "quick_setup.dhw_tank",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.dhw_tank",
+      "label": "Hot water tank",
+      "documented_effect": "A tank the heat pump keeps full of domestic hot water.",
+      "full_description": "A tank the heat pump keeps full of domestic hot water. Leave on if your heat pump makes hot water.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.heated_area_m2",
+      "clean_id": "quick_setup.heated_area_m2",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.heated_area_m2",
+      "label": "Heated floor area",
+      "documented_effect": "Everything is scaled by this, so it is the number worth getting closest to right.",
+      "full_description": "Everything is scaled by this, so it is the number worth getting closest to right.",
+      "oracle": {
+        "category": "quick-setup",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "quick_setup_derivation_and_toggle_reset"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.lower_floor_emitter",
+      "clean_id": "quick_setup.lower_floor_emitter",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.lower_floor_emitter",
+      "label": "Lower floor heating",
+      "documented_effect": "A heated slab is a large store that gets actively charged, so it makes pre-heating both more valuable and more necessary.",
+      "full_description": "A heated slab is a large store that gets actively charged, so it makes pre-heating both more valuable and more necessary.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.two_zone",
+      "clean_id": "quick_setup.two_zone",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.two_zone",
+      "label": "Two-zone house",
+      "documented_effect": "On for a house with two separately heated floors, off for one.",
+      "full_description": "On for a house with two separately heated floors, off for one. A two-zone house lets the optimizer balance the slab-heated lower floor against the upper floor.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.upper_floor_emitter",
+      "clean_id": "quick_setup.upper_floor_emitter",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.upper_floor_emitter",
+      "label": "Upper floor heating",
+      "documented_effect": "Radiators respond in minutes, floor heating in hours.",
+      "full_description": "Radiators respond in minutes, floor heating in hours. Only used for a two-zone house, where it sets the upper floor's heat store and how its heat is delivered. A single-zone house is modelled from the lower floor heating answer alone.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.wood_buffer_tank",
+      "clean_id": "quick_setup.wood_buffer_tank",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.wood_buffer_tank",
+      "label": "Wood buffer tank",
+      "documented_effect": "A second tank the wood furnace heats, separate from the heat pump's buffer.",
+      "full_description": "A second tank the wood furnace heats, separate from the heat pump's buffer. Its temperature probes are picked below. The optimizer only plans with the two-tank model once the wood tank top sensor is assigned, a throttling mixing valve is set up in Options and two or more zones are enabled, unless a single-tank layout is chosen; otherwise this only records the tank.",
+      "oracle": {
+        "category": "quick-setup",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "quick_setup_derivation_and_toggle_reset"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.wood_furnace",
+      "clean_id": "quick_setup.wood_furnace",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.wood_furnace",
+      "label": "Wood furnace",
+      "documented_effect": "A wood furnace that heats the same water loop.",
+      "full_description": "A wood furnace that heats the same water loop. On records the furnace and its wood settings. Once Detect a wood furnace or other heat source is on in Options, hot-water charging the tank can do without is held back while a fire is detected. With the wood tank top, pump-side tank and after-valve sensors the plan also counts the fire's heat. No throttling mixing valve is required.",
+      "oracle": {
+        "category": "quick-setup",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "quick_setup_derivation_and_toggle_reset"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.wood_tank_bottom_entity",
+      "clean_id": "quick_setup.wood_tank_bottom_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.wood_tank_bottom_entity",
+      "label": "Wood tank bottom sensor (optional)",
+      "documented_effect": "See the top sensor.",
+      "full_description": "See the top sensor. The top sensor alone is enough for the remaining-energy estimate, read conservatively; the bottom sensor alone gives no estimate.",
+      "oracle": {
+        "category": "quick-setup",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "quick_setup_derivation_and_toggle_reset"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field quick_setup.wood_tank_top_entity",
+      "clean_id": "quick_setup.wood_tank_top_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.quick_setup.data_description.wood_tank_top_entity",
+      "label": "Wood tank top sensor (optional)",
+      "documented_effect": "Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 \u00b0C.",
+      "full_description": "Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 \u00b0C. With this top sensor alone the average is taken as 5 \u00b0C below it.",
+      "oracle": {
+        "category": "quick-setup",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "quick_setup_derivation_and_toggle_reset"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field reauth_confirm.tibber_token",
+      "clean_id": "reauth_confirm.tibber_token",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.reauth_confirm.data_description.tibber_token",
+      "label": "Tibber API token",
+      "documented_effect": "Create one at developer.tibber.com.",
+      "full_description": "Create one at developer.tibber.com.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field scenario_savings.scenario_currency_factor",
+      "clean_id": "scenario_savings.scenario_currency_factor",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.scenario_savings.data_description.scenario_currency_factor",
+      "label": "Currency conversion factor",
+      "documented_effect": "Multiplier from the scenario entity's currency to {currency} (leave 1.0 when currencies match).",
+      "full_description": "Multiplier from the scenario entity's currency to {currency} (leave 1.0 when currencies match).",
+      "oracle": {
+        "category": "scenario",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "scenario_ledger_effect_no_plan_change"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field scenario_savings.scenario_entity",
+      "clean_id": "scenario_savings.scenario_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.scenario_savings.data_description.scenario_entity",
+      "label": "Scenario price entity",
+      "documented_effect": "Price sensor with hourly/quarter-hourly prices (used for Price sensor template or External integration).",
+      "full_description": "Price sensor with hourly/quarter-hourly prices (used for Price sensor template or External integration).",
+      "oracle": {
+        "category": "scenario",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "scenario_ledger_effect_no_plan_change"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field scenario_savings.scenario_flat_price",
+      "clean_id": "scenario_savings.scenario_flat_price",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.scenario_savings.data_description.scenario_flat_price",
+      "label": "Flat price",
+      "documented_effect": "Constant counterfactual energy price in {currency}/kWh before grid fees (when using Flat price).",
+      "full_description": "Constant counterfactual energy price in {currency}/kWh before grid fees (when using Flat price).",
+      "oracle": {
+        "category": "scenario",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "scenario_ledger_effect_no_plan_change"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field scenario_savings.scenario_offset",
+      "clean_id": "scenario_savings.scenario_offset",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.scenario_savings.data_description.scenario_offset",
+      "label": "Price offset",
+      "documented_effect": "Fixed adder in {currency}/kWh added after scaling the spot price (when using Scaled spot price).",
+      "full_description": "Fixed adder in {currency}/kWh added after scaling the spot price (when using Scaled spot price).",
+      "oracle": {
+        "category": "scenario",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "scenario_ledger_effect_no_plan_change"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field scenario_savings.scenario_savings_enabled",
+      "clean_id": "scenario_savings.scenario_savings_enabled",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.scenario_savings.data_description.scenario_savings_enabled",
+      "label": "Enable scenario savings",
+      "documented_effect": "Compare realized optimization savings against a counterfactual price scenario.",
+      "full_description": "Compare realized optimization savings against a counterfactual price scenario.",
+      "oracle": {
+        "category": "scenario",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "scenario_ledger_effect_no_plan_change"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field scenario_savings.scenario_scale",
+      "clean_id": "scenario_savings.scenario_scale",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.scenario_savings.data_description.scenario_scale",
+      "label": "Price scale factor",
+      "documented_effect": "Multiplier applied to the spot price (when using Scaled spot price).",
+      "full_description": "Multiplier applied to the spot price (when using Scaled spot price).",
+      "oracle": {
+        "category": "scenario",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "scenario_ledger_effect_no_plan_change"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field scenario_savings.scenario_source",
+      "clean_id": "scenario_savings.scenario_source",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.scenario_savings.data_description.scenario_source",
+      "label": "Scenario source",
+      "documented_effect": "Choose a built-in price template or an external counterfactual price integration.",
+      "full_description": "Choose a built-in price template or an external counterfactual price integration.",
+      "oracle": {
+        "category": "scenario",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "scenario_ledger_effect_no_plan_change"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field scenario_savings.scenario_template",
+      "clean_id": "scenario_savings.scenario_template",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.scenario_savings.data_description.scenario_template",
+      "label": "Template mode",
+      "documented_effect": "How the built-in template builds the counterfactual energy price before grid fees.",
+      "full_description": "How the built-in template builds the counterfactual energy price before grid fees.",
+      "oracle": {
+        "category": "scenario",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "scenario_ledger_effect_no_plan_change"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field temperature.comfort_temp_day",
+      "clean_id": "temperature.comfort_temp_day",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.temperature.data_description.comfort_temp_day",
+      "label": "Daytime comfort temperature",
+      "documented_effect": "Preferred temperature during waking hours.",
+      "full_description": "Preferred temperature during waking hours.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field temperature.comfort_temp_night",
+      "clean_id": "temperature.comfort_temp_night",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.temperature.data_description.comfort_temp_night",
+      "label": "Night-time comfort temperature",
+      "documented_effect": "Preferred temperature overnight.",
+      "full_description": "Preferred temperature overnight. Setting this a degree or two lower saves money and usually improves sleep. To reach it by the start of night, the plan may begin coasting down during the final evening hours, especially with slow underfloor heating.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field temperature.day_end_hour",
+      "clean_id": "temperature.day_end_hour",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.temperature.data_description.day_end_hour",
+      "label": "Day ends at",
+      "documented_effect": "Hour of the evening when the night-time temperature takes over.",
+      "full_description": "Hour of the evening when the night-time temperature takes over.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field temperature.day_start_hour",
+      "clean_id": "temperature.day_start_hour",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.temperature.data_description.day_start_hour",
+      "label": "Day starts at",
+      "documented_effect": "Hour of the morning when the daytime temperature takes over.",
+      "full_description": "Hour of the morning when the daytime temperature takes over.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field temperature.max_temperature",
+      "clean_id": "temperature.max_temperature",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.temperature.data_description.max_temperature",
+      "label": "Warmest acceptable temperature",
+      "documented_effect": "The warmest the plan will pre-heat the house to during cheap hours.",
+      "full_description": "The warmest the plan will pre-heat the house to during cheap hours. Priced less firmly than the minimum: the plan may go slightly over it when that heat is worth more later. A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it. It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field temperature.min_temperature",
+      "clean_id": "temperature.min_temperature",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.temperature.data_description.min_temperature",
+      "label": "Coldest acceptable temperature",
+      "documented_effect": "The coldest the plan will take the house in the daytime; at night the limit is lower by the allowed night-time drop (0.5 K unless changed).",
+      "full_description": "The coldest the plan will take the house in the daytime; at night the limit is lower by the allowed night-time drop (0.5 K unless changed). The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 \u00b0C. A strongly priced bound rather than a hard constraint \u2014 a hard one would leave a cold morning the pump cannot heat through with no plan at all \u2014 but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field temperature.night_min_offset",
+      "clean_id": "temperature.night_min_offset",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.temperature.data_description.night_min_offset",
+      "label": "Allowed drop below the minimum at night",
+      "documented_effect": "How much colder than the coldest acceptable temperature the house may get at night.",
+      "full_description": "How much colder than the coldest acceptable temperature the house may get at night. The night-time comfort temperature is what the plan aims for; this is how far it may fall. 0 keeps the minimum at night too.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field temperature.target_temperature",
+      "clean_id": "temperature.target_temperature",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.temperature.data_description.target_temperature",
+      "label": "Target indoor temperature",
+      "documented_effect": "The house's reference temperature: the thermostat (climate) entity shows and sets it.",
+      "full_description": "The house's reference temperature: the thermostat (climate) entity shows and sets it. The plan itself aims for the daytime and night-time comfort temperatures below and only drifts away from them to avoid expensive hours. It has to sit between the coldest and warmest acceptable temperatures.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off",
+          "named_states:presence"
+        ],
+        "named_states": [
+          "presence"
+        ],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field thermal.buffer_tank_volume",
+      "clean_id": "thermal.buffer_tank_volume",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.thermal.data_description.buffer_tank_volume",
+      "label": "Buffer tank size",
+      "documented_effect": "Litres.",
+      "full_description": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field thermal.comfort_weight",
+      "clean_id": "thermal.comfort_weight",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.thermal.data_description.comfort_weight",
+      "label": "How strictly to hold the temperature",
+      "documented_effect": "The counterweight to the setting above, and the most effective knob you have.",
+      "full_description": "The counterweight to the setting above, and the most effective knob you have. It is measured against the range you allow, so widening that range makes the optimizer bolder. Around 5 lets the house drift freely inside your allowed range for the biggest savings; 10 keeps it noticeably closer to target; 20 (the maximum) behaves almost like an ordinary thermostat.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field thermal.heat_pump_cop_nominal",
+      "clean_id": "thermal.heat_pump_cop_nominal",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.thermal.data_description.heat_pump_cop_nominal",
+      "label": "Heat pump nominal COP",
+      "documented_effect": "Units of heat produced per unit of electricity under normal conditions.",
+      "full_description": "Units of heat produced per unit of electricity under normal conditions. Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field thermal.heat_pump_max_power",
+      "clean_id": "thermal.heat_pump_max_power",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.thermal.data_description.heat_pump_max_power",
+      "label": "Heat pump max power (kW)",
+      "documented_effect": "Electrical input at full output.",
+      "full_description": "Electrical input at full output. Caps how much cheap electricity can be stored per hour.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field thermal.heat_pump_min_power",
+      "clean_id": "thermal.heat_pump_min_power",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.thermal.data_description.heat_pump_min_power",
+      "label": "Heat pump min power (kW)",
+      "documented_effect": "Lowest electrical input the pump can run at without cycling on and off.",
+      "full_description": "Lowest electrical input the pump can run at without cycling on and off.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field thermal.house_heat_loss_coefficient",
+      "clean_id": "thermal.house_heat_loss_coefficient",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.thermal.data_description.house_heat_loss_coefficient",
+      "label": "Heat loss coefficient (kW/\u00b0C)",
+      "documented_effect": "How fast the house loses heat per degree of difference to outside.",
+      "full_description": "How fast the house loses heat per degree of difference to outside. Multiply by the indoor-outdoor gap to get the heating power needed: 0.25 kW/\u00b0C at 20 degrees difference means about 5 kW.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field thermal.house_thermal_mass",
+      "clean_id": "thermal.house_thermal_mass",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.thermal.data_description.house_thermal_mass",
+      "label": "House thermal mass (kWh/\u00b0C)",
+      "documented_effect": "How much heat the room air, furnishings and light fabric store per degree \u2014 roughly 0.02 kWh/\u00b0C per m\u00b2 of heated area for a timber house, 0.05 or more for stone.",
+      "full_description": "How much heat the room air, furnishings and light fabric store per degree \u2014 roughly 0.02 kWh/\u00b0C per m\u00b2 of heated area for a timber house, 0.05 or more for stone. In a floor-heated house the heavy floor and heated slab are counted separately under Slab floor thermal mass, so this figure alone is not the whole building. In a one-zone radiator house the heavy floor is added to this figure instead, because the radiator circuit itself holds almost no heat.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field thermal.optimization_interval",
+      "clean_id": "thermal.optimization_interval",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.thermal.data_description.optimization_interval",
+      "label": "Recalculate every",
+      "documented_effect": "How often the plan is recalculated against fresh prices and weather.",
+      "full_description": "How often the plan is recalculated against fresh prices and weather. More often reacts quicker but does more work.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field thermal.price_weight",
+      "clean_id": "thermal.price_weight",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.thermal.data_description.price_weight",
+      "label": "How hard to chase low prices",
+      "documented_effect": "Higher means the optimizer works harder to move heating into cheap hours, at the cost of letting the temperature swing more.",
+      "full_description": "Higher means the optimizer works harder to move heating into cheap hours, at the cost of letting the temperature swing more.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field thermal.slab_heat_transfer",
+      "clean_id": "thermal.slab_heat_transfer",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.thermal.data_description.slab_heat_transfer",
+      "label": "Slab-to-room heat transfer (kW/\u00b0C)",
+      "documented_effect": "How quickly heat moves from that store into the room.",
+      "full_description": "How quickly heat moves from that store into the room. Lower values mean a slow, sluggish floor that has to be charged further in advance. A radiator circuit is faster even though its value is lower, because it holds far less heat: about 0.2 for 100 m\u00b2, against about 1 for a floor of the same size.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field thermal.slab_thermal_mass",
+      "clean_id": "thermal.slab_thermal_mass",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.thermal.data_description.slab_thermal_mass",
+      "label": "Slab floor thermal mass (kWh/\u00b0C)",
+      "documented_effect": "Heat stored per degree in whatever the heat is delivered through: the concrete slab of a floor-heated house \u2014 the buffer that lets the floor be switched off during price peaks \u2014 or, with radiators, the water and steel of the radiator circuit, which is far smaller.",
+      "full_description": "Heat stored per degree in whatever the heat is delivered through: the concrete slab of a floor-heated house \u2014 the buffer that lets the floor be switched off during price peaks \u2014 or, with radiators, the water and steel of the radiator circuit, which is far smaller. A radiator house of 100 m\u00b2 lands near 0.2 kWh/\u00b0C, a heated slab of the same size near 10.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user.name",
+      "clean_id": "user.name",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user.data_description.name",
+      "label": "Name for this integration",
+      "documented_effect": "The title of this entry under Devices & services.",
+      "full_description": "The title of this entry under Devices & services. Entity display names use this entry's title (default Heat Pump Optimizer); use distinct titles when adding multiple entries (Home Assistant appends _2 to a second entry's entity IDs).",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user.price_source",
+      "clean_id": "user.price_source",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user.data_description.price_source",
+      "label": "Electricity price source",
+      "documented_effect": "Tibber uses your API token.",
+      "full_description": "Tibber uses your API token. Entity reads a Home Assistant price sensor such as Nord Pool.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user.scenario_savings_enabled",
+      "clean_id": "user.scenario_savings_enabled",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user.data_description.scenario_savings_enabled",
+      "label": "Configure optional scenario savings",
+      "documented_effect": "Optional: compare against a counterfactual electricity price scenario after initial setup.",
+      "full_description": "Optional: compare against a counterfactual electricity price scenario after initial setup.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user.weather_entity",
+      "clean_id": "user.weather_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user.data_description.weather_entity",
+      "label": "Weather forecast",
+      "documented_effect": "Where the outdoor temperature, wind and rain forecast comes from.",
+      "full_description": "Where the outdoor temperature, wind and rain forecast comes from. The optimizer plans 24 hours ahead, so a forecast is required.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.buffer_tank_temp_entity",
+      "clean_id": "user_sensors.buffer_tank_temp_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.buffer_tank_temp_entity",
+      "label": "Buffer tank temperature sensor",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. When set, the integration learns how fast the buffer tank loses heat instead of relying on the configured estimate. With a wood furnace and no two-tank model, this probe is also the heat-pump side of the wood mix: without it a fire earns no credit in the plan, unless the buffer is a combi tank whose hot water probe reads.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.buffer_tank_temp_entity #2",
+      "clean_id": "user_sensors.buffer_tank_temp_entity",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.plant.data_description.buffer_tank_temp_entity",
+      "label": "Buffer tank temperature sensor",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. When set, the integration learns how fast the buffer tank loses heat instead of relying on the configured estimate. With a wood furnace and no two-tank model, this probe is also the heat-pump side of the wood mix: without it a fire earns no credit in the plan, unless the buffer is a combi tank whose hot water probe reads.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.dhw_temp_entity",
+      "clean_id": "user_sensors.dhw_temp_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.dhw_temp_entity",
+      "label": "Hot water tank temperature sensor",
+      "documented_effect": "Optional but recommended.",
+      "full_description": "Optional but recommended. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.dhw_temp_entity #2",
+      "clean_id": "user_sensors.dhw_temp_entity",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.plant.data_description.dhw_temp_entity",
+      "label": "Hot water tank temperature sensor",
+      "documented_effect": "Optional but recommended.",
+      "full_description": "Optional but recommended. The real tank temperature. Also lets a manual hot water boost reset the anti-legionella timer.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.floor_return_temp_entity",
+      "clean_id": "user_sensors.floor_return_temp_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.floor_return_temp_entity",
+      "label": "Floor or radiator loop return temperature sensor",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve. It gauges how much heat that loop is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating. With a floor loop, a reading more than 12 K above the room is ignored and raises a repair notice; a loop set to radiators under Lower floor heating has no such limit once the thermal values are derived from the building type, except with radiators on both floors of a two-zone house. Leave empty if there is no sensor in that loop.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.floor_return_temp_entity #2",
+      "clean_id": "user_sensors.floor_return_temp_entity",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.plant.data_description.floor_return_temp_entity",
+      "label": "Floor or radiator loop return temperature sensor",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve. It gauges how much heat that loop is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating. With a floor loop, a reading more than 12 K above the room is ignored and raises a repair notice; a loop set to radiators under Lower floor heating has no such limit once the thermal values are derived from the building type, except with radiators on both floors of a two-zone house. Leave empty if there is no sensor in that loop.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.heat_pump_defrost_entity",
+      "clean_id": "user_sensors.heat_pump_defrost_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.heat_pump_defrost_entity",
+      "label": "Defrosting",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.heat_pump_defrost_entity #2",
+      "clean_id": "user_sensors.heat_pump_defrost_entity",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.plant.data_description.heat_pump_defrost_entity",
+      "label": "Defrosting",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. On while the pump reverses to melt frost off the outdoor coil. The electricity bought during a defrost goes into the coil rather than into the house. Note that many pumps are only polled every few minutes, so short defrosts are missed entirely: this is a sample of defrost activity, not a stopwatch.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.heat_pump_fault_entity",
+      "clean_id": "user_sensors.heat_pump_fault_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.heat_pump_fault_entity",
+      "label": "Fault alarm",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.heat_pump_fault_entity #2",
+      "clean_id": "user_sensors.heat_pump_fault_entity",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.plant.data_description.heat_pump_fault_entity",
+      "label": "Fault alarm",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. On while the pump is reporting a fault. The optimizer pauses its learning while it is on. Without a Fault text entity, each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.heat_pump_mode_entity",
+      "clean_id": "user_sensors.heat_pump_mode_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.heat_pump_mode_entity",
+      "label": "Heat pump operating mode",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control or No cooling circuit is on. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.heat_pump_mode_entity #2",
+      "clean_id": "user_sensors.heat_pump_mode_entity",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.plant.data_description.heat_pump_mode_entity",
+      "label": "Heat pump operating mode",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control or No cooling circuit is on. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.heat_pump_online_entity",
+      "clean_id": "user_sensors.heat_pump_online_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.heat_pump_online_entity",
+      "label": "Pump online",
+      "documented_effect": "Optional, and strongly recommended for a cloud-connected pump.",
+      "full_description": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.heat_pump_online_entity #2",
+      "clean_id": "user_sensors.heat_pump_online_entity",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.plant.data_description.heat_pump_online_entity",
+      "label": "Pump online",
+      "documented_effect": "Optional, and strongly recommended for a cloud-connected pump.",
+      "full_description": "Optional, and strongly recommended for a cloud-connected pump. On while the pump is actually reachable. A cloud integration can keep republishing its last known readings while the pump itself has dropped off the network, which leaves every other sensor looking perfectly fresh; this is the one signal that says otherwise. On a local (LAN) connection the sensors go unavailable by themselves and this adds little.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.heat_pump_switch_entity",
+      "clean_id": "user_sensors.heat_pump_switch_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.heat_pump_switch_entity",
+      "label": "Heat pump on/off switch",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. A switch used to turn the heat pump off during expensive hours. If the optimizer has turned it off, it is turned back on when Home Assistant stops or the integration is unloaded or removed.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.heat_pump_switch_entity #2",
+      "clean_id": "user_sensors.heat_pump_switch_entity",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.plant.data_description.heat_pump_switch_entity",
+      "label": "Heat pump on/off switch",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. A switch used to turn the heat pump off during expensive hours. If the optimizer has turned it off, it is turned back on when Home Assistant stops or the integration is unloaded or removed.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.indoor_temp_entity",
+      "clean_id": "user_sensors.indoor_temp_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.indoor_temp_entity",
+      "label": "Indoor temperature sensor",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. The actual room temperature. Without it the optimizer trusts its own model, which drifts over time.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.indoor_temp_entity #2",
+      "clean_id": "user_sensors.indoor_temp_entity",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.indoor.data_description.indoor_temp_entity",
+      "label": "Indoor temperature sensor",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. The actual room temperature. Without it the optimizer trusts its own model, which drifts over time.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.lower_floor_temp_entity",
+      "clean_id": "user_sensors.lower_floor_temp_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.lower_floor_temp_entity",
+      "label": "Lower floor temperature sensor",
+      "documented_effect": "Optional, two-zone only.",
+      "full_description": "Optional, two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.lower_floor_temp_entity #2",
+      "clean_id": "user_sensors.lower_floor_temp_entity",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.plant.data_description.lower_floor_temp_entity",
+      "label": "Lower floor temperature sensor",
+      "documented_effect": "Optional, two-zone only.",
+      "full_description": "Optional, two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.outdoor_temp_entity",
+      "clean_id": "user_sensors.outdoor_temp_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.outdoor_temp_entity",
+      "label": "Outdoor temperature sensor",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. A local outdoor thermometer is more accurate than the forecast for the current hour.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.outdoor_temp_entity #2",
+      "clean_id": "user_sensors.outdoor_temp_entity",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.indoor.data_description.outdoor_temp_entity",
+      "label": "Outdoor temperature sensor",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. A local outdoor thermometer is more accurate than the forecast for the current hour.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.solar_forecast_source",
+      "clean_id": "user_sensors.solar_forecast_source",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.solar_forecast_source",
+      "label": "Solar irradiance source",
+      "documented_effect": "Where to get solar irradiance from.",
+      "full_description": "Where to get solar irradiance from. \"Weather entity\" uses your weather integration, which often does not publish irradiance at all. \"Open-Meteo\" fetches a free forecast for the location below; no account is needed.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.solar_forecast_source #2",
+      "clean_id": "user_sensors.solar_forecast_source",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.solar.data_description.solar_forecast_source",
+      "label": "Solar irradiance source",
+      "documented_effect": "Where to get solar irradiance from.",
+      "full_description": "Where to get solar irradiance from. \"Weather entity\" uses your weather integration, which often does not publish irradiance at all. \"Open-Meteo\" fetches a free forecast for the location below; no account is needed.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.solar_location",
+      "clean_id": "user_sensors.solar_location",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.solar_location",
+      "label": "Solar irradiance location",
+      "documented_effect": "Coordinate used for the Open-Meteo irradiance forecast.",
+      "full_description": "Coordinate used for the Open-Meteo irradiance forecast. Defaults to your Home Assistant home location. Only used when the source is Open-Meteo.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.solar_location #2",
+      "clean_id": "user_sensors.solar_location",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.solar.data_description.solar_location",
+      "label": "Solar irradiance location",
+      "documented_effect": "Coordinate used for the Open-Meteo irradiance forecast.",
+      "full_description": "Coordinate used for the Open-Meteo irradiance forecast. Defaults to your Home Assistant home location. Only used when the source is Open-Meteo.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.solar_radiation_entity",
+      "clean_id": "user_sensors.solar_radiation_entity",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.data_description.solar_radiation_entity",
+      "label": "Solar radiation sensor",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. Sunshine in W/m\u00b2 measured at your house. It tells the optimizer how much solar heat the house is getting right now, which it uses for the current state and for learning. Expected sun later in the day comes from the Solar irradiance source, not from this sensor.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field user_sensors.solar_radiation_entity #2",
+      "clean_id": "user_sensors.solar_radiation_entity",
+      "duplicate_section_copy": true,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.user_sensors.sections.solar.data_description.solar_radiation_entity",
+      "label": "Solar radiation sensor",
+      "documented_effect": "Optional.",
+      "full_description": "Optional. Sunshine in W/m\u00b2 measured at your house. It tells the optimizer how much solar heat the house is getting right now, which it uses for the current state and for learning. Expected sun later in the day comes from the Solar irradiance source, not from this sensor.",
+      "oracle": {
+        "category": "entity-role",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "sensor_role_effect_and_restart"
+        ],
+        "named_states": [],
+        "harness": "h3_special_arms.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field weather_sensitivity.rain_heat_loss_multiplier",
+      "clean_id": "weather_sensitivity.rain_heat_loss_multiplier",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.weather_sensitivity.data_description.rain_heat_loss_multiplier",
+      "label": "Rain sensitivity",
+      "documented_effect": "Extra heat loss while it is raining.",
+      "full_description": "Extra heat loss while it is raining. 1.0 means rain makes no difference.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field weather_sensitivity.wind_sensitivity_factor",
+      "clean_id": "weather_sensitivity.wind_sensitivity_factor",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.weather_sensitivity.data_description.wind_sensitivity_factor",
+      "label": "Wind sensitivity",
+      "documented_effect": "How much extra heat the house loses per m/s of wind.",
+      "full_description": "How much extra heat the house loses per m/s of wind. Raise it if the house noticeably cools down on windy days, so the optimizer pre-heats beforehand.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zone_group.zone_area_m2",
+      "clean_id": "zone_group.zone_area_m2",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zone_group.data_description.zone_area_m2",
+      "label": "Floor area",
+      "documented_effect": "Only the proportions between the zones count.",
+      "full_description": "Only the proportions between the zones count.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zone_group.zone_day_c",
+      "clean_id": "zone_group.zone_day_c",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zone_group.data_description.zone_day_c",
+      "label": "Target by day",
+      "documented_effect": "Leave empty to follow the house.",
+      "full_description": "Leave empty to follow the house. Needed for a zone with no emitter: without it the plan overheats the other rooms to bring this one up to the house's target.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zone_group.zone_emitter",
+      "clean_id": "zone_group.zone_emitter",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zone_group.data_description.zone_emitter",
+      "label": "What heats it",
+      "documented_effect": "Choose no emitter for a room that only gets warmth from the rooms around it.",
+      "full_description": "Choose no emitter for a room that only gets warmth from the rooms around it.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zone_group.zone_label",
+      "clean_id": "zone_group.zone_label",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zone_group.data_description.zone_label",
+      "label": "Name",
+      "documented_effect": "A name of your own for the zone.",
+      "full_description": "A name of your own for the zone.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zone_group.zone_loss_factor",
+      "clean_id": "zone_group.zone_loss_factor",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zone_group.data_description.zone_loss_factor",
+      "label": "Heat loss compared with the rest of the house",
+      "documented_effect": "Per square metre: 1 is like the rest, 1.5 suits a corner room with large windows.",
+      "full_description": "Per square metre: 1 is like the rest, 1.5 suits a corner room with large windows.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zone_group.zone_night_c",
+      "clean_id": "zone_group.zone_night_c",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zone_group.data_description.zone_night_c",
+      "label": "Target at night",
+      "documented_effect": "Leave empty to keep the day target around the clock.",
+      "full_description": "Leave empty to keep the day target around the clock.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zone_group.zone_remove",
+      "clean_id": "zone_group.zone_remove",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zone_group.data_description.zone_remove",
+      "label": "Remove this zone",
+      "documented_effect": "Leaves the zone out when you save the zones.",
+      "full_description": "Leaves the zone out when you save the zones.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zone_group.zone_rooms",
+      "clean_id": "zone_group.zone_rooms",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zone_group.data_description.zone_rooms",
+      "label": "Room thermometers in this zone",
+      "documented_effect": "A thermometer can be in one zone only.",
+      "full_description": "A thermometer can be in one zone only.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zone_groups.room_temperature_entities",
+      "clean_id": "zone_groups.room_temperature_entities",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zone_groups.data_description.room_temperature_entities",
+      "label": "Room thermometers",
+      "documented_effect": "The thermometers you can then place in zones.",
+      "full_description": "The thermometers you can then place in zones.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zone_groups.zone_pick",
+      "clean_id": "zone_groups.zone_pick",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zone_groups.data_description.zone_pick",
+      "label": "What next?",
+      "documented_effect": "Pick a zone to change it.",
+      "full_description": "Pick a zone to change it. Nothing is saved until you choose to save the zones.",
+      "oracle": {
+        "category": "flow-config",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "flow_validation_and_entry_data"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zones.inter_zone_heat_transfer",
+      "clean_id": "zones.inter_zone_heat_transfer",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones.data_description.inter_zone_heat_transfer",
+      "label": "Inter-zone heat transfer (kW/\u00b0C)",
+      "documented_effect": "How much heat drifts between the two floors.",
+      "full_description": "How much heat drifts between the two floors. Higher values mean heating one floor warms the other as well, typical for an open stairwell.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zones.lower_floor_heat_loss",
+      "clean_id": "zones.lower_floor_heat_loss",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones.data_description.lower_floor_heat_loss",
+      "label": "Lower floor heat loss (kW/\u00b0C)",
+      "documented_effect": "Two-zone systems only.",
+      "full_description": "Two-zone systems only. How fast the lower floor loses heat per degree of difference to outside.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zones.lower_floor_thermal_mass",
+      "clean_id": "zones.lower_floor_thermal_mass",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones.data_description.lower_floor_thermal_mass",
+      "label": "Lower floor thermal mass (kWh/\u00b0C)",
+      "documented_effect": "Two-zone systems only.",
+      "full_description": "Two-zone systems only. Heat stored per degree in the slab-heated lower floor.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zones.radiator_power_fraction",
+      "clean_id": "zones.radiator_power_fraction",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones.data_description.radiator_power_fraction",
+      "label": "Share of heat going to radiators",
+      "documented_effect": "Two-zone systems only.",
+      "full_description": "Two-zone systems only. 0 means all heat goes to the floor slab, 1 means all of it goes to the radiators. 0.4 means 40 percent to radiators.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zones.solar_heat_gain_coefficient",
+      "clean_id": "zones.solar_heat_gain_coefficient",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones.data_description.solar_heat_gain_coefficient",
+      "label": "How much sunlight the windows let through",
+      "documented_effect": "0.6 is typical for modern triple glazing.",
+      "full_description": "0.6 is typical for modern triple glazing. Higher means more free heat on sunny days.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zones.solar_orientation_factor",
+      "clean_id": "zones.solar_orientation_factor",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones.data_description.solar_orientation_factor",
+      "label": "Solar orientation factor",
+      "documented_effect": "How well the windows face the sun over a day.",
+      "full_description": "How well the windows face the sun over a day. 1.0 suits mostly south-facing glazing; lower it for east or west facing windows that only catch part of the day.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zones.two_zone",
+      "clean_id": "zones.two_zone",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones.data_description.two_zone",
+      "label": "The house has two zones (two floors heated separately)",
+      "documented_effect": "On: the two-zone model runs and the zone fields below apply.",
+      "full_description": "On: the two-zone model runs and the zone fields below apply. Off: the house is modelled as one zone whatever the fields below say.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zones.upper_floor_area_ratio",
+      "clean_id": "zones.upper_floor_area_ratio",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones.data_description.upper_floor_area_ratio",
+      "label": "Upper floor area ratio",
+      "documented_effect": "Share of the total floor area that sits upstairs.",
+      "full_description": "Share of the total floor area that sits upstairs. 0.5 means the two floors are the same size.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zones.upper_floor_heat_loss",
+      "clean_id": "zones.upper_floor_heat_loss",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones.data_description.upper_floor_heat_loss",
+      "label": "Upper floor heat loss (kW/\u00b0C)",
+      "documented_effect": "Two-zone systems only.",
+      "full_description": "Two-zone systems only. How fast the upper floor loses heat per degree of difference to outside.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zones.upper_floor_thermal_mass",
+      "clean_id": "zones.upper_floor_thermal_mass",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones.data_description.upper_floor_thermal_mass",
+      "label": "Upper floor thermal mass (kWh/\u00b0C)",
+      "documented_effect": "Two-zone systems only.",
+      "full_description": "Two-zone systems only. Heat stored per degree in the radiator-heated upper floor. Usually much lower than the slab, so this zone reacts faster.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zones.window_area",
+      "clean_id": "zones.window_area",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones.data_description.window_area",
+      "label": "Window area facing the sun",
+      "documented_effect": "Square metres of glazing that gets direct sun.",
+      "full_description": "Square metres of glazing that gets direct sun. Used to predict free solar heating.",
+      "oracle": {
+        "category": "plan-param",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart",
+          "plan_or_config_effect_on_vs_off"
+        ],
+        "named_states": [],
+        "harness": "h2_plan_and_restart.py"
+      }
+    },
+    {
+      "kind": "config-field",
+      "enumerator_line": "config-field zones.zone_editor",
+      "clean_id": "zones.zone_editor",
+      "duplicate_section_copy": false,
+      "doc_file": "custom_components/heatpump_optimizer/strings.json",
+      "doc_key": "config.step.zones.data_description.zone_editor",
+      "label": "Set up more than two zones",
+      "documented_effect": "Opens the zone editor after this page.",
+      "full_description": "Opens the zone editor after this page.",
+      "oracle": {
+        "category": "other",
+        "checks": [
+          "flow_schema_or_route",
+          "persist_across_restart"
+        ],
+        "named_states": [],
+        "harness": "h1_config_flow.py"
+      }
+    }
+  ]
+}

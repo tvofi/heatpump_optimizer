@@ -1,0 +1,266 @@
+{
+  "dimension": "D17",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D17/s2-twin/REPORT.md",
+  "exposure": "Read custom_components/heatpump_optimizer/strings.json, README.md, docs/configuration.md, and docs/setup.md as the D17.M1/M2 documentation oracle (per D17.md). Did not read earlier audit findings, registers, probe/handoff refs, or the paired finder directory.",
+  "coverage": [
+    {
+      "step": "D17.M1",
+      "enumerator": "python3 -I tools/audit/enumerate.py d17-features --repo . --kind config-step && python3 -I tools/audit/enumerate.py d17-features --repo . --kind config-field",
+      "universe": 160,
+      "examined": 160,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C6",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "dev/audit/rounds/round13/D17/s2-twin/m1_m2_inventory.py produced m1_m2_inventory.json with m1_config_step_total=22, m1_config_field_total=138 (124 unique + 14 user_sensors.* #2 section duplicates), m1_total=160, m1_missing_docs=0 (thread_factor=1.000, load1=1.26, swapins=0). C6 spans s1, s2, s3; D17-s2 examined all 160/160 of its own items fresh from baseline while s1 and s3 belong to other seats."
+    },
+    {
+      "step": "D17.M2",
+      "enumerator": "python3 -I tools/audit/enumerate.py d17-features --repo . --kind config-step && python3 -I tools/audit/enumerate.py d17-features --repo . --kind config-field",
+      "universe": 160,
+      "examined": 160,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C7",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "dev/audit/rounds/round13/D17/s2-twin/m1_m2_inventory.py derived pre-implementation executable oracles for all 160 items (m2_oracles_defined=160) from strings.json, docs/configuration.md, and docs/setup.md before reading config_flow.py or coordinator.py (thread_factor=1.000, load1=1.26, swapins=0). C7 spans s1, s2, s3; D17-s2 completed its own 160/160 while s1 and s3 belong to other seats."
+    },
+    {
+      "step": "D17.M3",
+      "enumerator": "python3 -I tools/audit/enumerate.py d17-features --repo . --kind config-step && python3 -I tools/audit/enumerate.py d17-features --repo . --kind config-field",
+      "universe": 160,
+      "examined": 160,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "not_reached"
+        },
+        {
+          "item": "C2",
+          "state": "not_reached"
+        },
+        {
+          "item": "C3",
+          "state": "not_reached"
+        },
+        {
+          "item": "C4",
+          "state": "not_reached"
+        },
+        {
+          "item": "C5",
+          "state": "examined"
+        },
+        {
+          "item": "C8",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Executed end-to-end across h1_config_flow.py (h1_steps_exercised=22, h1_fields_unique_exercised=124, h1_fields_section_dups_exercised=14, h1_checks_total=79, h1_checks_failed=3), h2_plan_and_restart.py (h2_checks_total=55, h2_checks_failed=0, weekday/weekend named state exercised for dhw.dhw_windows), and h3_special_arms.py (h3_checks_total=25, h3_checks_failed=3). C5 examined across restart for user.*, reauth_confirm, device_prefill.*, user_sensors (defrost/online/fault/switch/mode), quick_setup (wood/buffer/dhw_tank/two_zone), zone_groups, scenario_savings, and all 22 config-step flows. C1, C2, C4 are option cells held by D17-s1. For C3, entities_pump.heat_pump_backup_heater_entity and heat_pump_dhw_booster_entity are option cells held by D17-s1 (so C3 stays not_reached here), while device_prefill.heat_pump_capacity_limited_entity IS in D17-s2 and passed its metered multi-cycle learning arm in h3_special_arms.py. C8 spans s1, s2, s3; D17-s2 examined all 160/160 fresh from baseline. Known open D17-s2-02 checked (did not reproduce on _fetch_weather_forecast + _update_current_state + _forecast_arrays; noted under non_findings). Known open D17-s1-04 is outside D17-s2 (option field in thermal_model.py)."
+    }
+  ],
+  "unfinished": [],
+  "findings": [
+    {
+      "id": "D17-s2-71",
+      "scope": "D17-s2",
+      "step": "D17.M3",
+      "title": "device_prefill name match accepts W as kW and K as degC with fixed scale 1.0",
+      "severity": "high",
+      "claim": "In HeatPumpOptimizerConfigFlow.async_step_device_prefill, name-matched unit_capacity sensors in W and DHW setpoint numbers in K are accepted at scale 1.0 and suggested as unscaled kW and degC values (e.g. 60 W -> 17.1 kW, 55 K -> 55.0 degC, 14000 W -> 4000.0 kW inferred and silently dropped).",
+      "mechanism": "name_match._FAMILIES groups 'w' with 'kw' and 'k'/'kelvin' with 'c'/'degc'/'celsius', while device_prefill.resolve_with_fallback assigns every name-matched role scale=1.0 and modbus_prefill.infer divides raw unit_capacity by COP and multiplies raw r404/r405/r406 by role scale without unit conversion or unit rejection. docs/configuration.md:730 and strings.json config.step.device_prefill.data_description.heat_pump_max_power state the capacity is read as kW of heat divided by COP, and the setpoint fields are in degC.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f71_unit_scale.py",
+        "harness_path": "dev/audit/rounds/round13/D17/s2-twin/f71_unit_scale.py",
+        "value": 4,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune deterministic count",
+        "tolerance": "exact",
+        "load1": 1.08,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.name_match:_FAMILIES",
+      "perturbation": {
+        "change": "Patch name_match._FAMILIES in memory to {'temperature': frozenset({'c', 'degc', 'celsius'}), 'frequency': frozenset({'hz'}), 'power': frozenset({'kw'})}",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of wrong-unit device_prefill suggestions emitted by HeatPumpOptimizerConfigFlow.async_step_device_prefill for W power and K temperature entities.",
+      "phenomenon_property": "Every entity accepted by name_match for a physical-quantity prefill role must either be converted from its declared unit into the role's canonical unit (kW or degC) before inference or be rejected by the unit filter.",
+      "seam_rule": "rg -n \"_FAMILIES|ROLE_FILTERS\" custom_components/heatpump_optimizer/name_match.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f71_unit_scale.py from the repository root.",
+        "Observe BASELINE details=['cap_60W:heat_pump_max_power=17.1', 'dhw_set_55K:dhw_setpoint=55.0', 'dhw_min_45K:dhw_min_temperature=45.0', 'dhw_leg_60K:dhw_legionella_temperature=60.0', 'cap_14000W_infer=4000.0'] and wrong_unit_suggestions=4.",
+        "Under the strict _FAMILIES perturbation, observe perturbed_wrong_unit_suggestions=0 and cap_14000W_infer=None."
+      ],
+      "proposed_fix_scope": "Convert W->kW and K->degC (or restrict _FAMILIES to kw and c/degc/celsius while keeping scale consistent) in name_match.py / device_prefill.py.",
+      "files": [
+        "custom_components/heatpump_optimizer/name_match.py",
+        "custom_components/heatpump_optimizer/device_prefill.py",
+        "custom_components/heatpump_optimizer/modbus_prefill.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-missing-unit-scale"
+    },
+    {
+      "id": "D17-s2-72",
+      "scope": "D17-s2",
+      "step": "D17.M3",
+      "title": "Fresh quick_setup persists wood tank probes when wood_buffer_tank=False, flipping stored answer back to True",
+      "severity": "medium",
+      "claim": "When a user selects wood tank probes on fresh Quick setup and then explicitly submits wood_buffer_tank=False and wood_furnace=False, quick_setup.derive still writes both wood_tank_top_entity and wood_tank_bottom_entity into the entry, causing stored_answers[wood_buffer_tank] and wood_furnace_inferred to evaluate to True after entry creation and restart.",
+      "mechanism": "quick_setup.py:340-341 unconditionally writes CONF_WOOD_TANK_TOP_ENTITY and CONF_WOOD_TANK_BOTTOM_ENTITY whenever truthy in answers, without checking answers[FIELD_WOOD_BUFFER_TANK]. On reload/Options, quick_setup.stored_answers (quick_setup.py:177-182) infers wood_buffer_tank=True from probe presence, and wood_fuel.wood_furnace_inferred (wood_fuel.py:80-83) returns True. Workaround: reopen Quick setup in Options and toggle Wood buffer tank off again, which calls changed_answers to clear the probes.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f72_wood_probe_leak.py",
+        "harness_path": "dev/audit/rounds/round13/D17/s2-twin/f72_wood_probe_leak.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune deterministic count",
+        "tolerance": "exact",
+        "load1": 1.08,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.quick_setup:derive",
+      "perturbation": {
+        "change": "Patch quick_setup.derive in memory to omit CONF_WOOD_TANK_TOP_ENTITY and CONF_WOOD_TANK_BOTTOM_ENTITY when answers['wood_buffer_tank'] is False",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of wood-tank probe keys persisted into entry data when the user submits wood_buffer_tank=False and wood_furnace=False on fresh Quick setup.",
+      "phenomenon_property": "A fresh quick_setup submission answering wood_buffer_tank=False must not persist wood_tank_top_entity or wood_tank_bottom_entity in a way that flips stored_answers[wood_buffer_tank] or wood_furnace_inferred back to True.",
+      "seam_rule": "rg -n \"CONF_WOOD_TANK_(TOP|BOTTOM)_ENTITY\" custom_components/heatpump_optimizer/quick_setup.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f72_wood_probe_leak.py from the repository root.",
+        "Observe BASELINE leaked=2 stored_wood_buffer=True wood_furnace_inferred=True.",
+        "Under the patched quick_setup.derive perturbation, observe PERTURBED leaked=0 stored_wood_buffer=False wood_furnace_inferred=False."
+      ],
+      "proposed_fix_scope": "Gate writing CONF_WOOD_TANK_TOP_ENTITY and CONF_WOOD_TANK_BOTTOM_ENTITY in quick_setup.derive on bool(answers.get(FIELD_WOOD_BUFFER_TANK)).",
+      "files": [
+        "custom_components/heatpump_optimizer/quick_setup.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    },
+    {
+      "id": "D17-s2-73",
+      "scope": "D17-s2",
+      "step": "D17.M3",
+      "title": "async_step_dhw refuses invalid dhw_windows and close dhw_min_temperature even when dhw_enabled=False",
+      "severity": "low",
+      "claim": "In HeatPumpOptimizerConfigFlow.async_step_dhw, submitting dhw_enabled=False with an invalid dhw_windows string or dhw_min_temperature within 5 K of dhw_setpoint is refused with form errors instead of passing, contradicting strings.json config.step.dhw.data_description.dhw_enabled ('the other fields only apply when this is on').",
+      "mechanism": "config_flow.py:3302-3307 runs dhw_spec_problem() and _dhw_min_too_close() unconditionally before checking user_input.get(CONF_DHW_ENABLED). In the coordinator (h2_plan_and_restart.py), when dhw_enabled=False all other DHW fields have zero effect on the plan. Workaround: leave the default DHW values intact when setting dhw_enabled=False.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f73_dhw_disabled_validation.py",
+        "harness_path": "dev/audit/rounds/round13/D17/s2-twin/f73_dhw_disabled_validation.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-vCPU container",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune deterministic count",
+        "tolerance": "exact",
+        "load1": 1.16,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.config_flow:dhw_spec_problem",
+      "perturbation": {
+        "change": "Patch config_flow.dhw_spec_problem to return None and config_flow._dhw_min_too_close to return False (simulating gating both on dhw_enabled)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of DHW validation refusals raised when submitting async_step_dhw with dhw_enabled=False.",
+      "phenomenon_property": "When dhw_enabled is False on the setup DHW step, inactive DHW fields must not block step completion with validation errors for rules that only govern an active tank plan.",
+      "seam_rule": "rg -n \"dhw_spec_problem|_dhw_min_too_close\" custom_components/heatpump_optimizer/config_flow.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f73_dhw_disabled_validation.py from the repository root.",
+        "Observe BASELINE disabled_dhw_refusals=2 (invalid_dhw_windows and dhw_min_too_close).",
+        "Under the perturbation gating those checks off, observe perturbed_disabled_dhw_refusals=0 (both accepted -> weather_sensitivity)."
+      ],
+      "proposed_fix_scope": "Guard dhw_spec_problem, _dhw_min_too_close, and _warn_legionella_ceiling in config_flow.py:async_step_dhw on bool(user_input.get(CONF_DHW_ENABLED, False)).",
+      "files": [
+        "custom_components/heatpump_optimizer/config_flow.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "All 22 config-step routes, schemas, validation rules, reconfigure clearing/keeping rules, reauth token/unique_id rotation, assistant_setup/assistant_setup_ai_task non-persistence, and C5 restart arms hold except the three findings reported above.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/h1_config_flow.py",
+      "value": "h1_steps_exercised=22 h1_fields_unique_exercised=124 h1_fields_section_dups_exercised=14 h1_checks_total=79 h1_checks_failed=3 (only D17-s2-72 and D17-s2-73)"
+    },
+    {
+      "claim": "All 55 real-coordinator plan-effect, restart, weekday/weekend named-state, and building_describe checks hold (dhw.*, temperature.*, thermal.*, weather_sensitivity.*, zones.*, building_describe.*).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/h2_plan_and_restart.py",
+      "value": "h2_checks_total=55 h2_checks_failed=0 (thread_factor=1.000, swapins=0)"
+    },
+    {
+      "claim": "C3 partial (D17-s2 member): device_prefill.heat_pump_capacity_limited_entity pauses _cop_fold_blocked, _freq_fold_blocked, and DrawRange learning while keeping _interval_space_power() accounting intact; defrost, fault, and online signals freeze learning.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/h3_special_arms.py",
+      "value": "on=[True,True,True,True] off=[False,False,False,False]; off DrawRange=3 samples vs on DrawRange=0 samples; on_measured=[2.0,2.0,2.0,2.0]; freeze reasons=defrosting/pump_fault/pump_offline"
+    },
+    {
+      "claim": "user_sensors.floor_return_temp_entity 12 K rule, radiator exceptions (inf on derived 1-zone radiators, 12 K on 2-zone radiators), and setup_check.loop_level repair verdict hold.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/h3_special_arms.py",
+      "value": "floor=12.0 1z_rad=inf 2z_rad=12.0; Verdict(rule='loop_level', state='question', value=15.5)"
+    },
+    {
+      "claim": "user_sensors.heat_pump_fault_entity 10-min fault hold, fault_log text recording, fault_log bitmap hex recording without fault text, heat_pump_mode_entity duty blocking, wood_tank probe math, quick_setup Configure reset/clear, solar_radiation_entity/Open-Meteo gating, scenario_savings live pricing, zone_groups replace/revert, and off_restore switch restore (optimizer-off restored, user-off left alone) all hold.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/h3_special_arms.py",
+      "value": "fault_hold t0=False t12=True t15=False; fault_log code='E1, E4' / '0x0010'; mode heat=True/False dhw=False/True cool=True/False; wood mean=60.0/60.0/None; opt_calls=[('switch','turn_on',{'entity_id':'switch.hp'})] user_calls=[]"
+    },
+    {
+      "claim": "device_prefill clearing heat_pump_fault_text_entities as [] writes key=[] into setup _data (config_flow.py:2967-2971 checks value not in (None, '')), but EntryConfig normalizes [] to () and fault_log.sources is identical to absent.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/h3_special_arms.py",
+      "value": "key_present=True val=[]; EntryConfig.heat_pump_fault_text_entities=() vs absent=(); fault_log.sources identical ('flag', ['binary_sensor.hp_fault'])"
+    },
+    {
+      "claim": "Known open D17-s2-02 did not reproduce on the _fetch_weather_forecast + _update_current_state + _forecast_arrays path with a 48-row 10.0 degC forecast and sensor.outdoor=-15.0 degC.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/h2_plan_and_restart.py",
+      "value": "sensor=-15.0 vs +15.0 moved sum_p 105.5385 vs 21.8922 and outdoor[0:4] (-15.0,-15.0,-15.0,-15.0) vs (15.0,15.0,15.0,15.0); with weather.get_forecasts returning 48x 10.0C rows, forecast_outdoor[:8]=[-15.0,-15.0,-15.0,-15.0,-11.16,-10.3,-9.47,-8.68]"
+    },
+    {
+      "claim": "user_sensors duplicate #2 entries (14 fields) have identical label and data_description text in strings.json across data and sections.{indoor,solar,plant}.data.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/m1_m2_inventory.py",
+      "value": "14 section duplicates, 0 label/description diffs, all 14 exercised in h1_config_flow.py"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D17/s2-twin/m1_m2_inventory.py",
+    "dev/audit/rounds/round13/D17/s2-twin/h1_config_flow.py",
+    "dev/audit/rounds/round13/D17/s2-twin/h2_plan_and_restart.py",
+    "dev/audit/rounds/round13/D17/s2-twin/h3_special_arms.py",
+    "dev/audit/rounds/round13/D17/s2-twin/f71_unit_scale.py",
+    "dev/audit/rounds/round13/D17/s2-twin/f72_wood_probe_leak.py",
+    "dev/audit/rounds/round13/D17/s2-twin/f73_dhw_disabled_validation.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D17-s1",
+      "file": "custom_components/heatpump_optimizer/name_match.py",
+      "symbol": "_FAMILIES",
+      "what": "The options flow modbus_prefill page shares device_prefill.resolve_with_fallback and name_match._FAMILIES, so W-unit unit_capacity and K-unit setpoint entities reach the options prefill path at scale 1.0 as well (see D17-s2-71)."
+    },
+    {
+      "owner_seat": "D17-s1",
+      "file": "custom_components/heatpump_optimizer/config_flow.py",
+      "symbol": "_prefill_errors",
+      "what": "Options prefill validation (_prefill_errors at lines 2482/2489) runs dhw_spec_problem and _dhw_min_too_close without checking dhw_enabled; D17-s1 owns options/options-step cells to check whether disabled DHW options also reject those fields."
+    }
+  ]
+}

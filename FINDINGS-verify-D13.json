@@ -1,0 +1,492 @@
+[
+ {
+  "id": "D13-s1-01",
+  "scope": "D13-s1",
+  "step": "D13.M1",
+  "title": "First-verdict yield reads 0.852 where 0.698 is true: blocks held on refs are never posted or counted",
+  "severity": "medium",
+  "claim": "Of the 138 merges whose first posted verdict is `merge`, 27 had a `blocked` verdict earlier on their own numbered ref that no comment carries, so `--stats` prints first-verdict yield 138/162 = 0.852 where joining the refs gives at most 113/162 = 0.698.",
+  "mechanism": "Reviewer seats publish a round as a commit on probe/pre-<N>-*, probe/rev-<N>-*, verdict/<N> or review/<N>; what reaches the pull request is often only the final merge verdict. fetchWindow asks for issue comments and reviews alone, and statsHistogram computes yield and rounds from those. 55 blocked and 74 merge verdicts at (head, verdict) pairs no comment names sit on the refs, against 30 posted blocks; the mean is 1.457 posted verdicts per merge and 2.253 joined. The first lines of all 44 blocks behind the 27 flips were read: each names a head no posted verdict names and was committed after its pull request opened. Two merges move the other way (first posted verdict blocked, an earlier ref verdict merge), so 138-27+2=113. Refs named by topic rather than number are not joined, so the hidden count is a lower bound.",
+  "evidence": {
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "harness_path": "dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "value": "0.852 posted, 0.698 with refs; 27 merges flipped; 55 hidden blocks against 30 posted",
+   "unit": "share; merges; verdicts",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "counts only, contention-immune",
+   "tolerance": "exact (offline, from window.json)",
+   "load1": 0.07,
+   "thread_factor": 1.09
+  },
+  "instrumented_symbol": "tools/policy/policy_lint.mjs:statsHistogram",
+  "perturbation": {
+   "change": "node dev/audit/rounds/round13/D13/s1/measure.mjs --perturb publish-blocks: each hidden block becomes a comment of its pull request (what posting every verdict, or reading the refs, would deliver). --perturb hide-ref-block removes one hidden block.",
+   "expected_direction": "to_zero",
+   "observed_value": "publish-blocks: hidden_blocks 55 -> 0, flipped 27 -> 0, posted_first_yield 0.852 -> 0.685; hide-ref-block: hidden_blocks 55 -> 54, true_first_yield 113 -> 114"
+  },
+  "metric_definition": "merges whose first posted verdict is merge while an earlier blocked verdict at an unposted head sits on a ref numbered for that pull request",
+  "phenomenon_property": "Every verdict a reviewer publishes on a merged pull request is in the population the yield, round and block-class figures are computed from.",
+  "seam_rule": "node dev/audit/rounds/round13/D13/s1/measure.mjs --list",
+  "null_control": {
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs --perturb publish-blocks",
+   "value": "flipped_prs=0",
+   "note": "with the blocks posted, the posted and the joined reading have no flipped merge"
+  },
+  "leave_one_out": {
+   "cells": 11,
+   "min": 0.0,
+   "max": 0.391,
+   "drop_most_favourable": 0.129
+  },
+  "reproduction_steps": [
+   "GITHUB_TOKEN=... node dev/audit/rounds/round13/D13/s1/fetch.mjs raw.json",
+   "python3 -I dev/audit/rounds/round13/D13/s1/refs.py raw.json vfiles.json",
+   "node dev/audit/rounds/round13/D13/s1/snapshot.mjs raw.json vfiles.json inner.json",
+   "node dev/audit/rounds/round13/D13/s1/measure.mjs --list"
+  ],
+  "proposed_fix_scope": "Either the relay posts every verdict, blocked ones included, or the --stats walk also reads the numbered verdict refs and their archive tags; until then the yield line says it covers posted verdicts only.",
+  "files": [
+   "tools/policy/policy_lint.mjs",
+   "tools/audit/seat/bus.sh"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D13/s1"
+ },
+ {
+  "id": "D13-s1-02",
+  "scope": "D13-s1",
+  "step": "D13.M1",
+  "title": "Pull requests a batch carried to main are missing from the merge population: 17 of 214",
+  "severity": "medium",
+  "claim": "enumerateMerges returns 197 merges for v11.0.0..baseline while 214 pull requests merged into main; the 17 missing ones were carried by a batch, and 6 of them hold no posted verdict.",
+  "mechanism": "fetchPullsBySha maps each first-parent commit to one pull request (rows[0]) and enumerateMerges keeps one per commit. When a batch or stacked head merges, GitHub marks every contained pull request merged, 9 of the 17 with a merge_commit_sha that is itself a first-parent commit of the window, but /commits/<sha>/pulls returned only the carrier. The gap line prints nothing for them, so the coverage and yield denominators shrink silently. Counted in, merges without a verdict that no rule exempts rise from 12 to 18. #4809 was carried with `blocked` as its newest posted verdict.",
+  "evidence": {
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "harness_path": "dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "value": 17,
+   "unit": "merged pull requests not enumerated",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "counts only, contention-immune",
+   "tolerance": "exact (offline, from window.json)",
+   "load1": 0.07,
+   "thread_factor": 1.09
+  },
+  "instrumented_symbol": "tools/policy/policy_lint.mjs:enumerateMerges",
+  "perturbation": {
+   "change": "node dev/audit/rounds/round13/D13/s1/measure.mjs --perturb enumerate-carried: one carried pull request is handed to enumerateMerges on a row of its own.",
+   "expected_direction": "down",
+   "observed_value": "carried 17 -> 16, merges 197 -> 198"
+  },
+  "metric_definition": "pull requests into main merged in the window (API list) for which enumerateMerges returns no row",
+  "phenomenon_property": "Every pull request merged into main in the window is in the enumerated population, whichever commit carried it.",
+  "seam_rule": "python3 -I dev/audit/rounds/round13/D13/s1/merge_set.py",
+  "null_control": {
+   "command": "python3 -I dev/audit/rounds/round13/D13/s1/merge_set.py",
+   "value": "only_window=1",
+   "note": "#5048 alone: it is the baseline merge itself, and merged_at is one second after the commit time that bounds the list"
+  },
+  "reproduction_steps": [
+   "python3 -I dev/audit/rounds/round13/D13/s1/merge_set.py",
+   "node dev/audit/rounds/round13/D13/s1/measure.mjs"
+  ],
+  "proposed_fix_scope": "Compare the enumerated numbers with the API list of merged pull requests for the window, add the carried ones as rows naming their carrier, and print their count.",
+  "files": [
+   "tools/policy/policy_lint.mjs"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D13/s1"
+ },
+ {
+  "id": "D13-s1-03",
+  "scope": "D13-s1",
+  "step": "D13.M1",
+  "title": "16 verdicts were posted twice, and the second copy counts as a review round",
+  "severity": "low",
+  "claim": "16 of the 236 posted verdicts repeat the preceding comment of the same pull request (same first line, same first 400 characters), which lowers the one-round yield --stats prints from 116/162 = 0.716 to 100/162 = 0.617.",
+  "mechanism": "The copies follow within about four minutes, most within seconds. In #5021 the first copy carries the bus relay line and the second does not, so two posting paths ran. tools/pr/app_comment.sh posts without first reading the comments already there. statsHistogram puts the copy in its `repeat` row and takes the merge out of oneRound.",
+  "evidence": {
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "harness_path": "dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "value": 16,
+   "unit": "verdict comments",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "counts only, contention-immune",
+   "tolerance": "exact (offline, from window.json)",
+   "load1": 0.07,
+   "thread_factor": 1.09
+  },
+  "instrumented_symbol": "tools/policy/policy_lint.mjs:statsHistogram",
+  "perturbation": {
+   "change": "node dev/audit/rounds/round13/D13/s1/measure.mjs --perturb drop-double-post removes one second copy.",
+   "expected_direction": "down",
+   "observed_value": "double_posts 16 -> 15, one_round_posted 100 -> 101, repeat_entries 20 -> 19"
+  },
+  "metric_definition": "posted verdicts whose first line and first 400 following characters equal those of the preceding posted verdict on the same pull request",
+  "phenomenon_property": "One verdict is one comment, and one comment counted once is one round.",
+  "seam_rule": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+  "null_control": {
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "value": "4 of the 20 repeat entries are not copies",
+   "note": "verdicts at an unchanged head with different text are separate reviews and stay rounds"
+  },
+  "reproduction_steps": [
+   "node dev/audit/rounds/round13/D13/s1/measure.mjs"
+  ],
+  "proposed_fix_scope": "The poster reads the pull request first and refuses a verdict whose first line and nonce are already there; the counter does not take a repeat of the same verdict at the same head as a round.",
+  "files": [
+   "tools/pr/app_comment.sh",
+   "tools/policy/policy_lint.mjs"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D13/s1"
+ },
+ {
+  "id": "D13-s2-01",
+  "scope": "D13-s2",
+  "step": "D13.M3",
+  "title": "Block-class readers miss 161 blocked review rounds published on probe/pre-* refs",
+  "severity": "medium",
+  "claim": "Of the blocked review rounds published in v11.0.0..baseline, 161 stand only on probe/pre-<item>-<sha8> refs, which neither `policy_lint.mjs --stats` nor review_strength.py reads; 129 of their heads are ancestors of the baseline, and the two readers count 30 and 23 blocks.",
+  "mechanism": "batch_build.py's VERDICT_REF names verdict/<pr>, probe/rev-* and probe/pre-* as the homes a verdict is published at, and the batch route merges on them. fetchWindow reads only pull-request comments and reviews; review_strength.load reads only review/<pr>. When rounds moved ahead of the pull request, the pull request received only its final merge verdict. After 2026-12-24T02:18Z the readers count 0 blocks while 115 stand on probe/pre-*. The class-word check sits in bus.sh push-verdict and app_comment.sh, so 82 of the 161 carry a word VERDICT_CLASSES does not teach. A later home, RESULT.md on probe/pre-t-*, holds 15 more that batch_build cannot read either.",
+  "evidence": {
+   "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && python3 dev/audit/rounds/round13/D13/s2/pre_verdicts.py --fetch --bus $TMPDIR/bus --snapshot $TMPDIR/window.jsonl",
+   "harness_path": "dev/audit/rounds/round13/D13/s2/pre_verdicts.py",
+   "value": 161,
+   "unit": "blocked rounds",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud box B8, 4 cores, Intel Xeon 2.80GHz",
+   "cpu_or_wall": "count",
+   "contention_note": "counts only; contention-immune",
+   "tolerance": "exact while the archive tags stand",
+   "load1": 0.92,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/review_strength.py:load",
+  "perturbation": {
+   "change": "in a throwaway clone, republish one unseen probe/pre verdict as a review/1 commit with its own first line",
+   "expected_direction": "down",
+   "observed_value": 160
+  },
+  "metric_definition": "distinct (head, class word) blocked verdicts batch_build.read_verdicts reads on probe/pre-* in the window whose head no counted blocked verdict names",
+  "phenomenon_property": "Every ref or endpoint the merge route accepts a review verdict from is read by every instrument that reports first-pass yield, rounds or block classes.",
+  "seam_rule": "git ls-remote origin 'refs/heads/probe/pre-*' 'refs/tags/archive/probe/pre-*'",
+  "null_control": {
+   "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && python3 dev/audit/rounds/round13/D13/s2/pre_verdicts.py --fetch --bus $TMPDIR/bus --snapshot $TMPDIR/window.jsonl",
+   "value": 0,
+   "note": "blocks the readers do count after 2026-12-24T02:18Z; before it, over the same window, they count 30 and 23"
+  },
+  "leave_one_out": {
+   "cells": 5,
+   "min": 3,
+   "max": 42,
+   "drop_most_favourable": 119
+  },
+  "reproduction_steps": [
+   "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && python3 dev/audit/rounds/round13/D13/s2/pre_verdicts.py --fetch --bus $TMPDIR/bus --snapshot $TMPDIR/window.jsonl",
+   "read RESULT unseen_blocked_rounds; the recorded run is dev/audit/rounds/round13/D13/s2/pre_verdicts.out"
+  ],
+  "proposed_fix_scope": "One owner of the verdict homes, read by batch_build, review_strength and policy_lint --stats; rounds joined to the pull request that merged the head; the class-word check on the path that publishes a probe/pre verdict.",
+  "files": [
+   "tools/audit/seat/review_strength.py",
+   "tools/policy/policy_lint.mjs",
+   "tools/audit/seat/batch_build.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D13/s2"
+ },
+ {
+  "id": "D13-s2-02",
+  "scope": "D13-s2",
+  "step": "D13.M3",
+  "title": "review_strength.py books the taught class code-defect as bookkeeping, not a real catch",
+  "severity": "low",
+  "claim": "review_strength.py counts 13 of the bus's 23 blocks in the window as real catches and 14 once REAL_CATCH holds `code-defect`, the word VERDICT_CLASSES teaches for a defect in the fixed code.",
+  "mechanism": "VERDICT_CLASSES gained `code-defect` (#4511) and the posters now refuse `regression` and `defect`, which REAL_CATCH/REAL_EXTRA hold. REAL_CATCH was not extended, so a code defect named with the only accepted word reads as bookkeeping. The guardrail's last line names only words neither real nor taught, so a taught one is never listed there; the header's `taught bookkeeping` row does list it.",
+  "evidence": {
+   "command": "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && python3 dev/audit/rounds/round13/D13/s2/pre_verdicts.py --fetch --bus $TMPDIR/bus --snapshot $TMPDIR/window.jsonl",
+   "harness_path": "dev/audit/rounds/round13/D13/s2/pre_verdicts.py",
+   "value": 13,
+   "unit": "real blocks",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud box B8, 4 cores, Intel Xeon 2.80GHz",
+   "cpu_or_wall": "count",
+   "contention_note": "counts only; contention-immune",
+   "tolerance": "exact while the archive tags stand",
+   "load1": 0.92,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/review_strength.py:REAL_CATCH",
+  "perturbation": {
+   "change": "load(..., REAL_CATCH | {'code-defect'})",
+   "expected_direction": "up",
+   "observed_value": 14
+  },
+  "metric_definition": "blocked bus verdicts in v11.0.0..baseline that review_strength.load marks real",
+  "phenomenon_property": "Every taught block class is judged real or bookkeeping on purpose; a newly taught class cannot default to bookkeeping in silence.",
+  "seam_rule": "python3 -c \"import sys;sys.path[:0]=['tools/audit/seat'];import review_strength as r;print(*r.class_sets(r.verdict_classes(open(r.WAVE_SCRIPT).read()),r.REAL_CATCH|r.REAL_EXTRA)['taught bookkeeping'],sep='\\n')\"",
+  "reproduction_steps": [
+   "node dev/audit/rounds/round13/D13/s2/fetch_window.mjs $TMPDIR/window.jsonl && python3 dev/audit/rounds/round13/D13/s2/pre_verdicts.py --fetch --bus $TMPDIR/bus --snapshot $TMPDIR/window.jsonl",
+   "read RESULT bus_real and bus_real_with_code_defect"
+  ],
+  "proposed_fix_scope": "Judge code-defect in REAL_CATCH, and have the self-test refuse a taught class that neither list judges.",
+  "files": [
+   "tools/audit/seat/review_strength.py",
+   ".claude/workflows/web-fix-wave.js"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-vocabulary-drift",
+  "report_dir": "dev/audit/rounds/round13/D13/s2"
+ },
+ {
+  "id": "D13-s3-01",
+  "scope": "D13-s3",
+  "step": "D13.M5",
+  "title": "governance_cost.py counts closures and arch-instrument as gate; the governance share halves",
+  "severity": "medium",
+  "claim": "governance_cost.py's GOV leaves out `closures` and `arch-instrument`, which tools/ci/gate.py MACHINERY_JOBS lists as jobs that grade the process and never the product, so it reports a 0.172 governance share of CI seconds where that list gives 0.339 (16924 against 33448 s/merge over 356 merges).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/findings.py gov",
+   "harness_path": "dev/audit/rounds/round13/D13/s3/findings.py",
+   "value": 0.172,
+   "unit": "governance share of all CI seconds (0.339 under the machinery list)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.44 x86_64, 4 vCPU; GitHub-reported durations and counts, contention-immune",
+   "cpu_or_wall": "ratio",
+   "contention_note": "durations and conclusions reported by GitHub; nothing timed on this box",
+   "tolerance": "exact over the closed window",
+   "load1": 0.52,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/round4/D11/governance_cost.py:GOV",
+  "perturbation": {
+   "change": "add gate.MACHINERY_JOBS' job ids to GOV in memory",
+   "expected_direction": "up",
+   "observed_value": "0.172 -> 0.339; head 0.211 -> 0.42, earlier heads 0.135 -> 0.282, main 0.282 -> 0.487"
+  },
+  "metric_definition": "governance seconds over all seconds, summed over the head, earlier-head and main executions of the window's merges",
+  "phenomenon_property": "Two lists in the tree sort the same CI jobs into process and product, and they disagree on a job that runs at every merge.",
+  "seam_rule": "bare ids of tools/ci/gate.py MACHINERY_JOBS minus governance_cost.GOV; at the baseline: arch-instrument, closures",
+  "stop_rule_class": "bug",
+  "class_guess": "N-vocabulary-drift",
+  "files": [
+   "tools/audit/round4/D11/governance_cost.py",
+   "tools/ci/gate.py",
+   "tests/entities.py"
+  ],
+  "proposed_fix_scope": "One list for the split: derive GOV from MACHINERY_JOBS plus the non-required governance jobs, and have entities.py refuse a machinery job outside GOV.",
+  "mechanism": "GOV is derived from the file a job is defined in (governance.yml plus named files); tests/entities.py pins that rule for those files and ci.yml only, so tests.yml's two machinery jobs are never sorted. MACHINERY_JOBS is derived from what a job grades. Whichever sorting is right, both are live. Differs from D13-s3-05, which concerns surfaces not read; all three are read here.",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/findings.py gov",
+   "value": "the 5 machinery jobs already in GOV move nothing: only the two omitted ids change the share",
+   "note": "calibration: over 2026-12-12..19 the instrument reproduces its recorded EXPECTED block exactly (115 merges)"
+  },
+  "leave_one_out": {
+   "cells": 20,
+   "min": 0.07,
+   "max": 0.301,
+   "drop_most_favourable": 0.156
+  },
+  "report_dir": "dev/audit/rounds/round13/D13/s3"
+ },
+ {
+  "id": "D13-s3-02",
+  "scope": "D13-s3",
+  "step": "D13.M4",
+  "title": "Cancelled main runs count as passes in cfr_ci and only as failures in cfr_merge_keyed",
+  "severity": "medium",
+  "claim": "322 of the window's 405 main heads had their CI push run cancelled; dora_keys.py counts those as not failed in cfr_ci (0.064) and, where a job was already red, as failed in cfr_merge_keyed (0.574), while over the runs that concluded the two rates are 0.313 and 0.352.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/findings.py cancelled",
+   "harness_path": "dev/audit/rounds/round13/D13/s3/findings.py",
+   "value": 0.574,
+   "unit": "cfr_merge_keyed (0.352 over concluded runs; cfr_ci 0.064 against 0.313)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.44 x86_64, 4 vCPU; GitHub-reported durations and counts, contention-immune",
+   "cpu_or_wall": "ratio",
+   "contention_note": "durations and conclusions reported by GitHub; nothing timed on this box",
+   "tolerance": "exact over the closed window",
+   "load1": 0.52,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/rounds/round4/D11/dora_keys.py:merge_state",
+  "perturbation": {
+   "change": "in memory, count a merge or head only when its own ci.yml run concluded success or failure",
+   "expected_direction": "down",
+   "observed_value": "cfr_merge_keyed 0.574 -> 0.352; cfr_ci moves the other way, 0.064 -> 0.313"
+  },
+  "metric_definition": "failed merges over failed plus passed, as merge_state sorts them, against the same with a cancelled gate unmeasured",
+  "phenomenon_property": "A rate's denominator admits or drops a cancelled run by a rule that depends on the outcome being measured.",
+  "seam_rule": "every rate(...) in dora_keys.py whose population includes ci.yml push runs of conclusion cancelled: cfr_any, cfr_ci, cfr_tests, cfr_governance, cfr_merge_keyed, cfr_merge_unexcluded",
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "files": [
+   "dev/audit/rounds/round4/D11/dora_keys.py"
+  ],
+  "proposed_fix_scope": "Measure all main-side rates over concluded runs and print the cancelled count beside them.",
+  "mechanism": "merge_state returns `failed` for any red job, the run cancelled or not, but `passed` only on a green gate: 37 of the 62 failed merges were cancelled runs, while 230 cancelled runs with no red yet are unmeasured. cfr_ci divides by every head, 322 cancelled ones included. The first half follows #4515's stated rule; the bias it introduces is not printed.",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/findings.py cancelled",
+   "value": "over the 71 merges whose gate concluded, both rules give 25 failed and 46 passed",
+   "note": "with no cancelled run the two arms are identical"
+  },
+  "leave_one_out": {
+   "cells": 17,
+   "min": 0.0,
+   "max": 1.0,
+   "drop_most_favourable": 0.545
+  },
+  "report_dir": "dev/audit/rounds/round13/D13/s3"
+ },
+ {
+  "id": "D13-s3-03",
+  "scope": "D13-s3",
+  "step": "D13.M5",
+  "title": "One pull request landed inside a batch makes governance_cost.py's whole main row n/a",
+  "severity": "medium",
+  "claim": "8 of the window's 356 merges (#4809 #4842 #4857 #4858 #4896 #4910 #4912 #4951) landed inside another pull request's merge, so their merge commit is on main but not first-parent; governance_cost.py then prints n/a for the main row and says to fetch, though that row is 16134 s/merge.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/findings.py mainrow",
+   "harness_path": "dev/audit/rounds/round13/D13/s3/findings.py",
+   "value": 8,
+   "unit": "merges on main but off its first-parent line, enough to void the row",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.44 x86_64, 4 vCPU; GitHub-reported durations and counts, contention-immune",
+   "cpu_or_wall": "count",
+   "contention_note": "durations and conclusions reported by GitHub; nothing timed on this box",
+   "tolerance": "exact over the closed window",
+   "load1": 0.52,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/round4/D11/governance_cost.py:main",
+  "perturbation": {
+   "change": "credit each such merge to the first-parent commit that landed it",
+   "expected_direction": "up",
+   "observed_value": "main_governance_seconds_mean n/a -> 4554, main_gate_seconds_mean n/a -> 11580 s/merge, share 0.282"
+  },
+  "metric_definition": "merges in the window whose merge commit descends to main without being a first-parent commit",
+  "phenomenon_property": "An instrument treats a merge commit off the first-parent line as missing from main.",
+  "seam_rule": "merged pull requests with mergeCommit an ancestor of main and absent from `git log --first-parent`",
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "files": [
+   "tools/audit/round4/D11/governance_cost.py",
+   "dev/audit/rounds/round4/D11/dora_keys.py"
+  ],
+  "proposed_fix_scope": "Test ancestry instead of first-parent membership, and credit the landing commit; dora_keys.py drops the same merges silently (350 of 356 in its D13 window).",
+  "mechanism": "`absent` tests `mergeCommit.oid not in held`, held being first-parent commits only; a single member sets the main listing to None. No fetch can clear it. The merge commit was read over REST (merge_commit_sha), since this box cannot use GraphQL.",
+  "null_control": {
+   "command": "D11_WINDOW_END=2026-12-19T14:15:42Z D13S3_ROWS_ONLY=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/m5_cost.py",
+   "value": "main governance=5148 gate=14625 share=0.26, equal to the recorded EXPECTED",
+   "note": "that week holds no batch-landed merge, and the row prints"
+  },
+  "report_dir": "dev/audit/rounds/round13/D13/s3"
+ },
+ {
+  "id": "D13-s3-04",
+  "scope": "D13-s3",
+  "step": "D13.M5",
+  "title": "mutation-pins spends 24% of pull-request CI seconds, and 41% of that is cancelled unfinished",
+  "severity": "medium",
+  "claim": "mutation-pins, which measures pins for the bot to commit, ran 20175 s per merge, 0.244 of all pull-request CI seconds; 0.41 of those seconds ended cancelled, against 0.133 for every other job, and 0.262 were spent at heads whose pins were committed.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/findings.py pins",
+   "harness_path": "dev/audit/rounds/round13/D13/s3/findings.py",
+   "value": 0.41,
+   "unit": "share of mutation-pins seconds in executions that ended cancelled",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.44 x86_64, 4 vCPU; GitHub-reported durations and counts, contention-immune",
+   "cpu_or_wall": "ratio",
+   "contention_note": "durations and conclusions reported by GitHub; nothing timed on this box",
+   "tolerance": "exact over the closed window",
+   "load1": 0.52,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/round4/D11/governance_cost.py:executions",
+  "perturbation": {
+   "change": "drop the pull request with most cancelled mutation-pins seconds",
+   "expected_direction": "down",
+   "observed_value": "0.41 -> 0.368"
+  },
+  "metric_definition": "seconds of cancelled mutation-pins executions over all mutation-pins seconds, at the window's heads and earlier heads",
+  "phenomenon_property": "A repair job costing hours starts at every red head and is discarded when the branch moves before it ends.",
+  "seam_rule": "jobs whose cancelled-seconds share exceeds the 0.133 of the rest: `mutation-pins (*)` in tests.yml",
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "files": [
+   ".github/workflows/tests.yml"
+  ],
+  "proposed_fix_scope": "Start the pin shards once the head has settled, or carry a cancelled shard's finished sites to the next head; judge against the cost of a later repair.",
+  "mechanism": "It needs `mutation` red, then up to 12 shards of up to 350 minutes; the next push cancels them. 69 bot commits came of 389 measured heads, 104094 s each. A measured head that commits nothing may still have told its author which mutants survive, so 0.262 is the landed share, not the useful share.",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/findings.py pins",
+   "value": "0.133 of every other job's seconds ended cancelled over the same heads",
+   "note": "merged since 2026-12-24: 0.325 cancelled and 0.232 of all seconds, so it persists"
+  },
+  "leave_one_out": {
+   "cells": 16,
+   "min": 0.0,
+   "max": 0.741,
+   "drop_most_favourable": 0.372
+  },
+  "report_dir": "dev/audit/rounds/round13/D13/s3"
+ },
+ {
+  "id": "D13-s3-05",
+  "scope": "D13-s3",
+  "step": "D13.M4",
+  "title": "The head-keyed failure rate reads check runs that started after the merge",
+  "severity": "low",
+  "claim": "At 81 of 356 merges the red check names dora_keys.py reads at the pull-request head differ from those of the runs started by the merge: it reports 53 heads with a red `gate`, where the runs started by the merge give 86.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/findings.py late",
+   "harness_path": "dev/audit/rounds/round13/D13/s3/findings.py",
+   "value": 81,
+   "unit": "merges whose head-keyed red set changes when the read stops at mergedAt",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.44 x86_64, 4 vCPU; GitHub-reported durations and counts, contention-immune",
+   "cpu_or_wall": "count",
+   "contention_note": "durations and conclusions reported by GitHub; nothing timed on this box",
+   "tolerance": "+-2: GitHub adds later runs to old heads",
+   "load1": 0.52,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/rounds/round4/D11/dora_keys.py:latest_by_name",
+  "perturbation": {
+   "change": "pass latest_by_name only the runs started by mergedAt",
+   "expected_direction": "up",
+   "observed_value": "heads with a red gate 53 -> 86; the red set moves at 81 merges"
+  },
+  "metric_definition": "merges whose set of latest-red check names differs with and without a started_at <= mergedAt cut",
+  "phenomenon_property": "A rate about what a merge was gated on reads events later than the merge.",
+  "seam_rule": "calls of latest_by_name over a head's check runs with no mergedAt bound: dora_keys.main's at_head",
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "files": [
+   "dev/audit/rounds/round4/D11/dora_keys.py"
+  ],
+  "proposed_fix_scope": "Bound the head reading by mergedAt.",
+  "mechanism": "A body edit, label or gate sweep after the merge re-runs `gate` at the same head and replaces the run the merge saw. So a closed window's rate also drifts with every later run.",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/findings.py late",
+   "value": "1 merge moves when all attempts are read with no cut",
+   "note": "so the cut, not the attempt filter, moves the other 80"
+  },
+  "leave_one_out": {
+   "cells": 20,
+   "min": 0.0,
+   "max": 0.483,
+   "drop_most_favourable": 0.205
+  },
+  "report_dir": "dev/audit/rounds/round13/D13/s3"
+ }
+]

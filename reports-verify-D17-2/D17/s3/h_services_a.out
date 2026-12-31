@@ -1,0 +1,133 @@
+## run_opt (12s)
+PASS | run_optimization | recomputes and publishes a new plan | (datetime.datetime(2026, 1, 14, 12, 7, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 1, 14, 12, 19, tzinfo=datetime.timezone.utc))
+PASS | run_optimization | actuates it: a set-point changed on the pump is written back | [('number', 'set_value', {'entity_id': 'number.dhw', 'value': 55}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})]
+PASS | button.optimize_now | same run as the service | 
+PASS | run_optimization | fails with an error on < 4 prices | HomeAssistantError: The optimization did not run for e1: fewer than four electricity price steps were available
+PASS | button.optimize_now | fails with an error on < 4 prices | HomeAssistantError('The optimization did not run for e1: fewer than four electricity price steps were available')
+PASS | run_optimization | in comfort: a new plan or an error | (None, datetime.datetime(2026, 1, 14, 12, 26, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 1, 14, 12, 47, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 1, 14, 12, 47, tzinfo=datetime.timezone.utc), 'optimal')
+PASS | run_optimization | in boost: a new plan or an error | (None, datetime.datetime(2026, 1, 14, 12, 47, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 1, 14, 13, 7, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 1, 14, 13, 7, tzinfo=datetime.timezone.utc), 'optimal')
+PASS | run_optimization | in off: a new plan or an error | (None, datetime.datetime(2026, 1, 14, 13, 7, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 1, 14, 13, 27, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 1, 14, 13, 27, tzinfo=datetime.timezone.utc), 'optimal')
+## mode_comfort (2s)
+PASS | set_mode | comfort holds comfort temperature 21 at a 10x price | [(3.5, 21.0, True, [('select', 'select_option', {'entity_id': 'select.mode', 'option': 'Heating + DHW'}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 35}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})]), ('20.0', 3.5, 21.0, True, [('switch', 'turn_on', {'entity_id': 'switch.hp'})]), ('21.0', 3.5, 21.0, True, [('switch', 'turn_on', {'entity_id': 'switch.hp'})]), ('22.5', 3.5, 21.0, True, [('swit
+PASS | set_mode | comfort survives a restart | comfort
+PASS | set_mode | comfort at night follows the night comfort 19.5 | {'mode': 'comfort', 'power_normalized': 0.7, 'heat_pump_on': True, 'setpoint': 21.0, 'displace_value': 4.0, 'space_reason': 'comfort_mode', 'dhw_reason': 'comfort_mode', 'power': 3.5, 'price': 0.3}
+## mode_economy (13s)
+PASS | set_mode | economy lets the plan go below the 19.0 floor, by at most 1.5 K | {'eco': 19.25139238314169, 'auto': 19.34873479135552}
+PASS | set_mode | economy never below 15 | 15.520680671219273
+PASS | set_mode | economy survives a restart | economy
+## mode_boost (2s)
+PASS | set_mode | boost is maximum heating power | ({'mode': 'boost', 'power_normalized': 1.0, 'heat_pump_on': True, 'setpoint': 23.0, 'displace_value': 20.0, 'space_reason': 'boost', 'dhw_reason': 'boost', 'power': 5.0, 'price': 0.3}, [('select', 'select_option', {'entity_id': 'select.mode', 'option': 'Heating + DHW'}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 55}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})])
+PASS | set_mode | boost writes the set-point entity's own maximum | {'switch.hp': ('on', {}), 'select.mode': ('Heating + DHW', {'options': ['Heating', 'DHW (Hot Water)', 'Heating + DHW']}), 'number.dhw': ('55', {'min': 40, 'max': 63, 'step': 1}), 'number.flow': ('55', {'min': 20, 'max': 55, 'step': 1})}
+PASS | set_mode | boost survives a restart | boost
+## mode_off (1s)
+PASS | set_mode | off hands the pump back: mode both, power on, DHW set-point configured | ({'switch.hp': ('off', {}), 'select.mode': ('Heating + DHW', {'options': ['Heating', 'DHW (Hot Water)', 'Heating + DHW']}), 'number.dhw': ('40', {'min': 40, 'max': 63, 'step': 1}), 'number.flow': ('25', {'min': 20, 'max': 55, 'step': 1})}, {'switch.hp': ('on', {}), 'select.mode': ('Heating + DHW', {'options': ['Heating', 'DHW (Hot Water)', 'Heating + DHW']}), 'number.dhw': ('55', {'min': 40, 'max': 63, 'step': 1}), '
+PASS | set_mode | off: nothing is written to the pump | []
+PASS | switch.optimizer_active | reads off in mode off | False
+PASS | set_mode | off survives a restart and still writes nothing | ('off', [])
+## away (11s)
+PASS | set_away | at least one field is required | 
+PASS | set_away | a time while off is stored without turning away on | (False, '2026-01-15T18:07:00+00:00')
+PASS | set_away | active on sets back; stored time kept | {'away_active': True, 'away_source': 'service', 'away_return_time': '2026-01-15T18:07:00+00:00', 'away_hours_until_return': 30.0, 'away_recovery_active': False, 'away_recovery_hours': 0.0, 'away_target_temperature': 16.0, 'away_dhw_min_temperature': 20.0, 'away_override_active': True, 'away_override_return_time': '2026-01-15T18:07:00+00:00'}
+PASS | set_away | plan lets the room fall | (15.991261514476378, 19.354356828461796)
+PASS | set_away | no hot water above away minimum | (0.0, True)
+PASS | switch.away | shows the service's state | 
+PASS | datetime.away_return | shows the service's time | 2026-01-15 18:07:00+00:00
+PASS | set_away | return inside the plan: house back in the band at the return | ([18.81788864829087, 18.908532828680983, 19.002880143526788, 19.10001389930516], 18.148230075135398, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.7749953442216944, 2.8240189184993625, 3.795926907852804, 4.689835830677242, 4.998
+PASS | set_away | empty clears the time, away stays on | 
+PASS | set_away | off clears the return time | None
+PASS | set_away | an unreadable time is refused | ServiceValidationError: Invalid return_time 'half past nine': not a date and time
+## away_restart (9s)
+PASS | switch.away | turn on sets back | 
+PASS | switch.away | survives a restart | True
+PASS | datetime.away_return | survives a restart | 2026-01-14 22:07:00+00:00
+PASS | switch.away | after the return passes: normal band | {'away_active': False, 'away_source': 'none', 'away_return_time': None, 'away_hours_until_return': None, 'away_recovery_active': False, 'away_recovery_hours': None, 'away_target_temperature': None, 'away_dhw_min_temperature': None, 'away_override_active': False, 'away_override_return_time': None}
+PASS | switch.away | setback ends once the return has passed | {'away_active': False, 'away_source': 'none', 'away_return_time': None, 'away_hours_until_return': None, 'away_recovery_active': False, 'away_recovery_hours': None, 'away_target_temperature': None, 'away_dhw_min_temperature': None, 'away_override_active': False, 'away_override_return_time': None}
+PASS | switch.away | turn off ends the setback and clears the return | 
+## boost_dhw (14s)
+PASS | set_boost | dhw: starts, maximum heat | (0.0, 4.0, [('select', 'select_option', {'entity_id': 'select.mode', 'option': 'DHW (Hot Water)'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('number', 'set_value', {'entity_id': 'number.dhw', 'value': 55}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})], {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T14:07:00+00:00', 'duration': '2:00:00'})
+PASS | set_boost | dhw: two hours by default | {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T14:07:00+00:00', 'duration': '2:00:00'}
+PASS | set_boost | dhw: extend adds 60 min, start kept | {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T15:07:00+00:00', 'duration': '3:00:00'}
+PASS | set_boost | dhw: never past 8 h from start | {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T20:07:00+00:00', 'duration': '8:00:00'}
+PASS | set_boost | dhw: duration restarts it from now | {'started_at': '2026-01-14T12:37:00+00:00', 'finishes_at': '2026-01-14T13:22:00+00:00', 'duration': '0:45:00'}
+PASS | switch.dhw_boost | survives a restart for what is left | (True, {'started_at': '2026-01-14T12:37:00+00:00', 'finishes_at': '2026-01-14T13:22:00+00:00', 'duration': '0:45:00'})
+PASS | switch.dhw_boost | still boosts after the restart | {'power': 0.0, 'setpoint': 19.0, 'mode': 'hot_water', 'price': 3.0, 'power_normalized': 0.0, 'heat_pump_on': True, 'displace_value': -3.3, 'space_reason': 'idle_coasting', 'dhw_reason': 'boost', 'why_now': {'t': '2026-01-14T12:30:00+00:00', 'channels': [{'channel': 'space', 'reason': 'idle_coasting'}, {'channel': 'hot_water', 'reason': 'idle_coasting'}]}, 'solar_gain_kw': 0.0, 'dhw_power': 4.0, 'dhw_heating_active': 
+PASS | set_boost | dhw: 14 min refused | 
+PASS | set_boost | dhw: 481 min refused | 
+PASS | set_boost | dhw: duration with extend refused | 
+PASS | switch.dhw_boost | expires on its own | (False, 0.0, 'auto')
+PASS | switch.dhw_boost | switch: two hours, global mode untouched | (datetime.timedelta(seconds=7200), 'auto')
+PASS | set_boost | dhw: active false stops it | 0.0
+PASS | switch.dhw_boost | in mode comfort | (None, 4.0, True, True, [('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})])
+PASS | switch.dhw_boost | in mode economy | (0.0, 4.0, True, True, [('select', 'select_option', {'entity_id': 'select.mode', 'option': 'DHW (Hot Water)'}), ('number', 'set_value', {'entity_id': 'number.dhw', 'value': 55}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})])
+PASS | switch.dhw_boost | in mode off | (None, 4.0, True, True, [])
+PASS | set_boost | dhw refused with no tank | ServiceValidationError: No hot water is configured for e2: there is no tank to boost
+PASS | switch.dhw_boost | unavailable and disabled by default without hot water | (False, False)
+## boost_space (13s)
+PASS | set_boost | space: starts, maximum heat | (0.0, 5.0, [('select', 'select_option', {'entity_id': 'select.mode', 'option': 'Heating'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('number', 'set_value', {'entity_id': 'number.dhw', 'value': 55}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 55}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})], {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T14:07:00+00:00', 'd
+PASS | set_boost | space: two hours by default | {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T14:07:00+00:00', 'duration': '2:00:00'}
+PASS | set_boost | space: extend adds 60 min, start kept | {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T15:07:00+00:00', 'duration': '3:00:00'}
+PASS | set_boost | space: never past 8 h from start | {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T20:07:00+00:00', 'duration': '8:00:00'}
+PASS | set_boost | space: duration restarts it from now | {'started_at': '2026-01-14T12:37:00+00:00', 'finishes_at': '2026-01-14T13:22:00+00:00', 'duration': '0:45:00'}
+PASS | switch.boost_space | survives a restart for what is left | (True, {'started_at': '2026-01-14T12:37:00+00:00', 'finishes_at': '2026-01-14T13:22:00+00:00', 'duration': '0:45:00'})
+PASS | switch.boost_space | still boosts after the restart | {'power': 5.0, 'setpoint': 23.0, 'mode': 'boost', 'price': 3.0, 'power_normalized': 1.0, 'heat_pump_on': True, 'displace_value': 20.0, 'space_reason': 'boost', 'dhw_reason': 'idle_coasting', 'why_now': {'t': '2026-01-14T12:30:00+00:00', 'channels': [{'channel': 'space', 'reason': 'idle_coasting'}, {'channel': 'hot_water', 'reason': 'idle_coasting'}]}, 'solar_gain_kw': 0.0, 'dhw_power': 0.0, 'dhw_heating_active': Fals
+PASS | set_boost | space: 14 min refused | 
+PASS | set_boost | space: 481 min refused | 
+PASS | set_boost | space: duration with extend refused | 
+PASS | switch.boost_space | expires on its own | (False, 0.0, 'auto')
+PASS | switch.boost_space | switch: two hours, global mode untouched | (datetime.timedelta(seconds=7200), 'auto')
+PASS | set_boost | space: active false stops it | 0.0
+PASS | switch.boost_space | in mode comfort | (3.5, 5.0, True, True, [('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})])
+PASS | switch.boost_space | in mode economy | (0.0, 5.0, True, True, [('select', 'select_option', {'entity_id': 'select.mode', 'option': 'Heating'}), ('number', 'set_value', {'entity_id': 'number.dhw', 'value': 55}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 55}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})])
+PASS | switch.boost_space | in mode off | (0.0, 5.0, True, True, [])
+## block (33s)
+PASS | switch.block_space | holds the duty at zero | (5.0, 0.0, [('select', 'select_option', {'entity_id': 'select.mode', 'option': 'DHW (Hot Water)'}), ('number', 'set_value', {'entity_id': 'number.dhw', 'value': 40}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 25}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})], {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T14:07:00+00
+PASS | switch.block_space | a single duty leaves the supply on | ('on', {})
+PASS | switch.block_space | survives a restart | (0.0, {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T14:07:00+00:00', 'duration': '2:00:00'})
+PASS | switch.block_space | ends after two hours | (0.0, datetime.datetime(2026, 1, 14, 14, 8, tzinfo=datetime.timezone.utc))
+PASS | switch.block_space | the later press wins (boost over block) | 5.0
+PASS | switch.block_space | the later press wins (block over boost) | 0.0
+PASS | switch.block_space | turn off releases | 3.06
+PASS | switch.block_dhw | holds the duty at zero | (0.0, 0.0, [('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('number', 'set_value', {'entity_id': 'number.dhw', 'value': 55}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('select', 'select_option', {'entity_id': 'select.mode', 'option': 'Heating'}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 37}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('select', 'select_option', {'entity_id'
+PASS | switch.block_dhw | a single duty leaves the supply on | ('on', {})
+PASS | switch.block_dhw | survives a restart | (0.0, {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T14:07:00+00:00', 'duration': '2:00:00'})
+PASS | switch.block_dhw | ends after two hours | (1.0, datetime.datetime(2026, 1, 14, 14, 8, tzinfo=datetime.timezone.utc))
+PASS | switch.block_dhw | the later press wins (boost over block) | 4.0
+PASS | switch.block_dhw | the later press wins (block over boost) | 0.0
+PASS | switch.block_dhw | turn off releases | 1.0
+PASS | set_boost | block all: both zero and the supply off | (0.0, 0.0, [('number', 'set_value', {'entity_id': 'number.dhw', 'value': 40}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 25}), ('switch', 'turn_off', {'entity_id': 'switch.hp'}), ('switch', 'turn_off', {'entity_id': 'switch.hp'})], {'started_at': '2026-01-14T12:07:00+00:00', 'finishes_at': '2026-01-14T13:07:00+00:00', 'duration': '1:00:00'})
+PASS | set_boost | block all cleared: supply back on | (('on', {}), [('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('number', 'set_value', {'entity_id': 'number.dhw', 'value': 55}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 36}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})])
+PASS | set_boost | all without block refused | 
+PASS | set_boost | a single channel's block takes no length | 
+PASS | switch.block_space | both switches: supply off | (('off', {}), [('number', 'set_value', {'entity_id': 'number.dhw', 'value': 40}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 25}), ('switch', 'turn_off', {'entity_id': 'switch.hp'}), ('switch', 'turn_off', {'entity_id': 'switch.hp'}), ('switch', 'turn_off', {'entity_id': 'switch.hp'})])
+FAIL | switch.block_space | economy floor holds the block off and the switch says why (F2) | (0.0, {'started_at': '2026-01-14T12:52:00+00:00', 'finishes_at': '2026-01-14T14:52:00+00:00', 'duration': '2:00:00'})
+PASS | switch.block_space | resumes for its remaining time | {'started_at': '2026-01-14T12:52:00+00:00', 'finishes_at': '2026-01-14T14:52:00+00:00', 'duration': '2:00:00'}
+## manual (19s)
+PASS | apply_manual_plan | space runs only in its slot until expiry | (['2026-01-14T15:00:00+00:00', '2026-01-14T15:15:00+00:00', '2026-01-14T15:30:00+00:00'], 8, 20.12288585796535, 'None')
+PASS | apply_manual_plan | dhw omitted stays automatic | (8, 8)
+PASS | apply_manual_plan | the plan sensor carries manual_override, expiry 20 h | {'active': True, 'expires_at': '2026-01-15T08:10:00+00:00', 'space_slots': [{'start': '2026-01-14T15:00:00+00:00', 'end': '2026-01-14T17:00:00+00:00'}], 'dhw_slots': None, 'released_space': [], 'released_dhw': [], 'not_run_space': [], 'not_run_dhw': []}
+PASS | apply_manual_plan | a rejected call leaves the pin | ServiceValidationError: "x" is not an ISO 8601 date and time
+PASS | apply_manual_plan | a past expiry refused | ServiceValidationError: The expiry 2026-01-14T11:10:00+00:00 is not in the future
+PASS | apply_manual_plan | a later expiry is shortened, response carries requested_expires_at | {'applied': {'e1': {'expires_at': '2026-01-15T08:10:00+00:00', 'requested_expires_at': '2026-01-16T04:10:00+00:00', 'space_slots': [{'start': '2026-01-14T15:00:00+00:00', 'end': '2026-01-14T17:00:00+00:00'}], 'dhw_slots': None, 'pinned_space_steps': 8, 'pinned_dhw_steps': 0}}}
+PASS | apply_manual_plan | survives a restart | ['2026-01-14T15:00:00+00:00', '2026-01-14T15:15:00+00:00', '2026-01-14T15:30:00+00:00']
+PASS | clear_manual_plan | drops the pins; plan automatic again | ['2026-01-15T04:30:00+00:00', '2026-01-15T04:45:00+00:00', '2026-01-15T05:30:00+00:00']
+PASS | clear_manual_plan | stays cleared after a restart | 
+PASS | apply_manual_plan | ends at its own expiry | None
+PASS | apply_manual_plan | dhw_slots refused where there is no hot water | 
+## manual_modes (2s)
+PASS | apply_manual_plan | comfort: pins hold the pump off | (3.5, None, 0.0, None, False, [('number', 'set_value', {'entity_id': 'number.dhw', 'value': 40}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 25}), ('switch', 'turn_off', {'entity_id': 'switch.hp'}), ('switch', 'turn_off', {'entity_id': 'switch.hp'})], 'off')
+PASS | apply_manual_plan | comfort: a slot pinned on now runs | 3.5
+PASS | clear_manual_plan | comfort: automatic again | (3.5, 3.5)
+PASS | apply_manual_plan | boost: pins hold the pump off | (5.0, None, 0.0, None, False, [('number', 'set_value', {'entity_id': 'number.dhw', 'value': 40}), ('number', 'set_value', {'entity_id': 'number.flow', 'value': 25}), ('switch', 'turn_off', {'entity_id': 'switch.hp'}), ('switch', 'turn_off', {'entity_id': 'switch.hp'})], 'off')
+PASS | apply_manual_plan | boost: a slot pinned on now runs | 5.0
+PASS | clear_manual_plan | boost: automatic again | (5.0, 5.0)
+PASS | apply_manual_plan | off reports no active override | ({'slots': [{'start': '2026-01-14T12:00:00+00:00', 'end': '2026-01-14T16:30:00+00:00', 'duration_hours': 4.5, 'avg_power_kw': 2.16, 'energy_kwh': 9.706, 'avg_price': 0.5, 'cost': 4.85, 'reason': 'cheap_price', 'reasons': ['cheap_price']}, {'start': '2026-01-15T00:15:00+00:00', 'end': '2026-01-15T05:30:00+00:00', 'duration_hours': 5.25, 'avg_power_kw': 3.03, 'energy_kwh': 15.897, 'avg_price': 0.5, 'cost': 7.95, 'reaso
+PASS | clear_manual_plan | off: automatic again | (0.0, 0.0)
+## manual_safety (5s)
+PASS | apply_manual_plan | empty lists force both off | (0.0, 0.0)
+PASS | apply_manual_plan | house below its floor: space released | (5.0, None)
+PASS | apply_manual_plan | tank below its minimum in a window: hot water released | (4.0, "{'slots': [{'start': '2026-01-14T17:30:00+00:00', 'end': '2026-01-14T18:00:00+00:00', 'duration_hours': 0.5, 'avg_power_kw': 3.66, 'energy_kwh': 1.83, 'avg_price': 0.5, 'cost': 0.92, 'reason': 'dhw_window', 'reasons': ['dhw_window']}, {'start': '2026-01-14T19:45:00+00:00', 'end': '2026-01-14T20:45:0")
+RESULT checks=115 count
+RESULT failed=1 count
+RESULT thread_factor=2.690
+RESULT load1=1.73
+RESULT swapins=0

@@ -1,0 +1,226 @@
+## simulate (51s)
+PASS | simulate_plan | returns the cost difference against the live plan | {'results': {'e1': {'baseline_cost': 11.11, 'simulated_cost': 11.11, 'cost_delta': 0.0, 'monthly_steady_cost_delta': 0.0, 'monthly_cost_delta': 0.0, 'monthly_held_cost_delta': 0.0, 'monthly_settled_cost_delta': 0.0, 'savings_percentage': 65.3, 'min_room_temperature': 19.0, 'baseline_min_room_temperature': 19.0, 'min_dhw_temperature': 42.81, 'baseline_min_dhw_temperature': 42.81, 'dhw_slots': 6, 's
+PASS | simulate_plan | target_temp=23 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | min_temp=20.5 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | max_temp=21.5 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | comfort_weight=18 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | comfort_temp_day=23 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | comfort_temp_night=22 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | dhw_setpoint=60 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | dhw_min_temperature=52 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | day_start_hour=3 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | day_end_hour=24 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | dhw_windows=00:00-04:00 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | quiet_silent_windows=12:00-20:00 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | quiet_off_windows=09:00-15:00 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | silent_mode_power_fraction=1.0 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | wood_slots=slots moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 11.11, 'results.e1.cost_delta': 0.0, 'results.e1.monthly_steady_cost_delta': 0.0, 'results.e1.monthly_cost_delta': 0.0, 'results.e1.monthly_held_cost_delta': 0.0, 'results.e1.monthly_settled_cost_delta': 0.0, 'results.e1.min_room_temperature': 19.0, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e1.min_dhw_temperature': 42.81, 'results.e1.b
+PASS | simulate_plan | wood_type=pine moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 56.73, 'results.e1.cost_delta': 45.61, 'results.e1.wood_sek': 54.0, 'results.e1.monthly_steady_cost_delta': 1398.19, 'results.e1.monthly_cost_delta': 1386.58, 'results.e1.monthly_held_cost_delta': -0.45, 'results.e1.monthly_settled_cost_delta': 1364.16, 'results.e1.min_room_temperature': 20.45, 'results.e1.baseline_min_room_temperature': 19.0, 'results
+PASS | simulate_plan | wood_packing=loose moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 56.73, 'results.e1.cost_delta': 45.61, 'results.e1.wood_sek': 54.0, 'results.e1.monthly_steady_cost_delta': 1398.19, 'results.e1.monthly_cost_delta': 1386.58, 'results.e1.monthly_held_cost_delta': -0.45, 'results.e1.monthly_settled_cost_delta': 1364.16, 'results.e1.min_room_temperature': 20.45, 'results.e1.baseline_min_room_temperature': 19.0, 'results
+PASS | simulate_plan | wood_price_sek_m3=2500 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 56.73, 'results.e1.cost_delta': 45.61, 'results.e1.wood_sek': 54.0, 'results.e1.monthly_steady_cost_delta': 1398.19, 'results.e1.monthly_cost_delta': 1386.58, 'results.e1.monthly_held_cost_delta': -0.45, 'results.e1.monthly_settled_cost_delta': 1364.16, 'results.e1.min_room_temperature': 20.45, 'results.e1.baseline_min_room_temperature': 19.0, 'results
+PASS | simulate_plan | wood_furnace_efficiency=40 moves the answer | ({'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 56.73, 'results.e1.cost_delta': 45.61, 'results.e1.wood_sek': 54.0, 'results.e1.monthly_steady_cost_delta': 1398.19, 'results.e1.monthly_cost_delta': 1386.58, 'results.e1.monthly_held_cost_delta': -0.45, 'results.e1.monthly_settled_cost_delta': 1364.16, 'results.e1.min_room_temperature': 20.45, 'results.e1.baseline_min_room_temperature': 19.0, 'results
+PASS | simulate_plan | an empty dhw_windows is priced | {'results.e1.baseline_cost': 11.11, 'results.e1.simulated_cost': 59.17, 'results.e1.cost_delta': 48.06, 'results.e1.wood_sek': 54.0, 'results.e1.monthly_steady_cost_delta': 1497.24, 'results.e1.monthly_cost_delta': 1461.0, 'results.e1.monthly_held_cost_delta': -0.87, 'results.e1.monthly_settled_cost_delta': 1485.41, 'results.e1.min_room_temperature': 19.61, 'results.e1.baseline_min_room_temperature': 19.0, 'results.e
+PASS | simulate_plan | operation undisturbed: config, pump, live plan | (True, True)
+PASS | simulate_plan | unparseable windows fail with an error | 
+PASS | simulate_plan | no plan yet: an error | HomeAssistantError: The what-if simulation could not run for e2: no plan exists yet, so there is nothing to compare against; wait for the first optimization to complete
+## topo (78s)
+PASS | apply_topology | a supported layout is stored and planned | single_tank_valve
+PASS | apply_topology | coupling answers stored on the two-tank layout | 
+PASS | apply_topology | the coupling moves the plan | 
+PASS | apply_topology | positions are stored and never touch the physics | True
+## topo_switches (64s)
+PASS | apply_topology | refused, nothing stored: coupling on one tank | ServiceValidationError: How the tanks are joined applies only to the Two tanks, one 4-way valve layout
+PASS | apply_topology | refused, nothing stored: layout needing no wood probe | ServiceValidationError: This system cannot use the Valve on the radiators, slab fed direct layout: it needs a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed slab)
+PASS | apply_topology | refused, nothing stored: two tanks as wood goes off | ServiceValidationError: This system cannot use the Two tanks, one 4-way valve layout: it needs a throttling valve, two zones and a wood-tank probe (top or bottom)
+PASS | apply_topology | refused, nothing stored: unselectable | MultipleInvalid: value must be one of ['no_valve', 'single_tank_valve', 'two_tank_4way', 'valve_upper_direct_slab'] for dictionary value @ data['layout']
+PASS | apply_topology | refused, nothing stored: slab | ServiceValidationError: This system cannot use the No mixing valve layout: it needs no throttling mixing valve configured
+PASS | apply_topology | dhw false: not planned | False
+PASS | apply_topology | dhw true: planned again, volume kept | 200.0
+PASS | apply_topology | dhw_exchanger stored | 
+PASS | apply_topology | wood off then on brings the same layout | two_tank_4way
+PASS | apply_topology | dhw true seeds a default volume | 200.0
+PASS | apply_topology | exchanger refused without hot water | 
+## thermal_house (22s)
+PASS | set_thermal_parameters | house house_thermal_mass=14.0: stored, and the plan moves | err=None stored=14.0 moved=True
+PASS | set_thermal_parameters | house house_heat_loss_coefficient=0.2: stored, and the plan moves | err=None stored=0.2 moved=True
+PASS | set_thermal_parameters | house slab_thermal_mass=8.0: stored, and the plan moves | err=None stored=8.0 moved=True
+PASS | set_thermal_parameters | house slab_heat_transfer=1.2: stored, and the plan moves | err=None stored=1.2 moved=True
+PASS | set_thermal_parameters | house heat_pump_cop_nominal=4.2: stored, and the plan moves | err=None stored=4.2 moved=True
+PASS | set_thermal_parameters | house window_area=20.0: stored, and the plan moves | err=None stored=20.0 moved=True
+PASS | set_thermal_parameters | house solar_heat_gain_coefficient=0.4: stored, and the plan moves | err=None stored=0.4 moved=True
+PASS | set_thermal_parameters | house buffer_cooling_rate=9.0: stored, and the plan moves | err=None stored=9.0 moved=True
+PASS | set_thermal_parameters | house wind_sensitivity_factor=0.2: stored, and the plan moves | err=None stored=0.2 moved=True
+PASS | set_thermal_parameters | house rain_heat_loss_multiplier=1.4: stored, and the plan moves | err=None stored=1.4 moved=True
+PASS | set_thermal_parameters | house: every field survives a restart | {'house_thermal_mass': 14.0, 'house_heat_loss_coefficient': 0.2, 'slab_thermal_mass': 8.0, 'slab_heat_transfer': 1.2, 'heat_pump_cop_nominal': 4.2, 'window_area': 20.0, 'solar_heat_gain_coefficient': 0.4, 'buffer_cooling_rate': 9.0, 'wind_sensitivity_factor': 0.2, 'rain_heat_loss_multiplier': 1.4}
+## thermal_dhw (31s)
+PASS | set_thermal_parameters | hot water dhw_tank_volume=300.0: stored, and the plan moves | err=None stored=300.0 moved=True
+PASS | set_thermal_parameters | hot water dhw_setpoint=58.0: stored, and the plan moves | err=None stored=58.0 moved=True
+PASS | set_thermal_parameters | hot water dhw_min_temperature=48.0: stored, and the plan moves | err=None stored=48.0 moved=True
+PASS | set_thermal_parameters | hot water dhw_daily_consumption=260.0: stored, and the plan moves | err=None stored=260.0 moved=True
+PASS | set_thermal_parameters | hot water dhw_cooling_rate=0.8: stored, and the plan moves | err=None stored=0.8 moved=True
+PASS | set_thermal_parameters | hot water dhw_windows=05:00-07:00, 18:00-21:00: stored, and the plan moves | err=None stored=05:00-07:00, 18:00-21:00 moved=True
+PASS | set_thermal_parameters | hot water dhw_schedule_enabled=False: stored, and the plan moves | err=None stored=False moved=True
+PASS | set_thermal_parameters | hot water: every field survives a restart | {'dhw_tank_volume': 300.0, 'dhw_setpoint': 58.0, 'dhw_min_temperature': 48.0, 'dhw_daily_consumption': 260.0, 'dhw_cooling_rate': 0.8, 'dhw_windows': '05:00-07:00, 18:00-21:00', 'dhw_schedule_enabled': False}
+PASS | set_thermal_parameters | idle floor dhw_idle_min_temperature=47.0: stored, and the plan moves | err=None stored=47.0 moved=True
+PASS | set_thermal_parameters | idle floor: every field survives a restart | {'dhw_idle_min_temperature': 47.0}
+## thermal_ecl (20s)
+PASS | set_thermal_parameters | ecl and quiet ecl110_pid_time_constant_hours=4.0: stored, and the plan moves | err=None stored=4.0 moved=True
+PASS | set_thermal_parameters | ecl and quiet ecl110_displace_min=-8.0: stored, and the plan moves | err=None stored=-8.0 moved=True
+PASS | set_thermal_parameters | ecl and quiet ecl110_displace_max=4.0: stored, and the plan moves | err=None stored=4.0 moved=True
+PASS | set_thermal_parameters | ecl and quiet quiet_silent_windows=22:00-05:00: stored, and the plan moves | err=None stored=00:00-05:00, 22:00-24:00 moved=True
+PASS | set_thermal_parameters | ecl and quiet silent_mode_power_fraction=0.6: stored, and the plan moves | err=None stored=0.6 moved=True
+PASS | set_thermal_parameters | ecl and quiet quiet_off_windows=10:00-12:00: stored, and the plan moves | err=None stored=10:00-12:00 moved=True
+PASS | set_thermal_parameters | ecl and quiet: every field survives a restart | {'ecl110_pid_time_constant_hours': 4.0, 'ecl110_displace_min': -8.0, 'ecl110_displace_max': 4.0, 'quiet_silent_windows': '00:00-05:00, 22:00-24:00', 'silent_mode_power_fraction': 0.6, 'quiet_off_windows': '10:00-12:00'}
+## thermal_legionella (19s)
+PASS | set_thermal_parameters | legionella temperature: a due cycle plans to 66 | (59.97998245381221, 65.97992626092994, 12.0)
+PASS | set_thermal_parameters | legionella interval 14: due a week later, no cycle now | (12.0, 180.0, 54.9799951268623)
+PASS | set_thermal_parameters | legionella off: no cycle | (65.97992626092994, 55.0)
+PASS | set_thermal_parameters | legionella off survives a restart | 55.0
+## thermal_2z (21s)
+PASS | set_thermal_parameters | two zones upper_floor_thermal_mass=9.0: stored, and the plan moves | err=None stored=9.0 moved=True
+PASS | set_thermal_parameters | two zones lower_floor_thermal_mass=20.0: stored, and the plan moves | err=None stored=20.0 moved=True
+PASS | set_thermal_parameters | two zones inter_zone_heat_transfer=1.5: stored, and the plan moves | err=None stored=1.5 moved=True
+PASS | set_thermal_parameters | two zones radiator_power_fraction=0.8: stored, and the plan moves | err=None stored=0.8 moved=True
+PASS | set_thermal_parameters | two zones: every field survives a restart | {'upper_floor_thermal_mass': 9.0, 'lower_floor_thermal_mass': 20.0, 'inter_zone_heat_transfer': 1.5, 'radiator_power_fraction': 0.8}
+## thermal_refuse (6s)
+PASS | set_thermal_parameters | refused, nothing written: dhw window unparseable | ServiceValidationError: Invalid time window: "25:00" is later than 24:00
+PASS | set_thermal_parameters | refused, nothing written: too low fraction | MultipleInvalid: value must be at least 0.6 for dictionary value @ data['silent_mode_power_fraction']
+PASS | set_thermal_parameters | refused, nothing written: two-zone mass on one zone | ServiceValidationError: upper_floor_thermal_mass applies to a two-zone model only; this install runs one zone. Set house_thermal_mass and house_heat_loss_coefficient on this action, or turn on the options' Two-zone model page.
+PASS | set_thermal_parameters | refused, nothing written: radiator share on one zone | ServiceValidationError: radiator_power_fraction applies to a two-zone model only; this install runs one zone. Set house_thermal_mass and house_heat_loss_coefficient on this action, or turn on the options' Two-zone model page.
+PASS | set_thermal_parameters | refused, nothing written: off window over dhw window | ServiceValidationError: Overlapping quiet windows: off window 06:30-07:00 overlaps the hot-water window 06:00-08:30 on Monday
+PASS | set_thermal_parameters | refused, nothing written: min above setpoint | ServiceValidationError: A hot water minimum of 55 °C leaves no deadband below the 45 °C setpoint; it must be at most 40 °C
+PASS | set_thermal_parameters | refused, nothing written: displace_max over 30 | MultipleInvalid: value must be at most 30 for dictionary value @ data['ecl110_displace_max']
+PASS | set_thermal_parameters | refused, nothing written: one good one bad | ServiceValidationError: Invalid time window: "nope" is not a range (write HH:MM-HH:MM)
+PASS | set_thermal_parameters | refused, nothing written: tank 1501 | MultipleInvalid: value must be at most 1500 for dictionary value @ data['dhw_tank_volume']
+PASS | set_thermal_parameters | refused, nothing written: legionella 71 | MultipleInvalid: value must be at most 70 for dictionary value @ data['dhw_legionella_temperature']
+PASS | set_thermal_parameters | two zones refuse house_thermal_mass | 
+PASS | set_thermal_parameters | two zones refuse house_heat_loss_coefficient | 
+PASS | set_thermal_parameters | no hot water: dhw_windows refused, hot water stays off | ServiceValidationError: No hot water is configured for e3: dhw_windows would configure a tank it does not have
+PASS | set_thermal_parameters | no hot water: dhw_tank_volume refused, hot water stays off | ServiceValidationError: No hot water is configured for e3: dhw_tank_volume would configure a tank it does not have
+## schedule (16s)
+PASS | apply_schedule | all ten fields stored, windows canonical | ({'day_start_hour': 5, 'day_end_hour': 20, 'dhw_windows': '05:00-06:30, 19:00-20:00', 'quiet_silent_windows': '22:00-24:00', 'quiet_off_windows': '01:00-02:00', 'silent_mode_power_fraction': 0.7, 'comfort_temp_day': 22.0, 'dhw_setpoint': 52.0, 'target_temperature': 21.5, 'dhw_min_temperature': 44.0}, {'updated': {'e1': {'day_start_hour': 5, 'day_end_hour': 20, 'comfort_temp_day': 22.0, 'dhw_min_temperature': 44.0, 'd
+PASS | apply_schedule | the next plan uses them | {'day_start_hour': 5, 'day_end_hour': 20, 'comfort_temp_day': 22.0, 'dhw_setpoint': 52.0, 'dhw_windows': '05:00-06:30, 19:00-20:00'}
+PASS | apply_schedule | the off window is idle, the silent window capped at 0.7 | ([0.0, 0.0, 0.0, 0.0], 3.5)
+PASS | apply_schedule | survives a restart | 
+PASS | apply_schedule | refused, nothing stored: day window that never opens | ServiceValidationError: The heating day would start at 20:00 and end at 20:00, leaving no daytime period at all
+PASS | apply_schedule | refused, nothing stored: end at stored start | ServiceValidationError: The heating day would start at 5:00 and end at 5:00, leaving no daytime period at all
+PASS | apply_schedule | refused, nothing stored: no deadband | ServiceValidationError: A hot water minimum of 52 °C leaves no deadband below the 52 °C setpoint; it must be at most 47 °C
+PASS | apply_schedule | refused, nothing stored: windows overlap | ServiceValidationError: Overlapping quiet windows: off window 05:30-06:00 overlaps the hot-water window 05:00-06:30 on Monday
+PASS | apply_schedule | refused, nothing stored: bad windows | ServiceValidationError: Invalid time window: "x" is not a range (write HH:MM-HH:MM)
+PASS | apply_schedule | 1.0 replaces the fraction; empty strings remove windows | {'day_start_hour': 5, 'day_end_hour': 20, 'dhw_windows': '', 'quiet_silent_windows': '', 'quiet_off_windows': '', 'silent_mode_power_fraction': 1.0, 'comfort_temp_day': 22.0, 'dhw_setpoint': 52.0, 'target_temperature': 21.5, 'dhw_min_temperature': 44.0}
+PASS | apply_schedule | no hot water: hot-water fields not stored, the rest is | None
+PASS | apply_schedule | weekday hours stored; the weekend section is kept | {'day_start_hour_weekend': 9, 'day_end_hour_weekend': 23, 'comfort_temp_day_weekend': 22.5}
+## assign (30s)
+PASS | assign_entity | before: tank unread | 
+PASS | assign_entity | the slot is read after the reload | 47.0
+PASS | assign_entity | survives a restart | 
+PASS | assign_entity | an empty string clears it | None
+PASS | assign_entity | refused: unknown entity | ServiceValidationError: Entity sensor.nope does not exist
+PASS | assign_entity | refused: wrong domain | ServiceValidationError: switch.hp is a switch entity; dhw_temp_entity accepts sensor, number, input_number
+PASS | assign_entity | refused: unknown key | MultipleInvalid: value must be one of ['buffer_room_temp_entity', 'buffer_tank_temp_entity', 'compressor_freq_sensor', 'dhw_disinfection_switch_entity', 'dhw_inlet_entity', 'dhw_temp_entity', 'external_heat_entity', 'floor_return_temp_entity', 'flow_meter_entity', 'heat_pump_backup_heater_entity', 'heat_pump_capacity_limited_entity', 'heat_pump_cop_entity', 'heat_pump_defrost_entity', 'heat_pump_dhw_booster_entity', 
+PASS | assign_entity | every one of the 48 documented slots takes an entity and clears | []
+PASS | assign_entity | manual_setpoint stored for the valve slot | (None, 22.5)
+PASS | assign_entity | the valve is driven to it | [('number', 'set_value', {'entity_id': 'number.valve', 'value': 23}), ('number', 'set_value', {'entity_id': 'number.valve', 'value': 21}), ('number', 'set_value', {'entity_id': 'number.valve', 'value': 22.5})]
+PASS | assign_entity | manual_setpoint ignored for any other slot | 22.5
+## learners (27s)
+PASS | reset_heat_loss_learners | setup: scale taught 1.4 | (1.4, 28.774503993338644, 5.0, 1.0)
+PASS | reset_heat_loss_learners | only the named learner is reset | 1.4
+PASS | reset_heat_loss_learners | both to 1.0, evidence restarts, plan recalculated, comfort weight kept | ({'reset': ['e1'], 'learners': ['house_heat_loss_scale', 'lower_floor_loss_ratio']}, 1.0, 0, 20.147817018940376)
+PASS | reset_heat_loss_learners | stays reset after a restart | 1.0
+PASS | button.learning_reset_heat_loss | both to 1.0 | 1.0
+PASS | restore_learned_snapshot | no qualifying snapshot: an error; else a restore | ('HomeAssistantError: No learner snapshot qualifies for restore for e2: a snapshot needs healthy inputs and in-band accuracy at its capture time', {'count': 1, 'alarm': False, 'last_taken': '2026-01-14T12:07:00+00:00'})
+PASS | restore_learned_snapshot | rolls back to the last weekly snapshot (1.25), or errors | ({'count': 2, 'alarm': False, 'last_taken': '2026-01-22T12:08:00+00:00'}, 'HomeAssistantError: No learner snapshot qualifies for restore for e2: a snapshot needs healthy inputs and in-band accuracy at its capture time', 1.7)
+PASS | restore_learned_snapshot | refit with no offer: an error | HomeAssistantError: No heat-loss refit is on offer for e2: a refit needs an active drift alarm and three settled days of evidence
+## factory (22s)
+PASS | factory_reset | both: settings and learned values fresh | ((22.5, 1.4, 1.2), 21.0, None, 1.0, {'reset': 'e1', 'scope': 'both'})
+PASS | factory_reset | entities, tank, fuse, price source and mode kept | ({'indoor_temp_entity': 'sensor.indoor', 'heat_pump_switch_entity': 'switch.hp', 'main_fuse_amperes': 25, 'tibber_token': 'x', 'dhw_enabled': True, 'dhw_tank_volume': None, 'weather_entity': 'weather.home'}, 'economy')
+PASS | factory_reset | savings ledger/energy kept | (1.2, 1.2)
+PASS | factory_reset | plans again straight away | optimal
+PASS | restore_learned_snapshot | undoes the factory reset: settings and learners back | (None, 22.5, 14.0, 1.4, {})
+PASS | factory_reset | scope settings touches only that half | ((21.0, 1.4), (21.0, 1.4))
+PASS | factory_reset | scope settings survives a restart | 1.4
+PASS | factory_reset | scope learners touches only that half | ((22.5, 1.0), (22.5, 1.0))
+PASS | factory_reset | scope learners survives a restart | 1.0
+PASS | factory_reset | entry_id required | 
+## diagnose (9s)
+PASS | diagnose_interval | answers with the error by input and the unexplained rest | {'diagnosis': {'e1': {'predicted': 20.47, 'actual': 20.6, 'residual': 0.13, 'contributions': {'electrical_power': -0.012}, 'unexplained': 0.142, 'interval_end': '2026-01-14T13:37:00+00:00'}}}
+PASS | diagnose_interval | published on the Prediction Accuracy sensor | ['sensor.prediction_accuracy']
+PASS | button.diagnose_last_interval | published on the Prediction Accuracy sensor | ['sensor.prediction_accuracy']
+## debug (24s)
+PASS | button.learning_finalize_debug | unavailable while not collecting | 
+PASS | debug_collect | status answers; stop with none running errors | ({'debug': {'e1': {'active': False, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, 'ServiceValidationError: No debug collection is running for e1')
+PASS | debug_collect | start turns the option on | ({'debug': {'e1': {'active': True, 'final': False, 'rows': 0, 'bytes': 0, 'started_at': None}}}, True)
+PASS | debug_collect | status: cycles held and size | {'debug': {'e1': {'active': True, 'final': False, 'rows': 9, 'bytes': 49253, 'started_at': '2026-01-14T12:07:00+00:00'}}}
+PASS | debug_collect | the collection survives a restart | {'debug': {'e1': {'active': True, 'final': False, 'rows': 10, 'bytes': 49872, 'started_at': '2026-01-14T12:07:00+00:00'}}}
+PASS | button.learning_finalize_debug | available while collecting | 
+PASS | button.learning_finalize_debug | ends the collection; then unavailable | {'debug': {'e1': {'active': False, 'final': True, 'rows': 10, 'bytes': 53508, 'started_at': '2026-01-14T12:07:00+00:00'}}}
+PASS | debug_collect | start on a finished one clears it and begins again | {'debug': {'e1': {'active': True, 'final': False, 'rows': 3, 'bytes': 41855, 'started_at': '2026-01-14T13:42:00+00:00'}}}
+PASS | debug_collect | stop ends it now | {'debug': {'e1': {'active': False, 'final': True, 'rows': 5, 'bytes': 47828, 'started_at': '2026-01-14T13:42:00+00:00'}}}
+PASS | debug_collect | stops itself after seven days | {'debug': {'e1': {'active': False, 'final': True, 'rows': 3, 'bytes': 48024, 'started_at': '2026-01-14T14:12:00+00:00'}}}
+## assistant (2s)
+PASS | export_tuning_brief | brief, prompt, entry_id; nothing modified | {'config': {'dhw_daily_consumption': {'value': 'unset', 'type': 'number', 'min': 50.0, 'max': 1500.0, 'unit': 'L/day'}, 'dhw_cooling_rate': {'value': 'unset', 'type': 'number', 'min': 0.05, 'max': 3.0, 'unit': '°C/h'}, 'dhw_inlet_temp': {'value': 'unset', 'type': 'number', 'min': 2.0, 'max': 25.0, '
+PASS | export_tuning_brief | redacted: no token, no entity ids | 
+PASS | suggest_settings | parses, accepts valid, refuses comfort temperature and unknown keys, writes nothing | {'entry_id': 'e1', 'accepted': [{'key': 'price_weight', 'value': 1.5, 'current': 'unset', 'reason': 'x', 'page': 'tuning'}], 'refused': [{'key': 'target_temperature', 'value': 23, 'reason_class': 'not-suggestible', 'detail': 'setting is not suggestible'}, {'key': 'nope', 'value': 1, 'reason_class': 'unknown-key', 'detail': 'unknown setting key'}], 'unchanged': [], 'staged': False, 'staged_at': None}
+PASS | suggest_settings | stage holds the accepted change; still nothing written | (True, '2026-01-14T12:07:00+00:00')
+PASS | suggest_settings | refused: neither source | ServiceValidationError: Fill either the reply field or the AI Task entity, not both.
+PASS | suggest_settings | refused: both sources | ServiceValidationError: Fill either the reply field or the AI Task entity, not both.
+PASS | suggest_settings | refused: not json | ServiceValidationError: That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again.
+PASS | suggest_settings | refused: 13 items | ServiceValidationError: The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again.
+PASS | suggest_settings | refused: no AI task | ServiceValidationError: No AI Task entity that can generate data is available. Choose another entity or use the copy-and-paste assistant.
+## gates (7s)
+PASS | services | 18 registered | 18
+PASS | apply_manual_plan | non-admin user: open | None
+PASS | apply_schedule | non-admin user: Unauthorized | Unauthorized
+PASS | apply_topology | non-admin user: Unauthorized | Unauthorized
+PASS | assign_entity | non-admin user: Unauthorized | Unauthorized
+PASS | clear_manual_plan | non-admin user: open | None
+PASS | debug_collect | non-admin user: Unauthorized | Unauthorized
+PASS | diagnose_interval | non-admin user: open | None
+PASS | export_tuning_brief | non-admin user: Unauthorized | Unauthorized
+PASS | factory_reset | non-admin user: Unauthorized | Unauthorized
+PASS | reset_heat_loss_learners | non-admin user: Unauthorized | Unauthorized
+PASS | restore_learned_snapshot | non-admin user: Unauthorized | Unauthorized
+PASS | run_optimization | non-admin user: open | None
+PASS | set_away | non-admin user: open | None
+PASS | set_boost | non-admin user: open | None
+PASS | set_mode | non-admin user: open | None
+PASS | set_thermal_parameters | non-admin user: Unauthorized | Unauthorized
+PASS | simulate_plan | non-admin user: open | None
+PASS | suggest_settings | non-admin user: Unauthorized | Unauthorized
+PASS | apply_manual_plan | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | apply_schedule | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | apply_topology | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | assign_entity | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | clear_manual_plan | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | debug_collect | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | diagnose_interval | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | export_tuning_brief | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | factory_reset | no loaded entry: a validation error | ServiceValidationError: Heat Pump Optimizer config entry 'e1' is not loaded
+PASS | reset_heat_loss_learners | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | restore_learned_snapshot | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | run_optimization | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | set_away | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | set_boost | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | set_mode | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | set_thermal_parameters | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | simulate_plan | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | suggest_settings | no loaded entry: a validation error | ServiceValidationError: No loaded Heat Pump Optimizer config entry matched this call
+PASS | apply_manual_plan | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | apply_schedule | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | apply_topology | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | assign_entity | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | clear_manual_plan | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | debug_collect | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | diagnose_interval | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | export_tuning_brief | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | factory_reset | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | reset_heat_loss_learners | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | restore_learned_snapshot | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | set_boost | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | set_thermal_parameters | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+PASS | suggest_settings | an unknown entry_id: a validation error | ServiceValidationError: No Heat Pump Optimizer config entry has the id 'ghost'
+RESULT checks=204 count
+RESULT failed=0 count
+RESULT thread_factor=3.335
+RESULT load1=3.34
+RESULT swapins=0

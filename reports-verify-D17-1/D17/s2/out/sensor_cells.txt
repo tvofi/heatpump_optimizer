@@ -1,0 +1,33 @@
+CHECK indoor_temp_entity fresh True [(19.0, 35.03, 35.04), (23.0, 13.3, 13.31)]
+CHECK indoor_temp_entity reconfigure True [(19.0, 35.03, 35.04), (23.0, 13.3, 13.31)]
+CHECK outdoor_temp_entity fresh True [(-8.0, -8.0, 27.94, -8.0), (6.0, 6.0, 18.59, 6.0)]
+CHECK outdoor_temp_entity reconfigure True [(-8.0, -8.0, 27.94, -8.0), (6.0, 6.0, 18.59, 6.0)]
+CHECK heat_pump_switch_entity fresh True ([('00:00', 'turn_off'), ('00:30', 'turn_off'), ('01:00', 'turn_off'), ('01:30', 'turn_off'), ('02:00', 'turn_off'), ('02:30', 'turn_off'), ('03:00', 'turn_off'), ('03:30', 'turn_off'), ('04:00', 'turn_off'), ('04:30', 'turn_off'), ('05:00', 'turn_off'), ('05:30', 'turn_off'), ('06:00', 'turn_off'), ('06:30', 'turn_on'), ('07:00', 'turn_off'), ('07:30', 'turn_off'), ('08:00', 'turn_off'), ('08:00', 'turn_on')], 'plan/switch agree 17/17', 'off', 'on', 'unload')
+CHECK heat_pump_switch_entity reconfigure True ([('00:00', 'turn_off'), ('00:30', 'turn_off'), ('01:00', 'turn_off'), ('01:30', 'turn_off'), ('02:00', 'turn_off'), ('02:30', 'turn_off'), ('03:00', 'turn_off'), ('03:30', 'turn_off'), ('04:00', 'turn_off'), ('04:30', 'turn_off'), ('05:00', 'turn_off'), ('05:30', 'turn_off'), ('06:00', 'turn_off'), ('06:30', 'turn_on'), ('07:00', 'turn_off'), ('07:30', 'turn_off'), ('08:00', 'turn_off'), ('08:00', 'turn_on')], 'plan/switch agree 17/17', 'off', 'on', 'unload')
+CHECK solar_radiation_entity fresh True [(0.0, 0.0, 0.0), (600.0, 2.94, 2.94)]
+CHECK solar_radiation_entity reconfigure True [(0.0, 0.0, 0.0), (600.0, 2.94, 2.94)]
+CHECK solar_forecast_source fresh True {'weather': (0, 0.0, 0.0, []), 'open_meteo': (0, 1.9599999999999997, 1.9599999999999997, [('59.30', '18.00')])}
+CHECK solar_forecast_source reconfigure True {'weather': (0, 0.0, 0.0, []), 'open_meteo': (0, 1.9599999999999997, 1.9599999999999997, [('59.30', '18.00')])}
+CHECK solar_location fresh True {'weather': (0, 0.0, 0.0, []), 'open_meteo': (0, 1.9599999999999997, 1.9599999999999997, [('40.00', '-3.00')])}
+CHECK solar_location reconfigure True {'weather': (0, 0.0, 0.0, []), 'open_meteo': (0, 1.9599999999999997, 1.9599999999999997, [('40.00', '-3.00')])}
+CHECK floor_return_temp_entity fresh True [(21.0, 22.0, 24.09, 35.0), (28.0, 26.9, 14.91, 59.5), (40.0, 22.0, 24.09, 35.0)]
+CHECK floor_return_temp_entity reconfigure True [(21.0, 22.0, 24.09, 35.0), (28.0, 26.9, 14.91, 59.5), (40.0, 22.0, 24.09, 35.0)]
+CHECK lower_floor_temp_entity fresh True [(18.0, 18.105379033099883, 35.84, 18.0), (22.0, 21.932424883610643, 24.28, 22.0)]
+CHECK lower_floor_temp_entity reconfigure True [(18.0, 18.105379033099883, 35.84, 18.0), (22.0, 21.932424883610643, 24.28, 22.0)]
+CHECK dhw_temp_entity fresh True [(30.0, 6.13, 30.0), (54.0, 3.79, 54.0)]
+CHECK dhw_temp_entity reconfigure True [(30.0, 6.13, 30.0), (54.0, 3.79, 54.0)]
+CHECK buffer_tank_temp_entity fresh True (53.59, 29, 0.22435270086512354, 29)
+CHECK buffer_tank_temp_entity reconfigure True (53.59, 29, 0.22435270086512354, 29)
+CHECK heat_pump_mode_entity fresh True {'cooling': (False, False, 0.0, 0.0, 0.0), 'heating': (True, False, 24.09, 0.0, 24.1), 'hot water': (False, True, 0.0, 4.78, 0.0), 'heating + hot water': (True, True, 24.01, 4.76, 24.03)}
+CHECK heat_pump_mode_entity reconfigure True {'cooling': (False, False, 0.0, 0.0, 0.0), 'heating': (True, False, 24.09, 0.0, 24.1), 'hot water': (False, True, 0.0, 4.78, 0.0), 'heating + hot water': (True, True, 24.01, 4.76, 24.03)}
+CHECK heat_pump_defrost_entity fresh True [(False, None, False, 'ok', 'off', {'defrosting': False, 'online': None, 'fault': None}), (True, 'defrosting', True, 'ok', 'off', {'defrosting': True, 'online': None, 'fault': None})]
+CHECK heat_pump_defrost_entity reconfigure True [(False, None, False, 'ok', 'off', {'defrosting': False, 'online': None, 'fault': None}), (True, 'defrosting', True, 'ok', 'off', {'defrosting': True, 'online': None, 'fault': None})]
+CHECK heat_pump_online_entity fresh True [(False, None, False, 'ok', 'off', {'defrosting': None, 'online': True, 'fault': None}), (True, 'pump_offline', True, 'ok', 'off', {'defrosting': None, 'online': False, 'fault': None})]
+CHECK heat_pump_online_entity reconfigure True [(False, None, False, 'ok', 'off', {'defrosting': None, 'online': True, 'fault': None}), (True, 'pump_offline', True, 'ok', 'off', {'defrosting': None, 'online': False, 'fault': None})]
+CHECK heat_pump_fault_entity fresh True [(False, None, False, 'ok', 'off', {'defrosting': None, 'online': None, 'fault': False}), (True, 'pump_fault', True, 'ok', 'off', {'defrosting': None, 'online': None, 'fault': True})]
+CHECK heat_pump_fault_entity reconfigure True [(False, None, False, 'ok', 'off', {'defrosting': None, 'online': None, 'fault': False}), (True, 'pump_fault', True, 'ok', 'off', {'defrosting': None, 'online': None, 'fault': True})]
+RESULT checks=28 count
+RESULT checks_failing=0 count
+RESULT thread_factor=3.037 ratio
+RESULT load1=8.70 load
+RESULT swapins=0 count

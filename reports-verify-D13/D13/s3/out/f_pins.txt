@@ -1,0 +1,29 @@
+== pins ==
+RESULT pins_seconds_per_merge=20175 s/merge
+RESULT pins_share_of_pr_seconds=0.244
+RESULT pins_executions=1574
+RESULT pins_executions_cancelled=747
+RESULT pins_cancelled_seconds_share=0.41
+RESULT pins_null_control_other_jobs_cancelled_seconds_share=0.133
+RESULT pins_executions_merged_since_12_24=635
+RESULT pins_cancelled_seconds_share_since_12_24=0.325
+RESULT pins_share_of_pr_seconds_since_12_24=0.232
+RESULT pins_cancelled_share_cells=16
+RESULT pins_cancelled_share_min=0.0
+RESULT pins_cancelled_share_max=0.741
+RESULT pins_cancelled_share_drop_most_favourable=0.372
+RESULT pins_cancelled_seconds_share_perturbed_largest_pull_request_dropped=0.368
+RESULT pins_heads_measured=389
+RESULT pins_bot_commits=69
+RESULT pins_heads_whose_pins_landed=67
+RESULT pins_seconds_share_on_landed_heads=0.262
+RESULT pins_seconds_per_bot_commit=104094 s
+RESULT pins_share_cells=20
+RESULT pins_share_min=0.0
+RESULT pins_share_max=0.674
+RESULT pins_share_drop_most_favourable=0.195
+  most by pull request: [(4298, 936109), (4333, 912875), (4359, 828491), (4809, 394180), (4349, 364473), (4301, 351837)]
+RESULT pins_share_perturbed_without_the_largest_pull_request=0.221
+RESULT api_failures=0
+RESULT cache_dir=/root/work/d13s3-cache
+RESULT baseline_sha=7dd68dd327fe3dbfb09f3bd0fe38910c58877697

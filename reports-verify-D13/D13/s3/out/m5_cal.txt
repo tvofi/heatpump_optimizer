@@ -1,0 +1,21 @@
+== governance_cost.main() ==
+window 2026-12-12T14:15:42Z .. 2026-12-19T14:15:42Z  merges: 115  first-parent commits: 152
+RESULT merges=115
+RESULT head_governance_seconds_mean=3483 s/merge
+RESULT head_gate_seconds_mean=15203 s/merge
+RESULT head_governance_share=0.186
+RESULT earlier_heads_governance_seconds_mean=15123 s/merge
+RESULT earlier_heads_gate_seconds_mean=88268 s/merge
+RESULT earlier_heads_governance_share=0.146
+RESULT main_governance_seconds_mean=5148 s/merge
+RESULT main_gate_seconds_mean=14625 s/merge
+RESULT main_governance_share=0.26
+RESULT head_governance_seconds_median=3479 s/merge
+RESULT head_gate_seconds_median=14727 s/merge
+body rounds distribution: {0: 16, 1: 79, 2: 13, 3: 3, 4: 3, 5: 1}
+RESULT body_rounds_mean=1.14
+RESULT body_rounds_median=1
+RESULT body_rounds_max=5
+RESULT api_failures=0
+RESULT cache_dir=/root/work/d13s3-cache
+RESULT baseline_sha=7dd68dd327fe3dbfb09f3bd0fe38910c58877697
