@@ -1,2 +1,3 @@
 1798747653 INIT r12-fix-r12-text-dev-docs
 1798747659 HB alive
+1798747680 DONE DONE head 73d03f00fd9ff687afe1e475275c6eaefff646a5 (archive/handoff/r12-text-dev-docs-r2): stale job, already on origin/main, as are both base heads 25e21cba and 266b0070. Nothing edited or pushed; findings not re-verified one by one. CAUSE for the orchestrator: claim.sh counts only refs/heads/claim/q12/* as held, so claims archived to refs/tags/archive/claim/q12/* free finished jobs again (fix-r12-owner-release-speed-r2 too). Remove finished job files from dispatch/q12-sonnet, or have claim.sh read the archive tags.
