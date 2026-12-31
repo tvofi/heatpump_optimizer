@@ -2,7 +2,7 @@ INCOMPLETE
 
 Base: origin/main 9fdad610b6. Issues #4742 with #3748 (an old value taken as current) and #4751 (a restore over newer state).
 All eight member issues are closed and merged; what follows is what is still live beside them.
-Patches: refs/heads/handoff-wip/prework-r13-stale-and-restore, one commit per NOW row, on origin/main.
+Patches: refs/heads/handoff-wip/prework-r13-stale-and-restore, one commit per NOW row, on origin/main: ab997709 (row 2), 576d005f (row 1).
 Harnesses: `harnesses/`, run from a checkout root: `python3 <harness> [arm]`. The first half-hour's walk was at 5f85c2f1; every place named here was read again at the base.
 
 ## Rows
@@ -40,7 +40,8 @@ Reproducer, main: the feed fails after a 48 h forecast that ended at +4 C; it is
 `forecast_aged.py`, `forecast_plan.py`. One real solve each, not a house run in time: later cycles start again from the measured room, so the room falls
 less than one plan suggests. How cold it gets was not measured.
 Repair: the test a fetched reply already meets (`covering_forecast_row`; a reply that ends before now is refused) is put to the held list at the plan's
-first step. Past it the plan stands on current conditions, the rule the product already has for no forecast. 3 lines changed, none added.
+first step. Past it the plan stands on current conditions, the rule the product already has for no forecast. 3 lines replaced, no net growth.
+A first version failed on a horizon of no steps (`features_cycle.py` found it); the pushed one falls back to the plan's start there.
 Set-ups (`forecast_lived.py`): while the forecast covers the start nothing changes. With a thermometer the plan takes the measured temperature. Without one the
 temperature is the same as today's; the expired row's wind and rain are dropped (4 m/s to 0), so there the plan asks for no more heat than today, possibly slightly less. Open-Meteo sun, humidity and snow are laid on afterwards as before.
 Test: `tests/features_inputs.py`, two checks. Mutation proof: with the old condition 1 of 388 fails, the null stays green; patched 388 of 388.
@@ -64,7 +65,7 @@ Test: `tests/features_actuation.py`, two checks. Mutation proof: with the old or
 - Recommendation: merge now.
 
 Attack on both rows: neither adds a rule, a constant, a state or a budget; each applies a rule the product already has. A shared "restored" or "covers now" rule from
-the planner would absorb them, not undo them. `tests/structure.py` passes; architecture score against main: dS +0.0000 NULL (read on row 2's commit).
+the planner would absorb them, not undo them. `tests/structure.py` passes; architecture score against main: dS +0.0000 NULL (read on row 2's commit alone and on both together).
 
 ## Row 3: a dead meter that was never seen repeating (PLAN)
 
@@ -92,3 +93,8 @@ Options: a repair notice once the held forecast ends (six languages, est. 40 lin
 `boot_mode.py`: with the store 1 s late the first full cycle starts a solve under Auto though Off is stored; null 0. No write to the pump was seen; by reading, a solve that ends after Off has landed is dropped (`solve_gate.mode_superseded`).
 Only the boost, away and hybrid restore is awaited (`_async_first_refresh_light`). The ledger, accuracy and energy loads replace what a cycle booked before them (by reading).
 Options: wait for every store once in the light refresh (est. 5 lines; a slow disk then delays set-up), or one shared gate for all restores, with the counter `n_restore_race.py` (17 seams today) reading it. Advice: the gate, with row 6 inside it. Order: with whichever group takes the store rules; R12-SIMPLIFY-P05 has `store.py`.
+
+## Checks on 576d005f
+
+Every script the scoped gate selects for this diff (34 run, 11 scoped out by its own rule), run one by one, three at a time, not as one `run.sh` call: all green but `entities.py`, which is still running.
+`harness_headers.py`, which measures the machine, was not run. The mutation proofs are the two old conditions, not a mutation table run. No pull request, no review.
