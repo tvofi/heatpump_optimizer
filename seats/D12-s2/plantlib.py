@@ -79,7 +79,8 @@ class Resp:
 
 class Session:
     """fault: None, 'http500', 'http401', 'raise', 'errors', 'empty', 'hourly_only'."""
-    def __init__(self, shape="winter_typical", tibber_fault=None, om_fault=None, ghi=300.0):
+    def __init__(self, shape="winter_typical", tibber_fault=None, om_fault=None, ghi=300.0, homes=None, gfun=None):
+        self.homes, self.gfun = homes, gfun
         self.shape, self.tf, self.of, self.ghi, self.posts, self.gets = shape, tibber_fault, om_fault, ghi, [], []
     def post(self, url, data=None, headers=None, timeout=None, **k):
         self.posts.append((url, data, dict(headers or {})))
@@ -91,14 +92,15 @@ class Session:
         ser = price_series(self.shape)
         n = 4 if q else 1
         r = lambda s: [{"total": v, "startsAt": (t+timedelta(minutes=15*j)).isoformat(), "level":"NORMAL"} for t, v in s for j in range(n)]
-        return Resp(200, {"data":{"viewer":{"homes":[{"currentSubscription":{"priceInfo":
-                {"current": r(ser[:1])[0], "today": r(ser[:24]), "tomorrow": r(ser[24:])}}}]}}})
+        live = {"currentSubscription":{"priceInfo":{"current": r(ser[:1])[0], "today": r(ser[:24]), "tomorrow": r(ser[24:])}}}
+        homes = [live if h == "live" else {"currentSubscription": None} for h in (self.homes or ["live"])]
+        return Resp(200, {"data":{"viewer":{"homes":homes}}})
     def get(self, url, params=None, timeout=None, **k):
         self.gets.append((url, dict(params or {})))
         if self.of == "raise": raise OSError("connect failed")
         if self.of and self.of.startswith("http"): return Resp(int(self.of[4:]), {})
         if self.of == "errors": return Resp(200, {"error": True, "reason": "x"})
-        sun = lambda t: max(0.0, self.ghi*math.sin(math.pi*((t.hour+t.minute/60)-8)/8)) if 8 <= t.hour < 16 else 0.0
+        sun = self.gfun or (lambda t: max(0.0, self.ghi*math.sin(math.pi*((t.hour+t.minute/60)-8)/8)) if 8 <= t.hour < 16 else 0.0)
         H = [START+timedelta(hours=i) for i in range(72)]; Q = [START+timedelta(minutes=15*i) for i in range(288)]
         f = lambda t: t.strftime("%Y-%m-%dT%H:%M")
         if "satellite" in url:
