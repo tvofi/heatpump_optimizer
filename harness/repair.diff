@@ -1,0 +1,31 @@
+diff --git a/tests/mutation_table.py b/tests/mutation_table.py
+index fc29198114..22e867bde2 100644
+--- a/tests/mutation_table.py
++++ b/tests/mutation_table.py
+@@ -2612,7 +2612,16 @@ def arm(results):
+             sys.__stdout__.flush()
+             sys.__stderr__.flush()
+             open(marker, "w").close()
+-            os.killpg(0, signal.SIGKILL)
++            rows = [r.split() for r in os.popen("ps -eo pid=,ppid=")]
++            tree = {str(main)}
++            while more := {p for p, up in rows if up in tree} - tree:
++                tree |= more
++            for pid in tree - {str(main)}:
++                try:
++                    os.kill(int(pid), signal.SIGKILL)
++                except OSError:
++                    pass
++            os.kill(main, signal.SIGKILL)
+         return ok
+     results.check = checked
+ 
+@@ -2726,7 +2735,7 @@ def run_script(script: str, cwd: Path, timeout: int,
+             proc = subprocess.run(
+                 [sys.executable, *shim, script, *(extra_args or ())], cwd=cwd,
+                 capture_output=True, text=True,
+-                timeout=timeout, start_new_session=bool(marker),
++                timeout=timeout,
+                 env={**os.environ, "PYTHONPATH": "tests/hastub", **(extra_env or {})},
+             )
+         except subprocess.TimeoutExpired:

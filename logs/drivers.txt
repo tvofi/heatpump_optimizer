@@ -1,0 +1,41 @@
+out  tests/arch_score.py 750 s module R  | main returns ["R.close('ARCHITECTURE SCORE CHECKS')", 'footprint.logic_stmts(ast.parse(src))']
+out  tests/arch_score_head.py 233 s module R  | main returns ["R.close('ARCHITECTURE SCORE HEAD CHECKS')"]
+out  tests/assistant.py 16 s module R  | main returns ["R.close('assistant checks')"]
+STOP tests/backtest.py 184
+out  tests/block_duty.py 18 s module R  | main returns ['EndedTask()', 'None', "R.close('BLOCK DUTY CHECKS')", 'SimpleNamespace(async_save=_save, async_load=lambda: None)', 'switch_mod.OptimizerEnableSwitch.extra_state_attributes.fget', "{'block_dhw': {'until': fixed_now.isoformat()}}", "{'dhw': {'until': (clock + timedelta(hours=1)).isoformat()},"]
+out  tests/boost_drift_replay.py 341 s module R  | main returns ["R.close('BOOST DRIFT CHECKS')"]
+out  tests/boost_duration.py 2 s module R  | main returns ["R.close('BOOST DURATION CHECKS')"]
+out  tests/class_ratchet.py 157 s no module R  | main returns ['1', '1 if bad else 0']
+out  tests/config_flow_steps.py 101 s module R  | main returns ["R.close('checks')", 'await self_check()']
+out  tests/cycle_lane.py 182 s no module R  | main returns ['0', '1', 'self_check()']
+STOP tests/debug_collect.py 3
+out  tests/deployment_shape.py 3 s no module R  | main returns ['_close()']
+out  tests/doc_claims.py 445 s module R  | main returns ["R.close('checks')"]
+out  tests/edge.py 68 s no module R  | main returns []
+STOP tests/entities.py 4065
+out  tests/env_drift.py 1 s no module R  | main returns ['0', '1', '2', 'check_fixtures(repo, rest[0] if rest else None)', 'run_merge_driver(rest[0], rest[1], rest[2], marker_size=rest']
+STOP tests/features.py 3183
+STOP tests/features_actuation.py 456
+STOP tests/features_cycle.py 10
+STOP tests/features_dhw.py 210
+STOP tests/features_inputs.py 114
+STOP tests/features_model.py 1331
+STOP tests/features_plan.py 1891
+STOP tests/features_surface.py 151
+out  tests/finite_boundary.py 143 s module R  | main returns ["R.close('FINITE BOUNDARY CHECKS')"]
+out  tests/frontend.py 0 s no module R  | main returns ['fn(*args)', 'seen']
+out  tests/guard_pins.py 66 s no module R | local R | main returns ["R.close('GUARD PIN CHECKS')"]
+out  tests/ha_contract.py 1 s no module R  | main returns ["rc or convention.close('convention checks')", "report.close('probe comparisons')"]
+out  tests/harness_headers.py 399 s no module R | local R | main returns ["R.close('HARNESS HEADER CHECKS')", 'isinstance(path, str) and os.path.isabs(path) and Path(path)']
+out  tests/layout.py 45 s no module R  | main returns ['0', 'rc']
+out  tests/manual_plan.py 26 s no module R  | main returns ['_run()']
+out  tests/open_meteo.py 0 s no module R  | main returns []
+STOP tests/optimality.py 296
+out  tests/plan_view.py 6 s no module R  | main returns []
+out  tests/setup_check.py 92 s module R  | main returns ["R.close('SETUP CHECK CHECKS')"]
+out  tests/solar_alignment.py 2 s no module R  | main returns []
+out  tests/stress.py 2826 s module R  | main returns []
+out  tests/structure.py 64 s no module R  | main returns ['1', 'ratchet(result)', 'record_budgets(result, allow_regression=args.allow_regressio']
+out  tests/typing_ruler.py 1 s no module R  | main returns ['0', "1 if status == 'behind' else 0", "report.close('typing-ruler checks')", "report.close('typing-ruler source checks')"]
+out  tests/validate.py 45 s no module R  | main returns []
+STOP tests/wood_advisor.py 1
