@@ -2,3 +2,4 @@
 1798736488 CKPT prepare_box.sh started detached snapshot ce294f3afb7f
 1798736493 INBOX acked through 1
 1798736502 HB waits for done-trial-prepare-2
+1798736536 CKPT prepare_box READY; browser.png read (ok); locating pwlane runner via scout snapshot 10a06233079f
