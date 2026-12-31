@@ -15,13 +15,14 @@ name: HA typing bump
 #     has been read for, so it hands on mypy's exit code and nothing else.
 #   * publish -- main-only `record-writer` environment. Independently verifies
 #     the seal, the base-lock SHA-256 race guard and Clauses 4-6 & 8 directly
-#     against origin/main and PyPI/GitHub under `python3 -I`, pushes chore/ha-typing-bump with --force-with-lease only over its
-#     own one lock commit, and opens or updates the standing PR (Ready, or Draft
-#     on mypy breakage). Nothing is armed. When all 9 verify-automerge clauses
-#     pass (HA_TYPING_AUTOMERGE == 'on' among them) and `gate` is green at the
-#     head, in this run or a later one, hpo-approver[bot] approves that head and
-#     it is merged by API with its sha at once. On any other answer the approval
-#     is withdrawn in the same step.
+#     against origin/main and PyPI/GitHub under `python3 -I`, pushes
+#     chore/ha-typing-bump with --force-with-lease only over its own one lock
+#     commit, and opens or updates the standing PR (Ready, or Draft on mypy
+#     breakage). Nothing is armed. When all 9 verify-automerge clauses pass
+#     (HA_TYPING_AUTOMERGE == 'on' among them) and `gate` is green at the head,
+#     in this run or a later one, hpo-approver[bot] approves that head and it is
+#     merged by API with its sha at once. On any other answer the approval is
+#     withdrawn in the same step.
 #   * withdraw -- main-only `record-writer` environment, one token that writes
 #     pull requests alone. Runs in every run, whatever prepare finds, and
 #     withdraws an approval that an earlier run was killed too soon to take back.
