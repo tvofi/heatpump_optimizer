@@ -1,36 +1,50 @@
-# python3 spike/test_v3.py <v12.0.0 tree>
---- 1: 72 solves with one sensor silent, over 23 houses
+$ python3 test_v3.py <ground tree>
+--- 1: 99 solves with one sensor silent, over 29 houses
 ok   no Fine rests on the silent sensor: []
 ok   both plan rows say the start was calculated: ['plan_cold', 'plan_dhw']
+ok   one sensor in the buffer's place: read as the hot water, and the plan started from it: {'combi_one_sensor_layered': (48.0, 'now', 'no_limit'), 'combi_one_sensor_tank_in_tank': (48.0, 'now', 'no_limit'), 'combi_one_sensor_uniform': (48.0, 'now', 'no_limit'), 'combi_two_zones_one_sensor_uniform': (48.0, 'now', 'no_limit'), 'combi_two_zones_one_sensor_layered': (48.0, 'now', 'no_limit'), 'combi_two_zones_one_sensor_tank_in_tank': (48.0, 'now', 'no_limit')}
+ok   null: the same six with that sensor dead: it does not answer, and it is set up
 ok   the plan writes its figure there all the same, for both; whatever it says, Cannot tell: [('plan_cold', 'mode_dhw_only', 0.0, 'Cannot tell', 'Cannot tell'), ('plan_dhw', 'mode_heat_only', 25.284, 'Cannot tell', 'Cannot tell'), ('plan_dhw', 'mode_heat_only_full', 10.967, 'Cannot tell', 'Cannot tell')]
 ok   a full tank with a dead sensor is planned from a cold one: the figure is no alarm: [0.0, 10.967]
 ok   null: with the sensor live the same houses are Fine: {'plan_cold': ['mode_dhw_only'], 'plan_dhw': ['mode_heat_only_full']}
 ok   two zones: Fine with both readings, Cannot tell without the lower one
-ok   the room average stands in for the house sensor
+ok   the room average stands in for the house sensor, not with two floors, not without a reading
+ok   no plan of this start, a reload with the old payload too: no Fine and no shortfall
 ok   a house with zone groups is never Fine
 --- 2: a verdict's default value is no proof
 ok   every Fine the code can write was tried: 23 kinds in 17 rows
-ok   no proof is there on a fresh coordinator, 43 proofs x 23 houses: []
+ok   no proof is there on a fresh coordinator, 43 proofs x 29 houses: []
 ok   a fresh coordinator has no Fine: []
 ok   null: the rule finds each of version 2's false proofs: 7 of 7
 ok   the rules that say 'fits' with no history are the ones left out: ['same_sensor']
 ok   set-up: empty history Cannot tell, one comparison Fine, a question Look here: {'at': '2026-01-15T00:00:00+00:00', 'findings': [], 'judged': 0, 'unjudged': 2}
 ok   50 samples and an untouched alarm are Shown, not Fine: as_learned
 --- 3: the known weakness
-ok   named in the three two-zone combi houses with a cold tank: ['combi_two_zones_uniform', 'combi_two_zones_layered', 'combi_two_zones_tank_in_tank']
+ok   named in the six two-zone combi houses, one sensor or two with a cold tank: ['combi_two_zones_uniform', 'combi_two_zones_layered', 'combi_two_zones_tank_in_tank', 'combi_two_zones_one_sensor_uniform', 'combi_two_zones_one_sensor_layered', 'combi_two_zones_one_sensor_tank_in_tank']
 ok   null: not named with a tank that is warm enough
-ok   null: not named in any other house with a cold tank: 11 houses
-ok   the three houses as solved raise no false alarm: {'combi_two_zones_uniform': ['run_pump.plans_only'], 'combi_two_zones_layered': ['run_pump.plans_only'], 'combi_two_zones_tank_in_tank': ['run_pump.plans_only']}
+ok   null: not named in any other house with a cold tank: 14 houses
+ok   the six houses as solved raise no false alarm: {'combi_two_zones_uniform': ['run_pump.plans_only'], 'combi_two_zones_layered': ['run_pump.plans_only'], 'combi_two_zones_tank_in_tank': ['run_pump.plans_only'], 'combi_two_zones_one_sensor_uniform': ['run_pump.plans_only'], 'combi_two_zones_one_sensor_layered': ['run_pump.plans_only'], 'combi_two_zones_one_sensor_tank_in_tank': ['run_pump.plans_only']}
+--- 4: a sensor that changes after the plan was made
+ok   mode_dhw_only, sensor.indoor: Cannot tell until a plan is made with it, then Fine, and Fine still when it falls silent after that plan: {'dead': ('Cannot tell', 'calculated'), 'back': ('Cannot tell', 'calculated'), 'failed': ('Cannot tell', 'calculated'), 'planned': ('Fine', 'kept'), 'silent': ('Fine', 'kept')}
+ok        its start: house
+ok   mode_heat_only_full, sensor.tank: Cannot tell until a plan is made with it, then Fine, and Fine still when it falls silent after that plan: {'dead': ('Cannot tell', 'breach_calculated'), 'back': ('Cannot tell', 'breach_calculated'), 'failed': ('Cannot tell', 'breach_calculated'), 'planned': ('Fine', 'kept'), 'silent': ('Fine', 'kept')}
+ok        its start: tank
+ok   two_zones, sensor.lower: Cannot tell until a plan is made with it, then Fine, and Fine still when it falls silent after that plan: {'dead': ('Cannot tell', 'calculated'), 'back': ('Cannot tell', 'calculated'), 'failed': ('Cannot tell', 'calculated'), 'planned': ('Fine', 'kept'), 'silent': ('Fine', 'kept')}
+ok        its start: lower_floor
+ok   combi_one_sensor_layered, sensor.buffer: Cannot tell until a plan is made with it, then Fine, and Fine still when it falls silent after that plan: {'dead': ('Cannot tell', 'calculated'), 'back': ('Cannot tell', 'calculated'), 'failed': ('Cannot tell', 'calculated'), 'planned': ('Fine', 'kept'), 'silent': ('Fine', 'kept')}
+ok        its start: tank
+ok   published ahead of the solve by the product's own rule, back and silent: {'mode_dhw_only': [True, True], 'mode_heat_only_full': [True, True], 'two_zones': [True, True], 'combi_one_sensor_layered': [True, True]}
 --- the notes
 ok   combi tank: lowest point and floor on one scale: {'low': 49.31, 'lo': 21.76}
 ok   an old efficiency alarm with a dead meter is Cannot tell, with a live one Look here
 ok   a sensor on no list is Cannot tell
 ok   two zones are named upper and lower: ['upper', 'lower']
 ok   no number has more than two decimals: []
-ok   the sentence on cooler rooms stands in combi houses only: 7
+ok   the sentence on cooler rooms stands in combi houses only: 13
 ALL OK
 
-# python3 spike/test_page.py <v12.0.0 tree>
+$ python3 test_page.py <ground tree>
+
 ok   28 rows, 11 symptoms, each id once
 ok   every part has a text: 158 texts, missing: []
 ok   the table names a result for every text: []
@@ -47,6 +61,12 @@ ok   solved houses: every row answers: []
      combi_two_zones_layered Look here: run_pump.plans_only
      combi_two_zones_uniform Look here: run_pump.plans_only
      combi_two_zones_tank_in_tank Look here: run_pump.plans_only
+     combi_one_sensor_layered Look here: run_pump.plans_only
+     combi_one_sensor_uniform Look here: run_pump.plans_only
+     combi_one_sensor_tank_in_tank Look here: run_pump.plans_only
+     combi_two_zones_one_sensor_layered Look here: run_pump.plans_only
+     combi_two_zones_one_sensor_uniform Look here: run_pump.plans_only
+     combi_two_zones_one_sensor_tank_in_tank Look here: run_pump.plans_only
      wood_boiler          Look here: run_pump.plans_only
      onoff_switch         Look here: none
      duty_control         Look here: none
@@ -61,7 +81,7 @@ ok   solved houses: every row answers: []
      mixing_valve         Look here: run_pump.plans_only
      no_optional_sensor   Look here: run_pump.plans_only
 ok   solved houses: no false alarm: []
-ok   a Fine without its proof is no Fine: 3919 removals, 23 kinds of Fine, still Fine: []
+ok   a Fine without its proof is no Fine: 4828 removals, 23 kinds of Fine, still Fine: []
 ok   every Fine the code can write was tried: 21 written, never seen: []
 ok   silent houses: only the program's own state is Fine: ['plan.made', 'your_choice.no_away', 'your_choice.no_own_plan', 'your_choice.no_test', 'your_choice.none_asked']
 ok   silent houses and goldens: a kept, planned or start temperature is never shown as read: []
@@ -78,16 +98,17 @@ ok   pump control off with a power switch: the program does run the pump
 ok   frost hold: the cause for G, not for F
 ok   frost_hold.gate without a reading, asked for OFF: a running pump is left on, a stopped one is switched on: [None, True]
 ok   a peak fee before the first peak claims no free power
-ok   every payload key read is in payload.py or a solved payload: 64 keys, unknown: []
+ok   every payload key read is in payload.py or a solved payload: 62 keys, unknown: []
 ok   every notice a row stands for exists
 ok   where the program says the floor is kept, the lowest point shown agrees: {'mode_dhw_only': (17.15, 17.0)}
 ok   a cool night above the night's own floor is no alarm, under it is one: 16.5 at night, 17.0 in the settings
 ok   report: seven planted private values, none printed: []
 ok   report: the same text whether or not the house is empty
      parts never in the report: [('your_choice', 'no_away')]
-results for symptom A over the solved houses: {'Look here': 23, 'Fine': 170, 'Shown': 210, 'Not in this house': 199, 'Cannot tell': 42}
-run and report, 200 times: median 0.178 ms, 95th percentile 0.205 ms
+results for symptom A over the solved houses: {'Look here': 29, 'Fine': 212, 'Shown': 276, 'Not in this house': 241, 'Cannot tell': 54}
+run and report, 200 times: median 0.148 ms, 95th percentile 0.181 ms
 rows per symptom: {'A': 16, 'B': 15, 'C': 6, 'D': 13, 'E': 17, 'F': 14, 'G': 11, 'H': 3, 'I': 5, 'J': 8, 'K': 14}
+
 report of duty_control, symptom F:
 Fine              Does the program run the pump [run_pump.commands] path=power_switch
 Fine              Does the program run the pump [run_pump.commands] path=pump_control
@@ -127,3 +148,14 @@ Shown             What was refused [refused.none]
 Fine              Card and program fit [versions.same] program=13.0.0
 Always left out: sensor and room names, the pump's own fault text, quiet and hot water hours, and whether you are or were away.
 ALL OK
+
+
+$ the eight mutants: each must fail
+test_v3 start: 9 checks fail, rc 1
+test_v3 default: 1 checks fail, rc 1
+test_v3 count: 1 checks fail, rc 1
+test_v3 now: 8 checks fail, rc 1
+test_v3 store: 3 checks fail, rc 1
+test_page guard: 1 checks fail, rc 1
+test_page flag: 2 checks fail, rc 1
+test_page away: 1 checks fail, rc 1

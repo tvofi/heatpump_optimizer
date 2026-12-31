@@ -1,8 +1,9 @@
 """A coordinator to the evidence tree of page.py. In the product this is `help_page.gather`; the R tree is the new records."""
 from datetime import timedelta
+import plan_start
 from page import Ev
 from heatpump_optimizer.plan_step import PLAN_STEP_MINUTES
-from heatpump_optimizer import diagnostics, duty_switch, plan_breach, pump_arbiter, pump_slots, quick_setup, quiet_windows
+from heatpump_optimizer import diagnostics, duty_switch, plan_breach, rooms, pump_arbiter, pump_slots, quick_setup, quiet_windows
 from homeassistant.util import dt as dt_util
 
 
@@ -45,7 +46,11 @@ def gather(coord, records, symptom="A", card=None):
     planned = list(result.sensor_trajectory(bool(coord.data.get("two_zone_enabled"))))[1:] if result else []
     pairs = [(round(float(c), 2), floor_at(now + timedelta(minutes=PLAN_STEP_MINUTES * i))) for i, c in enumerate(planned)]
     near = min(pairs, key=lambda p: p[0] - p[1], default=(None, None))
+    # the plan's own start, kept with it; and the same question asked of this moment's readings
+    start, tank = coord._pipeline.hub.start, plan_start.tank_key(coord._ctx._config, params)
+    reads = plan_start.of(health, coord._ctx._config, params, rooms.readings_of(coord))
     facts = {
+        "plan_start": start._asdict() if start else None, "tank_read": reads.tank, "tank_set": tank is not None,
         "paths": ways, "answers": {n: answers(e) for n, e in ents.items()}, "switch": bool(cfg.get("heat_pump_switch_entity")),
         "quiet_set": bool(cfg.get("quiet_off_windows") or cfg.get("quiet_silent_windows")), "quiet": quiet_windows.quiet_reason(cfg, now),
         "price_outage": coord._tibber_outage_cycles, "failures": coord._pipeline.hub.failures,

@@ -39,12 +39,12 @@
 "H.heat_pump_online_entity.ok"
 ],
 "plan_cold": [
-"D.predictive_info.power_cap_breach_c",
-"D.reading_ok.upper_floor_temperature"
+"C.plan_start.house",
+"D.predictive_info.power_cap_breach_c"
 ],
 "plan_dhw": [
-"D.predictive_info.dhw_floor_breach_c",
-"D.reading_ok.dhw_temperature"
+"C.plan_start.tank",
+"D.predictive_info.dhw_floor_breach_c"
 ],
 "bacteria": [
 "D.dhw_legionella_due_in_hours",

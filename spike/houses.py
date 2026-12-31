@@ -4,6 +4,7 @@ Run: python3 houses.py <tree>. Import: from houses import HOUSES, build, frozen,
 """
 import asyncio
 import contextlib
+import dataclasses
 import json
 import os
 import sys
@@ -19,7 +20,8 @@ from harness import FakeEntry, FakeHass, FakeState
 
 from homeassistant.util import dt as dt_util
 from heatpump_optimizer import const as C
-from heatpump_optimizer import coordinator as coordinator_module
+from heatpump_optimizer import coordinator as coordinator_module, rooms as rooms_module
+import plan_start
 
 T = "°C"
 BASE = {**golden.coordinator_scenarios()["coord_minimal"],
@@ -77,6 +79,12 @@ HOUSES = {
     **{f"combi_two_zones_{store}": combi(store, {"sensor.lower": (20.5, T)}, **{
         **extra("coord_two_zone"), C.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.lower"})
        for store in (C.COMBI_STORE_LAYERED, C.COMBI_STORE_UNIFORM, C.COMBI_STORE_TANK_IN_TANK)},
+    # one sensor, in the buffer's place: the store reads it as its hot water
+    **{f"combi_{zones}one_sensor_{store}": combi(store, {"sensor.buffer": (48.0, T), **states}, **{
+        C.CONF_DHW_TEMP_ENTITY: None, C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer", **more})
+       for zones, states, more in (("", {}, {}), ("two_zones_", {"sensor.lower": (20.5, T)},
+                                                  {**extra("coord_two_zone"), C.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.lower"}))
+       for store in (C.COMBI_STORE_LAYERED, C.COMBI_STORE_UNIFORM, C.COMBI_STORE_TANK_IN_TANK)},
     "wood_boiler": house({**SEPARATE, C.CONF_EXTERNAL_HEAT_ENABLED: True, C.CONF_WOOD_FURNACE_ENABLED: True,
                           C.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top",
                           C.CONF_WOOD_TANK_BOTTOM_ENTITY: "sensor.wood_bottom"},
@@ -129,6 +137,33 @@ def seed(coord):
     coord._solar_radiation_forecast = [max(0.0, 200.0 * (1 - abs(12 - (h % 24)) / 12.0)) for h in range(48)]
 
 
+def keep_start(coord):
+    """The product's wiring: asked beside the solve's record, kept by the commit. In the product: a line of `SolveReads`, an argument of `commit`."""
+    pipe, asked = coord._pipeline, []
+    pipe.hub.start = None
+    build_record, commit = pipe.reads.build_record, pipe.hub.commit
+    def record(at, horizon):
+        asked[:] = [plan_start.of(coord._input_health, coord._ctx._config, coord._ctx._thermal_params, rooms_module.readings_of(coord))]
+        return build_record(at, horizon)
+    def land(*args):
+        commit(*args)
+        pipe.hub.start = asked[0]
+    pipe.reads, pipe.hub.commit = dataclasses.replace(pipe.reads, build_record=record), land
+
+
+def answer(coord, name, entity, on):
+    value, unit = HOUSES[name]["states"][entity]
+    coord.hass.states.set(entity, FakeState(str(value), last_updated=golden.START, unit=unit) if on else FakeState("unavailable"))
+
+
+async def published(coord):
+    """The readings of a new cycle published before its solve, as the coordinator does it (`solve_gate.reads_ahead`)."""
+    await coord._update_current_state()
+    ahead = coordinator_module.solve_gate.reads_ahead(coord.data, coord._thermal_view()["reading_ok"])
+    await coordinator_module._publish_uncycled(coord)
+    return ahead
+
+
 def build(name, live=True, solved=True, silent=()):
     """`silent`: entities that do not answer from before the solve on, the others live."""
     spec = HOUSES[name]
@@ -140,6 +175,7 @@ def build(name, live=True, solved=True, silent=()):
                             if live and entity not in silent else FakeState("unavailable"))
         coord = coordinator_module.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=dict(spec["config"])))
         coord._snapshots_loaded = True
+        keep_start(coord)
 
         async def run():
             if solved:
