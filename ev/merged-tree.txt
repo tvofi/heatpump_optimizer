@@ -1,0 +1,16 @@
+rc=0 timeout 220 node tools/policy/brief_lint.mjs
+rc=0 timeout 220 node tools/policy/policy_lint.mjs --budgets
+rc=0 timeout 220 python3 tests/structure.py
+rc=0 timeout 220 python3 tools/audit/seat/closeout.py --self-test
+rc=0 timeout 220 python3 tools/audit/seat/loop_ledger.py --self-test
+rc=0 timeout 220 python3 tools/audit/seat/orchestrator_tick.py --self-test
+rc=0 timeout 220 python3 tools/audit/seat/plan_audit.py --self-test
+rc=0 timeout 220 python3 tools/audit/seat/postmerge.py --self-test
+rc=0 timeout 220 python3 tools/audit/seat/prune_refs.py --self-test
+rc=0 timeout 220 python3 tools/audit/seat/roster_edit.py --self-test
+rc=0 timeout 220 python3 tools/audit/seat/roster_lib.py --self-test
+rc=0 timeout 220 python3 tools/audit/seat/round_metrics.py --self-test
+rc=0 timeout 220 python3 tools/audit/seat/sweep_gantt.py --self-test
+rc=0 timeout 220 python3 tools/plan/group_costs.py --self-test
+rc=0 timeout 220 python3 tools/plan/replan.py --self-test
+rc=124 timeout 220 python3 tests/env_drift.py --all

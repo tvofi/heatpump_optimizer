@@ -1,0 +1,36 @@
+diff --git a/tools/audit/seat/roster_lib.py b/tools/audit/seat/roster_lib.py
+index 9564741835..5710ba5402 100644
+--- a/tools/audit/seat/roster_lib.py
++++ b/tools/audit/seat/roster_lib.py
+@@ -418,20 +418,23 @@ def _unsettled(text: str, gid: str, groups: dict, seen: set) -> "str | None":
+         return f"its moves come back to {gid}"
+     if gid not in groups:
+         return f"{gid} is not a group of this roster"
+-    why = f"{gid} holds no carry with its text"
++    whys = []
+     for d in groups[gid].get("carry") or []:
+-        if text not in str(d):
++        held = carry_text(str(d))
++        if held != text and not held.endswith(": " + text):
+             continue
+         kind, arg = carry_mark(d) or ("", "")
++        if kind == "implemented":
++            return None
+         if kind == "moved":
+-            why = _unsettled(text, arg, groups, seen | {gid})
++            whys.append(_unsettled(text, arg, groups, seen | {gid}))
+         elif kind and arg.strip() or not kind and carry_receivable(groups[gid]):
+-            return None
++            whys.append(None)
+         else:
+-            why = f"it is pending at {gid}, which cannot receive a carry"
+-        if why is None:
+-            return None
+-    return why
++            whys.append(f"it is pending at {gid}, which cannot receive a carry")
++    if not whys:
++        return f"{gid} holds no carry with its text"
++    return next((w for w in whys if w), None)
+ 
+ 
+ def done_why(group: dict, repo: str, ref: str = MAIN_REF, groups: "dict | None" = None,

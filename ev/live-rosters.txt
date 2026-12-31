@@ -1,0 +1,20 @@
+== wt
+holds it: R12-TEXT-comments-production 12 not-started 'round12 register D5-s3-04, comment half only: the const.py comments beside FLOW_UNIT_TO_KG_S that still read wrong on main; the value itself is already right there.'
+bare text at None
+R13-SRC reads done None
+R12-TEXT-comments-production reads done None
+copies of the whole item left anywhere, unmarked: 0
+wave-r12-groups.json forced: done 6 of 161 | done with a remaining carry: []
+  done: R12-ONE-ENGINE-P1 R12-OWNER-INSTALL-REPLAY R12-OWNER-PROCESS-FLOW-CARD R12-SEAM-actuation-release-F R12-SEAM-config-flow-input R12-SIMPLIFY-P14
+wave-r13-groups.json forced: done 0 of 0 | done with a remaining carry: []
+  done: 
+== wtfix
+holds it: R12-TEXT-comments-production 12 not-started 'round12 register D5-s3-04, comment half only: the const.py comments beside FLOW_UNIT_TO_KG_S that still read wrong on main; the value itself is already right there.'
+bare text at None
+R13-SRC reads carries-open carry 0 is moved to R12-TEXT-comments-production, and R12-TEXT-comments-production holds no carry with its text
+R12-TEXT-comments-production reads done None
+copies of the whole item left anywhere, unmarked: 0
+wave-r12-groups.json forced: done 6 of 161 | done with a remaining carry: []
+  done: R12-ONE-ENGINE-P1 R12-OWNER-INSTALL-REPLAY R12-OWNER-PROCESS-FLOW-CARD R12-SEAM-actuation-release-F R12-SEAM-config-flow-input R12-SIMPLIFY-P14
+wave-r13-groups.json forced: done 0 of 0 | done with a remaining carry: []
+  done: 

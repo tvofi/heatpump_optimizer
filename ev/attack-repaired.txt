@@ -1,0 +1,51 @@
+-- chains, circles, receivers
+ok    want done got done | null: only the own commit | others {} | None
+ok    want open got open | null: only a dismissed carry, no implemented one | others {} | no carry names a commit
+ok    want open got open | null: only a moved carry, no implemented one | others {'R13-B': 'in-progress'} | no carry names a commit
+ok    want done got done | receiver live, pending | others {'R13-B': 'in-progress'} | None
+ok    want open got open | receiver became done, pending | others {'R13-B': 'carries-open'} | carry 1 is moved to R13-B, and it is pending at R13-B, which cannot receive a carry
+ok    want open got open | receiver became carries-open, pending | others {'R13-B': 'carries-open'} | carry 1 is moved to R13-B, and it is pending at R13-B, which cannot receive a carry
+ok    want open got open | receiver became refused, pending | others {'R13-B': 'refused'} | carry 1 is moved to R13-B, and it is pending at R13-B, which cannot receive a carry
+ok    want open got open | receiver became refuted, pending | others {'R13-B': 'refuted'} | carry 1 is moved to R13-B, and it is pending at R13-B, which cannot receive a carry
+ok    want open got open | receiver became deferred, pending | others {'R13-B': 'deferred'} | carry 1 is moved to R13-B, and it is pending at R13-B, which cannot receive a carry
+ok    want open got open | receiver became absorbed, pending | others {'R13-B': 'absorbed'} | carry 1 is moved to R13-B, and it is pending at R13-B, which cannot receive a carry
+ok    want done got done | receiver done, implemented | others {'R13-B': 'done'} | None
+ok    want open got open | receiver removed | others {} | carry 1 is moved to R13-B, and R13-B is not a group of this roster
+ok    want done got done | chain of 4 to a live one | others {'R13-B': 'carries-open', 'R13-C': 'carries-open', 'R13-D': 'not-started'} | None
+ok    want open got open | chain of 4 to a finished one | others {'R13-B': 'carries-open', 'R13-C': 'carries-open', 'R13-D': 'carries-open'} | carry 1 is moved to R13-B, and it is pending at R13-D, which cannot receive a carry
+ok    want open got open | chain, last group removed | others {'R13-B': 'carries-open'} | carry 1 is moved to R13-B, and R13-C is not a group of this roster
+ok    want open got open | circle A B A | others {'R13-B': 'in-progress'} | carry 1 is moved to R13-B, and its moves come back to R13-A
+ok    want open got open | circle past the start, B C B | others {'R13-B': 'carries-open', 'R13-C': 'carries-open'} | carry 1 is moved to R13-B, and its moves come back to R13-B
+ok    want open got open | move to itself | others {} | carry 1 is moved to R13-A, and its moves come back to R13-A
+ok    want done got done | replaced move judged by the new group | others {'R13-B': 'carries-open', 'R13-C': 'in-progress'} | None
+ok    want open got open | replaced move, new group finished | others {'R13-B': 'in-progress', 'R13-C': 'carries-open'} | carry 1 is moved to R13-C, and it is pending at R13-C, which cannot receive a carry
+ok    want done got done | wrapped copy (the live rosters form) | others {'R13-B': 'in-progress'} | None
+ok    want open got open | receiver a sink (files [], no pr/issue/fix), pending | others {'R13-B': 'in-progress'} | carry 1 is moved to R13-B, and it is pending at R13-B, which cannot receive a carry
+-- same text twice at the receiver
+ok    want done got done | one copy implemented, one pending, receiver done | others {'R13-B': 'carries-open'} | None
+ok    want open got open | pending copy, other copy dismissed as its duplicate, receiver done | others {'R13-B': 'carries-open'} | carry 1 is moved to R13-B, and it is pending at R13-B, which cannot receive a carry
+ok    want open got open | pending copy, other copy dismissed as its duplicate, receiver refused | others {'R13-B': 'refused'} | carry 1 is moved to R13-B, and it is pending at R13-B, which cannot receive a carry
+-- another carry whose text contains this one; the receiver never got it
+ok    want open got open | id is a prefix of another id, that one implemented | others {'R13-B': 'done'} | carry 1 is moved to R13-B, and R13-B holds no carry with its text
+ok    want open got open | id is a prefix of another id, that one dismissed | others {'R13-B': 'done'} | carry 1 is moved to R13-B, and R13-B holds no carry with its text
+ok    want open got open | id is a prefix of another id, that one pending at a live group | others {'R13-B': 'in-progress'} | carry 1 is moved to R13-B, and R13-B holds no carry with its text
+ok    want open got open | a carry that cites it | others {'R13-B': 'done'} | carry 1 is moved to R13-B, and R13-B holds no carry with its text
+-- and the receiver did get it: it is pending there, receiver finished
+ok    want open got open | the exact text pending, the other id implemented | others {'R13-B': 'carries-open'} | carry 1 is moved to R13-B, and it is pending at R13-B, which cannot receive a carry
+ok    want open got open | same, receiver refused: is the carry open anywhere? | others {'R13-B': 'refused'} | carry 1 is moved to R13-B, and it is pending at R13-B, which cannot receive a carry
+ok    want open got open | null: the other id does not contain it | others {'R13-B': 'carries-open'} | carry 1 is moved to R13-B, and it is pending at R13-B, which cannot receive a carry
+-- through the operations: append, move, implement the longer one, finish
+ok    want open got open | ops: move without the append, longer id implemented | others {'R13-B': 'done'} | carry 1 is moved to R13-B, and R13-B holds no carry with its text
+  the text in the roster unmarked anywhere: False
+-- mark-carry on a moved mark
+   moved R13-C on  [moved: R13-B] -> round13 register D14-k1-1 [moved: R13-B] [moved: R13-C]
+   moved R13-B on  [moved: R13-B] -> REFUSED mark-carry: R13-A carry[1] is already marked ('moved', 'R13-B')
+   moved R13-A on  [moved: R13-B] -> REFUSED mark-carry: R13-A cannot move a carry to itself
+   moved R13-Z on  [moved: R13-B] -> REFUSED mark-carry: moved 'R13-Z' names no group
+   dismissed no on  [moved: R13-B] -> REFUSED mark-carry: R13-A carry[1] is already marked ('moved', 'R13-B')
+   implemented 80da23ecb1 on  [moved: R13-B] -> REFUSED mark-carry: R13-A carry[1] is already marked ('moved', 'R13-B')
+   moved R13-C on  [dismissed: not a defect] -> REFUSED mark-carry: R13-A carry[1] is already marked ('dismissed', 'not a defect')
+   moved R13-C on  [implemented: 80da23ecb1] -> REFUSED mark-carry: R13-A carry[1] is already marked ('implemented', '80da23ecb1')
+   moved R13-D on  [moved: R13-B] -> REFUSED mark-carry: moved R13-D is done, not a group that can take a carry (roster_lib.carry_receivable); a carry goes
+   blank carry text: '' ('carries-open', 'carry 1 is moved to R13-B, and R13-B holds no carry with its text')
+WRONG readings 0
