@@ -3,3 +3,4 @@
 1798675561 CKPT history fetched, head and origin/main commit present snapshot b063edfebf7a
 1798675582 CKPT test batch started detached; four at a time snapshot c018a2c5ff06
 1798675588 HB waits for done-brc-fin-b
+1798675862 HB waits for done-brc-fin-b
