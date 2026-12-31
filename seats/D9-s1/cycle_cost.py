@@ -19,7 +19,9 @@ both circulation pumps, Open-Meteo irradiance and every learner; ``--asks`` adds
 Perturbation: --set price_tiles_enabled=false takes the tile's solve out of the owner house's cycle;
 --features (tiles, advisor) moves solves per cycle up; --double-loop spins the
 loop thread again for the same time and doubles metric B; --maxiter 5 cuts solver CPU.
-Expected: counts exact; CPU numbers provisional, +-20 %.
+Expected: --fixture owner --cycles 16: optimize_per_cycle_max=2 exact, solver_cpu_per_cycle_max_pi_s_at_F5 177 (106 with
+--set price_tiles_enabled=false); --fixture synthetic --heat --features --fuse 20 --cycles 3: optimize_per_cycle_max=4 exact.
+CPU numbers provisional, +-20 %.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; 4-core cloud x86-64 container.
 """
 import _rig

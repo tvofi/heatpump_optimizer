@@ -11,8 +11,8 @@ sites each case executes. Key: work done inside the evaluation, not its shape.
 Hooks: heatpump_optimizer.optimizer:_fused_value_and_gradient, _lbfgsb_run,
 _multi_start_minimize; thermal_model:ThermalModel; dhw_planner:DhwPlanner.
 Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/sse_per_gradient.py [--jobs 3] [--only a,b] [--perturb nobatch|unfused]
-Perturbation: nobatch (``_bounds_supported_by_batch`` -> False) sends it to ~100 x per
-gradient's worth of scalar objectives; the horizon (horizon_6h 25, horizon_48h 193).
+Perturbation: nobatch (``_bounds_supported_by_batch`` -> False) takes every
+descent off the batch: descents_unbatched 0 -> all, solve CPU x 16 to x 30; the horizon (horizon_6h 25, horizon_48h 193).
 Expected: max_rows_per_gradient_96 = 97, gradients_over_free_plus_one = 0; tolerance exact.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; 4-core cloud x86-64 container.
 """

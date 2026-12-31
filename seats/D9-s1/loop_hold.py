@@ -106,19 +106,27 @@ def cycle():
 
     async def real_executor(self, func, *args):
         cm._ensure_worker = ensure
-        return await asyncio.get_running_loop().run_in_executor(pool, func, *args)
+
+        def job():
+            began, cpu = time.perf_counter(), time.thread_time()
+            try:
+                return func(*args)
+            finally:
+                what = args[0] if getattr(func, "__name__", "") == "_run_in_process" and args else func
+                jobs.append((began, time.perf_counter(), (time.thread_time() - cpu) * 1e3, getattr(what, "__name__", str(what))))
+        return await asyncio.get_running_loop().run_in_executor(pool, job)
     harness.FakeHass.async_add_executor_job = real_executor
 
-    handles, parts, rows, entities = [], [], [], []
+    handles, parts, rows, entities, jobs = [], [], [], [], []
     run_handle = asyncio.events.Handle._run
 
     def timed_run(self):
-        t = time.thread_time()
+        t, w = time.thread_time(), time.perf_counter()
         parts.clear()
         try:
             return run_handle(self)
         finally:
-            handles.append((time.thread_time() - t, sorted(parts, reverse=True)[:6]))
+            handles.append((time.thread_time() - t, sorted(parts, reverse=True)[:6], w, time.perf_counter()))
     asyncio.events.Handle._run = timed_run
 
     C = cm.HeatPumpOptimizerCoordinator
@@ -147,7 +155,7 @@ def cycle():
         stop, stamps = asyncio.Event(), []
         beat = asyncio.create_task(heartbeat(stop, stamps))
         await asyncio.sleep(0.02)
-        handles.clear(); stamps.clear()
+        handles.clear(); stamps.clear(); jobs.clear()
         t0 = time.perf_counter()
         data = await update(self)
         self.data, was = data, self.data
@@ -164,6 +172,10 @@ def cycle():
         wall = time.perf_counter() - t0
         stop.set()
         await beat
+        width, a, b = max(((y - x, x, y) for x, y in zip(stamps, stamps[1:])), default=(0.0, 0.0, 0.0))
+        beside = [(name, f"{(q - p) * 1e3:.0f}ms wall {ms:.0f}ms cpu") for p, q, ms, name in jobs if p < b and q > a]
+        within = [(f"{(q - p) * 1e3:.0f}ms wall {c * 1e3:.0f}ms cpu", said[:2]) for c, said, p, q in handles if p < b and q > a and q - p > 0.002]
+        print(f"GAP {width * 1e3:.1f}ms jobs={beside} callbacks={within}", flush=True)
         rows.append({"gap": max(gaps_of(stamps), default=0.0) * 1e3, "share": sum(g for g in gaps_of(stamps) if g > 0.005) / wall,
                      "handle": max(handles, key=lambda h: h[0]), "loop": sum(h[0] for h in handles) * 1e3, "wall": wall, "forecasts": 0})
         return data

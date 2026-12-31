@@ -10,7 +10,7 @@ Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/prefill_flow
 Perturbation / null controls: the offer switched off (hold -> under 5 ms), a registry with no
 entity in a device (same), and the entity count, 500 -> 2000 -> 5000 (the hold in proportion);
 the share of temperature sensors (0, 10, 40 %) bounds the dependence on the mix.
-Expected: calls exact; hold +-25 %, provisional.
+Expected: n500_t10 score_name_calls=3360, tokens_calls=7710 exact; n2000_t10 loop_hold_pi_ms_at_F5 1650, +-45 %, provisional.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; 4-core cloud x86-64 container.
 """
 import _rig

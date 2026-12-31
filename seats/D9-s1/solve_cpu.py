@@ -10,7 +10,8 @@ Hooks: optimizer:HeatPumpOptimizer.optimize, _fused_value_and_gradient, _scoped_
 Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group tank|coil [--jobs 2]
 Perturbation: tank: buffer_tank_volume (the sub-steps and the CPU fall as it grows; 750 l is the null arm);
 coil: the start price and the learned stop taken away (priced_none is the null arm).
-Expected: counts exact; CPU ratio +-20 %, provisional.
+Expected: tank.l35 n_sub=9, grads=925, cpu_pi_s_at_F5 198; coil.wood_coil_start_stop grads=3045, runs=91, cpu_pi_s_at_F5 152
+(priced_none: 530, 18, 26). Counts exact; CPU +-25 %, provisional.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; 4-core cloud x86-64 container.
 """
 import _rig
