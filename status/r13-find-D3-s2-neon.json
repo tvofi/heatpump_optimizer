@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D3-s2-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T19:27:06Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D3-s2-neon"
+  ],
+  "updated_at": "2026-12-31T21:15:40Z",
+  "note": "done commit=9b8297156d15f91d5ff1fe4e5b7daee60c3dcee0 (8 findings D3-s2-71..78, 13 non-findings, 4 leads, 5 harnesses, D3.M1 1383/1383, D3.M2/M3/M4 13/1383+LISTED prescreen, D3.M5 42/1383, PRIVACY_SCAN_OK); scripts: validate_report.py rc=0 last='VALIDATION_OK findings=8 non_findings=13 harnesses=5 leads=4'; m1_census.py rc=0 last='RESULT swapins=0 count'; tests/env_drift.py --claims-only 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 rc=0 last='claims hygiene: 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 ok'; m1_equiv_check.py rc=0 last='RESULT swapins=0 count'; m1_equiv_check.py --perturb mutate-debt rc=0 last='RESULT swapins=0 count'; m4_listed_repro.py rc=0 last='RESULT swapins=0 count' stderr='OSError: disk full'; m4_listed_repro.py --perturb disable-handlers rc=0 last='RESULT swapins=0 count'; m5_resource_audit.py rc=0 last='RESULT swapins=0 count'; m5_resource_audit.py --perturb drop-one-closure rc=0 last='RESULT swapins=0 count'; m2_prescreen.py batches a/b1/c/d1/d2/d3/e1/e2/f1/f2/f3/f4/f6a/f6b/f6c/f7 rc=0 last='RESULT swapins=0 count'; m2_batch_f5.log rc=0 last='BASELINE tests/finite_boundary.py rc=0 failed=0 timed_out=0 wall_s=346.9'; push_heartbeat.sh rc=0 last='PUSHED ref=refs/heads/probe/r13-find-D3-s2-neon sha=9b8297156d15f91d5ff1fe4e5b7daee60c3dcee0 subject=final: D3-s2-twin'; NOT RUN: tests/env_drift.py --all (timed out >600s under 4-vCPU load), slower/unrun closure scripts per mutant (features.py, entities.py, features_model/plan/dhw/actuation.py, optimality.py, boost_drift_replay.py, doc_claims.py, class_ratchet.py, config_flow_steps.py, cycle_lane.py, setup_check.py, structure.py, validate.py, stress.py, edge.py, backtest.py), GATE_SCOPE=full GOLDEN_MODE=drift quiet-window gate (D3.M3), 1335 ledger-killed d3-sites, 35 triaged equiv sites beyond 4 float/truthiness checks, full 1383x32 overlap matrix (C22/C23), 28/42 remaining solo baseline timings, jsonschema.Draft7Validator (fallback_manual used)."
 }
