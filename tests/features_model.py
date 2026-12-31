@@ -16514,6 +16514,13 @@ R.check("a second missed hour is searched on the tank the first one's charge lef
 R.check("a plan with room made is walked from the first step it changes: whole for the plan given and for its first hour, no other",
         _gwy_from[0] == 0 and _gwy_from.count(0) == 2, repr(_gwy_from))
 
+# The first hour's charge leaves the second short by the tolerance itself, which is held.
+_gwy_edge = _r12_dc.hold_to_the_hour(
+    np.zeros(2), lambda plan, *_known: np.array([0.0, plan[0], sum(plan) - 1.0])[:len(plan) + 1], np.array([1.0, _r12_dc.SHORTFALL_K]),
+    np.full(2, 9.0), 1.0, 1.0, lambda *_a: True, lambda trial: trial, 1.0)
+R.check("an hour that an earlier charge leaves short by exactly the tolerance gets no charge of its own",
+        _gwy_edge.tolist() == [1.0, 0.0], repr(_gwy_edge.tolist()))
+
 
 def _gwy_shipped():
     """One humid solve with an hour forced off, and what it hands the search. The walk is held beside the planner's own.
