@@ -1,3 +1,4 @@
 1798740127 INIT r12-fix-r13-stale-forecast-wind
 1798740131 HB alive
 1798740134 HB waits for done-fetch
+1798740308 CKPT read review; prototyping two repairs snapshot e2111778f5ad
