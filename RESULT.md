@@ -41,7 +41,7 @@ Callgrind, one new parameter set and 24 steps of 0.25 h, start-up taken off by d
 The builder's 0.917 for a slab fit lies between them. I did not run that fit again, nor the 189 to 129 us, so those are not verified here. The gain depends on the house and is small where the steps dominate; I agree that it does not put the slowest runner safely under 240 s.
 
 ## 5. The joins
-No conflict with #5045 at d0384df20d, at 0ba91f5919, or with main at 112bd310b5. The delta's patch id is unchanged on the join. On main + #5045 (d0384df20d) + this: guard_pins 1,206 pass, features_model 1,199 pass, structure passes with no raise. closure.py no-copies passes on 0ba91f5919 + this. VERSION, manifest, notes, goldens, claim files and budgets are not in the diff. prepr's scope sizes: not this change's, as briefed.
+No conflict with #5045 at d0384df20d, at 0ba91f5919, or with main at 112bd310b5. The delta's patch id is unchanged on the join. On main + #5045 (d0384df20d) + this: guard_pins 1,206 pass, features_model 1,199 pass, entities 3,498 pass, structure passes with no raise. closure.py no-copies passes on 0ba91f5919 + this. VERSION, manifest, notes, goldens, claim files and budgets are not in the diff. prepr's scope sizes: not this change's, as briefed.
 
 ## Notes, none blocking
 1. Note: stale-limit: the builder calls an object with a hash that is edited inside "the same as at the base". It is not quite. The base's deep copy sees the edit once any field is assigned, even to its own value; the head shares the object, finds it equal to itself, and keeps the old plant. Restoring the whole deep copy gives the base's answers again. No field of the 360 matrix setups holds such an object (search in stale.py, part hidden), so nothing fails today; whoever adds one must make it unhashable or frozen.
@@ -53,4 +53,3 @@ Carry: dismissed: covered by this review's own matrix run
 
 ## Not done
 The scoped gate, the mutation table and the goldens were not run again; the builder's runs are cited, not checked. There is no pull request, so there are no CI checks to read, and the red history was not read. The base's bytecode run was thinned to every 11th after the full one passed its time limit.
-entities.py on the join had not ended when this was written: 3187 checks ok, 71 lines marked FAIL so far.
