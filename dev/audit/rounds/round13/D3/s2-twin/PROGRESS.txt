@@ -1,8 +1,9 @@
-updated_utc=2026-12-31T23:48:19Z
+updated_utc=2026-12-31T23:59:01Z
 baseline_sha=9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
 step_D3_M1=1383/1383 (preserved from 9b82971)
-step_D3_M2_killed_by_verified=352/1335 (raw_reverify=7/7, stale_pins=3)
+step_D3_M2_killed_by_verified=360/1335 (raw_reverify=7/7, stale_pins=3)
 step_D3_M2_equiv_verified=35/35 (m2_equiv_verify.py: counterexamples=0, perturb=1)
 step_D3_M5_timed_new=18/28 (features.py=3090.95s, entities.py=2989.20s profiled)
+features_map=514/515 sites covered (sum fastest=2207.7s; topology.py:1332 0 hits)
 confirmed_stale_killer_pins=['inputs.py:1253:RETURN_DEL:97563bda', 'entity.py:277:GUARD_OFF:d3caf364', 'inputs.py:552:GUARD_OFF:18e62c8d']
-active=wave4(2w,typing_ruler_44/56),m5_time_batch(1w,on_arch_score),features_map(1w,metered_floor)
+active=wave4(2w,typing_ruler_52/56),m5_time_batch(arch_score_4w),entities_map(1w),fblock_smoke
