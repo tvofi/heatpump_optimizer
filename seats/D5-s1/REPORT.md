@@ -815,7 +815,7 @@ Largest: custom_components/heatpump_optimizer/optimizer.py 43, tools/release/sta
 
 ## Unfinished
 
-- D5.M2: 20 external link rows were not answered: the network policy refuses their hosts.
+- D5.M2: 20 external link rows were not answered. Obstacle, tried once per URL with curl: the session proxy refuses the host (CONNECT 403), or github.com answers 403 for a repository outside the session scope. A seat with open network access settles them with one request each.
 - D5.M3: 133 sentences are rowed unverifiable (outside products, measurements, history). A true row says its one to three code anchors hold, not that every clause was driven at run time.
 - D5.M4: C3 (restatement, 67 units flagged) and C4 (history over half, 7 flagged) were judged by one reading only, some chunks without a separate pass for them, and give no finding. Issue numbers were not resolved: the seat reads no GitHub.
 - D5.M4: C1 was executed as one to three code anchors a unit, chosen by reading; 8 units are unverifiable. The suites were not run.
