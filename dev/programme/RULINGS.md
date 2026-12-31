@@ -634,20 +634,6 @@ second copy was found.
 - 2026-12-30, (Batch R + Combi is part of v12.0.0; the deferrals allowed the
   same day do not cover it) "The big batch stays in round 12 so v12 earns
   its version bump. It should land efficiently and optimally"
-- 2026-12-30, (three decisions for the close of round 12, as put to the owner
-  and recorded in #3394, comment 8241494719: 1. "An exception for `stress.py`
-  in the first merge and the big batch. It goes red because many plans change,
-  not because anything is slow. In return, speed has to be proven against two
-  older versions, every case that can't be compared is listed, and the final
-  run has to compare all 54 cases." 2. ""Fully green" means that GitHub's
-  combined check, `gate`, is green in a full run. A separate report,
-  `ci-ratchet`, never blocks anything today. If it's red, I give the cause in
-  writing, but it doesn't stop the release." 3. "Release before the branch
-  clean-up. [...] The records are still finished before the release.") "yes to
-  all three". The quoted passages are the question's words (#3394, comment
-  8241494719). The two older versions are main and 2ac50c3b08; the first merge
-  was #5029 when this was asked, which closed unmerged; the big batch is #5033,
-  and the sweep has 55 cases since #5031.
 - 2026-12-30, (both finders of dimension D15 work with the diagnostics of real
   installations) "Keep D15 local / Both D15 finders run as Claude seats
   [...]; nothing goes to Google"
@@ -655,6 +641,50 @@ second copy was found.
   tracked tools and local overlays, do not handwrite."
 - 2026-12-30, (who builds Batch R + Combi after its second review) "Dont take
   the batch over if it truly would cost a day."
+
+## Round 13 rulings, 2026-12-30 and 2026-12-31
+
+Text in parentheses says what an entry binds.
+
+- 2026-12-30 (every session): "run long scripts in the background so you stay
+  responsive"
+- 2026-12-30 (every session): "Make sure everything you and antigravity does
+  makes optimal use of prompt cache and has optimal token use"
+- 2026-12-30 (which seats may run before the finders): "Do not dispatch finders
+  for round 13 yet, only fixers and designers and their reviewers." Replaced by
+  the next entry once its conditions hold.
+- 2026-12-31 (start of round 13's finders), asked "May I start the finders as
+  soon as that's the case, without asking you again?", answered "Yes". The case:
+  the evaluation reviewed, ruled and merged; the full-coverage rule on `main`;
+  the three Home Assistant dependency changes on `main`; the baseline pinned
+  with architecture score and scopes check.
+- 2026-12-30 (`R13-ARCHITECT-PLAN`, `R13-CARD-HOUSE`,
+  `R13-PROCESS-VIEW-LOOSE-PIPE`, `R13-NZONE-FULL-MODEL`): "Yes, the card may go
+  to design review. Only one small thing, the process view has a pipe that leads
+  to nowhere. Up to the fixer to solve. The fix for this, including the other
+  R13 planned items (including the full N-zone model implementation) will go to
+  the R13 architect planner, to plan optimally together with the finders issues
+  and his architecture score and objective function convergence goals."
+- 2026-12-31 (`R13-CARD-HOUSE`, the card design "the house", approved): "Card
+  looks great and I want it built that way. Minor detail, nothing happens when
+  why now is expanded"
+- 2026-12-31 (`R13-OWNER-CI-TIME`): "One group I want in round 13, a CI
+  optimization group. It should aim for safely reducing the median CI time by
+  30-50%, by for example scopeing both which scripts run and which parts of
+  scripts run, sharding, ideally dynamic sharding, eliminating waiting time,
+  among other improvements. Both github, cloud and standin ci in scope"
+- 2026-12-31 (`R13-OWNER-CI-TIME`, dynamic sharding): "What I meant with
+  dynamic sharding was that ci rebalances itself by moving shards blocks as test
+  script length increases" (orchestrator's reading: a shared list that machines
+  take blocks from is dropped; shards are rebalanced from recorded block times).
+- 2026-12-31 (`R13-HA-DEPS`), asked whether Home Assistant updates merge by
+  themselves 24 hours after a release at the earliest, not 6, and whether
+  automatic merging (`HA_TYPING_AUTOMERGE`) may be switched on after a trial run
+  the lead has checked: "1. Yes."
+- 2026-12-31 (settling a group's carries,
+  `dev/governance/rules/finding-propagation.md`), asked whether a dismissed or
+  moved carry settles a group only beside at least one implemented one: "2.
+  Yes, [...]"
 
 ## Superseded, spent or expired
 
@@ -675,3 +705,6 @@ Entries retired up to 2026-12-26 are in
   big batch if it fails multiple review rounds. Your cloud capacity is 28
   seats by the way. I can have antigravity fire up its own cloud as well if
   helpful" Superseded the same day by "Take over the lead".
+- 2026-12-30, the three decisions for the close of round 12 (the `stress.py`
+  exception, what "Fully green" means, release before branch clean-up; #3394,
+  comment 8241494719), "yes to all three": spent with v12.0.0.
