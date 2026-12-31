@@ -1,3 +1,4 @@
 1798685725 INIT r12-review-r13-ha-deps-3
 1798685729 HB waits for done-fetch
 1798685854 HB alive
+1798686328 CKPT attacks run; added-pin gap confirmed live
