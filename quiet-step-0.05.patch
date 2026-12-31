@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index 5a5b66b557..cbfbed2720 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -18425,7 +18425,7 @@ class WhatIfPanel {
+     const slider = hasSilent
+       ? `<label class="wi-field">
+               <span>${esc(L("whatif.quiet_frac"))}</span>
+-              <input type="range" class="wi-quiet-frac" min="0.6" max="1" step="0.01"
++              <input type="range" class="wi-quiet-frac" min="0.6" max="1" step="0.05"
+                 value="${fracVal}" aria-label="${esc(L("whatif.quiet_frac"))}">
+               <span class="wi-value">${fracVal.toFixed(2)}</span>
+             </label>${
