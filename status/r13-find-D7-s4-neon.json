@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D7-s4-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T20:46:53Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D7-s4-neon"
+  ],
+  "updated_at": "2026-12-31T21:07:04Z",
+  "note": "done commit=7766e096ee37888245c6514acce506e6fecff110 (8 findings D7-s4-71..78, D7.M7 160/160, C1..C18 examined, C19 archive outside read-only baseline, 8 harnesses, PRIVACY_HITS=0); scripts: tools/audit/archscore/vector.py rc=0 last='}'; c5_view_blindspot.py rc=0 last='RESULT swapins=0 count'; literal_clones_unsound_inline.py rc=0 last='RESULT swapins=0 count'; c3_duplication_census.py rc=0 last='RESULT swapins=0 count'; layering_rank0_glue.py rc=0 last='RESULT swapins=0 count'; private_cross_census.py rc=0 last='RESULT swapins=0 count'; target_headroom.py rc=0 last='RESULT swapins=0 count'; genuine_literal_clones.py rc=0 last='RESULT swapins=0 count'; gate_selftest_no_git.py rc=0 last='RESULT swapins=0 count'; tests/arch_score_head.py rc=0 last='ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED'; tests/arch_score.py --stored rc=1 last='subprocess.CalledProcessError: Command ['\\''git'\\'', '\\''-C'\\'', ..., '\\''merge-base'\\'', '\\''HEAD'\\'', '\\''HEAD'\\''] returned non-zero exit status 128.' (reproduced as D7-s4-78); stdlib REPORT.json schema/privacy validator rc=0 last='HARNESSES: 8'; NOT RUN: tests/arch_score.py live calibration (requires .git), C18 behavioral/drift suites (golden.py, features.py, boost_drift_replay.py, stress.py, validate.py, rolling.py, env_drift.py, typing_ruler.py, card scripts, full tests/run.sh - read-only pass), C19 r12 archive check (outside export), external jsonschema pkg (absent in venv-ci)."
 }
