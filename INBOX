@@ -1,0 +1,1 @@
+1 1798737039 NOTE vector.py takes the root of the tree as its argument (python3 tools/audit/archscore/vector.py .), not the package folder; the package folder gives rc 1. Calibrate takes about 20 minutes: let it run in the background.
