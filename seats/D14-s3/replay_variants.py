@@ -110,6 +110,18 @@ def quiet():
 def trim(fx, s):
     a, b = win(fx); b = min(b, a + timedelta(hours={"ins": 2, "syn": 12}[s])); fx["window"]["end"] = b.isoformat(); return fx
 
+def plant(what):
+    """One-line re-introductions of a class, in memory (reintroduce.py drives them)."""
+    from heatpump_optimizer import const, inputs, log_latch
+    if what == "power_scale": [const.POWER_UNIT_TO_KW.__setitem__(k, 1.0) for k in const.POWER_UNIT_TO_KW]
+    if what == "price_scale": [const.PRICE_ENERGY_TO_KWH.__setitem__(k, 1.0) for k in const.PRICE_ENERGY_TO_KWH]
+    if what == "temp_unit":
+        real = inputs.temperature_c; inputs.temperature_c = lambda raw, unit: real(raw, "°C")
+    if what == "log_flood":
+        class Never(dict):
+            def setdefault(self, k, d): return d
+        log_latch._HELD_CONDITIONS = Never()
+
 def child(path, out):
     import logging
     sys.path[:0] = [str(R / "tests"), str(R / "custom_components"), str(R)]
@@ -117,6 +129,7 @@ def child(path, out):
     import stress, replay  # noqa: F401  (thread pin first)
     quiet()
     from heatpump_optimizer import coordinator as cm
+    plant(os.environ.get("RV_PLANT", ""))
     rec, sizes, warn, cyc = [], [], [], [0]
     class W(logging.Handler):
         def emit(self, r): warn.append((cyc[0], r.name, r.levelname, str(r.msg)[:160], r.getMessage()[:260]))

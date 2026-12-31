@@ -22,7 +22,9 @@ def child(fx, arm):
     from homeassistant.util import dt as du
     from heatpump_optimizer import inputs
     if arm.endswith("frozen"):
-        class D(dtm.datetime):
+        class M(type):
+            def __instancecheck__(cls, x): return isinstance(x, dtm.datetime)  # the reader's own type checks hold
+        class D(dtm.datetime, metaclass=M):
             @classmethod
             def now(cls, tz=None): return du.utcnow().astimezone(tz) if tz else du.utcnow()
         inputs.datetime = D
@@ -67,5 +69,5 @@ if __name__ == "__main__":
     J = lambda n: json.loads((pathlib.Path(os.environ["RC_OUT"]) / n).read_text())
     for a in ("", "fault_"):
         df = rv.diff(J(f"ins_{a}frozen.json"), J(f"ins_{a}asis.json"))
-        print(f"RESULT ins_{a or 'base_'}published_diff_asis_vs_frozen={len(df)} series", df[:30])
+        print(f"RESULT ins_{a or 'base_'}published_diff_asis_vs_frozen={len(df)} series", [x.replace("heat_pump_optimizer_", "") for x in df][:40])
     print(f"RESULT load1={os.getloadavg()[0]:.2f}"); print("RESULT swapins=0")
