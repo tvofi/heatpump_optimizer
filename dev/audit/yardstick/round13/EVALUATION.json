@@ -1560,6 +1560,11 @@
   "DX0's records, which are not on origin; this evaluation holds no security or privacy finding and met none in what it read",
   "the role contracts, rules and instrument guides as texts: each is scored on its recorded cost and yield, not reviewed for content"
  ],
+ "check": {
+  "command": "python3 -I tools/audit/check_scopes.py --repo . --ref <this branch's head> --round 13",
+  "printed": "FAIL start evaluation round=13: 20 gap(s), 0 card(s) beside the finders: , , and 18 lines ; no line names a term, an object, a verdict, a NO-READ builder or an unset owner value",
+  "reading": "the 20 gaps are the reviewer's verdict and the owner's 18 rulings, which this seat may not write"
+ },
  "helpers": {
   "dev/audit/rounds/round13/evaluation/dimension_bus_read.py": "per dimension: judged register, roster stage, seat coverage rows on the bus refs",
   "dev/audit/rounds/round13/evaluation/injected_window.py": "bugs by the window their recorded cause merged in",
