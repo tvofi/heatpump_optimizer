@@ -133,7 +133,7 @@ def js_sites(src):
     for i, l in enumerate(src.split('\n'), 1):
         if i in bad or re.match(r'\s*(//|\*|/\*)', l) or re.search(r'self.?test', l, re.I): continue
         for rx, k, rep in ((r'process\.exit\(\s*(?!0\s*\))[^()]*\)', 'exit', 'process.exit(0)'), (r'process\.exitCode\s*=\s*(?!0\b)[^;]+', 'exit', 'process.exitCode = 0'),
-                           (r'\bthrow\s+(?=new\b)', 'raise', 'void '), (r'\b' + ERRNAME + r'\.push\(', 'record', '[].push('), (r'\breturn [12](?=;)', 'return', 'return 0')):
+                           (r'\bthrow\s+(?=new\b)', 'raise', 'void '), (r'(?<![.\w])(?:\w+\.)*' + ERRNAME + r'\.push\(', 'record', 'void [].push('), (r'\breturn [12](?=;)', 'return', 'return 0')):
             for m in re.finditer(rx, l):
                 if l[:m.start()].count('`') % 2 or re.search(r'(^|\s)//', l[:m.start()]): continue
                 out.append((i, len(l[:m.start()].encode()), i, len(l[:m.end()].encode()), k, rep, name[i]))
