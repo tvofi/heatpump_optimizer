@@ -169,9 +169,9 @@ def build(topology, toggle, extra_config=None):
     return hass, entry, coord
 
 
-def run_cell(topology, toggle, extra_config=None, flat=False, prepare=None, cycles=2, states=None, tick=None):
+def run_cell(topology, toggle, extra_config=None, flat=False, prepare=None, cycles=2, states=None, tick=None, zone=timezone.utc):
     """Views after each solving cycle: [(coordinator data, entity rows), ...]."""
-    dt_util.DEFAULT_TIME_ZONE = timezone.utc
+    saved_zone, dt_util.DEFAULT_TIME_ZONE = dt_util.DEFAULT_TIME_ZONE, zone
     out = []
     try:
         hass, entry, coord = build(topology, toggle, extra_config)
@@ -195,3 +195,4 @@ def run_cell(topology, toggle, extra_config=None, flat=False, prepare=None, cycl
         return out
     finally:
         dt_util.freeze(None)
+        dt_util.DEFAULT_TIME_ZONE = saved_zone

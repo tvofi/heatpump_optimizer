@@ -68,6 +68,10 @@ def last_entities():
     e = {r["tkey"]: r for r in got[-1][1]}
     s = e["plan_monthly_savings"]
     print("SAVINGS", s["available"], s["state"], str(s["attrs"].get("savings_months"))[:300], s["attrs"].get("waiting_for"))
+    rows = [{"month": "2026-01", "estimated": True, "savings_sek": 12.345}]
+    got[-1][2].data = type(got[-1][2].data)({**got[-1][2].data, "savings_months": rows})
+    m = sensor.MonthlySavingsSensor(got[-1][2], got[-1][2].entry)
+    print("RESULT monthly_savings_given_open_month=", m.available, m.native_value)
     print("ACCUM", {k: e[k]["state"] for k in ("total_energy", "space_heating_energy", "dhw_energy", "cost_total_heating", "space_heating_cost", "dhw_cost")})
     out = []
     for final in (False, True):
@@ -75,6 +79,16 @@ def last_entities():
             rows = d.run_cell("coord_minimal", "none", cycles=1)[0][1]
             out.append({r["tkey"]: r["available"] for r in rows}["learning_finalize_debug"])
     print("RESULT finalize_button_available=", out)
+
+
+def zone_check():
+    from zoneinfo import ZoneInfo
+    import wood_advisor
+    for z in ("UTC", "Europe/Stockholm"):
+        got = d.run_cell("coord_minimal", "two_tank", reach.WOOD, states={"sensor.wood_top": "24", "sensor.wood_bottom": "24"},
+                         tick=wood_advisor.evening, cycles=1, zone=ZoneInfo(z))
+        e = {r["tkey"]: r for r in got[-1][1]}["wood_burn_advisor"]
+        print("ZONE", z, e["state"], e["attrs"]["when"])
 
 
 def main():
@@ -86,6 +100,7 @@ def main():
     for a in ("nothing", "never", "thermometer", "forecast"):
         print(f"RESULT invented_cop_{a}={sum(r[1] == a and r[3] and r[4] is not None and r[5] is None for r in rows)} count")
     last_entities()
+    zone_check()
     print(f"RESULT thread_factor={time.process_time() / max(time.thread_time(), 1e-9):.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins=0 count")
 
 
