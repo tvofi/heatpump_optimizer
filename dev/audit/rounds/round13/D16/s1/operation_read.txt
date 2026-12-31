@@ -1081,3 +1081,4 @@ outside every pass custom_components/heatpump_optimizer/store.py:303	5611 (never
 outside every pass custom_components/heatpump_optimizer/store.py:401	4216 (never witnessable: no plan)
 unlisted writer custom_components/heatpump_optimizer/coordinator.py:4574	7
 RESULT read=operation universe=1022 examined=132 moved=16 reached=116
+EXIT 0

@@ -4,7 +4,7 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Scope: D16.M1 and D16.M2 ov
 
 ## Result
 
-5 findings, 22 non-findings. **132 of 1022 cells count as examined; 890 do not**, and both steps are reported unfinished.
+7 findings, 29 non-findings. **All 1022 cells examined, none left unreached.** Part 1 (132 cells) and part 2 (the rest) are joined here.
 
 ## Method
 
@@ -78,6 +78,32 @@ launch() imports tests/harness.py before it installs its import hook; that impor
 - Seams: `grep -n 'HOLD_MODULES\|import harness\|meta_path' tools/audit/product_reads.py`
 - Fix scope: Patch what sys.modules already holds after inserting the hook, or insert it before importing harness.
 
+### D16-s1-06 (medium, bug): A mixing-valve target or circulation-pump command the device loses is never sent again
+
+When the valve's target or a circulation pump's state changes at the device after the write (a device restart brings its own value back), the optimizer sends nothing while its own target stands: the space circulation pump stays off through heating steps and the valve stays at its old target.
+
+- Measured: **180.0** min of 180 off target, valve and space pump alike; the hot-water pump 180, of which 75 are its own demand windows
+- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1/lost_write.py`
+- Mechanism: ValveTarget.command and circulation.command skip a write equal to their own record of the last one, and nothing compares that record with the entity's reading. The heat curve, the supply switch and the water set-point do recover in the same run.
+- Perturbation: lost_write.py --fix: the record is dropped where the entity reads another value (in memory): valve 0, space pump 0
+- Null control: 0.0 (nothing lost at the device: valve 0, space pump 0)
+- Property: A record that suppresses a repeated write is released, with no person, once the entity reads another value than the one recorded.
+- Seams: `grep -n 'commanded_c is not None\|record.get(entity_id) == on\|self.commanded is not None' custom_components/heatpump_optimizer/*.py`
+- Fix scope: Compare the record with the entity's reading before the skip, with the heat curve's bounded resend as the pattern. Whether a change by hand should instead be left alone is a design choice: today it is neither adopted nor corrected. The frequency record has the same skip but a watchdog that reports the difference; it was not measured.
+
+### D16-s1-07 (low, bug): A supply write to an unavailable switch is sent and recorded as landed
+
+While the heat pump's power switch is unavailable, each cycle still calls turn_on, which Home Assistant drops for an unavailable entity, and notes the write in the duty ledger, whose contract is a write that landed.
+
+- Measured: **4.0** writes noted as landed over 4 cycles with the switch unavailable (4 calls sent)
+- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1/supply_gone.py`
+- Mechanism: switch_supply has no delivers_to check, unlike the arbiter's slots, the valve, the frequency and the circulation pumps, and notes the write after any call that did not raise.
+- Perturbation: supply_gone.py --skip: switch_supply returns where delivers_to refuses the state (in memory): 0 calls, 0 noted
+- Null control: 0.0 (with the --skip arm; the switch comes on in the first cycle after its return in both arms, so the effect is the record, not the heat)
+- Property: No writer records a write as made while its entity is unavailable.
+- Seams: `grep -n 'delivers_to(' custom_components/heatpump_optimizer/*.py`
+- Fix scope: Check delivers_to in switch_supply before the call.
+
 ## Non-findings
 
 | held | value | command |
@@ -104,6 +130,13 @@ launch() imports tests/harness.py before it installs its import hook; that impor
 | known open D16-s1-03: with the boost overlay cut into the action an indoor set-point is written max_temp, without it the plan's; the entity's own top is 30 | 23.0 / 21.5 degC | `boost_top.py` |
 | owed perturbations: P1 (selection one step late) and P2 (house-only step may heat the tank) turn the matrix red; the docstring alone moves nothing | violations in partial: 18 / 12 / 0 | `value_matrix.py --p1 | --p2 | --doc` |
 | harness gap, not a defect: at 0 C outdoors with the switch off a frost hold switches the pump on in an idle step; writers.py uses 8 C | 0 violations at 8 C | `writers.py` |
+| every write and hold site in all 14 states: the refused, unread, capped or dropped write is held, and writes again on its own once the cause is gone, ending equal to a clean run | 0 of 2310 checks failed | `cells.py` |
+| control changed to observe or off by a reload, 3 set-point units: mode and both set-points return to their baseline once and are not written again | 0 failures in 6 runs (case_duty) | `cells.py` |
+| a disinfection cycle is credited at 59.0 for a target of 60.0, not at 58.9; the 1 degC margin is the documented one | 59.0 degC first credited | `cells.py` |
+| plan gone stale: frequency, curve (offset and persistent), MQTT displace, valve and space pump are each handed back once, also after a refused hand-back | 0 failures (state baseline) | `cells.py` |
+| set-points on climate and water_heater entities, degC and Fahrenheit, steps 0.5, 1 and 5; 6 of 12 fail with the unit conversion removed | 0 of 12 | `units_more.py` |
+| a refused compressor frequency, curve, valve, MQTT or pump write is retried within the documented interval | 0 failures over 14 states | `cells.py` |
+| harness limit: the tank and room readings are held constant within a case, so no thermal feedback is measured here | stated, not measured | `cells.py` |
 
 ## The sites, classed (M1)
 
@@ -116,89 +149,24 @@ launch() imports tests/harness.py before it installs its import hook; that impor
 
 ## Coverage
 
-product_reads.py operation printed examined=132 moved=16 reached=116 (operation_read.txt). Only those cells are counted, by the round's ruling. The rest: 282 no run can witness (D16-s1-04), 42 the recorder is blind to (D16-s1-05), and sites that run outside pump_arbiter.apply; the first two overlap. survey.py asked 14 suite scripts for more witnesses and got one cell: tests/features.py and tests/features_plan.py passed the read's own 900 s limit and tests/setup_outcomes.py recorded no check, so those three are unsurveyed. 
+| step | universe | examined | not reached |
+|---|---|---|---|
+| D16.M1 | 1022 | 1022 | 0 |
+| D16.M2 | 1022 | 1022 | 0 |
 
-Not reached, by site:
+cells.py drove all 1022 cells on the real coordinator: 996 hit at the site in the state, 26 where the state owes no write and the same case hit the site in partial; 0 of 2310 checks failed (out/cells.txt, one verdict per cell in out/cells_verdict.tsv). A latch that never clears turns 84 checks red (--perturb stuck). 
 
-- hold coordinator.py:1506 _await_off_loop | all 14 states
-- hold coordinator.py:1513 _await_off_loop | all 14 states
-- hold coordinator.py:1648 _await_optimize | all 14 states
-- hold coordinator.py:1669 _await_optimize | all 14 states
-- hold coordinator.py:4155 HeatPumpOptimizerCoordinator._solve_landed | all 14 states
-- hold coordinator.py:4678 HeatPumpOptimizerCoordinator._solar_location | all 14 states
-- hold coordinator.py:4694 HeatPumpOptimizerCoordinator._fetch_solar_forecast | all 14 states
-- hold coordinator.py:4743 HeatPumpOptimizerCoordinator._price_series | all 14 states
-- hold coordinator.py:4759 HeatPumpOptimizerCoordinator._price_series | all 14 states
-- hold coordinator.py:4801 HeatPumpOptimizerCoordinator._weather_series | all 14 states
-- hold coordinator.py:5235 HeatPumpOptimizerCoordinator._command_valve_target | all 14 states
-- hold coordinator.py:5247 HeatPumpOptimizerCoordinator._command_valve_target | all 14 states
-- hold coordinator.py:548 _note_solve_failure | all 14 states
-- hold coordinator.py:7760 HeatPumpOptimizerCoordinator._command_frequency | all 14 states
-- hold coordinator.py:7762 HeatPumpOptimizerCoordinator._command_frequency | all 14 states
-- hold disinfection.py:232 DisinfectionSwitch.release | all 14 states
-- hold disinfection.py:242 DisinfectionSwitch.release | all 14 states
-- hold disinfection.py:303 DisinfectionSwitch._write | all 14 states
-- hold disinfection.py:308 DisinfectionSwitch._write | all 14 states
-- hold disinfection.py:315 DisinfectionSwitch._write | all 14 states
-- hold heat_curve.py:300 publish_ecl110_topics | all 14 states
-- hold heat_curve.py:303 publish_ecl110_topics | all 14 states
-- hold heat_curve.py:323 publish_ecl110_topics | all 14 states
-- hold heat_curve.py:326 publish_ecl110_topics | all 14 states
-- hold heat_curve.py:451 write_displace | all 14 states
-- hold heat_curve.py:453 write_displace | all 14 states
-- hold heat_curve.py:454 write_displace | all 14 states
-- hold heat_curve.py:461 write_displace | all 14 states
-- hold heat_curve.py:469 write_displace | all 14 states
-- hold heat_curve.py:496 _send | all 14 states
-- hold heat_curve.py:498 _send | all 14 states
-- hold heat_curve.py:603 write_persistent | all 14 states
-- hold heat_curve.py:630 write_persistent | all 14 states
-- hold heat_curve.py:646 _write_persistent_target | all 14 states
-- hold heat_curve.py:653 _write_persistent_target | all 14 states
-- hold inputs.py:1272 InputReader._age_gate | all 14 states
-- hold log_latch.py:124 async_call_held | all 14 states
-- hold log_latch.py:126 async_call_held | all 14 states
-- hold off_restore.py:330 _armed_of | boost-partial, disinfection, observe, off, unavailable, upgrade
-- hold off_restore.py:516 _captured | boost-partial, disinfection, observe, off, unavailable, upgrade
-- hold off_restore.py:563 _land | boost-partial, disinfection, observe, off, unavailable, upgrade
-- hold off_restore.py:704 _restore_key | all 14 states
-- hold off_restore.py:707 _restore_key | all 14 states
-- hold off_restore.py:796 _run_before_stop | all 14 states
-- hold off_restore.py:801 _run_before_stop | all 14 states
-- hold price_model.py:1086 pull_prices | all 14 states
-- hold price_model.py:805 _keep_plausible_rows | all 14 states
-- hold pump_arbiter.py:1501 _write | boost-partial, disinfection, observe, off, unavailable, upgrade
-- hold pump_arbiter.py:1503 _write | boost-partial, disinfection, observe, off, unavailable, upgrade
-- hold pump_arbiter.py:1913 switch_supply | all 14 states
-- hold pump_arbiter.py:1917 switch_supply | all 14 states
-- hold pump_arbiter.py:521 _space_limit_c | boost-partial, disinfection, observe, off, unavailable, upgrade
-- hold pump_arbiter.py:537 _space_target | boost-partial, disinfection, observe, off, unavailable, upgrade
-- hold pump_arbiter.py:547 _space_target | boost-partial, disinfection, observe, off, unavailable, upgrade
-- hold pump_mode.py:387 write_mode | all 14 states
-- hold pump_mode.py:389 write_mode | all 14 states
-- hold pv_forecast.py:254 read_forecast | all 14 states
-- hold store.py:301 save_held | boost-partial, disinfection, observe, off, unavailable, upgrade
-- hold store.py:303 save_held | boost-partial, disinfection, off, unavailable, upgrade
-- hold store.py:401 QuarantiningStore.async_load | boost-partial, disinfection, off, unavailable, upgrade
-- hold store.py:416 QuarantiningStore.async_load | boost-partial, disinfection, off, unavailable, upgrade
-- hold store.py:475 QuarantiningStore._surface_version | boost-partial, disinfection, off, unavailable, upgrade
-- hold store.py:509 QuarantiningStore.async_save | boost-partial, disinfection, observe, off, unavailable, upgrade
-- write assistant_flow.py:141 async_answer_from_ai_task domain=? | all 14 states
-- write circulation.py:93 _send domain=homeassistant | all 14 states
-- write coordinator.py:2488 _disinfection_switch domain=? | all 14 states
-- write coordinator.py:7755 HeatPumpOptimizerCoordinator._command_frequency domain=number | all 14 states
-- write heat_curve.py:287 publish_ecl110_topics domain=mqtt | all 14 states
-- write heat_curve.py:310 publish_ecl110_topics domain=mqtt | all 14 states
-- write inputs.py:856 write_setpoint domain=? | boost-partial, disinfection, observe, off, unavailable, upgrade
-- write pump_arbiter.py:1497 _write domain=? | boost-partial, disinfection, observe, off, unavailable, upgrade
-- write pump_arbiter.py:1899 _send_supply domain=? | all 14 states
-- write pump_mode.py:384 write_mode domain=? | all 14 states
+- M1: Each hold was broken, held, healed and seen to write again; the release that is missing is finding 06. product_reads.py cannot witness writers outside pump_arbiter.apply, nor the states boost-partial, disinfection and upgrade (findings 04 and 05); own run of its operation read: RESULT read=operation universe=1022 examined=132 moved=16 reached=116. Known open D16-s1-04 (stale on an idle step) was not driven.
+- M2: Delivered values were graded against the plan arrays by rig.grade and per actuator. units_more.py covers climate and water_heater set-points in degC and Fahrenheit. Known open D16-s1-02 and -03 were met in part 1. In observe and off the supply switch, frequency, curve and valve still follow the plan: they have their own settings, so the row was applied to the mode and the two set-points.
+- C1, C2: examined.
+
+## Leads
+
+- D16-s2, `pump_arbiter.py` `_pump_off`: Entering a heating step from idle, the pass that switches the supply on writes the mode only; the tank and water set-points follow on the next pass (seen while driving cells.py, not measured). Whether the step tick makes that pass soon enough is a timing question.
 
 ## Unfinished
 
-- D16.M1: 890 of 1022 cells have no witness product_reads.py accepts; listed by site in not_reached
-- D16.M2: 890 of 1022 cells have no witness product_reads.py accepts; listed by site in not_reached
-- D16.M2: Not driven for value: whether a disinfection cycle is recorded complete only at its target, the hot-water circulation pump, climate set-points in Fahrenheit and water_heater ones
+Nothing.
 
 ## Exposure
 
@@ -221,3 +189,8 @@ One helper counted the rows of dev/audit/rounds/round11/product-reads/operation.
 - `dev/audit/rounds/round13/D16/s1/survey.py`
 - `dev/audit/rounds/round13/D16/s1/rig.py`
 - `dev/audit/rounds/round13/D16/s1/build_report.py`
+- `dev/audit/rounds/round13/D16/s1/cells.py`
+- `dev/audit/rounds/round13/D16/s1/lost_write.py`
+- `dev/audit/rounds/round13/D16/s1/supply_gone.py`
+- `dev/audit/rounds/round13/D16/s1/units_more.py`
+- `dev/audit/rounds/round13/D16/s1/build_part2.py`

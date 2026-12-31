@@ -1,0 +1,8 @@
+gone=True: sent 0, noted 0 [(datetime.datetime(2026, 1, 10, 6, 31, tzinfo=datetime.timezone.utc), 'mode', 'select.mode', 'heat', 'step')]
+RESULT calls_to_unavailable_switch=0 count of 4 cycles
+RESULT writes_noted_while_unavailable=0 count
+RESULT minutes_after_return_until_on=0 min
+gone=False: sent 4, noted 4 [(datetime.datetime(2026, 1, 10, 6, 36, tzinfo=datetime.timezone.utc), 'supply', 'switch.hp', True, 'plan')]
+RESULT thread_factor=1.00
+RESULT load1=0.38
+RESULT swapins=0 count
