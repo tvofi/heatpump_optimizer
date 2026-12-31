@@ -4,7 +4,7 @@ set -u
 q=${1:?queue}
 git fetch -q origin "refs/heads/dispatch/q12-$q" || { echo "CLAIM-FAIL fetch"; exit 2; }
 Q=$(git rev-parse FETCH_HEAD)
-held=$(git ls-remote origin 'refs/heads/claim/q12/*' | sed 's#.*refs/heads/claim/q12/##; s#^[0-9][0-9][0-9]-##')
+held=$(git ls-remote origin 'refs/heads/claim/q12/*' 'refs/tags/archive/claim/q12/*' | sed 's#^.*claim/q12/##; s#\^{}$##; s#^[0-9][0-9][0-9]-##')
 sid=${CLAUDE_CODE_REMOTE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-}}; sid=${sid#cse_}; sid=${sid#session_}
 [ -n "$sid" ] && sid=$(printf %s "$sid" | sha256sum | cut -c1-12)  # a hash, so fire-to-claim can be measured and no session is named
 for f in $(git ls-tree --name-only "$Q"); do
