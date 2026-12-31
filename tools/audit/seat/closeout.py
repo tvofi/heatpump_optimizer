@@ -28,8 +28,9 @@ naming each group, while any group other than the round's own closeout group
 (`R<N>-CLOSEOUT-CLEANUP`, N read from `--roster-file`'s name) is not done. The run is
 the round's last act, so the instrument enforces that itself. The dry plan
 runs at any time and prints what the refusal would name. From round 13 it also
-refuses while rotation.json at main holds a step of the round not reached or
-unfinished (`round_open`).
+refuses while rotation.json at main lacks a closed row for any step it lists of
+any dimension not owner-only (`round_open`); D15 with no bundle closes only
+under `--accept-open no-bundle`.
 
 THE STEPS, each gated by the one before (STEPS below is the order):
   1 in-main    the roster and the four state docs are in main (the roster
@@ -101,6 +102,9 @@ CITED_RE = re.compile(r"(?<![\w./-])((?:handoff|handoff-body|fix|design|design-v
                       r"/[A-Za-z0-9._/-]*[A-Za-z0-9_])")
 CITED_GREP = ("(handoff|handoff-body|fix|design|design-verdict|review|probe|claim|dispatch|"
               "record|verdict|ci-probe|wip-sync|brief)/[A-Za-z0-9._/-]+")
+#: audit-find.js's own sentence (its NO_BUNDLE), written into each D15 step of a
+#: round no bundle was handed to; the self-test holds the two equal.
+NO_BUNDLE = "no bundle was handed to this round"
 STEPS = ("in-main", "refs", "local", "issues", "report")   # the order is the gate
 
 
@@ -121,25 +125,64 @@ def roster_blockers(roster: dict, self_group: str) -> list:
 
 
 def round_open(c) -> list:
-    """What keeps the round open: each `<dim>.<step>` rotation.json at main
-    records as not reached or unfinished, from round 13 on (tvofi 2026-12-31:
-    every round covers every universe). An unread or missing record is a
-    reason too: an empty list is the only pass."""
+    """What keeps the round open, from round 13 on (tvofi 2026-12-31: every
+    round covers every universe; round 12 was trimmed by tvofi's own order).
+    Each step the ledger itself lists (rotation.json at main, `steps`) of each
+    dimension that is not owner-only (scopes.json at main) owes one row whose
+    counts close: no row, 0 of 0, short counts, something not reached or
+    unfinished each keep it open. A step D15 left for want of a bundle closes
+    only where the call accepts that reason by name (`--accept-open no-bundle`).
+    An unread or missing record is a reason too: an empty list is the only pass."""
     n = roster_lib.roster_round(str(c.roster_path))
     if n < 13:
         return []
-    r = c.git("show", f"{c.main}:dev/audit/config/rotation.json")
-    if r.returncode:
-        return [f"dev/audit/config/rotation.json cannot be read at {c.main}"]
-    ran = {d: e["rounds"][str(n)] for d, e in json.loads(r.stdout).items()
-           if isinstance(e, dict) and str(n) in e.get("rounds", {})}
-    if not ran:
-        return [f"rotation.json records no round {n}"]
+    read = {}
+    for name in ("rotation.json", "scopes.json"):
+        r = c.git("show", f"{c.main}:dev/audit/config/{name}")
+        try:
+            read[name] = {} if r.returncode else json.loads(r.stdout)
+        except ValueError:
+            read[name] = {}
+        if not isinstance(read[name], dict) or not read[name]:
+            return [f"dev/audit/config/{name} cannot be read at {c.main}"]
+    led, scopes = ({d: e for d, e in read[k].items() if isinstance(e, dict) and not d.startswith("_")}
+                   for k in ("rotation.json", "scopes.json"))
     left = []
-    for d, e in ran.items():
-        steps = {m for m, v in e.get("coverage", {}).items() if not isinstance(v, dict) or v.get("not_reached")}
-        left += [f"{d}.{m}" for m in steps | {u["step"] for u in e.get("unfinished", [])}]
-    return sorted(left)
+    for d in sorted(set(led) | set(scopes)):
+        if scopes.get(d, {}).get("owner_only") is True:
+            continue
+        ran = led.get(d, {}).get("rounds", {}).get(str(n))
+        steps = led.get(d, {}).get("steps") or []
+        if not isinstance(ran, dict) or not steps:
+            left.append(f"{d}: no round {n} entry" if steps else f"{d}: the ledger lists no step")
+            continue
+        cov, unfinished = ran.get("coverage") or {}, ran.get("unfinished") or []
+        for m in [*steps, *sorted(({u.get("step") for u in unfinished} | set(cov)) - set(steps), key=str)]:
+            why = row_open(cov.get(m))
+            whats = [str(u.get("what", "")) for u in unfinished if u.get("step") == m]
+            if d == "D15" and any(w.endswith(NO_BUNDLE) for w in whats) and why != "no row" \
+                    and "the whole step" not in (cov[m].get("not_reached") or []):
+                if "no-bundle" not in c.accept_open:
+                    left.append(f"{d}.{m}: {NO_BUNDLE} (--accept-open no-bundle)")
+                continue
+            why = why or (f"unfinished: {whats[0][:80]}" if whats else "")
+            if why:
+                left.append(f"{d}.{m}: {why}")
+    return left
+
+
+def row_open(v) -> str:
+    """Why one coverage row does not close; '' is the only pass."""
+    if not isinstance(v, dict):
+        return "no row"
+    u, x = v.get("universe"), v.get("examined")
+    if type(u) is not int or type(x) is not int or not isinstance(v.get("not_reached"), list):
+        return "no counts"
+    if u < 1:
+        return "0 of 0"
+    if v["not_reached"] or x != u:
+        return f"examined {x} of {u}, {len(v['not_reached'])} not reached"
+    return ""
 
 
 def report_dir_for(roster_file: str) -> str:
@@ -159,6 +202,8 @@ def state_doc_paths(n: int, doc: str) -> tuple:
 class Ctx:
     """The checkout, the roots and the readers. A test overrides the reads."""
 
+    accept_open: tuple = ()       # the reasons the call closes over, by name
+
     def __init__(self, a, roster: dict):
         self.repo, self.remote, self.main = a.repo, a.remote, a.main
         self.roster, self.roster_path = roster, a.roster_file
@@ -168,6 +213,7 @@ class Ctx:
         self.keep_orch = tuple(a.keep_orch)
         self.report_dir = Path(a.report_dir)
         self.successor = a.successor
+        self.accept_open = tuple(getattr(a, "accept_open", ()))
         self.issues_file = a.issues_file
         self.verdicts_drained = a.verdicts_drained
         self.now = time.time()
@@ -452,6 +498,8 @@ def run(c: Ctx, apply: bool, out=print) -> int:
     if apply:   # the record is read at main as the remote has it
         c.git("fetch", "--quiet", "--no-tags", c.remote, "main")
     still = round_open(c)
+    if c.accept_open:
+        out(f"accepted open, by name: {', '.join(c.accept_open)}")
     if still:
         out(("REFUSED" if apply else "DRY: --apply would REFUSE")
             + f": the round is open on {len(still)}: " + ", ".join(still[:10]))
@@ -586,24 +634,60 @@ def self_test() -> int:
         refused = True
     check("a file that is not a roster names no self group (refuses)", refused)
 
-    def opened(n, record, rc=0):
+    pub = {"D1": {"steps": ["M1", "M2"]}, "D15": {"steps": ["M1"]}, "DX0": {"owner_only": True}}
+
+    def opened(n, record, rc=0, accept=(), scopes=pub):
         x = Ctx.__new__(Ctx)
-        x.roster_path, x.main = f"wave-r{n}-groups.json", "origin/main"
-        x.git = lambda *a, **k: subprocess.CompletedProcess(a, rc, json.dumps(record), "")
+        x.roster_path, x.main, x.accept_open = f"wave-r{n}-groups.json", "origin/main", list(accept)
+        x.git = lambda *a, **k: subprocess.CompletedProcess(
+            a, rc, json.dumps(scopes if a[1].endswith("scopes.json") else record), "")
         return round_open(x)
 
-    def ledger(cov, unfinished=()):
-        return {"D1": {"rounds": {"13": {"coverage": cov, "unfinished": list(unfinished)}}}, "_x": 1}
-    whole = {"M1": {"not_reached": []}, "M2": {"not_reached": []}}
+    def ledger(cov, unfinished=(), d15=None, d15_left=()):
+        def entry(steps, c, u):
+            return {"steps": steps, "rounds": {"13": {"coverage": c, "unfinished": list(u)}}}
+        return {"D1": entry(["M1", "M2"], cov, unfinished), "_x": 1,
+                "D15": entry(["M1"], {"M1": d15 or row()}, d15_left), "DX0": {"steps": ["M1"], "rounds": {}}}
+
+    def row(u=2, x=2, left=()):
+        return {"enumerator": "e", "universe": u, "examined": x, "not_reached": list(left)}
+    whole = {"M1": row(), "M2": row()}
+
+    def names(got):
+        return [g.split(":")[0] for g in got]
+    check("round_open: a whole record passes, the owner-only dimension unnamed (null control)",
+          opened(13, ledger(whole)) == [])
     check("round_open: a step not reached keeps round 13 open",
-          opened(13, ledger({**whole, "M2": {"not_reached": ["a"]}})) == ["D1.M2"])
+          names(opened(13, ledger({**whole, "M2": row(2, 1, ["a"])}))) == ["D1.M2"])
     check("round_open: an unfinished step keeps it open",
-          opened(13, ledger(whole, [{"step": "M1", "what": "x"}])) == ["D1.M1"])
-    check("round_open: a whole record passes (null control)", opened(13, ledger(whole)) == [])
-    check("round_open: no record of the round, or no ledger, is a reason",
-          bool(opened(14, ledger(whole))) and bool(opened(13, {}, rc=128)))
-    check("round_open: round 12 is not held to it",
-          opened(12, {}, rc=128) == [])
+          names(opened(13, ledger(whole, [{"step": "M1", "what": "x"}]))) == ["D1.M1"])
+    check("round_open: a step of the ledger with no row keeps it open",
+          names(opened(13, ledger({"M1": row()}))) == ["D1.M2"]
+          and names(opened(13, ledger({}))) == ["D1.M1", "D1.M2"])
+    check("round_open: short counts with nothing listed keep it open",
+          names(opened(13, ledger({**whole, "M2": row(9, 1)}))) == ["D1.M2"])
+    check("round_open: 0 of 0, no counts and a depth word keep it open",
+          all(names(opened(13, ledger({**whole, "M2": v}))) == ["D1.M2"]
+              for v in (row(0, 0), {"not_reached": []}, "deep")))
+    gone = ledger(whole)
+    del gone["D15"]["rounds"]["13"]
+    check("round_open: a dimension with no entry of the round keeps it open", names(opened(13, gone)) == ["D15"])
+    del gone["D15"]
+    check("round_open: a dimension the scopes hold and the ledger lost keeps it open", names(opened(13, gone)) == ["D15"])
+    bare = ledger(whole, d15=row(1, 0, ["install-1"]), d15_left=[{"step": "M1", "what": NO_BUNDLE}])
+    check("round_open: D15 with no bundle is open with that reason",
+          names(opened(13, bare)) == ["D15.M1"] and NO_BUNDLE in opened(13, bare)[0])
+    check("round_open: ... and closes only where the call accepts it by name", opened(13, bare, accept=["no-bundle"]) == [])
+    check("round_open: ... which accepts nothing else, a whole D15 step deferred among it",
+          names(opened(13, ledger({**whole, "M2": row(0, 0)}), accept=["no-bundle"])) == ["D1.M2"]
+          and names(opened(13, ledger(whole, d15=row(1, 0, ["install-1"])), accept=["no-bundle"])) == ["D15.M1"]
+          and names(opened(13, ledger(whole, d15=row(1, 0, ["the whole step"]), d15_left=[{"step": "M1", "what": NO_BUNDLE}]),
+                           accept=["no-bundle"])) == ["D15.M1"])
+    check("round_open: the reason is audit-find.js's own sentence",
+          f"const NO_BUNDLE = '{NO_BUNDLE}'" in (ROOT / ".claude/workflows/audit-find.js").read_text(encoding="utf-8"))
+    check("round_open: no record of the round, no ledger or no scopes is a reason",
+          bool(opened(14, ledger(whole))) and bool(opened(13, {}, rc=128)) and bool(opened(13, ledger(whole), scopes={})))
+    check("round_open: round 12 is not held to it", opened(12, {}, rc=128) == [])
 
     # The report directory is the roster's round's (owner ruling 2026-11-22: no
     # round named in a default); null control: another round's roster, its own.
@@ -1028,6 +1112,8 @@ def main(argv=None) -> int:
     ap.add_argument("--issues-file", default="")
     ap.add_argument("--successor", type=int, default=0)
     ap.add_argument("--verdicts-drained", action="store_true")
+    ap.add_argument("--accept-open", action="append", choices=("no-bundle",), default=[],
+                    help="close over this reason: D15 had no bundle this round")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
