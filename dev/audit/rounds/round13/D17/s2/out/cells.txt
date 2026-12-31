@@ -1,0 +1,57 @@
+CELL thermal.house_thermal_mass [0.8545, 0.1261, 0.1265] live True restart True 
+CELL thermal.house_heat_loss_coefficient [12.8732, 59.5371, 59.5637] live True restart True 
+CELL thermal.slab_thermal_mass [6.125, 122.5, 122.5] live True restart True 
+CELL thermal.slab_heat_transfer [19.9509, 20.4888, 20.4811] live True restart True 
+CELL thermal.heat_pump_cop_nominal [32.7252, 17.2638, 17.2806] live True restart True 
+CELL thermal.heat_pump_max_power [2.0, 8.0, 8.0] live True restart True 
+CELL thermal.heat_pump_min_power [0.2, 2.5, 2.5] live True restart True 
+CELL thermal.optimization_interval [20.0, 90.0, 90.0] live True restart True 
+CELL thermal.price_weight [0.6343, 0.5577, 0.5594] live True restart True 
+CELL thermal.comfort_weight [0.901, 0.4798, 0.4792] live True restart True 
+CELL thermal.buffer_tank_volume [0.3959, 0.1395, 0.1395] live True restart True 
+CELL building_extras.heat_pump_cop_nominal [22.047, 11.9838, 12.0261] live True restart True 
+CELL building_extras.heat_pump_max_power [2.0, 8.0, 8.0] live True restart True 
+CELL building_extras.heat_pump_min_power [0.2, 2.5, 2.5] live True restart True 
+CELL building_describe.building_structure [0.5776, 0.2535, 0.2551] live True restart True 
+CELL building_describe.building_era [0.6065, 45.237, 45.2685] live True restart True 
+CELL building_describe.building_foundation [16.6946, 20.9712, 21.0292] live True restart True 
+CELL building_describe.heated_area_m2 [8.5016, 19.0188, 19.0882] live True restart True 
+CELL building_describe.lower_floor_emitter [0, 51.88, 51.88] live True restart True 
+CELL building_describe.upper_floor_emitter [16.6946, 16.6946, 16.726] live True restart True 
+CELL zones.two_zone [0.0, 1.0, 1.0] live True restart True 
+CELL zones.upper_floor_thermal_mass [1.0294, 0.2236, 0.2237] live True restart True 
+CELL zones.lower_floor_thermal_mass [2.1346, 0.2519, 0.2479] live True restart True 
+CELL zones.upper_floor_heat_loss [11.1601, 71.9368, 71.9709] live True restart True 
+CELL zones.lower_floor_heat_loss [19.4657, 50.0879, 50.2687] live True restart True 
+CELL zones.inter_zone_heat_transfer [1.2941, 0.3845, 0.3847] live True restart True 
+CELL zones.radiator_power_fraction [-2.362, 0.5084, 0.5118] live True restart True 
+CELL zones.upper_floor_area_ratio [20.5916, 20.1642, 20.157] live True restart True 
+CELL zones.window_area [0.49, 7.35, 7.35] live True restart True 
+CELL zones.solar_orientation_factor [0.7, 3.5, 3.5] live True restart True 
+CELL zones.solar_heat_gain_coefficient [0.7, 3.5, 3.5] live True restart True 
+CELL weather_sensitivity.wind_sensitivity_factor [21.3942, 99.9205, 100.0014] live True restart True 
+CELL weather_sensitivity.rain_heat_loss_multiplier [24.0909, 41.6479, 41.6761] live True restart True 
+CELL temperature.comfort_temp_day [19.9953, 20.8086, 20.8068] live True restart True 
+CELL temperature.comfort_temp_night [20.0829, 21.1562, 21.15] live True restart True 
+CELL temperature.min_temperature [16.8247, 19.3513, 19.3515] live True restart True 
+CELL temperature.night_min_offset [18.7972, 18.5366, 18.5357] live True restart True 
+CELL temperature.max_temperature [22.0335, 22.5575, 22.556] live True restart True 
+CELL temperature.day_start_hour [20.5782, 19.7983, 19.7963] live True restart True 
+CELL temperature.day_end_hour [19.4306, 20.0417, 20.0411] live True restart True 
+CELL dhw.dhw_enabled [0.0, 4.7556, 4.7556] live True restart True 
+CELL dhw.dhw_tank_volume [11.6278, 3.3929, 3.3929] live True restart True 
+CELL dhw.dhw_setpoint [50.0, 62.0, 62.0] live True restart True 
+CELL dhw.dhw_min_temperature [38.762, 50.0807, 50.0807] live True restart True 
+CELL dhw.dhw_daily_consumption [2.7841, 9.8519, 9.8519] live True restart True 
+CELL dhw.dhw_cooling_rate [0.025, 0.49, 0.49] live True restart True 
+CELL dhw.dhw_schedule_enabled [43.4781, 45.978, 45.978] live True restart True 
+CELL dhw.dhw_windows [40.5524, 48.9362, 48.9362] live True restart True 
+CELL dhw.dhw_idle_min_temperature [23.6691, 44.2608, 44.2608] live True restart True 
+CELL dhw.dhw_legionella_enabled [0.0, 1.0, 1.0] live True restart True 
+CELL dhw.dhw_legionella_temperature [56.0, 67.9765, 68.0] live True restart True 
+CELL dhw.dhw_legionella_interval_days [60.0, 54.9998, 55.0] live True restart True 
+RESULT cells=52 count
+RESULT cells_failing=0 count
+RESULT thread_factor=4.140 ratio
+RESULT load1=8.40 load
+RESULT swapins=0 count
