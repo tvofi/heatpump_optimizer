@@ -2,3 +2,4 @@
 1798689152 HB alive
 1798689359 HB waits for done-unshallow
 1798689471 HB design settled: prepare seals, new job check runs the new lock
+1798689625 CKPT fix committed; checks and mutants running snapshot a4cec3ffff5d
