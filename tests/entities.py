@@ -55001,7 +55001,7 @@ def _htb_commit(cwd, path, text, **who):
 
 _htb_branch = {}
 with _tempfile.TemporaryDirectory() as _htb_td:
-    _htb_git(_htb_td, "init", "-q", "-b", "main")
+    throwaway_git_init(_htb_td, "-q", "-b", "main")
     _htb_commit(_htb_td, "tests/requirements-typing.txt", "a\n")
     for _name, _commits in (
         ("merged", []),
@@ -55094,7 +55094,7 @@ def _htb_publish(action="open-ready", *, run=None, land_rc=0, approver="p", fail
         src, origin, work, tmp, bin_ = (tdp / n for n in ("src", "origin.git", "work", "tmp", "bin"))
         for d in (src, tmp, bin_, tmp / "bundle"):
             d.mkdir(parents=True, exist_ok=True)
-        _htb_git(src, "init", "-q", "-b", "main")
+        throwaway_git_init(src, "-q", "-b", "main")
         (src / "tools" / "pr").mkdir(parents=True)
         (src / "tools" / "ci").mkdir(parents=True)
         (src / "tools" / "pr" / "app_mint.sh").write_text(_HTB_STUB_MINT, encoding="utf-8")
@@ -55103,7 +55103,7 @@ def _htb_publish(action="open-ready", *, run=None, land_rc=0, approver="p", fail
         (src / "tests" / "typing_ruler.py").write_text(
             "def lock_pins(text):\n    return {}\n", encoding="utf-8")
         _htb_commit(src, "tests/requirements-typing.txt", "old\n")
-        _htb_git(tdp, "clone", "-q", "--bare", str(src), str(origin))
+        throwaway_git_clone(src, origin, "-q", "--bare")
         if seat_commit:
             _htb_git(src, "checkout", "-q", "-b", "chore/ha-typing-bump")
             _htb_commit(src, "x.py", "seat\n", author="s@x", committer="s@x")
@@ -55116,7 +55116,8 @@ def _htb_publish(action="open-ready", *, run=None, land_rc=0, approver="p", fail
             _htb_git(src, "push", "-q", str(origin), "chore/ha-typing-bump")
             open_head = _htb_git(src, "rev-parse", "HEAD").strip()
             _htb_git(src, "checkout", "-q", "main")
-        _htb_git(tdp, "clone", "-q", str(origin), str(work))
+        throwaway_git_clone(origin, work, "-q")
+        pinned = _htb_git(work, "rev-parse", "HEAD").strip()  # the source step's output
         (tmp / "bundle" / "requirements-typing.txt").write_text(lock, encoding="utf-8")
         if move_main:
             _htb_commit(src, "tests/requirements-typing.txt", "moved\n")
@@ -55140,7 +55141,7 @@ def _htb_publish(action="open-ready", *, run=None, land_rc=0, approver="p", fail
                  "BASE_LOCK_SHA256": _htb.sha256_text("old\n"), "LOCK_SHA256": _htb.sha256_text("new\n"),
                  "RUN_URL": "u", "MYPY_RC": "0", "AUTOMERGE_VAR": "off", "OPEN_HEAD": open_head, "AUTHOR_PEM": "p", "AUTHOR_APPID": "1",
                  "APPROVER_PEM": approver, "APPROVER_APPID": "2", "LAND_RC": str(land_rc), "CHECKS_TOKEN": "c",
-                 "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull})
+                 "PINNED": pinned, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull})
         pushed = _htb_git(origin, "for-each-ref", "refs/heads/chore/") != before
         lines = log.read_text(encoding="utf-8").splitlines()
         return (proc.returncode != 0, pushed, "land" in lines,

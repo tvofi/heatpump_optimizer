@@ -22,6 +22,7 @@ if TYPE_CHECKING:
 
     from .coordinator import HeatPumpOptimizerConfigEntry
 
+
 class _ShowFormParent(Protocol):
     hass: Any
 

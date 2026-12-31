@@ -247,6 +247,10 @@ jobs:
         with:
           python-version: "3.14"
 
+      - name: Name main's head as the lock's source
+        id: source
+        run: echo "sha=$(git rev-parse --verify HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Download the sealed lock
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -269,6 +273,8 @@ jobs:
           APPROVER_PEM: ${{ secrets.HPO_APPROVER_PEM }}
           APPROVER_APPID: ${{ secrets.HPO_APPROVER_APPID }}
           CHECKS_TOKEN: ${{ github.token }}
+          # Main's head at this job's checkout, so no pull request chooses it.
+          PINNED: ${{ steps.source.outputs.sha || github.event.pull_request.base.sha }}
         run: |
           { set +x; } 2>/dev/null
           set -uo pipefail
@@ -283,7 +289,7 @@ jobs:
           [ -n "$BASE_LOCK_SHA256" ] || die "prepare gave no base lock sha"
           got=$(sha256sum "$BUNDLE/requirements-typing.txt" | cut -d' ' -f1) || die "no lock downloaded"
           [ "$got" = "$LOCK_SHA256" ] || die "the downloaded lock is not the one prepare sealed"
-          git show origin/main:tests/requirements-typing.txt > "$RUNNER_TEMP/old-lock.txt" \
+          git show "$PINNED":tests/requirements-typing.txt > "$RUNNER_TEMP/old-lock.txt" \
             || die "main's lock unread"
           printf 'Authorization: Bearer %s\n' "$CHECKS_TOKEN" > "$RUNNER_TEMP/checks.h"
 
