@@ -1,13 +1,41 @@
 [
  {
-  "issue": 4742,
-  "verdict": "DUPLICATE",
+  "issue": 3768,
+  "verdict": "DELIVERED",
   "group": "R12-CLASS-CLOSE-PRODUCT",
-  "duplicate_of": 3748,
-  "pull_requests": [],
-  "release": null,
-  "closing_comment": "This is the same class as #3748, which was filed in round 11 and stays open for round 13. The instances only this issue lists: #4491 [D1] Lost pyranometer with no Open-Meteo holds the last irradiance indefinitely; #4488 [D1] Compressor frequency reading bypasses every freshness gate; #4489 [D1] Price reply covering no step at now accepted as a successful fetch; #4490 [D1] Heat-pump meter read outside InputReader's age gate in two seams; #4495 [D1] Live PV export price read with no freshness gate. Each has its own closed issue; #3748 is where the class is planned.",
-  "left": "5 round-12 instances: #4491 [D1] Lost pyranometer with no Open-Meteo holds the last irradiance indefinitely; #4488 [D1] Compressor frequency reading bypasses every freshness gate; #4489 [D1] Price reply covering no step at now accepted as a successful fetch; #4490 [D1] Heat-pump meter read outside InputReader's age gate in two seams; #4495 [D1] Live PV export price read with no freshness gate.",
+  "duplicate_of": null,
+  "pull_requests": [
+   3738
+  ],
+  "release": "v10.1.4",
+  "closing_comment": "Delivered by #3738, first released in v10.1.4 and in v12.0.0. A refresh asked for while a plan is being made is no longer lost: it is recorded, and one more planning round follows. All 16 places named here go through that one path. The class check in tests/class_ratchet.py reads 0 open places, and reads 21 and fails when the guard is taken out. Not part of this issue: a new meter or export-price reading that arrives during a plan is still picked up at the next interval, as those readings never asked for a refresh.",
+  "left": null,
+  "size": null
+ },
+ {
+  "issue": 3789,
+  "verdict": "DELIVERED",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [
+   3724
+  ],
+  "release": "v10.1.1",
+  "closing_comment": "Delivered by #3724, first released in v10.1.1 and in v12.0.0. None of the 13 modules named here loads the solver or scipy any more when it is imported alone. The class check in tests/class_ratchet.py reads 0 on every pull request that touches these files, and reads 1 and fails when such an import is planted.",
+  "left": null,
+  "size": null
+ },
+ {
+  "issue": 3790,
+  "verdict": "DELIVERED",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [
+   3897
+  ],
+  "release": "v10.1.13",
+  "closing_comment": "Delivered by #3897, first released in v10.1.13 and in v12.0.0. On a pump whose only heating mode also makes hot water, a step meant for the rooms now writes a hot-water set-point the cold tank already meets, so the tank no longer asks for a charge. The class check in tests/class_ratchet.py reads 0, and reads 1 and fails when the old fixed value is put back.",
+  "left": null,
   "size": null
  },
  {
@@ -17,7 +45,7 @@
   "duplicate_of": 3744,
   "pull_requests": [],
   "release": null,
-  "closing_comment": "This is the same class as #3744, which was filed in round 11 and stays open for round 13. The instances only this issue lists: #4653 [D2] Capacity cap priced at a COP unlike its evidence; plan under-heats as comfort_floor; #4417 [D4] Inverted compressor Hz min/max saves without error; freq map learns nothing; #4433 [D17] Hot water windows saved in options do not turn on an explicit dhw_enabled off; #4436 [D17] 90-min hot-water-only cap misses DHW served from both steps under duty control; #4437 [D17] While away, the hot-water plan still charges the tank for the home draw profile; #4458 [D17] Block Space Heating under duty control leaves the pump in Heating with supply on; #4494 [D1] External-heat reader's slots are neither return-watched nor reported; #4571 [D14] Scenario savings meter floor is judged on the primary lines, not the scenario; #4657 [D2] predicted_cost booked on shipped vs received draw depending on solve path; #4661 [D2] Unvalved two-zone plan publishes no buffer trajectory; settlement books decay daily; #4664 [D2] Realised settlement books surplus-covered kWh at import, never the PV export price; #4702 [D7] scenario_offer._scale_stat_value keeps its own partial unit table; #4706 [D7] Three seams compute delivered heat without the part-load law; #4710 [D7] EntryConfig-parsed keys re-parsed by raw float()/or-default readers; #4424 [D4] tibber_token is vol.Optional but refused blank on the shortest setup path; #4452 [D17] apply_manual_plan pins have no effect in comfort or boost mode; #4465 [D10] Options and reauth saves keep a plant identity another entry holds; #4649 [D2] Combi store under hot-water draws has no inlet floor; falls below mains inlet; #4655 [D2] Both step collapsed to hot water still prices and books its space draw; #4656 [D2] Two-leg step heat booked at per-channel part-load, not the combined leg level; #4671 [D2] Thermal entity declared a pump estimate earns the measured_heat heat-loss basis; #4697 [D7] Hybrid source owning DHW does not freeze the PLANT-kind tank learners; #4698 [D7] Setpoint override reaches the comfort learner without the freeze gate; #4703 [D7] Naive-to-aware timestamp comparison implemented outside drift.comparable_ts; #4704 [D7] Three on/off vocabularies disagree with inputs.parse_bool; #4705 [D7] hybrid_source coerces CONF_HYBRID_SOURCE_COST by two rules; #4707 [D7] Plan spend computed four times; published total_cost sums rounded inputs; #4708 [D7] Hybrid payload decides 'source heat cheaper' by two comparisons; #4709 [D7] Savings percentage has two implementations with different edge rules; #4712 [D7] Persisted instants decoded outside drift.stored_instant at 18 calls. Each has its own closed issue; #3744 is where the class is planned.",
+  "closing_comment": "This is the same class as #3744, which was filed in round 11 and stays open for round 13. The instances listed only here are: #4653 [D2] Capacity cap priced at a COP unlike its evidence; plan under-heats as comfort_floor; #4417 [D4] Inverted compressor Hz min/max saves without error; freq map learns nothing; #4433 [D17] Hot water windows saved in options do not turn on an explicit dhw_enabled off; #4436 [D17] 90-min hot-water-only cap misses DHW served from both steps under duty control; #4437 [D17] While away, the hot-water plan still charges the tank for the home draw profile; #4458 [D17] Block Space Heating under duty control leaves the pump in Heating with supply on; #4494 [D1] External-heat reader's slots are neither return-watched nor reported; #4571 [D14] Scenario savings meter floor is judged on the primary lines, not the scenario; #4657 [D2] predicted_cost booked on shipped vs received draw depending on solve path; #4661 [D2] Unvalved two-zone plan publishes no buffer trajectory; settlement books decay daily; #4664 [D2] Realised settlement books surplus-covered kWh at import, never the PV export price; #4702 [D7] scenario_offer._scale_stat_value keeps its own partial unit table; #4706 [D7] Three seams compute delivered heat without the part-load law; #4710 [D7] EntryConfig-parsed keys re-parsed by raw float()/or-default readers; #4424 [D4] tibber_token is vol.Optional but refused blank on the shortest setup path; #4452 [D17] apply_manual_plan pins have no effect in comfort or boost mode; #4465 [D10] Options and reauth saves keep a plant identity another entry holds; #4649 [D2] Combi store under hot-water draws has no inlet floor; falls below mains inlet; #4655 [D2] Both step collapsed to hot water still prices and books its space draw; #4656 [D2] Two-leg step heat booked at per-channel part-load, not the combined leg level; #4671 [D2] Thermal entity declared a pump estimate earns the measured_heat heat-loss basis; #4697 [D7] Hybrid source owning DHW does not freeze the PLANT-kind tank learners; #4698 [D7] Setpoint override reaches the comfort learner without the freeze gate; #4703 [D7] Naive-to-aware timestamp comparison implemented outside drift.comparable_ts; #4704 [D7] Three on/off vocabularies disagree with inputs.parse_bool; #4705 [D7] hybrid_source coerces CONF_HYBRID_SOURCE_COST by two rules; #4707 [D7] Plan spend computed four times; published total_cost sums rounded inputs; #4708 [D7] Hybrid payload decides 'source heat cheaper' by two comparisons; #4709 [D7] Savings percentage has two implementations with different edge rules; #4712 [D7] Persisted instants decoded outside drift.stored_instant at 18 calls. Each of them has an issue of its own, already closed; the class itself is planned in #3744.",
   "left": "30 round-12 instances: #4653 [D2] Capacity cap priced at a COP unlike its evidence; plan under-heats as comfort_floor; #4417 [D4] Inverted compressor Hz min/max saves without error; freq map learns nothing; #4433 [D17] Hot water windows saved in options do not turn on an explicit dhw_enabled off; #4436 [D17] 90-min hot-water-only cap misses DHW served from both steps under duty control; #4437 [D17] While away, the hot-water plan still charges the tank for the home draw profile; #4458 [D17] Block Space Heating under duty control leaves the pump in Heating with supply on; #4494 [D1] External-heat reader's slots are neither return-watched nor reported; #4571 [D14] Scenario savings meter floor is judged on the primary lines, not the scenario; #4657 [D2] predicted_cost booked on shipped vs received draw depending on solve path; #4661 [D2] Unvalved two-zone plan publishes no buffer trajectory; settlement books decay daily; #4664 [D2] Realised settlement books surplus-covered kWh at import, never the PV export price; #4702 [D7] scenario_offer._scale_stat_value keeps its own partial unit table; #4706 [D7] Three seams compute delivered heat without the part-load law; #4710 [D7] EntryConfig-parsed keys re-parsed by raw float()/or-default readers; #4424 [D4] tibber_token is vol.Optional but refused blank on the shortest setup path; #4452 [D17] apply_manual_plan pins have no effect in comfort or boost mode; #4465 [D10] Options and reauth saves keep a plant identity another entry holds; #4649 [D2] Combi store under hot-water draws has no inlet floor; falls below mains inlet; #4655 [D2] Both step collapsed to hot water still prices and books its space draw; #4656 [D2] Two-leg step heat booked at per-channel part-load, not the combined leg level; #4671 [D2] Thermal entity declared a pump estimate earns the measured_heat heat-loss basis; #4697 [D7] Hybrid source owning DHW does not freeze the PLANT-kind tank learners; #4698 [D7] Setpoint override reaches the comfort learner without the freeze gate; #4703 [D7] Naive-to-aware timestamp comparison implemented outside drift.comparable_ts; #4704 [D7] Three on/off vocabularies disagree with inputs.parse_bool; #4705 [D7] hybrid_source coerces CONF_HYBRID_SOURCE_COST by two rules; #4707 [D7] Plan spend computed four times; published total_cost sums rounded inputs; #4708 [D7] Hybrid payload decides 'source heat cheaper' by two comparisons; #4709 [D7] Savings percentage has two implementations with different edge rules; #4712 [D7] Persisted instants decoded outside drift.stored_instant at 18 calls.",
   "size": null
  },
@@ -28,7 +56,7 @@
   "duplicate_of": 3757,
   "pull_requests": [],
   "release": null,
-  "closing_comment": "This is the same class as #3757, which was filed in round 11 and stays open for round 13. The instances only this issue lists: #4480 [D1] Admitted ledger record missing an indexed key raises at load; setup fails or resets; #4418 [D4] Card: a wrong configured plan-sensor id drops that kind's series silently; #4463 [D10] Entity price source accepted untested in setup and options flows; #4497 [D1] Instant and number parsers let OverflowError escape on representable-but-huge input; #4426 [D4] Card setConfig accepts a non-string currency and renders it raw; #4461 [D17] Notifications blueprint raises on a future input timestamp; nothing is sent; #4466 [D10] Diagnostics with debug collection on carries +inf (bare Infinity); #4484 [D1] List or dict choice option survives entry migration; setup raises TypeError; #4498 [D1] Assistant JSON parsers raise on hostile shape instead of refusing; #4501 [D1] InputReader non-finite guard runs before unit conversion; inf passes; #4502 [D1] External price parsers bound rows only by finiteness; absurd values planned; #4503 [D1] What-if wood override parsers accept non-finite numbers. Each has its own closed issue; #3757 is where the class is planned.",
+  "closing_comment": "This is the same class as #3757, which was filed in round 11 and stays open for round 13. The instances listed only here are: #4480 [D1] Admitted ledger record missing an indexed key raises at load; setup fails or resets; #4418 [D4] Card: a wrong configured plan-sensor id drops that kind's series silently; #4463 [D10] Entity price source accepted untested in setup and options flows; #4497 [D1] Instant and number parsers let OverflowError escape on representable-but-huge input; #4426 [D4] Card setConfig accepts a non-string currency and renders it raw; #4461 [D17] Notifications blueprint raises on a future input timestamp; nothing is sent; #4466 [D10] Diagnostics with debug collection on carries +inf (bare Infinity); #4484 [D1] List or dict choice option survives entry migration; setup raises TypeError; #4498 [D1] Assistant JSON parsers raise on hostile shape instead of refusing; #4501 [D1] InputReader non-finite guard runs before unit conversion; inf passes; #4502 [D1] External price parsers bound rows only by finiteness; absurd values planned; #4503 [D1] What-if wood override parsers accept non-finite numbers. Each of them has an issue of its own, already closed; the class itself is planned in #3757.",
   "left": "12 round-12 instances: #4480 [D1] Admitted ledger record missing an indexed key raises at load; setup fails or resets; #4418 [D4] Card: a wrong configured plan-sensor id drops that kind's series silently; #4463 [D10] Entity price source accepted untested in setup and options flows; #4497 [D1] Instant and number parsers let OverflowError escape on representable-but-huge input; #4426 [D4] Card setConfig accepts a non-string currency and renders it raw; #4461 [D17] Notifications blueprint raises on a future input timestamp; nothing is sent; #4466 [D10] Diagnostics with debug collection on carries +inf (bare Infinity); #4484 [D1] List or dict choice option survives entry migration; setup raises TypeError; #4498 [D1] Assistant JSON parsers raise on hostile shape instead of refusing; #4501 [D1] InputReader non-finite guard runs before unit conversion; inf passes; #4502 [D1] External price parsers bound rows only by finiteness; absurd values planned; #4503 [D1] What-if wood override parsers accept non-finite numbers.",
   "size": null
  },
@@ -39,19 +67,8 @@
   "duplicate_of": 3784,
   "pull_requests": [],
   "release": null,
-  "closing_comment": "This is the same class as #3784, which was filed in round 11 and stays open for round 13. The instances only this issue lists: #4483 [D1] Store load boundary scrubs or drops poisoned leaves with no log line; #4486 [D1] DefrostDerate.from_dict drops an unreadable factors grid silently; #4500 [D1] Fabric-learning replay failures are skipped with no visible log; #4504 [D1] validate_tibber_token maps every exception to cannot_connect with no log; #4557 [D14] No barrier refuses a broad except swallowing an operational failure below WARNING. Each has its own closed issue; #3784 is where the class is planned.",
+  "closing_comment": "This is the same class as #3784, which was filed in round 11 and stays open for round 13. The instances listed only here are: #4483 [D1] Store load boundary scrubs or drops poisoned leaves with no log line; #4486 [D1] DefrostDerate.from_dict drops an unreadable factors grid silently; #4500 [D1] Fabric-learning replay failures are skipped with no visible log; #4504 [D1] validate_tibber_token maps every exception to cannot_connect with no log; #4557 [D14] No barrier refuses a broad except swallowing an operational failure below WARNING. Each of them has an issue of its own, already closed; the class itself is planned in #3784.",
   "left": "5 round-12 instances: #4483 [D1] Store load boundary scrubs or drops poisoned leaves with no log line; #4486 [D1] DefrostDerate.from_dict drops an unreadable factors grid silently; #4500 [D1] Fabric-learning replay failures are skipped with no visible log; #4504 [D1] validate_tibber_token maps every exception to cannot_connect with no log; #4557 [D14] No barrier refuses a broad except swallowing an operational failure below WARNING.",
-  "size": null
- },
- {
-  "issue": 4745,
-  "verdict": "DUPLICATE",
-  "group": "R12-CLASS-CLOSE-PRODUCT",
-  "duplicate_of": 3762,
-  "pull_requests": [],
-  "release": null,
-  "closing_comment": "This is the same class as #3762, which was filed in round 11 and stays open for round 13. The instances only this issue lists: #4431 [D17] One-zone direct plant weather curve ignores the configured house heat loss; #4445 [D17] Saving upper/lower floor heat loss at Automatic does not turn the two-zone model on; #4448 [D17] Five documented device pre-fill fields never shown on the setup Pre-fill page; #4660 [D2] Single-zone settlement stored heat omits the valved buffer tank. Each has its own closed issue; #3762 is where the class is planned.",
-  "left": "4 round-12 instances: #4431 [D17] One-zone direct plant weather curve ignores the configured house heat loss; #4445 [D17] Saving upper/lower floor heat loss at Automatic does not turn the two-zone model on; #4448 [D17] Five documented device pre-fill fields never shown on the setup Pre-fill page; #4660 [D2] Single-zone settlement stored heat omits the valved buffer tank.",
   "size": null
  },
  {
@@ -61,8 +78,250 @@
   "duplicate_of": 3764,
   "pull_requests": [],
   "release": null,
-  "closing_comment": "This is the same class as #3764, which was filed in round 11 and stays open for round 13. The instances only this issue lists: #4410 [D16] Late actuation after a step boundary re-publishes step k-1's displace; #4411 [D16] partial entered from idle lands its set-points one tick after switch-on. Each has its own closed issue; #3764 is where the class is planned.",
+  "closing_comment": "This is the same class as #3764, which was filed in round 11 and stays open for round 13. The instances listed only here are: #4410 [D16] Late actuation after a step boundary re-publishes step k-1's displace; #4411 [D16] partial entered from idle lands its set-points one tick after switch-on. Each of them has an issue of its own, already closed; the class itself is planned in #3764.",
   "left": "2 round-12 instances: #4410 [D16] Late actuation after a step boundary re-publishes step k-1's displace; #4411 [D16] partial entered from idle lands its set-points one tick after switch-on.",
   "size": null
+ },
+ {
+  "issue": 4742,
+  "verdict": "DUPLICATE",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": 3748,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "This is the same class as #3748, which was filed in round 11 and stays open for round 13. The instances listed only here are: #4491 [D1] Lost pyranometer with no Open-Meteo holds the last irradiance indefinitely; #4488 [D1] Compressor frequency reading bypasses every freshness gate; #4489 [D1] Price reply covering no step at now accepted as a successful fetch; #4490 [D1] Heat-pump meter read outside InputReader's age gate in two seams; #4495 [D1] Live PV export price read with no freshness gate. Each of them has an issue of its own, already closed; the class itself is planned in #3748.",
+  "left": "5 round-12 instances: #4491 [D1] Lost pyranometer with no Open-Meteo holds the last irradiance indefinitely; #4488 [D1] Compressor frequency reading bypasses every freshness gate; #4489 [D1] Price reply covering no step at now accepted as a successful fetch; #4490 [D1] Heat-pump meter read outside InputReader's age gate in two seams; #4495 [D1] Live PV export price read with no freshness gate.",
+  "size": null
+ },
+ {
+  "issue": 4745,
+  "verdict": "DUPLICATE",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": 3762,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "This is the same class as #3762, which was filed in round 11 and stays open for round 13. The instances listed only here are: #4431 [D17] One-zone direct plant weather curve ignores the configured house heat loss; #4445 [D17] Saving upper/lower floor heat loss at Automatic does not turn the two-zone model on; #4448 [D17] Five documented device pre-fill fields never shown on the setup Pre-fill page; #4660 [D2] Single-zone settlement stored heat omits the valved buffer tank. Each of them has an issue of its own, already closed; the class itself is planned in #3762.",
+  "left": "4 round-12 instances: #4431 [D17] One-zone direct plant weather curve ignores the configured house heat loss; #4445 [D17] Saving upper/lower floor heat loss at Automatic does not turn the two-zone model on; #4448 [D17] Five documented device pre-fill fields never shown on the setup Pre-fill page; #4660 [D2] Single-zone settlement stored heat omits the valved buffer tank.",
+  "size": null
+ },
+ {
+  "issue": 4746,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "Five accepted WARNING sites still repeat while their condition lasts: `coordinator.py` `_note_worker_fallback` (every solve, on purpose by its docstring), `pump_arbiter.py` `_not_held` (every retry), `circulation.py` `command` (every cycle), `supply_hold.py` `return_to_heat` (every 5 minutes) and `legionella.py` `check_mode_block` (daily). Decide each: latch it, or write down why it repeats. Done already: all four member repairs, and the sweep that refuses a new unlatched warning.",
+  "size": "S"
+ },
+ {
+  "issue": 4767,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "Three date shifts on zoned stamps remain by reading: `legionella.py:767` (a deadline some days ahead), `sysid.py:1606` (the night window of the experiment) and `optimizer.py:5809` (calendar days). Show each is meant as wall clock, or route it through `drift`. The DST check reaches only sites one of its arms drives, and the class count still holds 30 orderings (record 31; lower it). Done already: every driven site of both members.",
+  "size": "S"
+ },
+ {
+  "issue": 4761,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "No check named for this class refuses a live model handed to a job off the loop. Extend the hand-off check to any object the coordinator holds, not only the three hubs. `_await_off_loop` still re-runs a job on the same objects when the worker fails, so safety rests on each caller copying. Look at `room_record` history and the data handed to `setup_history`. Done already: both members.",
+  "size": "S"
+ },
+ {
+  "issue": 4740,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "No check covers the whole class. The four sweeps on main cover reserved states, temperature units, state icons and button categories. A new sensor with a fixed set of states and no ENUM, or a wrong `state_class`, is not swept. `bugclasses.json` still lists the class as open with no barrier. Done already: the member repairs.",
+  "size": "S"
+ },
+ {
+  "issue": 4755,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "No class check exists: nothing walks the plants and asks whether each recommendation has the hardware or control it needs. The members are pinned one plant at a time, and no test was found for #4586's own case (a commanded valve without a control entity). Done already: all three members.",
+  "size": "S"
+ },
+ {
+  "issue": 4772,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "A settings reset still leaves chosen entities unread: it turns off `hybrid_source_enabled`, `pv_enabled` and `scenario_savings_enabled` but keeps the entities they use. Decide whether that is intended. No check asks for every settings key to be placed as kept or reset; the stores are covered by `tests/finite_boundary.py`. Done already: both members.",
+  "size": "S"
+ },
+ {
+  "issue": 3784,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "53 places still catch a failure and log it below WARNING or not at all, at the recorded count of 53. Sort them into repairs and accepted reasons. Take over the five instances of #4743. Done already: the check that stops the number growing.",
+  "size": "M"
+ },
+ {
+  "issue": 3764,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "25 places read the current action without tying it to the step (record 26; lower it). Go through them. The hygiene cycle's switch-on, one of the named instances, could not be shown repaired by reading `legionella.py`. Take over the two instances of #4763. Done already by reading: the other six named writes go through the step gate in `pump_arbiter`.",
+  "size": "M"
+ },
+ {
+  "issue": 3762,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "No check asks whether every setting has a reader, and `bugclasses.json` lists the class as open. The settings service (`services.py:415`) still stores a quiet-mode share of 100 % beside quiet windows, which then do nothing; the options page refuses it. Take over the four instances of #4745. Done already: the outdoor sensor now sets the current hour of the plan.",
+  "size": "M"
+ },
+ {
+  "issue": 3757,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "66 places are still listed by the class count (record 70; lower it). Take over the 12 instances of #4736. Not measured here, by instruction; the prework job for round 13 does.",
+  "size": "L"
+ },
+ {
+  "issue": 3744,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "Take over the 30 instances of #4732. Not measured here, by instruction; the prework job for round 13 does.",
+  "size": "L"
+ },
+ {
+  "issue": 3748,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "Take over the five instances of #4742. Not measured here, by instruction; the prework job for round 13 does.",
+  "size": "M"
+ },
+ {
+  "issue": 4749,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "Class of four instances (#4430, #4438, #4662, #4665), whose own issues are closed. No check for the class is recorded on main. Not measured here, by instruction; the prework job for round 13 does.",
+  "size": "M"
+ },
+ {
+  "issue": 4750,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "Class of three instances (#4670, #4667, #4668), whose own issues are closed. Not measured here, by instruction; the prework job for round 13 does.",
+  "size": "M"
+ },
+ {
+  "issue": 4751,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-PRODUCT",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "Class of three instances (#4478, #4554, #4696), whose own issues are closed. The class count records 17 places. Not measured here, by instruction; the prework job for round 13 does.",
+  "size": "M"
+ },
+ {
+  "issue": 4451,
+  "verdict": "KEEP",
+  "group": "R12-SEAM-solver-objective",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "Rooms still sink below the day temperature before the day ends: 0.71 to 0.78 K on average with floor heating and 0.50 to 0.57 K with radiators, at a flat price. Either stop pulling the temperature down ahead of a lower period, or correct the help text, which still says that weight 20 behaves almost like an ordinary thermostat. Nothing of it is done.",
+  "size": "S"
+ },
+ {
+  "issue": 4658,
+  "verdict": "KEEP",
+  "group": "R12-SEAM-solver-objective",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "Heat left at the end of the plan is still valued at the price of the cheapest quarter, about 30 % too low where the plan ends on the comfort floor. The earlier design failed `tests/backtest.py`; a new one is needed. Nothing of it is on main.",
+  "size": "M"
+ },
+ {
+  "issue": 4770,
+  "verdict": "KEEP",
+  "group": "R12-SEAM-solver-objective",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "Two instances. #4451 is open and unrepaired. #4450 no longer shows in a one-zone house, but the ceiling is still priced lower than the floor in `zone_solver.comfort_terms` (half the square, no linear price), and a two-zone house was not measured. Do it together with #4451.",
+  "size": "S"
+ },
+ {
+  "issue": 4932,
+  "verdict": "KEEP",
+  "group": "R12-SEAM-solver-tank-credit",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "The separated combi tank is on main and in v12.0.0 (#5033): the setup page asks whether the top is clearly warmer, and the plan then keeps two parts. Missing is the comparison the issue asks for: no house in colder rooms with the combi option than the same house set up as two tanks, and a mixed tank unchanged. The roster also keeps a known loss of hot water in cold two-floor houses under R12-OWNER-COMBI-LAYERED.",
+  "size": "S"
+ },
+ {
+  "issue": 3800,
+  "verdict": "KEEP",
+  "group": "R12-LEDGERED-SURVIVORS",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "The service double in `tests/harness.py` still carries out a call to an unavailable entity, which Home Assistant skips. The repair exists as `81fb073146` on `handoff/r12-pr4958-p3-complete` and has not been tried against the whole suite. The class count also holds 19 places that record a write before it is confirmed.",
+  "size": "M"
  }
 ]
