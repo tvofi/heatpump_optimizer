@@ -1,6 +1,59 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T20:04:08Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D10-s1-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "python3 dev/audit/rounds/round13/D10/s1-twin/typing_ruler_stubs_check.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "python3 tests/typing_ruler.py --mypy (clean stub-free venv-ha)",
+      "rc": 0,
+      "last_line": "ALL 10 typing-ruler checks PASSED"
+    },
+    {
+      "cmd": "MYPYPATH=tests/hastub python3 -m mypy --strict --warn-unused-ignores --show-error-codes --no-error-summary --no-incremental --python-version 3.14 custom_components/heatpump_optimizer",
+      "rc": 1,
+      "last_line": "798 error lines (custom_components: 691, tests: 107)"
+    },
+    {
+      "cmd": "python3 -m coverage report --skip-empty (13-script subset)",
+      "rc": 0,
+      "last_line": "TOTAL                                                        43734  12221  72.1%"
+    },
+    {
+      "cmd": "python3 tests/config_flow_steps.py",
+      "rc": 0,
+      "last_line": "ALL 1445 checks PASSED"
+    },
+    {
+      "cmd": "python3 tests/coverage_ratchet.py",
+      "rc": 0,
+      "last_line": "pragmas 8 <= 8"
+    }
+  ],
+  "not_run": [
+    "tools/coverage/coverage_tree.sh (24 remaining DERIVED scripts)",
+    "tests/env_drift.py",
+    "tests/arch_score.py",
+    "tests/arch_score_head.py",
+    "tests/rolling.py",
+    "tests/closure.py",
+    "tests/layout.py",
+    "tests/harness_headers.py",
+    "tests/md_tables.mjs",
+    "tests/card_drift.mjs",
+    "tests/card.mjs"
+  ],
+  "updated_at": "2026-12-31T20:31:10Z",
+  "note": "Pushed single orphan commit refs/heads/probe/r13-find-D10-s1-neon @ 1659b31c52be9fb8823a16c5417eab44ae9938ef (MODEL.txt=neon-high + 5 files under dev/audit/rounds/round13/D10/s1-twin/; VALIDATION PASSED, 0 privacy hits). 8 findings (D10-s1-71..D10-s1-78), 10 non-findings, 1 lead; D10.M1 26/54, D10.M2 30/54, D10.M3 160/160 (72.06% lower bound on 13-script subset, 0 mypy errors clean)."
 }
