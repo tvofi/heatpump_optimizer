@@ -1,3 +1,4 @@
 1798727831 INIT r12-review-r13-loops-end-6
 1798727836 HB waits for done-fetch
 1798727854 HB alive
+1798728125 CKPT delta read, checks run, recordings and self-tests running snapshot 4702a5fbcbe6
