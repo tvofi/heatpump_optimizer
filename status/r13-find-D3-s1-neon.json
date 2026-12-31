@@ -1,6 +1,63 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T19:28:00Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D3-s1-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_m1_census.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_m5_resources.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_prescreen.py (null control + 52 sites + 4 drift runs)",
+      "rc": 0,
+      "last_line": "NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1-twin/d3_s1_witness.py (12 base+perturb runs)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "python3 tests/guard_pins.py",
+      "rc": 0,
+      "last_line": "ALL 1198 GUARD PIN CHECKS PASSED"
+    },
+    {
+      "cmd": "python3 tests/typing_ruler.py",
+      "rc": 1,
+      "last_line": "1 of 15 typing-ruler source checks FAILED"
+    },
+    {
+      "cmd": "python3 tests/env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "rc": 0,
+      "last_line": "NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes"
+    }
+  ],
+  "not_run": [
+    "tests/stress.py",
+    "tests/edge.py",
+    "tests/backtest.py",
+    "tests/run.sh (GATE_SCOPE=full GOLDEN_MODE=drift)",
+    "tests/features.py",
+    "tests/entities.py",
+    "tests/features_plan.py",
+    "tests/features_model.py",
+    "tests/features_actuation.py",
+    "tests/finite_boundary.py",
+    "tests/optimality.py",
+    "tests/doc_claims.py",
+    "tests/arch_score.py",
+    "tests/arch_score_head.py",
+    "tests/mutation_table.py --scope full"
+  ],
+  "updated_at": "2026-12-31T20:42:14Z",
+  "note": "Pushed single orphan commit refs/heads/probe/r13-find-D3-s1-neon @ 59dd67ffabd5bd677b70ce6de2aec2c69452b165 (MODEL.txt=neon-high + 6 files under dev/audit/rounds/round13/D3/s1-twin/; schema valid, privacy CLEAN). 5 findings (D3-s1-71..D3-s1-75: 2 high, 3 medium), 12 non-findings, 5 leads, 28/28 redispatched answered; D3.M1 3270/3270, D3.M2 52/3270, D3.M3 52/3270, D3.M4 41/3270, D3.M5 5/3270."
 }
