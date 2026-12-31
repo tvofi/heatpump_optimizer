@@ -1,8 +1,10 @@
-cases 22, wrong 0
-without 'author': 1 wrong (the writer reviews his own commit, picked by the dispatcher)
+cases 35, wrong 0
+without 'author': 2 wrong (the writer reviews his own commit, picked by the dispatcher)
 without 'bot address': 1 wrong (a bot's name with another address)
-without 'compare': 7 wrong (the seven merges, with names: one session wrote and reviewed)
-without 'dark commit': 2 wrong (a commit without a name)
+without 'compare': 12 wrong (the seven merges, with names: one session wrote and reviewed)
+without 'dark commit': 3 wrong (a commit without a name)
 without 'dark verdict': 1 wrong (a verdict without a seat line)
-without 'carried': 2 wrong (carried over a merge of main by the dispatcher)
+without 'carried': 3 wrong (carried over a merge of main by the dispatcher)
 without 'github merge': 1 wrong (main joined by GitHub's own button)
+without 'helper': 3 wrong (a helper of the writer's session reviews and says so)
+without 'all seats': 1 wrong (two seats in one comment, the second wrote)

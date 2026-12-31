@@ -1,0 +1,66 @@
+now, no session, no name set
+  delivery_row.sh commit_row    : tvofi | tvofi
+  handoff_push.sh:219           : tvofi | tvofi
+  handoff_push.sh:201           : tvofi | tvofi
+  remerge_main.sh:31            : tvofi | tvofi
+  update_pr.sh, open_pr.sh merge: tvofi | tvofi
+  update_pr.sh:185 accepts its own merge
+  null: another name is refused
+now, hook gives 'tvofi <hash>'
+  delivery_row.sh commit_row    : tvofi | tvofi
+  handoff_push.sh:219           : tvofi | tvofi
+  handoff_push.sh:201           : tvofi | tvofi
+  remerge_main.sh:31            : tvofi | tvofi
+  update_pr.sh, open_pr.sh merge: tvofi | tvofi 25bf8e1a2393
+  update_pr.sh:185 accepts its own merge
+  null: another name is refused
+now, hook gives 'hpo-fixer <hash>'
+  delivery_row.sh commit_row    : tvofi | tvofi
+  handoff_push.sh:219           : tvofi | tvofi
+  handoff_push.sh:201           : tvofi | tvofi
+  remerge_main.sh:31            : tvofi | tvofi
+  update_pr.sh, open_pr.sh merge: tvofi | hpo-fixer 25bf8e1a2393
+  update_pr.sh:185 accepts its own merge
+  null: another name is refused
+new, no session, no name set
+  delivery_row.sh commit_row    : tvofi | tvofi
+  handoff_push.sh:219           : tvofi | tvofi
+  handoff_push.sh:201           : tvofi | tvofi
+  remerge_main.sh:31            : tvofi | tvofi
+  update_pr.sh, open_pr.sh merge: tvofi | tvofi
+  update_pr.sh:185 accepts its own merge
+  null: another name is refused
+new, hook gives 'tvofi <hash>'
+  delivery_row.sh commit_row    : tvofi 25bf8e1a2393 | tvofi 25bf8e1a2393
+  handoff_push.sh:219           : tvofi 25bf8e1a2393 | tvofi 25bf8e1a2393
+  handoff_push.sh:201           : tvofi 25bf8e1a2393 | tvofi 25bf8e1a2393
+  remerge_main.sh:31            : tvofi 25bf8e1a2393 | tvofi 25bf8e1a2393
+  update_pr.sh, open_pr.sh merge: tvofi 25bf8e1a2393 | tvofi 25bf8e1a2393
+  update_pr.sh:185 accepts its own merge
+  null: another name is refused
+new, hook gives 'hpo-fixer <hash>'
+  delivery_row.sh commit_row    : tvofi 25bf8e1a2393 | tvofi 25bf8e1a2393
+  handoff_push.sh:219           : tvofi 25bf8e1a2393 | tvofi 25bf8e1a2393
+  handoff_push.sh:201           : tvofi 25bf8e1a2393 | tvofi 25bf8e1a2393
+  remerge_main.sh:31            : tvofi 25bf8e1a2393 | tvofi 25bf8e1a2393
+  update_pr.sh, open_pr.sh merge: tvofi 25bf8e1a2393 | hpo-fixer 25bf8e1a2393
+  update_pr.sh:185 accepts its own merge
+  null: another name is refused
+with the change, commits lacking the hash in a seat's session: 0
+hpo_exec.sh --env-only, now / new:
+GIT_AUTHOR=tvofi <70032254+tvofi@users.noreply.github.com>
+GIT_AUTHOR=tvofi a5c297108733 <70032254+tvofi@users.noreply.github.com>
+== bare_names.py, now / with the change:
+without the hash and without a reason: 9
+without the hash and without a reason: 0
+== the hook's lines
+cloud seat, name already set by the box's setup: hpo-fixer 1d9283d848ea <70032254+tvofi@users.noreply.github.com>
+cloud seat, an earlier session's hash already set: hpo-fixer 1d9283d848ea <70032254+tvofi@users.noreply.github.com>
+cloud seat, a runner's default name: hpo-fixer 1d9283d848ea <70032254+tvofi@users.noreply.github.com>
+null: a contributor's clone: (nothing written) <>
+local seat, configured as tvofi: tvofi 25bf8e1a2393 <70032254+tvofi@users.noreply.github.com>
+local seat, configured as hpo-fixer: hpo-fixer 25bf8e1a2393 <70032254+tvofi@users.noreply.github.com>
+null: no session id: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+--- '--env-lines' on main after the hook has named the seat (a seat types it in each call):
+now: hpo-fixer
+with the new lines last: hpo-fixer 25bf8e1a2393
