@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from harness import LEARNERS_CODE, learners_of, CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results, learn_lower
+from harness import SEPARATE_TANK, LEARNERS_CODE, learners_of, CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results, learn_lower
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -2264,6 +2264,7 @@ _away_state = asyncio.run(_away.resolve(
     presence_attributes={"end_time": "2026-10-25 03:45:00"},
     return_raw=None,
     comfort_temp=21.0,
+    comfort_at=lambda _at: 21.0,
     estimate_recovery=_away_estimate,
 ))
 R.check(
@@ -2420,7 +2421,7 @@ def _ec_world(t0, switch_since):
                            "heat_pump_switch_entity": "switch.hp", "optimization_interval": 30},
         mode=const.MODE_AUTO, plan=plan, plan_stale=False, entry_released=False,
         state=SimpleNamespace(dhw_temperature=50.0, lower_floor_temperature=21.0),
-        thermal=None, params=SimpleNamespace(dhw_enabled=False, two_zone_enabled=False),
+        thermal=None, params=SimpleNamespace(dhw_enabled=False, two_zone_enabled=False, **SEPARATE_TANK),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=False)
     return hass, inp
 
@@ -3060,9 +3061,9 @@ _kt_s_iso_edge = _kt_try(_kt_stored_iso, _kt_edge_lo, _kt_mp_now)
 _kt_s_iso_pad = _kt_stored_iso(" 2026-01-01T06:00:00+00:00 ", None)
 _kt_out_edge = _kt_try(_kt_outage, _kt_edge_lo, _kt_mp_now, False)
 _kt_slab_edge = _kt_try(
-    _kt_slab.kept, {"slab_c": 25.0, "at": _kt_edge_lo}, False, _kt_mp_now,
+    _kt_slab.kept, {"slab_c": 25.0, "at": _kt_edge_lo}, "slab_c", None, False, _kt_mp_now,
     SimpleNamespace(room_temperature=21.0, lower_floor_temperature=19.0),
-    SimpleNamespace(slab_thermal_mass=5.0, slab_heat_transfer_floored=0.8, two_zone_enabled=False),
+    None,
 )
 _kt_wf_edge = _kt_try(_wood_fuel._as_dt, _kt_edge_lo, [_kt_mp_now])
 with _kt_mock.patch.object(_kt_slotmod, "slot_entity", return_value="number.night_start"):

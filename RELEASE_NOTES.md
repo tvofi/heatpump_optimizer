@@ -1,3 +1,118 @@
+## v12.0.0
+
+**Combi tanks are now planned as hot water on top and heating water below, a new Set-up check compares what you entered with what your sensors recorded, and zone groups get their own setup pages.**
+
+**Do first (combi tanks and `dhw_split` only):**
+- Combi tank owners: make a backup before you update. If you go back to v11.3.5 without one, your tank is planned as two separate tanks of half the size.
+- Combi tank owners: answer the repair notice *Tell us how your combi store behaves*. Until you answer, your tank is planned as hot water on top and heating water below. If your tank was already set as tank in tank, that is kept and no notice comes. *Hot water tank size* and *Buffer tank size* together are now the whole tank, half in each; correct them if you know better.
+- Combi tank owners: check your temperature sensors. The hot water sensor is read as the upper part of the tank and the buffer sensor as the lower part, so they should sit there. A single sensor is now read as the hot-water part.
+- Combi tank owners: check *Maximum buffer tank temperature*. Heating may now charge the heating part up to it (70 °C unless you changed it).
+- Automations or templates that read the `dhw_split` attribute need changing. The attribute is gone.
+
+**Changed behaviour:**
+- Combi stores are modelled in two layers. The plan no longer runs a separate exchange step between space heating and hot water for them, and the learned time the pump takes to reach hot water now applies to them as it does to a separate tank.
+- A combi store needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water. The settings pages refuse a combi setting that cannot work.
+- When a disinfection cycle ends short because the *Maximum buffer tank temperature* of a combi store is below the disinfection temperature (for example 55 °C against the default 60 °C), a repair notice now says so. The settings pages also refuse a change that leaves that maximum further below what your hot water needs.
+- On a combi store, the space-heating set-point written to the pump is capped at the store's maximum temperature.
+- The pump control now works from tank, buffer, room and outdoor sensors read at most a minute before it acts, not only as they were at the last plan.
+- Months counted before v12.0.0 show no savings figure any more, and neither does the month in which you install it. The reference that savings are counted against has changed, so those months keep their two cost columns only. The first figure comes with the next month.
+- Combi tanks: hot water cost and energy are counted by what charging the hot water used, so they grow differently than before.
+- The hot water setpoint advisor is not shown for combi tanks.
+- Combi tanks: rooms are planned a little cooler than on v11.3.5, inside your limits and as in a house with separate tanks. Part of the saving below comes from this. In a simulated winter test the coldest hour of the night went from about 20 °C to 18.7 °C. If that is too cool for you, raise *Coldest acceptable temperature* or lower *Allowed drop below the minimum at night*.
+- Known weakness: in simulated cold weather, combi houses with two zones run short of hot water more often than on v11.3.5. A repair is planned for the next round.
+
+**New:**
+- *Set-up check*, a new page in the options and weekly repair notices: nine checks compare your entries with the last ten days of sensor history, for example swapped supply and return sensors, one sensor chosen for two places, or a heat pump drawing more than its entered power. Nothing is changed unless you choose to apply a suggested figure.
+- Zone groups have their own pages in setup and in the options, and their rooms and floors are computed exactly over each plan step.
+- The *Learning Finalize Debug Collection* button is enabled by default on new installations; on an existing one, enable it yourself.
+- New optional question: is an electric heater on the heat pump's power meter? The Set-up check needs it to judge the pump's power.
+- The Set-up check also runs at every start, so a notice can come right after the update.
+
+**Fixed:**
+- Combi houses without a circuit around the mixing valve cost less to run on cold days: in a simulated house, over four days, such a house costs 37 % less to run than on v11.3.5 at -10 °C, 35 % less at 2 °C and 27 % less at 7 °C. If you answer that the whole tank is about equally warm, the same days cost 20, 2 and 12 % less; as tank in tank, 36, 31 and 30 %.
+- Underfloor and radiator circuits: the check for a stopped heating loop is now one shared rule, and the pump is only taken to be off when a meter or the pump's running signal says so. In houses without a meter, saved emitter data from before this repair is dropped and learned again.
+- The calculation of the flow temperature through a mixing valve in series no longer uses a fixed number of sub-steps; it picks the number from the store and the heat source.
+- Changing the buffer tank size now resets the learned buffer heat loss to the new tank's starting value.
+- The setup summary text about a wood furnace is translated in all languages and names the heating circuits.
+- If the system kills the planning process, for example for lack of memory, the message now says so.
+- *Download diagnostics* on the dashboard card opens the integration's settings page for users who are not administrators.
+- The repair notices about the floor return temperature and a shared return sensor are replaced by the Set-up check, and old ones are cleared.
+- The notice that a floor is piped straight to the tank is gone too.
+- The what-if simulation counts a planned wood burn by how much of each step it covers.
+- The savings backfill for scenarios ignores implausible long-term statistics.
+- Planning when to heat the hot water up to the hour you need it takes less processor time; the plans are the same.
+- The README now gives the number of entities that ship disabled as twenty, not twenty-one.
+
+### Integration changes
+
+- #5023 Adds the Set-up check, zone group pages and suggested figures.
+- #5026 Exact zone-group step, the debug button enabled by default, and internal simplifications.
+- #5025 Fixes a card box and plan-run bookkeeping.
+- #5024 Fixes left over from v11.3.5 checks.
+- #5030 Takes back a plan-search change from #5026 that made two-floor planning about twice as slow.
+- #5033 Models combi tanks in layers, removes the `dhw_split` attribute and changes the savings reference.
+- #5031 Late repairs: emitter evidence, combi limit and live sensor reading in pump control, buffer learning, diagnostics and texts.
+- #5034 Last repairs before the release.
+
+### Development and tests
+
+- #5027 Test coverage and continuous-integration fixes.
+- #5028 Records which files the tools' own tests read.
+- #5032 Records the merges since v11.3.5.
+- #5035 Closes the records of audit round 12.
+
+## v11.3.5
+
+**Hotfix for the Lovelace card syntax error introduced in `v11.3.4`, plus slow-device fallback.**
+
+**Do first:** upgrade from `v11.3.4` to restore the Lovelace dashboard card.
+
+**Fixed:** fixes the `Unexpected end of input` syntax error in `www/heatpump-optimizer-card.js` (#5022, verified by Playwright browser CI) and adds slow-device fallback handling (#5021).
+
+### Integration changes
+
+- #5022 Fixes the Lovelace card syntax error in `www/heatpump-optimizer-card.js` and updates translations, `.github/CODEOWNERS`, and guard checks.
+- #5021 Adds slow-device fallback handling (`R12-OWNER-SLOW-DEVICE-FALLBACK`).
+
+### Development and tests
+
+- #5022 Restores green `tests / browser` and `governance / policy-docs` checks over `v11.3.4`.
+
+## v11.3.4
+
+**Combi tank physics and n-zone solver parity, cold-house emitter learning, circulation planning, platinum strict typing, card modules and docs polish, and full mutation/test hygiene.**
+
+**Do first:** nothing is required. No setting is renamed or removed.
+
+**Improved:** combi tank physics and multi-zone solver parity (#4952, folding #4871), cold-house emitter learning and diagnostics (#5016), circulation planning and emitter conductance/learned-edit simplifications (#4962, folding #4951), options schema, n-zone config flow, and assistant guide (#5017), dashboard card modules, product strings, comments, and docs polish (#5019), platinum strict typing quality scale (#4992), iOS dashboard card diagnostics (#5006), worker PYTHONPATH hardening (#5018), and Batch K fixes (#4997).
+
+### Integration changes
+
+- #4952 Fixes combi tank physics and restores multi-zone solver parity (folding #4871).
+- #5016 Adds cold-house emitter learner and resolves Azure BLAS runner-conditional may-drift (Batch E v13).
+- #4962 Adds circulation planning and folds emitter conductance, learned edits, and P03/P04/P05/P12/P16/P17 simplifications from #4951 (Batch H).
+- #5017 Extracts options schema, updates n-zone config flow, adds assistant guide, and simplifies P11 (Batch P r8).
+- #5019 Splits dashboard card modules and polishes docs, product strings, and comments (Unified Batch V r3).
+- #5018 Omits `<config>/tests` from worker `PYTHONPATH` in `_worker_env()` (`hacs/default#14201`).
+- #5006 Fixes iOS dashboard card diagnostics rendering.
+- #4997 Applies Batch K fixes across thermal/DHW learning and tests.
+- #4992 Achieves Home Assistant integration `platinum` strict typing quality scale.
+
+### Development and tests
+
+- #4967 Completes setup-tests P2 suite and pins mutation sites (r11).
+- #4958 Reduces unpinned mutation survivors from 241 to 14 with zero production edits.
+- #5015 Absorbs selftest fixes.
+- #5013 Drops stale `entities.py` `_EC_DISPOSITIONS` entry and updates `winter/1z/dhw.solves` budget 1 -> 2.
+- #5009 Classifies `dev/audit/config/bundles.json` in `tests/closure.py` and `tests/closures.json`.
+- #5003 Cures `#4997` Batch K x `#4966` M8 `main`-red regressions and closures.
+- #4999 Fixes `settings_index.py:403` entry type for `doc_claims.py`.
+- #4995 Fixes `tests/features.py` dual-import `BlasThreadController` check and folds `entities.py`/`closures.json` cures.
+- #4994 Registers `thermal_learning` in `features_freeze.py` model seam.
+- #4993 Renames `_ThreadHandle._library` to `library` to clear `archscore.unread_private_globals`.
+- #4989 Records delivery rows (autofix).
+- #5010 Records delivery rows (autofix).
+
 ## v11.3.3
 
 **Configurable night-minimum setback, confirmed DHW disinfection cycles, editable learned parameters, and cleaner learner/actuation internals.**

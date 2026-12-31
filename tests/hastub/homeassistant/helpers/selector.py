@@ -43,7 +43,8 @@ class SelectSelector(_Selector):
     def __call__(self, value):
         if not isinstance(value, str):
             raise ValueError(f"expected str, got {type(value).__name__}: {value!r}")
-        options = self.config.get("options") or []
+        # Real Home Assistant also takes ``{value, label}`` options.
+        options = [o["value"] if isinstance(o, dict) else o for o in self.config.get("options") or []]
         if options and value not in options:
             raise ValueError(f"{value!r} is not one of {options}")
         return value

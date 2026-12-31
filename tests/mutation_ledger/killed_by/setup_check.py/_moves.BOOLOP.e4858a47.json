@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_moves BOOLOP e4858a47",
+  "killed_by": "tests/setup_check.py",
+  "old": "        if role.startswith(\"pump\") and not e.c[\"hot_water\"][i - 1] - before[-1] >= HOT_TANK_K:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if role.startswith(\"pump\") or not e.c[\"hot_water\"][i - 1] - before[-1] >= HOT_TANK_K:`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
+}

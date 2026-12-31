@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_history.py:_kept RETURN_DEL 34906c69",
+  "killed_by": "tests/setup_check.py",
+  "old": "    return np.all([[state is not None and state.state != _OWN[role][2] for state in rows[entity_id]] for role, entity_id in own.items()], axis=0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=2."
+}

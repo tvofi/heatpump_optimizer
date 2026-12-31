@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:<module> CONST 1addf549",
+  "old": "_SPAN_STEPS = 8",
+  "reason": "Equivalent (CONST). _SPAN_STEPS is an internal batching chunk size in _zone_spans; doubling 8 to 16 changes span slicing granularity only, not simulated physics or outputs.",
+  "verdict": "equivalent"
+}

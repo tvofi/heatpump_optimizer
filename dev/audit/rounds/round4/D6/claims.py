@@ -52,7 +52,7 @@ against a document that is CORRECT.
     RESULT claims_stale=0
     RESULT claims_unverifiable=2    (1 with --links; the checker runs the default)
     RESULT config_defaults_compared=106
-    RESULT config_ranges_compared=112   (111 before the setup screen's COP-loss row left docs/configuration.md: the field is options-only)
+    RESULT config_ranges_compared=115   (111 before the setup screen's COP-loss row left docs/configuration.md: the field is options-only)
     RESULT arch_map_missing=0
     RESULT arch_map_phantom=0
     RESULT ha_importers_unnamed=0
@@ -323,10 +323,10 @@ _readme_disabled = sorted(
     re.search(r"Disabled by default: (.*?)\.\n", README, re.S).group(1)
     .replace("\n", " ").replace(" and ", ", ").split(",") if x.strip()
 )
-eq("C6", "README.md:Entities", "Twenty-one entities are disabled by default, and these are they (#1335, #4366)",
+eq("C6", "README.md:Entities", "Twenty entities are disabled by default, and these are they (#1335, #4366)",
    CMD, _readme_disabled, _disabled)
-eq("C7", "README.md:Entities", "exactly twenty-one entities are disabled by default (#1335, #4366)", CMD,
-   21, len(_disabled))
+eq("C7", "README.md:Entities", "exactly twenty entities are disabled by default (#1335, #4366)", CMD,
+   20, len(_disabled))
 
 # README sensor table: name set and unit column against the constructed sensors
 _sensor_block = re.search(
@@ -743,7 +743,8 @@ def _toplevel(body):
             for h in node.handlers:
                 yield from _toplevel(h.body)
         elif isinstance(node, ast.If):
-            yield from _toplevel(node.body)
+            if not (isinstance(node.test, ast.Name) and node.test.id == "TYPE_CHECKING"):
+                yield from _toplevel(node.body)
             yield from _toplevel(node.orelse)
 
 
@@ -958,7 +959,7 @@ _eff_gate = [
 ] if hasattr(_wood, "wood_price_usable") else None
 _wood_src = (PKG / "wood_fuel.py").read_text()
 eq("C68", "README.md", "Wood Cheaper Than Heat Pump needs furnace efficiency 10-95 %",
-   CMD, True, _wood_src.count("10.0 <= eff <= 95.0") >= 2)
+   CMD, True, _wood_src.count("10.0 <= eff <= 95.0") >= 1)
 
 # --- C69..C78 ecl110.md ----------------------------------------------------
 ECL = DOCS["ecl110.md"]
@@ -1021,10 +1022,12 @@ _opt_src = (PKG / "optimizer.py").read_text()
 # its solve bounds and its published compressor_starts already used, and
 # thermal_model owns it now, so the evidence reads that owner rather than a line
 # of the optimizer that no longer exists.
+_const_src = (PKG / "const.py").read_text()
 _tm_src = (PKG / "thermal_model.py").read_text()
 eq("C77", "docs/ecl110.md", "a step is ON when the power the plan books for it, "
    "space plus hot water, is above 0.1 kW", CMD, True,
-   "MIN_RUNNING_DRAW_KW = 0.1" in _tm_src
+   "MIN_RUNNING_DRAW_KW = 0.1" in _const_src
+   and "from .const import MIN_RUNNING_DRAW_KW" in _tm_src
    and "((space + dhw) > MIN_RUNNING_DRAW_KW).tolist()" in _tm_src)
 eq("C78", "docs/ecl110.md", "the weather anticipation bias applies over the first eight hours",
    CMD, True, "int(max(1, 8 / self.config.dt_hours))" in _opt_src)

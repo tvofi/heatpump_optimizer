@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_merge_options GUARD_OFF 01b83f20",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    if options.get(CONF_COMBI_STORE) == COMBI_STORE_SEPARATE:",
+  "reason": "Recorded by mutation_table.py --pin-killed at 888fc080abaf (zero prod diff to 1ef376fac9): GUARD_OFF killed by tests/config_flow_steps.py."
+}

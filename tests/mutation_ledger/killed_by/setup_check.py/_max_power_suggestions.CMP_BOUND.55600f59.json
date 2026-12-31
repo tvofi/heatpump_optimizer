@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_max_power_suggestions CMP_BOUND 55600f59",
+  "killed_by": "tests/setup_check.py",
+  "old": "    base = entered if (entered is not None and entered > 0) else e.max_kw",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`base = entered if (entered is not None and entered >= 0) else e.max_kw`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
+}

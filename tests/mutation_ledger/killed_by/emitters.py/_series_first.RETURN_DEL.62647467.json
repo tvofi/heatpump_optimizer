@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:_series_first RETURN_DEL 62647467",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return min(want * transfer / (transfer - want) if transfer > want else math.inf, SERIES_CAP * want)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}

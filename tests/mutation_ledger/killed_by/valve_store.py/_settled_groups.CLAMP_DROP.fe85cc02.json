@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_settled_groups CLAMP_DROP fe85cc02",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    ua, water = np.array([ua for ua, _, _ in circuits]), np.array([min(level, top) for _, top, _ in circuits])",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`ua, water = np.array([ua for ua, _, _ in circuits]), np.array([(level) for _, top, _ in circuits])`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:tank_bounded_draw CMP_BOUND 6d0e09eb",
-  "old": "        / (dt_hours if dt_hours > 1e-6 else 1e-6)",
-  "reason": "Equivalent (CMP_BOUND on `dt_hours if dt_hours > 1e-6 else 1e-6`). At `dt_hours == 1e-6`, both branches evaluate to `1e-6`, so `>` and `>=` are bit-identical.",
-  "verdict": "equivalent"
-}

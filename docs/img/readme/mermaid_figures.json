@@ -1,21 +1,21 @@
 {
  "generator": "docs/img/readme/render_mermaid.mjs",
- "mermaid": "12.4.1",
+ "mermaid": "13.0.0",
  "source": "README.md",
  "figures": [
   {
    "png": "docs/img/readme/mermaid-how-the-pieces-fit.png",
    "png_dark": "docs/img/readme/mermaid-how-the-pieces-fit-dark.png",
    "block_sha256": "5cec01a40765b96e51f85a4cd8e65a223162c034c58701cc43acb088668dac57",
-   "png_sha256": "20b98c412361363d5fd1a5dd172f60630f5de432351d3168db0740ad52afb1f6",
-   "png_dark_sha256": "aa93a61d222e40baff87f1fad1bbdb16b252db64c729156f5b73bfb2e040f2c4"
+   "png_sha256": "a3e4c997505fdcf831781a954ab030472a96fe5d556efd99c9f55f4ba1a37a28",
+   "png_dark_sha256": "0a833db056e233421b52f2d15c42db152b75c548dc5679cafe7374402299e95c"
   },
   {
    "png": "docs/img/readme/mermaid-setup-flow.png",
    "png_dark": "docs/img/readme/mermaid-setup-flow-dark.png",
    "block_sha256": "66a4fb5437bb1a67ff643321b4f8ef0cacd4472ede502c18f86dd24f08e5ee7a",
-   "png_sha256": "75f7c18d4bfb2bc8c1bae8e54a5c869fddf8c14dbfa10798e17c3cf3994da6ad",
-   "png_dark_sha256": "fd1a38c3b2d39764391f29eb569efe7ba5df131741164cae0e012759d04e998a"
+   "png_sha256": "fd55ae4c074678cf178a4be8dcf18427a7b13033cba76cc99d0eaeee83a89572",
+   "png_dark_sha256": "a7437cccf675836caddab4a18f6acacc79d6a76492738306fe1dedc8facab9ae"
   }
  ]
 }

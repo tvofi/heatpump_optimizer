@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:series_lift CMP_BOUND 95acce84",
+  "old": "            total_kw > source.capacity_kw,",
+  "reason": "Equivalent on every input (refreshed from a755384a; `total_kw > capacity` -> `>=`): differs only at total_kw == capacity_kw exactly, where capacity / total = 1.0 identically equals the unclipped arm 1.0.",
+  "verdict": "equivalent"
+}

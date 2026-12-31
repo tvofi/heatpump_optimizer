@@ -18,9 +18,10 @@ PRIVATE_ENTITY_ID: Final = re.compile(r"\b(?:person|device_tracker|calendar)\.[a
 CONFIG_ENTRY_VERSION: Final = 7
 # The minor version: 2 stores each key in its one place (``entry_config.placed``).
 # 3 moves price_source, tibber_token and weather_entity into entry.data (#4505).
+# 4 migrates dhw_combi_tank_enabled to combi_store as two ordinary tanks (R12-OWNER-COMBI-LAYERED).
 # Minor, so a release that knows only 7.1 still loads the entry: it refuses only
 # a newer major, and reads ``{**data, **options}``, which placing leaves equal.
-CONFIG_ENTRY_MINOR_VERSION: Final = 3
+CONFIG_ENTRY_MINOR_VERSION: Final = 4
 
 # How many intervals the forecast-accuracy ring keeps, and the cap on the
 # tariff's whole-house samples and the store's accuracy domain. At the default
@@ -179,6 +180,11 @@ FAULT_TEXT_ENTITIES_MAX: Final = 4
 #     the ones it would show unconstrained.
 CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: Final = "heat_pump_backup_heater_entity"
 CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: Final = "heat_pump_dhw_booster_entity"
+#: Whether an electric heater without a signal of its own is on the power
+#: meter: "yes", "no", or absent, never answered (``setup_check.power``).
+CONF_HEATER_ON_POWER_METER: Final = "heater_on_power_meter"
+HEATER_ON_METER_YES: Final = "yes"
+HEATER_ON_METER_NO: Final = "no"
 CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: Final = (
     "heat_pump_capacity_limited_entity"
 )
@@ -722,6 +728,10 @@ CONF_UPPER_EMITTER: Final = "upper_floor_emitter"
 CONF_LOWER_EMITTER: Final = "lower_floor_emitter"
 EMITTER_FLOOR: Final = "floor"
 EMITTER_RADIATORS: Final = "radiators"
+EMITTER_FAN_CONVECTORS: Final = "fan_convectors"
+CONF_ZONE_EMITTERS: Final = "zone_emitters"  # zone id to a list of {kind, size}; absent, the answers above
+CONF_UPPER_FAN_ENTITY: Final = "upper_fan_entity"
+CONF_LOWER_FAN_ENTITY: Final = "lower_fan_entity"
 
 DEFAULT_BUILDING_PRESET_ENABLED: Final = False
 DEFAULT_HEATED_AREA: Final = 140.0
@@ -1071,14 +1081,32 @@ CONF_DHW_ELASTIC_LEGIONELLA_ENABLED: Final = "dhw_elastic_legionella_enabled"
 DEFAULT_DHW_ELASTIC_LEGIONELLA_ENABLED: Final = False
 CONF_DHW_LEGIONELLA_MIN_INTERVAL_DAYS: Final = "dhw_legionella_min_interval_days"
 DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS: Final = 5.0
-#: #3225 (R10-COMBI-TANK) — the buffer store is also the hot water tank: hot
+#: #3225 — a combi store: one volume is both the buffer and the hot water tank: hot
 #: water is made through an exchanger in the heating water. The model reads
-#: two numbers only, the exchanger effectiveness eps = (T_tap - T_in) /
-#: (T_store - T_in) at the typical draw flow and the litres of potable water
-#: held inside the store; the type select is the options flow's pre-fill of
-#: those two numbers and nothing reads it below the flow.
+#: the exchanger effectiveness eps = (T_tap - T_in) / (T_store - T_in) at the
+#: typical draw flow, the litres of potable water held inside the store, and
+#: ``combi_charge_below`` (share of a hot-water charge that warms the lower
+#: zone). Pre-7.4 entries carrying ``dhw_combi_tank_enabled`` migrate once via
+#: ``thermal_model.store_as_two_tanks``.
+#: Share of a combi store's volume above the heating return (the hot-water zone).
+COMBI_UPPER_SHARE: Final = 0.5
+#: K the tank is held above what the tap minimum needs, so that a draw before the pump's restart still meets it.
+COMBI_TAP_MARGIN_K: Final = 4.0
+#: Share of a hot-water charge that warms the lower part of a store without a clear difference between top and bottom.
+COMBI_CHARGE_BELOW_UNIFORM: Final = 0.7
+#: Minimum exchanger effectiveness so the tap-to-store transform divisor stays finite.
+COMBI_DHW_EFFECTIVENESS_FLOOR: Final = 0.1
+CONF_COMBI_STORE: Final = "combi_store"
+CONF_COMBI_CHARGE_BELOW: Final = "combi_charge_below"
+COMBI_STORE_SEPARATE: Final = "separate"
+COMBI_STORE_LAYERED: Final = "layered"
+COMBI_STORE_UNIFORM: Final = "uniform"
+COMBI_STORE_TANK_IN_TANK: Final = "tank_in_tank"
+COMBI_STORE_UNASKED: Final = "unasked"
+COMBI_STORE_MODES: Final = (COMBI_STORE_LAYERED, COMBI_STORE_UNIFORM, COMBI_STORE_TANK_IN_TANK)
+COMBI_STORE_VALUES: Final = (*COMBI_STORE_MODES, COMBI_STORE_UNASKED)
+ISSUE_COMBI_STORE_LAYERED: Final = "combi_store_layered"
 CONF_DHW_COMBI_TANK_ENABLED: Final = "dhw_combi_tank_enabled"
-DEFAULT_DHW_COMBI_TANK_ENABLED: Final = False
 CONF_DHW_COMBI_TANK_TYPE: Final = "dhw_combi_tank_type"
 CONF_COMBI_DHW_EFFECTIVENESS: Final = "combi_dhw_effectiveness"
 CONF_COMBI_POTABLE_VOLUME_L: Final = "combi_potable_volume_l"
@@ -1630,6 +1658,16 @@ def typed_number(value: Any) -> int | float | None:
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
+def same_setting(stored: Any, posted: Any) -> bool:
+    """Whether two values are one setting: a number equals its text and a rounded copy of itself, never a bool."""
+    if isinstance(stored, bool) != isinstance(posted, bool):
+        return False
+    if stored == posted or (isinstance(stored, str) and isinstance(posted, str)):
+        return bool(stored == posted)
+    was, now = finite_float(stored), finite_float(posted)
+    return was is not None and now is not None and math.isclose(was, now, rel_tol=1e-9, abs_tol=1e-9)
+
+
 def buffer_tank_surface_area(volume_litres: float) -> float:
     """Outer area of a tank of this volume, m2.
 
@@ -1829,6 +1867,9 @@ OPERATION_MODES: Final = (MODE_AUTO, MODE_COMFORT, MODE_ECONOMY, MODE_OFF, MODE_
 #: the coordinator still holds the last solve, which is not what the pump follows.
 SOLVING_MODES: Final = (MODE_AUTO, MODE_ECONOMY)
 
+#: The entry title the setup form offers, and the English device name.
+DEFAULT_DEVICE_NAME: Final = "Heat Pump Optimizer"
+
 #: The states Optimization Mode and Heat Pump Action may publish (#558 D3).
 #: These are SensorDeviceClass.ENUM option lists, so Home Assistant raises
 #: ValueError on every state write outside them -- a missing member is a dead
@@ -1840,8 +1881,7 @@ SOLVING_MODES: Final = (MODE_AUTO, MODE_ECONOMY)
 #: reach: the set_mode service schema is ``vol.In(OPERATION_MODES)``,
 #: climate.py and switch.py pass MODE_ constants, and the restore path admits
 #: a stored value only when it is already a member.
-OPTIMIZATION_MODE_STATES: Final = OPERATION_MODES
-
+#:
 #: Heat Pump Action publishes ``current_action["mode"]``.
 #: tests/entities.py derives this set from optimizer.py, coordinator.py,
 #: sysid.py, boost.py and manual_plan.py, so a new mode fails there first.
@@ -2091,3 +2131,6 @@ ENTITY_FAMILY_OVERRIDES: Final[dict[str, str]] = {
     "space_heating_energy": "lifetime",
     "total_energy": "lifetime",
 }
+
+#: Least total electrical draw, kW, above which the pump counts as running.
+MIN_RUNNING_DRAW_KW = 0.1

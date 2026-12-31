@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_parse_zone_payload CLAMP_DROP bcf366aa",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        counts.append(max(0, c))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`counts.append((0))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

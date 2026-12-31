@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CMP_BOUND 5ab630c7",
+  "old": "    r2 = (~r1) & (hp_temp > flow_set)",
+  "reason": "Equivalent (CMP_BOUND). At the boundary hp_temp == flow_set with ~r1 (wood_temp < flow_set), region 2 gives f_w = (hp_temp - flow_set) / (hp_temp - wood_temp) = 0.0 -> v2 = 0.0, and region 3 gives hotter = 0.0 (since wood_temp < hp_temp) and hp_deficiency = 0.0 -> v3 = 0.0. Both branches return 0.0.",
+  "verdict": "equivalent"
+}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:PlanLimits.asked GUARD_OFF 024fcfed",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if not store.limited or requirement is None or float(np.max(requirement)) <= store.charge_max_temp:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

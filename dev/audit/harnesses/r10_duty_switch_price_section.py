@@ -145,9 +145,8 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     ("optimizer: the availability vector is classified with no duty floor", PKG + "optimizer.py",
      "return duty_legs.availability(space, tank, lost, _duty_floor(opt), _leg_rule(opt))",
      "return duty_legs.availability(space, tank, lost, None, _leg_rule(opt))"),
-    ("optimizer: the candidate pass runs on a combi store", PKG + "optimizer.py",
-     "or not opt.config.cycling_cost > 0 or opt.model.params.dhw_store.combi:",
-     "or not opt.config.cycling_cost > 0:"),
+    # Its combi skip is gone with the single-volume store: refused in run_mutants.
+    ("optimizer: the candidate pass runs on a combi store", None, None, None),
     ("optimizer: the co-optimisation headroom is handed no duty floor", PKG + "optimizer.py",
      "p_max, dhw_power, self._space_avail, _duty_floor(self))", "p_max, dhw_power, self._space_avail, None)"),
     # Repair round 2: the two clamps left on the line the availability reads
@@ -205,9 +204,14 @@ def run_mutants(names: list[str]) -> int:
     if code != 0:
         print("\n".join(f"     {name}" for name in red))
         return 1
-    bad = 0
+    bad = refused = 0
     for name, path, old, new in MUTANTS:
         if names and name not in names:
+            continue
+        if path is None:
+            print(f"refused: {name!r} mutated the combi store's skip of the candidate pass (dhw_store.combi), which was removed",
+                  file=sys.stderr)
+            refused = 1
             continue
         code, red = _copy_run((path, old, new))
         verdict = "PATTERN NOT FOUND ONCE" if code is None else f"{len(red)} red" if red else "SURVIVED"

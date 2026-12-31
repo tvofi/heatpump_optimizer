@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:_loss_suggestion CMP_BOUND 8358322a",
+  "killed_by": "tests/setup_check.py",
+  "old": "        else \"still_learning\" if live.house_heat_loss_samples < MIN_LOSS_SAMPLES",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`else \"still_learning\" if live.house_heat_loss_samples <= MIN_LOSS_SAMPLES`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=5."
+}

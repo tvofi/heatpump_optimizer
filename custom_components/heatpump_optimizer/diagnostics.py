@@ -79,7 +79,7 @@ from homeassistant.util import dt as dt_util
 
 from . import heat_curve
 from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_hold, fault_log, flow_anchor, frost_hold
-from . import plan_rows, pump_arbiter, replay_doc, room_record
+from . import plan_rows, pump_arbiter, replay_doc, room_record, solve_gate
 from .const import (
     CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_RETURN_ENTITY, CONF_COP_SCALE, CONF_HOLIDAY_CALENDAR_ENTITY,
     CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
@@ -412,8 +412,24 @@ def _never_breaks(view: Callable[[Any], Any], coord: Any) -> Any:
 
 #: Each module's own ``diagnostics_view``, one ``(key, view)`` row per module.
 #: A row reads the coordinator's public views and hands its module values.
+def _solve_pace_view(coord: Any) -> dict[str, Any]:
+    """The entry's solve pace and last solve's work figures (``work_budget``, ``work_spent``, ``work_dropped``)."""
+    gate = solve_gate.peek(coord)
+    if gate is None:
+        return {"work_budget": None, "work_spent": 0.0, "work_dropped": {}, "refused": None, "shortened": 0, "pace": {}}
+    return {
+        "work_budget": gate.work_budget,
+        "work_spent": gate.work_spent,
+        "work_dropped": dict(gate.work_dropped),
+        "refused": gate.refused or None,
+        "shortened": gate.shortened,
+        "pace": gate.pace._asdict(),
+    }
+
+
 _VIEWS: tuple[tuple[str, Callable[[Any], Any]], ...] = (
     ("pump_duty", pump_arbiter.diagnostics_view),
+    ("solve_pace", _solve_pace_view),
     ("early_cutoff", lambda c: early_cutoff.diagnostics_view(early_cutoff.state_for(c))),
     ("fault_hold", lambda c: fault_hold.diagnostics_view(c.entry)),
     ("frost_hold", lambda c: frost_hold.diagnostics_view(pump_arbiter.state_for(c), c.arbiter_inputs())),
@@ -425,7 +441,7 @@ _VIEWS: tuple[tuple[str, Callable[[Any], Any]], ...] = (
     # Home Assistant hides an unavailable entity's attributes.
     ("cop_learner", lambda c: accuracy.diagnostics_view(c.measured_cop, c.thermal_params, c.accuracy.draw)),
     # What the emitters behind a valve were found to take, and why that stands still.
-    ("emitters", lambda c: c._learned.emitter_view(c.thermal_params)),
+    ("emitters", lambda c: c._learned.emitter_diagnostics()),
     # The pump's fault codes, start and end: null with no fault source configured.
     ("fault_log", lambda c: fault_log.diagnostics_view(c.entry)),
     # #3862: the switch as held, and whether it lifts the block (False with detection off).

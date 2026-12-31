@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:emitter_under_quarter CMP_BOUND 8eb5ae16",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if loss_kw <= 1e-9:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if loss_kw < 1e-9:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

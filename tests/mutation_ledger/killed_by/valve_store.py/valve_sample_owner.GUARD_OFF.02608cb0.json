@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_sample_owner GUARD_OFF 02608cb0",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if outlet is None or tank is None or not rooms or any(r is None for r in rooms):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

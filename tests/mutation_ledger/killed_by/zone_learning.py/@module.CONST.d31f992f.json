@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:<module> CONST d31f992f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "QUARTER_EMITTER_SHARE = 0.25",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`QUARTER_EMITTER_SHARE = 0.5`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -162,6 +162,7 @@ def mark_unreachable(
     peak: float, target: float, cause: str, entity_id: str | None,
     started: datetime | None = None,
     max_outlet_c: float | None = None,
+    store_max_c: float | None = None,
 ) -> None:
     """Tell the user the disinfection cycle is not reaching temperature.
 
@@ -181,6 +182,8 @@ def mark_unreachable(
     }
     if cause == "max_outlet" and max_outlet_c is not None:
         placeholders["max_outlet"] = f"{max_outlet_c:g}"
+    elif cause == "store_max" and store_max_c is not None:
+        placeholders["store_max"] = f"{store_max_c:g}"
     set_issue(
         hass,
         "dhw_legionella_unreachable",

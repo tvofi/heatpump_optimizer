@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_stores_backing CLAMP_DROP 6e24d295",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        delivered = wood_draw + np.minimum(drawn - wood_draw, avail_buf)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`delivered = wood_draw + (drawn - wood_draw)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

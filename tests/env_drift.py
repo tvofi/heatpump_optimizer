@@ -1497,6 +1497,11 @@ def _may_drift(repo: str) -> dict[str, str]:
         body, _, comment = line.partition("#")
         if body.strip():
             # A claim line. Its trailing text is a reason, never a marker.
+            # An active claim suspends a code-declared runner-conditional entry
+            # for this release (e.g. when a judged key like baseline_cost moves).
+            claimed_name = body.strip()
+            if claimed_name in RUNNER_CONDITIONAL_4183 or claimed_name in RUNNER_CONDITIONAL_4952:
+                out.pop(claimed_name, None)
             continue
         note = comment.strip()
         if not note.startswith(MAY_DRIFT_MARKER):

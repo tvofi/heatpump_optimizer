@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slab_seed.py:kept GUARD_OFF 65f57856",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if ahead or not isinstance(saved, dict) or (slab_c := finite_float(saved.get(key))) is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/slab_seed.py:above_room_limit CMP_BOUND 8dfab710",
-  "killed_by": "tests/features_model.py",
-  "old": "    fed = not params.zone_groups and not (params.two_zone_enabled and params.radiator_power_fraction >= 1.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`fed = not params.zone_groups and not (params.two_zone_enabled and params.radiator_power_fraction > 1.0)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

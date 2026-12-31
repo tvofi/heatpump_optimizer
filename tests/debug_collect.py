@@ -502,15 +502,15 @@ week = [_row(indoor_temp=21.0, prices_rows=96, solve_failures=1),
         _row(indoor_temp=21.0, prices_rows=96, solve_failures=3),
         _row(indoor_temp=20.5, prices_rows=96, weather_stale_h=0.0, solve_failures=3),
         _row(prices_rows=96, solve_failures=3)]
-sensors = debugger.sensor_sanity(week, {"problem_inputs": ["sensor.x"], "mode": "auto"})
+sensor_report = debugger.sensor_sanity(week, {"problem_inputs": ["sensor.x"], "mode": "auto"})
 R.check(
     "the sensor self-test counts a missing reading and the longest unchanged run per input, "
     "and reads the live input-health view",
-    sensors["indoor_temp"]["missing"] == 1 and sensors["indoor_temp"]["longest_flat"] == 3
-    and sensors["outdoor_temp"]["missing"] == 5 and sensors["outdoor_temp"]["longest_flat"] == 0
-    and sensors["now"] == {"problem_inputs": ["sensor.x"], "input_ages_minutes": None,
+    sensor_report["indoor_temp"]["missing"] == 1 and sensor_report["indoor_temp"]["longest_flat"] == 3
+    and sensor_report["outdoor_temp"]["missing"] == 5 and sensor_report["outdoor_temp"]["longest_flat"] == 0
+    and sensor_report["now"] == {"problem_inputs": ["sensor.x"], "input_ages_minutes": None,
                            "learners_frozen": None},
-    str(sensors),
+    str(sensor_report),
 )
 feeds = debugger.feed_health(week)
 R.check(
@@ -646,8 +646,8 @@ with tempfile.TemporaryDirectory() as tmp:
     final_now, finished, sim_coord, reloaded, bundle = asyncio.run(_finish(tmp))
 tests = finished.self_tests or {}
 R.check(
-    "finalizing stops the collection at once and runs the five self-tests after it",
-    final_now and set(tests) == {"stores", "accuracy", "solver", "sensors", "feeds"}
+    "finalizing stops the collection at once and runs the six self-tests after it",
+    final_now and set(tests) == {"stores", "accuracy", "solver", "sensors", "setup", "feeds"}
     and all("result" in tests[name] for name in tests),
     str(tests),
 )
@@ -2566,7 +2566,7 @@ R.check(
 )
 _trace_eve = T0.replace(hour=23, minute=55)
 _block = debugger.trace_open(_trace_eve)
-_steps = [debugger.trace_add(_block, _trace_eve, {"a": "1", "b": "x"}),
+_trace_steps = [debugger.trace_add(_block, _trace_eve, {"a": "1", "b": "x"}),
           debugger.trace_add(_block, _trace_eve, {"a": "9", "b": "x"}),
           debugger.trace_add(_block, _trace_eve + timedelta(minutes=2), {"a": "1", "b": "y", "c": "5"}),
           debugger.trace_add(_block, _trace_eve + timedelta(minutes=3), {"a": "2", "c": "5"}),
@@ -2576,10 +2576,10 @@ R.check(
     "a trace block: an unchanged cell is empty, a minute already written is skipped, a "
     "skipped minute is counted in the gap column, a column new to the block opens with "
     "a gap, one gone from it reads a gap, and the next UTC day opens a new block",
-    _steps == [True, True, True, True, False]
+    _trace_steps == [True, True, True, True, False]
     and _enc == {"start": _trace_eve.isoformat(), "n": 3, "gap": "0,1,",
                  "cols": {"a": "1,,2", "b": "x,y,~", "c": "~,5,"}},
-    f"{_steps} {_enc}",
+    f"{_trace_steps} {_enc}",
 )
 _summary = debugger.trace_summary([_enc, {**_enc, "start": (_trace_eve + timedelta(minutes=10)).isoformat()}])
 R.check(
@@ -3029,12 +3029,12 @@ def _boom_history(*_a, **_k):
     raise RuntimeError("query failed for sensor.price_home1")
 
 
-_saved_history = debugger.recorder_history.get_significant_states
-debugger.recorder_history.get_significant_states = _boom_history
+_saved_history = debugger.setup_history.recorder_history.get_significant_states
+debugger.setup_history.recorder_history.get_significant_states = _boom_history
 try:
     _unqueried = asyncio.run(_replay_download(raw=True))
 finally:
-    debugger.recorder_history.get_significant_states = _saved_history
+    debugger.setup_history.recorder_history.get_significant_states = _saved_history
 R.check(
     "a recorder history query that fails leaves the manifest saying the recorder could not "
     "be read, by the error's class and not its text (which named an id)",
@@ -3532,7 +3532,7 @@ _ifc_setups = {
     "no DHW": ({_ifc_const.CONF_DHW_ENABLED: False}, (False, False, False, False, False)),
     "one zone": ({**_ifc_dhw, _ifc_const.CONF_TWO_ZONE_MODE: "off"}, (True, False, False, False, False)),
     "several zones": ({**_ifc_dhw, _ifc_const.CONF_TWO_ZONE_MODE: "on"}, (True, True, False, False, False)),
-    "combi tank": ({**_ifc_dhw, **_ifc_store, _ifc_const.CONF_DHW_COMBI_TANK_ENABLED: True},
+    "combi tank": ({**_ifc_dhw, **_ifc_store, _ifc_const.CONF_COMBI_STORE: _ifc_const.COMBI_STORE_LAYERED},
                    (True, False, True, True, False)),
     "separate tanks": ({**_ifc_dhw, **_ifc_store}, (True, False, False, True, False)),
     "hybrid": ({**_ifc_store, _ifc_const.CONF_HYBRID_SOURCE_ENABLED: True,
@@ -3547,7 +3547,7 @@ for _ifc_name, (_ifc_extra, _ifc_want) in [*_ifc_setups.items(), ("price moved",
     _ifc_p = _ifc_opt.model.params
     _ifc_seen[_ifc_name] = (
         _ifc_st, _ifc_fail, _ifc_rows,
-        (_ifc_p.dhw_enabled, _ifc_p.two_zone_enabled, _ifc_p.combi_tank_active, _ifc_p.buffer_is_store,
+        (_ifc_p.dhw_enabled, _ifc_p.two_zone_enabled, _ifc_p.one_store, _ifc_p.buffer_is_store,
          _ifc_in.forecast.second_source is not None) == _ifc_want)
 _ifc_base_rows = _ifc_seen["no DHW"][2]
 R.check(
@@ -3783,6 +3783,31 @@ R.check(
     _ifc_line == "Forecast data: 8 steps (6 from published prices), wind range=1.0-2.3 m/s, "
                  "precip range=0.0-3.0 mm/h, solar range=0-812 W/m\u00b2",
     _ifc_line,
+)
+
+# #5021 item 3 / review finding 1: a shortened plan's cycle row carries
+# work_budget, work_spent and work_dropped and must survive a store reload.
+from types import SimpleNamespace as _SN_dc  # noqa: E402
+from heatpump_optimizer import solve_gate as _sg_dc  # noqa: E402
+class _WorkCoord:
+    accuracy = _SN_dc(samples=[])
+    solve_failures = 0
+    price_rows = 96
+    integration_version = "test"
+_wc = _WorkCoord()
+_sg_dc.solve_finished(
+    _sg_dc.gate_for(_wc),
+    _SN_dc(work_budget=18750.0, work_spent=14200.0, work_dropped={"starts": 3}, solve_time_ms=12000.0),
+)
+_wrow = debugger.cycle_row(_wc, {"mode": "auto", "solve_time_ms": 12000.0}, datetime(2026, 1, 15, 1, tzinfo=timezone.utc), 12000.0)
+_wkept = debugger._kept(json.loads(json.dumps({"rows": [_wrow]})), "rows", frozenset({"t"}))
+R.check(
+    "a cycle row from a shortened plan keeps work_budget, work_spent and work_dropped across store reload",
+    len(_wkept) == 1
+    and _wkept[0].get("work_budget") == 18750.0
+    and _wkept[0].get("work_spent") == 14200.0
+    and _wkept[0].get("work_dropped") == {"starts": 3},
+    f"kept={_wkept!r}",
 )
 
 sys.exit(R.close("DEBUG COLLECT CHECKS"))

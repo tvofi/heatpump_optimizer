@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:<module> CONST 6153b7dd",
-  "killed_by": "tests/guard_pins.py",
-  "old": "_CONTINUATION_KEPT = 2",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`_CONTINUATION_KEPT = 4`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

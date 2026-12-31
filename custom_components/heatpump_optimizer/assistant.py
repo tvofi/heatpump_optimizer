@@ -2,7 +2,7 @@
 
 Imports neither ``homeassistant`` nor ``config_flow``; all registries, options
 pages, and predicates arrive from callers so unit tests drive this module
-directly.
+directly. ``zone_answers``, which judges a zones suggestion, is pure as well.
 """
 from __future__ import annotations
 
@@ -12,16 +12,17 @@ import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, Final, NamedTuple
 
-from . import presets, quick_setup
+from . import presets, quick_setup, zone_answers
 from .const import (
+    COMBI_STORE_SEPARATE, COMBI_STORE_VALUES,
     COMBI_TANK_CUSTOM,
     COMBI_TANK_PRESETS,
     COMPRESSOR_MODULATIONS,
     CONF_BUILDING_ERA,
     CONF_BUILDING_FOUNDATION,
     CONF_BUILDING_STRUCTURE,
+    CONF_COMBI_STORE,
     CONF_COMPRESSOR_MODULATION,
-    CONF_DHW_COMBI_TANK_ENABLED,
     CONF_DHW_COMBI_TANK_TYPE,
     CONF_HEATED_AREA,
     CONF_LOWER_EMITTER,
@@ -30,11 +31,15 @@ from .const import (
     CONF_TOPOLOGY_LAYOUT,
     CONF_TWO_ZONE_MODE,
     CONF_UPPER_EMITTER,
-    DEFAULT_DHW_COMBI_TANK_ENABLED,
+    CONF_ZONE_GROUPS,
     DEFAULT_HEATED_AREA,
     DEFAULT_PV_ENABLED,
     TWO_ZONE_MODES,
+    finite_float,
+    same_setting,
+    typed_number,
 )
+from .zone_groups import ZONE_GROUPS_MAX
 
 ANSWER_FORMAT_VERSION: Final = "hpo-suggest/1"
 ANSWER_FIELD: Final = "assistant_answer"
@@ -62,13 +67,18 @@ _FALLBACK_SELECT_OPTIONS: Final[dict[str, tuple[str, ...]]] = {
     CONF_MIXING_VALVE_MODE: (),
     CONF_TWO_ZONE_MODE: tuple(TWO_ZONE_MODES),
     CONF_COMPRESSOR_MODULATION: tuple(COMPRESSOR_MODULATIONS),
+    CONF_COMBI_STORE: (COMBI_STORE_SEPARATE, *COMBI_STORE_VALUES),
     CONF_DHW_COMBI_TANK_TYPE: (*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM),
 }
 _CONTEXT_ENUM_KEYS: Final = tuple(_FALLBACK_SELECT_OPTIONS)
 
 
 class _CatalogItem(NamedTuple):
-    """One active suggestible setting in this installation."""
+    """One active suggestible setting in this installation.
+
+    ``context`` is the installation's configuration, which only kind ``zones``
+    needs: its validator judges a value against the rooms and stored zones.
+    """
 
     key: str
     page: str
@@ -80,6 +90,7 @@ class _CatalogItem(NamedTuple):
     step: float | None = None
     unit: str | None = None
     options: tuple[str, ...] = ()
+    context: Mapping[str, Any] | None = None
 
 
 class CatalogSnapshot(NamedTuple):
@@ -135,7 +146,6 @@ _BRIEF_PATH_TABLE: Final[tuple[_BriefEntry, ...]] = (
     _BriefEntry("dhw_on", "shape_bool", ("dhw_on",), "boolean"),
     _BriefEntry("two_zones", "shape_bool", ("two_zones",), "boolean"),
     _BriefEntry("buffer_is_store", "shape_bool", ("buffer_is_store",), "boolean"),
-    _BriefEntry("combi_tank_active", "shape_bool", ("combi_tank_active",), "boolean"),
     _BriefEntry("wood_on", "shape_bool", ("wood_on",), "boolean"),
     # Plant shape context enums from stored config, validated by registry options.
     *(_BriefEntry(k, "shape_enum", (k,), "enum") for k in _CONTEXT_ENUM_KEYS),
@@ -259,9 +269,7 @@ def build_page_gates(
 def build_row_gates() -> dict[str, Callable[[Mapping[str, Any]], bool]]:
     """Key-level stored gates for conditionally suggestible fields."""
     return {
-        "combi_dhw_effectiveness": lambda cfg: bool(
-            cfg.get(CONF_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_ENABLED)
-        ),
+        "combi_dhw_effectiveness": lambda cfg: cfg.get(CONF_COMBI_STORE) in COMBI_STORE_VALUES,
     }
 
 
@@ -329,6 +337,55 @@ def build_catalog(
     )
 
 
+def with_zones(catalog: CatalogSnapshot, stored: Mapping[str, Any]) -> CatalogSnapshot:
+    """``catalog`` with the heated-zones setting, where room thermometers exist."""
+    if not zone_answers.configured_rooms(stored):
+        return catalog
+    item = _CatalogItem(
+        key=CONF_ZONE_GROUPS, page="zone_groups", label="Heated zones", section=None, kind="zones", context=stored
+    )
+    return CatalogSnapshot(
+        items={**catalog.items, item.key: item},
+        marked_keys=catalog.marked_keys | {item.key},
+        all_option_keys=catalog.all_option_keys | {item.key},
+        owning_pages={**catalog.owning_pages, item.key: item.page},
+    )
+
+
+def without_zones(catalog: CatalogSnapshot) -> CatalogSnapshot:
+    """``catalog`` without the heated-zones setting: its brief would not fit."""
+    drop = {CONF_ZONE_GROUPS}
+    return CatalogSnapshot(
+        items={k: v for k, v in catalog.items.items() if k not in drop},
+        marked_keys=catalog.marked_keys - drop,
+        all_option_keys=catalog.all_option_keys - drop,
+        owning_pages={k: v for k, v in catalog.owning_pages.items() if k not in drop},
+    )
+
+
+def stored_value(key: str, stored: Mapping[str, Any]) -> Any:
+    """A setting as the assistant sees it: zones as numbers, never ids or labels."""
+    if key == CONF_ZONE_GROUPS:
+        return zone_answers.suggestion_of(stored)
+    return stored.get(key)
+
+
+def describe_zones(zones: Sequence[Mapping[str, Any]] | None) -> str:
+    """Zones in the assistant's form, in plain words for the review page."""
+    told = []
+    for number, zone in enumerate(zones or (), 1):
+        rooms = len(zone.get("rooms", ()))
+        words = [
+            _sanitize_reason(zone.get("label", "")) or f"zone {zone.get('zone', number)}",
+            f"{rooms} room{'' if rooms == 1 else 's'}",
+            zone.get("emitter", "direct"),
+            f"{zone['area_m2']:g} m²",
+            *(f"{name} {zone[name + '_c']:g} °C" for name in ("day", "night") if name + "_c" in zone),
+        ]
+        told.append(", ".join(words))
+    return "; ".join(told) or "unset"
+
+
 def _sanitize_reason(text: str) -> str:
     """Strip markdown and URLs from model text and cap length."""
     cleaned = _RE_MD_IMAGE.sub("", text[:_MAX_RAW_REASON_CHARS])
@@ -339,15 +396,6 @@ def _sanitize_reason(text: str) -> str:
     if len(cleaned) > _MAX_REASON_CHARS:
         cleaned = cleaned[: _MAX_REASON_CHARS - 1].rstrip() + "…"
     return cleaned
-
-
-def _same_value(stored: Any, proposed: Any) -> bool:
-    """Compare stored and proposed scalar settings cleanly across int/float."""
-    if isinstance(stored, bool) or isinstance(proposed, bool):
-        return type(stored) is type(proposed) and stored == proposed
-    if isinstance(stored, (int, float)) and isinstance(proposed, (int, float)):
-        return math.isclose(float(stored), float(proposed), rel_tol=1e-9, abs_tol=1e-9)
-    return bool(stored == proposed)
 
 
 def _is_on_step_grid(value: float, minimum: float | None, step: float) -> bool:
@@ -363,13 +411,10 @@ def _is_on_step_grid(value: float, minimum: float | None, step: float) -> bool:
 
 
 def _validate_number(item: _CatalogItem, val: Any) -> tuple[bool, str, str]:
-    if isinstance(val, bool) or not isinstance(val, (int, float)):
+    if typed_number(val) is None:
         return False, "wrong-type", f"expected number for {item.key}"
-    try:
-        fval = float(val)
-    except OverflowError:  # a JSON integer has no size limit (#4498)
-        fval = math.inf
-    if not math.isfinite(fval):
+    fval = finite_float(val)  # None past a double too: a JSON integer has no size limit (#4498)
+    if fval is None:
         return False, "out-of-range", f"non-finite number for {item.key}"
     if item.minimum is not None and fval < item.minimum:
         return False, "out-of-range", f"{fval} below min {item.minimum}"
@@ -394,24 +439,40 @@ def _validate_select(item: _CatalogItem, val: Any) -> tuple[bool, str, str]:
     return True, "", ""
 
 
+def _validate_zones(item: _CatalogItem, val: Any) -> tuple[bool, str, str]:
+    try:
+        zone_answers.suggested_answers(val, item.context or {})
+    except ValueError as err:
+        return False, "invalid-zones", str(err)[:_MAX_REASON_CHARS]
+    return True, "", ""
+
+
 _KIND_VALIDATORS: Final[dict[str, Callable[[_CatalogItem, Any], tuple[bool, str, str]]]] = {
     "number": _validate_number,
     "boolean": _validate_boolean,
     "select": _validate_select,
+    "zones": _validate_zones,
 }
 
 
 def _check_shape_guard(
-    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool, bool]],
+    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool]],
     stored: Mapping[str, Any],
     items: Sequence[AcceptedSuggestion],
 ) -> tuple[tuple[AcceptedSuggestion, ...], tuple[RefusedSuggestion, ...]]:
-    """Refuse items individually or jointly that change the plant shape tuple."""
-    baseline = shape_fn(stored)
+    """Refuse items individually or jointly that change the plant shape tuple.
+
+    Zone groups are left out on both sides: proposing them is not a shape change.
+    """
+
+    def shape(config: Mapping[str, Any]) -> tuple[bool, bool, bool, bool]:
+        return shape_fn({k: v for k, v in config.items() if k != CONF_ZONE_GROUPS})
+
+    baseline = shape(stored)
     surviving: list[AcceptedSuggestion] = []
     refused: list[RefusedSuggestion] = []
     for item in items:
-        if shape_fn({**stored, item.key: item.value}) != baseline:
+        if shape({**stored, item.key: item.value}) != baseline:
             refused.append(
                 RefusedSuggestion(item.key, item.value, "changes-plant-shape", "changes plant shape")
             )
@@ -419,7 +480,7 @@ def _check_shape_guard(
             surviving.append(item)
     if surviving:
         joint = {**stored, **{item.key: item.value for item in surviving}}
-        if shape_fn(joint) != baseline:
+        if shape(joint) != baseline:
             for item in surviving:
                 refused.append(
                     RefusedSuggestion(
@@ -500,7 +561,8 @@ def _validate_parsed_entry(
     ok, err_cls, detail = _KIND_VALIDATORS[item.kind](item, val)
     if not ok:
         return None, None, RefusedSuggestion(key, shown, err_cls, detail), None
-    if key in stored and stored[key] is not None and _same_value(stored[key], val):
+    current = stored_value(key, stored)
+    if current is not None and same_setting(current, val):
         return None, None, None, key
     return None, AcceptedSuggestion(key=key, value=val, reason=_sanitize_reason(reason_raw), page=item.page), None, None
 
@@ -509,7 +571,7 @@ def parse_tuning_answer(
     raw_text: str,
     catalog: CatalogSnapshot,
     stored: Mapping[str, Any],
-    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool, bool]],
+    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool]],
 ) -> _ParsedSuggestions:
     """Parse and deterministically validate one tuning assistant response."""
     raw_items, envelope_err = _parse_json_envelope(raw_text)
@@ -584,11 +646,34 @@ def _enum_choices(registry_rows: Sequence[Any] | None) -> dict[str, tuple[str, .
     return choices
 
 
+def _zones_brief(item: _CatalogItem) -> dict[str, Any]:
+    """What the model needs to write the zones: numbers only, no id or label."""
+    config = item.context or {}
+    value = stored_value(item.key, config)
+    return {
+        "value": "unset" if value is None else value,
+        "type": item.kind,
+        "rooms": len(zone_answers.configured_rooms(config)),
+        "emitters": list(zone_answers.EMITTER_KINDS),
+        "ranges": {name: list(bounds) for name, bounds in zone_answers.SUGGESTED_RANGES.items()},
+        "zones_max": ZONE_GROUPS_MAX,
+        "label_max_chars": zone_answers.LABEL_MAX_CHARS,
+        "rules": (
+            "value is the whole list of zones; rooms are numbers from 1 to rooms, each in one zone at most; "
+            'a current zone is "zone": n, a new one has a unique "label"; every zone needs area_m2; '
+            'at least one zone has an emitter; emitter "none" needs day_c; night_c needs day_c and is at most that'
+        ),
+    }
+
+
 def _brief_config_block(
     catalog: CatalogSnapshot, stored: Mapping[str, Any]
 ) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for key, item in catalog.items.items():
+        if item.kind == "zones":
+            out[key] = _zones_brief(item)
+            continue
         if key in stored and stored[key] is not None:
             raw_val = stored[key]
             ok, _cls, detail = _KIND_VALIDATORS[item.kind](item, raw_val)
@@ -661,7 +746,7 @@ def _apply_brief_row(
 def build_tuning_brief(
     catalog: CatalogSnapshot,
     stored: Mapping[str, Any],
-    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool, bool]],
+    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool]],
     optional_entity_keys: Iterable[str],
     sections: Mapping[str, Any],
     *,
@@ -669,12 +754,11 @@ def build_tuning_brief(
     path_table: Sequence[_BriefEntry] = _BRIEF_PATH_TABLE,
 ) -> dict[str, Any]:
     """Build the tuning brief strictly from ``path_table`` and enforce 8 kB cap."""
-    dhw_on, two_zones, buffer_is_store, combi_active, wood_on = shape_fn(stored)
+    dhw_on, two_zones, buffer_is_store, wood_on = shape_fn(stored)
     shape_map = {
         "dhw_on": dhw_on,
         "two_zones": two_zones,
         "buffer_is_store": buffer_is_store,
-        "combi_tank_active": combi_active,
         "wood_on": wood_on,
     }
     enum_choices = _enum_choices(registry_rows)
@@ -814,13 +898,13 @@ def parse_setup_answer(raw_text: str) -> _ParsedSuggestions:
         all_option_keys=_SETUP_ALL_KEYS,
         owning_pages={key: "quick_setup" for key in _SETUP_CATALOG},
     )
-    return parse_tuning_answer(raw_text, setup_catalog, {}, lambda _cfg: (False, False, False, False, False))
+    return parse_tuning_answer(raw_text, setup_catalog, {}, lambda _cfg: (False, False, False, False))
 
 
 AI_TASK_FIELD: Final = "ai_task_entity"
 NOTES_FIELD: Final = "assistant_notes"
 SETUP_KEYS: Final = tuple(_SETUP_CATALOG)
-_VALUE_FIELDS: Final = ("value_number", "value_boolean", "value_text")
+_VALUE_FIELDS: Final = ("value_number", "value_boolean", "value_text", "value_zones")
 
 
 def suggest_structure(keys: Iterable[str]) -> dict[str, Any]:
@@ -828,8 +912,11 @@ def suggest_structure(keys: Iterable[str]) -> dict[str, Any]:
 
     One optional value field per JSON kind, because no selector serialises to an
     untyped value and the parser refuses coercion; ``answer_from_structured``
-    renames the one filled field back to ``value``.
+    renames the one filled field back to ``value``. ``value_zones`` is offered
+    only when ``keys`` holds the zones setting.
     """
+    keys = list(keys)
+    zones = {"value_zones": _zones_structure()} if CONF_ZONE_GROUPS in keys else {}
     return {
         "format": {"required": True, "selector": {"select": {"options": [ANSWER_FORMAT_VERSION]}}},
         "items": {
@@ -838,16 +925,44 @@ def suggest_structure(keys: Iterable[str]) -> dict[str, Any]:
                 "object": {
                     "multiple": True,
                     "fields": {
-                        "key": {"required": True, "selector": {"select": {"options": list(keys)}}},
+                        "key": {"required": True, "selector": {"select": {"options": keys}}},
                         "reason": {"required": True, "selector": {"text": {}}},
                         "value_number": {"selector": {"number": {}}},
                         "value_boolean": {"selector": {"boolean": {}}},
                         "value_text": {"selector": {"text": {}}},
+                        **zones,
                     },
                 }
             },
         },
     }
+
+
+def _zones_structure() -> dict[str, Any]:
+    """``value_zones``: a list of zones; no selector yields bare numbers, so a
+    room is ``{"room": n}``."""
+    number: dict[str, Any] = {"selector": {"number": {}}}
+    room = {"object": {"multiple": True, "fields": {"room": {"required": True, **number}}}}
+    fields = {
+        "zone": number,
+        "label": {"selector": {"text": {}}},
+        "rooms": {"selector": room},
+        "emitter": {"selector": {"select": {"options": list(zone_answers.EMITTER_KINDS)}}},
+        **{name: number for name in ("area_m2", "loss_factor", "day_c", "night_c")},
+    }
+    return {"selector": {"object": {"multiple": True, "fields": fields}}}
+
+
+def _zone_from_structured(zone: Any) -> Any:
+    """One structured zone without unfilled fields, its rooms as numbers; any
+    other shape passes through for the validator to refuse."""
+    if not isinstance(zone, dict):
+        return zone
+    out = {k: v for k, v in zone.items() if v is not None}
+    rooms = out.get("rooms")
+    if isinstance(rooms, list) and all(isinstance(r, dict) and set(r) == {"room"} for r in rooms):
+        out["rooms"] = [r["room"] for r in rooms]
+    return out
 
 
 def _item_from_structured(item: Any) -> Any:
@@ -858,7 +973,10 @@ def _item_from_structured(item: Any) -> Any:
     if len(filled) != 1:
         return item
     renamed = {k: v for k, v in item.items() if k not in _VALUE_FIELDS}
-    renamed["value"] = item[filled[0]]
+    value = item[filled[0]]
+    if filled[0] == "value_zones" and isinstance(value, list):
+        value = [_zone_from_structured(zone) for zone in value]
+    renamed["value"] = value
     return renamed
 
 

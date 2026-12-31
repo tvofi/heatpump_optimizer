@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_page.py:apply_step.step BOOLOP 8adea189",
+  "killed_by": "tests/setup_check.py",
+  "old": "        if user_input is not None and not user_input.get(\"confirm\"):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if user_input is not None or not user_input.get(\"confirm\"):`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=1."
+}

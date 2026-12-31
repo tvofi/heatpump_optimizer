@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_shipped_cycle CMP_BOUND 1bb2b478",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    step = int(np.argmax(np.asarray(need) >= float(np.max(need)) - 1e-6))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`step = int(np.argmax(np.asarray(need) > float(np.max(need)) - 1e-6))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

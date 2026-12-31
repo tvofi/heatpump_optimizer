@@ -108,7 +108,7 @@ whenever it and the code disagree, so it cannot fall behind a release.
 
 [7] Read each refresh for the buffer tank and a combi store; while the sensor is absent, unavailable or stale, the tank room temperature number applies.
 
-[8] Where wood is configured, the saving counts the heat wood delivered and subtracts an estimated firewood cost when a firewood price and the sensors that estimate it are available (`saving_wood_cost` is `estimated` when counted, `not_counted` when missing price/sensors leave it uncounted).
+[8] Where wood is configured, the saving counts the heat wood delivered and subtracts an estimated firewood cost when price, wood type, packing, the valve-outlet and wood-tank-top sensors are set and **Detect a wood furnace or other heat source** is on (`saving_wood_cost` is `estimated` when counted, `not_counted` otherwise).
 
 [9] A boiler, pellet stove or district-heat exchanger in series on the heating flow after the buffer tank, behind a throttling valve on one tank; the integration never switches it.
 
@@ -180,7 +180,7 @@ AI Task entity can generate data:
 
 | Menu entry | What it does |
 |---|---|
-| **Quick setup (recommended)** | One page of questions about the house, then a page where you can pick the heat pump's device and check the settings read from its entities (leave it empty to skip). See [below](#quick-setup-recommended). |
+| **Quick setup (recommended)** | A page where you can pick the heat pump's device and check the settings read from its entities (leave it empty to skip), then one page of questions about the house. See [below](#quick-setup-recommended). |
 | **AI setup assistant** | Copy a redacted setup prompt/brief into an external AI assistant and paste its `hpo-suggest/1` JSON reply to pre-fill **Quick setup** with suggested values. Suggestions may be wrong, you review every value before saving, only the anonymized brief leaves Home Assistant to whichever assistant you paste it into, and comfort and hot-water temperatures are never proposed. |
 | **AI setup assistant with an AI Task entity** | Shown only when Home Assistant has an AI Task entity that supports Generate data. Pick it instead of pasting and its reply pre-fills **Quick setup**. Suggestions may be wrong and you review every value before saving. Home Assistant sends the prompt shown and the description you type to that entity; its provider, or your own local model, receives it and applies its own retention. The entity must honour a structured output, and each request has a 60-second limit. |
 | **Continue setup** | The full wizard: temperatures, the building, the heat pump, hot water, weather sensitivity. See [below](#continue-setup--the-full-wizard). |
@@ -216,6 +216,13 @@ Two things worth knowing about this menu:
 when you have that tank, and the same building questionnaire the full wizard
 asks.*
 
+The device page comes first, so the sensors you chose there or on the page before
+it can answer: a lower-floor sensor switches *Two-zone house* on, a buffer tank
+sensor *Buffer tank*, a hot water sensor *Hot water tank*. The page names the
+sensor beside each, and nothing is saved before you submit. If you pick a wood
+tank probe here and leave the wood questions off, the page returns once with them
+on; submit it as you want it.
+
 Tell the optimizer what your system is and it does the rest. Anything the
 page does not ask about — or that you leave at its default — starts from a
 sensible value you can refine later in Options.
@@ -227,7 +234,7 @@ sensible value you can refine later in Options.
 | Two-zone house | off | The house has two separately heated floors. The optimizer then balances the slab-heated lower floor against the upper floor instead of treating the house as one room. |
 | Buffer tank | off | A tank between the heat pump and the heating circuits, large enough to store heat. "Yes" records a store-sized tank (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat). The tank is only treated as a store — holding cheap heat and releasing it during expensive hours — if your heating system page also has a throttling mixing valve. |
 | Hot water tank | **on** | A tank the heat pump keeps full of domestic hot water. Leave it on if your heat pump makes hot water; turning it off removes hot water from the plan entirely. |
-| Wood furnace | off | A wood furnace heating the same water loop. The optimizer factors its heat in, and stands the pump down while the fire is lit once **Detect a wood furnace or other heat source** is switched on in Options (it is off by default). |
+| Wood furnace | off | A wood furnace heating the same water loop. Once **Detect a wood furnace or other heat source** is switched on in Options (it is off by default), hot-water charging the tank can do without is held back while a fire is detected. With the wood tank top, pump-side tank and after-valve sensors the plan also counts the fire's heat. No throttling mixing valve is required. |
 | Wood buffer tank | off | A second tank the wood furnace heats, separate from the heat pump's buffer. "Yes" records the tank's volume — and with a throttling mixing valve and the two-zone model, either probe below it switches the two-tank physics on. |
 
 The two probe pickers under the wood questions are the wood buffer's own
@@ -335,7 +342,7 @@ defaults once you confirm one last overview of what will be created:
 on purpose — it is a sensor this setup could use and does not have.*
 
 Everything the overview shows can be changed afterwards. Open the integration
-and choose **Configure** to see the 29 options pages described in
+and choose **Configure** to see the 31 options pages described in
 [configuration.md](configuration.md#changing-settings-later) and the
 [README](../README.md#changing-settings-after-setup). **Quick setup** sits among
 the everyday pages for answering the house questions later, alongside

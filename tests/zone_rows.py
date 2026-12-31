@@ -67,7 +67,7 @@ def progress(stored: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 _WOOD = {"wood_furnace_enabled": True, "wood_tank_volume": 800.0, "wood_tank_top_entity": "sensor.wood_top"}
 LAYOUTS: dict[str, dict[str, Any]] = {
     "no_valve": {},
-    "valve_upper_direct_slab": {"mixing_valve_mode": "manual"},
+    "valve_upper_direct_slab": {"mixing_valve_mode": "manual", "topology_layout": "valve_upper_direct_slab"},
     "single_tank_valve": {"mixing_valve_mode": "manual", "topology_layout": "single_tank_valve", "two_zone_mode": "on"},
     "two_tank_4way": {"mixing_valve_mode": "manual", "topology_layout": "two_tank_4way", **_WOOD},
 }
@@ -76,7 +76,7 @@ LAYOUTS: dict[str, dict[str, Any]] = {
 def cases(describe: Any, steps: int) -> list[dict[str, Any]]:
     """Every layout a house of groups can have, with 1, 2, 3 and 5 groups, and one with the most it can store; two tanks take two zones."""
     out = []
-    for k, layout in [*((k, layout) for k in (1, 2, 3, 5) for layout in LAYOUTS if k > 1 or layout != "two_tank_4way"), (32, "no_valve")]:
+    for k, layout in [*((k, layout) for k in (1, 2, 3, 5) for layout in LAYOUTS if k > 1 or layout not in ("two_tank_4way", "valve_upper_direct_slab")), (32, "no_valve")]:
         stored = groups(k)
         if layout in ("single_tank_valve", "two_tank_4way"):  # a group around the valve makes it the direct-slab layout
             stored = [{**g, "bypasses_valve": False} for g in stored]

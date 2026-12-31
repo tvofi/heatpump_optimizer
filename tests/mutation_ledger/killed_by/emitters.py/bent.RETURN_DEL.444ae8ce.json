@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:bent RETURN_DEL 444ae8ce",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return kw * steepening(excess, bend) if bend else kw",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

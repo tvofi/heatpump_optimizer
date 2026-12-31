@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner._record_state_residual CMP_BOUND 0018ee24",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            self.states_disagree = abs(sum(self.on_residuals) / len(self.on_residuals) - sum(self.off_residuals) / len(self.off_residuals)) > DISAGREE_MAX_GAP",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`self.states_disagree = abs(sum(self.on_residuals) / len(self.on_residuals) - sum(self.off_residuals) / len(self.off_residuals)) >= DISAGREE_MAX_GAP`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

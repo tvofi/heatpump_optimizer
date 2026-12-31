@@ -32,8 +32,9 @@ from .const import (
     CONFIG_ENTRY_VERSION,
     DOMAIN,
 )
+from .emitters import unknown_kinds
 from .entry_config import (
-    EntryConfig, choice_repairs, number_repairs, placed, repaired_numbers, warn_refused_zone_groups,
+    EntryConfig, placed, repaired, stored_repairs, warn_refused_zone_groups,
 )
 
 # Bound here, not loaded lazily. Home Assistant 2026 evaluates
@@ -173,8 +174,8 @@ async def async_migrate_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfi
 
     Every option the integration reads is looked up with a default, so older
     entries need only their version stamped forward and their keys placed (7.2).
-    A numeric option stored as a non-number is repaired on the way
-    (``entry_config.number_repairs``): numeric text is stored as its number,
+    An option stored with the wrong type is repaired on the way
+    (``entry_config.stored_repairs``): numeric text is stored as its number,
     None is dropped and anything else is stored as its default. Without this
     handler Home Assistant refuses to load entries created before the current
     ``ConfigFlow.VERSION`` and the integration appears broken after an upgrade.
@@ -199,23 +200,20 @@ async def async_migrate_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfi
             CONFIG_ENTRY_MINOR_VERSION,
         )
         effective = {**entry.data, **entry.options}
-        repairs = number_repairs(effective)
-        choices = choice_repairs(effective)
+        repairs = stored_repairs(effective)
         if repairs:
             _LOGGER.warning(
-                "Stored options that are not numbers: %s; numeric text is stored as its number, "
+                "Stored options of the wrong type: %s; numeric text is stored as its number, "
                 "None is dropped and anything else is stored as its default",
                 ", ".join(sorted(repairs)),
-            )
-        if choices:
-            _LOGGER.warning(
-                "Stored choice options that are not text: %s; None is dropped and anything else is stored as its default",
-                ", ".join(sorted(choices)),
             )
         # 7.2+ stores each key in its one place. Placing only moves keys, and
         # on a key in both sides keeps the options value, the one in force,
         # so the effective mapping every reader takes is unchanged.
-        data, options = placed(repaired_numbers(effective, {**repairs, **choices}))
+        effective = repaired(effective, repairs)
+        if minor < 4:
+            effective = (await _async_lazy(hass, "thermal_model")).store_as_two_tanks(effective)
+        data, options = placed(effective)
         hass.config_entries.async_update_entry(
             entry,
             data=data,
@@ -340,6 +338,9 @@ async def async_setup_entry(
     )
 
     warn_refused_zone_groups(config)
+    unknown = unknown_kinds(config)
+    (await _async_lazy(hass, "issues")).set_issue(
+        hass, "emitter_kind_unknown", bool(unknown), placeholders={"kinds": ", ".join(unknown)}, entry_id=entry.entry_id)
     # The pump's fault record (R11-OWNER-FAULT-TEXT): its own listener and store.
     await (await _async_lazy(hass, "fault_log")).async_setup(
         hass, entry, EntryConfig.from_mapping(config), coordinator.tasks.spawn)
@@ -365,6 +366,7 @@ async def async_setup_entry(
         name="heatpump_optimizer_first_solve",
     )
     (await _async_lazy(hass, "scenario_offer")).schedule_offer_discovery(hass, entry, coordinator.tasks.spawn)
+    (await _async_lazy(hass, "setup_history")).schedule(hass, entry)
 
     return True
 
@@ -451,7 +453,7 @@ async def async_unload_entry(
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
-    """Drop a leftover reload handover, and the off-restore record, when the entry is deleted.
+    """Drop a leftover reload handover, the off-restore record and the set-up check's repairs, when the entry is deleted.
 
     The unload's deferred hand-back is written first, and a power switch still
     held off (its restore failed, or the entry was not loaded): a removal is final.
@@ -463,3 +465,4 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     await restore_mod.async_expire(hass, entry)
     await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
     await restore_mod.async_forget(hass, entry.entry_id)
+    (await _async_lazy(hass, "setup_history")).forget(hass, entry.entry_id)

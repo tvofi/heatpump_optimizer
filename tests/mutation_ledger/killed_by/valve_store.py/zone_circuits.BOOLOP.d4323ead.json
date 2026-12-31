@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:zone_circuits BOOLOP d4323ead",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    bypass = np.array([direct and c.slab is not None for c in ecs], dtype=bool)[:, None]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`bypass = np.array([direct or c.slab is not None for c in ecs], dtype=bool)[:, None]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=7."
+}

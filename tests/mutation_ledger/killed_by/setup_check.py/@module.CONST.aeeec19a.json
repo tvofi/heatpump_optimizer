@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_check.py:<module> CONST aeeec19a",
+  "killed_by": "tests/setup_check.py",
+  "old": "TANK_BELOW_MIN_K = 15.0         # hot water never held this far under the user's own minimum",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`TANK_BELOW_MIN_K = 30.0         # hot water never held this far under the user's own minimum`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=2."
+}

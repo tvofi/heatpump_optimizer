@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/work.py:_day_refusal CLAMP_DROP 452f60ef",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    ask = max(0.0, float(np.sum(np.maximum(lost_kw, 0.0))) * dt - held)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`ask = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=5. Each of the 2 sites under this anchor was killed."
+}

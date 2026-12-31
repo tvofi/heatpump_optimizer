@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.current CMP_BOUND 9e67406c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if not outlet_fresh or self.updated_at_h is None or now_h - self.updated_at_h > VALVE_SHIFT_MAX_AGE_H:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not outlet_fresh or self.updated_at_h is None or now_h - self.updated_at_h >= VALVE_SHIFT_MAX_AGE_H:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

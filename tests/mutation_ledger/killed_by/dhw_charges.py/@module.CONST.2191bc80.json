@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:<module> CONST 2191bc80",
+  "killed_by": "tests/guard_pins.py",
+  "old": "_ROOM_HALVINGS = 13",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`_ROOM_HALVINGS = 26`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

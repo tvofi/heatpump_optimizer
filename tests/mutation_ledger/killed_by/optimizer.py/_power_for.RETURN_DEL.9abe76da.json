@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_power_for RETURN_DEL 9abe76da",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return float(added_power_for_heat_per_cop_kw(p, dhw_kw, kelvin * p.dhw_store.capacity_kwh_per_c / h.dt / cop, cop, space_kw))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

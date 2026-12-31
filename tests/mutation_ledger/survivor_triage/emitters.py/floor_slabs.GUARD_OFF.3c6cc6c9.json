@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:floor_slabs GUARD_OFF 3c6cc6c9",
+  "old": "    if (hit := _FLOOR_SLABS_CACHE.get(key)) is not None:",
+  "reason": "Pure value-keyed memo hit on _FLOOR_SLABS_CACHE; skipping the cache hit executes the exact same deterministic floor_slabs computation and returns an equal Floors tuple.",
+  "verdict": "equivalent"
+}

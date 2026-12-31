@@ -82,9 +82,9 @@
           "target_temperature": "Husets referencetemperatur: termostat-entiteten (climate) viser og indstiller den. Selve planen sigter mod komforttemperaturerne for dag og nat nedenfor og afviger kun fra dem for at undgå dyre timer. Den skal ligge mellem den koldeste og den varmeste acceptable temperatur.",
           "min_temperature": "Det koldeste, planen lader huset komme ned på om dagen; om natten er grænsen lavere med det tilladte natfald (0,5 K, medmindre andet er valgt). Optimeringstilstanden Økonomi sænker den med yderligere 1,5 K, og et registreret åbent vindue med 1 K, når Dæmp varmen, mens et vindue er åbent er slået til, dog aldrig under 15 °C. En stærkt prissat grænse snarere end en hård begrænsning — en hård begrænsning ville give en kold morgen, som pumpen ikke kan nå at varme igennem, og slet ingen plan — men at gå under den koster langt mere end den el, der spares, ved priser et par størrelsesordener over de virkelige, så planen holder sig over den. En større afstand til komforttemperaturerne giver mere plads til at spare.",
           "night_min_offset": "Hvor meget koldere end den koldeste acceptable temperatur huset må blive om natten. Nattens komforttemperatur er det, planen sigter efter; dette er, hvor langt den må falde. 0 holder minimum også om natten.",
-          "max_temperature": "Det varmeste, planen forvarmer huset til i billige timer. Prissat mindre fast end minimum: planen kan gå lidt over den, når den varme er mere værd senere (målt op til 0,18 K ved standardkomfortvægten). En grænse, aldrig et mål: planen sigter mod komforttemperaturerne for dag og nat og kommer kun i nærheden af denne, når billige timer gør det værd at lagre varme. Den kan ikke holde varme tilbage, som huset får gratis, så et solrigt sommerværelse kan stadig drive op over den.",
+          "max_temperature": "Det varmeste, planen forvarmer huset til i billige timer. Prissat mindre fast end minimum: planen kan gå lidt over den, når den varme er mere værd senere. En grænse, aldrig et mål: planen sigter mod komforttemperaturerne for dag og nat og kommer kun i nærheden af denne, når billige timer gør det værd at lagre varme. Den kan ikke holde varme tilbage, som huset får gratis, så et solrigt sommerværelse kan stadig drive op over den.",
           "comfort_temp_day": "Foretrukken temperatur, mens du er vågen.",
-          "comfort_temp_night": "Foretrukken temperatur om natten. Hvis du sætter den en eller to grader lavere, sparer du penge, og det forbedrer som regel søvnen.",
+          "comfort_temp_night": "Foretrukken temperatur om natten. Hvis du sætter den en eller to grader lavere, sparer du penge, og det forbedrer som regel søvnen. For at nå den ved nattens start kan planen begynde at glide ned i løbet af de sidste aftentimer, især med træg gulvvarme.",
           "day_start_hour": "Det tidspunkt om morgenen, hvor dagtemperaturen tager over.",
           "day_end_hour": "Det tidspunkt om aftenen, hvor natttemperaturen tager over."
         }
@@ -166,6 +166,7 @@
         "description": "Valgfrit: Konfigurér opvarmning med to zoner (radiatorer på øverste etage + gulvplade på nederste etage) og parametre for solvarme. Lad standardværdierne stå, hvis du ikke har brug for modellen med to zoner.",
         "data": {
           "upper_floor_thermal_mass": "Øverste etages termiske masse (kWh/°C)",
+          "zone_editor": "Opsæt flere end to zoner",
           "lower_floor_thermal_mass": "Nederste etages termiske masse (kWh/°C)",
           "upper_floor_heat_loss": "Øverste etages varmetab (kW/°C)",
           "lower_floor_heat_loss": "Nederste etages varmetab (kW/°C)",
@@ -188,7 +189,8 @@
           "window_area": "Kvadratmeter glasareal, der får direkte sol. Bruges til at forudsige gratis solvarme.",
           "solar_orientation_factor": "Hvor godt vinduerne vender mod solen i løbet af en dag. 1,0 passer til overvejende sydvendte ruder; sæt den lavere for øst- eller vestvendte vinduer, som kun fanger en del af dagen.",
           "solar_heat_gain_coefficient": "0,6 er typisk for moderne trelagsruder. Højere betyder mere gratis varme på solrige dage.",
-          "two_zone": "Til: modellen med to zoner kører, og zonefelterne nedenfor gælder. Fra: huset modelleres som én zone, uanset hvad zonefelterne nedenfor siger."
+          "two_zone": "Til: modellen med to zoner kører, og zonefelterne nedenfor gælder. Fra: huset modelleres som én zone, uanset hvad zonefelterne nedenfor siger.",
+          "zone_editor": "Åbner zoneredigeringen efter denne side."
         }
       },
       "dhw": {
@@ -213,7 +215,7 @@
           "dhw_windows": "Tidspunkter, hvor der skal være varmt vand, f.eks. 06:00-08:30, 17:00-22:00. Forskellige dage kan få forskellige tider med en dagsvælger: \"weekdays 06:00-08:30, weekend 08:00-09:30\", eller bestemte dage: \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Uden en vælger gælder tiderne hver dag.",
           "dhw_min_temperature": "Den temperatur, planen sigter mod at nå i beholderen i perioderne ovenfor. Omkring 45 °C er nok til et almindeligt brusebad.",
           "dhw_idle_min_temperature": "Hvor kold beholderen må blive uden for disse perioder. Lavere sparer mere. Standarden er cirka stuetemperatur, hvilket betyder, at der slet ikke bruges energi.",
-          "dhw_setpoint": "En øvre grænse for opladning, ikke et mål. Før hver varmtvandsperiode bringes beholderen op på den temperatur, som det forventede forbrug af varmt vand kræver, mellem Temperatur på varmt vand, du har brug for og denne grænse; den fyldes kun højere op, når det kan betale sig at lagre ekstra billig varme. Anti-legionella-cyklussen er undtagelsen og kan tage beholderen over denne grænse. I en kombitank viger grænsen også, når varmen, eller Temperatur på varmt vand, du har brug for, kræver en varmere tank.",
+          "dhw_setpoint": "En øvre grænse for opladning, ikke et mål. Før hver varmtvandsperiode bringes beholderen op på den temperatur, som det forventede forbrug af varmt vand kræver, mellem Temperatur på varmt vand, du har brug for og denne grænse; den fyldes kun højere op, når det kan betale sig at lagre ekstra billig varme. Anti-legionella-cyklussen er undtagelsen og kan tage beholderen over denne grænse. I en kombitank er dette grænsen for varmtvandsdelen, og den viger, når Temperatur på varmt vand, du har brug for kræver en varmere tank; varmedelen kan oplades til Maksimal temperatur i buffertanken.",
           "dhw_tank_volume": "Liter. En større beholder lagrer mere billig el og kan springe flere dyre timer over.",
           "dhw_daily_consumption": "Cirka hvor mange liter varmt vand din husstand bruger pr. dag. Bruges til at beregne, hvor meget der skal lagres før hver periode.",
           "dhw_cooling_rate": "Hvor hurtigt beholderen køler af, når ingen bruger varmt vand, målt ved 45 °C i et rum på 20 °C. Det er kun et udgangspunkt: integrationen måler din beholders faktiske afkøling og finjusterer den automatisk. En beholder, der holder godt på varmen, kan oplades længere tid i forvejen, så mere af opvarmningen lander i billige timer. Hvis du ændrer værdien, starter indlæringen forfra med den nye værdi.",
@@ -345,7 +347,7 @@
       },
       "quick_setup": {
         "title": "Hurtig opsætning",
-        "description": "Fortæl optimeringen, hvad dit system er, så klarer den resten. Næste skærmbillede tilbyder at læse en varmepumpeenheds entiteter: vælg enheden og send for at se forslag, du kan redigere, eller lad feltet stå tomt for at springe over. Alt, hvad der udelades her, starter fra en fornuftig standardværdi, du kan finjustere senere under Indstillinger.",
+        "description": "Fortæl optimeringen, hvad dit system er, så klarer den resten. Et svar, som en sensor, du har valgt, allerede giver, er slået til, og gemmes først, når du sender. Alt, hvad der udelades her, starter fra en fornuftig standardværdi, du kan finjustere senere under Indstillinger.\n\n**Slået til på grund af dine valg**\n{proposed}",
         "data": {
           "two_zone": "Hus med to zoner",
           "buffer_tank": "Buffertank",
@@ -365,8 +367,8 @@
           "two_zone": "Til for et hus med to separat opvarmede etager, fra for ét. Et hus med to zoner lader optimeringen afbalancere den nederste etage med opvarmet gulvplade mod den øverste etage.",
           "buffer_tank": "En tank mellem varmepumpen og varmekredsene, stor nok til at lagre varme. Til registrerer et lagerstort volumen (500 liter; den medfølgende standard på 35 liter modellerer en lille hydraulisk afkobler, som ikke kan lagre en nats varme). Optimeringen planlægger kun omkring den som et lager, når en drosslende blandeventil også er sat op under Indstillinger; uden en sætter dette kun tankens størrelse i modellen.",
           "dhw_tank": "En tank, som varmepumpen holder fyldt med varmt brugsvand. Lad den være slået til, hvis din varmepumpe laver varmt vand.",
-          "wood_furnace": "En brændekedel, der opvarmer den samme vandkreds. Til registrerer kedlen og dens brændeindstillinger. Optimeringen planlægger omkring ildens varme og lader pumpen hvile, mens der er fyret, så snart Registrer en brændekedel eller anden varmekilde og dens følere er sat op under Indstillinger (en drosslende blandeventil er ikke påkrævet).",
-          "wood_buffer_tank": "En anden tank, som brændekedlen opvarmer, adskilt fra varmepumpens buffer. Dens temperaturfølere vælges nedenfor. Optimeringen planlægger kun med modellen med to tanke, når en føler er tildelt, en drosslende blandeventil er sat op under Indstillinger, og to eller flere zoner er slået til; uden en registrerer dette kun tanken.",
+          "wood_furnace": "En brændekedel, der opvarmer den samme vandkreds. Til registrerer kedlen og dens brændeindstillinger. Når Registrer en brændekedel eller anden varmekilde er slået til under Indstillinger, holdes varmtvandsopvarmning, som tanken kan undvære, tilbage, mens der registreres ild. Med følerne øverst i brændetanken, på varmepumpens tank og efter blandeventilen medregner planen også ildens varme. En drosslende blandeventil er ikke påkrævet.",
+          "wood_buffer_tank": "En anden tank, som brændekedlen opvarmer, adskilt fra varmepumpens buffer. Dens temperaturfølere vælges nedenfor. Optimeringen planlægger kun med modellen med to tanke, når føleren øverst i brændetanken er tildelt, en drosslende blandeventil er sat op under Indstillinger og to eller flere zoner er slået til, medmindre et enkelt-tank-layout er valgt; ellers registrerer dette kun tanken.",
           "wood_tank_top_entity": "Sammen med den nederste sensor giver dette den varme, der er tilbage i brændetanken: gennemsnittet af de to målinger, der kun tælles over buffertankens temperatur plus 2 °C. Med denne øverste sensor alene antages gennemsnittet at være 5 °C under den.",
           "wood_tank_bottom_entity": "Se den øverste sensor. Den øverste sensor alene er nok til skønnet over den resterende energi, aflæst forsigtigt; den nederste sensor alene giver intet skøn.",
           "building_structure": "Tunge materialer inde bag isoleringen lagrer varme, og det er det, der gør det muligt for optimeringen at købe den billigt og bruge den senere.",
@@ -436,6 +438,42 @@
           "assistant_notes": "Fri tekst, der tilføjes til prompten ovenfor, for eksempel etager, opvarmet areal, varmeafgivere. Gemmes ikke.",
           "ai_task_entity": "Home Assistant sender teksten, der vises her, og beskrivelsen, du skriver, til den AI Task-entitet, du vælger; dens udbyder, eller din egen lokale model, modtager den og anvender sin egen opbevaring. Lad feltet stå tomt for at gå tilbage."
         }
+      },
+      "zone_groups": {
+        "title": "Zonegrupper",
+        "description": "Del huset op i zoner, når en eller to ikke er nok: hver zone har egne rum, egen varmeafgiver, eget gulvareal og, hvis du vil, sin egen måltemperatur.\n\n{zones}\n\nSå længe zoner er gemt her, erstatter de valget mellem en og to zoner. Fjern dem alle for at gå tilbage til det.",
+        "data": {
+          "room_temperature_entities": "Rumtermometre",
+          "zone_pick": "Hvad vil du gøre nu?"
+        },
+        "data_description": {
+          "room_temperature_entities": "De termometre, du derefter kan placere i zoner.",
+          "zone_pick": "Vælg en zone for at ændre den. Intet gemmes, før du vælger at gemme zonerne."
+        }
+      },
+      "zone_group": {
+        "title": "Én zone",
+        "description": "Kun forholdet mellem zonerne betyder noget for gulvareal og varmetab, så skøn er nok.",
+        "data": {
+          "zone_label": "Navn",
+          "zone_rooms": "Rumtermometre i zonen",
+          "zone_emitter": "Hvad der varmer den",
+          "zone_area_m2": "Gulvareal",
+          "zone_loss_factor": "Varmetab sammenlignet med resten af huset",
+          "zone_day_c": "Mål om dagen",
+          "zone_night_c": "Mål om natten",
+          "zone_remove": "Fjern zonen"
+        },
+        "data_description": {
+          "zone_rooms": "Et termometer kan kun være i én zone.",
+          "zone_emitter": "Vælg ingen varmeafgiver for et rum, der kun får varme fra rummene omkring.",
+          "zone_loss_factor": "Pr. kvadratmeter: 1 er som resten, 1,5 passer til et hjørnerum med store vinduer.",
+          "zone_day_c": "Lad stå tomt for at følge huset. Nødvendigt for en zone uden varmeafgiver: ellers overopvarmer planen de andre rum for at få dette op på husets mål.",
+          "zone_night_c": "Lad stå tomt for at beholde dagmålet hele døgnet.",
+          "zone_label": "Dit eget navn på zonen.",
+          "zone_area_m2": "Kun forholdet mellem zonerne tæller.",
+          "zone_remove": "Zonen udelades, når du gemmer zonerne."
+        }
       }
     },
     "error": {
@@ -469,7 +507,18 @@
       "assistant_bad_format": "Svaret kunne ikke læses som et hpo-suggest/1 JSON-objekt. Indsæt assistentens JSON-svar igen, eller lad feltet stå tomt for at gå tilbage.",
       "assistant_too_many": "Svaret indeholder mere end 12 punkter. Bed assistenten om højst 12 indstillinger og indsæt svaret igen.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet, der kan generere data, er tilgængelig. Vælg en anden entitet, eller brug kopiér-og-indsæt-assistenten.",
-      "assistant_ai_task_failed": "AI Task-entiteten returnerede ikke et brugbart svar inden for 60 sekunder. Prøv igen, eller brug kopiér-og-indsæt-assistenten."
+      "assistant_ai_task_failed": "AI Task-entiteten returnerede ikke et brugbart svar inden for 60 sekunder. Prøv igen, eller brug kopiér-og-indsæt-assistenten.",
+      "zone_label_needed": "Giv zonen et navn.",
+      "zone_label_taken": "En anden zone har allerede dette navn.",
+      "zone_label_too_long": "Brug et navn på højst 40 tegn.",
+      "zone_room_taken": "Et af termometrene er allerede i en anden zone.",
+      "zone_target_needed": "En zone uden varmeafgiver skal have sit eget dagmål.",
+      "zone_night_needs_day": "Angiv også dagmålet, eller ryd natmålet.",
+      "zone_no_emitter": "Mindst én zone skal have en varmeafgiver.",
+      "zone_groups_refused": "Zonerne kan ikke gemmes sammen. Kontrollér rum, gulvareal og mål for hver zone.",
+      "assistant_all_refused": "Svaret blev læst, men alle forslag i det blev afvist: det nævner indstillinger, som siden ikke spørger om, eller værdier, de ikke accepterer. Bed assistenten om kun at besvare spørgsmålene i prompten med de muligheder, der står der.",
+      "zone_night_above_day": "Sæt natmålet højst lige så højt som dagmålet.",
+      "too_many_rooms": "Der kan højst angives 32 rumtermometre."
     },
     "abort": {
       "already_configured": "Denne integration er allerede sat op.",
@@ -679,6 +728,9 @@
     "process_worker_timeout": {
       "message": "Optimeringsarbejderen svarede ikke inden for {minutes} minutter og blev genstartet; den seneste plan forbliver gældende"
     },
+    "process_worker_killed": {
+      "message": "Optimeringsarbejderen blev stoppet af operativsystemet, sandsynligvis på grund af manglende hukommelse, og genstartes i næste cyklus; den seneste plan forbliver gældende"
+    },
     "process_worker_unusable": {
       "message": "Optimeringsarbejderen mislykkedes i {cycles} cyklusser i træk; den seneste plan forbliver gældende"
     },
@@ -763,6 +815,7 @@
         "description": "Se dit system som konfigureret, kør hurtig opsætning, forudfyld fra en varmepumpeenhed, eller gennemse alle indstillinger som tekst.",
         "menu_options": {
           "setup_overview": "Dit system, som det er konfigureret",
+          "setup_check": "Opsætningstjek",
           "quick_setup": "Hurtig opsætning",
           "modbus_prefill": "Forudfyld fra en varmepumpeenhed",
           "assistant": "AI-opsætningsassistent",
@@ -829,6 +882,7 @@
         "menu_options": {
           "thermal_model": "Termisk model (ekspert)",
           "thermal_model_zones": "Model med to zoner",
+          "zone_groups": "Zonegrupper",
           "back": "Tilbage"
         }
       },
@@ -971,7 +1025,7 @@
               "target_temperature": "Ønsket indetemperatur"
             },
             "data_description": {
-              "max_temperature": "Det varmeste, planen forvarmer huset til i billige timer. Prissat mindre fast end minimum: planen kan gå lidt over den, når den varme er mere værd senere (målt op til 0,18 K ved standardkomfortvægten). En grænse, aldrig et mål: planen sigter mod komforttemperaturerne for dag og nat og kommer kun i nærheden af denne, når billige timer gør det værd at lagre varme. Den kan ikke holde varme tilbage, som huset får gratis, så et solrigt sommerværelse kan stadig drive op over den.",
+              "max_temperature": "Det varmeste, planen forvarmer huset til i billige timer. Prissat mindre fast end minimum: planen kan gå lidt over den, når den varme er mere værd senere. En grænse, aldrig et mål: planen sigter mod komforttemperaturerne for dag og nat og kommer kun i nærheden af denne, når billige timer gør det værd at lagre varme. Den kan ikke holde varme tilbage, som huset får gratis, så et solrigt sommerværelse kan stadig drive op over den.",
               "min_temperature": "Det koldeste, planen lader huset komme ned på om dagen; om natten er grænsen lavere med det tilladte natfald (0,5 K, medmindre andet er valgt). Optimeringstilstanden Økonomi sænker den med yderligere 1,5 K, og et registreret åbent vindue med 1 K, når Dæmp varmen, mens et vindue er åbent er slået til, dog aldrig under 15 °C. En stærkt prissat grænse snarere end en hård begrænsning — en hård begrænsning ville give en kold morgen, som pumpen ikke kan nå at varme igennem, og slet ingen plan — men at gå under den koster langt mere end den el, der spares, ved priser et par størrelsesordener over de virkelige, så planen holder sig over den. En større afstand til komforttemperaturerne giver mere plads til at spare.",
               "night_min_offset": "Hvor meget koldere end den koldeste acceptable temperatur huset må blive om natten. Nattens komforttemperatur er det, planen sigter efter; dette er, hvor langt den må falde. 0 holder minimum også om natten.",
               "target_temperature": "Husets referencetemperatur: termostat-entiteten (climate) viser og indstiller den. Selve planen sigter mod komforttemperaturerne for dag og nat nedenfor og afviger kun fra dem for at undgå dyre timer. Den skal ligge mellem den koldeste og den varmeste acceptable temperatur."
@@ -1041,7 +1095,7 @@
       },
       "hot_water": {
         "title": "Varmt vand",
-        "description": "Fortæl optimeringen, hvornår du faktisk har brug for varmt vand. Den sigter så mod at have en brugbar tanktemperatur klar i de perioder og opvarmer vandet i de billigste timer forinden. Uden for disse perioder må tanken køle af, så der ikke bruges energi på at holde vand varmt, som ingen bruger.",
+        "description": "Fortæl optimeringen, hvornår du faktisk har brug for varmt vand. Den sigter så mod at have en brugbar tanktemperatur klar i de perioder og opvarmer vandet i de billigste timer forinden. Uden for disse perioder må tanken køle af, så der ikke bruges energi på at holde vand varmt, som ingen bruger.\n\n{combi_note}",
         "data": {
           "after_save": "Efter gem"
         },
@@ -1096,7 +1150,7 @@
             "data_description": {
               "dhw_idle_min_temperature": "Hvor kold beholderen må blive uden for disse perioder. Lavere sparer mere. Standarden er cirka stuetemperatur, hvilket betyder, at der slet ikke bruges energi.",
               "dhw_min_temperature": "Den temperatur, planen sigter mod at nå i beholderen i perioderne ovenfor. Omkring 45 °C er nok til et almindeligt brusebad.",
-              "dhw_setpoint": "En øvre grænse for opladning, ikke et mål. Før hver varmtvandsperiode bringes beholderen op på den temperatur, som det forventede forbrug af varmt vand kræver, mellem Temperatur på varmt vand, du har brug for og denne grænse; den fyldes kun højere op, når det kan betale sig at lagre ekstra billig varme. Anti-legionella-cyklussen er undtagelsen og kan tage beholderen over denne grænse. I en kombitank viger grænsen også, når varmen, eller Temperatur på varmt vand, du har brug for, kræver en varmere tank.",
+              "dhw_setpoint": "En øvre grænse for opladning, ikke et mål. Før hver varmtvandsperiode bringes beholderen op på den temperatur, som det forventede forbrug af varmt vand kræver, mellem Temperatur på varmt vand, du har brug for og denne grænse; den fyldes kun højere op, når det kan betale sig at lagre ekstra billig varme. Anti-legionella-cyklussen er undtagelsen og kan tage beholderen over denne grænse. I en kombitank er dette grænsen for varmtvandsdelen, og den viger, når Temperatur på varmt vand, du har brug for kræver en varmere tank; varmedelen kan oplades til Maksimal temperatur i buffertanken.",
               "dhw_setpoint_entity": "Valgfrit. Den number-, helper-, climate- eller water_heater-entitet, som er pumpens eget setpunkt for varmt vand. Når det ligger under den desinfektionstemperatur eller det minimum for varmt vand, du har konfigureret her, tilbyder et reparationskort at hæve det til det tal."
             }
           },
@@ -1117,7 +1171,7 @@
       },
       "building": {
         "title": "Varmesystem og varmelager",
-        "description": "Alt mellem varmekilderne og varmeafgiverne: blandeventilen, buffertanken som lager og brændekedlens tank med dens følere. Lad ventilen stå på \"Ingen blandeventil\", hvis du ikke har nogen — modellen er allerede korrekt i det tilfælde. Ventilindstillingerne virker med modellen med én zone og med to zoner; kun at skrive en Fremløbstemperatur til ventilens styringsentitet kræver modellen med to zoner.",
+        "description": "Alt mellem varmekilderne og varmeafgiverne: blandeventilen, buffertanken som lager og brændekedlens tank med dens følere. Lad ventilen stå på \"Ingen blandeventil\", hvis du ikke har nogen — modellen er allerede korrekt i det tilfælde. Ventilindstillingerne virker med modellen med én zone og med to zoner; kun at skrive en Fremløbstemperatur til ventilens styringsentitet kræver modellen med to zoner.\n\n{combi_note}",
         "data": {
           "after_save": "Efter gem"
         },
@@ -1154,7 +1208,7 @@
             },
             "data_description": {
               "buffer_max_temperature": "Tanken oplades aldrig over dette, hvor billig elektriciteten end er.",
-              "buffer_tank_volume": "Liter. Tanken mellem varmepumpen og varmekredsene. Optimeringen planlægger omkring den som et lager af billig varme først, når en drosslende blandeventil er sat op under Indstillinger, og tanken rummer mindst 100 liter; ellers bruges volumen kun til at dimensionere tanken i modellen."
+              "buffer_tank_volume": "Liter. Tanken mellem varmepumpen og varmekredsene. Optimeringen planlægger omkring den som et lager af billig varme først, når en drosslende blandeventil er sat op under Indstillinger, og tanken rummer mindst 100 liter; ellers bruges volumen kun til at dimensionere tanken i modellen. På en kombitank er dette og Størrelse på varmtvandsbeholder (på siden for varmtvandstanken) tilsammen hele tanken: indtast halvdelen i hver, hvis du ikke ved det. Indtast ikke hele tanken her."
             }
           },
           "plant_room": {
@@ -1171,18 +1225,18 @@
           "combi": {
             "name": "Kombitank (varmt vand fra bufferen)",
             "data": {
-              "dhw_combi_tank_enabled": "Varmt vand laves ud fra buffertanken",
               "dhw_combi_tank_type": "Hvordan tanken laver varmt vand",
               "combi_dhw_effectiveness": "Vekslerens effektivitet",
               "combi_potable_volume_l": "Drikkevand i tanken",
-              "dhw_combi_legionella_force": "Kør alligevel legionella-cyklussen"
+              "dhw_combi_legionella_force": "Kør alligevel legionella-cyklussen",
+              "combi_store": "Kombitank (fælles tank til varme og varmt vand)"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Slå til, når én tank med varmtvand til opvarmning forsyner både opvarmningen og det varme brugsvand uden en separat varmtvandsbeholder: en multifunktions- eller hygiejnebeholder, en tank-i-tank eller en friskvandsstation på bufferen. Kræver en drosslende blandeventil, en buffer på mindst 100 L, varmt vand slået til og ingen brændespiral. Indtast tankens volumen af opvarmningsvand som buffertankens størrelse. For bufferens afkølingshastighed foretrækkes databladets ErP-stilstandstab S i watt ved 65 °C: tabet pr. kelvin er S / 45 K (et rum på 20 °C antaget). Peg buffertemperatursensoren mod tankens midterste følerlomme: én føler læses som hele tankens middelværdi. Dette valg er til en blandet kombitank, hvor toppen ikke er tydeligt varmere end bunden. En opdelt kombitank, hvor toppen er tydeligt varmere end bunden (som regel mere end 10 grader), eller en med en bufferdel under en varmtvandsdel, sættes i stedet op som to tanke med dette slået fra: den øverste del som varmtvandsbeholder og den nederste som buffertank, hver med sit eget volumen og sin egen temperatursensor.",
               "dhw_combi_tank_type": "Når du vælger en type, udfyldes de to tal nedenfor; redigér dem bagefter, eller vælg Brugerdefineret for at indtaste dine egne. Eksempel: en multifunktionsbeholder med en spiral på 40 L er Indvendig spiral med 40 L.",
               "combi_dhw_effectiveness": "Hvor tæt hanevandet kommer på tanktemperaturen ved dit sædvanlige tapningsflow, fra 0,1 til 1: (hane − koldt indløb) / (tank − koldt indløb). Cirka 0,85 for en spiral, 0,95 for en tank-i-tank og 0,75 for en friskvandsstation. En stations effektivitet falder, når flowet stiger, så læs dens tabel ved dit typiske flow; producenter anbefaler højst 60 °C på primærsiden mod kalkaflejring. Sådan måler du din: lad det varme vand løbe ved fuldt flow i nogle minutter med et termometer i strålen, mens du aflæser den samme tanksensor, som optimeringen bruger; gør det med en fuldt opladet tank, da en tank, der er varmere i toppen end ved sensoren, giver en højere aflæsning; gør derefter det samme med koldtvandshanen, og indtast den kolde værdi under Varmtvandsbeholder og indløb → Temperatur på koldtvandsindløb.",
               "combi_potable_volume_l": "Liter drikkevand, der står i tanken: spiralens indhold eller den indre tank (cirka 100–250 L). 0 for en friskvandsstation.",
-              "dhw_combi_legionella_force": "Med 3 L eller mindre drikkevand i tanken er der intet stående at desinficere, så legionella-cyklussen er som standard slået fra; slå dette til for at køre den alligevel. Om en så lille tank har brug for cyklussen, følger lokale retningslinjer; spørg din installatør."
+              "dhw_combi_legionella_force": "Med 3 L eller mindre drikkevand i tanken er der intet stående at desinficere, så legionella-cyklussen er som standard slået fra; slå dette til for at køre den alligevel. Om en så lille tank har brug for cyklussen, følger lokale retningslinjer; spørg din installatør.",
+              "combi_store": "Til én tank, der forsyner både varme og varmt vand. Er vandet i toppen tydeligt varmere end i bunden, normalt mere end 10 grader? Ja: varmt vand planlægges øverst og varmevand nederst. Ingen tydelig forskel: en opladning af varmt vand varmer også den nederste del. Tank-i-tank: en mindre varmtvandstank inde i den større. To separate tanke: det er ikke en kombitank. En kombitank kræver en drosslende blandeventil, mindst 100 L i dens to dele tilsammen, varmt vand slået til og ingen brændespiral, der opvarmer det varme vand."
             }
           },
           "wood": {
@@ -1248,10 +1302,14 @@
           "circulation": {
             "name": "Cirkulationspumpe",
             "data": {
-              "space_circulation_pump_entity": "Kontakt til varmekredsens cirkulationspumpe (valgfri)"
+              "space_circulation_pump_entity": "Kontakt til varmekredsens cirkulationspumpe (valgfri)",
+              "upper_fan_entity": "Ventilatorkonvektorer på øverste etage: kører",
+              "lower_fan_entity": "Ventilatorkonvektorer på nederste etage: kører"
             },
             "data_description": {
-              "space_circulation_pump_entity": "En kontakt, der styrer varmekredsens cirkulationspumpe. Den pauses i trin, der beviseligt er hvilende og varme. Bag en blandeventil med en buffertank på 100 liter eller mere, som ikke også laver dit varme brugsvand, pauses den også, mens rummene er varme, selv når der er planlagt varme: fra toppen af dit komfortbånd, indtil et rum igen er nede på dagens mål. Varmen bliver så i tanken. Den kører altid, når det fryser udenfor, eller når et rum er tæt på sin komfortgrænse. Med zonegrupper, eller med en brændetank i enhver anden opstilling end to tanke med 4-vejsventil, pauses den kun i hvilende trin. Brug et relæ, der tænder igen efter et strømsvigt."
+              "space_circulation_pump_entity": "En kontakt, der styrer varmekredsens cirkulationspumpe. Den pauses i trin, der beviseligt er hvilende og varme. Bag en blandeventil med en buffertank på 100 liter eller mere, som ikke også laver dit varme brugsvand, pauses den også, mens rummene er varme, selv når der er planlagt varme: fra toppen af dit komfortbånd, indtil et rum igen er nede på dagens mål. Varmen bliver så i tanken. Den kører altid, når det fryser udenfor, eller når et rum er tæt på sin komfortgrænse. Med zonegrupper, eller med en brændetank i enhver anden opstilling end to tanke med 4-vejsventil, pauses den kun i hvilende trin. Brug et relæ, der tænder igen efter et strømsvigt.",
+              "upper_fan_entity": "Valgfrit. En tænd/sluk-entitet, der viser, om ventilatorerne kører. Mens den viser slukket, bruges varmen fra disse varmeafgivere ikke til læring. Planen regner stadig med ventilatorerne, fordi mange først starter, når varmt vand når dem. Uden entitet, eller når den ikke kan læses, regnes ventilatorerne som kørende.",
+              "lower_fan_entity": "Valgfrit. En tænd/sluk-entitet, der viser, om ventilatorerne kører. Mens den viser slukket, bruges varmen fra disse varmeafgivere ikke til læring. Planen regner stadig med ventilatorerne, fordi mange først starter, når varmt vand når dem. Uden entitet, eller når den ikke kan læses, regnes ventilatorerne som kørende."
             }
           },
           "room_source": {
@@ -1427,6 +1485,29 @@
               "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Bruges kun til et hus med to zoner, hvor det fastsætter øverste etages varmelager og hvordan dens varme afgives. Et hus med én zone modelleres alene ud fra svaret om opvarmning på nederste etage."
             }
           },
+          "emitters": {
+            "name": "Flere slags varmeafgivere og deres størrelse",
+            "data": {
+              "upper_emitter_kinds": "Øverste etage: hvad der afgiver varmen",
+              "upper_radiators_size": "Radiatorer på øverste etage: samlet ydelse ved 75/65/20 °C",
+              "upper_floor_size": "Øverste etage: areal med gulvvarme",
+              "upper_fan_convectors_size": "Ventilatorkonvektorer på øverste etage: samlet ydelse ved 75/65/20 °C",
+              "lower_emitter_kinds": "Nederste etage: hvad der afgiver varmen",
+              "lower_radiators_size": "Radiatorer på nederste etage: samlet ydelse ved 75/65/20 °C",
+              "lower_floor_size": "Nederste etage: areal med gulvvarme",
+              "lower_fan_convectors_size": "Ventilatorkonvektorer på nederste etage: samlet ydelse ved 75/65/20 °C"
+            },
+            "data_description": {
+              "upper_emitter_kinds": "Valgfrit. Vælg alle de slags, etagen har, når der er mere end én, eller ventilatorkonvektorer. Vælges ingen, gælder svaret om etagens opvarmning ovenfor. Etagens varme deles efter størrelse, når alle slags har en, ellers ligeligt.",
+              "upper_radiators_size": "Valgfrit. Læg den nominelle ydelse for etagens radiatorer ved 75/65/20 °C sammen, fra databladene. Radiatorer giver meget mere varme af varmere vand, og planen regner med det. Tomt: beregnes ud fra husets varmetab.",
+              "upper_floor_size": "Valgfrit. Gulvarealet med varmerør eller opvarmet støbt gulv. Tomt: beregnes ud fra husets varmetab.",
+              "upper_fan_convectors_size": "Valgfrit. Læg den nominelle ydelse for etagens ventilatorkonvektorer ved 75/65/20 °C sammen. En ventilator, der står stille, læses som kørende, medmindre du vælger dens entitet på siden Varmesystem og varmelager, når denne side er gemt.",
+              "lower_emitter_kinds": "Valgfrit. Vælg alle de slags, etagen har, når der er mere end én, eller ventilatorkonvektorer. Vælges ingen, gælder svaret om etagens opvarmning ovenfor. Et hus med én zone bruger felterne for nederste etage.",
+              "lower_radiators_size": "Valgfrit. Læg den nominelle ydelse for etagens radiatorer ved 75/65/20 °C sammen, fra databladene. Radiatorer giver meget mere varme af varmere vand, og planen regner med det. Tomt: beregnes ud fra husets varmetab.",
+              "lower_floor_size": "Valgfrit. Gulvarealet med varmerør eller opvarmet støbt gulv. Tomt: beregnes ud fra husets varmetab.",
+              "lower_fan_convectors_size": "Valgfrit. Læg den nominelle ydelse for etagens ventilatorkonvektorer ved 75/65/20 °C sammen. En ventilator, der står stille, læses som kørende, medmindre du vælger dens entitet på siden Varmesystem og varmelager, når denne side er gemt."
+            }
+          },
           "derivation": {
             "name": "Udled ud fra bygningstype",
             "data": {
@@ -1455,7 +1536,7 @@
       },
       "thermal_model": {
         "title": "Termisk model (ekspert)",
-        "description": "De rå tal bag den termiske model, som ellers kun spørges om under opsætningen. Et tal, der er tomt, beholder sin nuværende værdi og gemmes aldrig, så et hus med én zone forbliver et hus med én zone. Værdierne for to zoner findes på siden Model med to zoner: med Model med to zoner sat til Automatisk slår lagring af en zoneværdi modellen med to zoner til, og Til eller Fra gennemtvinger den begge veje.\n\n{preset_warning}\n\n{learned_note}",
+        "description": "De rå tal bag den termiske model, som ellers kun spørges om under opsætningen. Et tal, der er tomt, beholder sin nuværende værdi og gemmes aldrig, så et hus med én zone forbliver et hus med én zone. Værdierne for to zoner findes på siden Model med to zoner: med Model med to zoner sat til Automatisk slår lagring af en zoneværdi modellen med to zoner til, og Til eller Fra gennemtvinger den begge veje.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "house_thermal_mass": "Husets termiske masse (kWh/°C)",
           "house_heat_loss_coefficient": "Varmetabskoefficient (kW/°C)",
@@ -1582,8 +1663,8 @@
           "two_zone": "Til for et hus med to separat opvarmede etager, fra for ét. Et hus med to zoner lader optimeringen afbalancere den nederste etage med opvarmet gulvplade mod den øverste etage.",
           "buffer_tank": "En tank mellem varmepumpen og varmekredsene, stor nok til at lagre varme. Til registrerer et lagerstort volumen (500 liter; den medfølgende standard på 35 liter modellerer en lille hydraulisk afkobler, som ikke kan lagre en nats varme). Optimeringen planlægger kun omkring den som et lager, når en drosslende blandeventil også er sat op under Indstillinger; uden en sætter dette kun tankens størrelse i modellen.",
           "dhw_tank": "En tank, som varmepumpen holder fyldt med varmt brugsvand. Lad den være slået til, hvis din varmepumpe laver varmt vand.",
-          "wood_furnace": "En brændekedel, der opvarmer den samme vandkreds. Til registrerer kedlen og dens brændeindstillinger. Optimeringen planlægger omkring ildens varme og lader pumpen hvile, mens der er fyret, så snart Registrer en brændekedel eller anden varmekilde og dens følere er sat op under Indstillinger (en drosslende blandeventil er ikke påkrævet).",
-          "wood_buffer_tank": "En anden tank, som brændekedlen opvarmer, adskilt fra varmepumpens buffer. Dens temperaturfølere vælges nedenfor. Optimeringen planlægger kun med modellen med to tanke, når en føler er tildelt, en drosslende blandeventil er sat op under Indstillinger, og to eller flere zoner er slået til; uden en registrerer dette kun tanken.",
+          "wood_furnace": "En brændekedel, der opvarmer den samme vandkreds. Til registrerer kedlen og dens brændeindstillinger. Når Registrer en brændekedel eller anden varmekilde er slået til under Indstillinger, holdes varmtvandsopvarmning, som tanken kan undvære, tilbage, mens der registreres ild. Med følerne øverst i brændetanken, på varmepumpens tank og efter blandeventilen medregner planen også ildens varme. En drosslende blandeventil er ikke påkrævet.",
+          "wood_buffer_tank": "En anden tank, som brændekedlen opvarmer, adskilt fra varmepumpens buffer. Dens temperaturfølere vælges nedenfor. Optimeringen planlægger kun med modellen med to tanke, når føleren øverst i brændetanken er tildelt, en drosslende blandeventil er sat op under Indstillinger og to eller flere zoner er slået til, medmindre et enkelt-tank-layout er valgt; ellers registrerer dette kun tanken.",
           "wood_tank_top_entity": "Sammen med den nederste sensor giver dette den varme, der er tilbage i brændetanken: gennemsnittet af de to målinger, der kun tælles over buffertankens temperatur plus 2 °C. Med denne øverste sensor alene antages gennemsnittet at være 5 °C under den.",
           "wood_tank_bottom_entity": "Se den øverste sensor. Den øverste sensor alene er nok til skønnet over den resterende energi, aflæst forsigtigt; den nederste sensor alene giver intet skøn.",
           "building_structure": "Tunge materialer inde bag isoleringen lagrer varme, og det er det, der gør det muligt for optimeringen at købe den billigt og bruge den senere.",
@@ -1739,12 +1820,13 @@
           "heat_pump_capacity_limited_entity": "Begrænset effekt (nattilstand)",
           "heat_pump_supply_temp_entity": "Fremløbstemperatur",
           "heat_pump_return_temp_entity": "Returtemperatur",
-          "after_save": "Efter gem"
+          "after_save": "Efter gem",
+          "heater_on_power_meter": "Elpatron på effektmåleren"
         },
         "data_description": {
           "heat_pump_mode_entity": "Valgfrit. Pumpens egen tilstandsvælger - køling, opvarmning, varmt vand eller en kombination af to. Kun læsning, medmindre Pumpens driftsstyring er sat til Styr, eller Ingen kølekreds er slået til. En pumpe i en tilstand med kun køling eller kun varmt vand kan ikke opvarme huset, og en i en tilstand med kun opvarmning kan ikke lave varmt vand, så uden denne kan planen love varme, som pumpen ikke kan levere lige nu. Hvis feltet er tomt, antager optimeringen, at pumpen kan det hele.",
           "no_cooling_circuit": "Fra som standard. Slå kun til, hvis denne installation ikke har en kølekreds, så en køletilstand aldrig er tilsigtet. Mens driftstilstanden ovenfor viser Køling eller Køling + varmt vand, skriver optimeringen så Opvarmning (eller Opvarmning + varmt vand) til den, højst én gang hvert 5. minut, så den varme, som planen eller et boost beder om, leveres uden en hånd på pumpen efter et strømsvigt. Der skrives intet, mens Optimering aktiv er slået fra, eller fejlpausen holder, eller til en tilstandsentitet, der er en sensor. Slået fra lades en køletilstand være og giver en reparation.",
-          "pump_duty_mode": "Fra (standard) skriver aldrig pumpens setpunkter og skriver kun dens driftstilstand for at sætte en køletilstand tilbage til opvarmning, mens Ingen kølekreds er slået til. Observer skriver ikke mere end Fra og fører et 24 timers register i diagnostikken over, hvilken drift hvert plantrin bad om, mod hvad pumpen gjorde (fra effektentiteten, tilstanden og tanktemperaturen). Med en af de tre styres varmepumpens til/fra-kontakt, hvis du har sat en, stadig af planen. Styr skriver driftstilstanden ovenfor (kun varmt vand på trin med kun varmt vand, kun opvarmning på trin med kun rumopvarmning, uændret på hviletrin (undtagen når kun rumopvarmning er blokeret og varmtvandstanken er slået til, hvor varmtvandstilstanden skrives); på et trin, der planlægger begge, kun varmt vand for trinnets del til varmt vand og derefter opvarmning, hvor en andel under 5 minutter går til den anden drift; de korteste stræk nedenfor forlænger eller slår stræk sammen, og pumpen forlader hverken et varmtvandsstræk, eller et opvarmningsstræk mellem to varmtvandsstræk, tidligere eller går ind i et, som planen holder kortere; Opvarmning + varmt vand, mens et boost eller en anti-legionella-cyklus kræver begge, og når som helst planen ikke har styringen), setpunktentiteten for varmt vand (setpunktet for varmt vand konfigureret på siden for varmt vand eller anti-legionella-temperaturen under en cyklus) og setpunktentiteten for rum (for et fremløbssetpunkt et mål, der følger den planlagte effekt — opvarmningsfremløbet (55 °C eller Maks. fremløb ved opvarmning) ved fuld effekt, mod 5 °C (eller Mindste løft over indløbsvandet) over den første friske aflæsning af varmepumpens retur, buffertank, gulvretur eller ventiludløb (35 °C, når ingen er konfigureret) ved moduleringsbunden — på trin, der opvarmer huset, 25 °C på trin, der ikke gør (20 °C for et Returtemperatur-setpunkt eller entitetens eget minimum, hvis det er højere), og 35 °C eller vejrkurven, det der er højest, når planen ikke har styringen; for et indendørs setpunkt den planlagte rumtemperatur). Hvor tilstanden ikke har nogen enkeltdriftsmulighed, som på GCHV Modbus-pakken, sænkes den anden drifts setpunkt i stedet: det for varmt vand til 30 °C, et fremløbssetpunkt til samme 25 °C (20 °C for Returtemperatur), et indendørs til 5 °C, hver aldrig under entitetens eget minimum. Et stræk med kun varmt vand begrænses til 90 minutter (30 under -10 °C udenfor), medmindre rummet allerede har sin planlagte temperatur. Hvor Begrænset effekt (nattilstand) er en kontakt, og lydsvage tidsrum er planlagt, holder Styr også den kontakt tændt inden for et lydsvagt tidsrum og slukket udenfor. Mens Optimering aktiv er slået til, skrives enhver ændring af de entiteter, som optimeringen ikke selv foretog, straks tilbage; slå Optimering aktiv fra for at ændre pumpen manuelt. En værdi, som pumpen ikke beholder, giver en advarsel og sendes igen hvert 5. minut.",
+          "pump_duty_mode": "Fra (standard) skriver aldrig pumpens setpunkter og skriver kun dens driftstilstand for at sætte en køletilstand tilbage til opvarmning, mens Ingen kølekreds er slået til. Observer skriver ikke mere end Fra og fører et 24 timers register i diagnostikken over, hvilken drift hvert plantrin bad om, mod hvad pumpen gjorde (fra effektentiteten, tilstanden og tanktemperaturen). Med en af de tre styres varmepumpens til/fra-kontakt, hvis du har sat en, stadig af planen. Styr skriver driftstilstanden ovenfor (kun varmt vand på trin med kun varmt vand, kun opvarmning på trin med kun rumopvarmning, uændret på hviletrin (undtagen når kun rumopvarmning er blokeret og varmtvandstanken er slået til, hvor varmtvandstilstanden skrives, eller mens Frostbeskyttelse holder pumpen tændt, hvor opvarmning skrives); på et trin, der planlægger begge, kun varmt vand for trinnets del til varmt vand og derefter opvarmning, hvor en andel under 5 minutter går til den anden drift; de korteste stræk nedenfor forlænger eller slår stræk sammen, og pumpen forlader hverken et varmtvandsstræk, eller et opvarmningsstræk mellem to varmtvandsstræk, tidligere eller går ind i et, som planen holder kortere; Opvarmning + varmt vand, mens et boost eller en anti-legionella-cyklus kræver begge, og når som helst planen ikke har styringen), setpunktentiteten for varmt vand (setpunktet for varmt vand konfigureret på siden for varmt vand eller anti-legionella-temperaturen under en cyklus) og setpunktentiteten for rum (for et fremløbssetpunkt et mål, der følger den planlagte effekt — opvarmningsfremløbet (55 °C eller Maks. fremløb ved opvarmning) ved fuld effekt, mod 5 °C (eller Mindste løft over indløbsvandet) over den første friske aflæsning af varmepumpens retur, buffertank, gulvretur eller ventiludløb (35 °C, når ingen er konfigureret) ved moduleringsbunden — på trin, der opvarmer huset, 25 °C på trin, der ikke gør (20 °C for et Returtemperatur-setpunkt eller entitetens eget minimum, hvis det er højere), og 35 °C eller vejrkurven, det der er højest, når planen ikke har styringen; for et indendørs setpunkt den planlagte rumtemperatur). Hvor tilstanden ikke har nogen enkeltdriftsmulighed, som på GCHV Modbus-pakken, sænkes den anden drifts setpunkt i stedet: det for varmt vand til 30 °C, eller til tanktemperaturen plus pumpens starthysterese, hvis det er lavere, et fremløbssetpunkt til samme 25 °C (20 °C for Returtemperatur), et indendørs til 5 °C, hver aldrig under entitetens eget minimum. Et stræk med kun varmt vand begrænses til 90 minutter (30 under -10 °C udenfor), medmindre rummet allerede har sin planlagte temperatur. Hvor Begrænset effekt (nattilstand) er en kontakt, og lydsvage tidsrum er planlagt, holder Styr også den kontakt tændt inden for et lydsvagt tidsrum og slukket udenfor. Mens Optimering aktiv er slået til, skrives enhver ændring af de entiteter, som optimeringen ikke selv foretog, straks tilbage; slå Optimering aktiv fra for at ændre pumpen manuelt. En værdi, som pumpen ikke beholder, giver en advarsel og sendes igen hvert 5. minut.",
           "mode_leg_heat_min_minutes": "Pumpen bliver i opvarmning mindst så længe mellem to kørsler med varmt vand; et kortere opvarmningsstræk serveres i stedet som varmt vand. Hvert skift til varmt vand kan udløse pumpens egen beskyttelse på nogle installationer. 0 slår dette fra.",
           "mode_leg_dhw_min_minutes": "En kørsel med varmt vand er mindst så lang; en kortere forlænges. 0 slår dette fra.",
           "space_hysteresis_entity": "Valgfrit. En sensor eller et tal med pumpens egen hysterese for opvarmningsstart som temperaturforskel i K (°C læses ens, °F skaleres; 0 til 20 K): dens styring starter først opvarmning, når målet ligger så langt over vandet. På et fremløbs- eller returnsetpunkt er løftet, der skrives over det målte vand ved det laveste planlagte niveau, så aldrig mindre end den, så et planlagt opvarmningstrin er et, pumpen starter. En styring, der kun udgiver selve starttærsklen (f.eks. en Luxtroniks Demand border, input 10107), kræver en skabelonsensor af returmålet minus den tærskel. Hvis feltet er tomt eller ulæseligt, gælder det konfigurerede løft.",
@@ -1760,12 +1842,13 @@
           "heat_pump_capacity_limited_entity": "Valgfrit. Til, mens pumpen kører med reduceret kompressorhastighed, som de fleste enheder kalder nattilstand eller lydsvag tilstand. Hvad pumpen trækker og leverer, er da ikke det, den ville gøre uden begrænsning, så optimeringen holder op med at lære effektivitet og kapacitet af de intervaller. Den bruger fortsat den målte effekt til omkostnings- og varmeregnskab, fordi en kompressor med begrænset hastighed stadig trækker præcis det, måleren siger.",
           "heat_pump_supply_temp_entity": "Valgfrit. Den vandtemperatur, pumpen sender ud til varmesystemet. Optimeringen læser den og lærer, hvor langt dit system afviger fra sin egen vejrkurve, f.eks. en kurve, der er sat stejlere end modellens. At tildele sensoren ændrer også den planlagte effektivitet og omkostning for varmt vand, fordi planen så regner med, at pumpens vand er varmere end den beholder, det opvarmer. Alene registreres den indlærte forskydning kun. Den ændrer kun planer og omkostninger, når \"Prissæt løftet af fremløbstemperaturen\" på siden for varmesystemet er slået til; ellers optager den indlærte effektivitet stadig det ekstra arbejde med at presse varmere vand ud. Mest nyttig på et system uden buffertank, hvor pumpen forsyner radiatorerne eller gulvslyngerne direkte.",
           "heat_pump_return_temp_entity": "Valgfrit. Den vandtemperatur, der kommer tilbage til pumpen. Bemærk, hvilket rør det er: det er pumpens egen retur. På et system, hvor pumpen forsyner gulvslyngerne direkte, er det også gulvets retur og kan være den samme sensor, du allerede har valgt til returtemperaturen i gulvet. Bag en buffertank eller en blandeventil er det helt andet vand, og hvis du lægger pumpens retur ind i feltet for gulvretur, får du et forkert skøn af pladens temperatur.",
-          "after_save": "Gem skriver straks igennem; dette vælger, hvor dialogen går hen bagefter."
+          "after_save": "Gem skriver straks igennem; dette vælger, hvor dialogen går hen bagefter.",
+          "heater_on_power_meter": "Er der en elpatron uden sit eget signal på denne måler? Opsætningstjekket sammenligner kun måleren med den højeste effekt, du har indtastet, når ingen sådan elpatron kan være på den. Lad feltet stå tomt, hvis du ikke ved det."
         }
       },
       "hot_water_tank": {
         "title": "Varmtvandsbeholder og indløb",
-        "description": "Tankstørrelse, indløb for koldt vand og avanceret indlæring af DHW.\n\n{learned_note}",
+        "description": "Tankstørrelse, indløb for koldt vand og avanceret indlæring af DHW.\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "after_save": "Efter gem"
         },
@@ -1784,7 +1867,7 @@
             "data_description": {
               "dhw_cooling_rate": "Hvor hurtigt tanken køler af, når ingen bruger varmt vand, målt ved 45 °C i et rum på 20 °C. Det er kun et udgangspunkt: integrationen måler din tanks faktiske afkøling og finjusterer den automatisk. En tank, der holder godt på varmen, kan oplades længere tid i forvejen, så mere af opvarmningen lander i billige timer. Hvis du ændrer værdien, starter indlæringen forfra med den nye værdi.",
               "dhw_daily_consumption": "Cirka hvor mange liter varmt vand din husstand bruger pr. dag. Bruges til at beregne, hvor meget der skal lagres før hver periode.",
-              "dhw_tank_volume": "Liter. En større tank lagrer mere billig el og kan springe flere dyre timer over. En ændring genstarter beholderens indlærte varmetab fra den indstillede værdi.",
+              "dhw_tank_volume": "Liter. En større tank lagrer mere billig el og kan springe flere dyre timer over. En ændring genstarter beholderens indlærte varmetab fra den indstillede værdi. På en kombitank er dette og Buffertankens størrelse (på siden for varmesystemet) tilsammen hele tanken: indtast halvdelen i hver, hvis du ikke ved det. Indtast ikke hele tanken her.",
               "shower_flow_lpm": "Din brusers flow. Bruges kun til at omsætte tankens indhold til brugsminutter i bruseren på sensoren Varmt vand: blandet."
             }
           },
@@ -2056,7 +2139,7 @@
         "data_description": {
           "prefill_device": "Vælg varmepumpens egen enhed for at læse dens entiteter i stedet for en Modbus-pakke. Lad den stå tom for at bruge præfikset nedenfor. Forslagene kommer fra den integrations udgivne definitioner eller fra entiteternes navne, hvor intet er udgivet - ikke fra en aflæsning af din enhed - så kontrollér dem.",
           "modbus_prefill_prefix": "Starten af pakkens entitets-id'er: \"hp\" for sensor.hp_outdoor_air_temperature. Det gemmes kun, når pakken blev fundet under det.",
-          "dhw_setpoint": "Læst fra pumpens register for DHW normalt setpunkt (0194H), gange 0,1.",
+          "dhw_setpoint": "Læses fra pumpens register for normalt varmtvandssætpunkt (0194H) ganget med 0,1, eller fra den valgte enheds tilsvarende entitet (såsom Tuya).",
           "dhw_min_temperature": "Læst fra pumpens register for DHW økonomisk setpunkt (0196H), gange 0,1.",
           "dhw_windows": "Læst fra pumpens registre for start og stop af DHW-tidsplanen (02C8H, 02C9H), hver time gange 256 plus minut, kun mens tidsplanen har en dag sat. Hvis du gemmer et tidsrum for varmt vand her, slås planlægning af varmt vand til, som den også gør på siden Varmt vand.",
           "dhw_legionella_temperature": "Læst fra pumpens register for DHW anti-legionella-setpunkt (0195H), gange 0,1.",
@@ -2080,7 +2163,7 @@
       },
       "factory_reset": {
         "title": "Nulstil til fabriksindstillinger",
-        "description": "Sæt indstillingerne, de indlærte værdier eller begge dele tilbage til dem fra en ny installation. Besparelsesregnskabet, de fakturerede spidser og driftstilstanden bevares, uanset hvad du vælger. Vælg, hvad der skal nulstilles:\n\n- **Indstillinger**: alle indstillinger på disse sider (komfort, varmt vand, priser og gebyrer, den termiske model, tilstande og funktioner) går tilbage til deres standardværdi. Dine sensorer og andre tildelte entiteter, zonerne og varmeafgiverne, varmtvandsbeholderen (inkl. kombitanktype og buffervolumen), ventil-, spiral-, tankkoblings-, pumpeindløbs-, veksler- og kedelopbygning, anlægslayout og diagramplaceringer, rumkildetyper og zoner, ventilens og varmekurvens måltyper, setpunktenheden, Modbus-forudfyldningspræfikset, priskilden, solprognosekilden, varmekurvens MQTT-indstillinger og hovedsikringen bevares, så optimeringen forbliver forbundet til dit hus.\n- **Indlærte værdier**: det, optimeringen har lært om dit hus, glemmes (varmetab, den nederste etages andel, komfortvægten, COP, afkøling og forbrug af varmt vand, afrimning, varmekurven, en rumvarmekilde og historikken over forudsigelsernes nøjagtighed), og indlæringen starter forfra ud fra indstillingerne.\n- **Begge dele**.\n\nInden noget ændres, tages et snapshot. Indtil det næste ugentlige snapshot, cirka en uge, fortryder handlingen Gendan indlært snapshot nulstillingen: indstillingerne og de indlærte værdier kommer tilbage, som de var, med dine sensorer, som de er nu. Integrationen genindlæses derefter og planlægger igen med det samme.",
+        "description": "Sæt indstillingerne, de indlærte værdier eller begge dele tilbage til dem fra en ny installation. Besparelsesregnskabet, de fakturerede spidser og driftstilstanden bevares, uanset hvad du vælger. Vælg, hvad der skal nulstilles:\n\n- **Indstillinger**: alle indstillinger på disse sider (komfort, varmt vand, priser og gebyrer, den termiske model, tilstande og funktioner) går tilbage til deres standardværdi. Dine sensorer og andre tildelte entiteter, zonerne og varmeafgiverne, varmtvandsbeholderens tilstedeværelse og type samt buffervolumen (ikke volumen for varmtvands- eller brændetank), ventil-, spiral-, tankkoblings-, pumpeindløbs-, veksler- og kedelopbygning, anlægslayout og diagramplaceringer, rumkildetyper og zoner, ventilens og varmekurvens måltyper, setpunktenheden, Modbus-forudfyldningspræfikset, priskilden, solprognosekilden, varmekurvens MQTT-indstillinger og hovedsikringen bevares, så optimeringen forbliver forbundet til dit hus.\n- **Indlærte værdier**: det, optimeringen har lært om dit hus, glemmes (varmetab, den nederste etages andel, komfortvægten, COP, afkøling og forbrug af varmt vand, afrimning, varmekurven, en rumvarmekilde og historikken over forudsigelsernes nøjagtighed), og indlæringen starter forfra ud fra indstillingerne.\n- **Begge dele**.\n\nInden noget ændres, tages et snapshot. Indtil det næste ugentlige snapshot, cirka en uge, fortryder handlingen Gendan indlært snapshot nulstillingen: indstillingerne og de indlærte værdier kommer tilbage, som de var, med dine sensorer, som de er nu. Integrationen genindlæses derefter og planlægger igen med det samme.",
         "data": {
           "scope": "Hvad der skal nulstilles",
           "confirm": "Ja, nulstil"
@@ -2146,7 +2229,8 @@
           "capacity_curve_enabled": "Planlæg inden for varmepumpens målte kapacitet",
           "solar_aperture_learning_enabled": "Lær, hvor meget sol vinduerne reelt lukker ind",
           "internal_gains_learning_enabled": "Lær husstandens daglige varmerytme",
-          "curve_learning_enabled": "Lær en korrektion af varmekurven"
+          "curve_learning_enabled": "Lær en korrektion af varmekurven",
+          "zone_groups": "Brug de foreslåede zoner"
         },
         "data_description": {
           "assistant_answer": "Kopiér prompten ovenfor til din AI-assistent, indsæt dens hpo-suggest/1 JSON-svar her (højst 12 punkter), og indsend for at gennemgå foreslåede ændringer.",
@@ -2201,8 +2285,59 @@
           "capacity_curve_enabled": "Typeskiltets maksimum er et laboratorietal. Dette lærer, hvor meget varme pumpen faktisk har leveret ved hver udetemperatur, og planlægger inden for det, så en plan for en kuldeperiode holder op med at love en ydelse, som maskinen aldrig har produceret. Den kan kun beskære optimisme — mindst 60 % af typeskiltet er altid til rådighed.",
           "solar_aperture_learning_enabled": "Vinduesareal og skygge er konfigurerede gæt. Dette sammenligner forudsigelser for solrige timer med det, der faktisk skete, og skalerer solvarmen derefter, mellem 0,3 og 2,0 gange den konfigurerede værdi.",
           "internal_gains_learning_enabled": "Personer, madlavning og apparater opvarmer huset i en daglig rytme, som den flade konstant ikke kan se. Dette lærer en profil pr. time ud fra forudsigelsesfejl i de mørke timer, begrænset mellem 0 og 3 gange den konfigurerede værdi uden træk tilbage mod den.",
-          "curve_learning_enabled": "De fleste varmekurver blev sat én gang, forsigtigt, af en installatør, der aldrig kom tilbage. Dette lærer en stående korrektion af dage, der holdt komforten med god margin — kryber køligere med højst seks tiendedele af en grad om ugen og springer øjeblikkeligt tilbage til installatørens kurve ved ethvert komfortsvigt. Den kan kun køle en for varm kurve, aldrig opvarme."
+          "curve_learning_enabled": "De fleste varmekurver blev sat én gang, forsigtigt, af en installatør, der aldrig kom tilbage. Dette lærer en stående korrektion af dage, der holdt komforten med god margin — kryber køligere med højst seks tiendedele af en grad om ugen og springer øjeblikkeligt tilbage til installatørens kurve ved ethvert komfortsvigt. Den kan kun køle en for varm kurve, aldrig opvarme.",
+          "zone_groups": "Gemmer hele den foreslåede zoneliste; fjern markeringen for at beholde dine zoner, som de er."
         }
+      },
+      "zone_groups": {
+        "title": "Zonegrupper",
+        "description": "Del huset op i zoner, når en eller to ikke er nok: hver zone har egne rum, egen varmeafgiver, eget gulvareal og, hvis du vil, sin egen måltemperatur.\n\n{zones}\n\nSå længe zoner er gemt her, erstatter de valget mellem en og to zoner. Fjern dem alle for at gå tilbage til det.",
+        "data": {
+          "zone_pick": "Hvad vil du gøre nu?",
+          "after_save": "Efter gem"
+        },
+        "data_description": {
+          "zone_pick": "Vælg en zone for at ændre den. Intet gemmes, før du vælger at gemme zonerne.",
+          "after_save": "Gem skriver straks igennem; dette vælger, hvor dialogen går hen bagefter."
+        }
+      },
+      "zone_group": {
+        "title": "Én zone",
+        "description": "Kun forholdet mellem zonerne betyder noget for gulvareal og varmetab, så skøn er nok.",
+        "data": {
+          "zone_label": "Navn",
+          "zone_rooms": "Rumtermometre i zonen",
+          "zone_emitter": "Hvad der varmer den",
+          "zone_area_m2": "Gulvareal",
+          "zone_loss_factor": "Varmetab sammenlignet med resten af huset",
+          "zone_day_c": "Mål om dagen",
+          "zone_night_c": "Mål om natten",
+          "zone_remove": "Fjern zonen"
+        },
+        "data_description": {
+          "zone_rooms": "Et termometer kan kun være i én zone.",
+          "zone_emitter": "Vælg ingen varmeafgiver for et rum, der kun får varme fra rummene omkring.",
+          "zone_loss_factor": "Pr. kvadratmeter: 1 er som resten, 1,5 passer til et hjørnerum med store vinduer.",
+          "zone_day_c": "Lad stå tomt for at følge huset. Nødvendigt for en zone uden varmeafgiver: ellers overopvarmer planen de andre rum for at få dette op på husets mål.",
+          "zone_night_c": "Lad stå tomt for at beholde dagmålet hele døgnet.",
+          "zone_label": "Dit eget navn på zonen.",
+          "zone_area_m2": "Kun forholdet mellem zonerne tæller.",
+          "zone_remove": "Zonen udelades, når du gemmer zonerne."
+        }
+      },
+      "setup_check": {
+        "description": "Hvad sensorernes historik for de seneste ti dage siger om det, der er indtastet. Intet ændres her. Et spørgsmål viser, hvad der ikke passer; send for at åbne de sider, det handler om.\n\n**Spørgsmål**\n{question}\n\n**Passer**\n{fits}\n\n**Ikke vurderet, og hvorfor**\n{unchecked}\n\n**Foreslåede værdier**\n{suggestions}",
+        "title": "Opsætningstjek"
+      },
+      "setup_check_apply": {
+        "data": {
+          "confirm": "Ja, gem denne værdi"
+        },
+        "data_description": {
+          "confirm": "Intet ændres, medmindre dette felt er afkrydset: sendt uden afkrydsning gemmes intet."
+        },
+        "description": "{setting}\n\n- Målt: {measured} {unit}\n- Indtastet: {entered}\n- Kilde: {source}{note}",
+        "title": "Brug foreslået værdi"
       }
     },
     "error": {
@@ -2246,7 +2381,7 @@
       "night_below_limit": "Natttemperaturen er under det, huset må falde til om natten.",
       "day_window_empty": "Dagen ville slutte på eller før det tidspunkt, den begynder, så der slet ikke er nogen dagperiode.",
       "comfort_outside_band": "Komforttemperaturen for dagen skal ligge inden for komfortbåndet, og den for natten må ikke ligge over det",
-      "partload_derate_above_limit": "Dette COP-tab er for stejlt til effektbåndet: den leverede varme ville falde, når effekten stiger mod maksimum. Hold det under bånd / (bånd + maksimal effekt), hvor bånd er maksimum minus minimum effekt: under 0,44 for en pumpe på 1-5 kW, under 0,16 for en på 4-5 kW.",
+      "partload_derate_above_limit": "Dette COP-tab er for stejlt til effektbåndet: den leverede varme ville falde, når effekten stiger mod maksimum. Hold det under bånd / (bånd + maksimal effekt), hvor bånd er maksimum minus minimum effekt: højst 0,44 for en pumpe på 1-5 kW, højst 0,16 for en på 4-5 kW.",
       "min_power_above_max": "Varmepumpens minimumseffekt er over dens maksimumseffekt.",
       "stored_value_out_of_range": "Uden for det interval, der normalt accepteres: {refused_fields}. Intervallet blev udvidet, så siden stadig kan gemmes — kontrollér værdien, og ret den, hvis den ser forkert ud.",
       "flow_target_needs_two_zone": "\"Fremløbstemperatur\" udledes af den egen fremløbskurve i modellen med to zoner, som denne post ikke har konfigureret. Konfigurér først modellen med to zoner, eller lad dette stå på \"Indetemperatur\".",
@@ -2254,7 +2389,7 @@
       "prefill_device_unreadable": "Den enhed kunne ikke læses. Dens integration har ikke nogen kobling her endnu, eller ingen af dens entiteter har en værdi. Lad enheden stå tom for at springe forudfyldningen over og fortsætte opsætningen; ruten med Modbus-pakkens præfiks findes på indstillingssiden under Forudfyld fra en varmepumpeenhed.",
       "prefill_nothing_suggested": "Der er intet at foreslå fra den kilde: ingen entitet, den kobler til, har en værdi, eller alle værdier er allerede indstillet her. Kontrollér præfikset, eller vælg varmepumpeenheden.",
       "dhw_windows_day_selector": "Dette felt angiver allerede sin dag, så indtast kun almindelige tidspunkter, f.eks. 06:00-08:30. Dagsvælgere som \"weekdays 06:00-08:30\" hører hjemme i feltet for de almindelige tidsrum ovenfor.",
-      "combi_needs_store": "En kombitank er selve bufferlageret: den kræver en drosslende blandeventil, en buffertank på mindst 100 L, varmt vand slået til og ingen brændespiral, der opvarmer det varme vand. Ændr dem, eller slå kombitanken fra.",
+      "combi_needs_store": "En kombitank kræver en drosslende blandeventil, mindst 100 L i dens to dele tilsammen, varmt vand slået til og ingen brændespiral, der opvarmer det varme vand. Ændr dem, eller vælg To separate tanke under Kombitank.",
       "heat_curve_not_offset": "Den entitets eget område indeholder ikke 0, så den er ikke en forskydning: den ligner et absolut kurvepunkt. Vælg styringens entitet for forskydning.",
       "heat_curve_unreadable": "Den entitet har ingen måling nu, så den værdi, den skulle sættes tilbage til ved slukning, er ukendt. Vælg en entitet, der rapporterer en værdi, eller gem igen, når den gør.",
       "heat_curve_out_of_range": "Den entitet viser en værdi uden for sit eget angivne område, så den kan ikke forskydes sikkert. Tjek først entiteten i dens integration.",
@@ -2282,7 +2417,19 @@
       "assistant_one_source": "Udfyld enten svarfeltet eller AI Task-entiteten, ikke begge.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet, der kan generere data, er tilgængelig. Vælg en anden entitet, eller brug kopiér-og-indsæt-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten returnerede ikke et brugbart svar inden for 60 sekunder. Prøv igen, eller brug kopiér-og-indsæt-assistenten.",
-      "assistant_no_source": "Indsæt assistentens svar eller vælg en AI Task-entitet, og indsend derefter."
+      "assistant_no_source": "Indsæt assistentens svar eller vælg en AI Task-entitet, og indsend derefter.",
+      "zone_label_needed": "Giv zonen et navn.",
+      "zone_label_taken": "En anden zone har allerede dette navn.",
+      "zone_label_too_long": "Brug et navn på højst 40 tegn.",
+      "zone_room_taken": "Et af termometrene er allerede i en anden zone.",
+      "zone_target_needed": "En zone uden varmeafgiver skal have sit eget dagmål.",
+      "zone_night_needs_day": "Angiv også dagmålet, eller ryd natmålet.",
+      "zone_no_emitter": "Mindst én zone skal have en varmeafgiver.",
+      "zone_groups_refused": "Zonerne kan ikke gemmes sammen. Kontrollér rum, gulvareal og mål for hver zone.",
+      "zone_night_above_day": "Sæt natmålet højst lige så højt som dagmålet.",
+      "emitter_kinds_against_answer": "Gulvvarme skal stå både på denne liste og i svaret for etagen ovenfor, eller ingen af stederne: svaret bestemmer, hvor meget varme gulvet lagrer.",
+      "emitter_size_without_kind": "Denne størrelse hører ikke til nogen varmeafgiver. Vælg slagsen på listen for samme etage, eller ryd størrelsen.",
+      "combi_store_max_below_dhw": "Med disse indstillinger for varmt vand skal kombitanken nå {store_needed} °C, men Maksimal temperatur i buffertanken stopper den ved {store_max} °C. Hæv den grænse til mindst {store_needed} °C, eller sænk temperaturerne for varmt vand."
     },
     "abort": {
       "already_configured": "En anden post bruger allerede denne priskilde med disse entiteter, så intet blev gemt. Ret den post, eller vælg andre entiteter her.",
@@ -2325,7 +2472,8 @@
     "emitter": {
       "options": {
         "floor": "Gulvvarme",
-        "radiators": "Radiatorer"
+        "radiators": "Radiatorer",
+        "fan_convectors": "Ventilatorkonvektorer"
       }
     },
     "peak_window": {
@@ -2492,6 +2640,100 @@
         "connect": "Forbind ha-nuclear-whatif",
         "decline": "Afvis (vis ikke igen)"
       }
+    },
+    "zone_pick": {
+      "options": {
+        "add": "Tilføj en zone",
+        "done": "Gem zonerne",
+        "clear": "Fjern alle zoner"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Radiatorer eller ventilatorkonvektorer",
+        "slab": "Gulvvarme",
+        "none": "Ingen varmeafgiver"
+      }
+    },
+    "heater_on_power_meter": {
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "setup_check_note": {
+      "options": {
+        "cop_unmeasured": "kræver varmemåler eller COP-sensor før forslag",
+        "house_heat_loss": "Indlært varmetab for hele huset",
+        "learned_max_kw": "Indlært loft ved mildt vejr",
+        "learned_min_kw": "Indlært mindste effekt",
+        "not_set": "ikke sat",
+        "out_of_widget_range": "uden for det tilladte indstillingsinterval",
+        "outlet_limit": "Varmeste vand nået under varmtvandskørsler",
+        "power": "Højeste målte effekt (p99)",
+        "preset_disarm_note": "Dette slår udledning fra bygningssvarene fra, så senere lagring ikke overskriver din værdi.",
+        "scale_at_limit": "den indlærte korrektion ramte sin grænse; tjek bygningssvarene først",
+        "still_learning": "kræver flere indlærte målinger før forslag",
+        "take_over": "Brug {value} til {setting}",
+        "transient_ceiling_cap": "beholdes kun i planens interval; gemmes ikke som permanent grænse"
+      }
+    },
+    "setup_check_reason": {
+      "options": {
+        "any_room": "et rum: ethvert rum kan være det køligste",
+        "ask_heater": "svar først på, om en elpatron er på effektmåleren",
+        "blended_water": "en blanding af to slags vand: enhver værdi imellem er rigtig",
+        "cooling_not_known": "ukendt, hvornår pumpen køler",
+        "duty_not_known": "ukendt, hvornår pumpen laver varmt vand: vælg sensoren for den igangværende opgave",
+        "fire_heated": "opvarmes af ild, ikke af pumpen",
+        "fire_not_recorded": "en ovn: hvornår der brænder ild, registreres ikke",
+        "heat_loss_typed": "varmetabet er indtastet, ikke taget fra svarene om huset",
+        "heater_on_meter": "en elpatron er på den samme effektmåler",
+        "mains_water": "koldt vand følger jorden, intet her kan prøve det",
+        "may_be_one_water": "kan være det samme vand: sidder sensoren før eller efter en tank eller ventil?",
+        "near_the_end": "tæt på grænsen for, hvad der kan læres, intet nyt spørgsmål",
+        "no_floor_loop": "kredsen er ikke angivet som gulvvarme",
+        "no_power_sensor": "kræver en effektsensor til varmepumpen",
+        "no_set_point": "kræver pumpens sætpunkt for varmt vand",
+        "no_tank_sensor": "kræver en varmtvandssensor",
+        "not_known_when_asked": "ukendt, hvornår der blev bedt om varmt vand",
+        "plant_room_air": "luften omkring tanken kan være varm eller lige så kold som ude",
+        "set_point": "et sætpunkt, ikke en målt temperatur",
+        "still_learning": "varmetabet læres stadig",
+        "too_few_hours": "for få timer registreret",
+        "too_few_hours_since_change": "for få timer siden en indstilling eller termostaten sidst blev ændret",
+        "too_few_runs": "for få varmtvandsstarter registreret",
+        "two_circuits": "den nederste kreds går uden om ventilen, så det er to kredse",
+        "unblended_tank_water": "kredsen får tankvand, som ingen ventil blander, så den må være varm"
+      }
+    },
+    "setup_check_rule": {
+      "options": {
+        "building": "Varmetab, lært i forhold til besvaret",
+        "hot_water_answer": "Reaktion, når varmt vand starter",
+        "loop_level": "Gulvkredsens temperatur",
+        "order": "Varmere og koldere side",
+        "outlet_limit": "Det varmeste vand, pumpen laver",
+        "power": "Højeste effekt",
+        "same_sensor": "Egen sensor til hver slags vand",
+        "same_water": "Kredsens og pumpens vand adskilt",
+        "tank_level": "Varmtvandets temperatur"
+      }
+    },
+    "combi_store": {
+      "options": {
+        "separate": "To separate tanke (ikke en kombitank)",
+        "layered": "Ja, varmt vand øverst og varmevand nederst",
+        "uniform": "Ingen tydelig forskel",
+        "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvandstank inde i den større"
+      }
+    },
+    "combi_store_answer": {
+      "options": {
+        "layered": "Ja, varmt vand øverst og varmevand nederst",
+        "uniform": "Ingen tydelig forskel",
+        "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvandstank inde i den større"
+      }
     }
   },
   "issues": {
@@ -2554,6 +2796,10 @@
     "solve_failures": {
       "title": "Optimeringen bliver ved med at fejle; planen bliver forældet",
       "description": "De seneste {count} optimeringskørsler mislykkedes, så integrationen viser stadig — og handlede indtil for nylig efter — en plan beregnet {last_success}. Når planen er ældre end nogle få opdateringsintervaller, gives varmepumpen tilbage til sin egen varmekurve i stedet for at blive styret efter en forældet tidsplan. De sædvanlige mistænkte er en mistet pris- eller vejrforbindelse eller en fejl i loggen fra selve beregneren. Denne meddelelse forsvinder ved den næste vellykkede optimering."
+    },
+    "solve_shortened": {
+      "title": "Denne computer er for langsom til en fuld plan",
+      "description": "De seneste 48 varmeplaner blev forkortet, fordi en fuld beregning ikke bliver færdig på denne computer inden for 30 minutter. Planerne er komplette og holder dine temperaturer og dit varme vand, men de kan koste lidt mere. Andet tungt arbejde på den samme computer, eller et langsomt hukommelseskort, kan være årsagen; en hurtigere computer løser det. Denne meddelelse forsvinder af sig selv ved den første fulde plan."
     },
     "solve_worker_fallback": {
       "title": "Planlægningen faldt tilbage til den langsomme beregner i processen",
@@ -2635,6 +2881,10 @@
       "title": "Varmepumpens maksimale fremløbstemperatur er under desinfektionstemperaturen",
       "description": "Anti-legionella-cyklussen kørte, og tanken nåede {reached} °C af {target} °C, mens varmepumpens indstilling for maksimal fremløbstemperatur er {max_outlet} °C, så ingen desinfektion blev bekræftet. Hæv indstillingen for maksimal fremløbstemperatur, hvis pumpen kan nå højere, brug pumpens eget desinfektionsprogram eller en elpatron til de sidste grader, eller sænk desinfektionstemperaturen til noget, pumpen kan nå. Cyklussen forsøges igen efter et helt interval, da endnu en dag ikke ville ændre det. Meddelelsen forsvinder, når en cyklus er bekræftet."
     },
+    "dhw_legionella_unreachable_store_max": {
+      "title": "Den maksimale temperatur i buffertanken er under desinfektionstemperaturen",
+      "description": "Anti-legionella-cyklussen kørte, og tanken nåede {reached} °C af {target} °C, mens indstillingen for maksimal temperatur i buffertanken er {store_max} °C, så ingen desinfektion blev bekræftet. Hæv indstillingen for maksimal temperatur i buffertanken, hvis tanken sikkert tåler højere temperaturer, eller sænk desinfektionstemperaturen til noget, tanken tillader. Cyklussen forsøges igen efter et helt interval, da endnu en dag ikke ville ændre det. Meddelelsen forsvinder, når en cyklus er bekræftet."
+    },
     "dhw_legionella_off_step": {
       "title": "Desinfektionstemperaturen ligger mellem trinene for setpunktet for varmt vand",
       "description": "Anti-legionella-cyklussen er sat til {legionella_temp} °C, men setpunktet for varmt vand tager kun trin på {step}, og cyklussen skriver aldrig over den temperatur, du valgte, så den skriver {written} °C. Det er for langt under {legionella_temp} °C til, at cyklussen tæller som en desinfektion: den kører stadig, intet krediteres, og den forsøges igen cirka en dag senere, eller først efter et helt anti-legionella-interval, hvis der ikke er angivet en temperatursensor for beholderen. Der er ikke noget galt med varmepumpen eller tanken, og der er ikke brug for nogen elpatron. Sæt desinfektionstemperaturen til en værdi på setpunktets trin: {above} °C for at fortsætte med at desinficere mindst så varmt, som du valgte, eller {below} °C, hvis det er varmt nok for dig. Denne meddelelse forsvinder af sig selv, når indstillingen ligger på trinet."
@@ -2663,25 +2913,13 @@
       "title": "Et konfigureret nettransportgebyr er negativt",
       "description": "Laget for nettransportgebyr indeholder en sats på {rate} {currency}/kWh (fra inputtet {source}). Et transportgebyr er en afgift, så et negativt er næsten altid en fortegnsfejl — og planen prissætter hver time, det gælder for, som subsidieret og favoriserer præcis de timer, netselskabet opkræver for. Intet ændres eller begrænses: planen bliver ved med at prissætte med præcis den konfigurerede værdi. Ret værdien på indstillingssiden \"Nettransport og aftale\" (eller ret gebyrsensoren), så forsvinder denne meddelelse ved næste planlægningscyklus."
     },
-    "return_sensor_shared": {
-      "title": "Pumpens returløb og gulvslyngens returløb er samme sensor",
-      "description": "{entity} er valgt både som varmepumpens returløb og som gulvslyngens returløb. Anlægget har en buffertank eller en blandeventil mellem varmepumpen og gulvet, så de to kan have forskellig temperatur, og én sensor kan ikke måle begge. Gulvet kan så vurderes varmere eller koldere, end det er, og varmen planlægges forkert. Tøm feltet for gulvkredsens returtemperatur under sensorindstillingerne, eller vælg en sensor i selve gulvslyngen. Forsyner varmepumpen gulvslyngerne direkte, er én sensor rigtig, og du kan se bort fra dette."
-    },
-    "floor_return_implausible": {
-      "title": "Sensoren for gulvets retur viser langt varmere end nogen gulvslynge",
-      "description": "{entity} viser {reading} °C med rummet på {room} °C, mere end {bound} K over det. Vand, der vender tilbage fra en gulvslynge, ligger nogle få kelvin over det rum, det opvarmer, så dette er næsten altid varmepumpens egen retur eller en sensor i buffertanken, der er konfigureret i feltet for gulvretur. Integrationen estimerer, hvor meget varme gulvpladen rummer, ud fra det felt: en så varm måling fik planen til at tro, at pladen allerede var fuld, og planlægge ringe eller ingen opvarmning, mens rummene var under målet. Indtil dette forsvinder, ignoreres målingen, og pladen estimeres af modellen, som når der ikke er nogen sensor. Hvis kredsen varmer radiatorer, så sæt Opvarmning på nederste etage til radiatorer, og slå Udled termiske værdier ud fra bygningstypen til; det erstatter de termiske værdier, der er indtastet manuelt; i et hus med to zoner og radiatorer på begge etager skal du i stedet lade feltet stå tomt. Under sensorindstillingerne skal du vælge en sensor i selve gulvslyngen, efter en eventuel buffertank eller blandeventil, eller lade feltet stå tomt; denne meddelelse forsvinder ved næste cyklus, når målingen er plausibel."
-    },
     "lower_floor_modelled": {
       "title": "Temperaturen på nederste etage er modelleret, ikke målt",
       "description": "Planlægning med to zoner er slået til, og der er ikke konfigureret noget termometer på nederste etage, så den nederste zone starter fra hovedrummets sensor og føres frem af den termiske model — kurven \"Underetage (modelleret)\" på plandiagrammet. Sådan skal zonen planlægges uden en sensor, og det er ikke noget, sensoren for gulvets retur kan levere: returvand ligger 3–9 K over det rum, det opvarmer, så det driver estimatet af pladen, som det reelt er en stedfortræder for. Det, en modelleret zone ikke kan, er at korrigere sig selv, så over en lang kuldeperiode kan den drive væk fra den virkelige nederste etage. Hvis du tildeler \"Sensor for temperatur på nederste etage\" under \"Sensorer og entiteter\", lukkes den løkke; denne meddelelse forsvinder, når du gør det."
     },
-    "combi_store_direct_slab": {
-      "title": "Det varme vand kan slippe op: gulvet er koblet direkte til tanken",
-      "description": "Den samme tank laver det varme vand og forsyner en gulvkreds uden blandeventil imellem. Vand, der er varmt nok til hanen, løber så også ud i gulvet, så med denne rørføring kan planen sjældent give både den varmtvandstemperatur, du har brug for, og rum under deres højeste temperatur. Den holder igen for rummenes skyld, og det varme vand kan blive koldere, end du har bedt om. Løsningen er en blandeventil i gulvkredsen. Når den er installeret, vælger du et layout, hvor ventilen også forsyner gulvet, og så forsvinder denne meddelelse."
-    },
     "valve_target_above_comfort": {
       "title": "Ventilens mål er over komfort",
-      "description": "Blandeventilens mål er {target} °C, hvilket er over de {ceiling} °C, som er toppen af dit komfortbånd. Den værdi læses som den indendørs temperatur, blandekredsen holder, ikke som en vandtemperatur, så en fremløbstemperatur skrevet der får planen til at opvarme huset mod den, og med en kombitank kan den bruge det varme vand på det. Intet er ændret for dig: et mål over komfort kan være bevidst, for eksempel opladning af gulvpladen. Hvis det ikke er det, så sæt det til din rumtemperatur eller til 0 (toppen af dit komfortbånd); denne meddelelse forsvinder ved næste cyklus."
+      "description": "Blandeventilens mål er {target} °C, hvilket er over de {ceiling} °C, som er toppen af dit komfortbånd. Den værdi læses som den indendørs temperatur, blandekredsen holder, ikke som en vandtemperatur, så en fremløbstemperatur skrevet der får planen til at opvarme huset mod den. Intet er ændret for dig: et mål over komfort kan være bevidst, for eksempel opladning af gulvpladen. Hvis det ikke er det, så sæt det til din rumtemperatur eller til 0 (toppen af dit komfortbånd); denne meddelelse forsvinder ved næste cyklus."
     },
     "comfort_band_contradiction": {
       "title": "Dine komforttemperaturer modsiger hinanden",
@@ -2850,6 +3088,67 @@
           "scenario_invalid_number": "Angiv en valutaomregningsfaktor mellem 0.001 og 1000.",
           "price_entity_empty": "Den prissensor mangler eller er utilgængelig lige nu. Vælg en prissensor, der har en værdi, eller tjek dens integration.",
           "price_entity_no_series": "Den sensor udgiver ingen prisserie. Vælg en prissensor fra en prisintegration som Nord Pool, med dagens og morgendagens priser."
+        }
+      }
+    },
+    "setup_check_building": {
+      "description": "Det lærte varmetab er {value} det, som areal, byggeår, fundament og konstruktion tilsammen giver, så langt programmet kan lære. Er de fire svar rigtige? Et renoveret hus hører til den periode, hvis standard det nu opfylder. Varme fra en ovn uden sensor eller fra mange mennesker og apparater får også det lærte tab til at se lille ud. Intet er ændret. Siden Opsætningstjek under Indstillinger viser alt, der er fundet; beskeden forsvinder, når indstillingen ændres, eller målingerne passer.",
+      "title": "Huset taber ikke varme, som svarene om huset siger"
+    },
+    "setup_check_hot_water_answer": {
+      "description": "{sensors} ændrer sig typisk {value}, når pumpen begynder at lave varmt vand. Pumpens egne sensorer og varmtvandsbeholderen bør da blive varmere; en varmekreds eller buffertank bag en tank eller ventil bør ikke. Er det den rigtige sensor, og er der en tank eller ventil mellem den og pumpen? Intet er ændret. Siden Opsætningstjek under Indstillinger viser alt, der er fundet; beskeden forsvinder, når indstillingen ændres, eller målingerne passer.",
+      "title": "En sensor reagerer ikke på varmt vand, som dens plads burde"
+    },
+    "setup_check_loop_level": {
+      "description": "{sensors}: kredsens retur er typisk {value} over rummet. Er kredsen gulvvarme? Forsyner den radiatorer, så ret svaret om opvarmning på nederste etage. Er den gulvvarme, sidder sensoren måske i pumpens eget vand eller i en tank. Intet er ændret. Siden Opsætningstjek under Indstillinger viser alt, der er fundet; beskeden forsvinder, når indstillingen ændres, eller målingerne passer.",
+      "title": "En gulvkreds er varmere, end gulvvarme bliver"
+    },
+    "setup_check_order": {
+      "description": "{sensors}: når pumpen varmer, skal den første være den varmeste, men den har været den koldeste (typisk forskel {value}). Er de byttet om, eller er en af dem en anden sensor? Intet er ændret. Siden Opsætningstjek under Indstillinger viser alt, der er fundet; beskeden forsvinder, når indstillingen ændres, eller målingerne passer.",
+      "title": "To temperatursensorer ser ud til at være byttet om"
+    },
+    "setup_check_outlet_limit": {
+      "description": "{sensors}: pumpen afslutter varmtvandskørslerne, før beholderen når det sætpunkt, den har fået, og dens varmeste vand er da {value} hver gang. Er det det varmeste vand, den kan lave? Indtast så den temperatur som pumpens højeste vandtemperatur, så regner planen med den. Pumpen kan også have sin egen tidsgrænse for varmt vand. Intet er ændret. Siden Opsætningstjek under Indstillinger viser alt, der er fundet; beskeden forsvinder, når indstillingen ændres, eller målingerne passer.",
+      "title": "Varmtvandet stopper under den planlagte temperatur"
+    },
+    "setup_check_power": {
+      "description": "{sensors} har vist {value}, mens pumpen kørte, mere end den højeste effekt, du har indtastet. Er tallet pumpens elektriske effekt, og bruger noget andet den samme måler? Intet er ændret. Siden Opsætningstjek under Indstillinger viser alt, der er fundet; beskeden forsvinder, når indstillingen ændres, eller målingerne passer.",
+      "title": "Varmepumpen bruger mere end den indtastede højeste effekt"
+    },
+    "setup_check_same_sensor": {
+      "description": "{sensors}: den samme sensor står to steder, der har forskelligt vand eller forskellig luft i det system, du har beskrevet. Er en af dem den forkerte sensor, eller er der ingen tank eller ventil imellem? Intet er ændret. Siden Opsætningstjek under Indstillinger viser alt, der er fundet; beskeden forsvinder, når indstillingen ændres, eller målingerne passer.",
+      "title": "Én sensor er valgt til to forskellige slags vand"
+    },
+    "setup_check_same_water": {
+      "description": "{sensors}: de to holder sig inden for {value} af hinanden, mens pumpen kører, selv om der står en tank imellem i det system, du har beskrevet. Sidder den første i pumpens eget vand? Så tror planen, at kredsen er varmere, end den er. Vælg sensoren i selve radiator- eller gulvkredsen, eller lad feltet stå tomt. Intet er ændret. Siden Opsætningstjek under Indstillinger viser alt, der er fundet; beskeden forsvinder, når indstillingen ændres, eller målingerne passer.",
+      "title": "Kredsens retursensor følger varmepumpens egen retur"
+    },
+    "setup_check_tank_level": {
+      "description": "{sensors} ligger typisk {value} fra din laveste varmtvandstemperatur i de timer, du vil have varmt vand. Er det sensoren i varmtvandsbeholderen, og er minimum rigtigt? Intet er ændret. Siden Opsætningstjek under Indstillinger viser alt, der er fundet; beskeden forsvinder, når indstillingen ændres, eller målingerne passer.",
+      "title": "Varmtvandssensoren viser langt under dit minimum"
+    },
+    "emitter_kind_unknown": {
+      "title": "En slags varmeafgiver er ukendt",
+      "description": "Indstillingerne nævner en slags varmeafgiver, som denne version ikke kender: {kinds}. Den behandles som radiatorer, uden sin størrelse. Åbn siden Bygningstype og varmeafgivere, vælg den rigtige slags og gem, eller opdater integrationen."
+    },
+    "combi_store_layered": {
+      "title": "Fortæl os hvordan din kombitank opfører sig",
+      "fix_flow": {
+        "flow_title": "Lagdeling i kombitank",
+        "step": {
+          "confirm": {
+            "title": "Er vandet i toppen af tanken tydeligt varmere end i bunden, normalt mere end 10 grader?",
+            "description": "Kombitanke planlægges nu som varmt vand øverst og varmevand nederst. Indtil du svarer, planlægges din tank sådan. Svar én gang på hvordan din tank opfører sig; når du gemmer, genindlæses integrationen og denne besked forsvinder.",
+            "data": {
+              "combi_store": "Hvordan opfører din kombitank sig?"
+            },
+            "data_description": {
+              "combi_store": "Vælg ‘Ja, varmt vand øverst og varmevand nederst’, hvis toppen er tydeligt varmere, ‘Ingen tydelig forskel’, hvis hele tanken er omtrent lige varm, eller tank-i-tank, hvis en mindre varmtvandstank sidder inde i den større."
+            }
+          }
+        },
+        "error": {
+          "combi_store_invalid": "Vælg en af de tre tanktyper."
         }
       }
     }
@@ -3088,6 +3387,9 @@
       },
       "slab_temperature_estimated": {
         "name": "Gulvpladens temperatur (estimeret)"
+      },
+      "slab_temperature_upper_estimated": {
+        "name": "Gulvpladens temperatur, øverste etage (estimeret)"
       },
       "solar_heat_gain": {
         "name": "Sol: varmetilskud"
@@ -3616,7 +3918,7 @@
         },
         "tank_coupling": {
           "name": "Tankforbindelse",
-          "description": "Hvordan de to tanke er forbundet: adskilte, eller forbundet med et top- og et bundrør. Udelad for at lade den være, som den er."
+          "description": "Hvordan de to tanke i two_tank_4way-layoutet er forbundet: adskilte, eller forbundet med et top- og et bundrør. Udelad for at lade den være, som den er."
         },
         "pump_inlet": {
           "name": "Varmepumpens indløb",

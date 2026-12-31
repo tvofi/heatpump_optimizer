@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.observe GUARD_OFF 844a56f9",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if max_flow_c is not None and curve + raw > max_flow_c:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
