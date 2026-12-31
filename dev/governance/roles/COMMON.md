@@ -89,11 +89,12 @@ names none, write and commit one before you measure. Per step you own, your
 groups past the schema's cap; the next round's dispatch opens with it) and
 `redispatched` (each item your task hands over from the round before, by id,
 `examined` or `not_reached`: your first work; one marked overdue is examined
-now). A step with no row, or a row whose counts do not close, counts 0: intake
-(`audit-find.js`, `denominatorGaps`) reads the seat as not reported. Your
+now). A step with no row, or a row whose counts do not close, counts 0: the
+seat is re-run once, then open (`audit-find.js`, `standing`). Your
 bound is your cells as `python3 tools/audit/check_scopes.py --repo <repo>
 --ref <baseline> --seat <seat id>` prints them, not a count of findings or a
-clock: what time cut is `not_reached`.
+clock: what time cut is `not_reached`, and
+the seat is relaunched on it in this round.
 
 ## What a non-finding is
 
