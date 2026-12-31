@@ -1,0 +1,996 @@
+{
+ "dimension": "D14",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D14/s1/REPORT.md",
+ "exposure": "bugclasses.json with its instance lists; the subject lines of six fixing commits and five exported pre-fix trees (adcb782bd1, da9c3582a3, 05e00fb4ce, 1c4d70fdd, cad31dde12, 7b4ef782bc); $HOME/d14-gh-inputs.json; GitHub check runs of merges since 2026-12-17; eight verdict comments on pull requests 5021, 5024, 5028 and 5033. One helper searched file names and matching lines across all tracked files, which touched dev/audit/rounds and dev/programme; no report there was opened. One web search on ENTSO-E sensor attributes.",
+ "coverage": [
+  {
+   "step": "D14.M2",
+   "enumerator": "PYTHONPATH=tests/hastub python3 tools/audit/enumerate.py d14-classes | grep -E '^(open|prototype-only) '",
+   "universe": 29,
+   "examined": 29,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    },
+    {
+     "item": "C3",
+     "state": "examined"
+    },
+    {
+     "item": "C4",
+     "state": "examined"
+    },
+    {
+     "item": "C5",
+     "state": "examined"
+    },
+    {
+     "item": "C6",
+     "state": "examined"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "examined"
+    },
+    {
+     "item": "C9",
+     "state": "examined"
+    },
+    {
+     "item": "C10",
+     "state": "examined"
+    },
+    {
+     "item": "C11",
+     "state": "examined"
+    },
+    {
+     "item": "C12",
+     "state": "examined"
+    },
+    {
+     "item": "C13",
+     "state": "examined"
+    },
+    {
+     "item": "C14",
+     "state": "examined"
+    },
+    {
+     "item": "C15",
+     "state": "examined"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "examined"
+    },
+    {
+     "item": "C18",
+     "state": "examined"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "examined"
+    },
+    {
+     "item": "C21",
+     "state": "examined"
+    },
+    {
+     "item": "C22",
+     "state": "examined"
+    },
+    {
+     "item": "C23",
+     "state": "examined"
+    },
+    {
+     "item": "C24",
+     "state": "examined"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "Every open or prototype-only class read in bugclasses.json and its seams listed. Redispatched classes now barriered or detector belong to D14-s2 cells and are not_reached here. Known open met: D14-issue-3762, 4734, 4739, 4740, 4753."
+  },
+  {
+   "step": "D14.M3",
+   "enumerator": "PYTHONPATH=tests/hastub python3 tools/audit/enumerate.py d14-classes | grep -E '^(open|prototype-only) '",
+   "universe": 29,
+   "examined": 29,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C26",
+     "state": "examined"
+    },
+    {
+     "item": "C27",
+     "state": "examined"
+    },
+    {
+     "item": "C28",
+     "state": "examined"
+    },
+    {
+     "item": "C29",
+     "state": "examined"
+    },
+    {
+     "item": "C30",
+     "state": "examined"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "examined"
+    },
+    {
+     "item": "C47",
+     "state": "examined"
+    },
+    {
+     "item": "C48",
+     "state": "examined"
+    },
+    {
+     "item": "C49",
+     "state": "examined"
+    },
+    {
+     "item": "C50",
+     "state": "examined"
+    },
+    {
+     "item": "C51",
+     "state": "examined"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "examined"
+    },
+    {
+     "item": "C54",
+     "state": "examined"
+    },
+    {
+     "item": "C55",
+     "state": "examined"
+    },
+    {
+     "item": "C56",
+     "state": "examined"
+    },
+    {
+     "item": "C57",
+     "state": "examined"
+    },
+    {
+     "item": "C58",
+     "state": "examined"
+    },
+    {
+     "item": "C59",
+     "state": "examined"
+    },
+    {
+     "item": "C60",
+     "state": "examined"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "examined"
+    },
+    {
+     "item": "C63",
+     "state": "examined"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "examined"
+    },
+    {
+     "item": "C66",
+     "state": "examined"
+    },
+    {
+     "item": "C67",
+     "state": "examined"
+    },
+    {
+     "item": "C68",
+     "state": "examined"
+    },
+    {
+     "item": "C69",
+     "state": "examined"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "examined"
+    },
+    {
+     "item": "C72",
+     "state": "examined"
+    },
+    {
+     "item": "C73",
+     "state": "examined"
+    },
+    {
+     "item": "C74",
+     "state": "examined"
+    },
+    {
+     "item": "C75",
+     "state": "examined"
+    },
+    {
+     "item": "C76",
+     "state": "examined"
+    },
+    {
+     "item": "C77",
+     "state": "examined"
+    },
+    {
+     "item": "C78",
+     "state": "examined"
+    },
+    {
+     "item": "C79",
+     "state": "examined"
+    },
+    {
+     "item": "C80",
+     "state": "examined"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "examined"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "One executed detector per class, listed in non_findings and findings, each with a moving control but N-gate-yield, N-approval-rebuy, N-orphaned-handoff and N-p2b-assembly-reader, which are counts of GitHub records. GitHub window 2026-12-30T00:00:00Z to 2026-12-31T19:15:35Z; 2026-12-17 onward for merges. Known open met: D14-s1-04, D14-s1-84, D14-s2-81."
+  },
+  {
+   "step": "D14.M4",
+   "enumerator": "PYTHONPATH=tests/hastub python3 tools/audit/enumerate.py d14-classes | grep -E '^(open|prototype-only) '",
+   "universe": 29,
+   "examined": 29,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C82",
+     "state": "examined"
+    },
+    {
+     "item": "C83",
+     "state": "examined"
+    },
+    {
+     "item": "C84",
+     "state": "examined"
+    },
+    {
+     "item": "C85",
+     "state": "examined"
+    },
+    {
+     "item": "C86",
+     "state": "examined"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "examined"
+    },
+    {
+     "item": "C103",
+     "state": "examined"
+    },
+    {
+     "item": "C104",
+     "state": "examined"
+    },
+    {
+     "item": "C105",
+     "state": "examined"
+    },
+    {
+     "item": "C106",
+     "state": "examined"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "examined"
+    },
+    {
+     "item": "C109",
+     "state": "examined"
+    },
+    {
+     "item": "C110",
+     "state": "examined"
+    },
+    {
+     "item": "C111",
+     "state": "examined"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "examined"
+    },
+    {
+     "item": "C114",
+     "state": "examined"
+    },
+    {
+     "item": "C115",
+     "state": "examined"
+    },
+    {
+     "item": "C116",
+     "state": "examined"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "examined"
+    },
+    {
+     "item": "C119",
+     "state": "examined"
+    },
+    {
+     "item": "C120",
+     "state": "examined"
+    },
+    {
+     "item": "C121",
+     "state": "examined"
+    },
+    {
+     "item": "C122",
+     "state": "examined"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "examined"
+    },
+    {
+     "item": "C125",
+     "state": "examined"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "examined"
+    },
+    {
+     "item": "C128",
+     "state": "examined"
+    },
+    {
+     "item": "C129",
+     "state": "examined"
+    },
+    {
+     "item": "C130",
+     "state": "examined"
+    },
+    {
+     "item": "C131",
+     "state": "examined"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "examined"
+    },
+    {
+     "item": "C134",
+     "state": "examined"
+    },
+    {
+     "item": "C135",
+     "state": "examined"
+    },
+    {
+     "item": "C136",
+     "state": "examined"
+    },
+    {
+     "item": "C137",
+     "state": "examined"
+    },
+    {
+     "item": "C138",
+     "state": "examined"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "examined"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "Four findings; 25 classes gave no new seam. Barrier homes are named per finding."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D14.M3",
+   "what": "Pre-fix re-finds were made for six classes. The others rest on one-line re-introductions: no single fixing commit was identified for them."
+  },
+  {
+   "step": "D14.M3",
+   "what": "Whether an ENTSO-E sensor publishes prices_today/time rows, which the parser reads as 0 rows: community.home-assistant.io is outside this box's network policy."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D14-s1-01",
+   "title": "23 translated strings use the rarer of two spellings of a percent, degree or number range",
+   "severity": "low",
+   "step": "D14.M4",
+   "claim": "At the baseline 23 shipped translation strings write a percent sign, a degree sign or a prose number range in the spelling the minority of their language uses, 10 of them English.",
+   "mechanism": "Nothing compares a string with its siblings: tests/entities.py checks sentence case only. English has 5 unspaced percents against 7 spaced and 1 unspaced degree against 45; ranges mix hyphen and en dash in all six languages.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/copy_and_names.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s1/copy_and_names.py",
+    "value": 23,
+    "unit": "strings",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "box B7 (x86_64, 4 vCPU)",
+    "cpu_or_wall": "count",
+    "contention_note": "shared fan-out box; a count, immune to contention",
+    "tolerance": "exact",
+    "load1": 1.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/translations/*.json as shipped",
+   "perturbation": {
+    "change": "--null: rewrite each delivered string to the majority spelling and count again (--perturb unspaces one Swedish percent: 24)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Strings per language holding the rarer of two spellings of percent, degree, prose range or quote; literal HH-HH input syntax excluded",
+   "phenomenon_property": "Within one language every string spells a percent, a degree and a prose range one way.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/copy_and_names.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/copy_and_names.py --null",
+    "value": 0,
+    "note": "same count on normalised strings"
+   },
+   "proposed_fix_scope": "Respell the 23 strings; add the pair count to the sentence-case check in tests/entities.py (under 1 s).",
+   "files": [
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/strings.json"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-copy-style",
+   "scope": "D14-s1"
+  },
+  {
+   "id": "D14-s1-02",
+   "title": "Nine named constants are assigned the same literal in two production modules each",
+   "severity": "low",
+   "step": "D14.M4",
+   "claim": "Nine upper-case constants carry one name and one non-trivial literal in two modules, among them TIBBER_API_URL, SCENARIO_LINE_PREFIX, PRICE_SOURCE_ENTITY and the CHANNEL_DHW/CHANNEL_SPACE pair.",
+   "mechanism": "Each module assigns its own copy, so a change to one leaves the other. ledger.py and scenario_savings.py both filter ledger lines by their own SCENARIO_LINE_PREFIX. KEEP_MONTHS, MODE_NONE, _SLACK and _TALLY_MAX may be separate rules that agree by chance.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/static_seams.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s1/static_seams.py",
+    "value": 9,
+    "unit": "constants",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "box B7 (x86_64, 4 vCPU)",
+    "cpu_or_wall": "count",
+    "contention_note": "shared fan-out box; a count, immune to contention",
+    "tolerance": "exact",
+    "load1": 1.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "price_model:TIBBER_API_URL, config_flow:TIBBER_API_URL, ledger:SCENARIO_LINE_PREFIX, scenario_savings:SCENARIO_LINE_PREFIX",
+   "perturbation": {
+    "change": "--perturb: one copy is taken away, as importing it from its owner would",
+    "expected_direction": "down",
+    "observed_value": 8
+   },
+   "metric_definition": "Module-level upper-case constants with one name and one literal (not bool, 0, 1, empty, store versions) in two or more modules",
+   "phenomenon_property": "A literal that states one rule is assigned in one module and imported elsewhere.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/static_seams.py",
+   "proposed_fix_scope": "Import the five one-rule constants from their owner; judge the other four. A structure.py count of the same rule is a possible barrier (about 1 s).",
+   "files": [
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/price_model.py",
+    "custom_components/heatpump_optimizer/ledger.py",
+    "custom_components/heatpump_optimizer/scenario_savings.py",
+    "custom_components/heatpump_optimizer/replay_doc.py",
+    "custom_components/heatpump_optimizer/boost.py",
+    "custom_components/heatpump_optimizer/manual_plan.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-duplicated-rule",
+   "scope": "D14-s1"
+  },
+  {
+   "id": "D14-s1-03",
+   "title": "Merging main into a branch turned 8 of 21 measurable heads red between 17 and 31 December",
+   "severity": "low",
+   "step": "D14.M4",
+   "claim": "Of the 21 merges of main into a branch from 2026-12-17 to 2026-12-31 with check runs at both ends, 8 have a check that fails at the merge and did not fail at the reviewed parent, 7 on a check not also red on main.",
+   "mechanism": "The class mechanism in bugclasses.json: no local instrument grades the merged tree before it is published. 324 of the 345 merges in the window have no runs at one end, so 8 is a floor and no rate is claimed. The cause of each red was not established: nightly-ha and validate-hacs can fail for outside reasons.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/gh_rows.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s1/gh_rows.py",
+    "value": 8,
+    "unit": "merges",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "box B7 (x86_64, 4 vCPU)",
+    "cpu_or_wall": "count",
+    "contention_note": "GitHub check runs read once by r12_d14_gh_inputs.py; slice committed",
+    "tolerance": "exact",
+    "load1": 1.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "dev/audit/harnesses/r12_d14_gh_inputs.py:N-postreview-merge-red row",
+   "perturbation": {
+    "change": "--perturb: read each merge with its reviewed parent's failures, as if no merge had happened",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Merges of main into a branch with a check failing at the merge that ran and did not fail at parent 1",
+   "phenomenon_property": "A merge of main into a reviewed branch is graded before its head is published.",
+   "seam_rule": "python3 -I dev/audit/harnesses/r12_d14_gh_inputs.py --out OUT --since 2026-12-17T00:00:00Z --until 2026-12-31T19:15:35Z --only N-postreview-merge-red",
+   "proposed_fix_scope": "Run the scoped gate and the ratchet checks on the merged tree before a recarry push. Seconds: that of the scoped gate, not measured here.",
+   "files": [
+    "dev/audit/config/bugclasses.json",
+    "dev/audit/harnesses/r12_d14_gh_inputs.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-postreview-merge-red",
+   "scope": "D14-s1"
+  },
+  {
+   "id": "D14-s1-04",
+   "title": "app_comment.sh posts a verdict again at a head that already carries it",
+   "severity": "low",
+   "step": "D14.M4",
+   "claim": "Given one verdict file twice at one head, app_comment.sh sends 2 comment POSTs and never reads the thread first.",
+   "mechanism": "bus.sh remembers posts in a local file and app_comment.sh reads nothing back before posting, so a second caller or machine repeats the comment. On GitHub 6 of 20 merged pull requests since 2026-12-30 carry a second merge verdict at the same head within 13 s; in the three such pairs read, the text is identical but for the bus: line the second lacks. A seventh pull request (5033) has two different review texts and is not counted. Which caller sends that second one was not found in the tree.",
+   "evidence": {
+    "command": "bash dev/audit/rounds/round13/D14/s1/double_post.sh",
+    "harness_path": "dev/audit/rounds/round13/D14/s1/double_post.sh",
+    "value": 2,
+    "unit": "posts",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "box B7 (x86_64, 4 vCPU)",
+    "cpu_or_wall": "count",
+    "contention_note": "shared fan-out box; a count, immune to contention",
+    "tolerance": "exact",
+    "load1": 1.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/pr/app_comment.sh:post",
+   "perturbation": {
+    "change": "--perturb: refuse when the posted comment already opens with the same verdict line",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "Comment POSTs sent over two runs with one verdict body at one head, network tools stubbed",
+   "phenomenon_property": "One verdict at one head is one comment, whoever posts it.",
+   "seam_rule": "bash dev/audit/rounds/round13/D14/s1/double_post.sh",
+   "proposed_fix_scope": "Read the thread in app_comment.sh before the POST and refuse a verdict line the app already posted; add a self-test arm (about 1 s).",
+   "files": [
+    "tools/pr/app_comment.sh",
+    "tools/audit/seat/bus.sh"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "scope": "D14-s1"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "N-period-rollover: the last window or day enters its period in 9 tariff cells and the curve learner",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/period_seams.py",
+   "value": "rollover_lost=0; --perturb 9"
+  },
+  {
+   "claim": "N-inverted-aggregate: billed peaks equal an independent k-largest mean in 8 cells",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/period_seams.py",
+   "value": "aggregate_wrong=0; --perturb 8"
+  },
+  {
+   "claim": "N-partial-window-extrapolation: no month factor under 24 h of coverage in 14 cells",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/period_seams.py",
+   "value": "extrapolated=0; --perturb 8"
+  },
+  {
+   "claim": "P8: every money surface follows the feed currency on a SEK instance with a EUR feed",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/money_currency_control.py",
+   "value": "money_seams=0; --perturb 12 (the committed detector's own --perturb is a no-op at this tree, as its header says)"
+  },
+  {
+   "claim": "P10: no model kernel runs on the loop for 8 user what-if asks, all answered",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/loop_kernels.py",
+   "value": "loop_kernels=0; --perturb 4074"
+  },
+  {
+   "claim": "P10: the six replayed-day arms hold",
+   "command": "PYTHONPATH=tests/hastub python3 tests/replay.py --kernel-checks base fallback sysid away learner whatif",
+   "value": "6 of 6 ok (run as two parts)"
+  },
+  {
+   "claim": "N-name-sort: 20 families contiguous in each of 6 languages",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/copy_and_names.py",
+   "value": "split=0; --perturb 1"
+  },
+  {
+   "claim": "N-table-value: 27 unit and catalogue entries match an independent computation or apply; the catalogue prices themselves were not checked against the grid companies",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/copy_and_names.py",
+   "value": "table_wrong=0; --perturb 1"
+  },
+  {
+   "claim": "N-future-clamp: future stamps in boost, ledger and accuracy survive the load bound; away has no bound by declaration",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/state_seams.py",
+   "value": "clamped=0; --perturb 8"
+  },
+  {
+   "claim": "N-reap-lock: the stop reaps under a held solve lock within 2 s",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/state_seams.py",
+   "value": "reap_slow=0; --perturb 1"
+  },
+  {
+   "claim": "N-event-misattribution: three charge-start dips book no draw and a real draw is booked",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/state_seams.py",
+   "value": "dip_booked=0, draw_booked=0.2255 kWh; --perturb 1.8153"
+  },
+  {
+   "claim": "N-wrong-law: 9 physical effects have the right sign",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/state_seams.py",
+   "value": "law_wrong=0; --perturb 1. First take read 2: probe gap, the lift is priced only with cop_flow_carnot and the 1.0 floor binds at -20 degC"
+  },
+  {
+   "claim": "N-unbounded-retention: the two containers of listed or neighbouring instances stop growing over 4 years; other appended lists were bounded by reading only",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/state_seams.py",
+   "value": "grown=0; --perturb 2"
+  },
+  {
+   "claim": "N-dead-input: 283 option keys; 7 had no consumer name, 4 are read by the form or entry_config, 3 move the model parameters",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/static_seams.py ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/dead_input_dyn.py",
+   "value": "inert=0; --perturb 1"
+  },
+  {
+   "claim": "N-entry-data-placement: no slot or options key belongs to entry.data",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/static_seams.py",
+   "value": "misplaced=0; --perturb 1"
+  },
+  {
+   "claim": "N-entity-metadata: 62 sensor classes carry a unit and state class their device class allows, by a rule table written here because the real Home Assistant is not installed",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/static_seams.py",
+   "value": "meta_wrong=0; --perturb 1"
+  },
+  {
+   "claim": "N-partial-payload-parse: all four price blocks are kept",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/static_seams.py",
+   "value": "dropped=0 of 96; --perturb 24"
+  },
+  {
+   "claim": "N-unordered-tiebreak: 6 captured payloads are identical under 4 hash seeds; the capture holds no solved plan",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/hash_ties.py",
+   "value": "differing=0; --perturb 6"
+  },
+  {
+   "claim": "N-stamp-claim-conflict: 4 branch shapes merge after a claim-deleting stamp, two releases are still refused",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/claim_merge.py",
+   "value": "refused=0; --perturb 4; --null 1"
+  },
+  {
+   "claim": "N-objective-as-money: no seam",
+   "command": "python3 tools/audit/classes/n_objective_as_money.py",
+   "value": "seams=0; four plants each 1"
+  },
+  {
+   "claim": "N-orphan-doc: every reader document is linked",
+   "command": "python3 tools/audit/classes/n_orphan_doc.py",
+   "value": "orphan_doc=0; --perturb 1"
+  },
+  {
+   "claim": "N-instrument-locator: 581 locations printed by 27 class scripts exist and are not blank; whether each names the right symbol was not checked",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/locators.py",
+   "value": "bad_locations=0; --perturb 581"
+  },
+  {
+   "claim": "N-gate-yield: no blocked verdict in the window 2026-12-30 to 2026-12-31",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/gh_rows.py",
+   "value": "blocked=0 of 42"
+  },
+  {
+   "claim": "N-approval-rebuy: no verdict bought again on an unchanged diff at a new head; the same-head repeats are D14-s1-04",
+   "command": "the N-approval-rebuy row of $HOME/d14-gh-inputs.json",
+   "value": "unchanged_rebuy_total=0 over 20 pull requests"
+  },
+  {
+   "claim": "N-orphaned-handoff: one topic with a body, no pull request and no ancestry, r13-nzone-proto-p1-p3, 57 h old; whether a prototype owes a pull request was not established",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/gh_rows.py",
+   "value": "stranded=1 of 53"
+  },
+  {
+   "claim": "known open D14-s1-84 still reproduces: run names the umbrella rewrites",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/gh_rows.py",
+   "value": "p2b_name_mismatch=22"
+  },
+  {
+   "claim": "known open D14-s1-04 still reproduces: comment sentences over 40 words, whole repository",
+   "command": "PYTHONPATH=tests/hastub python3 tests/comment_ratchet.py",
+   "value": "long_units_head=1844 in 282 files, none gained"
+  },
+  {
+   "claim": "known open D14-s2-81 still reproduces: the N-staleness detector exits on an error",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/locators.py",
+   "value": "n_staleness.py rc=1"
+  },
+  {
+   "claim": "Pre-fix re-finds: each metric is nonzero at the parent of its fix and zero at the baseline",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/prefix_refind.py",
+   "value": "6 arms of 6"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D14/s1/borrow.py",
+  "dev/audit/rounds/round13/D14/s1/claim_merge.py",
+  "dev/audit/rounds/round13/D14/s1/copy_and_names.py",
+  "dev/audit/rounds/round13/D14/s1/dead_input_dyn.py",
+  "dev/audit/rounds/round13/D14/s1/double_post.sh",
+  "dev/audit/rounds/round13/D14/s1/gh_rows.py",
+  "dev/audit/rounds/round13/D14/s1/gh_slice.json",
+  "dev/audit/rounds/round13/D14/s1/hash_ties.py",
+  "dev/audit/rounds/round13/D14/s1/hdr.py",
+  "dev/audit/rounds/round13/D14/s1/locators.py",
+  "dev/audit/rounds/round13/D14/s1/loop_kernels.py",
+  "dev/audit/rounds/round13/D14/s1/money_currency_control.py",
+  "dev/audit/rounds/round13/D14/s1/period_seams.py",
+  "dev/audit/rounds/round13/D14/s1/prefix_refind.py",
+  "dev/audit/rounds/round13/D14/s1/state_seams.py",
+  "dev/audit/rounds/round13/D14/s1/static_seams.py",
+  "dev/audit/rounds/round13/D14/s1/tools_path.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/price_model.py",
+   "symbol": "entity_rows",
+   "what": "README names ENTSO-E sensors exposing raw_today; a prices_today list of time/price rows parses to 0 rows. Check the integration's real attributes."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/grid_fee.py",
+   "symbol": "SWEDEN_CATALOG",
+   "what": "The Ellevio row is labelled valid to 2026-05-31 and is still offered and applied at the baseline."
+  }
+ ]
+}
