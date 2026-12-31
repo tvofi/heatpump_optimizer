@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generality ledger rows through the coordinator (D12.M3): one house per check, two real cycles each.
+"""Generality ledger rows through the coordinator (D12.M3): one house per check, two real cycles each,
+solved under the product's counted work budget (no clock, so deterministic).
 
 Metric: levels whose switch, alone, moves what the coordinator publishes, plans or writes.
 Search: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/gen_levels.py --search 0/4
@@ -55,7 +56,7 @@ def publish(cfg, row):
             seen.append({k2: v for k2, v in d.items() if k2 not in VOLATILE})
             seen.append(c._current_action)
 
-    with mock.patch.object(cm, "_await_optimize", ch.solve):
+    with mock.patch.object(cm, "_await_optimize", ch.solve_least):
         asyncio.run(go())
     seen.append(hass.services.calls)
     seen.append(sorted(x[1] for x in getattr(hass, "issues", ())))
@@ -90,15 +91,62 @@ def switched(cfg, row, axis, level, axes, okeys, prof):
     return None
 
 
+def customs():
+    """Houses with the feature behind an otherwise inert slot switched on, each with and without its entities."""
+    b = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.matrix_indoor_temp", "outdoor_temp_entity": "sensor.matrix_outdoor_temp",
+         "dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.matrix_dhw_temp"}
+    hy = {"hybrid_source_enabled": True, "hybrid_source_cost": 0.4, "hybrid_source_capacity_kw": 8.0}
+    kinds = ("stove", "electric-panel")
+    out = [{**b, "away_enabled": True, "away_temperature": 17.0, "away_presence_entity": "person.matrix_away"}, {**b, "away_enabled": True, "away_temperature": 17.0},
+           {**b, "holiday_calendar_entity": "calendar.matrix_holiday", "holiday_comfort_temp_day": 22.5, "holiday_comfort_temp_night": 22.0, "holiday_dhw_windows": "09:00-12:00"},
+           {**b, **hy, "hybrid_source_availability_entity": "binary_sensor.matrix_hybrid", "hybrid_source_cost_entity": "sensor.matrix_hybrid_source_cost"}, {**b, **hy},
+           {**b, "price_source": "entity", "price_entity": "sensor.matrix_price"}, {**b, "grid_fee_mode": "entity"}, {**b, "grid_fee_mode": "entity", "grid_fee_entity": "sensor.matrix_grid_fee"},
+           {**b, "mixing_valve_mode": "smart_write", "buffer_tank_volume": 500.0, "mixing_valve_write_entity": "number.matrix_valve"}, {**b, "mixing_valve_mode": "smart_write", "buffer_tank_volume": 500.0},
+           {**b, "pump_duty_mode": "control", "heat_pump_switch_entity": "switch.matrix_pump"}, {**b, "pump_duty_mode": "control", "dhw_setpoint_entity": "number.matrix_dhw_sp", "heat_pump_switch_entity": "switch.matrix_pump"}]
+    for k in kinds:
+        for s in "ab":
+            src = {f"room_source_{s}_kind": k, f"room_source_{s}_zone": "upper", f"room_source_{s}_rated_kw": 2.0}
+            ent = {f"room_source_{s}_surface_entity": f"sensor.matrix_rs_{s}_surface", f"room_source_{s}_power_entity": f"sensor.matrix_rs_{s}_power", f"room_source_{s}_flag_entity": f"binary_sensor.matrix_rs_{s}_flag"}
+            out += [{**b, **src, **ent}] + [{**b, **src, **{x: v for x, v in ent.items() if x != y}} for y in ent]
+    return out
+
+
+_state_for = ch.state_for
+
+
+def state_for(name, row, k):
+    if row.get("custom"):  # the feature's own active reading: nobody home, a holiday, a fire
+        now = {"last_updated": dt_util.now()}
+        if name == "CONF_AWAY_PRESENCE_ENTITY":
+            return ch.FakeState("not_home", **now)
+        if name == "CONF_HOLIDAY_CALENDAR_ENTITY" or name.endswith("FLAG_ENTITY"):
+            return ch.FakeState("on", **now)
+        if name.startswith("CONF_ROOM_SOURCE") and name.endswith("SURFACE_ENTITY"):
+            return ch.FakeState("80", unit="°C", **now)
+    return _state_for(name, row, k)
+
+
+ch.state_for = state_for
+
+
+def load():
+    H, c = ch.load_houses(), customs()
+    return {"rows": H["rows"] + [{"custom": "1"}] * len(c), "configs": H["configs"] + c, "base": len(H["rows"])}
+
+
 def search(shard):
     i, n = map(int, shard.split("/"))
-    H = ch.load_houses()
+    H = load()
     axes, okeys, prof = observables()
     todo = [(a, x) for a in sorted(axes) for x in axes[a] if a.startswith("CONF_") or a in okeys or a in prof]
     out = TMP / f"lv{i}.jsonl"
-    done = {json.loads(l)["level"] for l in out.read_text().splitlines()} if out.exists() else set()
+    done = set()
+    if out.exists():  # a level no house moved is searched again
+        kept = [l for l in out.read_text().splitlines() if json.loads(l)["house"] is not None]
+        done = {json.loads(l)["level"] for l in kept}
+        out.write_text("".join(l + "\n" for l in kept))
     base = {}
-    quick = [j for j, c in enumerate(H["configs"]) if not ch.stiff(c)]
+    quick = sorted((j for j, c in enumerate(H["configs"]) if ch.substeps(c) <= 8), key=lambda j: (j < H["base"], ch.substeps(H["configs"][j])))
     for a, x in todo[i::n]:
         name = f"level {a}={x}"
         if name in done:
@@ -107,7 +155,7 @@ def search(shard):
         for h in list(base) + [j for j in quick if j not in base]:
             cfg, row = H["configs"][h], H["rows"][h]
             sw = switched(cfg, row, a, x, axes, okeys, prof)
-            if sw is None or tried >= 12:
+            if sw is None or tried >= 40:
                 continue
             tried += 1
             if h not in base:
@@ -128,7 +176,7 @@ def search(shard):
 
 
 def emit():
-    H = ch.load_houses()
+    H = load()
     rows = [json.loads(l) for p in sorted(TMP.glob("lv?.jsonl")) for l in p.read_text().splitlines()]
     used = sorted({r["house"] for r in rows if r["house"] is not None})
     (HERE / "gen_configs.json").write_text(json.dumps({str(h): {"row": H["rows"][h], "config": H["configs"][h]} for h in used}, sort_keys=True, indent=0))

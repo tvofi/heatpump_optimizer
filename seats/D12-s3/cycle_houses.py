@@ -180,10 +180,14 @@ def set_states(hass, slots, row, k):
 STIFF_SUBSTEPS = 10  # houses over it solve under the product's own least work budget: a full one takes minutes (solve_units.py)
 
 
-def stiff(cfg):
+def substeps(cfg):
     p = ThermalParameters.from_config(dict(cfg))
     m = ThermalModel(p)
-    return zone_physics.nzone_substeps(p, zone_physics._prepared_plant(m, m._emitter_factor).zones, 0.25, False) > STIFF_SUBSTEPS
+    return zone_physics.nzone_substeps(p, zone_physics._prepared_plant(m, m._emitter_factor).zones, 0.25, False)
+
+
+def stiff(cfg):
+    return substeps(cfg) > STIFF_SUBSTEPS
 
 
 async def solve(_hass, optimizer, inputs, *a, **k):
