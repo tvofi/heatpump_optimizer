@@ -123,6 +123,9 @@ def main():
             print(f"RESULT {arm}_admitted_bias_median={np.median(b)*100:.2f} %"); print(f"RESULT {arm}_admitted_bias_min={b.min()*100:.2f} %"); print(f"RESULT {arm}_admitted_bias_max={b.max()*100:.2f} %")
             print(f"RESULT {arm}_admitted_outside_own_interval={out} count")
             print(f"RESULT {arm}_admitted_over_10pct={sum(abs(r['bias'])>.10 for r in ad)} count")
+            bl = np.array([r["weight"] * (r["scale"] - r["true_scale"]) for r in ad]) if ad else np.array([np.nan])
+            print(f"RESULT {arm}_blended_scale_error_max={np.nanmax(np.abs(bl))*100:.2f} %"); print(f"RESULT {arm}_blended_scale_error_median={np.nanmedian(bl)*100:.2f} %")
+            lo = sorted(b); print(f"RESULT {arm}_max_dropping_most_favourable={(lo[-2] if len(lo) > 1 else np.nan)*100:.2f} %")
             why = {}
             for r in R:
                 if not r.get("admit"):
