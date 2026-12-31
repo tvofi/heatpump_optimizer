@@ -4,3 +4,4 @@
 1798678892 CKPT all suites started at the head, in parallel snapshot 18b20aa671dd
 1798678899 HB waits for done-guard_pins
 1798678985 HB waits for done-features_actuation
+1798679116 HB waits for done-entities
