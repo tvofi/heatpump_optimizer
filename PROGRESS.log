@@ -34,3 +34,4 @@
 1798755497 INIT r12-build
 1798755501 HB review-r13-records-6: delta read
 1798755909 HB review-r13-records-6: facts checked, entities running
+1798755913 HB waits for done-ent
