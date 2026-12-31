@@ -2815,7 +2815,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-money-settlement",
+    "branch": "handoff/r12-fix-money-settlement",
     "commit": "4a90d7e9fd14d4eb89a0a6e89a530f5cc5f7d44d",
     "last_step": null,
     "next_step": "coordinator.py slot at once when #4809 has merged (coordinator, 2026-12-24)",
@@ -3687,7 +3687,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-solver-dhw-legs-r2",
+    "branch": "handoff/r12-fix-solver-dhw-legs-r2",
     "commit": "a83ac26029bc30bbccfb6e487260f54efc9e2fa9",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
@@ -4621,7 +4621,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-actuation-lifecycle",
+    "branch": "handoff/r12-fix-actuation-lifecycle",
     "commit": "e404079adf98ea003934175514dabc22ca56fb77",
     "last_step": null,
     "next_step": "review (a1aa9b687ce30f357) and cloud test at 33b5aef4; holds release-F 15307de9 and batch C 18316ac1; join place with acc0",
@@ -4762,7 +4762,7 @@
     "commit": "334371f242bacb34b392b24641f104f509d213ad",
     "last_step": null,
     "next_step": "Place (coordinator, 2026-12-25): cycle-mean-draw ea7c31a7 is in batch F ac02a021 (rebased).",
-    "note": "Scope is part 1 only (coordinator, 2026-12-25 06:26Z): archive/handoff/r12-fix-actuation-feedback-p1 at d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13 (merge verdict 19:49Z, 24 December) lands in batch E. Part 2 (the power loop) stops in round 12 and is a round 13 carry; today\u2019s pump rule stays. #4402, #4403 and #4747 stay open. Groups ordered after this one wait for part 1 only. Part 1b (mean draw of the cycle): handoff/r12-fix-cycle-mean-draw a038757e1c262a0cbced0b0100c359b290150371. Verdict audit 25 December, batch E body source: d3cb0804 probe/pre-actuation-feedback-p1-d3cb0804-local: merge unless said. Fix review 2026-12-25: merge for ea7c31a7c2 (probe/pre-cycle-mean-draw-ea7c31a7-local bbcb9d6fb2), joins batch E; two open notes carried to R12-CLASS-CLOSE-PRODUCT. | set-bugs 4 row(s)",
+    "note": "Scope is part 1 only (coordinator, 2026-12-25 06:26Z): handoff/r12-fix-actuation-feedback-p1 at d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13 (merge verdict 19:49Z, 24 December) lands in batch E. Part 2 (the power loop) stops in round 12 and is a round 13 carry; today\u2019s pump rule stays. #4402, #4403 and #4747 stay open. Groups ordered after this one wait for part 1 only. Part 1b (mean draw of the cycle): handoff/r12-fix-cycle-mean-draw a038757e1c262a0cbced0b0100c359b290150371. Verdict audit 25 December, batch E body source: d3cb0804 probe/pre-actuation-feedback-p1-d3cb0804-local: merge unless said. Fix review 2026-12-25: merge for ea7c31a7c2 (probe/pre-cycle-mean-draw-ea7c31a7-local bbcb9d6fb2), joins batch E; two open notes carried to R12-CLASS-CLOSE-PRODUCT. | set-bugs 4 row(s)",
     "pr": 4935
    },
    "prework": {
@@ -5015,7 +5015,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-actuation-step-m1",
+    "branch": "handoff/r12-fix-actuation-step-m1",
     "commit": "451b4804ef09dd8a5c06ea860858472cbde5b92f",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
@@ -6116,11 +6116,11 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-config-validation-p2",
+    "branch": "handoff/r12-fix-config-validation-p2",
     "commit": "11c3a7a8e3da1c4aa9ae067263f3901d81c2b93b",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Contained in batch B (archive/handoff/r12-batch-b at ae0c5f19); the batch PR is not open yet. | set-bugs 8 row(s)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Contained in batch B (handoff/r12-batch-b at ae0c5f19); the batch PR is not open yet. | set-bugs 8 row(s)"
    },
    "prework": {
     "4463": "READY"
@@ -6982,7 +6982,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-seam-test-barriers-r4",
+    "branch": "handoff/r12-seam-test-barriers-r4",
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
@@ -8182,7 +8182,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/gov-scan-coverage",
+    "branch": "handoff/gov-scan-coverage",
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
@@ -8336,7 +8336,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/gov-selftest-seat",
+    "branch": "handoff/gov-selftest-seat",
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
@@ -8519,7 +8519,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-gov-selftest-policy",
+    "branch": "handoff/r12-gov-selftest-policy",
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
@@ -8936,7 +8936,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/gov-metrics-r2",
+    "branch": "handoff/gov-metrics-r2",
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
@@ -11591,7 +11591,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Card E12-COVERAGE (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at archive/handoff/r12-evaluation 15632f0f71): scopes.json is what audit-find.js dispatches from; more finder seats on the steps below 1, and the D5/D6 re-split owed at the baseline is the same edit of scopes.json (finder-cut README step 0). Built beside the finders during the round. The D5/D6 re-split at the baseline stays with the start evaluation (finder-cut README step 0), not this group. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-COVERAGE (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): scopes.json is what audit-find.js dispatches from; more finder seats on the steps below 1, and the D5/D6 re-split owed at the baseline is the same edit of scopes.json (finder-cut README step 0). Built beside the finders during the round. The D5/D6 re-split at the baseline stays with the start evaluation (finder-cut README step 0), not this group. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -11620,7 +11620,7 @@
     "dev/governance/dimensions/D8.md",
     "dev/governance/dimensions/D9.md"
    ],
-   "brief": "Card E12-COVERAGE (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at archive/handoff/r12-evaluation 15632f0f71): scopes.json is what audit-find.js dispatches from; more finder seats on the steps below 1, and the D5/D6 re-split owed at the baseline is the same edit of scopes.json (finder-cut README step 0). Built beside the finders during the round. The D5/D6 re-split at the baseline stays with the start evaluation (finder-cut README step 0), not this group. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-COVERAGE (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): scopes.json is what audit-find.js dispatches from; more finder seats on the steps below 1, and the D5/D6 re-split owed at the baseline is the same edit of scopes.json (finder-cut README step 0). Built beside the finders during the round. The D5/D6 re-split at the baseline stays with the start evaluation (finder-cut README step 0), not this group. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -11655,7 +11655,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Card E12-D12 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at archive/handoff/r12-evaluation 15632f0f71): D12's cell ledger in the format product_reads.py generality reads, one row per cell, and pair cells counted only on a run whose generator drew them. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-D12 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): D12's cell ledger in the format product_reads.py generality reads, one row per cell, and pair cells counted only on a run whose generator drew them. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -11670,7 +11670,7 @@
    "files": [
     "dev/governance/dimensions/D12.md"
    ],
-   "brief": "Card E12-D12 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at archive/handoff/r12-evaluation 15632f0f71): D12's cell ledger in the format product_reads.py generality reads, one row per cell, and pair cells counted only on a run whose generator drew them. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-D12 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): D12's cell ledger in the format product_reads.py generality reads, one row per cell, and pair cells counted only on a run whose generator drew them. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -11705,7 +11705,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Card E12-D16 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at archive/handoff/r12-evaluation 15632f0f71): D16's report carries its cell ledger in product_reads.py operation's format, re-cut to the universe enumerate.py d16-writes --cells prints at the baseline; the seed ledger's moved site re-keyed or dropped. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-D16 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): D16's report carries its cell ledger in product_reads.py operation's format, re-cut to the universe enumerate.py d16-writes --cells prints at the baseline; the seed ledger's moved site re-keyed or dropped. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -11721,7 +11721,7 @@
     "dev/governance/dimensions/D16.md",
     "dev/audit/rounds/round11/product-reads/operation.tsv"
    ],
-   "brief": "Card E12-D16 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at archive/handoff/r12-evaluation 15632f0f71): D16's report carries its cell ledger in product_reads.py operation's format, re-cut to the universe enumerate.py d16-writes --cells prints at the baseline; the seed ledger's moved site re-keyed or dropped. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-D16 (accepted; non-gating since the owner's ruling of 2026-12-20 ~10:20Z, transcribed at handoff/r12-evaluation 15632f0f71): D16's report carries its cell ledger in product_reads.py operation's format, re-cut to the universe enumerate.py d16-writes --cells prints at the baseline; the seed ledger's moved site re-keyed or dropped. Built beside the finders. Until D12.md and D16.md merge, the ledger format is carried in the finder prompts by cut_prompts.py (handoff/r12-finder-cut 1ddb3cc11f). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -11806,7 +11806,7 @@
    "fixture": false,
    "owner_gate": "approved by the orchestrator under mandate 7761231887 (scope all, to 2027-01-15T06:14Z) once its reviewer returns merge; no owner-review wait. Relayed ruling: tvofi 2026-12-20, round-11 session chat, 'You approve under the mandate', relayed by the round-11 orchestrator through the round-12 coordinator (ADR-R12-024)",
    "rca": [],
-   "architect_note": "Cards E12-TRIM-INTAKE-ATTRIBUTION (the 365 intake findings count as round-12 finds) and E12-TRIM-COVERAGE option (b) (a cell outside W counts as examined when the intake sweep at 20d2f3a9 examined it and neither it nor any file its closure reads has changed since). Two 0018 paragraphs (escapes, coverage), the escapes ledger's new column, and a null control per credited dimension where one can be built (a cell changed since 20d2f3a9 is not credited; a dimension the sweep did not run is not credited). gates_finders false: both cards carry gates_finders false in the evaluation, so check_scopes.py --round 12 prints them PARALLEL and does not require them merged at <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-024 is its approved shape.",
+   "architect_note": "Cards E12-TRIM-INTAKE-ATTRIBUTION (the 365 intake findings count as round-12 finds) and E12-TRIM-COVERAGE option (b) (a cell outside W counts as examined when the intake sweep at 20d2f3a9 examined it and neither it nor any file its closure reads has changed since). Two 0018 paragraphs (escapes, coverage), the escapes ledger's new column, and a null control per credited dimension where one can be built (a cell changed since 20d2f3a9 is not credited; a dimension the sweep did not run is not credited). gates_finders false: both cards carry gates_finders false in the evaluation, so check_scopes.py --round 12 prints them PARALLEL and does not require them merged at <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-024 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -11822,7 +11822,7 @@
     "dev/governance/decisions/0018-objective-function.md",
     "dev/audit/rounds/round11/evaluation/escapes.py"
    ],
-   "brief": "Cards E12-TRIM-INTAKE-ATTRIBUTION (the 365 intake findings count as round-12 finds) and E12-TRIM-COVERAGE option (b) (a cell outside W counts as examined when the intake sweep at 20d2f3a9 examined it and neither it nor any file its closure reads has changed since). Two 0018 paragraphs (escapes, coverage), the escapes ledger's new column, and a null control per credited dimension where one can be built (a cell changed since 20d2f3a9 is not credited; a dimension the sweep did not run is not credited). gates_finders false: both cards carry gates_finders false in the evaluation, so check_scopes.py --round 12 prints them PARALLEL and does not require them merged at <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-024 is its approved shape.",
+   "brief": "Cards E12-TRIM-INTAKE-ATTRIBUTION (the 365 intake findings count as round-12 finds) and E12-TRIM-COVERAGE option (b) (a cell outside W counts as examined when the intake sweep at 20d2f3a9 examined it and neither it nor any file its closure reads has changed since). Two 0018 paragraphs (escapes, coverage), the escapes ledger's new column, and a null control per credited dimension where one can be built (a cell changed since 20d2f3a9 is not credited; a dimension the sweep did not run is not credited). gates_finders false: both cards carry gates_finders false in the evaluation, so check_scopes.py --round 12 prints them PARALLEL and does not require them merged at <BASE>. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-024 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -11859,7 +11859,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Card E12-N-COVERAGE-READ: round_metrics.py prints coverage per dimension (least examined/universe over rotation.json's steps; a step with no row and a dimension not run count 0), carrying the intake sweep's rows under 0018's option (b) once R12-0018-TRIM-DEFINITIONS lands. Prototype: dev/audit/rounds/round12/evaluation/coverage_read.py. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-N-COVERAGE-READ: round_metrics.py prints coverage per dimension (least examined/universe over rotation.json's steps; a step with no row and a dimension not run count 0), carrying the intake sweep's rows under 0018's option (b) once R12-0018-TRIM-DEFINITIONS lands. Prototype: dev/audit/rounds/round12/evaluation/coverage_read.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -11876,7 +11876,7 @@
    "files": [
     "tools/audit/seat/round_metrics.py"
    ],
-   "brief": "Card E12-N-COVERAGE-READ: round_metrics.py prints coverage per dimension (least examined/universe over rotation.json's steps; a step with no row and a dimension not run count 0), carrying the intake sweep's rows under 0018's option (b) once R12-0018-TRIM-DEFINITIONS lands. Prototype: dev/audit/rounds/round12/evaluation/coverage_read.py. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-N-COVERAGE-READ: round_metrics.py prints coverage per dimension (least examined/universe over rotation.json's steps; a step with no row and a dimension not run count 0), carrying the intake sweep's rows under 0018's option (b) once R12-0018-TRIM-DEFINITIONS lands. Prototype: dev/audit/rounds/round12/evaluation/coverage_read.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -11890,7 +11890,7 @@
     "commit": "a6e7e8371fcc3b5970d6455da8b58fd449b2c28d",
     "last_step": null,
     "next_step": "build at round 12's start",
-    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator) 2026-12-25: claimed, job fix-eval-coverage-read (claim/q12/fix-eval-coverage-read). Fix review 2026-12-25: merge at a6e7e8371fcc (probe/pre-eval-coverage-read-a6e7e837-local 2dac3929), archive/handoff/eval-coverage-read-r2; no batch named yet. Coordinator 2026-12-25: joins the tools batch.",
+    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator) 2026-12-25: claimed, job fix-eval-coverage-read (claim/q12/fix-eval-coverage-read). Fix review 2026-12-25: merge at a6e7e8371fcc (probe/pre-eval-coverage-read-a6e7e837-local 2dac3929), handoff/eval-coverage-read-r2; no batch named yet. Coordinator 2026-12-25: joins the tools batch.",
     "pr": 4924
    }
   },
@@ -11913,7 +11913,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Card E12-ROUND-METRICS: round_baselines passes a POSIX pattern so the read is host-independent, and produce resumes until every concluded main push run and every CI run of the window has its job listing (product_green, restore, runner_s, loop_ledger gate reds read whole). Hot-file order with R12-EVAL-COVERAGE-READ on round_metrics.py. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-ROUND-METRICS: round_baselines passes a POSIX pattern so the read is host-independent, and produce resumes until every concluded main push run and every CI run of the window has its job listing (product_green, restore, runner_s, loop_ledger gate reds read whole). Hot-file order with R12-EVAL-COVERAGE-READ on round_metrics.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -11928,7 +11928,7 @@
    "files": [
     "tools/audit/seat/round_metrics.py"
    ],
-   "brief": "Card E12-ROUND-METRICS: round_baselines passes a POSIX pattern so the read is host-independent, and produce resumes until every concluded main push run and every CI run of the window has its job listing (product_green, restore, runner_s, loop_ledger gate reds read whole). Hot-file order with R12-EVAL-COVERAGE-READ on round_metrics.py. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-ROUND-METRICS: round_baselines passes a POSIX pattern so the read is host-independent, and produce resumes until every concluded main push run and every CI run of the window has its job listing (product_green, restore, runner_s, loop_ledger gate reds read whole). Hot-file order with R12-EVAL-COVERAGE-READ on round_metrics.py. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -11964,7 +11964,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Card E12-N-CONVERGENCE-FIELDS: the post-merge record writes the fields loop_ledger.py owes (found_by, owned_by, caused_by; family, cm_kind with an rca) by roster_edit.py set-field, and the round's close refuses while loop_ledger.py prints an owing group unrecorded. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-N-CONVERGENCE-FIELDS: the post-merge record writes the fields loop_ledger.py owes (found_by, owned_by, caused_by; family, cm_kind with an rca) by roster_edit.py set-field, and the round's close refuses while loop_ledger.py prints an owing group unrecorded. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -11980,7 +11980,7 @@
     "dev/governance/roles/orchestrator.md",
     "tools/audit/seat/loop_ledger.py"
    ],
-   "brief": "Card E12-N-CONVERGENCE-FIELDS: the post-merge record writes the fields loop_ledger.py owes (found_by, owned_by, caused_by; family, cm_kind with an rca) by roster_edit.py set-field, and the round's close refuses while loop_ledger.py prints an owing group unrecorded. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-N-CONVERGENCE-FIELDS: the post-merge record writes the fields loop_ledger.py owes (found_by, owned_by, caused_by; family, cm_kind with an rca) by roster_edit.py set-field, and the round's close refuses while loop_ledger.py prints an owing group unrecorded. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -12014,7 +12014,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Card E12-N-CLOUD-TRANSCRIPTS: a cloud seat publishes at exit its own transcript's usage rows and session_yield.py's count lines to a ref the beat collects, so tokens_per_change and the cloud-class yield rows read. No transcript content beyond usage counts is published (CLAUDE.md, what the repository may carry). Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-N-CLOUD-TRANSCRIPTS: a cloud seat publishes at exit its own transcript's usage rows and session_yield.py's count lines to a ref the beat collects, so tokens_per_change and the cloud-class yield rows read. No transcript content beyond usage counts is published (CLAUDE.md, what the repository may carry). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -12031,7 +12031,7 @@
     "tools/audit/seat/cloud_dispatch.py",
     "tools/audit/seat/session_yield.py"
    ],
-   "brief": "Card E12-N-CLOUD-TRANSCRIPTS: a cloud seat publishes at exit its own transcript's usage rows and session_yield.py's count lines to a ref the beat collects, so tokens_per_change and the cloud-class yield rows read. No transcript content beyond usage counts is published (CLAUDE.md, what the repository may carry). Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-N-CLOUD-TRANSCRIPTS: a cloud seat publishes at exit its own transcript's usage rows and session_yield.py's count lines to a ref the beat collects, so tokens_per_change and the cloud-class yield rows read. No transcript content beyond usage counts is published (CLAUDE.md, what the repository may carry). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -12069,7 +12069,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -12085,7 +12085,7 @@
     "dev/audit/config/bugclasses.json",
     "tools/audit/fold_ledger.py"
    ],
-   "brief": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-N-RULE-YIELD: each bug-class instance carries the date of the merge that introduced it (1227 rows, most derivable from their pull request) and each rule names the class it bars, so fold_ledger.py prints instances after the rule merged. Hot-file order with R12-GOV-scan-coverage on bugclasses.json. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -12122,7 +12122,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Card E12-N-REGRET-INSTALLS: the diagnostics bundle keeps, per decision time, the price and weather forecast as issued, so regret_oracle.py installs --bundle reads C_same per install-day, and D15's step 9 reads it. A product change to what the bundle records (it grows by the horizon's forecast per decision): designer owed (new behaviour), D12 combination matrix and null control (regret reads 0 on a flat price). The edited product files are the design's to name; diagnostics.py is the expected one. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: designer owed (designer.md), design review before the fixer.",
+   "architect_note": "Card E12-N-REGRET-INSTALLS: the diagnostics bundle keeps, per decision time, the price and weather forecast as issued, so regret_oracle.py installs --bundle reads C_same per install-day, and D15's step 9 reads it. A product change to what the bundle records (it grows by the horizon's forecast per decision): designer owed (new behaviour), D12 combination matrix and null control (regret reads 0 on a flat price). The edited product files are the design's to name; diagnostics.py is the expected one. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: designer owed (designer.md), design review before the fixer.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -12138,7 +12138,7 @@
     "dev/governance/dimensions/D15.md",
     "custom_components/heatpump_optimizer/diagnostics.py"
    ],
-   "brief": "Card E12-N-REGRET-INSTALLS: the diagnostics bundle keeps, per decision time, the price and weather forecast as issued, so regret_oracle.py installs --bundle reads C_same per install-day, and D15's step 9 reads it. A product change to what the bundle records (it grows by the horizon's forecast per decision): designer owed (new behaviour), D12 combination matrix and null control (regret reads 0 on a flat price). The edited product files are the design's to name; diagnostics.py is the expected one. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: designer owed (designer.md), design review before the fixer.",
+   "brief": "Card E12-N-REGRET-INSTALLS: the diagnostics bundle keeps, per decision time, the price and weather forecast as issued, so regret_oracle.py installs --bundle reads C_same per install-day, and D15's step 9 reads it. A product change to what the bundle records (it grows by the horizon's forecast per decision): designer owed (new behaviour), D12 combination matrix and null control (regret reads 0 on a flat price). The edited product files are the design's to name; diagnostics.py is the expected one. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: designer owed (designer.md), design review before the fixer.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -12148,7 +12148,7 @@
    ],
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-merge2-regret-installs",
+    "branch": "handoff/r12-merge2-regret-installs",
     "commit": "451b4804ef09dd8a5c06ea860858472cbde5b92f",
     "last_step": null,
     "next_step": "build at round 12's start",
@@ -12176,7 +12176,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Card E12-R-WORKFLOWS: remove the two retired workflow scripts and the references a tracked check holds to them (tests/closure.py's node --check list, the closure records). Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-R-WORKFLOWS: remove the two retired workflow scripts and the references a tracked check holds to them (tests/closure.py's node --check list, the closure records). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -12196,7 +12196,7 @@
     "tests/case_closures.json",
     "tools/ci/selftest_closures.json"
    ],
-   "brief": "Card E12-R-WORKFLOWS: remove the two retired workflow scripts and the references a tracked check holds to them (tests/closure.py's node --check list, the closure records). Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-R-WORKFLOWS: remove the two retired workflow scripts and the references a tracked check holds to them (tests/closure.py's node --check list, the closure records). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -12231,7 +12231,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Card E12-N-DX0-READ: DX0 stays unscored in every pushed evaluation by design; its yield is read only in the owner's private record, and the evaluation keeps the row on that NO-READ. One sentence in the brief; nothing about any DX0 finding is pushed. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Card E12-N-DX0-READ: DX0 stays unscored in every pushed evaluation by design; its yield is read only in the owner's private record, and the evaluation keeps the row on that NO-READ. One sentence in the brief; nothing about any DX0 finding is pushed. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -12246,7 +12246,7 @@
    "files": [
     "dev/governance/dimensions/DX0.md"
    ],
-   "brief": "Card E12-N-DX0-READ: DX0 stays unscored in every pushed evaluation by design; its yield is read only in the owner's private record, and the evaluation keeps the row on that NO-READ. One sentence in the brief; nothing about any DX0 finding is pushed. Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Card E12-N-DX0-READ: DX0 stays unscored in every pushed evaluation by design; its yield is read only in the owner's private record, and the evaluation keeps the row on that NO-READ. One sentence in the brief; nothing about any DX0 finding is pushed. Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -12281,7 +12281,7 @@
    "fixture": false,
    "owner_gate": "owner approving review (policy, CODEOWNERS or workflow path)",
    "rca": [],
-   "architect_note": "Cards E12-T-closure_slip_ceiling, -band_lead_time, -band_closure_slip, -band_tokens_per_change (owner: 'Set 0.2 where proposed'): each `thresholds.<key>.value` becomes 0.2. band_model_gap stays null: no value was proposed and its card was not accepted. objective.json is owner-only (its _rule; CODEOWNERS). Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "architect_note": "Cards E12-T-closure_slip_ceiling, -band_lead_time, -band_closure_slip, -band_tokens_per_change (owner: 'Set 0.2 where proposed'): each `thresholds.<key>.value` becomes 0.2. band_model_gap stays null: no value was proposed and its card was not accepted. objective.json is owner-only (its _rule; CODEOWNERS). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -12296,7 +12296,7 @@
    "files": [
     "dev/audit/config/objective.json"
    ],
-   "brief": "Cards E12-T-closure_slip_ceiling, -band_lead_time, -band_closure_slip, -band_tokens_per_change (owner: 'Set 0.2 where proposed'): each `thresholds.<key>.value` becomes 0.2. band_model_gap stays null: no value was proposed and its card was not accepted. objective.json is owner-only (its _rule; CODEOWNERS). Source: dev/audit/yardstick/round12/EVALUATION.json on archive/handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
+   "brief": "Cards E12-T-closure_slip_ceiling, -band_lead_time, -band_closure_slip, -band_tokens_per_change (owner: 'Set 0.2 where proposed'): each `thresholds.<key>.value` becomes 0.2. band_model_gap stays null: no value was proposed and its card was not accepted. objective.json is owner-only (its _rule; CODEOWNERS). Source: dev/audit/yardstick/round12/EVALUATION.json on handoff/r12-evaluation (15632f0f71). Plan: ADR-R12-025 is its approved shape.",
    "source": "evaluation",
    "gates_finders": false,
    "carry": [],
@@ -15360,7 +15360,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-merge8-nzone",
+    "branch": "handoff/r12-merge8-nzone",
     "commit": "f452357c7f3f660bd2367f16ba45f03e7cc067bb",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 7)",
@@ -15431,7 +15431,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-nzone-learner-p2",
+    "branch": "handoff/r12-fix-nzone-learner-p2",
     "commit": "e404079adf98ea003934175514dabc22ca56fb77",
     "last_step": null,
     "next_step": "fixer.md dispatched: part 1 building (aa6518)",
@@ -15498,7 +15498,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-nzone-physics-r2",
+    "branch": "handoff/r12-fix-nzone-physics-r2",
     "commit": "8a9f83efdd1415897ed42241f66e2bb544e3edbd",
     "last_step": null,
     "next_step": "fixer from design/r12-nzone-physics-reconcile 78359e6f99",
@@ -15539,7 +15539,6 @@
    "reviewerModel": "opus",
    "after": [
     "R12-NZONE-PHYSICS",
-    "R12-SEAM-solver-tank-credit",
     "R12-SEAM-modes"
    ],
    "files": [
@@ -15562,7 +15561,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-nzone-solver",
+    "branch": "handoff/r12-fix-nzone-solver",
     "commit": "9021428bab",
     "last_step": null,
     "next_step": "designer.md first (pipelined behind R12-NZONE-PHYSICS umbrella design), then design review and fixer when after edges have merged (revision 7)",
@@ -16484,7 +16483,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-m1-input-boundary",
+    "branch": "handoff/r12-fix-m1-input-boundary",
     "commit": "f07477bfd77220a2243e3d0b3e582499d7c6aa5b",
     "last_step": null,
     "next_step": "dispatch designer.md",
@@ -16725,7 +16724,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-m3-duplication",
+    "branch": "handoff/r12-fix-m3-duplication",
     "commit": "e404079adf98ea003934175514dabc22ca56fb77",
     "last_step": null,
     "next_step": "blocked at 554e1989 (card resends stored values the services refuse); fixer r2 claimed; then a delta review by a643808078aa42831, then the whole test",
@@ -16894,7 +16893,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-card-batch",
+    "branch": "handoff/r12-card-batch",
     "commit": "0a77906484a6c2c2a39196e42933ec50d8b266b9",
     "last_step": null,
     "next_step": "review (a643808078aa42831, own commits) and cloud test at ef96c477; holds d6aa05d9 and batch C f1745e2e",
@@ -17057,7 +17056,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-learners-sysid-f",
+    "branch": "handoff/r12-fix-learners-sysid-f",
     "commit": "4549481ee7ca2b6246b268823419e60d350aef53",
     "last_step": null,
     "next_step": "dispatch fixer.md",
@@ -17297,7 +17296,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-money-tariff-f",
+    "branch": "handoff/r12-fix-money-tariff-f",
     "commit": "e404079adf98ea003934175514dabc22ca56fb77",
     "last_step": null,
     "next_step": "cloud opus review queued; split test on trial head d6a13fef (batch C cf85256e)",
@@ -17493,7 +17492,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-test-gates-f",
+    "branch": "handoff/r12-fix-test-gates-f",
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "dispatch fixer.md",
@@ -17842,7 +17841,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-learners-admission-f-r2",
+    "branch": "handoff/r12-fix-learners-admission-f-r2",
     "commit": "451b4804ef09dd8a5c06ea860858472cbde5b92f",
     "last_step": null,
     "next_step": "dispatch fixer.md",
@@ -18747,7 +18746,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-eval-regret-installs-f",
+    "branch": "handoff/r12-fix-eval-regret-installs-f",
     "commit": "0eccfb377e2cdc5733d5462735bac680ea743da0",
     "last_step": null,
     "next_step": "fixer queued as q12 job fix-eval-regret-installs-f, stacked on batch C",
@@ -18895,7 +18894,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-actuation-release-f",
+    "branch": "handoff/r12-fix-actuation-release-f",
     "commit": "e404079adf98ea003934175514dabc22ca56fb77",
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
@@ -19256,7 +19255,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-entry-config-f-r2",
+    "branch": "handoff/r12-fix-entry-config-f-r2",
     "commit": "451b4804ef09dd8a5c06ea860858472cbde5b92f",
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
@@ -19633,7 +19632,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-inputs-freshness-f",
+    "branch": "handoff/r12-fix-inputs-freshness-f",
     "commit": "e404079adf98ea003934175514dabc22ca56fb77",
     "last_step": null,
     "next_step": "review (a1aa9b687ce30f357) and cloud test at e586a2f4; new mutation sites proven after batch C, before its PR; lands in batch D or its own batch after C",
@@ -19971,7 +19970,7 @@
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
     "pr": 4935,
-    "note": "plan source: plan/r12 revision 14 Fix review: merge at cdd6d942302d (probe/pre-structure-counters-f-cdd6d942-local, pending-ci gate), archive/handoff/seam-structure-counters-f. On 2026-12-25 it is in neither main, batch tools nor batch D1, and has no batch named; owner gate: approving review. Coordinator 2026-12-25: batch E (it is in E\u2019s trial 5c58b636, by ancestry). | set-bugs 6 row(s)"
+    "note": "plan source: plan/r12 revision 14 Fix review: merge at cdd6d942302d (probe/pre-structure-counters-f-cdd6d942-local, pending-ci gate), handoff/seam-structure-counters-f. On 2026-12-25 it is in neither main, batch tools nor batch D1, and has no batch named; owner gate: approving review. Coordinator 2026-12-25: batch E (it is in E\u2019s trial 5c58b636, by ancestry). | set-bugs 6 row(s)"
    },
    "gates_finders": false,
    "prework": {},
@@ -20155,12 +20154,12 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-services-repairs-f-r3",
+    "branch": "handoff/r12-fix-services-repairs-f-r3",
     "commit": "307e469a09beaac736c71c52c8321c0d6a01cccf",
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
     "pr": null,
-    "note": "plan source: plan/r12 revision 14; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-PHYSICS, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-plant-shape-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Contained in batch B (archive/handoff/r12-batch-b at ae0c5f19); the batch PR is not open yet. | set-bugs 10 row(s)"
+    "note": "plan source: plan/r12 revision 14; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-PHYSICS, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-plant-shape-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Contained in batch B (handoff/r12-batch-b at ae0c5f19); the batch PR is not open yet. | set-bugs 10 row(s)"
    },
    "gates_finders": false,
    "prework": {},
@@ -20384,7 +20383,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/gov-inherited-red",
+    "branch": "handoff/gov-inherited-red",
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "dispatch fixer.md; merge after #4887",
@@ -20540,7 +20539,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-act-wrong-first",
+    "branch": "handoff/r12-fix-act-wrong-first",
     "commit": "d4c55e8fcb1c1d33f3dad67830d7c6a1d29295b2",
     "last_step": null,
     "next_step": "dispatch fixer.md now, ahead of every other text group",
@@ -20651,7 +20650,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/text-tools-stable-r2",
+    "branch": "handoff/text-tools-stable-r2",
     "commit": "c49d43d02195ae016f9a3d0675a4a64aa84bce57",
     "last_step": null,
     "next_step": "dispatch fixer.md when the drain leaves room",
@@ -20783,7 +20782,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/gov-ledger-tools",
+    "branch": "handoff/gov-ledger-tools",
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "dispatch fixer.md after #4887, #4888 and #4870 have merged",
@@ -20885,7 +20884,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-modes-f-r3",
+    "branch": "handoff/r12-fix-modes-f-r3",
     "commit": "f446439774c80be2bcf35738cde573cd834a6ec7",
     "last_step": null,
     "next_step": "dispatch fixer.md",
@@ -20940,7 +20939,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-harn-d15-replay-r2",
+    "branch": "handoff/r12-fix-harn-d15-replay-r2",
     "commit": "451b4804ef09dd8a5c06ea860858472cbde5b92f",
     "last_step": null,
     "next_step": "dispatch fixer.md now; the D15 catch-up seats wait for its merge",
@@ -21006,12 +21005,12 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-move-m4-options-schema-r3",
+    "branch": "handoff/r12-move-m4-options-schema-r3",
     "commit": "0cb9e028e76d",
     "last_step": null,
     "next_step": "Place (coordinator, 2026-12-25): d802c207 goes behind the zone setup flow 3c0fa556, after D2 and combi part 0.",
     "pr": 5017,
-    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-entry-config-F, R12-SEAM-services-repairs-F, R12-TEXT-act-wrong-first): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) 2026-12-25: refresh onto config-flow 8ddde99a handed off, archive/handoff/r12-move-m4-options-schema-r2 3fa3a388d7; no review yet, it is refreshed once more on config-flow r3. 2026-12-25: delta review merge at d802c2075e (probe/pre-m4-options-schema-d802c207-local 1fa65edd); joins the batch its queue order names. | set-bugs 2 row(s)"
+    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-entry-config-F, R12-SEAM-services-repairs-F, R12-TEXT-act-wrong-first): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) 2026-12-25: refresh onto config-flow 8ddde99a handed off, handoff/r12-move-m4-options-schema-r2 3fa3a388d7; no review yet, it is refreshed once more on config-flow r3. 2026-12-25: delta review merge at d802c2075e (probe/pre-m4-options-schema-d802c207-local 1fa65edd); joins the batch its queue order names. | set-bugs 2 row(s)"
    },
    "prework": {
     "4480": "no STATUS line",
@@ -21218,7 +21217,7 @@
     "dev/audit/config/bugclasses.json",
     "dev/audit/config/class_ratchet.json"
    ],
-   "brief": "R12-INSTR-STALE-STEP-PRECISION (plan/r12 revision 14, ADR-R12-047). The N-stale-step-actuation enumerator joins a call to the definitions it reaches, not to every function of the same bare name; main reads 26 instead of 30. It goes after R12-INSTR-CLASS-BARRIERS, which edits the same two config files and the same enumerator, and before R12-SEAM-learners-admission merges, whose record_setpoint_override writes no actuator and is counted as a new seam by the old join. Built at 799bb3888e and refreshed over #4839's head 992ff1e995: archive/handoff/r12-instr-stale-step-precision e782516aba. #4839 adds the set STEP_CALLS (plan_step_index, covering_index, _step_index) to this enumerator; the new join must keep it. The plan review read 30 with the old join and 26 with the new one at main. When R12-INSTR-CLASS-BARRIERS has merged, re-read the count and the controls at main, then open; if #4839's head moved first, merge main again. Refs #3764, which closes in R12-CLASS-CLOSE-PRODUCT.",
+   "brief": "R12-INSTR-STALE-STEP-PRECISION (plan/r12 revision 14, ADR-R12-047). The N-stale-step-actuation enumerator joins a call to the definitions it reaches, not to every function of the same bare name; main reads 26 instead of 30. It goes after R12-INSTR-CLASS-BARRIERS, which edits the same two config files and the same enumerator, and before R12-SEAM-learners-admission merges, whose record_setpoint_override writes no actuator and is counted as a new seam by the old join. Built at 799bb3888e and refreshed over #4839's head 992ff1e995: handoff/r12-instr-stale-step-precision e782516aba. #4839 adds the set STEP_CALLS (plan_step_index, covering_index, _step_index) to this enumerator; the new join must keep it. The plan review read 30 with the old join and 26 with the new one at main. When R12-INSTR-CLASS-BARRIERS has merged, re-read the count and the controls at main, then open; if #4839's head moved first, merge main again. Refs #3764, which closes in R12-CLASS-CLOSE-PRODUCT.",
    "source": "programme",
    "carry": [],
    "wave": 12,
@@ -21500,7 +21499,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-fix-cycle-lifecycle",
+    "branch": "handoff/r12-fix-cycle-lifecycle",
     "commit": "99b7ade1415a3198dc5af7c8bc16a83647316a89",
     "last_step": null,
     "next_step": "dispatch fixer.md: the design is approved at 85f39dbc53; merge after its `after` groups",
@@ -22339,7 +22338,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": 4935,
-    "note": "Part 3 has a merge verdict at 7c0516c9 and joins batch E (acc0 joins it). Part 4 has a merge verdict at 7b2942ed and joins batch E. All five parts approved at 4c03bf2c (design-verdict 4b6f2e96). P1 in progress (fix-m2-p1). P2 handed off: archive/handoff/r12-fix-m2-p2 274e7467c4, review pre-m2-p2 queued. P5 at P1 handoff, P4 after cycle-lifecycle part 1, services-repairs-F and config-validation, P3 last. over cap: critical path (part P4, job fix-m2-p4 on 18316ac1; CYCLE-SURFACE part 1 needs it). P5 handed off at 9d94d8cf (archive/handoff/r12-fix-m2-p5): cloud opus review queued; tested on a trial merge onto batch C f2a265ff. Verdict audit 25 December, batch E body source: 7c0516c9 probe/pre-m2-p3-2ff318e6-local (line 1 names 7c0516c9), 7b2942ed probe/pre-m2-p4-7b2942ed-local (already in D): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch. Verdict audit 25 December: part 5 9d94d8cf0c goes into D1: verdict merge, probe/pre-m2-p5-9d94d8cf-local 003ce756b2. | set-bugs 2 row(s)"
+    "note": "Part 3 has a merge verdict at 7c0516c9 and joins batch E (acc0 joins it). Part 4 has a merge verdict at 7b2942ed and joins batch E. All five parts approved at 4c03bf2c (design-verdict 4b6f2e96). P1 in progress (fix-m2-p1). P2 handed off: handoff/r12-fix-m2-p2 274e7467c4, review pre-m2-p2 queued. P5 at P1 handoff, P4 after cycle-lifecycle part 1, services-repairs-F and config-validation, P3 last. over cap: critical path (part P4, job fix-m2-p4 on 18316ac1; CYCLE-SURFACE part 1 needs it). P5 handed off at 9d94d8cf (handoff/r12-fix-m2-p5): cloud opus review queued; tested on a trial merge onto batch C f2a265ff. Verdict audit 25 December, batch E body source: 7c0516c9 probe/pre-m2-p3-2ff318e6-local (line 1 names 7c0516c9), 7b2942ed probe/pre-m2-p4-7b2942ed-local (already in D): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D1 (handoff-wip/r12-batch-d1), which goes first, after #4920 and the tools batch. Verdict audit 25 December: part 5 9d94d8cf0c goes into D1: verdict merge, probe/pre-m2-p5-9d94d8cf-local 003ce756b2. | set-bugs 2 row(s)"
    },
    "prework": {
     "4480": "no STATUS line",
@@ -22725,7 +22724,9 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "after": [],
+   "after": [
+    "R12-STAMP-ROUND-MAJOR"
+   ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
     "custom_components/heatpump_optimizer/ledger.py",
@@ -22739,15 +22740,15 @@
     "Ruling (orchestrator, 2026-12-24): no stamp carries #4871 without the hot-water repair of fix-solver-tank-credit-r2 (the #4871 seat measured it worse in 4 of 8 combi cells on Haswell, better in 2). [implemented: 386216eff3]",
     "Release condition (tvofi, 25 December, the same condition as R12-OWNER-COMBI-LAYERED): no release for combi houses before reviewer 2 has compared the one known live combi installation (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) on a layered plant that matches its CSV, not worse than v11.2.0.",
     "Owner ruling, 2026-12-26, on batch D2, quoted for what it decides, to be recorded in dev/programme/RULINGS.md by the next records branch: \"maybe go with the version that works the best for the largest number of/most realistic houses and keep an open issue for the house that is not optimal?\" Reading: D2 ships the best version for the realistic houses; a rare house that stays worse is an open issue with an owner group; the general rule of 2026-12-24 stands for everything else. [implemented: b42056ea7e]",
-    "From r12-one-engine-final-r6, body item e2093339: `heat_price.tank_refill_per_cop` raises `IndexError` in `_per_cop_curve`'s `at(temp)` on a negative deficit (e.g. `tank_refill_per_cop(lambda t: 3.0, 50.0, 1.0)(-1.0)`), because `i` is clamped below at `0` but not above at `len(rate) - 2`. `optimizer.py:3982` passes `max(0.0, cap - ends[name])`, so no current production caller passes a negative deficit; left untouched in r6 to avoid adding a `heat_price.py` production diff and unpinned mutation site outside `R12-ONE-ENGINE`. Carry: R12-SEAM-solver-tank-credit (items e2093339)"
+    "From r12-one-engine-final-r6, body item e2093339: `heat_price.tank_refill_per_cop` raises `IndexError` in `_per_cop_curve`'s `at(temp)` on a negative deficit (e.g. `tank_refill_per_cop(lambda t: 3.0, 50.0, 1.0)(-1.0)`), because `i` is clamped below at `0` but not above at `len(rate) - 2`. `optimizer.py:3982` passes `max(0.0, cap - ends[name])`, so no current production caller passes a negative deficit; left untouched in r6 to avoid adding a `heat_price.py` production diff and unpinned mutation site outside `R12-ONE-ENGINE`. Carry: R12-SEAM-solver-tank-credit (items e2093339) [implemented: 4b6107abd8]"
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-solver-tank-credit-r2",
-    "commit": null,
+    "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a",
     "last_step": null,
-    "next_step": "dispatch fixer.md now, stacked on #4871",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). The acceptance against v11.2.0 is met on the matching house at 6d1eb7ec38 (probe/pre-t-field-house-final e45d06a310). Left: nothing but the hot-water miss of at most 0.06 K.h over four days at 7 C.",
     "pr": null,
     "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 39aa1f39, 7bb1af11, 2206bc36, c3c7aabb, dc48c76c, 4766e484 (probe/pre-solver-*): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1."
    },
@@ -22774,7 +22775,7 @@
    "fixes": [],
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-card-batch",
+    "branch": "handoff/r12-card-batch",
     "note": "Merge verdict: joins the card batch. overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files. Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local). Merged 2026-12-25 with #4920 as 1ecef44c72.",
     "commit": "0a77906484a6c2c2a39196e42933ec50d8b266b9",
     "next_step": "one valve-colour change on ef96c477829c (aa6518b50e56b0732); card tests and join come back at the new head"
@@ -23008,14 +23009,14 @@
    "findings": [],
    "brief": "At the end of round 12, compare the merging methods used (merge train; one by one with admin merge; joined batch as one pull request) on throughput, lead time, tokens per landed group, runner time and late reds; decide on one with numbers; design its policy and instruments for round 13, reviewed, ready before round 13's first merge. Owner item. It comes directly before the close of the round; whatever group closes the round gets it as an after edge.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
-    "commit": "020edc4029ae8bb5fd55466a0f91c0f597c7ab07",
+    "commit": "0b2e025be743146a3635536c041e980e24cdbdb4",
     "next_step": "after round 12's last merge: one opus study, one adversarial opus verifier, then design and design review",
     "note": "overlap admitted (R12-TEXT-comments-tooling, R12-GOV-inherited-red): Plan deviation: added on the owner order 2026-12-25; it follows every group that merges."
    },
    "carry": [
-    "The figures of the last days are added to the finished study in the closing group; policy text still goes to the owner before it merges."
+    "The figures of the last days are added to the finished study in the closing group; policy text still goes to the owner before it merges. [implemented: 0b2e025be743146a3635536c041e980e24cdbdb4]"
    ]
   },
   {
@@ -23137,7 +23138,7 @@
    "brief": "OWNER order (tvofi, 2026-12-25 ~11:55Z): where building a batch takes no judgement, a tracked mechanical tool does it. Lane C, exempt from the instrument freeze. Tool tools/audit/seat/batch_build.py with --self-test, instrument page and INSTRUMENTS.md line. plan: reads the roster and the verdict refs; takes every head with a merge verdict that is not in main and not in another batch (by ancestry), orders members by after edges and real containment, tries the merges with merge-tree and this repository's drivers, proposes the largest batch that joins without a conflict, plus what each left-out member collides with (file, other member) or waits for. build: one merge commit per member with its sha and verdict in the message; stops at the first conflict and names it; never resolves one, hands the seat a short packet (both sides' hunks, both verdicts) and resumes after the seat's commit. check: every member an ancestor of the head, every verdict line read, repair commits listed separately as needing review, budgets and ledger rows of the join, the scripts the files reach and their box list, one real start of Home Assistant as an ordered job, the body's member table. Reuse batch_tree_check.py (5ca0af74), the join findings of batches B, C, D, D1 and tools, whole.py's box list; no copy of a rule another tool owns. Proof: replay on the member lists of batches B, C, D1 and tools: the same members and the conflicts that were met, a planted unreviewed member refused; null: one member alone.",
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/owner-batch-builder",
+    "branch": "handoff/owner-batch-builder",
     "commit": "a0696d341ccd6dae9575012a23a762b24d7eeb49",
     "note": "2026-12-25: round 2 handed off at fd9bd9adc4; its fix review is claimed. 2026-12-25: round 2 fix review merge at fd9bd9adc4 (verdict 51560bef); the handoff moved on to 3bd8e73bb3 (main merged, main\u2019s structure budgets taken), which the verdict does not name.",
     "pr": 4924
@@ -23181,7 +23182,7 @@
     "custom_components/heatpump_optimizer/config_flow.py",
     "custom_components/heatpump_optimizer/optimizer.py"
    ],
-   "brief": "An outside user\u2019s report through tvofi, production: learning stays paused too long after a held switch write; the why-now text lacks the reason when a zone would get too cold later; a warning when one sensor fills both return fields. Part 1 (learning freeze and the sensor warning) on archive/handoff/r12-outside-learn-freeze; part 2 (why now) on archive/handoff/r12-outside-why-now.",
+   "brief": "An outside user\u2019s report through tvofi, production: learning stays paused too long after a held switch write; the why-now text lacks the reason when a zone would get too cold later; a warning when one sensor fills both return fields. Part 1 (learning freeze and the sensor warning) on handoff/r12-outside-learn-freeze; part 2 (why now) on handoff/r12-outside-why-now.",
    "resume": {
     "stage": "done",
     "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An outside report is fixed first; the text and docs groups that share its files are ordered after it.",
@@ -23201,9 +23202,12 @@
     "R12-NZONE-SOLVER",
     "R12-SIMPLIFY-P08",
     "R12-OWNER-COMBI-LAYERED-P0",
-    "R12-LATE-REPAIRS"
+    "R12-LATE-REPAIRS",
+    "R12-STAMP-ROUND-MAJOR"
    ],
-   "issues": [],
+   "issues": [
+    4932
+   ],
    "fixes": [
     4932
    ],
@@ -23220,10 +23224,11 @@
    ],
    "brief": "Owner group (tvofi, 25 December), production, above the cap, design first. Seam: physical model, combi store. Decision: whether a combi store is modelled as two zones, and which combi code is deleted by it. Design at design/r12-owner-combi-layered; design review on opus; the build is a round-12 group after R12-SEAM-solver-tank-credit, which ships first for the mixed node and gets no further combi rules; the small direct-draw group carry and h8 move here. Data and candidate: the designer job design-r12-owner-combi-layered. Solutions simple and general, no rule for one row.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first | set-files files ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/zone_physics.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/coordinator.py']; hot_files [] -> ['optimizer.py', 'thermal_model.py', 'valve_store.py', 'coordinator.py'] (cite origin/plan/r12-simplify@0a305e1fa3)",
     "branch": "handoff/r12-brc-engine-fixes",
-    "next_step": "big batch: checkpoint 2, third review round with two reviewers, whole run, own merge after R12-LATE-REPAIRS"
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). The acceptance against v11.2.0 is met on the matching house at 6d1eb7ec38 (probe/pre-t-field-house-final e45d06a310). Left: carries 1 to 5 and 7, and the weaknesses of 5033.",
+    "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a"
    },
    "carry": [
     "FROM tvofi, 25 December, verbatim: \"It is key that bankaifans install remains at least as good as today, since it is the one known live installation. Under the generality rule it should also work for any combination of a common combi tank setup and other piping and heat pumps.\" So: 1. Acceptance: that setup (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) is not worse than v11.2.0 on a layered plant that matches its CSV. Reviewer 2 (agent ad0b3d92c76b) builds that plant and harness; you use it instead of one of your own. 2. The matrix covers coil, tank-in-tank and fresh-water station, with and without wood or solar heat, floor heating, radiators, one and several circuits, valve or none, one or two probes, modulating and on/off pumps, and a pump without a diverter that charges the whole tank. 3. Existing installs move over without a new question; what cannot be known from one probe is learned, or asked once with a safe default. 4. History: one mixed node since the option was first built (1743a1392fb, 2026-11-08); it is a known limit, no regression.",
@@ -23232,7 +23237,7 @@
     "First measurement (one start, one day, no null yet; synthetic store): on a layered store that fits a live install, v11.2.0 planning it as two ordinary tanks (split volume, one probe each) keeps every room in band and hot water whole; with the combi option on the rooms fall 3.7 K under their minimum, 30.6 K*h, because the plan books nearly all heat as hot water, the arbiter turns that label into hot-water mode, and a pump with its own hot-water probe finds the top hot and stands still (46 kWh of planned heat refused). So the design needs two zones AND a label that says which zone the heat goes to. New FIRST question for the note: a PART 0, small and released ahead of the rest, that stops the released code from leaving rooms cold on a layered store with a pump mode entity; candidates: the hot-water step falls back to space heating when the top is already warm, or the option plans as two ordinary tanks. No special case per house; null: mixed stores and two ordinary tanks unchanged. A table over four starts, two climates and three layerings follows from reviewer 2 (ad0b3d92c76b).",
     "Measured on a live install, published export (derived figures only): in hot-water mode with the top probe above set-point minus the pump\u2019s own hysteresis (4.0 K), the real pump stood still 400 of 454 minutes, 43 were the end of a charge begun lower, and it never heated the rooms; every charge in that mode began at or under that line. So part 0 has a physical criterion, the pump\u2019s own start line: a hot-water step commanded while the top is above it moves no heat.",
     "From handoff of the special-case audit judge (audit/r12-special-cases-judge): the COMBI list goes to the review of the combi store rebuild.",
-    "From the review of the released-plan-faults record (Fix review: merge ed1722ab14545f1079adc553b05b9e030cfadf15, probe/pre-rca-released-plan-faults-ed1722ab-local 9b5db9a1). #4932: the sentence on 135 min per merge rests on 313 min of #3640; the record's own figure for this defect is 167 min (0.67 x 167 = 112). State both or drop it; the refusal of a gate on every change holds either way.",
+    "From the review of the released-plan-faults record (Fix review: merge ed1722ab14545f1079adc553b05b9e030cfadf15, probe/pre-rca-released-plan-faults-ed1722ab-local 9b5db9a1). #4932: the sentence on 135 min per merge rests on 313 min of #3640; the record's own figure for this defect is 167 min (0.67 x 167 = 112). State both or drop it; the refusal of a gate on every change holds either way. [dismissed: no sentence with 135 minutes is in the tree; the landed record states at least 167 minutes]",
     "From the P17 review (verdict merge b65df290b4f9b0edc578e0fef64e931bbc745061, note 4): the process view does not yet draw the combi store as one tank from the stored kind that R12-OWNER-COMBI-LAYERED-P0 brings (plan revision 21 asked it of P17). P0 is text only and already in #4937, so it is built in this group.",
     "From pull requests 5031 and 5033. Keep the combi stop of 5031 in force. Cold two-zone houses, hot water under 42 C, mean K*h, v11.3.5 against the batch: layered 0.75 against 3.11, tank in tank 0.36 against 3.02. Five of 172 layered houses miss more hot water than v11.3.5's plan on the same model. Mixed stores can take heat nobody asked for in mild weather.",
     "The notice that a combi store whose slab hangs directly on it cannot complete a disinfection cycle in that piping, why, and what helps, is not built. Measure first whether it still holds with the layered store. A first form on handoff/r12-l1-phys-act-ledger 599a73b0 was blocked (probe/pre-t-review-l1-4bbe6752): its longer retry also delayed a passing fault, and the notice showed where the piping was not the cause. Read that review before the design. Source: probe/pre-t-leftover-moves bbb034d3c5.",
@@ -23261,19 +23266,10 @@
    "findings": [],
    "after": [
     "R12-NZONE-SOLVER",
-    "R12-SEAM-solver-tank-credit",
     "R12-OWNER-MERGE-METHODS",
-    "R12-OWNER-COMBI-LAYERED",
-    "R12-OWNER-STATELESS-DOCS",
     "R12-OWNER-ROUND-PLAYBOOK",
-    "R12-SIMPLIFY-P05",
-    "R12-SIMPLIFY-P08",
     "R12-SIMPLIFY-P10",
-    "R12-ONE-ENGINE",
-    "R12-SEAM-actuation-feedback-P2",
     "R12-OWNER-INSTALL-REPLAY",
-    "R12-OWNER-BUG-CAUSE",
-    "R12-OWNER-SETUP-TESTS",
     "R12-LATE-REPAIRS",
     "R12-ONE-ENGINE-P3"
    ],
@@ -23318,7 +23314,9 @@
    "issues": [],
    "fixes": [],
    "findings": [],
-   "after": [],
+   "after": [
+    "R12-STAMP-ROUND-MAJOR"
+   ],
    "files": [
     "dev/",
     "CLAUDE.md",
@@ -23344,14 +23342,15 @@
    "source": "user",
    "brief": "Owner group (tvofi, 25 December), verbatim: \"Any other policy or machinery documents that have gone stale or orphaned and is not stateless?\" and \"Also look for dead documents that should be cleaned up\". First step: audit-r12-stateless-docs, read-only, on opus (Model: opus because it separates a standing rule from a spent one); its table on audit/r12-stateless-docs covers every tracked document, and tvofi sees the list before any cut. Then apply it: cut spent and dead text, move what stands into its one living home, make standing rules stateless (no round number, date, version, issue number or one-time order as a condition), keep files tests or closure read, evidence a bug class or open issue cites, user pages and licence files unless each has its own line of proof. Name the last commit that holds each deleted file. Policy text is read by tvofi before merge. Control: the same brief_lint check as R12-OWNER-ROUND-PLAYBOOK refuses a round, version, date or issue number in the policy text it covers, shown red before and green after. Its time counts in the closing date; it lands before R12-CLOSEOUT-CLEANUP. Correction (tvofi, 25 December, verbatim): \"Archives of past work history should not be classified as dead\". The record of past work is kept and never listed as dead (audit round reports, root-cause records, decision records, delivery rows, finished rosters and state folders, triage, register, dev/archive); for such a file the only questions are whether it poses as current (then marked or moved as archive, text unchanged) and whether a living document still sends readers to it as in force. Dead means only neither history nor in use.\n\nPart 1, may start before the survey: tvofi, verbatim: \"Yes, remove the Cursor copy of the rules\". Job fix-r12-stateless-docs-p1-cursor on sonnet, base the tools batch\u2019s next head; it lands after the tools batch together with R12-LEDGERED-SURVIVORS part 2. Delete .cursor/rules and whatever under .cursor serves only Cursor; rules_sync.mjs writes and checks only .claude/rules; CI steps, closure.py lists, layout, policy budgets (recorded down), policy_lint and every sentence naming .cursor/rules or a rule as .mdc follow; instruments that exist only for Cursor sessions are named for the survey, not deleted.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-tests-readme, R12-TEXT-verify-dev): owner group 25 December: stale and dead documents | set-size L -> S",
-    "commit": "a3524eab85c2df956307d90e275df9ecd1d0ac08"
+    "commit": "a3524eab85c2df956307d90e275df9ecd1d0ac08",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carries 0 (policy homes), 3 (round numbers in policy pages) and the 5031 carry."
    },
    "carry": [
     "Rulings on the survey audit/r12-stateless-docs 23fe5d9eac (2026-12-25, coordinator):\n- Move, not mark: superseded pages go to dev/archive with text unchanged; every reader and test that names a moved path is edited in the same change.\n- Before any move, each still-owed item in the handover and the carry files gets its owner on the roster.\n- Three rules with no home (no git stash, no killing by name pattern, commit author set in the environment) get one home in policy.\n- The six permanent rulings of R3 are promoted; none is cut before its new home has landed.\n- Nothing is deleted: the R7 list waits for the owner's word. Q1 (Antigravity) stands until answered.\n- Parts: moves and labels (sonnet) after the text groups, in plan order; the handover rewrite last.",
     "Owner rulings, 2026-12-25, verbatim: \"You may delete the first 2. Pictures and logos stay, since they define the integrations visual design voice. I agree with moving round 9-11 to the archive, I also suggest archiving round documentation as permanent round closeout action to be added to the playbook\" and \"Yes, I still use antigravity\".\n- Delete exactly .claude/workflows/web-decomp-stage.js, and codeql-triage-poll.sh with its instrument page; in the same change the edits that go with them (the INERT line in tests/closure.py, the INSTRUMENTS.md index line, any skill or workflow listing). The commit message names ab7f45c2ad as the last commit that holds the two.\n- Nothing else is deleted: the pictures in docs/img/brand and the SVG pictures in docs/img/readme stay; make_readme_figures.py is not changed.\n- The round 9, 10 and 11 state folders move to dev/archive, text unchanged, with tests/layout.json and the location in closeout.py edited along.\n- Every agy_* script, its pages, .agents/ and tools/policy/agy_hook_bridge.py are in use and stay.\n- Cursor removal (fix-r12-stateless-docs-p1-cursor): first check whether .agents/, agy_sync_from_claude.py or agy_hook_bridge.py reads .cursor/rules or the generator's Cursor output; show with those scripts' own self-tests before and after that they keep working without .cursor/. [implemented: e5f88abab7]",
-    "Supersedes the Cursor bullets above and the earlier ruling \"Yes, remove the Cursor copy of the rules\". tvofi, 2026-12-25, verbatim: \"Changed my mind on the cursor rules, they stay. Both antigravity's and cursors general rules should be generated mechanically from the canonical Claude rules, and only platform specific details are added by that platform\".\n- fix-r12-stateless-docs-p1-cursor is cancelled; nothing under .cursor/ is removed.\n- Part 1 is fix-r12-stateless-docs-p1-platform-rules (sonnet): table of what each platform loads, hand-written general text moved into the generator's canonical source, one platform-detail file per platform, and a check that refuses a hand edit, a missing general rule and a stale plugin source.",
+    "Supersedes the Cursor bullets above and the earlier ruling \"Yes, remove the Cursor copy of the rules\". tvofi, 2026-12-25, verbatim: \"Changed my mind on the cursor rules, they stay. Both antigravity's and cursors general rules should be generated mechanically from the canonical Claude rules, and only platform specific details are added by that platform\".\n- fix-r12-stateless-docs-p1-cursor is cancelled; nothing under .cursor/ is removed.\n- Part 1 is fix-r12-stateless-docs-p1-platform-rules (sonnet): table of what each platform loads, hand-written general text moved into the generator's canonical source, one platform-detail file per platform, and a check that refuses a hand edit, a missing general rule and a stale plugin source. [implemented: 0b2e025be743146a3635536c041e980e24cdbdb4]",
     "Cut of 26 December (coordinator): this row's scope is now only the handover rewrite and the check that no page names a round number; it stays after R12-CLASS-CLOSE-GOV. The ruling 'moves and labels after the text groups' is replaced by the coordinator's ruling of 26 December: the moves go now, as job fix-r12-stateless-docs-p1-moves; the records moves are R12-OWNER-STATELESS-DOCS-P2-MOVES.",
     "From pull request 5031, forward-carry: the reason recorded for one item, \"not reproducible\", is wrong; the move of the disinfection work to round 13 has no line in the tree."
    ]
@@ -23371,9 +23370,7 @@
     "R12-OWNER-MERGE-METHODS",
     "R12-OWNER-PROPOSAL-TRIAGE",
     "R12-OWNER-PROPOSAL-BUILD",
-    "R12-OWNER-BUG-CAUSE",
-    "R12-OWNER-FINDER-PAIRS",
-    "R12-OWNER-SETUP-TESTS"
+    "R12-OWNER-FINDER-PAIRS"
    ],
    "files": [
     "dev/audit/README.md"
@@ -23396,13 +23393,13 @@
    "source": "user",
    "brief": "Owner group (tvofi, 25 December): does the general round playbook need an update before round 13. Model: opus because it judges which rules a whole round runs on. Scope: dev/audit/README.md, the sections \"Running a round: the playbook\" and \"Round start\" only; it is policy, so tvofi reads the text before it merges, and it obeys the policy budgets (cut spent text, do not raise).\n\nRequirement, verbatim (tvofi, 25 December): \"Please make sure the playbook is stateless and applicable on any future round\". For the text: no round number, date, version, issue or pull request number, target figure, one-time order of a person or group name as a condition; the round is N and N-1; every changing value is read from its one home (roster, objective.json, the architect\u2019s contract, RULINGS.md, the state directory) by a named command. What belongs to one round leaves the playbook: open items to their live owner or the next round\u2019s roster, spent ones deleted, history stays in git. Provenance of a rule is cited by decision record, not by a date in the text.\n\nContent: (1) phase 9 names the merge method R12-OWNER-MERGE-METHODS decides, with the batch builder instrument; (2) phase 13 and the closure criteria: the present tracking issue in place of the retired one, this round\u2019s version soak and catalog items out, closeout.py and a closeout group cut at the plan, origin at most 4 branches (written without numbers as above); (3) the sections Round 10\u2019s final shape, Production share and Round 11\u2019s opening plan carries: each line is spent, still open (to its live owner) or a standing rule; (4) round start re-measures the architecture score with the recalibrated tool and takes the target from its one home; (5) by pointer only, never a second copy: the measure of worse over the generality matrix, no deferral between rounds, cloud tests as stand-in, model routing, the checks before a batch head is named.\n\nControls: a check in brief_lint\u2019s playbook arm that refuses a round number, version, date or issue number inside the playbook section, shown red on today\u2019s text and green on the new one (planned tooling as part of this owner order); the arm green; the dry walk of the first four phases done twice by fresh haiku seats that follow the text alone, once as round 13 and once as an invented round 20, with the same steps as result and a list of where each gets stuck.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-dev-docs): owner group 25 December: stateless round playbook",
-    "commit": "5420958c86d800d4ef5b41aba8d931f875e7c0d2",
+    "commit": "0b2e025be743146a3635536c041e980e24cdbdb4",
     "pr": 4955
    },
    "carry": [
-    "Owner ruling, 2026-12-25, verbatim: \"I also suggest archiving round documentation as permanent round closeout action to be added to the playbook\".\n- Permanent closeout step: the closing round's own documentation (state folder, finished rosters, closed carries, spent design plans) moves to dev/archive before the round is called closed, after each still-owed item in it has an owner in the next round.\n- Look first at what tools/audit/seat/closeout.py already archives. The step is done and checked there (it refuses to close while the closing round's documents stand in a living folder); the playbook says it once and names the tool, without round numbers.\n- Round 12 is the first to run it, in R12-CLOSEOUT-CLEANUP.",
+    "Owner ruling, 2026-12-25, verbatim: \"I also suggest archiving round documentation as permanent round closeout action to be added to the playbook\".\n- Permanent closeout step: the closing round's own documentation (state folder, finished rosters, closed carries, spent design plans) moves to dev/archive before the round is called closed, after each still-owed item in it has an owner in the next round.\n- Look first at what tools/audit/seat/closeout.py already archives. The step is done and checked there (it refuses to close while the closing round's documents stand in a living folder); the playbook says it once and names the tool, without round numbers.\n- Round 12 is the first to run it, in R12-CLOSEOUT-CLEANUP. [implemented: f00b78feaf]",
     "Owner order, tvofi, 26 December: phase 12b of dev/audit/README.md says proposals are triaged and their instrument groups built before the round closes; stated statelessly (R12-OWNER-PROPOSAL-TRIAGE, then R12-OWNER-PROPOSAL-BUILD). [implemented: 26b42ae50c]"
    ]
   },
@@ -23720,7 +23717,8 @@
    "reviewerModel": "opus",
    "after": [
     "R12-SEAM-solver-tank-credit",
-    "R12-NZONE-SOLVER"
+    "R12-NZONE-SOLVER",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -23733,11 +23731,11 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff-wip/r12-fix-r12-simplify-p08-comms",
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: the walk to the shortfall and the second continuation, see the carry.",
     "pr": null,
     "note": "plan r12 revision 17; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
    },
@@ -23774,7 +23772,6 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-SEAM-solver-tank-credit",
     "R12-NZONE-SOLVER"
    ],
    "files": [
@@ -23784,9 +23781,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": null,
+    "commit": "0b2e025be743146a3635536c041e980e24cdbdb4",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
@@ -24217,7 +24214,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-combi-layered-p0-text",
+    "branch": "handoff/r12-combi-layered-p0-text",
     "commit": "9021428bab5d",
     "last_step": null,
     "next_step": "review merge 9831d8e7; member of the outside batch of 27 December (coordinator); #4932 stays open unless its rows show the issue's Done when",
@@ -24384,7 +24381,7 @@
    "wave": 12,
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-simplify-p04",
+    "branch": "handoff/r12-simplify-p04",
     "commit": "8405ade226d8",
     "last_step": null,
     "next_step": "dispatch fixer.md",
@@ -24420,7 +24417,9 @@
    },
    "fixerModel": "sonnet",
    "reviewerModel": "opus",
-   "after": [],
+   "after": [
+    "R12-STAMP-ROUND-MAJOR"
+   ],
    "files": [
     "custom_components/heatpump_optimizer/store.py",
     "custom_components/heatpump_optimizer/worker_pipe.py",
@@ -24434,7 +24433,7 @@
     "branch": null,
     "commit": "ba7b69f92ef524468937d3bd5febb9bc5264544f",
     "last_step": null,
-    "next_step": null,
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: the stress carry and the damaged-files proof of the brief.",
     "pr": 4951,
     "note": "started on the owner's order of 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
    },
@@ -24745,7 +24744,7 @@
    "fixture": false,
    "owner_gate": null,
    "rca": [],
-   "architect_note": "Pull request #4921, the build of tvofi's order for a study of the architecture score; it had no row. Open at 08c38718. The study is ruled at study/archscore/judge 624787ea. What is left: the checks and the approval at its head, and the ruling on the repair that lets the score read batch D2 (archive/handoff/r12-archscore-c15-memo 8e1e490c, not in #4921; its last commit says the case it had moved reads NULL again). Merges before R12-CLOSEOUT-CLEANUP, which deletes branches.",
+   "architect_note": "Pull request #4921, the build of tvofi's order for a study of the architecture score; it had no row. Open at 08c38718. The study is ruled at study/archscore/judge 624787ea. What is left: the checks and the approval at its head, and the ruling on the repair that lets the score read batch D2 (handoff/r12-archscore-c15-memo 8e1e490c, not in #4921; its last commit says the case it had moved reads NULL again). Merges before R12-CLOSEOUT-CLEANUP, which deletes branches.",
    "effort": "medium",
    "model": {
     "fixer": "opus",
@@ -24765,7 +24764,7 @@
     "tests/structure.py",
     "dev/governance/roles/architect-planner.md"
    ],
-   "brief": "R12-OWNER-ARCHSCORE-RECALIBRATION (plan/r12 revision 21). Pull request #4921, the build of tvofi's order for a study of the architecture score; it had no row. Open at 08c38718. The study is ruled at study/archscore/judge 624787ea. What is left: the checks and the approval at its head, and the ruling on the repair that lets the score read batch D2 (archive/handoff/r12-archscore-c15-memo 8e1e490c, not in #4921; its last commit says the case it had moved reads NULL again). Merges before R12-CLOSEOUT-CLEANUP, which deletes branches. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
+   "brief": "R12-OWNER-ARCHSCORE-RECALIBRATION (plan/r12 revision 21). Pull request #4921, the build of tvofi's order for a study of the architecture score; it had no row. Open at 08c38718. The study is ruled at study/archscore/judge 624787ea. What is left: the checks and the approval at its head, and the ruling on the repair that lets the score read batch D2 (handoff/r12-archscore-c15-memo 8e1e490c, not in #4921; its last commit says the case it had moved reads NULL again). Merges before R12-CLOSEOUT-CLEANUP, which deletes branches. Rules: one rule for every supported house; no gate, threshold or branch that exists because one test row failed; no supported setup worse beyond the paired null; a row per setup of the combination matrix, or the reason it stays as today. The text and the comments the diff changes are written in the same pull request (ADR-R12-049). No stop date and no round 13: tvofi, 2026-12-25.",
    "source": "programme",
    "gates_finders": false,
    "wave": 12,
@@ -24825,7 +24824,8 @@
     "R12-SEAM-actuation-feedback",
     "R12-SEAM-structure-counters-F",
     "R12-MOVE-M5-CARD-SPLIT",
-    "R12-SIMPLIFY-P04"
+    "R12-SIMPLIFY-P04",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/pump_arbiter.py",
@@ -24840,14 +24840,14 @@
     "branch": "handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms",
     "commit": "0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af",
     "last_step": null,
-    "next_step": "dispatch designer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carry 3 (the matrix; its worse Flow rows wait for the owner), 7, 9, 10.",
     "pr": 4972,
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P03, R12-OWNER-COMBI-LAYERED-P0, R12-SIMPLIFY-P04, R12-SIMPLIFY-P06): Plan revision 21 (0a305e1fa3): row added with its edges. | set-bugs 2 row(s)"
    },
    "carry": [
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  freq_control.py:FrequencyMap.observe GUARD_OFF 5122248d -- the first five folds of a bucket are a plain mean. freq_control.py:FrequencyMap.observe CMP_BOUND 5122248d -- the fold at exactly FREQ_MIN_SAMPLES samples is the first EWMA fold. One check on the bucket value after 5 and after 6 unequal ratios pins both. [implemented: 5b48fd6a6b]",
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): Behaviour D6-s10-01/start-hold-low-limit (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): The start hold writes 35 under a controller low limit of 45. Where: pump_arbiter.py. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request. [implemented: 07530ed6f9]",
-    "Routed from R12-SEAM-actuation-feedback (merged in #4935): Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-18, D5-s5-03, D5-s5-13, D5-s5-14, D5-s7-01, D5-s8-05, D5-s9-01, D5-s9-02, D5-s9-03, D6-s4-01, D6-s5-14, D6-s6-08, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14, #4532, #4376, #4519, #4522, #4387, #4388, #4389, #4393, #4394, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
+    "Routed from R12-SEAM-actuation-feedback (merged in #4935): Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-18, D5-s5-03, D5-s5-13, D5-s5-14, D5-s7-01, D5-s8-05, D5-s9-01, D5-s9-02, D5-s9-03, D6-s4-01, D6-s5-14, D6-s6-08, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14, #4532, #4376, #4519, #4522, #4387, #4388, #4389, #4393, #4394, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5. [dismissed: 25 of 26 findings owed no text and D6-s10-01 stays with its text group, closing-records.md section 3]",
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it.",
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): Owner decisions, 25 December 00:31 local, on part 2 (the power loop), both the defaults of the design: no loop where the controlled temperature is not read (#4747 stays open for those installations and the pull request says so), and the one repeated extra start of the warm Return arm is accepted. [implemented: 1397b4ebcb]",
     "Routed from R12-SEAM-actuation-feedback (merged in #4935): note_stop tests the sent target against the open-loop one, not the controlled temperature, so a stop under a target at or above that temperature teaches a zero or negative gap and holds the target above the water until a restart. [implemented: 1397b4ebcb]",
@@ -25062,7 +25062,8 @@
     "R12-OWNER-COMBI-LAYERED",
     "R12-OWNER-CIRCULATION-PLANNING",
     "R12-ONE-ENGINE-P3",
-    "R12-LATE-REPAIRS"
+    "R12-LATE-REPAIRS",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/zone_physics.py",
@@ -25081,17 +25082,17 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r12-brc-engine-fixes",
-    "commit": null,
+    "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a",
     "last_step": null,
-    "next_step": "big batch: checkpoint 2, third review round with two reviewers, whole run, own merge after R12-LATE-REPAIRS",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carry 2 (SplitZone.air_c, house_slab_c) and the carries of pull requests 5031 and 5033.",
     "pr": null,
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-OWNER-EMITTER-P2, R12-SIMPLIFY-P04, R12-SIMPLIFY-P17, R12-ONE-ENGINE-CPU, R12-SEAM-actuation-feedback-P2, R12-OWNER-EMITTER-P3): Plan revision 21 (0a305e1fa3): row added with its edges. | set-size XL -> L"
    },
    "carry": [
-    "Design review 5de7b8d89d, item part1-coordinator-rows: stored_splits, read_groups and reanchored (D1-133, 415, 425, 426) are built here, not in part 1.",
-    "Design review 5de7b8d89d, item lower-floor-id: legacy_zone_groups says lower, the learner says lower floor; a two-floor store loads, publishes its ratio and saves back with the same bytes (a check, in the part that moves these functions).",
+    "Design review 5de7b8d89d, item part1-coordinator-rows: stored_splits, read_groups and reanchored (D1-133, 415, 425, 426) are built here, not in part 1. [implemented: 2a49ac99d8]",
+    "Design review 5de7b8d89d, item lower-floor-id: legacy_zone_groups says lower, the learner says lower floor; a two-floor store loads, publishes its ratio and saves back with the same bytes (a check, in the part that moves these functions). [implemented: 77fbf7443a]",
     "Design review 5de7b8d89d, item unassigned-rows: D1-335 (SplitZone.air_c) and D1-383 (house_slab_c) belong with part 4.",
     "From pull request 5031, forward-carry: without a pump entity or flow meter the valve shift can still read a false -6.7 K; a floor with two kinds of emitter stays at its nameplate; a hybrid solve still costs about twice the older form.",
     "From pull request 5033: small stores behind a low outlet solve longer (up to 3.0 times the simulated steps; 84 to 108 CPU seconds against 28 to 32 on main for one two-day case). One recorded gap: a bound in valve_store.direct_limits lets through heat the emitter law refuses where a radiator stands beside floor heating over 0.5 kWh/K of air. tests/replay.py, synthetic-dhw-only: the planning round costs 3.03 reference solves against a budget of 2.708 (hold_to_the_hour walks the whole horizon); the pull request says it is repaired before the release. Cheap detector: replay.py --one tests/replay/synthetic-dhw-only.json.",
@@ -25175,9 +25176,7 @@
    "classes": [],
    "rca": [],
    "hot_files": [],
-   "after": [
-    "R12-SIMPLIFY-P08"
-   ],
+   "after": [],
    "files": [
     "custom_components/heatpump_optimizer/zone_physics.py",
     "custom_components/heatpump_optimizer/zone_groups.py",
@@ -25473,7 +25472,9 @@
    "issues": [],
    "fixes": [],
    "findings": [],
-   "after": [],
+   "after": [
+    "R12-STAMP-ROUND-MAJOR"
+   ],
    "files": [
     "tools/audit/seat/loop_ledger.py",
     "tools/audit/seat/roster_edit.py"
@@ -25500,7 +25501,7 @@
     "branch": "handoff/r12-owner-bug-cause",
     "commit": "8eb4a0f4f7608feb81ee015a876dcdebb7dad08f",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). The causes are recorded and loop_ledger.py --require-recorded --round 12 passes at 0b2e025be7. Left: fix-review.md does not ask the reviewer to confirm a cause.",
     "pr": 4961,
     "note": "added 2026-12-26 on the owner's order; may start now"
    },
@@ -25519,9 +25520,7 @@
    "issues": [],
    "fixes": [],
    "findings": [],
-   "after": [
-    "R12-OWNER-BUG-CAUSE"
-   ],
+   "after": [],
    "files": [
     "tools/audit/seat/finder_overlap.py"
    ],
@@ -25564,7 +25563,8 @@
    "fixes": [],
    "findings": [],
    "after": [
-    "R12-SIMPLIFY-P08"
+    "R12-SIMPLIFY-P08",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "tests/generality_matrix.py",
@@ -25592,7 +25592,7 @@
     "branch": "handoff-wip/r12-design-r12-owner-setup-tests-comms",
     "commit": "3aa34f9a3c34a382e7d6282549916ff4cd053dc8",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: writes and releases are not asserted, no nightly shards, no feature-off arm over the set, carries 1 and 2.",
     "pr": 4967,
     "note": "added 2026-12-26 on the owner's order; design queued now, build after batch D2 lands"
    },
@@ -25680,7 +25680,7 @@
    "brief": "Owner group (tvofi, 28 December), production, owner class, above the cap. Restore Platinum tier in `custom_components/heatpump_optimizer/manifest.json` and `custom_components/heatpump_optimizer/quality_scale.yaml` (`strict-typing` row to done) by replacing the runtime BLAS thread-pin import in `custom_components/heatpump_optimizer/optimizer.py` (`_scoped_minimize` and `_blas_threads`) with an in-package strictly typed ctypes BLAS thread controller built once at module import, dropping the untyped third-party requirement from `custom_components/heatpump_optimizer/manifest.json` so `dev/audit/rounds/round11/D10/s3/platinum_rules.py` measures zero untyped requirements, and updating `README.md`, `docs/index.html`, `NOTICE`, `tests/features.py` and `tests/typing_budgets.json` while `tests/entities.py` derives platinum.",
    "resume": {
     "stage": "done",
-    "branch": "archive/handoff/r12-owner-platinum-strict-typing",
+    "branch": "handoff/r12-owner-platinum-strict-typing",
     "commit": "a3e096eafddf831dd5ee68ae49285adeef60cbde",
     "last_step": "dispatched fixer seat f7fb91a6 on hpo-burst",
     "next_step": "verify platinum_rules.py, typing_ruler.py, entities.py, structure.py, and mutation_table --max 0",
@@ -25721,9 +25721,9 @@
    "source": "programme",
    "brief": "The closing stamp of round 12, v12.0.0 (dev/governance/roles/orchestrator.md): tools/release/stamp.py --round-close 12 on the last commit of main, once its FULL run is green as a whole. Groups after this one are round 13's.",
    "resume": {
-    "stage": "not-started",
+    "stage": "done",
     "note": null,
-    "commit": null,
+    "commit": "d04c3bef186f3f4df0bc8d4eead12773a32b869c",
     "next_step": "after the round 12 closeout: the v12.0.0 stamp on a whole green FULL run of main, by the lead; tools/release/stamp.py --round-close 12"
    },
    "carry": []
@@ -25762,9 +25762,10 @@
    ],
    "brief": "The second product merge of the round 12 closeout (M2, plan v51): the repairs of what the late reviews of the merged pull requests found (#4951, #4955, #4958, #4967, #4972, #4983, #5016), the safety faults, the standing-loss and frost-hold learning faults, the documentation branch and three higher job time limits. Joined on the first merge (#5030) as handoff/r12-m2-joined; one independent difference review of the join, the whole tests/run.sh, its own pull request as hpo-author. Parts: handoff/r12-late-repairs, handoff/r12-safety-s0, handoff-wip/r12-late-4997-5003, handoff-wip/r12-late-two-notices, handoff-wip/r12-late-m1-delta-2finds, handoff-wip/r12-late-coverage-deadline, handoff/r12-l1-partb.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "handoff-wip/r12-late-repairs",
-    "next_step": "join on e6494df9f1, difference review, whole run.sh, pull request"
+    "next_step": "join on e6494df9f1, difference review, whole run.sh, pull request",
+    "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a"
    }
   }
  ]
