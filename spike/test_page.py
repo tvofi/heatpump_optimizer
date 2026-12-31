@@ -8,7 +8,7 @@ import page
 from page import CANNOT, FINE, LOOK, ROWS, SHOWN, SYMPTOMS, Ev, run, report
 MUTANT = sys.argv[2] if len(sys.argv) > 2 else ""
 if MUTANT == "guard": Ev.proved = lambda self, path: True
-if MUTANT == "flag": _call = Ev.__call__; Ev.__call__ = lambda self, path: True if "D.reading_ok." in path else _call(self, path)
+if MUTANT == "flag": _call = Ev.__call__; Ev.__call__ = lambda self, path: True if "D.reading_ok." in path or "C.plan_start." in path or path == "C.tank_read" else _call(self, path)
 if MUTANT == "away": page.REPORT["your_choice"] |= {"away": {}, "no_away": {}}; page.NEVER_CODES.clear()
 SINCE = "2026-01-15T00:00:00+00:00"
 RECORDS = {"since": SINCE, "links": {n: {"last": SINCE, "fails": 0} for n in ("price", "weather", "sun")}, "commands": [], "notices": {"at": SINCE, "open": []}, "refused": [],

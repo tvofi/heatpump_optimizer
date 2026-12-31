@@ -22,11 +22,11 @@ PROOF = json.load(open(pathlib.Path(__file__).with_name("proofs.json")))  # writ
 BUILT = {"sensors": ["H.*"], "pump": ["H.heat_pump_online_entity", "H.heat_pump_fault_entity"], "electric": ["H.heat_pump_backup_heater_entity", "H.heat_pump_dhw_booster_entity"],
          "rooms": ["D.upper_floor_temperature", "D.lower_floor_temperature", "D.reading_ok.upper_floor_temperature"], "why_heat": ["D.current_action.space_reason"], "why_water": ["D.current_action.dhw_reason"],
          "plan_cold": ["D.predictive_info.power_cap_breach_c", "C.low_room", "C.low_room_floor",
-                       "D.two_zone_enabled", "D.reading_ok.upper_floor_temperature", "D.reading_ok.lower_floor_temperature", "D.rooms.average"],  # the last four through page.start_read
-         "plan_dhw": ["D.dhw_enabled", "D.predictive_info.dhw_floor_breach_c", "C.low_tank", "C.low_tank_floor", "D.reading_ok.dhw_temperature"]}
+                       "D.two_zone_enabled", "C.plan_start.house", "C.plan_start.lower_floor"],  # the last three through page.start_read
+         "plan_dhw": ["D.dhw_enabled", "D.predictive_info.dhw_floor_breach_c", "C.low_tank", "C.low_tank_floor", "C.plan_start.tank"]}
 UNREAD = {"plan_dhw": {"C.one_store", "C.zone_groups"}}  # in the shared source, read only for plan_cold
 # proofs that depend on the house, said in words
-PROOF_CELL = {"plan_cold": "`D.predictive_info.power_cap_breach_c`, `D.reading_ok.upper_floor_temperature` (with two zones also `D.reading_ok.lower_floor_temperature`; without the house sensor `D.rooms.average`)"}
+PROOF_CELL = {"plan_cold": "`D.predictive_info.power_cap_breach_c`, `C.plan_start.house` (with two zones also `C.plan_start.lower_floor`)"}
 def rows():
     for rid, symptoms, name, judge in page.ROWS:
         found = codes(judge); found.update(FREE.get(rid, {}))

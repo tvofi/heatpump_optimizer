@@ -216,7 +216,7 @@ def learned(ev):
 def hot_water(ev):
     """Never Fine: warm now says nothing about the shower at seven."""
     if no_tank(ev): return no_tank(ev)
-    if not ev("D.reading_ok.dhw_temperature"): return one(CANNOT, "silent" if ev("H.dhw_temp_entity") else "no_sensor")
+    if not ev("C.tank_read"): return one(CANNOT, "silent" if ev("C.tank_set") else "no_sensor")  # the sensor the store itself reads, whichever setting it stands under
     c, need = ev("D.dhw_temperature"), ev("D.predictive_info.dhw_required_temperature_now")
     out = one(LOOK if need is not None and c < need else SHOWN, "below" if need is not None and c < need else "now", c=c, need=need, minutes=ev("D.dhw_mixed.shower_minutes"))
     # KNOWN WEAKNESS of v12.0.0: this part, its text, its report entry and nothing else go with the repair (design.md, section 5)
@@ -247,17 +247,15 @@ def setup(ev):
 
 
 def start_read(ev, kind):
-    """The proof keys of the readings the plan started from. The figure itself is written whatever the plan started from."""
-    if kind == "dhw": return ["!D.reading_ok.dhw_temperature"]
-    if ev("D.two_zone_enabled"): return ["!D.reading_ok.upper_floor_temperature", "!D.reading_ok.lower_floor_temperature"]
-    house = "!D.reading_ok.upper_floor_temperature"
-    return [house] if ev.proved(house) or ev("D.rooms.average") is None else ["D.rooms.average"]
+    """The proof keys: what was read when THIS plan was made (`plan_start.py`), never what answers now."""
+    if kind == "dhw": return ["!C.plan_start.tank"]
+    return ["!C.plan_start.house"] + (["!C.plan_start.lower_floor"] if ev("D.two_zone_enabled") else [])
 
 
 def keeps(kind, figure, lowest, limit):
     def judge(ev):
         if kind == "dhw" and no_tank(ev): return no_tank(ev)
-        if ev("D.plan_age_minutes") is None or ev("D.mode") not in ("auto", "economy"): return one(CANNOT, "no_plan")
+        if ev("C.plan_start") is None or ev("D.mode") not in ("auto", "economy"): return one(CANNOT, "no_plan")
         gap, causes = ev(f"D.predictive_info.{figure}"), ev(f"D.predictive_info.{figure[:-2]}_causes")
         if kind == "space" and ev("C.zone_groups") and not gap: return one(CANNOT, "groups")  # v12 does not publish which groups were read
         read = [] if kind == "space" and ev("C.zone_groups") else start_read(ev, kind)
