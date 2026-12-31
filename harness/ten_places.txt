@@ -1,0 +1,37 @@
+## ten-t2b.txt
+statements kept 42 lines 30 to 46138 span lines 210
+edit before derive # 0 : derives 10 measured 10 stale 0 checks 9 red []
+edit before derive # 1 : derives 10 measured 10 stale 0 checks 9 red ['and main() passes the committed table at its own recorded count (the null control)']
+edit before derive # 2 : derives 10 measured 10 stale 0 checks 9 red ['and main() passes the committed table at its own recorded count (the null control)']
+edit before derive # 3 : derives 10 measured 10 stale 0 checks 9 red []
+edit before derive # 4 : derives 10 measured 10 stale 0 checks 9 red []
+edit before derive # 5 : derives 10 measured 10 stale 0 checks 9 red []
+edit before derive # 6 : derives 10 measured 10 stale 0 checks 9 red []
+edit before derive # 7 : derives 10 measured 10 stale 0 checks 9 red []
+edit before derive # 8 : derives 10 measured 10 stale 0 checks 9 red []
+edit before derive # 9 : derives 10 measured 10 stale 0 checks 9 red []
+edit before derive #10 : derives 10 measured 10 stale 0 checks 9 red []
+edit before derive #11 : derives 10 measured 10 stale 0 checks 9 red []
+
+## ten-t2h.txt
+statements kept 49 lines 30 to 46292 span lines 251
+edit before derive # 0 : derives 10 measured 3 stale 0 checks 10 red []
+edit before derive # 1 : derives 10 measured 3 stale 0 checks 10 red ['and main() passes the committed table at its own recorded count (the null control)']
+edit before derive # 2 : derives 10 measured 4 stale 0 checks 10 red ['and main() passes the committed table at its own recorded count (the null control)']
+edit before derive # 3 : derives 10 measured 4 stale 0 checks 10 red []
+edit before derive # 4 : derives 10 measured 4 stale 0 checks 10 red []
+edit before derive # 5 : derives 10 measured 4 stale 0 checks 10 red []
+edit before derive # 6 : derives 10 measured 4 stale 0 checks 10 red []
+edit before derive # 7 : derives 10 measured 4 stale 0 checks 10 red []
+edit before derive # 8 : derives 10 measured 4 stale 0 checks 10 red []
+edit before derive # 9 : derives 10 measured 4 stale 0 checks 10 red []
+edit before derive #10 : derives 10 measured 4 stale 0 checks 10 red []
+edit before derive #11 : derives 10 measured 3 stale 0 checks 10 red []
+
+## nk2.txt
+statements kept 49 lines 30 to 46292 span lines 251
+edit before derive # 0 : derives 10 measured 2 stale 0 checks 10 red ['a planted tree is measured itself, and its archscore growth is seen']
+edit before derive # 1 : derives 10 measured 2 stale 0 checks 10 red ['and main() passes the committed table at its own recorded count (the null control)', 'a planted tree is measured itself, and its archscore growth is seen']
+edit before derive # 2 : derives 10 measured 2 stale 8 checks 10 red ['a planted tree is measured itself, and its archscore growth is seen']
+edit before derive # 5 : derives 10 measured 2 stale 5 checks 10 red ['a planted tree is measured itself, and its archscore growth is seen']
+

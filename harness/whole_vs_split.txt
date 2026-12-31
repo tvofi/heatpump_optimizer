@@ -1,0 +1,71 @@
+## ws/A.res
+head A: ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js'] case scoped, roster 8 of 11; left out ['tests/entities.py', 'tests/features.py', 'tests/harness_headers.py']
+whole rc 0 | shard 1 rc=0 shard 2 rc=0
+join rc 0 shard-join: 2 shard(s), 8 recording(s) of tree b09a549b2f6b25462fd78a72b02fd046b75682bd
+recordings {'whole': 8, 'split': 8} same names True
+  arch_score_head.py.json      rc 0/0 files 213/213 equal
+  card.mjs.json                rc 0/0 files 210/210 equal
+  card_drift.mjs.json          rc 0/0 files 7/7 DIFFERS whole only [] split only []
+  class_ratchet.py.json        rc 0/0 files 1098/1118 DIFFERS whole only ['dev/audit/harnesses/ci_script_seconds.py', 'dev/audit/harnesses/d907_kernel_band.py', 'dev/audit/harnesses/eg_b7_seam_hubs.py', 'dev/audit/harnesses/emitter_evidence_p1.py'] split only ['dev/audit/harnesses/boost_freeze_fold_walk.py', 'dev/audit/harnesses/boost_replay_fork_parity.py', 'dev/audit/harnesses/boost_tail_mutants.py', 'dev/audit/harnesses/case_select_p3_gain.py']
+  deployment_shape.py.json     rc 0/0 files 206/206 DIFFERS whole only [] split only []
+  doc_claims.py.json           rc 0/0 files 388/388 DIFFERS whole only [] split only []
+  dst_checks.py.json           rc 0/0 files 201/201 DIFFERS whole only [] split only []
+  plan_view.py.json            rc 0/0 files 165/165 equal
+check whole: rc 0
+check split: rc 0
+RESULT whole_vs_split A: verdict SAME
+
+## ws2/B.res
+head B: ['tests/layout.py', 'tests/open_meteo.py'] case scoped, roster 4 of 5; left out ['tests/entities.py']
+whole rc 0 | shard 1 rc=0 shard 2 rc=0
+join rc 0 shard-join: 2 shard(s), 4 recording(s) of tree b59f5d6ed12a9014c1e00107f69f78564d8e2790
+recordings {'whole': 4, 'split': 4} same names True
+  class_ratchet.py.json        rc 0/0 files 1060/1081 DIFFERS in ['files', 'inert_reads', 'spawned'] whole only ['dev/audit/harnesses/gate_lease_spawn_window.py', 'dev/audit/harnesses/ghcp_offset_record.py', 'dev/audit/harnesses/h9_basin_coverage.py', 'dev/audit/harnesses/merge_collision_names.py'] split only ['dev/audit/harnesses/ci_predict_import_roots.py', 'dev/audit/harnesses/d15_trace_budget.py', 'dev/audit/harnesses/dhw_duty_entity.py', 'dev/audit/harnesses/dhw_echoed_mode.py']
+  doc_claims.py.json           rc 0/0 files 389/389 DIFFERS in ['spawned'] whole only [] split only []
+  layout.py.json               rc 0/0 files 4/4 DIFFERS in ['spawned'] whole only [] split only []
+  open_meteo.py.json           rc 0/0 files 6/6 equal
+check whole: rc 1
+     UNDER-SCOPED: tests/doc_claims.py really reads 1 file(s) the committed closure does not list:
+     UNDER-SCOPED: tests/layout.py really reads 1 file(s) the committed closure does not list:
+     UNDER-SCOPED: tests/open_meteo.py really reads 1 file(s) the committed closure does not list:
+     hacs.json
+     hacs.json
+     hacs.json
+check split: rc 1
+     UNDER-SCOPED: tests/doc_claims.py really reads 1 file(s) the committed closure does not list:
+     UNDER-SCOPED: tests/layout.py really reads 1 file(s) the committed closure does not list:
+     UNDER-SCOPED: tests/open_meteo.py really reads 1 file(s) the committed closure does not list:
+     hacs.json
+     hacs.json
+     hacs.json
+RESULT whole_vs_split B: verdict SAME
+
+## ws2/noise.res
+control: class_ratchet.py, two WHOLE runs of one tree, files: 1189/1045, in one only 250
+control: class_ratchet.py, two WHOLE runs of one tree, inert_reads: 1297/1212, in one only 519
+head A: class_ratchet.py, whole against split, files: 1098/1118, in one only 244
+head A: class_ratchet.py, whole against split, inert_reads: 1310/1303, in one only 473
+head B: class_ratchet.py, whole against split, files: 1060/1081, in one only 295
+head B: class_ratchet.py, whole against split, inert_reads: 1284/1235, in one only 533
+head C: class_ratchet.py, whole against split, files: 1146/1069, in one only 263
+head C: class_ratchet.py, whole against split, inert_reads: 1287/1334, in one only 475
+
+## wsc/C.res
+head C: ['custom_components/heatpump_optimizer/services.yaml', 'tests/config_flow_steps.py'] case scoped, roster 10 of 13; left out ['tests/entities.py', 'tests/features.py', 'tests/harness_headers.py']
+whole rc 0 | shard 1 rc=0 shard 2 rc=0
+join rc 0 shard-join: 2 shard(s), 10 recording(s) of tree 59634dfb8f39f45fc42b72da0ebd70e1cd8f0eca
+recordings {'whole': 10, 'split': 10} same names True
+  arch_score_head.py.json      rc 0/0 files 213/213 equal
+  class_ratchet.py.json        rc 0/0 files 1146/1069 DIFFERS in ['files', 'inert_reads', 'spawned'] whole only ['.claude/workflows/audit-find.js', 'dev/audit/harnesses/boost_press_tail_walk.py', 'dev/audit/harnesses/ci3885_light.py', 'dev/audit/harnesses/ci3885_queue.py'] split only ['.claude/workflows/web-triage.js', 'dev/audit/harnesses/duty_switch_seeded_descent.py', 'dev/audit/harnesses/features_freeze.py', 'dev/audit/harnesses/owner_only_channel.py']
+  config_flow_steps.py.json    rc 3/3 files 181/181 equal
+  deployment_shape.py.json     rc 0/0 files 206/206 DIFFERS in ['spawned'] whole only [] split only []
+  doc_claims.py.json           rc 0/0 files 388/388 DIFFERS in ['spawned'] whole only [] split only []
+  dst_checks.py.json           rc 0/0 files 201/201 DIFFERS in ['spawned'] whole only [] split only []
+  env_drift.py.json            rc 0/0 files 1/1 equal
+  features_surface.py.json     rc 0/0 files 213/213 DIFFERS in ['spawned'] whole only [] split only []
+  golden.py.json               rc 0/0 files 60/60 equal
+  ha_contract.py.json          rc 0/0 files 40/40 equal
+check whole: rc 0
+check split: rc 0
+RESULT whole_vs_split C: verdict SAME
+

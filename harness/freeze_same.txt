@@ -1,0 +1,25 @@
+## fz-t2b.txt
+clean                          0 4f53cda18c2b 
+grown                          0 4f53cda18c2b 
+copy of a frozen def           1 16d02b1cc366 copy: tests/features_dhw.py:3514 binds _owned_params, a copy of a top-
+copy of a plants def           1 3b48feeb4060 copy: tests/features_dhw.py:3514 binds _r9f13_make, a copy of a top-le
+renamed copy                   0 4f53cda18c2b 
+names features                 1 66f2999e1cb4 header: tests/features_dhw.py imports or names tests/features.py; a se
+wrong seam name                1 a5379981c6bd seam: tests/features_nosuch.py is named for no seam; the seams are inp
+frozen def edited, old copy    0 4f53cda18c2b 
+clean again                    0 4f53cda18c2b 
+
+## fz-t2h.txt
+clean                          0 4f53cda18c2b 
+grown                          0 4f53cda18c2b 
+copy of a frozen def           1 16d02b1cc366 copy: tests/features_dhw.py:3514 binds _owned_params, a copy of a top-
+copy of a plants def           1 3b48feeb4060 copy: tests/features_dhw.py:3514 binds _r9f13_make, a copy of a top-le
+renamed copy                   0 4f53cda18c2b 
+names features                 1 66f2999e1cb4 header: tests/features_dhw.py imports or names tests/features.py; a se
+wrong seam name                1 a5379981c6bd seam: tests/features_nosuch.py is named for no seam; the seams are inp
+frozen def edited, old copy    0 4f53cda18c2b 
+clean again                    0 4f53cda18c2b 
+
+## fz-t2h.err
+kept tree unchanged by use: True
+

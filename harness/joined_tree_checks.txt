@@ -1,0 +1,28 @@
+## q/plan.rc
+plan rc=0
+
+## q/self.rc
+self rc=0
+
+## q/copies.rc
+copies rc=0
+
+## q/prel.rc
+prel rc=0
+
+## q/gate.rc
+gate rc=0
+
+## q/rat.rc
+rat rc=0
+
+## q/lint.rc
+lint rc=0
+
+## q/pol.rc
+pol rc=0
+
+## key2.txt
+head top keys ['_comment', 'closures', 'inert_reads'] | key opens 343 | closure lists 1250 | missing []
+join top keys ['_comment', 'closures', 'inert_reads'] | key opens 344 | closure lists 1257 | missing []
+

@@ -1,0 +1,46 @@
+runs 30 from 2026-12-29T01:22:45Z to 2026-12-31T13:41:50Z
+  lane 1 (4064.8s recorded): tests/entities.py
+  lane 2 (702.5s recorded): tests/doc_claims.py, tests/class_ratchet.py, tests/config_flow_steps.py
+  lane 3 (729.1s recorded): tests/harness_headers.py, tests/plan_view.py, tests/card.mjs, tests/features_surface.py
+
+run          head        before  after shards closures  rest
+52975064876 e588dfe3bf   79.6   50.5  1    79.6   30.0 recorded
+52973856367 33e2da6871  109.5   60.9  2   109.5   42.3 recorded
+52971666786 546a9c4677   83.0   83.0  2    80.6   83.0 recorded
+52970939414 8c190ab5ae  130.9   94.4  2   130.9   94.4 recorded
+52970019434 f197fdfd2b   96.7   94.0  2    96.7   94.0 recorded
+52969051142 fc7377ddbd  129.7   72.5  2   129.7   72.5 recorded
+52964032212 543b8fb353   47.3   37.5  1    47.3   37.5 recorded
+52957790049 62196b68ea  104.4  104.4  1    73.9  104.4 recorded
+52956819839 558d111d6a   40.6   27.1  1    40.6   26.5 recorded
+52949111142 47e660a4e1   12.3   14.4  1    12.3    8.9 recorded
+52930275652 64d42d0142   46.0   29.8  1    46.0   29.3 recorded
+52912209828 db46806189   56.6   35.9  1    56.6   27.0 recorded
+52900488582 5b6bda500b   14.9   17.0  1    14.9   10.7 recorded
+52882564973 e8abc421c1  124.6   95.8  2   124.6   95.8 recorded
+52876219373 4f332347cf  105.4   60.6  2   105.4   60.6 recorded
+52781482073 e6494df9f1  116.8   88.6  2   116.8   88.6 recorded
+52753276721 897ad68493  148.4   85.6  2   148.4   76.1 recorded
+52728422206 7444da3276   90.5   87.5  2    90.5   87.5 recorded
+52653888725 c5885010fb   74.4   54.6  2    74.4   54.6 recorded
+52649410063 d2393c43e3   12.2   13.2  1    11.1   12.2 recorded
+52641559185 2b91efdf0e   11.5   12.1  1    10.0   11.5 recorded
+52575823782 8692320b1a   88.1   88.1  2    70.5   88.1 recorded
+52556307966 51b3b6ead8   72.3   50.7  2    72.3   50.7 recorded
+52527530445 2d121ee47f  171.4  171.4  2    95.8  171.4 recorded
+52521777759 41abc19288   12.8   14.9  1    12.8    8.5 recorded
+52502557746 98370b7edb  146.6  146.6  2    96.1  146.6 recorded
+52478429267 efa37b8f4c   90.1   50.4  2    90.1   44.7 recorded
+52474197893 b1df7c66a2   93.8   88.1  2    93.8   88.1 recorded
+52460644356 1ea8eebf15   65.0   46.3  2    65.0   46.3 recorded
+52424606493 91b72f06c7   65.4   40.8  2    65.4   40.8 recorded
+
+end of the tests jobs, minutes:            before -> after    saving  [95 % of resamples]
+as built (plan's own count)                    85.6 ->   57.6   32.7 %  [5.4, 40.9]  runner minutes, median +1.0
+the once-measured tree alone, one job          85.6 ->   83.3    2.6 %  [-1.2, 25.2]  runner minutes, median -9.1
+the split alone, entities.py as today          85.6 ->   79.0    7.7 %  [-0.9, 21.9]  runner minutes, median +19.1
+two shards forced off (one shard + join)       85.6 ->   84.2    1.5 %  [-2.2, 22.5]  runner minutes, median -7.3
+entities.py saves half as much                 85.6 ->   63.4   25.9 %  [4.3, 33.8]  runner minutes, median +6.6
+only the 30 runs that recorded                 85.6 ->   57.6   32.7 %  [5.4, 40.9]  runner minutes, median +1.0
+runs whose end `closures` decided: 23 of 30 | shards drawn: {0: 0, 1: 11, 2: 19, 3: 0, 4: 0}
+

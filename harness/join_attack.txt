@@ -1,0 +1,36 @@
+ok  control: both shards                           want green got green files  46 
+ok  control: scoped roster                         want green got green files   5 
+ok  control: push, no matrix from scope            want green got green files  46 
+ok  artifacts swap names, contents whole           want green got green files  46 
+ok  a shard died (result failure)                  want red   got red   files   0 ::error::closures-shard concluded 'failure'; its recordings are not a table
+ok  a shard died, artifact whole                   want red   got red   files   0 ::error::closures-shard concluded 'failure'; its recordings are not a table
+ok  a shard cancelled                              want red   got red   files   0 ::error::closures-shard concluded 'cancelled'; its recordings are not a table
+ok  shards skipped                                 want red   got red   files   0 ::error::closures-shard concluded 'skipped'; its recordings are not a table
+ok  result empty                                   want red   got red   files   0 ::error::closures-shard concluded ''; its recordings are not a table
+ok  success but nothing uploaded                   want red   got red   files   0 shard-join: REFUSE shard 1/2 is missing
+ok  success, one shard returned nothing            want red   got red   files   0 shard-join: REFUSE shard 2/2 is missing
+ok  success, one shard's directory empty           want red   got red   files   0 shard-join: REFUSE closures-shard-2: no readable receipt (FileNotFoundError)
+ok  old commit's shard 1                           want red   got red   files   0 shard-join: REFUSE closures-shard-1: a receipt of tree 0000000000000000000000000000000000000000, this is 5d93d1696694c97dc988bf609f934867e8a8a2db
+ok  a script never ran                             want red   got red   files   0 shard-join: REFUSE tests/entities.py: never recorded
+ok  recording cut after signing                    want red   got red   files   0 shard-join: REFUSE tests/entities.py: its recording is not the one the receipt hashed
+ok  a third artifact, copy of 2                    want red   got red   files   0 shard-join: REFUSE shard 2 came 2 times
+ok  a third artifact numbered 3                    want red   got red   files   0 shard-join: REFUSE tests/arch_score.py: recorded 2 times
+ok  all artifacts flattened into one               want red   got red   files   0 shard-join: REFUSE shard 1/2 is missing
+ok  contents one directory deeper                  want red   got red   files   0 shard-join: REFUSE closures-shard-1: no readable receipt (FileNotFoundError)
+ok  drawn as 3 shards, plan says 2                 want red   got red   files   0 shard-join: REFUSE the matrix ran shards [1, 2, 3], the plan has 1..2
+ok  drawn as 1 shard, plan says 2                  want red   got red   files   0 shard-join: REFUSE the matrix ran shards [1], the plan has 1..2
+ok  matrix cut to [1], one artifact                want red   got red   files   0 shard-join: REFUSE the matrix ran shards [1], the plan has 1..2
+ok  scoped case with an empty list                 want red   got red   files   0 shard-join: REFUSE the roster is empty
+ok  scoped artifacts under a full case             want red   got red   files   0 shard-join: REFUSE the matrix ran shards [1], the plan has 1..2
+ok  scope job failed: case empty, full recorded    want green got green files  46 
+
+plan step (each push job draws the plan itself)
+ok  'full' '' K 1 -> None ['SHARD=1/2']
+ok  'full' '' K 2 -> None ['SHARD=2/2']
+ok  'full' '' K 4 -> idle ['SHARD=4/2', 'SHARD_IDLE=true']
+ok  '' '' K 3 -> idle ['SHARD=3/2', 'SHARD_IDLE=true']
+ok  'scoped' 'tests/card.m' K 1 -> None ['SHARD=1/1']
+ok  'scoped' '' K 1 -> red []
+ok  'scoped' '  ' K 1 -> red []
+
+RESULT join_attack: 0 unexpected

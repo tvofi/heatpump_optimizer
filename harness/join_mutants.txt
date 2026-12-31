@@ -1,0 +1,17 @@
+missing shard not refused            selftest KILLED  join_attack lives
+doubled shard not refused            selftest KILLED  join_attack lives
+unrecorded script not refused        selftest KILLED  join_attack lives
+script recorded twice not refused    selftest KILLED  join_attack lives
+stranger not refused                 selftest KILLED  join_attack lives
+matrix not compared                  selftest KILLED  join_attack lives
+tree not compared                    selftest KILLED  join_attack KILLED
+count not compared                   selftest KILLED  join_attack lives
+plan's scripts not compared          selftest KILLED  join_attack lives
+files not checked                    selftest KILLED  join_attack KILLED
+hash not compared                    selftest KILLED  join_attack KILLED
+content not checked                  selftest KILLED  join_attack lives
+full output dir accepted             selftest lives   join_attack lives
+faults ignored                       selftest KILLED  join_attack KILLED
+unreadable receipt silent            selftest KILLED  join_attack lives
+unknown price is 0                   selftest KILLED  join_attack lives
+RESULT join_mutants: survivors of the selftest 1

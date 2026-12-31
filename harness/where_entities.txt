@@ -1,0 +1,29 @@
+run 52969051142
+   tests / closures 5
+       13:06:35.8547243Z   lane 1 (6058.5s recorded): tests/entities.py, tests/arch_score.py, tests/harness_headers.py, tests/arch_score
+       13:06:36.0396652Z   lane 1 (6058.5s recorded): tests/entities.py, tests/arch_score.py, tests/harness_headers.py, tests/arch_score
+       13:06:36.0516329Z   [13:06:36] record tests/entities.py 
+       14:33:06.5942759Z   [14:33:06] done   tests/entities.py (exit 0)
+       15:09:36.8183085Z note: tests/entities.py lists 2 file(s) this run did not touch (safe: over-scoped)
+   tests / coverage 1
+       14:00:42.3102087Z ran tests/entities.py exit=0 wall=3302s
+   tests / fast (3.14, 1/4) 7
+       13:08:39.1700955Z   [13:08:39] start  python3 tests/case_select.py run tests/entities.py --sample
+       13:29:59.1331243Z   [13:29:59] ok     python3 tests/case_select.py run tests/entities.py --sample (1280s)
+       13:35:36.2996018Z CASES: PLAN tests/entities.py -- FULL (entry describes no ancestor text: the entry carries no recording commit 
+       13:35:36.3474328Z   derived (#1218): the lane reaches all 181 production files; 488 of the 990 script pairs share >= 0.80 of thei
+       13:35:36.3708760Z   ok   the committed table records stamp.py in tests/entities.py's own closure
+run 52728422206
+   tests / closures 5
+       10:18:36.5552745Z   lane 1 (5451.6s recorded): tests/entities.py, tests/harness_headers.py, tests/optimality.py, tests/arch_score
+       10:18:36.6907261Z   lane 1 (5451.6s recorded): tests/entities.py, tests/harness_headers.py, tests/optimality.py, tests/arch_score
+       10:18:36.7011748Z   [10:18:36] record tests/entities.py 
+       11:02:32.7836957Z   [11:02:32] done   tests/entities.py (exit 0)
+       11:43:01.6988850Z note: tests/entities.py lists 2 file(s) this run did not touch (safe: over-scoped)
+   tests / fast (3.14, 1/4) 7
+       11:00:59.7044631Z   [11:00:59] start  python3 tests/case_select.py run tests/entities.py --sample
+       11:29:32.6019614Z   [11:29:32] ok     python3 tests/case_select.py run tests/entities.py --sample (1713s)
+       11:30:09.3558123Z CASES: PLAN tests/entities.py -- FULL (entry describes no ancestor text: the entry carries no recording commit 
+       11:30:09.4174807Z   derived (#1218): the lane reaches all 181 production files; 488 of the 990 script pairs share >= 0.80 of thei
+       11:30:09.4461612Z   ok   the committed table records stamp.py in tests/entities.py's own closure
+

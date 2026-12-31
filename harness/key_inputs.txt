@@ -1,0 +1,17 @@
+ok  edit custom_components/heatpump_optimizer/coordinator.py     measured again
+ok  edit custom_components/heatpump_optimizer/translations/da.json measured again
+ok  edit custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js measured again
+ok  edit custom_components/heatpump_optimizer/services.yaml      measured again
+ok  edit custom_components/heatpump_optimizer/manifest.json      measured again
+ok  edit tests/structure.py                                      measured again
+ok  edit tools/audit/archscore/vector.py                         measured again
+ok  edit tools/audit/archscore/counters.py                       measured again
+ok  edit custom_components/heatpump_optimizer/__init__.py        measured again
+ok  a new module                                                 measured again
+ok  a deleted file                                               measured again
+ok  the counters switched off                                    measured again
+ok  control: README.md, which it does not read                   kept
+ok  control: no change                                           kept
+ok  a caller that changes its copy leaves the kept one           kept
+RESULT key_inputs: 0 unexpected
+
