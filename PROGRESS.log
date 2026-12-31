@@ -18,3 +18,4 @@
 1798677774 CKPT read the plant repair 7dbfc07429 and 64bcdc9fa2; no block snapshot caa672c07796
 1798678028 HB alive
 1798678064 INBOX acked through 2
+1798678163 HB waits for done-pf
