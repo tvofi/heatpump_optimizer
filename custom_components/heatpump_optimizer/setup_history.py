@@ -327,7 +327,7 @@ async def async_repairs(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
     prefix, suffix = _ISSUE, f"_{entry.entry_id}"
     raised = _raised(hass, entry.entry_id)
     ask, clear = speak(raised, await hass.async_add_executor_job(review, evidence))
-    for retired in ("floor_return_implausible", "return_sensor_shared"):
+    for retired in ("combi_store_direct_slab", "floor_return_implausible", "return_sensor_shared"):
         issues.clear_issue(hass, retired)
     for key in clear:
         issues.clear_issue(hass, f"{prefix}{key}{suffix}")
