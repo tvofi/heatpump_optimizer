@@ -1,0 +1,24 @@
+--- a/live.py
++++ b/live.py
+@@ -53,8 +53,11 @@
+ asked = price * (1 + 1e-6 * (np.random.default_rng(seed).uniform(-1, 1, len(price)) if seed else 0.0))
+ more, read = ARMS[arm]
+ config = {**C, **more}
++MOVED = hasattr(TM, "store_as_two_tanks")
++if MOVED:
++    config = TM.store_as_two_tanks(config)  # the entry migration this tree makes
+ given, params = settings.received(config)
+-if (arm != "split") != bool(params.combi_tank_active):
++if (arm != "split") != bool(getattr(params, "combi_tank_active", None) if hasattr(params, "combi_tank_active") else params.one_store):
+     raise SystemExit("the arm is not the store it says")
+ cfg = dataclasses.replace(given, horizon_hours=24, time_step_minutes=15)
+ settings.refuse_other(config, cfg, params)
+@@ -79,6 +82,8 @@
+     q = q0 + m // 15
+     if not m % EVERY:
+         hot, low = read(store)
++        if MOVED and arm == "top" and m:  # one probe: the lower level follows the previous plan (tank_memory.tank_levels)
++            low = float(plan.buffer_temp_trajectory[EVERY // 15])
+ 
+         def ahead(x):
+             return x[(q + np.arange(96)) % 384]

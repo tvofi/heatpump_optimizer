@@ -1,0 +1,6 @@
+append-carry R13-COMBI-QUICK-SETUP @texts/1.txt
+mark-carry R12-OWNER-COMBI-LAYERED --match 'FROM tvofi, 25 December,' moved R13-COMBI-QUICK-SETUP
+mark-carry R12-OWNER-COMBI-LAYERED --match 'Evidence from the publis' implemented d04c3bef18
+mark-carry R12-OWNER-COMBI-LAYERED --match 'First measurement (one s' implemented d04c3bef18
+mark-carry R12-OWNER-COMBI-LAYERED --match 'Measured on a live insta' implemented d04c3bef18
+mark-carry R12-OWNER-COMBI-LAYERED --match 'From handoff of the spec' implemented 3e0d92eee2

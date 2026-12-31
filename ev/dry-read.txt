@@ -1,0 +1,21 @@
+ok 1 append-carry R13-COMBI-QUICK-SETUP receivable=yes stage=not-started
+ok 2 mark-carry R12-OWNER-COMBI-LAYERED matches=1 unmarked
+ok 3 mark-carry R12-OWNER-COMBI-LAYERED matches=1 unmarked sha-ancestor=yes
+ok 4 mark-carry R12-OWNER-COMBI-LAYERED matches=1 unmarked sha-ancestor=yes
+ok 5 mark-carry R12-OWNER-COMBI-LAYERED matches=1 unmarked sha-ancestor=yes
+ok 6 mark-carry R12-OWNER-COMBI-LAYERED matches=1 unmarked sha-ancestor=yes
+-- carries total / unmarked
+R12-OWNER-COMBI-LAYERED: 11 / 0
+R12-SEAM-solver-objective: 9 / 9
+R12-SEAM-solver-tank-credit: 5 / 1
+R12-SEAM-actuation-feedback-P2: 13 / 4
+R12-SIMPLIFY-P05: 1 / 1
+R12-SIMPLIFY-P08: 1 / 1
+R12-SIMPLIFY-P09: 1 / 1
+R12-SIMPLIFY-P11: 1 / 1
+R12-SIMPLIFY-P17: 3 / 3
+R12-ONE-ENGINE: 8 / 6
+R12-ONE-ENGINE-CPU: 4 / 4
+R12-OWNER-DISINFECTION-CYCLE: 4 / 4
+R12-OWNER-SETUP-TESTS: 4 / 2
+R12-OWNER-BUG-CAUSE: 1 / 1
