@@ -1,0 +1,1 @@
+fix(mode): a mode chosen while Off still restores stays in force (#4751)

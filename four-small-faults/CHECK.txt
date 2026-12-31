@@ -1,0 +1,12 @@
+head=19c40b7126bc0add9fa9bcfa375561e59991ea34 base=9fdad610b6dde673db474719a0c1ba8b0383131c
+$ node tools/policy/policy_lint.mjs --pr-body BODY.md --head 19c40b7126bc0add9fa9bcfa375561e59991ea34 --base 9fdad610b6dde673db474719a0c1ba8b0383131c
+  skip     red-history           neither GITHUB_TOKEN nor GH_TOKEN is set, so no check run could be read; every head before the one this ran on is UNCHECKED this run, not confirmed clean -- a red a later push cleared would not be named here
+
+PR-BODY: 0 error(s) in ./four-small-faults/BODY.md
+rc=0
+$ python3 -I tools/audit/archscore/gate.py --base 9fdad610b6dde673db474719a0c1ba8b0383131c --head 19c40b7126bc0add9fa9bcfa375561e59991ea34 --body BODY.md
+merge base 9fdad610b6dd, head 19c40b7126bc
+Architecture score: dS -0.0014 WORSENS (inadmissible: coord_footprint 2068->2070)
+  coord_footprint 2068 -> 2070  -0.0014
+PASS: dS -0.0014 WORSENS; every rise explained in the body: coord_footprint 2068->2070
+rc=0

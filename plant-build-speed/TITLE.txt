@@ -1,0 +1,1 @@
+perf(plant): a plant build copies only what can be edited in place

@@ -1,0 +1,1 @@
+fix(seat): background loops end with their owner

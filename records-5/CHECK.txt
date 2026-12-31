@@ -1,0 +1,11 @@
+head=5857cebf8141252942b2d8038ba7706cd2dc5e31 base=112bd310b5b679d64438fc0fd9a51d33cde693bb
+$ node tools/policy/policy_lint.mjs --pr-body BODY.md --head 5857cebf8141252942b2d8038ba7706cd2dc5e31 --base 112bd310b5b679d64438fc0fd9a51d33cde693bb
+  skip     red-history           neither GITHUB_TOKEN nor GH_TOKEN is set, so no check run could be read; every head before the one this ran on is UNCHECKED this run, not confirmed clean -- a red a later push cleared would not be named here
+
+PR-BODY: 0 error(s) in ./records-5/BODY.md
+rc=0
+$ python3 -I tools/audit/archscore/gate.py --base 112bd310b5b679d64438fc0fd9a51d33cde693bb --head 5857cebf8141252942b2d8038ba7706cd2dc5e31 --body BODY.md
+merge base 112bd310b5b6, head 5857cebf8141
+Architecture score: dS +0.0000 NULL
+PASS: dS +0.0000 NULL, no gate metric rose
+rc=0
