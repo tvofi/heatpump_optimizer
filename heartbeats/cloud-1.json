@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T20:17:36Z",
+  "updated_at": "2026-12-31T20:27:22Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r13-find-D9-s3-neon",
     "r13-find-D4-s2-neon"
   ],
-  "load_avg": "2.39",
-  "mem_free_mb": 14991,
+  "load_avg": "1.92",
+  "mem_free_mb": 15212,
   "note": "3/3 slots active: D9-s1, D9-s3, D4-s2 finders"
 }
