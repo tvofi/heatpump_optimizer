@@ -12,3 +12,4 @@
 1798755525 HB load 7.19; detectors running 26m lines=28 last=RESULT cls:p1_nonfinite_input_rc=0 exit wall=6.5 load1=7.22; rvall running 10m lines=14 last=RESULT syn:fahrenheit_rc=0 exit ; rvbase ended rc=0 lines=5 last=RESULT load1=5.09
 1798755829 HB load 8.08; detectors running 31m lines=31 last=RESULT class_ratchet_rc=0 exit wall=228.3 load1=8.39; rvall running 15m lines=20 last=RESULT syn:spring_dst_rc=0 exit ; rvbase ended rc=0 lines=5 last=RESULT load1=5.09
 1798756131 HB alive
+1798756133 HB load 8.23; detectors running 36m lines=31 last=RESULT class_ratchet_rc=0 exit wall=228.3 load1=8.39; rvall running 20m lines=32 last=RESULT ins:stale_indoor_rc=0 exit ; rvbase ended rc=0 lines=5 last=RESULT load1=5.09
