@@ -245,6 +245,14 @@ def drive(a):
     header()
     import logging
     gc.collect(); live = {}
+    # D3.M5: solves (optimizer.HeatPumpOptimizer.optimize entries) and checks per section, in the unmutated parent
+    solves, stat = [0], []
+    opt = sys.modules.get("heatpump_optimizer.optimizer")
+    if opt:
+        m = sys.monitoring; m.use_tool_id(4, "d3s1-m5")
+        def on_start(code, off): solves[0] += 1
+        m.register_callback(4, m.events.PY_START, on_start)
+        m.set_local_events(4, opt.HeatPumpOptimizer.optimize.__code__, m.events.PY_START)
     run, null_bad, t0, forks = {}, set(), time.time(), 0
     def rec(**k): os.write(ofd, (json.dumps(k) + "\n").encode())
     def child(u, thunk, i):
@@ -305,8 +313,11 @@ def drive(a):
             live.clear(); live.update(mu.live())
             fork(u, th, -plan[u][0] - 1)
             for i in plan[u]: fork(u, th, i)
+        c0, k0, w0 = solves[0], getattr(ns["R"], "checks", 0), time.process_time()
         th()
+        stat.append([u, solves[0] - c0, getattr(ns["R"], "checks", 0) - k0, round(time.process_time() - w0, 3)])
     while run: reap(True)
+    json.dump(stat, open(a.out + ".m5.json", "w"))
     rec(i=None, v="end", null_bad=sorted(null_bad), forks=forks, wall=round(time.time() - t0, 1))
     print(f"RESULT forks={forks} runs"); print(f"RESULT null_failures={len(null_bad)} sections"); print(f"RESULT load1={os.getloadavg()[0]:.2f}")
     sys.stdout.flush(); os._exit(0)
