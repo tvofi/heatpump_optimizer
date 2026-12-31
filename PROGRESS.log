@@ -1,3 +1,4 @@
 1798750512 INIT r12-fix-r12-owner-install-replay-r2
 1798750519 HB alive
 1798750603 CKPT stale job: repair already in main snapshot 63af911850f4
+1798750608 DONE DONE 58a1c10d0c072911b93a259113092c1e6f05e98d -- no new work: both blocking findings already repaired, reviewed merge and in origin/main 1af297f6c854e45624b49a455e2abf0f089fa3ee; self-test 31/31; handoff ref left archived, nothing pushed
