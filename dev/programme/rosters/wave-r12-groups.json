@@ -15277,7 +15277,7 @@
     "tests/features_surface.py",
     "tests/features_inputs.py"
    ],
-   "brief": "Owner ruling (2026-12-21): triage and fix every ledgered survivor in `tests/mutation_survivors.json` (derive the live count at merge base; never carry a literal). For each entry, add a behavioural test that kills the mutant (pinning it under `tests/mutation_ledger/killed_by/`), or -- only when provably equivalent -- record the equivalence proof under `tests/mutation_ledger/survivor_triage/` via `tests/mutation_table.py`. Never automate survivor triage (`ci-autofix.md`). Split into seam-owned sub-parts at `R12-P3-REPLAN` if size exceeds one PR. Also #4700 (D7-k3-1), from R12-SEAM-money-scenario-hybrid, whose #4842 says `Refs #4700` and left it open: 73 mutation sites with neither a pin nor a disposition, scenario_savings 31, scenario_offer 13, room_source 29, process_plant 0. They are not rows of `tests/mutation_survivors.json`; list them with `PYTHONPATH=tests/hastub python3 harness/M5_pin.py --repo . --modules scenario_savings,scenario_offer,room_source,process_plant --list-unpinned` (harness/M5_pin.py on refs/heads/r12pre/find/D7-k3 at 1d6300f827). Read again at main 9e8d9ab5: 73, the same split. Give each site a behavioural test that kills it, or a proven equivalence, and close #4700 when the command prints 0. This part is independent of the ledgered rows and is its own pull request.",
+   "brief": "Owner ruling (2026-12-21): triage and fix every ledgered survivor in `tests/mutation_survivors.json` (derive the live count at merge base; never carry a literal). For each entry, add a behavioural test that kills the mutant (pinning it under `tests/mutation_ledger/killed_by/`), or -- only when provably equivalent -- record the equivalence proof under `tests/mutation_ledger/survivor_triage/` via `tests/mutation_table.py`. Never automate survivor triage (`ci-autofix.md`). Split into seam-owned sub-parts at `R12-P3-REPLAN` if size exceeds one PR. Also #4700 (D7-k3-1), from R12-SEAM-money-scenario-hybrid, whose #4842 says `Refs #4700` and left it open: 73 mutation sites with neither a pin nor a disposition, scenario_savings 31, scenario_offer 13, room_source 29, process_plant 0. They are not rows of `tests/mutation_survivors.json`; list them with `PYTHONPATH=tests/hastub python3 harness/M5_pin.py --repo . --modules scenario_savings,scenario_offer,room_source,process_plant --list-unpinned` (harness/M5_pin.py on refs/heads/r12pre/find/D7-k3 at 1d6300f827). Read again at main 9e8d9ab5: 73, the same split. Give each site a behavioural test that kills it, or a proven equivalence, and close #4700 when the command prints 0. This part is independent of the ledgered rows and is its own pull request.\n\nIssue #3800. From the audit of leftover branches at the end of round 12 (probe/pre-t-audit-lost-work at 6c1a43fc8a0b1a9ec8f51e1b6bd17fde8309152e, item L3). The issue was closed on 29 December as resolved by a change that is not on main, and is open again. Until the double skips unavailable entities, a green check on a write says nothing about an entity that is unavailable. Control: The harness part of commit 81fb073146 applies cleanly to main 5f85c2f174. Its check in tests/guard_pins.py fails on main and passes with it: a call to an unavailable entity is recorded and dispatched by the double, and skipped by Home Assistant. Remeasure: Apply the harness part of 81fb073146 at your own merge base, run the check with and without it, then run the whole suite: its effect on the other scripts has not been measured.",
    "source": "owner-ruling",
    "gates_finders": false,
    "carry": [
@@ -22462,7 +22462,9 @@
    "class": "production",
    "severity": "medium",
    "size": "M",
-   "issues": [],
+   "issues": [
+    4379
+   ],
    "fixes": [],
    "findings": [],
    "merged": {},
@@ -22521,7 +22523,9 @@
    ],
    "brief": "R12-TEXT-verify-docs (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, README and docs. Re-run at main the harness of every finding and issue of R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, by their rows in dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5, and read each sentence whose behaviour a later group changed. Labels, option names and card texts that a page quotes are read against the strings and the card as merged. Output: one line per finding (true, cured by #n, or corrected here), and one pull request with the corrections in this surface's files. The texts written as carries by the behaviour groups are checked too: a carry that was not written is corrected here. From this group's dispatch no feature or fix merges without its own text in the same pull request, and one that does sends this group back to the files it touched, also after this group has merged. A false sentence found in another surface goes to that surface's part, by name in the body. The other parts are R12-TEXT-verify-strings, R12-TEXT-verify-card, R12-TEXT-verify-comments, R12-TEXT-verify-dev; they hold other files and run at the same time. The part that merges last also checks that the five lists together hold every row of the table and names any row that no list holds. The round's last stamp waits for all five merges. The two class-closure groups do not wait for them and they do not wait for those: they change no text a user reads (ADR-R12-049).",
    "source": "programme",
-   "carry": [],
+   "carry": [
+    "Issue #4379. From the audit of leftover branches at the end of round 12 (probe/pre-t-audit-lost-work at 6c1a43fc8a0b1a9ec8f51e1b6bd17fde8309152e, item L6). Two of the four pages were never split. Take the pages after every group that changes what they describe, and check each split sentence against the behaviour at your own head. Control: Sentences over 40 words, tables, headings and code blocks left out: 66 in docs/configuration.md and 57 in docs/how-it-works.md on main 5f85c2f174; 0 and 2 on the batch V branch. The merge dd577aa6cb kept the other side for these two pages. Remeasure: Count again at your own merge base. The better source is commit 4a4feaf326: a three-way merge onto main left 7 conflicts in the first page and 1 in the second."
+   ],
    "wave": 12,
    "resume": {
     "stage": "not-started",
@@ -22611,7 +22615,11 @@
    "class": "production",
    "severity": "medium",
    "size": "M",
-   "issues": [],
+   "issues": [
+    4978,
+    4979,
+    4980
+   ],
    "fixes": [],
    "findings": [],
    "merged": {},
@@ -22658,7 +22666,10 @@
    ],
    "brief": "R12-TEXT-verify-dev (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, comments in tests and tools, and the development texts. Re-run at main the harness of every finding and issue of R12-TEXT-comments-tests, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-TEXT-tests-readme, R12-TEXT-tools-stable, by their rows in dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5, and read each sentence whose behaviour a later group changed. The files are those of the five groups named above; the two listed are the ones a contributor reads first. Output: one line per finding (true, cured by #n, or corrected here), and one pull request with the corrections in this surface's files. The texts written as carries by the behaviour groups are checked too: a carry that was not written is corrected here. From this group's dispatch no feature or fix merges without its own text in the same pull request, and one that does sends this group back to the files it touched, also after this group has merged. A false sentence found in another surface goes to that surface's part, by name in the body. The other parts are R12-TEXT-verify-docs, R12-TEXT-verify-strings, R12-TEXT-verify-card, R12-TEXT-verify-comments; they hold other files and run at the same time. The part that merges last also checks that the five lists together hold every row of the table and names any row that no list holds. The round's last stamp waits for all five merges. The two class-closure groups do not wait for them and they do not wait for those: they change no text a user reads (ADR-R12-049).",
    "source": "programme",
-   "carry": [],
+   "carry": [
+    "From the two dry walks of the round playbook (dev/audit/rounds/round12/closing-records.md, section 5): dev/audit/README.md does not say how the evaluator is started, what HPO_STATE_DIR is, where the last round's final state comment is found, how the finders' baseline is pinned and recorded, the path of the judge record, or the names of the plan branch and the projection record. Policy text: the owner reads it before it merges. Remeasure: walk the text again with a fresh seat.",
+    "From R12-OWNER-STATELESS-DOCS, carry 3: brief_lint.mjs refuses a round number in the playbook section only, so a policy page such as dev/governance/roles/architect-planner.md passes with one. Widen that check to the policy pages, red on the text of today first."
+   ],
    "wave": 12,
    "resume": {
     "stage": "not-started",
@@ -23222,7 +23233,8 @@
     "Measured on a live install, published export (derived figures only): in hot-water mode with the top probe above set-point minus the pump\u2019s own hysteresis (4.0 K), the real pump stood still 400 of 454 minutes, 43 were the end of a charge begun lower, and it never heated the rooms; every charge in that mode began at or under that line. So part 0 has a physical criterion, the pump\u2019s own start line: a hot-water step commanded while the top is above it moves no heat.",
     "From handoff of the special-case audit judge (audit/r12-special-cases-judge): the COMBI list goes to the review of the combi store rebuild.",
     "From the review of the released-plan-faults record (Fix review: merge ed1722ab14545f1079adc553b05b9e030cfadf15, probe/pre-rca-released-plan-faults-ed1722ab-local 9b5db9a1). #4932: the sentence on 135 min per merge rests on 313 min of #3640; the record's own figure for this defect is 167 min (0.67 x 167 = 112). State both or drop it; the refusal of a gate on every change holds either way.",
-    "From the P17 review (verdict merge b65df290b4f9b0edc578e0fef64e931bbc745061, note 4): the process view does not yet draw the combi store as one tank from the stored kind that R12-OWNER-COMBI-LAYERED-P0 brings (plan revision 21 asked it of P17). P0 is text only and already in #4937, so it is built in this group."
+    "From the P17 review (verdict merge b65df290b4f9b0edc578e0fef64e931bbc745061, note 4): the process view does not yet draw the combi store as one tank from the stored kind that R12-OWNER-COMBI-LAYERED-P0 brings (plan revision 21 asked it of P17). P0 is text only and already in #4937, so it is built in this group.",
+    "From pull requests 5031 and 5033. Keep the combi stop of 5031 in force. Cold two-zone houses, hot water under 42 C, mean K*h, v11.3.5 against the batch: layered 0.75 against 3.11, tank in tank 0.36 against 3.02. Five of 172 layered houses miss more hot water than v11.3.5's plan on the same model. Mixed stores can take heat nobody asked for in mild weather."
    ],
    "hot_files": [
     "optimizer.py",
@@ -23338,7 +23350,8 @@
     "Rulings on the survey audit/r12-stateless-docs 23fe5d9eac (2026-12-25, coordinator):\n- Move, not mark: superseded pages go to dev/archive with text unchanged; every reader and test that names a moved path is edited in the same change.\n- Before any move, each still-owed item in the handover and the carry files gets its owner on the roster.\n- Three rules with no home (no git stash, no killing by name pattern, commit author set in the environment) get one home in policy.\n- The six permanent rulings of R3 are promoted; none is cut before its new home has landed.\n- Nothing is deleted: the R7 list waits for the owner's word. Q1 (Antigravity) stands until answered.\n- Parts: moves and labels (sonnet) after the text groups, in plan order; the handover rewrite last.",
     "Owner rulings, 2026-12-25, verbatim: \"You may delete the first 2. Pictures and logos stay, since they define the integrations visual design voice. I agree with moving round 9-11 to the archive, I also suggest archiving round documentation as permanent round closeout action to be added to the playbook\" and \"Yes, I still use antigravity\".\n- Delete exactly .claude/workflows/web-decomp-stage.js, and codeql-triage-poll.sh with its instrument page; in the same change the edits that go with them (the INERT line in tests/closure.py, the INSTRUMENTS.md index line, any skill or workflow listing). The commit message names ab7f45c2ad as the last commit that holds the two.\n- Nothing else is deleted: the pictures in docs/img/brand and the SVG pictures in docs/img/readme stay; make_readme_figures.py is not changed.\n- The round 9, 10 and 11 state folders move to dev/archive, text unchanged, with tests/layout.json and the location in closeout.py edited along.\n- Every agy_* script, its pages, .agents/ and tools/policy/agy_hook_bridge.py are in use and stay.\n- Cursor removal (fix-r12-stateless-docs-p1-cursor): first check whether .agents/, agy_sync_from_claude.py or agy_hook_bridge.py reads .cursor/rules or the generator's Cursor output; show with those scripts' own self-tests before and after that they keep working without .cursor/. [implemented: e5f88abab7]",
     "Supersedes the Cursor bullets above and the earlier ruling \"Yes, remove the Cursor copy of the rules\". tvofi, 2026-12-25, verbatim: \"Changed my mind on the cursor rules, they stay. Both antigravity's and cursors general rules should be generated mechanically from the canonical Claude rules, and only platform specific details are added by that platform\".\n- fix-r12-stateless-docs-p1-cursor is cancelled; nothing under .cursor/ is removed.\n- Part 1 is fix-r12-stateless-docs-p1-platform-rules (sonnet): table of what each platform loads, hand-written general text moved into the generator's canonical source, one platform-detail file per platform, and a check that refuses a hand edit, a missing general rule and a stale plugin source.",
-    "Cut of 26 December (coordinator): this row's scope is now only the handover rewrite and the check that no page names a round number; it stays after R12-CLASS-CLOSE-GOV. The ruling 'moves and labels after the text groups' is replaced by the coordinator's ruling of 26 December: the moves go now, as job fix-r12-stateless-docs-p1-moves; the records moves are R12-OWNER-STATELESS-DOCS-P2-MOVES."
+    "Cut of 26 December (coordinator): this row's scope is now only the handover rewrite and the check that no page names a round number; it stays after R12-CLASS-CLOSE-GOV. The ruling 'moves and labels after the text groups' is replaced by the coordinator's ruling of 26 December: the moves go now, as job fix-r12-stateless-docs-p1-moves; the records moves are R12-OWNER-STATELESS-DOCS-P2-MOVES.",
+    "From pull request 5031, forward-carry: the reason recorded for one item, \"not reproducible\", is wrong; the move of the disinfection work to round 13 has no line in the tree."
    ]
   },
   {
@@ -23725,7 +23738,10 @@
     "next_step": "dispatch fixer.md",
     "pr": null,
     "note": "plan r12 revision 17; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
-   }
+   },
+   "carry": [
+    "Read at e8abc421c1 (pull request 5033): walk_to_shortfall and WALK_STEPS are still in custom_components/heatpump_optimizer/dhw_charges.py (lines 437, 45; caller dhw_planner.py:1983), and _with_group_continuation is still in optimizer.py:1592 (callers 271, 5357). _start_anchor, _thermostat_demand_single and CAP_REPAIR_WORK are gone. The brief names all of them as removed; finish or record why each stays."
+   ]
   },
   {
    "group": "R12-SIMPLIFY-P10",
@@ -24408,7 +24424,7 @@
     "custom_components/heatpump_optimizer/worker_pipe.py",
     "custom_components/heatpump_optimizer/price_tiles.py"
    ],
-   "brief": "R12-SIMPLIFY-P05 (plan/r12 revision 18). Stored data and worker pipe. Removal group P05 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the reply size cap and two arms without a descriptor; the incomplete-row test becomes a filter where rows are read; draw rows ahead of the clock are dropped by their owner. Leave the zone_loss keys. Patch: a4 logs/e1; the filter in logs/stored_data. A user loses: nothing. Holds about 45 lines and 12 branches today, by the parts' counts. Waits for: D1. The seat starts on the head of batch D1 (handoff-wip/r12-batch-d1, at 32ae616b when this was written); its branch holds those commits, so it cannot merge before them. Proof: the four damaged files in logs/stored_data: setup completes and the receipt stays. The parts' files are at audit/r12-special-cases-a4 f2d6261c5289. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch D1, and the merge waits for the `after` edges. No stop date.",
+   "brief": "R12-SIMPLIFY-P05 (plan/r12 revision 18). Stored data and worker pipe. Removal group P05 of audit/r12-special-cases-judge b752a0e03207 (VERDICT.md, and decisions.tsv, column group). Shape and rules: ADR-R12-054. Goes: the reply size cap and two arms without a descriptor; the incomplete-row test becomes a filter where rows are read; draw rows ahead of the clock are dropped by their owner. Leave the zone_loss keys. Patch: a4 logs/e1; the filter in logs/stored_data. A user loses: nothing. Holds about 45 lines and 12 branches today, by the parts' counts. Waits for: D1. The seat starts on the head of batch D1 (handoff-wip/r12-batch-d1, at 32ae616b when this was written); its branch holds those commits, so it cannot merge before them. Proof: the four damaged files in logs/stored_data: setup completes and the receipt stays. The parts' files are at audit/r12-special-cases-a4 f2d6261c5289. Rules: remove and merge only; no new threshold, gate, flag or per-house rule; what the judge marked KEEP or KEEP-IF stays. A removal that makes a supported setup worse beyond the null spread stays in and is reported with its numbers. A test that pins a removed rule changes with it and is named in the pull request. Revision 18: the seat starts on the published head of batch D1, and the merge waits for the `after` edges. No stop date.\n\nRead at e8abc421c1: the removals are in (2e1b06b0c7, b9636fc0e5). The brief's proof is not: no test shows that setup completes and the receipt stays on the four damaged files. It is owed with the pending stress carry.",
    "source": "user",
    "wave": 12,
    "resume": {
@@ -25074,7 +25090,9 @@
    "carry": [
     "Design review 5de7b8d89d, item part1-coordinator-rows: stored_splits, read_groups and reanchored (D1-133, 415, 425, 426) are built here, not in part 1.",
     "Design review 5de7b8d89d, item lower-floor-id: legacy_zone_groups says lower, the learner says lower floor; a two-floor store loads, publishes its ratio and saves back with the same bytes (a check, in the part that moves these functions).",
-    "Design review 5de7b8d89d, item unassigned-rows: D1-335 (SplitZone.air_c) and D1-383 (house_slab_c) belong with part 4."
+    "Design review 5de7b8d89d, item unassigned-rows: D1-335 (SplitZone.air_c) and D1-383 (house_slab_c) belong with part 4.",
+    "From pull request 5031, forward-carry: without a pump entity or flow meter the valve shift can still read a false -6.7 K; a floor with two kinds of emitter stays at its nameplate; a hybrid solve still costs about twice the older form.",
+    "From pull request 5033: small stores behind a low outlet solve longer (up to 3.0 times the simulated steps; 84 to 108 CPU seconds against 28 to 32 on main for one two-day case). One recorded gap: a bound in valve_store.direct_limits lets through heat the emitter law refuses where a radiator stands beside floor heating over 0.5 kWh/K of air. tests/replay.py, synthetic-dhw-only: the planning round costs 3.03 reference solves against a budget of 2.708 (hold_to_the_hour walks the whole horizon); the pull request says it is repaired before the release. Cheap detector: replay.py --one tests/replay/synthetic-dhw-only.json."
    ]
   },
   {
@@ -25563,7 +25581,7 @@
    "reviewerModel": "opus",
    "architect_note": "",
    "source": "user",
-   "brief": "Owner order (tvofi, 26 December): \"automated tests across all setups (to a reasonable/realistic degree)\". Design first (opus). Build on tests/generality_matrix.py and product_reads.py generality, no second matrix: the smallest set of whole houses covering every level and pair, full rows for features sharing a store, zone or actuator, plus the known installs (R12-OWNER-INSTALL-REPLAY owns them); each house runs through the coordinator end to end and asserts outcomes (plan published, writes equal plan and are released, no limit broken, no feature worse than off beyond the null). A pull request runs the rows its diff can reach, in minutes; the whole set nightly in shards; row count, wall time and what is not covered are printed. Known-red rows are named findings with an owner.",
+   "brief": "Owner order (tvofi, 26 December): \"automated tests across all setups (to a reasonable/realistic degree)\". Design first (opus). Build on tests/generality_matrix.py and product_reads.py generality, no second matrix: the smallest set of whole houses covering every level and pair, full rows for features sharing a store, zone or actuator, plus the known installs (R12-OWNER-INSTALL-REPLAY owns them); each house runs through the coordinator end to end and asserts outcomes (plan published, writes equal plan and are released, no limit broken, no feature worse than off beyond the null). A pull request runs the rows its diff can reach, in minutes; the whole set nightly in shards; row count, wall time and what is not covered are printed. Known-red rows are named findings with an owner.\n\nAdded from pull request 5031 (its carry to the late repairs): the setup lane runs near its time limit, and tests/setup_outcomes.py still has --allow-known-d2-red (defined at line 3568 at e8abc421c1, used by no workflow).",
    "resume": {
     "stage": "carries-open",
     "branch": "handoff-wip/r12-design-r12-owner-setup-tests-comms",
