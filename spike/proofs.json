@@ -1,7 +1,6 @@
 {
 "plan": [
-"D.plan_age_minutes",
-"D.plan_stale"
+"D.plan_age_minutes"
 ],
 "prices": [
 "R.links.price.last"
@@ -14,19 +13,17 @@
 "H.*.ok"
 ],
 "your_choice": [
-"D.away_active",
-"D.current_action",
-"D.system_identification.phase"
+"D.plan_age_minutes"
 ],
 "setup": [
-"R.setup_check.at"
+"R.setup_check.at",
+"R.setup_check.judged"
 ],
 "notices": [
-"R.notices"
+"R.notices.at"
 ],
 "versions": [
-"C.card",
-"C.program"
+"C.card"
 ],
 "run_pump": [
 "C.answers.*"
@@ -42,24 +39,22 @@
 "H.heat_pump_online_entity.ok"
 ],
 "plan_cold": [
-"D.predictive_info.power_cap_breach_c"
+"D.predictive_info.power_cap_breach_c",
+"D.reading_ok.upper_floor_temperature"
+],
+"plan_dhw": [
+"D.predictive_info.dhw_floor_breach_c",
+"D.reading_ok.dhw_temperature"
+],
+"bacteria": [
+"D.dhw_legionella_due_in_hours",
+"D.dhw_legionella_last_confirmed"
 ],
 "obeyed": [
 "V.pump_duty.ledger.steps"
 ],
 "other_heat": [
 "D.external_heat.dhw_rise_c_per_h"
-],
-"learned": [
-"D.house_heat_loss_learned",
-"D.insight.model_restart.drift_alarm"
-],
-"plan_dhw": [
-"D.predictive_info.dhw_floor_breach_c"
-],
-"bacteria": [
-"D.dhw_legionella_due_in_hours",
-"D.dhw_legionella_last_confirmed"
 ],
 "efficiency": [
 "D.cop_health.watched_buckets",

@@ -55,6 +55,10 @@ SWITCH_STATE = {"switch.pump": ("on", None)}
 PEAK = {C.CONF_PEAK_TARIFF_ENABLED: True, C.CONF_PEAK_TARIFF_PRICE: 45.0}
 
 
+PUMP_MODES = {"options": ["Cooling", "Heating", "DHW (Hot Water)", "Heating + DHW", "Cooling + DHW"]}
+KEPT = {C.CONF_DHW_TANK_VOLUME: 1000.0, C.CONF_DHW_WINDOWS: [], C.CONF_DHW_IDLE_MIN_TEMP: 10.0, C.CONF_DHW_MIN_TEMP: 40.0}
+
+
 def mode(label):
     return house({**SEPARATE, C.CONF_HEAT_PUMP_MODE_ENTITY: "select.pump_mode"},
                  {**TANK_STATE, "select.pump_mode": (label, None)})
@@ -70,6 +74,9 @@ HOUSES = {
     "combi_unasked": combi(C.COMBI_STORE_UNASKED),
     "two_zones": house({**extra("coord_two_zone"), C.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.lower"},
                        {"sensor.lower": (20.5, T)}),
+    **{f"combi_two_zones_{store}": combi(store, {"sensor.lower": (20.5, T)}, **{
+        **extra("coord_two_zone"), C.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.lower"})
+       for store in (C.COMBI_STORE_LAYERED, C.COMBI_STORE_UNIFORM, C.COMBI_STORE_TANK_IN_TANK)},
     "wood_boiler": house({**SEPARATE, C.CONF_EXTERNAL_HEAT_ENABLED: True, C.CONF_WOOD_FURNACE_ENABLED: True,
                           C.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top",
                           C.CONF_WOOD_TANK_BOTTOM_ENTITY: "sensor.wood_bottom"},
@@ -82,6 +89,11 @@ HOUSES = {
                            "number.dhw_setpoint": (55.0, T)}),
     "mode_pump": mode("Heating + DHW"),
     "mode_dhw_only": mode("DHW (Hot Water)"),
+    # "Heating" alone is believed only from a select that lists its options, as a pump's does; this is the hot-water block
+    "mode_heat_only": mode("Heating"),
+    # the same block with a full tank that stays above its floor for the whole plan: the figure is 0.0, "kept"
+    "mode_heat_only_full": house({**SEPARATE, C.CONF_HEAT_PUMP_MODE_ENTITY: "select.pump_mode", **KEPT},
+                                 {"sensor.tank": (60.0, T), "select.pump_mode": ("Heating", None)}),
     "peak_fee": house(PEAK),
     "peak_fee_meter": house({**PEAK, C.CONF_POWER_ENTITY: "sensor.pump_power",
                              C.CONF_HOUSE_POWER_ENTITY: "sensor.house_power"},
@@ -117,21 +129,23 @@ def seed(coord):
     coord._solar_radiation_forecast = [max(0.0, 200.0 * (1 - abs(12 - (h % 24)) / 12.0)) for h in range(48)]
 
 
-def build(name, live=True, solved=True):
+def build(name, live=True, solved=True, silent=()):
+    """`silent`: entities that do not answer from before the solve on, the others live."""
     spec = HOUSES[name]
     with frozen():
         hass = FakeHass()
         for entity, (value, unit) in spec["states"].items():
-            hass.states.set(entity, FakeState(str(value), last_updated=golden.START, unit=unit)
-                            if live else FakeState("unavailable"))
+            hass.states.set(entity, FakeState(str(value), last_updated=golden.START, unit=unit,
+                                      attributes=PUMP_MODES if entity == "select.pump_mode" else None)
+                            if live and entity not in silent else FakeState("unavailable"))
         coord = coordinator_module.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=dict(spec["config"])))
         coord._snapshots_loaded = True
 
         async def run():
             if solved:
                 await coord._update_current_state()
-            seed(coord)
-            if solved:
+            if solved:  # a coordinator that has not run has no forecast and no prices either
+                seed(coord)
                 await coord.async_run_optimization()
             data = coord._build_data_dict()
             coord.data = await coordinator_module._with_sensor_advisor(coord, dict(data))

@@ -1,5 +1,38 @@
+# python3 spike/test_v3.py <v12.0.0 tree>
+--- 1: 72 solves with one sensor silent, over 23 houses
+ok   no Fine rests on the silent sensor: []
+ok   both plan rows say the start was calculated: ['plan_cold', 'plan_dhw']
+ok   the plan writes its figure there all the same, for both; whatever it says, Cannot tell: [('plan_cold', 'mode_dhw_only', 0.0, 'Cannot tell', 'Cannot tell'), ('plan_dhw', 'mode_heat_only', 25.284, 'Cannot tell', 'Cannot tell'), ('plan_dhw', 'mode_heat_only_full', 10.967, 'Cannot tell', 'Cannot tell')]
+ok   a full tank with a dead sensor is planned from a cold one: the figure is no alarm: [0.0, 10.967]
+ok   null: with the sensor live the same houses are Fine: {'plan_cold': ['mode_dhw_only'], 'plan_dhw': ['mode_heat_only_full']}
+ok   two zones: Fine with both readings, Cannot tell without the lower one
+ok   the room average stands in for the house sensor
+ok   a house with zone groups is never Fine
+--- 2: a verdict's default value is no proof
+ok   every Fine the code can write was tried: 23 kinds in 17 rows
+ok   no proof is there on a fresh coordinator, 43 proofs x 23 houses: []
+ok   a fresh coordinator has no Fine: []
+ok   null: the rule finds each of version 2's false proofs: 7 of 7
+ok   the rules that say 'fits' with no history are the ones left out: ['same_sensor']
+ok   set-up: empty history Cannot tell, one comparison Fine, a question Look here: {'at': '2026-01-15T00:00:00+00:00', 'findings': [], 'judged': 0, 'unjudged': 2}
+ok   50 samples and an untouched alarm are Shown, not Fine: as_learned
+--- 3: the known weakness
+ok   named in the three two-zone combi houses with a cold tank: ['combi_two_zones_uniform', 'combi_two_zones_layered', 'combi_two_zones_tank_in_tank']
+ok   null: not named with a tank that is warm enough
+ok   null: not named in any other house with a cold tank: 11 houses
+ok   the three houses as solved raise no false alarm: {'combi_two_zones_uniform': ['run_pump.plans_only'], 'combi_two_zones_layered': ['run_pump.plans_only'], 'combi_two_zones_tank_in_tank': ['run_pump.plans_only']}
+--- the notes
+ok   combi tank: lowest point and floor on one scale: {'low': 49.31, 'lo': 21.76}
+ok   an old efficiency alarm with a dead meter is Cannot tell, with a live one Look here
+ok   a sensor on no list is Cannot tell
+ok   two zones are named upper and lower: ['upper', 'lower']
+ok   no number has more than two decimals: []
+ok   the sentence on cooler rooms stands in combi houses only: 7
+ALL OK
+
+# python3 spike/test_page.py <v12.0.0 tree>
 ok   28 rows, 11 symptoms, each id once
-ok   every part has a text: 149 texts, missing: []
+ok   every part has a text: 158 texts, missing: []
 ok   the table names a result for every text: []
 ok   goldens: every row answers: []
 ok   goldens: no row is Fine: []
@@ -11,11 +44,16 @@ ok   solved houses: every row answers: []
      combi_tank_in_tank   Look here: run_pump.plans_only
      combi_unasked        Look here: run_pump.plans_only
      two_zones            Look here: run_pump.plans_only
+     combi_two_zones_layered Look here: run_pump.plans_only
+     combi_two_zones_uniform Look here: run_pump.plans_only
+     combi_two_zones_tank_in_tank Look here: run_pump.plans_only
      wood_boiler          Look here: run_pump.plans_only
      onoff_switch         Look here: none
      duty_control         Look here: none
      mode_pump            Look here: run_pump.plans_only
      mode_dhw_only        Look here: pump.space_blocked, run_pump.plans_only
+     mode_heat_only       Look here: plan_dhw.breach, pump.dhw_blocked, run_pump.plans_only
+     mode_heat_only_full  Look here: pump.dhw_blocked, run_pump.plans_only
      peak_fee             Look here: run_pump.plans_only
      peak_fee_meter       Look here: run_pump.plans_only
      pv_house             Look here: run_pump.plans_only
@@ -23,8 +61,8 @@ ok   solved houses: every row answers: []
      mixing_valve         Look here: run_pump.plans_only
      no_optional_sensor   Look here: run_pump.plans_only
 ok   solved houses: no false alarm: []
-ok   a Fine without its proof is no Fine: 3270 removals, 24 kinds of Fine, still Fine: []
-ok   every Fine the code can write was tried: 22 written, never seen: []
+ok   a Fine without its proof is no Fine: 3919 removals, 23 kinds of Fine, still Fine: []
+ok   every Fine the code can write was tried: 21 written, never seen: []
 ok   silent houses: only the program's own state is Fine: ['plan.made', 'your_choice.no_away', 'your_choice.no_own_plan', 'your_choice.no_test', 'your_choice.none_asked']
 ok   silent houses and goldens: a kept, planned or start temperature is never shown as read: []
 ok   #4438 too cold after an absence (program): no Fine: plan_cold Shown, rooms Look here
@@ -40,15 +78,15 @@ ok   pump control off with a power switch: the program does run the pump
 ok   frost hold: the cause for G, not for F
 ok   frost_hold.gate without a reading, asked for OFF: a running pump is left on, a stopped one is switched on: [None, True]
 ok   a peak fee before the first peak claims no free power
-ok   every payload key read is in payload.py or a solved payload: 63 keys, unknown: []
+ok   every payload key read is in payload.py or a solved payload: 64 keys, unknown: []
 ok   every notice a row stands for exists
 ok   where the program says the floor is kept, the lowest point shown agrees: {'mode_dhw_only': (17.15, 17.0)}
 ok   a cool night above the night's own floor is no alarm, under it is one: 16.5 at night, 17.0 in the settings
 ok   report: seven planted private values, none printed: []
 ok   report: the same text whether or not the house is empty
      parts never in the report: [('your_choice', 'no_away')]
-results for symptom A over the solved houses: {'Look here': 17, 'Fine': 131, 'Shown': 160, 'Not in this house': 164, 'Cannot tell': 32}
-run and report, 200 times: median 0.126 ms, 95th percentile 0.155 ms
+results for symptom A over the solved houses: {'Look here': 23, 'Fine': 170, 'Shown': 210, 'Not in this house': 199, 'Cannot tell': 42}
+run and report, 200 times: median 0.178 ms, 95th percentile 0.205 ms
 rows per symptom: {'A': 16, 'B': 15, 'C': 6, 'D': 13, 'E': 17, 'F': 14, 'G': 11, 'H': 3, 'I': 5, 'J': 8, 'K': 14}
 report of duty_control, symptom F:
 Fine              Does the program run the pump [run_pump.commands] path=power_switch
@@ -72,9 +110,9 @@ Shown             What was learned [learned.paused] reason=other
 Shown             What was learned [learned.learning] n=0
 Shown             Hot water now [hot_water.now] c=50 need=20 minutes=33.3
 Shown             Set-up [setup.assumed] n=5
-Fine              Set-up [setup.no_finding]
-Shown             Does the plan keep the lowest room temperature [plan_cold.no_limit] low=19.9 lo=17
-Shown             Does the plan keep the lowest hot water temperature [plan_dhw.no_limit] low=42.86 lo=20
+Fine              Set-up [setup.no_finding] n=12 open=10
+Shown             Does the plan keep the lowest room temperature [plan_cold.no_limit] low=19.88 lo=17
+Shown             Does the plan keep the lowest hot water temperature [plan_dhw.no_limit] low=43.02 lo=20
 Shown             Starts of the compressor [starts.month] n=0
 Shown             Starts of the compressor [starts.planned] n=6
 Shown             Starts of the compressor [starts.start_free]

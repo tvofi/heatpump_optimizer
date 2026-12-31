@@ -1,4 +1,4 @@
-"""Hold page.py to the six goldens, 18 solved houses, planted faults and the review's six complaints.
+"""Hold page.py to the six goldens, 23 solved houses, planted faults and the review's six complaints.
 
   python3 test_page.py <ground tree> [mutant]     mutants: guard, flag, away. Each must make the run fail.
 HELP_TREES=<file> keeps the built houses there, so that the mutants run on the same ones without solving them again."""
@@ -11,8 +11,8 @@ if MUTANT == "guard": Ev.proved = lambda self, path: True
 if MUTANT == "flag": _call = Ev.__call__; Ev.__call__ = lambda self, path: True if "D.reading_ok." in path else _call(self, path)
 if MUTANT == "away": page.REPORT["your_choice"] |= {"away": {}, "no_away": {}}; page.NEVER_CODES.clear()
 SINCE = "2026-01-15T00:00:00+00:00"
-RECORDS = {"since": SINCE, "links": {n: {"last": SINCE, "fails": 0} for n in ("price", "weather", "sun")}, "commands": [], "notices": [], "refused": [],
-           "setup_check": {"at": SINCE, "findings": []}}
+RECORDS = {"since": SINCE, "links": {n: {"last": SINCE, "fails": 0} for n in ("price", "weather", "sun")}, "commands": [], "notices": {"at": SINCE, "open": []}, "refused": [],
+           "setup_check": {"at": SINCE, "findings": [], "judged": 12, "unjudged": 10}}
 NONE = {"since": None, "links": None, "commands": None, "notices": None, "refused": None, "setup_check": None}
 FAILS = []
 
@@ -89,7 +89,7 @@ def main():
             if s == "A": tally.update((x, i) for i, (x, _p) in r.items())
     check("solved houses: every row answers", not broken, sorted(broken))
     for name in live: print(f"     {name:<20} Look here: {', '.join(sorted(look[name])) or 'none'}")
-    allowed = {"run_pump.plans_only": set(live) - {"onoff_switch", "duty_control"}, "pump.space_blocked": {"mode_dhw_only"}}
+    allowed = {"run_pump.plans_only": set(live) - {"onoff_switch", "duty_control"}, "pump.space_blocked": {"mode_dhw_only"}, "plan_dhw.breach": {"mode_heat_only"}, "pump.dhw_blocked": {"mode_heat_only", "mode_heat_only_full"}}
     extra = {(n, c) for n, cs in look.items() for c in cs if n not in allowed.get(c, ())}
     check("solved houses: no false alarm", not extra, sorted(extra))
     # 3. every Fine, its proof taken away one key at a time
@@ -157,7 +157,7 @@ def main():
     fee = at(live["peak_fee"], "F", "holds")[1]
     check("a peak fee before the first peak claims no free power", "no_peak_yet" in {p["code"] for p in fee})
     known = {k for v in vars(payload).values() if isinstance(v, type) for k in getattr(v, "__annotations__", {})}
-    used = {p for m in re.findall(r'"!?D\.([a-z0-9_]{2,}[a-z0-9_.]*)"', source) for p in m.split(".")}
+    used = {p for m in re.findall(r'"[!+]?D\.([a-z0-9_]{2,}[a-z0-9_.]*)"', source) for p in m.split(".")}
     walk = lambda d: {k for k, v in d.items()} | {k for v in d.values() if isinstance(v, dict) for k in walk(v)}
     known |= set().union(*(walk(t["D"]) for t in live.values()))  # two sit in a part payload.py does not type
     check("every payload key read is in payload.py or a solved payload", not used - known, f"{len(used)} keys, unknown: {sorted(used - known)}")
@@ -175,7 +175,7 @@ def main():
     secrets = ["person.anna", "sensor.annas_room", "SN-778123", "192.168.1.7", "Storgatan", "anna@example.org", "06:15-07:05"]
     bad = put(healthy(live), D__away_active=True, C__away_kind=secrets[0], C__fault_text=" ".join(secrets), D__heat_pump_signals__fault=True, D__learners_frozen=True, D__learner_freeze_reason="away",
         D__rooms={"average": 20.0, "per_room": {secrets[1]: {"temperature": 19.0, "target": 21.0}}}, D__current_action__space_reason=secrets[4], D__input_problems=[{"input": secrets[1], "entity_id": secrets[1], "problem": secrets[3], "age_minutes": 9}],
-        R__links__price={"fails": 2, "error": secrets[5]}, R__refused=[{"action": secrets[2], "reason": secrets[4], "note": secrets[0]}], R__notices=[secrets[1]], C__quiet_set=True, C__quiet=secrets[6],
+        R__links__price={"fails": 2, "error": secrets[5]}, R__refused=[{"action": secrets[2], "reason": secrets[4], "note": secrets[0]}], R__notices={"at": SINCE, "open": [secrets[1]]}, C__quiet_set=True, C__quiet=secrets[6],
         R__commands=[{"slot": secrets[1], "value": secrets[2], "reason": secrets[4], "outcome": "sent", "new_field": secrets[0]}])
     texts = [report(run(Ev(bad, s)), words) for s in SYMPTOMS]
     leaks = {x for x in secrets for t in texts if x in t}
@@ -185,7 +185,7 @@ def main():
     unlisted = {(i, p["code"]) for t in live.values() for s in SYMPTOMS for i, (_x, ps) in run(Ev(t, s)).items() for p in ps if p["code"] not in page.REPORT[i] and p["code"] != "unproved"}
     print(f"     parts never in the report: {sorted(unlisted)}")
     if not MUTANT:
-        json.dump({i: sorted(q.lstrip("!") for q in v) for i, v in proofs.items()}, open(os.path.join(HERE, "proofs.json"), "w"), indent=0)
+        json.dump({i: sorted(q.lstrip("!+") for q in v) for i, v in proofs.items()}, open(os.path.join(HERE, "proofs.json"), "w"), indent=0)
         print("results for symptom A over the solved houses:", dict(collections.Counter(x for (x, _i), k in tally.items() for _ in range(k))))
         ms, ev = [], Ev(healthy(live), "A")
         for _ in range(200): t0 = time.perf_counter(); report(run(ev), words); ms.append((time.perf_counter() - t0) * 1000)

@@ -1,7 +1,9 @@
 """The help page as a model: 28 rows, each a function of one evidence tree. No Home Assistant import, no solve, no write.
 
 A row returns parts; its result is its worst part. A Fine part names the keys that prove its reading was read (`proof`), and
-`run` turns it into Cannot tell when one of them is missing: "D.x" must not be None, "!D.x" must be True.
+`run` turns it into Cannot tell when one of them is missing: "D.x" must not be None, "!D.x" must be True, "+D.x" must be a count
+above zero or a list with something in it. A value a coordinator has before it has read or judged anything is no proof:
+`test_v3.py` holds every proof to a fresh coordinator and finds it absent.
 Trees: D the payload, H each configured sensor {ok, problem}, V the module views, C facts of the coordinator and settings,
 R the new records (None: not kept). No number in this file is a limit: a verdict is the program's own or a limit the owner set."""
 import copy
@@ -19,12 +21,14 @@ class Ev:
     def __init__(self, tree, symptom="A"): self.tree, self.symptom = tree, symptom
     def __call__(self, path):
         at = self.tree
-        for p in path.lstrip("!").split("."):
+        for p in path.lstrip("!+").split("."):
             at = at.get(p) if isinstance(at, dict) else None
         return at
-    def proved(self, path): return self(path) is True if path[0] == "!" else self(path) is not None
+    def proved(self, path):
+        value = self(path)
+        return value is True if path[0] == "!" else bool(value) if path[0] == "+" else value is not None
     def without(self, path):
-        tree = copy.deepcopy(self.tree); *way, last = path.lstrip("!").split("."); at = tree
+        tree = copy.deepcopy(self.tree); *way, last = path.lstrip("!+").split("."); at = tree
         for p in way: at = at[p]
         at[last] = None
         return Ev(tree, self.symptom)
@@ -32,6 +36,7 @@ class Ev:
 
 def part(result, code, proof=(), where=None, **values):
     assert (result == FINE) == bool(proof), code
+    values = {k: round(v, 2) if isinstance(v, float) else v for k, v in values.items()}  # no long number reaches a text
     return {"result": result, "code": code, "proof": list(proof), "where": where, "values": values}
 
 
@@ -59,7 +64,7 @@ def plan(ev):
     if age is None or status == "not_run": return one(CANNOT, "none", since=ev("R.since"))
     if ev("D.plan_stale"): return one(LOOK, "stale", age=age)
     if ev("D.plan_shortened"): return one(LOOK, "short")
-    return one(FINE, "made", ["D.plan_age_minutes", "D.plan_stale"], age=age) if status == "optimal" else one(SHOWN, "rough", age=age)
+    return one(FINE, "made", ["D.plan_age_minutes"], age=age) if status == "optimal" else one(SHOWN, "rough", age=age)
 
 
 def linked(ev, name, fine, **values):
@@ -90,6 +95,8 @@ def sensors(ev):
     ok = [k for k, r in (ev("H") or {}).items() if r and r["ok"]]
     quiet = [k for k, r in (ev("H") or {}).items() if r and not r["ok"] and r["quiet"]]
     out = bad + [part(SHOWN, "quiet", role=k) for k in quiet]
+    named = {p["input"] for p in ev("D.input_problems") or []} | {p["entity_id"] for p in ev("D.input_problems") or []}
+    out += [part(CANNOT, "no_answer", role=k) for k, r in (ev("H") or {}).items() if r and not r["ok"] and not r["quiet"] and not {k, r.get("entity")} & named]
     if ok and not bad: out.append(part(FINE, "seen", [f"!H.{k}.ok" for k in ok], n=len(ok)))
     return out or one(NOT, "none")
 
@@ -119,7 +126,7 @@ def obeyed(ev):
     missed = [v for v in steps if v == "no-rise" or v == "not-startable" or v.endswith("-instead")]
     if missed: return one(SHOWN, "missed", n=len(missed), m=len(steps), last=missed[-1], start=ev("C.dhw_start"))
     if "delivered" not in steps: return one(CANNOT, "unmeasured")
-    return one(FINE, "delivered", ["V.pump_duty.ledger.steps"], n=steps.count("delivered"), m=len(steps))
+    return one(FINE, "delivered", ["+V.pump_duty.ledger.steps"], n=steps.count("delivered"), m=len(steps))
 
 
 def pump(ev):
@@ -161,15 +168,16 @@ def holds(ev):
 
 
 def your_choice(ev):
-    """Every part is always there, so a part left out of the report does not show by its absence."""
+    """Every part is always there, so a part left out of the report does not show by its absence. "Away is off", "idle" and an empty
+    action are what a coordinator starts with, so each is proved by a plan having been made with it."""
     if not ev("D.current_action"): return one(CANNOT, "no_plan")
     act, own, test = ev("D.current_action"), ev("D.manual_plan"), ev("D.system_identification.phase")
-    calm = lambda code, proof: part(SHOWN if ev.symptom in "JK" else FINE, code, [] if ev.symptom in "JK" else [proof], since=ev("R.since"))
+    calm = lambda code: part(SHOWN if ev.symptom in "JK" else FINE, code, [] if ev.symptom in "JK" else ["D.plan_age_minutes"], since=ev("R.since"))
     asked = [k for k in ("boost_space", "boost_dhw") if act.get(k)] + [k for k in ("space_reason", "dhw_reason") if act.get(k) == "block"]
-    return [part(LOOK, "away", where=ev("C.away_kind")) if ev("D.away_active") else calm("no_away", "D.away_active"),
-            part(LOOK, "own_plan", until=own.get("expires_at")) if own else calm("no_own_plan", "D.current_action"),
-            part(LOOK, "asked", what=asked) if asked else calm("none_asked", "D.current_action"),
-            part(LOOK, "test", phase=test) if test in ("armed", "settling", "step", "relax") else calm("no_test", "D.system_identification.phase")]
+    return [part(LOOK, "away", where=ev("C.away_kind")) if ev("D.away_active") else calm("no_away"),
+            part(LOOK, "own_plan", until=own.get("expires_at")) if own else calm("no_own_plan"),
+            part(LOOK, "asked", what=asked) if asked else calm("none_asked"),
+            part(LOOK, "test", phase=test) if test in ("armed", "settling", "step", "relax") else calm("no_test")]
 
 
 def other_heat(ev):
@@ -187,7 +195,7 @@ def other_heat(ev):
 def rooms(ev):
     """Never Fine: "above your lowest limit" is no comfort to someone who is cold."""
     out, block = [], ev("D.rooms") or {}
-    for key, name in (("upper_floor_temperature", "house"), ("lower_floor_temperature", "lower")):
+    for key, name in (("upper_floor_temperature", "upper" if ev("D.two_zone_enabled") else "house"), ("lower_floor_temperature", "lower")):
         if name == "lower" and not (ev("D.two_zone_enabled") and ev("D.reading_ok.lower_floor_temperature")): continue
         c, lo = ev(f"D.{key}"), ev("C.room_floor")
         if ev(f"D.reading_ok.{key}"): out.append(part(LOOK if lo is not None and c < lo else SHOWN, "below" if lo is not None and c < lo else "now", zone=name, c=c, lo=lo, wanted=ev("D.comfort_temp_day")))
@@ -198,9 +206,10 @@ def rooms(ev):
 
 
 def learned(ev):
+    """Never Fine: the program publishes its alarm, and no sign that it had anything to compare."""
     if ev("D.insight.model_restart.drift_alarm"): return one(LOOK, "changed")
     out = [part(SHOWN, "paused", reason=ev("D.learner_freeze_reason"))] if ev("D.learners_frozen") else []
-    if ev("D.house_heat_loss_learned"): return out + one(FINE, "as_learned", ["!D.house_heat_loss_learned", "D.insight.model_restart.drift_alarm"])
+    if ev("D.house_heat_loss_learned"): return out + one(SHOWN, "as_learned", n=ev("D.house_heat_loss_samples"))
     return out + one(SHOWN, "learning", n=ev("D.house_heat_loss_samples"))
 
 
@@ -210,16 +219,39 @@ def hot_water(ev):
     if not ev("D.reading_ok.dhw_temperature"): return one(CANNOT, "silent" if ev("H.dhw_temp_entity") else "no_sensor")
     c, need = ev("D.dhw_temperature"), ev("D.predictive_info.dhw_required_temperature_now")
     out = one(LOOK if need is not None and c < need else SHOWN, "below" if need is not None and c < need else "now", c=c, need=need, minutes=ev("D.dhw_mixed.shower_minutes"))
+    # KNOWN WEAKNESS of v12.0.0: this part, its text, its report entry and nothing else go with the repair (design.md, section 5)
+    if out[0]["code"] == "below" and ev("D.two_zone_enabled") and ev("C.one_store"): out.append(part(LOOK, "known_weakness"))
     if ev("C.dhw_start") is not None: out.append(part(SHOWN, "start", start=ev("C.dhw_start")))
     seen = [w["p90_kwh"] for w in (ev("D.dhw_draw_stats") or {}).values() if w["p90_kwh"] is not None]
     return out + ([part(SHOWN, "use", kwh=max(seen))] if seen else [])
+
+
+# rules that compare entries with entries: they say "fits" with no history at all, so they judge nothing here
+SETTINGS_ONLY = {"same_sensor"}
+
+
+def setup_record(verdicts, at):
+    """What is kept of a set-up check: what it asked, and how many comparisons it could and could not make with readings."""
+    judged = [v for v in verdicts if v.state != "unchecked" and v.rule not in SETTINGS_ONLY]
+    return {"at": at, "findings": [v.rule for v in verdicts if v.state == "question"], "judged": len(judged),
+            "unjudged": sum(v.state == "unchecked" for v in verdicts)}
 
 
 def setup(ev):
     out = [part(SHOWN, "assumed", n=len(ev("C.unanswered")))] if ev("C.unanswered") else []
     check = ev("R.setup_check")
     if not check or not check.get("at"): return out + one(CANNOT, "not_run")
-    return out + ([part(LOOK, "finding", rule=r) for r in check["findings"]] or one(FINE, "no_finding", ["R.setup_check.at"], at=check["at"]))
+    if check["findings"]: return out + [part(LOOK, "finding", rule=r) for r in check["findings"]]
+    if not check["judged"]: return out + one(CANNOT, "too_little", at=check["at"], n=check["unjudged"])
+    return out + one(FINE, "no_finding", ["R.setup_check.at", "+R.setup_check.judged"], at=check["at"], n=check["judged"], open=check["unjudged"])
+
+
+def start_read(ev, kind):
+    """The proof keys of the readings the plan started from. The figure itself is written whatever the plan started from."""
+    if kind == "dhw": return ["!D.reading_ok.dhw_temperature"]
+    if ev("D.two_zone_enabled"): return ["!D.reading_ok.upper_floor_temperature", "!D.reading_ok.lower_floor_temperature"]
+    house = "!D.reading_ok.upper_floor_temperature"
+    return [house] if ev.proved(house) or ev("D.rooms.average") is None else ["D.rooms.average"]
 
 
 def keeps(kind, figure, lowest, limit):
@@ -227,10 +259,15 @@ def keeps(kind, figure, lowest, limit):
         if kind == "dhw" and no_tank(ev): return no_tank(ev)
         if ev("D.plan_age_minutes") is None or ev("D.mode") not in ("auto", "economy"): return one(CANNOT, "no_plan")
         gap, causes = ev(f"D.predictive_info.{figure}"), ev(f"D.predictive_info.{figure[:-2]}_causes")
+        if kind == "space" and ev("C.zone_groups") and not gap: return one(CANNOT, "groups")  # v12 does not publish which groups were read
+        read = [] if kind == "space" and ev("C.zone_groups") else start_read(ev, kind)
+        if not all(map(ev.proved, read)):  # both ways: a full tank whose sensor is dead is planned from a cold one, and "falls" 11 degrees below
+            return one(CANNOT, "breach_calculated", gap=gap, causes=causes) if gap else one(CANNOT, "calculated")
         if gap is None: return one(SHOWN, "no_limit", low=ev(lowest), lo=ev(limit))
-        if gap == 0.0: return one(FINE, "kept", [f"D.predictive_info.{figure}"])
+        if gap == 0.0: return one(FINE, "kept", [f"D.predictive_info.{figure}", *read])
         return one(LOOK if gap > ev("C.notice_above_k") else SHOWN, "breach", gap=gap, causes=causes)
-    return judge
+    if kind == "dhw": return judge
+    return lambda ev: judge(ev) + ([part(SHOWN, "combi_cooler")] if ev("C.one_store") and ev.symptom == "A" else [])
 
 
 def starts(ev):
@@ -272,18 +309,19 @@ def saving(ev):
 
 
 def efficiency(ev):
-    if ev("D.cop_health.alarm"): return one(LOOK, "lower")
     if ev("D.cop_observability") == "no_electric_meter": return one(NOT, "no_meter")
     cop, at, refusal = ev("D.measured_cop"), ev("D.measured_cop_at"), ev("D.cop_refusal")
     if cop is None or at is None or refusal in METERS_SILENT: return one(CANNOT, "unmeasured", refusal=refusal)
+    if ev("D.cop_health.alarm"): return one(LOOK, "lower")
     if refusal or not ev("D.cop_health.watched_buckets"): return one(SHOWN, "last", cop=cop, at=at)
-    return one(FINE, "as_before", ["D.measured_cop", "D.measured_cop_at", "D.cop_health.watched_buckets"], cop=cop, at=at)
+    return one(FINE, "as_before", ["D.measured_cop", "D.measured_cop_at", "+D.cop_health.watched_buckets"], cop=cop, at=at)
 
 
 def notices(ev):
-    if ev("R.notices") is None: return one(CANNOT, "no_record")
-    rest = [k for k in ev("R.notices") if not k.startswith(SHOWN_BY_A_ROW)]
-    return [part(LOOK, "open", key=k) for k in rest] or one(FINE, "none", ["R.notices"])
+    """An empty list is what a start has before any check ran: the time of the first finished reading cycle proves it."""
+    if ev("R.notices.at") is None: return one(CANNOT, "no_record")
+    rest = [k for k in ev("R.notices.open") if not k.startswith(SHOWN_BY_A_ROW)]
+    return [part(LOOK, "open", key=k) for k in rest] or one(FINE, "none", ["R.notices.at"])
 
 
 def refused(ev):
@@ -295,7 +333,7 @@ def refused(ev):
 def versions(ev):
     card, program = ev("C.card"), ev("C.program")
     if card is None: return one(NOT, "no_card")
-    return one(FINE, "same", ["C.card", "C.program"], program=program) if card == program else one(LOOK, "differ", card=card, program=program)
+    return one(FINE, "same", ["C.card"], program=program) if card == program else one(LOOK, "differ", card=card, program=program)
 
 
 SHOWN_BY_A_ROW = ("solve_failures", "solve_shortened", "no_plan_after_start", "price_feed_stale", "plan_below_comfort_floor",
@@ -310,7 +348,7 @@ ROWS = [
     ("other_heat", "ABEF", "Heat from elsewhere", other_heat), ("rooms", "ABC", "Rooms now", rooms), ("learned", "ABE", "What was learned", learned),
     ("hot_water", "DF", "Hot water now", hot_water), ("setup", "ABCDEJ", "Set-up", setup),
     ("plan_cold", "AC", "Does the plan keep the lowest room temperature", keeps("space", "power_cap_breach_c", "C.low_room", "C.low_room_floor")),
-    ("plan_dhw", "D", "Does the plan keep the lowest hot water temperature", keeps("dhw", "dhw_floor_breach_c", "C.low_tank", "D.dhw_idle_min_temperature")),
+    ("plan_dhw", "D", "Does the plan keep the lowest hot water temperature", keeps("dhw", "dhw_floor_breach_c", "C.low_tank", "C.low_tank_floor")),
     ("starts", "EGH", "Starts of the compressor", starts), ("electric", "E", "Electric heater in the pump", electric), ("valve", "ABC", "Mixing valve", valve),
     ("bacteria", "DEG", "Heating against bacteria", bacteria), ("saving", "E", "Saving this month", saving),
     ("efficiency", "E", "Heat for each kWh of electricity", efficiency), ("notices", "ABCDEFGHIJK", "Other open notices", notices),
@@ -336,7 +374,7 @@ REPORT = {
     "run_pump": {"off": {}, "plans_only": {}, "stale": {}, "path_silent": {"path": CODE}, "path_unread": {"path": CODE}, "commands": {"path": CODE}},
     "prices": {"none": {}, "old": {"n": NUM}, "failed": {"n": NUM, "error": CODE}, "known": {"hours": NUM}, "no_record": {}, "no_answer": {}},
     "forecast": {"old": {"hours": NUM}, "failed": {"n": NUM, "source": CODE, "error": CODE}, "reaches": {"hours": NUM}, "sun": {}, "no_record": {}, "no_answer": {}},
-    "sensors": {"problem": {"role": CODE, "problem": CODE, "age": NUM}, "quiet": {"role": CODE}, "seen": {"n": NUM}, "none": {}, "unread": {}},
+    "sensors": {"problem": {"role": CODE, "problem": CODE, "age": NUM}, "quiet": {"role": CODE}, "no_answer": {"role": CODE}, "seen": {"n": NUM}, "none": {}, "unread": {}},
     "why_heat": {"heat": {"reason": CODE}, "no_plan": {}}, "why_water": {"water": {"reason": CODE}, "no_plan": {}, "no_tank": {}},
     "commands": {"sent": {"slot": CODE, "reason": CODE, "outcome": CODE}, "none": {}, "plans_only": {}, "no_record": {}},
     "obeyed": {"ignored": {}, "missed": {"n": NUM, "m": NUM, "last": CODE, "start": NUM}, "delivered": {"n": NUM, "m": NUM}, "not_checked": {}, "unmeasured": {}, "plans_only": {}},
@@ -346,10 +384,10 @@ REPORT = {
     "your_choice": {"own_plan": {}, "no_own_plan": {}, "asked": {"what": CODE}, "none_asked": {}, "test": {"phase": CODE}, "no_test": {}, "no_plan": {}},
     "other_heat": {c: {} for c in ("waits", "ignored", "none_seen", "unread", "second", "none")},
     "rooms": {"now": {"zone": CODE, "c": NUM, "wanted": NUM}, "below": {"zone": CODE, "c": NUM, "lo": NUM}, "average": {"c": NUM}, "room": {"n": NUM, "c": NUM, "wanted": NUM}, "silent": {}, "no_sensor": {}},
-    "learned": {"changed": {}, "paused": {"reason": CODE}, "as_learned": {}, "learning": {"n": NUM}},
-    "hot_water": {"now": {"c": NUM, "need": NUM, "minutes": NUM}, "below": {"c": NUM, "need": NUM}, "start": {"start": NUM}, "use": {"kwh": NUM}, "silent": {}, "no_sensor": {}, "no_tank": {}},
-    "setup": {"assumed": {"n": NUM}, "finding": {"rule": CODE}, "no_finding": {}, "not_run": {}},
-    **{r: {"no_limit": {"low": NUM, "lo": NUM}, "kept": {}, "breach": {"gap": NUM, "causes": CODE}, "no_plan": {}} | ({"no_tank": {}} if r == "plan_dhw" else {}) for r in ("plan_cold", "plan_dhw")},
+    "learned": {"changed": {}, "paused": {"reason": CODE}, "as_learned": {"n": NUM}, "learning": {"n": NUM}},
+    "hot_water": {"now": {"c": NUM, "need": NUM, "minutes": NUM}, "below": {"c": NUM, "need": NUM}, "start": {"start": NUM}, "use": {"kwh": NUM}, "known_weakness": {}, "silent": {}, "no_sensor": {}, "no_tank": {}},
+    "setup": {"assumed": {"n": NUM}, "finding": {"rule": CODE}, "no_finding": {"n": NUM, "open": NUM}, "too_little": {"n": NUM}, "not_run": {}},
+    **{r: {"no_limit": {"low": NUM, "lo": NUM}, "calculated": {}, "breach_calculated": {"gap": NUM, "causes": CODE}, "kept": {}, "breach": {"gap": NUM, "causes": CODE}, "no_plan": {}} | ({"no_tank": {}} if r == "plan_dhw" else {"combi_cooler": {}, "groups": {}}) for r in ("plan_cold", "plan_dhw")},
     "starts": {"month": {"n": NUM}, "planned": {"n": NUM}, "start_free": {}, "switch_free": {}}, "electric": {"on": {"sensor": CODE}, "off_now": {"sensor": CODE}, "silent": {"sensor": CODE}, "no_sensor": {}},
     "valve": {"set": {"c": NUM, "best": NUM}, "none": {}, "no_plan": {}}, "bacteria": {"done": {"hours": NUM}, "overdue": {"hours": NUM}, "switch": {}, "unseen": {}, "off": {}, "no_tank": {}},
     "saving": {"month": {"sek": NUM, "pct": NUM}, "none": {}}, "efficiency": {"lower": {}, "no_meter": {}, "unmeasured": {"refusal": CODE}, "last": {"cop": NUM}, "as_before": {"cop": NUM}},
