@@ -32,3 +32,4 @@
 1798679578 HB waits for the final head
 1798679783 HB alive
 1798680154 CKPT card check 'dragging a shared target' passes at main, red at the batch: finding the cause snapshot 013dbb25e4c2
+1798680302 CKPT no block up to e8abc421c1; waits for the final head to be named snapshot 1a6a2bfd85e3
