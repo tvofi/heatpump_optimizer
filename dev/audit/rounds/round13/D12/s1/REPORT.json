@@ -8,17 +8,11 @@
    "step": "D12.M1",
    "enumerator": "python3 -I tools/audit/enumerate.py d12-cells --pairs",
    "universe": 28671,
-   "examined": 28617,
+   "examined": 28630,
    "not_reached": [
-    "level CONF_PV_FORECAST_ENTITIES=absent",
     "level energy_unit=MWh",
     "level energy_unit=Wh",
     "level energy_unit=kWh",
-    "level era=1960_1980",
-    "level era=1980_2005",
-    "level era=low_energy",
-    "level era=post_2005",
-    "level era=pre_1960",
     "level flow_unit=L/h",
     "level flow_unit=L/min",
     "level flow_unit=L/s",
@@ -27,9 +21,6 @@
     "level flow_unit=kg/s",
     "level flow_unit=m³/h",
     "level flow_unit=m³/s",
-    "level foundation=crawlspace",
-    "level foundation=heated_basement",
-    "level foundation=none",
     "level ha_version_floor=2025.6.0",
     "level ha_version_typed=2026.12.4",
     "level house_size=default",
@@ -50,10 +41,6 @@
     "level power_unit=W",
     "level power_unit=kW",
     "level power_unit=mW",
-    "level structure=concrete_slab",
-    "level structure=masonry",
-    "level structure=timber_crawlspace",
-    "level structure=timber_slab",
     "level tank_volume=default",
     "level tank_volume=max",
     "level tank_volume=min",
@@ -391,7 +378,7 @@
      "state": "examined"
     }
    ],
-   "evidence": "28174 pairs on 165 accepted houses through _async_update_data, the other pairs on covering rows the options flow refuses by name (pairs_left=0); 186 levels witnessed by product_reads.py generality; 6 surfaces. The 54 levels not reached are the ledger's rule, not unrun cells: the read has no observable for units, language, operation mode, versions, tank and house size (all driven here outside it: unit_misreads=0, two real cores), the building presets act only in the options form, and the read can map the PV forecast list only as a bare string. C1/C2 name the older floor and typed versions; the baseline's are 2025.6.0 and 2026.12.4, both run on the real core. C3/C4: the enumerator prints no ._ file at this baseline. Known open D12-s3-03 not met."
+   "evidence": "28174 pairs on 165 accepted houses through _async_update_data, the other pairs on covering rows the options flow refuses by name (pairs_left=0); 199 levels witnessed by product_reads.py generality (RESULT levels=199 reached-only=0, exit 0; part 2 added 13: the building presets through the options page's own save, and no PV forecast: form_levels.py); 6 surfaces. The 41 levels not reached are of 10 axes for which the read has no observable whatever the check (units, language, operation mode, versions, tank and house size). All were still driven outside it: unit_misreads=0, unread_levels.py direct_faults=0, two real cores for the versions. C1/C2 name the older floor and typed versions; the baseline's are 2025.6.0 and 2026.12.4, both run on the real core. C3/C4: the enumerator prints no ._ file at this baseline. Known open D12-s3-03 not met."
   },
   {
    "step": "D12.M6",
@@ -411,219 +398,167 @@
  "unfinished": [
   {
    "step": "D12.M1",
-   "what": "level CONF_PV_FORECAST_ENTITIES=absent: tried in product_reads.py generality: it maps the slot as a bare string where the integration takes a list, so the check cannot move"
+   "what": "level energy_unit=MWh: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level energy_unit=MWh: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level energy_unit=Wh: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level energy_unit=Wh: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level energy_unit=kWh: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level energy_unit=kWh: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level flow_unit=L/h: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level era=1960_1980: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+   "what": "level flow_unit=L/min: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level era=1980_2005: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+   "what": "level flow_unit=L/s: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level era=low_energy: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+   "what": "level flow_unit=kg/h: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level era=post_2005: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+   "what": "level flow_unit=kg/min: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level era=pre_1960: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+   "what": "level flow_unit=kg/s: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=L/h: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level flow_unit=m³/h: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=L/min: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level flow_unit=m³/s: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=L/s: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level ha_version_floor=2025.6.0: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; run on a real Home Assistant 2025.6.0: 0 failures"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=kg/h: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level ha_version_typed=2026.12.4: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; run on a real Home Assistant 2026.12.4: 0 failures"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=kg/min: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level house_size=default: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=kg/s: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level house_size=max: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=m³/h: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level house_size=min: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level flow_unit=m³/s: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level language=da: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level foundation=crawlspace: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+   "what": "level language=de: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level foundation=heated_basement: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+   "what": "level language=en: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level foundation=none: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+   "what": "level language=fi: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level ha_version_floor=2025.6.0: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; run on a real Home Assistant 2025.6.0: 0 failures"
+   "what": "level language=nb: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level ha_version_typed=2026.12.4: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; run on a real Home Assistant 2026.12.4: 0 failures"
+   "what": "level language=sv: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level house_size=default: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level operation_mode=auto: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level house_size=max: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level operation_mode=boost: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level house_size=min: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level operation_mode=comfort: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level language=da: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level operation_mode=economy: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level language=de: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level operation_mode=off: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level language=en: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level power_unit=MW: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level language=fi: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level power_unit=W: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level language=nb: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level power_unit=kW: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level language=sv: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level power_unit=mW: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level operation_mode=auto: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level tank_volume=default: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level operation_mode=boost: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level tank_volume=max: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level operation_mode=comfort: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level tank_volume=min: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
   },
   {
    "step": "D12.M1",
-   "what": "level operation_mode=economy: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level temperature_unit=C: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level operation_mode=off: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+   "what": "level temperature_unit=F: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level power_unit=MW: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level temperature_unit=K: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level power_unit=W: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level temperature_unit=degC: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level power_unit=kW: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level temperature_unit=degF: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level power_unit=mW: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level temperature_unit=°C: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   },
   {
    "step": "D12.M1",
-   "what": "level structure=concrete_slab: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level structure=masonry: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level structure=timber_crawlspace: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level structure=timber_slab: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level tank_volume=default: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level tank_volume=max: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level tank_volume=min: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level temperature_unit=C: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level temperature_unit=F: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level temperature_unit=K: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level temperature_unit=degC: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level temperature_unit=degF: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level temperature_unit=°C: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
-  },
-  {
-   "step": "D12.M1",
-   "what": "level temperature_unit=°F: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+   "what": "level temperature_unit=°F: obstacle, tried again in part 2 with a ledger row for each: product_reads.py observables() has no entry for this axis, so the read answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
   }
  ],
  "findings": [
@@ -668,6 +603,48 @@
     "custom_components/heatpump_optimizer/pump_arbiter.py"
    ],
    "proposed_fix_scope": "desired(), _idle_row and the release row send no hot-water set-point, and _row_mode takes no hot-water word away, while params.dhw_enabled is false; the hand-back on switching the option off restores what the owner had. A test drives the arbiter with dhw_enabled false."
+  },
+  {
+   "id": "D12-s1-02",
+   "scope": "D12-s1",
+   "step": "D12.M1",
+   "title": "Hot water switched off in the options still raises the low hot-water set-point repair, and its Fix writes the pump",
+   "severity": "low",
+   "claim": "With dhw_enabled off and a mapped dhw_setpoint_entity at 45 degC, the repair dhw_setpoint_below_disinfection stands after one refresh in 8 of 8 houses, on observe as on control, and pressing Fix writes 60 degC to the entity in all 8.",
+   "mechanism": "setpoint_check._dhw compares the entity with the configured disinfection or minimum temperature and never reads params.dhw_enabled; its siblings _dhw_start and _dhw_maximum in the same file do. The option's text says to leave hot water off unless the pump heats a tank and that the other fields only apply when it is on, yet the owner gets a standing repair about hot water, and Fix sets a hot-water temperature on a pump said to heat none. Resembles D12-s1-01 (same option ignored), but another module and path: it needs no Pump duty control and fixing pump_arbiter leaves it.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/dhw_off_repair.py",
+    "harness_path": "dev/audit/rounds/round13/D12/s1/dhw_off_repair.py",
+    "value": 8,
+    "unit": "houses of 8",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, 4 vCPU, Linux 6.18",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; does not depend on load",
+    "tolerance": "0",
+    "load1": 1.44,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.setpoint_check:_dhw",
+   "perturbation": {
+    "change": "in memory, _dhw is given no set-point entity where params.dhw_enabled is false",
+    "expected_direction": "to_zero",
+    "observed_value": "raised 8 -> 0 houses; with hot water on it stays 8"
+   },
+   "metric_definition": "houses with dhw_enabled false and a mapped hot-water set-point entity at 45 degC in which the repair dhw_setpoint_below_disinfection stands after one coordinator refresh",
+   "phenomenon_property": "No repair about hot water stands, and none offers a write, while the hot-water option is off.",
+   "seam_rule": "grep -nE '^def _dhw|ISSUE_DHW|dhw_enabled' custom_components/heatpump_optimizer/setpoint_check.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/dhw_off_repair.py",
+    "value": "0 raised with the entity at 65 degC, 0 with no entity mapped",
+    "note": "8 houses each; all 26 accepted houses with hot water off and a mapped set-point raise it at 35 degC (0 perturbed), none at 52 degC, which is above their floor"
+   },
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "files": [
+    "custom_components/heatpump_optimizer/setpoint_check.py"
+   ],
+   "proposed_fix_scope": "_dhw treats the repair as inactive while params.dhw_enabled is false, as _dhw_start and _dhw_maximum do. A test evaluates a low set-point with hot water off (no repair) and on (repair)."
   }
  ],
  "non_findings": [
@@ -707,7 +684,7 @@
    "value": "real_core_failures=0 on both; 2 with HPO_BREAK=1"
   },
   {
-   "claim": "The levels the ledger read cannot observe raise nowhere; every one but the units moves the coordinator or the derived building, and the units move nothing",
+   "claim": "The levels the ledger read cannot observe raise nowhere; every one but the units moves the coordinator or the derived building, and the units move nothing (part 2: 12 of the 51, the building presets, now move in the ledger too)",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/unread_levels.py",
    "value": "direct_faults=0, direct_moved=29 of 51, unit_inputs_moved=0 (22 unit levels)"
   },
@@ -740,13 +717,25 @@
    "claim": "Harness gap, disproved lead: a sensor count that grew between runs was the stub's store shared under one entry id",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/slot_sweep.py --report DIR",
    "value": "null_moved=0 houses once every run has its own entry"
+  },
+  {
+   "claim": "Every building preset, posted on the options page as rendered, saves, derives the building the coordinator reads, and refreshes without a fault; so does a house with solar power and no forecast",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/form_levels.py",
+   "value": "6 of 6 checks pass; 13 of 13 levels witnessed in the ledger, and 12 building levels fall to reached-only with HPO_NO_FORM=1"
+  },
+  {
+   "claim": "Harness gap: the building page refused the matrix house, by name (emitter_kinds_against_answer), because the matrix stores emitter kinds that contradict the emitter answer; the page itself stores the two together",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/form_levels.py",
+   "value": "0 refusals once the house drops them"
   }
  ],
  "harnesses": [
   "dev/audit/rounds/round13/D12/s1/blueprint_cells.py",
   "dev/audit/rounds/round13/D12/s1/card_cell.sh",
+  "dev/audit/rounds/round13/D12/s1/dhw_off_repair.py",
   "dev/audit/rounds/round13/D12/s1/dhw_off_writes.py",
   "dev/audit/rounds/round13/D12/s1/flow_limits.py",
+  "dev/audit/rounds/round13/D12/s1/form_levels.py",
   "dev/audit/rounds/round13/D12/s1/level_high_off.py",
   "dev/audit/rounds/round13/D12/s1/level_high_on.py",
   "dev/audit/rounds/round13/D12/s1/level_house_cindoor1_solved.py",
@@ -784,12 +773,6 @@
    "file": "custom_components/heatpump_optimizer/work.py",
    "symbol": "budget",
    "what": "One full solve of a large accepted house (heated area 1000 m2, 1 kW/K) took 109 s and 107 s of solve_time_ms on a 4 vCPU cloud box, against 57 s for a default-size two-zone house on a flat winter price (houses 87, 122, 155 of the matrix; box shared, provisional). On Raspberry-Pi-class hardware this may meet the 1800 s deadline and its shortened plans."
-  },
-  {
-   "owner_seat": "unknown",
-   "file": "custom_components/heatpump_optimizer/setpoint_check.py",
-   "symbol": "_dhw",
-   "what": "Read, not run: the low hot-water set-point repair and its Fix button consult no dhw_enabled, so a house with hot water off may be offered a write to the same entity."
   }
  ]
 }
