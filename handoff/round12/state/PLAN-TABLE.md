@@ -238,9 +238,9 @@ gantt
 | R12-TEXT-card | DOCS | 9 | carries-open | #4527 | opus/opus | - | R12-TEXT-card (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-TEXT-tests-readme | DOCS | 8 | in-progress | #4540 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-TEXT-tests-readme (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-MOVE-M2-SOLVE-PIPELINE | CORE | 1 | done | #3794 | opus/opus | - | R12-MOVE-M2-SOLVE-PIPELINE (plan/r12 revision 11). |  |
-| R12-TEXT-verify-docs | DOCS | 10 | not-started | - | opus/opus | - | R12-TEXT-verify-docs (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, README and docs. |  |
+| R12-TEXT-verify-docs | DOCS | 10 | not-started | #4379 | opus/opus | - | R12-TEXT-verify-docs (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, README and docs. |  |
 | R12-TEXT-verify-card | DOCS | 10 | carries-open | - | opus/opus | - | R12-TEXT-verify-card (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, card texts. |  |
-| R12-TEXT-verify-dev | DOCS | 10 | not-started | - | opus/opus | - | R12-TEXT-verify-dev (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, comments in tests and tools, and the devel... |  |
+| R12-TEXT-verify-dev | DOCS | 10 | not-started | #4978, #4979, #4980 | opus/opus | - | R12-TEXT-verify-dev (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, comments in tests and tools, and the devel... |  |
 | R12-SEAM-solver-tank-credit | CORE | 1 | in-progress | **#4941**, **#4942** | opus/opus | - | R12-SEAM-solver-tank-credit (plan/r12 deviation of 2026-12-24, ADR-R12-052). |  |
 | R12-OWNER-PROCESS-FLOW-CARD | CORE | 1 | done | - | opus/- | - | Owner order 2026-12-24 (tvofi): valves fill their open ports; the process view can also be placed as a standalone dashboard card, keeping its place on the se... |  |
 | R12-OWNER-HOME-PATH | IN | 1 | done | - | opus/- | - | Owner item (tvofi): a push or post adding this machine's home path or account name is refused; follow-up to #4899, PR #4916. |  |
