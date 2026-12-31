@@ -1,6 +1,7 @@
 {
   "dimension": "D17",
   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "model": "neon-high",
   "report_path": "dev/audit/rounds/round13/D17/s3-twin/REPORT.md",
   "exposure": "Read CLAUDE.md, dev/governance/roles/COMMON.md, dev/governance/dimensions/D17.md, dev/audit/README.md, dev/audit/config/finding.schema.json, dev/audit/config/scopes.json, dev/audit/config/bugclasses.json, .claude/workflows/audit-find.js, custom_components/heatpump_optimizer/services.yaml, custom_components/heatpump_optimizer/strings.json, all 5 blueprint YAMLs under blueprints/automation/, docs/automations.md, docs/configuration.md (lines 1394-1430, 1945-2228), README.md (lines 655-765), and docs/how-it-works.md (lines 990-1015, 1420-1460). Known open baseline findings D17-s1-04 and D17-s2-02 were supplied in the dispatch prompt and not re-reported. Did not inspect dev/audit/rounds/round13/D17/s3/, probe/r13-find-*, handoff/audit-r13-*, or earlier findings/issues/PRs.",
   "coverage": [
@@ -13,7 +14,8 @@
       "redispatched": [
         {
           "item": "C6",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Out of D17-s3 sole scope: unarchived round 12 first-cut reports span s1 (D17-s1), s2 (D17-s2), and s3, and the round 12 archive is absent from this baseline; D17-s3 examined 41/41 of its round 13 service/entity/blueprint universe."
         }
       ],
       "evidence": "Read doc oracles before production code for all 41 items (18 services in services.yaml, strings.json, and docs/configuration.md; 18 entities in strings.json, README.md, docs/configuration.md, and docs/how-it-works.md; 5 blueprints in blueprints/automation/*.yaml and docs/automations.md); see Full Per-Item Coverage Matrix in REPORT.md. C6 covers round 12 first-cut reports for s1, s2, and s3: s3 is examined 41/41 here, while s1 and s2 belong to D17-s1/D17-s2. Known open D17-s1-04 and D17-s2-02 were not met on the service/entity/blueprint doc oracle surface. D17.md line 32 comfort weekend/holiday sections belong to D17-s1/D17-s2."
@@ -27,7 +29,8 @@
       "redispatched": [
         {
           "item": "C7",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Out of D17-s3 sole scope: unarchived round 12 first-cut reports span s1 (D17-s1), s2 (D17-s2), and s3, and the round 12 archive is absent from this baseline; D17-s3 examined 41/41 of its round 13 service/entity/blueprint universe."
         }
       ],
       "evidence": "Built executable schema/auth/metadata/template oracles across all 41 items in h1_services_schema_and_auth.py (18 services, mismatches=4, perturbed_mismatches=3), h3_entities_e2e.py (18 entities, checks_passed=54, failures=2, perturbed_failures=4), h4_blueprints_e2e.py (5 blueprints, checks_passed=25, failures=2, perturbed_failures=5), and h6_finding_probes.py (f73_yaml_bounds_base=4, perturbed=3). Found D17-s3-73 (services.yaml selector bounds drift). C7 covers round 12 first-cut reports for s1, s2, and s3: s3 is examined 41/41 here, while s1 and s2 belong to D17-s1/D17-s2. Known open D17-s1-04 and D17-s2-02 were not met in s3's M2 checks."
@@ -41,30 +44,36 @@
       "redispatched": [
         {
           "item": "C1",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Out of D17-s3 scope: option learning.system_identification_enabled is on the option axis owned by D17-s1 (dev/audit/config/scopes.json), not service/entity/blueprint."
         },
         {
           "item": "C2",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Out of D17-s3 scope: option learning.system_identification_enabled is on the option axis owned by D17-s1 (dev/audit/config/scopes.json); the related entity button.learning_run_system_identification was examined in h3/h5."
         },
         {
           "item": "C3",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Out of D17-s3 scope: entities_pump.heat_pump_backup_heater_entity, heat_pump_capacity_limited_entity, and heat_pump_dhw_booster_entity are on the option axis owned by D17-s1 (and device_prefill.heat_pump_capacity_limited_entity is on config-field owned by D17-s2), not service/entity/blueprint."
         },
         {
           "item": "C4",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Out of D17-s3 scope: the 148 section-nested option fields are on the option axis owned by D17-s1 (dev/audit/config/scopes.json), not service/entity/blueprint."
         },
         {
           "item": "C5",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Out of D17-s3 scope: user.*, reauth_confirm, device_prefill.*, user_sensors.*, quick_setup.*, and config-step rows belong to config-field/config-step owned by D17-s2 (and option quick_setup.* owned by D17-s1); D17-s3 ran restart arms on applicable service/entity rows."
         },
         {
           "item": "C8",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Out of D17-s3 sole scope: unarchived round 12 first-cut reports span s1 (D17-s1), s2 (D17-s2), and s3, and the round 12 archive is absent from this baseline; D17-s3 examined 41/41 of its round 13 service/entity/blueprint universe."
         }
       ],
-      "evidence": "Executed E2E, restart, and edge-case checks across all 41 items in h2_services_e2e.py (18 services, checks_passed=96, failures=2, perturbed_failures=3), h3_entities_e2e.py (18 entities, checks_passed=54, failures=2, perturbed_failures=4), h4_blueprints_e2e.py (5 blueprints, checks_passed=25, failures=2, perturbed_failures=5), h5_deep_edge_cases.py (checks_passed=13, failures=2, perturbed_failures=0), and h6_finding_probes.py (f71..f76). Found D17-s3-71, D17-s3-72, D17-s3-74, D17-s3-75, D17-s3-76. C1/C2 (option learning.system_identification_enabled) belong to D17-s1; s3 additionally armed button.learning_run_system_identification and button.learning_measure_power_response at 01:00 UTC / 6 C in h5. C3 (entities_pump.* options) and C4 (148 section-nested option fields) belong to D17-s1/D17-s2. C5 (restart arm on D17-s2 flow/entity-role/config-step rows) belongs to D17-s2; s3 ran restart arms on applicable s3 services/entities in h2/h3. C8 covers round 12 first-cut reports for s1/s2/s3; s3 is examined 41/41 here, while s1/s2 belong to D17-s1/D17-s2. D17.md line 32 comfort weekend/holiday sections belong to D17-s1/D17-s2; s3 verified away holiday recovery target (18.0 vs 21.0) in h5. Known open D17-s1-04 and D17-s2-02 were not exercised directly by s3's service/entity/blueprint probes."
+      "evidence": "Executed E2E, restart, and edge-case checks across all 41 items in h2_services_e2e.py (18 services, checks_passed=96, failures=2, perturbed_failures=3), h3_entities_e2e.py (18 entities, checks_passed=54, failures=2, perturbed_failures=4), h4_blueprints_e2e.py (5 blueprints, checks_passed=25, failures=2, perturbed_failures=5), h5_deep_edge_cases.py (checks_passed=13, failures=2, perturbed_failures=0), and h6_finding_probes.py (f71..f76). Found D17-s3-71, D17-s3-72, D17-s3-74, D17-s3-75, D17-s3-76. C1/C2 (option learning.system_identification_enabled) belong to D17-s1; s3 additionally armed button.learning_run_system_identification and button.learning_measure_power_response at 01:00 UTC / 6 C in h5. C3 (entities_pump.* options; device_prefill.heat_pump_capacity_limited_entity config-field) belongs to D17-s1/D17-s2; C4 (148 section-nested option fields) belongs to D17-s1. C5 (restart arm on D17-s2 flow/entity-role/config-step rows and quick_setup.* option/config-field rows) belongs to D17-s2/D17-s1; s3 ran restart arms on applicable s3 services/entities in h2/h3. C8 covers round 12 first-cut reports for s1/s2/s3; s3 is examined 41/41 here, while s1/s2 belong to D17-s1/D17-s2. D17.md line 32 comfort weekend/holiday sections belong to D17-s1/D17-s2; s3 verified away holiday recovery target (18.0 vs 21.0) in h5. Known open D17-s1-04 and D17-s2-02 were not exercised directly by s3's service/entity/blueprint probes."
     }
   ],
   "unfinished": [],

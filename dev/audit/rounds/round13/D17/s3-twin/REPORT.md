@@ -1,6 +1,7 @@
 # Audit Round 13 — D17-s3-twin Report
 
 - **Dimension / Seat**: `D17` / `D17-s3-twin` (independent twin of `D17-s3`)
+- **Model**: `neon-high`
 - **Scope**: `[{"files":["**"],"steps":["M1","M2","M3"],"axis":["service","entity","blueprint"]}]`
 - **Baseline SHA**: `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`
 - **Machine**: `Linux 6.18.65 x86_64`, `nproc=4`
@@ -107,13 +108,15 @@ Known and open findings supplied at dispatch (not re-reported):
 
 ## Carried Items (`C1`–`C8`)
 
-All carried items are answered in `REPORT.json` under `redispatched`:
-- `C1` (`D17.M3`): `not_reached` — `option learning.system_identification_enabled` belongs to `D17-s1` (`option` axis).
-- `C2` (`D17.M3`): `not_reached` — `option learning.system_identification_enabled` arming belongs to `D17-s1`; note `D17-s3` armed the related buttons `button.learning_run_system_identification` and `button.learning_measure_power_response` at `01:00 UTC` / `6 °C` in `h5_deep_edge_cases.py`.
-- `C3` (`D17.M3`): `not_reached` — `entities_pump.*` options belong to `D17-s1`/`D17-s2`.
-- `C4` (`D17.M3`): `not_reached` — 148 section-nested option fields belong to `D17-s1`.
-- `C5` (`D17.M3`): `not_reached` — restart arm on `D17-s2` flow/entity-role/config-step rows belongs to `D17-s2`; `D17-s3` ran restart arms on applicable `s3` services/entities in `h2` and `h3`.
-- `C6` (`D17.M1`), `C7` (`D17.M2`), `C8` (`D17.M3`): `not_reached` — round 12 first-cut reports for `s1, s2, s3`; `s3` is examined in full (`41/41`) in round 13 while `s1` and `s2` belong to `D17-s1`/`D17-s2`.
+All carried items are answered in `REPORT.json` under `coverage[].redispatched[]` with explicit one-line `reason` fields:
+- `C1` (`D17.M3`): `not_reached` — Out of `D17-s3` scope: `option learning.system_identification_enabled` is on the `option` axis owned by `D17-s1` (`dev/audit/config/scopes.json`), not `service`/`entity`/`blueprint`.
+- `C2` (`D17.M3`): `not_reached` — Out of `D17-s3` scope: `option learning.system_identification_enabled` is on the `option` axis owned by `D17-s1` (`dev/audit/config/scopes.json`); the related entity `button.learning_run_system_identification` was examined in `h3`/`h5` (armed at `01:00 UTC` / `6 °C`, along with `button.learning_measure_power_response`).
+- `C3` (`D17.M3`): `not_reached` — Out of `D17-s3` scope: `entities_pump.heat_pump_backup_heater_entity`, `heat_pump_capacity_limited_entity`, and `heat_pump_dhw_booster_entity` are on the `option` axis owned by `D17-s1` (and `device_prefill.heat_pump_capacity_limited_entity` is on `config-field` owned by `D17-s2`), not `service`/`entity`/`blueprint`.
+- `C4` (`D17.M3`): `not_reached` — Out of `D17-s3` scope: the 148 section-nested option fields are on the `option` axis owned by `D17-s1` (`dev/audit/config/scopes.json`), not `service`/`entity`/`blueprint`.
+- `C5` (`D17.M3`): `not_reached` — Out of `D17-s3` scope: `user.*`, `reauth_confirm`, `device_prefill.*`, `user_sensors.*`, `quick_setup.*`, and `config-step` rows belong to `config-field`/`config-step` owned by `D17-s2` (and `option quick_setup.*` owned by `D17-s1`); `D17-s3` ran restart arms on applicable `service`/`entity` rows in `h2` and `h3`.
+- `C6` (`D17.M1`): `not_reached` — Out of `D17-s3` sole scope: unarchived round 12 first-cut reports span `s1` (`D17-s1`), `s2` (`D17-s2`), and `s3`, and the round 12 archive is absent from this baseline; `D17-s3` examined `41/41` of its round 13 `service`/`entity`/`blueprint` universe.
+- `C7` (`D17.M2`): `not_reached` — Out of `D17-s3` sole scope: unarchived round 12 first-cut reports span `s1` (`D17-s1`), `s2` (`D17-s2`), and `s3`, and the round 12 archive is absent from this baseline; `D17-s3` examined `41/41` of its round 13 `service`/`entity`/`blueprint` universe.
+- `C8` (`D17.M3`): `not_reached` — Out of `D17-s3` sole scope: unarchived round 12 first-cut reports span `s1` (`D17-s1`), `s2` (`D17-s2`), and `s3`, and the round 12 archive is absent from this baseline; `D17-s3` examined `41/41` of its round 13 `service`/`entity`/`blueprint` universe.
 
 Note on `D17.md` line 32 (weekend/holiday sections in `comfort` step of `strings.json`): owned by `D17-s1`/`D17-s2`; `s3` verified holiday recovery target interaction (`18.0` vs `21.0`) on `away` in `h5_deep_edge_cases.py`.
 
