@@ -3,7 +3,7 @@
 #
 #   finish.sh records --late N:SHA --batch N:SHA [--last N:SHA] --records N [--push]        after the product merges, before the records merge
 #   finish.sh tag     --late N:SHA --batch N:SHA [--last N:SHA --parts P,..] --records N    after the records merge: notes, stamp trial; stamps nothing
-#   --last: one more product pull request merged after --batch. --parts: which of its sentences the notes keep (speed, readme, hold); none: --parts none
+#   --last: one more product pull request merged after --batch. --parts: which of its sentences the notes keep (speed, readme, hold, notice); none: --parts none
 #   --late may also be the head of a pull request that reached main inside --batch, without a merge commit of its own: give that head's SHA.
 #
 # N is a pull request number, SHA its merge commit on main. Open the records pull request as a draft early: its number is needed for its own row.
@@ -21,8 +21,9 @@ OUT=${OUT:-$(dirname "$REPO")/finish-r12} NOTES=${NOTES:-$HERE/NOTES-v12.md} RF=
 REHEARSED=e8abc421c1b92c34d0c03020c4e1b03354bd2833   # the joined batch this was tried on, its whole suite of record checks included
 mode=${1:-}; shift || true; late= batch= final= rec= parts= push=
 while [ $# -gt 0 ]; do case $1 in --late) late=$2; shift 2;; --batch) batch=$2; shift 2;; --last) final=$2; shift 2;; --parts) parts=$2; shift 2;; --records) rec=$2; shift 2;; --push) push=1; shift;; *) echo "REFUSE: $1"; exit 2;; esac; done
-[[ $mode =~ ^(records|tag)$ && $late =~ ^[0-9]+:[0-9a-f]{7,40}$ && $batch =~ ^[0-9]+:[0-9a-f]{7,40}$ && $rec =~ ^[0-9]+$ && ( -z $final || $final =~ ^[0-9]+:[0-9a-f]{7,40}$ ) && $parts =~ ^((speed|readme|hold|none)(,(speed|readme|hold))*)?$ ]] || { sed -n 2,17p "$0"; exit 2; }
-[[ $mode != tag || -z $final || -n $parts ]] || { echo "REFUSE: tag with --last needs --parts (speed, readme, hold, or none)"; exit 2; }
+[[ $mode =~ ^(records|tag)$ && $late =~ ^[0-9]+:[0-9a-f]{7,40}$ && $batch =~ ^[0-9]+:[0-9a-f]{7,40}$ && $rec =~ ^[0-9]+$ && ( -z $final || $final =~ ^[0-9]+:[0-9a-f]{7,40}$ ) && $parts =~ ^((speed|readme|hold|notice|none)(,(speed|readme|hold|notice))*)?$ ]] || { sed -n 2,17p "$0"; exit 2; }
+[ "$rec" != "${late%%:*}" ] && [ "$rec" != "${batch%%:*}" ] && [ "$rec" != "${final%%:*}" ] || { echo "REFUSE: --records names a product merge"; exit 2; }
+[[ $mode != tag || -z $final || -n $parts ]] || { echo "REFUSE: tag with --last needs --parts (speed, readme, hold, notice, or none)"; exit 2; }
 T0=$SECONDS; bad=0; did() { printf '%3d min %02d s  %s\n' $(( (SECONDS-T0)/60 )) $(( (SECONDS-T0)%60 )) "$*"; }; fail() { bad=1; did "FAILED: $*"; }
 export GIT_AUTHOR_NAME=hpo-fixer GIT_COMMITTER_NAME=hpo-fixer GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com
 eval "$(bash .claude/hooks/session-start.sh --env-lines)"; unset BASH_ENV
@@ -44,7 +45,7 @@ for p in "batch:$batch" "late:$late" ${final:+"final:$final"}; do IFS=: read -r 
 [ -z "$final" ] || git merge-base --is-ancestor "$batch_s" "$final_s" && { [ -z "$final" ] || [ "$final_s" != "$batch_s" ]; } || { echo "REFUSE: last: #$final_n did not merge after #$batch_n"; exit 2; }
 end_s=${final_s:-$batch_s}   # main after the last product merge
 did "the product merges are on $MAIN: #$late_n ${late_s:0:10}${carried:+ (carried by #$batch_n)}, #$batch_n ${batch_s:0:10}${final:+, #$final_n ${final_s:0:10}}; window from $tag_prev"
-d=$(git diff --name-only "$REHEARSED" "$end_s" | wc -l); same=; [ "$d" != 0 ] || same=1; [ -z "${ALL:-}" ] || same=; [ "$d" = 0 ] && did "main after the last product merge is the rehearsed tree" || did "NOTE: main after the last product merge differs from the rehearsed tree in $d file(s): read them against NOTES-v12.md (git diff --stat ${REHEARSED:0:10} ${end_s:0:10})"
+d=$(git diff --name-only "$REHEARSED" "$MAIN" | wc -l); same=; [ "$d" != 0 ] || same=1; [ -z "${ALL:-}" ] || same=; [ "$d" = 0 ] && did "main is the rehearsed tree" || did "NOTE: main differs from the rehearsed tree in $d file(s): read them against NOTES-v12.md (git diff --stat ${REHEARSED:0:10} $MAIN)"
 L=$OUT/log
 r() { n=$1; shift; s=$SECONDS; rc=0; "$@" > "$L/$n.txt" 2>&1 || rc=$?; echo "$rc $((SECONDS-s))" > "$OUT/sum/$n"; }   # a failing check must leave its result under set -e
 rc_of() { cut -d' ' -f1 "$OUT/sum/$1" 2>/dev/null || echo none; }
@@ -129,8 +130,9 @@ swap("NEXT-SESSION-PROMPT.md", "Worktrees in flight", "A group's own `resume.bra
 swap("RESUME-CURRENT.md", "## Open pull requests", "## Open pull requests", "## Ready next", " The pull-request table is replaced by the command that reads it.")
 for f in ("FLOW-BOARD.md", "PLAN-TABLE.md"): (old / f).write_text((new / f).read_text())
 P
-  sed -i "s/^updated-for: .*/updated-for: $end_s/" dev/programme/HANDOVER.md
-  did "state documents at roster $(git rev-parse --short=10 "$ROSTER"), HANDOVER at ${end_s:0:10}"
+  head_s=$(git rev-parse "$MAIN")
+  sed -i "s/^updated-for: .*/updated-for: $head_s/" dev/programme/HANDOVER.md
+  did "state documents at roster $(git rev-parse --short=10 "$ROSTER"), HANDOVER at ${head_s:0:10}"
 
   git add -A; git diff --cached --quiet || git commit -q -m "docs(r12): state documents and handover after the last product merges"
   before=$(git rev-parse HEAD); fresh check "$before"
@@ -154,6 +156,7 @@ P
   mapfile -t D < <(git diff --name-only "$before" HEAD); if [ ${#D[@]} -gt 0 ]; then python3 tests/closure.py select --files "${D[@]}" > "$L/select.txt" 2>&1 || true
     did "the ${#D[@]} file(s) added after the checks select: $(grep -m1 'MODE:' "$L/select.txt")"; fi
   mapfile -t F < <(git diff --name-only --diff-filter=d "$MAIN" HEAD); m=$(marks "${F[@]}"); [ -z "$m" ] && did "no marked place in the ${#F[@]} files of the records" || fail "marked places left: $m"
+  u=$(git diff "$MAIN" HEAD | grep -nE '^\+.*(\bTBD\b|\bTODO\b|<PR number>)' || true); [ -z "$u" ] && did "no unbracketed placeholder in the added lines" || fail "unbracketed placeholder(s): $(cut -c1-200 <<< "$u")"
   p=$(git diff "$MAIN" HEAD | grep -cE '^[+].*(/tmp/[a-z]+-[0-9]+/|/home/[a-z]|/root/|/Users/[a-z])' || true); [ "$p" = 0 ] && did "no machine path" || fail "$p added line(s) with a machine path"
   c=$(git diff --name-only "$MAIN" HEAD -- custom_components tests tools .github blueprints | wc -l); [ "$c" = 0 ] && did "no code, test or tool in the records" || fail "$c file(s) of code, tests or tools"
   git diff --quiet "$MAIN" HEAD -- README.md && did "no README in the records" || did "NOTE: the records carry README.md, a product file: GitHub runs the product jobs and the push is a full run"
@@ -169,7 +172,7 @@ else
 import pathlib, re, sys
 n, b, l, r, f, parts, readme = sys.argv[1:]; t = pathlib.Path(n).read_text().replace("[README-IF-RECORDS]", readme)
 keep = set(parts.split(",")) - {"none", ""} if f else set()
-for p in ("speed", "readme", "hold"):
+for p in ("speed", "readme", "hold", "notice"):
     mark = f"[PART-{p.upper()}] "
     assert not keep & {p} or mark in t, f"the notes have no sentence for part {p}"
     t = t.replace(mark, "") if p in keep else "".join(x for x in t.splitlines(True) if mark not in x)
