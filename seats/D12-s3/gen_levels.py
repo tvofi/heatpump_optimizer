@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Generality ledger rows through the coordinator (D12.M3): one house per check, two real cycles each.
+
+Metric: levels whose switch, alone, moves what the coordinator publishes, plans or writes.
+Search: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/gen_levels.py --search 0/4
+Emit:   ... gen_levels.py --emit   (writes gen_configs.json, lv_NNN.py, generality.tsv)
+Verdict is not this file's: tools/audit/product_reads.py generality --ledger .../generality.tsv
+Perturbation: the level switch itself. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.
+"""
+import os
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+import asyncio, hashlib, json, sys
+from datetime import timedelta
+from pathlib import Path
+from unittest import mock
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE)]
+import cycle_houses as ch
+import numpy as np
+import profiles
+from harness import Results
+from heatpump_optimizer import const, coordinator as cm
+from homeassistant.util import dt as dt_util
+
+VOLATILE = {"last_optimization", "next_optimization", "solve_time_ms"}
+UNHELD = "sensor.product_reads_unheld"
+TMP = Path(os.environ.get("TMPDIR", "/tmp")) / "d12s3"
+
+
+def hourly(a, n=50):
+    a = np.asarray(a, dtype=float).reshape(-1)
+    a = a[: len(a) // 4 * 4].reshape(-1, 4).mean(axis=1)
+    return np.concatenate([a] * (n // len(a) + 1))[:n]
+
+
+def publish(cfg, row):
+    """(ok, digest): two cycles' payload, action and service calls; ``ok`` is that nothing broke."""
+    dt_util.freeze(ch.T0)
+    hass, _entry, c = ch.build(cfg, row)
+    start = ch.T0.replace(tzinfo=None, hour=0)
+    pr = hourly(profiles.prices(row.get("price_shape", "winter_typical"), start))
+    ot, wi, ra, so = (hourly(x) for x in profiles.weather(row.get("climate", "winter_cold"), start))
+    c._prices = [{**p, "total": float(pr[i])} for i, p in enumerate(c._prices)]
+    c._weather_forecast = [{**w, "temperature": float(ot[i]), "wind_speed": float(wi[i]), "precipitation": float(ra[i])} for i, w in enumerate(c._weather_forecast)]
+    c._solar_radiation_forecast = [float(x) for x in so[:48]]
+    slots = {e: n for e, n in ch.slot_map(dict(c.entry.data)).items() if e != UNHELD}
+    seen = []
+
+    async def go():
+        for k in range(2):
+            dt_util.freeze(ch.T0 + timedelta(minutes=30 * k))
+            ch.set_states(hass, slots, row, k)
+            d = await c._async_update_data()
+            seen.append({k2: v for k2, v in d.items() if k2 not in VOLATILE})
+            seen.append(c._current_action)
+
+    with mock.patch.object(cm, "_await_optimize", ch.solve):
+        asyncio.run(go())
+    seen.append(hass.services.calls)
+    seen.append(sorted(x[1] for x in getattr(hass, "issues", ())))
+    ok = c._optimization_result is not None and not any(ch.nonfinite(s) for s in seen[0:3:2])
+    text = json.dumps(seen, default=str, sort_keys=True).replace(c.entry.entry_id, "E")
+    return ok, hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def observables():
+    axes = ch.gm.load_population()[0]
+    sys.path.insert(0, "tools/audit")
+    import product_reads as pr
+    sys.path.pop(0)
+    return axes, pr.OPTION_KEYS, pr.PROFILE_AXES
+
+
+def switched(cfg, row, axis, level, axes, okeys, prof):
+    """The house with that one level switched as product_reads switches it, or None if it does not carry it."""
+    if axis.startswith("CONF_"):
+        k = getattr(const, axis)
+        if level == "present":
+            return ({x: v for x, v in cfg.items() if x != k}, row) if cfg.get(k) else None
+        return None if cfg.get(k) else ({**cfg, k: UNHELD}, row)
+    nxt = axes[axis][(axes[axis].index(level) + 1) % len(axes[axis])]
+    if axis in prof:
+        return (cfg, {**row, axis: nxt}) if row.get(axis) == level else None
+    if axis in okeys:
+        ks = [getattr(const, n) for n in okeys[axis]]
+        if not any(cfg.get(k) == level for k in ks):
+            return None
+        return {**cfg, **{k: nxt for k in ks if cfg.get(k) == level}}, row
+    return None
+
+
+def search(shard):
+    i, n = map(int, shard.split("/"))
+    H = ch.load_houses()
+    axes, okeys, prof = observables()
+    todo = [(a, x) for a in sorted(axes) for x in axes[a] if a.startswith("CONF_") or a in okeys or a in prof]
+    out = TMP / f"lv{i}.jsonl"
+    done = {json.loads(l)["level"] for l in out.read_text().splitlines()} if out.exists() else set()
+    base = {}
+    for a, x in todo[i::n]:
+        name = f"level {a}={x}"
+        if name in done:
+            continue
+        tried, hit, errs = 0, None, []
+        for h in list(base) + [j for j in range(len(H["rows"])) if j not in base]:
+            cfg, row = H["configs"][h], H["rows"][h]
+            sw = switched(cfg, row, a, x, axes, okeys, prof)
+            if sw is None or tried >= 12:
+                continue
+            tried += 1
+            if h not in base:
+                base[h] = publish(cfg, row)
+            if not base[h][0]:
+                continue
+            try:
+                got = publish(*sw)
+            except Exception as e:  # noqa: BLE001
+                errs.append(f"{h}: {type(e).__name__}: {e}")
+                continue
+            if got[1] != base[h][1]:
+                hit = h
+                break
+        with out.open("a") as f:
+            f.write(json.dumps({"level": name, "house": hit, "tried": tried, "errs": errs[:2]}) + "\n")
+        print(name, hit, tried, errs[:1], flush=True)
+
+
+def emit():
+    H = ch.load_houses()
+    rows = [json.loads(l) for p in sorted(TMP.glob("lv?.jsonl")) for l in p.read_text().splitlines()]
+    used = sorted({r["house"] for r in rows if r["house"] is not None})
+    (HERE / "gen_configs.json").write_text(json.dumps({str(h): {"row": H["rows"][h], "config": H["configs"][h]} for h in used}, sort_keys=True, indent=0))
+    rel = HERE.relative_to(Path.cwd())
+    for h in used:
+        (HERE / f"lv_{h:03d}.py").write_text(f'"""House {h} of gen_configs.json through two coordinator cycles; see gen_levels.py."""\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parent))\nimport gen_levels\ngen_levels.check({h})\n')
+    (HERE / "generality.tsv").write_text("".join(f"{r['level']}\tsimulation\t{rel}/lv_{r['house']:03d}.py::house_{r['house']:03d}\n" for r in rows if r["house"] is not None))
+    print(f"RESULT level_rows={sum(r['house'] is not None for r in rows)} count\nRESULT houses_used={len(used)} count")
+    print("no mover:", [r["level"] for r in rows if r["house"] is None])
+
+
+def check(h):
+    d = json.loads((HERE / "gen_configs.json").read_text())[str(h)]
+    ok, digest = publish(d["config"], d["row"])
+    r = Results("coordinator generality")
+    r.check(f"house_{h:03d}", ok, digest)
+
+
+if __name__ == "__main__":
+    search(sys.argv[2]) if sys.argv[1] == "--search" else emit()

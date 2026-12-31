@@ -15,6 +15,8 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXP
 
 import argparse
 import asyncio
+import importlib
+import itertools
 import json
 import logging
 import math
@@ -31,7 +33,7 @@ import generality_matrix as gm  # noqa: E402
 from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 
-from heatpump_optimizer import const  # noqa: E402
+from heatpump_optimizer import boost, const  # noqa: E402
 from heatpump_optimizer import coordinator as cm  # noqa: E402
 from heatpump_optimizer.optimizer import optimize_in_process  # noqa: E402
 
@@ -42,13 +44,17 @@ UNITS = {"power": const.POWER_UNIT_TO_KW, "flow": const.FLOW_UNIT_TO_KG_S, "ener
 
 def load_houses():
     if CACHE.exists():
-        return json.loads(CACHE.read_text())
+        H = json.loads(CACHE.read_text())
+        for cfg in H["configs"]:  # the options page offers this slot number entities only
+            if cfg.get(const.CONF_HEAT_CURVE_DISPLACE_ENTITY):
+                cfg[const.CONF_HEAT_CURVE_DISPLACE_ENTITY] = "number.matrix_heat_curve_displace"
+        return H
     res = gm.houses()
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     tmp = CACHE.with_suffix(f".{os.getpid()}")
     tmp.write_text(json.dumps({"rows": res["houses"], "configs": res["configs"]}))
     tmp.replace(CACHE)
-    return json.loads(CACHE.read_text())
+    return load_houses()
 
 
 def conv(kind, value, unit):
@@ -99,7 +105,7 @@ def state_for(name, row, k):
     if n == "DHW_HYSTERESIS":
         return FakeState("5", unit="K", last_updated=now)
     if n == "HEAT_PUMP_MODE":
-        return plain("heat", options=["off", "heat", "dhw", "heat_dhw"])
+        return plain("heat", options=["heat", "dhw", "heatdhw", "cool"])
     if n == "HEAT_PUMP_DUTY":
         return plain("heat")
     if n in ("HEAT_PUMP_SWITCH", "HEAT_PUMP_ONLINE", "HYBRID_SOURCE_AVAILABILITY"):
@@ -144,9 +150,13 @@ def nonfinite(x, path=""):
     return []
 
 
+_IDS = itertools.count()
+PLATFORMS = ("sensor", "binary_sensor", "climate", "switch", "button", "number", "select", "datetime", "time", "event", "update", "text")
+
+
 def build(cfg, row):
     hass = FakeHass()
-    entry = FakeEntry(data=dict(cfg), entry_id="d12s3")
+    entry = FakeEntry(data=dict(cfg), entry_id=f"d12s3_{next(_IDS)}")  # the stub's stores are keyed by it
     coord = cm.HeatPumpOptimizerCoordinator(hass, entry)
     entry.runtime_data = coord
     out = -3.0
@@ -169,7 +179,7 @@ async def solve(_hass, optimizer, inputs, *a, **k):
     return optimize_in_process(optimizer, inputs)
 
 
-def run_house(cfg, row, cycles=3, mode=None, fault=False):
+def run_house(cfg, row, cycles=3, mode=None, fault=False, extras=True):
     rec = Rec()
     log = logging.getLogger("heatpump_optimizer")
     log.setLevel(logging.INFO)
@@ -194,7 +204,60 @@ def run_house(cfg, row, cycles=3, mode=None, fault=False):
                 info["plan"] = coord._optimization_result is not None
                 if not coord._thermal_params.dhw_enabled and float(act.get("dhw_power") or 0) > 0:
                     bad.append("dhw power without hot water")
-            return None
+            if not extras:
+                return
+            coord.data = data
+            read = 0
+            for name in PLATFORMS:
+                try:
+                    module = importlib.import_module(f"heatpump_optimizer.{name}")
+                except ModuleNotFoundError:
+                    continue
+                ents = []
+                await module.async_setup_entry(hass, entry, lambda e, *a, **k: ents.extend(e))
+                for e in ents:
+                    e.hass = hass
+                    for attr in ("available", "native_value", "is_on", "current_temperature", "target_temperature", "hvac_mode", "preset_mode", "extra_state_attributes"):
+                        try:
+                            v = getattr(e, attr, None)
+                        except Exception as exc:  # noqa: BLE001
+                            bad.append(f"entity {name}.{type(e).__name__}.{attr} {type(exc).__name__}: {exc}")
+                            continue
+                        read += 1
+                        bad.extend(f"entity nonfinite {type(e).__name__}.{attr}{p}" for p in nonfinite(v)[:2])
+            info["entity_reads"] = read
+            # a short boost of every channel, its expiry, then each fixed mode
+            k = cycles
+            for channel in ("space", "dhw"):
+                if channel == "dhw" and not coord._thermal_params.dhw_enabled:
+                    continue
+                now = T0 + timedelta(minutes=30 * k)
+                dt_util.freeze(now)
+                set_states(hass, slots, row, k)
+                await boost.set_channel(coord, channel, True, refresh=False, duration=timedelta(minutes=15))
+                await coord._async_update_data()
+                on = {c: boost.held_for(coord).active(c, now) for c in ("space", "dhw")}
+                k += 1
+                dt_util.freeze(T0 + timedelta(minutes=30 * k))
+                set_states(hass, slots, row, k)
+                await coord._async_update_data()
+                off = {c: boost.held_for(coord).active(c, dt_util.now()) for c in ("space", "dhw")}
+                info.setdefault("boost", []).append([channel, on, off, (coord._current_action or {}).get("mode")])
+                if not on[channel] or off[channel]:
+                    bad.append(f"boost {channel} on={on} off={off}")
+                k += 1
+            for m in ("comfort", "economy", "boost", "off", "auto"):
+                dt_util.freeze(T0 + timedelta(minutes=30 * k))
+                set_states(hass, slots, row, k)
+                n0 = len(hass.services.calls)
+                await coord.async_set_mode(m, refresh=False)
+                d = await coord._async_update_data()
+                bad.extend(f"mode {m} nonfinite{p}" for p in nonfinite(d)[:2])
+                act = coord._current_action or {}
+                if not coord._thermal_params.dhw_enabled and float(act.get("dhw_power") or 0) > 0:
+                    bad.append(f"mode {m} dhw power without hot water")
+                info.setdefault("modes", {})[m] = [act.get("heat_pump_on"), act.get("power"), act.get("dhw_power"), hass.services.calls[n0:]]
+                k += 1
 
         with mock.patch.object(cm, "_await_optimize", solve):
             if fault:
