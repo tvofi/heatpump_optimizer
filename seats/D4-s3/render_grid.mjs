@@ -66,9 +66,13 @@ swap(/const layoutEv = [\s\S]*?\}\);\n/, "const layoutEv = R.layoutEv;\n");
 block = block.replaceAll("c._geom", "R.geomOf(c)")
   .replace(/c\._onPointerMove\(\{ currentTarget: svg, clientX: ([^\n]*) \}\);/g, "R.hover(c, svg, $1);")
   .replace("api.openMenu(c, \"space\", geom.windowStart + 2 * HOUR, 120, 40, svg, false);",
-    "R.menu(c, geom, svg, api);");
+    "R.menu(c, geom, svgOf(c), api);");  // the live chart: the drag re-rendered the one the driver captured
 // whatif_edited replaces _hass wholesale and so drops language and theme; keep both.
 swap(/c\._hass = \{ states: c\._hass\.states, /, "c._hass = { ...c._hass, ");
+// The slot this state clicks sits in a folded block, so the gate's own driver opens nothing (drift_reach.mjs): unfold first.
+swap(/const hit = c\.shadowRoot\.querySelectorAll\("\.setup-hit"\)/, `const fold = [...c.shadowRoot.querySelectorAll(".setup-fold-hit")].find((f) => (f.dataset.fold || "").split(",").includes("wood_tank_top_entity"));
+      if (fold) fire(fold, "click", {});
+      const hit = c.shadowRoot.querySelectorAll(".setup-hit")`);
 const names = [...block.matchAll(/^  \{ name: "([^"]+)"/gm)].map((m) => m[1]);
 const STATES = list("states", names);
 const statesJs = `
@@ -160,11 +164,8 @@ const inPage = () => {
       out.tile = (q(".tile .tile-n")[0] || {}).textContent;
       for (const p of plan.space_plan.forecast) {
         const t = Date.parse(p.t); if (t < plot.windowStart || t >= plot.windowEnd) continue;
-        const r = svg.getBoundingClientRect(), x = px(svg, plot.scaleX(t + 60000));
-        svg.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, composed: true, clientX: x, clientY: r.top + r.height * 0.3, pointerId: 1, isPrimary: true, pointerType: "mouse" }));
-        await frame();
-        const v = [...c.shadowRoot.querySelectorAll(".tooltip .tt-val")].map((e) => e.textContent).find((s) => /\/kWh$/.test(s));
-        out.tips.push([p.t, p.price, v || null]);
+        const r = svg.getBoundingClientRect();
+        out.tips.push([p.t, p.price, null, px(svg, plot.scaleX(t + 60000)), r.top + r.height * 0.3]);
       }
     }
     return out;
@@ -262,6 +263,10 @@ for (const c of mine) {
     if (r.text) row.text = r.text;
     row.m = await page.evaluate(() => window.__R.measure());
     if (probe) row.p = await page.evaluate(([a, f]) => window.__R.probe(a, f), [plan, FROZEN]);
+    // a real mouse, one plan step at a time: the tooltip's own time says which step it describes
+    if (row.p && row.p.tips) for (const t of row.p.tips) { await page.mouse.move(t[3], t[4]); await page.waitForTimeout(35);
+      [t[2], t[5]] = await page.evaluate(() => { const r = window.__R.card.shadowRoot, q = (x) => [...r.querySelectorAll(x)].map((e) => e.textContent);
+        return [q(".tooltip .tt-val").find((x) => /\/kWh$/.test(x)) || null, q(".tooltip .tt-time")[0]]; }); }
     if (shots) { fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, `${c.st}.${c.lang}.${c.vp}.${c.theme}.png`) }); }
   } catch (e) { row.threw = String(e.stack || e).slice(0, 600); threw += 1; }
   if (log.length) { row.log = [...new Set(log)]; errs += log.length; }

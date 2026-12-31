@@ -32,6 +32,7 @@ const S = sav.filter((r) => r.st === "savings_page");
 // 1 tooltip price
 for (const [n, rows] of [["sek", tipS], ["eur", tipE]]) {
   const t = rows[0].p.tips.filter((x) => x[2] && x[1] > 0), num = (s) => parseFloat(s.replace(",", "."));
+  res(`tooltip_${n}_distinct_times`, new Set(t.map((x) => x[5])).size, "count");
   const err = t.map((x) => Math.abs(num(x[2]) - x[1]) / x[1]);
   res(`tooltip_${n}_steps`, t.length, "count"); res(`tooltip_${n}_worst_error`, f1(100 * Math.max(...err)), "%");
   res(`tooltip_${n}_plan_prices`, new Set(t.map((x) => x[1])).size, "count"); res(`tooltip_${n}_shown_prices`, new Set(t.map((x) => x[2])).size, "count");

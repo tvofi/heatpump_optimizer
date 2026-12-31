@@ -5,8 +5,8 @@ export const PATCHES = {
   // tooltipHtml: a price is printed with the tile's two decimals
   tooltip_price: (s) => sub(s, "(r.prefix || \"\") + fmtTick(r.value)",
     "(r.prefix || \"\") + (String(r.unit).endsWith(\"/kWh\") ? r.value.toFixed(3) : fmtTick(r.value))"),
-  // RECEIPT_CSS: the replay chart rule stops matching the legend's swatches
-  legend_swatch: (s) => sub(s, ".replay svg { width: 100%", ".replay > svg { width: 100%"),
+  // the legend's swatches get their own size back from the card-wide `svg { width: 100% }`
+  legend_swatch: (s) => sub(s, ".replay svg { width: 100%", ".replay-leg span svg { width: 26px !important; height: 8px; flex: none; }\n.replay svg { width: 100%"),
   // RECEIPT_CSS: every reason row shares one value column
   receipt_bars: (s) => sub(s, "minmax(0, 1fr) 7em auto", "minmax(0, 1fr) 7em 7em"),
   receipt_case: (s) => sub(s, "L(`receipt.line_${n}`).toLowerCase()", "L(`receipt.line_${n}`)"),
