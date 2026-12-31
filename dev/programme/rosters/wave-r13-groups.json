@@ -4438,7 +4438,9 @@
    "architect_note": "",
    "gates_finders": false,
    "brief": "Owner group, never on hold: shorten the test time.",
-   "carry": [],
+   "carry": [
+    "Lost between rounds, from R10-CI-LAYOUT-P2 of round 10: the count of bot-pushed heads that run the same tests twice was never taken after the change of the test layout. Before it: `same_sha_dup_heads` tests 31, codeql 33. The disposition asked for the first 30 bot-pushed heads after the change, both figures in the closing row, and called \"after not below before\" a finding. At main 3080188d92 no after-figure is in the tree (dev/programme/delivery/2673.md has none); the harness is dev/audit/harnesses/superseded_runs.py (line 43). Null control: a head with a single run. Ask: measure it once on today's layout, and remove the duplicate if it is still there. Re-measure at your merge base."
+   ],
    "resume": {
     "stage": "in-progress",
     "branch": "",
