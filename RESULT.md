@@ -1,4 +1,4 @@
-INCOMPLETE
+Fix done: 84450037e0c42a82b28f0fca24a183a68dc6c209
 
 Commit: 84450037e0c42a82b28f0fca24a183a68dc6c209 on refs/heads/handoff-wip/r13-stale-forecast-wind, one commit on main 1a7fac2950, without ab997709dd.
 Base for the harnesses: 9fdad610b6. Harnesses in `harness/`, figures in `results/`, run from a checkout root.
@@ -55,5 +55,6 @@ Of the 40 single cells, 38 are better. The windy site at 1 h is worse: 10.38 to 
 ## Checks
 
 - `tests/structure.py` passes. Three budgets fall by 8 each; none is raised. Architecture score dS +0.0000. The D5 and D6 text caps hold; `scopes.json` is untouched.
-- Joins without a conflict with ab997709dd and with main 1a7fac2950. It replaces 576d005f and conflicts with it.
-- The scoped gate is still running on this commit.
+- Built on main 1a7fac2950, which was current at the start. Main moved to 1af297f6c8 meanwhile: the commit joins it without a conflict, and `tests/structure.py` and `features_inputs.py` (394) pass on the joined tree. The rest of the gate was not run there.
+- Joins ab997709dd without a conflict; `features_inputs.py` (394) and `features_actuation.py` (742) pass on that joined tree. It replaces 576d005f and conflicts with it.
+- Scoped gate on this commit: 41 script calls, all exit 0 (`results/gate.txt`), run one by one, four at a time, not as one `run.sh` call. Fixtures were checked against main with `env_drift.py --all` (drift mode), so `golden.py` was not run. `stress.py`, which the scope also names, was not run and is left to CI. `prepr.sh` was not run: there is no pull request or body. No CI has run on this commit.
