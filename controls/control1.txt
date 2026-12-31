@@ -1,0 +1,31 @@
+control 1: night minimum. Times are wall seconds with up to 3 runs at once.
+
+== before :: tests/features_plan.py :: exit=0 secs=1181
+ALL 690 FEATURE CHECKS (PLAN SEAM) PASSED
+
+== before :: tests/config_flow_steps.py :: exit=0 secs=63
+ALL 1445 checks PASSED
+
+== after control1.patch :: tests/features_plan.py :: exit=1 secs=1136
+  FAIL each comfort contradiction, on the weekday band and a weekend and holiday pair, keys its variant in both families with digits and the count; the log message keeps every finding (#3798)  [["weekday night below limit/comfort_band: got ('comfort_band_night_below_limit', {'night': '18', 'limit': '19', 'count': '1'})", "weekday night below limit/comfort_band_contradiction: got ('comfort_band_contradiction_night_below_limit', {'night': '18', 'limit': '19', 'count': '1'})"] counts {'weekday min above target': 3, 'weekday max below target': 1, 'weekday night above day': 1, 'weekday empty day': 1, 'weekday day outside': 1, 'weekday night below limit': 1, 'weekday night outside': 1, 'weekend pair': 4, 'holiday pair': 1}]
+  FAIL the night floor is min_temperature less night_min_offset, 0.5 K unset; the day floor is not moved  [[(18.5, 19.0), (18.5, 19.0), (18.5, 19.0), (18.5, 19.0)]]
+  FAIL a widened night floor stops at the lower of 15 C and the unwidened night floor across offsets  [[15.0, 16.0, 15.0, 15.0, 15.0]]
+  FAIL solve_bands widening applies night_min_offset on the unwidened night floor  [[15.0, 15.0]]
+  FAIL a holiday setback below the night floor still wins at a 3 K offset  [14.0]
+  FAIL a night temperature under the night limit is night_below_limit, with the night and the limit  [({'comfort_temp_night': 'night_below_limit'}, {'night': '18', 'limit': '19', 'count': '1'})]
+  FAIL from the night limit up to the minimum the night temperature is accepted  [[{'comfort_temp_night': 'night_below_limit'}, {'comfort_temp_night': 'night_below_limit'}, {'comfort_temp_night': 'night_below_limit'}]]
+  FAIL a night temperature on a limit that rounds in binary (19 - 0.1) is not below it  [{'comfort_temp_night': 'night_below_limit'}]
+  FAIL the day temperature under the minimum is refused as before, whatever the night may do  [{'comfort_temp_day': 'comfort_outside_band', 'comfort_temp_night': 'night_below_limit'}]
+9 of 690 FEATURE CHECKS (PLAN SEAM) FAILED
+
+== after control1.patch :: tests/config_flow_steps.py :: exit=1 secs=62
+  FAIL comfort band edge: night on the night limit under a minimum at the selector top passes  [got [('comfort_temp_night', 'night_below_limit')], want []]
+  FAIL comfort band edge: night below a limit equal to the selector top refused  [got [], want [('comfort_temp_night', 'night_below_limit')]]
+  FAIL comfort band edge: weekend night on the night limit passes under the minimum  [got [('comfort_temp_night_weekend', 'night_below_limit')], want []]
+  FAIL comfort band edge: weekend night on the night limit passes  [got [('comfort_temp_night_weekend', 'night_below_limit')], want []]
+  FAIL comfort band edge: weekend night below a limit equal to the selector top refused  [got [], want [('comfort_temp_night_weekend', 'night_below_limit')]]
+  FAIL a weekend night on the night limit, under the everyday minimum, saves  [form {'comfort_temp_night_weekend': 'night_below_limit', 'weekend': 'night_below_limit'}]
+6 of 1445 checks FAILED
+
+== probe on unedited main, zone own figures with min_c=19.0, night_c=18.5, night_min_offset=0.5
+{'min_temp': 19.0, 'comfort_temp_night': 19.0}   (the tip's version yields comfort_temp_night 18.5)

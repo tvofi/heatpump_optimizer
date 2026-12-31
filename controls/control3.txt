@@ -1,0 +1,29 @@
+control 3: UTC instants across a clock change. HASTUB_TZ=Europe/Stockholm.
+
+== before :: tests/dst_checks.py :: exit=0 secs=123
+ALL 162 DST / QUARTER-GRID CHECKS PASSED
+
+== plan_step only :: tests/dst_checks.py :: exit=1
+  FAIL plan_step.covering_index: UTC bisect and span across autumn fold and spring gap  [au_in=None sp_out=1]
+  FAIL plan_step.covering_index: a lookup in 1024 datetimes converts at most a bisection's worth  [index=700 conversions=0]
+2 of 162 DST / QUARTER-GRID CHECKS FAILED
+
+== wood_fuel only :: tests/dst_checks.py :: exit=1
+  FAIL wood fuel: a typed slot across the fold spreads its liters over the true three hours  [28.5]
+  FAIL wood_fuel.simulate_wood_slots: steps across autumn fold and spring gap match UTC step grid  [err=None post=[4, 5, 6, 7] fold=(None, [11]) x=(invalid_wood_slots, []) sp=(None, [7, 8, 11])]
+  FAIL wood_fuel.wood_slots_to_kw: autumn fold hour [4, 5, 6, 7] activates steps [5, 6] only  [err=None on=[3] kw=[0.0, 0.0, 0.0, 228.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+  FAIL wood_fuel.detected_wood_slots: true UTC step width across autumn fold and spring gap  [det1=[{'start': '2026-10-25T02:00:00+01:00', 'end': '2026-10-25T01:45:00+02:00', 'source': 'detected'}] det2=[{'start': '2026-10-25T02:30:00+02:00', 'end': '2026-10-25T03:00:00+01:00', 'source': 'detected'}] det3=[{'start': '2026-03-29T01:45:00+01:00', 'end': '2026-03-29T04:45:00+02:00', 'source': 'detected'}]]
+  FAIL wood_fuel.cheaper_windows: contiguous runs stay merged with true UTC endpoints across DST  [cw1=[('2026-10-25T02:45:00+02:00', '2026-10-25T01:15:00+02:00'), ('2026-10-25T02:15:00+01:00', '2026-10-25T01:30:00+02:00'), ('2026-10-25T02:30:00+01:00', '2026-10-25T01:45:00+02:00')] cw2=[('2026-10-25T02:30:00+02:00', '2026-10-25T03:00:00+01:00'), ('2026-10-25T02:00:00+01:00', '2026-10-25T02:30:00+02:00')] cw3=[('2026-03-29T01:45:00+01:00', '2026-03-29T04:15:00+02:00'), ('2026-03-29T03:15:00+02:00', '2026-03-29T04:30:00+02:00'), ('2026-03-29T03:30:00+02:00', '2026-03-29T04:45:00+02:00')]]
+  FAIL wood_fuel._scan_wood_night: autumn fold compares instants, skipping past fold=0 step  [best=0]
+6 of 162 DST / QUARTER-GRID CHECKS FAILED
+
+== both (control3.patch) :: tests/dst_checks.py :: exit=1
+  FAIL wood fuel: a typed slot across the fold spreads its liters over the true three hours  [28.5]
+  FAIL wood_fuel.simulate_wood_slots: steps across autumn fold and spring gap match UTC step grid  [err=None post=[4, 5, 6, 7] fold=(None, [11]) x=(invalid_wood_slots, []) sp=(None, [7, 8, 11])]
+  FAIL wood_fuel.wood_slots_to_kw: autumn fold hour [4, 5, 6, 7] activates steps [5, 6] only  [err=None on=[3] kw=[0.0, 0.0, 0.0, 228.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+  FAIL wood_fuel.detected_wood_slots: true UTC step width across autumn fold and spring gap  [det1=[{'start': '2026-10-25T02:00:00+01:00', 'end': '2026-10-25T01:45:00+02:00', 'source': 'detected'}] det2=[{'start': '2026-10-25T02:30:00+02:00', 'end': '2026-10-25T03:00:00+01:00', 'source': 'detected'}] det3=[{'start': '2026-03-29T01:45:00+01:00', 'end': '2026-03-29T04:45:00+02:00', 'source': 'detected'}]]
+  FAIL wood_fuel.cheaper_windows: contiguous runs stay merged with true UTC endpoints across DST  [cw1=[('2026-10-25T02:45:00+02:00', '2026-10-25T01:15:00+02:00'), ('2026-10-25T02:15:00+01:00', '2026-10-25T01:30:00+02:00'), ('2026-10-25T02:30:00+01:00', '2026-10-25T01:45:00+02:00')] cw2=[('2026-10-25T02:30:00+02:00', '2026-10-25T03:00:00+01:00'), ('2026-10-25T02:00:00+01:00', '2026-10-25T02:30:00+02:00')] cw3=[('2026-03-29T01:45:00+01:00', '2026-03-29T04:15:00+02:00'), ('2026-03-29T03:15:00+02:00', '2026-03-29T04:30:00+02:00'), ('2026-03-29T03:30:00+02:00', '2026-03-29T04:45:00+02:00')]]
+  FAIL wood_fuel._scan_wood_night: autumn fold compares instants, skipping past fold=0 step  [best=0]
+  FAIL plan_step.covering_index: UTC bisect and span across autumn fold and spring gap  [au_in=None sp_out=1]
+  FAIL plan_step.covering_index: a lookup in 1024 datetimes converts at most a bisection's worth  [index=700 conversions=0]
+8 of 162 DST / QUARTER-GRID CHECKS FAILED

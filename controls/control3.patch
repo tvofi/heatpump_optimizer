@@ -1,0 +1,116 @@
+diff --git a/custom_components/heatpump_optimizer/plan_step.py b/custom_components/heatpump_optimizer/plan_step.py
+index 682855ef0c..0a4aaaaee1 100644
+--- a/custom_components/heatpump_optimizer/plan_step.py
++++ b/custom_components/heatpump_optimizer/plan_step.py
+@@ -72,7 +72,7 @@ def covering_index(
+     instants, and only the entries the search touches are converted: a caller
+     asks once per step over the same ``starts``.
+     """
+-    key = utc_instant if isinstance(now, datetime) else None
++    key = None
+     point = now if key is None else key(now)
+     i = bisect_right(starts, point, key=key) - 1
+     if i < 0:
+diff --git a/custom_components/heatpump_optimizer/wood_fuel.py b/custom_components/heatpump_optimizer/wood_fuel.py
+index 13436c1b07..2ec882fa40 100644
+--- a/custom_components/heatpump_optimizer/wood_fuel.py
++++ b/custom_components/heatpump_optimizer/wood_fuel.py
+@@ -252,17 +252,17 @@ def cheaper_windows(
+ 
+     today = day(timestamps[0])
+     # One step's length, read off the plan's own grid.
+-    step = timedelta(seconds=utc_elapsed_seconds(timestamps[1], timestamps[0]))
++    step = timestamps[1] - timestamps[0]
+     out: list[tuple[datetime, datetime]] = []
+     for ts, cheap in zip(timestamps, cheaper, strict=False):
+         if day(ts) != today:
+             break
+         if not cheap:
+             continue
+-        if out and utc_instant(out[-1][1]) == utc_instant(ts):
+-            out[-1] = (out[-1][0], utc_shift(ts, step))
++        if out and out[-1][1] == ts:
++            out[-1] = (out[-1][0], ts + step)
+         else:
+-            out.append((ts, utc_shift(ts, step)))
++            out.append((ts, ts + step))
+     return out
+ 
+ 
+@@ -274,7 +274,7 @@ def lighting_window(
+     Opens ``lead_minutes`` before the window and closes at its start; never
+     opens before ``now``, so a window already open means "light now".
+     """
+-    return max(utc_shift(first_start, -timedelta(minutes=lead_minutes)), now, key=utc_instant), first_start
++    return max(first_start - timedelta(minutes=lead_minutes), now), first_start
+ 
+ 
+ def _scan_wood_night(
+@@ -285,14 +285,14 @@ def _scan_wood_night(
+     wood_sek: float,
+     n: int,
+ ) -> tuple[int | None, bool]:
+-    horizon_end = utc_shift(timestamps[0], timedelta(hours=48))
++    horizon_end = timestamps[0] + timedelta(hours=48)
+     best_i: int | None = None
+     best_margin = 0.0
+     expensive_next = False
+     pump_costs = heat_price.raw_heat_prices(prices, cops, n, cooling=False)
+     for i in range(n):
+         when = timestamps[i]
+-        if utc_instant(when) < utc_instant(now) or utc_instant(when) >= utc_instant(horizon_end):
++        if when < now or when >= horizon_end:
+             continue
+         pump = pump_costs[i]
+         if pump is None:
+@@ -373,7 +373,7 @@ def _slot_liters_and_hours(
+     if liters is None or liters <= 0.0 or start is None or end is None:
+         return None
+     try:
+-        hours = utc_elapsed_seconds(end, start) / 3600.0
++        hours = (end - start).total_seconds() / 3600.0
+     except OverflowError:
+         return None
+     return (liters, start, end, hours) if hours > 0.0 else None
+@@ -397,11 +397,11 @@ def wood_slots_to_kw(
+         if parsed is None:
+             continue
+         liters, start, end, hours = parsed
+-        start_u, end_u = utc_instant(start), utc_instant(end)
++        start_u, end_u = start, end
+         rate = liters_to_kwh(liters, wood_type, packing, efficiency) / hours
+         for i, ts in enumerate(timestamps):
+-            ts_u = utc_instant(ts)
+-            overlap = utc_elapsed_seconds(min(ts_u + step, end_u), max(ts_u, start_u))
++            ts_u = ts
++            overlap = (min(ts_u + step, end_u) - max(ts_u, start_u)).total_seconds()
+             out[i] += rate * max(0.0, overlap) / step_s
+     return out
+ 
+@@ -445,7 +445,7 @@ def simulate_wood_slots(
+     if "wood_slots" not in overrides:
+         return None, None, 0.0
+     slots = overrides.get("wood_slots")
+-    stamps = utc_step_starts(anchor, n_steps, timedelta(hours=dt_hours))
++    stamps = [anchor + timedelta(hours=i * dt_hours) for i in range(n_steps)]
+     err = _wood_slots_error(slots, stamps)
+     if err:
+         return err, None, 0.0
+@@ -472,7 +472,7 @@ def detected_wood_slots(
+     dt = None
+     if len(timestamps) >= 2:
+         try:
+-            dt = timedelta(seconds=utc_elapsed_seconds(timestamps[1], timestamps[0]))
++            dt = timestamps[1] - timestamps[0]
+         except TypeError:
+             dt = None
+     out: list[WoodSlot] = []
+@@ -493,7 +493,7 @@ def detected_wood_slots(
+             run_start = None
+     if run_start is not None:
+         last = timestamps[n - 1]
+-        end_ts = utc_shift(last, dt) if dt is not None else last
++        end_ts = last + dt if dt is not None else last
+         out.append(
+             {
+                 "start": _iso(timestamps[run_start]),

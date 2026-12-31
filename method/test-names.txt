@@ -1,0 +1,366 @@
+blobs 897
+main names 18209 candidates 382 reworded on main 53
+### 45 3 disinfection-cycle disinfection-cycle-ready fix-disinfection-cycle-r8
+   features.py 0.17 combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where none does, at the cap; the raised cap ships no plan that ranks lower; one still moving i
+   features_dhw.py 0.16 where a combi store's hot water, charged in the cheap night, takes the rooms over their maximum, the plan that charges as late as the tap allows ships: rooms less over, less heat bought, a lower price and no mo
+   features_dhw.py 0.18 where the store takes less than a start brings, the pump starts and the step after it brings that much less: the day is served, no limit broken (one start lost missed 0.3 to 1.3 K)
+   features_dhw.py 0.2 and it leaves no room longer under its minimum: with the minimum close under the target the rooms stand no colder than the plan it replaces allows, found in as few walks
+   features_dhw.py 0.22 null controls: with a separate tank no latest-charge plan is built and the plan is the same to the bit; where every descent failed the one built never ships in place of the plan that stood
+   features_dhw.py 0.23 a combi store filled to its limit in cheap hours and cooled a little before the window is ready: nothing is missed and no second search is made to hold it hot with room heat
+   features_dhw.py 0.23 a step no charge can serve is passed over: with hot water held off through the morning window that one is missed and the evening's is served in full
+   features_dhw.py 0.24 a pump that runs at its least draw of 2 kW or not at all, with a price on each start and with the least one there is, is offered the latest charge as any other: no step of the plan that ships runs under 2 kW, a
+   features_dhw.py 0.25 with a disinfection cycle due the latest charge takes the store to 60 C and holds it there for the cycle; null: without one it stays at the limit
+   features_dhw.py 0.27 and serves every step of the day where the limits leave it a way; null: with no hot water allowed none is made
+   features_dhw.py 0.27 the latest charge keeps every limit of the horizon on both sides: a mode, an Off window, a cap under the pump's least draw and the user's pins, with hot water and with heating
+   features_dhw.py 0.47 small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one (0.94, 0.52 and 0.21 kelvin-hours a day under the minimum, each within 0.1, where a strict 
+   features_inputs.py 0.2 R12: a record ahead of the clock, or missing its level, time or sensor, restores nothing
+   features_inputs.py 0.22 R12: a late read does not replace a reading taken since
+   features_inputs.py 0.23 R12: a record of another sensor, of no configured sensor, or ahead of the clock is ignored
+   features_inputs.py 0.23 R12: a restart with the sensor gone and 40 C kept an hour ago plans hot water at once
+   features_inputs.py 0.23 R12: tank_levels takes the reading over the plan and the stand-in
+   features_inputs.py 0.23 R12: the same restart with nothing kept assumes the minimum and plans hot water at once
+   features_inputs.py 0.24 R12: a real reading is saved at once, then at most every 15 minutes, and again after a clock step back
+   features_inputs.py 0.25 R12: a kept buffer reading is cooled at the buffer's own rate
+   features_inputs.py 0.27 R12: a kept or assumed level is never published as a reading
+   features_inputs.py 0.27 R12: nothing kept assumes the hot water minimum and the buffer's room temperature
+   features_inputs.py 0.27 R12: with no stand-in an unknown tank stays None
+   features_inputs.py 0.27 R12: with the reading back the level and the published value are the reading
+   features_inputs.py 0.29 R12: an unreadable record restores nothing
+   features_inputs.py 0.3 R12: an install with no hot water and no modelled buffer keeps the state's start values
+   features_inputs.py 0.31 R12: a combi store takes the newest record of either probe
+   features_inputs.py 0.31 R12: a kept level above the disinfection temperature credits no cycle
+   features_inputs.py 0.33 R12: a stored record is restored
+   features_inputs.py 0.33 R12: no reading, or a reading of no configured sensor, is neither kept nor saved
+   features_inputs.py 0.33 R12: with no reading it takes the plan's own trajectory
+   features_inputs.py 0.36 R12: a combi store is one level: buffer probe, else hot water probe, else plan, else the hot water rule
+   features_inputs.py 0.36 R12: a kept hot water reading is cooled to the tank room at the standby rate
+   features_inputs.py 0.38 R12: a combi store assumes the store temperature that delivers the minimum at the tap
+   features_inputs.py 0.38 R12: a two-zone model's buffer is stood in for without a valve
+   features_inputs.py 0.38 R12: an install with no hot water, or no modelled buffer, gets no stand-in
+   features_inputs.py 0.38 R12: with neither it takes the stand-in, tank by tank
+   features_inputs.py 0.43 R12: a plan-seeded level publishes as before
+   features_inputs.py 0.5 R12: a reading of age zero is taken as it is
+   features_plan.py 0.18 a serving arm runs from the entry state and the shipped plan on a combi store that misses any hot water, a second that solves again from the first, shipped or not, only where a miss is left; the lowest ships an
+   features_plan.py 0.2 the serving arm runs after the ordinary arms, from their plan, and then solves again from its own
+   features_plan.py 0.24 a second served arm asked from the plan the first served takes the first's own solve and one more, from another start both; the plan is the same to the bit
+   features_plan.py 0.25 no serving arm runs where a circuit drinks the store's water around the valve, whatever the plan misses
+   features_plan.py 0.32 combi store at 0 C: the published plan is the candidate that misses least of its hot-water requirement, as it is priced (null: unpriced, the hold candidate that misses more ships)
+   features_plan.py 0.36 clamped caps V3: a repaired buffer cap is 0 or at least p_min, none of the plan in (0, p_min), and the plan passes a cap only where the re-solve under it cost more; null: a re-solve that costs less ships under 
+### 42 5 batch-v-strings carry-text-strings-dev disinfection-cycle disinfection-cycle-ready fix-disinfection-cycle-r8
+   features.py 0.22 combi flux exchange null control: with no exchange round the space side drains the store below the requirement; with them it does not, the arms that cover a miss off in both
+   features_dhw.py 0.15 a manual plan holds a cycle's time only: beside the held slots where a stretch before its deadline fits, releasing none; else it takes the fewest of them, says so in released_dhw and reaches 60 C
+   features_dhw.py 0.16 a cycle over the user's pins is counted by the pins its climb really takes: those it must charge through, its own step and its hold; a store still hot from the start takes none of a pin that lies between, and a
+   features_dhw.py 0.17 a slab piped straight to a combi store drinks its water: the user's limit does not bind that store; null: behind the valve it does. In both a kelvin at the top costs more than one at the bottom, at one ratio
+   features_dhw.py 0.17 a store its heating drains faster than the pump can charge takes only the pins of the cycle's own steps: no climb is asked for that cannot arrive
+   features_dhw.py 0.19 a combi store is asked before a window for no more than a full one keeps, its limit less what the pump's smallest charge adds; a readiness under that stands and 0.27 K short of it is priced, a window's floor st
+   features_dhw.py 0.19 where every third step is Off no stretch holds a cycle: none is planned, none is claimed, and nothing goes over the user's limit; the timer still runs, so it stays due
+   features_dhw.py 0.2 a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from {} C the store meets what every step of it asks, reaches 60 C and holds it
+   features_dhw.py 0.21 a combi store whose limit lies under what the tap takes of it is asked before a window for that need, never for the limit
+   features_dhw.py 0.21 a cycle is placed where the pump may run for its whole hold: with steps 3 and 7 Off a hold of two more steps starts at 0 or 4 alone; a tank already hot may finish its hold at step 0; no such stretch, no start; 
+   features_dhw.py 0.21 nor does heating pinned on hold a cycle back past its deadline, and beside it the cycle takes other steps
+   features_dhw.py 0.21 the scalar, the batched and the joint walk of a plan let the pump's space heat take a combi store over the limit of 55 C at the steps a cycle asks for it, and at no other step; null: without the request none do
+   features_dhw.py 0.21 where the tap takes more of a combi store than the user's limit the written set-point is that need rounded up onto the entity's step, inside its range, and a cycle never writes less than an ordinary step; null:
+   features_dhw.py 0.22 at a step whose hot water asks for a disinfection cycle's 60 C the pump's space heat goes to that and no further, never over the pump's outlet; null: a need of 50 C, or none, leaves the user's limit
+   features_dhw.py 0.22 so does one that comes due in a combi store with a limit of 55 C, where the readiness before a window is capped under that limit
+   features_dhw.py 0.22 what every plan of a combi store ships through only takes heat away, and a second time changes nothing
+   features_dhw.py 0.23 a plan whose cheapest steps open on an Off hour runs its due disinfection cycle where the whole hold fits: 60 C for three steps, asked of the store at no Off step, and the pump rests through the Off hour
+   features_dhw.py 0.23 no step of a combi store's plan asks a 6 kW pump for more than 6 kW, heating and hot water together: at one price, pinned on for both, with a least draw, and through a disinfection cycle
+   features_dhw.py 0.23 the heat a full combi store refuses comes off the heating plan, at the steps it refuses it
+   features_dhw.py 0.24 a floor circuit piped straight to a store that also makes the hot water is told so, as the lower floor or as a zone group
+   features_dhw.py 0.24 a mode without hot water plans no cycle and claims none, pinned or not, and releases nothing; nor does an Off window release a step
+   features_dhw.py 0.25 after it no step asks the pump for more than its 6 kW, no hot water runs where a pin or the mode allows none, no charge lifts the store over the limit but for a cycle, and none runs under the least draw
+   features_dhw.py 0.25 at -8 C, where the radiators take nearly all the pump makes, a due disinfection cycle in a combi store with a limit of 55 C reaches 60 C and holds it on no more than the pump's 6 kW, missing no hot water, with 
+   features_dhw.py 0.25 at the steps a cycle asks a combi store over the limit heating is booked as hot water, since only a hot-water step is written the cycle's temperature; null: beside them heating stays heating
+   features_dhw.py 0.25 heating pinned on, no time beside it
+   features_dhw.py 0.25 heating pinned on, time beside it
+   features_dhw.py 0.25 that mode, and pinned off as well
+   features_dhw.py 0.26 with a disinfection cycle due, every plan of a combi store keeps to the mode, the user's pins, the off windows and the pump's 6 kW, and lifts the store over the limit at no step the cycle may not run at
+   features_dhw.py 0.28 every step that asks the store for more than the limit is hot water with the cycle's reason, which writes 60 C to the pump, and no other step has it
+   features_dhw.py 0.32 null control: with a valve before the floor, a hot-water tank of its own, one zone or no hot water nothing is said
+   features_dhw.py 0.33 a pin and an off window, a least draw
+   features_dhw.py 0.33 an off window over it, two zones
+   features_dhw.py 0.33 null: a tank of its own is asked for its limit as before
+   features_dhw.py 0.33 off windows all day but two hours
+   features_inputs.py 0.15 combi recount (solve): the published fraction is heat_energy's rule over the space flux the shipped plan leaves in its own store walk, bitwise -- and that day's first round and its sign-flipped flux each give a
+   features_inputs.py 0.18 combi recount: an optimizer's next solve carries no fraction from its last one: with no exchange round it publishes what a new optimizer does, which is not the last one's
+   features_inputs.py 0.19 combi recount (forecast, solve): the exchange's solve carries a fraction in (0, 1) and its hot-water cost is under the share of the predicted cost twice that fraction allows; a separate tank's carries none
+   features_inputs.py 0.2 combi recount: where the exchange raises after a build, the fraction published is that of the plan that ships all the same, not the raising round's
+   features_inputs.py 0.3 combi recount: the current action carries the solve's fraction to the settlement; with none (a separate tank) the key is absent
+   features_model.py 0.21 a simulation carries the hot-water requirement where a disinfection cycle takes it over a combi store's limit, and only there
+   features_plan.py 0.19 a branched combi solve publishes the hot-water share of the plan that ships, read on its own flux and walk, where its arms' shares differ (R11-SEAM-combi-split)
+   features_plan.py 0.29 a plan pays for the hold a combi store's cycle is credited on as for the cycle; null: a tank of its own is asked for no hold
+### 34 1 fix-actuation-feedback
+   features.py 0.19 R10-WATER-SETPOINT-FEEDBACK R2: only a stop under a loop target below today's learns a stop gap (the controlled temperature at the last running pass - sent); a stop with none sent, today's sent or a higher one 
+   features.py 0.28 R10-WATER-SETPOINT-FEEDBACK: a run last seen exactly one window ago is kept, one a second older is not
+   features.py 0.31 R10-WATER-SETPOINT-FEEDBACK: a measured draw exactly at the run threshold (ran_kw) is a running compressor; one under it is not
+   features.py 0.33 R10-WATER-SETPOINT-FEEDBACK: a draw on plan keeps the target within one 0.1 K step of the return
+   features.py 0.38 D16-s2-04: the run is kept over a gap of at most one FEEDBACK_WINDOW between passes (kept at the window, reset a second past it)
+   features.py 0.48 R10-WATER-SETPOINT-FEEDBACK part 3: the first write of a run is not below a read minimum (27.0, over the start target of 26.4), so nothing is cut or repaired
+   features.py 0.57 R10-WATER-SETPOINT-FEEDBACK repeat, register reverted to 35.0 degC at minute 150: the next pass restarts the run, and every write in its first minutes is within the loop's 0.3 K of the return
+   features.py 0.57 on the real curve a heating-plus-hot-water step's heating leg writes Heating and the flow of the step's whole draw (4654)
+   features_actuation.py 0.14 the lower bound is 0.3 K under the controlled temperature, lowered by a negative trim alone and raised by a rise since the last pass alone; a controller lower limit over it holds
+   features_actuation.py 0.14 the stop bound is learned from the last running pass's supply (31.0 less the target sent), not the collapsed one read after the stop, which made it negative (#4403)
+   features_actuation.py 0.18 a run seen ahead of the clock is no run: a new one starts and the trim learns nothing
+   features_actuation.py 0.18 a stopped pump gets the modulation floor's target (the return plus the lift) for 5 minutes, then the open-loop one, and never more than that; an unread meter is a stopped pump
+   features_actuation.py 0.19 a pass off the loop ends the run and keeps the trim: the offset belongs to the sensor
+   features_actuation.py 0.19 the loop runs on the return of a return target and the supply of a flow one; on another rung, or with the supply unread, it writes the open-loop target and the diagnostics say why
+   features_actuation.py 0.2 a pass reads the level by the install's own leg rule: 30-minute minimum legs make the step whole, 1.5 kW, not 3.5 (4654)
+   features_actuation.py 0.21 the trim learns nothing in a run's first 5 minutes, and from then on 0.1 K per kW-minute of time passed
+   features_actuation.py 0.22 a step with nothing booked holds the target at the lower bound under a draw (0.3 K and the 0.1 K the minute taught the trim)
+   features_actuation.py 0.22 the diagnostics name an indoor set-point, the option off and a missing meter
+   features_actuation.py 0.22 the trim learns nothing while the controlled temperature is at the lowest heating write; just over it, it does
+   features_actuation.py 0.23 D6-s10-01/start-hold-low-limit: no start target is under the controller's lower limit (27.0), in the hold or after it
+   features_actuation.py 0.23 a running pump on water a hot-water leg left hot keeps the start target while the flow floor's anchor is in force (5 minutes, a flow target); null control: past it, and on a return target, the loop's
+   features_actuation.py 0.24 an open run carries to the next step only: after a gap with no pass, or on a clock set back, the run is judged afresh
+   features_actuation.py 0.24 the running target is the controlled temperature plus 2 K per kW under the booked level plus the trim (26.0, 0.2 kW under: 26.42; 0.1 kW over: 25.79), each sent on the 0.1 K step
+   features_actuation.py 0.25 the upper bound is the open-loop target, or the lower bound where that is higher; the high limit and the heating ceiling outrank both
+   features_actuation.py 0.29 the trim stays within 1.5 K either way
+   features_actuation.py 0.3 the level is read for the step covering now, and is unread past the space plan and past the plan
+   features_actuation.py 0.32 a pending running class and an unread mode keep an open run's charge, as does a tank no probe reads unless the class is stopped; a closed run keeps none, and a charge read is one; the duty role decides alone, a
+   features_actuation.py 0.33 the arbiter's diagnostics carry why the loop is off, and a fresh arbiter has learned no trim
+   features_actuation.py 0.36 a second pass at the same instant keeps the run and teaches nothing
+   features_actuation.py 0.4 a run is judged at its step's first read and that answer holds for the step, at any hot-water level; a step with no hot water forgets it
+   features_actuation.py 0.41 the solve's charge flag on an open run nothing reads as charging is True only on a running class in a mode that serves hot water, so the plan never holds the run open by itself (design review, dr-12)
+   features_actuation.py 0.52 the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped or switched-off pump and a mode without hot water say no
+   features_plan.py 0.25 a step with two legs heats at its whole draw, a step served whole at its space draw (4654)
+   features_plan.py 0.28 a charge ends on the pump's no, on a fall of 1 K and on an unread tank, starts on its yes, and is not read off a tank with no start temperature
+### 26 3 emitter-p3 emitter-p3-r1 move-m8
+   features_actuation.py 0.17 a stand's exercise run is part of it
+   features_actuation.py 0.2 a channel that no repair makes safe loses its forced-off pins alone, and one without pins has none to lose
+   features_actuation.py 0.2 a stand that the plan is no lower with never begins, and one that has begun or is exercised stays until the rooms end it
+   features_actuation.py 0.21 a fire's store is read on the plan's own track of it; one whose thermometer is lost tells no plan
+   features_actuation.py 0.21 a stand that has begun stays in a plan that ranks lower without it: what was planned since counts on its heat
+   features_actuation.py 0.21 frost, a floor and a hot fired store end it in the plan as they do in the house; an unmodelled store never lets it begin
+   features_actuation.py 0.22 the plan is asked once where the pump stands, on the plan made without a stand, and is made again with it
+   features_actuation.py 0.22 with two floors the coldest frees the pump; a floor no thermometer reads is not asked
+   features_actuation.py 0.23 a refused stand leaves what the shipped plan's own solve left: the reports read that; null control: a stand that ships leaves its own
+   features_actuation.py 0.24 a stand in a warm house ranks under the running pump and ships; in a cold one it does not, and the plan ships as it was, its repair with the water moving
+   features_actuation.py 0.25 a stop that holds now is where the plan's own begins
+   features_actuation.py 0.26 behind a proven tank the solve is told the stop: the zones that are read, no store without a fire, the buffer's ceiling
+   features_actuation.py 0.26 the plan's own rooms say where the pump stands: from the top of the band, over the day's highest target
+   features_actuation.py 0.26 the power switch's stop closes arming first, and the pump only the tank stop holds is told to run all the same: once, and again on the stop event where the first call failed; null control: a pump today's rule s
+   features_actuation.py 0.27 a target later in the day, or early in the next, ends a stand now, and a listed room's own does too
+   features_actuation.py 0.27 no stand begins on a tie, which saves nothing; one that has begun stays on it
+   features_actuation.py 0.29 null control: a plan whose rooms never reach the top has no stand, and no second solve
+   features_actuation.py 0.3 a fire's store is the plan's own: the wood tank where it models one, else the one tank that holds all its heat
+   features_actuation.py 0.31 a stop that holds as the plan begins goes on in it, below the top too
+   features_actuation.py 0.31 null control: a plan with no stand in it ships as it was, and one pinned by hand is not asked
+   features_actuation.py 0.33 the plan no lower with the stand
+   features_actuation.py 0.35 the full tank's repair walks the plan with the water still too; null control: today's without a stand
+   features_actuation.py 0.5 null control: a solve in every row that stays as today is told nothing
+   features_model.py 0.21 a stand is the same to the last bit in the batch, the step by step and the joint walk: every circuit behind a valve
+   features_model.py 0.25 while the pump stands the tank keeps its heat and the floor gets none, the direct slab and the second source's too
+   features_model.py 0.31 null control: a flow that never stands is the plant without one, bit for bit
+### 22 8 batch-t batch-t-r2 batch-t-r3 batch-t-r4 batch-t-r5 batch-t-r5-fastpins batch-t-r5-pinned slow-device-fallback
+   features_model.py 0.2 a descent that ended on its share of a budget is not polished; one that ended before it is
+   features_plan.py 0.13 an optional stage starts only where what is left covers its like, the edge included; the first repair round asks a fifth of the budget
+   features_plan.py 0.16 the gate sends a shortened solve with the reserve of its own interval; a healthy computer's record and a refused house's go as they came
+   features_plan.py 0.18 the tank's walks, its linear programs and its priced charge program are charged to the solve
+   features_plan.py 0.19 the meter: half of what is left is shared by the descents, each start keeps 40 evaluations or gives way to fewer, and one always runs
+   features_plan.py 0.19 the minimum budget gives a whole finite plan that serves the hot water, spends far less, says what it dropped, and gives the same bytes twice
+   features_plan.py 0.2 a budget nothing reaches changes no byte of the plan but the hour it is held to
+   features_plan.py 0.2 a cap repair starts a round only where the budget covers it, and every round without one
+   features_plan.py 0.2 a house is refused where the reserve is all its comfort band, and a tank where the most drawn in one step is more than it holds down to the tap's need
+   features_plan.py 0.2 a shortened solve carries the budget and its floors raised by the reserve, on top of the margins it was given
+   features_plan.py 0.2 the hour is held at the planner's lowest level, at the pump's floor where runs are planned, not on a combi store and not in a full solve
+   features_plan.py 0.21 silent windows over the lowest level are admitted, and the minimum budget keeps their cap in every silent step
+   features_plan.py 0.23 a pump that a power cap leaves too small for the day is refused as one that is; the same cap over half the day is admitted
+   features_plan.py 0.24 a day with little to heat is known by its sums: the need, what house and tank hold, the sun, two floors, any step and the first day alone
+   features_plan.py 0.24 a descent that ends on its cap is reported, and even one unit leaves a whole plan with its hot water
+   features_plan.py 0.24 the reserve is how far a day 2 K colder takes the house before new heat passes the slab: by its loss as learned, all its mass, the cycle's length
+   features_plan.py 0.25 a full solve carries no budget and drops nothing
+   features_plan.py 0.26 a pump is too small where the day asks more than twice what it can draw
+   features_plan.py 0.29 each house no shortened plan enters is refused by its name
+   features_plan.py 0.31 and the same house without the reason is admitted
+   features_plan.py 0.32 one step capped 0.01 kW under the lowest level is refused by that name, at the level it is admitted, and so with no cap; a pump that runs lower is held to 0.15 kW; an Off window answers for itself and before a 
+   features_plan.py 0.33 a full solve that does not fit is tried again after 2, 4, 8, then every 24 hours of shortened plans; one that just fits is trusted four kills running; an unknown computer starts at 75000 units; the minimum is 1
+### 21 9 circulation-planning circulation-planning-p1-r2 circulation-planning-p1-r3 emitter-p3 emitter-p3-r1 fix-cycle-mean-draw-r2 fix-pr4953-r3 move-m8 slow-device-fallback
+   features.py 0.17 combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where none does, at the cap, where the rounds past the twelfth miss no less hot water; one sti
+   features.py 0.25 combi flux exchange null control: with no exchange round the space side drains the store below the requirement; with them it does not, the serving arm off in both
+   features_dhw.py 0.18 the heat a full combi store refuses comes off the plan at the store's own COP, down to nothing or to a clamped pump's floor, and those steps alone get a lower ceiling without a second walk
+   features_dhw.py 0.24 the hot-water charge is cut at each step over the limit in turn, by the heat over it, off under the pump's lowest draw, and not up to a disinfection cycle's step; null: a need over the limit that is no cycle's 
+   features_dhw.py 0.47 small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one (0.37, 0.26 and 0.10 kelvin-hours a day under the minimum, each within 0.1, where a strict 
+   features_inputs.py 0.15 combi recount (solve): the published fraction is heat_energy's rule over the space flux the shipped plan's last hot-water build was handed, the settled one, bitwise -- and that plan's first round and its sign-f
+   features_model.py 0.3 a combi store with no outlet entered is charged by the pump to the user's hot-water limit, or to what 45 °C at the tap takes of it where that is higher, and no further
+   features_plan.py 0.16 of a serving arm's plan and its rounds the lowest ships, first or middle, by the objective and the hot-water miss together
+   features_plan.py 0.17 a cap round solves once: the serving arm alone, from the shipped plan and the ordinary one, where that arm made it, else the ordinary arms; those follow only a miss, none once the work is spent, and the lowest 
+   features_plan.py 0.17 a space search is made once for the same inputs, and again when the bounds, the availability, the starts, the hot-water plan or the descent changes; only a search made counts its evaluations
+   features_plan.py 0.17 on a combi store, whose plans pay for no refused heat, the lowest of an ordinary plan's rounds ships too, and the first round without a gain, a tie among them, ends the repair; null: elsewhere every round runs 
+   features_plan.py 0.18 a serving arm's plan with late heat gets one round where no ceiling was lowered, and the better ships; none for another plan, one already off, or after a round; an ordinary plan's lowered ceiling ships its last
+   features_plan.py 0.19 a hot-water build is made once for the same inputs, and again when any one it reads changes: each of the horizon's, the planner's and the call's own
+   features_plan.py 0.19 the searches kept beside a combi store part by its flux and by the requirement served; one not served makes no difference
+   features_plan.py 0.25 no round of a serving arm's plan starts once the repair has spent 3.8 times the solve's evaluations; an ordinary plan's rounds go on
+   features_plan.py 0.27 a first step without its {} is refused as such
+   features_plan.py 0.27 a lowered space ceiling, which a build does not read, keeps the build
+   features_plan.py 0.36 a combi store's rating is not under what the tap takes of it, and both limits lie under the buffer's own
+   features_plan.py 0.38 the best of a cap repair's rounds ships: that house's hot water stays served, which its last round misses
+   features_plan.py 0.44 the cap repair's work is bounded in counts, no clock: a slow house, 250 L over two price dips, takes under 50 hot-water builds and 110 000 tank steps; null: with the heat its full store refuses left on the plan
+   features_surface.py 0.25 a source without a state, and one whose state is unknown, count for nothing
+### 17 2 batch-v-strings carry-text-strings-dev
+   entities.py 0.25 all sensor_entities are constructible
+   features.py 0.15 combi flux exchange: the rounds end at the first build that repeats the plan before it, under a raised cap too, and where none does, at the cap; the raised cap stays within 0.1% of the 4-round objective (16 rou
+   features_dhw.py 0.18 cut_combi_dhw keeps power_schedule at 0.0 when space_blocked or power_caps <= 0 and clamps freed power to power_caps for modulating 3..6 kW and fixed-speed 4 kW pumps
+   features_dhw.py 0.21 a combi store filled to its limit in cheap hours and cooled a little before the window is ready: nothing is missed, with no room heat to hold it hot
+   features_dhw.py 0.24 nor a 5 kW pump for more than 5 kW over 300 l with one cheap night or 500 l with two cheap periods a day, where v11.2.0 asked for 7.27 and 8.41 kW (#4938)
+   features_dhw.py 0.25 the cap repair reads a combi store beside its hot water, so after that pass it finds nothing refused; null: without the draws the same plan reads as overfull
+   features_dhw.py 0.41 small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one, to 0.1 kelvin-hours a day under 0.64, 0.69 and 0.75 (and under the unlimited solve unless 
+   features_inputs.py 0.27 one group on the house's masses beside two with their own
+   features_inputs.py 0.29 a copy of the house's mass beside its own part
+   features_inputs.py 0.33 a slab whose mass is the house's
+   features_model.py 0.21 #4941: a charge beside the rooms' take ends the step within 1.5 K of the same quarter walked in 6 s steps (read at the start: up to 9.8 K)
+   features_model.py 0.22 #4941: control, the pump is worth more than 5 K to that store, so a refused charge shows
+   features_plan.py 0.17 a combi store's descent prices what its hot water misses from the cost of a kelvin of the store up to the ranking's price, in even ratios; the all-off arm prices none
+   features_plan.py 0.21 the cheaper of the two that misses more hot water does not ship (null: ranked on cost alone it does)
+   features_plan.py 0.22 a valve the plan may write holds a combi store for the peak where that is cheaper, no hot water missed either way
+   features_plan.py 0.24 null: nothing prices a store's shortfall for a separate hot-water tank, nor where a floor takes the store's water around the valve
+   features_plan.py 0.45 a day whose every price is 0, or below it, is solved as any other: a plan, no hot water missed, the store's shortfall priced in full at last; the heat costs nothing, and is first priced at nothing, only where e
+### 14 14 batch-v-strings carry-text-strings-dev circulation-planning circulation-planning-p1-r2 circulation-planning-p1-r3 disinfection-cycle disinfection-cycle-ready emitter-p3 emitter-p3-r1 fix-cycle-mean-draw-r2 fix-disinfection-cycle-r
+   features_dhw.py 0.19 emitters that need cooler water than the limit leave the store at the limit through the cheap night
+   features_dhw.py 0.19 where the emitters need water over the user's limit the pump's space heat goes to that and no further, never over the pump's outlet or the buffer's maximum; a need under the limit moves nothing
+   features_dhw.py 0.21 a combi store whose limit of 50 C lies under the 51.2 C that 45 C at the tap takes is charged to that and no further, and serves every window
+   features_dhw.py 0.21 a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, while the heating draws on it
+   features_dhw.py 0.22 the pump's space heat stops a combi store at the user's limit, or at the pump's outlet or the buffer's maximum where that is lower; other heat passes the limit up to the buffer's maximum; a store already above 
+   features_dhw.py 0.22 with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that would coast through an idle step before a window included
+   features_dhw.py 0.23 a combi store's plan that fills the store to its limit pays for no heat the full store refuses
+   features_dhw.py 0.24 the batch walks a combi store to the same limit as the scalar step, one zone, two and zone groups: over the user's only for small radiators in the cold
+   features_dhw.py 0.24 without a cycle a combi store stops, and the pump is asked to stop, at the user's limit or at what the tap minimum takes of the store where that is higher, never above 70 C or the pump's outlet; a cycle keeps i
+   features_dhw.py 0.25 a hot-water charge holds a combi store at the cycle's 60 C beside the heating's own draw, neither under it nor over; null: with no cycle the everyday limit refuses as before, short of 55 C by the heating's draw
+   features_dhw.py 0.27 a combi store after its disinfection cycle: no step without a hot-water charge warms it over the user's 55 C limit
+   features_dhw.py 0.4 null control: a separate hot-water tank leaves the buffer its own maximum
+   features_dhw.py 0.59 #4437 ({}): away, a due legionella cycle reaches a temperature that credits it, on less energy than at home
+   features_surface.py 0.18 one zone run as one group follows the older step without being it: within 0.05 K for the default house and within 0.4 K for a light one, and a tenth of the step brings them ten times closer
+### 12 7 batch-t-r2 batch-t-r3 batch-t-r4 batch-t-r5 batch-t-r5-fastpins batch-t-r5-pinned slow-device-fallback
+   features_plan.py 0.18 a 200 L tank from {} C, levels {}, a start at {}: the hour it is asked to be full at is met, by a whole lowest level there
+   features_plan.py 0.2 a small charge before the hour is never made larger: the hour gets its lowest step beside it
+   features_plan.py 0.2 nothing moves where the smaller charge would leave another step shorter than before
+   features_plan.py 0.21 the charge before gives up exactly what the lowest level puts back, and the tank stands at its ceiling at the hour
+   features_plan.py 0.22 a full solve is never held to the hour and ships the plan it chose; the same solve under a budget is
+   features_plan.py 0.22 in a tank one lowest step nearly fills, the hour takes the whole charge and what the tank lost by then, up to the pump's highest level, and none is left before
+   features_plan.py 0.25 nothing moves where nothing is missed, and where the missed step may not be charged, asked on the new plan's own walk
+   features_plan.py 0.25 the hour stays empty where a pin forces it off, not where one forces another step off, and where the pump would not start on so warm a tank
+   features_plan.py 0.26 a later charge keeps what the warmer tank has room for, goes where that is under the least level, and no step ends over its ceiling
+   features_plan.py 0.26 a tank with too little room for a whole lowest step gets the part that fills it, a small charge before it gone; not where runs hold the pump's floor, and not under the least level hot water is planned at
+   features_plan.py 0.27 an hour that already charges is left as it is, with no plan tried
+   features_plan.py 0.28 a power cap is lowered by the hot water that ships: planned under the pump's floor it ships at the floor, where levels are held to it
+### 12 1 batch-t
+   features_model.py 0.18 a 200 L tank from {} C, levels {}, a start at {}: the hour it is asked to be full at is met, by a whole lowest level there
+   features_model.py 0.2 a small charge before the hour is never made larger: the hour gets its lowest step beside it
+   features_model.py 0.2 nothing moves where the smaller charge would leave another step shorter than before
+   features_model.py 0.21 the charge before gives up exactly what the lowest level puts back, and the tank stands at its ceiling at the hour
+   features_model.py 0.22 a full solve is never held to the hour and ships the plan it chose; the same solve under a budget is
+   features_model.py 0.22 in a tank one lowest step nearly fills, the hour takes the whole charge and what the tank lost by then, up to the pump's highest level, and none is left before
+   features_model.py 0.25 nothing moves where nothing is missed, and where the missed step may not be charged, asked on the new plan's own walk
+   features_model.py 0.25 the hour stays empty where a pin forces it off, not where one forces another step off, and where the pump would not start on so warm a tank
+   features_model.py 0.26 a later charge keeps what the warmer tank has room for, goes where that is under the least level, and no step ends over its ceiling
+   features_model.py 0.26 a tank with too little room for a whole lowest step gets the part that fills it, a small charge before it gone; not where runs hold the pump's floor, and not under the least level hot water is planned at
+   features_model.py 0.27 an hour that already charges is left as it is, with no plan tried
+   features_model.py 0.28 a power cap is lowered by the hot water that ships: planned under the pump's floor it ships at the floor, where levels are held to it
+### 9 11 card-modules circulation-planning circulation-planning-p1-r2 circulation-planning-p1-r3 emitter-p3 emitter-p3-r1 fix-cycle-mean-draw-r2 fix-pr4953-r3 move-m8 nzone-card-docs slow-device-fallback
+   features_plan.py 0.15 the lower plan ships whatever value a failed line search leaves beside it, and a multi-start's result carries its own plan's score
+   features_plan.py 0.18 a serving arm runs from the entry state and the shipped plan on a combi store that misses any hot water, a second that solves again only where a miss is left; the lowest ships and leaves its state
+   features_plan.py 0.2 a plan the serving arm already made runs only the arm that solves again, and none where it serves
+   features_plan.py 0.22 null: an exchange cut at four rounds leaves a miss the space solve has to price, in the cells where twelve leave none
+   features_plan.py 0.24 a quietened descent runs once more from its own plan off after the last charge and the lower ships, the first on a tie; a plan already off descends once
+   features_plan.py 0.24 the serving arm runs once and then solves again, from a cap round's plan or after the ordinary arms, whose plan it then carries
+   features_plan.py 0.25 off after the last charge: the bound's floor from the step after it on, what stands before it kept; nothing where no charge is planned or the plan is off already
+   features_plan.py 0.27 the cap repair of a plan the serving arm made re-solves that arm alone, once a round, and carries the ordinary plan; the hot water stays served
+   features_plan.py 0.44 the unpriced descent's starts are clipped to the bound no stop cuts; quietened, each descent runs again from its plan off after the last charge
+### 9 1 batch-t-r2
+   features_model.py 0.3 null: a house at its minimum keeps the nameplate figure, and says why
+   features_model.py 0.33 #4930 null: rooms heated, 48 C raises and 26 C clears; an unreadable sensor clears in any mode
+   features_model.py 0.33 a cold house's own sensors move its emitters, in the parameters the plan reads and in diagnostics
+   features_model.py 0.33 cold is under the user's own minimum: a band widened for economy to 17 degC leaves a floor at 19.5 cold
+   features_model.py 0.33 without the outlet's thermometer, the tank's or the pump's power it says which is missing
+   features_model.py 0.34 #4929, #4930 through the coordinator: a radiator answer seeds the slab from 38 C with no notice, a floor answer refuses it and raises one, a hot-water run at 48 C raises none, and radiators answered with the de
+   features_model.py 0.35 the store carries it over a restart; a snapshot from before the learner restores the nameplate figure
+   features_model.py 0.5 a restore into a live record keeps its open window and takes the stored position
+   features_model.py 0.5 one zone of {}: the emitter and its loop in series give the wanted output
+### 7 16 batch-v-strings card-modules carry-text-strings-dev circulation-planning circulation-planning-p1-r2 circulation-planning-p1-r3 disinfection-cycle disinfection-cycle-ready emitter-p3 emitter-p3-r1 fix-cycle-mean-draw-r2 fix-disinfe
+   features_plan.py 0.25 the same house is served in full once the space solve prices the miss
+   features_plan.py 0.26 the flux exchange takes the round that misses least, the entry plan among them and the latest on a tie, with its state; the committed plan ships only where it misses no more and holds the slack
+   features_plan.py 0.29 the store's shortfall is priced alike, scalar and batch, bit for bit, and adds to the space objective
+   features_plan.py 0.35 a combi store's plan serves the hot water in every cell where a plan can, the pump's outlet limit entered or not
+   features_plan.py 0.54 groups open settled whatever the two-floor flag says, and the solver's starts still anchor on the level reference
+   features_plan.py 0.57 null: a tank too small to plan around keeps the COP of its cap
+   guard_pins.py 0.29 the law holds from the first refused end on
+### 6 1 assistant-guide-p0
+   assistant.py 0.17 notes: a long description reaches the AI task whole
+   assistant.py 0.2 notes: the refused description stays in the box
+   assistant.py 0.2 notes: too long to send is said on the field, nothing sent
+   assistant.py 0.22 notes: a description with a link is sent cleaned
+   assistant.py 0.22 notes: an over-long box is refused before it is cleaned
+   assistant.py 0.23 notes: a description that puts the prompt over its cap is refused, nothing sent
+### 6 1 power-switch-on-stop
+   features_actuation.py 0.25 setup: a person's off made with no entry loaded is owed nothing, and no warning
+   features_actuation.py 0.27 null, setup: an off naming nobody is still owed, one warning
+   features_actuation.py 0.33 null, removal: {}, is turned on
+   features_actuation.py 0.38 removal: a person's off made with no entry loaded stays
+   features_actuation.py 0.4 a try at the very end of the wait writes nothing
+   features_actuation.py 0.4 null: a try a second before the end writes
+### 6 1 fix-4854
+   features_model.py 0.18 combi_net_floored_kw: an affordable draw and a charge pass whole; at the floor only the room's own gain is given, below it no more, in a room under inlet the standing loss is not refilled, and a zero-length ste
+   features_model.py 0.21 the combi's floor is the lower of inlet and room: a room under the inlet lets the tank give more
+   features_model.py 0.27 a combi's net draw is held at each stability sub-step, scalar and batch to the bit (two_zone={})
+   features_model.py 0.33 buffer_loss_kw and floor_weighted_room compute the shared laws
+   features_model.py 0.47 a lone step takes the ceiling's limits once however it subdivides, and never at rest (two_zone={})
+   physics_metamorphic.py 0.36 flat-price 1z valved: priced at the tank's end-temperature COP, the same charge saves nothing
+### 5 7 batch-s batch-t batch-t-r3 batch-t-r4 batch-t-r5 batch-t-r5-fastpins batch-t-r5-pinned
+   features.py 0.27 combi setup: dhw_source is combi while both tanks keep the standard pump edges
+   features_plan.py 0.53 combi store at 0 C: R12 two-tank arms hold hot water and stay byte-identical priced and unpriced
+   features_surface.py 0.35 R12-OWNER-COMBI-LAYERED: separate and combi hot-water tanks both draw as ordinary separate tanks (coil, typical)
+   features_surface.py 0.38 R12-OWNER-COMBI-LAYERED: every combi type draws its hot-water zone as an ordinary separate tank
+   features_surface.py 0.45 (g) the exchanger answer is refused with no hot-water tank, and accepted on a combi store modelled as two tanks
+### 4 2 card-modules nzone-card-docs
+   features.py 0.23 combi flux exchange: a plan that stops moving ends the rounds before a raised cap; one still moving is published after exactly twelve plan builds
+   features_plan.py 0.17 a cap round solves once: the serving arm alone, from the shipped plan and the ordinary one, where that arm made it, else the ordinary arms; those follow only a miss, and the lowest ships
+   features_plan.py 0.19 a serving arm's plan with late heat gets one round where no ceiling was lowered, and the better ships; none for another plan, one already off, or after a round; a lowered ceiling's round ships as before
+   features_plan.py 0.21 a cap round takes the first hot-water build of the ordinary solve before it, never one made under other pins; an ordinary solve builds its own
+### 4 1 night-minimum
+   features_model.py 0.25 a zone group's day figure is still kept at the minimum
+   features_model.py 0.25 own_figures lowers night everyday and weekend bounds by night_min_offset only when min_c is stored, never day
+   features_model.py 0.33 every zone group's configuration carries the house's night_min_offset
+   features_model.py 0.43 zone groups without own minimum keep the minimum floor for own night figures; own minimum floors house night
+### 3 14 card-modules circulation-planning circulation-planning-p1-r2 circulation-planning-p1-r3 disinfection-cycle disinfection-cycle-ready emitter-p3 emitter-p3-r1 fix-cycle-mean-draw-r2 fix-disinfection-cycle-r8 fix-pr4953-r3 move-m8 nz
+   features_plan.py 0.25 the space solve prices the store's shortfall only where the plan it first shipped misses the hot water
+   features_plan.py 0.33 null: a separate hot-water tank never prices a store's shortfall
+   features_plan.py 0.57 the space solve's shortfall is every kelvin under the requirement at the ranking's price, no dead band; the initial tank and a warmer step pay nothing; none asked, none priced
+### 3 1 fix-nzone-schema-r2
+   features_cycle.py 0.18 a refused zone list warns once over setup, three cycles, ten reads and a reload; null controls, another misconfiguration warns once, its repair is reported, and the first one stored again warns once more
+   features_cycle.py 0.38 null control: no zone list and a valid one log nothing about it
+   features_inputs.py 0.47 a stored list the reader refuses reads as no groups and names its reason, and no parse logs; null control, an absent, an empty and a valid list have no reason
+### 3 1 emitter-p3-r1
+   features_model.py 0.23 emitter_output payload passes store_schema.admitted and rejects an invalid zone id key
+   features_model.py 0.25 with every floor owning its emitters, two-zone setup_heat_share gives the upper area ratio for all four combinations; one zone sets no split
+   features_model.py 0.56 radiators above floor heating, or an answer missing: 120 random houses step as they did, to the bit, scalar and batch
+### 3 1 simplify-p09
+   features_model.py 0.45 a multi-start given no batch objective descends on the scalar one
+   features_plan.py 0.22 every solve of several zones moves its starts by the one continuation: floors and groups, hot water beside them or not
+   features_plan.py 0.35 starts side by side ship the plan of one after the other, on as many evaluations
+### 2 12 card-modules circulation-planning circulation-planning-p1-r2 circulation-planning-p1-r3 emitter-p3 emitter-p3-r1 fix-4854 fix-cycle-mean-draw-r2 fix-pr4953-r3 move-m8 nzone-card-docs slow-device-fallback
+   features.py 0.3 R9-F2.1 P3 / R12 #4450: a zone over max_temp pays what one under the floor pays
+   features_plan.py 0.35 R12 #4450: a zone over the ceiling pays what the same zone under the floor pays, scalar and batch
+### 2 4 card-modules fix-cycle-mean-draw-r2 nzone-card-docs slow-device-fallback
+   features_actuation.py 0.57 D6-s1-84: a Home Assistant stop writes back none of the moved actuators, and the three passages say so
+   features_model.py 0.18 ... two groups whose calling correlates by exactly the least figure are listed as a pair
+### 2 2 fix-cycle-mean-draw-r2 slow-device-fallback
+   features_actuation.py 0.25 D16-s2-01: a second pass corrects the writers ahead of the boundary, and one boundary owes no third
+   features_actuation.py 0.44 run_writers: a writer's owed write is answered whichever writer owes it; the step a write outlasts is cut before the next writer; the writers run twice at most, and a second pass that outlasts its step is owed 
+### 2 2 l1-joined l1-phys-act-ledger
+   features_dhw.py 0.19 R12 NOTE 2 direct-slab combi: three failing houses are never credited, raise combi_direct_slab notice, and retry only after full interval; reaching 60 C null control credits and raises no notice
+   guard_pins.py 0.3 r12-carries legionella direct_slab_combi notice and retry
+### 1 1 move-m6-solve-frame
+   features_plan.py 0.17 the zone walk is handed the received draw, the hot water, and the combi store's flux the solve settled on; no other install has a flux
+### 1 3 batch-v-strings carry-text-strings-dev fix-nzone-schema-r2
+   features_inputs.py 0.33 a slot's valve that is no entity
+### 1 2 batch-t-r2 emitter-p3-r1
+   features_model.py 0.33 a direct slab sums the floors' losses, with no radiator share in its curve
+### 1 1 simplify-p09-shortfall
+   features_plan.py 0.5 part-load derate: result.dhw_breach_cost books the published walk (scaled by price_weight) while ranking keeps dhw_alone
+### 1 1 fix-pr4953-r3
+   features_surface.py 0.27 a house with zone groups skips run accounting until n-zone terms are wired
+### 1 6 batch-t-r2 batch-t-r3 batch-t-r4 batch-t-r5 batch-t-r5-fastpins batch-t-r5-pinned
+   features_plan.py 0.18 #4931: CancelledError re-raises without logging, and _hybrid_replayed shares WORKER_STOPPING suppression
+### 1 5 batch-t-r3 batch-t-r4 batch-t-r5 batch-t-r5-fastpins batch-t-r5-pinned
+   features_dhw.py 0.44 #4437 ({}): away, a due legionella cycle still reaches the disinfection temperature
+### 1 1 ciproxy-i2-r9-v2
+   guard_pins.py 0.5 valve_store: valve_flow_set direct matches mixed and room_heat lowers it

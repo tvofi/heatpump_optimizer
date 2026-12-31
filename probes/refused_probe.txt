@@ -1,0 +1,115 @@
+
+== combi store, charge share 0
+cold day -15 C, cheap night, limit 45, tank 40
+  status=optimal one_store=True charge_below=0.00 store_max=70C dhw_setpoint=45C valve_schedule=none
+  electric kWh total=75.621 (space 71.112, hot water 4.509)
+  buffer max=40.00C hot-water tank max=45.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+cold day, small radiators (design dT 45), limit 45, tank 40
+  status=optimal one_store=True charge_below=0.00 store_max=70C dhw_setpoint=45C valve_schedule=none
+  electric kWh total=83.920 (space 79.411, hot water 4.509)
+  buffer max=45.81C hot-water tank max=45.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+mild day +8 C, cheap night, limit 55, tank 45
+  status=optimal one_store=True charge_below=0.00 store_max=70C dhw_setpoint=55C valve_schedule=none
+  electric kWh total=4.312 (space 0.000, hot water 4.312)
+  buffer max=45.00C hot-water tank max=55.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+cheap night 0 C, limit 55, tank 45 (b4e06326c7 _lim_refused)
+  status=optimal one_store=True charge_below=0.00 store_max=70C dhw_setpoint=55C valve_schedule=none
+  electric kWh total=15.935 (space 11.119, hot water 4.817)
+  buffer max=45.00C hot-water tank max=55.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+cheap night 0 C, limit 55, full store: tank 55
+  status=optimal one_store=True charge_below=0.00 store_max=70C dhw_setpoint=55C valve_schedule=none
+  electric kWh total=13.539 (space 10.055, hot water 3.485)
+  buffer max=55.00C hot-water tank max=55.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+cheap night 0 C, limit 55, full store: tank 70
+  status=optimal one_store=True charge_below=0.00 store_max=70C dhw_setpoint=55C valve_schedule=none
+  electric kWh total=9.971 (space 8.471, hot water 1.500)
+  buffer max=70.00C hot-water tank max=70.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+
+== combi store, charge share 0.7
+cold day -15 C, cheap night, limit 45, tank 40
+  status=optimal one_store=True charge_below=0.70 store_max=70C dhw_setpoint=45C valve_schedule=none
+  electric kWh total=76.125 (space 62.496, hot water 13.629)
+  buffer max=40.00C hot-water tank max=45.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+cold day, small radiators (design dT 45), limit 45, tank 40
+  status=optimal one_store=True charge_below=0.70 store_max=70C dhw_setpoint=45C valve_schedule=none
+  electric kWh total=83.501 (space 69.872, hot water 13.629)
+  buffer max=45.48C hot-water tank max=45.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+mild day +8 C, cheap night, limit 55, tank 45
+  status=optimal one_store=True charge_below=0.70 store_max=70C dhw_setpoint=55C valve_schedule=none
+  electric kWh total=12.426 (space 0.000, hot water 12.426)
+  buffer max=49.69C hot-water tank max=55.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+cheap night 0 C, limit 55, tank 45 (b4e06326c7 _lim_refused)
+  status=optimal one_store=True charge_below=0.70 store_max=70C dhw_setpoint=55C valve_schedule=none
+  electric kWh total=18.897 (space 4.427, hot water 14.470)
+  buffer max=45.14C hot-water tank max=55.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+cheap night 0 C, limit 55, full store: tank 55
+  status=optimal one_store=True charge_below=0.70 store_max=70C dhw_setpoint=55C valve_schedule=none
+  electric kWh total=15.657 (space 5.579, hot water 10.078)
+  buffer max=55.00C hot-water tank max=55.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+cheap night 0 C, limit 55, full store: tank 70
+  status=optimal one_store=True charge_below=0.70 store_max=70C dhw_setpoint=55C valve_schedule=none
+  electric kWh total=10.709 (space 7.349, hot water 3.360)
+  buffer max=70.00C hot-water tank max=70.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+
+== control: not a combi store
+cheap night 0 C, separate tanks, tank 45
+  status=optimal one_store=False charge_below=0.00 store_max=70C dhw_setpoint=55C valve_schedule=none
+  electric kWh total=14.806 (space 11.147, hot water 3.659)
+  buffer max=45.00C hot-water tank max=55.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+
+== disinfection cycle due, 10 C outdoors, flat price (space heat after the cycle)
+combi, legionella on, due, tank 40
+  status=optimal one_store=True charge_below=0.00 store_max=70C dhw_setpoint=55C valve_schedule=none
+  electric kWh total=5.488 (space 0.000, hot water 5.488)
+  buffer max=40.00C hot-water tank max=60.00C
+  refused, 6th output: 0.000 kWh thermal, step max 0.000 kW (0.000 kWh), steps 0
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]
+
+== instrument check: published space plan replaced by 6 kW every step (kWh lines below are then the forced plan's)
+combi, 0 C, tank 70, forced
+  status=optimal one_store=True charge_below=0.00 store_max=70C dhw_setpoint=55C valve_schedule=none
+  electric kWh total=145.500 (space 144.000, hot water 1.500)
+  buffer max=70.00C hot-water tank max=70.00C
+  refused, 6th output: 104.554 kWh thermal, step max 4.936 kW (1.234 kWh), steps 96
+  refused, hot-water charge into buffer: 0.000 kWh, step max 0.000 kW
+  cap-repair checks (refused kWh, caps lowered): [(0.0, False)]

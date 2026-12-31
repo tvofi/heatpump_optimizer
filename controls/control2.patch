@@ -1,0 +1,26 @@
+diff --git a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
+index 8542eb2c7a..129cd0b71f 100644
+--- a/custom_components/heatpump_optimizer/off_restore.py
++++ b/custom_components/heatpump_optimizer/off_restore.py
+@@ -665,7 +665,7 @@ async def _disarm_unwatched(hass: HomeAssistant, entry: HeatPumpOptimizerConfigE
+     """
+     for key, restorer in _stop_switches(config).items():
+         state: Any = hass.states.get(restorer.entity_id)
+-        if _reads_off(hass, restorer) and _named(state) and state.last_changed == state.last_updated:
++        if False:
+             await async_disarm(hass, entry, key)
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+index 4a60e2806e..47a26abece 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -2323,7 +2323,7 @@ def _space_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value
+         held.feedback = None  # its prev_c is that record too (_note_sent)
+ 
+ 
+-off_restore.register_consumer(SUPPLY, _supply_restorer, stale=True, stop=True)
++off_restore.register_consumer(SUPPLY, _supply_restorer, stale=True)
+ off_restore.register_release(ROW, _release_row, keeps=_retakes)
+ off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint_c)
+ 

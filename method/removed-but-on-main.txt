@@ -1,0 +1,249 @@
+### 64 carry-text-strings-dev
+   away.py | DEFAULT_AWAY_TEMPERATURE
+   away.py | comfort_at:Callable[[datetime],float]|None=None
+   away.py | comfort_temp:float
+   away.py | returnstate.setback_temperatureorstate.target_temperatureorDEFAULT_AWAY_TEMPERATURE
+   away.py | state,override_return_time,now,comfort_temp,estimate_recovery,comfort_at
+   away.py | state,return_time,now,comfort_temp,estimate_recovery,comfort_at
+   away.py | target=comfort_tempifcomfort_atisNoneelsecomfort_at(return_time)
+   coordinator.py | comfort_temp=comfort_at(now)
+   coordinator.py | dhw_share=heat_energy.meter_of(self).booked_dhw_share((planned_space,planned_dhw),_ctx_of(self)._thermal_params.dhw_st
+   coordinator.py | ifheat_energy.ran_hot_water((m:=heat_energy.meter_of(self)).attribution(split:=(commanded_space,dhw_share)))orm.unplan
+   coordinator.py | share=1.0-heat_energy.meter_of(coord).booked_dhw_share(_planned_split(pending),_ctx_of(coord)._thermal_params.dhw_stor
+   coordinator.py | unplanned=heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"),ctx._thermal_params.dhw_store.capac
+   de.json | "frost_hold":"Standardmäßigan;wirktnur,wenneinNetzschalterderWärmepumpekonfiguriertist.BeieinemLeerlaufschrittunterderSchwell
+   dhw_charges.py | beside=0.0ifself.ctx.beside_kwisNoneelseself.ctx.beside_kw[k]
+   dhw_charges.py | full=dhw_heat_per_cop_kw(self.params,temp,self.levels[-1],cop,beside)
+   dhw_charges.py | heat=dhw_heat_kw(self.params,np.interp(temp,self.knots,self.cop[:,k]),temp,level,level+beside)
+   dhw_charges.py | returndhw_power_kw(self.params,temp,np.where(fills,share,0.0)*full,cop,beside),fills
+   dhw_planner.py | dhw_power_thermal=dhw_heat_kw(params,cop,temp,plan[i],plan[i]+beside)
+   dhw_planner.py | full,now=(dhw_heat_kw(params,cop,float(temps[j]),q,q+beside)
+   dhw_planner.py | params,float(temps[j]),plan[j],float(deficit[b])*c_dhw/(dt*cop_j),cop_j
+   dhw_planner.py | params,float(temps[j]),plan[j],float(room_c[j_local])*c_dhw/(dt*cop_room),cop_room
+   dhw_planner.py | plan[j]+=dhw_added_power_kw(params,float(temps[j]),plan[j],take/(cop*dt),cop,beside)
+   heat_energy.py | cap=self._store_capifcapacity_kwh_per_cisNoneelsecapacity_kwh_per_c
+   heat_energy.py | capacity_kwh_per_c:float|None=None
+   heat_energy.py | ifself.unplanned_charge(plan_split,capacity_kwh_per_c):
+   heat_energy.py | notself.unplanned_charge(plan_split,capacity_kwh_per_c)
+### 27 slow-device-fallback
+   optimizer.py | (L-BFGS-B'sFortrancorecopiesbothintoitsownworkarrays);none
+   optimizer.py | (therow-matrixkeythisreplacesheld~37-75KiBperentryandblew
+   optimizer.py | Boundedto``_EVAL_MEMO_MAX_ENTRIES``most-recentpoints,becausethe
+   optimizer.py | ``fd_eps``,soahitisthe``(value,gradient)``theearlier
+   optimizer.py | an``x``keyis~0.8KiB,andthefourblownscenarios'peaksreturn
+   optimizer.py | arefixedandtheobjectiveispurein``x``:
+   optimizer.py | astartorpolishre-walkingthepreviouswalk'spoints,sothereuse
+   optimizer.py | backthanthat:2ofthe#1935replay'schannel-arm11,311.Evicted
+   optimizer.py | beforethiswrapperexists,sotheycanneverbeservedtothe
+   optimizer.py | candidatesthatshareabasinwalkL-BFGS-Btopointsanearlier
+   optimizer.py | distanceisonewalk--measuredp99=111evaluationson
+   optimizer.py | evaluationcomputed,tothebit.Everyconsumerofthetworeadsthem
+   optimizer.py | handedbackwithoutacopy.Thememodieswiththecall:noanswer
+   optimizer.py | heavy_old/shoulder,where27%ofasolve'sbatchevaluationsare
+   optimizer.py | istheleastrecentlyusedentry.
+   optimizer.py | keyitretainsisthewholeoftheper-solvememorythememocosts
+   optimizer.py | matrixisapurefunctionof``x``underthecall'sfixedboundsand
+   optimizer.py | measuredreusestructure,nottothebudgetalone:repeatscomefrom
+   optimizer.py | memoin``_multi_start_minimize``keysthesameway,#288):therow
+   optimizer.py | per-runcachecannotseethem.Thekeyis``x``itself(thescoring
+   optimizer.py | repeats--andcostsonlytherepeatswhoseoriginalsitsfurther
+   optimizer.py | replay'ssolver,~4%ofasolve'sfusedevaluationsareexactrepeats
+   optimizer.py | sittingacross``_scoped_minimize``invocations,wherescipy'sown
+   optimizer.py | startorpolishalreadyevaluatedbit-for-bit--measuredonthe#1935
+   optimizer.py | thestressgate'srecordedper-scenariotracedpeaks3.5->27-41MiB;
+   optimizer.py | totheirrecordedvaluesunderthebound).Theboundissizedtothe
+### 15 carry-text-strings-dev disinfection-cycle-ready
+   dhw_planner.py | legionella_due,legionella_hour,legionella_step=self._dhw_legionella_due(
+   dhw_planner.py | returnself._dhw_legionella_ceilings(
+   dhw_planner.py | self.model,self.config,self._pv_surplus,self._price_known,self.charge_runs,beside_kw=beside_kw)
+   dhw_planner.py | treatthosestepsasunusable(#1910).
+   optimizer.py | channel_heating_draw
+   optimizer.py | dhw_legionella_step,dhw_floors,self._pv_surplus,idle_caps
+   optimizer.py | dhw_reasons=_dhw_reason_list(
+   optimizer.py | tank=opt.model.simulate_trajectory_with_dhw(
+   optimizer.py | valve_targets=h.valve_targets)[4]
+   optimizer.py | weather=WeatherSeries.from_horizon(h),step_hours=h.step_hours,dhw_draw_rates=draw_rates
+   thermal_model.py | end_state.append(state)
+   thermal_model.py | end_state:list[ThermalState]|None=None
+   thermal_model.py | ifend_stateisnotNone:
+   thermal_model.py | returncast(float,grid.bounded(float(value),hi=limit))
+   valve_store.py | crossed_kw:Any=None
+### 14 emitter-p3-r1 move-m8
+   circulation.py | done.Awritetherestorecannotbearmedforisnotsent.
+   coordinator.py | start_time=solve_now
+   off_restore.py | entry.async_on_unload(hass.async_add_shutdown_job(HassJob(_stop)))
+   optimizer.py | "Manual%splancouldnotbemadesafein%d"
+   optimizer.py | "channelandplanningitfreely"
+   optimizer.py | "rounds;releasingeveryforced-offslotonthat"
+   optimizer.py | ("hotwater",release_dhw,released_dhw,bool(rel_d))
+   optimizer.py | ("space",release_space,released_space,bool(rel_s))
+   optimizer.py | _SAFETY_REPAIR_ROUNDS
+   optimizer.py | foriinrange(len(pins)):
+   optimizer.py | forname,pins,released,breachingin(
+   optimizer.py | ifnot_pin_is_free(value)andvalue<0.5:
+   optimizer.py | ifpinsisNoneornotbreaching:
+   optimizer.py | value=float(pins[i])
+### 13 emitter-p3-r1
+   config_flow.py | _F("building",CONF_VALVE_OUTLET_TEMP_ENTITY,_STORED,_entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP
+   optimizer.py | model,state,need,outdoor_temp,wind_speed,precipitation,dt
+   thermal_learning.py | ``slab_unsensed``:theslabadvancedfrom``prior``(`_propagated_slab`);with
+   thermal_model.py | Tupleof(room_temps,slab_temps,upper_temps,lower_temps,dhw_temps
+   thermal_model.py | buffer,wood(Nonewhennotmodelled),plusrefused[B,n]andsource
+   thermal_model.py | design_power=p.max_electrical_power*p.cop_nominal_floored
+   thermal_model.py | ifp.mixing_valve_modeinmixing_valve.THROTTLING_MODES:
+   thermal_model.py | modeifmodeinmixing_valve.MODESelsemixing_valve.MODE_NONE
+   thermal_model.py | values["mixing_valve_mode"]=(
+   valve_store.py | c_buf=buffer_capacity(p)
+   valve_store.py | dT_cap=np.maximum(0.0,p.buffer_max_temp-T_buf)/per_hour
+   valve_store.py | returnnp.minimum(dT_buf,dT_cap),np.maximum(0.0,dT_buf-dT_cap)*c_buf
+   valve_store.py | ua=valve_ua(p)
+### 11 batch-s batch-t batch-t-r5-pinned
+   duty_switch.py | combi:bool=False
+   process_plant.py | DEFAULT_DHW_COMBI_TANK_TYPE
+   process_plant.py | answered=separateandconfig.get(CONF_DHW_EXCHANGER)inDHW_EXCHANGERS
+   process_plant.py | def_combi_type(config:Mapping[str,Any])->str:
+   process_plant.py | exchanger=(config[CONF_DHW_EXCHANGER]ifansweredelseDHW_EXCHANGERS[0])ifseparateelseNone
+   process_plant.py | returnvalueifvalueinCOMBI_TANK_PRESETSorvalue==COMBI_TANK_CUSTOMelseDEFAULT_DHW_COMBI_TANK_TYPE
+   process_plant.py | typical=separateandnotanswered
+   process_plant.py | value=config.get(CONF_DHW_COMBI_TANK_TYPE,DEFAULT_DHW_COMBI_TANK_TYPE)
+   process_plant.py | variant="separate"ifseparateelse_combi_type(config)
+   topology.py | combi:bool=False
+   topology.py | edges.append(("buffer_tank"ifcombielse"heat_pump","dhw_tank"))
+### 11 fix-pr4953-r3
+   coordinator.py | asyncdef_maybe_refresh_price_tile(self,record:solve_record.SolveRecord)->None:
+   coordinator.py | asyncdef_maybe_run_fuse_advisor(self,record:solve_record.SolveRecord)->None:
+   coordinator.py | awaitself._fuse.review(FuseQuestion(
+   coordinator.py | price_tiles.book(self).clear()
+   coordinator.py | returnawait_with_sensor_advisor(self,self._build_data_dict())
+   coordinator.py | self._pipeline.hub.schedule_next(utc_shift(dt_util.now(),timedelta(minutes=_interval_in_force(self))))
+   fuse_advisor.py | asyncdefreview(self,ask:FuseQuestion,*,blocked:str|None)->None:
+   price_model.py | ),key=lambdaitem:item[0])
+   price_model.py | and(ts:=comparable_ts(entry.get("starts_at"),step_starts[0],local_fn=local_fn))isnotNone
+   price_model.py | and(value:=finite_float(entry.get("total")))isnotNone
+   price_model.py | forentryinentries
+### 8 fix-actuation-feedback
+   pump_arbiter.py | FEEDBACK_DEADBAND_SHARE=0.1
+   pump_arbiter.py | _note_sent(held,rec,out,base)
+   pump_arbiter.py | def_note_sent(held:ArbiterState,rec:FeedbackRun,out:float|None,base:float|None)->None:
+   pump_arbiter.py | held.feedback=None#itsprev_cisthatrecordtoo(_note_sent)
+   pump_arbiter.py | highs=[_heat_ceiling_c(inp.config)]
+   pump_arbiter.py | ifrecisnotNoneandutc_elapsed_seconds(now,rec.seen)>FEEDBACK_WINDOW.total_seconds():
+   pump_arbiter.py | rec=held.feedback
+   pump_arbiter.py | rec=held.feedback=recorFeedbackRun(now,base,now)
+### 7 card-modules circulation-planning circulation-planning-p1-r3 emitter-p3-r1 fix-cycle-mean-draw-r2 fix-pr4953-r3 move-m8 nzone-card-docs slow-device-fallback
+   optimizer.py | Two-zoneovershootandpullare*averaged*overthezonesratherthan
+   optimizer.py | dhw_plan,self._dhw_requirement=_dhw_build(planner,h,p_max,wood_temps=entry_wood)
+   optimizer.py | ifnotself._tighten_buffer_caps(
+   optimizer.py | lineartermalone,measuredonthegoldens.
+   optimizer.py | summed.Summingmadeatwo-zonehousebehaveasif``comfort_weight``
+   optimizer.py | too,itleftmoreofthestocktwo-zoneplansunderthefloorthanthe
+   optimizer.py | weresettwiceashighasconfigured,soithuggedthesetpointandgave
+### 7 batch-t-r2
+   coordinator.py | cap=float(target_cap)iftarget_capisnotNoneelsectx._config.target_temperature
+   coordinator.py | def_mold_floor_series(
+   coordinator.py | reader=readerifreaderisnotNoneelse_live_reader(self)
+   coordinator.py | returnnp.asarray(np.minimum(floors,cap))
+   coordinator.py | self,outdoor:np.ndarray,target_cap:float|None=None
+   off_restore.py | asyncwithasyncio.timeout_at(held.let_go_by):
+   thermal_learning.py | cop_law.baseline_key(k):[
+### 6 card-modules circulation-planning circulation-planning-p1-r3 emitter-p3-r1 fix-4854 fix-cycle-mean-draw-r2 fix-pr4953-r3 move-m8 nzone-card-docs slow-device-fallback
+   optimizer.py | (R9D2-s2-81).Thequadraticundershootstaysaveraged:pricedinfull
+   optimizer.py | ``_COMFORT_FLOOR_L1``,asasingle-zoneroom'sdoes.Averaged,itpaid
+   optimizer.py | averaged:eachzone'skelvinunder``min_temp``paysthefull
+   optimizer.py | half,andthesolverboughtthebreachbackwherepricespaidforit
+   optimizer.py | res,relaxed=_relaxed_plans(self,rescope,scope,headroom,starts,dhw_plan,arm)
+   optimizer.py | upmostoftheavailablesavings.Thefloor'slinearpriceisnot
+### 6 move-m6-solve-frame
+   optimizer.py | dhw_power=optimal_dhw
+   optimizer.py | init_base,anchor_power
+   optimizer.py | source_kw=source_kw
+   optimizer.py | space_power=optimal_power
+   optimizer.py | space_power=optimal_space
+   optimizer.py | zone_walk=self._zone_walk(h,heat_space)
+### 6 night-minimum
+   zone_solver.py | definside(value:float)->float:
+   zone_solver.py | forown,(everyday,weekend,holiday,*day_only)in((zone.day_c,_DAY_TARGETS),(zone.night_c,_NIGHT_TARGETS)):
+   zone_solver.py | moved=own-house[everyday]
+   zone_solver.py | out[everyday]=inside(own)
+   zone_solver.py | out[weekend]=inside(house[weekend]+moved)
+   zone_solver.py | returnmin(max(value,bottom),top)
+### 5 carry-text-strings-dev circulation-planning circulation-planning-p1-r3 disinfection-cycle-ready emitter-p3-r1 fix-cycle-mean-draw-r2 fix-pr4953-r3 move-m8 slow-device-fallback
+   battery.py | max_temperature=params.buffer_charge_max_c
+   valve_store.py | dT_cap=np.minimum(dT_cap,np.maximum(dT_buf-kept_kw/c_buf,(p.pump_max_outlet_c-T_buf)/per_hour))
+   valve_store.py | ifp.pump_max_outlet_cisnotNone:
+   valve_store.py | p:ThermalParameters,dT_buf:Any,pump_kw:Any,T_buf:Any,c_buf:float,dt_hours:float
+   zone_physics.py | rate,refused=tank_charge_rate(p,rate,pump_kw,buffer,c_buf,dt,joined)
+### 5 assistant-guide-p0
+   assistant.py | cleaned=_RE_MD_IMAGE.sub("",text[:_MAX_RAW_REASON_CHARS])
+   assistant.py | cleaned=_RE_SPACE.sub("",cleaned).strip()
+   assistant.py | extra=f"\nHousedescription:\n{_sanitize_reason(notes)}\n"ifnotes.strip()else""
+   assistant_flow.py | deftransport_errors(hass:HomeAssistant,err:AssistantTransportError)->dict[str,str]:
+   assistant_flow.py | fields:dict[Any,Any]={vol.Optional(assistant.NOTES_FIELD,default=""):self._assistant_multiline()}
+### 4 circulation-planning circulation-planning-p1-r3 fix-pr4953-r3
+   off_restore.py | findsthekeydisarmedandtheswitchon:itsfirstplandecidesafresh.Every
+   off_restore.py | otherkey,andonewhoserestorefailed,staysarmedondisk:thefirstoff
+   off_restore.py | unload,stoporremovalafterthenextstartrestoresit,andthatstart's
+   optimizer.py | run_why=slot_drivers.judge_runs(
+### 4 card-modules circulation-planning circulation-planning-p1-r3 disinfection-cycle-ready fix-cycle-mean-draw-r2 fix-pr4953-r3 move-m8 nzone-card-docs slow-device-fallback
+   price_tiles.py | "comfort_temp_night":config.comfort_temp_night
+   price_tiles.py | "holiday_comfort_day":config.holiday_comfort_day
+   price_tiles.py | "holiday_comfort_night":config.holiday_comfort_night
+   price_tiles.py | "target_temp":config.target_temp,"comfort_temp_day":config.comfort_temp_day
+### 3 circulation-planning circulation-planning-p1-r3 disinfection-cycle-ready emitter-p3-r1 fix-pr4953-r3
+   optimizer.py | )->tuple[np.ndarray,np.ndarray,np.ndarray,np.ndarray|None]:
+   optimizer.py | returncomfort_targets,temp_min_bounds,temp_max_bounds,lifts
+   optimizer.py | room_lifts=room_lifts
+### 3 disinfection-cycle-ready
+   thermal_model.py | Thelayoutthepre-v3.14.1drawingshowed,andsomehouseshave:
+   thermal_model.py | canneverbetruetogetherwith``two_tank_modelled``.
+   thermal_model.py | tankwater.Itsvaliditypredicateexcludesawoodprobe,sothis
+### 3 l1-phys-act-ledger
+   legionella.py | defraise_unreachable_issue(
+   legionella.py | self,peak:float,target:float,cause:str="stopped",started:datetime|None=None
+   legionella.py | soon=self._has_probe()andnotself.attempt_stalled
+### 3 simplify-p14
+   emitter_learning.py | ifisinstance(val,bool)ornotisinstance(val,(int,float)):
+   open_meteo.py | humidity[i]=rh_valifmath.isnan(rh_val)elsemin(100.0,max(0.0,rh_val))
+   open_meteo.py | rh_val=float(rh)
+### 2 circulation-planning
+   circulation.py | def_pump_restored(entry:HeatPumpOptimizerConfigEntry,entity_id:str,_value:float)->None:
+   circulation.py | defcommanded(entry:HeatPumpOptimizerConfigEntry)->dict[str,bool]:
+### 2 circulation-planning circulation-planning-p1-r3 emitter-p3-r1 fix-pr4953-r3
+   optimizer.py | end_cost=terminal_cost(room_temps,slab_temps,upper_temps,lower_temps,buffer_temps)
+   optimizer.py | space=space,dhw=dhw,status=status,heat=heat,kept=_arm_state(self),**vars(played(space,dhw,heat)))
+### 2 circulation-planning circulation-planning-p1-r3 emitter-p3-r1 fix-pr4953-r3 move-m8
+   pump_schedule.py | Bothdecisionsarepurefunctions;thecoordinatoractuatesonlyon
+   pump_schedule.py | spaceandhot-waterschedules,whichthecoordinatorpassesin:aspace
+### 2 batch-t slow-device-fallback
+   solve_gate.py | ifcoord.last_update_success:
+   solve_gate.py | returngate.reason
+### 2 fix-4854
+   dhw_planner.py | heat_per_cop_kw
+   optimizer.py | weather=weather
+### 2 fix-cycle-mean-draw-r2 slow-device-fallback
+   heatpump-optimizer-card.js | returnJSON.stringify([
+   tank_memory.py | ifplannedisnotNone:
+### 1 circulation-planning circulation-planning-p1-r3 emitter-p3-r1 fix-cycle-mean-draw-r2 fix-pr4953-r3 move-m8 slow-device-fallback
+   optimizer.py | int(np.count_nonzero(refused>1e-9))
+### 1 carry-text-strings-dev circulation-planning circulation-planning-p1-r3 emitter-p3-r1 fix-pr4953-r3
+   optimizer.py | run_why:dict[str,slot_drivers.RunWhy]
+### 1 card-modules circulation-planning circulation-planning-p1-r3 disinfection-cycle-ready emitter-p3-r1 fix-cycle-mean-draw-r2 fix-pr4953-r3 move-m8 nzone-card-docs slow-device-fallback
+   optimizer.py | shipped=_lowest_arm(self,arm_through,h.branch_descents)
+### 1 card-modules carry-text-strings-dev circulation-planning circulation-planning-p1-r3 disinfection-cycle-ready emitter-p3-r1 fix-cycle-mean-draw-r2 fix-pr4953-r3 move-m8 nzone-card-docs slow-device-fallback
+   optimizer.py | space_of=partial(solve_space,arm=arm)
+### 1 carry-text-strings-dev circulation-planning circulation-planning-p1-r3 disinfection-cycle-ready emitter-p3-r1 fix-pr4953-r3
+   optimizer.py | switch_cost(space_power,dhw_plan_power,descent)))*self.config.price_weight
+### 1 batch-t fix-cycle-mean-draw-r2 move-m8 slow-device-fallback
+   optimizer.py | walk_of=partial(
+### 1 batch-t batch-t-r2 batch-t-r5-pinned
+   solve_gate.py | defend_solve(gate:SolveGate,mode:str)->None:
+### 1 seam-kernel-time-r5
+   emitter_learning.py | except(KeyError,TypeError,ValueError):
+### 1 emitter-p3-r1 move-m6-solve-frame
+   optimizer.py | buffer_temps=buffer_temps
+### 1 card-modules carry-text-strings-dev nzone-card-docs
+   heatpump-optimizer-card.js | if(topo.two_zone){
+### 1 carry-text-strings-dev disinfection-cycle-ready emitter-p3-r1 move-m8
+   thermal_model.py | level_kw=level,limits=limits)
+### 1 batch-t-r2 emitter-p3-r1
+   thermal_model.py | heat_loss=self.effective_heat_loss_coefficient(p.house_heat_loss_base)

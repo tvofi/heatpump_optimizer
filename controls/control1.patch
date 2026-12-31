@@ -1,0 +1,26 @@
+diff --git a/custom_components/heatpump_optimizer/comfort_band.py b/custom_components/heatpump_optimizer/comfort_band.py
+index fc1fb2d879..11354f0b28 100644
+--- a/custom_components/heatpump_optimizer/comfort_band.py
++++ b/custom_components/heatpump_optimizer/comfort_band.py
+@@ -327,7 +327,7 @@ def violations(
+     target = eff(CONF_TARGET_TEMP, DEFAULT_TARGET_TEMP)
+     minimum = eff(CONF_MIN_TEMP, DEFAULT_MIN_TEMP)
+     maximum = eff(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)
+-    night_limit = round(minimum - eff(CONF_NIGHT_MIN_OFFSET, DEFAULT_NIGHT_MIN_OFFSET), 2)
++    night_limit = minimum
+     day = eff(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY)
+     night = eff(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT)
+     start = int(eff(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR))
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 3b76a17e7a..05707a74aa 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -2838,7 +2838,7 @@ class OptimizationConfig:
+         """Get temperature bounds for a given hour; a holiday setback below the floor wins."""
+         _day, _night, start, end = self._comfort_pair(when)
+         day = start <= hour < end
+-        under = 0.0 if day else self.night_min_offset
++        under = 0.0 if day else 0.5
+         floor = self.min_temp - under
+         if not day and self.unwidened_min_temp is not None:  # widened night floor stops at 15 C (#4430)
+             floor = max(floor, min(ECONOMY_ABSOLUTE_FLOOR, self.unwidened_min_temp - under))
