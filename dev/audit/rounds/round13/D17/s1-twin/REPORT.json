@@ -1,0 +1,260 @@
+{
+  "dimension": "D17",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D17/s1-twin/REPORT.md",
+  "exposure": "Read docs/how-it-works.md, docs/, README.md, and custom_components/heatpump_optimizer/strings.json to build the M1/M2 doc-oracle catalog. Received two known-open D17 records in the task prompt (D17-s1-04, D17-s2-02). Did not read earlier rounds' findings, probe refs, handoff refs, or dev/audit/rounds/round13/D17/s1/.",
+  "coverage": [
+    {
+      "step": "D17.M1",
+      "enumerator": "python3 tools/audit/enumerate.py d17-features --kind option; python3 tools/audit/enumerate.py d17-features --kind options-step",
+      "universe": 472,
+      "examined": 472,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C6",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "429 option lines (223 top-level, 206 section-nested; includes both mutually exclusive occurrences of building.valve_outlet_temp_entity) plus 43 options-step lines = 472. m1_m2_catalog.py extracted one documented-effect sentence with file and strings.json key for all 472 items (missing_doc_count=0; no D5 leads required). C6 references s1, s2, s3: s1 is examined fresh here (472/472), while s2 and s3 belong to other D17 seats."
+    },
+    {
+      "step": "D17.M2",
+      "enumerator": "python3 tools/audit/enumerate.py d17-features --kind option; python3 tools/audit/enumerate.py d17-features --kind options-step",
+      "universe": 472,
+      "examined": 472,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C7",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "m1_m2_catalog.json records an executable pre-implementation oracle (observable, on_vs_off, restart, state_var) derived from strings.json, docs/, and README.md for all 472/472 items (missing_oracle=0). C7 references s1, s2, s3: s1 is examined fresh here (472/472), while s2 and s3 belong to other D17 seats."
+    },
+    {
+      "step": "D17.M3",
+      "enumerator": "python3 tools/audit/enumerate.py d17-features --kind option; python3 tools/audit/enumerate.py d17-features --kind options-step",
+      "universe": 472,
+      "examined": 410,
+      "not_reached": [
+        "option building.external_heat_decay_minutes",
+        "option building.external_heat_detection_enabled",
+        "option building.external_heat_min_rise",
+        "option building.lower_fan_entity",
+        "option building.room_source_a_burn_hours",
+        "option building.room_source_a_decay_hours",
+        "option building.room_source_a_factor",
+        "option building.room_source_a_firing_kwh",
+        "option building.room_source_a_flag_entity",
+        "option building.room_source_a_kind",
+        "option building.room_source_a_power_entity",
+        "option building.room_source_a_rated_kw",
+        "option building.room_source_a_surface_coeff",
+        "option building.room_source_a_surface_entity",
+        "option building.room_source_a_zone",
+        "option building.room_source_b_burn_hours",
+        "option building.room_source_b_decay_hours",
+        "option building.room_source_b_factor",
+        "option building.room_source_b_firing_kwh",
+        "option building.room_source_b_flag_entity",
+        "option building.room_source_b_kind",
+        "option building.room_source_b_power_entity",
+        "option building.room_source_b_rated_kw",
+        "option building.room_source_b_surface_coeff",
+        "option building.room_source_b_surface_entity",
+        "option building.room_source_b_zone",
+        "option building.upper_fan_entity",
+        "option building.wood_furnace_efficiency",
+        "option building.wood_lighting_lead_minutes",
+        "option entities_metering.compressor_freq_max_hz",
+        "option entities_metering.compressor_freq_min_hz",
+        "option entities_metering.heat_meter_sees_dhw",
+        "option entities_metering.heat_pump_power_source",
+        "option entities_metering.house_return_temp_entity",
+        "option entities_metering.solar_location",
+        "option entities_pump.heater_on_power_meter",
+        "option grid_connection.fuse_guard_enabled",
+        "option grid_connection.peak_guard_enabled",
+        "option grid_connection.peak_guard_margin_kw",
+        "option grid_fees.contract_fixed_price",
+        "option hot_water_pumps.vvc_lead_minutes",
+        "option hot_water_pumps.vvc_pump_entity",
+        "option hot_water_tank.dhw_free_disinfection_enabled",
+        "option hot_water_tank.dhw_quantile_targets_enabled",
+        "option learning.comfort_learning_enabled",
+        "option learning.debug_collect_enabled",
+        "option learning.price_prior_enabled",
+        "option learning.staleness_max_age_scale",
+        "option learning.staleness_watchdog_enabled",
+        "option learning_features.capacity_curve_enabled",
+        "option learning_features.curve_learning_enabled",
+        "option learning_features.immersion_feedback_enabled",
+        "option learning_features.open_window_relax_enabled",
+        "option learning_features.outage_recovery_enabled",
+        "option learning_features.precip_type_enabled",
+        "option learning_features.snow_roof_factor_enabled",
+        "option solar_pv.pv_export_price",
+        "option tuning.compressor_cycling_cost",
+        "option tuning.confidence_margins_enabled",
+        "option tuning.optimization_interval",
+        "option tuning.price_risk_lambda",
+        "option tuning.price_tiles_enabled"
+      ],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        },
+        {
+          "item": "C2",
+          "state": "examined"
+        },
+        {
+          "item": "C3",
+          "state": "examined"
+        },
+        {
+          "item": "C4",
+          "state": "not_reached"
+        },
+        {
+          "item": "C5",
+          "state": "not_reached"
+        },
+        {
+          "item": "C8",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Executed h1 (sysid armed state, C1/C2: off_button_refused=1, on_fit_step_published=1, off_fit_step_published=0, on_probe_step_published=1, on_sweep_step_published=1, mid_disable_stops_active=1), h2+h8 (6-cycle metered learning arm, C3: ctrl cop_d=5 scale_d=-0.0625 cap=5; bh_on/bo_on/cl_on cop_d=0 scale_d=0.0000 cap=0; bo_edge imm_d=2; h2_edges bh_hi/both=0.0 draw_distorted), h3 (43/43 options-step reached, 0 errors, quick_setup wood/buffer/dhw_tank/two_zone, factory_reset, modbus_prefill), h4 (owed weekend/holiday cell: weekend_moves_plan=1, holiday_moves_plan=1, holiday_overrides_weekend=1, away_overrides_holiday=1, holiday_moves_dhw=1, byday_overrides_holiday_dhw=1, byday_false_ignores_weekday_override=1, all_7_weekday_overrides_move_plan=1, flow persistence verified), h5 (272 non-flow sweep: 153 moved, 119 unchanged), h6 (13 probes moved; known-open D17-s1-04 reproduced; known-open D17-s2-02 checked), h7 (14 probes moved: combi, wear_autotune, dso_product, heat_curve MQTT/number/rate-limit/band-clamp), h8 (83 checks: 82 passed, 1 failed = D17-s1-71; pump_arbiter writes/limits/feedback/hysteresis/frost_hold/fault_hold, mold guard, assistant hpo-suggest/1, 16-key modbus_prefill, combi external_station, all active room_source/fan schema keys, after_save full payloads, setup_check_apply, zone_remove, factory_reset settings/learners/both, peak_tariff CapacityTariff, duty_legs, fault_log, cop_law, wood_fuel, legionella_notices), and f_assistant_source_error_clobbered.py (D17-s1-71). C4 has 157/206 section-nested options exercised end-to-end and 49 section-nested (+ 13 top-level = 62 total) checked only at schema/EntryConfig/module-helper level and listed in not_reached. C5's D17-s1 items (holiday named state, quick_setup wood/buffer/dhw_tank/two_zone) were examined; user.*, reauth_confirm, device_prefill.*, user_sensors, and config-step rows belong to D17-s2. C8 references s2 and s3 which belong to other D17 seats."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D17.M3",
+      "what": "62 options (49 section-nested, 13 top-level) were checked only at strings.json, options-flow schema, EntryConfig, or module-helper level and still need full multi-cycle coordinator toggle-on/off + restart verification (listed verbatim in coverage[2].not_reached): building.room_source_a/b_* (22), building.upper_fan_entity/lower_fan_entity, building.external_heat_* (3), building.wood_furnace_efficiency/wood_lighting_lead_minutes, entities_metering.* (6), entities_pump.heater_on_power_meter, grid_connection.fuse_guard_enabled/peak_guard_enabled/peak_guard_margin_kw, grid_fees.contract_fixed_price, hot_water_pumps.vvc_*, hot_water_tank.dhw_free_disinfection_enabled/dhw_quantile_targets_enabled, learning.* (5), learning_features.* (7), solar_pv.pv_export_price, and tuning.* (5)."
+    },
+    {
+      "step": "D17.M3",
+      "what": "C5 config-field/config-step items (user.*, reauth_confirm, device_prefill.*, user_sensors defrost/online/fault/switch/mode, config-step rows) are owned by D17-s2 and were not examined here."
+    },
+    {
+      "step": "D17.M1",
+      "what": "C6 names s2 and s3 alongside s1; s1 is archived here, while s2 and s3 belong to D17-s2 and D17-s3."
+    },
+    {
+      "step": "D17.M2",
+      "what": "C7 names s2 and s3 alongside s1; s1 is archived here, while s2 and s3 belong to D17-s2 and D17-s3."
+    },
+    {
+      "step": "D17.M3",
+      "what": "C8 names s2 and s3 alongside s1; s1 is archived here, while s2 and s3 belong to D17-s2 and D17-s3."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D17-s1-71",
+      "scope": "D17-s1",
+      "step": "D17.M3",
+      "title": "assistant_brief_failed overwrites base-keyed source errors on assistant export re-render",
+      "severity": "low",
+      "claim": "In OptionsAssistantMixin._render_assistant_export, when build_entry_brief raises ValueError, base-keyed input validation errors (assistant_one_source, assistant_no_source) are overwritten by assistant_brief_failed instead of preserved.",
+      "mechanism": "OptionsAssistantMixin.async_step_assistant checks assistant_source(user_input, sole_ai_task_entity(self.hass)) and passes errors={'base': 'assistant_one_source'} or {'base': 'assistant_no_source'} into _render_assistant_export. When build_entry_brief raises ValueError (for example, StoredValueError on an invalid stored enum), assistant_flow.py:559 computes errors = {**(errors or {}), 'base': 'assistant_brief_failed'}, which unconditionally overwrites errors['base']. Field-keyed errors such as {'assistant_answer': 'assistant_bad_format'} survive alongside 'base', and pasting valid JSON directly succeeds without calling build_entry_brief.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_assistant_source_error_clobbered.py",
+        "harness_path": "dev/audit/rounds/round13/D17/s1-twin/f_assistant_source_error_clobbered.py",
+        "value": 0,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count metric is deterministic and unaffected by wall contention",
+        "tolerance": "exact",
+        "load1": 0.69,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.assistant_flow:OptionsAssistantMixin._render_assistant_export",
+      "perturbation": {
+        "change": "Entry data compressor_modulation changed from 'auto' (valid brief) to 'BOGUS_ENUM' (raises StoredValueError in build_entry_brief) while submitting both assistant_answer and ai_task_entity (and separately submitting neither)",
+        "expected_direction": "to_zero",
+        "observed_value": "one_source_valid_config=1 -> one_source_invalid_config=0; no_source_valid_config=1 -> no_source_invalid_config=0; bad_format_field_error_preserved=1; valid_paste_succeeds_despite_bad_brief=1"
+      },
+      "metric_definition": "Exact indicator (0 or 1) that errors['base'] equals assistant_one_source when both assistant_answer and ai_task_entity are submitted to async_step_assistant.",
+      "phenomenon_property": "When build_entry_brief fails while re-rendering the assistant export form, any caller-supplied form-validation error (assistant_one_source, assistant_no_source) remains visible rather than being overwritten on errors['base'].",
+      "seam_rule": "rg -n 'errors\\s*=\\s*\\{\\*\\*' custom_components/heatpump_optimizer/",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_assistant_source_error_clobbered.py",
+        "Observe seen_in=[{'base': 'assistant_one_source'}, {'base': 'assistant_no_source'}, {'assistant_answer': 'assistant_bad_format'}]",
+        "Observe seen_out for invalid config=[{'base': 'assistant_brief_failed'}, {'base': 'assistant_brief_failed'}, {'assistant_answer': 'assistant_bad_format', 'base': 'assistant_brief_failed'}]",
+        "Observe valid JSON paste still returns type='form' and errors={} on the same invalid config"
+      ],
+      "proposed_fix_scope": "custom_components/heatpump_optimizer/assistant_flow.py:OptionsAssistantMixin._render_assistant_export — preserve caller base errors (e.g. attach assistant_brief_failed only when 'base' is absent, or key assistant_one_source/assistant_no_source on their own field or combine errors) so source validation feedback is not silently discarded.",
+      "files": [
+        "custom_components/heatpump_optimizer/assistant_flow.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "known open D17-s1-04 still reproduces",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h6_deep_probes.py",
+      "value": "d17_s1_04={\"tp_modulating\": null, \"sub_min_count\": 1, \"sample\": [1.0]} (compressor_modulation='on_off', min_power=1.5, max_power=5.0)"
+    },
+    {
+      "claim": "known open D17-s2-02 did not reproduce in synthetic coord._weather_forecast fixture (not claimed fixed; not re-reported)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h6_deep_probes.py",
+      "value": "d17_s2_02={\"with_ent_fc0\": -8.0, \"no_ent_fc0\": -2.0, \"sensor_temp\": -8.0, \"fc_temp\": -2.0}"
+    },
+    {
+      "claim": "C1/C2: learning.system_identification_enabled refuses buttons when off, stays idle without button press, runs fit/ceiling_probe/power_sweep steps and publishes heat_pump_action='system_identification' when armed, stops on mid-run disable, and intentionally re-arms on restart",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h1_redispatched_sysid.py",
+      "value": "off_button_refused=1 off_sweep_refused=1 nobtn_stays_idle=1 on_fit_step_published=1 off_fit_step_published=0 on_probe_step_published=1 on_sweep_step_published=1 restart_preserves_step=0 (restored phase='armed') mid_disable_stops_active=1"
+    },
+    {
+      "claim": "C3: backup_heater, dhw_booster, and capacity_limited freeze COP/capacity learning across 6 metered cycles (and above-commanded resistive draw), while rising-edge dhw_booster records immersion rescue events and defrost/fault/online freeze all learners",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h2_pump_signals_learning.py",
+      "value": "ctrl_cop_samples_delta=5 ctrl_house_samples_delta=5 bh_on_cop_samples_delta=0 bh_on_house_samples_delta=5 bh_notm_on_cop_samples_delta=0 bo_on_cop_samples_delta=0 bo_edge_immersion_delta=2 cl_on_cop_samples_delta=0 cl_off_cap_samples=5 cl_on_cap_samples=0 cl_on_energy_kwh=10.00 df_on_freeze=defrosting ft_on_freeze=pump_fault ol_off_freeze=pump_offline"
+    },
+    {
+      "claim": "h2 resistive edge cases: backup_heater with power_kw=5.5 above commanded 4.0 kW and simultaneous backup_heater+dhw_booster both freeze COP learning with cop_ref=draw_distorted",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h8_arbiter_and_remaining.py",
+      "value": "h2_edges ctrl=(-0.0625,None) bh_hi=(0.0,draw_distorted) both=(0.0,draw_distorted)"
+    },
+    {
+      "claim": "Owed comfort weekend/holiday cell, holiday-over-weekend, away-over-holiday, DHW weekday > holiday > ordinary precedence, and options-flow persistence hold",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h4_comfort_dhw_states.py",
+      "value": "weekend_moves_plan=1 holiday_moves_plan=1 holiday_overrides_weekend=1 away_overrides_holiday=1 holiday_moves_dhw=1 byday_overrides_holiday_dhw=1 byday_false_ignores_weekday_override=1 all_7_weekday_overrides_move_plan=1 weekend_persisted_via_flow=1 holiday_persisted_via_flow=1"
+    },
+    {
+      "claim": "All 43 options-step pages render without error, after_save works on all 26 saving pages (23 minimal in h3 + entities/hot_water_tank/scenario_savings full payloads in h8), quick_setup no-op stays unchanged, read-only overview is immutable, and building.valve_outlet_temp_entity duplicates are mutually exclusively gated",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h3_options_flow_all_steps.py",
+      "value": "steps_reached=43 step_errors=0 qs_noop_same=1 ro_immutable=1; h8 after_save.{entities,hot_water_tank,scenario_savings}=menu/create_entry"
+    },
+    {
+      "claim": "pump_arbiter actuation/limits/holds, mold guard, assistant hpo-suggest/1 acceptance & forbidden-key refusal, 16-key modbus_prefill, combi external_station preset, active room_source/fan schema keys, setup_check_apply, zone_remove, factory_reset (settings/learners/both), peak_tariff CapacityTariff, duty_legs, fault_log, cop_law, wood_fuel, and legionella_notices behave as documented",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h8_arbiter_and_remaining.py",
+      "value": "h8_total=83 h8_passed=82 h8_failed=1 (only assistant.both_error_preserved_on_bad_brief = D17-s1-71); arb_unit ind=[24] flw=[35.5]; arb_flow l0=[32] l1=[44] cap_opt=[33] cap_ent=[34]; arb_limits=(28.0,42.0); arb_pf fb0=False fb1=True; dhw_hyst gate6=26.0 gate2=22.0; frost_hold gate_on=None(hold=True) gate_off=False gate_below_-10=False; fault_hold on_calls=0 off_calls=3; mold on=(12.78,True) frsi_lo=(19.25,True) mg_3=(12.78,False); asst_save=0.25 asst_bad=0/3; modbus_prefill_step2_count=16; combi_ext eff=0.75 pot=0.0; room_source_missing_in_schema=[] fan_present=True"
+    },
+    {
+      "claim": "combi_store, combi_dhw_effectiveness, combi_potable_volume_l, wear_autotune_enabled, grid_fees.dso_product, heat_curve MQTT/number/rate-limit/band-clamp move as documented",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h7_remaining_options.py",
+      "value": "h7_moved=14 h7_unchanged=15"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D17/s1-twin/m1_m2_catalog.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h1_redispatched_sysid.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h2_pump_signals_learning.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h3_options_flow_all_steps.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h4_comfort_dhw_states.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h5_plan_options_sweep.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h6_deep_probes.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h7_remaining_options.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h8_arbiter_and_remaining.py",
+    "dev/audit/rounds/round13/D17/s1-twin/f_assistant_source_error_clobbered.py"
+  ],
+  "leads": []
+}
