@@ -2,3 +2,4 @@
 1798723554 HB alive
 1798723557 CKPT start: at 28f429e4, report read snapshot 25dcaa581e7a
 1798723870 CKPT rule, rows and docs committed; joined main snapshot 81923cba6fcc
+1798723901 HB waits for done-checks
