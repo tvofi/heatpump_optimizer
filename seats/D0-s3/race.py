@@ -65,6 +65,9 @@ def one(args):
             return dict(cell=name, error="no committed call")
         call, dist = hit
         race = L.race_call(call, binding=bool(binding))
+        if dist > 1e-6:  # the all-off arm shipped, not a descended call: score the published plan itself
+            race.prod_x = np.asarray(r.power_schedule, dtype=float)
+            race.prod = float(call.commit["out_scope"][1](race.prod_x, *call.args))
         n = len(call.bounds)
         ox = L.run_ms(call, [np.zeros(n)]).x
         x, s = L.committed(call, ox); race.arms["off_only"] = (s, x)

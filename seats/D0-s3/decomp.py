@@ -26,6 +26,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import numpy as np
 import d0s3_lib as L
+from heatpump_optimizer.dhw_schedule import hour_in_windows, parse_windows
+WIN = parse_windows("06:00-08:30, 17:00-22:00")
 om = L.om
 HPO = om.HeatPumpOptimizer
 CO = HPO._co_optimize
@@ -60,7 +62,7 @@ def iterate(count):
         return space_power, dhw_power, status
     return co
 
-def moves(b, budget=600):
+def moves(b, budget=240):
     """Single-step hot-water moves on the shipped pair, scored by production's own `_played_plan`."""
     opt, seen = b["optimizer"], []
     def rec(*a, **k):
@@ -73,16 +75,18 @@ def moves(b, budget=600):
         return r, dict(move="no hot water planned" if hits else "shipped pair not seen", move_gain=0.0, evals=0)
     o_, h, objective, weather, draws = hits[-1][:5]
     pmax = opt.model.params.max_electrical_power
+    extra = {}
     def score(s, d):
         s, d, heat = om._walk_inputs(opt, s, d, pmax)
         p = PLAYED(opt, h, objective, weather, draws, s, d, heat)
         tank = np.asarray(p.walk[4], dtype=float)
-        return p.objective_value + p.dhw_breach_cost, tank, s, d
-    j0, t0, _, _ = score(space, dhw)
+        extra.update(breach=float(p.dhw_breach_cost), obj=float(p.objective_value)); return p.objective_value + p.dhw_breach_cost, tank, s, d
+    j0, t0, _, _ = score(space, dhw); e0 = dict(extra)
+    win = np.array([hour_in_windows(q % 24.0, WIN) for q in (np.arange(1, len(dhw) + 1) * 0.25)])
     req = opt._dhw_requirement
     best, bs, bd, n = j0, space, dhw, 0
     price = np.asarray(h.prices, dtype=float)
-    improved = True
+    improved, tb, eb = True, t0, e0
     while improved and n < budget:
         improved = False
         on = [i for i in np.argsort(-price, kind="stable") if bd[i] > 1e-6]
@@ -96,14 +100,16 @@ def moves(b, budget=600):
                 for sp in ((s,) if s[j] == bs[j] else (s, _swap(s, bs, i, j, pmax - d[i]))):
                     v, t, s2, d2 = score(sp, d); n += 1
                     if v < best - 1e-6 and t[-1] >= t0[-1] - 0.01 and t.min() >= t0.min() - 0.01:
-                        best, bs, bd, improved = v, sp, d, True
+                        best, bs, bd, improved, tb, eb = v, sp, d, True, t, dict(extra)
                         break
                 if improved:
                     break
             if improved:
                 break
     return r, dict(move="ran", move_gain=j0 - best, j_replay=j0, evals=n, moved_kwh=float(np.abs(bd - dhw).sum() * 0.125),
-                   step0_dhw=(float(dhw[0]), float(bd[0])))
+                   step0_dhw=(float(dhw[0]), float(bd[0])), breach=(e0["breach"], eb["breach"]), obj=(e0["obj"], eb["obj"]),
+                   window_min=(float(t0[1:][win].min(initial=99.0)), float(tb[1:][win].min(initial=99.0))), dhw_sek=(float((dhw * price).sum() * 0.25), float((bd * price).sum() * 0.25)),
+                   moved_plan=[[int(i), round(float(bd[i]), 3)] for i in np.where(bd > 1e-6)[0]] if j0 - best > 1e-3 else None)
 
 def _swap(s, bs, i, j, cap):
     """The space power displaced at j moves to i, as the hot water moved from i to j."""

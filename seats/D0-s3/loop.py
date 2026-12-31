@@ -136,8 +136,18 @@ def run(name, arm, days, replan, err, first_x=None, drop=False):
     on = x > 0.05
     return dict(cost=cost, kwh=float(tot.sum() * DT), x=x, d=d, below=float(np.maximum(0, np.array(lo) - rm[:, 0]).sum() * DT),
                 above=float(np.maximum(0, rm[:, 1] - np.array(hi)).sum() * DT), mean_room=float(rm[:, 0].mean()), min_room=float(rm[:, 0].min()),
-                min_tank=float(min(tanks)), starts=int(np.sum(on[1:] & ~on[:-1]) + on[0]), peak=float(tot.max()), end=caps, refill=refill, cop=cop,
+                min_tank=float(min(tanks)), tank=tanks, tank_short=tank_short(opt, base, tanks, inp0.start_time), starts=int(np.sum(on[1:] & ~on[:-1]) + on[0]), peak=float(tot.max()), end=caps, refill=refill, cop=cop,
                 second=second if T > every else None, bad=[s for s in statuses if s != "optimal"], params=base)
+
+def tank_short(opt, p, tanks, start):
+    """(K-hours the executed tank is under the floor inside the windows, worst K) by the plan's own requirement floor."""
+    if not p.dhw_enabled:
+        return 0.0, 0.0
+    from heatpump_optimizer.dhw_schedule import hour_in_windows, parse_windows
+    win = parse_windows("06:00-08:30, 17:00-22:00")
+    g = [max(0.0, p.dhw_min_temp - t) if hour_in_windows((w := start + timedelta(hours=i * DT)).hour + w.minute / 60, win) else 0.0
+         for i, t in enumerate(tanks, 1)]
+    return float(sum(g) * DT), float(max(g))
 
 def store_kwh(p, end, two_zone):
     """kWh of heat in the stores above 0 degC, by the model's own masses."""
@@ -163,7 +173,7 @@ def one(job):
             if arm == "first" and x is None:
                 continue
             r = run(name, arm, days, replan, err, x, drop)
-            row = {k: r[k] for k in ("cost", "kwh", "below", "above", "mean_room", "min_room", "min_tank", "starts", "peak", "bad", "end")}
+            row = {k: r[k] for k in ("cost", "kwh", "below", "above", "mean_room", "min_room", "min_tank", "starts", "peak", "bad", "end", "tank_short")}
             if ref is None:
                 ref = r
             tz = r["params"].two_zone_enabled
