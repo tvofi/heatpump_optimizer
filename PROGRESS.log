@@ -12,3 +12,10 @@
 1798687769 HB alive
 1798687769 HB waits for done-records
 1798687835 HB waits for done-records
+1798688046 CKPT rehearsals: records, tag, refusals done; planted faults running snapshot 3b12448fdadb
+1798688048 HB waits for done-faults
+1798688374 CKPT DONE: result on probe/pre-t-records-last-pr snapshot 80edcf64f158
+1798688375 HB alive
+1798688438 CKPT DONE: result on probe/pre-t-records-last-pr snapshot 4e9473912cca
+1798688501 DONE finished
+1798688569 CKPT DONE: result on probe/pre-t-records-last-pr snapshot c7e9d311e6b8
