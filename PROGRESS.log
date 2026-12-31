@@ -1,3 +1,4 @@
 1798712655 INIT r12-review-r13-derived-done-4
 1798712684 HB alive
 1798712977 CKPT C2 fuzz and anchors done; prepr, self-tests, mutation proof running snapshot 400589efa0c2
+1798713104 HB waits for done-prepr
