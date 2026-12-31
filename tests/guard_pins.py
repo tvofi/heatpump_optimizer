@@ -14884,14 +14884,14 @@ def _r12_frenck_worker_env_pins() -> dict[str, bool]:
         and tests_dir not in parts_unset
         and hastub_dir not in parts_unset
     )
-    fake_pp = os.pathsep.join(["/tmp/fake_tests", "/tmp/fake_tests/hastub"])
+    fake_pp = os.pathsep.join(["/fake/tests", "/fake/tests/hastub"])
     with mock.patch.dict(os.environ, {**clean_env, "PYTHONPATH": fake_pp}, clear=True):
         parts_set = cm._worker_env()["PYTHONPATH"].split(os.pathsep)
     preserves_ok = (
         str(here.parent) in parts_set
         and str(here.parent.parent) in parts_set
-        and "/tmp/fake_tests" in parts_set
-        and "/tmp/fake_tests/hastub" in parts_set
+        and "/fake/tests" in parts_set
+        and "/fake/tests/hastub" in parts_set
     )
     from heatpump_optimizer import emitter_learning as _el_m, thermal_model as _tm_m, topology as _tp_m
     _p_os = _tm_m.ThermalParameters(mixing_valve_mode="manual", one_store=True)

@@ -2427,14 +2427,19 @@ const editable = () => {
       JSON.stringify(after));
   }
   // A drag on a shared target moves the member whose ink is nearest the press.
+  // One plan step, not an hour: a move that reaches the next run merges the
+  // two, and how far the next run is depends on the plan of the day.
   drag.manual.reset();
   drag._render();
   const was = drag.manual.draft().dhw.map((r) => ({ ...r }));
+  const step = HOUR / 4;
+  check("the dragged member has room to move one step",
+    !was[j + 1] || was[j].end + step < was[j + 1].start, JSON.stringify([was[j], was[j + 1]]));
   fire(svgOf(drag), "pointerdown", evAt(was[j].start + 60000, pair));
-  fire(svgOf(drag), "pointermove", evAt(was[j].start + 60000 + HOUR, pair));
+  fire(svgOf(drag), "pointermove", evAt(was[j].start + 60000 + step, pair));
   const moved = drag.manual.draft().dhw;
   check("dragging a shared target moves the member under the press, not its first",
-    moved.some((r) => r.start === was[j].start + HOUR && r.end === was[j].end + HOUR) &&
+    moved.some((r) => r.start === was[j].start + step && r.end === was[j].end + step) &&
       moved.some((r) => r.start === was[i].start && r.end === was[i].end),
     JSON.stringify(moved.map((r) => [r.start, r.end])));
   fire(svgOf(drag), "pointerup", {});

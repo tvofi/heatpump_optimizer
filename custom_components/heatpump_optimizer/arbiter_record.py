@@ -72,7 +72,7 @@ class LiveRead:
     key: Any = None
     state: Any = None
 
-    def kept(self, key: Any, build: "Callable[[], ThermalState]") -> "ThermalState":
+    def at(self, key: Any, build: "Callable[[], ThermalState]") -> "ThermalState":
         """The kept state, built anew when ``key`` moved."""
         if key != self.key:
             self.key, self.state = key, build()
