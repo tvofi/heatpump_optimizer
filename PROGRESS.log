@@ -11,3 +11,4 @@
 1798755507 HB load 3.01; cov LOST lines=5 last=ran tests/features_cycle.py exit=1 wall=9s; cov2 running 20m lines=3 last=ran tests/features_model.py exit=0 wall=790s; typing ended rc=0 lines=6 last=ruler exit 1
 1798755825 HB alive
 1798755826 HB load 4.43; cov LOST lines=5 last=ran tests/features_cycle.py exit=1 wall=9s; cov2 running 26m lines=5 last=ran tests/features_cycle.py exit=0 wall=9s; typing ended rc=0 lines=6 last=ruler exit 1
+1798756130 HB load 2.72; cov LOST lines=5 last=ran tests/features_cycle.py exit=1 wall=9s; cov2 running 31m lines=6 last=ran tests/features_dhw.py exit=0 wall=218s; typing ended rc=0 lines=6 last=ruler exit 1
