@@ -1,0 +1,10 @@
+sum over the starts; room is a mean, room_min the lowest; null: the widest gap one start's money makes under moved prices
+about 6 K | split | main  | even=254.81 bill=272.55 kwh_hot=134.53 kwh_heat=83.98 under=0.00 over=0.00 room=23.58 gap=4.50 room_min=22.69 lowtop=779.32 short_kwh=0.30 cut_kwh=0.51 starts=42.00 | null=0.25 | even by start 54.7 73.4 69.5 57.2
+about 6 K | top   | main  | even=267.94 bill=282.08 kwh_hot=147.31 kwh_heat=64.52 under=0.00 over=0.00 room=23.50 gap=5.05 room_min=22.50 lowtop=884.89 short_kwh=0.47 cut_kwh=2.81 starts=50.00 | null=1.79 | even by start 59.7 75.1 74.5 58.6
+fully mixed | split | main  | even=264.24 bill=284.10 kwh_hot=140.32 kwh_heat=78.83 under=0.00 over=0.58 room=23.69 gap=0.00 room_min=22.83 lowtop=1040.72 short_kwh=0.81 cut_kwh=1.62 starts=41.00 | null=0.65 | even by start 56.3 75.1 72.6 60.3
+fully mixed | top   | main  | even=284.69 bill=302.24 kwh_hot=149.80 kwh_heat=62.77 under=0.00 over=0.62 room=23.67 gap=0.00 room_min=22.80 lowtop=1099.35 short_kwh=0.86 cut_kwh=3.89 starts=58.00 | null=0.07 | even by start 61.6 80.1 79.6 63.5
+layered 10 K | split | main  | even=175.71 bill=181.34 kwh_hot=44.30 kwh_heat=145.64 under=0.48 over=0.00 room=22.79 gap=15.97 room_min=21.82 lowtop=112.19 short_kwh=0.00 cut_kwh=13.07 starts=66.00 | null=1.00 | even by start 41.1 52.9 43.8 37.9
+layered 10 K | top   | main  | even=186.14 bill=184.59 kwh_hot=48.95 kwh_heat=127.29 under=16.17 over=0.00 room=22.09 gap=17.85 room_min=21.35 lowtop=83.01 short_kwh=0.00 cut_kwh=14.84 starts=85.00 | null=0.80 | even by start 44.0 53.9 46.9 41.3
+layered 21 K | split | main  | even=159.36 bill=165.89 kwh_hot=16.16 kwh_heat=167.42 under=2.99 over=0.00 room=22.66 gap=17.10 room_min=21.68 lowtop=11.35 short_kwh=0.00 cut_kwh=28.75 starts=105.00 | null=0.47 | even by start 38.0 47.8 40.0 33.5
+layered 21 K | top   | main  | even=176.10 bill=174.27 kwh_hot=15.91 kwh_heat=153.04 under=35.36 over=0.00 room=21.86 gap=19.02 room_min=21.03 lowtop=1.40 short_kwh=0.00 cut_kwh=33.03 starts=120.00 | null=0.72 | even by start 42.9 51.0 43.9 38.3
+40 lives of 40, 0 failed: COMPLETE

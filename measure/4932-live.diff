@@ -1,0 +1,6 @@
+--- live.py (ciproxy/job-layered-text-e404079a)
++++ live.py (as run at e8abc421c1)
+-config = {**C, **more}
++config = TM.store_as_two_tanks({**C, **more})  # the combi option as the upgrade carries it: combi_store "unasked"
+-if (arm != "split") != bool(params.combi_tank_active):
++if (arm != "split") != bool(params.one_store):

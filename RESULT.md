@@ -1,4 +1,4 @@
-INCOMPLETE: batch files are written and tried; the #4932 measurement at e8abc421c1 is still running
+COMPLETE: batch files written and tried; no group blocks the closeout but its own; #4932 does not close and needs a home (file 04)
 
 # roster-closing-ops
 
@@ -22,7 +22,7 @@ One `roster_queue.py run all --mark --batch --queue <file> ... --branch handoff/
 | `01-appends.txt` | 15 carries, briefs, issue homes | before 03: a moved group takes no carry afterwards | 15 of 15 |
 | `02-marks.txt` | 8 carry marks | `<RECORDS>` | 8 of 8 |
 | `03-stages.txt` | 40 edges, stages, notes | `<MERGE5031>`, `<MERGE5033>`, `<RECORDS>` | 40 of 40 (37 together, 3 after) |
-| `04-4932-only-if-left-open.txt` | a home for #4932 | only if #4932 stays open | accepted |
+| `04-4932-home.txt` | `wire-issue` #4932 on OWNER-COMBI-LAYERED (post-closure, so it no longer blocks) | apply it: #4932 stays open | accepted |
 | `05-after-the-closeout-apply.txt` | the closeout group's own end | `<CLOSEOUT>` | accepted |
 
 The files must stay separate: inside one batch `roster_queue.py` runs stage and edge ops first, and a `carries-open` group refuses `append-carry`.
@@ -68,7 +68,7 @@ The records-branch proofs (`<RECORDS>` lines) are not in `e8abc421c1`. If the re
 | 3, #3800 | into LEDGERED-SURVIVORS' brief (01) |
 | #4978, #4979, #4980 | `wire-issue` on TEXT-verify-dev (01). All three are bot-filed "recurring friction" issues (harness, `fixer.md`, `gate-scoping.md`) |
 | #4942 | can close once 5033 is merged, see below |
-| #4932 | see below |
+| #4932 | stays open; home in file 04 |
 
 ### #4942, measured at e8abc421c1
 
@@ -82,6 +82,19 @@ null, 300 L buffer and a hot water tank of its own | limit 3.0 kW | steps over 0
 
 The issue reports 6.00 kW on v11.3.0.
 
+### #4932, measured at e8abc421c1: stays open
+
+The harness behind the issue (`ciproxy/job-layered-text-e404079a`, `HOURS=36 ARMS="split top" HOUSES="1 2 0 12"`), 40 of 40 lives, ported by two lines (`measure/4932-live.diff`: the old combi option taken through the product's upgrade, so the store is "unasked" and planned as layered). Full table: `measure/4932-table.txt`. `split` is two tanks, `top` is the combi option on.
+
+| house | lowest room, combi / two tanks | under minimum, combi / two tanks |
+|---|---|---|
+| layered 21 K | 21.03 / 21.68 | 35.36 / 2.99 |
+| layered 10 K | 21.35 / 21.82 | 16.17 / 0.48 |
+| fully mixed | 22.80 / 22.83 | 0.00 / 0.00 |
+| about 6 K | 22.50 / 22.69 | 0.00 / 0.00 |
+
+Far better than the issue's first run (lowest room 19.1 and 19.7, under 144.5 and 141.2), but the issue's "done when" (no separated row colder than the two-tank setup beyond the spread between equal runs) is not met. Limits: the harness gives only a price spread, not a room-temperature spread; it feeds the top probe as both tank readings, so a second probe is not measured; the setup help and `docs/configuration.md` part of "done when" was not checked.
+
 ## What still refuses, over the result of 00 to 03 (placeholders filled with dummies)
 
 | check | result |
@@ -89,4 +102,4 @@ The issue reports 6.00 kW on v11.3.0.
 | `loop_ledger.py --require-recorded --round 12` | rc 0 from the records tree (`handoff-wip/r12-m4-ready`). From main `dfbf802919` it refused (rc 2): no verdict register in that clone, and R12-OWNER-PROCESS-FLOW-OVERHAUL `caused_by` |
 | `brief_lint.mjs` | 0 errors at each batch (main's copy) |
 | closeout group blockers (`roster_lib`) | none besides CLOSEOUT-CLEANUP itself |
-| `closeout.py` dry, records tree | `--apply` would refuse: 8 round documents still under `dev/programme/`; step in-main: four state documents not on main, and the roster cites handoff branches bare (the retarget step of the records finish); step issues: #4932; refs and local ok, with 793 tags and deletes and 9996 refs kept, so "at most 4 branches" is not met by this run |
+| `closeout.py` dry, records tree | `--apply` would refuse: 8 round documents still under `dev/programme/`; step in-main: four state documents not on main, and the roster cites handoff branches bare (the retarget step of the records finish); step issues: #4932 only (file 04 is its home; that run was before 04); refs and local ok, with 793 tags and deletes and 9996 refs kept, so "at most 4 branches" is not met by this run |
