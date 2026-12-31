@@ -1,0 +1,16 @@
+rc=0 | bash tools/audit/seat/bus.sh --self-test | bus self-test: 312 checks, 0 failed
+rc=0 | bash tools/audit/seat/merge_pr.sh --self-test | merge_pr self-test: 68 checks, 0 failed
+rc=0 | node tools/policy/brief_lint.mjs | REPIN ok: a moved pin warns with its line and is re-pinned; an ambiguous or lost anchor stays an error; a pin in place is untouched
+rc=0 | node tools/policy/fragments_sync.mjs | FRAGMENTS ok: 13 canonical fragment(s) [GH_READ, GH_WRITE, GH_MERGE, GATE, DOC, WT, WT_REVIEW, RANK, tierOk, MERGE, mergePrompt, waitMainPrompt, stampPrompt] match every copy across 3 script(s)
+rc=0 | node tools/policy/policy_lint.mjs --budgets | The working band applies to the five aggregate caps only; every per-file cap above is compared exactly. Re-record an aggregate down when it falls more than 500 below its cap, and on any reclassification.
+rc=0 | node tools/policy/policy_lint.mjs | FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+rc=0 | node tools/policy/rules_sync.mjs --check | RULES-SYNC ok: every generated rule is the generated form of its source
+rc=0 | python3 -I tools/audit/seat/agy_cloud_dispatch.py --self-test | agy_cloud_dispatch self-test: 36 checks, 0 failed
+rc=0 | python3 -I tools/audit/seat/head_ready.py --self-test | head_ready self-test: 16 checks, 0 failed
+rc=0 | python3 -I tools/audit/seat/ledger.py --self-test | ledger self-test: 134 checks, 0 failed
+rc=0 | python3 -I tools/audit/seat/merge_train.py --self-test | merge_train self-test: 1004 checks, 0 failed
+rc=0 | python3 -I tools/audit/seat/record_row.py --self-test | record_row self-test: all checks passed
+rc=0 | python3 -I tools/audit/seat/review_carry.py --self-test | review_carry self-test: 35 checks, 0 failed
+rc=0 | python3 -I tools/audit/seat/selftest_absorb.py --self-test | selftest_absorb self-test: 134 checks, 0 failed
+rc=0 | python3 -I tools/audit/seat/selftest_wiring.py --check | selftest_wiring: 0 index gap(s)
+rc=0 | python3 tests/structure.py | STRUCTURE RATCHET PASSED

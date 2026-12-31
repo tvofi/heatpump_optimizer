@@ -1,0 +1,13 @@
+rc=0 | node tools/policy/policy_lint.mjs --budgets | The working band applies to the five aggregate caps only; every per-file cap above is compared exactly. Re-record an aggregate down when it falls more than 500 below its cap, and on any reclassification.
+rc=0 | node tools/policy/policy_lint.mjs --self-test | FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+rc=0 | node tools/policy/policy_lint.mjs | FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+rc=0 | node tools/policy/rules_sync.mjs --check | RULES-SYNC ok: every generated rule is the generated form of its source
+rc=0 | python3 -I tools/audit/seat/merge_train.py --self-test | merge_train self-test: 1003 checks, 0 failed
+rc=0 | python3 -I tools/audit/seat/orchestrator_tick.py --self-test | orchestrator_tick self-test: 441 checks, 0 failed
+rc=0 | python3 -I tools/audit/seat/selftest_wiring.py --check | selftest_wiring: 0 index gap(s)
+rc=0 | python3 -I tools/ci/gate.py --self-test | gate self-test: 293 checks, 0 failed
+rc=0 | python3 -I tools/ci/prelude.py --self-test | prelude self-test: 187 checks, 0 failed
+rc=0 | python3 -I tools/ci/sweep.py --self-test | sweep self-test: 174 checks, 0 failed
+rc=0 | python3 tests/structure.py | STRUCTURE RATCHET PASSED
+rc=0 | python3 tools/ci/selftest_scope.py --self-test | selftest_scope self-test: 188 checks, 0 failed
+rc=0 | node tools/policy/brief_lint.mjs | REPIN ok: a moved pin warns with its line and is re-pinned; an ambiguous or lost anchor stays an error; a pin in place is untouched
