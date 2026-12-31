@@ -11,6 +11,17 @@
   "size": "S"
  },
  {
+  "issue": 4753,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "",
+  "left": "All 3 members are closed (#4805, #4919, #4923, v12.0.0) and their named fields read as repaired, but one shape is live on another surface: the card passes the raw indoor state to the chart's \"now\" label with a fixed °C (heatpump-optimizer-card.js:23169); fed 62.2 °F it shows \"62.2 °C\" while the tile shows \"62.2 °F\". The chart's history traces (about line 11886) look the same in the code, not run. The class is open in bugclasses.json with no detector: figure_currency without adopted goes red in tests/entities.py, but the same call written currency.figure_currency, and a new card tile with a fixed °C, stay green. S for the label, M with a check.",
+  "size": "M"
+ },
+ {
   "issue": 4739,
   "verdict": "KEEP",
   "group": "R12-CLASS-CLOSE-GOV",
@@ -52,6 +63,17 @@
   "release": null,
   "closing_comment": "",
   "left": "All 12 members are closed and in v12.0.0 (#4887, #4889, #4924); measured at main, nine are whole. Left: #4599, decision 0013 (lines 208 to 210 and 231) still says an unanswered red blocks where fix-review.md step 11 says it never does; #4602, nothing checks decision status lines; #4575, agreement.mjs still passes a grammar written as an f-string, a RegExp built by concatenation, a template with a slot, or [0-9] for \\d, and a second spelling of a registered grammar. It does go red on a changed stamp.py merge-subject reader (divergent=3), but the wave-script job restores that reader from the base first, so by the workflow text the pull request itself would read green. From round 11 (#3747): Still true: tools/replay/dbg_bundle_gen.py builds its null-control row itself (48 rows differ from debugger.cycle_row); tools/replay/debug_replay.py judges fewer rules than tests/replay.py run_fixture (state_class, not_frozen, away and cycle_cost are missing). Read in the code, not run, since it needs a private bundle: debug_replay.py keeps the export's own entity ids in the seeded stores, and an uncut replay still seeds stores of export age. Round-11 findings with no recorded group or fixing pull request, to re-measure or drop: D15-s2-01, D15-s2-02, D15-s2-05, D15-s2-06, D15-s2-07, D15-s3-02, D15-s3-03, D17-s1-01, D8-s2-01.",
+  "size": "M"
+ },
+ {
+  "issue": 4734,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "",
+  "left": "All 13 members are closed (#4811, #4853, #4859, #4860, #4889, #4952, v12.0.0); eleven read as repaired at main. Left, three surviving copies: zone_solver.py:421 capped beside optimizer.py:2082 _capped_value (#4549); coordinator.py:2964 spells the body of _live_reader (line 1920) inline (#4689, also the reader instance of #3787); sysid.py:290 spells the buffer loss law that buffer_loss_kw owns (#4693). The class is open in bugclasses.json with no detector. The duplication rows of tests/structure.py go red on a copied dense function and stay green on a copied six-line guard function and on a three-line inline copy of a rule. A copied policy sentence was not tested. #3787 adds no open instance beyond the reader.",
   "size": "M"
  },
  {
@@ -302,7 +324,7 @@
   "duplicate_of": 4734,
   "pull_requests": [],
   "release": null,
-  "closing_comment": "The same bug class is filed twice, once per round. #4734 is kept and carries what only this issue still holds, measured at main 9fdad610b6. Nothing is held here alone: all eight sweep instances are repaired. Every round-11 finding of the class has a recorded fixing group. Repaired since round 11: drift and power_guard, entity availability, the pump arbiter index and the input reader (#3728), sysid (#3835), the ledger (#3726), legionella (#3812), and the two price-model day readers.",
+  "closing_comment": "The same bug class is filed twice, once per round. #4734 is kept and carries what only this issue still holds, measured at main 9fdad610b6. One instance is partly left and is in the kept issue too: coordinator.py:2964 still spells the input reader inline. The other seven are repaired. Every round-11 finding of the class has a recorded fixing group. Repaired since round 11: drift and power_guard, entity availability, the pump arbiter index (#3728), sysid (#3835), the ledger (#3726), legionella (#3812), and the two price-model day readers.",
   "left": "",
   "size": null
  },
