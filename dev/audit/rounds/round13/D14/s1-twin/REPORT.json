@@ -1,8 +1,9 @@
 {
   "dimension": "D14",
   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "model": "neon-high",
   "report_path": "dev/audit/rounds/round13/D14/s1-twin/REPORT.md",
-  "exposure": "Read CLAUDE.md, AGENTS.md, dev/governance/roles/COMMON.md, dev/governance/dimensions/D14.md, dev/audit/README.md, dev/audit/config/finding.schema.json, dev/audit/config/scopes.json, dev/audit/config/class_ratchet.json, and dev/audit/config/bugclasses.json (ledger exception granted by D14.md). Checked existence and commit subjects of the 32 SHAs referenced by the 29 open/prototype-only entries in bugclasses.json via git cat-file/git show, plus pre-fix snapshots of 1c4d70fdd~1:coordinator.py, 3defa2d58~1:const.py, and c59672bc8~1:currency.py. For the 5 authorized API-read classes (N-postreview-merge-red, N-approval-rebuy, N-gate-yield, N-p2b-assembly-reader, N-orphaned-handoff) only, ran dev/audit/harnesses/r12_d14_gh_inputs.py read-only over window 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z (schema r12-d14-gh-inputs/v1, base_sha 0875fa9d26dcabd0adacbb5033cac146ce5ca599, errors=0, exit 0) and read only those 5 rows via analyze_gh_inputs.py. Did not read any earlier finding reports, registers, issues, pull requests, probe/r13-find-* refs, handoff/audit-r13-* refs, or the paired finder directory.",
+  "exposure": "Read CLAUDE.md, AGENTS.md, dev/governance/roles/COMMON.md, dev/governance/dimensions/D14.md, dev/audit/README.md, dev/audit/config/finding.schema.json, dev/audit/config/scopes.json, dev/audit/config/class_ratchet.json, and dev/audit/config/bugclasses.json (ledger exception granted by D14.md). Checked existence and commit subjects of the 32 SHAs referenced by the 29 open/prototype-only entries in bugclasses.json via git cat-file/git show, plus pre-fix snapshots of 1c4d70fdd~1:coordinator.py, 3defa2d58~1:const.py, and c59672bc8~1:currency.py. For the 5 authorized API-read classes (N-postreview-merge-red, N-approval-rebuy, N-gate-yield, N-p2b-assembly-reader, N-orphaned-handoff) only, ran dev/audit/harnesses/r12_d14_gh_inputs.py read-only over window 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z (schema r12-d14-gh-inputs/v1, base_sha 0875fa9d26dcabd0adacbb5033cac146ce5ca599, errors=0, exit 0) and read only those 5 rows via analyze_gh_inputs.py. Did not read any earlier finding reports, registers, issues, pull requests, probe/r13-find-* refs, handoff/audit-r13-* refs, or the paired finder directory. Continuation 2 (r13-find-D14-s1-neon-full2): read dev/audit/config/rotation.json (D14 round 11/12) and .claude/workflows/audit-find.js (carryOf/leftUnreached) to map C1..C151 and verify status in bugclasses.json; inspected git show 3490cb16 (P8 pre-fix grid_fee.py/currency.py/config_flow.py), c4e1e0c07^/c4e1e0c07/3dfebc16 (P10 pre-fix metadata), and executed tools/audit/classes/{n_finally_return,n_leaf_imports_solver,p2_fact_twice}.py to verify N-instrument-locator on the 3 slow scripts. Did not read any earlier round finding reports under dev/audit/rounds/round11..12/, registers, issues, PRs, or paired finder directory.",
   "coverage": [
     {
       "step": "D14.M2",
@@ -37,7 +38,8 @@
         },
         {
           "item": "C7",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-dispatch-overreach has status=detector in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C8",
@@ -73,7 +75,8 @@
         },
         {
           "item": "C16",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-missing-unit-scale has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C17",
@@ -85,7 +88,8 @@
         },
         {
           "item": "C19",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-untranslated-splice has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C20",
@@ -109,7 +113,8 @@
         },
         {
           "item": "C25",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-unbudgeted-background has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C146",
@@ -120,7 +125,7 @@
           "state": "examined"
         }
       ],
-      "evidence": "tools/audit/enumerate.py d14-classes prints 88 total classes: 28 open + 1 prototype-only = 29 in D14-s1's scope (53 barriered + 6 detector = 59 belong to D14-s2). All 29 D14-s1 classes were inventoried against dev/audit/config/bugclasses.json, dev/audit/config/class_ratchet.json (3 open classes carry partial instance-only ratchets: N-instrument-locator, N-objective-as-money, N-orphan-doc), and the baseline tree. Known open records encountered: D14-s1-04 (N-comment-style), D14-s1-82 (bus.sh orphans), D14-s1-83 and D14-s1-84 (r12_d14_gh_inputs.py), plus class-level records D14-issue-3762, D14-issue-4730, D14-issue-4734, D14-issue-4735, D14-issue-4739, D14-issue-4740, D14-issue-4753, D14-issue-4759, D14-issue-4761."
+      "evidence": "tools/audit/enumerate.py d14-classes prints 88 total classes: 28 open + 1 prototype-only = 29 in D14-s1's scope (53 barriered + 6 detector = 59 belong to D14-s2). All 29 D14-s1 classes were inventoried against dev/audit/config/bugclasses.json, dev/audit/config/class_ratchet.json (3 open classes carry partial instance-only ratchets: N-instrument-locator, N-objective-as-money, N-orphan-doc), and the baseline tree. Known open records encountered: D14-s1-04 (N-comment-style), D14-s1-82 (bus.sh orphans), D14-s1-83 and D14-s1-84 (r12_d14_gh_inputs.py), plus class-level records D14-issue-3762, D14-issue-4730, D14-issue-4734, D14-issue-4735, D14-issue-4739, D14-issue-4740, D14-issue-4753, D14-issue-4759, D14-issue-4761. Continuation 2 verified all 4 M2 not_reached redispatched items (C7, C16, C19, C25) against bugclasses.json and added one-line reasons naming their D14-s2 ownership."
     },
     {
       "step": "D14.M3",
@@ -151,63 +156,78 @@
         },
         {
           "item": "C31",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "I2 has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C32",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-body-lint-bounce has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C33",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-confounded-learner has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C34",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-log-flood has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C35",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-move-stale-path has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C36",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-no-expiry has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C37",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-restart has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C38",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-shared-config has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C39",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-unload-return has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C40",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "P3 has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C41",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "P4 has status=detector in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C42",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "P5 has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C43",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "P6 has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C44",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "P9 has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C45",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "R11-SELFTEST-LIVE-CAP-RACE has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C46",
@@ -235,7 +255,8 @@
         },
         {
           "item": "C52",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-dispatch-overreach has status=detector in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C53",
@@ -271,7 +292,8 @@
         },
         {
           "item": "C61",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-missing-unit-scale has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C62",
@@ -283,7 +305,8 @@
         },
         {
           "item": "C64",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-untranslated-splice has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C65",
@@ -307,7 +330,8 @@
         },
         {
           "item": "C70",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-unbudgeted-background has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C71",
@@ -351,7 +375,8 @@
         },
         {
           "item": "C81",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "All named classes are outside D14-s1 scope: I1/N-staleness/N-log-flood/N-no-expiry (status=barriered) and N-livehead-operator-cancel (status=detector) belong to D14-s2."
         },
         {
           "item": "C143",
@@ -359,18 +384,21 @@
         },
         {
           "item": "C144",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Mixed carry: D14-s1 sub-items examined here via detect_r13_full2_items.py (P8 config_flow fee-bound matrix: 0 mismatches/0 bad SEK) and full runs of n_finally_return.py/n_leaf_imports_solver.py/p2_fact_twice.py (N-instrument-locator: 116 sites, 0 mislocated); kept not_reached solely for D14-s2 barriered clauses (N-unbudgeted-background task bursts, N-restore-race async_load interleavings)."
         },
         {
           "item": "C147",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Mixed carry: D14-s1 open/prototype-only sub-items examined here (N-period-rollover day counters -> D14-s1-75, P8 3490cb16+fee bounds, P10 _replay_interval+off-loop, N-future-clamp 11-case sweep, plus prior D14-s1-71..74); kept not_reached for 15 detector/barriered classes, field_coverage.mjs (N-silent-zero, barriered), class_ratchet.py/p2_fact_twice.py --controls (P2, barriered), agreement_py.py, livehead_cancels.py (detector), tests/stress.py, N-staleness/N-order-coupling/N-restore-race/N-dispatch-overreach (D14-s2), and nightly-replay detectors (D14-s3)."
         },
         {
           "item": "C150",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Mixed carry: D14-s1 sub-items examined here (5 open/proto GH-input classes in prior pass, P8 3490cb16+fee bounds, P10 c4e1e0c07^/_replay_interval, N-period-rollover day counters -> D14-s1-75, ledger clean, N-future-clamp 11-case sweep); kept not_reached for D14-s2 barriered/detector clauses (N-dispatch-overreach, N-livehead-operator-cancel, N-staleness, N-order-coupling, N-confounded-learner, N-registry-leak)."
         }
       ],
-      "evidence": "Executed detectors with null and perturb controls across all 29 D14-s1 classes: detect_copy_style.py (N-copy-style: tree=8, null=0, perturb=4), detect_p10_coupling_loop.py (P10: coupled=1 on loop thread, null=0, perturb=0), detect_period_rollover.py (N-period-rollover: backward Dec peak 7.000->1.000 kW, lost=6.000 kW, null forward=7.000 kW / lost=0.000 kW, dhw wrapped split=2), analyze_gh_inputs.py over r12_d14_gh_inputs.py output for 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z (N-postreview-merge-red: universe=5, unmeasured=5 [no_runs_at_merge=2, no_runs_at_parent1=3], reddened=0; N-approval-rebuy: universe=20, examined=20, unchanged_rebuy=0, same_head_repeat=7; N-gate-yield: universe=42, examined=42, blocked=0; N-p2b-assembly-reader: universe=16, examined=16, items=22, name_mismatch=22 [known open D14-s1-84]; N-orphaned-handoff: universe=49, examined=49, stranded=1, no_handoff_ref=1, no_body=46 [relates to known open D14-s1-82]), and detect_open_classes.py covering the remaining 21 classes including tools/audit/classes/n_instrument_locator.py (0), n_objective_as_money.py (0), n_orphan_doc.py (0), and tests/comment_ratchet.py (1844, known open D14-s1-04); detect_open_classes.py tree=0 new violations, null=0, perturb=2. Also checked pre-fix commits 1c4d70fdd~1, 3defa2d58~1, and c59672bc8~1 via git show."
+      "evidence": "Executed detectors with null and perturb controls across all 29 D14-s1 classes: detect_copy_style.py (N-copy-style: tree=8, null=0, perturb=4), detect_p10_coupling_loop.py (P10: coupled=1 on loop thread, null=0, perturb=0), detect_period_rollover.py (N-period-rollover: backward Dec peak 7.000->1.000 kW, lost=6.000 kW, null forward=7.000 kW / lost=0.000 kW, dhw wrapped split=2), analyze_gh_inputs.py over r12_d14_gh_inputs.py output for 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z (N-postreview-merge-red: universe=5, unmeasured=5 [no_runs_at_merge=2, no_runs_at_parent1=3], reddened=0; N-approval-rebuy: universe=20, examined=20, unchanged_rebuy=0, same_head_repeat=7; N-gate-yield: universe=42, examined=42, blocked=0; N-p2b-assembly-reader: universe=16, examined=16, items=22, name_mismatch=22 [known open D14-s1-84]; N-orphaned-handoff: universe=49, examined=49, stranded=1, no_handoff_ref=1, no_body=46 [relates to known open D14-s1-82]), and detect_open_classes.py covering the remaining 21 classes including tools/audit/classes/n_instrument_locator.py (0), n_objective_as_money.py (0), n_orphan_doc.py (0), and tests/comment_ratchet.py (1844, known open D14-s1-04); detect_open_classes.py tree=0 new violations, null=0, perturb=2. Also checked pre-fix commits 1c4d70fdd~1, 3defa2d58~1, and c59672bc8~1 via git show. Continuation 2 (r13-find-D14-s1-neon-full2) ran detect_r13_full2_items.py across D14-s1 sub-items of C144/C147/C150: day_counter_inflations=3 (null=0, perturb=3; curve_bias=-0.2 C, snapshot_bias_days=6 alarmed=1, dhw_daytype_samples=4, ledger_backward_kwh_lost=0), p8_fee_bound_mismatches=0, p8_money_huf_bad_sek=0, p8_prefix_3490cb16_unscaled=1, p10_inline_replay_violations=0 (port_calls=1), future_clamp_unexpected=0 (11/11 cases); also ran n_finally_return.py (seams=0, refind=1), n_leaf_imports_solver.py (leaf_seams=0/160), and p2_fact_twice.py (sites_total=115, 0 missing, 0 out-of-range, 0 mislocated). All 54 not_reached redispatched items carry an explicit one-line reason naming their D14-s2/D14-s3 status."
     },
     {
       "step": "D14.M4",
@@ -401,63 +429,78 @@
         },
         {
           "item": "C87",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "I2 has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C88",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-body-lint-bounce has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C89",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-confounded-learner has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C90",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-log-flood has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C91",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-move-stale-path has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C92",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-no-expiry has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C93",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-restart has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C94",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-shared-config has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C95",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-unload-return has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C96",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "P3 has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C97",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "P4 has status=detector in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C98",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "P5 has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C99",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "P6 has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C100",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "P9 has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C101",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "R11-SELFTEST-LIVE-CAP-RACE has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C102",
@@ -481,7 +524,8 @@
         },
         {
           "item": "C107",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-registry-leak has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C108",
@@ -501,7 +545,8 @@
         },
         {
           "item": "C112",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-dispatch-overreach has status=detector in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C113",
@@ -521,7 +566,8 @@
         },
         {
           "item": "C117",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-unreleased-hold has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C118",
@@ -545,7 +591,8 @@
         },
         {
           "item": "C123",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-missing-unit-scale has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C124",
@@ -557,7 +604,8 @@
         },
         {
           "item": "C126",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-untranslated-splice has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C127",
@@ -581,7 +629,8 @@
         },
         {
           "item": "C132",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "N-unbudgeted-background has status=barriered in bugclasses.json (owned by D14-s2, outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C133",
@@ -609,19 +658,23 @@
         },
         {
           "item": "C139",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Detector/barriered-axis new-seam sweep belongs to D14-s2 (outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C140",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "R12 C4 (detector/barriered classes swept for new seams) belongs to D14-s2 (outside D14-s1 open/prototype-only scope)."
         },
         {
           "item": "C141",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "I1 (barriered), N-livehead-operator-cancel (detector), D14-s2-01 q255 seams, and D14-s2-02 census candidates belong to D14-s2 (outside D14-s1 scope)."
         },
         {
           "item": "C142",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "R12 C4 barriered/detector production-class replay sweep and full-lane cycle_cost reds belong to D14-s2 (barriered/detector) and D14-s3 (nightly-replay)."
         },
         {
           "item": "C145",
@@ -629,14 +682,16 @@
         },
         {
           "item": "C148",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "All 15 unexecuted classes plus R12 C60 (I1/N-livehead-operator-cancel/D14-s2-01/02) and R12 C62 (replay-based barriered/detector sweep) belong to D14-s2/D14-s3; D14-s1 open/prototype-only items are already covered in this report."
         },
         {
           "item": "C151",
-          "state": "not_reached"
+          "state": "not_reached",
+          "reason": "Non-replay barriered/detector classes (R12 C44, C57, C60, C62) belong to D14-s2 and quiet-window wall/CPU/RSS cycle_cost re-takes belong to D14-s3 (outside D14-s1 open/prototype-only scope)."
         }
       ],
-      "evidence": "Produced 4 new findings (one per class with a live un-reported seam and executed detector + perturbation): D14-s1-71 (N-copy-style), D14-s1-72 (P10), D14-s1-73 (N-period-rollover), D14-s1-74 (N-orphaned-handoff). Confirmed known-open D14-s1-04 (N-comment-style) and D14-s1-84 (N-p2b-assembly-reader run-name rewrite) still reproduce and recorded them in non_findings rather than re-filing. Noted D14-s1-82 (46/49 no_body handoff refs). Remaining 22 classes held at baseline or lacked measurable instances in window; N-postreview-merge-red had 5/5 recarry merges unmeasured due to missing paired check-runs (listed in unfinished). C items owned by D14-s2/D14-s3 are marked not_reached in redispatched."
+      "evidence": "Produced 4 new findings (one per class with a live un-reported seam and executed detector + perturbation): D14-s1-71 (N-copy-style), D14-s1-72 (P10), D14-s1-73 (N-period-rollover), D14-s1-74 (N-orphaned-handoff). Confirmed known-open D14-s1-04 (N-comment-style) and D14-s1-84 (N-p2b-assembly-reader run-name rewrite) still reproduce and recorded them in non_findings rather than re-filing. Noted D14-s1-82 (46/49 no_body handoff refs). Remaining 22 classes held at baseline or lacked measurable instances in window; N-postreview-merge-red had 5/5 recarry merges unmeasured due to missing paired check-runs (listed in unfinished). C items owned by D14-s2/D14-s3 are marked not_reached in redispatched. Continuation 2 added D14-s1-75 (N-period-rollover day-counter inflation across curve_learning.py:89, snapshots.py:143, dhw_learning.py:832) while preserving D14-s1-71..74 verbatim; all 26 M4 not_reached redispatched items carry an explicit one-line reason naming their D14-s2/D14-s3 ownership."
     }
   ],
   "unfinished": [
@@ -646,7 +701,7 @@
     },
     {
       "step": "D14.M4",
-      "what": "No barrier proposal can be graded against live N-postreview-merge-red reddenings from this window because 5/5 recarry merges were unmeasured; additionally, N-reap-lock/N-event-misattribution/N-wrong-law/N-table-value/N-duplicated-rule static sweeps ran targeted checks rather than full formal symbolic proofs across all 160 Python modules."
+      "what": "No barrier proposal can be graded against live N-postreview-merge-red reddenings from this window because 5/5 recarry merges were unmeasured; additionally, N-reap-lock/N-event-misattribution/N-wrong-law/N-table-value/N-duplicated-rule static sweeps ran targeted checks rather than full formal symbolic proofs across all 160 Python modules. Continuation 2 completed D14-s1 sub-items inside mixed carries C144, C147, and C150 (N-period-rollover day counters -> D14-s1-75, P8 config_flow fee bounds + 3490cb16, P10 _replay_interval + c4e1e0c07^, N-future-clamp 11-case topology sweep, N-instrument-locator 3 slow scripts); remaining clauses in C144/C147/C150 belong to D14-s2 (detector/barriered) or D14-s3 (nightly-replay)."
     }
   ],
   "findings": [
@@ -826,6 +881,50 @@
       ],
       "stop_rule_class": "hygiene",
       "class_guess": "N-orphaned-handoff"
+    },
+    {
+      "id": "D14-s1-75",
+      "scope": "D14-s1",
+      "step": "D14.M3",
+      "title": "N-period-rollover: 3 day-counter trackers inflate counts and trip bias/alarm on backward dates",
+      "severity": "medium",
+      "claim": "Across only 2 distinct calendar days (2026-12-10 and 2026-12-11), backward-dated day samples drive CurveLearner.observe to step heat-curve bias down to -0.2 K (DAYS_PER_STEP=3), SnapshotRing.observe_bias to bias_days=6 with alarmed=True (BIAS_TRIP_DAYS=5), and DhwProfileLearner.async_learn_usage to daytype_samples[0]=4.",
+      "mechanism": "Three day-boundary trackers compare equality/inequality instead of monotonic forward progression: curve_learning.py:89 checks `day != self.open_day` (and calls record_day(now, open_worst) on the backward day, double-closing the open day into DAYS_PER_STEP=3); snapshots.py:143 checks `if day == self._last_day:` (advancing _bias_days on both the backward day and the resumed day until BIAS_TRIP_DAYS=5 trips alarmed=True); dhw_learning.py:832 checks `if self.daytype_last_day[idx] != day:` (doubling distinct-day trust count daytype_samples[idx]). By contrast, ledger.MonthlyLedger keys months by ISO string and retains all 15.0 kWh on 2026-12.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py",
+        "value": 3,
+        "unit": "inflated day-counter trackers",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared remote container, load1=5.49; contention-immune counts/deterministic values only",
+        "tolerance": "exact",
+        "load1": 5.49,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.observe",
+      "perturbation": {
+        "change": "Insert backward-dated 2026-12-10 sample(s) after 2026-12-11 (--perturb) vs forward-only 2026-12-10 -> 2026-12-11 (--null)",
+        "expected_direction": "up",
+        "observed_value": "null=0 (bias=0.0 C, bias_days=2 alarmed=0, dhw_samples=2) -> perturb=3 (bias=-0.2 C, bias_days=6 alarmed=1, dhw_samples=4)"
+      },
+      "metric_definition": "Count of day-counter trackers (curve_learning, snapshots, dhw_learning) whose counter inflates or verdict/alarm fires prematurely under backward-dated day samples across 2 distinct calendar days.",
+      "phenomenon_property": "A distinct-day or day-rollover tracker advances only when `day > last_day` (strictly forward ISO date), ignoring backward-dated samples without re-closing or double-counting.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py --null",
+        "value": 0,
+        "note": "Forward-only 2026-12-10 -> 2026-12-11 leaves curve_bias=0.0 C, snapshot_bias_days=2 (alarmed=0), dhw_daytype_samples=2, ledger_backward_kwh_lost=0."
+      },
+      "proposed_fix_scope": "Guard curve_learning.py:89 (`day <= self.open_day` / `record_day` `day <= self._last_day`), snapshots.py:143 (`day <= self._last_day`), and dhw_learning.py:832 (`day > self.daytype_last_day[idx]`), and add backward-day assertions alongside the tariff.py:277 regression check in tests/features.py (<0.1 s). Also inspect scenario_savings.py:656 (`month != open_m`) when cutoffs could contain future months.",
+      "files": [
+        "custom_components/heatpump_optimizer/curve_learning.py",
+        "custom_components/heatpump_optimizer/snapshots.py",
+        "custom_components/heatpump_optimizer/dhw_learning.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-period-rollover"
     }
   ],
   "non_findings": [
@@ -878,6 +977,31 @@
       "claim": "N-future-clamp, N-reap-lock, N-stamp-claim-conflict (documented empty-base refusal=1), N-dead-input, N-entry-data-placement, N-entity-metadata, N-unbounded-retention, N-unordered-tiebreak, N-duplicated-rule, N-wrong-law, N-table-value, N-inverted-aggregate, N-partial-window-extrapolation, P8, N-partial-payload-parse, and N-event-misattribution all returned 0 new violations",
       "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_open_classes.py",
       "value": "RESULT new_violations=0 count (null=0, perturb=2)"
+    },
+    {
+      "claim": "P8 config_flow fee-bound currency matrix (17 cases via _fee_placeholders, _page_schema('grid_fees'), OptionsFlow._grid_fee_errors) and visible _money() rows on SEK instance + HUF/kWh feed held clean; pre-fix 3490cb16 lacked money_scale",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py",
+      "value": "p8_fee_bound_mismatches=0 p8_money_huf_bad_sek=0 p8_prefix_3490cb16_unscaled=1 (rc=0)"
+    },
+    {
+      "claim": "P10 thermal_learning._replay_interval delegates via ports.replay (0 inline simulate_step calls on loop thread); coordinator wires replay_step, away.estimate_recovery_hours, diagnosis.diagnose_record, and topology.rank_sensor_advisor off-loop",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py",
+      "value": "p10_inline_replay_violations=0 p10_replay_port_calls=1 (rc=0)"
+    },
+    {
+      "claim": "N-future-clamp multi-topology sweep across accuracy, ledger, boost (active 8h, space_settle tail, block overflow), and manual_plan (plus away/notifier lead=None) matched all 11 expectations",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py",
+      "value": "future_clamp_unexpected=0 future_clamp_cases=11 (rc=0)"
+    },
+    {
+      "claim": "N-period-rollover ledger.MonthlyLedger retains 2026-12 spot kWh cleanly when a backward-dated 2026-11-30 booking arrives",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py",
+      "value": "ledger_backward_kwh_lost=0 (rc=0)"
+    },
+    {
+      "claim": "N-instrument-locator 3 slow tools/audit/classes/*.py scripts (C144): n_finally_return.py (0 baseline seams, 1 refind site), n_leaf_imports_solver.py (0 leaf seams across 160 modules), and p2_fact_twice.py (115 sites, 0 missing, 0 out-of-range, 0 mislocated; 4 non-trivial lines confirmed inside declared_modulation/rank_sensor_gaps)",
+      "command": "PYTHONPATH=tests/hastub python3 tools/audit/classes/{n_finally_return,n_leaf_imports_solver,p2_fact_twice}.py",
+      "value": "n_finally_return seams=0 (1 refind), n_leaf_imports_solver leaf_seams=0, p2_fact_twice sites_total=115 mislocated=0 (rc=0)"
     }
   ],
   "harnesses": [
@@ -885,7 +1009,8 @@
     "dev/audit/rounds/round13/D14/s1-twin/detect_p10_coupling_loop.py",
     "dev/audit/rounds/round13/D14/s1-twin/detect_period_rollover.py",
     "dev/audit/rounds/round13/D14/s1-twin/analyze_gh_inputs.py",
-    "dev/audit/rounds/round13/D14/s1-twin/detect_open_classes.py"
+    "dev/audit/rounds/round13/D14/s1-twin/detect_open_classes.py",
+    "dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py"
   ],
   "leads": [
     {
