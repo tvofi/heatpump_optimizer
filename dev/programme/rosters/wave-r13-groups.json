@@ -4355,7 +4355,9 @@
    "architect_note": "",
    "gates_finders": false,
    "brief": "P3: triage the verified findings together with every INPUT group and the residue, group them by owning seam, plan review, then the owner.",
-   "carry": [],
+   "carry": [
+    "R13-HA-DEPS changes custom_components/heatpump_optimizer/manifest.json and has no edge to this group: say in the plan that it runs before it on the owner's order (Home Assistant changes before the baseline), or add the edge. (Review of pull request 5036, note 2.)"
+   ],
    "resume": {
     "stage": "not-started",
     "branch": "",
@@ -5424,7 +5426,9 @@
    "architect_note": "",
    "gates_finders": false,
    "brief": "Round 13's closeout.",
-   "carry": [],
+   "carry": [
+    "Round 12's closeout, moved from R12-CLOSEOUT-CLEANUP: the closeout itself was never run, only its tool was built. Owner order of 2026-12-25: at most 4 branches after the closeout, tips archived as tags first; of 2026-12-30: every round 13 branch stays, above the 4. The lists are made by r12-branch-lists (refs/heads/probe/pre-t-r12-branch-lists). Issues 4979 and 4980 stand with R12-TEXT-verify-dev. (Review of pull request 5036, note 1.)"
+   ],
    "resume": {
     "stage": "not-started",
     "branch": "",
