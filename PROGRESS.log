@@ -23,3 +23,4 @@
 1798757956 HB load 3.55; cov LOST lines=5 last=ran tests/features_cycle.py exit=1 wall=9s; cov2 running 61m lines=35 last=ran tests/optimality.py exit=0 wall=291s; pv running 5m lines=1 last=plan_view exit 0; typing ended rc=0 lines=6 last=ruler exit 1
 1798758258 HB alive
 1798758260 HB load 2.95; cov LOST lines=5 last=ran tests/features_cycle.py exit=1 wall=9s; cov2 running 66m lines=36 last=ran tests/entities.py exit=1 wall=2294s; pv ended rc=0 lines=2 last=doc_claims exit 0; typing ended rc=0 lines=6 last=ruler exit 1
+1798758507 DONE returned
