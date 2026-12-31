@@ -3,3 +3,4 @@
 1798692550 HB waits for done-fetch
 1798692713 CKPT delta read, attacks chosen snapshot ddcd7e034fb8
 1798692849 HB waits for done-mut
+1798692980 CKPT attacks, removals and timings done; writing the result snapshot f87b17d92807
