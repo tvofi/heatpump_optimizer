@@ -1,0 +1,32 @@
+== head: section rc=0 | ways rc=0 unexpected: 0 of 41
+ALL 25 ENTITY CHECKS PASSED
+== triple6: section rc=1 | ways rc=1 unexpected: 6 of 41
+  FAIL ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at 23h with and without an agreeing image, an unread release, an untimed file, a file added later and a disagreeing image  [unname
+1 of 25 ENTITY CHECKS FAILED
+1 of 25 ENTITY CHECKS FAILED
+== fallback6: section rc=1 | ways rc=1 unexpected: 5 of 41
+  FAIL ha_typing_bump check-release and verify-bundle enforce PyPI wait, base-SHA race (exit 4), yanked refusal, new-sdist detection, and 24h/72h cooldown tiers  [cr=('waiting-pypi', 'up-to-date', 'ready') race=4 yank=1 tri=True s
+  FAIL ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at 23h with and without an agreeing image, an unread release, an untimed file, a file added later and a disagreeing image  [unname
+2 of 25 ENTITY CHECKS FAILED
+2 of 25 ENTITY CHECKS FAILED
+== bothlimits6: section rc=1 | ways rc=1 unexpected: 11 of 41
+  FAIL ha_typing_bump check-release and verify-bundle enforce PyPI wait, base-SHA race (exit 4), yanked refusal, new-sdist detection, and 24h/72h cooldown tiers  [cr=('waiting-pypi', 'up-to-date', 'ready') race=4 yank=1 tri=True s
+  FAIL ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at 23h with and without an agreeing image, an unread release, an untimed file, a file added later and a disagreeing image  [unname
+2 of 25 ENTITY CHECKS FAILED
+2 of 25 ENTITY CHECKS FAILED
+== untimed: section rc=1 | ways rc=1 unexpected: 6 of 41
+  FAIL ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at 23h with and without an agreeing image, an unread release, an untimed file, a file added later and a disagreeing image  [unname
+1 of 25 ENTITY CHECKS FAILED
+1 of 25 ENTITY CHECKS FAILED
+== anytime: section rc=1 | ways rc=0 unexpected: 0 of 41
+TypeError: '>' not supported between instances of 'NoneType' and 'datetime.datetime'
+== switchcase: section rc=1 | ways rc=1 unexpected: 7 of 41
+  FAIL ha_typing_bump verify-automerge passes the one good case and refuses one case per condition, by name  [good=[] unnamed={'switch ON': [], 'switch padded': []}]
+1 of 25 ENTITY CHECKS FAILED
+1 of 25 ENTITY CHECKS FAILED
+== clause8: section rc=1 | ways rc=1 unexpected: 18 of 41
+  FAIL ha_typing_bump verify-automerge passes the one good case and refuses one case per condition, by name  [good=[] unnamed={'cooldown': []}]
+1 of 25 ENTITY CHECKS FAILED
+1 of 25 ENTITY CHECKS FAILED
+== wfdefault: section rc=0 | ways rc=0 unexpected: 0 of 41
+ALL 25 ENTITY CHECKS PASSED

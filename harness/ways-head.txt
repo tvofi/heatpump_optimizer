@@ -1,0 +1,43 @@
+TRIPLE_ORIGIN_HOURS=24.0 FALLBACK_HA_HOURS=24.0  2026.12.4 -> 2026.12.5
+ok  control: 25 h, all origins agree             rc=0 age=25.0 need=24.0 cool=True triple=True -> MERGED | merged #1 at aaaaaaaaaaaa
+ok  control: 25 h, image unread                  rc=0 age=25.0 need=24.0 cool=True triple=False -> MERGED | merged #1 at aaaaaaaaaaaa
+ok  exactly 24 h, agreed                         rc=0 age=24.0 need=24.0 cool=True triple=True -> MERGED | merged #1 at aaaaaaaaaaaa
+ok  23.9 h, agreed                               rc=0 age=23.9 need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  7 h, agreed (accepted before the change)     rc=0 age=7.0 need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  7 h, image unread                            rc=0 age=7.0 need=24.0 cool=False triple=False -> no | REFUSED: release-age cooldown not yet satisfied
+ok  7 h, image is another release                rc=0 age=7.0 need=24.0 cool=False triple=False -> no | REFUSED: release-age cooldown not yet satisfied
+ok  7 h, GitHub release 404                      rc=0 age=7.0 need=24.0 cool=False triple=False -> no | REFUSED: release-age cooldown not yet satisfied
+ok  7 h, GitHub down                             rc=0 age=7.0 need=24.0 cool=False triple=False -> no | REFUSED: release-age cooldown not yet satisfied
+ok  7 h, source only, agreed                     rc=0 age=7.0 need=24.0 cool=False triple=False -> no | REFUSED: release-age cooldown not yet satisfied
+ok  time stamp absent                            rc=0 age=None need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  time stamp null                              rc=0 age=None need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  time stamp empty                             rc=0 age=None need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  time stamp is words                          rc=0 age=None need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  time stamp is a number                       rc=0 age=None need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  time stamp in the future                     rc=0 age=-48.0 need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  7 h, other zone spelled (+05:00)             rc=0 age=7.0 need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  7 h, no zone given (UTC wall time)           rc=0 age=7.0 need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  one file 80 h, one 7 h                       rc=0 age=7.0 need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  one file 80 h, a yanked one 7 h              rc=0 age=7.0 need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  one file 80 h, one untimed                   rc=0 age=None need=24.0 cool=False triple=True -> no | REFUSED: release-age cooldown not yet satisfied
+ok  no files                                     rc=1 age=None need=24.0 cool=False triple=False -> no | REFUSED: verify-bundle refused the lock: ['the hashes of homeassistant==2026.12.5 are not the d
+ok  PyPI 404                                     rc=1 age=None need=24.0 cool=False triple=False -> no | REFUSED: verify-bundle refused the lock: ['the hashes of homeassistant==2026.12.5 are not the d
+ok  PyPI down                                    rc=1 age=None need=24.0 cool=False triple=False -> no | REFUSED: verify-bundle refused the lock: ['the hashes of homeassistant==2026.12.5 are not the d
+ok  PyPI answers no JSON                         rc=1 age=None need=24.0 cool=False triple=False -> no | REFUSED: verify-bundle refused the lock: ['the hashes of homeassistant==2026.12.5 are not the d
+ok  (read) 23.9996 h (1.4 s early): rounding            rc=0 age=24.0 need=24.0 cool=True triple=True -> MERGED | merged #1 at aaaaaaaaaaaa
+ok  (read) date only, true age unknown                  rc=0 age=36.0 need=24.0 cool=True triple=True -> MERGED | merged #1 at aaaaaaaaaaaa
+ok  switch 'on', 80 h                            rc=0 age=80.0 need=24.0 cool=True triple=True -> MERGED | merged #1 at aaaaaaaaaaaa
+ok  switch 'off', 80 h                           rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is 'off', not 'on'
+ok  switch '', 80 h                              rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is '', not 'on'
+ok  switch 'On', 80 h                            rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is 'On', not 'on'
+ok  switch 'ON', 80 h                            rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is 'ON', not 'on'
+ok  switch 'true', 80 h                          rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is 'true', not 'on'
+ok  switch 'True', 80 h                          rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is 'True', not 'on'
+ok  switch '1', 80 h                             rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is '1', not 'on'
+ok  switch 'yes', 80 h                           rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is 'yes', not 'on'
+ok  switch ' on', 80 h                           rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is ' on', not 'on'
+ok  switch 'on ', 80 h                           rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is 'on ', not 'on'
+ok  switch 'on\n', 80 h                          rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is 'on\n', not 'on'
+ok  switch "'on'", 80 h                          rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is "'on'", not 'on'
+ok  switch 'enabled', 80 h                       rc=0 age=80.0 need=24.0 cool=True triple=True -> no | REFUSED: HA_TYPING_AUTOMERGE is 'enabled', not 'on'
+unexpected: 0 of 41
