@@ -10,3 +10,4 @@
 1798753143 HB load 2.88; batch running 1m lines=1 last=wood 0; matrix ended rc=0 lines=193 last=RESULT swapins=0 count
 1798753518 HB alive
 1798753518 HB load 3.67; batch ended rc=0 lines=4 last=blockedp 0; fin running 3m lines=3 last=langp 0; matrix ended rc=0 lines=193 last=RESULT swapins=0 count
+1798753822 HB load 3.07; batch ended rc=0 lines=4 last=blockedp 0; fin ended rc=0 lines=4 last=matrixp 0; fin2 running 4m lines=4 last=wood_advisor 0; matrix ended rc=0 lines=193 last=RESULT swapins=0 count
