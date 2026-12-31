@@ -17,4 +17,18 @@
 
 ## Derived "done" (rosters from round 13)
 
-A group reads done only if it has a carry and every carry is marked `[implemented: <sha>]` with a commit on `origin/main` that touches one of the group's `files`. Otherwise `show_roster` and `load_roster_file` return `carries-open`. A moved, dismissed or unmarked carry, a sha a batch merge re-cut, and a group with no carry all read open: none names a commit on main. For a re-cut sha, drop the carry, append it again and mark it with the sha on main. A batch merge on main's first-parent line keeps the branch's own commits on main. `done_why` gives the reason.
+`done_why` is the one rule, and it gives the reason. A group reads done only if every carry is answered and at least one is implemented:
+
+- `[implemented: <sha>]`: the commit is on `origin/main` and touches one of the group's `files`.
+- `[dismissed: <reason>]`: the reason answers it.
+- `[moved: <GROUP>]`: that group exists and one of its carries holds the text.
+
+Otherwise the group reads `carries-open`, and `replan` counts it open. `show_roster`, `load_roster_file` and `parse_roster` (for text a reader fetched itself) apply the rule, so read a roster through one of them. A copy under another name is judged by the round most of its group ids name. In a shallow clone, or one without `origin/main`, merged groups read open and one line on stderr says that done could not be checked.
+
+The touch test proves that a commit is near the work, not that it is the work. A batch merge touches the files of every group in it, so name the group's own commit.
+
+To repair a group that reads open:
+
+- A mark whose sha is not on main (a squash or a batch re-cut): `roster_edit.py mark-carry <group> --match TEXT implemented <sha on main>`. The old mark stays before the new one.
+- No implemented carry: `roster_edit.py record-commit <group> <sha on main>`.
+- No `files`: `roster_edit.py set-files`.

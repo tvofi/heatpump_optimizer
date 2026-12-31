@@ -66,6 +66,9 @@ import tempfile
 from itertools import combinations
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import roster_lib  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[3]
 SCORE = ROOT / "tools" / "audit" / "archscore" / "score.py"
 PKG = "custom_components/heatpump_optimizer"
@@ -517,7 +520,14 @@ def kept_in_floor(block: dict, projected: dict) -> set[str]:
 
 
 def reduced_roster(roster: dict, keep: set[str]) -> dict:
-    return {**roster, "groups": [g for g in roster.get("groups") or [] if g.get("group") in keep]}
+    """`roster` less the groups outside `keep`. A done group's carry moved to one of
+    those goes too: with its destination gone it would read the group open."""
+    def kept(g: dict) -> dict:
+        if (g.get("resume") or {}).get("stage") not in roster_lib.DONE_STAGES or not g.get("carry"):
+            return g
+        marks = [(c, roster_lib.carry_mark(c) or ("", "")) for c in g["carry"]]
+        return {**g, "carry": [c for c, (kind, to) in marks if kind != "moved" or to in keep]}
+    return {**roster, "groups": [kept(g) for g in roster.get("groups") or [] if g.get("group") in keep]}
 
 
 def _hours(later: str, earlier: str) -> float:
@@ -1310,6 +1320,11 @@ def self_test() -> int:
     t("the reduced roster filters entries by name and keeps the rest of the file",
       [g["group"] for g in reduced_roster(roster, {"G1", "OLD"})["groups"]] == ["G1", "OLD"]
       and reduced_roster(roster, set())["cutover"] == 1)
+    with_moves = {"groups": [{"group": "G", "resume": {"stage": s}, "carry": ["a [moved: G2]", "b [moved: OUT]", "c"]}
+                             for s in ("done", "in-progress")]}
+    t("the reduced roster drops a done group's carry moved to a dropped group, and no other",
+      [g["carry"] for g in reduced_roster(with_moves, {"G", "G2"})["groups"]]
+      == [["a [moved: G2]", "c"], ["a [moved: G2]", "b [moved: OUT]", "c"]])
 
     def plan_of(groups: dict, cp: float, wall: float, blob: str = "b0", version: str = "1.0.0") -> dict:
         return {"generated": {"roster_blob": blob, "start": when(0), "version": version,

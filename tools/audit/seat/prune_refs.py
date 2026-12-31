@@ -278,8 +278,7 @@ def done_group_branches(roster_path: str) -> frozenset:
     import os
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import roster_lib
-    with open(roster_path, encoding="utf-8") as fh:
-        roster = json.load(fh)
+    roster = roster_lib.load_roster_file(roster_path)
     return frozenset(
         roster_lib.branch_of(g)
         for g in roster.get("groups", [])
@@ -290,8 +289,7 @@ def open_group_ids(roster_path: str) -> frozenset:
     """The ids of the roster's groups that are not done (`roster_lib.is_open`)."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import roster_lib
-    with open(roster_path, encoding="utf-8") as fh:
-        return frozenset(roster_lib.open_groups(json.load(fh)))
+    return frozenset(roster_lib.open_groups(roster_lib.load_roster_file(roster_path)))
 
 
 _TOKEN = re.compile(r"[A-Za-z0-9_./+-]+")
@@ -1749,8 +1747,8 @@ def main(argv: list) -> int:
         return 2
     roster = None
     if args.roster_file:
-        with open(args.roster_file, encoding="utf-8") as fh:
-            roster = json.load(fh)
+        import roster_lib
+        roster = roster_lib.load_roster_file(args.roster_file)
     named = named_refs(refs, prs_list, roster)
     ages = (None if args.refs_file
             else tip_ages(refs.values(), time.time()))

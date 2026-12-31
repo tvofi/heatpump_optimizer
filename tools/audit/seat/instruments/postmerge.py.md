@@ -26,4 +26,4 @@
 
 ## close-group
 
-`postmerge.py close-group [--dry-run] <GROUP>...` closes the issues of a group that reads done (`roster_lib.done_why`, on any round's roster). It holds the rest with the reason, and keeps open an issue that an open group also lists.
+`postmerge.py close-group [--dry-run] <GROUP>...` closes the issues of a group that reads done (`roster_lib.done_why`, on any round's roster). It holds the rest with the reason, and keeps open an issue that an open group also lists. A pull request's closing keyword closes an issue on GitHub without asking this rule.

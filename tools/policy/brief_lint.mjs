@@ -776,6 +776,15 @@ function lintAfterEdges(groups, findings) {
 //     reporting them would invite a later seat to "fix" the fixture and destroy
 //     what it pins.
 const STAGE_SKIP = 'done'
+const ROSTER_LIB = path.join(ROOT, 'tools', 'audit', 'seat', 'roster_lib.py')
+
+// A roster, its done stages as roster_lib.py reads them: the one rule for "done"
+// lives there. A roster with no such stage asks nothing, so it starts no python.
+function readRoster(file) {
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'))
+  if (!Array.isArray(data?.groups) || !data.groups.some((g) => g?.resume?.stage === STAGE_SKIP)) return data
+  return JSON.parse(execFileSync('python3', [ROSTER_LIB, 'read', file], { encoding: 'utf8', maxBuffer: 1 << 28 }))
+}
 
 // Reports shape defects. Purely additive: it never decides what gets linted.
 function checkShape(groups, findings) {
@@ -931,7 +940,7 @@ export function rosterIssues(dir) {
     const n = path.basename(f)
     let data
     try {
-      data = JSON.parse(fs.readFileSync(f, 'utf8'))
+      data = readRoster(f)
     } catch {
       continue // that roster's own parse error is reported by lintFile
     }
@@ -1274,7 +1283,7 @@ function lintFile(file, { shape = true, moved = null } = {}) {
   const findings = []
   let data
   try {
-    data = JSON.parse(fs.readFileSync(file, 'utf8'))
+    data = readRoster(file)
   } catch (e) {
     findings.push({ group: '(file)', severity: 'error', kind: 'shape', message: `could not be read as JSON: ${e.message}` })
     return findings

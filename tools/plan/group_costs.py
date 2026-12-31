@@ -213,7 +213,7 @@ def load_roster(args):
     ref's tree). No round is named here (owner ruling 2026-11-22); a roster
     that cannot be found refuses, never falls back."""
     if args.roster:
-        return json.load(open(args.roster)), args.round
+        return _roster_lib().load_roster_file(args.roster), args.round
     rl = _roster_lib()
     ref = rl.reader_ref(args.repo, args.roster_ref)
     try:
