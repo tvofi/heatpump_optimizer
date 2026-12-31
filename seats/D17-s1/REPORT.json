@@ -106,7 +106,7 @@
     "cpu_or_wall": "n/a",
     "contention_note": "other seats and helpers may share the box; the number is a count or a solver-plan quantity, not a timing",
     "tolerance": "+-0.3 kWh (solver floats)",
-    "load1": 2.4,
+    "load1": 2.78,
     "thread_factor": 1.008
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/hybrid_source.py:freeze_fields",
@@ -200,8 +200,8 @@
     "cpu_or_wall": "n/a",
     "contention_note": "other seats and helpers may share the box; the number is a count or a solver-plan quantity, not a timing",
     "tolerance": "+-0.1 C",
-    "load1": 5.65,
-    "thread_factor": 1.005
+    "load1": 2.6,
+    "thread_factor": 1.006
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/rooms.py:resolve",
    "perturbation": {
