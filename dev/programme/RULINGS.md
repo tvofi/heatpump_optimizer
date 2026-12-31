@@ -631,20 +631,16 @@ second copy was found.
   might still run until the new gate is built, but you verify all relevand
   checks were completed before merge. I still want round 13 to start as
   early as feasible, defferals allowed"
-- 2026-12-30, (Batch R + Combi is part of v12.0.0; the deferrals allowed the
-  same day do not cover it) "The big batch stays in round 12 so v12 earns
-  its version bump. It should land efficiently and optimally"
 - 2026-12-30, (both finders of dimension D15 work with the diagnostics of real
   installations) "Keep D15 local / Both D15 finders run as Claude seats
   [...]; nothing goes to Google"
 - 2026-12-30, (the round's plan page) "That is not the mechanical html, use
   tracked tools and local overlays, do not handwrite."
-- 2026-12-30, (who builds Batch R + Combi after its second review) "Dont take
-  the batch over if it truly would cost a day."
 
 ## Round 13 rulings, 2026-12-30 and 2026-12-31
 
-Text in parentheses says what an entry binds.
+Text in parentheses says what an entry binds. The section's entries come from
+the lead's session; no second copy.
 
 - 2026-12-30 (every session): "run long scripts in the background so you stay
   responsive"
@@ -654,8 +650,9 @@ Text in parentheses says what an entry binds.
   for round 13 yet, only fixers and designers and their reviewers." Replaced by
   the next entry once its conditions hold.
 - 2026-12-31 (start of round 13's finders), asked "May I start the finders as
-  soon as that's the case, without asking you again?", answered "Yes". The case:
-  the evaluation reviewed, ruled and merged; the full-coverage rule on `main`;
+  soon as that's the case, without asking you again?", answered "Yes". The case,
+  in the orchestrator's wording: the evaluation reviewed, ruled and merged; the
+  full-coverage rule on `main`;
   the three Home Assistant dependency changes on `main`; the baseline pinned
   with architecture score and scopes check.
 - 2026-12-30 (`R13-ARCHITECT-PLAN`, `R13-CARD-HOUSE`,
@@ -677,14 +674,17 @@ Text in parentheses says what an entry binds.
   dynamic sharding was that ci rebalances itself by moving shards blocks as test
   script length increases" (orchestrator's reading: a shared list that machines
   take blocks from is dropped; shards are rebalanced from recorded block times).
-- 2026-12-31 (`R13-HA-DEPS`), asked whether Home Assistant updates merge by
-  themselves 24 hours after a release at the earliest, not 6, and whether
-  automatic merging (`HA_TYPING_AUTOMERGE`) may be switched on after a trial run
-  the lead has checked: "1. Yes."
-- 2026-12-31 (settling a group's carries,
-  `dev/governance/rules/finding-propagation.md`), asked whether a dismissed or
-  moved carry settles a group only beside at least one implemented one: "2.
-  Yes, [...]"
+- 2026-12-31 (`R13-HA-DEPS`; settling a group's carries,
+  `dev/governance/rules/finding-propagation.md`; v12.0.0), three questions,
+  given here in the orchestrator's wording: 1. whether automatic Home Assistant
+  updates wait 24 hours, not 6, and automatic merging may be switched on after a
+  trial run the lead has checked; 2. whether dismissed or moved carries settle a
+  group only beside at least one implemented one; 3. the exemption of
+  `valve_storage_low_target` (+0.124 %) in v12.0.0. The whole answer: "1. Yes.
+  2. Yes, but any remaining carries must also be routed to live groups. 3.
+  Accept." Of the second half of answer 2 the owner said later "this is not an
+  addition, it is existing policy": it is the rule in `finding-propagation.md`.
+  Answer 3 was spent with v12.0.0.
 
 ## Superseded, spent or expired
 
@@ -708,3 +708,8 @@ Entries retired up to 2026-12-26 are in
 - 2026-12-30, the three decisions for the close of round 12 (the `stress.py`
   exception, what "Fully green" means, release before branch clean-up; #3394,
   comment 8241494719), "yes to all three": spent with v12.0.0.
+- 2026-12-30, (Batch R + Combi is part of v12.0.0; the deferrals allowed the
+  same day do not cover it) "The big batch stays in round 12 so v12 earns
+  its version bump. It should land efficiently and optimally" Spent with v12.0.0.
+- 2026-12-30, (who builds Batch R + Combi after its second review) "Dont take
+  the batch over if it truly would cost a day." Spent with v12.0.0.
