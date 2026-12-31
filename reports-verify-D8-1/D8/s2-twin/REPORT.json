@@ -1,0 +1,283 @@
+{
+  "dimension": "D8",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D8/s2-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D8.M3",
+      "enumerator": "python3 tools/audit/enumerate.py d8-cells",
+      "universe": 1152,
+      "examined": 1152,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        }
+      ],
+      "evidence": "h_m3_sweep.py verified all 1152 d8-cells (192 facets x 6 shipped languages: da, de, en, fi, nb, sv), all 92 entities constructed via async_setup_entry across all 6 platforms (binary_sensor=6, button=7, climate=1, datetime=1, sensor=68, switch=9), all 2378 strings.json leaves vs all 6 translation files, all 20 declared families and 21 singletons, within- and cross-platform entity_id and object_id sorts, full and custom-title name sorts, Node v22.23.5 Intl.Collator cross-check (0 live order diffs, 5 synthetic diffs), and family_splits.py device-name handling. C1 (unfinished round 12 s2 report) examined completely at baseline."
+    }
+  ],
+  "unfinished": [],
+  "findings": [
+    {
+      "id": "D8-s2-71",
+      "scope": "D8-s2",
+      "step": "D8.M3",
+      "title": "Declared heat family splits in full-name, object_id, and custom-title sorts across all 6 languages",
+      "severity": "low",
+      "claim": "climate.heat_pump_optimizer is assigned to the declared heat family with sensor.heat_pump_action via its translation_key lead token, causing 13 family splits across the 6 full entity-name sorts, 6 custom-title shown-name sorts, and 1 cross-platform object_id sort.",
+      "mechanism": "climate.py sets _attr_name = None and object_id='heat_pump_optimizer' with _attr_translation_key = 'heat_pump_optimizer'. const.ENTITY_FAMILY_OVERRIDES has no override for 'heat_pump_optimizer', so _fam_token resolves both climate.heat_pump_optimizer and sensor.heat_pump_action to 'heat'. In Home Assistant's full entity-name sort ('<device> <entity>', '<device>' alone when _attr_name is None), climate.heat_pump_optimizer lands at index 0 in all 6 languages (interlopers: da=80, de=76, en=27, fi=43, nb=78, sv=89). Under a custom config-entry title via entity.device_naming('Basement Pump'), even the device-page shown-name sort splits heat in all 6 languages (interlopers: da=78, de=72, en=24, fi=37, nb=76, sv=84). Under cross-platform object_id sort (domain stripped), 'heat_pump_optimizer' sits at index 0 and 'heat_pump_optimizer_heat_pump_action' at index 31 (30 interlopers).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_heat_family_splits.py",
+        "harness_path": "dev/audit/rounds/round13/D8/s2-twin/h_heat_family_splits.py",
+        "value": 13,
+        "unit": "splits",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune count; load1=1.3",
+        "tolerance": "exact",
+        "load1": 1.3,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.const:ENTITY_FAMILY_OVERRIDES",
+      "perturbation": {
+        "change": "mock.patch.dict(const.ENTITY_FAMILY_OVERRIDES, {'heat_pump_optimizer': 'climate'}) in memory",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Total split (ordering, language) rows for declared families across 6 full '<device> <entity>' sorts, 6 custom-title ('Basement Pump') shown-name sorts, and 1 cross-platform object_id sort.",
+      "phenomenon_property": "No device-named (_attr_name = None) or custom-object_id entity shares a declared family of size >= 2 whose members separate under full-name, custom-title, or object_id sorting.",
+      "seam_rule": "rg -n '_attr_name\\s*=\\s*None|object_id\\s*=' custom_components/heatpump_optimizer/binary_sensor.py custom_components/heatpump_optimizer/button.py custom_components/heatpump_optimizer/climate.py custom_components/heatpump_optimizer/datetime.py custom_components/heatpump_optimizer/sensor.py custom_components/heatpump_optimizer/switch.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_heat_family_splits.py",
+        "value": 0,
+        "note": "Default-title device-page shown-name sort has 0 declared-family splits because each language's default device name happens to sort adjacent to heat_pump_action."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_heat_family_splits.py from the repository root.",
+        "Observe RESULT total_splits=13 splits (full_splits=6, custom_title_splits=6, object_id_splits=1) and RESULT perturbed_total_splits=0 splits."
+      ],
+      "proposed_fix_scope": "Add 'heat_pump_optimizer': 'climate' (or its own singleton family key) to const.ENTITY_FAMILY_OVERRIDES and verify tests/entities.py full-name, custom-title, and object_id family checks.",
+      "files": [
+        "custom_components/heatpump_optimizer/const.py",
+        "custom_components/heatpump_optimizer/climate.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-name-sort"
+    },
+    {
+      "id": "D8-s2-72",
+      "scope": "D8-s2",
+      "step": "D8.M3",
+      "title": "family_splits.py ignores _attr_name = None device naming and misses all 6 splits on device rename",
+      "mechanism": "tools/audit/archscore/metrics/family_splits.py:load_catalogue reads translations/<lang>.json -> entity.<plat>.<key>.name directly and never resolves device.<key>.name for entities with _attr_name = None (climate.py:102). When device.heat_pump_optimizer.name is changed to 'Zebra' in all 6 languages in a temp copy, actual HA device-page shown-name sorting produces 6 splits (1 per language) while family_splits.measure() returns 0. Separately, load_catalogue reads translations/en.json instead of strings.json, so a strings.json-only rename also returns 0.",
+      "claim": "tools/audit/archscore/metrics/family_splits.py:load_catalogue ignores _attr_name = None device naming and under-reports 6 of 6 declared-family splits when device.heat_pump_optimizer.name is renamed to 'Zebra'.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_family_splits_instrument.py",
+        "harness_path": "dev/audit/rounds/round13/D8/s2-twin/h_family_splits_instrument.py",
+        "value": 6,
+        "unit": "splits",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune count; load1=1.3",
+        "tolerance": "exact",
+        "load1": 1.3,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tools.audit.archscore.metrics.family_splits:load_catalogue",
+      "perturbation": {
+        "change": "mock.patch.object(family_splits, 'load_catalogue', _device_aware_load_catalogue) resolving device.<key>.name for ('climate', 'heat_pump_optimizer')",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "missed_splits = actual_shown_splits_zebra - family_splits.measure(tmp)['value'] across all 6 shipped languages when device.heat_pump_optimizer.name is set to 'Zebra'.",
+      "phenomenon_property": "The family_splits archscore instrument evaluates the exact display name Home Assistant renders, substituting device.<key>.name for entities with _attr_name = None.",
+      "seam_rule": "rg -n 'load_catalogue|\\[\"entity\"\\]' tools/audit/archscore/metrics/family_splits.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_family_splits_instrument.py",
+        "value": 0,
+        "note": "On unmodified default device names, both actual shown-name sorting and family_splits.measure() report 0 splits (missed_splits=0)."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_family_splits_instrument.py from the repository root.",
+        "Observe RESULT missed_splits=6 splits (actual_shown_splits_zebra=6, family_splits_value_zebra=0) and RESULT perturbed_missed_splits=0 splits."
+      ],
+      "proposed_fix_scope": "Update tools/audit/archscore/metrics/family_splits.py:load_catalogue to read device.<key>.name for _attr_name = None entities (and compare/guard against strings.json).",
+      "files": [
+        "tools/audit/archscore/metrics/family_splits.py"
+      ],
+      "severity": "low",
+      "stop_rule_class": "bug",
+      "class_guess": "N-name-sort"
+    },
+    {
+      "id": "D8-s2-73",
+      "scope": "D8-s2",
+      "step": "D8.M3",
+      "title": "Nordic translations render 'ceiling probe' as roof/attic probe or test on learning_model_status (plus DE stutter)",
+      "claim": "On sensor.learning_model_status, 17 of 24 rendered ceiling-probe state_attribute strings (4 codes x 6 languages) contain unqualified architectural ceiling/roof terms in da/fi/nb/sv (12 using physical-probe words in da/fi/nb) or a duplicated noun in de.",
+      "mechanism": "draw_range.py defines the ceiling probe as the electrical maximum-draw measurement, not a roof/attic sensor. Across pump_max_power_source.state.ceiling_probe and pump_max_power_reason.state.{awaiting_probe,lapsed,contradicted}, da uses 'loftsonden'/'loftsondens' (attic/ceiling sensor probe; exceptions.* uses 'loftprøven'), fi uses 'kattokoettimella'/'kattokoettimen' (roof/ceiling sensor probe; exceptions.* uses 'kattokoe'), nb uses 'taksonden'/'taksondens' (roof/ceiling sensor probe; exceptions.* uses 'takprøven'), and sv uses unqualified 'takprovet'/'takprovets' (roof/ceiling test). de correctly uses 'Obergrenzen-Messung', except pump_max_power_reason.state.lapsed stutters 'Die Messung der Obergrenzen-Messung ist zu alt'.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_ceiling_probe_terms.py",
+        "harness_path": "dev/audit/rounds/round13/D8/s2-twin/h_ceiling_probe_terms.py",
+        "value": 17,
+        "unit": "strings",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune count; load1=1.6",
+        "tolerance": "exact",
+        "load1": 1.6,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:ModelStatusSensor",
+      "perturbation": {
+        "change": "Replace the 16 Nordic architectural roof/ceiling strings with power-limit test terms and deduplicate the DE noun stutter in the in-memory translation catalogue",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of rendered learning_model_status ceiling-probe strings (4 codes x 6 langs) with unqualified loft/katto/tak terms or DE 'Messung der Obergrenzen-Messung'.",
+      "phenomenon_property": "Translations of power-ceiling test codes use power-limit terminology consistently and never render 'ceiling probe' as a physical roof/attic probe or duplicate the head noun.",
+      "seam_rule": "rg -n 'loftsond|kattokoet|taksond|takprov|Messung der Obergrenzen-Messung' custom_components/heatpump_optimizer/translations/*.json",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_ceiling_probe_terms.py",
+        "value": 0,
+        "note": "en renders 0 defective strings and pump_min_power_* across all 6 languages renders 0 defective strings."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_ceiling_probe_terms.py from the repository root.",
+        "Observe RESULT defective_strings=17 strings (nordic_roof_term=16, nordic_physical_probe=12, de_stutter=1) and RESULT perturbed_defective_strings=0 strings."
+      ],
+      "proposed_fix_scope": "Fix the 4 pump_max_power_* strings in da/fi/nb/sv and the lapsed stutter in de under custom_components/heatpump_optimizer/translations/.",
+      "files": [
+        "custom_components/heatpump_optimizer/translations/da.json",
+        "custom_components/heatpump_optimizer/translations/de.json",
+        "custom_components/heatpump_optimizer/translations/fi.json",
+        "custom_components/heatpump_optimizer/translations/nb.json",
+        "custom_components/heatpump_optimizer/translations/sv.json"
+      ],
+      "severity": "low",
+      "stop_rule_class": "bug",
+      "class_guess": "N-vocabulary-drift"
+    },
+    {
+      "id": "D8-s2-74",
+      "scope": "D8-s2",
+      "step": "D8.M3",
+      "title": "Temperature 'floor' and 'coasting' mistranslated on plan_narrative and mold_floor_breach",
+      "claim": "Across sensor.plan_narrative (room_floor, idle_coasting) and binary_sensor.mold_floor_breach, 9 rendered non-English cells translate temperature-bound 'floor' as a physical building floor (gulv/golv/lattia/Boden), and sv idle_coasting translates 'coasting' as 'i medgång' (prosperity).",
+      "mechanism": "Inside sensor.plan_narrative.state, comfort_floor and later_floor use minimum-temperature terms in all 5 non-English languages, yet room_floor uses physical-floor nouns in da ('gulvet'), fi ('lattiaa'), nb ('gulvet'), and sv ('golvet'), and idle_coasting uses physical-floor nouns in nb ('gulvet') and sv ('golvet') while sv also renders 'coasting' as 'i medgång' (literally 'in prosperity/good times'). binary_sensor.mold_floor_breach.name uses physical-floor nouns in de ('Bodengrenze'), nb ('Gulvgrense'), and sv ('Mögelgolv') where da ('skimmelgrænse') and fi ('Homerajan') use limit terms.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_floor_idiom_terms.py",
+        "harness_path": "dev/audit/rounds/round13/D8/s2-twin/h_floor_idiom_terms.py",
+        "value": 9,
+        "unit": "cells",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "contention-immune count; load1=1.29",
+        "tolerance": "exact",
+        "load1": 1.29,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:PlanNarrativeSensor",
+      "perturbation": {
+        "change": "Replace the 9 affected catalogue strings in memory with minimum-temperature/limit terms and 'frirullar' for sv idle_coasting",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of unique (entity, facet, lang) rendered cells in plan_narrative.{room_floor,idle_coasting} and mold_floor_breach.name using physical-floor nouns or sv 'i medgång'.",
+      "phenomenon_property": "Translations of minimum-temperature bounds use lower-limit/minimum-temperature terminology consistently within each entity rather than physical building-floor nouns, and 'coasting' uses a free-running term.",
+      "seam_rule": "rg -n '\"(room_floor|idle_coasting|mold_floor_breach)\"' custom_components/heatpump_optimizer/translations/*.json",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_floor_idiom_terms.py",
+        "value": 0,
+        "note": "Sibling keys comfort_floor and later_floor in the same plan_narrative enum render 0 defective cells across all 6 languages, and en renders 0 across all checked keys."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_floor_idiom_terms.py from the repository root.",
+        "Observe RESULT defective_cells=9 cells (room_floor=4, idle_coasting=2, mold_floor_breach=3, sv_wrong_idiom=1) and RESULT perturbed_defective_cells=0 cells."
+      ],
+      "proposed_fix_scope": "Fix room_floor (da/fi/nb/sv), idle_coasting (nb/sv), and mold_floor_breach (de/nb/sv) under custom_components/heatpump_optimizer/translations/.",
+      "files": [
+        "custom_components/heatpump_optimizer/translations/da.json",
+        "custom_components/heatpump_optimizer/translations/de.json",
+        "custom_components/heatpump_optimizer/translations/fi.json",
+        "custom_components/heatpump_optimizer/translations/nb.json",
+        "custom_components/heatpump_optimizer/translations/sv.json"
+      ],
+      "severity": "low",
+      "stop_rule_class": "bug",
+      "class_guess": "N-vocabulary-drift"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "strings.json and all 6 translation files (da, de, en, fi, nb, sv) have exact parity on all 1152 d8-cells (192 entity facets x 6 languages) and all 2378 leaves, with 0 diffs between strings.json and en.json, 0 placeholder mismatches, 0 NFD strings, 0 empty entity leaves, and 0 duplicate state labels within any enum.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_m3_sweep.py",
+      "value": "missing_cells=0, missing_translation_keys=0, extra_translation_keys=0, en_vs_strings_diffs=0, placeholder_diffs=0, nfd_strings=0, empty_entity_leaves=0, dup_state_labels=0"
+    },
+    {
+      "claim": "All 92 entities constructed via async_setup_entry across all 6 platforms match strings.json keys exactly, and all 7 ENUM sensors have _attr_options equal to strings.json state keys.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_m3_sweep.py",
+      "value": "entities=92, pin_identity_calls=92, code_vs_strings_diff=0, enum_option_mismatches=0"
+    },
+    {
+      "claim": "All 20 declared families form 1 contiguous run in all 6 languages under default catalogue/shown-name sort and within every platform's entity_id sort; family_splits.py responds to renaming 'Learning Observed COP' to 'Observed COP' (0 -> 1).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_m3_sweep.py",
+      "value": "declared_families=20, declared_splits_default=0, within_platform_eid_splits=0, declared_splits_perturbed_rename=1"
+    },
+    {
+      "claim": "family_splits.COLLATION matches Node v22.23.5 Intl.Collator(lang, {numeric: true}) on all 92 live entities across all 6 languages (both catalogue and shown-name sorts). Five synthetic edge-case pairs diverge (da/nb Aarhus vs Århus, de Masse vs Maße and Uber vs Über, en Plan 2 vs Plan 10), affecting 0 live entities.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_m3_sweep.py",
+      "value": "live_icu_order_diffs=0, synthetic_icu_collation_diffs=5"
+    },
+    {
+      "claim": "Cross-platform entity_id sort splits 8 multi-platform families (away, dhw, external, heat, hybrid, learning, prediction, wood) strictly because Home Assistant prepends the fixed platform domain; sensor.hybrid_source and switch.hybrid_source are the only pair sharing object_id and unique_id suffix across platforms, which Home Assistant namespaces per domain.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_m3_sweep.py",
+      "value": "cross_platform_eid_splits=8, shared_oid_across_platforms=1, shared_uid_across_platforms=1"
+    },
+    {
+      "claim": "Undeclared semantic overlaps across declared families and singletons (e.g. cost/dhw/lifetime, optimization/optimizer/optimal/optimize, boost/dhw_boost, advisor, temperature, floor/slab, space, power, energy) are proposed declaration choices rather than declared-family splits per D8.md; climate preset_mode.auto uses 'Auto' in 5 languages and 'Automatisk' in sv, and sv omits '(now)' on cost_current_electricity_price.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_m3_sweep.py",
+      "value": "singleton_families=21, declared_families=20"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D8/s2-twin/h_m3_sweep.py",
+    "dev/audit/rounds/round13/D8/s2-twin/h_heat_family_splits.py",
+    "dev/audit/rounds/round13/D8/s2-twin/h_family_splits_instrument.py",
+    "dev/audit/rounds/round13/D8/s2-twin/h_ceiling_probe_terms.py",
+    "dev/audit/rounds/round13/D8/s2-twin/h_floor_idiom_terms.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D8-s1",
+      "file": "custom_components/heatpump_optimizer/sensor.py",
+      "symbol": "OptimizationStatusSensor.native_value",
+      "what": "Returns raw string 'not_run' / coordinator optimization_status without SensorDeviceClass.ENUM or strings.json state translations."
+    },
+    {
+      "owner_seat": "D8-s1",
+      "file": "custom_components/heatpump_optimizer/sensor.py",
+      "symbol": "DHWScheduleSensor.native_value",
+      "what": "Returns hardcoded English sentences ('<n> heating period(s)', 'no schedule') without SensorDeviceClass.ENUM or translations."
+    },
+    {
+      "owner_seat": "D8-s1",
+      "file": "custom_components/heatpump_optimizer/sensor.py",
+      "symbol": "WoodBurnAdvisorSensor.native_value",
+      "what": "Returns hardcoded 'none' or English night_advice.text without translations."
+    },
+    {
+      "owner_seat": "D4-s2",
+      "file": "custom_components/heatpump_optimizer/translations/da.json",
+      "symbol": "exceptions.system_identification_not_armed_*",
+      "what": "Outside d8-cells (entity.*): 8 Nordic strings across *_probe_recent exception keys repeat architectural ceiling terms (loftprøven/kattokoe/takprøven/takprovet) and conflict with entity.sensor.learning_model_status's physical-probe nouns (loftsonden/kattokoetin/taksonden); *_no_flow keys also render 'flow set-point' as flow rate in da/nb and power in de/sv. Also relevant to D6 catalogue seats (D6-s2/s3/s6/s8/s9/s10/s11)."
+    }
+  ]
+}

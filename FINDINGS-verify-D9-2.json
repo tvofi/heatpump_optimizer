@@ -1,0 +1,467 @@
+[
+ {
+  "id": "D9-s3-01",
+  "scope": "D9-s3",
+  "step": "D9.M2",
+  "title": "The stress gate samples no N-zone, valve-hold or coil plant, so a 2x solve confined to one passes",
+  "severity": "medium",
+  "claim": "None of the 55 scenarios of tests/stress.py's sweep has zone groups, a schedulable valve or a DHW wood coil, so a change that doubles every solve on such a plant (2.000x the evaluations and simulate steps on 7 of 7 plants measured) moves none of the gate's work counts.",
+  "mechanism": "sweep_combinations() is the population of every per-solve channel (work, simulate, kernel, calls, CPU). build_case varies season, two_zone, dhw, tariff, pv, cycling, building and four valve/hybrid plants, but passes no zone_groups, no mixing_valve_write_entity (its smart_write row has none, so can_schedule_store is False) and no dhw_wood_coil_enabled. The solve seams those shapes add (_with_group_continuation, the _multi_start_minimize inside it, the valve-hold re-solve, the pin-release re-solves, _self_priced_descent) execute 0 times in the sweep. End to end: tests/stress.py run whole on a scratch commit that solves twice when nzone_active, against the baseline, judged 55 of 55 scenarios with no work, simulate, kernel, call or CPU comparison failing (gate_zone2x.out); its one failure of 139 is the zoneless scenario of D9-s3-04.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/shape_2x.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s3/shape_2x.py",
+   "value": 0,
+   "unit": "sweep scenarios with zone groups (of 55)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux microVM, x86_64, BLAS threads 1",
+   "cpu_or_wall": "count",
+   "contention_note": "counts are load-immune",
+   "tolerance": "exact",
+   "load1": 3.52,
+   "thread_factor": 1.0002
+  },
+  "instrumented_symbol": "optimizer:HeatPumpOptimizer.optimize",
+  "perturbation": {
+   "change": "shape_2x.py --add: append one zone plant to stress.sweep_combinations()",
+   "expected_direction": "up",
+   "observed_value": "sampled 0 -> 1, flags 0 -> 1"
+  },
+  "metric_definition": "Sweep scenarios whose optimizer has the plant shape, read off model.params as build_case constructs it; and the gate's verdicts under a 2x confined to that shape.",
+  "phenomenon_property": "Every solve seam that production runs on a supported plant shape is executed by at least one scenario of the sweep the stress gate judges.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/seam_2x.py  (lists every d9-solves line with its hits in the sweep; hits=0 are the seams)",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/shape_2x.py",
+   "value": "two_zone (31 sampled): 4 of 4 solved scenarios flagged",
+   "note": "the same injection on a shape the sweep does sample fires; seam_2x.py --factor 1 fires nothing"
+  },
+  "leave_one_out": {
+   "cells": 7,
+   "min": 2.0,
+   "max": 2.0,
+   "drop_most_favourable": 2.0
+  },
+  "reproduction_steps": [
+   "run shape_2x.py",
+   "run shape_2x.py --add",
+   "run seam_2x.py --out ... for the per-seam table",
+   "run blind_plants.py for the per-seam 2x on the unsampled plants"
+  ],
+  "proposed_fix_scope": "Add scenarios (zone plant with hot water, valve-hold plant, coil plant, pins that release) to sweep_combinations() with their budget rows, and a check that every solve seam the enumerator prints inside optimizer.py is executed by some scenario or named as exempt.",
+  "files": [
+   "tests/stress.py",
+   "tests/stress_budgets.json",
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "I1",
+  "report_dir": "dev/audit/rounds/round13/D9/s3"
+ },
+ {
+  "id": "D9-s3-02",
+  "scope": "D9-s3",
+  "step": "D9.M2",
+  "title": "A 2x solve cost on every tariff, PV or cycling plant passes all of the stress gate's CPU channels",
+  "severity": "low",
+  "claim": "When every solve of the 8 capacity-tariff scenarios costs 1.92x its CPU outside the counted seams, none of the gate's per-solve verdicts fires: the sweep sum reads 1.34x against 1.414x, the median 1.01x and no scenario exceeds its own 3.0x budget; PV and cycling read the same.",
+  "mechanism": "tests/stress.py says a slowdown confined to fewer than half the covered scenarios 'stays with the per-scenario channels'. Those are the counts, which a dearer but equal number of calls does not move, and SCENARIO_BUDGET_FACTOR = 3.0, which a 2x does not reach. The sum sees a family only above 41% of the sweep's CPU; tariff, PV and cycling hold about a third each.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/family_cpu_2x.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s3/family_cpu_2x.py",
+   "value": 0,
+   "unit": "gate verdicts fired (tariff family at 2x CPU)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux microVM, x86_64, BLAS threads 1",
+   "cpu_or_wall": "cpu",
+   "contention_note": "provisional: true; retaken with nothing else running, two workers; family_cpu_2x_contended.out is the earlier loaded run, same verdicts for these families",
+   "tolerance": "verdict count exact; ratios +-8 %",
+   "load1": 1.55,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "optimizer:HeatPumpOptimizer.optimize",
+  "perturbation": {
+   "change": "family_cpu_2x.py --factor 4 (the same burn, past SCENARIO_BUDGET_FACTOR)",
+   "expected_direction": "up",
+   "observed_value": "tariff 0 -> 3 (scenario_budget,ceiling,sweep_sum); the unchanged arm of that run read 1 (one noisy scenario_budget line), so ceiling and sweep_sum are the move"
+  },
+  "metric_definition": "Gate verdicts (work, simulate, kernel, scenario budget, ceiling, median, sweep sum) that fire when each solve of a scenario family costs 2x its CPU, others unchanged.",
+  "phenomenon_property": "A solve that costs DETECTION_TARGET (2x) on every scenario carrying one feature fails the gate, whichever feature it is.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/family_cpu_2x.py  (channels[family]=0 are the seams)",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/family_cpu_2x.py",
+   "value": "none: 0 fired at sweep_sum 1.021; all: 3 fired at 2.021",
+   "note": "unchanged tree is quiet and a whole-sweep 2x is caught in the same run"
+  },
+  "reproduction_steps": [
+   "run family_cpu_2x.py",
+   "run family_cpu_2x.py --factor 4"
+  ],
+  "proposed_fix_scope": "Judge solve_cpu_median per feature family as well as over the whole sweep (the baseline rows are already captured beside the run); correct the comment above SWEEP_SOLVE_CPU_FACTOR.",
+  "files": [
+   "tests/stress.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "I1",
+  "report_dir": "dev/audit/rounds/round13/D9/s3"
+ },
+ {
+  "id": "D9-s3-03",
+  "scope": "D9-s3",
+  "step": "D9.M2",
+  "title": "release_speed.py refuses the DHW-only replay house, so its own --plant-check can never pass",
+  "severity": "low",
+  "claim": "tools/replay/release_speed.py exits 2 with 'no solve was seen' on tests/replay/synthetic-dhw-only.json although 48 solves completed and were timed, so --plant-check, which replays only that house, always exits 2.",
+  "mechanism": "child() treats zero scipy evaluations as zero solves (`if not solves or not evals[0]`). A house without space heating plans hot water by the DHW planner alone: 48 optimize() calls, 0 L-BFGS-B evaluations. judge() would also divide by that zero. CI runs only --self-test, on synthetic rows, so nothing reports it. The comparison it withholds is not flat: on this house v11.3.5 to the baseline is 119590 -> 149364 simulate_dhw_step calls (+24.9%) and 92.3 -> 108.9 reference solves of CPU.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/release_dhw_house.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s3/release_dhw_house.py",
+   "value": 1,
+   "unit": "exit status with 48 solves completed and 0 evaluations",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux microVM, x86_64, BLAS threads 1",
+   "cpu_or_wall": "count",
+   "contention_note": "counts are load-immune",
+   "tolerance": "exact",
+   "load1": 4.88,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/replay/release_speed.py:child",
+  "perturbation": {
+   "change": "release_dhw_house.py --meter-steps: let the tool's evaluation counter also count the solve's simulate_dhw_step calls",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Exit status of release_speed.child on synthetic-dhw-only.json, beside the optimize() calls completed in the same replay.",
+  "phenomenon_property": "The release comparison measures every fixture under tests/replay whose replay completes a solve.",
+  "seam_rule": "for f in tests/replay/*.json; do python3 tools/replay/release_speed.py HEAD HEAD --fixture $f; echo $f $?; done",
+  "null_control": {
+   "command": "python3 tools/replay/release_speed.py v12.0.0 HEAD --rounds 3",
+   "value": "install-away.json: measured, 48312 evaluations per replay",
+   "note": "the house with space heating is measured by the same code"
+  },
+  "reproduction_steps": [
+   "python3 tools/replay/release_speed.py --plant-check; echo $?  (prints 2)",
+   "run release_dhw_house.py",
+   "run release_dhw_house.py --meter-steps"
+  ],
+  "proposed_fix_scope": "Refuse only on no solves; meter the work by simulate steps as well as evaluations, and skip the evaluation ratio where both sides are 0.",
+  "files": [
+   "tools/replay/release_speed.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D9/s3"
+ },
+ {
+  "id": "D9-s3-04",
+  "scope": "D9-s3",
+  "step": "D9.M2",
+  "title": "The gate's summer/1z/space/valve row is stale: the solve costs 2.7x its record, so an unchanged tree can fail",
+  "severity": "low",
+  "claim": "The unmodified baseline solves summer/1z/space/valve at 4.23x the reference solve against a recorded 1.54x and a 4.62x budget, and exceeded that budget in 3 of 9 rounds; since v7.0.0 its kernel CPU per simulate step grew 5.3x.",
+  "mechanism": "The row dates from 2026-10-01 (3d844990df). Each merge is compared with its own parent, and the only comparison with the record is SCENARIO_BUDGET_FACTOR = 3.0, so growth since the record is reported only when it reaches the budget. The solve now sits at 92% of it, where clock noise decides. In the end-to-end run (gate_zone2x.out) the row failed and three re-solves confirmed it at median 5.6x, on a change that cannot touch this plant. What made the kernel dearer was not traced; intermediate trees are in valve_budget_history.out.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/valve_drift.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s3/valve_drift.py",
+   "value": 5.339,
+   "unit": "kernel CPU per simulate step, baseline over v7.0.0",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux microVM, x86_64, BLAS threads 1",
+   "cpu_or_wall": "cpu",
+   "contention_note": "provisional: true; taken with nothing else running; the trees are solved back to back",
+   "tolerance": "range 3.67..5.80 over 9 paired rounds",
+   "load1": 1.11,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "thermal_model:ThermalModel.simulate_trajectory_batch",
+  "perturbation": {
+   "change": "valve_drift.py 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (compare the baseline with itself)",
+   "expected_direction": "down",
+   "observed_value": 0.951
+  },
+  "metric_definition": "Median paired ratio of kernel CPU per simulate step-equivalent, baseline over v7.0.0, on one stress scenario; and rounds over the row's recorded budget.",
+  "phenomenon_property": "Every recorded budget row leaves an unchanged tree clear of its own limit, and growth since the record is reported before it reaches that limit.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/valve_budget.py  (ratio against recorded, per valve and wood row)",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s3/valve_drift.py",
+   "value": "summer/1z/space, the same plant without the valve: per_step 1.21, solve CPU 1.17, over budget 0 of 9",
+   "note": "wood-two-tank reads 1.32 per step and valve-direct-slab 0.72 in the same run"
+  },
+  "reproduction_steps": [
+   "run valve_drift.py",
+   "run valve_drift.py 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "run valve_budget.py"
+  ],
+  "proposed_fix_scope": "Find what made the throttled one-zone kernel dearer per step and pay it back, or re-record the row with the reason; print rows whose ratio has drifted from the record by more than the per-merge factor.",
+  "files": [
+   "tests/stress_budgets.json",
+   "tests/stress.py",
+   "custom_components/heatpump_optimizer/thermal_model.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "R9-ROW-STALE",
+  "report_dir": "dev/audit/rounds/round13/D9/s3"
+ },
+ {
+  "id": "D9-s3-71",
+  "scope": "D9-s3",
+  "step": "D9.M2",
+  "title": "Non-kernel 2x CPU slowdown on one scenario or 8/55 tariff minority passes every tests/stress.py check",
+  "severity": "high",
+  "claim": "An injected ~2x non-kernel CPU slowdown confined to one scenario (in or out of calls_population) or to all 8 tariff scenarios (14.5% of the sweep) trips zero regression checks in tests/stress.py.",
+  "mechanism": "tests/stress.py budgets per-scenario CPU at SCENARIO_BUDGET_FACTOR=3.0 (bimodal headroom), whole-solve CPU only via solve_cpu_median (blind to <50% of scenarios) and sweep_budget_verdict sum (blind to minority subsets), kernel CPU only inside three ThermalModel seams, and production_calls only on Python bytecode call counts across the 21 cheapest family representatives (blind to NumPy/C-level CPU and the 34 un-sampled scenarios). peak_cost_batch is likewise outside the three kernel seams and bytecode-blind to array-level work.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_stress_inject.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s3-twin/m2_stress_inject.py",
+   "value": "armE1 cpu_ratio=2.07136 caught_work_only=0 scen_over=0 ceil_over=0; armE2 (in calls_pop) cpu_ratio=1.98843 calls_ratio=1 caught_work_only=0 scen_over=0; armE3 (8/55 tariff 2x) solve_median=1 sweep_sum_ok=1 caught_work_only=0",
+   "unit": "ratio/bool",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux x86_64",
+   "cpu_or_wall": "cpu",
+   "contention_note": "provisional: true; shared 4-core box, 3 interleaved rounds per arm, thread_factor=1.00002, swapins=0",
+   "tolerance": "provisional timing; exact bools",
+   "load1": 6.09863,
+   "thread_factor": 1.00002
+  },
+  "instrumented_symbol": "heatpump_optimizer.optimizer:_price_guess_weights",
+  "perturbation": {
+   "change": "Inject 1x extra process_time CPU burn (total ~2x solve CPU, 1 bytecode call, flat evals/simulate/kernel_ms) into optimizer._price_guess_weights on shoulder/tariff+pv+cycle (armE1, not in calls_population) and winter/tariff+pv+cycle (armE2, in calls_population); also scale solve_cpu_ms 2x on all 8 tariff scenarios (armE3); plus cpu_scaler(2.0) on optimizer.peak_cost_batch (armE4: kernel_ratio=1.01428, cpu_ratio=1.21314, calls_ratio=1, calls_over=0).",
+   "expected_direction": "up",
+   "observed_value": "armE1=2.07136x (caught=0), armE2=1.98843x (caught=0), armE3=8/55 2x (caught=0)"
+  },
+  "metric_definition": "Binary detection (0=missed, 1=caught) across all tests/stress.py verdict functions under ~2x non-kernel CPU slowdown.",
+  "phenomenon_property": "A 2x solve-CPU regression outside the three ThermalModel kernel seams that stays below 3x per scenario, does not add proportional Python bytecode calls, and affects fewer than half the sweep scenarios escapes every tests/stress.py check.",
+  "seam_rule": "python3 -c \"import sys; sys.path[:0]=['tests/hastub','tests','custom_components']; import stress; print('\\n'.join(c['label'] for c in stress.sweep_combinations()))\"",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_stress_inject.py",
+   "value": "null.caught_work_only=0; armA_opt2x.caught=1; armB_bfg2x.caught=1; armC_space_kernel2x.caught=1",
+   "note": "Unperturbed baseline fires 0 checks; cold-path optimize/gradient/space-kernel 2x positive controls all fire caught=1."
+  },
+  "stop_rule_class": "bug",
+  "class_guess": "I3",
+  "files": [
+   "tests/stress.py"
+  ],
+  "proposed_fix_scope": "tests/stress.py (add per-scenario same-host solve CPU re-measure channel or broaden kernel/non-kernel CPU metering and tariff/feature subset checks).",
+  "report_dir": "dev/audit/rounds/round13/D9/s3-twin"
+ },
+ {
+  "id": "D9-s3-72",
+  "scope": "D9-s3",
+  "step": "D9.M2",
+  "title": "CALLS_PROBE_DRIVER warm-start arm omits kernel_ms and solve_cpu_ms, missing a 2.14x warm kernel slowdown",
+  "severity": "medium",
+  "claim": "A 2x per-call kernel slowdown restricted to warm-start solves passes every warm check in tests/stress.py because CALLS_PROBE_DRIVER records no kernel_ms or solve_cpu_ms and tests/stress.py:5888 passes an empty observed_kernel dict.",
+  "mechanism": "In tests/stress.py:2947-2958, CALLS_PROBE_DRIVER saves only calls, evals, simulate, and objective for the warm solve. At tests/stress.py:5888-5894, work_drift_compare receives {} for observed_kernel, so kernel_cost_over_verdict never runs for warm solves and calls_drift sees calls_ratio=1.0.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_stress_inject.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s3-twin/m2_stress_inject.py",
+   "value": "armF_warm_kernel2x.kernel_ratio=2.14134 solve_cpu_ratio=1.74347 eval_ratio=1 sim_ratio=1 calls_ratio=1 caught=0",
+   "unit": "ratio/bool",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux x86_64",
+   "cpu_or_wall": "cpu",
+   "contention_note": "provisional: true; shared 4-core box, 3 interleaved rounds on winter/1z/space warm start, thread_factor=1.00002, swapins=0",
+   "tolerance": "provisional timing; exact counts/bools",
+   "load1": 6.09863,
+   "thread_factor": 1.00002
+  },
+  "instrumented_symbol": "tests/stress.py:project_warm_calls",
+  "perturbation": {
+   "change": "Apply stress.cpu_scaler(2.0) to SolverWork._batch_wrapped and SolverWork._step_wrapped on the warm-start optimize() call (self._prev_shipped_plan set) for winter/1z/space across 3 interleaved rounds.",
+   "expected_direction": "up",
+   "observed_value": "kernel_ratio=2.14134, solve_cpu_ratio=1.74347, caught=0"
+  },
+  "metric_definition": "Binary detection (0=missed, 1=caught) of warm-start calls_drift and work_drift_compare under 2x per-call kernel slowdown.",
+  "phenomenon_property": "Every warm-start solve channel in tests/stress.py omits timing metrics (kernel_ms, solve_cpu_ms), leaving per-call CPU regressions specific to the warm-start path unmetered.",
+  "seam_rule": "rg -n 'work_drift_compare\\(' tests/stress.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_stress_inject.py",
+   "value": "null.caught_work_only=0; armC_space_kernel2x.caught=1",
+   "note": "Cold-path kernel 2x on the exact same winter/1z/space scenario is caught (caught=1), while the warm path misses (caught=0)."
+  },
+  "stop_rule_class": "bug",
+  "class_guess": "I3",
+  "files": [
+   "tests/stress.py"
+  ],
+  "proposed_fix_scope": "tests/stress.py (capture kernel_ms and solve_cpu_ms in CALLS_PROBE_DRIVER warm rows and pass observed_kernel into work_drift_compare at line 5888).",
+  "report_dir": "dev/audit/rounds/round13/D9/s3-twin"
+ },
+ {
+  "id": "D9-s3-73",
+  "scope": "D9-s3",
+  "step": "D9.M2",
+  "title": "15 of 34 enumerate.py d9-solves sites are never executed by tests/stress.py sweep or calls_population",
+  "severity": "medium",
+  "claim": "Running all 55 tests/stress.py sweep scenarios plus all 21 calls_population cold and warm solves executes only 19 of the 34 sites printed by `python3 tools/audit/enumerate.py d9-solves`, leaving 15 sites at 0 hits.",
+  "mechanism": "sweep_combinations() omits any configured zone_groups (nzone_active) plant, any priced-stop install (cycling_cost>0 with duty_switch_stop_probability>0), any coil self-priced descent, any safety-release repair/abandon pin trigger, any smart-write valve hold-schedule candidate, and does not drive optimize_in_process, whatif.reference_cost, or coordinator wrappers. Note: known open D9-s1-01 sits on optimizer.py:1603 (_with_group_continuation), which is among the 15 unreached sites.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_d9_solves_reach.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s3-twin/m2_d9_solves_reach.py",
+   "value": 15,
+   "unit": "sites",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune integer hit count via sys.monitoring LINE events; thread_factor=1.00002, swapins=0",
+   "tolerance": "exact",
+   "load1": 1.83545,
+   "thread_factor": 1.00002
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/optimizer.py:_relaxed_plans",
+  "perturbation": {
+   "change": "Run one DHW solve with cycling_cost=0.5 and duty_switch_stop_probability=(0.5, 0.5).",
+   "expected_direction": "up",
+   "observed_value": "perturbation_newly_reached=1 (optimizer.py:311 _relaxed_plans hits=4)"
+  },
+  "metric_definition": "Count of exact (file, line) sites from `python3 tools/audit/enumerate.py d9-solves` with 0 executions across sweep_combinations() and calls_population() (cold+warm).",
+  "phenomenon_property": "Significant solver paths enumerated by d9-solves (including configured zone-group continuation, priced-stop descent/switch avoidance, coil self-priced descent, safety-release repair, valve hold candidate, and coordinator/whatif entries) receive zero execution in tests/stress.py.",
+  "seam_rule": "python3 tools/audit/enumerate.py d9-solves",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_d9_solves_reach.py",
+   "value": "stress_sweep.reached=19, unreached=15; calls_pop_cold_warm.reached=19, unreached=15",
+   "note": "Exact site table printed for all 34 sites; perturbation flips optimizer.py:311 from 0 to 4 hits."
+  },
+  "stop_rule_class": "bug",
+  "class_guess": "I2",
+  "files": [
+   "tests/stress.py"
+  ],
+  "proposed_fix_scope": "tests/stress.py (add minimal cheap sweep representatives for zone_groups/nzone_active, priced-stop DHW, valve hold candidate, and safety-release repair; document coordinator/whatif entries covered by replay.py).",
+  "report_dir": "dev/audit/rounds/round13/D9/s3-twin"
+ },
+ {
+  "id": "D9-s3-74",
+  "scope": "D9-s3",
+  "step": "D9.M2",
+  "title": "2x ThermalModel.simulate_dhw_step slowdown passes tests/stress.py (1.70x kernel, 1.50x solve CPU on summer/1z/dhw)",
+  "severity": "medium",
+  "claim": "Doubling per-call CPU of ThermalModel.simulate_dhw_step via cpu_scaler(2.0) passes tests/stress.py across summer/1z/dhw, winter/1z/dhw, and shoulder/2z/dhw, even where summer/1z/dhw rises to 1.698x kernel CPU and 1.504x solve CPU.",
+  "mechanism": "SolverWork sums simulate_step, simulate_trajectory_batch, and simulate_dhw_step into a single kernel_ms scalar judged against SCENARIO_KERNEL_FACTOR=1.80, so DHW-only kernel regressions are diluted below 1.80x by space-trajectory batches. In addition, tests/stress.py:2300-2319 (per_call_cost_rounds) wraps only _batch_wrapped and _step_wrapped, never _dhw_step_wrapped, and runs on winter/1z/space (dhw=False).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_stress_inject.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s3-twin/m2_stress_inject.py",
+   "value": "armD_dhw2x.missed_count=3; summer_1z_dhw kernel_ratio=1.69774 solve_cpu_ratio=1.50411 cost_over=0 caught=0; winter_1z_dhw kernel_ratio=1.28364; shoulder_2z_dhw kernel_ratio=0.955271",
+   "unit": "ratio/count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux x86_64",
+   "cpu_or_wall": "cpu",
+   "contention_note": "provisional: true; shared 4-core box, 3 interleaved rounds per scenario, thread_factor=1.00002, swapins=0",
+   "tolerance": "provisional timing; exact missed_count",
+   "load1": 6.09863,
+   "thread_factor": 1.00002
+  },
+  "instrumented_symbol": "heatpump_optimizer.thermal_model:ThermalModel.simulate_dhw_step",
+  "perturbation": {
+   "change": "Wrap SolverWork._dhw_step_wrapped with stress.cpu_scaler(2.0) across summer/1z/dhw, winter/1z/dhw, and shoulder/2z/dhw (3 interleaved rounds each).",
+   "expected_direction": "up",
+   "observed_value": "summer/1z/dhw kernel_ratio=1.69774, solve_cpu_ratio=1.50411, cost_over=0, missed_count=3/3"
+  },
+  "metric_definition": "Count of tested DHW scenarios where a 2x simulate_dhw_step per-call CPU slowdown escapes tests/stress.py verdict functions.",
+  "phenomenon_property": "Combining DHW step CPU with space trajectory CPU into one kernel_ms scalar—and omitting simulate_dhw_step from per_call_cost_rounds—allows a 2x DHW kernel slowdown to pass below SCENARIO_KERNEL_FACTOR=1.80.",
+  "seam_rule": "rg -n '_dhw_step_wrapped' tests/stress.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_stress_inject.py",
+   "value": "armC_space_kernel2x.kernel_ratio=2.22809 caught=1; per_call_cost_rounds_wraps_dhw=0 (m2_instruments_check.py)",
+   "note": "Wrapping space seams catches 2x (caught=1), while wrapping DHW misses 3 of 3 scenarios (and per_call_cost_rounds never wraps DHW)."
+  },
+  "stop_rule_class": "bug",
+  "class_guess": "I3",
+  "files": [
+   "tests/stress.py"
+  ],
+  "proposed_fix_scope": "tests/stress.py (meter dhw_kernel_ms separately from space kernel_ms in SolverWork and WORK_PROBE_DRIVER, and cover _dhw_step_wrapped in per_call_cost_rounds on a DHW scenario).",
+  "report_dir": "dev/audit/rounds/round13/D9/s3-twin"
+ },
+ {
+  "id": "D9-s3-75",
+  "scope": "D9-s3",
+  "step": "D9.M2",
+  "title": "Committed audit instruments h8_single_scenario.py and h9_basin_coverage.py crash with TypeError on work_drift_compare",
+  "severity": "medium",
+  "claim": "Both h8_single_scenario.py and h9_basin_coverage.py (named in dev/audit/README.md 'The four that stayed') fail with TypeError because all 4 call sites pass 3 positional arguments to stress.work_drift_compare, which now requires 5.",
+  "mechanism": "stress.work_drift_compare grew required positional parameters observed_simulate and observed_kernel (5 required positional arguments total), while dev/audit/harnesses/h8_single_scenario.py lines 186 and 244 and dev/audit/harnesses/h9_basin_coverage.py lines 160 and 217 were not updated from the 3-argument call shape.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_instruments_check.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s3-twin/m2_instruments_check.py",
+   "value": 4,
+   "unit": "call_sites",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune AST arity count and subprocess exit status; thread_factor=1.00003, swapins=0",
+   "tolerance": "exact",
+   "load1": 1.47656,
+   "thread_factor": 1.00003
+  },
+  "instrumented_symbol": "tests/stress.py:work_drift_compare",
+  "perturbation": {
+   "change": "Run h9_basin_coverage.py through an in-memory 3-arg compatibility adapter wrapping stress.work_drift_compare.",
+   "expected_direction": "to_zero",
+   "observed_value": "h9_rc=1 h9_type_error=1 -> h9_shimmed_rc=0 h9_shimmed_type_error=0 (third_basin_cohort.covered=51 fires=0 real.judged_after_move=1)"
+  },
+  "metric_definition": "Count of stress.work_drift_compare call sites in h8_single_scenario.py and h9_basin_coverage.py passing fewer than the 5 required positional arguments.",
+  "phenomenon_property": "Kept audit instruments listed in dev/audit/README.md ('The four that stayed') fail to execute when the production signature they call gains required positional parameters without updating the callers.",
+  "seam_rule": "rg -n 'work_drift_compare\\(' dev/audit/harnesses/",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_instruments_check.py",
+   "value": "h9_shimmed_rc=0, h9_shimmed_type_error=0",
+   "note": "With the 3-arg shim, h9 completes cleanly with third_basin_cohort.covered=51 and real.judged_after_move=1. Direct h8_single_scenario.py run also exited rc=1 at line 244 with the identical TypeError after 156.941 s."
+  },
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "files": [
+   "dev/audit/harnesses/h8_single_scenario.py",
+   "dev/audit/harnesses/h9_basin_coverage.py"
+  ],
+  "proposed_fix_scope": "dev/audit/harnesses/h8_single_scenario.py and dev/audit/harnesses/h9_basin_coverage.py (pass simulate and kernel dicts matching the 5-arg signature of tests/stress.py:work_drift_compare).",
+  "report_dir": "dev/audit/rounds/round13/D9/s3-twin"
+ },
+ {
+  "id": "D9-s3-76",
+  "scope": "D9-s3",
+  "step": "D9.M2",
+  "title": "Vouched compounding: 1.75x simulate steps and 1.70x per-call kernel (2.975x total) passes every tests/stress.py check",
+  "severity": "medium",
+  "claim": "On one scenario (shoulder/cycle), a simultaneous 1.75x simulate-step growth and 1.70x per-call kernel CPU growth (2.975x total kernel and solve CPU) passes every verdict function in tests/stress.py.",
+  "mechanism": "work_drift_compare (tests/stress.py:3357-3360) multiplies SCENARIO_KERNEL_FACTOR=1.80 by vouched=max(eval_ratio, sim_ratio), admitting up to 1.80 * 1.80 = 3.24x total kernel CPU before firing, which exceeds both DETECTION_TARGET=2.0 and SCENARIO_BUDGET_FACTOR=3.0. Meanwhile solve_cpu_median ignores a single scenario and sweep_budget_verdict averages it across 55 scenarios.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_stress_gaps.py",
+   "harness_path": "dev/audit/rounds/round13/D9/s3-twin/m2_stress_gaps.py",
+   "value": "sim_over=0 cost_over=0 solve_median_over=0 sweep_sum_ok=1 scen_over_at_recorded=0",
+   "unit": "bools",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux x86_64",
+   "cpu_or_wall": "ratio",
+   "contention_note": "deterministic arithmetic over a real shoulder/cycle run embedded in a 55-row baseline; thread_factor=1.00002, swapins=0",
+   "tolerance": "exact",
+   "load1": 2.19434,
+   "thread_factor": 1.00002
+  },
+  "instrumented_symbol": "tests/stress.py:work_drift_compare",
+  "perturbation": {
+   "change": "Scale one scenario's simulate count by 1.75x, kernel_ms by 1.75*1.70=2.975x, and solve_cpu_ms by 2.975x against a 55-row baseline anchored on shoulder/cycle.",
+   "expected_direction": "up",
+   "observed_value": "2.975x total kernel/solve CPU yields sim_over=0, cost_over=0, solve_median_over=0, sweep_sum_ok=1, scen_over_at_recorded=0"
+  },
+  "metric_definition": "Binary detection of a compound 1.75x simulate * 1.70x per-call kernel (2.975x total) single-scenario slowdown across tests/stress.py verdict functions.",
+  "phenomenon_property": "Multiplying two independent sub-threshold factors (SCENARIO_WORK_FACTOR * SCENARIO_KERNEL_FACTOR = 3.24x) exceeds DETECTION_TARGET=2.0 and SCENARIO_BUDGET_FACTOR=3.0 on a single scenario.",
+  "seam_rule": "rg -n 'vouched = ' tests/stress.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D9/s3-twin/m2_stress_inject.py",
+   "value": "armB_bfg2x.caught=1; armC_space_kernel2x.caught=1",
+   "note": "Single-axis 2x regressions fire immediately; only the compound product below 1.80x on each axis escapes all five checks."
+  },
+  "stop_rule_class": "bug",
+  "class_guess": "I3",
+  "files": [
+   "tests/stress.py"
+  ],
+  "proposed_fix_scope": "tests/stress.py (cap un-flagged total kernel_ms growth per scenario or tighten the product SCENARIO_WORK_FACTOR * SCENARIO_KERNEL_FACTOR below SCENARIO_BUDGET_FACTOR).",
+  "report_dir": "dev/audit/rounds/round13/D9/s3-twin"
+ }
+]

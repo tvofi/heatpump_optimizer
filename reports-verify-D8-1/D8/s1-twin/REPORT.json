@@ -1,0 +1,351 @@
+{
+  "dimension": "D8",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D8/s1-twin/REPORT.md",
+  "exposure": "Worked solely from stripped baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Did not run gh, did not access GitHub or earlier audit findings, and did not read dev/audit/rounds/round13/D8/s1/. Read dev/audit/config/finding.schema.json, dev/audit/config/scopes.json, and lines 1-800 of dev/audit/config/bugclasses.json for schema/class-id lookup only. Read tests/golden/coord_minimal.json and tests/entities.py references after running the matrix to confirm whether observed discrepancies were pinned.",
+  "coverage": [
+    {
+      "step": "D8.M1",
+      "enumerator": "python3 tools/audit/enumerate.py d8-cells",
+      "universe": 1152,
+      "examined": 1152,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        },
+        {
+          "item": "C2",
+          "state": "examined"
+        },
+        {
+          "item": "C3",
+          "state": "examined"
+        },
+        {
+          "item": "C4",
+          "state": "examined"
+        }
+      ],
+      "evidence": "d8_matrix.py constructed all 6 tests/golden.py:coordinator_scenarios() plus 6 feature-toggle scenarios (dhw_with_probe, valve_storage, two_tank_combi_coil, ecl110, tuya_dhw_only, away_and_all covering room list, upper slab, duty control, hybrid source, PV, capacity tariff, grid fee, wood, away, mold guard, measured power/energy/freq, debug collect), ran pre-refresh + Cycle 1 + Cycle 2 (changed inputs) + Cycle 3 (unavailable inputs) across all 6 platforms (92 unique (platform, translation_key) entity types built via async_setup_entry), and checked all 1152 d8-cells lines across da/de/en/fi/nb/sv including C1 (de datetime.away_return name), C2 (en datetime.away_return name), C3 (sv datetime.away_return name), and C4 (round 11/12 unfinished carry-forward). RESULT cells_universe=1152 count, RESULT cells_examined=1152 count, RESULT cell_violations=0 count."
+    },
+    {
+      "step": "D8.M2",
+      "enumerator": "python3 tools/audit/enumerate.py d8-cells",
+      "universe": 1152,
+      "examined": 1152,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C5",
+          "state": "examined"
+        }
+      ],
+      "evidence": "d8_matrix.py validated state, availability, device_class, state_class, native_unit_of_measurement (against HA 2026.12.4 DEVICE_CLASS_STATE_CLASSES/DEVICE_CLASS_UNITS), entity_category, entity_id, icon (icons.json), extra_state_attributes, translation_key, entity_registry_enabled_default, numeric/non-bool MEASUREMENT/TOTAL/TOTAL_INCREASING values, tz-aware TIMESTAMP/DateTimeEntity values, ENUM options membership, meteorjson/orjson serialisability (no numpy scalars, no NaN/inf, no naive datetimes), Cycle 1->2 payload tracking, and Cycle 3 unavailable transition across all 1152 d8-cells facets and 92 entity types (matrix_violations=0, cell_violations=0, d8_m2_defects=4). Dedicated oracle probes verified real Tuya DHW-only mode, single-channel boost blocks, non-modulating min_electrical_power merged slots, house_heat_loss_scale=1.35 under flat weather, and explicit zero peak_tariff_price_per_kw (h71..h75), closing C5."
+    }
+  ],
+  "unfinished": [],
+  "findings": [
+    {
+      "id": "D8-s1-71",
+      "scope": "D8-s1",
+      "step": "D8.M2",
+      "title": "ObservedCOPSensor modelled_cop bypasses effective_outdoor and publishes default/stale COP",
+      "severity": "medium",
+      "claim": "When reading_ok[\"outdoor_temperature\"] is False, ObservedCOPSensor.extra_state_attributes[\"modelled_cop\"] computes COP from raw data.get(\"outdoor_temperature\", 5.0) instead of entity.effective_outdoor(data), contradicting CurrentCOPSensor, OutdoorTempSensor, and climate.outdoor_temperature.",
+      "mechanism": "sensor.py:1785 calls model.compute_cop(data.get(\"outdoor_temperature\", 5.0)) directly, whereas CurrentCOPSensor (sensor.py:697), OutdoorTempSensor (sensor.py:812), and HeatPumpOptimizerClimate (climate.py:238) all use entity.effective_outdoor(data) to fall back to outdoor_forecast_temperature when no live outdoor thermometer reading exists. When ObservedCOPSensor is available with measured_cop populated, it publishes and records the wrong modelled_cop alongside the live forecast-based CurrentCOPSensor.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h71_observed_modelled_cop.py",
+        "harness_path": "dev/audit/rounds/round13/D8/s1-twin/h71_observed_modelled_cop.py",
+        "value": 0.87,
+        "unit": "cop",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64 4-vcpu Python 3.14.7 numpy 2.5.5 scipy 1.18.1 meteorjson 3.13.0",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contention-immune COP value",
+        "tolerance": "exact",
+        "load1": 2.28,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.sensor:ObservedCOPSensor._modelled_cop",
+      "perturbation": {
+        "change": "Drop outdoor_forecast_temperature from -5.0 C to -15.0 C while reading_ok[\"outdoor_temperature\"] is False (in-memory patch of _modelled_cop to call effective_outdoor drops gap to 0.00)",
+        "expected_direction": "up",
+        "observed_value": 1.75
+      },
+      "metric_definition": "cop_gap = round(ObservedCOPSensor.extra_state_attributes['modelled_cop'] - CurrentCOPSensor.native_value, 4) when reading_ok['outdoor_temperature'] is False",
+      "phenomenon_property": "Every entity or attribute that computes a value from the current outdoor temperature must obtain it from entity.effective_outdoor(data) rather than reading data['outdoor_temperature'] directly.",
+      "seam_rule": "rg -n 'outdoor_temperature' custom_components/heatpump_optimizer/{sensor,binary_sensor,climate,switch,button,datetime,entity}.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h71_observed_modelled_cop.py",
+        "value": 0.0,
+        "note": "With reading_ok['outdoor_temperature']=True and outdoor_temperature=-5.0 C, modelled_cop matches CurrentCOPSensor exactly (cop_gap_null=0.00); patching _modelled_cop to call effective_outdoor also yields cop_gap_fixed_patch=0.00."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h71_observed_modelled_cop.py from repo root.",
+        "Observe modelled_cop_missing=3.32 vs current_cop_missing=2.45 (cop_gap_missing=0.87), modelled_cop_stale=3.94 (cop_gap_stale=1.49), cop_gap_perturbed=1.75 at -15 C forecast, cop_gap_fixed_patch=0.00, and cop_gap_null=0.00."
+      ],
+      "proposed_fix_scope": "Use entity.effective_outdoor(data) inside ObservedCOPSensor._modelled_cop (returning None when temp is None) and re-record or claim the 6 coord_*.json golden fixtures.",
+      "files": [
+        "custom_components/heatpump_optimizer/sensor.py"
+      ],
+      "expected_golden_drift": [
+        "tests/golden/coord_minimal.json",
+        "tests/golden/coord_dhw.json",
+        "tests/golden/coord_two_zone.json",
+        "tests/golden/coord_grid_fee.json",
+        "tests/golden/coord_all_features.json",
+        "tests/golden/coord_pv_forecast_sensor.json"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D8-s1-72",
+      "scope": "D8-s1",
+      "step": "D8.M2",
+      "title": "heat_pump_on attribute publishes True when single-channel block zeroes all draw",
+      "severity": "medium",
+      "claim": "After boost.overlay applies a single-channel block that zeroes the sole active channel, HeatPumpActionSensor and HeatPumpOptimizerClimate report state/hvac_action=\"idle\" and 0.0 kW draw yet publish extra_state_attributes[\"heat_pump_on\"]=True.",
+      "mechanism": "boost._zero_blocked (boost.py:667-697) keeps action[\"heat_pump_on\"]=True under a single-channel block so the supply-switch actuator does not power off the pump for a single channel. entity.action_heating (entity.py:87-96), entity.action_mode (entity.py:110-125), and entity.commanded_power_kw (entity.py:53-84) check _under_block(action) and report idle / 0.0 kW, but sensor.py:958 and climate.py:235 read raw action.get(\"heat_pump_on\").",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h72_blocked_heat_pump_on.py",
+        "harness_path": "dev/audit/rounds/round13/D8/s1-twin/h72_blocked_heat_pump_on.py",
+        "value": 4,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64 4-vcpu Python 3.14.7 numpy 2.5.5 scipy 1.18.1 meteorjson 3.13.0",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contention-immune count",
+        "tolerance": "exact",
+        "load1": 2.28,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.boost:overlay",
+      "perturbation": {
+        "change": "Add unblocked DHW draw (dhw_power=1.2 kW) to the space-blocked action so the pump actually runs",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of entity heat_pump_on attributes equal to True while the same entity reports idle/hvac_action=idle and 0.0 kW draw across space-only+space-block and dhw-only+dhw-block cases",
+      "phenomenon_property": "No entity publishing an operating state attribute heat_pump_on may report True when entity.action_heating(action) is False (zero active draw under a block overlay).",
+      "seam_rule": "rg -n 'heat_pump_on' custom_components/heatpump_optimizer/{sensor,binary_sensor,climate,switch,button,datetime,entity}.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h72_blocked_heat_pump_on.py",
+        "value": 0,
+        "note": "Under a full block (both channels blocked), boost._zero_blocked sets heat_pump_on=False and disagreeing_attrs_null=0."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h72_blocked_heat_pump_on.py from repo root.",
+        "Observe space_block_disagree=2, dhw_block_disagree=2, disagreeing_attrs=4, disagreeing_attrs_perturbed=0, disagreeing_attrs_null=0."
+      ],
+      "proposed_fix_scope": "Publish action_heating(action) (when action carries heat_pump_on) in sensor.py:958 and climate.py:235, keeping raw action[\"heat_pump_on\"] untouched for actuator consumers.",
+      "files": [
+        "custom_components/heatpump_optimizer/sensor.py",
+        "custom_components/heatpump_optimizer/climate.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D8-s1-73",
+      "scope": "D8-s1",
+      "step": "D8.M2",
+      "title": "SensorGapAdvisorSensor replaces explicit peak_tariff price_per_kw=0.0 with 45.0 SEK/kW",
+      "severity": "medium",
+      "claim": "When peak_tariff_enabled=True with peak_tariff_price_per_kw=0.0, SensorGapAdvisorSensor._gaps replaces 0.0 with 45.0 SEK/kW via truthy `or 45.0`, publishing 39.38 SEK/month instead of 0.0 for an unconfigured house_power_entity.",
+      "mechanism": "config_flow._money (config_flow.py:565) permits 0.0 as the minimum configured price_per_kw and tariff.billing_summary (tariff.py:193-197) emits {\"price_per_kw\": 0.0, \"window_minutes\": 60, \"peaks_averaged\": 3}. sensor.py:2974 passes peak_price=float(peak.get(\"price_per_kw\") or 45.0) to topology.rank_sensor_gaps; because 0.0 is falsy in Python, it substitutes 45.0 SEK/kW.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h73_gap_advisor_zero_peak.py",
+        "harness_path": "dev/audit/rounds/round13/D8/s1-twin/h73_gap_advisor_zero_peak.py",
+        "value": 39.38,
+        "unit": "SEK/month",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64 4-vcpu Python 3.14.7 numpy 2.5.5 scipy 1.18.1 meteorjson 3.13.0",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contention-immune deterministic calculation",
+        "tolerance": "exact",
+        "load1": 2.26,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.sensor:SensorGapAdvisorSensor._gaps",
+      "perturbation": {
+        "change": "Raise peak_tariff_price_per_kw from 0.0 to 1.0 SEK/kW",
+        "expected_direction": "down",
+        "observed_value": 0.88
+      },
+      "metric_definition": "SensorGapAdvisorSensor.native_value (SEK/month) for an install with peak_tariff_enabled=True, outdoor_temp_entity configured, and house_power_entity empty over a 96-sample series",
+      "phenomenon_property": "A numeric tariff parameter read from a published summary dict must distinguish None (absent) from 0.0 (explicit zero) instead of using truthy `or <default>`.",
+      "seam_rule": "rg -n ' or [0-9]+(\\.[0-9]+)?\\b' custom_components/heatpump_optimizer/{sensor,binary_sensor,climate,switch,button,datetime,entity}.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h73_gap_advisor_zero_peak.py",
+        "value": 1.75,
+        "note": "Positive prices scale linearly: 1.0 -> 0.88, 2.0 -> 1.75, 45.0 -> 39.38 SEK/month; 0.0 matches 45.0 instead of 0.00 (ratio_zero_over_one=44.75)."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h73_gap_advisor_zero_peak.py from repo root.",
+        "Observe gap_sek_at_zero=39.38 vs gap_sek_at_one=0.88, gap_sek_at_two=1.75, gap_sek_at_45=39.38."
+      ],
+      "proposed_fix_scope": "Check `peak.get('price_per_kw') is None` before falling back to 45.0 in sensor.py:2974 (preserving fallback for absent peak_tariff dict when peak_tariff_enabled=False).",
+      "files": [
+        "custom_components/heatpump_optimizer/sensor.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    },
+    {
+      "id": "D8-s1-74",
+      "scope": "D8-s1",
+      "step": "D8.M2",
+      "title": "DHWScheduleSensor reports \"0 heating periods\" when dhw_plan has zero slots",
+      "severity": "low",
+      "claim": "When DHW is enabled and pump mode blocks hot water (dhw_plan.slots == []), DHWScheduleSensor publishes \"0 heating periods\" instead of \"no schedule\" or \"no heating planned\", diverging from sibling ScheduleSensor and DHWHeatingPlanSensor.",
+      "mechanism": "When pump mode is \"Heating\" (dhw_blocked=True), horizon[\"dhw_power\"] still carries 96 zero entries so plan_rows.dhw_schedule_rows(horizon) is non-empty. DHWScheduleSensor.native_value (sensor.py:1307-1319) enters the non-empty branch and formats len(plan[\"slots\"]) == 0 as \"0 heating periods\", whereas ScheduleSensor (sensor.py:1053) returns \"no schedule\" for 0 steps and DHWHeatingPlanSensor (sensor.py:1564-1565) returns \"no heating planned\" for empty slots.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h74_dhw_schedule_zero_periods.py",
+        "harness_path": "dev/audit/rounds/round13/D8/s1-twin/h74_dhw_schedule_zero_periods.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64 4-vcpu Python 3.14.7 numpy 2.5.5 scipy 1.18.1 meteorjson 3.13.0",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contention-immune count",
+        "tolerance": "exact",
+        "load1": 2.24,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.sensor:DHWScheduleSensor.native_value",
+      "perturbation": {
+        "change": "Switch select.hp_mode from \"Heating\" (dhw_blocked=True) to \"Heating + DHW\" (dhw_blocked=False)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "1 if DHWScheduleSensor.native_value == '0 heating periods' while DHWHeatingPlanSensor.native_value == 'no heating planned', else 0",
+      "phenomenon_property": "Schedule summary sensors with zero planned slots or periods publish a no-schedule/no-heating state rather than formatting \"0 <unit>\" when rows exist.",
+      "seam_rule": "rg -n 'heating period|no schedule|no heating planned' custom_components/heatpump_optimizer/sensor.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h74_dhw_schedule_zero_periods.py",
+        "value": 0,
+        "note": "With no horizon present, DHWScheduleSensor publishes 'no schedule' (mismatch_null_no_horizon=0)."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h74_dhw_schedule_zero_periods.py from repo root.",
+        "Observe dhw_schedule_blocked='0 heating periods', dhw_plan_blocked='no heating planned', mismatch_dhw_blocked=1, mismatch_perturbed_both=0, mismatch_null_no_horizon=0."
+      ],
+      "proposed_fix_scope": "In DHWScheduleSensor.native_value (sensor.py:1318-1319), return \"no schedule\" (or \"no heating planned\") when periods == 0.",
+      "files": [
+        "custom_components/heatpump_optimizer/sensor.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D8-s1-75",
+      "scope": "D8-s1",
+      "step": "D8.M2",
+      "title": "classify_space_steps tags flat-price heating steps cheap_price, masking later_floor",
+      "severity": "medium",
+      "claim": "On a flat price profile (all 96 steps equal at 1.0), classify_space_steps tags 46/47 active space steps (58/62 at house_heat_loss_scale=1.35) as \"cheap_price\", so PlanNarrativeSensor and SpaceHeatingPlanSensor report \"cheap_price\" instead of \"later_floor\"/\"scheduled\".",
+      "mechanism": "optimizer.py:2249 checks `prices[i] <= cheap_cut < dearest` to suppress cheap-price precedence when prices are flat, but optimizer.py:2252 checks `if prices[i] <= cheap_cut:` without `< dearest`. When min(prices) == max(prices), cheap_cut equals dearest, so nearly every active step is classified as \"cheap_price\", preventing slot_drivers.mark_later_floor (which rewrites only REASON_SCHEDULED) from running.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h75_flat_price_cheap_reason.py",
+        "harness_path": "dev/audit/rounds/round13/D8/s1-twin/h75_flat_price_cheap_reason.py",
+        "value": 46,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64 4-vcpu Python 3.14.7 numpy 2.5.5 scipy 1.18.1 meteorjson 3.13.0",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contention-immune step count",
+        "tolerance": "exact",
+        "load1": 2.16,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:classify_space_steps",
+      "perturbation": {
+        "change": "In-memory patch of optimizer.classify_space_steps (with _run_in_process patched to run the real pipeline in-process) requiring cheap_cut < dearest before assigning cheap_price",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of active space-plan horizon steps labelled 'cheap_price' under constant 1.0 price across the 24 h (96-step) horizon",
+      "phenomenon_property": "A step reason may claim 'cheap_price' only when the price horizon has dispersion (cheap_cut < dearest).",
+      "seam_rule": "rg -n 'cheap_cut|REASON_CHEAP_PRICE' custom_components/heatpump_optimizer/optimizer.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h75_flat_price_cheap_reason.py",
+        "value": 0,
+        "note": "Under flat weather at both house_heat_loss_scale=1.0 and 1.35, preheat_weather count is 0 (fixed at baseline); under the patched guard (hook_hits=1), cheap_on_flat drops 46 -> 0 and PlanNarrativeSensor changes from 'cheap_price' to 'later_floor'."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h75_flat_price_cheap_reason.py from repo root.",
+        "Observe cheap_on_flat=46/47 (narrative_on_flat=cheap_price), cheap_on_flat_hl135=58/62 (preheat_weather_hl135=0), hook_hits=1, cheap_on_flat_patched=0, narrative_on_flat_patched=later_floor."
+      ],
+      "proposed_fix_scope": "Guard optimizer.py:2252 with `cheap_cut < dearest` to match optimizer.py:2249 (note: optimizer.py is owned by D0/D2; surfaced here because D8.M2 explicitly tests step reasons under flat weather on SpaceHeatingPlanSensor and PlanNarrativeSensor).",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py",
+        "custom_components/heatpump_optimizer/sensor.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "All 1152 d8-cells entries across all 6 languages (da, de, en, fi, nb, sv) exist, are non-empty trimmed strings with matching placeholders, have matching built entity classes (92 unique (platform, translation_key) types), and include C1/C2/C3 (de/en/sv datetime.away_return name).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/d8_matrix.py",
+      "value": "cells_universe=1152 cells_examined=1152 cell_violations=0"
+    },
+    {
+      "claim": "Across all 12 topology/feature scenarios (pre-refresh, Cycle 1, Cycle 2 with changed inputs, and Cycle 3 with unavailable inputs), all 6 platforms satisfy HA 2026.12.4 device_class/state_class/unit rules, numeric non-bool MEASUREMENT/TOTAL/TOTAL_INCREASING invariants, tz-aware TIMESTAMP/DateTimeEntity invariants (including naive and tz-aware override_return_iso on AwayReturnDateTime), ENUM options membership, meteorjson/orjson serialisability (no numpy scalars, no NaN/inf, no naive datetimes), Cycle 1->2 updates, and Cycle 3 unavailable transitions.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/d8_matrix.py",
+      "value": "scenarios=12 entity_types_built=92 matrix_violations=0"
+    },
+    {
+      "claim": "Under real Tuya DHW-only mode (select.hp_mode='DHW (Hot Water)', space_blocked=True, power=0.0, dhw_power=4.0, heat_pump_on=True), climate.hvac_action (heating), optimizer_mode (hot_water), recommended_power_kw (4.0), heat_pump_on (True), HeatPumpActionSensor (hot_water, 4.0), CurrentPowerSensor (4.0), MeasuredPowerSensor.recommended_power (4.0), SpaceHeatingPlanSensor (no heating planned, active_now=False, space_blocked=True), DHWHeatingPlanSensor (heating now, active_now=True), DHWScheduleSensor (14 heating periods), and PlanNarrativeSensor (dhw_window) all match the plan draw oracle.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/d8_matrix.py (and verified via real async_run_optimization)",
+      "value": "0 disagreements across 12 operating-state outputs"
+    },
+    {
+      "claim": "Under flat weather (constant -5.0 C, wind 2.0 m/s, precip 0.0) with house_heat_loss_scale=1.35 and 1.0, preheat_weather step reason count is 0.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h75_flat_price_cheap_reason.py",
+      "value": "preheat_weather_hl100=0 preheat_weather_hl135=0"
+    },
+    {
+      "claim": "On a non-modulating pump (compressor_modulation='on_off') with heat_pump_min_power=2.0 kW and max power 2.0 or 4.0 kW, all merged space_plan and dhw_plan slot avg_power_kw values equal energy_kwh/duration_hours and remain within [2.0, max_kw].",
+      "command": "real async_run_optimization sweep in exploratory probe",
+      "value": "min=max=2.0: all slots 2.0 kW; min=2.0/max=4.0: space slots 3.6-3.74 kW, dhw slots 2.0-3.2 kW"
+    },
+    {
+      "claim": "Changing coordinator.currency dynamically from SEK to EUR switches all 11 currency-bearing sensors' native_unit_of_measurement to EUR or EUR/kWh; icons.json covers all 92 entity translation keys; plan_narrative strings match narrative.TEMPLATES['en'] identically; model_status pump_{min,max}_power_{source,reason} vocab matches draw_range.py; dhw_draw_stats is gated on params.dhw_enabled in coordinator.py:5391.",
+      "command": "verified against baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "value": "missing_icons=0 currency_stale=0 vocab_drift=0 non_en_equal_en=0"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D8/s1-twin/d8_matrix.py",
+    "dev/audit/rounds/round13/D8/s1-twin/h71_observed_modelled_cop.py",
+    "dev/audit/rounds/round13/D8/s1-twin/h72_blocked_heat_pump_on.py",
+    "dev/audit/rounds/round13/D8/s1-twin/h73_gap_advisor_zero_peak.py",
+    "dev/audit/rounds/round13/D8/s1-twin/h74_dhw_schedule_zero_periods.py",
+    "dev/audit/rounds/round13/D8/s1-twin/h75_flat_price_cheap_reason.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D1-s3",
+      "file": "custom_components/heatpump_optimizer/sensor.py",
+      "symbol": "CurrentPowerSensor.extra_state_attributes, SolarIrradianceSensor.extra_state_attributes, SensorGapAdvisorSensor._gaps, PredictiveInsightSensor.native_value, MoldFloorBreachBinarySensor._floor",
+      "what": "Direct round()/int()/comparison/float() calls raise TypeError/ValueError/OverflowError if corrupt/synthetic payloads pass None, bool/np.bool_, numeric strings, NaN, or inf (e.g. sensor.py:680, 862, 1397, 2975-2976; binary_sensor.py:189). No live coordinator path was shown emitting these values."
+    },
+    {
+      "owner_seat": "D0-s1",
+      "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+      "symbol": "DHW power schedule under modulating pump with min_electrical_power",
+      "what": "With compressor_modulation='modulating', heat_pump_min_power=1.5, heat_pump_max_power=4.0, real solve emitted dhw_power values [0.9, 1.01] kW below 1.5 kW (check whether duty-cycle averaging is intended for DHW slots)."
+    },
+    {
+      "owner_seat": "D8-s2",
+      "file": "custom_components/heatpump_optimizer/sensor.py",
+      "symbol": "HeatPumpActionSensor.extra_state_attributes",
+      "what": "During Tuya DHW-only full-power heating (power=0.0, dhw_power=4.0, power_kw=4.0, heat_pump_on=True), attribute power_normalized publishes 0.0 (space-only fraction)."
+    }
+  ]
+}

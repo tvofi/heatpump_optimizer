@@ -1,0 +1,26 @@
+RESULT plant[winter/zones/space] evals=3426 simulate=15862464 cpu_ms=4264 unsampled_seams=2
+RESULT plant[winter/zones/dhw] evals=4392 simulate=20332012 cpu_ms=5647 unsampled_seams=2
+RESULT plant[shoulder/zones/space] evals=1274 simulate=5796384 cpu_ms=1602 unsampled_seams=2
+RESULT plant[shoulder/zones/dhw] evals=1298 simulate=5884609 cpu_ms=1631 unsampled_seams=2
+RESULT plant[flat/zones/dhw] evals=4668 simulate=21608854 cpu_ms=5995 unsampled_seams=2
+RESULT plant[winter/hold] evals=126 simulate=495744 cpu_ms=611 unsampled_seams=1
+RESULT plant[shoulder/hold] evals=594 simulate=2628288 cpu_ms=2424 unsampled_seams=0
+RESULT plant[winter/all-pins-off] evals=64 simulate=234816 cpu_ms=129 unsampled_seams=1
+RESULT plant[winter_extreme/pins-off] evals=354 simulate=724608 cpu_ms=360 unsampled_seams=1
+RESULT plant[winter/coil] evals=64 simulate=252172 cpu_ms=439 unsampled_seams=0
+RESULT plant[winter/start-price] evals=1950 simulate=8279946 cpu_ms=3270 unsampled_seams=0
+RESULT pair[winter/zones/space | path _with_group_continuation <- optimizer.py:5357 HeatPumpOptimizer._solve_space_only (ref)] gate_hits=0 work=1.763 cpu=1.91 flag_if_sampled=0 replanned=0
+RESULT pair[winter/zones/space | solve _multi_start_minimize <- optimizer.py:1603 _with_group_continuation] gate_hits=0 work=1.000 cpu=1.08 flag_if_sampled=0 replanned=0
+RESULT pair[winter/zones/dhw | path _with_group_continuation <- optimizer.py:271 _descend (ref)] gate_hits=0 work=1.771 cpu=1.95 flag_if_sampled=0 replanned=0
+RESULT pair[winter/zones/dhw | solve _multi_start_minimize <- optimizer.py:1603 _with_group_continuation] gate_hits=0 work=1.000 cpu=1.08 flag_if_sampled=0 replanned=0
+RESULT pair[shoulder/zones/space | path _with_group_continuation <- optimizer.py:5357 HeatPumpOptimizer._solve_space_only (ref)] gate_hits=0 work=1.802 cpu=1.78 flag_if_sampled=1 replanned=0
+RESULT pair[shoulder/zones/space | solve _multi_start_minimize <- optimizer.py:1603 _with_group_continuation] gate_hits=0 work=1.001 cpu=0.98 flag_if_sampled=0 replanned=0
+RESULT pair[shoulder/zones/dhw | path _with_group_continuation <- optimizer.py:271 _descend (ref)] gate_hits=0 work=1.806 cpu=1.72 flag_if_sampled=1 replanned=0
+RESULT pair[shoulder/zones/dhw | solve _multi_start_minimize <- optimizer.py:1603 _with_group_continuation] gate_hits=0 work=1.001 cpu=1.04 flag_if_sampled=0 replanned=0
+RESULT pair[flat/zones/dhw | path _with_group_continuation <- optimizer.py:271 _descend (ref)] gate_hits=0 work=1.781 cpu=1.65 flag_if_sampled=0 replanned=0
+RESULT pair[flat/zones/dhw | solve _multi_start_minimize <- optimizer.py:1603 _with_group_continuation] gate_hits=0 work=1.000 cpu=1.02 flag_if_sampled=0 replanned=0
+RESULT pair[winter/hold | path _solve <- optimizer.py:4643 HeatPumpOptimizer.optimize] gate_hits=0 work=1.566 cpu=1.32 flag_if_sampled=0 replanned=0
+RESULT pair[winter/all-pins-off | path _solve <- optimizer.py:4584 HeatPumpOptimizer.optimize] gate_hits=0 work=1.996 cpu=1.40 flag_if_sampled=1 replanned=0
+RESULT pair[winter_extreme/pins-off | path _solve <- optimizer.py:4584 HeatPumpOptimizer.optimize] gate_hits=0 work=1.426 cpu=1.24 flag_if_sampled=0 replanned=0
+RESULT unsampled_seams_where_a_2x_would_flag=3 count
+RESULT load1=3.75

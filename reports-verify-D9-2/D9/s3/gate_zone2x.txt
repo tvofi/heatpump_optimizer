@@ -1,0 +1,1 @@
+End to end: tests/stress.py run whole on a scratch commit that solves twice when nzone_active, against the baseline, judged 55 of 55 scenarios with no work, simulate, kernel, call or CPU comparison failing (gate_zone2x.out); its one failure of 139 is the zoneless scenario of D9-s3-04.

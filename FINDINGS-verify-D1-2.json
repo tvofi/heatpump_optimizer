@@ -1,0 +1,367 @@
+[
+ {
+  "id": "D1-s2-01",
+  "scope": "D1-s2",
+  "step": "D1.M3",
+  "title": "With no forecast row for now, the plan ignores the weather entity's live temperature and uses 5 °C or the last one",
+  "severity": "medium",
+  "claim": "On an install with no outdoor sensor, an empty (not raised) first forecast reply plans 7.66 kWh over 12 h where the same house with the same live -15 °C weather entity and a raised first fetch plans 46.08 kWh.",
+  "mechanism": "_fetch_weather_forecast fabricates the constant trajectory from the entity's live temperature only in its except arm and only while no forecast is held. An empty or None reply takes the else arm, so the state keeps the 5.0 default on every later cycle; a held forecast whose rows have all ended blocks the fallback too, so the last temperature is planned on although the entity reports another. The docstring (#4492) promises the fabricated trajectory on a first failure; an empty reply is one. The stale-hours flag is raised in both arms; the temperature used is not disclosed. The outdoor sensor entity itself shows no value on this install, so the harm is in the plan.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s2/h2_weather_fallback.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s2/h2_weather_fallback.py",
+   "value": 38.42,
+   "unit": "kWh planned short over 12 h (46.08 - 7.66); input error 20.0 K",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux x86_64 cloud container, Python 3.14.7",
+   "cpu_or_wall": "n/a",
+   "contention_note": "other harnesses of this seat on the same box; the number is a deterministic model output, not a timing",
+   "tolerance": "±0.5 kWh across BLAS kernels; the 20.0 K input error is exact",
+   "load1": 2.65,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._fetch_weather_forecast",
+  "perturbation": {
+   "change": "--perturb: after the real fetch, a forecast with no row covering now is replaced by production's own _fabricated_forecast(state)",
+   "expected_direction": "to_zero",
+   "observed_value": "empty_first 20.0 -> 0.0 K and 7.66 -> 46.08 kWh; ended_raise/ended_empty 16.0 -> 0.0 K and 36.86 -> 8.2 kWh"
+  },
+  "metric_definition": "|payload outdoor_temperature - weather entity's live temperature| after 6 cycles, and planned electrical kWh over the next 12 h",
+  "phenomenon_property": "Whenever no forecast row covers now and the weather entity reports a readable temperature, the solve horizon stands on that temperature, whatever way the fetch failed and whether or not an ended forecast is held.",
+  "seam_rule": "grep -n '_weather_fetch_failed(\\|_fabricated_forecast(\\|covering_forecast_row(\\|forecast_outdoor_now(' custom_components/heatpump_optimizer/coordinator.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s2/h2_weather_fallback.py",
+   "value": "healthy 0.0 K, raise_first 0.0 K, ended_healthy 0.0 K",
+   "note": "same house, same live temperature; only the way the fetch fails differs"
+  },
+  "reproduction_steps": [
+   "run the command; read empty_first, none_first, ended_raise, ended_empty against raise_first and healthy",
+   "run with --perturb"
+  ],
+  "proposed_fix_scope": "coordinator._fetch_weather_forecast: one fallback after any failed fetch, keyed on covering_forecast_row being None instead of on the except arm and an empty list",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "N-no-expiry",
+  "report_dir": "dev/audit/rounds/round13/D1/s2"
+ },
+ {
+  "id": "D1-s2-02",
+  "scope": "D1-s2",
+  "step": "D1.M3",
+  "title": "A power meter unreadable only at the cycle's closing read discards the interval's metered energy",
+  "severity": "medium",
+  "claim": "A meter that reported 3 kW for 14 of 15 minutes and is unavailable at the closing read books 0.000 kWh where it had itself reported 0.700.",
+  "mechanism": "CycleDraw.close sets closed to the closing reading unless that reading is heard, so a None closing read throws away the time-weighted mean already accumulated. mean_kw then returns None and _accumulate_energy books the plan's ask (0 here) into the energy and cost totals. The module docstring states the rule ('A cycle whose closing read fails has no mean') without weighing the booking; a gap in the middle of the same interval keeps the mean.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s2/h10_meter_closing_read.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s2/h10_meter_closing_read.py",
+   "value": 0.0,
+   "unit": "kWh booked (0.700 metered)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux x86_64 cloud container, Python 3.14.7",
+   "cpu_or_wall": "n/a",
+   "contention_note": "other harnesses of this seat on the same box; the number is a deterministic model output, not a timing",
+   "tolerance": "exact",
+   "load1": 3.26,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.cycle_draw:CycleDraw.close",
+  "perturbation": {
+   "change": "--perturb: close() keeps the mean of what was metered when the closing read is None",
+   "expected_direction": "up",
+   "observed_value": "lost_at_close 0.000 -> 0.750, lost_last_5min 0.000 -> 0.750; the other arms unchanged"
+  },
+  "metric_definition": "kWh added to _energy_totals['total_energy_kwh'] for one 15 min interval, against the kWh the meter reported while readable",
+  "phenomenon_property": "Energy the meter reported inside an interval is booked for that interval whether or not the meter is readable at the instant the cycle closes.",
+  "seam_rule": "grep -n 'cycle_draw.mean_kw\\|draw_of(self).close' custom_components/heatpump_optimizer/coordinator.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s2/h10_meter_closing_read.py",
+   "value": "steady 0.750, step_off_at_5 0.250, gap_2min_back 0.750",
+   "note": "the plan asked 0.000 in every arm, so what is booked is the meter's"
+  },
+  "reproduction_steps": [
+   "run the command; compare lost_at_close with steady",
+   "run with --perturb"
+  ],
+  "proposed_fix_scope": "cycle_draw.CycleDraw.close (a coverage rule for the mean when the closing read fails)",
+  "files": [
+   "custom_components/heatpump_optimizer/cycle_draw.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D1/s2"
+ },
+ {
+  "id": "D1-s2-03",
+  "scope": "D1-s2",
+  "step": "D1.M3",
+  "title": "A lost mixing-valve target entity's last reading steers the solver with no bound",
+  "severity": "low",
+  "claim": "24 h after the mixing-valve target entity disappears, the solver's mixing_valve_target and the payload's configured_target still carry its last reading (2 paths).",
+  "mechanism": "_update_current_state publishes mixing_valve_target only when the read is ok and never returns it to the configured value, so the last reading lives until a restart, which then plans on the option instead. The solar input's lost source clears (#4491). The missing entity is flagged as an input problem.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s2/h6_lost_and_flicker.py --only CONF_MIXING_VALVE_TARGET_ENTITY",
+   "harness_path": "dev/audit/rounds/round13/D1/s2/h6_lost_and_flicker.py",
+   "value": 2,
+   "unit": "payload/solver paths carrying the last reading 24 h after the loss",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux x86_64 cloud container, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "other harnesses of this seat on the same box; the number is a deterministic model output, not a timing",
+   "tolerance": "exact",
+   "load1": 1.82,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._update_current_state",
+  "perturbation": {
+   "change": "--clear-target: the configured value is restored before each read, so a failed read leaves it in force",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "non-learned payload and solver-input paths that differ, 24 h after the loss, between two runs identical but for the last value read",
+  "phenomenon_property": "A live reading laid over a configured parameter stops governing the solve once its entity is lost.",
+  "seam_rule": "grep -n '_publish_params(self' custom_components/heatpump_optimizer/coordinator.py",
+  "reproduction_steps": [
+   "run the command; read RESULT held_paths",
+   "run with --clear-target"
+  ],
+  "proposed_fix_scope": "coordinator._update_current_state: publish the configured target when the read is not ok, or state a bound",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "N-no-expiry",
+  "report_dir": "dev/audit/rounds/round13/D1/s2"
+ },
+ {
+  "id": "D1-s2-71",
+  "scope": "D1-s2",
+  "step": "D1.M2",
+  "title": "Store savers build payloads before async_wait_for_read, overwriting persisted state mid-load",
+  "severity": "high",
+  "claim": "Ten store savers construct their full payload from in-memory defaults before QuarantiningStore.async_save awaits async_wait_for_read, overwriting persisted state if invoked while the concurrent startup load spawned by coordinator.__init__ is still in flight.",
+  "mechanism": "coordinator.py:2784-2800 spawns 14 startup loads concurrently without awaiting them. QuarantiningStore.async_save(data) waits on self.async_wait_for_read() only after the caller already built data. Five sibling savers (thermal_learning.py:534, coordinator.py:5734, 5776, 5814, 5854) explicitly await async_wait_for_read() before building payloads (# D1-s2-52). Ten siblings do not: dhw_learning.py:611 (async_save_profile, called un-gated at line 843 despite async_wait_for_read existing at line 534), dhw_learning.py:628 (async_save_draws, called un-gated at line 779), coordinator.py:5919 (_async_save_manual_plan, called un-gated at line 5953), coordinator.py:6797 (_async_save_snapshots), boost.py:787 (persist), arbiter_record.py:280 (persist_record), legionella.py:451 (async_save), notifier.py:294 (_async_save), room_record.py:97 (_persist), and tank_memory.py:198 (async_note). Caller-side gates protect some paths (coordinator.py:4193 async_wait_for_dhw_keys, coordinator.py:5981/6007 _manual_plan_store.async_wait_for_read, coordinator.py:6684 _snapshots_loaded, legionella.py:476 store.async_wait_for_read, away.py via async_set_away -> session_restored), while dhw_learning.py:779/843 and coordinator.py:5953 plus direct saver calls have no wait before payload capture. Note also away.py:554 (persist_override) and slab_keep.py:67 (_persist) take pre-built arguments without waiting inside the saver.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m2_races.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s2-twin/h_m2_races.py",
+   "value": 10,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 4-core container, Python 3.14.7, single-threaded BLAS",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count; load1 recorded",
+   "tolerance": "exact",
+   "load1": 1.24,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.dhw_learning:DhwProfileLearner.async_save_profile",
+  "perturbation": {
+   "change": "--perturb wait_before_payload (await profile_store/draws_store.async_wait_for_read() before invoking async_save_profile/async_save_draws)",
+   "expected_direction": "down",
+   "observed_value": 8
+  },
+  "metric_definition": "Count of tested store savers (out of 16) whose persisted sentinel document is replaced by pre-load defaults when saved while the store's startup async_load is held in flight.",
+  "phenomenon_property": "Every saver that builds a whole-store payload from in-memory owner state must wait for any in-flight read of that store key to finish and install before capturing the payload, or pass a payload factory evaluated inside QuarantiningStore.async_save after async_wait_for_read() returns.",
+  "seam_rule": "rg -n '\\.async_save(_if_changed)?\\(' custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m2_races.py",
+   "Observe RESULT clobbered_savers=10 count (clobbered=['dhw_profile', 'dhw_draws', 'manual_plan', 'snapshots', 'boost', 'pump_duty', 'dhw_legionella', 'notifier', 'room_history', 'tank_memory'])",
+   "Run with --perturb wait_before_payload and observe RESULT clobbered_savers=8 count (dhw_profile and dhw_draws move to safe)"
+  ],
+  "proposed_fix_scope": "Await store.async_wait_for_read() before constructing the payload inside each un-guarded saver (or accept a payload factory inside QuarantiningStore.async_save evaluated after async_wait_for_read()).",
+  "files": [
+   "custom_components/heatpump_optimizer/dhw_learning.py",
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/boost.py",
+   "custom_components/heatpump_optimizer/arbiter_record.py",
+   "custom_components/heatpump_optimizer/legionella.py",
+   "custom_components/heatpump_optimizer/notifier.py",
+   "custom_components/heatpump_optimizer/room_record.py",
+   "custom_components/heatpump_optimizer/tank_memory.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-restore-race",
+  "report_dir": "dev/audit/rounds/round13/D1/s2-twin"
+ },
+ {
+  "id": "D1-s2-72",
+  "scope": "D1-s2",
+  "step": "D1.M2",
+  "title": "QuarantiningStore._in_flight overwrites _Reads.latest, unblocking waiters before an older load ends",
+  "severity": "medium",
+  "claim": "When two async_load calls overlap on the same store key, QuarantiningStore._in_flight overwrites _Reads.latest with the second future, so async_wait_for_read unblocks as soon as the second load finishes even while the first load is still in flight.",
+  "mechanism": "store.py:366-376 assigns a single Future to self._reads.latest per key in _Reads. When a second load starts before the first ends, the first Future reference is dropped. If the second completes before the first, async_wait_for_read() (store.py:550-560) returns immediately while the older load is still active and has not installed its payload.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m2_races.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s2-twin/h_m2_races.py",
+   "value": 1,
+   "unit": "flag",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 4-core container, Python 3.14.7, single-threaded BLAS",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune flag; load1 recorded",
+   "tolerance": "exact",
+   "load1": 1.24,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.store:QuarantiningStore._in_flight",
+  "perturbation": {
+   "change": "--perturb track_all_reads (track all active read futures in a set and await all of them in async_wait_for_read)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "1 if async_wait_for_read() completes while the first of two overlapping async_load() calls on the same store key is still blocked, else 0.",
+  "phenomenon_property": "async_wait_for_read() for a store key must not return until every non-calling read of that key started before it finishes.",
+  "seam_rule": "rg -n 'def _in_flight|def async_wait_for_read|_Reads' custom_components/heatpump_optimizer/store.py",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m2_races.py",
+   "Observe RESULT double_load_early_unblock=1 flag",
+   "Run with --perturb track_all_reads and observe RESULT double_load_early_unblock=0 flag"
+  ],
+  "proposed_fix_scope": "Track a set of all in-flight read futures (or a waiter count + Event) per store key in _Reads and loop in async_wait_for_read() until all active reads settle.",
+  "files": [
+   "custom_components/heatpump_optimizer/store.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-restore-race",
+  "report_dir": "dev/audit/rounds/round13/D1/s2-twin"
+ },
+ {
+  "id": "D1-s2-73",
+  "scope": "D1-s2",
+  "step": "D1.M3",
+  "title": "CONF_MIXING_VALVE_TARGET_ENTITY pins last good mixing_valve_target after input loss and has no max_age",
+  "severity": "medium",
+  "claim": "When the configured mixing_valve_target_entity turns unavailable, unknown, or unreadable after previously reporting 22.5 degC, coordinator._update_current_state leaves params.mixing_valve_target, published valve_target_recommendation.configured_target, and _command_valve_target fallback pinned at 22.5 degC indefinitely.",
+  "mechanism": "coordinator.py:4293-4295 calls _publish_params(self, mixing_valve_target=float(valve_value)) only when valve_target.ok and valve_target.value is not None, with no else branch clearing back to the configured default (0.0 or EntryConfig fallback). Siblings in the same method clear on loss (floor_return at line 4275, solar_radiation at lines 4310-4316). Downstream consumers (optimizer.py:4988, valve_store.py:961/1227/1247, sysid.py:322, coordinator.py:5233 _command_valve_target, coordinator.py:5640 _mixing_valve_view) keep reading the stale 22.5 degC value. Additionally, CONF_MIXING_VALVE_TARGET_ENTITY is absent from both INPUT_MAX_AGE_MINUTES and INPUT_ON_CHANGE_MAX_AGE_MINUTES.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m3_staleness.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s2-twin/h_m3_staleness.py",
+   "value": 22.5,
+   "unit": "degC",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 4-core container, Python 3.14.7, single-threaded BLAS",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune value; load1 recorded",
+   "tolerance": "exact",
+   "load1": 0.96,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._update_current_state",
+  "perturbation": {
+   "change": "--perturb clear_valve_target (publish mixing_valve_target=0.0 when CONF_MIXING_VALVE_TARGET_ENTITY read is not ok)",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "Value of coord._ctx._thermal_params.mixing_valve_target (and published valve_target_recommendation.configured_target) after sensor.valve_tgt reads 22.5 degC in cycle 1 and unavailable in cycle 2.",
+  "phenomenon_property": "Every live entity reading copied into _thermal_params or coordinator state in _update_current_state must reset to its configured/absent default when the read is not ok.",
+  "seam_rule": "rg -n -A 4 'reader\\.read\\(CONF_' custom_components/heatpump_optimizer/coordinator.py",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m3_staleness.py",
+   "Observe RESULT stuck_after_loss=1 count and RESULT valve_target_after_loss=22.5 degC (cycle2_published_valve_configured_target=22.5)",
+   "Run with --perturb clear_valve_target and observe RESULT stuck_after_loss=0 count and RESULT valve_target_after_loss=0.0 degC"
+  ],
+  "proposed_fix_scope": "Add an else branch at coordinator.py:4293-4295 resetting mixing_valve_target to EntryConfig.from_mapping(self.effective_config).mixing_valve_target (default 0.0) when valve_target is not ok.",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/const.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-staleness",
+  "report_dir": "dev/audit/rounds/round13/D1/s2-twin"
+ },
+ {
+  "id": "D1-s2-74",
+  "scope": "D1-s2",
+  "step": "D1.M3",
+  "title": "Three age helpers clamp future-stamped elapsed time to 0.0 instead of returning None",
+  "severity": "medium",
+  "claim": "When dt_util.now() steps backward behind stored timestamps, coordinator._plan_age_minutes, coordinator.weather_stale_hours, and LegionellaGuard.hours_since clamp negative elapsed time to 0.0 instead of returning None, masking unknowable age as fresh (plan_stale=False, 0.0 h stale, full legionella interval remaining).",
+  "mechanism": "inputs.age_of (inputs.py:1736) and diagnostics._plan_summary / _inputs_at (diagnostics.py:264, 291 via stored_age_seconds) return None when a stamp lies ahead of now. Three sibling age helpers clamp with max(0.0, ...) instead: coordinator.py:5255 (_plan_age_minutes returns 0.0, causing _plan_is_stale to return False), coordinator.py:4657 (weather_stale_hours returns 0.0, indistinguishable from a brand-new outage), and legionella.py:834 (hours_since returns 0.0, so due_in_hours reports the full disinfection interval remaining).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m3_staleness.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s2-twin/h_m3_staleness.py",
+   "value": 3,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 4-core container, Python 3.14.7, single-threaded BLAS",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count; load1 recorded",
+   "tolerance": "exact",
+   "load1": 0.96,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._plan_age_minutes",
+  "perturbation": {
+   "change": "--perturb bwd_age_none (raise ValueError on negative elapsed seconds in _utc_age_seconds and legionella.utc_elapsed_seconds, mapped to None)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of the three age helpers (_plan_age_minutes, weather_stale_hours, LegionellaGuard.hours_since) returning 0.0 when dt_util.now() is 2 h behind their recorded timestamp.",
+  "phenomenon_property": "Every elapsed-age helper must return None (unknowable) rather than 0.0 when its anchor timestamp lies ahead of now, matching inputs.age_of and diagnostics.stored_age_seconds.",
+  "seam_rule": "rg -n 'max\\(0\\.0.*(_utc_age_seconds|utc_elapsed_seconds|stale_s|since)' custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m3_staleness.py",
+   "Observe RESULT bwd_future_clamped_zero=3 count (bwd_weather_stale_h=0.0, bwd_plan_age_min=0.0, bwd_legionella_h=0.0; contrast bwd_diag_plan_age=None)",
+   "Run with --perturb bwd_age_none and observe RESULT bwd_future_clamped_zero=0 count (all three None)"
+  ],
+  "proposed_fix_scope": "Return None instead of max(0.0, ...) when elapsed seconds are negative in coordinator._plan_age_minutes, coordinator.weather_stale_hours, and LegionellaGuard.hours_since (and handle None cleanly in _plan_is_stale / due_in_hours).",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/legionella.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-future-clamp",
+  "report_dir": "dev/audit/rounds/round13/D1/s2-twin"
+ },
+ {
+  "id": "D1-s2-75",
+  "scope": "D1-s2",
+  "step": "D1.M3",
+  "title": "pump_arbiter._reader omits now=dt_util.now, bypassing HA's clock for InputReader freshness",
+  "severity": "low",
+  "claim": "pump_arbiter._reader constructs InputReader without passing now=dt_util.now (unlike inputs.entry_reader callers in coordinator.py), so freshness checks read wall-clock datetime.now(UTC) instead of Home Assistant's clock and report a 1-minute-old power sensor as stale (~504461 min old) under a frozen clock.",
+  "mechanism": "pump_arbiter.py:620 calls InputReader(hass, config or {}, enabled=..., scale=...) with now omitted, falling back to datetime.now(UTC) in inputs.py:1195. quiet_windows.py:387 has the same omitted now (plus enabled and scale) in its reader=None default branch, though both production callers at coordinator.py:4068 and 8122 currently pass reader=reader.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m3_staleness.py",
+   "harness_path": "dev/audit/rounds/round13/D1/s2-twin/h_m3_staleness.py",
+   "value": 2,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 4-core container, Python 3.14.7, single-threaded BLAS",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count; load1 recorded",
+   "tolerance": "exact",
+   "load1": 0.96,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.pump_arbiter:_reader",
+  "perturbation": {
+   "change": "--perturb inject_arbiter_clock (pass now=dt_util.now to InputReader inside pump_arbiter._reader)",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "Count of {pump_arbiter._reader, quiet_windows.measured_ceiling_kw(reader=None)} that misreport a 1-minute-old sensor as stale/None when dt_util.now() is frozen at 2026-01-15T12:00Z.",
+  "phenomenon_property": "Every production InputReader construction that judges freshness must receive the host clock callable (now=dt_util.now) rather than defaulting to datetime.now(UTC).",
+  "seam_rule": "rg -n 'InputReader\\(' custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m3_staleness.py",
+   "Observe RESULT uninjected_clock_readers=2 count (arbiter_reader_problem_under_frozen_dt='stale', quiet_windows_ceiling_under_frozen_dt=None)",
+   "Run with --perturb inject_arbiter_clock and observe RESULT uninjected_clock_readers=1 count"
+  ],
+  "proposed_fix_scope": "Pass now=dt_util.now in pump_arbiter._reader (or reuse inputs.entry_reader(hass, cfg, now=dt_util.now)); optionally pass now in quiet_windows.py:387 default fallback.",
+  "files": [
+   "custom_components/heatpump_optimizer/pump_arbiter.py",
+   "custom_components/heatpump_optimizer/quiet_windows.py"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D1/s2-twin"
+ }
+]

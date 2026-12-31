@@ -1,0 +1,723 @@
+[
+ {
+  "id": "D8-s1-01",
+  "title": "Plan, savings and cost sensors keep publishing an expired plan in Off, Boost and Comfort",
+  "severity": "high",
+  "step": "D8.M2",
+  "claim": "After the optimizer mode changes to off, boost or comfort, or after every solve starts failing, eight available plan sensors still publish the last plan 25 to 120 h later: slots that have all ended, a next_slot_start in the past, and savings and costs of a finished horizon.",
+  "mechanism": "Nothing solves in the modes outside SOLVING_MODES and a failed solve keeps the last plan, so the payload carries the old plan. The coordinator publishes plan_stale=True in all of these cycles, and the actuator side refuses a stale plan, but no plan sensor reads the flag. Predicted indoor temperature on the same device does go unavailable in these modes.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/stale_plan.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s1/stale_plan.py",
+   "value": 576,
+   "unit": "publications",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4 vCPU Intel Xeon @ 2.30GHz, Linux cloud container (box B4), CPython 3.14 venv-ci",
+   "cpu_or_wall": "count",
+   "contention_note": "shared box, other seat runs possible; a count, contention-immune",
+   "tolerance": "exact",
+   "load1": 2.64,
+   "thread_factor": 1.023
+  },
+  "instrumented_symbol": "heatpump_optimizer.sensor:_PlanSensorBase.native_value",
+  "perturbation": {
+   "change": "stale_plan.py --perturb: the payload the sensors read holds no plan once the coordinator's own plan_stale is True",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of (topology, arm, hour, sensor) where an available sensor states a plan whose slots have all ended or a figure of a solve older than 24 h.",
+  "phenomenon_property": "No available entity states a plan, or a figure of a plan, after that plan's horizon has ended or while plan_stale is True, whatever stopped the solving.",
+  "seam_rule": "grep -nE '_payload_path = \\(\"(predicted|baseline|savings|dhw_heating)_|_plan_key|\"insight\"|horizon_of' custom_components/heatpump_optimizer/sensor.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/stale_plan.py",
+   "value": 0,
+   "note": "expired_auto: the same hours with the optimizer solving"
+  },
+  "leave_one_out": {
+   "cells": 6,
+   "min": 96,
+   "max": 96,
+   "drop_most_favourable": 480
+  },
+  "reproduction_steps": [
+   "Run one good solve in auto",
+   "Set the mode to off (or boost, comfort)",
+   "Advance 48 h with cycles running",
+   "Read Space Heating Plan: '2 slots planned', next_slot_start two days ago; Predicted Savings still 8.86 SEK"
+  ],
+  "proposed_fix_scope": "One rule in sensor.py, on the payload's plan_stale, that every plan-derived sensor uses for availability or its no-plan state; no change to the solver.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-no-expiry",
+  "scope": "D8-s1",
+  "report_dir": "dev/audit/rounds/round13/D8/s1"
+ },
+ {
+  "id": "D8-s1-02",
+  "title": "Comfort, Boost and a timed boost publish space heating while the pump mode blocks it",
+  "severity": "medium",
+  "step": "D8.M2",
+  "claim": "With the pump's operating mode entity reading hot-water-only or cooling, comfort mode, boost mode and a timed space boost publish Heat Pump Action comfort/boost, Recommended Power 3.5 or 5.0 kW and climate hvac_action heating, while the same payload says space_blocked is True.",
+  "mechanism": "The solve path honours heat_pump_signals.space_blocked; _fixed_mode_action and boost.overlay build the action without reading it. The Space Heating Plan sensor of the same cycle says 'no heating planned'.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/blocked_mode.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s1/blocked_mode.py",
+   "value": 216,
+   "unit": "publications",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4 vCPU Intel Xeon @ 2.30GHz, Linux cloud container (box B4), CPython 3.14 venv-ci",
+   "cpu_or_wall": "count",
+   "contention_note": "shared box, other seat runs possible; a count, contention-immune",
+   "tolerance": "exact",
+   "load1": 2.97,
+   "thread_factor": 1.045
+  },
+  "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._fixed_mode_action",
+  "perturbation": {
+   "change": "blocked_mode.py --perturb: the action's space channel is zeroed while space_blocked, as the solve path does",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of (topology, arm, pump mode, cycle, entity) stating space heat or its power while heat_pump_signals.space_blocked is True.",
+  "phenomenon_property": "No entity attributes space-heating state or power to the pump in a cycle whose payload says the pump's mode cannot serve space heating, whichever path wrote the action.",
+  "seam_rule": "grep -nE 'def _fixed_mode_action|adopt_plan\\(|def overlay' custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/boost.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/blocked_mode.py",
+   "value": 0,
+   "note": "control_auto and control_heatdhw: auto mode, and the same arms with the pump in HEATDHW"
+  },
+  "leave_one_out": {
+   "cells": 6,
+   "min": 36,
+   "max": 36,
+   "drop_most_favourable": 180
+  },
+  "reproduction_steps": [
+   "Configure an operating mode entity reading DHW",
+   "Set comfort mode",
+   "Read Heat Pump Action, Recommended Power and the climate's hvac_action"
+  ],
+  "proposed_fix_scope": "Apply the pump mode's block to the action where fixed modes and the boost overlay write it, beside the existing block overlay. Whether a pump whose mode the arbiter may switch is exempt is for the designer; this harness uses a mode the optimizer only reads.",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/boost.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "scope": "D8-s1",
+  "report_dir": "dev/audit/rounds/round13/D8/s1"
+ },
+ {
+  "id": "D8-s1-03",
+  "title": "Wood Burn Advisor says \"none\" for a cold tank unless the two-tank layout is modelled",
+  "severity": "medium",
+  "step": "D8.M2",
+  "claim": "On a wood install not modelled as two tanks, Wood Burn Advisor is available and publishes 'none' while both configured wood tank probes read 24 degC and the evening is dearer than wood; the same readings under the two-tank layout give 'light Thu 18:45'.",
+  "mechanism": "The coordinator reads the wood tank probes only while two_tank_modelled; otherwise wood_tank_temperature stays None and _attach_night_advice returns without advice. wood_fuel_ready, which the sensor's availability follows, asks only that a probe is configured, so the sensor presents 'not measured' as 'no advice'.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/wood_advisor.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s1/wood_advisor.py",
+   "value": 16,
+   "unit": "cells",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4 vCPU Intel Xeon @ 2.30GHz, Linux cloud container (box B4), CPython 3.14 venv-ci",
+   "cpu_or_wall": "count",
+   "contention_note": "shared box, other seat runs possible; a count, contention-immune",
+   "tolerance": "exact",
+   "load1": 3.1,
+   "thread_factor": 1.035
+  },
+  "instrumented_symbol": "heatpump_optimizer.wood_fuel:_attach_night_advice",
+  "perturbation": {
+   "change": "wood_advisor.py --perturb: the advisor gets the probes' reading where the model holds none",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of (topology, wood layout) cells with the advisor available, both probes at 24 degC, a dear evening, and the state 'none'.",
+  "phenomenon_property": "An advisor that is available on a configured probe uses that probe's reading, or says that it has none; it never publishes 'none' for an input it did not read.",
+  "seam_rule": "grep -nE 'two_tank_modelled|wood_tank_temperature|def wood_fuel_ready|night_advice' custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/wood_fuel.py custom_components/heatpump_optimizer/sensor.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/wood_advisor.py",
+   "value": 0,
+   "note": "control_two_tank (the layout that reads the probe) and control_half_full_advice (55 degC, where 'none' is right)"
+  },
+  "leave_one_out": {
+   "cells": 6,
+   "min": 1,
+   "max": 3,
+   "drop_most_favourable": 13
+  },
+  "reproduction_steps": [
+   "Configure a wood furnace, wood price and both tank probes on a single-tank valve layout",
+   "Let both probes read 24 degC with dear evening prices",
+   "Read Wood Burn Advisor: none"
+  ],
+  "proposed_fix_scope": "Give the advisor the probe reading independently of the thermal model's topology, or make its availability follow whether a reading exists. The model's own state stays gated.",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/wood_fuel.py",
+   "custom_components/heatpump_optimizer/sensor.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-dead-input",
+  "scope": "D8-s1",
+  "report_dir": "dev/audit/rounds/round13/D8/s1"
+ },
+ {
+  "id": "D8-s1-04",
+  "title": "Observed COP's modelled_cop is computed at an outdoor temperature nobody measured",
+  "severity": "low",
+  "step": "D8.M2",
+  "claim": "With no outdoor thermometer and no forecast, Observed COP publishes a modelled_cop of 3.32 (the 5.0 degC default) or 2.45 (the last forecast, now gone), while Estimated COP and Outdoor Temperature publish unknown in the same cycle.",
+  "mechanism": "ObservedCOPSensor._modelled_cop reads data['outdoor_temperature'], which keeps a default or an old stand-in; CurrentCOPSensor asks effective_outdoor, which answers None.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/cop_outdoor.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s1/cop_outdoor.py",
+   "value": 24,
+   "unit": "cycles (invented_cop_nothing + invented_cop_never)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4 vCPU Intel Xeon @ 2.30GHz, Linux cloud container (box B4), CPython 3.14 venv-ci",
+   "cpu_or_wall": "count",
+   "contention_note": "shared box, other seat runs possible; a count, contention-immune",
+   "tolerance": "exact",
+   "load1": 3.5,
+   "thread_factor": 1.012
+  },
+  "instrumented_symbol": "heatpump_optimizer.sensor:ObservedCOPSensor._modelled_cop",
+  "perturbation": {
+   "change": "cop_outdoor.py --perturb: _modelled_cop asks effective_outdoor",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Cycles where Observed COP is available with a numeric modelled_cop while Estimated COP is unknown for want of an outdoor temperature.",
+  "phenomenon_property": "Every published figure of the COP curve at the current outdoor temperature uses effective_outdoor, and is absent when that has no answer.",
+  "seam_rule": "grep -rnE \"compute_cop\\(|get\\(.outdoor_temperature.\" custom_components/heatpump_optimizer/sensor.py custom_components/heatpump_optimizer/climate.py custom_components/heatpump_optimizer/binary_sensor.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1/cop_outdoor.py",
+   "value": 0,
+   "note": "invented_cop_thermometer and invented_cop_forecast"
+  },
+  "leave_one_out": {
+   "cells": 6,
+   "min": 4,
+   "max": 4,
+   "drop_most_favourable": 20
+  },
+  "reproduction_steps": [
+   "Remove the outdoor thermometer",
+   "Return an empty forecast",
+   "Read Observed COP's modelled_cop beside Estimated COP"
+  ],
+  "proposed_fix_scope": "One line in ObservedCOPSensor._modelled_cop.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "scope": "D8-s1",
+  "report_dir": "dev/audit/rounds/round13/D8/s1"
+ },
+ {
+  "id": "D8-s1-71",
+  "scope": "D8-s1",
+  "step": "D8.M2",
+  "title": "ObservedCOPSensor modelled_cop bypasses effective_outdoor and publishes default/stale COP",
+  "severity": "medium",
+  "claim": "When reading_ok[\"outdoor_temperature\"] is False, ObservedCOPSensor.extra_state_attributes[\"modelled_cop\"] computes COP from raw data.get(\"outdoor_temperature\", 5.0) instead of entity.effective_outdoor(data), contradicting CurrentCOPSensor, OutdoorTempSensor, and climate.outdoor_temperature.",
+  "mechanism": "sensor.py:1785 calls model.compute_cop(data.get(\"outdoor_temperature\", 5.0)) directly, whereas CurrentCOPSensor (sensor.py:697), OutdoorTempSensor (sensor.py:812), and HeatPumpOptimizerClimate (climate.py:238) all use entity.effective_outdoor(data) to fall back to outdoor_forecast_temperature when no live outdoor thermometer reading exists. When ObservedCOPSensor is available with measured_cop populated, it publishes and records the wrong modelled_cop alongside the live forecast-based CurrentCOPSensor.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h71_observed_modelled_cop.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s1-twin/h71_observed_modelled_cop.py",
+   "value": 0.87,
+   "unit": "cop",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64 4-vcpu Python 3.14.7 numpy 2.5.5 scipy 1.18.1 meteorjson 3.13.0",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune COP value",
+   "tolerance": "exact",
+   "load1": 2.28,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.sensor:ObservedCOPSensor._modelled_cop",
+  "perturbation": {
+   "change": "Drop outdoor_forecast_temperature from -5.0 C to -15.0 C while reading_ok[\"outdoor_temperature\"] is False (in-memory patch of _modelled_cop to call effective_outdoor drops gap to 0.00)",
+   "expected_direction": "up",
+   "observed_value": 1.75
+  },
+  "metric_definition": "cop_gap = round(ObservedCOPSensor.extra_state_attributes['modelled_cop'] - CurrentCOPSensor.native_value, 4) when reading_ok['outdoor_temperature'] is False",
+  "phenomenon_property": "Every entity or attribute that computes a value from the current outdoor temperature must obtain it from entity.effective_outdoor(data) rather than reading data['outdoor_temperature'] directly.",
+  "seam_rule": "rg -n 'outdoor_temperature' custom_components/heatpump_optimizer/{sensor,binary_sensor,climate,switch,button,datetime,entity}.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h71_observed_modelled_cop.py",
+   "value": 0.0,
+   "note": "With reading_ok['outdoor_temperature']=True and outdoor_temperature=-5.0 C, modelled_cop matches CurrentCOPSensor exactly (cop_gap_null=0.00); patching _modelled_cop to call effective_outdoor also yields cop_gap_fixed_patch=0.00."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h71_observed_modelled_cop.py from repo root.",
+   "Observe modelled_cop_missing=3.32 vs current_cop_missing=2.45 (cop_gap_missing=0.87), modelled_cop_stale=3.94 (cop_gap_stale=1.49), cop_gap_perturbed=1.75 at -15 C forecast, cop_gap_fixed_patch=0.00, and cop_gap_null=0.00."
+  ],
+  "proposed_fix_scope": "Use entity.effective_outdoor(data) inside ObservedCOPSensor._modelled_cop (returning None when temp is None) and re-record or claim the 6 coord_*.json golden fixtures.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py"
+  ],
+  "expected_golden_drift": [
+   "tests/golden/coord_minimal.json",
+   "tests/golden/coord_dhw.json",
+   "tests/golden/coord_two_zone.json",
+   "tests/golden/coord_grid_fee.json",
+   "tests/golden/coord_all_features.json",
+   "tests/golden/coord_pv_forecast_sensor.json"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D8/s1-twin"
+ },
+ {
+  "id": "D8-s1-72",
+  "scope": "D8-s1",
+  "step": "D8.M2",
+  "title": "heat_pump_on attribute publishes True when single-channel block zeroes all draw",
+  "severity": "medium",
+  "claim": "After boost.overlay applies a single-channel block that zeroes the sole active channel, HeatPumpActionSensor and HeatPumpOptimizerClimate report state/hvac_action=\"idle\" and 0.0 kW draw yet publish extra_state_attributes[\"heat_pump_on\"]=True.",
+  "mechanism": "boost._zero_blocked (boost.py:667-697) keeps action[\"heat_pump_on\"]=True under a single-channel block so the supply-switch actuator does not power off the pump for a single channel. entity.action_heating (entity.py:87-96), entity.action_mode (entity.py:110-125), and entity.commanded_power_kw (entity.py:53-84) check _under_block(action) and report idle / 0.0 kW, but sensor.py:958 and climate.py:235 read raw action.get(\"heat_pump_on\").",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h72_blocked_heat_pump_on.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s1-twin/h72_blocked_heat_pump_on.py",
+   "value": 4,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64 4-vcpu Python 3.14.7 numpy 2.5.5 scipy 1.18.1 meteorjson 3.13.0",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune count",
+   "tolerance": "exact",
+   "load1": 2.28,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.boost:overlay",
+  "perturbation": {
+   "change": "Add unblocked DHW draw (dhw_power=1.2 kW) to the space-blocked action so the pump actually runs",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of entity heat_pump_on attributes equal to True while the same entity reports idle/hvac_action=idle and 0.0 kW draw across space-only+space-block and dhw-only+dhw-block cases",
+  "phenomenon_property": "No entity publishing an operating state attribute heat_pump_on may report True when entity.action_heating(action) is False (zero active draw under a block overlay).",
+  "seam_rule": "rg -n 'heat_pump_on' custom_components/heatpump_optimizer/{sensor,binary_sensor,climate,switch,button,datetime,entity}.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h72_blocked_heat_pump_on.py",
+   "value": 0,
+   "note": "Under a full block (both channels blocked), boost._zero_blocked sets heat_pump_on=False and disagreeing_attrs_null=0."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h72_blocked_heat_pump_on.py from repo root.",
+   "Observe space_block_disagree=2, dhw_block_disagree=2, disagreeing_attrs=4, disagreeing_attrs_perturbed=0, disagreeing_attrs_null=0."
+  ],
+  "proposed_fix_scope": "Publish action_heating(action) (when action carries heat_pump_on) in sensor.py:958 and climate.py:235, keeping raw action[\"heat_pump_on\"] untouched for actuator consumers.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py",
+   "custom_components/heatpump_optimizer/climate.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D8/s1-twin"
+ },
+ {
+  "id": "D8-s1-73",
+  "scope": "D8-s1",
+  "step": "D8.M2",
+  "title": "SensorGapAdvisorSensor replaces explicit peak_tariff price_per_kw=0.0 with 45.0 SEK/kW",
+  "severity": "medium",
+  "claim": "When peak_tariff_enabled=True with peak_tariff_price_per_kw=0.0, SensorGapAdvisorSensor._gaps replaces 0.0 with 45.0 SEK/kW via truthy `or 45.0`, publishing 39.38 SEK/month instead of 0.0 for an unconfigured house_power_entity.",
+  "mechanism": "config_flow._money (config_flow.py:565) permits 0.0 as the minimum configured price_per_kw and tariff.billing_summary (tariff.py:193-197) emits {\"price_per_kw\": 0.0, \"window_minutes\": 60, \"peaks_averaged\": 3}. sensor.py:2974 passes peak_price=float(peak.get(\"price_per_kw\") or 45.0) to topology.rank_sensor_gaps; because 0.0 is falsy in Python, it substitutes 45.0 SEK/kW.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h73_gap_advisor_zero_peak.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s1-twin/h73_gap_advisor_zero_peak.py",
+   "value": 39.38,
+   "unit": "SEK/month",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64 4-vcpu Python 3.14.7 numpy 2.5.5 scipy 1.18.1 meteorjson 3.13.0",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune deterministic calculation",
+   "tolerance": "exact",
+   "load1": 2.26,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.sensor:SensorGapAdvisorSensor._gaps",
+  "perturbation": {
+   "change": "Raise peak_tariff_price_per_kw from 0.0 to 1.0 SEK/kW",
+   "expected_direction": "down",
+   "observed_value": 0.88
+  },
+  "metric_definition": "SensorGapAdvisorSensor.native_value (SEK/month) for an install with peak_tariff_enabled=True, outdoor_temp_entity configured, and house_power_entity empty over a 96-sample series",
+  "phenomenon_property": "A numeric tariff parameter read from a published summary dict must distinguish None (absent) from 0.0 (explicit zero) instead of using truthy `or <default>`.",
+  "seam_rule": "rg -n ' or [0-9]+(\\.[0-9]+)?\\b' custom_components/heatpump_optimizer/{sensor,binary_sensor,climate,switch,button,datetime,entity}.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h73_gap_advisor_zero_peak.py",
+   "value": 1.75,
+   "note": "Positive prices scale linearly: 1.0 -> 0.88, 2.0 -> 1.75, 45.0 -> 39.38 SEK/month; 0.0 matches 45.0 instead of 0.00 (ratio_zero_over_one=44.75)."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h73_gap_advisor_zero_peak.py from repo root.",
+   "Observe gap_sek_at_zero=39.38 vs gap_sek_at_one=0.88, gap_sek_at_two=1.75, gap_sek_at_45=39.38."
+  ],
+  "proposed_fix_scope": "Check `peak.get('price_per_kw') is None` before falling back to 45.0 in sensor.py:2974 (preserving fallback for absent peak_tariff dict when peak_tariff_enabled=False).",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D8/s1-twin"
+ },
+ {
+  "id": "D8-s1-74",
+  "scope": "D8-s1",
+  "step": "D8.M2",
+  "title": "DHWScheduleSensor reports \"0 heating periods\" when dhw_plan has zero slots",
+  "severity": "low",
+  "claim": "When DHW is enabled and pump mode blocks hot water (dhw_plan.slots == []), DHWScheduleSensor publishes \"0 heating periods\" instead of \"no schedule\" or \"no heating planned\", diverging from sibling ScheduleSensor and DHWHeatingPlanSensor.",
+  "mechanism": "When pump mode is \"Heating\" (dhw_blocked=True), horizon[\"dhw_power\"] still carries 96 zero entries so plan_rows.dhw_schedule_rows(horizon) is non-empty. DHWScheduleSensor.native_value (sensor.py:1307-1319) enters the non-empty branch and formats len(plan[\"slots\"]) == 0 as \"0 heating periods\", whereas ScheduleSensor (sensor.py:1053) returns \"no schedule\" for 0 steps and DHWHeatingPlanSensor (sensor.py:1564-1565) returns \"no heating planned\" for empty slots.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h74_dhw_schedule_zero_periods.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s1-twin/h74_dhw_schedule_zero_periods.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64 4-vcpu Python 3.14.7 numpy 2.5.5 scipy 1.18.1 meteorjson 3.13.0",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune count",
+   "tolerance": "exact",
+   "load1": 2.24,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.sensor:DHWScheduleSensor.native_value",
+  "perturbation": {
+   "change": "Switch select.hp_mode from \"Heating\" (dhw_blocked=True) to \"Heating + DHW\" (dhw_blocked=False)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "1 if DHWScheduleSensor.native_value == '0 heating periods' while DHWHeatingPlanSensor.native_value == 'no heating planned', else 0",
+  "phenomenon_property": "Schedule summary sensors with zero planned slots or periods publish a no-schedule/no-heating state rather than formatting \"0 <unit>\" when rows exist.",
+  "seam_rule": "rg -n 'heating period|no schedule|no heating planned' custom_components/heatpump_optimizer/sensor.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h74_dhw_schedule_zero_periods.py",
+   "value": 0,
+   "note": "With no horizon present, DHWScheduleSensor publishes 'no schedule' (mismatch_null_no_horizon=0)."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h74_dhw_schedule_zero_periods.py from repo root.",
+   "Observe dhw_schedule_blocked='0 heating periods', dhw_plan_blocked='no heating planned', mismatch_dhw_blocked=1, mismatch_perturbed_both=0, mismatch_null_no_horizon=0."
+  ],
+  "proposed_fix_scope": "In DHWScheduleSensor.native_value (sensor.py:1318-1319), return \"no schedule\" (or \"no heating planned\") when periods == 0.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D8/s1-twin"
+ },
+ {
+  "id": "D8-s1-75",
+  "scope": "D8-s1",
+  "step": "D8.M2",
+  "title": "classify_space_steps tags flat-price heating steps cheap_price, masking later_floor",
+  "severity": "medium",
+  "claim": "On a flat price profile (all 96 steps equal at 1.0), classify_space_steps tags 46/47 active space steps (58/62 at house_heat_loss_scale=1.35) as \"cheap_price\", so PlanNarrativeSensor and SpaceHeatingPlanSensor report \"cheap_price\" instead of \"later_floor\"/\"scheduled\".",
+  "mechanism": "optimizer.py:2249 checks `prices[i] <= cheap_cut < dearest` to suppress cheap-price precedence when prices are flat, but optimizer.py:2252 checks `if prices[i] <= cheap_cut:` without `< dearest`. When min(prices) == max(prices), cheap_cut equals dearest, so nearly every active step is classified as \"cheap_price\", preventing slot_drivers.mark_later_floor (which rewrites only REASON_SCHEDULED) from running.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h75_flat_price_cheap_reason.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s1-twin/h75_flat_price_cheap_reason.py",
+   "value": 46,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64 4-vcpu Python 3.14.7 numpy 2.5.5 scipy 1.18.1 meteorjson 3.13.0",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune step count",
+   "tolerance": "exact",
+   "load1": 2.16,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.optimizer:classify_space_steps",
+  "perturbation": {
+   "change": "In-memory patch of optimizer.classify_space_steps (with _run_in_process patched to run the real pipeline in-process) requiring cheap_cut < dearest before assigning cheap_price",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of active space-plan horizon steps labelled 'cheap_price' under constant 1.0 price across the 24 h (96-step) horizon",
+  "phenomenon_property": "A step reason may claim 'cheap_price' only when the price horizon has dispersion (cheap_cut < dearest).",
+  "seam_rule": "rg -n 'cheap_cut|REASON_CHEAP_PRICE' custom_components/heatpump_optimizer/optimizer.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h75_flat_price_cheap_reason.py",
+   "value": 0,
+   "note": "Under flat weather at both house_heat_loss_scale=1.0 and 1.35, preheat_weather count is 0 (fixed at baseline); under the patched guard (hook_hits=1), cheap_on_flat drops 46 -> 0 and PlanNarrativeSensor changes from 'cheap_price' to 'later_floor'."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s1-twin/h75_flat_price_cheap_reason.py from repo root.",
+   "Observe cheap_on_flat=46/47 (narrative_on_flat=cheap_price), cheap_on_flat_hl135=58/62 (preheat_weather_hl135=0), hook_hits=1, cheap_on_flat_patched=0, narrative_on_flat_patched=later_floor."
+  ],
+  "proposed_fix_scope": "Guard optimizer.py:2252 with `cheap_cut < dearest` to match optimizer.py:2249 (note: optimizer.py is owned by D0/D2; surfaced here because D8.M2 explicitly tests step reasons under flat weather on SpaceHeatingPlanSensor and PlanNarrativeSensor).",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py",
+   "custom_components/heatpump_optimizer/sensor.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D8/s1-twin"
+ },
+ {
+  "id": "D8-s2-01",
+  "scope": "D8-s2",
+  "step": "D8.M3",
+  "title": "A temperature or power limit is published as the building's floor or roof in sv, nb, da, de and fi",
+  "severity": "low",
+  "claim": "Of the 35 catalogue cells (7 labels, 5 languages) whose English text uses floor or ceiling for a temperature or power limit, 25 name the building's floor or roof instead of a limit.",
+  "mechanism": "The English metaphors 'floor', 'ceiling' and 'coasting' were translated word by word. Swedish 'Lyfter golvet för ett rum' and Finnish 'Nostetaan lattiaa' read as raising the physical floor, in an integration that also reports a real heated floor; 'takprovet', 'taksonden', 'loftsonden' and 'kattokoettimella' read as a probe in the roof. Swedish 'i medgång' for coasting means 'in good times'. The same catalogues word a limit as a limit in neighbouring labels (comfort_floor, later_floor).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s2/m3_names.py",
+   "value": 25,
+   "unit": "cells of 35",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64, 4 cpu",
+   "cpu_or_wall": "count",
+   "contention_note": "count, immune to load",
+   "tolerance": "exact",
+   "load1": 0.33,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/sensor.py:PlanNarrativeSensor",
+  "perturbation": {
+   "change": "--perturb words: in memory, the building nouns in these labels are replaced by each language's word for a limit",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Cells of the 7 limit labels x sv/nb/da/de/fi whose text matches that language's noun for the building's floor or roof",
+  "phenomenon_property": "A label that states a temperature or power limit says so in the reader's language, and never with the noun for the building's own floor, ceiling or roof.",
+  "seam_rule": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py | grep '^V limit_as_building_part'",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py",
+   "value": 0,
+   "note": "RESULT null_limit_worded_as_limit: the two neighbouring limit labels comfort_floor and later_floor match the nouns in 0 of 10 cells; RESULT control_physical_floor_names_hit: a name that means the real floor matches in 5 of 5 languages, so the pattern does recognise it."
+  },
+  "leave_one_out": {
+   "cells": 5,
+   "min": 1,
+   "max": 7,
+   "drop_most_favourable": 18
+  },
+  "reproduction_steps": [
+   "Run the command from the export root",
+   "Read the V limit_as_building_part lines and RESULT limit_as_building_part"
+  ],
+  "proposed_fix_scope": "Reword the listed labels in translations/{sv,nb,da,de,fi}.json with the limit word each catalogue already uses, and the coasting label in sv; no key, id or code changes.",
+  "files": [
+   "custom_components/heatpump_optimizer/translations/sv.json",
+   "custom_components/heatpump_optimizer/translations/nb.json",
+   "custom_components/heatpump_optimizer/translations/da.json",
+   "custom_components/heatpump_optimizer/translations/de.json",
+   "custom_components/heatpump_optimizer/translations/fi.json"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D8/s2"
+ },
+ {
+  "id": "D8-s2-71",
+  "scope": "D8-s2",
+  "step": "D8.M3",
+  "title": "Declared heat family splits in full-name, object_id, and custom-title sorts across all 6 languages",
+  "severity": "low",
+  "claim": "climate.heat_pump_optimizer is assigned to the declared heat family with sensor.heat_pump_action via its translation_key lead token, causing 13 family splits across the 6 full entity-name sorts, 6 custom-title shown-name sorts, and 1 cross-platform object_id sort.",
+  "mechanism": "climate.py sets _attr_name = None and object_id='heat_pump_optimizer' with _attr_translation_key = 'heat_pump_optimizer'. const.ENTITY_FAMILY_OVERRIDES has no override for 'heat_pump_optimizer', so _fam_token resolves both climate.heat_pump_optimizer and sensor.heat_pump_action to 'heat'. In Home Assistant's full entity-name sort ('<device> <entity>', '<device>' alone when _attr_name is None), climate.heat_pump_optimizer lands at index 0 in all 6 languages (interlopers: da=80, de=76, en=27, fi=43, nb=78, sv=89). Under a custom config-entry title via entity.device_naming('Basement Pump'), even the device-page shown-name sort splits heat in all 6 languages (interlopers: da=78, de=72, en=24, fi=37, nb=76, sv=84). Under cross-platform object_id sort (domain stripped), 'heat_pump_optimizer' sits at index 0 and 'heat_pump_optimizer_heat_pump_action' at index 31 (30 interlopers).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_heat_family_splits.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s2-twin/h_heat_family_splits.py",
+   "value": 13,
+   "unit": "splits",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count; load1=1.3",
+   "tolerance": "exact",
+   "load1": 1.3,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.const:ENTITY_FAMILY_OVERRIDES",
+  "perturbation": {
+   "change": "mock.patch.dict(const.ENTITY_FAMILY_OVERRIDES, {'heat_pump_optimizer': 'climate'}) in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Total split (ordering, language) rows for declared families across 6 full '<device> <entity>' sorts, 6 custom-title ('Basement Pump') shown-name sorts, and 1 cross-platform object_id sort.",
+  "phenomenon_property": "No device-named (_attr_name = None) or custom-object_id entity shares a declared family of size >= 2 whose members separate under full-name, custom-title, or object_id sorting.",
+  "seam_rule": "rg -n '_attr_name\\s*=\\s*None|object_id\\s*=' custom_components/heatpump_optimizer/binary_sensor.py custom_components/heatpump_optimizer/button.py custom_components/heatpump_optimizer/climate.py custom_components/heatpump_optimizer/datetime.py custom_components/heatpump_optimizer/sensor.py custom_components/heatpump_optimizer/switch.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_heat_family_splits.py",
+   "value": 0,
+   "note": "Default-title device-page shown-name sort has 0 declared-family splits because each language's default device name happens to sort adjacent to heat_pump_action."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_heat_family_splits.py from the repository root.",
+   "Observe RESULT total_splits=13 splits (full_splits=6, custom_title_splits=6, object_id_splits=1) and RESULT perturbed_total_splits=0 splits."
+  ],
+  "proposed_fix_scope": "Add 'heat_pump_optimizer': 'climate' (or its own singleton family key) to const.ENTITY_FAMILY_OVERRIDES and verify tests/entities.py full-name, custom-title, and object_id family checks.",
+  "files": [
+   "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/climate.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-name-sort",
+  "report_dir": "dev/audit/rounds/round13/D8/s2-twin"
+ },
+ {
+  "id": "D8-s2-72",
+  "scope": "D8-s2",
+  "step": "D8.M3",
+  "title": "family_splits.py ignores _attr_name = None device naming and misses all 6 splits on device rename",
+  "mechanism": "tools/audit/archscore/metrics/family_splits.py:load_catalogue reads translations/<lang>.json -> entity.<plat>.<key>.name directly and never resolves device.<key>.name for entities with _attr_name = None (climate.py:102). When device.heat_pump_optimizer.name is changed to 'Zebra' in all 6 languages in a temp copy, actual HA device-page shown-name sorting produces 6 splits (1 per language) while family_splits.measure() returns 0. Separately, load_catalogue reads translations/en.json instead of strings.json, so a strings.json-only rename also returns 0.",
+  "claim": "tools/audit/archscore/metrics/family_splits.py:load_catalogue ignores _attr_name = None device naming and under-reports 6 of 6 declared-family splits when device.heat_pump_optimizer.name is renamed to 'Zebra'.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_family_splits_instrument.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s2-twin/h_family_splits_instrument.py",
+   "value": 6,
+   "unit": "splits",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count; load1=1.3",
+   "tolerance": "exact",
+   "load1": 1.3,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools.audit.archscore.metrics.family_splits:load_catalogue",
+  "perturbation": {
+   "change": "mock.patch.object(family_splits, 'load_catalogue', _device_aware_load_catalogue) resolving device.<key>.name for ('climate', 'heat_pump_optimizer')",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "missed_splits = actual_shown_splits_zebra - family_splits.measure(tmp)['value'] across all 6 shipped languages when device.heat_pump_optimizer.name is set to 'Zebra'.",
+  "phenomenon_property": "The family_splits archscore instrument evaluates the exact display name Home Assistant renders, substituting device.<key>.name for entities with _attr_name = None.",
+  "seam_rule": "rg -n 'load_catalogue|\\[\"entity\"\\]' tools/audit/archscore/metrics/family_splits.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_family_splits_instrument.py",
+   "value": 0,
+   "note": "On unmodified default device names, both actual shown-name sorting and family_splits.measure() report 0 splits (missed_splits=0)."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_family_splits_instrument.py from the repository root.",
+   "Observe RESULT missed_splits=6 splits (actual_shown_splits_zebra=6, family_splits_value_zebra=0) and RESULT perturbed_missed_splits=0 splits."
+  ],
+  "proposed_fix_scope": "Update tools/audit/archscore/metrics/family_splits.py:load_catalogue to read device.<key>.name for _attr_name = None entities (and compare/guard against strings.json).",
+  "files": [
+   "tools/audit/archscore/metrics/family_splits.py"
+  ],
+  "severity": "low",
+  "stop_rule_class": "bug",
+  "class_guess": "N-name-sort",
+  "report_dir": "dev/audit/rounds/round13/D8/s2-twin"
+ },
+ {
+  "id": "D8-s2-73",
+  "scope": "D8-s2",
+  "step": "D8.M3",
+  "title": "Nordic translations render 'ceiling probe' as roof/attic probe or test on learning_model_status (plus DE stutter)",
+  "claim": "On sensor.learning_model_status, 17 of 24 rendered ceiling-probe state_attribute strings (4 codes x 6 languages) contain unqualified architectural ceiling/roof terms in da/fi/nb/sv (12 using physical-probe words in da/fi/nb) or a duplicated noun in de.",
+  "mechanism": "draw_range.py defines the ceiling probe as the electrical maximum-draw measurement, not a roof/attic sensor. Across pump_max_power_source.state.ceiling_probe and pump_max_power_reason.state.{awaiting_probe,lapsed,contradicted}, da uses 'loftsonden'/'loftsondens' (attic/ceiling sensor probe; exceptions.* uses 'loftprøven'), fi uses 'kattokoettimella'/'kattokoettimen' (roof/ceiling sensor probe; exceptions.* uses 'kattokoe'), nb uses 'taksonden'/'taksondens' (roof/ceiling sensor probe; exceptions.* uses 'takprøven'), and sv uses unqualified 'takprovet'/'takprovets' (roof/ceiling test). de correctly uses 'Obergrenzen-Messung', except pump_max_power_reason.state.lapsed stutters 'Die Messung der Obergrenzen-Messung ist zu alt'.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_ceiling_probe_terms.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s2-twin/h_ceiling_probe_terms.py",
+   "value": 17,
+   "unit": "strings",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count; load1=1.6",
+   "tolerance": "exact",
+   "load1": 1.6,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:ModelStatusSensor",
+  "perturbation": {
+   "change": "Replace the 16 Nordic architectural roof/ceiling strings with power-limit test terms and deduplicate the DE noun stutter in the in-memory translation catalogue",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of rendered learning_model_status ceiling-probe strings (4 codes x 6 langs) with unqualified loft/katto/tak terms or DE 'Messung der Obergrenzen-Messung'.",
+  "phenomenon_property": "Translations of power-ceiling test codes use power-limit terminology consistently and never render 'ceiling probe' as a physical roof/attic probe or duplicate the head noun.",
+  "seam_rule": "rg -n 'loftsond|kattokoet|taksond|takprov|Messung der Obergrenzen-Messung' custom_components/heatpump_optimizer/translations/*.json",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_ceiling_probe_terms.py",
+   "value": 0,
+   "note": "en renders 0 defective strings and pump_min_power_* across all 6 languages renders 0 defective strings."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_ceiling_probe_terms.py from the repository root.",
+   "Observe RESULT defective_strings=17 strings (nordic_roof_term=16, nordic_physical_probe=12, de_stutter=1) and RESULT perturbed_defective_strings=0 strings."
+  ],
+  "proposed_fix_scope": "Fix the 4 pump_max_power_* strings in da/fi/nb/sv and the lapsed stutter in de under custom_components/heatpump_optimizer/translations/.",
+  "files": [
+   "custom_components/heatpump_optimizer/translations/da.json",
+   "custom_components/heatpump_optimizer/translations/de.json",
+   "custom_components/heatpump_optimizer/translations/fi.json",
+   "custom_components/heatpump_optimizer/translations/nb.json",
+   "custom_components/heatpump_optimizer/translations/sv.json"
+  ],
+  "severity": "low",
+  "stop_rule_class": "bug",
+  "class_guess": "N-vocabulary-drift",
+  "report_dir": "dev/audit/rounds/round13/D8/s2-twin"
+ },
+ {
+  "id": "D8-s2-74",
+  "scope": "D8-s2",
+  "step": "D8.M3",
+  "title": "Temperature 'floor' and 'coasting' mistranslated on plan_narrative and mold_floor_breach",
+  "claim": "Across sensor.plan_narrative (room_floor, idle_coasting) and binary_sensor.mold_floor_breach, 9 rendered non-English cells translate temperature-bound 'floor' as a physical building floor (gulv/golv/lattia/Boden), and sv idle_coasting translates 'coasting' as 'i medgång' (prosperity).",
+  "mechanism": "Inside sensor.plan_narrative.state, comfort_floor and later_floor use minimum-temperature terms in all 5 non-English languages, yet room_floor uses physical-floor nouns in da ('gulvet'), fi ('lattiaa'), nb ('gulvet'), and sv ('golvet'), and idle_coasting uses physical-floor nouns in nb ('gulvet') and sv ('golvet') while sv also renders 'coasting' as 'i medgång' (literally 'in prosperity/good times'). binary_sensor.mold_floor_breach.name uses physical-floor nouns in de ('Bodengrenze'), nb ('Gulvgrense'), and sv ('Mögelgolv') where da ('skimmelgrænse') and fi ('Homerajan') use limit terms.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_floor_idiom_terms.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s2-twin/h_floor_idiom_terms.py",
+   "value": 9,
+   "unit": "cells",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count; load1=1.29",
+   "tolerance": "exact",
+   "load1": 1.29,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:PlanNarrativeSensor",
+  "perturbation": {
+   "change": "Replace the 9 affected catalogue strings in memory with minimum-temperature/limit terms and 'frirullar' for sv idle_coasting",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of unique (entity, facet, lang) rendered cells in plan_narrative.{room_floor,idle_coasting} and mold_floor_breach.name using physical-floor nouns or sv 'i medgång'.",
+  "phenomenon_property": "Translations of minimum-temperature bounds use lower-limit/minimum-temperature terminology consistently within each entity rather than physical building-floor nouns, and 'coasting' uses a free-running term.",
+  "seam_rule": "rg -n '\"(room_floor|idle_coasting|mold_floor_breach)\"' custom_components/heatpump_optimizer/translations/*.json",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_floor_idiom_terms.py",
+   "value": 0,
+   "note": "Sibling keys comfort_floor and later_floor in the same plan_narrative enum render 0 defective cells across all 6 languages, and en renders 0 across all checked keys."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s2-twin/h_floor_idiom_terms.py from the repository root.",
+   "Observe RESULT defective_cells=9 cells (room_floor=4, idle_coasting=2, mold_floor_breach=3, sv_wrong_idiom=1) and RESULT perturbed_defective_cells=0 cells."
+  ],
+  "proposed_fix_scope": "Fix room_floor (da/fi/nb/sv), idle_coasting (nb/sv), and mold_floor_breach (de/nb/sv) under custom_components/heatpump_optimizer/translations/.",
+  "files": [
+   "custom_components/heatpump_optimizer/translations/da.json",
+   "custom_components/heatpump_optimizer/translations/de.json",
+   "custom_components/heatpump_optimizer/translations/fi.json",
+   "custom_components/heatpump_optimizer/translations/nb.json",
+   "custom_components/heatpump_optimizer/translations/sv.json"
+  ],
+  "severity": "low",
+  "stop_rule_class": "bug",
+  "class_guess": "N-vocabulary-drift",
+  "report_dir": "dev/audit/rounds/round13/D8/s2-twin"
+ }
+]
