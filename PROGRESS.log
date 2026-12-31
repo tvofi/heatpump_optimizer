@@ -18,3 +18,5 @@
 1798757037 HB alive
 1798757042 HB load 5.10; cov LOST lines=5 last=ran tests/features_cycle.py exit=1 wall=9s; cov2 running 46m lines=25 last=ran tests/guard_pins.py exit=0 wall=52s; typing ended rc=0 lines=6 last=ruler exit 1
 1798757346 HB load 3.40; cov LOST lines=5 last=ran tests/features_cycle.py exit=1 wall=9s; cov2 running 51m lines=27 last=ran tests/deployment_shape.py exit=0 wall=5s; typing ended rc=0 lines=6 last=ruler exit 1
+1798757651 HB alive
+1798757651 HB load 3.24; cov LOST lines=5 last=ran tests/features_cycle.py exit=1 wall=9s; cov2 running 56m lines=32 last=ran tests/backtest.py exit=0 wall=121s; pv running 0m lines=1 last=plan_view exit 0; typing ended rc=0 lines=6 last=ruler exit 1
