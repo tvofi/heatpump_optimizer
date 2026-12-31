@@ -1,7 +1,7 @@
 {
   "id": "r13-find-D17-s3-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-31T19:42:11Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2026-12-31T20:05:43Z",
+  "note": "896ba8e716c131e2196388a003282f31ff8687fe - D17-s3-twin complete (41/41 items D17.M1-M3, C1-C8): 6 findings (D17-s3-71..76), 2 leads, h6_finding_probes.py"
 }
