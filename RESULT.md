@@ -1,4 +1,3 @@
-INCOMPLETE
 Fix done: bbe40a7bbfb51c5a591c9e15e721a1dcadf531db
 
 # r13-derived-done, round 2: repairs of B1 to B5
@@ -55,7 +54,7 @@ The roster is synthetic, as the review's was: the live one with every carry of a
 - The self-tests ran at 0622b3f5. The two later commits change only roster_lib's tests (rerun: 172, 0 failed) and two anchors of an older mutant harness (both plants run: killed).
 - Rosters up to round 12 read as written, under their own name and as a copy (tested).
 - tests/structure.py and policy_lint.mjs exit 0 at base and head. No budget file changed.
-- Scripts the scoped gate selects, run singly at base and head: GATE_LINE
+- Scripts the scoped gate selects, run singly at base and head: class_ratchet, doc_claims (494 checks), entities (3498), plan_view and card.mjs all exit 0.
 - Not run: the gate itself (`tests/run.sh`), prepr.sh, and the body lint, so no red history was read.
 
 ## Limits, by choice
