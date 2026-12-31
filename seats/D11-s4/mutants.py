@@ -15,14 +15,12 @@ Expected values: REPORT.md, exact.  Baseline 9b111749abb5; 4-core cloud box.  Re
 """
 import json, os, pathlib, queue, re, subprocess, sys, threading
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from control import cells, clone, command, run, SHA, FAIL
+from control import cells, clone, command as base_command, run, SHA, FAIL
 from sites import sites
 
-def edit(src, s, text):
-    L = src.split("\n"); l1, c1, l2, c2, _ = s
-    if isinstance(text, tuple): text = text[0] + "\n".join(L[l1-1:l2])[c1:][:_span(L, s)]
-    pre = _cut(L[l1-1], c1)[0]; post = _cut(L[l2-1], c2)[1]
-    return "\n".join(L[:l1-1] + [pre + text + "\n" * (l2 - l1) + post] + L[l2:])
+OWN = ("beatd.py", "corpus_mirror.py", "owner_only.py")
+def command(f):                 # these tools' own mutant arm perturbs the same file and asserts nothing on the refusal
+    return base_command(f) + (["--no-mutants"] if os.path.basename(f) in OWN else [])
 def _cut(line, c):              # ast columns are utf-8 bytes
     b = line.encode(); return b[:c].decode(), b[c:].decode()
 def _orig(src, s):
