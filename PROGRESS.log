@@ -15,3 +15,4 @@
 1798676357 HB alive
 1798676369 HB waits for done-meas
 1798676483 HB waits for done-meas2
+1798676658 CKPT block independence measured: features.py does not divide as it stands; recorder and tracer in one pass cost 3-8 % snapshot 6983f6169983
