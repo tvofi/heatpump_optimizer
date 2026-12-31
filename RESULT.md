@@ -1,9 +1,54 @@
-INCOMPLETE
+Triage: 0 delivered, 0 duplicate, 0 obsolete, 31 keep
 
-Read at main 9fdad610b6 (six commits after v12.0.0, d04c3bef18). Instances were searched by their quoted text, because the line numbers in the issues are from the round-12 baseline 20d2f3a9e5.
+Read at main 9fdad610b6, six commits after v12.0.0 (d04c3bef18). Places were found by their quoted text, because the line numbers in the issues are from the round-12 baseline 20d2f3a9e5.
+
+Nothing can be closed. Four issues looked delivered at first (#4386, #4390, #4396, #4544). Each was read again by a second reader told to refute it, and in each a wrong text is still on main. The other rows were read once: a listed place that turns out right by the time it is edited is no surprise.
+
+No duplicate either. #4387/#4388, #4391/#4392 and #4393/#4394 are halves of one list with different places in each. #4730 (I5) and #4739 (comment style) are the classes behind these issues and hold none of the places.
+
+Two facts for the planner:
+- No check found on main refuses a comment that contradicts the code or names something missing. A planted `# see tools/audit/no_such_file.py and no_such_function()` passed tests/doc_claims.py, policy_lint.mjs and three class scripts. tests/entities.py and the full suite were not run on it.
+- tests/comment_ratchet.py refuses only new long sentences, in tests/ and the package. tools/ and docs/ are not covered.
+
+Edits that belong together: #4541 with #4607 (one file), #4393 with #4394, #4391 with #4392, #4979 with #4980.
+
 Sizes: S is one short sitting, M is one pull request, L is several parts.
 
-Not judged yet: #4397, #4396, #4392, #4391, #4390, #4386, #4544, #4395, #4389
+## #4397 KEEP (L) - R12-TEXT-comments-tooling
+
+Left: 12 sentences over 40 words in the 22 named files (124 at the baseline; carry_audit.py 3, fold_ledger.py 3) and, for its wide finding D5-k2-45, about 1062 over 861 files (2371 at the baseline; merge_train.py 165, prepr.sh 120, stamp.py 60). The wide count overlaps #4391, #4392 and #4395. The named files alone are S: the planner may split the issue. No check covers tools/.
+
+The file list of the wide finding was expanded from the globs in the issue, so its total is approximate. A plant in tools/policy/policy_lint.mjs passed the ratchet.
+
+## #4396 KEEP (S) - R12-TEXT-comments-tooling
+
+Left: 1 of 6 findings, 1 of its 3 places: tools/plan/replan.py:34-37 says a held group with no open carry starts once its after-groups have merged; replan.py:1324 starts it at once. #4924 and #4954 repaired the rest. Beside it: DEFAULT_ROSTER at tools/coverage/partition.py:62 names a file that does not exist.
+
+Attacked as a close candidate and refuted: build_plan started the held group at 00:00 while its dependency ended at 04:20.
+
+## #4392 KEEP (S) - R12-TEXT-comments-tooling
+
+Left: 33 sentences over 40 words in the 20 named files (137 at the baseline); worst roster_edit.py 8, round_metrics.py 6. No check covers tools/, as for #4391.
+
+Same count as #4391.
+
+## #4391 KEEP (S) - R12-TEXT-comments-tooling
+
+Left: 20 sentences over 40 words in the 20 named files (137 at the baseline); worst queue_pre_flight.py 4, pulse.py 3, ref_privacy.py 3. No check covers tools/: a planted 45-word comment in merge_train.py and in bus.sh passed tests/comment_ratchet.py. One edit with #4392; widening the ratchet to tools/ is the class half (#4739).
+
+Counted with the ratchet's own paragraph split and text_ledger.sentences.
+
+## #4390 KEEP (S) - R12-TEXT-comments-tooling
+
+Left: 3 of 21 findings in tools/audit/seat: merge_train.py:1716-1718 (says three states are written only by a pull-request event; PR_ONLY is empty at :1724), row_position.py:6 (a dispatch refusal that is gone), r10_deeplink_mutants.py:388 and :407 (name mut3.py and mut4.py, not tracked). Five sentences over 40 words also remain. #4954 repaired the other 18.
+
+Attacked as a close candidate and refuted. The finder's harness still prints mt_stale_const_comments=1.
+
+## #4386 KEEP (S) - R12-TEXT-comments-tooling
+
+Left: 1 of 5 findings, 3 of its 8 places: tools/pr/prepr.sh:5056 (a numbered HANDOVER trap; they have no numbers), tools/release/stamp.py:819 (plan/ci-layout EXECUTION.md, not tracked), tools/pr/preflight.sh:191 (a line of fix-review.md that #4963 renamed). #4924 and #4954 repaired the other four findings.
+
+Attacked as a close candidate and refuted. The finder's cited-paths harness reads 3 unresolved, 8 at the baseline; one of the 3 is a historical mention.
 
 ## #4385 KEEP (S) - R12-TEXT-comments-tooling
 
@@ -59,6 +104,12 @@ Left: all three: entry_config.py:575 and :609 (reset reasons against const.py:85
 
 DEFAULT_MAIN_FUSE_A is 0 and fuse_kw() gives None at 0; the write is climate.py:287 and coordinator.py:3322-3324 raises on a violation.
 
+## #4544 KEEP (S) - R12-TEXT-product-strings
+
+Left: one of three texts: topology.py says a one-zone tank without a valve has its standing loss modelled for two zones only. False since c04937a6c2: the one-zone tank cools too (zone_physics.py:273-275). Wrong in English and all five translations. The wood caption and the probe text are right, with every translation in place.
+
+Attacked as a close candidate and refuted: a one-zone tank cools 0.099 K a step on main, 0 with the loss coefficient at 0. The finder's harness reads false_rows=0 but accepts any mention of a standing loss, so its zero proves nothing. The repairs came with #5019 and #5033; no test pins the third text.
+
 ## #4531 KEEP (S) - R12-TEXT-product-strings
 
 Left: three texts: strings.json:371 says the two-tank layout needs the wood tank top sensor (thermal_model.py:1148 takes top or bottom); :2046 and :2287 bound internal gains by 0 to 3 times the configured value, untrue below 0.05 (fabric_learning.py:277); :2142 pump hot-water register text puts the 0.1 factor beside the Tuya route (device_prefill.py:131 uses 1.0; the reopening names this one). Six languages each. The other listed texts are repaired or gone.
@@ -70,6 +121,12 @@ The wood price field and service unit now carry no fixed currency (services.yaml
 Left: six error texts without a figure, in config and options: min_above_target, max_below_target, night_above_day, day_window_empty, comfort_outside_band, min_power_above_max (strings.json:492-498, :2378-2385); night_below_limit has the same gap. The form passes no placeholders (config_flow.py:3119-3124), so this is code plus six languages. Done: the two range errors now name the field and its range through {refused_fields}.
 
 comfort_band.py:373-375 returns codes only; settings_index.py:151-184 fills refused_fields.
+
+## #4395 KEEP (S) - R12-TEXT-comments-tests
+
+Left: 19 sentences over 40 words in the 11 named files (27 at the baseline); throwaway_git.py, validate.py and worker_deadlines.py have 3 each. tests/comment_ratchet.py refuses growth here but not what is already there.
+
+A plant in tests/features.py went red: long units 453 -> 454, exit code 1.
 
 ## #4394 KEEP (M) - R12-TEXT-comments-tests
 
@@ -106,6 +163,12 @@ CENSUS friction rule id 3 4 dev/governance/roles/fixer.md
 Left: no disposition for this window. The count still stands on main: harness, 3 pull requests, 4 entries, threshold 3. Owed: read the verdict findings behind it and either change the contract or refuse with a reason.
 
 policy_lint.mjs --stats --since dca835c135 re-run on main; the tool does not name the pull requests.
+
+## #4389 KEEP (M) - R12-TEXT-comments-production
+
+Left: 127 sentences over 40 words in the 22 named files, 129 at the baseline, so almost nothing is done; worst sensor.py 30, defrost.py 17, draw_range.py 14. tests/comment_ratchet.py refuses growth here but not what is already there.
+
+A plant in optimizer.py, as a comment and as a docstring, and one in the card script went red, exit code 1.
 
 ## #4388 KEEP (M) - R12-TEXT-comments-production
 

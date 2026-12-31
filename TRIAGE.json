@@ -1,5 +1,71 @@
 [
  {
+  "issue": 4397,
+  "verdict": "KEEP",
+  "group": "R12-TEXT-comments-tooling",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "12 sentences over 40 words in the 22 named files (124 at the baseline; carry_audit.py 3, fold_ledger.py 3) and, for its wide finding D5-k2-45, about 1062 over 861 files (2371 at the baseline; merge_train.py 165, prepr.sh 120, stamp.py 60). The wide count overlaps #4391, #4392 and #4395. The named files alone are S: the planner may split the issue. No check covers tools/.",
+  "size": "L"
+ },
+ {
+  "issue": 4396,
+  "verdict": "KEEP",
+  "group": "R12-TEXT-comments-tooling",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "1 of 6 findings, 1 of its 3 places: tools/plan/replan.py:34-37 says a held group with no open carry starts once its after-groups have merged; replan.py:1324 starts it at once. #4924 and #4954 repaired the rest. Beside it: DEFAULT_ROSTER at tools/coverage/partition.py:62 names a file that does not exist.",
+  "size": "S"
+ },
+ {
+  "issue": 4392,
+  "verdict": "KEEP",
+  "group": "R12-TEXT-comments-tooling",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "33 sentences over 40 words in the 20 named files (137 at the baseline); worst roster_edit.py 8, round_metrics.py 6. No check covers tools/, as for #4391.",
+  "size": "S"
+ },
+ {
+  "issue": 4391,
+  "verdict": "KEEP",
+  "group": "R12-TEXT-comments-tooling",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "20 sentences over 40 words in the 20 named files (137 at the baseline); worst queue_pre_flight.py 4, pulse.py 3, ref_privacy.py 3. No check covers tools/: a planted 45-word comment in merge_train.py and in bus.sh passed tests/comment_ratchet.py. One edit with #4392; widening the ratchet to tools/ is the class half (#4739).",
+  "size": "S"
+ },
+ {
+  "issue": 4390,
+  "verdict": "KEEP",
+  "group": "R12-TEXT-comments-tooling",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "3 of 21 findings in tools/audit/seat: merge_train.py:1716-1718 (says three states are written only by a pull-request event; PR_ONLY is empty at :1724), row_position.py:6 (a dispatch refusal that is gone), r10_deeplink_mutants.py:388 and :407 (name mut3.py and mut4.py, not tracked). Five sentences over 40 words also remain. #4954 repaired the other 18.",
+  "size": "S"
+ },
+ {
+  "issue": 4386,
+  "verdict": "KEEP",
+  "group": "R12-TEXT-comments-tooling",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "1 of 5 findings, 3 of its 8 places: tools/pr/prepr.sh:5056 (a numbered HANDOVER trap; they have no numbers), tools/release/stamp.py:819 (plan/ci-layout EXECUTION.md, not tracked), tools/pr/preflight.sh:191 (a line of fix-review.md that #4963 renamed). #4924 and #4954 repaired the other four findings.",
+  "size": "S"
+ },
+ {
   "issue": 4385,
   "verdict": "KEEP",
   "group": "R12-TEXT-comments-tooling",
@@ -99,6 +165,17 @@
   "size": "S"
  },
  {
+  "issue": 4544,
+  "verdict": "KEEP",
+  "group": "R12-TEXT-product-strings",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "one of three texts: topology.py says a one-zone tank without a valve has its standing loss modelled for two zones only. False since c04937a6c2: the one-zone tank cools too (zone_physics.py:273-275). Wrong in English and all five translations. The wood caption and the probe text are right, with every translation in place.",
+  "size": "S"
+ },
+ {
   "issue": 4531,
   "verdict": "KEEP",
   "group": "R12-TEXT-product-strings",
@@ -119,6 +196,17 @@
   "closing_comment": null,
   "left": "six error texts without a figure, in config and options: min_above_target, max_below_target, night_above_day, day_window_empty, comfort_outside_band, min_power_above_max (strings.json:492-498, :2378-2385); night_below_limit has the same gap. The form passes no placeholders (config_flow.py:3119-3124), so this is code plus six languages. Done: the two range errors now name the field and its range through {refused_fields}.",
   "size": "M"
+ },
+ {
+  "issue": 4395,
+  "verdict": "KEEP",
+  "group": "R12-TEXT-comments-tests",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "19 sentences over 40 words in the 11 named files (27 at the baseline); throwaway_git.py, validate.py and worker_deadlines.py have 3 each. tests/comment_ratchet.py refuses growth here but not what is already there.",
+  "size": "S"
  },
  {
   "issue": 4394,
@@ -185,6 +273,17 @@
   "closing_comment": null,
   "left": "no disposition for this window. The count still stands on main: harness, 3 pull requests, 4 entries, threshold 3. Owed: read the verdict findings behind it and either change the contract or refuse with a reason.",
   "size": "S"
+ },
+ {
+  "issue": 4389,
+  "verdict": "KEEP",
+  "group": "R12-TEXT-comments-production",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": null,
+  "left": "127 sentences over 40 words in the 22 named files, 129 at the baseline, so almost nothing is done; worst sensor.py 30, defrost.py 17, draw_range.py 14. tests/comment_ratchet.py refuses growth here but not what is already there.",
+  "size": "M"
  },
  {
   "issue": 4388,
