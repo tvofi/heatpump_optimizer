@@ -4,3 +4,4 @@
 1798739213 CKPT round 11 traced; round 10: 457 to read, ten readers snapshot 3df2cf247a75
 1798739268 HB waits for done-readers
 1798739332 HB alive
+1798739379 HB waits for done-readers
