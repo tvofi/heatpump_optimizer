@@ -582,7 +582,8 @@ def ua_mean(p: ThermalParameters, target: Target) -> float:
 
 
 def _binding(air: np.ndarray, floors: np.ndarray) -> np.ndarray:
-    return np.argmin(air[:, 1:] - floors, axis=0)
+    binding: np.ndarray = np.argmin(air[:, 1:] - floors, axis=0)
+    return binding
 
 
 def binding_room(air: np.ndarray, floors: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

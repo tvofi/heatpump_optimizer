@@ -2308,11 +2308,11 @@ def _liquid_fraction(
     snow_water = np.asarray(snow_array, dtype=float) / SNOW_CM_PER_MM_WATER
     precip = np.asarray(precip_array, dtype=float)
     with np.errstate(divide="ignore", invalid="ignore"):
-        return np.where(
+        return np.asarray(np.where(
             precip > 1e-9,
             np.clip((precip - snow_water) / precip, 0.0, 1.0),
             1.0,
-        )
+        ))
 
 def _effective_house_heat_loss(
     params: ThermalParameters, scale: float
