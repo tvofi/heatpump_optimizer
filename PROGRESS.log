@@ -22,3 +22,4 @@
 1798755298 HB load 2.76; arms ended rc=0 lines=19 last=RESULT swapins=0 (not a memory number); arms2 ended rc=0 lines=13 last=RESULT swapins=0 (not a memory number); suite_all running 18m lines=0 last=; suite_base running 58m lines=38 last=closure [0] 4.0
 1798755599 HB alive
 1798755601 HB load 5.24; arms ended rc=0 lines=19 last=RESULT swapins=0 (not a memory number); arms2 ended rc=0 lines=13 last=RESULT swapins=0 (not a memory number); suite_all running 23m lines=4 last=features [0] 1353.1; suite_base running 63m lines=39 last=entities [1] 1477.5
+1798755907 HB load 3.66; arms ended rc=0 lines=19 last=RESULT swapins=0 (not a memory number); arms2 ended rc=0 lines=13 last=RESULT swapins=0 (not a memory number); suite_all ended rc=143 lines=4 last=features [0] 1353.1; suite_all2 ended rc=143 lines=0 last=; suite_allF running 3m lines=6 last=features_actuation [0] 197.1; suite_base ended rc=0 lines=40 last=stress [1] 240.0
