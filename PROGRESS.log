@@ -1,3 +1,4 @@
 1798675390 INIT r12-brc-fin-d
 1798675523 HB alive
 1798675590 CKPT stress runs started detached: main then 2ac snapshot dd72f8336308
+1798675598 HB waits for done-brc-fin-d
