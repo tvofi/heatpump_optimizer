@@ -2,3 +2,5 @@
 1798749993 HB alive
 1798749993 HB load 2.28
 1798750297 HB load 1.70; houses ended rc=0 lines=1 last=RESULT generality_houses houses=165 plants=150 accepted=1800 refused=0 twin_conf; matrix ended rc=0 lines=104 last=RESULT generality_matrix rows=73 passed=73 failed=0 accepted=11 expected_refused
+1798750584 HB alive
+1798750585 HB load 3.18; cyc0 LOST lines=9 last=21 1.8s ok []; cyc1 LOST lines=6 last=13 6.9s ok []; cyc2 LOST lines=9 last=23 1.1s ok []; hcache LOST lines=0 last=; hcache2 ended rc=0 lines=1 last=RESULT houses=165 count; house0 running 1m lines=9 last=21 6.3s ok []; house1 running 1m lines=5 last=10 1.0s ok []; house2 running 1m lines=7 last=17 2.5s ok []; houses ended rc=0 lines=1 last=RESULT generality_houses houses=165 plants=150 accepted=1800 refused=0 twin_conf; idle LOST lines=3 last=heatpump_optimizer_d12s3_slab_state: stored instant 2026-01-16T06:00:00+00:00 is; idle2 running 1m lines=0 last=; matrix ended rc=0 lines=104 last=RESULT generality_matrix rows=73 passed=73 failed=0 accepted=11 expected_refused
