@@ -1,0 +1,1 @@
+feat(roster): a group counts as finished only when its carries are settled
