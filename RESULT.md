@@ -1,4 +1,4 @@
-INCOMPLETE
+Fix review: blocked 65651c194eadc1d09f5065b6805948343584cf72 class-open: a uniform combi store (dhw_charge_below 0.7) still returns lukewarm, the reheat estimate leaves the share out
 
 # review-r13-tank-recovery, round 1
 
@@ -31,11 +31,11 @@ The repair works for a separate tank, a wood tank with coil, two zones, zone gro
 
 ## The questions of the brief
 
-1. Reproduced and repaired, except as in point 1. A return in the past or at once: no change of behaviour. A return beyond the plan, or none stated: nothing starts early. A return moved closer 2 h before: 48.3 C against 36.2. A return moved later: 50.4 against 36.2. A tank already warm, no hot water, nobody away: the same as main.
+1. Reproduced and repaired, except as in point 1. A return stated half an hour ahead: identical to main; one and a half hours ahead: 42.9 C against 36.4. A stated return that has passed while the calendar still says away (`ret_past`): the reheat came in time (53.1 against 36.3) and the tank stays held afterwards as on main, with 4 starts against 2. A return beyond the plan, or none stated: nothing starts early. A return moved closer 2 h before: 48.3 C against 36.2. A return moved later: 50.4 against 36.2. A tank already warm, no hot water, nobody away: the same as main.
 2. Rooms on a cold day: where the rooms' own recovery is longer the runs are identical. Where the house is warm and it is cold outside (`cold_warm_room`), the room is 0.05 K lower at the return and the tank 17.8 K warmer. Hygiene heating due: identical. A manual hold of hot water is respected to its end. The cost follows the added heat; the most is point 3.
 3. **The live kind of combi store.** Its settings were not read here; a layered store with little capacity was taken for it (120 to 135 l of hot-water part, 2 to 3 kW, share 0 and 0.3). It never stands colder at the return than on main: 55.9 and 55.9, 54.7 and 54.7, and 55.9 against 48.5 with a warm house on a cold day. Starts are at most one more.
-4. The author's exact mutants are not published, so eight were rebuilt from the report. All eight fail at least one named check. Two of my three own survive, points 1 and 5; the third fails. The killed mutants ran `tests/features.py` up to the end of the new checks (line 4958) with a clean null of 401 checks. The two survivors: pending.
-5. Main is at 3080188d92 now. Patch, main and #5045 (d0384df20d) merge without a conflict; #5045 touches neither file of the patch. On the joined tree: pending. Claim files, `VERSION`, manifest and notes are untouched and no budget is raised.
+4. The author's exact mutants are not published, so eight were rebuilt from the report. All eight fail at least one named check. Two of my three own survive, points 1 and 5; the third fails. The killed mutants ran `tests/features.py` up to the end of the new checks (line 4958) with a clean null of 401 checks. The two survivors: the whole file was run on each beside an unchanged null, and all three give the same one failure of 6440, "_bootstrap drops the package directory so datetime is stdlib", which concerns import paths and no line of this patch. So both survive the whole file. That failure was not traced, nor run on main; the author reports the file as passing.
+5. Main is at 3080188d92 now. Patch, main and #5045 (d0384df20d) merge without a conflict; #5045 touches neither file of the patch. On the joined tree: the new checks (401 up to line 4958 of `tests/features.py`), `structure.py`, `env_drift.py --all origin/main`, `doc_claims.py` (493), `features_dhw.py` (217) and `guard_pins.py` (1204) all pass. Claim files, `VERSION`, manifest and notes are untouched and no budget is raised.
 
 ## Every house
 
