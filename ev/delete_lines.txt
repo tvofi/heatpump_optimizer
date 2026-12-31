@@ -1,0 +1,7 @@
+killed   delete: return next(...) red 8
+killed   delete: implemented answers red 1
+killed   delete: no copy red 5
+killed   delete: not a copy red 6
+killed   delete: pending reason red 6
+killed   delete: moved on red 5
+killed   delete: settled copy red 4

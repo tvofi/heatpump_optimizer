@@ -1,0 +1,16 @@
+roster_lib --self-test rc=0
+roster_edit --self-test rc=0
+plan_audit --self-test rc=0
+closeout --self-test rc=0
+round_metrics --self-test rc=0
+loop_ledger --self-test rc=0
+orchestrator_tick --self-test rc=0
+postmerge --self-test rc=0
+prune_refs --self-test rc=0
+sweep_gantt --self-test rc=0
+group_costs --self-test rc=0
+replan --self-test rc=0
+structure.py rc=0
+policy_lint rc=0
+policy_lint --budgets rc=0
+brief_lint rc=0

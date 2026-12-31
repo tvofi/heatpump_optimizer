@@ -1,0 +1,12 @@
+== old
+holds it: R12-TEXT-comments-production 12 not-started 'round12 register D5-s3-04, comment half only: the const.py comments beside FLOW_UNIT_TO_KG_S that still read wrong on main; the value itself is already right there.'
+bare text at None
+R13-SRC reads done None
+R12-TEXT-comments-production reads done None
+copies of the whole item left anywhere, unmarked: 0
+== new
+holds it: R12-TEXT-comments-production 12 not-started 'round12 register D5-s3-04, comment half only: the const.py comments beside FLOW_UNIT_TO_KG_S that still read wrong on main; the value itself is already right there.'
+bare text at None
+R13-SRC reads carries-open carry 0 is moved to R12-TEXT-comments-production, and R12-TEXT-comments-production holds no carry with its text
+R12-TEXT-comments-production reads done None
+copies of the whole item left anywhere, unmarked: 0

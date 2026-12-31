@@ -1,0 +1,35 @@
+ok    settle-wrong want open got open | null: other text | B holds no carry with its text
+WRONG settle-wrong want open got done | citation ending in ": " and the text | None
+WRONG settle-wrong want open got done | same, live group, pending | None
+WRONG settle-wrong want open got done | list ending in the text without colon-space | None
+WRONG settle-wrong want open got done | newline after the colon | None
+WRONG settle-wrong want open got done | text then more words | None
+WRONG settle-wrong want open got done | other text whose last clause is the short text | None
+ok    settle-wrong want open got open | mark inside the text, not at its end | it is pending at B, which cannot receive a carry
+WRONG settle-wrong want open got done | mark inside, the last mark another | None
+ok    settle-wrong want open got open | mark with no space before it is text | it is pending at B, which cannot receive a carry
+WRONG settle-wrong want open got done | empty text, other carries | None
+WRONG settle-wrong want open got done | empty text, a carry ending in ": " | None
+ok    settle-wrong want open got open | blank dismissal | it is pending at B, which cannot receive a carry
+ok    settle-wrong want open got open | case differs | B holds no carry with its text
+ok    settle-wrong want open got open | wrapped, pending at a refused group | it is pending at B, which cannot receive a carry
+ok    settle-wrong want open got open | two copies, two destinations: B pending+done, C implemented, only B named | it is pending at B, which cannot receive a carry
+WRONG settle-wrong want open got done | two copies: one moved to implemented, one pending at finished | None
+WRONG settle-wrong want open got done | two copies: one moved to finished-pending, one dismissed | None
+ok    settle-wrong want open got open | implemented mark replaced by a move | it is pending at C, which cannot receive a carry
+ok    keep-open  want done got done | exact implemented | None
+ok    keep-open  want done got done | wrapped implemented | None
+ok    keep-open  want done got done | wrapped twice down a chain | None
+ok    keep-open  want done got done | From / Re-routed from | None
+ok    keep-open  want done got done | implemented beside pending | None
+ok    keep-open  want done got done | implemented beside a circle | None
+ok    keep-open  want done got done | dismissed beside a live pending | None
+ok    keep-open  want done got done | text with a colon, brackets, inner mark | None
+ok    keep-open  want done got done | multi-line text, whole copy | None
+ok    keep-open  want done got done | two marks on the copy (replaced sha) | None
+ok    keep-open  want done got done | copy with white space at its end | None
+ok    keep-open  want done got done | moved text has white space at its end | None
+WRONG keep-open  want done got open | moved text is itself wrapped, copy is bare | B holds no carry with its text
+ok    keep-open  want done got done | words after the text | None
+ok    keep-open  want done got done | live pending copy beside one moved back in a circle | None
+WRONG 12 of 34
