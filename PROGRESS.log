@@ -11,3 +11,4 @@
 1798678333 HB alive
 1798678543 CKPT draft published, two tests still running
 1798678548 HB waits for done-checks
+1798678770 CKPT entities.py rerun at both ends, first run hit a 1500 s limit snapshot 52491bbc2dc3
