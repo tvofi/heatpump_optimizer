@@ -57,3 +57,5 @@ in your box the lint prints `skip red-history ... UNCHECKED` and does all its ot
 report that the red history was not read here; it is read once per head before the merge. Do not work round it. A box that claimed before this rule runs, once:
 `git fetch -q origin refs/heads/dispatch/q12-claim && git show FETCH_HEAD:boxlint.sh | bash`, and follows the line it prints.
 Never poll GitHub in a loop with gh or curl; to wait for a ref use `git ls-remote`, which costs no quota.
+
+A branch that your brief names and that is missing on origin was archived: read `refs/tags/archive/<name>` in its place (`git fetch -q origin refs/tags/archive/<name>`).
