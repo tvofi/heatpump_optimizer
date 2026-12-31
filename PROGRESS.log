@@ -5,3 +5,4 @@
 1798755573 HB alive
 1798755575 HB load 1.78; fetch ended rc=0 lines=423 last=RESULT api_failures=0 reads; fetchwide ended rc=0 lines=1404 last=RESULT api_failures=0 reads; pre running 0m lines=177 last=RESULT bus_blocked=23 verdicts
 1798755733 DONE returned
+1798755738 DONE finished
