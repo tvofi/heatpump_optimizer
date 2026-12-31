@@ -1,0 +1,18 @@
+RESULT cells=1800 count
+RESULT state_language_pairs=300 count
+RESULT threw=0 count
+RESULT cells_with_console_error=0 count
+RESULT series_keys_with_two_colours_in_a_theme=0 of 18
+RESULT headline_rows_misaligned=0 of 1476
+RESULT empty_state_styles_light=1 14/rgb(114, 114, 114)/400
+RESULT empty_state_styles_dark=1 14/rgb(155, 155, 155)/400
+RESULT html_font_sizes=6 12,13,14,15,18,28
+RESULT raw_placeholder_texts=0 count
+RESULT tooltips_shown_shared_steps_hover_375=12 of 12
+RESULT tooltips_shown_tooltip_hover_375=12 of 12
+RESULT tooltips_shown_shared_steps_hover_768=12 of 12
+RESULT tooltips_shown_tooltip_hover_768=12 of 12
+RESULT tooltips_shown_shared_steps_hover_1280=12 of 12
+RESULT tooltips_shown_tooltip_hover_1280=12 of 12
+RESULT editor_schema_languages_rendered=6 count
+  de schema: [{"name":"title","selector":{"text":{}}},{"name":"space_entity","selector":{"entity":{"integration":"heatpump_optimizer","domain":"sensor"}}},{"name":"dhw_entity","selector":{"entity":{"integration":"heatpump_optimizer","domain":"sensor"}}},{"name":"solar_entity","selector":{"entity":{"integration":"heatpump_optimizer","domain":"sensor"}}},{"name":"hours","selector":{"number":{"min":1,"max":168,"step":1,"mode":"box","unit_of_measurement":"h"}}},{"name":"what_if","selector":{"boolean":{}}},{"name
