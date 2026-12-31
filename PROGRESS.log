@@ -1,1 +1,2 @@
 1798750721 INIT r12-review-r12-text-comments-tooling-tools-330d9dec
+1798750739 DONE finished: STALE JOB, no new review. 330d9dec was verdicted 2026-12-26 (blocked: conflict), its successor fe39ece6 got merge and is on main via #4954. Original verdict commit eb90095d republished unchanged. QUEUE FAULT: claim.sh reads only refs/heads/claim/q12, so jobs whose claim was archived are free again: opus 94 stale jobs ahead of the first r13 job, sonnet 47. Claimed nothing more.
