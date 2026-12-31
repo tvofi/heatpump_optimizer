@@ -39,7 +39,7 @@ class Rewrite(importlib.abc.MetaPathFinder):
         return spec
 
 
-def play(sites, off):
+def play(sites, off, only=None):
     import builtins
     seen = {}
 
@@ -55,35 +55,42 @@ def play(sites, off):
     def optimize(self, *a, **k):
         r = real(self, *a, **k); got.append(r); return r
     O.optimize = optimize
-    out = {}
+    out, true_in = {}, {}
     for name, spec in G.SCENARIOS.items():
-        got.clear(); t = time.time()
+        if only is not None and name not in only: continue
+        got.clear(); t = time.time(); before = {k: v[1] for k, v in seen.items()}
         try:
             G.capture(name, spec); r = got[-1]
             out[name] = [float(r.objective_value), float(sum(r.optimal_power)) if hasattr(r, "optimal_power") else 0.0]
         except Exception as e:  # noqa: BLE001
             out[name] = ["ERR %s" % type(e).__name__, 0]
+        for k, v in seen.items():
+            if v[1] > before.get(k, 0): true_in.setdefault(k, []).append(name)
         if off is None: print("CELL", name, out[name], "%.1fs" % (time.time() - t), flush=True)
-    return seen, out
+    return seen, out, true_in
 
 
 if __name__ == "__main__":
     sites = sorted({"%s:%d" % r[:2] for r in rows()})
     if sys.argv[1] == "cover":
-        seen, out = play(sites, None)
-        json.dump({"seen": seen, "base": out, "sites": sites}, open(sys.argv[2], "w"), indent=0)
+        seen, out, true_in = play(sites, None)
+        json.dump({"seen": seen, "base": out, "sites": sites, "true_in": true_in}, open(sys.argv[2], "w"), indent=0)
         print("RESULT sites=%d count" % len(sites)); print("RESULT entered=%d count" % len(seen))
         print("RESULT ever_true=%d count" % sum(v[1] > 0 for v in seen.values()))
     elif sys.argv[1] == "one":
-        _s, out = play(sites, sys.argv[2]); print("JSON" + json.dumps(out))
+        _s, out, _t = play(sites, sys.argv[2], sys.argv[3].split(",")); print("JSON" + json.dumps(out)); sys.exit()
     else:
         cov = json.load(open(sys.argv[2])); k, n = map(int, sys.argv[4].split("/"))
         done = {json.loads(l)["site"] for l in open(sys.argv[3])} if os.path.exists(sys.argv[3]) else set()
         todo = ["none"] + sorted(s for s, v in cov["seen"].items() if v[1])
         for s in todo[k::n]:
             if s in done: continue
-            p = subprocess.run([sys.executable, __file__, "one", s], capture_output=True, text=True)
-            o = json.loads(p.stdout.split("JSON")[-1]) if "JSON" in p.stdout else {}
+            # A test forced false changes nothing where it was never true, so only those scenarios are solved again.
+            where = cov["true_in"].get(s) or list(cov["base"])[:8]
+            p = subprocess.run([sys.executable, __file__, "one", s, ",".join(where)], capture_output=True, text=True)
+            got = [l for l in p.stdout.splitlines() if l.startswith("JSON")]
+            o = json.loads(got[0][4:]) if got else {}
+            if not o: print("CELL %s DIED %s" % (s, p.stderr.strip().splitlines()[-1:]), flush=True)
             d = {c: (o[c][0] - b[0]) if not isinstance(o[c][0], str) and not isinstance(b[0], str) else str(o[c][0])
                  for c, b in cov["base"].items() if c in o and o[c] != b}
             row = {"site": s, "ran": len(o), "changed": len(d), "sum": sum(v for v in d.values() if isinstance(v, float) and v == v), "d": d}

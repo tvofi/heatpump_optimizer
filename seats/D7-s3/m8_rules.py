@@ -9,7 +9,7 @@ METRIC   per family: probes for which two places answer one question differently
   floor    economy night floors: OptimizationConfig.get_temp_bounds against zone_solver.widened_floor.
   legion   ages for which days_since_confirmed says overdue and the countdown says not yet due, no attempt pending.
 COMMAND  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m8_rules.py [--perturb] [--no-plans]
-PERTURB  --perturb sets comfort_learning.COMFORT_WEIGHT_MIN to 0.1 and draw_range.RUNNING_FLOOR_KW to 0.1 in memory:
+PERTURB  --perturb sets comfort_learning.COMFORT_WEIGHT_MIN to 0.1 and draw_range.on_threshold_kw to RUNNING_FLOOR_KW in memory:
          weight and metered fall.      EXPECTED REPORT.md, table M8
 BASELINE 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
 """
@@ -27,7 +27,7 @@ from heatpump_optimizer import store_schema as SS
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as C
 from heatpump_optimizer.thermal_model import ThermalParameters
 if "--perturb" in sys.argv:
-    CL.COMFORT_WEIGHT_MIN = 0.1; DR.RUNNING_FLOOR_KW = 0.1
+    CL.COMFORT_WEIGHT_MIN = 0.1; DR.on_threshold_kw = lambda p: DR.RUNNING_FLOOR_KW
 lo, hi = CF.option_range("comfort_weight")
 bad = lost = 0; ws = [lo, 0.2, 0.3, 0.5, 0.8, 0.9, 1.0, 2.0, 5.0, 10.0, hi]
 for w in ws:
@@ -75,7 +75,7 @@ if "--no-plans" not in sys.argv:
     between = steps = plans = 0
     for name in [s for s in G.SCENARIOS if s in ("winter_single_dhw", "shoulder", "summer_dhw_only", "flat_prices", "mild_windy_rain", "cool_rainy_summer", "negative_prices", "shoulder_two_zone", "horizon_48h", "valve_storage", "everything_on", "wood_two_tank")]:
         got.clear(); G.capture(name, G.SCENARIOS[name]); r = got[-1]
-        s = list(r.space_power_schedule or r.power_schedule); d = list(r.dhw_power_schedule or [0.0] * len(s))
+        s = list(r.power_schedule); d = list(r.dhw_power_schedule or [0.0] * len(s))
         k = sum((x > 0.05 or y > 0.05) and not planned_draw_runs(x, y) for x, y in zip(s, d)); between += k; steps += len(s); plans += k > 0
         print("CELL planned %s steps=%d card-running-but-off=%d" % (name, len(s), k), flush=True)
     print("RESULT plan_steps_card_only_running=%d of %d" % (between, steps)); print("RESULT plans_with_one=%d count" % plans)

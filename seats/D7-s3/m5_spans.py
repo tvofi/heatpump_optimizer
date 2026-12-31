@@ -119,6 +119,9 @@ def trace(script, outdir):
 def child(target, code, rest, ns, wfd, known):
     mod, line = target.split(":")[:2]; line = int(line)
     hit = [0]
+    for m in list(sys.modules.values()):  # the parent's solve worker is the parent's: a child starts its own
+        if getattr(m, "__name__", "").endswith("heatpump_optimizer.coordinator") and hasattr(m, "_PROCESS_WORKER"):
+            m._PROCESS_WORKER = m._JOB_IN_WORKER = None
     if mod != "NULL":
         end = MARK + mod
 
@@ -178,6 +181,10 @@ def mutate(script, outdir, planfile, results, to_end):
             if late:
                 os.killpg(pid, signal.SIGKILL)
             os.close(r); os.waitpid(pid, 0)
+            try:
+                os.killpg(pid, signal.SIGKILL)  # a worker the child left behind
+            except ProcessLookupError:
+                pass
             got = json.loads(data) if data else {"fails": [], "crash": "TIMEOUT" if late else "DIED", "hits": -1}
             was = {f for n in span for f in tr.get(n, {"fails": []})["fails"]}
             wasc = {tr.get(n, {"crash": ""})["crash"] for n in span}
