@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D7-s2-neon-full2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T21:39:27Z",
-  "note": "claimed by cloud-3 (slot 2/3)"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D7-s2-neon"
+  ],
+  "updated_at": "2026-12-31T21:51:58Z",
+  "note": "done commit=1df84a200d31f253f39dff4cfc6b1ab00f7b88a5 (D7.M2 114/114 [28 preserved + 86 new cells via m2_sysid_plant_ext.py], M3 690/690 and M4 64/64 preserved, 7 findings D7-s2-71..77 preserved verbatim, 0 new findings, model=neon-high added, schema valid, privacy rg rc=1 zero matches); scripts: m2_sysid_plant_ext.py 86-cell run rc=0 last='RESULT swapins=0 count'; m2_sysid_plant_ext.py --resume gains_prior rerun rc=0 last='RESULT swapins=0 count'; quantization x outdoor 65-cell probe rc=0 last='done'; check_scopes.py --seat D7-s2 rc=0 last='M2+M3+M4 - custom_components/heatpump_optimizer/zone_solver.py'; M2 closure verification (28+86=114) rc=0 last='wind_5ms n=2 bias=[ +15.00%, +15.00%] admit=0 []'; validate_schema.py final rc=0 last='VALID: REPORT.json against finding.schema.json (findings=7, coverage=3)'; enumerator counts rc=0 last='ALL_ENUMERATORS_OK'; privacy rg rc=1 (zero matches); first commit+push rc=0 last='67984c7b48e0c482245e0281b0c879d6abbe1646 refs/heads/probe/r13-find-D7-s2-neon'; amend to tvofi author/committer + force-with-lease push rc=0 last='1df84a200d31f253f39dff4cfc6b1ab00f7b88a5 refs/heads/probe/r13-find-D7-s2-neon'; cleanup+main repo clean rc=0 last='MAIN_REPO_CLEAN'; note: first push (67984c7) carried a non-tvofi committer, replaced by amend 1df84a20 before relay; NOT RUN: m2_sysid_plant.py (28 cells already measured), m3_learner_freeze.py and m4_implied_order.py (already complete, preserved), role_pack.py render (read policy docs directly), tests/run.sh / replay.py / stress.py / prepr.sh (finder seat), pip install into venv-ci (prohibited; standalone validator used), gh/issues/PRs/earlier round reports (finder isolation)."
 }
