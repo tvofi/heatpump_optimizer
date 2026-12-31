@@ -227,6 +227,11 @@
    "value": "0 removal sites, one device per entry; reason holds"
   },
   {
+   "claim": "Every exception site, dynamic keys included, carries translation_domain and translation_key (tests/doc_claims.py in a clean copy of the baseline); the one failing check is the comment ratchet, refused because that copy has no git history to compare with",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 tests/doc_claims.py",
+   "value": "492 of 493 ok"
+  },
+  {
    "claim": "known open D10-s2-01 (register): not re-measured here; async_step_reconfigure exists",
    "command": "grep -n \"async def async_step_reconfigure\" custom_components/heatpump_optimizer/config_flow.py",
    "value": "1 definition"
