@@ -11,8 +11,6 @@
 1798752300 HB alive
 1798752569 HB waits for done-gate
 1798752842 HB waits for done-gate
-1798752903 INIT r12-build
-1798753032 HB alive
-1798753194 HB alive
-1798753195 CKPT per-test coverage lookup started snapshot 60427f285bd6
-1798753202 HB waits for done-scout
+1798753122 HB alive
+1798753122 CKPT gate green snapshot 30e33a1606e6
+1798753270 DONE finished
