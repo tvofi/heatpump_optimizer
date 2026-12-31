@@ -1,3 +1,4 @@
 1798714004 INIT r12-fix-r13-finder-scope-5
 1798714012 HB alive
 1798714135 HB waits for never
+1798714463 CKPT exception removed, harness all open, joined main snapshot a37f295487e5
