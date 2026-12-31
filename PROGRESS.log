@@ -105,3 +105,4 @@
 1798681580 HB waits for done-drift10
 1798681855 INBOX acked through 26
 1798681871 CKPT WHOLE at e8abc421c1: entities 3498, features 6435, features_plan 690, features_dhw 217, guard_pins 1198, cycle_lane, structure, arch_score_head all rc 0 (bytecode flag unset); drift --all against 4f332347cf and main still running snapshot 0ac154aa2452
+1798681877 HB waits for done-drift10
