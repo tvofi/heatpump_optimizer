@@ -30,7 +30,7 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -868,6 +868,19 @@ def print_title(target: str) -> str:
     return f"chore(typing): bump homeassistant to {target}"
 
 
+def _old_enough_line(target: str, info: dict[str, Any]) -> str:
+    """When the unattended merge may take the release; the pull request itself opens at once."""
+    published = parse_iso_utc(info.get("newest_upload_iso"))
+    hours = info.get("required_hours")
+    if published is None or hours is None:
+        return (f"The unattended merge does not take `homeassistant` `{target}`: its PyPI publish "
+                "time could not be read.")
+    # Up to the next whole minute, so the text is never earlier than the check.
+    at = (published + timedelta(hours=hours, seconds=59, microseconds=999999)).replace(second=0, microsecond=0)
+    return (f"`homeassistant` `{target}` is {hours:g} h old at {at:%Y-%m-%d %H:%M} UTC. The "
+            "unattended merge waits at least until then; a review before then is of a younger release.")
+
+
 def print_body(
     report: dict[str, Any],
     head_sha: str,
@@ -897,6 +910,8 @@ def print_body(
             if is_draft
             else " All static lock invariants and `mypy --strict` passed on Linux `x86_64`."
         ),
+        "",
+        _old_enough_line(target, (report.get("packages") or {}).get("homeassistant") or {}),
         "",
         "Closing this pull request does not stop the bump: the next scheduled run opens a new one. "
         "The repository variable `HA_TYPING_AUTOMERGE` at anything but `on` stops the unattended "

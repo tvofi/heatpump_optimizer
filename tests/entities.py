@@ -55217,6 +55217,28 @@ with _tempfile.TemporaryDirectory() as _htb_td:
 R.check("app_mint.sh asks for the permissions it is given, and for the App's whole grant without them",
         _htb_mint_got == [['{"permissions":{"pull_requests":"write"}}'], []], str(_htb_mint_got))
 
+# The merge switch is off when the variable is unset: the workflow's own
+# expression supplies the default, read here because GitHub evaluates it.
+_HTB_SWITCH = [
+    v for j in _yaml.safe_load(_HTB_WF_PATH.read_text(encoding="utf-8"))["jobs"].values()
+    for s in j.get("steps", []) for v in (s.get("env") or {}).values()
+    if "HA_TYPING_AUTOMERGE" in str(v)]
+R.check(
+    "ha-typing-bump.yml reads an unset HA_TYPING_AUTOMERGE as off",
+    _HTB_SWITCH == ["${{ vars.HA_TYPING_AUTOMERGE || 'off' }}"],
+    f"{_HTB_SWITCH}",
+)
+# The pull request opens at once, so its body says when the release is old enough.
+_age_body = [_htb.print_body({**_HTB_OK_REP, "packages": {"homeassistant": h}}, _HTB_HEAD, "2" * 40)
+             for h in ({"newest_upload_iso": "2026-12-30T22:15:30+01:00", "required_hours": 24.0},
+                       {"newest_upload_iso": None, "required_hours": 24.0})]
+R.check(
+    "the bump's body states the time from which the release is old enough for the unattended merge",
+    "is 24 h old at 2026-12-31 21:16 UTC" in _age_body[0]  # up to the minute, never early
+    and "publish time could not be read" in _age_body[1] and " h old at" not in _age_body[1],
+    f"{[b[:900] for b in _age_body]}",
+)
+
 # 5. Generated PR body passes policy_lint.mjs --pr-body (and broken mutants fail)
 with _tempfile.TemporaryDirectory() as _htb_td:
     _htb_tdp = Path(_htb_td)
