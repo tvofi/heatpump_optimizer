@@ -1,0 +1,412 @@
+{
+  "dimension": "D4",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D4/s2-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D4.M2",
+      "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/enumerate_m2.py",
+      "universe": 130,
+      "examined": 130,
+      "not_reached": [],
+      "redispatched": [
+        {"item": "C1", "state": "examined"},
+        {"item": "C2", "state": "not_reached"},
+        {"item": "C3", "state": "not_reached"}
+      ],
+      "evidence": "Examined all 130 D4.M2 items at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (25 config_step, 48 options_step, 4 repair_flow, 26 blueprint_input, 7 translation catalogues, 18 service definitions, 2 card_editor classes). Resolved D4-s2 scope with --scopes dev/audit/config/scopes.json gives 33 files. Dimension-wide card-render enumerator (node tests/card_drift.mjs --list = 50 states x 6 languages da,de,en,fi,nb,sv from check_scopes.py --population = 300 state-language pairs) belongs to M1/M3; for C1, M2 examined HeatpumpOptimizerCardEditor and HeatpumpOptimizerProcessCardEditor (schema, defaults, CONFIG_CHECKS, 24 editor.* keys across 6 languages). Known-open D4 items checked in M2: D4-s2-04 still reproduces; D4-s2-02, D4-s2-03, and D4-s2-06 no longer reproduce at this baseline; D4-s1-01, D4-s1-02, and D4-s3-03 belong to M1/M3. C2 (no HA frontend or upstream selector.py locally) and C3 (round 12 archive intentionally outside finder view) are listed in unfinished."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D4.M2",
+      "what": "No Home Assistant frontend or Home Assistant core package is installed locally: config-flow, options-flow, repair-flow, and card-editor rendering are inferred from schemas, strings, and tests/hastub. Upstream homeassistant.helpers.selector.NumberSelector NaN behaviour cannot be executed directly here (tests/hastub was compared against voluptuous.Range in voluptuous 0.16.0). C3 (round 12 first-cut report archive) is outside this seat's isolated baseline view; a fresh full pass over all 130 M2 items was executed instead."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D4-s2-71",
+      "scope": "D4-s2",
+      "step": "D4.M2",
+      "title": "Two options.error messages send users to wrong or nonexistent options pages in all 6 languages",
+      "severity": "medium",
+      "claim": "options.error.freq_control_needs_modulating and options.error.flow_meter_needs_probes direct users to wrong or nonexistent page titles across all 6 languages (en: 'House and heating system' instead of 'Thermal model (expert)', and 'heat pump page' instead of 'Heat pump telemetry').",
+      "mechanism": "config_flow._OPTION_FIELDS places compressor_modulation on step 'thermal_model' (title 'Thermal model (expert)') and heat_pump_supply_temp_entity/heat_pump_return_temp_entity on step 'entities_pump' (title 'Heat pump telemetry'), while options.error strings and all 6 translations retain stale page names ('House and heating system' has no matching page title in strings.json).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_stale_page_refs.py",
+        "harness_path": "dev/audit/rounds/round13/D4/s2-twin/h_stale_page_refs.py",
+        "value": 12,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "4 vCPU x86_64 Linux container (box B6, light seat)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contention-immune count",
+        "tolerance": "exact",
+        "load1": 1.88,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.config_flow:_OPTION_FIELDS",
+      "perturbation": {
+        "change": "Replace the wrong page phrase in options.error.freq_control_needs_modulating across all 6 in-memory translation catalogs with each language's actual options.step.thermal_model.title.",
+        "expected_direction": "down",
+        "observed_value": 6
+      },
+      "metric_definition": "Count of (error_key, language) pairs among live-triggered options.error messages directing users to a wrong or nonexistent options page title.",
+      "phenomenon_property": "Every options.error or config.error message naming a settings page must cite the exact current translated title of the step that owns the referenced field in config_flow._OPTION_FIELDS.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_stale_page_refs.py",
+      "reproduction_steps": [
+        "Open HeatPumpOptimizerOptionsFlow.async_step_entities_metering with compressor_modulation='on_off' and submit freq_control_mode='control' with a frequency number entity -> returns freq_control_needs_modulating.",
+        "Submit flow_meter_entity without supply/return probes -> returns flow_meter_needs_probes.",
+        "Resolve both error codes in strings.json and all 6 translations/*.json files and compare the cited page names against config_flow._OPTION_FIELDS owners."
+      ],
+      "proposed_fix_scope": "Update freq_control_needs_modulating and flow_meter_needs_probes in strings.json and all 6 translations/*.json files to cite the actual translated titles of thermal_model and entities_pump.",
+      "files": [
+        "custom_components/heatpump_optimizer/strings.json",
+        "custom_components/heatpump_optimizer/translations/da.json",
+        "custom_components/heatpump_optimizer/translations/de.json",
+        "custom_components/heatpump_optimizer/translations/en.json",
+        "custom_components/heatpump_optimizer/translations/fi.json",
+        "custom_components/heatpump_optimizer/translations/nb.json",
+        "custom_components/heatpump_optimizer/translations/sv.json"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "I5"
+    },
+    {
+      "id": "D4-s2-72",
+      "scope": "D4-s2",
+      "step": "D4.M2",
+      "title": "AI setup assistant injects 6 hardcoded English UI chrome strings across all 5 non-English languages",
+      "severity": "medium",
+      "claim": "HeatPumpOptimizerOptionsFlow.async_step_assistant emits 6 hardcoded English UI chrome strings via description_placeholders (stage_banner and summary headings/messages) across all 5 non-English languages (30 of 30 renders identical to English).",
+      "mechanism": "While translations/{da,de,fi,nb,sv}.json translate the middle paragraph of options.step.assistant.description, assistant_flow.py hardcodes export/review/staged stage_banner text, 'Proposed changes:', 'No changes to apply...', and the brief-failure summary string directly in Python without translation lookup. This excludes assistant.render_tuning_prompt's documented fixed-English LLM prompt.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_assistant_untranslated.py",
+        "harness_path": "dev/audit/rounds/round13/D4/s2-twin/h_assistant_untranslated.py",
+        "value": 30,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "4 vCPU x86_64 Linux container (box B6, light seat)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contention-immune count",
+        "tolerance": "exact",
+        "load1": 2.12,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.assistant_flow:OptionsAssistantMixin.async_step_assistant",
+      "perturbation": {
+        "change": "Patch assistant_flow._format_review_summary to replace the 'Proposed changes:' header with a localized string.",
+        "expected_direction": "down",
+        "observed_value": 25
+      },
+      "metric_definition": "Count of (non-English language, UI chrome slot) pairs across da/de/fi/nb/sv and 6 assistant UI slots whose delivered placeholder equals the unperturbed English render.",
+      "phenomenon_property": "Every user-facing banner, heading, or fallback message passed through description_placeholders in options.step.assistant must be localized for the Home Assistant language (distinct from the fixed-English LLM prompt body).",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_assistant_untranslated.py",
+      "reproduction_steps": [
+        "Set hass.config.language='sv' (or da, de, fi, nb) and invoke HeatPumpOptimizerOptionsFlow.async_step_assistant across export, review, empty staged review, and brief-failure states.",
+        "Compare the 6 UI chrome slots (export_banner, brief_err_summary, review_banner, review_header, staged_banner, empty_summary) against the en render."
+      ],
+      "proposed_fix_scope": "Move the 6 assistant UI chrome strings (plus the 'Refused:' section header in _format_review_summary) into strings.json and all 6 translations/*.json files (or selector translation maps) and look them up using hass.config.language.",
+      "files": [
+        "custom_components/heatpump_optimizer/assistant_flow.py",
+        "custom_components/heatpump_optimizer/strings.json",
+        "custom_components/heatpump_optimizer/translations/da.json",
+        "custom_components/heatpump_optimizer/translations/de.json",
+        "custom_components/heatpump_optimizer/translations/en.json",
+        "custom_components/heatpump_optimizer/translations/fi.json",
+        "custom_components/heatpump_optimizer/translations/nb.json",
+        "custom_components/heatpump_optimizer/translations/sv.json"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-untranslated-splice"
+    },
+    {
+      "id": "D4-s2-73",
+      "scope": "D4-s2",
+      "step": "D4.M2",
+      "title": "assistant_brief_failed displays 'Stored value to check: -' on non-StoredValueError failures",
+      "severity": "medium",
+      "claim": "When build_entry_brief raises a non-StoredValueError ValueError (such as exceeding the 8192 B brief size cap), options.step.assistant renders 'Could not build the tuning brief for this configuration. Stored value to check: -. Correct it and try again.'",
+      "mechanism": "assistant_flow.brief_failure returns {'refused_fields': '-'} for any ValueError that is not an instance of assistant.StoredValueError, while options.error.assistant_brief_failed unconditionally frames {refused_fields} as a stored value the user must correct (violating D4-criteria F3).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_assistant_brief_error.py",
+        "harness_path": "dev/audit/rounds/round13/D4/s2-twin/h_assistant_brief_error.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "4 vCPU x86_64 Linux container (box B6, light seat)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contention-immune count",
+        "tolerance": "exact",
+        "load1": 1.97,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.assistant_flow:brief_failure",
+      "perturbation": {
+        "change": "Patch assistant_flow.brief_failure to return {'refused_fields': 'brief size exceeds 8192 B'} instead of {'refused_fields': '-'}.",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of non-StoredValueError ValueError failures on options.step.assistant whose refused_fields placeholder equals '-'.",
+      "phenomenon_property": "Every validation or brief-build error returned by options.step.assistant must name a real failing field and accepted constraint, or use an error key that accurately describes a non-field failure (such as brief size cap).",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_assistant_brief_error.py",
+      "reproduction_steps": [
+        "Open HeatPumpOptimizerOptionsFlow.async_step_assistant with build_entry_brief raising ValueError('Tuning brief exceeds 8192 B').",
+        "Format options.error.assistant_brief_failed with the returned description_placeholders."
+      ],
+      "proposed_fix_scope": "Use a separate error key (or explicit non-field message) in assistant_flow.py and strings.json/translations/*.json when the failure is not a StoredValueError.",
+      "files": [
+        "custom_components/heatpump_optimizer/assistant_flow.py",
+        "custom_components/heatpump_optimizer/strings.json",
+        "custom_components/heatpump_optimizer/translations/da.json",
+        "custom_components/heatpump_optimizer/translations/de.json",
+        "custom_components/heatpump_optimizer/translations/en.json",
+        "custom_components/heatpump_optimizer/translations/fi.json",
+        "custom_components/heatpump_optimizer/translations/nb.json",
+        "custom_components/heatpump_optimizer/translations/sv.json"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    },
+    {
+      "id": "D4-s2-74",
+      "scope": "D4-s2",
+      "step": "D4.M2",
+      "title": "Three blueprints claim fixed entity IDs 'regardless of the entry name' without qualifying multi-entry _2 suffixes",
+      "severity": "low",
+      "claim": "Three of four sensor-referencing automation blueprints (charge_ev_from_grid_headroom.yaml, notify_on_manual_plan.yaml, notify_wood_cheaper_window.yaml) state entity ids are fixed regardless of the entry name without the second-entry '_2' qualification carried by economy_mode_on_price_peak.yaml.",
+      "mechanism": "entity.py assigns self.entity_id from translation_key (heat_pump_optimizer_*), so a first entry is independent of its entry name, while a second entry collides on the same default id and Home Assistant appends '_2' unless renamed. Only economy_mode_on_price_peak.yaml documents that qualification.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_blueprint_entry_id_claims.py",
+        "harness_path": "dev/audit/rounds/round13/D4/s2-twin/h_blueprint_entry_id_claims.py",
+        "value": 3,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "4 vCPU x86_64 Linux container (box B6, light seat)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contention-immune count",
+        "tolerance": "exact",
+        "load1": 1.97,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "blueprints/automation/charge_ev_from_grid_headroom.yaml:headroom_sensor",
+      "perturbation": {
+        "change": "Update charge_ev_from_grid_headroom.yaml's headroom_sensor description in memory to match economy_mode_on_price_peak.yaml's first-entry / '_2' qualification.",
+        "expected_direction": "down",
+        "observed_value": 2
+      },
+      "metric_definition": "Count of blueprints/automation/*.yaml inputs claiming fixed heat_pump_optimizer_* entity ids 'regardless of the entry name' without mentioning '_2' suffixes on additional entries.",
+      "phenomenon_property": "Every blueprint describing default heat_pump_optimizer_* entity ids must state the same first-entry and second-entry ('_2') rule.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_blueprint_entry_id_claims.py",
+      "reproduction_steps": [
+        "Run h_blueprint_entry_id_claims.py against blueprints/automation/*.yaml.",
+        "Compare headroom_sensor, plan_sensor, and wood_sensor descriptions against economy_mode_on_price_peak.yaml:price_sensor."
+      ],
+      "proposed_fix_scope": "Align the entity-id note in charge_ev_from_grid_headroom.yaml, notify_on_manual_plan.yaml, and notify_wood_cheaper_window.yaml with economy_mode_on_price_peak.yaml.",
+      "files": [
+        "blueprints/automation/charge_ev_from_grid_headroom.yaml",
+        "blueprints/automation/notify_on_manual_plan.yaml",
+        "blueprints/automation/notify_wood_cheaper_window.yaml"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "I5"
+    },
+    {
+      "id": "D4-s2-75",
+      "scope": "D4-s2",
+      "step": "D4.M2",
+      "title": "Eight of nine services.yaml select fields omit translation_key and show raw enum tokens across all 6 languages",
+      "severity": "low",
+      "claim": "Eight of nine select selectors in custom_components/heatpump_optimizer/services.yaml omit translation_key (only factory_reset.scope sets one), leaving raw internal enum values such as house_heat_loss_scale, buffer_bottom, joining_pipe, and refit untranslated in all 6 languages.",
+      "mechanism": "services.yaml uses selector.select.translation_key for factory_reset.scope (mapped to selector.factory_reset_scope in strings.json and all 6 translations), but the other 8 select fields omit translation_key and have no corresponding selector.* entries.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_services_select_translations.py",
+        "harness_path": "dev/audit/rounds/round13/D4/s2-twin/h_services_select_translations.py",
+        "value": 8,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "4 vCPU x86_64 Linux container (box B6, light seat)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contention-immune count",
+        "tolerance": "exact",
+        "load1": 1.97,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/services.yaml:reset_heat_loss_learners.learners",
+      "perturbation": {
+        "change": "Attach translation_key='service_mode' and matching strings.json selector.service_mode.options entries to set_mode.mode in memory.",
+        "expected_direction": "down",
+        "observed_value": 7
+      },
+      "metric_definition": "Count of services.yaml fields with a select selector lacking a translation_key whose options all resolve in strings.json.",
+      "phenomenon_property": "Every select selector in services.yaml should carry a translation_key backed by selector.<key>.options in strings.json and all 6 translations/*.json files, matching factory_reset.scope.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_services_select_translations.py",
+      "reproduction_steps": [
+        "Run h_services_select_translations.py to inspect all 9 select fields in services.yaml against strings.json selector.* entries."
+      ],
+      "proposed_fix_scope": "Add translation_key entries to the 8 select fields in services.yaml and corresponding selector.*.options entries in strings.json and all 6 translations/*.json files.",
+      "files": [
+        "custom_components/heatpump_optimizer/services.yaml",
+        "custom_components/heatpump_optimizer/strings.json",
+        "custom_components/heatpump_optimizer/translations/da.json",
+        "custom_components/heatpump_optimizer/translations/de.json",
+        "custom_components/heatpump_optimizer/translations/en.json",
+        "custom_components/heatpump_optimizer/translations/fi.json",
+        "custom_components/heatpump_optimizer/translations/nb.json",
+        "custom_components/heatpump_optimizer/translations/sv.json"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-copy-style"
+    },
+    {
+      "id": "D4-s2-76",
+      "scope": "D4-s2",
+      "step": "D4.M2",
+      "title": "Options 'entities' sections mislabel 12 fields (price under 'Account and weather'; setpoint under 'Room temperatures')",
+      "severity": "medium",
+      "claim": "Under options.step.entities (D4-criteria I1), section 'credentials' ('Account and weather') holds 3 electricity-price fields and 0 account/weather fields, while section 'indoor' ('Room temperatures') holds 1 outdoor sensor and 8 space set-point control/limit fields alongside only 1 room temperature sensor (12 mislabelled fields total).",
+      "mechanism": "config_flow._OPTION_FIELDS reuses legacy section keys ('credentials' and 'indoor') for price_entity/price_vat/price_surcharge, outdoor_temp_entity, and the entire space_setpoint_* / flow_* control block, and 3 additional pages (entities_pump: 19, heat_curve: 14, thermal_model: 13) render 13-19 flat ungrouped fields.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_entities_section_grouping.py",
+        "harness_path": "dev/audit/rounds/round13/D4/s2-twin/h_entities_section_grouping.py",
+        "value": 12,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "4 vCPU x86_64 Linux container (box B6, light seat)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contention-immune count",
+        "tolerance": "exact",
+        "load1": 1.97,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.config_flow:HeatPumpOptimizerOptionsFlow.async_step_entities",
+      "perturbation": {
+        "change": "Move the 3 price rows in config_flow._OPTION_FIELDS from group='credentials' to group='pricing' via mock.patch.object.",
+        "expected_direction": "down",
+        "observed_value": 9
+      },
+      "metric_definition": "Count of fields in options.step.entities sections 'credentials' ('Account and weather') and 'indoor' ('Room temperatures') that are neither account/weather nor room-temperature entities.",
+      "phenomenon_property": "D4-criteria I1: every options-flow section's title must accurately describe the fields inside it, and unrelated control/pricing fields must sit in their own named section.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_entities_section_grouping.py",
+      "reproduction_steps": [
+        "Open HeatPumpOptimizerOptionsFlow.async_step_entities with space_setpoint_unit='flow'.",
+        "Inspect section titles in strings.json ('Account and weather', 'Room temperatures') against the keys rendered inside each section."
+      ],
+      "proposed_fix_scope": "Rename 'credentials' to describe electricity pricing (or split weather/account wording out), split outdoor_temp_entity and the 8 space set-point/flow fields out of 'Room temperatures' into dedicated section(s), and update strings.json/translations/*.json.",
+      "files": [
+        "custom_components/heatpump_optimizer/config_flow.py",
+        "custom_components/heatpump_optimizer/strings.json",
+        "custom_components/heatpump_optimizer/translations/da.json",
+        "custom_components/heatpump_optimizer/translations/de.json",
+        "custom_components/heatpump_optimizer/translations/en.json",
+        "custom_components/heatpump_optimizer/translations/fi.json",
+        "custom_components/heatpump_optimizer/translations/nb.json",
+        "custom_components/heatpump_optimizer/translations/sv.json"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "new"
+    },
+    {
+      "id": "D4-s2-77",
+      "scope": "D4-s2",
+      "step": "D4.M2",
+      "title": "tests/hastub NumberSelector accepts NaN on 175/175 fields and flow validators persist NaN without isfinite checks",
+      "severity": "low",
+      "claim": "tests/hastub/homeassistant/helpers/selector.py:NumberSelector.__call__ accepts 'nan' on all 175 of 175 numeric fields across config/options/zone flows (diverging from voluptuous.Range, which rejects NaN), and downstream validators in config_flow.py and zone_flow.py omit math.isfinite checks and persist NaN across 5 of 5 tested flows.",
+      "mechanism": "NumberSelector.__call__ checks 'value < minimum' and 'value > maximum', both of which evaluate False for NaN (unlike voluptuous.Range in voluptuous 0.16.0, which raises RangeInvalid). Downstream validators (comfort_band.errors, _power_errors, _dhw_min_too_close, _partload_errors, ZoneEditor.group) compare with >, >=, or < without math.isfinite, unlike scenario_offer._finite_field. Upstream HA core helpers/selector.py is not installed here, so this is classified strictly as a stub/instrument divergence plus downstream defence-in-depth gap.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_nan_numeric_stub.py",
+        "harness_path": "dev/audit/rounds/round13/D4/s2-twin/h_nan_numeric_stub.py",
+        "value": 175,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "4 vCPU x86_64 Linux container (box B6, light seat)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; contention-immune count",
+        "tolerance": "exact",
+        "load1": 1.97,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "homeassistant.helpers.selector:NumberSelector.__call__",
+      "perturbation": {
+        "change": "Wrap selector.NumberSelector.__call__ in memory to reject non-finite floats (not math.isfinite(out)).",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of NumberSelector fields across config_flow, options_flow (all-features), and zone_flow accepting 'nan' and returning float('nan').",
+      "phenomenon_property": "The test stub's NumberSelector must match voluptuous.Range by rejecting NaN, and flow-level numeric validators should guard non-finite values consistently with scenario_offer._finite_field.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_nan_numeric_stub.py",
+      "reproduction_steps": [
+        "Run h_nan_numeric_stub.py: verify vol_range_rejects_nan=1, nan_accepted_fields=175/175, and nan_persisted_flows=5 (temperature, building_extras, dhw, thermal_model, zone_group)."
+      ],
+      "proposed_fix_scope": "In tests/hastub/homeassistant/helpers/selector.py replace 'value < minimum'/'value > maximum' with 'not (value >= minimum)'/'not (value <= maximum)' (matching voluptuous.Range), and optionally add math.isfinite checks in config_flow/zone_flow numeric validators.",
+      "files": [
+        "tests/hastub/homeassistant/helpers/selector.py",
+        "custom_components/heatpump_optimizer/config_flow.py",
+        "custom_components/heatpump_optimizer/zone_flow.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P1"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "known open D4-s2-04 still reproduces",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_m2_known_and_coverage.py",
+      "value": "d4_s2_04_reproduces=1 (two_zone_mode=None two_zone_from_config=True after submitting form['data_schema']({}))"
+    },
+    {
+      "claim": "known open D4-s2-02 no longer reproduces at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_m2_known_and_coverage.py",
+      "value": "d4_s2_02_reproduces=0 (de.json exceptions.run_optimization_no_prices reads {entry_ids})"
+    },
+    {
+      "claim": "known open D4-s2-03 no longer reproduces at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_m2_known_and_coverage.py",
+      "value": "d4_s2_03_reproduces=0 (translation_literal_escapes=0 across strings.json and all 6 translations)"
+    },
+    {
+      "claim": "known open D4-s2-06 no longer reproduces at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_m2_known_and_coverage.py",
+      "value": "d4_s2_06_reproduces=0 (thermal_model_zones.description includes {preset_warning} and flow populates it)"
+    },
+    {
+      "claim": "Translation key parity holds across strings.json and all 6 translations/*.json files",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_m2_known_and_coverage.py",
+      "value": "translation_key_diffs=0"
+    },
+    {
+      "claim": "F4 data_description coverage holds across all config and options fields in strings.json",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_m2_known_and_coverage.py",
+      "value": "f4_missing_desc=0"
+    },
+    {
+      "claim": "I2 shortest setup path is 5 pages (user -> price_tibber/price_sensor -> user_sensors -> finish_setup -> setup_overview -> create_entry) with 0 required free values on the user step (price_tibber requires a Tibber token; price_sensor uses an EntitySelector)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_m2_known_and_coverage.py",
+      "value": "i2_shortest_path_form_pages=5, i2_user_step_required_free_values=0"
+    },
+    {
+      "claim": "I3 blueprint metadata holds: all 26 inputs across 5 blueprints have non-empty name and description",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_m2_known_and_coverage.py",
+      "value": "i3_blueprint_inputs=26, i3_missing_meta=0"
+    },
+    {
+      "claim": "C1 card editor config-form strings hold across all 6 languages (HeatpumpOptimizerCardEditor and HeatpumpOptimizerProcessCardEditor)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2-twin/h_m2_known_and_coverage.py",
+      "value": "card_editor_langs=6, card_editor_keys=24, card_editor_missing_i18n=0"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D4/s2-twin/enumerate_m2.py",
+    "dev/audit/rounds/round13/D4/s2-twin/h_stale_page_refs.py",
+    "dev/audit/rounds/round13/D4/s2-twin/h_assistant_untranslated.py",
+    "dev/audit/rounds/round13/D4/s2-twin/h_assistant_brief_error.py",
+    "dev/audit/rounds/round13/D4/s2-twin/h_blueprint_entry_id_claims.py",
+    "dev/audit/rounds/round13/D4/s2-twin/h_services_select_translations.py",
+    "dev/audit/rounds/round13/D4/s2-twin/h_entities_section_grouping.py",
+    "dev/audit/rounds/round13/D4/s2-twin/h_nan_numeric_stub.py",
+    "dev/audit/rounds/round13/D4/s2-twin/h_m2_known_and_coverage.py"
+  ],
+  "leads": []
+}
