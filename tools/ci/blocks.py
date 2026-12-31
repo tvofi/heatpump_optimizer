@@ -13,8 +13,8 @@ no fingerprint shows (a file written through a path, a registration in sys.modul
 variable or working directory changed and put back ties both statements; one never put back is run by every lane.
 
 A lane is red when a check fails, a block does not end or prints fewer checks than recorded, or a statement of its own reads an input of
-another kind or size than in the whole run. Such a difference is not excused, as a check could pass for another reason; only an input that
-also differs between two whole runs (`--twin`, the earlier one: clock, set order) is not compared. `--no-inputs` is for a head that changes production, where inputs differ honestly. Set PYTHONHASHSEED to one value for `record` and `lane`.
+another kind or size than in the whole run. Such a difference is not excused, as a check could pass for another reason; what is
+not compared is an input that also differs between two whole runs (`--twin`, one made in another hour), and the names listed in HISTORY. `--no-inputs` is for a head that changes production, where inputs differ honestly. Set PYTHONHASHSEED to one value for `record` and `lane`.
 """
 from __future__ import annotations
 
@@ -48,6 +48,21 @@ STDLIB_PATCHED = ("time", "random", "subprocess", "json", "asyncio", "datetime")
 # Tables a repository module keeps for the whole process, so that any earlier block may have filled them, and what their readers can tell from
 # an entry. store.py waits for a read that is in flight; a finished one and none are the same to it.
 PROCESS_TABLES = {("heatpump_optimizer.store", "_READS"): lambda e: bool(e.tasks) or e.latest is not None and not e.latest.done()}
+# Inputs that show how much ran earlier in the process, each looked at by hand: script -> name -> why no check can pass or fail by it. A name
+# that is not here is refused, so a new one is a decision and never a side effect of a run.
+HISTORY = {
+    "features.py": {
+        "_pa_saves": "the test store's running count of saves; the check takes the difference over its own calls",
+        "_wr_base": "that count before the block's own saves; the checks subtract it",
+        "_fl_base": "that count before the block's own saves; the check subtracts it",
+        "_ghcp_saves": "that count; the checks take differences over their own calls",
+        "_r11ar_saves": "that count; read under the block's own entries only",
+        "_ghcp_disk": "the test store's files of the whole process; read under the block's own entry names",
+        "_pa_disk": "those files; read under the block's own key",
+        "_pa_wa_key": "that key: it holds a number that counts the coordinators made so far",
+        "_ghc_latches": "the failures held for every entry of the process; the check reads its own entry's",
+    },
+}
 CHECK_LINE = re.compile(r"\s+(ok|FAIL|SKIP)\s")
 
 
@@ -629,19 +644,22 @@ def lane(path: str, rec: dict, k: int, of: int, inputs: bool = True) -> dict:
     s = Script(path)
     links = Links(s, rec)
     keep, names = links.lanes(of)[k - 1]
-    r, differ = Runner(s), []
+    r, differ, history = Runner(s), [], set()
+    known = HISTORY.get(os.path.basename(path), {})
 
     def before(i: int) -> None:
         if s.block[i] not in names or i in s.tail or i in links.touched or isinstance(s.nodes[i], DEFS):
             return
         # None: it varies between whole runs, or no statement had read it yet. A name that is missing here raises when it is read
         bad = sorted(x for x, h in r.inputs(r.live_reach(i)).items() if x not in s.counter and seen_at(rec, x, links.old[i]) not in (h, None))
+        history.update(x for x in bad if x in known)
+        bad = [x for x in bad if x not in known]
         if bad:
             differ.append([s.nodes[i].lineno, s.block[i], bad])
             print(f"  LANE-INPUT line {s.nodes[i].lineno}: {', '.join(bad[:6])} differ from the whole run")
 
     tee = r.run(sorted(keep), before if inputs else None)
-    return {**receipt(s, r, tee, names, differ), "lane": k, "of": of, "touched": sorted({s.block[i] or HEADER for i in links.touched})}
+    return {**receipt(s, r, tee, names, differ), "lane": k, "of": of, "history": sorted(history), "touched": sorted({s.block[i] or HEADER for i in links.touched})}
 
 
 def join_faults(s: Script, rec: dict, receipts: list) -> list:
@@ -804,6 +822,11 @@ def selftest() -> int:
         check("only an input that varies between whole runs is settled", settle(settled, twin) == ["box"] and settle(json_copy(rec), rec) == [])
         eased = join_faults(s, rec, [fresh(lane, f, settled, k, of) for k in range(1, of + 1)])
         check("a settled input is not compared", eased == [], eased)
+
+        HISTORY["flat.py"] = {"box": "for this case"}
+        named = [fresh(lane, f, cut, k, of) for k in range(1, of + 1)]
+        del HISTORY["flat.py"]
+        check("a name listed in HISTORY passes and is reported", join_faults(s, rec, named) == [] and any(q["history"] == ["box"] for q in named))
 
         s2 = put(script([text[0], text[1].replace("k = 5", "k = grow(bag)"), *text[2:]]))
         check("an edited statement is linked to the later readers of what it can reach", needs(Links(s2, rec), 4) == {2}, needs(Links(s2, rec), 4))
