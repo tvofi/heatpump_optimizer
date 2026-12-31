@@ -1,22 +1,20 @@
-INCOMPLETE: head for review pushed and green so far; entities and features still running whole
+COMPLETE: joined head e8abc421c1b92c34d0c03020c4e1b03354bd2833 is green in every script run whole on it
 
 # brc-on-m2-final: the late repairs joined with Batch R + Combi
 
-Joined head **3f286166e34caf34bce32f161815b12ccc64668c** on refs/heads/handoff-wip/r12-brc-on-m2-final. One merge commit; its parents are every head that is in it, so nothing is doubled once the late repairs are on main:
+Joined head **e8abc421c1b92c34d0c03020c4e1b03354bd2833** on refs/heads/handoff-wip/r12-brc-on-m2-final. One merge commit; its parents are every head that is in it, so nothing is doubled once the late repairs are on main:
 
 | part | head |
 |---|---|
-| late repairs (pull request 5031) | 9d8268147f |
-| batch, all on the frozen 948da55b12 | tests 4fed66ae6f, last five b4297b96ab (with the settled-bend repair), hot-water hold cf0a003d54, seven checks 543e81aec6, claims 3d54748ca9, size payment 3754bdc440, survivor pins 32083ae9d3 0b402045ab 11ce550fde, combi houses 7dbfc07429 |
+| late repairs (pull request 5031) | 4f332347cf |
+| batch, all on the frozen 948da55b12 | tests 4fed66ae6f, last five b4297b96ab (with the settled-bend repair), hot-water hold cf0a003d54, seven checks 543e81aec6, claims 3d54748ca9, size payment 3754bdc440, survivor pins 32083ae9d3 0b402045ab 11ce550fde, combi houses 7dbfc07429, card check 3812eea208 |
 
 Built by way 2 of brc-on-m2-early: `git cherry-pick -m 1 8cf2c9488e`, then the later commits one by one.
 
 ## Needs someone
 
-1. **Pull request 5031 is red on tests/entities.py** (check "every InputReader key is an options-flow entity field"): the scan takes `LiveRead.read`, new in 36ae0e8c42, for a sensor reader. Cure: rename the method. The join calls it `LiveRead.kept`. Read from the source of 9d8268147f, where the call and the scan both stand; I did not run entities.py whole on that head.
-2. `dhw_charges.hold_steps` is 0 for every combi store: it reads `getattr(store, "limited", False)` and the field is gone. v11.3.5's rule kept a disinfection charge on for 2 more steps of 15 minutes. features_plan.py calls 0 intended; then the branch is dead code. `repro/hold_steps.py`.
-3. For Round 13: 49f6d69ba0 (`store_over_need_k`) raises TypeError where the plan has no tank track and there is no curve: `max()` of one number.
-4. Not taken, not there yet: brc-card-drag.
+1. `dhw_charges.hold_steps` is 0 for every combi store: it reads `getattr(store, "limited", False)` and the field is gone. v11.3.5's rule kept a disinfection charge on for 2 more steps of 15 minutes. features_plan.py calls 0 intended; then the branch is dead code. `repro/hold_steps.py`.
+2. For Round 13: 49f6d69ba0 (`store_over_need_k`) raises TypeError where the plan has no tank track and there is no curve: `max()` of one number.
 
 ## What the join had to decide
 
@@ -28,7 +26,7 @@ Built by way 2 of brc-on-m2-early: `git cherry-pick -m 1 8cf2c9488e`, then the l
 - `running_cycle.judge` had eleven parameters (tests/arch_score_head.py). It takes the pair of ceilings that `legionella._cycle_limits_c` already returns, so no row was needed.
 - Structure caps: the text merge gave sums no tree had (13991 where the tree has 13994; later 13989 where it has 13991). Recorded by measurement, below both parents.
 
-The five clean merges that were wrong in the trial are right here (`arbiter_inputs`, `_plan_stay_reason`, the store guard of `_async_learn_emitters`, `RUNNER_CONDITIONAL_5030`, the class pin over repair notices). `repro/audit.py`: 29 differences, each traced to a replacement above. No use of a removed production name is left but `limited` (point 2).
+The five clean merges that were wrong in the trial are right here (`arbiter_inputs`, `_plan_stay_reason`, the store guard of `_async_learn_emitters`, `RUNNER_CONDITIONAL_5030`, the class pin over repair notices). `repro/audit.py`: 29 differences, each traced to a replacement above. No use of a removed production name is left but `limited` (point 1).
 
 ## The 25 batch-E checks (277b32a5ae)
 
@@ -51,45 +49,47 @@ A hand-built `SourceStep` of capacity 0 steps the house otherwise than no source
 
 ## Runs
 
-Each script whole, on the last tree it was run on. a924c3d201 to 64bcdc9fa2 changes the test plant, pins, ledger rows and one method's name; from there to the review head only `judge`'s signature, pins and ledger rows. "review head" for guard_pins to mutation_table is this head, or its last commit before the structure record.
+Each script whole, on the last tree it was run on. From a924c3d201 to the final head production changes in two things only: a method's name and the signature of `judge`. The last four rows were run on the tree of the final head.
 
 | script | tree | rc | last line |
 |---|---|---|---|
+| arch_score_head | final head | 0 | ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED |
 | block_duty | a924c3d201 | 0 | ALL 286 BLOCK DUTY CHECKS PASSED |
+| boost_duration | final head | 0 | ALL 75 BOOST DURATION CHECKS PASSED |
 | comment_ratchet | 64bcdc9fa2 | 0 | comment_ratchet: OK |
 | config_flow_steps | a924c3d201 | 0 | ALL 1445 checks PASSED |
-| cycle_lane | 64bcdc9fa2 | 0 | ALL 30 checks PASSED |
+| cycle_lane | final head | 0 | ALL 30 checks PASSED |
 | doc_claims | 64bcdc9fa2 | 0 | ALL 493 checks PASSED |
-| dst_checks | a924c3d201 | 1 | 8 of 162 DST / QUARTER-GRID CHECKS FAILED |
-| entities | a924c3d201 | 1 | 1 of 3498 ENTITY CHECKS FAILED |
-| features | a924c3d201 | 1 | 1 of 6435 FEATURE CHECKS FAILED |
+| dst_checks, HASTUB_TZ=Europe/Stockholm | final head | 0 | ALL 162 DST / QUARTER-GRID CHECKS PASSED |
+| entities | final head | 0 | ALL 3498 ENTITY CHECKS PASSED |
+| features | final head | 0 | ALL 6435 FEATURE CHECKS PASSED |
 | features_actuation | a924c3d201 | 0 | ALL 740 FEATURE CHECKS (ACTUATION SEAM) PASSED |
+| features_dhw | final head | 0 | ALL 217 FEATURE CHECKS (DHW SEAM) PASSED |
 | features_inputs | a924c3d201 | 0 | ALL 386 FEATURE CHECKS (inputs) PASSED |
 | features_model | a924c3d201 | 0 | ALL 1192 FEATURE CHECKS (MODEL SEAM) PASSED |
-| features_plan | a924c3d201 | 0 | ALL 690 FEATURE CHECKS (PLAN SEAM) PASSED |
+| features_plan | final head | 0 | ALL 690 FEATURE CHECKS (PLAN SEAM) PASSED |
 | features_surface | a924c3d201 | 0 | ALL 1474 FEATURE CHECKS (surface) PASSED |
+| guard_pins | final head | 0 | ALL 1198 GUARD PIN CHECKS PASSED |
 | harness_headers | a924c3d201 | 0 | ALL 120 HARNESS HEADER CHECKS PASSED |
 | optimality | a924c3d201 | 0 | ALL 116 OPTIMALITY CHECKS PASSED |
 | physics_metamorphic | a924c3d201 | 0 | ALL 38 PHYSICS METAMORPHIC ORACLES PASSED |
 | setup_outcomes | 64bcdc9fa2 | 0 | SELF-TEST passed (88 arms) |
+| structure | final head | 0 | STRUCTURE RATCHET PASSED |
 | typing_ruler | 64bcdc9fa2 | 0 | ALL 12 typing-ruler source checks PASSED |
-| guard_pins | review head | 0 | ALL 1198 GUARD PIN CHECKS PASSED |
-| features_dhw | review head | 0 | ALL 217 FEATURE CHECKS (DHW SEAM) PASSED |
-| structure | review head | 0 | STRUCTURE RATCHET PASSED |
-| arch_score_head | review head | 0 | ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED |
-| boost_duration | review head | 0 | ALL 75 BOOST DURATION CHECKS PASSED |
-| mutation_table, base 9d8268147f | review head | 0 | no unpinned site; ledger agrees |
+| card.mjs | final head | 0 | ALL CARD CHECKS PASSED |
+| mutation_table, base 4f332347cf | final head | 0 | no unpinned site; ledger agrees |
+| tmp_paths, bare_array | final head | 0 | 0 refused |
+| typing (package, mypy of the ruler) | final head | 0 | no error |
 
-Drift, `env_drift.py --all`, on a924c3d201: drift 91c379088d rc=0; drift origin/main rc=0. No unclaimed drift, no stale claim. Not repeated on the review head.
+Drift, `env_drift.py --all`, on the final head: drift 4f332347cfb971b818a61a9c5ac0eb1744405e26 rc=0; drift origin/main rc=0. No unclaimed drift, no stale claim.
 
-
-`dst_checks.py`: 8 of 162 red here, the same count on the batch alone and on the late repairs alone in this box; not looked into.
+`dst_checks.py` run by hand needs `HASTUB_TZ=Europe/Stockholm`, as features.py gives it; without it 8 of 162 are red on any tree.
 
 Mutants of the joined lines: 13 of 13 red, the unchanged copy green (`repro/mutants.txt`, run on an earlier head); the three of the live reading's key on the later one.
 
 ## For the pull request, `## Architecture score`
 
-dS +6.0851 against 9d8268147f (duplication 5 to 3, functions over ten parameters 12 to 6). Three rises need a line. The last two are the batch's own:
+dS +6.0851 for 3f286166e3 against 9d8268147f (duplication 5 to 3, functions over ten parameters 12 to 6); after that only a method was renamed in production. Three rises need a line. The last two are the batch's own:
 
 - coord_footprint 2067 -> 2068: the arbiter's live reading names both settings of the store's probe rule where it named one flag.
 - literal_clone_copies 95 -> 97: zone_physics.py 655 and 656 take the last air and the last slab temperature of each zone in the same form.
@@ -97,6 +97,6 @@ dS +6.0851 against 9d8268147f (duplication 5 to 3, functions over ten parameters
 
 ## Not covered
 
-- card.mjs, stress.py, the golden recording and the home-assistant environment were not run here; boxes fin-b to fin-d have them.
+- stress.py, the golden recording and the home-assistant environment were not run here; boxes fin-b to fin-d have them.
 - The red history is not read in a box.
 - One BLAS kernel, one thread.
