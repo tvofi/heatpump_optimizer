@@ -3549,6 +3549,17 @@ R.check(
     "#4749: a store at 46 C still needs a reheat for a 45 C tap behind an exchanger, and null control: none without one",
     _tr_coil > 0.5 and _tr_plain == 0.0, f"{_tr_coil:.2f} h, {_tr_plain:.2f} h",
 )
+_tr_cold = ThermalState(dhw_temperature=22.0, outdoor_temperature=15.0)
+_tr_capped = [_dh_away.tank_recovery_hours(ThermalModel(_dh_replace(_tr_model().params, max_electrical_power=kw)), _tr_cold)
+              for kw in (0.05, 0.0)]
+R.check(
+    "#4749: a pump too weak for the reheat, or of no power, starts at the 24 h limit",
+    _tr_capped == [_dh_away.MAX_RECOVERY_HOURS] * 2, str(_tr_capped),
+)
+_tr_low = _tr_model()
+with _lim_mock.patch.object(_tr_low, "compute_cop_dhw", side_effect=(0.5, 1.0)):
+    _tr_floor = [_dh_away.tank_recovery_hours(_tr_low, _tr_cold) for _ in range(2)]
+R.check("#4749: a COP under 1 is estimated as 1, the resistive heat", _tr_floor[0] == _tr_floor[1] > 1.0, str(_tr_floor))
 
 _TR_NOW = datetime(2026, 5, 14, 12, 0, tzinfo=UTC)
 
