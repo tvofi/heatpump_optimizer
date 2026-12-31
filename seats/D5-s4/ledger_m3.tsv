@@ -1700,7 +1700,7 @@ custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#52f3955e71	3
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#47b6739e76	378	claim	c1.py --file heatpump-optimizer-card.js	["L\\(`advisor\\.reason_\\$\\{row\\.reason\\ \\|\\|\\ \"no_clamped_parameter\"\\}`\\)"]	true	
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#ab41c8682d	379	claim	c1.py --file heatpump-optimizer-card.js	["admin\\ \\?\\ `<div\\ class=\"setup\\-hint\">\\$\\{esc\\(L\\(\"advisor\\.act_hint\"\\)\\)\\}"]	true	
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#8182a84fbc	381	no-claim			-	
-custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#207195b2a6	383	claim	c1.py --file heatpump-optimizer-card.js	["if\\ \\(!st\\)\\ return\\ null;", "startupText\\(host\\.plan,\\ \"advisor\\.inbox_empty\"\\)"]	false	Says the plan is already as cheap as settings allow. It only means no restart/gap/DHW/valve/degree advisor returned a row (card advisorRows); an advisor whose sensor is absent/disabled returns null, and the opt-in rows below can still be off, so nothing establishes optimality.
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#207195b2a6	383	claim	c1.py --file heatpump-optimizer-card.js	["if\\ \\(!st\\)\\ return\\ null;", "startupText\\(host\\.plan,\\ \"advisor\\.inbox_empty\"\\)"]	true	read false once, overruled: an empty-state line, read with the opt-in rows under it
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#96df9bc59e	384	no-claim			-	
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#6a0ebc41c7	386	no-claim			-	
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#1bccc0ec9c	387	no-claim			-	
@@ -2490,9 +2490,9 @@ custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#a128add4f4	1
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#526e184551	1589	no-claim			-	
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#910356e378	1590	no-claim			-	
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#c13d1dccbf	1591	claim	c1.py --file heatpump-optimizer-card.js	["advisor\\.refit_title\"\\s*:"]	true	
-custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#dfdbc7deb7	1593	claim	c1.py --file heatpump-optimizer-card.js	["advisor\\.refit_detail\"\\s*:"]	false	EN "Refitted from {days} settled days" vs SV "Omanpassad från {days} lugna dagar" (calm/quiet days; accuracy.py settled_days is the elapsed span of settled scored intervals, no calmness filter on days).
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#dfdbc7deb7	1593	claim	c1.py --file heatpump-optimizer-card.js	["advisor\\.refit_detail\"\\s*:"]	true	read false once, overruled: 'lugna' is a fair rendering of settled
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#42efa91739	1594	no-claim			-	
-custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#299c8b1890	1596	claim	c1.py --file heatpump-optimizer-card.js	["advisor\\.refit_wait_detail\"\\s*:"]	false	EN "A refit needs {need} settled days of evidence" vs SV "kräver {need} lugna dagar med underlag" (calm/quiet days, not settled days).
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#299c8b1890	1596	claim	c1.py --file heatpump-optimizer-card.js	["advisor\\.refit_wait_detail\"\\s*:"]	true	read false once, overruled: 'lugna' is a fair rendering of settled
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#e5cb56aa7c	1597	no-claim			-	
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#5eb8ec0136	1598	claim	c1.py --file heatpump-optimizer-card.js	["advisor\\.restore_detail\"\\s*:"]	true	
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#851945ee14	1599	no-claim			-	
@@ -3325,7 +3325,7 @@ custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#1f662fa28f	2
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#f2711345b5	2927	claim	c1.py --file heatpump-optimizer-card.js	["why\\.sub_capacity\"\\s*:"]	true	
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#f8635f9dca	2928	claim	c1.py --file heatpump-optimizer-card.js	["why\\.sub_solar\"\\s*:"]	true	
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#41ba7c4e8d	2929	claim	c1.py --file heatpump-optimizer-card.js	["why\\.sub_dearer\"\\s*:"]	true	
-custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#3d9c8d2dbf	2930	claim	c1.py --file heatpump-optimizer-card.js	["why\\.sub_coasting\"\\s*:"]	false	EN "the temperature is above the floor, so the plan is coasting" vs DE "... und der Plan daher ausläuft" (reads as the plan running out/expiring, not coasting without heat).
+custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#3d9c8d2dbf	2930	claim	c1.py --file heatpump-optimizer-card.js	["why\\.sub_coasting\"\\s*:"]	true	read false once, overruled: 'ausläuft' can carry coasting to a stop
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#ee02c5affa	2931	claim	c1.py --file heatpump-optimizer-card.js	["why\\.price_rank\"\\s*:"]	true	
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#dccb38c731	2932	claim	c1.py --file heatpump-optimizer-card.js	["why\\.coast_space\"\\s*:"]	true	
 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js#df46e80a6e	2933	claim	c1.py --file heatpump-optimizer-card.js	["why\\.coast_dhw\"\\s*:"]	true	
