@@ -194,6 +194,6 @@ Left: The separated combi tank is on main and in v12.0.0 (#5033): the setup page
 
 ### #3800 (R12-LEDGERED-SURVIVORS), size M
 
-Left: The service double in `tests/harness.py` still carries out a call to an unavailable entity, which Home Assistant skips. The repair exists as `81fb073146` on `handoff/r12-pr4958-p3-complete` and has not been tried against the whole suite. The class count also holds 19 places that record a write before it is confirmed.
+Left: The service double in `tests/harness.py` still carries out a call to an unavailable entity, which Home Assistant skips. The repair exists as `81fb073146` on `handoff/r12-pr4958-p3-complete` and has not been tried against the whole suite. The class count also holds 19 places that note a write as done without checking that it arrived.
 
 - By reading at main: `FakeServices.async_call` (`tests/harness.py:327`) has no availability check. `python3 tests/class_ratchet.py --self-test P11`: 19 at its recorded 19, controls hold.
