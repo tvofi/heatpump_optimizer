@@ -580,3 +580,243 @@ Instances:
 - 1 confirmed stamp failure on 2026-12-23 (`git fetch origin --tags` on case-insensitive macOS checkout due to `design/R12-NZONE-PHYSICS` vs `design/r12-nzone-physics`); workaround `--ref-format=reftable` eliminated recurrence.
 Cost: `tools/pr/app_push.sh` has L5=4 changes since `v11.0.0` (a patch triggers L5 retire/simplify/redesign), and renaming existing `origin` ref pairs is explicitly a post-round operation.
 Binding: Re-evaluate during post-round `origin` ref cleanup or if a reftable checkout hits a case-collision failure.
+
+## Local Proposals Second Addendum (P883-P902)
+
+Triaged on 2026-12-31 at `9fdad610b6` (`origin/main`) and `49df82287f` (`origin/handoff/audit-r13-roster`). It covers the files of the round-12 local register that P849-P882 did not read. The register lies outside the repository; its files are named here by file name.
+
+Enumeration, run in the register's folder:
+
+- `ls P-R12-*.md | wc -l`: 106.
+- `ls proposals/P-R12-*.md | wc -l`: 16. P870-P882 ruled 13; the other three carry a date of 30 December.
+- A search by name (`*propos*`, `P-R1*`, `PROP-*`) in the round 12 and round 13 folders found no other proposal file.
+- Two names have no file: `P-R12-MAC-ORACLE-XPASS` and `P-R12-NO-LAZY-FETCH`.
+
+That is 122 files and 2 names. By state: duplicate 7, no-file 2, on-main 4, on-main-part 2, open 67, owned 26, ruled 16. Verdicts on the 111 rows without an earlier entry of their own: ACCEPT 11, DEFER 63, LOG 19, REJECT 18. Entries: ACCEPT 4, DEFER 11, LOG 3, REJECT 2. A family's verdict is each member's verdict. The row for every file is in the table that goes with this addendum.
+
+Basis: the files' own figures, not measured again. Changes since v11.0.0 are counted on main's first parent. Statements about main were checked with `git show` and `git grep` at the commit above; no test was run. The kill criterion was read as not met, as in the first part of this file.
+
+### Summary Table (P883-P902)
+
+| ID | Files | Proposal | Verdict | Route / destination |
+|---|---|---|---|---|
+| P883 | 5 | Ask git only for what is missing, and keep the shared clone packed and whole | `ACCEPT` | R13-LOOPS-end (new carry, S) |
+| P884 | 3 | The lints read each fact once per run | `ACCEPT` | R13-OWNER-CI-TIME (new carry, M) |
+| P885 | 1 | Grade the bug-class register on the tree that will be merged | `ACCEPT` | R12-CLASS-CLOSE-GOV (new carry, S) |
+| P886 | 2 | The content guard reads one object at a time and has a limit | `ACCEPT` | R12-CLASS-CLOSE-GOV (joins its carry on content_guard, S) |
+| P887 | 4 | One answer to which round's roster is current | `DEFER` | R13-ROSTER-derived-done |
+| P888 | 7 | The other costs of the relay and tick passes | `DEFER` | R13-LOOPS-end |
+| P889 | 13 | Receipts, stand-ins and what a merge accepts | `DEFER` | R13-GATE-one-door and R13-GATE-test-box |
+| P890 | 5 | Local loops: start, end, effect | `DEFER` | R13-LOOPS-end |
+| P891 | 3 | The plan: progress, forecast, slots | `DEFER` | R13-PLAN-one-date |
+| P892 | 6 | Faster checks that need a second measurement | `DEFER` | R13-OWNER-CI-TIME |
+| P893 | 9 | Already on main or already ruled | `LOG` | none |
+| P894 | 1 | Two pull requests should not write the same line of a measured file | `DEFER` | none |
+| P895 | 4 | Shell and process differences on macOS | `LOG` | none |
+| P896 | 9 | Use of GitHub's hourly count and queue | `DEFER` | P884 first |
+| P897 | 6 | The local board tool | `REJECT` | none |
+| P898 | 12 | Cloud seats: waiting, stopping, routing | `DEFER` | none |
+| P899 | 12 | One machine or one session only | `REJECT` | none |
+| P900 | 4 | Single events | `LOG` | none |
+| P901 | 2 | The accept list of the origin scan, and the switched-off merge bot | `DEFER` | none |
+| P902 | 1 file, 2 names | Sixteen overlays of the closeout lead, and two names without a file | `DEFER` / `LOG` | R13-LEAD-exam for one item; the rest with their families |
+
+### Rulings (P883-P902)
+
+## P883: Ask git only for what is missing, and keep the shared clone packed and whole
+
+Verdict: ACCEPT -> R13-LOOPS-end (new carry, S).
+Source: `P-R12-RELAY-SKIP-COMMS`, `P-R12-TICK-FETCH-COST`, `P-R12-CLONE-LOOSE-OBJECTS`, `P-R12-FILTER-GUARD`, `P-R12-FETCH-LANE`.
+Instances:
+- `tools/audit/seat/cloud_relay.sh`, `carry_fold_arm`: 2,222 of 2,612 s of one pass went to fetching step refs one by one; 298 of 300 sampled commits were already here, checked in 12 s. Passes ran 41 to 45 minutes against a limit of 45, and four of the last eight were cut. First pass with the earlier name-pattern skip: 675 s against over 42 minutes.
+- Loose refs, about 17,900 beside 62,000 packed: `for-each-ref` 7.7 s before `git pack-refs --all`, 0.22 s after; `rev-list --not --all` 12.5 s before, 1.8 s after. One small fetch: 25 s before, 1.5 s after, together with hidden refs.
+- Clones cut by a filter or a depth: 1,425 of main's 33,274 commits hidden once, one shallow commit for an hour on 30 December. `git show origin/main:tests/mutation_block_share.py` line 3 still names `--filter=blob:none`; `agy_cloud_dispatch.py:470` still fetches with `--depth=1` into the checkout it is given.
+Cost: S, and it should end shorter than it began. `cloud_relay.sh` has had 4 changes since v11.0.0, so this is ruled simplify: the arm stops asking for what it has. No new program: git's own maintenance does the packing.
+Binding: (1) The relay asks for a commit only if the object store lacks it; a test counts the fetches of a pass over refs already here and expects none. No name pattern is added. (2) One loop-table row runs git's own maintenance on the shared clone; a left-over lock reads as a fault. `fetch.hideRefs` is left out: one file found no reliable gain, another measured it only together with packing. (3) The filter advice and the depth option go; if `agy_cloud_dispatch.py` has been deleted by then, so has that half. The gains are on a pass, not on a `ratchet-budgets.md` measure; the pull request records the pass time before and after, and stops if it is not over 20 %.
+
+## P884: The lints read each fact once per run
+
+Verdict: ACCEPT -> R13-OWNER-CI-TIME (new carry, M).
+Source: `P-R12-LINT-RED-HISTORY-READS`, `P-R12-CLASS-CHECK-SPEED`, `P-R12-MACHINE-LOAD`.
+Instances:
+- `tools/policy/policy_lint.mjs` `redHistoryForHead`: 447 calls for 446 commits in one run at `cb41cd00`; two other heads were 409 and 380 ahead. In a sample, 12 of 16 such commits had no runs, and that answer was read again each time. That these runs are the bursts seen in the count is inferred, not observed.
+- `symbolElsewhere` (`policy_lint.mjs`) and `symbolInTree` (`brief_lint.mjs`) start one `git grep` per cited symbol: 697 s and 484 processor seconds against 141 s and 71 with kept answers, on a loaded machine.
+- `tools/audit/classes/p2_fact_twice.py:92` splits the whole file into lines for every node: 104 s against 10 to 11 s. The first figure was taken under a profiler and the file does not say that the second was, so the true gain is smaller by an unknown amount.
+Cost: M. The files' own estimate for the first part is about 40 lines, and one reader is taken out of `prepr.sh`. No new gate. `policy_lint.mjs` has had 7 changes and `prepr.sh` 6 since v11.0.0: ruled simplify, two readers of one question become one.
+Binding: One reader of red history for `policy_lint.mjs` and `prepr.sh`, which keeps the answer for a commit whose runs are finished; one read of the tracked files answers every symbol; lines are split once per file. Output stays byte for byte the same on a good and a bad body, a red planted on an older commit is still named, and a sparse checkout is one test case. Before building, measure each part twice at one head without a profiler, and drop a part that saves under 20 % of its step.
+
+## P885: Grade the bug-class register on the tree that will be merged
+
+Verdict: ACCEPT -> R12-CLASS-CLOSE-GOV (new carry, S).
+Source: `P-R12-BASE-GRADED-REGISTER`.
+Instances:
+- #4870: job 159102117107 green at the head, job 159106735591 red at `d46b45d3` (`UNRECORDED-BARRIER N-instrument-locator`). One red main, one repair pull request.
+- `origin/main:.github/workflows/governance.yml`, step "Check the bug-class register against the rounds in the tree", still runs `fold_ledger.py check` once, after the restore.
+Cost: S, seconds a run. Code-owned workflow, so the owner's review is needed. No budget row.
+Binding: Countermeasure for a red required check on main, so the 20 % bar does not apply. Replace the one run by a run over the merged tree's data with the base's script; do not add a second run beside it. Control: #4870's head reads red and its parent green.
+
+## P886: The content guard reads one object at a time and has a limit
+
+Verdict: ACCEPT -> R12-CLASS-CLOSE-GOV (joins its carry on content_guard, S).
+Source: `P-R12-PUSH-GUARD`, `proposals/P-R12-PUSH-GUARD`.
+Instances:
+- Landed: `tools/audit/seat/content_guard.py` and its pre-push hook, #4899 (`4230235afbe`).
+- Open: line 100 still reads every object into one buffer. One push held 11 GB and drove the machine into swap; with the three rules the same push took 3 s and 28 MB. A second reader of the same shape went from 3 GB to 177 MB on a head of 338 commits.
+Cost: S. No new file; a stream instead of a buffer.
+Binding: (1) New is measured against every branch origin has; with none readable, refuse at once. (2) Objects are read one at a time. (3) A memory limit and a time limit, and passing either refuses. Same verdicts on the guard's own made-up trees before and after. The gain is memory, not a `ratchet-budgets.md` measure: under the strict reading of the contract this entry is LOG.
+
+## P887: One answer to which round's roster is current
+
+Verdict: DEFER -> R13-ROSTER-derived-done.
+Source: `P-R12-ROUND-AGNOSTIC-ROSTER`, `P-R12-POSTMERGE-ROUND`, `P-R12-ROSTER-SYNC-UNWIRED`, `P-R12-ROSTER-ONE-WRITER-LEASE`.
+Instances:
+- `tools/audit/seat/roster_lib.py:368` `round_ref` takes the newest round from main only. While round 12's roster was not on main, the roster stood 20 hours stale, one scan took 8 min 23 s, and every merge record from 2026-12-22T20:00Z had no group.
+- Round 13's roster is on main now, so the fault is not live. `handoff-wip/r13-derived-done` changes the same file and leaves `round_ref` as it was.
+Cost: `roster_lib.py` has had 3 changes since v11.0.0: no patch.
+Binding: The cheapest cure is an order of work with no code: the new round's roster lands on main before any instrument reads it. What changes this: a round 14 roster that cannot land first. The group states which of the two holds before it closes.
+
+## P888: The other costs of the relay and tick passes
+
+Verdict: DEFER -> R13-LOOPS-end.
+Source: `P-R12-TICK-FETCH-ONCE`, `P-R12-LEDGER-MEMO`, `P-R12-RELAY-SPLIT`, `P-R12-AUDIT-DISPATCH-DETACH`, `P-R12-OPENER-REPORT-ONLY`, `P-R12-SCRATCH-REPACK`, `P-R12-RELAY-CHECKOUT`.
+Instances:
+- Tick pass 742 s to 146 s on one record, and 439 s to 170 s on another; ledger 673 s to 437 s, 20 s kept; relay pass 19 to 37 minutes to 4 to 5; audit scan 321 s against its limit of 300; opener cut at 240 s in every pass, 40 s with the report alone; unread verdicts 302 s to 20 s (`P-R12-MACHINE-LOAD` part 3).
+Cost: Each adds a memo, a lane or a second process. `cloud_relay.sh` has had 4 changes and `orchestrator_tick.py` 3.
+Binding: The gains were measured against slow git reads and cannot be added to P883's. Measure one tick pass and one relay pass after P883. What is still over 20 % of a pass is then one redesign, not seven patches, and only for a loop the group keeps.
+
+## P889: Receipts, stand-ins and what a merge accepts
+
+Verdict: DEFER -> R13-GATE-one-door and R13-GATE-test-box.
+Source: `P-R12-BATCH-RECEIPTS`, `P-R12-GITHUB-CARRY`, `P-R12-TRAIN-CLOUD`, `P-R12-ONE-VERDICT`, `P-R12-STANDIN-REF-NAMING`, `P-R12-STALE-GATES`, `P-R12-NAMED-RED-PROOF`, `P-R12-RAISE-GATE-UNREAD`, `P-R12-MINT-CONFLICT-CONTAINED`, `P-R12-WHOLE-TEST`, `P-R12-SHARD-CLASSIFY`, `P-R12-CLOUD-PREPR-RECEIPTS`, `P-R12-SCOPED-DRY-RUN-RECEIPT`.
+Instances:
+- Thirteen files describe parts of one question: what stands for a check that GitHub has not finished. The design at `design/r13-gate-three-v3` answers it with one signed record and one reader, and deletes the hand lists, the old receipt names and the train's own stand-in lane.
+Cost: None here; the two groups carry the cost.
+Binding: Each file is a test case for the two groups: the builder states for each whether the new way makes it impossible. Step 4 of that design is built only if the timed full set takes under 90 minutes. If it is not built, these thirteen are ruled again.
+
+## P890: Local loops: start, end, effect
+
+Verdict: DEFER -> R13-LOOPS-end.
+Source: `P-R12-LOOP-REARM`, `P-R12-LOOP-EFFECT`, `P-R12-LOOP-ENV`, `P-R12-NIGHT-WAKE`, `P-R12-WAKE-HOSTED`.
+Instances:
+- Five files and items e, f, i and n of `P-R12-CLOSEOUT-LEAD-OVERLAYS` name loops that ran on, stopped unseen, or started with another environment. No common time cost is recorded.
+Cost: None here.
+Binding: The group's rule covers all five. A loop that has none of the three is removed, not repaired.
+
+## P891: The plan: progress, forecast, slots
+
+Verdict: DEFER -> R13-PLAN-one-date.
+Source: `P-R12-REPLAN-PROGRESS`, `P-R12-FORECAST-LOG`, `P-R12-COORD-SLOTS`.
+Instances:
+- `tools/plan/replan.py:645` still counts 0.7 of the full hours for work under way. The group's design shows a list of what is left.
+Cost: `replan.py` has had 4 changes since v11.0.0: no patch.
+Binding: Ruled again only if the group keeps a date. `P-R12-COORD-SLOTS` needs a measured gain first.
+
+## P892: Faster checks that need a second measurement
+
+Verdict: DEFER -> R13-OWNER-CI-TIME.
+Source: `P-R12-PIN-FAST`, `P-R12-PINS-SKIP-GREEN`, `P-R12-MUTATION-AUTOFIX-CANCELLED`, `P-R12-PREPR-SIDE-BY-SIDE`, `P-R12-STRUCTURE-IN-CHECKOUT`, `P-R12-REVIEW-PACKET-RENDER`.
+Instances:
+- Pins: about 2 minutes a site against 11 to 21. Pre-check side by side: 190 to 122 s, 435 to 308 s and 128 to 145 s, one run each. `structure.py`: 34 s to 129 s in the checkout form, one instance.
+Cost: `mutation_table.py` 4, `prepr.sh` 6, `review_packet.py` 6 changes since v11.0.0: no patches.
+Binding: The pin files are input to part 5 of the group. For `prepr.sh`, three runs each way at one head settle the sign; counting the new imports once instead of twice (31 to 36 s of 194) is the part that removes work and goes first.
+
+## P893: Already on main or already ruled
+
+Verdict: LOG.
+Source: `P-R12-SELFTEST-PR-LIMIT`, `P-R12-MERGE-JOB-TAIL`, `P-R12-WT-SYNC-GONE`, `P-R12-MUTANT-CRASH-COUNTS`, `P-R12-MUTANT-PICKLE`, `P-R12-TOKEN-EFFICIENCY`, `P-R12-CLOSURES-TABLE-PRECHECK`, `P-R12-DARWIN-RECHECK`, `proposals/P-R12-DARWIN-SELFTEST-REDS`.
+Instances:
+- Each row of the table names the file and line or the commit.
+- `tools/ci/selftest_scope_mutants.sh`: 45 of 57 mutants once failed only by a pickle error (the second file counts 40 of 52 in the same job). The launcher and the control are repaired. `report` still takes any non-zero exit as refused; how many mutants that now concerns is not counted.
+Cost: None.
+Binding: P855 and P859 stand as ruled. Reopen the mutant entry if a report without a named failed check is seen in a green step.
+
+## P894: Two pull requests should not write the same line of a measured file
+
+Verdict: DEFER.
+Source: `P-R12-RATCHET-FILES-PER-PR`.
+Instances:
+- 24 hours to 2026-12-24T06:20Z, 59 commits on main: 49 times a commit turned a pull request into a conflict, 35 of them in files that have a merge driver (`tests/structure_budgets.json` 23, `tests/closures.json` 9). 19 of 27 forced refreshes were of that kind; 10 of them waited 27.8 hours in all. Part 1 would have avoided all 18 tested refreshes.
+- #4849 (`6f2a57ea021`) moved the rules on unsettled rows and changed nothing in how totals are written.
+Cost: One more file per pull request and a fold step after the merge. It changes how a budget raise is recorded, which is policy.
+Binding: Repeat the count over 24 hours of round 13, where most work lands in batches. If conflicts in driver files alone still force refreshes at over 20 % of the pull requests, part 1 goes to the owner as a policy change; parts 2 and 3 wait for that.
+
+## P895: Shell and process differences on macOS
+
+Verdict: LOG.
+Source: `P-R12-BASH32-CASE-PATTERN`, `P-R12-RELAY-DATE-MACOS`, `P-R12-LOOP-CWD-GONE-PID`, `P-R12-LOOP-CWD-SECOND-LOOK`.
+Instances:
+- `app_approve.sh:536`, `bare_array.py:201`, `cloud_relay.sh:327` and `:1174`, `beat_jobs.py:657` are unchanged on main. No file records time lost.
+Cost: None now.
+Binding: Blocks no production merge. The next change to one of these files for another reason takes its line along. If the test box takes over the runs, the need shrinks further.
+
+## P896: Use of GitHub's hourly count and queue
+
+Verdict: DEFER -> P884 first.
+Source: `P-R12-API-QUOTA`, `P-R12-GH-APP-FALLBACK`, `P-R12-GH-ERROR-BODY`, `P-R12-CHECKS-BUCKET`, `P-R12-PLAN-LIST-CACHE`, `P-R12-PAGE-502`, `P-R12-GH-PRIO`, `P-R12-GATE-SWEEP-CANCELLER`, `P-R12-MAIN-SIDE-RUNS`.
+Instances:
+- One lint run used 447 calls (P884). The plan page's list of closed pull requests takes 200 to 350 calls an hour, 4 to 7 % of the count. The full source of the use is stated as not known.
+Cost: Each would add a cache, a priority or a second way to ask.
+Binding: Count the calls of one ordinary day after P884. If the count still runs empty, one shared client with one stored answer per question is designed; until then nothing is added.
+
+## P897: The local board tool
+
+Verdict: REJECT.
+Source: `P-R12-BOARD-GAP`, `P-R12-BOARD-LASTING`, `P-R12-BOARD-RENEW`, `P-R12-BOARD-DISPOSAL-LIFETIME`, `P-R12-BOARD-ORCH-ONLY`, `P-R12-BOARD-BUILT-DESIGN`.
+Instances:
+- Six files and items d and h of `P-R12-CLOSEOUT-LEAD-OVERLAYS` change one local program or the way it is used; items k and l are about local overlays beside it. None is in the repository. Largest measured effects: 230 keys wrongly read as covered; 164 fewer keys back.
+Cost: Tracking it would add a program and its self-test.
+Binding: Out of tree, as in P877 and P878. A proposal to track the tool itself would be a new one, with a measured gain.
+
+## P898: Cloud seats: waiting, stopping, routing
+
+Verdict: DEFER.
+Source: `P-R12-REVIEW-NONCE-WAIT`, `P-R12-SEAT-STOP`, `P-R12-STOP-REACHES-BOX`, `P-R12-BOX-STOPPER`, `P-R12-SEATS-ASLEEP`, `P-R12-Q12-QUEUE`, `P-R12-MODEL-ROUTE`, `P-R12-ORDER-PY-SELF-LOCK`, `P-R12-PUBLISH-GUARD`, `P-R12-GUARDRAIL-PRE-VERDICTS`, `P-R12-DESIGN-VERDICT-FILE-CASE`, `P-R12-CARRY-NOTES-UNREAD`.
+Instances:
+- Reviewer wait: 13 of 20 waited 30 minutes or more. Stopped seats: 2.5 % of test time. The other files record one to four uses and no time.
+Cost: Several concern a queue that is not in the repository.
+Binding: What changes this: a tracked queue (R12-CLASS-CLOSE-GOV carry 27), or a second instance with its time. `P-R12-GUARDRAIL-PRE-VERDICTS` is ruled first if the guardrail's figure is to be used for a decision in round 13, since it leaves out the early verdicts.
+
+## P899: One machine or one session only
+
+Verdict: REJECT.
+Source: `P-R12-BASH-WRAPPER`, `P-R12-COMPACT-DONE-QUICK`, `P-R12-COMPACT-SEAT-IO`, `P-R12-COMPACT-STAMP-SUBAGENT`, `P-R12-CORPUS-ALWAYS`, `P-R12-DISK-GUARD-RETIRE`, `P-R12-FRUGAL-HOOK-CLOUD`, `P-R12-SEAT-WAIT`, `P-R12-TM-OFF`, `P-R12-OVERLAYS-PARALLEL`, `P-R12-TEST-BRAKE`, `P-R12-TMP-SWEEP`.
+Instances:
+- Hooks, wrappers, settings and overlays of one machine; none changes a tracked file, except that `beat_jobs_selftest.py:1223` makes a folder it never removes.
+Cost: Tracking them would add machinery for one user.
+Binding: Out of tree, as in P877 and P878. The left-over folder is one line for whoever next changes that self-test.
+
+## P900: Single events
+
+Verdict: LOG.
+Source: `P-R12-APP-APPROVAL-143`, `P-R12-SELFTEST-ISOLATION`, `P-R12-VERDICT-BUS-FLAKE`, `P-R12-MERGE-SCRIPTS-TOOLS`.
+Instances:
+- One event at #4851 behind two files; one flake; one unmeasured list of scripts.
+Cost: None.
+Binding: Reopen on a second instance with its time.
+
+## P901: The accept list of the origin scan, and the switched-off merge bot
+
+Verdict: DEFER.
+Source: `P-R12-ORIGIN-SCAN-ACCEPT`, `P-R12-MERGE-MAIN-BOT-OFF`.
+Instances:
+- `.github/workflows/merge-main.yml` was switched off in GitHub on 2026-12-23, to be switched on when the drain ended. GitHub still gave its state as `disabled_manually` on 2026-12-31. `dev/governance/rules/ci-autofix.md` names it as the one bot that may push a resolution.
+Cost: A workflow that is described as running and is not misleads its readers.
+Binding: Decide one of two: switch it on again, or delete the workflow, its program and the sentence. The recount in P894 shows which, since both concern conflicts that merge drivers can resolve. The acceptance waits for a measured cost.
+
+## P902: The closeout lead's overlays, and two names without a file
+
+Verdict: DEFER -> R13-LEAD-exam (item g); the two names are LOG.
+Source: `proposals/P-R12-CLOSEOUT-LEAD-OVERLAYS`, items a to p; one list in a handover of 26 December.
+Instances:
+- Items j and m are in P883, a and b in P891, e, f, i and n in P890, d, h, k and l in P897, o and p in P899. Item c stopped one push: a single event, LOG as in P900.
+- Item g, handing over the lead: board lines stood unanswered from 10:11 to 15:53 UTC on one day.
+Cost: none here.
+Binding: the group decides whether the handover is one of its questions. A name without a text is not a proposal; whoever holds the text files it again.
+
+### Leads without a proposal file
+
+Not ruled, since no proposal exists: worktree removal that took the tree of an open pull request once; false reds in `strace_files` when a process number is used again; the dead-member census in `tests/structure.py`, which keys classes by name; `stamp.py`, which accepts notes that still hold placeholders. The stray folder that `review_packet.py` writes is already R12-CLASS-CLOSE-GOV carry 13.
+
+### How the files were missed
+
+The first pass (P849-P869) read the repository, the roster and the pull requests, and its search for the register's names in the tree returned nothing, which it could not tell apart from an empty register. The addendum (P870-P882) then read the register's subfolder `proposals/`, ruled the 13 files it held at that time, and stated that this was the register; the 106 files one level up, in the folder itself, were read by neither step. No step had to state the register's path, the command that lists it and the count, so nothing compared 13 rulings with 119 files.

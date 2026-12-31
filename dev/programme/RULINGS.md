@@ -685,6 +685,20 @@ the lead's session; no second copy.
   Accept." Of the second half of answer 2 the owner said later "this is not an
   addition, it is existing policy": it is the rule in `finding-propagation.md`.
   Answer 3 was spent with v12.0.0.
+- 2026-12-31 (serious bugs that are open before round 13's plan, asked whether
+  small, contained fixes may merge before it): "You decide case by case based
+  on whether it is likely to cause much rework or not after the architect has
+  planned his architecture and objective function work"
+- 2026-12-31 (the second finder of each pair in round 13): "You use as many of
+  antigravity's finders as the allowance allow (I think it should almost cover
+  it), then you backfill with a mix of fable 5.2 and opus 5.5 depending on area,
+  to make the last pairs with your normal opus 5.6 finders"
+- 2026-12-31 (improvement ideas, round 13 only): "For this round I want three
+  opus seats look at the full integration holistically from a usefulness/user
+  experience perspective, then propose at least 15 improvements each, then a
+  judge deduplicates, consolidates and rank the ideas, which comes to me as
+  decision cards, any that I accept goes to the architect planner to plan the
+  implementation."
 
 ## Superseded, spent or expired
 
