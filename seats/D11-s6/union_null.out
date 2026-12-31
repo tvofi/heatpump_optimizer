@@ -1,1 +1,4 @@
 RESULT policy_lint_rc=0 count
+RESULT ci_predict_rc=0 count
+RESULT check_wave_rc=0 count
+  FAIL (probe, expected) threw: deliberate

@@ -9,6 +9,7 @@ UNION_TREE=$T/t "$PY" "$D/drive.py" union "$1" || exit 3
 cd "$T/t" || exit 3; export TMPDIR=$T/tmp
 run() { n=$1; shift; "$@" >"$T/$n.log" 2>&1 </dev/null; echo "RESULT ${n}_rc=$? count"; grep -aE '^ *(FAIL|not ok)|VACUOUS|OVER-FIRES|^FAIL' "$T/$n.log" | cut -c1-230 | head -40; }
 run policy_lint node tools/policy/policy_lint.mjs
+run mutants node tools/policy/policy_lint_mutants.mjs
 run ci_predict "$PY" -I tools/pr/ci_predict.py --self-test
 run check_wave node tools/policy/check-wave-script.mjs
 [ -n "${QUICK:-}" ] || run entities "$PY" tests/entities.py

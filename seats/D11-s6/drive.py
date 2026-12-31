@@ -29,6 +29,8 @@ settings = ".claude/settings.json"
 def hook_event(t):
     d = json.loads((t/settings).read_text()); d["hooks"]["PreToolUse"][0]["hooks"].append({"type":"command","command":"bash .claude/hooks/always-fails.sh"})
     (t/settings).write_text(json.dumps(d, indent=2)); return [settings]
+PROBE = P + "fixtures/roster-probe/wave-probe-groups.json"
+JUDGE, GOOD = "dev/governance/roles/judge.md", P + "fixtures/policy-rot/prepr/good.md"
 # name, class, tool, site line, violate(tree)->files, command, clean command or None
 C = [
  ("agreement-exit","entry",P+"agreement.mjs",1438, app("tools/policy/counts.mjs","\nconst zz_dup = /^Fix review: (merge|blocked) ([0-9a-f]{40})/\n"), S.N(P+"agreement.mjs","--only","pairs"), None),
@@ -43,6 +45,15 @@ C = [
  ("friction-die","entry",P+"friction_issues.mjs",629, new("b.md","x"), S.N(P+"friction_issues.mjs","--stats-file","nosuch","--since","HEAD","--dry-run"), None),
  ("figure_lint-git","rule",P+"figure_lint.mjs",357, new("b.md",FIG), S.N(P+"figure_lint.mjs","--pr-body","b.md"), None),
  ("rules_sync-hook","rule",P+"rules_sync.mjs",93, hook_event, S.N(P+"rules_sync.mjs","--check"), None),
+ ("brief_lint-exit","entry",P+"brief_lint.mjs",2033, "PROBE:dotted", S.N(P+"brief_lint.mjs","r.json"), S.N(P+"brief_lint.mjs",PROBE)),
+ ("brief_lint-dotted","rule",P+"brief_lint.mjs",694, "PROBE:dotted", S.N(P+"brief_lint.mjs","r.json"), S.N(P+"brief_lint.mjs",PROBE)),
+ ("brief_lint-groups","rule",P+"brief_lint.mjs",1283, new("r.json",'{"groups": "none"}'), S.N(P+"brief_lint.mjs","r.json"), None),
+ ("brief_lint-carries","rule",P+"brief_lint.mjs",981, "PROBE:carries", S.N(P+"brief_lint.mjs","carry-990001.json"), None),
+ ("policy-metric","rule",P+"policy_lint.mjs",1490, app(JUDGE,"\nThe seat re-measures at coordinator_attrs 176 <= 176 before it starts.\n"), S.N(P+"policy_lint.mjs",JUDGE), S.N(P+"policy_lint.mjs",JUDGE)),
+ ("policy-symbol","rule",P+"policy_lint.mjs",1524, app(JUDGE,"\nCall `zz_no_such_symbol_here` first.\n"), S.N(P+"policy_lint.mjs",JUDGE), S.N(P+"policy_lint.mjs",JUDGE)),
+ ("policy-commits-file","rule",P+"policy_lint.mjs",8340, new("b.md","x"), S.N(P+"policy_lint.mjs","--pr-body",GOOD,"--head","0"*40,"--commits-file","nosuch"), S.N(P+"policy_lint.mjs","--pr-body",GOOD,"--head","0"*40)),
+ ("policy-paths-file","rule",P+"policy_lint.mjs",8282, new("b.md","x"), S.N(P+"policy_lint.mjs","--pr-body",GOOD,"--head","0"*40,"--paths-file","nosuch"), S.N(P+"policy_lint.mjs","--pr-body",GOOD,"--head","0"*40)),
+ ("policy-existing-file","rule",P+"policy_lint.mjs",8297, new("b.md","x"), S.N(P+"policy_lint.mjs","--pr-body",GOOD,"--head","0"*40,"--existing-file","nosuch"), S.N(P+"policy_lint.mjs","--pr-body",GOOD,"--head","0"*40)),
  ("fragments-issue_read","rule",P+"fragments_sync.mjs",215, "GRANT", S.N(P+"fragments_sync.mjs"), None),
  ("fragments-missing-merge","rule",P+"fragments_sync.mjs",212, "NOMERGE", S.N(P+"fragments_sync.mjs"), None),
  ("agreement-pair","rule",P+"agreement.mjs",812, sub(P+"agreement.mjs","'pair:merge-subject-pr'","'pair:no-such-pair'"), S.N(P+"agreement.mjs","--only","discovery"), S.N(P+"agreement.mjs","--only","discovery")),
@@ -51,6 +62,12 @@ C = [
 ]
 def frag(t, mode):
     import re
+    if mode == "PROBE:dotted":
+        d = json.loads((t/PROBE).read_text()); d["groups"][0]["brief"] += " Edit `optimizer.no_such_symbol_zz` first."
+        (t/"r.json").write_text(json.dumps(d)); return ["r.json"]
+    if mode == "PROBE:carries":
+        d = json.loads((t/P/"fixtures/carry-990001.json").read_text()); d["carries"] = "none"
+        (t/"carry-990001.json").write_text(json.dumps(d)); return ["carry-990001.json"]
     fs = [".claude/workflows/web-fragments.md"] + [str(p.relative_to(t)) for p in (t/".claude/workflows").glob("*.js")]
     out = []
     for f in fs:
