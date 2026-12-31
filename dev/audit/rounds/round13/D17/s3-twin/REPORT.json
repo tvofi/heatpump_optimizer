@@ -1,0 +1,387 @@
+{
+  "dimension": "D17",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D17/s3-twin/REPORT.md",
+  "exposure": "Read CLAUDE.md, dev/governance/roles/COMMON.md, dev/governance/dimensions/D17.md, dev/audit/README.md, dev/audit/config/finding.schema.json, dev/audit/config/scopes.json, dev/audit/config/bugclasses.json, .claude/workflows/audit-find.js, custom_components/heatpump_optimizer/services.yaml, custom_components/heatpump_optimizer/strings.json, all 5 blueprint YAMLs under blueprints/automation/, docs/automations.md, docs/configuration.md (lines 1394-1430, 1945-2228), README.md (lines 655-765), and docs/how-it-works.md (lines 990-1015, 1420-1460). Known open baseline findings D17-s1-04 and D17-s2-02 were supplied in the dispatch prompt and not re-reported. Did not inspect dev/audit/rounds/round13/D17/s3/, probe/r13-find-*, handoff/audit-r13-*, or earlier findings/issues/PRs.",
+  "coverage": [
+    {
+      "step": "D17.M1",
+      "enumerator": "python3 tools/audit/enumerate.py d17-features --kind service && python3 tools/audit/enumerate.py d17-features --kind entity && python3 tools/audit/enumerate.py d17-features --kind blueprint",
+      "universe": 41,
+      "examined": 41,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C6",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Read doc oracles before production code for all 41 items (18 services in services.yaml, strings.json, and docs/configuration.md; 18 entities in strings.json, README.md, docs/configuration.md, and docs/how-it-works.md; 5 blueprints in blueprints/automation/*.yaml and docs/automations.md); see Full Per-Item Coverage Matrix in REPORT.md. C6 covers round 12 first-cut reports for s1, s2, and s3: s3 is examined 41/41 here, while s1 and s2 belong to D17-s1/D17-s2. Known open D17-s1-04 and D17-s2-02 were not met on the service/entity/blueprint doc oracle surface. D17.md line 32 comfort weekend/holiday sections belong to D17-s1/D17-s2."
+    },
+    {
+      "step": "D17.M2",
+      "enumerator": "python3 tools/audit/enumerate.py d17-features --kind service && python3 tools/audit/enumerate.py d17-features --kind entity && python3 tools/audit/enumerate.py d17-features --kind blueprint",
+      "universe": 41,
+      "examined": 41,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C7",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Built executable schema/auth/metadata/template oracles across all 41 items in h1_services_schema_and_auth.py (18 services, mismatches=4, perturbed_mismatches=3), h3_entities_e2e.py (18 entities, checks_passed=54, failures=2, perturbed_failures=4), h4_blueprints_e2e.py (5 blueprints, checks_passed=25, failures=2, perturbed_failures=5), and h6_finding_probes.py (f73_yaml_bounds_base=4, perturbed=3). Found D17-s3-73 (services.yaml selector bounds drift). C7 covers round 12 first-cut reports for s1, s2, and s3: s3 is examined 41/41 here, while s1 and s2 belong to D17-s1/D17-s2. Known open D17-s1-04 and D17-s2-02 were not met in s3's M2 checks."
+    },
+    {
+      "step": "D17.M3",
+      "enumerator": "python3 tools/audit/enumerate.py d17-features --kind service && python3 tools/audit/enumerate.py d17-features --kind entity && python3 tools/audit/enumerate.py d17-features --kind blueprint",
+      "universe": 41,
+      "examined": 41,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "not_reached"
+        },
+        {
+          "item": "C2",
+          "state": "not_reached"
+        },
+        {
+          "item": "C3",
+          "state": "not_reached"
+        },
+        {
+          "item": "C4",
+          "state": "not_reached"
+        },
+        {
+          "item": "C5",
+          "state": "not_reached"
+        },
+        {
+          "item": "C8",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Executed E2E, restart, and edge-case checks across all 41 items in h2_services_e2e.py (18 services, checks_passed=96, failures=2, perturbed_failures=3), h3_entities_e2e.py (18 entities, checks_passed=54, failures=2, perturbed_failures=4), h4_blueprints_e2e.py (5 blueprints, checks_passed=25, failures=2, perturbed_failures=5), h5_deep_edge_cases.py (checks_passed=13, failures=2, perturbed_failures=0), and h6_finding_probes.py (f71..f76). Found D17-s3-71, D17-s3-72, D17-s3-74, D17-s3-75, D17-s3-76. C1/C2 (option learning.system_identification_enabled) belong to D17-s1; s3 additionally armed button.learning_run_system_identification and button.learning_measure_power_response at 01:00 UTC / 6 C in h5. C3 (entities_pump.* options) and C4 (148 section-nested option fields) belong to D17-s1/D17-s2. C5 (restart arm on D17-s2 flow/entity-role/config-step rows) belongs to D17-s2; s3 ran restart arms on applicable s3 services/entities in h2/h3. C8 covers round 12 first-cut reports for s1/s2/s3; s3 is examined 41/41 here, while s1/s2 belong to D17-s1/D17-s2. D17.md line 32 comfort weekend/holiday sections belong to D17-s1/D17-s2; s3 verified away holiday recovery target (18.0 vs 21.0) in h5. Known open D17-s1-04 and D17-s2-02 were not exercised directly by s3's service/entity/blueprint probes."
+    }
+  ],
+  "unfinished": [],
+  "findings": [
+    {
+      "id": "D17-s3-71",
+      "scope": "D17-s3",
+      "step": "D17.M3",
+      "title": "Unmeasured DHW default 45.0 C holds block_dhw and set_boost(channel='all', block=True) off",
+      "severity": "high",
+      "claim": "boost._dhw_floor compares ThermalState.dhw_temperature's unmeasured 45.0 C constructor default without checking reading_ok['dhw_temperature'], keeping heat_pump_on=True under block_dhw and set_boost(channel='all', block=True) when no tank sensor is configured or it is unavailable inside a demand window.",
+      "mechanism": "custom_components/heatpump_optimizer/boost.py:1143-1152 reads getattr(snap.state, 'dhw_temperature', None) and compares <= store_temp_for_tap(dhw_min_temp) (45.0 C default) without checking reading_ok['dhw_temperature']. With default dhw_schedule_enabled=False, the demand window is always open, and CONF_DHW_TEMP_ENTITY is optional when dhw_enabled=True (thermal_model.py:1244-1254). Siblings pump_arbiter.py:386-388 (room_c), climate.py:203-215 (_measured), and coordinator.py:7144-7156 (_dhw_probe_temperature) all guard unmeasured ThermalState defaults.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "harness_path": "dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux 6.18.65 x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container, exact deterministic count",
+        "tolerance": "exact",
+        "load1": 2.39,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.boost:_dhw_floor",
+      "perturbation": {
+        "change": "Monkeypatch boost._dhw_floor to return None for the tank-temperature check (while preserving disinfection and legionella holds) when reading_ok['dhw_temperature'] is false.",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of unmeasured-DHW scenarios (no sensor configured, sensor unavailable) where set_boost(channel='all', block=True) leaves heat_pump_on=True or dhw in held_off.",
+      "phenomenon_property": "An unmeasured or unavailable DHW tank temperature reading must never trigger the tank-minimum block hold-off (RELEASE_TANK); block_dhw and set_boost(channel='all', block=True) must be allowed to hold DHW off and stop the heat pump unless disinfection or due legionella protection holds.",
+      "seam_rule": "rg -n 'dhw_temperature' custom_components/heatpump_optimizer/boost.py custom_components/heatpump_optimizer/pump_arbiter.py custom_components/heatpump_optimizer/climate.py custom_components/heatpump_optimizer/coordinator.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h3_entities_e2e.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h5_deep_edge_cases.py"
+      ],
+      "proposed_fix_scope": "Gate the tank-temperature floor check in boost._dhw_floor on reading_ok['dhw_temperature'] (keeping disinfection and due anti-legionella holds active).",
+      "files": [
+        "custom_components/heatpump_optimizer/boost.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D17-s3-72",
+      "scope": "D17-s3",
+      "step": "D17.M3",
+      "title": "set_thermal_parameters accepts mixed house and zone fields when auto-mode flips to two zones",
+      "severity": "medium",
+      "claim": "On an auto-mode one-zone install, calling set_thermal_parameters with both house_thermal_mass and upper_floor_thermal_mass passes both guards and persists both keys while switching two_zone_from_config from False to True.",
+      "mechanism": "In custom_components/heatpump_optimizer/services.py, _refuse_zone_fields_on_one_zone (line 764) checks two_zone_from_config({**coord.effective_config, **asked}) (post-call state), whereas _refuse_house_fields_on_two_zones (line 792) checks two_zone_from_config(coord.effective_config) (pre-call state). This leaves an asymmetric gap beside the D17-s3-02 fix documented at line 780.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "harness_path": "dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux 6.18.65 x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container, exact deterministic count",
+        "tolerance": "exact",
+        "load1": 2.39,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.services:_refuse_house_fields_on_two_zones",
+      "perturbation": {
+        "change": "Monkeypatch services._refuse_house_fields_on_two_zones to evaluate two_zone_from_config({**c.effective_config, **params}) instead of pre-call c.effective_config.",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of mixed house_thermal_mass + upper_floor_thermal_mass calls on an auto one-zone install that succeed and persist both keys while flipping the entry to two zones.",
+      "phenomenon_property": "set_thermal_parameters must refuse any call containing both a single-zone house field and a two-zone field when the post-call effective config runs two zones, leaving entry.options untouched.",
+      "seam_rule": "rg -n 'two_zone_from_config' custom_components/heatpump_optimizer/services.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h2_services_e2e.py"
+      ],
+      "proposed_fix_scope": "Check two_zone_from_config({**coord.effective_config, **params}) in services._refuse_house_fields_on_two_zones to match _refuse_zone_fields_on_one_zone at line 764.",
+      "files": [
+        "custom_components/heatpump_optimizer/services.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D17-s3-73",
+      "scope": "D17-s3",
+      "step": "D17.M2",
+      "title": "services.yaml selector bounds drift from schema on buffer_cooling_rate and wood_price_sek_m3",
+      "severity": "medium",
+      "claim": "services.yaml declares tighter selector ranges than services.py accepts for set_thermal_parameters.buffer_cooling_rate (0.5-30.0 with example 6.0 vs schema 0.01-50, clipped to 3.167 on 35 L tank) and simulate_plan.wood_price_sek_m3 (1-10000 vs schema 0-50000000).",
+      "mechanism": "services.yaml:227-235 constrains buffer_cooling_rate to 0.5-30.0 with example 6.0, whereas services.py:545 accepts POSITIVE_PARAM_FLOOR..50 (0.01-50) and const.py:1686-1698 buffer_cooling_rate_bounds(35.0) clamps the learner to [0.079, 3.167], silently clipping even example 6.0 to 3.167 via ThermalLearning.reset_buffer. services.yaml:435-441 constrains wood_price_sek_m3 to 1-10000, whereas services.py:179 accepts 0..10000 * MAX_MONEY_SCALE (0-50000000).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "harness_path": "dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "value": 4,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux 6.18.65 x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container, exact deterministic count",
+        "tolerance": "exact",
+        "load1": 2.39,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.services:SERVICE_SCHEMA_SET_THERMAL_PARAMS",
+      "perturbation": {
+        "change": "Set the compared buffer_cooling_rate max bound from 50 to 30.0 to match services.yaml.",
+        "expected_direction": "down",
+        "observed_value": 3
+      },
+      "metric_definition": "Count of min/max bound mismatches between services.yaml number selectors and services.py voluptuous schemas for buffer_cooling_rate and wood_price_sek_m3.",
+      "phenomenon_property": "Each number selector min/max in services.yaml must match the voluptuous range accepted by services.py, and documented example values must fall within the learner's default tank clamp.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h1_services_schema_and_auth.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h1_services_schema_and_auth.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h5_deep_edge_cases.py"
+      ],
+      "proposed_fix_scope": "Align services.yaml min, max, and example values for buffer_cooling_rate and wood_price_sek_m3 with services.py schemas and buffer_cooling_rate_bounds.",
+      "files": [
+        "custom_components/heatpump_optimizer/services.yaml",
+        "custom_components/heatpump_optimizer/services.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-table-value"
+    },
+    {
+      "id": "D17-s3-74",
+      "scope": "D17-s3",
+      "step": "D17.M3",
+      "title": "notifier._manual returns {} on absent manual_plan key, re-arming manual_plan_released",
+      "severity": "medium",
+      "claim": "When a payload omits the manual_plan key entirely, notifier._manual returns {} instead of None, deleting manual_plan:* from _sent and re-firing heatpump_optimizer_manual_plan_released for the same override on the next payload.",
+      "mechanism": "notifier.py:14-15 contracts that a payload omitting a detector's signal leaves its state alone. Sibling _plan (notifier.py:166-170) returns None when absent, whereas _manual (notifier.py:177-181) returns {} when data.get('manual_plan') is None, causing Notifier.handle to clear stored keys and re-emit the event on the next matching payload (also reproduced by mode auto -> off -> auto in h5_deep_edge_cases.py: count 1 -> 2).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "harness_path": "dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux 6.18.65 x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container, exact deterministic count",
+        "tolerance": "exact",
+        "load1": 2.39,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.notifier:_manual",
+      "perturbation": {
+        "change": "Patch notifier._DETECTORS to replace _manual with a wrapper returning None when data.get('manual_plan') is None.",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of duplicate heatpump_optimizer_manual_plan_released events fired after an intermediate payload omitting the manual_plan key.",
+      "phenomenon_property": "A payload that omits the manual_plan key must leave notifier._sent unchanged for manual_plan:* so an unchanged override does not re-emit heatpump_optimizer_manual_plan_released.",
+      "seam_rule": "rg -n 'def _' custom_components/heatpump_optimizer/notifier.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h4_blueprints_e2e.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h5_deep_edge_cases.py"
+      ],
+      "proposed_fix_scope": "In notifier._manual, return None when 'manual_plan' not in data, and return {} only when the key is explicitly present with a falsy/None value.",
+      "files": [
+        "custom_components/heatpump_optimizer/notifier.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D17-s3-75",
+      "scope": "D17-s3",
+      "step": "D17.M3",
+      "title": "notify_on_manual_plan blueprint suppresses notification on same-expiry override replacement",
+      "severity": "low",
+      "claim": "blueprints/automation/notify_on_manual_plan.yaml compares only manual_override.expires_at, so replacing an override with different space_slots or dhw_slots keeping the same expires_at does not notify despite its description promising that a replacing override notifies again.",
+      "mechanism": "Lines 48-51 of blueprints/automation/notify_on_manual_plan.yaml check only expires_at equality between from_state and to_state. manual_plan.py:315-321 publishes space_slots and dhw_slots separately from released_space and released_dhw, so slot changes can be distinguished from safety-release changes without re-notifying on solves. Confirmed in real Jinja2 (HA 2026.12.4): jinja2_base_replacement=False, jinja2_pert_replacement=True, jinja2_pert_released_only=False.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "harness_path": "dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux 6.18.65 x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container, exact deterministic count",
+        "tolerance": "exact",
+        "load1": 2.39,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "blueprints/automation/notify_on_manual_plan.yaml:condition[1]",
+      "perturbation": {
+        "change": "Extend the blueprint condition template to compare expires_at, space_slots, and dhw_slots (while still ignoring released_space/released_dhw).",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "1 if notify_on_manual_plan.yaml suppresses notification when space_slots changes from [1,2] to [3,4] at the same expires_at, else 0.",
+      "phenomenon_property": "notify_on_manual_plan.yaml must notify when an override is replaced with different pinned slots even if expires_at is unchanged, while still suppressing notifications when only released_space or released_dhw changes.",
+      "seam_rule": "rg -n 'expires_at' blueprints/automation/notify_on_manual_plan.yaml",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h4_blueprints_e2e.py"
+      ],
+      "proposed_fix_scope": "Update condition[1] in blueprints/automation/notify_on_manual_plan.yaml to compare expires_at, space_slots, and dhw_slots (or add created_at to manual_override).",
+      "files": [
+        "blueprints/automation/notify_on_manual_plan.yaml"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    },
+    {
+      "id": "D17-s3-76",
+      "scope": "D17-s3",
+      "step": "D17.M3",
+      "title": "simulate_plan runs entry_1 simulation before validating entry_2 quiet-window overlaps",
+      "severity": "medium",
+      "claim": "In a multi-entry install, services.handle_simulate_plan executes entry_1.async_simulate before checking _refuse_quiet for entry_2, running a solve and consuming entry_1's rate-limit slot on a call that is then refused with ServiceValidationError.",
+      "mechanism": "services.py:919-925 calls _refuse_quiet(overrides, coord.effective_config) and immediately awaits coord.async_simulate(overrides, steady=True) inside the same loop (also mutating overrides across iterations). Sibling handle_apply_schedule (services.py:1253-1255) explicitly validates _refuse_quiet on every target before acting on any entry.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "harness_path": "dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux 6.18.65 x86_64, 4 vCPU",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container, exact deterministic count",
+        "tolerance": "exact",
+        "load1": 2.39,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.services:handle_simulate_plan",
+      "perturbation": {
+        "change": "Run services._refuse_quiet across all loaded coordinators before calling any coord.async_simulate, matching handle_apply_schedule:1254.",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of coord.async_simulate invocations executed before ServiceValidationError is raised on a multi-entry simulate_plan call whose second entry fails quiet-window overlap validation.",
+      "phenomenon_property": "handle_simulate_plan must validate quiet-window overlaps against every loaded coordinator before calling async_simulate on any coordinator.",
+      "seam_rule": "rg -n '_refuse_quiet' custom_components/heatpump_optimizer/services.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h2_services_e2e.py"
+      ],
+      "proposed_fix_scope": "Split services.handle_simulate_plan into a prevalidation loop over all targets followed by the async_simulate loop, storing canonicalized per-target overrides without cross-entry mutation.",
+      "files": [
+        "custom_components/heatpump_optimizer/services.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "climate.HeatPumpOptimizerClimate.async_set_preset_mode invalid preset fallback (climate.py:296) is unreachable through Home Assistant's climate.set_preset_mode service",
+      "command": "Live HA 2026.12.4 inspect of homeassistant.components.climate.entity.ClimateEntity.async_handle_set_preset_mode_service and rg -n async_set_preset_mode custom_components/",
+      "value": "@final async_handle_set_preset_mode_service calls _valid_mode_or_raise('preset', preset_mode, self.preset_modes) raising ServiceValidationError(translation_key='not_valid_preset_mode'); 0 internal callers bypass it (h3 flags direct hastub call only)"
+    },
+    {
+      "claim": "notifier._comfort empty space_reason does not drop alerts on real solved payloads",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h4_blueprints_e2e.py",
+      "value": "NOTE fired=0 on hand-built empty list, but published_plan.py:102-105 column() pads space_reasons to len(result.timestamps)"
+    },
+    {
+      "claim": "setup_slots.ASSIGNABLE_KEYS matches docs/configuration.md:2093",
+      "command": "PYTHONPATH=tests/hastub python3 -c 'from custom_components.heatpump_optimizer import setup_slots; print(len(setup_slots.ASSIGNABLE_KEYS))'",
+      "value": "48"
+    },
+    {
+      "claim": "parse_windows and parse_weekly_windows handle weekday selectors",
+      "command": "PYTHONPATH=tests/hastub python3 -c \"from custom_components.heatpump_optimizer.dhw_schedule import parse_windows, parse_weekly_windows; print(parse_windows('weekdays 06:00-08:00'), parse_weekly_windows('weekdays 06:00-08:00'))\"",
+      "value": "[(6.0, 8.0)] [[(6.0, 8.0)], [(6.0, 8.0)], [(6.0, 8.0)], [(6.0, 8.0)], [(6.0, 8.0)], [], []]"
+    },
+    {
+      "claim": "assign_entity refuses duplicate entry identity when unique_id is populated",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h2_services_e2e.py",
+      "value": "checks_passed=96 (duplicate_identity_refused passed; raises AbortFlow('already_configured'))"
+    },
+    {
+      "claim": "factory_reset preserves main_fuse_amperes and mode, and restore_learned_snapshot restores both settings and learners scopes",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h5_deep_edge_cases.py",
+      "value": "checks_passed=13 (factory_reset.learners_keeps_settings_and_mode and factory_reset.learners_undo_restores_scale passed)"
+    },
+    {
+      "claim": "h1 confirms exact service registration, strings.json, docs/configuration.md, supports_response, admin auth, zero-entry and bad entry_id handling across all 18 services",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h1_services_schema_and_auth.py",
+      "value": "services_examined=18, mismatches=4 (all captured in D17-s3-73), notes=2"
+    },
+    {
+      "claim": "climate.async_turn_on from economy sets auto and async_set_hvac_mode(HEAT) sets comfort, while switch.optimizer_active preserves economy as documented at README.md:695-696",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s3-twin/h3_entities_e2e.py",
+      "value": "entities_examined=18, checks_passed=54 (README only promises preservation on Optimizer Active switch)"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D17/s3-twin/h1_services_schema_and_auth.py",
+    "dev/audit/rounds/round13/D17/s3-twin/h2_services_e2e.py",
+    "dev/audit/rounds/round13/D17/s3-twin/h3_entities_e2e.py",
+    "dev/audit/rounds/round13/D17/s3-twin/h4_blueprints_e2e.py",
+    "dev/audit/rounds/round13/D17/s3-twin/h5_deep_edge_cases.py",
+    "dev/audit/rounds/round13/D17/s3-twin/h6_finding_probes.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D16-s1",
+      "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+      "symbol": "_sweep_tank_cold (L1355), L1537, _dhw_gate_c (L1702)",
+      "what": "Reads inp.state.dhw_temperature directly without a reading_ok['dhw_temperature'] guard (unlike inp.room_c() at L386), so an unconfigured or unavailable DHW tank sensor exposes the ThermalState constructor default 45.0 C to arbiter decisions."
+    },
+    {
+      "owner_seat": "D6-s1",
+      "file": "docs/configuration.md",
+      "symbol": "set_thermal_parameters buffer_cooling_rate (L2055)",
+      "what": "Documents buffer_cooling_rate as 0.01-50 without noting silent clamping to buffer_cooling_rate_bounds(volume_litres) (default 35 L tank clamps to [0.079, 3.167])."
+    }
+  ]
+}
