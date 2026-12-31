@@ -634,15 +634,12 @@
    "issues": [
     3785,
     4450,
-    4451,
     4570,
     4586,
     4590,
-    4658,
     4690,
     4713,
-    4766,
-    4770
+    4766
    ],
    "fixes": [],
    "findings": [
@@ -938,13 +935,9 @@
    "severity": "medium",
    "size": "L",
    "issues": [
-    4531,
     4532,
-    4423,
     4425,
-    4547,
-    4545,
-    4544
+    4547
    ],
    "fixes": [],
    "findings": [
@@ -1142,9 +1135,6 @@
    "severity": "low",
    "size": "L",
    "issues": [
-    4387,
-    4388,
-    4389,
     4381
    ],
    "fixes": [],
@@ -1646,12 +1636,7 @@
    "severity": "medium",
    "size": "L",
    "issues": [
-    4538,
-    4539,
-    4541,
-    4543,
     4530,
-    4607,
     4542,
     4477,
     4524
@@ -2057,53 +2042,32 @@
    "severity": "medium",
    "size": "M",
    "issues": [
-    3313,
     3314,
-    3369,
     3637,
-    3656,
     3706,
     3746,
     3747,
     3755,
     3756,
-    3758,
     3761,
     3777,
     3778,
     3787,
     3922,
-    3961,
-    4560,
     4611,
     4616,
     4621,
     4622,
-    4623,
     4624,
-    4625,
     4626,
     4627,
     4628,
     4629,
     4631,
     4632,
-    4633,
     4635,
     4636,
-    4639,
-    4645,
-    4677,
-    4730,
-    4731,
-    4733,
-    4734,
-    4735,
-    4737,
-    4738,
-    4739,
-    4753,
-    4759
+    4645
    ],
    "fixes": [],
    "findings": [],
@@ -2220,7 +2184,6 @@
    "severity": "medium",
    "size": "L",
    "issues": [
-    3800,
     4700
    ],
    "fixes": [],
@@ -2947,9 +2910,7 @@
    "class": "production",
    "severity": "medium",
    "size": "M",
-   "issues": [
-    4527
-   ],
+   "issues": [],
    "fixes": [],
    "findings": [
     "D6-k1-16",
@@ -3232,6 +3193,11 @@
    "severity": "medium",
    "size": "M",
    "issues": [
+    4538,
+    4539,
+    4541,
+    4543,
+    4607,
     4978,
     4979,
     4980
@@ -3295,7 +3261,7 @@
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: dispatch when every group in `after` has merged",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-TEXT-docs-setup, R12-TEXT-tests-readme): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "plan source: plan/r12 plan move 2026-12-24, final verification by surface; overlap admitted (R12-TEXT-docs-setup, R12-TEXT-tests-readme): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | move-finding #4538 from R12-TEXT-dev-docs (issues) | move-finding #4539 from R12-TEXT-dev-docs (issues) | move-finding #4541 from R12-TEXT-dev-docs (issues) | move-finding #4543 from R12-TEXT-dev-docs (issues) | move-finding #4607 from R12-TEXT-dev-docs (issues)"
    },
    "gates_finders": false,
    "prework": {}
@@ -4243,7 +4209,41 @@
    "severity": "medium",
    "size": "L",
    "wave": 1,
-   "issues": [],
+   "issues": [
+    3313,
+    3369,
+    3656,
+    3758,
+    3800,
+    3961,
+    4387,
+    4388,
+    4389,
+    4423,
+    4451,
+    4527,
+    4531,
+    4544,
+    4545,
+    4560,
+    4623,
+    4625,
+    4633,
+    4639,
+    4658,
+    4677,
+    4730,
+    4731,
+    4733,
+    4734,
+    4735,
+    4737,
+    4738,
+    4739,
+    4753,
+    4759,
+    4770
+   ],
    "fixes": [],
    "findings": [],
    "source": "user",
@@ -4449,7 +4449,7 @@
     "commit": null,
     "last_step": "",
     "next_step": "",
-    "note": "seeded at the round 13 switch",
+    "note": "seeded at the round 13 switch | move-finding #4451 from R12-SEAM-solver-objective (issues) | move-finding #4658 from R12-SEAM-solver-objective (issues) | move-finding #4770 from R12-SEAM-solver-objective (issues) | move-finding #4423 from R12-TEXT-product-strings (issues) | move-finding #4531 from R12-TEXT-product-strings (issues) | move-finding #4544 from R12-TEXT-product-strings (issues) | move-finding #4545 from R12-TEXT-product-strings (issues) | move-finding #4387 from R12-TEXT-comments-production (issues) | move-finding #4388 from R12-TEXT-comments-production (issues) | move-finding #4389 from R12-TEXT-comments-production (issues) | move-finding #3313 from R12-CLASS-CLOSE-GOV (issues) | move-finding #3369 from R12-CLASS-CLOSE-GOV (issues) | move-finding #3656 from R12-CLASS-CLOSE-GOV (issues) | move-finding #3758 from R12-CLASS-CLOSE-GOV (issues) | move-finding #3961 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4560 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4623 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4625 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4633 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4639 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4677 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4730 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4731 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4733 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4734 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4735 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4737 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4738 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4739 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4753 from R12-CLASS-CLOSE-GOV (issues) | move-finding #4759 from R12-CLASS-CLOSE-GOV (issues) | move-finding #3800 from R12-LEDGERED-SURVIVORS (issues) | move-finding #4527 from R12-TEXT-card (issues)",
     "pr": null
    }
   },
