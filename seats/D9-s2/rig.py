@@ -2,7 +2,7 @@
 real ``async_setup_entry``, driven for any number of cycles. Not a harness by itself.
 
 * The recording is folded onto its last 24 h, so a day repeats for as long as the run is.
-* ``_await_optimize`` (the coordinator's submission to its worker process) is replaced: the first
+* ``_await_optimize`` and the what-if solves (the submissions to the worker process) are replaced: the first
   ``real_days`` days solve in full, later cycles unpickle the same slot's result with its instants
   shifted. The solver's memory belongs to the worker process in production, so the parent's
   retention does not depend on it (rss.py measures the worker).
@@ -42,6 +42,7 @@ from heatpump_optimizer import const, coordinator as cm, open_meteo
 
 logging.disable(logging.CRITICAL)
 REAL_AWAIT_OPTIMIZE = cm._await_optimize
+REAL_OFF_LOOP = cm._await_off_loop
 BASELINE = "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894"
 FIXTURES = {"synthetic": "tests/replay/synthetic-dhw-only.json",
             "owner": "tests/replay/install-away.json",
@@ -59,7 +60,7 @@ FEATURES = {
     "external_heat_detection_enabled": True, "comfort_learning_enabled": True,
     "system_identification_enabled": True, "compressor_cycling_cost": 0.5,
     "grid_fee_mode": "rules", "grid_fee_rules": "Mon-Fri 06:00-22:00 = 0.25", "contract_fixed_price": 1.2,
-    "house_power_entity": "sensor.house_power", "fuse_guard_enabled": True, "main_fuse_amperes": 16.0,
+    "house_power_entity": "sensor.house_power", "fuse_guard_enabled": True, "peak_guard_enabled": True, "main_fuse_amperes": 16.0,
     "main_fuse_phases": 3, "ecl110_displace_set_topic": "ecl/set", "ecl110_command_topic": "ecl/cmd",
     "vvc_pump_entity": "switch.vvc", "space_circulation_pump_entity": "switch.space_pump",
     "solar_forecast_source": "open_meteo", "price_prior_enabled": True,
@@ -200,6 +201,12 @@ class Rig:
                 return self._forecast(wid)
             self.hass.services.async_register("weather", "get_forecasts", forecasts)
         cm._await_optimize = REAL_AWAIT_OPTIMIZE if worker else self._await_optimize
+
+        async def off_loop(hass, fn, *args):  # the what-if pair's solves take the slot's result too
+            if fn is cm.optimize_in_process:
+                return await self._await_optimize(hass, *args)
+            return await REAL_OFF_LOOP(hass, fn, *args)
+        cm._await_off_loop = REAL_OFF_LOOP if worker else off_loop
         open_meteo.OpenMeteoSolar._get_json = _open_meteo_json
         open_meteo.async_get_clientsession = lambda hass: None
         if not self.config.get("price_entity"):

@@ -77,7 +77,7 @@ async def main():
     w = next(i for i, x in enumerate(xs) if x >= a.warm)
     tables = [{k: int(tab[i, j]) for k, j in keys.items()} for i in range(len(xs))]
     half = max(w, len(xs) // 2)
-    P = f"RESULT {a.arm}{'_months' if a.skip_days else ''}{'_rss' if a.rss else ''}{'_stress' if a.stress else ''}{f'_leak{a.leak}' if a.leak else ''}{f'_history{a.history}' if a.history else ''}_"
+    P = f"RESULT {a.arm}{f'_skip{a.skip_days}' if a.skip_days else ''}{'_rss' if a.rss else ''}{'_stress' if a.stress else ''}{f'_leak{a.leak}' if a.leak else ''}{f'_history{a.history}' if a.history else ''}_"
     print(P + f"cycles={r.n} count"); print(P + f"errors={len(r.errors)} count"); print(r.errors[:2])
     print(P + f"state_events_delivered={r.events} count")
     if a.rss:
