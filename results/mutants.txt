@@ -1,0 +1,16 @@
+none exit 0 | 0 | 
+never-ended exit 1 | 5 | past a held forecast's end every column repeats its last day, hour b;a thermometer then sets the level for the whole plan, over the same ;steady weather with a thermometer: its reading throughout, the wind ;a forecast shorter than a day has no last day: its last row holds; o;the last day of 6-hour rows ends with the last row's six hours; a lo;
+judged-at-midnight exit 1 | 5 | past a held forecast's end every column repeats its last day, hour b;a thermometer then sets the level for the whole plan, over the same ;steady weather with a thermometer: its reading throughout, the wind ;a forecast shorter than a day has no last day: its last row holds; o;the last day of 6-hour rows ends with the last row's six hours; a lo;
+judged-at-last-step exit 1 | 2 | null: a forecast that ends inside the plan is read hour by hour, the;null: a forecast that still covers the plan's start is planned on, t;
+always-fades exit 1 | 2 | a thermometer then sets the level for the whole plan, over the same ;steady weather with a thermometer: its reading throughout, the wind ;
+never-fades exit 1 | 1 | null: a forecast that still covers the plan's start is planned on, t;
+calm-past-the-end exit 1 | 5 | past a held forecast's end every column repeats its last day, hour b;a thermometer then sets the level for the whole plan, over the same ;a house without a thermometer has no less heat planned than on the l;steady weather with a thermometer: its reading throughout, the wind ;a forecast shorter than a day has no last day: its last row holds; o;
+storm-past-the-end exit 1 | 5 | past a held forecast's end every column repeats its last day, hour b;a thermometer then sets the level for the whole plan, over the same ;a house without a thermometer has no less heat planned than on the l;steady weather with a thermometer: its reading throughout, the wind ;a forecast shorter than a day has no last day: its last row holds; o;
+day-of-23h exit 1 | 4 | past a held forecast's end every column repeats its last day, hour b;a thermometer then sets the level for the whole plan, over the same ;a forecast shorter than a day has no last day: its last row holds; o;the last day of 6-hour rows ends with the last row's six hours; a lo;
+no-short-guard exit 1 | 1 | a forecast shorter than a day has no last day: its last row holds; o;
+live-one-repeats-too exit 1 | 1 | null: a forecast that ends inside the plan is read hour by hour, the;
+a-day-is-too-short exit 1 | 1 | a forecast shorter than a day has no last day: its last row holds; o;
+lone-row-not-asked exit 1 | 0 | IndexError: list index out of range
+one-day-too-many exit 1 | 2 | a forecast shorter than a day has no last day: its last row holds; o;the last day of 6-hour rows ends with the last row's six hours; a lo;
+last-row-has-no-width exit 1 | 2 | a forecast shorter than a day has no last day: its last row holds; o;the last day of 6-hour rows ends with the last row's six hours; a lo;
+last-row-always-1h exit 1 | 1 | the last day of 6-hour rows ends with the last row's six hours; a lo;

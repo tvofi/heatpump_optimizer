@@ -1,0 +1,56 @@
+{
+"none | 4 C, 8 m/s": {
+"mean_power_kw": 0.697,
+"min_room": 19.42,
+"wind0": 8.0,
+"room_in_true_wind": {
+"min": 19.42,
+"end": 19.46
+}
+},
+"none | 4 C, 4 m/s": {
+"mean_power_kw": 0.545,
+"min_room": 19.44,
+"wind0": 4.0,
+"room_in_true_wind": {
+"min": 19.44,
+"end": 19.44
+}
+},
+"none | 4 C, calm (null)": {
+"mean_power_kw": 0.444,
+"min_room": 19.45,
+"wind0": 0.0,
+"room_in_true_wind": {
+"min": 19.45,
+"end": 19.45
+}
+},
+"live | 4 C, 8 m/s": {
+"mean_power_kw": 0.697,
+"min_room": 19.42,
+"wind0": 8.0,
+"room_in_true_wind": {
+"min": 19.42,
+"end": 19.46
+}
+},
+"live | 4 C, 4 m/s": {
+"mean_power_kw": 0.545,
+"min_room": 19.44,
+"wind0": 4.0,
+"room_in_true_wind": {
+"min": 19.44,
+"end": 19.44
+}
+},
+"live | 4 C, calm (null)": {
+"mean_power_kw": 0.444,
+"min_room": 19.45,
+"wind0": 0.0,
+"room_in_true_wind": {
+"min": 19.45,
+"end": 19.45
+}
+}
+}
