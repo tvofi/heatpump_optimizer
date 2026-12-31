@@ -1,0 +1,1 @@
+set-bugs ALL @texts/set-bugs-confirmed.json

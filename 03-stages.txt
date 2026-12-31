@@ -1,0 +1,40 @@
+set-after R12-CLOSEOUT-CLEANUP R12-NZONE-SOLVER,R12-OWNER-MERGE-METHODS,R12-OWNER-ROUND-PLAYBOOK,R12-SIMPLIFY-P10,R12-OWNER-INSTALL-REPLAY,R12-LATE-REPAIRS,R12-ONE-ENGINE-P3
+set-after R12-NZONE-SOLVER R12-NZONE-PHYSICS,R12-SEAM-modes
+set-after R12-OWNER-ROUND-PLAYBOOK R12-OWNER-MERGE-METHODS,R12-OWNER-PROPOSAL-TRIAGE,R12-OWNER-PROPOSAL-BUILD,R12-OWNER-FINDER-PAIRS
+set-after R12-SIMPLIFY-P10 R12-NZONE-SOLVER
+set-after R12-OWNER-FINDER-PAIRS -
+set-after R12-ONE-ENGINE-P1 -
+set-after R12-SEAM-solver-tank-credit R12-STAMP-ROUND-MAJOR
+set-after R12-SIMPLIFY-P05 R12-STAMP-ROUND-MAJOR
+set-after R12-SIMPLIFY-P08 R12-SEAM-solver-tank-credit,R12-NZONE-SOLVER,R12-STAMP-ROUND-MAJOR
+set-after R12-OWNER-BUG-CAUSE R12-STAMP-ROUND-MAJOR
+set-after R12-OWNER-SETUP-TESTS R12-SIMPLIFY-P08,R12-STAMP-ROUND-MAJOR
+set-after R12-OWNER-STATELESS-DOCS R12-STAMP-ROUND-MAJOR
+set-after R12-ONE-ENGINE R12-OWNER-EMITTER-P3,R12-OWNER-COMBI-LAYERED,R12-OWNER-CIRCULATION-PLANNING,R12-ONE-ENGINE-P3,R12-LATE-REPAIRS,R12-STAMP-ROUND-MAJOR
+set-after R12-OWNER-COMBI-LAYERED R12-SEAM-solver-tank-credit,R12-NZONE-SOLVER,R12-SIMPLIFY-P08,R12-OWNER-COMBI-LAYERED-P0,R12-LATE-REPAIRS,R12-STAMP-ROUND-MAJOR
+set-after R12-SEAM-actuation-feedback-P2 R12-MOVE-M2-SOLVE-PIPELINE,R12-SEAM-actuation-feedback,R12-SEAM-structure-counters-F,R12-MOVE-M5-CARD-SPLIT,R12-SIMPLIFY-P04,R12-STAMP-ROUND-MAJOR
+set-stage R12-SEAM-solver-tank-credit carries-open
+set-resume R12-SEAM-solver-tank-credit --field next_step 'Round 13, first in its fix phase (tvofi, 2026-12-30: "Move all of it"). Left: carry 2, the acceptance on the known combi installation against v11.2.0.'
+set-stage R12-SIMPLIFY-P05 carries-open
+set-resume R12-SIMPLIFY-P05 --field next_step 'Round 13, first in its fix phase (tvofi, 2026-12-30: "Move all of it"). Left: the stress carry and the damaged-files proof of the brief.'
+set-stage R12-SIMPLIFY-P08 carries-open
+set-resume R12-SIMPLIFY-P08 --field next_step 'Round 13, first in its fix phase (tvofi, 2026-12-30: "Move all of it"). Left: the walk to the shortfall and the second continuation, see the carry.'
+set-stage R12-OWNER-BUG-CAUSE carries-open
+set-resume R12-OWNER-BUG-CAUSE --field next_step 'Round 13, first in its fix phase (tvofi, 2026-12-30: "Move all of it"). Left: 0 rows have caused_by, loop_ledger.py --require-recorded --round 12 refuses, fix-review.md does not ask the reviewer to confirm a cause.'
+set-stage R12-OWNER-SETUP-TESTS carries-open
+set-resume R12-OWNER-SETUP-TESTS --field next_step 'Round 13, first in its fix phase (tvofi, 2026-12-30: "Move all of it"). Left: writes and releases are not asserted, no nightly shards, no feature-off arm over the set, carries 1 and 2.'
+set-stage R12-OWNER-STATELESS-DOCS carries-open
+set-resume R12-OWNER-STATELESS-DOCS --field next_step 'Round 13, first in its fix phase (tvofi, 2026-12-30: "Move all of it"). Left: carries 0 (policy homes), 3 (round numbers in policy pages) and the 5031 carry.'
+set-stage R12-ONE-ENGINE carries-open
+set-resume R12-ONE-ENGINE --field next_step 'Round 13, first in its fix phase (tvofi, 2026-12-30: "Move all of it"). Left: carry 2 (SplitZone.air_c, house_slab_c) and the carries of pull requests 5031 and 5033.'
+set-stage R12-OWNER-COMBI-LAYERED carries-open
+set-resume R12-OWNER-COMBI-LAYERED --field next_step 'Round 13, first in its fix phase (tvofi, 2026-12-30: "Move all of it"). Left: the acceptance against v11.2.0, carries 1 to 5 and 7, and the weaknesses of 5033.'
+set-stage R12-SEAM-actuation-feedback-P2 carries-open
+set-resume R12-SEAM-actuation-feedback-P2 --field next_step 'Round 13, first in its fix phase (tvofi, 2026-12-30: "Move all of it"). Left: carry 3 (the matrix; its worse Flow rows wait for the owner), 7, 9, 10.'
+set-stage R12-LATE-REPAIRS done --at-sha <MERGE5031>
+set-stage R12-SIMPLIFY-P10 done --at-sha <RECORDS>
+set-stage R12-OWNER-ROUND-PLAYBOOK done --at-sha <RECORDS>
+set-stage R12-OWNER-MERGE-METHODS done --at-sha <RECORDS>
+set-resume R12-ONE-ENGINE --field commit <MERGE5033>
+set-resume R12-OWNER-COMBI-LAYERED --field commit <MERGE5033>
+set-resume R12-SEAM-solver-tank-credit --field commit <MERGE5033>

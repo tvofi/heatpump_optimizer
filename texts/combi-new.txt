@@ -1,0 +1,1 @@
+From pull requests 5031 and 5033. Keep the combi stop of 5031 in force. Cold two-zone houses, hot water under 42 C, mean K*h, v11.3.5 against the batch: layered 0.75 against 3.11, tank in tank 0.36 against 3.02. Five of 172 layered houses miss more hot water than v11.3.5's plan on the same model. Mixed stores can take heat nobody asked for in mild weather.

@@ -1,0 +1,8 @@
+mark-carry R12-ONE-ENGINE --match 'Design review 5de7b8d89d, item part1-coordinator-rows: store' implemented 2a49ac99d8
+mark-carry R12-ONE-ENGINE --match 'Design review 5de7b8d89d, item lower-floor-id: legacy_zone_g' implemented 77fbf7443a
+mark-carry R12-SEAM-solver-tank-credit --match 'From r12-one-engine-final-r6, body item e2093339: `heat_pric' implemented 4b6107abd8
+mark-carry R12-OWNER-ROUND-PLAYBOOK --match 'Owner ruling, 2026-12-25, verbatim: "I also suggest archivin' implemented f00b78feaf
+mark-carry R12-OWNER-COMBI-LAYERED --match 'From the review of the released-plan-faults record (Fix revi' dismissed 'no sentence with 135 minutes is in the tree; the landed record states at least 167 minutes'
+mark-carry R12-OWNER-MERGE-METHODS --match 'The figures of the last days are added to the finished study' implemented <RECORDS>
+mark-carry R12-OWNER-STATELESS-DOCS --match 'Supersedes the Cursor bullets above and the earlier ruling "' implemented <RECORDS>
+mark-carry R12-SEAM-actuation-feedback-P2 --match 'Text rule (owner, 2026-12-23; ADR-R12-049)' dismissed '25 of 26 findings owed no text and D6-s10-01 stays with its text group, closing-records.md section 3'

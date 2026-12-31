@@ -1,0 +1,15 @@
+append-carry R12-TEXT-verify-docs @texts/4379.txt
+wire-issue R12-TEXT-verify-docs 4379
+append-carry R12-TEXT-verify-dev @texts/playbook.txt
+append-carry R12-TEXT-verify-dev @texts/round-numbers.txt
+wire-issue R12-TEXT-verify-dev 4978
+wire-issue R12-TEXT-verify-dev 4979
+wire-issue R12-TEXT-verify-dev 4980
+append-carry R12-SIMPLIFY-P08 @texts/p08-left.txt
+append-carry R12-ONE-ENGINE @texts/engine-5031.txt
+append-carry R12-ONE-ENGINE @texts/engine-5033.txt
+append-carry R12-OWNER-COMBI-LAYERED @texts/combi-new.txt
+append-carry R12-OWNER-STATELESS-DOCS @texts/stateless-5031.txt
+edit-brief R12-OWNER-SETUP-TESTS @texts/brief-OWNER-SETUP-TESTS.txt
+edit-brief R12-SIMPLIFY-P05 @texts/brief-SIMPLIFY-P05.txt
+edit-brief R12-LEDGERED-SURVIVORS @texts/brief-LEDGERED-SURVIVORS.txt
