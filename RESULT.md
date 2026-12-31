@@ -1,4 +1,4 @@
-INCOMPLETE
+Prework: 2 now, 3 plan, 6 low
 
 Base: origin/main 9fdad610b6. Issues #4742 with #3748 (an old value taken as current) and #4751 (a restore over newer state).
 All eight member issues are closed and merged; what follows is what is still live beside them.
@@ -96,5 +96,5 @@ Options: wait for every store once in the light refresh (est. 5 lines; a slow di
 
 ## Checks on 576d005f
 
-Every script the scoped gate selects for this diff (34 run, 11 scoped out by its own rule), run one by one, three at a time, not as one `run.sh` call: all green but `entities.py`, which is still running.
+Every script the scoped gate selects for this diff (34 run, 11 scoped out by its own rule), run one by one, three at a time, not as one `run.sh` call: all green.
 `harness_headers.py`, which measures the machine, was not run. The mutation proofs are the two old conditions, not a mutation table run. No pull request, no review.
