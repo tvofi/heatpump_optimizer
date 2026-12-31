@@ -43,6 +43,12 @@ Before EVERY push of a result, logs or partial output, scan the files to be publ
 
 Publish RESULT, then end your session (a short job may claim the next one first, see above): no more heartbeats or other signs of life. A finished seat that stays alive holds a place another job needs.
 
+## Token rows: once, as your last command (evaluation card E13-TOKEN-LEDGER, 31 December)
+
+Before you end your session (after your last job, not after each), in a checkout of the repository with main fetched, run once:
+`python3 -I tools/audit/seat/token_ledger.py publish-cloud --repo . --session-id "$CLAUDE_CODE_SESSION_ID"`
+It publishes usage counts only. If it fails, end anyway: do not retry it, do not repair it, and it never costs your result.
+
 ## The body lint reads no red history in a box
 
 `policy_lint.mjs --pr-body` (also inside `prepr.sh`, `body_push.sh` and `review_packet.py`) reads the check runs of every commit between main and
