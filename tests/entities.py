@@ -28066,20 +28066,92 @@ _TR_CLI = {
     for _v in ("9999.1.0", "",
                _typing_ruler_mod.lock_pins(_typing_ruler_mod.LOCK.read_text())["homeassistant"])
 }
+from datetime import datetime as _tr_dt, timedelta as _tr_td, timezone as _tr_tz
+import io as _tr_io
+import os as _tr_os
+_TR_NOW = _tr_dt(2026, 12, 29, 12, 0, 0, tzinfo=_tr_tz.utc)
+def _tr_fail_opener(*_a, **_kw):
+    raise OSError("offline")
+def _tr_releases_opener(ages_h):
+    """A PyPI that holds a release per `ages_h` entry, published that long before _TR_NOW."""
+    def _files(h):
+        return [{"yanked": False, "upload_time_iso_8601": (_TR_NOW - _tr_td(hours=h)).isoformat()}]
+    def _open(url, **_kw):
+        v = url.rsplit("/", 2)[-2]
+        body = ({"releases": {k: _files(h) for k, h in ages_h.items()}} if v == "homeassistant"
+                else {"urls": _files(ages_h[v])})
+        return _tr_io.BytesIO(json.dumps(body).encode())
+    return _open
+_TR_GRACE_CASES = {
+    "1h": _typing_ruler_mod.stable_pin_status(
+        _TR_LOCK, "2026.12.2", grace_hours=72,
+        published_at=_TR_NOW - _tr_td(hours=1), now=_TR_NOW)[0],
+    "72h": _typing_ruler_mod.stable_pin_status(
+        _TR_LOCK, "2026.12.2", grace_hours=72,
+        published_at=_TR_NOW - _tr_td(hours=72), now=_TR_NOW)[0],
+    "73h": _typing_ruler_mod.stable_pin_status(
+        _TR_LOCK, "2026.12.2", grace_hours=72,
+        published_at=_TR_NOW - _tr_td(hours=73), now=_TR_NOW)[0],
+    "fallback_73h": _typing_ruler_mod.stable_pin_status(
+        _TR_LOCK, "2026.12.2", grace_hours=72,
+        image_created=(_TR_NOW - _tr_td(hours=73)).isoformat(),
+        now=_TR_NOW, opener=_tr_fail_opener)[0],
+    "fallback_1h": _typing_ruler_mod.stable_pin_status(
+        _TR_LOCK, "2026.12.2", grace_hours=72,
+        image_created=(_TR_NOW - _tr_td(hours=1)).isoformat(),
+        now=_TR_NOW, opener=_tr_fail_opener)[0],
+    "both_unreadable": _typing_ruler_mod.stable_pin_status(
+        _TR_LOCK, "2026.12.2", grace_hours=72,
+        now=_TR_NOW, opener=_tr_fail_opener)[0],
+    # a new release does not restart the window: the oldest one past the pin counts
+    "superseded": _typing_ruler_mod.stable_pin_status(
+        _TR_LOCK, "2026.12.2", grace_hours=72, now=_TR_NOW,
+        opener=_tr_releases_opener({"2026.11.3": 900, "2026.12.0b1": 500,
+                                    "2026.12.0": 100, "2026.12.2": 1}))[0],
+    "young": _typing_ruler_mod.stable_pin_status(
+        _TR_LOCK, "2026.12.2", grace_hours=72, now=_TR_NOW,
+        opener=_tr_releases_opener({"2026.11.3": 900, "2026.12.0b1": 500,
+                                    "2026.12.0": 70, "2026.12.2": 1}))[0],
+}
+_TR_UNTIMED_CLI = subprocess.run(
+    [sys.executable, "tests/typing_ruler.py", "--stable-ha", "9999.1.0", "--grace-hours", "72"],
+    capture_output=True, text=True,
+    env={**_tr_os.environ, "https_proxy": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9",
+         "no_proxy": "", "NO_PROXY": ""},
+)
+_TR_GRACE_CLI = [
+    subprocess.run(
+        [sys.executable, "tests/typing_ruler.py", "--stable-ha", "9999.1.0",
+         "--grace-hours", "72", "--published-at",
+         (_tr_dt.now(_tr_tz.utc) - _tr_td(hours=h)).isoformat()],
+        capture_output=True, text=True,
+    ).returncode
+    for h in (1, 73)
+]
 _NHA_TYPING = [s for s in _NHA_STEPS if "tests/typing_ruler.py --stable-ha" in s]
 R.check(
-    "a typing pin behind the latest stable Home Assistant is refused by the stable arm, "
-    "and an unresolved stable version never reddens it",
+    "a typing pin behind the latest stable Home Assistant warns during the 72h grace window, "
+    "refuses past 72h (with image created fallback), and never reddens on unresolved stable",
     _TR_GOT == _TR_CASES and _TR_NOPIN == "behind"
     and list(_TR_CLI.values()) == [1, 0, 0]
+    and _TR_GRACE_CASES == {
+        "1h": "grace", "72h": "grace", "73h": "behind",
+        "fallback_73h": "behind", "fallback_1h": "grace", "both_unreadable": "unread",
+        "superseded": "behind", "young": "grace",
+    }
+    and _TR_UNTIMED_CLI.returncode == 0 and _TR_UNTIMED_CLI.stdout.startswith("::warning::")
+    and _TR_GRACE_CLI == [0, 1]
     and len(_NHA_TYPING) == 1
     and "STABLE_HA: ${{ steps.tag.outputs.version }}" in _NHA_TYPING[0]
-    and '--stable-ha "$STABLE_HA"' in _NHA_TYPING[0]
+    and "IMAGE_CREATED: ${{ steps.tag.outputs.created }}" in _NHA_TYPING[0]
+    and '--stable-ha "$STABLE_HA" --grace-hours 72 --image-created "$IMAGE_CREATED"' in _NHA_TYPING[0]
     and "inputs.image == 'stable'" in _NHA_TYPING[0]
     and "inputs.resolve-only != 'true'" in _NHA_TYPING[0]
-    and "!cancelled()" in _NHA_TYPING[0],
-    f"statuses {_TR_GOT}; a lock with no pin -> {_TR_NOPIN}; CLI exits {_TR_CLI}; "
-    f"{len(_NHA_TYPING)} stable-arm pin step(s)",
+    and "!cancelled()" in _NHA_TYPING[0]
+    and "org.opencontainers.image.created" in _NHA_RESOLVE[0]
+    and 'created=""' in _NHA_RESOLVE[0],
+    f"statuses {_TR_GOT}; grace {_TR_GRACE_CASES}; CLI exits {_TR_CLI}/{_TR_GRACE_CLI}; "
+    f"a lock with no pin -> {_TR_NOPIN}; {len(_NHA_TYPING)} stable-arm pin step(s)",
 )
 # A script another script drives in a subprocess reaches the table only
 # through its driver's fold: a change to it re-derives the driver and the

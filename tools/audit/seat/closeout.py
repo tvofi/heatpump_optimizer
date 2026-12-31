@@ -27,7 +27,9 @@ tree and the report directory are byte-equal after a dry run).
 naming each group, while any group other than the round's own closeout group
 (`R<N>-CLOSEOUT-CLEANUP`, N read from `--roster-file`'s name) is not done. The run is
 the round's last act, so the instrument enforces that itself. The dry plan
-runs at any time and prints what the refusal would name.
+runs at any time and prints what the refusal would name. From round 13 it also
+refuses while rotation.json at main lacks a closed row for any step it lists of
+any dimension not owner-only (`round_open`).
 
 THE STEPS, each gated by the one before (STEPS below is the order):
   1 in-main    the roster and the four state docs are in main (the roster
@@ -116,6 +118,60 @@ def roster_blockers(roster: dict, self_group: str) -> list:
     exempt = roster_lib.closeout_exempt(roster)[0]
     return sorted(g for g in roster_lib.unfinished_groups(roster)
                   if g != self_group and g not in exempt)
+
+
+def round_open(c) -> list:
+    """What keeps the round open, from round 13 on (tvofi 2026-12-31: every
+    round covers every universe; round 12 was trimmed by tvofi's own order).
+    Each step the ledger itself lists (rotation.json at main, `steps`) of each
+    dimension that is not owner-only (scopes.json at main) owes one row whose
+    counts close: no row, 0 of 0, short counts, something not reached or
+    unfinished each keep it open, D15 without a bundle among them.
+    An unread or missing record is a reason too: an empty list is the only pass."""
+    n = roster_lib.roster_round(str(c.roster_path))
+    if n < 13:
+        return []
+    read = {}
+    for name in ("rotation.json", "scopes.json"):
+        r = c.git("show", f"{c.main}:dev/audit/config/{name}")
+        try:
+            read[name] = {} if r.returncode else json.loads(r.stdout)
+        except ValueError:
+            read[name] = {}
+        if not isinstance(read[name], dict) or not read[name]:
+            return [f"dev/audit/config/{name} cannot be read at {c.main}"]
+    led, scopes = ({d: e for d, e in read[k].items() if isinstance(e, dict) and not d.startswith("_")}
+                   for k in ("rotation.json", "scopes.json"))
+    left = []
+    for d in sorted(set(led) | set(scopes)):
+        if scopes.get(d, {}).get("owner_only") is True:
+            continue
+        ran = led.get(d, {}).get("rounds", {}).get(str(n))
+        steps = led.get(d, {}).get("steps") or []
+        if not isinstance(ran, dict) or not steps:
+            left.append(f"{d}: no round {n} entry" if steps else f"{d}: the ledger lists no step")
+            continue
+        cov, unfinished = ran.get("coverage") or {}, ran.get("unfinished") or []
+        for m in [*steps, *sorted(({u.get("step") for u in unfinished} | set(cov)) - set(steps), key=str)]:
+            why = "; ".join(filter(None, [row_open(cov.get(m)), *(
+                f"unfinished: {str(u.get('what', ''))[:80]}" for u in unfinished if u.get("step") == m)]))
+            if why:
+                left.append(f"{d}.{m}: {why}")
+    return left
+
+
+def row_open(v) -> str:
+    """Why one coverage row does not close; '' is the only pass."""
+    if not isinstance(v, dict):
+        return "no row"
+    u, x = v.get("universe"), v.get("examined")
+    if type(u) is not int or type(x) is not int or not isinstance(v.get("not_reached"), list):
+        return "no counts"
+    if u < 1:
+        return "0 of 0"
+    if v["not_reached"] or x != u:
+        return f"examined {x} of {u}, {len(v['not_reached'])} not reached"
+    return ""
 
 
 def report_dir_for(roster_file: str) -> str:
@@ -485,6 +541,14 @@ def render_report(before: dict, after: dict, p: dict, local: dict, status: str,
 
 def run(c: Ctx, apply: bool, out=print) -> int:
     """0 complete; 2 refused before writing; 3 stopped at a step (partial, reported)."""
+    if apply:   # the record is read at main as the remote has it
+        c.git("fetch", "--quiet", "--no-tags", c.remote, "main")
+    still = round_open(c)
+    if still:
+        out(("REFUSED" if apply else "DRY: --apply would REFUSE")
+            + f": the round is open on {len(still)}: " + ", ".join(still[:10]))
+        if apply:
+            return 2
     blockers = roster_blockers(c.roster, c.self_group)
     if blockers:
         out(("REFUSED" if apply else "DRY: --apply would REFUSE")
@@ -632,6 +696,63 @@ def self_test() -> int:
         refused = True
     check("a file that is not a roster names no self group (refuses)", refused)
 
+    pub = {"D1": {"steps": ["M1", "M2"]}, "D15": {"steps": ["M1"]}, "DX0": {"owner_only": True}}
+
+    def opened(n, record, rc=0, scopes=pub):
+        x = Ctx.__new__(Ctx)
+        x.roster_path, x.main = f"wave-r{n}-groups.json", "origin/main"
+        x.git = lambda *a, **k: subprocess.CompletedProcess(
+            a, rc, json.dumps(scopes if a[1].endswith("scopes.json") else record), "")
+        return round_open(x)
+
+    def ledger(cov, unfinished=(), d15=None, d15_left=()):
+        def entry(steps, c, u):
+            return {"steps": steps, "rounds": {"13": {"coverage": c, "unfinished": list(u)}}}
+        return {"D1": entry(["M1", "M2"], cov, unfinished), "_x": 1,
+                "D15": entry(["M1"], {"M1": d15 or row()}, d15_left), "DX0": {"steps": ["M1"], "rounds": {}}}
+
+    def row(u=2, x=2, left=()):
+        return {"enumerator": "e", "universe": u, "examined": x, "not_reached": list(left)}
+    whole = {"M1": row(), "M2": row()}
+
+    def names(got):
+        return [g.split(":")[0] for g in got]
+    check("round_open: a whole record passes, the owner-only dimension unnamed (null control)",
+          opened(13, ledger(whole)) == [])
+    check("round_open: a step not reached keeps round 13 open",
+          names(opened(13, ledger({**whole, "M2": row(2, 1, ["a"])}))) == ["D1.M2"])
+    check("round_open: an unfinished step keeps it open",
+          names(opened(13, ledger(whole, [{"step": "M1", "what": "x"}]))) == ["D1.M1"])
+    check("round_open: a step of the ledger with no row keeps it open",
+          names(opened(13, ledger({"M1": row()}))) == ["D1.M2"]
+          and names(opened(13, ledger({}))) == ["D1.M1", "D1.M2"])
+    check("round_open: short counts with nothing listed keep it open",
+          names(opened(13, ledger({**whole, "M2": row(9, 1)}))) == ["D1.M2"])
+    check("round_open: 0 of 0, no counts and a depth word keep it open",
+          all(names(opened(13, ledger({**whole, "M2": v}))) == ["D1.M2"]
+              for v in (row(0, 0), {"not_reached": []}, "deep")))
+    gone = ledger(whole)
+    del gone["D15"]["rounds"]["13"]
+    check("round_open: a dimension with no entry of the round keeps it open", names(opened(13, gone)) == ["D15"])
+    del gone["D15"]
+    check("round_open: a dimension the scopes hold and the ledger lost keeps it open", names(opened(13, gone)) == ["D15"])
+    bundle = "no bundle was handed to this round"
+
+    def d15(left=(), u=1, x=0, nr=("install-1",)):
+        got = opened(13, ledger(whole, d15=row(u, x, nr), d15_left=[{"step": "M1", "what": w} for w in (bundle, *left)]))
+        return got[0] if names(got) == ["D15.M1"] else ""
+    check("round_open: D15 with no bundle is open, naming it and the count",
+          "examined 0 of 1" in d15() and bundle in d15())
+    check("round_open: ... a crashed rehearsal is named beside it",
+          "the synthetic rehearsal crashed" in d15(["the synthetic rehearsal crashed"]))
+    check("round_open: ... a relaunch that examined 1 of 3 names that count",
+          "examined 1 of 3, 2 not reached" in d15(u=3, x=1, nr=("install-2", "install-3")))
+    check("round_open: ... an overdue carried item is named beside it",
+          "C1 (M1) is overdue" in d15(["D15-s1: C1 (M1) is overdue and was not examined"]))
+    check("round_open: no record of the round, no ledger or no scopes is a reason",
+          bool(opened(14, ledger(whole))) and bool(opened(13, {}, rc=128)) and bool(opened(13, ledger(whole), scopes={})))
+    check("round_open: round 12 is not held to it", opened(12, {}, rc=128) == [])
+
     # The report directory is the roster's round's (owner ruling 2026-11-22: no
     # round named in a default); null control: another round's roster, its own.
     check("no --report-dir reports under the --roster-file's round",
@@ -760,6 +881,11 @@ def self_test() -> int:
         check("a dry run writes nothing (remote refs, tree, report dir)",
               remote_state() == before_r and tree_state() == before_t
               and not (tmp / "report").exists())
+        lines = []
+        rc = run(mk({"A": "done"}, name="wave-r13-groups.json"), True, lines.append)
+        check("--apply on a round whose record is open or unread refuses before writing",
+              rc == 2 and any("the round is open" in x for x in lines)
+              and remote_state() == before_r)
         # run() on a round-11 roster: Ctx derives the self group from the file
         # name, so R11-CLOSEOUT-CLEANUP not-started blocks nothing (an R10
         # roster cannot tell the derived group from the R10 constant)
