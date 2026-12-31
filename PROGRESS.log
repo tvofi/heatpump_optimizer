@@ -27,3 +27,4 @@
 1798679361 HB waits for done-fin
 1798679451 HB alive
 1798679467 CKPT FOUND: #5031 at 4f332347cf and the batch at 3f286166e3 conflict: LiveRead.at against LiveRead.kept in arbiter_record.py, coordinator.py and two mutation_ledger rows; the batch side everywhere gives the batch tree snapshot 638f851c8711
+1798679550 HB waits for done-fin4
