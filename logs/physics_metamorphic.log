@@ -50,6 +50,6 @@
   ok   ExternalHeatDetector and HeatEnergyMeter keep true 2 h rates across DST
   ok   window_factors matches PeakTracker across autumn fold and spring gap
   ok   optimizer solves crossing autumn fold and spring gap are finite and gap-free
-runtime: 11.35s
+runtime: 7.50s
 
 ALL 38 PHYSICS METAMORPHIC ORACLES PASSED

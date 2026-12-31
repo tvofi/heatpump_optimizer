@@ -1,4 +1,5 @@
-RESULT base=a5b4956115a9 files=280 long_units_base=1859 long_units_head=1846
+RESULT base=a5b4956115a9 files=280 long_units_base=1859 long_units_head=1847
 REFUSE tests/guard_pins.py: long units 0 -> 1; new: "The published target is the tank's own set-point: on a combi store ..."
 REFUSE tests/harness.py: long units 1 -> 2; new: "What a house with a separate tank answers where the arbiter reads ..."
+REFUSE tests/stress.py: long units 95 -> 96; new: "(g2) what the descent's softened capacity threshold costs or saves in the ..."
 comment_ratchet: FAIL

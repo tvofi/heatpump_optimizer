@@ -1,0 +1,13 @@
+cold day, two zones; per start: v11.3.5 / batch before the cure / with it
+separate  tap_Kh    v5   7.23   4.87   6.98   5.20  mean   6.07 | base   7.23   7.22   6.98   5.66  mean   6.77 | cum   7.23   7.22   6.98   5.66  mean   6.77
+separate  cold_Kh   v5  11.35  11.41  11.43  10.69  mean  11.22 | base  11.17  11.36  11.37  11.98  mean  11.47 | cum  11.17  11.36  11.37  11.98  mean  11.47
+separate  cost_adj  v5  79.80  79.56  80.14  83.56  mean  80.77 | base  80.52  79.77  80.44  79.97  mean  80.17 | cum  80.52  79.77  80.44  79.97  mean  80.17
+separate  kwh       v5  69.23  69.69  69.07  68.72  mean  69.18 | base  69.18  69.15  69.24  69.30  mean  69.22 | cum  69.18  69.15  69.24  69.30  mean  69.22
+layered   tap_Kh    v5   0.74   0.74   0.75   0.78  mean   0.75 | base   2.55   2.52   3.64   3.74  mean   3.11 | cum   2.55   2.52   3.64   3.74  mean   3.11
+layered   cold_Kh   v5  45.51  45.55  45.16  45.23  mean  45.36 | base  12.34  12.25  12.32  12.64  mean  12.39 | cum  12.34  12.25  12.32  12.64  mean  12.39
+layered   cost_adj  v5  84.90  84.90  84.89  84.89  mean  84.90 | base  84.04  83.85  83.46  82.89  mean  83.56 | cum  84.04  83.85  83.46  82.89  mean  83.56
+layered   kwh       v5  52.66  52.65  52.83  52.81  mean  52.74 | base  68.83  68.66  68.95  68.38  mean  68.70 | cum  68.83  68.66  68.95  68.38  mean  68.70
+tit       tap_Kh    v5   0.36   0.36   0.36   0.36  mean   0.36 | base   2.59   4.25   2.68   2.58  mean   3.02 | cum   2.59   4.25   2.68   2.58  mean   3.02
+tit       cold_Kh   v5  45.48  45.48  45.47  45.75  mean  45.55 | base  13.52  12.75  13.05  13.11  mean  13.11 | cum  13.52  12.75  13.05  13.11  mean  13.11
+tit       cost_adj  v5  88.27  88.27  87.96  88.52  mean  88.25 | base  90.24  90.21  91.20  89.46  mean  90.28 | cum  90.24  90.21  91.20  89.46  mean  90.28
+tit       kwh       v5  56.32  56.32  56.34  56.18  mean  56.29 | base  69.14  69.94  69.43  68.80  mean  69.33 | cum  69.14  69.94  69.43  68.80  mean  69.33

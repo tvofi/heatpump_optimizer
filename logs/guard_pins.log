@@ -1069,6 +1069,7 @@ binary_sensor.f has reported a fault since 2026-10-25T02:50:00+02:00: the optimi
   ok   r12-sd-12 work 317 exact need=8.0
   ok   r12-sd-12 dhw_charges 761 & 764 exact boundaries
   ok   dhw_charges hold: the losses of several charges never add up
+  ok   dhw_charges hold: what one charge gave a step the next may not take back
   ok   r12-sd-exact4 work 317 ask == 5.0 exact
   ok   r12-sd-exact4 dhw_charges 761 room == trial kept
   ok   r12-sd-exact4 dhw_charges 764 left == short + SHORTFALL_K accepted
@@ -1129,4 +1130,4 @@ DHW anti-legionella boost has run for 12 h without completing; recording what it
   ok   r12-brc-engine N2 legionella judge knows combi store maximum
   ok   r12-brc settled two-zone house takes the radiators' bend
 
-ALL 1097 GUARD PIN CHECKS PASSED
+ALL 1098 GUARD PIN CHECKS PASSED
