@@ -273,7 +273,7 @@
     "load1": 1.21,
     "thread_factor": 1.001
    },
-   "instrumented_symbol": "custom_components.heatpump_optimizer.zone_answers:suggested_answers",
+   "instrumented_symbol": "custom_components/heatpump_optimizer/zone_answers.py:suggested_answers",
    "perturbation": {
     "change": "day_c and night_c removed from zone_answers._SUGGESTED_KEYS and SUGGESTED_RANGES (in the harness)",
     "expected_direction": "to_zero",
