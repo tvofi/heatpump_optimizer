@@ -4,3 +4,4 @@
 1798736502 HB waits for done-trial-prepare-2
 1798736536 CKPT prepare_box READY; browser.png read (ok); locating pwlane runner via scout snapshot 10a06233079f
 1798736555 CKPT prepare_box done; browser.png ok; BASELINE.md located; browser-lane check delegated to scout snapshot 767dbbee9705
+1798736562 HB waits for done-lane-trial-r13
