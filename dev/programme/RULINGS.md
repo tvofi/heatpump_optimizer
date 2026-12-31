@@ -739,7 +739,7 @@ the lead's session; no second copy.
   communication and heartbeat and tell them to run long scripts in the
   background (if possible without timing out) so you can verify the liveness of
   them"; "There is a tracked tool for two way" (orchestrator's reading:
-  `seat_comms.sh`).
+  `seat_comms.sh`, an out-of-tree prototype).
 - 2026-12-31 (`clear-first-setup`, in place of the withdrawn `fewer-entries`):
   "I want to revert the decision on the 80 to 15 entities change, but change the
   group to instead be very very clear on first onboarding which settings are
@@ -751,7 +751,8 @@ the lead's session; no second copy.
   orchestrator's wording: a rule in `dev/governance/roles/fixer.md` step 17; a
   wider step 8 in `dev/governance/dimensions/D7.md` and step 1 in
   `dev/governance/roles/architect-planner.md`; a test that compares the card
-  with the Python code; no new score metric): "Agree all 4"
+  with the Python code; no new score metric; all three changes still to be merged):
+  "Agree all 4"
 - 2026-12-31 (the board; adds to the entries on owed work under Priority): "The
   rule is, you should always act on all new board lines, record their
   disposition, in the same turn"; and, on the reading after each compaction:

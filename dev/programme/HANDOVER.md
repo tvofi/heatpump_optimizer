@@ -498,12 +498,10 @@ roster is `dev/programme/rosters/wave-r13-groups.json`, maintained on branch
   in the household may read the page is the owner's open decision.
 - **Finder seat routing** goes on #3394 before the first finder is dispatched;
   when finders may start is in `dev/programme/RULINGS.md`.
-- **Home Assistant dependency changes** (`R13-HA-DEPS`), three of them: the
-  first merged as #5041 (`f0bc7a277d`). Open: the second, #5042, reviewed merge
-  at `8c190ab5ae`, with automatic merging off until the third is on `main` and
-  its trial run is read; the third, #5048, reviewed merge at `52fc2a7f85` (a
-  merge of `main`; the verdict is carried from `bafd9cb66c`) after a first
-  build, `ad52e4eac4`, was blocked.
+- **Home Assistant dependency changes** (`R13-HA-DEPS`), all three on
+  `main`: #5041 (`f0bc7a277d`), then #5042 and #5048 together
+  (`9b111749ab`). #5048 stands on its own delta review at `52fc2a7f85`.
+  Open: automatic merging stays off until its trial run is read.
 - **Card design** (`R13-CARD-HOUSE`) lies on the lead's Mac under
   `$HPO_STATE_DIR/r13/card-polish/house/` and in the owner's artifact; no ref
   holds it. The older mockups the owner holds are not in the tree.
