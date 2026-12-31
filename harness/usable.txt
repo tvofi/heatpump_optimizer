@@ -1,0 +1,7 @@
+top keys ['_comment', 'closures', 'inert_reads']
+tests/features_plan.py 204 closure entries {'only what it reads': 35, 'not in scope': 90, 'its text and what it reads': 23, 'only its text': 2} ['8ce61c0af3', '60032bc8eb']
+tests/features.py 231 closure entries {'only what it reads': 28, 'not in scope': 82, 'its text and what it reads': 39, 'only its text': 1} ['c7a197c4b1']
+tests/features_cycle.py 192 closure entries {'only what it reads': 41, 'not in scope': 94, 'its text and what it reads': 14, 'only its text': 1} ['8ce61c0af3']
+tests/features_actuation.py 208 closure entries {'only what it reads': 38, 'not in scope': 91, 'its text and what it reads': 19, 'only its text': 2} ['8ce61c0af3', '60032bc8eb']
+tests/features_model.py 211 closure entries {'only what it reads': 27, 'not in scope': 90, 'its text and what it reads': 31, 'only its text': 2} ['8ce61c0af3', '60032bc8eb']
+tests/features_surface.py 216 closure entries {'only what it reads': 32, 'not in scope': 89, 'its text and what it reads': 27, 'only its text': 2} ['8ce61c0af3', '60032bc8eb']

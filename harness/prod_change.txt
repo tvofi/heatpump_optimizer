@@ -1,0 +1,13 @@
+green  NULL production unchanged: whole rc 0, lanes [0, 0, 0, 0], join 0; whole says []
+green  NULL production unchanged --no-inputs: whole rc 0, lanes [0, 0, 0, 0], join 0; whole says []
+green  NULL a change with no side effect: whole rc 0, lanes [0, 0, 0, 0], join 0; whole says []
+green  NULL a change with no side effect --no-inputs: whole rc 0, lanes [0, 0, 0, 0], join 0; whole says []
+red    NULL a plain fault: whole rc 1, lanes [0, 0, 0, 1], join 1; whole says ['limit is 3']
+red    NULL a plain fault --no-inputs: whole rc 1, lanes [0, 1, 0, 0], join 1; whole says ['limit is 3']
+SILENT fill() now leaves a module constant changed: whole rc 1, lanes [0, 0, 0, 0], join 0; whole says ['limit is 3']
+SILENT fill() now leaves a module constant changed --no-inputs: whole rc 1, lanes [0, 0, 0, 0], join 0; whole says ['limit is 3']
+SILENT fill() now keeps an entry in a module table: whole rc 1, lanes [0, 0, 0, 0], join 0; whole says ['table starts empty']
+SILENT fill() now keeps an entry in a module table --no-inputs: whole rc 1, lanes [0, 0, 0, 0], join 0; whole says ['table starts empty']
+SILENT fill() now sets an environment variable: whole rc 1, lanes [0, 0, 0, 0], join 0; whole says ['no flag']
+SILENT fill() now sets an environment variable --no-inputs: whole rc 1, lanes [0, 0, 0, 0], join 0; whole says ['no flag']
+SILENT: 6 of 12

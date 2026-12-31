@@ -1,0 +1,20 @@
+probe3.py on ctl.py: section, line, what the statement leaves changed
+nothing#1 7 -> nothing left
+nothing#1 8 -> nothing left
+only a script name#1 9 -> nothing left
+only a script name#1 10 -> nothing left
+only a script name#1 10 -> nothing left
+changed and put back#1 11 -> nothing left
+changed and put back#1 12 -> nothing left
+changed and put back#1 12 -> ['heatpump_optimizer.freq_control|FREQ_WATCHDOG_TICKS']
+changed and put back#1 13 -> ['heatpump_optimizer.freq_control|FREQ_WATCHDOG_TICKS']
+reads only#1 14 -> nothing left
+reads only#1 15 -> nothing left
+PLANT constant#1 16 -> nothing left
+PLANT constant#1 17 -> ['heatpump_optimizer.freq_control|FREQ_WATCHDOG_TICKS']
+PLANT environment#1 18 -> nothing left
+PLANT environment#1 19 -> ['env|HPO_X NEW']
+PLANT table entry#1 20 -> nothing left
+PLANT table entry#1 21 -> ['heatpump_optimizer.store|_READS']
+nothing again#1 22 -> nothing left
+nothing again#1 23 -> nothing left
