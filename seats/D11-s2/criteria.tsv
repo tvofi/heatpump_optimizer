@@ -33,6 +33,20 @@ OpenSSF Best Practices	tests_documented_added	has:CLAUDE.md:failing test first	m
 OpenSSF Best Practices	warnings	has:.github/workflows/tests.yml:mypy	met	
 OpenSSF Best Practices	warnings_fixed	has:.github/workflows/tests.yml:typing	met	
 OpenSSF Best Practices	warnings_strict	has:.github/workflows/tests.yml:typing	partial	ratcheted, not maximal
+OpenSSF Best Practices	maintenance_or_update (silver)	has:SECURITY.md:latest `v*` tag	met	fixes ship on top of the latest tag; Home Assistant installs the update
+OpenSSF Best Practices	vulnerability_report_credit (silver)	cmd:adv	n/a	no published advisory in the last 12 months
+OpenSSF Best Practices	vulnerability_response_process (silver)	has:CLAUDE.md:draft security advisory	partial	channel and private fork stated; no triage, fix or disclosure steps and no response time
+OpenSSF Best Practices	automated_integration_testing (silver)	has:tests/README.md:run.sh	met	
+OpenSSF Best Practices	regression_tests_added50 (silver)	text	met	fix_tests.py: 104 of 108 fix merges that change product code also change tests/
+OpenSSF Best Practices	test_statement_coverage80 (silver)	has:tests/coverage_budgets.json:"package_percent_floor": 96.0	met	floor 96 percent, statements
+OpenSSF Best Practices	test_policy_mandated (silver)	text	partial	coverage floor and failing-test-first bind; no policy text says new functionality needs tests
+OpenSSF Best Practices	small_tasks (gold)	text	gap	labels `good first issue` and `help wanted` exist; no issue, open or closed, carries either
+OpenSSF Best Practices	require_2FA (gold)	text	not provable	user-owned repository: no organisation 2FA setting to read
+OpenSSF Best Practices	secure_2FA (gold)	text	not provable	as require_2FA
+OpenSSF Best Practices	code_review_standards (gold)	has:dev/governance/roles/fix-review.md:adversarial	met	
+OpenSSF Best Practices	two_person_review (gold)	text	partial	155 of 213 merges carry a merge verdict by another login, over the 50 percent bar; every reviewer is an agent; D11-s2-02
+OpenSSF Best Practices	test_statement_coverage90 (gold)	has:tests/coverage_budgets.json:"package_percent_floor": 96.0	met	floor 96 percent, statements
+OpenSSF Best Practices	test_branch_coverage80 (gold)	text	gap	branch coverage is not measured (no branch option in run.sh, coverage_ratchet.py or the workflows)
 NIST AI 100-1	GOVERN 1.1	none:legal requirement	gap	no statement of AI legal requirements
 NIST AI 100-1	GOVERN 1.2	has:dev/governance/roles/COMMON.md:An argument is not a finding	partial	validity covered; the other trustworthy-AI characteristics are not named
 NIST AI 100-1	GOVERN 1.3	has:dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:budget-raise	partial	review depth set by path, not by AI risk
