@@ -1,0 +1,367 @@
+{
+  "dimension": "D0",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D0/s3-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D0.M4",
+      "enumerator": "python3 tools/audit/enumerate.py d0-grid | grep -E '^(flat|shoulder|summer_negative|summer_typical)/'",
+      "universe": 1200,
+      "examined": 1200,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C14",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "1200/1200 d0-grid cells examined (0 errors, 0 all_off_beats_prod) plus 24/24 coordinator capture cells (6 coord_* scenarios x 4 seat profiles, 0 errors). Breakdown by plant: plain 240/240 (polish-mode all; 36 gap>0.01: 28/180 non-flat, 8/60 flat; max 0.728544 / 0.58% on shoulder/winter_cold/two-zone/dhw/plain/48h; 7 cells >0.01 and >0.5%); valve-storage 240/240 (0 real gap>0.01 after re-checking 4 summer_negative/summer_warm cells on captured[-1:], max 0.002800 on flat); manual-valve-buffer 240/240 (polish-mode none; 0 gap>0.01, max 0.000016); flow-setpoint-behind-valve 240/240 (polish-mode none; 0 gap>0.01, max 0.000016); wood 240/240 (polish-mode none; 1 gap>0.01: 0.012794 / 0.325% on shoulder/shoulder/two-zone/no-dhw/wood/6h, s0diff=0.0). Total d0-grid: 37/1200 gap>0.01 (29 non-flat, 8 flat), 7 >0.5%, non-flat LOO mean -0.468416. Note: plain ran full L-BFGS-B polish; manual-valve-buffer, flow-setpoint-behind-valve, and wood ran --polish-mode none (and valve-storage ran mixed before resuming with --polish-mode none) to fit 10-min shell limits. Coord 24/24 (polish-mode all): 4 gap>0.01, max 0.060117 (0.298%) on coord_all_features/shoulder. Known open D0-s3-02 checked separately on 48 summer_negative 24h storage-plant cells (0 worse than off; _lower_bound_start and _lowest_arm already present at 9b111749). C14 spans s2 (another seat) and is marked not_reached."
+    },
+    {
+      "step": "D0.M5",
+      "enumerator": "python3 tools/audit/enumerate.py d0-grid | grep '^flat/'",
+      "universe": 300,
+      "examined": 300,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C15",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "300/300 flat-price d0-grid cells examined (60 per plant across 5 plants x 5 weathers x 2 zones x 2 dhw x 3 horizons), plus 6/6 coord_*/flat captures. d0-grid flat: 8/300 gap>0.01 (all 8 on plain; max 0.436211 / 0.294% on flat/winter_cold/single-zone/no-dhw/plain/48h, best polish_rand_4), valve-storage max 0.002800, wood max 0.002519, manual-valve-buffer max 0.000000, flow-setpoint-behind-valve max 0.000000; 30/300 flat cells have gap>0, mean -0.24442. Coord flat: 2/6 gap>0.01 (coord_dhw/flat 0.047979 / 0.102%, coord_all_features/flat 0.014267 / 0.037%, both s0diff=0.0). Closed-loop ftol=1e-6 vs 1e-9 lost -2.6164 SEK (-2.48%) and -2.1469 SEK (-2.93%) on both flat winter_cold cells, confirming plain open-loop L-BFGS-B gaps are stop-tolerance artifacts, not price-optimality bugs. D0-s3-72 persists on flat (0.927120 SEK), classified as settlement-law mismatch. D0-s3-71 and D0-s3-73 vanish identically on flat (0.000000). C15 spans s2 (another seat) and is marked not_reached."
+    },
+    {
+      "step": "D0.M6",
+      "enumerator": "python3 tools/audit/enumerate.py d0-grid | grep -E '^(flat|shoulder|summer_negative|summer_typical)/'",
+      "universe": 1200,
+      "examined": 1200,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        },
+        {
+          "item": "C2",
+          "state": "examined"
+        },
+        {
+          "item": "C3",
+          "state": "examined"
+        },
+        {
+          "item": "C4",
+          "state": "examined"
+        },
+        {
+          "item": "C5",
+          "state": "examined"
+        },
+        {
+          "item": "C6",
+          "state": "examined"
+        },
+        {
+          "item": "C7",
+          "state": "examined"
+        },
+        {
+          "item": "C8",
+          "state": "examined"
+        },
+        {
+          "item": "C9",
+          "state": "examined"
+        },
+        {
+          "item": "C10",
+          "state": "not_reached"
+        },
+        {
+          "item": "C11",
+          "state": "examined"
+        },
+        {
+          "item": "C16",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Step-0 action divergence (step0_diff) measured on all 1200/1200 d0-grid cells (18 of 37 cells with gap>0.01 had step0_diff>0.001: 12 non-flat, 6 flat, all on plain; wood's sole gap 0.012794 had step0_diff=0.0). Coordinator one-replan masking ran on all 24 coord_* cells at 2.0h cadence plus all 9 C1..C9 cells at 0.5h cadence (33 runs, C1..C9 and C11 examined): C1, C2, C3, C5, C8 had gap0=0.0, s0diff=0.0, rp_s0diff=0.0 at both 0.5h and 2.0h; C4 had gap0=0.00421, s0diff=0.0, rp_s0diff=0.0; C9 had m4_gap=0.01427 (m6 gap0=0.00271), s0diff=0.0, rp_s0diff=0.0; C6 (coord_all_features/summer_typical) had gap0=0.00008, s0diff=0.01133, rp_s0diff=0.14592 at 2.0h and 0.0 at 0.5h; C7 (coord_all_features/summer_negative) had gap0=0.04603 (m4 0.04741, 1.319% on obj=3.590), s0diff=0.0, rp_s0diff=0.67356 at 2.0h (first block 0.2548 vs 0.0) and 0.0 at 0.5h. Closed-loop MPC also ran on 5 D0-s3-71 24h loops (0.0000 SEK loss from 00:00 start), 5 ftol=1e-6 vs 1e-9 pairs (plain, 24h), 40 regret_oracle.py price-weather loops, and 3 C10 Jr valve-target attribution loops with missing vt=None mapped to default_vt=21.0: valve-storage shoulder/winter_cold pe=1.0 (jr_no_vt=77.3378, jr_with_vt=77.0383, diff=+0.2995 / +0.389%), flow-setpoint-behind-valve shoulder/winter_cold pe=1.0 (jr_no_vt=77.3378, jr_with_vt=77.0383, diff=+0.2995 / +0.389%), valve-storage shoulder/shoulder pe=1.25 (jr_no_vt=22.2580, jr_with_vt=22.1069, diff=+0.1511 / +0.683%). C10 is marked not_reached because 2-day, 0.5h cadence, and remaining 4 of 7 two-zone loops timed out inside 10-min shell limits. C16 spans s2 (another seat) and is marked not_reached."
+    },
+    {
+      "step": "D0.M7",
+      "enumerator": "python3 tools/audit/enumerate.py d0-modules",
+      "universe": 130,
+      "examined": 130,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C17",
+          "state": "examined"
+        }
+      ],
+      "evidence": "All 130/130 d0-modules statically scanned (88721 LOC, 71 broad except handlers) via m7_decomp_terminal.py. Dynamic DHW<->space decomposition ran on 16 cells (shoulder,summer_negative,summer_typical,flat x shoulder x plain,valve-storage x 2 zones): decomp_coopt_calls=42, decomp_coopt_adopted=0, decomp_iter_max_gap=0.000000, decomp_ms_max_gap=0.036718, decomp_arm_off_stale_avail_count=0/16. Dropping warm_start in _solve_space was tested on 9 cells in finding_coopt_warmstart.py (nonflat LOO mean -0.104497, flat +0.242625; non_finding). Terminal-credit audit produced two verified findings: D0-s3-71 (_refill_price lacks >=0 floor, 13.50 kWh / 1.620 SEK open-loop loss on storage plants, perturbation -> 0.0) and D0-s3-72 (_deferred_energy_cost omits _buffer_survival, 0.221-3.438 SEK settlement gap, perturbation -> 0.0). C17 (s3 only) is marked examined."
+    },
+    {
+      "step": "D0.M8",
+      "enumerator": "python3 tools/audit/enumerate.py d0-grid && python3 tools/audit/enumerate.py d15-installs",
+      "universe": 2401,
+      "examined": 40,
+      "not_reached": [
+        "install-1 2026-10-14 (d15-installs: no --bundle in export; NO-READ)",
+        "d0-grid plain non-price-weather cells (two-zone, no-dhw, 6h/48h horizons; 200 cells)",
+        "d0-grid valve-storage (all 480 cells)",
+        "d0-grid manual-valve-buffer (all 480 cells)",
+        "d0-grid flow-setpoint-behind-valve (all 480 cells)",
+        "d0-grid wood (all 480 cells)"
+      ],
+      "redispatched": [
+        {
+          "item": "C12",
+          "state": "not_reached"
+        },
+        {
+          "item": "C13",
+          "state": "not_reached"
+        },
+        {
+          "item": "C18",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Stock tools/audit/regret_oracle.py grid --plane price-weather examined 40/40 single-zone/dhw/plain/24h cells (plant-error 1.0, 1 day): MEAN regret=0.0201 2se=0.0226 floor=0.0000 gap=0.0000; 4 nonzero cells: summer_typical/winter_cold (0.2865), summer_negative/winter_mild (0.2663), summer_typical/winter_mild (0.2497), winter_typical/shoulder (0.0002), 36 cells 0.0000. Finding D0-s3-73 verifies summer_typical/winter_cold and summer_negative/winter_mild beat exec on both money and full production objective, vanishing on flat/winter_cold (0.000000). regret_oracle.py grid --plane price-weather --plant-error 1.25 --jobs 1 timed out at 10 min under shared-box load without output. On stripped export, enumerate.py d15-installs no longer refuses and prints 'install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7', while regret_oracle.py installs --repo . returns 'not read: no --bundle for install-1', value=NO-READ; thus C12, C13, and C18 remain not_reached."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D0.M4",
+      "what": "manual-valve-buffer (240), flow-setpoint-behind-valve (240), wood (240), and resumed valve-storage tail ran --polish-mode none (no L-BFGS-B challenger polish) to fit 10-min shell limits; plain (240) and coord (24) ran --polish-mode all. C14 spans s2."
+    },
+    {
+      "step": "D0.M5",
+      "what": "C15 spans s2; flat null cells on manual-valve-buffer, flow-setpoint-behind-valve, and wood ran --polish-mode none."
+    },
+    {
+      "step": "D0.M6",
+      "what": "C10 depth incomplete: Jr valve-target attribution ran on 3 loops (valve-storage pe=1.0, flow-setpoint-behind-valve pe=1.0, valve-storage pe=1.25, all d=1 rp=2.0h); 2-day, 0.5h cadence, and remaining 4 of 7 valve-storage/flow-setpoint two-zone loops timed out at 10 min under shared-box load. Full multi-step rolling MPC was not run on all 1200 d0-grid cells (only step0_diff on all 1200, plus 33 coord replan runs, 40 regret_oracle cells, 5 ftol pairs, 5 D0-s3-71 loops, and 3 C10 loops). C16 spans s2."
+    },
+    {
+      "step": "D0.M7",
+      "what": "Dynamic DHW<->space decomposition ran on 16/1200 grid cells (shoulder weather, plain & valve-storage); remaining weathers/plants and multi-day terminal-credit scans were not run exhaustively."
+    },
+    {
+      "step": "D0.M8",
+      "what": "install-1 2026-10-14 bundle is absent from the stripped export (NO-READ, C12/C13/C18). Non-plain plants (1920 cells), plain non-price-weather cells (200 cells), and plant-error=1.25 oracle sweep (timed out at 10 min) remain unrun."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D0-s3-71",
+      "scope": "D0-s3",
+      "step": "D0.M7",
+      "title": "Negative _refill_price inverts terminal cost and rewards end-of-horizon heat deficits",
+      "severity": "medium",
+      "claim": "On 6h horizons whose 25th-percentile price is negative (e.g. summer_negative +09h, _refill_price=-0.120), _refill_price lacks a >=0 floor, causing _terminal_cost and _deferred_energy_cost to invert sign and reward draining the house and buffer tank by up to 13.50 kWh (1.620 SEK open-loop bill loss on storage plants; 12.00 kWh / 1.440 SEK on plain) with zero effect on flat prices.",
+      "mechanism": "custom_components/heatpump_optimizer/optimizer.py:3300 defines _refill_price(prices) as float(np.percentile(prices, 100.0 * _REFILL_PRICE_QUANTILE)) with no non-negativity clamp. Its two callers — _terminal_cost (line 3786) and _deferred_energy_cost (line 5751) — multiply positive shortfall energy by refill_price, turning stored-heat deficits into negative costs (fake savings, e.g. dec=-4.371 SEK) and pushing the optimizer to withhold consumption during paid negative-price windows.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py",
+        "harness_path": "dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py",
+        "value": 13.5,
+        "unit": "kWh open-loop energy withheld on summer_negative/winter_cold storage plants +09h (1.620 SEK bill loss; buf_end 42.93->24.07 C; 24h MPC from 00:00 lost 0.000 SEK)",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 container, 4 vCPU, 15 GiB RAM (shared box; timings provisional)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; load1=2.854 on re-run (9.194 on initial run); thread_factor=1.2041 because _multi_start_minimize uses run_in_order threads when len(bounds)<64 (optimizer.py:1657,1675); timings provisional",
+        "tolerance": "exact",
+        "load1": 2.854,
+        "thread_factor": 1.2041
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:_refill_price",
+      "perturbation": {
+        "change": "--perturb-clamp-zero patches _refill_price to max(0.0, orig(p))",
+        "expected_direction": "to_zero",
+        "observed_value": "vs_09h_energy_lost_kwh=0.0000, vs_09h_bill_lost_sek=0.0000, ol_loo_mean_energy_lost_kwh=0.0000, dec=+0.000"
+      },
+      "metric_definition": "energy(clamped>=0) - energy(production) in kWh on 6h summer_negative/winter_cold open-loop solves (and bill_lost_sek, buf_end drop, and 24h MPC bill loss)",
+      "phenomenon_property": "The terminal refill price valuing unstored heat at horizon end must never turn negative and pay the optimizer to drain stored heat during negative-price windows.",
+      "seam_rule": "grep -rn --include=\"*.py\" \"_refill_price\" custom_components/heatpump_optimizer/",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py (built-in flat/winter_cold/valve-storage +09h and 24h MPC)",
+        "value": 0.0,
+        "note": "rp=+1.200; open-loop lost_e=0.000000 kWh, lost_bill=0.000000 SEK; MPC bill_diff=+0.000000 SEK"
+      },
+      "leave_one_out": {
+        "cells": 7,
+        "min": 0.0,
+        "max": 13.5,
+        "drop_most_favourable": 8.25
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py --perturb-clamp-zero"
+      ],
+      "proposed_fix_scope": "Clamp _refill_price return value at >= 0.0 (or verify intended sign convention for both _terminal_cost and _deferred_energy_cost when p25 < 0).",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-wrong-law"
+    },
+    {
+      "id": "D0-s3-72",
+      "scope": "D0-s3",
+      "step": "D0.M7",
+      "title": "_deferred_energy_cost omits _buffer_survival, diverging from _terminal_cost by 0.22-3.44 SEK",
+      "severity": "medium",
+      "claim": "On valve-storage and manual-valve-buffer plants, _deferred_energy_cost omits _buffer_survival while _terminal_cost multiplies buffer thermal mass by it, causing reported settlement savings to disagree with the optimizer's terminal valuation by 0.221-3.438 SEK (LOO mean 1.403 SEK; 0.000 SEK on plain).",
+      "mechanism": "_terminal_cost (optimizer.py:3793,3802,3819) computes buffer_survival via self._buffer_survival(...) and applies it to both buffer_tank_thermal_mass * buffer_survival and the buffer row weight, stating in its docstring 'so the plan and the reported savings agree'. _deferred_energy_cost (optimizer.py:5706-5783), which feeds predicted_savings, never calls _buffer_survival, valuing full un-discounted buffer mass even in summer when buffer_survival=0.0.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py",
+        "harness_path": "dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py",
+        "value": 3.437679,
+        "unit": "SEK |terminal_cost - deferred_energy_cost| on winter_moderate/shoulder/valve-storage/6h+15h (surv=0.7451, tc=10.5602, dec=13.9979); range 0.221190-3.437679 SEK across 8 cases",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 container, 4 vCPU, 15 GiB RAM (shared box; timings provisional)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; load1=9.540 base / 10.012 perturb; swapins=0; thread_factor=1.0107; timings provisional",
+        "tolerance": "exact",
+        "load1": 9.54,
+        "thread_factor": 1.0107
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:HeatPumpOptimizer._deferred_energy_cost",
+      "perturbation": {
+        "change": "--perturb-apply-survival patches type(opt.model.params).buffer_tank_thermal_mass to orig_mass * surv inside _deferred_energy_cost",
+        "expected_direction": "to_zero",
+        "observed_value": "min_gap_sek=0.000000, max_gap_sek=0.000000, loo_mean_gap_sek=0.000000, flat_gap_sek=0.000000"
+      },
+      "metric_definition": "abs(terminal_cost(plan) - deferred_energy_cost(caps_state, clamped_plan_end)) in SEK on identical capped end states (single-zone, no DHW)",
+      "phenomenon_property": "The reported savings settlement (_deferred_energy_cost) and the optimizer's terminal valuation (_terminal_cost) must apply the same buffer_survival discount to buffer tank thermal mass.",
+      "seam_rule": "grep -rn --include=\"*.py\" \"_buffer_survival\\|buffer_survival\" custom_components/heatpump_optimizer/",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py (plain null + flat arm)",
+        "value": 0.0,
+        "note": "plain null (buffer_is_store=False) gap=0.000000 SEK; flat/shoulder/valve-storage/6h+18h persists at 0.927120 SEK, confirming this is a settlement-law consistency defect (not price arbitrage)."
+      },
+      "leave_one_out": {
+        "cells": 8,
+        "min": 0.22119,
+        "max": 3.437679,
+        "drop_most_favourable": 1.402575
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py --perturb-apply-survival"
+      ],
+      "proposed_fix_scope": "Pass/apply _buffer_survival inside _deferred_energy_cost and its _stored_thermal_energy buffer contribution (matching _terminal_cost's tank_refill_per_cop and buffer row weight).",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D0-s3-73",
+      "scope": "D0-s3",
+      "step": "D0.M8",
+      "title": "Closed-loop 24h MPC shows positive regret beating exec on both money and full objective",
+      "severity": "medium",
+      "claim": "On the price-weather plane (single-zone/dhw/plain/24h, 40 cells), 24h rolling MPC incurs positive regret where admissible same-energy challengers strictly beat the executed schedule on both money and the full production objective (summer_typical/winter_cold: 0.28655 SEK / 1.81%, d_obj=0.338815; summer_negative/winter_mild: 0.266256 SEK, d_obj=0.213561), vanishing identically on flat/winter_cold (0.000000).",
+      "mechanism": "Under 24h rolling horizons with time-varying prices, myopic window roll-offs and local search across replans commit early energy at worse price ratios than admissible full-day greedy or perturbed schedules that keep comfort, DHW, and terminal heat feasible; widening the rolling horizon 24h->48h slashes summer_typical/winter_cold regret by 94.8% (0.286550 -> 0.015000 SEK, d_obj 0.338815 -> 0.025381), while summer_negative/winter_mild grows to 0.758451 SEK (d_obj=0.546058), confirming horizon-coupling sub-optimality.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py",
+        "harness_path": "dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py",
+        "value": 0.28655,
+        "unit": "SEK/day regret on summer_typical/winter_cold (C_real=15.8681, C_same=15.5815, 1.81%, both d_obj=0.338815); 40-cell stock oracle mean=0.0201 SEK/day",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 container, 4 vCPU, 15 GiB RAM (shared box; timings provisional)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; load1=3.905 base / 3.379 perturb; swapins=0; thread_factor=1.0001; timings provisional",
+        "tolerance": "exact",
+        "load1": 3.905,
+        "thread_factor": 1.0001
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:HeatPumpOptimizer._solve_objectives",
+      "perturbation": {
+        "change": "--perturb-horizon-48h widens rolling horizon 24h -> 48h",
+        "expected_direction": "down",
+        "observed_value": "st_wc_regret_sek=0.015000 (-94.8%), st_wc_both_obj_gap=0.025381 (-92.5%); sn_wm_regret_sek=0.758451, sn_wm_both_obj_gap=0.546058; null_flat=0.000000"
+      },
+      "metric_definition": "C_real - C_same (SEK/day) and prod_obj(exec) - prod_obj(challenger) for admissible same-energy challengers on identical plant, comfort, and DHW constraints",
+      "phenomenon_property": "On non-flat price days with perfect forecast, rolling MPC should not lag admissible same-energy schedules on both realised electricity cost and the full production objective.",
+      "seam_rule": "python3 tools/audit/regret_oracle.py grid --repo . --plane price-weather",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py (built-in flat/winter_cold)",
+        "value": 0.0,
+        "note": "H=24h and H=48h flat/winter_cold: regret=0.000000, both_d_sek=0.000000, both_d_obj=0.000000"
+      },
+      "leave_one_out": {
+        "cells": 40,
+        "min": 0.0,
+        "max": 0.2865,
+        "drop_most_favourable": 0.013236
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 tools/audit/regret_oracle.py grid --repo . --plane price-weather",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py --perturb-horizon-48h"
+      ],
+      "proposed_fix_scope": "Investigate rolling-window terminal valuation and warm-start/local-search basin transitions on summer_typical and summer_negative price transitions (note summer_typical/winter_mild greedy wins money 0.2497 SEK but worsens full objective, so only st_wc and sn_wm beat both).",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P4"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "Known open D0-s3-02 does NOT reproduce at baseline 9b111749 on 48 summer_negative 24h storage-plant cells (4 storage plants x 3 weathers x 2 zones x 2 dhw); _lower_bound_start and _lowest_arm are already present at optimizer.py:1978,2008,2033,4885.",
+      "command": "D0-s3-02 check over 4 storage plants x 3 weathers x 2 zones x 2 dhw on summer_negative 24h",
+      "value": "checked=48 worse_than_off=0"
+    },
+    {
+      "claim": "Tightening L-BFGS-B ftol from 1e-6 to 1e-9 (the driver of plain open-loop polish_prod gaps up to 0.728544 / 0.58% and 8/60 flat gaps up to 0.436211) loses closed-loop money on 2 of 3 non-flat cells and severely loses on both flat-price null cells (consistent with D0.md Trap #2).",
+      "command": "Closed-loop 24h (rp=2.0h) patching _scoped_minimize and _unit_stride_minimize options['ftol']=1e-9 vs default 1e-6 on 5 plain cells",
+      "value": "shoulder/wc/tz=1/dhw: -0.0222 SEK (-0.04%); summer_typical/wc/tz=1/dhw: +0.9620 SEK (+3.90%); shoulder/wc/tz=0/no-dhw: -0.0378 SEK (-0.10%); flat/wc/tz=1/dhw: -2.6164 SEK (-2.48%); flat/wc/tz=0/no-dhw: -2.1469 SEK (-2.93%)"
+    },
+    {
+      "claim": "Raising maxiter from 300 to 1200 on top plain 48h cells produces identical results because L-BFGS-B exits early on FACTR*EPSMCH (ftol=1e-6, nit=8 and nit=16).",
+      "command": "Inline _multi_start_minimize maxiter override 300 vs 1200 on shoulder/winter_cold/two-zone/dhw/plain/48h and summer_typical/winter_cold/two-zone/dhw/plain/48h",
+      "value": "shoulder: 126.18519622473467 (nit=8, nfev=66) for both 300 and 1200; summer_typical: 56.04445634191216 (nit=16, nfev=111) for both 300 and 1200"
+    },
+    {
+      "claim": "Dropping warm_start in _solve_space does not consistently improve objective and performs worse on average across non-flat cells while showing positive gap on flat.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_coopt_warmstart.py",
+      "value": "cases=9 nonflat_loo_mean_gap_obj=-0.104497 flat_gap_obj=+0.242625 positive_gaps=2 (winter_extreme +0.3522, flat +0.2426; winter_typical -0.4027, winter_moderate -0.3193)"
+    },
+    {
+      "claim": "arm == _OFF in _solve_space does not leave self._space_avail stale because rescope(guess) calls _space_scope first.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/m7_decomp_terminal.py --skip-terminal --profiles shoulder,summer_negative,summer_typical,flat --weathers shoulder --plants plain,valve-storage",
+      "value": "decomp_arm_off_tested=16 decomp_arm_off_stale_avail_count=0"
+    },
+    {
+      "claim": "Intermediate valve-storage neg_max gaps (0.1365/0.2731 on summer_negative/summer_warm) were artifacts of racing captured[0] (pre-cap-repair call_idx=1/3). Re-checked on captured[-1:] (final post-repair call), all 4 cells drop to 0.000000.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/m4_m5_grid.py --cells \"summer_negative/summer_warm/two-zone/dhw/valve-storage/48h,summer_negative/summer_warm/single-zone/dhw/valve-storage/48h,summer_negative/summer_warm/single-zone/dhw/valve-storage/24h,summer_negative/summer_warm/two-zone/dhw/valve-storage/24h\" --polish-mode none --workers 1",
+      "value": "grid_examined=4 grid_gaps_gt_0_01=0 grid_max_gap=0.000000"
+    },
+    {
+      "claim": "C10 Jr valve-target attribution sensitivity when mapping omitted vt=None to default_vt (mixing_valve_target or comfort_ceiling = 21.0) is small (0.39%-0.68%); earlier blowup (768.468) was caused by mapping None to 0.0.",
+      "command": "m6_mpc.run_closed_loop_jr on valve-storage/flow-setpoint-behind-valve two-zone loops (pe=1.0 and pe=1.25, d=1, rp=2.0h)",
+      "value": "vs pe=1.0: no_vt=77.3378 with_vt=77.0383 diff=+0.2995 (+0.389%); fsbv pe=1.0: no_vt=77.3378 with_vt=77.0383 diff=+0.2995 (+0.389%); vs pe=1.25: no_vt=22.2580 with_vt=22.1069 diff=+0.1511 (+0.683%)"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D0/s3-twin/d0_s3_common.py",
+    "dev/audit/rounds/round13/D0/s3-twin/m4_m5_grid.py",
+    "dev/audit/rounds/round13/D0/s3-twin/m6_mpc.py",
+    "dev/audit/rounds/round13/D0/s3-twin/m7_decomp_terminal.py",
+    "dev/audit/rounds/round13/D0/s3-twin/m8_oracle.py",
+    "dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py",
+    "dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py",
+    "dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py",
+    "dev/audit/rounds/round13/D0/s3-twin/finding_coopt_warmstart.py"
+  ],
+  "leads": []
+}
