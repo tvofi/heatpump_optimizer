@@ -1,0 +1,243 @@
+[
+ {
+  "issue": 4677,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "",
+  "left": "Built (#4918 and #4935, v12.0.0): D7-k1-29 whole (every read spelling moves seam_cut_total by 4) and the structure.py half of D7-k1-28 (all 7 store spellings count). Left: D7-k1-17, vars(hub).update and vars(hub).setdefault move neither hub_solve_writes nor reflective_writes (0 and 13 before and after, against 1 for the __dict__ form); and the archscore half of D7-k1-28, reflective_writes misses the two .update spellings, though the structure ratchet now refuses them. The finder harness m7 no longer runs: its anchor line moved to solve_pipeline.py.",
+  "size": "S"
+ },
+ {
+  "issue": 4639,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "",
+  "left": "Built (#4803, v12.0.0): the scopes are back under their caps, check_scopes.py --repo . reads rc 0. Left: no workflow runs the live check, governance.yml:1052 runs --self-test only, so the caps can drift past again unseen; only a seat-side arm in prepr.sh covers D5 and D6.",
+  "size": "S"
+ },
+ {
+  "issue": 4633,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "",
+  "left": "Built (#4924, v12.0.0): both detectors have a --self-test with a planted instance. Left: nothing runs it from the ledger check. Either detector replaced by raise SystemExit(0) leaves fold_ledger.py check at \"0 violation(s)\", rc 0; the check should run each harness detector's self-test and require its tally line, since the gutted self-test exits 0 too.",
+  "size": "S"
+ },
+ {
+  "issue": 4632,
+  "verdict": "DELIVERED",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [
+   4963
+  ],
+  "release": "v12.0.0",
+  "closing_comment": "Delivered in pull request #4963, released in v12.0.0. The discovery and its independent re-derivation both cover dev/audit/harnesses, and the marker is matched as a header line. Checked at main 9fdad610b6 by planting the fault this issue describes: `PYTHONPATH=tests/hastub:custom_components:tests python3 tests/harness_headers.py` passes unmodified and fails on each plant (a harness in dev/audit/harnesses marked live-header: with one expected value flipped: \"1 of 129 HARNESS HEADER CHECKS FAILED\", naming d15_bundle_reads.py). Null control: the same harness with the marker and its true values is executed and reads \"ALL 129 HARNESS HEADER CHECKS PASSED\"; the clean tree reads 120. The suite runs it through tests/run.sh. Residual: a marker written without its colon matches nothing and is not warned about.",
+  "left": "",
+  "size": null
+ },
+ {
+  "issue": 4631,
+  "verdict": "DELIVERED",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [
+   4954
+  ],
+  "release": "v12.0.0",
+  "closing_comment": "Delivered in pull request #4954, released in v12.0.0. The line C window size is pinned. Checked at main 9fdad610b6 by planting the fault this issue describes: `python3 tools/audit/seat/scorecard.py --self-test` passes unmodified and fails on each plant (WINDOW_CANCEL 50 to 49: \"FAIL C window lower: the 50th run still counts\"). The self-test is run by governance.yml, and the file is identical in v12.0.0 and at main. Residual: none.",
+  "left": "",
+  "size": null
+ },
+ {
+  "issue": 4629,
+  "verdict": "DELIVERED",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [
+   4954
+  ],
+  "release": "v12.0.0",
+  "closing_comment": "Delivered in pull request #4954, released in v12.0.0. The class-C unpushed keep has a control. Checked at main 9fdad610b6 by planting the fault this issue describes: `bash tools/audit/worktree_gc.sh --self-test` passes unmodified and fails on each plant (guard replaced by if false: 164 checks, 3 failed, first \"FAIL class-C orphan with unpushed commit is kept\"). The self-test is run by governance.yml, and the file is identical in v12.0.0 and at main. Residual: none.",
+  "left": "",
+  "size": null
+ },
+ {
+  "issue": 4628,
+  "verdict": "DELIVERED",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [
+   4954
+  ],
+  "release": "v12.0.0",
+  "closing_comment": "Delivered in pull request #4954, released in v12.0.0. The three documented refusals have a control. Checked at main 9fdad610b6 by planting the fault this issue describes: `python3 tools/audit/seat/plan_audit.py --self-test` passes unmodified and fails on each plant (ARCHSCORE_ABLATE set: \"FAIL run_end_to_end refuses ARCHSCORE_ABLATE\"; plan naming another fork: \"FAIL main ledger refuses when plan fork mismatches --fork\"; mismatched instruments: \"FAIL main compare refuses mismatched instrument\"). The self-test is run by governance.yml, and the file is identical in v12.0.0 and at main. Residual: none.",
+  "left": "",
+  "size": null
+ },
+ {
+  "issue": 4627,
+  "verdict": "DELIVERED",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [
+   4870,
+   4954
+  ],
+  "release": "v12.0.0",
+  "closing_comment": "Delivered in pull request #4870, #4954, released in v12.0.0. The --plant refusal has a control of its own (#4870), and so have the malformed-row arms (#4954). Checked at main 9fdad610b6 by planting the fault this issue describes: `python3 -I tools/audit/text_ledger.py --self-test` passes unmodified and fails on each plant (plant refusal deleted: \"FAIL D5 --plant still refuses when no file yields a planted unit\"; no-claim row with a verdict; unknown kind; short row). The self-test is run by governance.yml, and the file is identical in v12.0.0 and at main. Residual: none.",
+  "left": "",
+  "size": null
+ },
+ {
+  "issue": 4626,
+  "verdict": "DELIVERED",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [
+   4954
+  ],
+  "release": "v12.0.0",
+  "closing_comment": "Delivered in pull request #4954, released in v12.0.0. All seven dispatch-argument refusals have a control. Checked at main 9fdad610b6 by planting the fault this issue describes: `python3 tools/audit/seat/agy_cloud_dispatch.py --self-test` passes unmodified and fails on each plant (reviewer without --pr; ci-runner without --pr or a 40-hex --head; unknown role; unknown model tier; empty conversation.id; missing --repo-dir; invalid --id). The self-test is run by governance.yml, and the file is identical in v12.0.0 and at main. Residual: none.",
+  "left": "",
+  "size": null
+ },
+ {
+  "issue": 4625,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "",
+  "left": "for the owner",
+  "size": null
+ },
+ {
+  "issue": 4624,
+  "verdict": "DELIVERED",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [
+   4954
+  ],
+  "release": "v12.0.0",
+  "closing_comment": "Delivered in pull request #4954, released in v12.0.0. Both never-a-victim exclusions have a control. Checked at main 9fdad610b6 by planting the fault this issue describes: `python3 tools/audit/seat/ci_pause.py --self-test` passes unmodified and fails on each plant (unreadable comments treated as no verdict: \"FAIL a PR with unreadable comments (#13) is never a victim\"; fork exclusion removed: \"FAIL a fork PR (#13) is never a victim\"). The self-test is run by governance.yml, and the file is identical in v12.0.0 and at main. Residual: none.",
+  "left": "",
+  "size": null
+ },
+ {
+  "issue": 4623,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "",
+  "left": "Built (#4954, v12.0.0): controls for the missing corpus, the missing hooks folder and a dead standing daemon. Left: the sync and overlays refusals of agy_compact_done.sh. fail=1 made a no-op at line 202 or 248, or either whole block switched off, leaves the self-test at \"6 checks, 0 failed\". Two self-test arms.",
+  "size": "S"
+ },
+ {
+  "issue": 4622,
+  "verdict": "DELIVERED",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [
+   4954
+  ],
+  "release": "v12.0.0",
+  "closing_comment": "Delivered in pull request #4954, released in v12.0.0. The never-fire-unread refusal has a control through main(). Checked at main 9fdad610b6 by planting the fault this issue describes: `python3 tools/audit/seat/agy_dispatch_brief.py --self-test` passes unmodified and fails on each plant (refusal replaced by if False:: \"FAIL main refuses unread PROMPT.md and emits no brief\"). The self-test is run by governance.yml, and the file is identical in v12.0.0 and at main. Residual: none.",
+  "left": "",
+  "size": null
+ },
+ {
+  "issue": 4621,
+  "verdict": "DELIVERED",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [
+   4954
+  ],
+  "release": "v12.0.0",
+  "closing_comment": "Delivered in pull request #4954, released in v12.0.0. Every refusal the issue names has its own self-test arm. Checked at main 9fdad610b6 by planting the fault this issue describes: `python3 tools/audit/fold_ledger.py --self-test` passes unmodified and fails on each plant (judge file of another round; new class with no class_mechanism; sweep of an unknown class; nearest class not in the ledger; sweep seam with no boolean beyond_finding; three schema refusals (unresolvable ref, missing enum, class id needing escaping)). The self-test is run by governance.yml, and the file is identical in v12.0.0 and at main. Residual: none.",
+  "left": "",
+  "size": null
+ },
+ {
+  "issue": 4616,
+  "verdict": "DELIVERED",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [
+   4954
+  ],
+  "release": "v12.0.0",
+  "closing_comment": "Delivered in pull request #4954, released in v12.0.0. The HEAD MOVED refusal has a self-test case. Checked at main 9fdad610b6 by planting the fault this issue describes: `bash tools/audit/seat/merge_pr.sh --self-test` passes unmodified and fails on each plant (HEAD MOVED guard made a no-op: \"FAIL HEAD MOVED refuses before approval, comment or merge\"). The self-test is run by governance.yml, and the file is identical in v12.0.0 and at main. Residual: none.",
+  "left": "",
+  "size": null
+ },
+ {
+  "issue": 4560,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "",
+  "left": "Built (#4924, v12.0.0): no class is open with a runnable detector any more (0 of 88). Left: no check holds it. A detector class set back to open passes both enumerate.py d14-classes and fold_ledger.py check (rc 0). One consistency rule with its planted case.",
+  "size": "S"
+ },
+ {
+  "issue": 3961,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "",
+  "left": "Still over the threshold: 7 pull requests (10 entries) in the last seven days, 2 since 26 December, threshold 3. The carry shadow is log only from 25 December for one week, so its reading is due 1 January. Left: read the shadow, then the merge-method build that R12-FRICTION-HEAD-MOVED.md leaves to R12-OWNER-MERGE-METHODS.",
+  "size": "M"
+ },
+ {
+  "issue": 3656,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "",
+  "left": "The repair of #4081 (a red inherited from main is recognised as such) is in. Now: ci-red reads 0 in the last seven days (91 merges). Left: a ruling on the proposed early return on a red, which its shadow run did not pass, and on R12-FRICTION-CI-RED.md, which proposes closing as a recorded refusal.",
+  "size": "S"
+ },
+ {
+  "issue": 3369,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "",
+  "left": "Built (#4924, v12.0.0): code-defect is a taught word and --verdict-class refuses an untaught one (logic-bug and correctness: rc 1). Its own stop rule is one weekly window after that change below three. Merged 26 December 04:19 (+01:00), the window reads 0 so far (54 merge verdicts) but is five days old. Re-read on or after 2 January: node tools/policy/policy_lint.mjs --stats --since 4fe49cec1b; below three closes it.",
+  "size": "S"
+ },
+ {
+  "issue": 3313,
+  "verdict": "KEEP",
+  "group": "R12-CLASS-CLOSE-GOV",
+  "duplicate_of": null,
+  "pull_requests": [],
+  "release": null,
+  "closing_comment": "",
+  "left": "Nothing to build by its own record: R12-FRICTION-CLOSEOUT.md refuses a further countermeasure and proposes the close. Now: 1 pull request in the last seven days (91 merges), 0 since 26 December, threshold 3. Left: a ruling that a recorded refusal closes it as not planned; it is not delivered work.",
+  "size": "S"
+ }
+]
