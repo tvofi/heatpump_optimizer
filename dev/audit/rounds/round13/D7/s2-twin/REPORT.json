@@ -1,0 +1,500 @@
+{
+  "dimension": "D7",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D7/s2-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D7.M2",
+      "enumerator": "python3 dev/audit/rounds/round13/D7/s2-twin/enumerate_d7_s2.py M2",
+      "universe": 114,
+      "examined": 28,
+      "not_reached": [
+        "heavy_old/single_zone/gains_prior_+0.3kW",
+        "heavy_old/single_zone/noise_0.02C",
+        "heavy_old/single_zone/outdoor_offset_+0.5K",
+        "heavy_old/single_zone/quantized_0.1C",
+        "heavy_old/single_zone/room_drift_+0.02C_h",
+        "heavy_old/single_zone/room_drift_+0.05C_h",
+        "heavy_old/single_zone/slab_mass_x0.7",
+        "heavy_old/single_zone/slab_mass_x1.3",
+        "heavy_old/single_zone/slab_transfer_x0.7",
+        "heavy_old/single_zone/slab_transfer_x1.3",
+        "heavy_old/single_zone/two_zone_interzone_x2.0",
+        "heavy_old/single_zone/two_zone_loss_split_skew",
+        "heavy_old/single_zone/two_zone_rad_frac_skew",
+        "heavy_old/two_zone/cont_expm",
+        "heavy_old/two_zone/gains_prior_+0.3kW",
+        "heavy_old/two_zone/noise_0.02C",
+        "heavy_old/two_zone/outdoor_offset_+0.5K",
+        "heavy_old/two_zone/quantized_0.1C",
+        "heavy_old/two_zone/room_drift_+0.02C_h",
+        "heavy_old/two_zone/room_drift_+0.05C_h",
+        "heavy_old/two_zone/slab_mass_x0.7",
+        "heavy_old/two_zone/slab_mass_x1.3",
+        "heavy_old/two_zone/slab_transfer_x0.7",
+        "heavy_old/two_zone/slab_transfer_x1.3",
+        "heavy_old/two_zone/two_zone_interzone_x2.0",
+        "heavy_old/two_zone/two_zone_loss_split_skew",
+        "heavy_old/two_zone/two_zone_rad_frac_skew",
+        "light_new/single_zone/cont_expm",
+        "light_new/single_zone/gains_prior_+0.3kW",
+        "light_new/single_zone/noise_0.02C",
+        "light_new/single_zone/outdoor_offset_+0.5K",
+        "light_new/single_zone/quantized_0.1C",
+        "light_new/single_zone/rain_2mm",
+        "light_new/single_zone/room_drift_+0.02C_h",
+        "light_new/single_zone/room_drift_+0.05C_h",
+        "light_new/single_zone/slab_mass_x0.7",
+        "light_new/single_zone/slab_mass_x1.3",
+        "light_new/single_zone/slab_transfer_x0.7",
+        "light_new/single_zone/slab_transfer_x1.3",
+        "light_new/single_zone/two_zone_interzone_x2.0",
+        "light_new/single_zone/two_zone_loss_split_skew",
+        "light_new/single_zone/two_zone_rad_frac_skew",
+        "light_new/single_zone/wind_5ms",
+        "light_new/two_zone/cont_expm",
+        "light_new/two_zone/gains_prior_+0.3kW",
+        "light_new/two_zone/noise_0.02C",
+        "light_new/two_zone/outdoor_offset_+0.5K",
+        "light_new/two_zone/quantized_0.1C",
+        "light_new/two_zone/rain_2mm",
+        "light_new/two_zone/room_drift_+0.02C_h",
+        "light_new/two_zone/room_drift_+0.05C_h",
+        "light_new/two_zone/slab_mass_x0.7",
+        "light_new/two_zone/slab_mass_x1.3",
+        "light_new/two_zone/slab_transfer_x0.7",
+        "light_new/two_zone/slab_transfer_x1.3",
+        "light_new/two_zone/two_zone_interzone_x2.0",
+        "light_new/two_zone/two_zone_loss_split_skew",
+        "light_new/two_zone/two_zone_rad_frac_skew",
+        "light_new/two_zone/wind_5ms",
+        "typical_slab/single_zone/gains_prior_+0.3kW",
+        "typical_slab/single_zone/noise_0.02C",
+        "typical_slab/single_zone/outdoor_offset_+0.5K",
+        "typical_slab/single_zone/quantized_0.1C",
+        "typical_slab/single_zone/room_drift_+0.02C_h",
+        "typical_slab/single_zone/room_drift_+0.05C_h",
+        "typical_slab/single_zone/slab_mass_x0.7",
+        "typical_slab/single_zone/slab_mass_x1.3",
+        "typical_slab/single_zone/slab_transfer_x0.7",
+        "typical_slab/single_zone/slab_transfer_x1.3",
+        "typical_slab/single_zone/two_zone_interzone_x2.0",
+        "typical_slab/single_zone/two_zone_loss_split_skew",
+        "typical_slab/single_zone/two_zone_rad_frac_skew",
+        "typical_slab/two_zone/cont_expm",
+        "typical_slab/two_zone/gains_prior_+0.3kW",
+        "typical_slab/two_zone/noise_0.02C",
+        "typical_slab/two_zone/outdoor_offset_+0.5K",
+        "typical_slab/two_zone/quantized_0.1C",
+        "typical_slab/two_zone/room_drift_+0.02C_h",
+        "typical_slab/two_zone/room_drift_+0.05C_h",
+        "typical_slab/two_zone/slab_mass_x0.7",
+        "typical_slab/two_zone/slab_mass_x1.3",
+        "typical_slab/two_zone/slab_transfer_x0.7",
+        "typical_slab/two_zone/slab_transfer_x1.3",
+        "typical_slab/two_zone/two_zone_interzone_x2.0",
+        "typical_slab/two_zone/two_zone_loss_split_skew",
+        "typical_slab/two_zone/two_zone_rad_frac_skew"
+      ],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        }
+      ],
+      "evidence": "dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant.py executed 28 committed preset/topology/case cells (null_5min, two_exp_fit_comparison, one_state_fit_comparison across all 6 preset x topology cells; cont_expm on heavy_old/typical_slab single_zone; wind_5ms and rain_2mm across all 4 adopting slab cells). Remaining 86 mismatch/noise/light_new cells were not run inside the committed harness (exploratory checks ran outside the committed script and are not counted as examined)."
+    },
+    {
+      "step": "D7.M3",
+      "enumerator": "python3 dev/audit/rounds/round13/D7/s2-twin/enumerate_d7_s2.py M3",
+      "universe": 690,
+      "examined": 690,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C2",
+          "state": "examined"
+        }
+      ],
+      "evidence": "dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py checked all 690 (30 learners x 23 signals) cells against each learner's exact production Sample/keys/room_heat call signature, and directly hooked production symbols on all 5 gap seams."
+    },
+    {
+      "step": "D7.M4",
+      "enumerator": "python3 dev/audit/rounds/round13/D7/s2-twin/enumerate_d7_s2.py M4",
+      "universe": 64,
+      "examined": 64,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C3",
+          "state": "examined"
+        }
+      ],
+      "evidence": "dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py executed all 42 objective topology x check cells (7 topologies x 6 checks), inspected all 6 CoordinatorContext fields, all 4 context write sites, all 8 context publish call sites, and tested async_update_thermal_params old_ctx/old_model/old_ctx.publish behaviour."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D7.M2",
+      "what": "86 of 114 extended mismatch/noise/light_new-weather cells in enumerate_d7_s2.py M2 were not executed inside the committed m2_sysid_plant.py harness (shared container load1=7.23; ~4s per LM rollout fit)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D7-s2-71",
+      "scope": "D7-s2",
+      "step": "D7.M2",
+      "title": "sysid.identify_slab omits wind and rain, admitting +15% biased UA fits",
+      "severity": "high",
+      "claim": "On every adopting slab preset in single-zone and two-zone modes (4 of 4 cells), a constant 5 m/s breeze or 2 mm/h rain causes sysid.identify_slab to fit UA +15.00% above calm UA and adoption_decision to admit the biased fit with tighter half-width (0.0297-0.0743) than the calm null (0.0332-0.0926) and blend weights 0.22-0.69.",
+      "mechanism": "ThermalModel.effective_heat_loss_coefficient multiplies UA by (1 + wind_sensitivity * wind_speed) and rain_factor (1.15 at 2 mm/h), but SysIdSample records neither wind_speed nor precipitation, coordinator._run_system_identification passes neither to SystemIdentification.step, conditions_met gates on neither, and _candidate_model forces wind_sensitivity=0.0 for single-zone.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant.py",
+        "value": 15.0,
+        "unit": "pct",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container (shared container)",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared container with concurrent audit seat; bias is contention-immune",
+        "tolerance": "\u00b10.5 %",
+        "load1": 7.23,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.sysid:SystemIdentification.identify_slab",
+      "perturbation": {
+        "change": "Set wind_ms=0.0 (matching calm candidate rollout) on heavy_old two-zone at outdoor=0.0 C",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant.py",
+        "value": 0.0,
+        "note": "Calm null_5min gives +0.0000% UA bias across all 6 preset x topology cells (null_max_abs_bias_pct=0.0000)."
+      },
+      "metric_definition": "Percent UA bias ((ua_fit - ua_true) / ua_true * 100) and adoption_decision.admit under 5 m/s wind or 2 mm/h rain with weather-settled start.",
+      "phenomenon_property": "Every weather variable entering ThermalModel.effective_heat_loss_coefficient must either be recorded and replayed inside sysid._candidate_model/_simulate_slab_path or gate SystemIdentification.conditions_met before adoption.",
+      "seam_rule": "rg -n 'wind|precip|rain' custom_components/heatpump_optimizer/sysid.py",
+      "reproduction_steps": [
+        "Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant.py",
+        "Observe wind_5ms_*_bias_pct=15.0000 and wind_5ms_*_admit=1 for heavy_old_sz, heavy_old_tz, typical_slab_sz, and typical_slab_tz (and identical +15.0000% admit=1 for rain_2mm).",
+        "Observe wind_5ms_heavy_old_tz_perturbed_bias_pct=0.0000."
+      ],
+      "proposed_fix_scope": "Record wind_speed and precipitation on SysIdSample (or gate sysid start/finish on calm dry weather) and replay them in _candidate_model/_simulate_slab_path, removing the hardcoded wind_sensitivity=0.0 override on single-zone.",
+      "files": [
+        "custom_components/heatpump_optimizer/sysid.py",
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P5"
+    },
+    {
+      "id": "D7-s2-72",
+      "scope": "D7-s2",
+      "step": "D7.M4",
+      "title": "optimizer scalar objective drops Tracks.upper_slab, adding +26.28 terminal cost",
+      "severity": "high",
+      "claim": "On every two-zone house with an upper-floor slab (upper_floor_emitter=EMITTER_FLOOR, nzone_active=False), HeatPumpOptimizer._solve_objectives's scalar objective drops Tracks.upper_slab (index 8) when calling terminal_cost, leaving ends['upper_slab']=0.0 and diverging from objective_batch by +26.275325 currency.",
+      "mechanism": "optimizer.py:5238 unpacks Tracks with 'room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw, _ = _space_traj(heat_power, dhw_plan_power)', discarding upper_slab, and optimizer.py:5259 omits the 6th argument upper_slab_temps when calling terminal_cost. Because objective_batch uses terminal_cost_batch(named_tracks(self.model.params, traj)), scalar evaluations (used by memoized f(x), candidate ranking, and slot_drivers PlanScore) disagree with batched evaluations and gradients.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py",
+        "value": 26.275325,
+        "unit": "currency",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container (shared container)",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared container; objective float is contention-immune",
+        "tolerance": "\u00b10.0001",
+        "load1": 7.14,
+        "thread_factor": 1.092
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:HeatPumpOptimizer._solve_objectives",
+      "perturbation": {
+        "change": "Pass Tracks.upper_slab (index 8) as the 6th argument upper_slab_temps to terminal_cost on two_zone_floor_rad and two_zone_floor_floor",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py",
+        "value": 0.0,
+        "note": "single_zone_radiators, single_zone_floor, single_zone_buffer_store, two_zone_rad_rad, and two_zone_rad_floor all report diff=+0.000000."
+      },
+      "metric_definition": "objective(p) - objective_batch(p[None])[0] on identical schedule p for two-zone houses with upper_floor_emitter=floor.",
+      "phenomenon_property": "Every store present in zone_solver.stores(zone_table(params)) must be passed identically to both scalar terminal_cost and terminal_cost_batch.",
+      "seam_rule": "rg -n 'terminal_cost\\(|_space_traj\\(' custom_components/heatpump_optimizer/optimizer.py",
+      "reproduction_steps": [
+        "Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py",
+        "Observe upper_slab_scalar_vs_batch_diff_floor_rad=26.275325 and upper_slab_scalar_vs_batch_diff_floor_floor=26.275325.",
+        "Observe both *_perturbed values equal 0.000000."
+      ],
+      "proposed_fix_scope": "Unpack upper_slab_temps in optimizer.py:5238 and pass it to terminal_cost at optimizer.py:5259 (plus add a parity test over all four two-zone emitter combinations).",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D7-s2-73",
+      "scope": "D7-s2",
+      "step": "D7.M3",
+      "title": "valve_store.observe_valve_shift bypasses learning_freeze and stale outdoor checks",
+      "severity": "high",
+      "claim": "valve_store.observe_valve_shift ingests samples and shifts valve_curve_shift_k by +14.36 K under all 9 tested contamination conditions (external_heat, defrosting, pump_offline, ventilation, away, boost_space, hybrid_source, room_source_releasing, stale_outdoor).",
+      "mechanism": "coordinator.py:4402 calls self._learned.observe_valve_shift before _update_external_heat_detection (4405) and before assigning self._input_health = reader.health (4407), and valve_store.observe_valve_shift (1237-1265) never consults learning_freeze or reader.read(CONF_OUTDOOR_TEMP_ENTITY).ok.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+        "value": 9,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container (shared container)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; call count is contention-immune",
+        "tolerance": "exact",
+        "load1": 7.94,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.valve_store:ValveCurveShift.observe",
+      "perturbation": {
+        "change": "Gate observe_valve_shift on learning_freeze.reason(facts, (CONF_OUTDOOR_TEMP_ENTITY,), Sample.COMFORT) is None",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of the 9 tested freeze/stale conditions under which ValveCurveShift.observe is called and updates shift_k.",
+      "phenomenon_property": "Every learner that modifies a model parameter (including in-memory curve shifts published into ThermalParameters) must run after health/external-heat refresh and gate on learning_freeze.reason over every sensor it reads.",
+      "seam_rule": "rg -n 'observe_valve_shift' custom_components/heatpump_optimizer/",
+      "reproduction_steps": [
+        "Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+        "Observe valve_shift_ingested_under_freeze=9 (each producing shift=14.36) and valve_shift_ingested_perturbed=0."
+      ],
+      "proposed_fix_scope": "Move observe_valve_shift after _update_external_heat_detection and self._input_health assignment in coordinator.py, and pass a freeze verdict (Sample.COMFORT over CONF_OUTDOOR_TEMP_ENTITY) before calling ValveCurveShift.observe.",
+      "files": [
+        "custom_components/heatpump_optimizer/valve_store.py",
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/thermal_learning.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-confounded-learner"
+    },
+    {
+      "id": "D7-s2-74",
+      "scope": "D7-s2",
+      "step": "D7.M3",
+      "title": "_settle_defrost omits CONF_OUTDOOR_TEMP_ENTITY, ingesting stale outdoor readings",
+      "severity": "medium",
+      "claim": "When outdoor_temp_entity is stale (10 h old, 2.0 C inside the frost band), both DefrostDerate.observe and DefrostDerate.observe_duty ingest the interval into the stale outdoor-temperature bucket.",
+      "mechanism": "coordinator.py:7026 computes power_frozen passing only CONF_POWER_ENTITY, and coordinator.py:7007 calls _learning_frozen(sample=Sample.DELIVERED_RATIO) with empty keys=(), so neither defrost settlement path checks CONF_OUTDOOR_TEMP_ENTITY usability even though both key their learned bucket on sample.outdoor_temp.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container (shared container)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; call count is contention-immune",
+        "tolerance": "exact",
+        "load1": 7.94,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.defrost:DefrostDerate.observe",
+      "perturbation": {
+        "change": "Append CONF_OUTDOOR_TEMP_ENTITY to the keys passed to _learning_frozen before _settle_defrost",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of DefrostDerate settlement paths (observe, observe_duty) invoked when CONF_OUTDOOR_TEMP_ENTITY is stale.",
+      "phenomenon_property": "Every _learning_frozen call must pass every sensor key whose reading indexes or feeds the learner's sample.",
+      "seam_rule": "rg -n -A 4 '_settle_defrost|_learning_frozen\\(' custom_components/heatpump_optimizer/coordinator.py",
+      "reproduction_steps": [
+        "Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+        "Observe defrost_stale_env_ingested=2 (observe:stale_outdoor, observe_duty:stale_outdoor) and defrost_stale_env_perturbed=0."
+      ],
+      "proposed_fix_scope": "Include CONF_OUTDOOR_TEMP_ENTITY in _settle_defrost's freeze gate (or power_frozen for the defrost call) so stale outdoor readings do not pollute outdoor-temperature derate buckets.",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-confounded-learner"
+    },
+    {
+      "id": "D7-s2-75",
+      "scope": "D7-s2",
+      "step": "D7.M3",
+      "title": "track_comfort omits CONF_LOWER_FLOOR_TEMP_ENTITY, ingesting upper fallback when stale",
+      "severity": "medium",
+      "claim": "On a two-zone house with a stale lower_floor_temp_entity, ThermalLearning.track_comfort still calls CurveLearner.observe using the upper-floor temperature substituted at coordinator.py:4286.",
+      "mechanism": "coordinator.py:4282-4286 assigns state.lower_floor_temperature = state.room_temperature whenever lower_floor.ok is False, and thermal_learning.py:747 passes only CONF_INDOOR_TEMP_ENTITY to self._ports.frozen(..., sample=Sample.COMFORT), omitting CONF_LOWER_FLOOR_TEMP_ENTITY.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container (shared container)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; call count is contention-immune",
+        "tolerance": "exact",
+        "load1": 7.94,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.curve_learning:CurveLearner.observe",
+      "perturbation": {
+        "change": "Append CONF_LOWER_FLOOR_TEMP_ENTITY to track_comfort's frozen() keys",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of CurveLearner.observe invocations when CONF_LOWER_FLOOR_TEMP_ENTITY is stale on a two-zone install.",
+      "phenomenon_property": "A multi-zone comfort learner must pass every configured zone thermometer key it aggregates into its learning_freeze check.",
+      "seam_rule": "rg -n -A 18 'def track_comfort' custom_components/heatpump_optimizer/thermal_learning.py",
+      "reproduction_steps": [
+        "Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+        "Observe track_comfort_stale_lower_ingested=1 and track_comfort_stale_lower_perturbed=0."
+      ],
+      "proposed_fix_scope": "Pass CONF_LOWER_FLOOR_TEMP_ENTITY (when configured in two-zone mode) to self._ports.frozen in ThermalLearning.track_comfort.",
+      "files": [
+        "custom_components/heatpump_optimizer/thermal_learning.py",
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-confounded-learner"
+    },
+    {
+      "id": "D7-s2-76",
+      "scope": "D7-s2",
+      "step": "D7.M3",
+      "title": "_dhw_probe_temperature uses Sample.PLANT, scoring occupied DHW leads while away",
+      "severity": "low",
+      "claim": "While away=True, _record_accuracy still calls dhw_accuracy.score_lead_predictions against an unoccupied tank because _dhw_probe_temperature checks Sample.PLANT instead of Sample.TANK_DRAW.",
+      "mechanism": "learning_freeze._AWAY_KINDS excludes Sample.PLANT (correct for standby cooling, which is occupancy-independent), whereas coordinator.py:7057-7059 reuses _dhw_probe_temperature (coordinator.py:7160, Sample.PLANT) to score DHW lead-time temperature promises filed against occupied draw forecasts.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container (shared container)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; call count is contention-immune",
+        "tolerance": "exact",
+        "load1": 7.94,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.accuracy:AccuracyTracker.score_lead_predictions",
+      "perturbation": {
+        "change": "Switch _dhw_probe_temperature's learning_freeze sample kind from Sample.PLANT to Sample.TANK_DRAW",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of _dhw_accuracy.score_lead_predictions invocations while away=True with a valid DHW probe.",
+      "phenomenon_property": "Accuracy lead-prediction scoring must use the same occupancy-freeze Sample kind as the behaviour the forecast predicts.",
+      "seam_rule": "rg -n -A 10 'def _dhw_probe_temperature' custom_components/heatpump_optimizer/coordinator.py",
+      "reproduction_steps": [
+        "Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+        "Observe dhw_lead_away_ingested=1 and dhw_lead_away_perturbed=0."
+      ],
+      "proposed_fix_scope": "Check Sample.TANK_DRAW when gating _dhw_accuracy.score_lead_predictions (keeping Sample.PLANT for standby cooling alone).",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-confounded-learner"
+    },
+    {
+      "id": "D7-s2-77",
+      "scope": "D7-s2",
+      "step": "D7.M4",
+      "title": "CoordinatorContext shares mutable objects, mutates _thermal_model, and old_ctx.publish clobbers",
+      "severity": "low",
+      "claim": "Although CoordinatorContext is documented immutable so holders of an old context keep a consistent view, old_ctx shares mutable tanks and defrost_derate objects with new_ctx, _publish_params mutates old_model.params in place on async_update_thermal_params, and calling old_ctx.publish reverts coord._ctx._thermal_params to old_ua.",
+      "mechanism": "coordinator.py:1814-1825 rebinds coord._ctx using replace(self, ...) rather than replace(_ctx_of(coord), ...), coordinator.py:1987 mutates coord._thermal_model.params in place, ThermalParameters/ThermalState/OptimizationConfig are frozen=False, and TankMemory plus defrost_derate are shared mutable references.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py",
+        "value": 1,
+        "unit": "flag",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container (shared container)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; identity/flag checks are contention-immune",
+        "tolerance": "exact",
+        "load1": 7.14,
+        "thread_factor": 1.092
+      },
+      "instrumented_symbol": "heatpump_optimizer.coordinator:CoordinatorContext.publish",
+      "perturbation": {
+        "change": "Re-read coord._ctx before calling publish() instead of calling publish() on the saved old_ctx",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Flag (0/1) indicating whether old_ctx.publish reverts coord._ctx._thermal_params.heat_loss_coefficient from 0.25 back to 0.15 after async_update_thermal_params.",
+      "phenomenon_property": "State-publishing methods on CoordinatorContext must replace the live coord._ctx rather than a captured self, and documented immutable context views must not expose shared mutable state through a stale holder.",
+      "seam_rule": "rg -n 'coord\\._ctx = replace\\(self|ctx\\.publish\\(' custom_components/heatpump_optimizer/coordinator.py",
+      "reproduction_steps": [
+        "Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py",
+        "Observe old_ctx_keeps_old_ua=1, old_model_sees_new_params=1, old_ctx_shares_mutable_defrost_and_tanks=2, old_ctx_publish_clobbered_params=1, old_ctx_publish_clobbered_perturbed=0."
+      ],
+      "proposed_fix_scope": "Rebind via _ctx_of(coord) inside CoordinatorContext.publish/publish_config (or make publish a module-level helper matching _publish_params) and clarify/document shared mutable collaborators (tanks, defrost_derate, _thermal_model.params).",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-order-coupling"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "last_buffer_trajectory statefulness (owner brief item) is absent at baseline; HeatPumpOptimizer objective calls show zero drift under repeat, reversed order, interleaving, and repeated optimize().",
+      "command": "rg -n last_buffer_trajectory custom_components/heatpump_optimizer/ && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py",
+      "value": "0 grep hits; second_call_max_drift=0.000000, reversed_order_max_drift=0.000000, interleaved_max_drift=0.000000, repeated_optimize_max_drift=0.000000, model_scratch_mutated_topos=0"
+    },
+    {
+      "claim": "sysid.identify_slab recovers exact UA on calm noise-free 5-min and continuous matrix-exponential step responses across all 3 presets (single- and two-zone); light_new refuses adoption noise-free (hw=0.1922-0.2121 > 0.0953); one-state identify() refuses all 4 slab presets; free two-exponential fit on a 2 h step biases slab presets by +24.2% to +162.0%.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant.py",
+      "value": "null_max_abs_bias_pct=0.0000%; cont_expm=0.0000%; 2exp=+0.00%(light_new_sz), +0.06%(light_new_tz), +44.43%(heavy_old_sz), +153.36%(heavy_old_tz), +24.17%(typical_slab_sz), +162.04%(typical_slab_tz)"
+    },
+    {
+      "claim": "Two-zone structural mismatch (unpriced loss split 65/35 or 35/65, inter-zone transfer x2/x0.5, radiator power fraction +/-0.15) produced bounded UA bias within +/-5.3% on heavy_old_tz and typical_slab_tz in exploratory runs.",
+      "command": "exploratory sweep on heavy_old_tz and typical_slab_tz at outdoor=0.0 C (not in committed harness)",
+      "value": "heavy_old_tz loss_split_35_65=-5.27%, rad_frac_-0.15=+4.60%, interzone_x2.0=+1.52%; typical_slab_tz loss_split_35_65=-3.34%, rad_frac_+0.15=-3.44%, interzone_x2.0=+2.31%"
+    },
+    {
+      "claim": "AccuracyTracker.record with unavailable CONF_POWER_ENTITY records actual_power_kw=None and actual_cost=None; CONF_POWER_ENTITY is in QUIET_WHEN_PUSHED_KEYS so stale reads are never flagged and AccuracyTracker._paired skips None.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+      "value": "accuracy_stale_power_ingested=1 (None values skipped by _paired; room temperature accuracy remains valid)"
+    },
+    {
+      "claim": "Existing live CoordinatorContext.publish call sites at coordinator.py:3280 and 6225 are synchronous @callback handlers with no await between capturing ctx and calling ctx.publish, and scalar fields on old_ctx stay unchanged after async_update_thermal_params.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py",
+      "value": "old_ctx_keeps_old_ua=1"
+    },
+    {
+      "claim": "draw_range.fold, FrequencyMap.observe, and EmitterLearner._step_store are properly gated (EmitterLearner._StoreWindow.accumulate does not read outdoor_c).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+      "value": "matrix_cells_checked=690, matrix_cells_admitted=402"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D7/s2-twin/enumerate_d7_s2.py",
+    "dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant.py",
+    "dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
+    "dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D7-s3",
+      "file": "custom_components/heatpump_optimizer/coordinator.py",
+      "symbol": "HeatPumpOptimizerCoordinator._update_current_state",
+      "what": "Line 4242 captures ctx = getattr(self, '_ctx', self) across multiple awaits and reads ctx._config at lines 4400, 4437, and 4438; audit whether concurrent async_update_thermal_params can leave stale quiet/config reads."
+    },
+    {
+      "owner_seat": "D1-s2",
+      "file": "custom_components/heatpump_optimizer/coordinator.py",
+      "symbol": "HeatPumpOptimizerCoordinator.async_update_thermal_params",
+      "what": "async_update_thermal_params does not call self._sysid.follow_plant(...) directly (only _refresh_model_corrections does on the subsequent refresh requested at line 4211)."
+    }
+  ]
+}
