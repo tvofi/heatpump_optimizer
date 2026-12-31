@@ -1,18 +1,14 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2026-12-31T19:41:35Z",
-  "state": "busy",
+  "updated_at": "2026-12-31T19:41:49Z",
+  "state": "idle",
   "max_slots": 3,
-  "free_slots": 0,
-  "active_jobs": [
-    "r13-find-D16-s3-neon",
-    "r13-find-D17-s1-neon",
-    "r13-find-D17-s2-neon"
-  ],
+  "free_slots": 3,
+  "active_jobs": [],
   "load_avg": [
-    0.38,
-    0.59,
-    0.36
+    0.12,
+    0.43,
+    0.31
   ],
-  "mem_free_mb": 15229
+  "mem_free_mb": 15267
 }
