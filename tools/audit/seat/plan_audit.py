@@ -1552,6 +1552,17 @@ def self_test() -> int:
         except (SystemExit, AssertionError) as exc:
             ablate_msg = str(exc.code) if isinstance(exc, SystemExit) else ""
         t("run_end_to_end refuses ARCHSCORE_ABLATE", "ARCHSCORE_ABLATE=1" in ablate_msg)
+        os.environ.pop("ARCHSCORE_ABLATE", None)
+        failed = subprocess.CompletedProcess([], 3, stdout="Architecture score: dS +0.0000 NULL\n",
+                                             stderr="planted score failure")
+        try:
+            with mock.patch.object(subprocess, "run", return_value=failed):
+                run_end_to_end("HEAD", "HEAD")
+            diff_msg = ""
+        except SystemExit as exc:
+            diff_msg = str(exc.code)
+        t("run_end_to_end refuses a failed score.py --diff",
+          "score.py --diff refused (rc=3): planted score failure" in diff_msg, diff_msg)
     finally:
         if saved_ablate is None:
             os.environ.pop("ARCHSCORE_ABLATE", None)
