@@ -221,9 +221,42 @@ const SYMBOL_GREP_EXCLUDE = [':!.claude']
 // downstream would report a thing.
 const SYMBOL_GREP_EXCLUDE_FLOOR = [':!.claude']
 
-export function symbolInTree(symbol) {
-  const out = git(['grep', '-I', '-l', '-w', '-F', symbol, '--', '.', ...excludeMoved(SYMBOL_GREP_EXCLUDE)], { allowFail: true })
-  return !!(out && out.trim())
+// "Does `git grep -I -w -F <symbol>` match a tracked file?", answered from one
+// read of the tree. One grep for the empty pattern lists the files that search
+// would open; an identifier is then a lookup among their words, anything else a
+// scan of their bytes. Only ROOT's read is kept: `cwd` is the acceptance probe's
+// repo, which changes between calls and so is read again each time.
+const WORD_BYTE = /[A-Za-z0-9_]/
+const IDENTIFIER_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
+let _rootText = null
+
+function readTreeText(cwd) {
+  const args = ['grep', '-I', '-l', '-z', '-e', '', '--', '.', ...excludeMoved(SYMBOL_GREP_EXCLUDE)]
+  let out = ''
+  try {
+    out = gitRead(args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] })
+  } catch (e) {
+    if (e.status !== 1) throw e // 1 is "no file matched"; anything else would read as "no symbol exists"
+  }
+  const files = out.split('\0').filter(Boolean).map((f) => fs.readFileSync(path.join(cwd, f)))
+  const words = new Set()
+  for (const b of files) for (const m of b.toString('latin1').matchAll(/(?<![A-Za-z0-9_])[A-Za-z_][A-Za-z0-9_]*/g)) words.add(m[0])
+  return { files, words }
+}
+
+function holdsWord(buf, needle) {
+  const inWord = (i) => i >= 0 && i < buf.length && WORD_BYTE.test(String.fromCharCode(buf[i]))
+  for (let i = buf.indexOf(needle); i !== -1; i = buf.indexOf(needle, i + 1)) {
+    if (!inWord(i - 1) && !inWord(i + needle.length)) return true
+  }
+  return false
+}
+
+export function symbolInTree(symbol, cwd = ROOT) {
+  const text = cwd === ROOT ? (_rootText ||= readTreeText(cwd)) : readTreeText(cwd)
+  if (IDENTIFIER_RE.test(symbol)) return text.words.has(symbol)
+  const needle = Buffer.from(symbol)
+  return text.files.some((b) => holdsWord(b, needle))
 }
 
 const _fileLinesCache = new Map()
@@ -1793,6 +1826,40 @@ function assertTreeRev() {
   return 0
 }
 
+// symbolInTree acceptance, on a throwaway repo: what counts as a match, and
+// that a tree changed between two calls is read again. Silent when it holds.
+function assertSymbolInTree() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'symtree-'))
+  const problems = []
+  try {
+    const g = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'ignore' })
+    const put = (name, text) => {
+      fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true })
+      fs.writeFileSync(path.join(dir, name), text)
+    }
+    g('init')
+    put('a.txt', 'whole_word longer_word_tail dot.ted\n')
+    put('b.bin', 'in_binary\0\n')
+    put('.claude/roster.txt', 'only_in_brief\n')
+    g('add', '.')
+    put('loose.txt', 'never_added\n')
+    const expect = { whole_word: true, longer_word: false, 'dot.ted': true, 'ot.te': false, in_binary: false, only_in_brief: false, never_added: false, written_later: false }
+    for (const [symbol, want] of Object.entries(expect)) {
+      if (symbolInTree(symbol, dir) !== want) problems.push(`'${symbol}' should ${want ? '' : 'not '}be found`)
+    }
+    put('a.txt', 'written_later\n')
+    if (!symbolInTree('written_later', dir)) problems.push('a tree changed between two calls was answered from the older read')
+  } catch (e) {
+    problems.push(`probe repo failed: ${e.message}`)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+  if (!problems.length) return 0
+  console.log('\nSYMTREE VACUOUS:')
+  for (const m of problems) console.log(`  ${m}`)
+  return 1
+}
+
 const GUARD_PROBE = 'driver-guard acceptance probe'
 
 // Roster-reader acceptance: fixtures/roster-probe/wave-probe-groups.json.
@@ -2027,6 +2094,7 @@ function main() {
     acceptanceRc += assertLegacyControl()
     acceptanceRc += assertLegacyListedClean()
     acceptanceRc += assertTreeRev()
+    acceptanceRc += assertSymbolInTree()
     acceptanceRc += assertPlaybookFixtures()
     acceptanceRc += assertRepin()
   }
