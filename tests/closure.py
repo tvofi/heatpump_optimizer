@@ -1022,6 +1022,30 @@ INERT_EXCEPT = (
     "tools/policy/figure_lint.mjs",
     "tools/audit/seat/record_row.py",
     "tools/audit/seat/roster_lib.py",
+    # R13-DERIVED-DONE: roster_lib.py's self-test, which tests/entities.py runs,
+    # drives every reader of a roster through its own entry
+    # (roster_lib_readers.py), so entities.py reads each of them and the roster
+    # its live arm opens. Same route as roster_lib.py above.
+    "dev/programme/rosters/wave-r13-groups.json",
+    "tools/audit/seat/roster_lib_readers.py",
+    "tools/audit/seat/beat_jobs_selftest.py",
+    "tools/audit/seat/bottleneck_check.py",
+    "tools/audit/seat/closeout.py",
+    "tools/audit/seat/loop_ledger.py",
+    "tools/audit/seat/prune_refs.py",
+    "tools/audit/seat/review_strength.py",
+    "tools/audit/seat/round_metrics.py",
+    "tools/audit/seat/round_metrics_selftest.py",
+    "tools/audit/seat/scorecard.py",
+    "tools/audit/seat/scorecard_selftest.py",
+    "tools/audit/seat/selftest_wiring.py",
+    "tools/audit/seat/sweep_gantt.py",
+    "tools/audit/seat/token_ledger.py",
+    "tools/audit/seat/toolchain.py",
+    "tools/audit/seat/toolchain_selftest.py",
+    "tools/audit/seat/verdict_audit.py",
+    "tools/plan/group_costs.py",
+    "tools/pr/prepr_receipt.py",
     # R10-FLY-GH-READ-RETRY: record_row.py imports gh_read.py, the read rule
     # its `_api` reads under, and runs its self_test(), so entities.py's load
     # of the generator reads it the same way -- the ref_privacy.py route below.
