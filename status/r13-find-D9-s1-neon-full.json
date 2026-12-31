@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D9-s1-neon-full",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T21:05:07Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D9-s1-neon"
+  ],
+  "updated_at": "2026-12-31T21:32:18Z",
+  "note": "done commit=4a745b3462d5f6619020c092f8145e62a3abe2c7 (D9.M1 34/34 d9-solves, 70/70 gil_hold matrix, 6 prior findings D9-s1-71..76 preserved + NEW D9-s1-77 high N-solve-recompute _repair_throttled_buffer_caps, 4 new non_findings, unreached_solves.py added, PRIVACY_CLEAN); scripts: solves_per_cycle.py --perturb disable_steady rc=0 last='RESULT swapins=0 count'; solves_per_cycle.py --perturb no_price_tiles rc=0 last='RESULT swapins=0 count'; unreached_solves.py (v2 default + --perturb cap_repair_35l, cap_repair_cold, no_pins, fallback_capped) all rc=0 last='RESULT swapins=0 count'; run_gil_remaining.py 40/40 cells (each child rc=0, waiter rc=0) last='RESULT gil_hold_remaining_done=40/40 cells'; validate_report.py rc=0 last='RESULT schema_errors=0 count'; py_compile unreached_solves.py rc=0 last=''; preservation check rc=0 last='PRESERVED_OK old_findings=6 new_findings= 7 coverage=34/34'; privacy scan rc=0 last='PRIVACY_CLEAN / COMMIT_MSG_PRIVACY_CLEAN'; push+ls-remote+clean rc=0 last='NO_STRAY_PROCS'; NOT RUN: already-measured D9-s1 cells/harnesses from 00e80eccd7 (sse_per_gradient.py, default solves_per_cycle.py, loop_thread_work.py, open_meteo_scan.py, name_match_loop.py, wood_valved_cost.py, initial 30 gil_hold cells - continuation rule), D9-s2/D9-s3 harnesses (out of D9-s1 scope), unscoped tests/run.sh / replay.py / stress.py."
 }
