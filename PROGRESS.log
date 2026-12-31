@@ -1,3 +1,4 @@
 1798677403 INIT r12-review-m2-live-read-2
 1798677407 HB alive
 1798677586 CKPT suites started, harness being written snapshot 0017e79273d9
+1798677686 CKPT slot replay done (240/312 old, 312/312 new); suites, mutants, cycles running snapshot a06489bd2411
