@@ -8854,8 +8854,98 @@ def _nightly_survivor_pins() -> dict[str, bool]:
 # <<< R11-HOTFIX-nightly-2survivors
 
 
+def _step_speed_prepared_plant_pins() -> dict[str, bool]:
+    """A prepared plant is found by the parameters' stamp, not by their ``==``: one model walked through edits
+    of its parameters, each step held against a fresh model's."""
+    import copy
+    from unittest import mock
+
+    from heatpump_optimizer import defrost
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    model = ThermalModel(ThermalParameters(internal_gains_profile=[0.1] * 24, defrost_derate=defrost.DefrostDerate()))
+    state = ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0)
+
+    def gains_in_place():
+        model.params.internal_gains_profile[:] = [0.9] * 24
+
+    def table_in_place():
+        model.params.defrost_derate.factors[0][0] = 0.5
+
+    def replaced():
+        model.params = dataclasses.replace(model.params, slab_heat_transfer=model.params.slab_heat_transfer * 2.0)
+
+    def replaced_equal():
+        model.params = dataclasses.replace(model.params)
+
+    def same_value():
+        model.params.room_thermal_mass = float(model.params.room_thermal_mass)
+
+    changes = [("nothing", lambda: None, False),
+               ("a cache written", lambda: setattr(model.params, "_dhw_ua_cache", None), False),
+               ("the same value assigned", same_value, False),
+               ("replaced by equal parameters", replaced_equal, False),
+               ("a field assigned", lambda: setattr(model.params, "room_thermal_mass", 9.0), True),
+               ("the parameters replaced", replaced, True),
+               ("the emitter factor", lambda: setattr(model, "_emitter_factor", 0.6), True),
+               ("a list edited in place", gains_in_place, True),
+               ("a table edited in place", table_in_place, True)]
+    stale, wrong, compared = [], [], 0
+    whole = ThermalParameters.__eq__
+
+    def counted(a, b):
+        nonlocal compared
+        compared += 1
+        return whole(a, b)
+
+    model.simulate_step(state, 1.5, 0.0)
+    watched = len(model._prepared_plant.seen)
+    for name, change, remade in changes:
+        kept = model._prepared_plant
+        change()
+        got = model.simulate_step(state, 1.5, 0.0)
+        if (model._prepared_plant is not kept) != remade:
+            wrong.append(name)
+        fresh = ThermalModel(copy.deepcopy(model.params))
+        fresh._emitter_factor = model._emitter_factor
+        if got != fresh.simulate_step(state, 1.5, 0.0):
+            stale.append(name)
+        with mock.patch.object(ThermalParameters, "__eq__", counted):
+            for _ in range(3):
+                model.simulate_step(state, 1.5, 0.0)
+    # Another thread assigns a field while the plant is being made, after its copy of the parameters.
+    real = copy.deepcopy
+    raced = ThermalModel(ThermalParameters())
+
+    def copied_then_assigned(value, *memo):
+        out = real(value, *memo)
+        if value is raced.params:
+            value.buffer_tank_volume = 500.0  # the tank cools by the plant's own copy
+        return out
+
+    with mock.patch.object(copy, "deepcopy", copied_then_assigned):
+        raced.simulate_step(state, 1.5, 0.0)
+    after_race = raced.simulate_step(state, 1.5, 0.0) == ThermalModel(real(raced.params)).simulate_step(state, 1.5, 0.0)
+
+    # A deep copy in another thread walks the parameters' dict: an assignment must not resize it.
+    size = len(vars(model.params))
+    model.params.room_thermal_mass = 8.0
+    sized = len(vars(model.params)) == size
+
+    return {
+        f"no step runs on a stale prepared plant {stale}": stale == [],
+        "a field assigned while the plant is made is seen at the next step": after_race,
+        "an assignment does not resize the parameters' dict under another thread's copy": sized,
+        f"a prepared plant is kept while the parameters stand and remade after each edit {wrong}": wrong == [],
+        f"a step between edits compares no whole parameters ({compared})": compared == 0,
+        f"only what can be edited in place is watched ({watched} values)": watched <= 6,
+    }
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
+    for name, ok in _step_speed_prepared_plant_pins().items():
+        R.check(f"STEP-SPEED {name}", ok)
     for name, ok in _r12_carries_phys_act_ledger_pins().items():
         R.check(f"R12-CARRIES {name}", ok)
     R.check(

@@ -130,7 +130,7 @@ from .zone_groups import ZoneGroupSpec, in_house, in_plant, legacy_zone_groups, 
 from .zone_physics import (
     WalkTrail,
     PumpHeat, dhw_clock_hours, first_row, house_tracks, parted, simulate_nzone,
-    DhwWalk, StepInput, step_implicit_nzone, uncoupled_dhw_tracks,
+    DhwWalk, StepInput, step_implicit_nzone, uncoupled_dhw_tracks, assign_dropping_stamp,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -189,6 +189,7 @@ def _flow_curve_values(config: Mapping[str, Any], cop_flow_carnot: bool) -> dict
 class ThermalParameters:
     """Parameters for the two-zone thermal model with DHW."""
 
+    __setattr__ = assign_dropping_stamp  # by which a prepared plant is found (``zone_physics``)
     room_thermal_mass: float = DEFAULT_HOUSE_THERMAL_MASS
     slab_thermal_mass: float = DEFAULT_SLAB_THERMAL_MASS
     heat_loss_coefficient: float = DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT
@@ -3371,7 +3372,6 @@ class ThermalModel:
                 level_kw, measured_heat_kw, valve_target, hour_of_day,
             ), dt_hours, limits)
 
-
     def lower_zone_at_rest(self, state: ThermalState, wind_speed: float, precipitation: float, hour_of_day: float) -> float:
         """Lower-floor temperature (°C) whose rate is zero with ``state`` at rest (R11-D12-TWOZONE-LEARNER-P2)."""
         p, zones = self.params, zone_arrays(self.params.zones)
@@ -3458,7 +3458,6 @@ class ThermalModel:
         # can cross 1.0 in deep cold. Bitwise parity with the scalar path
         # requires the identical clamp here, not merely a compatible one.
         return np.maximum(cop, 1.0)
-
 
     def simulate_trajectory_batch(
         self,
