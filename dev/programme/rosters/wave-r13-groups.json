@@ -4402,7 +4402,7 @@
    "brief": "Owner group, never on hold: shorten the test time.",
    "carry": [],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
@@ -4448,7 +4448,7 @@
    "brief": "F1 and F7: one way into main.",
    "carry": [],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
@@ -4633,7 +4633,7 @@
    "brief": "F6: done is read from main, never typed.",
    "carry": [],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
@@ -4727,7 +4727,7 @@
    "brief": "Every finder covers the whole dimension every round (owner, 2026-12-31). Independent review, owner approves; before the baseline.",
    "carry": [],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
@@ -4817,7 +4817,7 @@
    "brief": "F9: a loop ends when its work ends.",
    "carry": [],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
@@ -4908,7 +4908,7 @@
    "brief": "Home Assistant dependencies, two pull requests.",
    "carry": [],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
