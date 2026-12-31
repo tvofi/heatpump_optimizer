@@ -1,6 +1,60 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T19:36:37Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D16-s1-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "rc": 0,
+      "last_line": "write custom_components/heatpump_optimizer/pump_mode.py:384 write_mode domain=? | upgrade"
+    },
+    {
+      "cmd": "python3 tools/audit/check_scopes.py --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D16-s1",
+      "rc": 0,
+      "last_line": "M1+M2\t-\tcustom_components/heatpump_optimizer/zone_solver.py"
+    },
+    {
+      "cmd": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_enum.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_ledger.py",
+      "rc": 0,
+      "last_line": "RESULT ledger_failures=0 count"
+    },
+    {
+      "cmd": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -I tools/audit/product_reads.py operation --ledger dev/audit/rounds/round13/D16/s1-twin/operation.tsv --repo . --jobs 1",
+      "rc": 0,
+      "last_line": "RESULT read=operation universe=1022 examined=56 moved=25 reached=41"
+    },
+    {
+      "cmd": "validate REPORT.json against dev/audit/config/finding.schema.json + privacy scan",
+      "rc": 0,
+      "last_line": "VALIDATION ERRORS: 0"
+    }
+  ],
+  "not_run": [
+    "tests/run.sh",
+    "tests/features.py",
+    "tests/entities.py",
+    "tests/replay.py",
+    "tests/stress.py",
+    "tests/env_drift.py",
+    "tests/doc_claims.py",
+    "tools/audit/operation_runner.py",
+    "tools/audit/product_reads.py generality",
+    "tools/audit/check_scopes.py --round 13",
+    "tools/policy/role_pack.py render",
+    "prepr.sh"
+  ],
+  "updated_at": "2026-12-31T19:53:02Z",
+  "note": "Pushed single orphan commit refs/heads/probe/r13-find-D16-s1-neon @ 961ef5e3450799dc4d321dcf52aee5a09789e9cf (MODEL.txt=neon-high + 8 files under dev/audit/rounds/round13/D16/s1-twin/; 0 schema errors, 0 privacy hits). 8 findings (D16-s1-71..D16-s1-78), 10 non-findings, 4 leads; D16.M1 & D16.M2 universe=1022 examined=56 (C1/C2 examined, 73 sites classified)."
 }
