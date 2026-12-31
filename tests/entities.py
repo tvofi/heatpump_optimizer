@@ -54598,8 +54598,8 @@ with _tempfile.TemporaryDirectory() as _uv_td:
     _uv_new = _htb.compile_lock(
         Path(_uv_td) / "lock", Path(_uv_td) / "budget", "2026.12.5", str(_uv), Path(_uv_td) / "out",
         opener=_htb_opener({
-            f"https://pypi.org/pypi/{n}/{v}/json": (200, _pypi_body(900, wheel=n != "aiohttp"))
-            for n, v in (("aiohttp", "3.14.5"), ("mypy", "2.4.1"))}))
+            f"https://pypi.org/pypi/{n}/{v}/json": (200, _pypi_body(900, wheel=n == "mypy"))
+            for n, v in (("aiohttp", "3.14.5"), ("homeassistant", "2026.12.4"), ("mypy", "2.4.1"))}))
     _uv_args = Path(f"{_uv}.args").read_text(encoding="utf-8").splitlines()
 _uv_opts = [_uv_args[i:i + 2] for i, a in enumerate(_uv_args)
             if a in ("--only-binary", "--no-binary", "--build-constraints", "--require-build-hashes")]
