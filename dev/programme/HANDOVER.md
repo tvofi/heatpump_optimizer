@@ -476,7 +476,7 @@ Graduated, one line each:
 
 Owner directive (2026-12-30, for Claude Code Desktop resuming Round 13):
 
-- **10 unpruned `origin` R13 branches** (`git ls-remote origin '*r13*'`; owner waived the `<= 4` branch cap for R13 branches):
+- **The 10 `origin` branches that hold Round 13's product work** (`git ls-remote origin '*r13*'` lists more: claims, comms and tooling; owner waived the `<= 4` branch cap for R13 branches):
   - `design/r13-per-room` (`13d3703a2a52`)
   - `design/r13-per-room-r5` (`50a19362678f`)
   - `design-verdict/r13-per-room` (`6cd951234694`)
