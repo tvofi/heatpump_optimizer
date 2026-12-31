@@ -54560,15 +54560,15 @@ _base_sha = _htb.sha256_text(_HTB_OLD)
 
 _vb_race = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, "0" * 64, _HTB_BUDGET, "2026.12.5", now=_HTB_NOW, opener=_htb_opener({}))[0]
 _vb_yank = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, _base_sha, _HTB_BUDGET, "2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(10, yanked=True))}))
-_vb_tri_ok = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(7)), _GH_URL: (200, {})}))
-_vb_single_wait = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(7))}))
+_vb_tri_ok = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(25)), _GH_URL: (200, {})}))
+_vb_single_wait = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(23))}))
 _vb_single_ok = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_PURE, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(25))}))
 _vb_trans_71 = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_TRANS, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(80)), _GH_URL: (200, {}), _AIO_URL: (200, _pypi_body(71))}))
 _vb_trans_73 = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_TRANS, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(80)), _GH_URL: (200, {}), _AIO_URL: (200, _pypi_body(73))}))
 _vb_sdist = _htb.verify_bundle(_HTB_OLD, _HTB_NEW_SDIST, _base_sha, _HTB_BUDGET, "2026.12.5", docker_ver="2026.12.5", now=_HTB_NOW, opener=_htb_opener({_HA_URL: (200, _pypi_body(80, requires=["newpkg"])), _GH_URL: (200, {}), _NEW_URL: (200, _pypi_body(80, wheel=False, digest=_HTB_H64B))}))
 
 R.check(
-    "ha_typing_bump check-release and verify-bundle enforce PyPI wait, base-SHA race (exit 4), yanked refusal, new-sdist detection, and 6h/24h/72h cooldown tiers",
+    "ha_typing_bump check-release and verify-bundle enforce PyPI wait, base-SHA race (exit 4), yanked refusal, new-sdist detection, and 24h/72h cooldown tiers",
     (_cr_404, _cr_ok, _cr_ready) == ("waiting-pypi", "up-to-date", "ready")
     and _vb_race == 4
     and _vb_yank[0] == 1 and _vb_yank[1]["status"] == "invalid"
@@ -54579,7 +54579,7 @@ R.check(
     and _vb_trans_73[0] == 0 and _vb_trans_73[1]["cooldown_ok"] is True
     and _vb_sdist[0] == 0 and _vb_sdist[1]["new_sdist_only"] == ["newpkg==1.0.0"],
     f"cr={(_cr_404, _cr_ok, _cr_ready)} race={_vb_race} yank={_vb_yank[0]} "
-    f"tri={_vb_tri_ok[1]['cooldown_ok']} s7={_vb_single_wait[1]['cooldown_ok']} s25={_vb_single_ok[1]['cooldown_ok']} "
+    f"tri={_vb_tri_ok[1]['cooldown_ok']} s23={_vb_single_wait[1]['cooldown_ok']} s25={_vb_single_ok[1]['cooldown_ok']} "
     f"t71={_vb_trans_71[1]['cooldown_ok']} t73={_vb_trans_73[1]['cooldown_ok']} sdist={_vb_sdist[1]['new_sdist_only']}",
 )
 
@@ -54743,8 +54743,8 @@ _HA_UNTIMED = _htb_vb(routes={_HA_URL: (200, {"info": {"requires_dist": []}, "ur
     *_pypi_body(80)["urls"], {"packagetype": "bdist_wheel", "filename": "x-1-py3-none-any.whl"}]})})
 _HA_LATE = _htb_vb(routes={_HA_URL: (200, {**_pypi_body(80), "urls": [
     *_pypi_body(80)["urls"], *_pypi_body(0.1)["urls"]]})})
-_HA_5H = _htb_vb(docker="2026.12.5", routes={_HA_URL: (200, _pypi_body(5)), _GH_URL: (200, {})})
-_HA_UNAGREED = _htb_vb(docker="2026.12.4", routes={_HA_URL: (200, _pypi_body(7)), _GH_URL: (200, {})})
+_HA_AGREED_23 = _htb_vb(docker="2026.12.5", routes={_HA_URL: (200, _pypi_body(23)), _GH_URL: (200, {})})
+_HA_UNAGREED = _htb_vb(docker="2026.12.4", routes={_HA_URL: (200, _pypi_body(23)), _GH_URL: (200, {})})
 
 
 def _htb_g1(add="", requires=(), newpkg=(), third=(), **pins):
@@ -54786,11 +54786,11 @@ _htb_back = _htb.verify_bundle(_HTB_NEW_PURE, _HTB_OLD, "", _HTB_BUDGET, "2026.1
     {_HA_URL.replace("12.5", "12.4"): (200, _pypi_body(80, requires=[]))}))
 R.check("ha_typing_bump verify-bundle takes an older homeassistant when it is the target itself",
         _htb_back[0] == 0, str(_htb_back[1]["problems"]))
-R.check("ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at 23h, "
-        "5h, an unread release, an untimed file, a file added later and a disagreeing image",
+R.check("ha_typing_bump verify-bundle refuses one case per condition, by name, and holds the cooldown at 23h "
+        "with and without an agreeing image, an unread release, an untimed file, a file added later and a disagreeing image",
         _htb_vb_unnamed == {}
-        and [x[1]["cooldown_ok"] for x in (_AIO_500, _HA_23, _HA_UNTIMED, _HA_5H, _HA_UNAGREED, _HA_LATE)] == [False] * 6,
-        f"unnamed={_htb_vb_unnamed} cooldown={[x[1]['cooldown_ok'] for x in (_AIO_500, _HA_23, _HA_UNTIMED, _HA_5H, _HA_UNAGREED, _HA_LATE)]}")
+        and [x[1]["cooldown_ok"] for x in (_AIO_500, _HA_23, _HA_UNTIMED, _HA_AGREED_23, _HA_UNAGREED, _HA_LATE)] == [False] * 6,
+        f"unnamed={_htb_vb_unnamed} cooldown={[x[1]['cooldown_ok'] for x in (_AIO_500, _HA_23, _HA_UNTIMED, _HA_AGREED_23, _HA_UNAGREED, _HA_LATE)]}")
 
 _AIO_OLD_URL = "https://pypi.org/pypi/aiohttp/3.14.5/json"
 
