@@ -45,6 +45,8 @@ def flat(o, p="", out=None, depth=0):
     elif isinstance(o, (list, tuple)) and depth < 8:
         for i, v in enumerate(o):
             flat(v, f"{p}[{i}]", out, depth + 1)
+    elif isinstance(o, (set, frozenset)) or hasattr(o, "isoformat"):
+        out[p] = str(sorted(map(str, o))) if isinstance(o, (set, frozenset)) else str(o)
     elif isinstance(o, (int, float, str, bool, type(None))):
         out[p] = o
     return out
@@ -63,7 +65,7 @@ def shot(cfg, row, drop=(), cycles=2):
     CAP.clear()
     o = pc.drive(cfg, row, cycles=cycles, drop=drop, keep=True)
     faults = [f for f in o["faults"] if not f.startswith("refused:solve_failed")]
-    return faults, flat(CAP[-1]) if CAP else {}, flat({k: v for k, v in (o.get("pub") or {}).items()}), o.get("detail")
+    return faults, flat(CAP[-1]) if CAP else {}, flat({**(o.get("pub") or {}), "writes": o.get("writes")}), o.get("detail")
 
 
 def moved(a, b):

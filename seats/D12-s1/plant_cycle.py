@@ -11,11 +11,12 @@ from __future__ import annotations
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
-import asyncio, logging, math, sys, traceback  # noqa: E401,E402
+import asyncio, itertools, json, logging, math, sys, traceback  # noqa: E401,E402
 from datetime import datetime, timedelta, timezone  # noqa: E402
 sys.path[:0] = [os.path.join(os.getcwd(), p) for p in ("tests", "tests/hastub", "custom_components")]
 logging.disable(logging.CRITICAL)
 from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
+from homeassistant.helpers import storage  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 import profiles  # noqa: E402
 from heatpump_optimizer import (binary_sensor, button, climate, const, coordinator as cmod, datetime as datetime_mod,  # noqa: E402
@@ -51,6 +52,7 @@ class _Session:
         return _Reply({"minutely_15": {"time": q, "shortwave_radiation": ghi}, "hourly": {
             "time": q[::4], "shortwave_radiation": ghi[::4], "relative_humidity_2m": [80.0] * 72, "snowfall": [0.0] * 72}})
 
+_IDS = itertools.count()
 START = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
 PLATFORMS = (("sensor", sensor), ("binary_sensor", binary_sensor), ("button", button), ("climate", climate), ("switch", switch), ("datetime", datetime_mod))
 UNITS = {"power_unit": "kW", "flow_unit": "kg/s", "temperature_unit": "°C", "energy_unit": "kWh"}
@@ -118,17 +120,31 @@ def slot_states(cfg, row, now, outdoor, drop=()):
                 attrs = {k: (in_unit(T, v, unit) if k != "step" else v) for k, v in attrs.items()}
             value = repr(in_unit(quantity, value, unit))
         out[eid] = FakeState(value, unit=unit, attributes=attrs, last_updated=now)
+    for name, (state, attrs) in (ACTING.items() if row.get("acting") else ()):
+        if (eid := cfg.get(getattr(const, name))) and name not in drop:
+            out[eid] = FakeState(state, attributes=attrs, last_updated=now)
     if eid := cfg.get(const.CONF_PRICE_ENTITY):
         rows = [{"start": t.isoformat(), "end": (t + timedelta(minutes=15)).isoformat(), "value": p} for t, p in price_rows(row["price_shape"], START)]
         out[eid] = FakeState(str(rows[24]["value"]), unit="SEK/kWh", attributes={"raw_today": rows[:96], "raw_tomorrow": rows[96:]}, last_updated=now)
     if eid := cfg.get(const.CONF_SCENARIO_ENTITY):
         out[eid] = FakeState(str(1.0), unit="SEK/kWh", attributes={"hypothetical": True, "raw_today": [
             {"start": t.isoformat(), "value": 1.0} for t, _ in price_rows(row["price_shape"], START)[:96]]}, last_updated=now)
-    for eid in cfg.get(const.CONF_PV_FORECAST_ENTITIES) or ():
+    pv = cfg.get(const.CONF_PV_FORECAST_ENTITIES) or ()
+    for eid in ([pv] if isinstance(pv, str) else pv):
         out[eid] = FakeState("0", last_updated=now, attributes={"detailedForecast": [
             {"period_start": (START.replace(hour=0) + timedelta(minutes=30 * i)).isoformat(),
              "pv_estimate": round(max(0.0, 3.0 * math.sin(math.pi * ((i % 48) - 12) / 24.0)), 3)} for i in range(96)]})
     return out
+
+
+#: States that let a gated slot act: a holiday now, nobody home, fans standing still, the second sources on.
+ACTING = {"CONF_AWAY_PRESENCE_ENTITY": ("not_home", {}), "CONF_UPPER_FAN_ENTITY": ("off", {}), "CONF_LOWER_FAN_ENTITY": ("off", {}),
+          "CONF_ROOM_SOURCE_A_FLAG_ENTITY": ("on", {}), "CONF_ROOM_SOURCE_B_FLAG_ENTITY": ("on", {}), "CONF_EXTERNAL_HEAT_ENTITY": ("on", {}),
+          "CONF_HOLIDAY_CALENDAR_ENTITY": ("on", {"start_time": "2026-01-15 00:00:00", "end_time": "2026-01-17 00:00:00"})}
+#: The options that turn the gated slots' features on (room_source.py, hybrid_source.py, scenario_offer.py, emitters.py).
+FEATURES = {"room_source_a_kind": "stove", "room_source_a_zone": "upper", "room_source_b_kind": "air-to-air", "room_source_b_zone": "lower",
+            "scenario_savings_enabled": True, "scenario_source": "external_integration", "hybrid_source_enabled": True, "hybrid_source_cost": 0.4,
+            "zone_emitters": {"upper": [{"kind": "fan_convectors"}], "lower": [{"kind": "fan_convectors"}]}}
 
 
 def finite(o, path, bad):
@@ -144,6 +160,7 @@ def finite(o, path, bad):
 
 def drive(cfg, row, *, cycles=1, drop=(), step_min=30, keep=False):
     """Run ``cycles`` coordinator refreshes and every platform. Returns faults (named), the plan's sums and the published values."""
+    storage._DISK.clear()
     out = {"faults": [], "status": None, "space": 0.0, "dhw": 0.0, "entities": 0, "unavailable": 0, "steps": 0}
     hass = FakeHass()
     hass.config.language = row.get("language", "en")
@@ -162,7 +179,8 @@ def drive(cfg, row, *, cycles=1, drop=(), step_min=30, keep=False):
             return await real_pull(session, c, *a, **kw)
         return "ok", [{"total": p, "starts_at": t.isoformat(), "level": "NORMAL"} for t, p in price_rows(row["price_shape"], START)]
 
-    entry = FakeEntry(data=dict(cfg))
+    # The stub keeps every store by key for the life of the process: a shared entry id would hand this house the last one's learning.
+    entry = FakeEntry(data=dict(cfg), entry_id=f"d12_{next(_IDS)}")
     cmod.pull_prices = pull
     _Session.sun = wx[3]
     om.async_get_clientsession = cmod.async_get_clientsession = lambda *a, **k: _Session()
@@ -217,6 +235,7 @@ def drive(cfg, row, *, cycles=1, drop=(), step_min=30, keep=False):
             out["faults"].append("invented-lower-zone")
         if not cfg.get(const.CONF_PV_ENABLED) and any(x for x in hz.get("pv_surplus") or [] if x):
             out["faults"].append("invented-pv")
+        out["writes"] = [[d, sv, json.loads(json.dumps(x, default=str))] for d, sv, x in hass.services.calls if (d, sv) != ("weather", "get_forecasts")]
         out["plant"] = {"dhw": p.dhw_enabled, "two_zone": p.two_zone_enabled, "wood": p.wood_tank_configured, "pv": bool(cfg.get(const.CONF_PV_ENABLED)), "one_store": p.one_store}
         pub = {}
         for name, mod in PLATFORMS:
