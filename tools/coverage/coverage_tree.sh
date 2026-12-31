@@ -83,6 +83,17 @@
 # re-run: its base file is copied into per/.
 # `tests/closure.py coverage-split` decides, and `closure.py selftest`
 # pins it. Either variable unset measures every script, as before.
+#
+# OVER SEVERAL RUNNERS. W5P_SHARD splits one stage's plan; every value needs the
+# same tree, W5P_SCOPE and W5P_REUSE, or the join refuses (tests/closure.py
+# coverage_shards draws the plan and names each refusal):
+#     W5P_SHARD=plan   print `shards=[1, ..]`, the shards the plan is worth
+#     W5P_SHARD=K/N    measure that shard's scripts only, and leave $OUT/per/,
+#                      scripts.tsv, logs/ and, written last, shard-receipt.json
+#     W5P_SHARD=join   take the shards' $OUT directories under W5P_SHARDS_DIR in
+#                      place of measuring, then run the rest of the stage
+# Unset, one run measures the whole plan. `join/N` forces the count the shards
+# were run at; only a comparison of the two routes needs it.
 set -u
 [ -f custom_components/heatpump_optimizer/manifest.json ] || { echo "run from the worktree root" >&2; exit 2; }
 STAGE="${1:-all}"
@@ -93,6 +104,9 @@ PY="${PYTHON:-python3}"
 # fixture rows to the run's real count (push run 38639862216).
 _hpo_ci_metrics="${HPO_CI_METRICS:-}"
 unset HPO_CI_METRICS
+# The same for the shard: entities.py drives this instrument too.
+SHARD="${W5P_SHARD:-}" SHARDS_DIR="${W5P_SHARDS_DIR:-}"
+unset W5P_SHARD W5P_SHARDS_DIR
 WORK="${W5P_WORK:?set W5P_WORK to a private mktemp -d}"
 OUT="${W5P_OUT:-$WORK/out}"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -131,7 +145,7 @@ precision = 1
 RCEOF
 export COVERAGE_PROCESS_START="$WORK/coveragerc"
 export PYTHONPATH="$WORK/site:$PWD/tests:$PWD/tests/hastub"
-"$PY" -c "import coverage" || { echo "coverage not importable" >&2; exit 2; }
+[ "$SHARD" = plan ] || "$PY" -c "import coverage" || { echo "coverage not importable" >&2; exit 2; }
 
 # The split runs under `env -u COVERAGE_PROCESS_START`, so the decision itself
 # is not traced. A split that fails measures every script.
@@ -143,6 +157,23 @@ if [ -n "${W5P_SCOPE:-}" ] && [ -n "${W5P_REUSE:-}" ]; then
     || PLAN=""
 fi
 [ -n "${PLAN:-}" ] || PLAN=$(echo "$SCRIPTS" | sed 's/^/measure\t/')
+
+# The shard modes hand closure.py the whole stage's plan, never their own part.
+WHOLE_PLAN="$PLAN"
+coverage_shards() {
+  echo "$WHOLE_PLAN" | env -u COVERAGE_PROCESS_START PYTHONPATH="$PWD/tests/hastub" \
+    "$PY" tests/closure.py coverage-shards --walls "${W5P_REUSE:-/nonexistent}/walls.tsv" "$@"
+}
+case "$SHARD" in
+  "") ;;
+  plan) coverage_shards; exit $? ;;
+  join|join/*)
+    OF="${SHARD#join}" SHARD=join
+    coverage_shards ${OF:+--of "${OF#/}"} --join "${SHARDS_DIR:?set W5P_SHARDS_DIR to the shards directory}" \
+      --out-dir "$OUT" || exit 1
+    PLAN=$(echo "$PLAN" | grep '^reuse') ;;   # what is left is the base's to copy
+  *) PLAN=$(coverage_shards --shard "$SHARD") || exit 2 ;;
+esac
 
 # One lane: measure the plan lines it is given, in order. A script's processes
 # write under their own data directory and combine into their own per/ file, and
@@ -287,6 +318,7 @@ run_plan() {
   [ "$rc" -eq 0 ] || exit 1
 }
 run_plan
+case "$SHARD" in ""|join) ;; *) coverage_shards --shard "$SHARD" --receipt "$OUT"; exit $? ;; esac
 
 "$PY" -m coverage combine --rcfile="$WORK/coveragerc" --append --keep "$OUT/per" >> "$OUT/logs/combine.log" 2>&1
 unset COVERAGE_PROCESS_START

@@ -50,6 +50,10 @@ Commands
                    [--workdir DIR]  ...and write the plan where run.sh reads it
     coverage-trust --reuse-dir DIR --expect MARKER
                                     tests.yml's per-script-coverage marker check
+    coverage-shards [--walls TSV] [--of N] [--shard K/N [--receipt DIR] | --join DIR --out-dir DIR]
+                                    split a coverage plan (stdin) over CI jobs:
+                                    the `shards=` output line, one shard's plan
+                                    lines, its receipt, or the join
     coverage-summary SCRIPTS_TSV   the coverage job's reuse count and backstop line
 
     affected --files ... | --diff REF | --files-from FILE
@@ -4049,13 +4053,14 @@ def _lane_ordered(members: list[str], edges: list[tuple[str, str]]) -> list[str]
     return out
 
 
-def lane_plan(scripts: list[str], recorded: dict, lanes: int) -> list[list[str]]:
+def lane_plan(scripts: list[str], recorded: dict, lanes: int,
+              units: tuple = ()) -> list[list[str]]:
     """Shard ``scripts`` (affected.scripts order) across ``lanes`` lanes.
 
     Greedy longest-processing-time over the ``recorded`` seconds table, where
     each constraint group of `lane_edges` moves as one unit so its order
     survives the shard. No lane is left out of the answer, so the union of the
-    lanes is exactly the input.
+    lanes is exactly the input. ``units`` are more such pairs, the caller's own.
     """
     if lanes < 1:
         raise ValueError("lanes must be >= 1")
@@ -4063,7 +4068,7 @@ def lane_plan(scripts: list[str], recorded: dict, lanes: int) -> list[list[str]]
     if len(order) != len(scripts):
         raise ValueError("duplicate script in the lane plan input: "
                          + next(s for s in order if scripts.count(s) > 1))
-    edges = lane_edges(scripts)
+    edges = lane_edges(scripts) + [e for e in units if set(e) <= set(scripts)]
     # Union-find over the constraint pairs: a pair shares a lane.
     parent = {s: s for s in scripts}
 
@@ -4197,17 +4202,20 @@ def shard_prices(scripts: list[str], recorded: dict) -> dict[str, dict]:
     return {s: {"seconds": known.get(s, default)} for s in scripts}
 
 
-def shard_wall(scripts: list[str], prices: dict[str, dict]) -> float:
-    """One shard's estimated recording seconds: the longest of its CI lanes."""
+def shard_wall(scripts: list[str], prices: dict[str, dict],
+               lanes: int = LANE_CAP_CI, units: tuple = ()) -> float:
+    """One shard's estimated seconds: the longest of its runner's lanes."""
     return max(sum(prices[s]["seconds"] for s in lane)
-               for lane in lane_plan(scripts, prices, LANE_CAP_CI))
+               for lane in lane_plan(scripts, prices, lanes, units))
 
 
-def shard_count(scripts: list[str], prices: dict[str, dict]) -> int:
+def shard_count(scripts: list[str], prices: dict[str, dict],
+                lanes: int = LANE_CAP_CI, units: tuple = ()) -> int:
     """The smallest count beyond which one more shard shortens the longest one
     by no more than `SHARD_START_S`, up to `SHARD_CAP`."""
     def longest(n: int) -> float:
-        return max(shard_wall(s, prices) for s in lane_plan(scripts, prices, n))
+        return max(shard_wall(s, prices, lanes, units)
+                   for s in lane_plan(scripts, prices, n, units))
 
     n = 1
     while n < SHARD_CAP and longest(n) - longest(n + 1) > SHARD_START_S:
@@ -4216,30 +4224,49 @@ def shard_count(scripts: list[str], prices: dict[str, dict]) -> int:
 
 
 def shard_plan(scripts: list[str], recorded: dict,
-               of: int | None = None) -> list[list[str]]:
+               of: int | None = None, lanes: int = LANE_CAP_CI,
+               units: tuple = ()) -> list[list[str]]:
     """The scripts of shard 1..N: `lane_plan`'s own packing, longest constraint
-    group first, over N shards. ``of`` forces the count (the tests' argument)."""
+    group first, over N shards of ``lanes`` lanes each. ``of`` forces the count
+    (the tests' argument)."""
     if not scripts:
         raise ValueError("the roster is empty")
     prices = shard_prices(scripts, recorded)
-    n = shard_count(scripts, prices) if of is None else of
-    plan = lane_plan(scripts, prices, n)
+    n = shard_count(scripts, prices, lanes, units) if of is None else of
+    plan = lane_plan(scripts, prices, n, units)
     if len(plan) != n:
         raise ValueError(f"{n} shard(s) for {len(plan)} group(s) of scripts")
     return plan
 
 
-def _shard_scripts(scripts: list[str], shard: str) -> tuple[int, int, list[str]]:
-    """(K, N, the scripts of shard ``K/N``) over the committed recordings."""
+def _shard_kn(shard: str) -> tuple[int, int]:
+    """(K, N) of ``K/N``."""
     m = re.fullmatch(r"([1-9][0-9]*)/([1-9][0-9]*)", shard)
     if not m or int(m[1]) > int(m[2]):
         raise ValueError(f"{shard!r} is not a shard K/N")
-    k, n = int(m[1]), int(m[2])
+    return int(m[1]), int(m[2])
+
+
+def _shard_scripts(scripts: list[str], shard: str) -> tuple[int, int, list[str]]:
+    """(K, N, the scripts of shard ``K/N``) over the committed recordings."""
+    k, n = _shard_kn(shard)
     return k, n, shard_plan(scripts, recorded_table(), n)[k - 1]
 
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _head_tree() -> str:
+    return subprocess.run(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT,
+                          capture_output=True, text=True, check=True).stdout.strip()
+
+
+def _print_shards(plan: list[list[str]], prices: dict[str, dict],
+                  lanes: int = LANE_CAP_CI, units: tuple = ()) -> None:
+    for k, own in enumerate(plan, 1):
+        print(f"shard {k}/{len(plan)} (~{shard_wall(own, prices, lanes, units) / 60:.1f} min, "
+              f"{len(own)} scripts): " + ", ".join(own), file=sys.stderr)
 
 
 def _shard_plan_cmd(scripts: list[str], of: int | None, count: bool,
@@ -4254,10 +4281,7 @@ def _shard_plan_cmd(scripts: list[str], of: int | None, count: bool,
     except ValueError as exc:
         print(f"shard-plan: {exc}", file=sys.stderr)
         return 2
-    prices = shard_prices(scripts, recorded_table())
-    for k, own in enumerate(plan, 1):
-        print(f"shard {k}/{len(plan)} (~{shard_wall(own, prices) / 60:.1f} min, "
-              f"{len(own)} scripts): " + ", ".join(own), file=sys.stderr)
+    _print_shards(plan, shard_prices(scripts, recorded_table()))
     print(len(plan) if count
           else "closure_shards=" + json.dumps([*range(1, len(plan) + 1)]))
     return 0
@@ -4274,8 +4298,7 @@ def shard_receipt(scripts: list[str], shard: str, out_dir: Path,
         if from_dir is not None:
             for s in own:
                 shutil.copy(from_dir / f"{Path(s).name}.json", out_dir)
-        tree = subprocess.run(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT,
-                              capture_output=True, text=True, check=True).stdout.strip()
+        tree = _head_tree()
         hashes = {s: _sha256(out_dir / f"{Path(s).name}.json") for s in own}
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print(f"shard-receipt: no receipt: {exc}", file=sys.stderr)
@@ -4286,11 +4309,12 @@ def shard_receipt(scripts: list[str], shard: str, out_dir: Path,
     return 0
 
 
-def _shard_receipts(in_dir: Path) -> tuple[list[tuple[Path, dict]], list[str]]:
+def _shard_receipts(in_dir: Path, parts: tuple = ()) -> tuple[list[tuple[Path, dict]], list[str]]:
     """(every readable receipt with its directory, the unreadable ones as faults).
     One directory per artifact, or `in_dir` itself: actions/download-artifact
-    extracts a lone match there."""
-    subdirs = sorted(d for d in in_dir.iterdir() if d.is_dir()) if in_dir.is_dir() else []
+    extracts a lone match there. ``parts`` are the directories inside one artifact."""
+    subdirs = sorted(d for d in in_dir.iterdir()
+                     if d.is_dir() and d.name not in parts) if in_dir.is_dir() else []
     out, faults = [], []
     for d in ([in_dir] if in_dir.is_dir() and any(in_dir.glob("*.json")) else []) + subdirs:
         try:
@@ -4331,8 +4355,16 @@ def shard_faults(scripts: list[str], tree: str, in_dir: Path, of: int | None = N
         plan = shard_plan(scripts, recorded_table(), of)
     except ValueError as exc:
         return [str(exc)], []
+    return _join_faults(scripts, plan, tree, in_dir, _shard_files_faults, matrix)
+
+
+def _join_faults(scripts: list[str], plan: list[list[str]], tree: str, in_dir: Path,
+                 files_faults, matrix: str = "",
+                 parts: tuple = ()) -> tuple[list[str], list[tuple[Path, dict]]]:
+    """`shard_faults` against a drawn ``plan``; ``files_faults(dir, receipt)``
+    names what is wrong with one shard's own files."""
     n = len(plan)
-    receipts, faults = _shard_receipts(in_dir)
+    receipts, faults = _shard_receipts(in_dir, parts)
     if matrix.strip() not in ("", json.dumps([*range(1, n + 1)])):
         faults.append(f"the matrix ran shards {matrix}, the plan has 1..{n}")
     seen = collections.Counter(r["shard"] for _, r in receipts)
@@ -4349,7 +4381,7 @@ def shard_faults(scripts: list[str], tree: str, in_dir: Path, of: int | None = N
             faults.append(f"{d.name}: its scripts are not the plan's for shard {r['shard']}")
         if r["tree"] != tree:
             faults.append(f"{d.name}: a receipt of tree {r['tree']}, this is {tree}")
-        faults += _shard_files_faults(d, r)
+        faults += files_faults(d, r)
     return faults, receipts
 
 
@@ -4372,6 +4404,153 @@ def shard_join(scripts: list[str], tree: str, in_dir: Path, out_dir: Path,
                 if p.suffix == ".json" or p.is_file():
                     shutil.copy(p, out_dir)
     print(f"shard-join: {len(receipts)} shard(s), {len(scripts)} recording(s) of tree {tree}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# The coverage stage's shards: the same packing, receipt and refusals over the
+# scripts tools/coverage/coverage_tree.sh measures. A lost shard whose lines
+# other scripts cover would leave every percentage where it was, so the join
+# refuses on receipts and never reads a percentage.
+
+#: coverage_tree.sh's lanes on a CI runner: one per CPU.
+COVERAGE_LANES = 4
+#: The plan lines coverage_tree.sh's `run_plan` runs as one unit.
+COVERAGE_UNITS = (("tests/plan_view.py", "tests/doc_claims.py"),)
+
+
+def coverage_shards(lines: list[str], walls: Path | None = None, of: int | None = None
+                    ) -> tuple[list[str], list[list[str]], str, dict[str, dict]]:
+    """(the scripts to measure, their shards, the whole plan's hash, the prices).
+
+    ``lines`` are the stage's plan, ``measure`` or ``reuse``, a tab and a name.
+    A script is priced by the base's ``walls`` where it times it, else as
+    `shard_prices` does; a reused one costs nothing and is in no shard, so a
+    plan that reuses every script has none."""
+    rows = [line.split("\t") for line in lines if line.strip()]
+    if not rows or any(len(r) != 2 or r[0] not in ("measure", "reuse") for r in rows):
+        raise ValueError("not a coverage plan")
+    if len({r[1] for r in rows}) != len(rows):
+        raise ValueError("a script is in the coverage plan twice")
+    measure = [f"tests/{name}.py" for verb, name in rows if verb == "measure"]
+    recorded = dict(recorded_table())
+    if walls is not None and walls.is_file():
+        for name, _, wall in (w.partition("\t") for w in walls.read_text().splitlines()):
+            if wall.isdigit():  # a script timed at 0 s is cheap, not unpriced
+                recorded[f"tests/{name}.py"] = {"seconds": float(wall) or 1.0}
+    if of is not None and not measure:
+        raise ValueError(f"{of} shard(s) of a plan that measures nothing")
+    shards = shard_plan(measure, recorded, of, COVERAGE_LANES, COVERAGE_UNITS) if measure else []
+    shards = [[s for s in measure if s in own] for own in shards]
+    digest = hashlib.sha256(json.dumps([rows, shards]).encode()).hexdigest()
+    return measure, shards, digest, shard_prices(measure, recorded)
+
+
+def _coverage_data(d: Path, script: str) -> list[Path]:
+    """What a measured script left in ``d``/per: its data, or `.nodata`."""
+    n = Path(script).stem
+    return [p for p in (d / "per" / f".coverage.{n}", d / "per" / f"{n}.nodata") if p.is_file()]
+
+
+def _coverage_sha(p: Path) -> str:
+    """The file's name and hash: `.nodata` in place of data is another file."""
+    return f"{p.name} {_sha256(p)}"
+
+
+def coverage_shard_receipt(own: list[str], shard: str, digest: str, out_dir: Path) -> int:
+    """Sign what one shard measured: tree, K/N, the plan's hash and, per script,
+    its data's sha256, exit and wall. Refuses while one of them is missing."""
+    k, n = _shard_kn(shard)
+    try:
+        rows = [r.split("\t") for r in (out_dir / "scripts.tsv").read_text().splitlines()[1:]]
+        runs = {f"tests/{name}.py": [int(rc), int(wall)] for name, rc, wall in rows}
+        if sorted(runs) != sorted(own) or len(rows) != len(own):
+            raise ValueError(f"scripts.tsv times {sorted(runs)}, the shard is {own}")
+        data = {s: _coverage_data(out_dir, s) for s in own}
+        bad = [s for s in own if len(data[s]) != 1]
+        if bad:
+            raise ValueError(f"no single coverage data of {bad}")
+        text = json.dumps({"tree": _head_tree(), "shard": k, "of": n, "plan": digest, "runs": runs,
+                           "recordings": {s: _coverage_sha(data[s][0]) for s in own}}, indent=1)
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        print(f"coverage-shards: no receipt: {exc}", file=sys.stderr)
+        return 1
+    (out_dir / SHARD_RECEIPT).write_text(text + "\n")
+    print(f"coverage-shards: shard {k}/{n} signed, {len(own)} script(s)")
+    return 0
+
+
+def _coverage_files_faults(d: Path, r: dict, digest: str) -> list[str]:
+    """The faults of one coverage shard's files against its receipt, and of the
+    receipt against the plan drawn here."""
+    faults = []
+    if r.get("plan") != digest:
+        faults.append(f"{d.name}: its plan is not the one drawn here (another base entry); "
+                      "re-running all jobs draws one plan for every shard")
+    runs = r.get("runs") if isinstance(r.get("runs"), dict) else {}
+    known = {p for s in r["recordings"] for p in _coverage_data(d, s)}
+    faults += [f"{d.name}: unexpected {p.name}" for p in sorted((d / "per").glob("*"))
+               if p not in known and (p.name.startswith(".coverage.") or p.suffix == ".nodata")]
+    for s, sha in r["recordings"].items():
+        data = _coverage_data(d, s)
+        if len(data) != 1:
+            faults.append(f"{s}: the receipt names one coverage data file, {len(data)} are there")
+        elif _coverage_sha(data[0]) != sha:
+            faults.append(f"{s}: its coverage data is not what the receipt hashed")
+        run = runs.get(s)
+        if not (isinstance(run, list) and len(run) == 2 and all(type(v) is int for v in run)):
+            faults.append(f"{s}: the receipt holds no exit and wall of it")
+    return faults
+
+
+def coverage_shard_join(scripts: list[str], plan: list[list[str]], digest: str, tree: str,
+                        in_dir: Path, out_dir: Path) -> int:
+    """Lay every shard's per/ data, scripts.tsv and provenance.tsv out in
+    ``out_dir`` as one run that measured ``scripts`` leaves them, or refuse (1)
+    with every reason and copy nothing. A nonzero exit is joined: the stage
+    reads none (coverage_tree.sh)."""
+    faults, receipts = _join_faults(scripts, plan, tree, in_dir,
+                                    lambda d, r: _coverage_files_faults(d, r, digest),
+                                    parts=("per", "logs"))
+    if (out_dir / "scripts.tsv").exists() or any((out_dir / "per").glob("*")):
+        faults.append(f"{out_dir} already holds a measurement")
+    if faults:
+        for f in faults:
+            print(f"coverage-shards: REFUSE {f}", file=sys.stderr)
+        return 1
+    per = out_dir / "per"
+    per.mkdir(parents=True, exist_ok=True)
+    runs = {}
+    for d, r in receipts:
+        for s in r["recordings"]:
+            shutil.copy(_coverage_data(d, s)[0], per)
+            runs[s] = r["runs"][s]
+    (out_dir / "scripts.tsv").write_text("script\texit\twall_s\n" + "".join(
+        f"{Path(s).stem}\t{runs[s][0]}\t{runs[s][1]}\n" for s in scripts))
+    (per / "provenance.tsv").write_text("".join(f"{Path(s).stem}\tmeasured\n" for s in scripts))
+    print(f"coverage-shards: joined {len(receipts)} shard(s), {len(scripts)} measured script(s) of tree {tree}")
+    return 0
+
+
+def _coverage_shards_cmd(a: argparse.Namespace) -> int:
+    """coverage_tree.sh's plan on stdin; print the workflow's ``shards=`` line,
+    one shard's own plan lines (``--shard``), or sign or join."""
+    try:
+        of = _shard_kn(a.shard)[1] if a.shard else a.of
+        measure, plan, digest, prices = coverage_shards(sys.stdin.read().splitlines(), a.walls, of)
+    except ValueError as exc:
+        print(f"coverage-shards: {exc}", file=sys.stderr)
+        return 2
+    if a.join:
+        return coverage_shard_join(measure, plan, digest, _head_tree(), a.join, a.out_dir)
+    if a.shard:
+        own = plan[_shard_kn(a.shard)[0] - 1]
+        if a.receipt:
+            return coverage_shard_receipt(own, a.shard, digest, a.receipt)
+        print("\n".join(f"measure\t{Path(s).stem}" for s in own))
+        return 0
+    _print_shards(plan, prices, COVERAGE_LANES, COVERAGE_UNITS)
+    print("shards=" + json.dumps([*range(1, len(plan) + 1)]))
     return 0
 
 
@@ -5043,6 +5222,10 @@ def selftest() -> int:
     _selftest_shard_plan(pin)
     _selftest_shard_join(pin)
     _selftest_shard_runner(pin)
+    print("\n=== the coverage stage's shards ===")
+    _selftest_coverage_plan(pin)
+    _selftest_coverage_join(pin)
+    _selftest_coverage_runner(pin)
     print("\n=== the changed-file list keeps both sides of a rename (O17) ===")
     _selftest_renames(pin)
     _selftest_inert_split(pin)
@@ -5599,6 +5782,287 @@ def _selftest_shard_runner(pin) -> None:
             rc = derive(*args).returncode
             pin(f"derive_closures.sh refuses {' '.join(args[:3])}{' without --out-dir' if len(args) == 3 else ''}",
                 rc == 2, f"rc={rc}")
+
+
+def _selftest_coverage_plan(pin) -> None:
+    """The coverage plan: each measured script once, a reused one nowhere, the
+    plan_view.py unit whole, and the base's walls before the recorded seconds."""
+    stage = sorted(Path(s).stem for s in _coverage_stage())
+    full = [f"measure\t{n}" for n in stage]
+    for of in (None, 1, 2, 3, SHARD_CAP):
+        measure, plan, _, prices = coverage_shards(full, None, of)
+        if of is None:
+            print("  ..   the fast stage at the recorded seconds, estimated minutes per shard: " + "/".join(
+                f"{shard_wall(s, prices, COVERAGE_LANES, COVERAGE_UNITS) / 60:.1f}" for s in plan))
+        pin(f"{of or 'the planned'} coverage shard(s) hold the stage exactly once, in plan order, one unit whole",
+            sorted(s for sh in plan for s in sh) == sorted(measure) and len(measure) == len(stage)
+            and len(plan) == (of or len(plan))
+            and all(sh == [s for s in measure if s in sh] for sh in plan)
+            and any(set(COVERAGE_UNITS[0]) <= set(sh) for sh in plan), repr(plan))
+    w = [f"measure\tw{i}" for i in range(8)]
+    with tempfile.TemporaryDirectory() as td:
+        walls = Path(td) / "walls.tsv"
+
+        def count(text: str, lines=w) -> int:
+            walls.write_text(text)
+            return len(coverage_shards(lines, walls)[1])
+
+        long = "".join(f"w{i}\t{int(SHARD_START_S) + 1}\n" for i in range(8))
+        got = (count(""), count(long), count(long.replace("181", "180")),
+               count(long, [w[0]] + [x.replace("measure", "reuse") for x in w[1:]]),
+               count(long, [x.replace("measure", "reuse") for x in w]))
+        pin("the base's walls draw the count, by the closures job's start rule over four lanes; "
+            "a reused script draws no shard", got == (1, 2, 1, 1, 0), repr(got))
+        walls.write_text("w0\t0\nw1\t900\nw2\tx\n")
+        prices = coverage_shards(w, walls)[3]
+        pin("a script timed at 0 s stays cheap, one the base did not time takes the fallback",
+            [prices[f"tests/w{i}.py"]["seconds"] for i in range(3)] == [1.0, 900.0, 900.0], repr(prices))
+        base = [coverage_shards(w, walls, 2)[2]]
+        base += [coverage_shards(x, y, n)[2] for x, y, n in (
+            (w, walls, 2), (w, None, 2), (w, walls, 3), (["reuse\tw0"] + w[1:], walls, 2), (w + ["reuse\tr0"], walls, 2))]
+        pin("the plan's hash is one per plan: another base, count or reuse is another hash",
+            base[0] == base[1] and len(set(base)) == 5, repr(base))
+    for what, lines, of in (("no plan", [], None), ("a line that is no plan line", ["w0"], None),
+                            ("an unknown verb", ["skip\tw0"], None), ("a script twice", w + w[:1], None),
+                            ("a script both measured and reused", w + ["reuse\tw0"], None),
+                            ("more shards than units", w, 9), ("a shard of nothing measured", ["reuse\tw0"], 1)):
+        try:
+            got = coverage_shards(lines, None, of)
+        except ValueError:
+            got = None
+        pin(f"the coverage plan refuses {what}", got is None, repr(got))
+
+
+def _coverage_stage() -> list[str]:
+    """The `fast` stage's scripts, by coverage_tree.sh's own `plan` mode."""
+    with tempfile.TemporaryDirectory() as td:
+        res = subprocess.run(["bash", "tools/coverage/coverage_tree.sh", "fast"], cwd=ROOT, text=True,
+                             env={**os.environ, "PYTHON": sys.executable, "W5P_WORK": td, "W5P_SHARD": "plan",
+                                  "W5P_SCOPE": "", "W5P_REUSE": ""}, capture_output=True)
+    return re.findall(r"tests/\w+\.py", res.stderr)
+
+
+def _selftest_coverage_join(pin) -> None:
+    """A good set of coverage shards joins; each planted fault refuses, names
+    itself and copies nothing."""
+    lines = [f"measure\ts{i}" for i in range(6)] + ["reuse\tr0"]
+    measure, plan, digest, _ = coverage_shards(lines, None, 2)
+    tree = "a" * 40
+    gone, first = plan[0][0], Path(plan[0][0]).stem
+
+    def drive(plant=None, dirty=False) -> tuple[int, str, list[str], str]:
+        with tempfile.TemporaryDirectory() as tds:
+            td = Path(tds)
+            for k, own in enumerate(plan, 1):
+                d = td / "in" / f"coverage-shard-1-{k}"
+                (d / "per").mkdir(parents=True)
+                (d / "logs").mkdir()
+                for s in own:
+                    n = Path(s).stem
+                    (d / "per" / (f"{n}.nodata" if n == "s5" else f".coverage.{n}")).write_text(
+                        "" if n == "s5" else n)
+                (d / SHARD_RECEIPT).write_text(json.dumps({
+                    "tree": tree, "shard": k, "of": 2, "plan": digest, "runs": {s: [0, 7] for s in own},
+                    "recordings": {s: _coverage_sha(_coverage_data(d, s)[0]) for s in own}}))
+            if plant:
+                plant(td / "in" / "coverage-shard-1-1", td / "in" / "coverage-shard-1-2")
+            if dirty:
+                (td / "out" / "per").mkdir(parents=True)
+                (td / "out" / "per" / ".coverage.old").write_text("")
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                rc = coverage_shard_join(measure, plan, digest, tree, td / "in", td / "out")
+            left = sorted(p.name for p in (td / "out" / "per").glob("*"))
+            tsv = td / "out" / "scripts.tsv"
+            return rc, out.getvalue() + err.getvalue(), left, tsv.read_text() if tsv.is_file() else ""
+
+    def receipt(d: Path, edit) -> None:
+        r = json.loads((d / SHARD_RECEIPT).read_text())
+        edit(r)
+        (d / SHARD_RECEIPT).write_text(json.dumps(r))
+
+    def lone(a: Path, b: Path) -> None:
+        for p in [*a.iterdir()]:
+            p.rename(a.parent / p.name)
+        a.rmdir()
+
+    def give(a: Path, b: Path) -> None:
+        """Shard 2 measures and signs shard 1's first script too."""
+        shutil.copy(a / "per" / f".coverage.{first}", b / "per")
+        receipt(b, lambda r: (r["recordings"].update({gone: _coverage_sha(b / "per" / f".coverage.{first}")}),
+                              r["runs"].update({gone: [0, 7]})))
+
+    whole = sorted([f".coverage.s{i}" for i in range(5)] + ["provenance.tsv", "s5.nodata"])
+    table = "script\texit\twall_s\n" + "".join(f"s{i}\t0\t7\n" for i in range(6))
+    failed = table.replace(f"{first}\t0", f"{first}\t1")
+    for what, plant in (("every shard", None), ("a lone artifact extracted into the directory itself", lone),
+                        ("a script that exited 1", lambda a, b: receipt(a, lambda r: r["runs"].update({gone: [1, 7]})))):
+        rc, log, left, tsv = drive(plant)
+        pin(f"the coverage join takes {what} and lays out one run's ledgers (null control)",
+            rc == 0 and left == whole
+            and tsv == (failed if "exited" in what else table), f"rc={rc} left={left} {tsv!r} {log}")
+    data = f"per/.coverage.{first}"
+    for what, plant, want in (
+            ("a missing shard", lambda a, b: shutil.rmtree(b), "shard 2/2 is missing"),
+            ("no shard at all", lambda a, b: shutil.rmtree(a.parent), "shard 1/2 is missing"),
+            ("a doubled shard", lambda a, b: shutil.copytree(a, a.parent / "again"), "shard 1 came 2 times"),
+            ("a shard that died before its receipt", lambda a, b: (b / SHARD_RECEIPT).unlink(),
+             "no readable receipt"),
+            ("a receipt cut short", lambda a, b: (b / SHARD_RECEIPT).write_text('{"tree":'), "no readable receipt"),
+            ("a shard of another count", lambda a, b: receipt(b, lambda r: r.update(of=3)), "a shard of 3"),
+            ("a receipt of another tree", lambda a, b: receipt(b, lambda r: r.update(tree="b" * 40)),
+             "a receipt of tree b"),
+            ("a shard of another plan", lambda a, b: receipt(b, lambda r: r.update(plan="0")),
+             "re-running all jobs draws one plan"),
+            ("a receipt naming no plan", lambda a, b: receipt(b, lambda r: r.pop("plan")), "its plan is not"),
+            ("a script never measured", lambda a, b: (
+                (a / data).unlink(), receipt(a, lambda r: r["recordings"].pop(gone))), f"{gone}: never recorded"),
+            ("a script measured twice", give, f"{gone}: recorded 2 times"),
+            ("a script the plan gives another shard", lambda a, b: (
+                give(a, b), (a / data).unlink(), receipt(a, lambda r: r["recordings"].pop(gone))),
+             "not the plan's for shard 2"),
+            ("data changed after its receipt", lambda a, b: (a / data).write_text("x"),
+             "not what the receipt hashed"),
+            ("data nobody uploaded", lambda a, b: (a / data).unlink(), "0 are there"),
+            ("data and a nodata mark of one script", lambda a, b: (a / f"per/{first}.nodata").write_text(""),
+             "2 are there"),
+            ("data turned into a nodata mark", lambda a, b: (a / data).rename(a / f"per/{first}.nodata"),
+             "not what the receipt hashed"),
+            ("data the receipt does not name", lambda a, b: (b / "per/.coverage.zz").write_text(""),
+             "unexpected .coverage.zz"),
+            ("a receipt with no exit and wall", lambda a, b: receipt(a, lambda r: r["runs"].pop(gone)),
+             "holds no exit and wall")):
+        rc, log, left, tsv = drive(plant)
+        pin(f"the coverage join refuses {what}", rc == 1 and want in log and not left and not tsv,
+            f"rc={rc} left={left} {log}")
+    for what, text, want in (("its own scripts, each once", "a\t0\t1\nb\t1\t2\n", 0),
+                             ("one script too few", "a\t0\t1\n", 1),
+                             ("a script twice", "a\t0\t1\nb\t0\t1\nb\t0\t1\n", 1),
+                             ("a wall that is no number", "a\t0\t1\nb\t0\tx\n", 1)):
+        with tempfile.TemporaryDirectory() as td, contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            (Path(td) / "per").mkdir()
+            for n in ("a", "b"):
+                (Path(td) / "per" / f".coverage.{n}").write_text(n)
+            (Path(td) / "scripts.tsv").write_text("script\texit\twall_s\n" + text)
+            rc = coverage_shard_receipt(["tests/a.py", "tests/b.py"], "1/1", digest, Path(td))
+            signed = (Path(td) / SHARD_RECEIPT).is_file()
+        pin(f"a shard whose scripts.tsv times {what} {'is refused a receipt' if want else 'signs'}",
+            rc == want and signed is not bool(want), f"rc={rc} signed={signed} {err.getvalue()}")
+    rc, log, left, _ = drive(dirty=True)
+    pin("the coverage join refuses a directory that already holds a measurement",
+        rc == 1 and "already holds a measurement" in log and left == [".coverage.old"], f"rc={rc} {left} {log}")
+
+
+def _selftest_coverage_runner(pin) -> None:
+    """The real coverage_tree.sh, one job against two joined shards, over a tree
+    of seven stub scripts and a stub tracer whose combine concatenates."""
+    names = ["aa", "bb", "cc", "dd", "plan_view", "doc_claims", "nn"]
+    with tempfile.TemporaryDirectory() as tds:
+        td = Path(tds)
+        (td / "custom_components/heatpump_optimizer").mkdir(parents=True)
+        (td / "custom_components/heatpump_optimizer/manifest.json").write_text("{}")
+        (td / "tests").mkdir()
+        (td / "tests/closure.py").symlink_to(Path(__file__).resolve())
+        (td / "tests/run.sh").write_text("".join(f'run "$PYTHON" tests/{n}.py\n' for n in names))
+        base = td / "base"
+        base.mkdir()
+        (base / ".coverage.aa").write_text("tests/aa.py of the base\n")
+        (base / "walls.tsv").write_text("aa\t41\nbb\t900\n")
+        (td / "scope.json").write_text(json.dumps({"mode": "scoped", "run": [], "skip": {"tests/aa.py": {}}}))
+        stub = td / "py"
+        stub.write_text(
+            "#!/bin/sh\n"
+            'case "$1" in\n'
+            "  -c) exit 0 ;;\n"
+            '  tests/closure.py) exec "$REALPY" "$@" ;;\n'
+            '  tests/coverage_ratchet.py) [ -z "$FLOOR" ] || echo "  FAIL package coverage"; exit 0 ;;\n'
+            "  -m) verb=$3; for a; do\n"
+            '        case "$a" in --rcfile=*) df=$(sed -n "s/^data_file = //p" "${a#--rcfile=}") ;; esac\n'
+            '        [ "$prev" = -o ] && out=$a; prev=$a; last=$a; done\n'
+            '      [ "$verb" != json ] || cp "$df" "$out"\n'
+            '      if [ "$verb" = combine ]; then\n'
+            '        [ -d "$last" ] || last=${df%/*}; cat "$last"/.coverage.* > "$df.new"; mv "$df.new" "$df"\n'
+            "      fi; exit 0 ;;\n"
+            "esac\n"
+            '[ "$1" != "tests/$DIE.py" ] || kill -9 $PPID\n'
+            '[ "$1" != "tests/$EAT.py" ] || rm -f "$W5P_WORK/out/scripts.tsv"\n'
+            '[ -z "$W5P_SHARD$W5P_SHARDS_DIR" ] || exit 9\n'
+            '[ "$1" = tests/nn.py ] || echo "$1" > "$(sed -n "s/^data_file = //p" "$COVERAGE_PROCESS_START").$$"\n'
+            '[ "$1" != tests/cc.py ]\n')
+        stub.chmod(0o755)
+
+        def tree(work: str, shard: str, **kw) -> tuple[int, str]:
+            res = subprocess.run(
+                ["bash", str(ROOT / "tools/coverage/coverage_tree.sh"), "fast"], cwd=td, text=True,
+                capture_output=True, env={
+                    **os.environ, "PYTHON": str(stub), "REALPY": sys.executable, "W5P_WORK": str(td / work),
+                    "W5P_SHARD": shard, "W5P_SHARDS_DIR": str(td / "in"), "W5P_REUSE": str(base),
+                    "W5P_SCOPE": str(td / "scope.json"), "HPO_CI_METRICS": str(td / f"{work}.m"),
+                    "DIE": "", "EAT": "", "FLOOR": "", **kw})
+            return res.returncode, res.stdout + res.stderr
+
+        def left(work: str) -> dict:
+            out = td / work / "out"
+
+            def rows(name: str) -> list[list[str]]:
+                return sorted(r.split("\t") for r in (out / name).read_text().splitlines())
+
+            return {"json": (out / "coverage.json").read_text(),
+                    "per": {p.name: p.read_text() for p in (out / "per").iterdir() if p.suffix != ".tsv"},
+                    "provenance": rows("per/provenance.tsv"), "exits": [r[:2] for r in rows("scripts.tsv")],
+                    "timed": sorted(r[0] for r in rows("per/walls.tsv"))}
+
+        def upload(k: int) -> None:
+            shutil.rmtree(td / "in" / f"s{k}", ignore_errors=True)
+            shutil.copytree(td / f"w{k}" / "out", td / "in" / f"s{k}")
+
+        rc, log = tree("one", "")
+        one = left("one")
+        pin("one job over the stub measures six scripts, reuses one and records nn as nodata",
+            rc == 0 and one["json"].count("\n") == 6 and "of the base" in one["json"]
+            and "nn.nodata" in one["per"] and ["cc", "1"] in one["exits"], f"rc={rc} {one} {log[-300:]}")
+        rc, log = tree("p", "plan")
+        pin("plan mode prints the shards the plan is worth and measures nothing",
+            rc == 0 and "\nshards=[1, 2]\n" in f"\n{log}" and not (td / "p/out/scripts.tsv").exists(), f"rc={rc} {log}")
+        got = [tree(f"w{k}", f"{k}/2") for k in (1, 2)]
+        for k in (1, 2):
+            upload(k)
+        signed = [sorted(json.loads((td / f"in/s{k}" / SHARD_RECEIPT).read_text())["recordings"]) for k in (1, 2)]
+        rc, log = tree("join", "join/2")
+        pin("two shards joined leave what one job leaves: the json, per/, the ledgers and the timed scripts",
+            [g[0] for g in got] == [0, 0] and sum(map(len, signed)) == 6 and rc == 0 and left("join") == one,
+            f"{got} rc={rc} {log[-500:]}")
+        rows = sorted(r.split("\t")[1:3] for m in ("w1.m", "w2.m", "join.m") for r in (td / m).read_text().splitlines())
+        pin("their metric rows are one job's",
+            rows == sorted(r.split("\t")[1:3] for r in (td / "one.m").read_text().splitlines()), repr(rows))
+        rc, log = tree("floor", "join/2", FLOOR="1")
+        pin("a joined measurement below the floor re-measures the reused script in the join",
+            rc == 0 and "of the base" not in left("floor")["json"] and ["aa", "measured"] in left("floor")["provenance"],
+            f"rc={rc} {log[-300:]}")
+        rc, log = tree("own", "join")
+        pin("a join that draws the count itself takes shards of that count (null control)",
+            rc == 0 and left("own") == one, log[-300:])
+        rc, log = tree("count", "join/3")
+        pin("a join refuses shards of a count the plan does not draw",
+            rc == 1 and "a shard of 2, the plan has 3" in log and not (td / "count/out/coverage.json").exists(), log[-300:])
+        rc, log = tree("miss", "join/2", W5P_REUSE="", W5P_SCOPE="")
+        pin("a join whose base entry is not the shards' refuses",
+            rc == 1 and "re-running all jobs" in log and not (td / "miss/out/coverage.json").exists(), log[-300:])
+        rc, _ = tree("w2", "2/2", DIE=Path(signed[1][0]).stem, W5P_WORK=str(td / "dead"))
+        pin("a shard killed while it measures signs nothing",
+            rc != 0 and not (td / "dead/out" / SHARD_RECEIPT).exists(), f"rc={rc}")
+        shutil.rmtree(td / "in/s2")
+        shutil.copytree(td / "dead/out", td / "in/s2")
+        rc, log = tree("lost", "join/2")
+        pin("and its join names the shard and writes no coverage.json",
+            rc == 1 and "shard 2/2 is missing" in log and not (td / "lost/out/coverage.json").exists(), log[-300:])
+        rc, _ = tree("eaten", "2/2", EAT=Path(signed[1][0]).stem)
+        pin("a shard that cannot sign exits nonzero",
+            rc == 1 and not (td / "eaten/out" / SHARD_RECEIPT).exists(), f"rc={rc}")
+        for bad in ("3/2", "x", "1/9"):
+            rc, _ = tree("bad", bad)
+            pin(f"coverage_tree.sh refuses W5P_SHARD={bad}", rc == 2, f"rc={rc}")
 
 
 def _selftest_recorded(pin) -> None:
@@ -6161,6 +6625,13 @@ def main() -> int:
     cs = sub.add_parser("coverage-split")
     cs.add_argument("--plan", required=True)
     cs.add_argument("--reuse-dir", required=True)
+    csh = sub.add_parser("coverage-shards")
+    csh.add_argument("--walls", type=Path)
+    csh.add_argument("--of", type=int, help="force the count; only the tests do")
+    csh.add_argument("--shard")
+    csh.add_argument("--receipt", type=Path)
+    csh.add_argument("--join", type=Path)
+    csh.add_argument("--out-dir", type=Path)
     ct = sub.add_parser("coverage-trust")
     ct.add_argument("--reuse-dir", required=True)
     ct.add_argument("--expect", required=True)
@@ -6190,6 +6661,8 @@ def main() -> int:
         return canonical()
     if a.cmd == "coverage-split":
         return coverage_split_cli(Path(a.plan), Path(a.reuse_dir))
+    if a.cmd == "coverage-shards":
+        return _coverage_shards_cmd(a)
     if a.cmd == "coverage-trust":
         return coverage_trust_cli(Path(a.reuse_dir), a.expect)
     if a.cmd == "coverage-summary":
