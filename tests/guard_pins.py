@@ -19345,6 +19345,21 @@ def _r12_p3_survivor_pins() -> dict[str, bool]:
         (0.15, 5.0), (1.0, 20.0), throt, (21.0, 22.0, 0.25), 8, 2.0,
     )
 
+    # 7. #3800: FakeServices.async_call skips unavailable entities as HA entity_service_call does
+    h_p11 = FakeHass({
+        "switch.down": FakeState("unavailable"),
+        "switch.up": FakeState("off"),
+    })
+    seen_p11 = []
+
+    async def _p11_handler(call):
+        seen_p11.append(call.data.get("entity_id"))
+
+    h_p11.services.async_register("switch", "turn_on", _p11_handler)
+    asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": "switch.down"}))
+    asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": ["switch.down", "switch.up"]}))
+    asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": "switch.up"}))
+
     return {
         "dhw_planner _repair_dhw_floor refuses headroom exactly at 1e-6 (ac2aab74)": got_ac2[0] == 0.0,
         "fabric_learning fold_joint clips UA scale at HOUSE_HEAT_LOSS_SCALE_MAX (45ad55d7)": (
@@ -19359,6 +19374,10 @@ def _r12_p3_survivor_pins() -> dict[str, bool]:
         "sysid _slab_drift_bias_halfwidth returns 0 on non-finite base cost3 (de90014a GUARD_OFF)": inf_hw == 0.0,
         "sysid _declared_night_halfwidth clamps negative warm-night hold to 0 on throttling house (1152705b)": (
             abs(warm_hw - 0.59749775) < 0.005),
+        "FakeServices.async_call skips unavailable entity targets (#3800)": (
+            seen_p11 == [["switch.up"], "switch.up"]
+            and len(h_p11.services.calls) == 2
+            and len(h_p11.services.skipped_calls) == 1),
     }
 
 
