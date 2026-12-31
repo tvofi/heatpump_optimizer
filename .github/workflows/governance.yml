@@ -1682,7 +1682,7 @@ jobs:
         run: |
           set -o pipefail
           python3 -I tools/ci/blocks.py selftest | tee "$RUNNER_TEMP/blocks-self-test.txt"
-          grep -Eq '^ALL blocks pins PASSED$' "$RUNNER_TEMP/blocks-self-test.txt"
+          grep -Eq '^ALL [1-9][0-9]* blocks pins PASSED$' "$RUNNER_TEMP/blocks-self-test.txt"
 
       - name: Show the gate predicate (tools/ci/gate.py) refusing its own fixtures
         id: gate-predicate

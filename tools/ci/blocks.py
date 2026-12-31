@@ -672,74 +672,110 @@ def check_names(lines: list) -> collections.Counter:
 
 # ---- selftest ----------------------------------------------------------------------------------------------------------------------------
 
-FIXTURE = '''import os, sys, json
+FIXTURE = '''import functools, json, os, sys
+from pathlib import Path
 class _R:
-    n = bad = 0
+    bad = 0
     def section(self, t): print("--", t)
-    def check(self, name, ok): self.n += 1; self.bad += not ok; print("  ok  " if ok else "  FAIL", name)
+    def check(self, name, ok): self.bad += not ok; print("  ok  " if ok else "  FAIL", name)
 R = _R()
-def total(xs): return sum(xs) + extra
-extra = 0
+KEEP = json.dumps
+KEPT = json.detect_encoding
+tmp = os.path.dirname(os.path.abspath(__file__))
 box = {"a": 1}
-R.section("one")
-for _c in (1, 2): box["b"] = _c
-R.check("one sees two keys", len(box) == 2)
-R.section("two")
-_c = 5
-R.check("two uses its own scratch name", _c == 5)
-R.section("three")
-R.check("three needs what one wrote", box.get("b") == 2)
-R.section("four")
-old = json.dumps
-json.dumps = lambda x: "patched"
-R.check("four sees its patch", json.dumps(1) == "patched")
-json.dumps = old
-R.section("five")
-R.check("five sees no patch", json.dumps(1) == "1")
-os.environ["HPO_BLOCKS_T"] = "1"
-R.section("five")
-R.check("six needs a variable never taken back", os.environ.get("HPO_BLOCKS_T") == "1")
-R.check("six calls through a function", total([1, 2]) == 3)
+bag = {}
+def grow(b): b["g"] = 1; return 1
+def freeze(v): json.detect_encoding = v or KEPT
+%s
 sys.exit(1 if R.bad else 0)
 '''
 
+# rule, the blocks, a block, what it needs besides itself
+LINK_CASES = (
+    ("a name is linked to the statement that bound it, and on from there", ["p = 1", "q = p + 1", 'R.check("q", q == 2)'], 3, {1, 2}),
+    ("a scratch name a statement binds before it reads it is no link", ["for _c in (1,): pass", 'for _c in (3,): R.check("c", _c == 3)'], 2, set()),
+    ("a change only the recording sees", ["n = grow(box)", 'R.check("g", "g" in box)'], 2, {1}),
+    ("a change only the text shows", ['(Path(tmp) / "x").write_text("1")', 'R.check("x", (Path(tmp) / "x").exists())'], 2, {1}),
+    ("an unread change is no link", ["n = grow(box)", 'R.check("a", bag == {})'], 2, set()),
+    ("a patch brings what puts it back", ['json.dumps = lambda x: "p"', "json.dumps = KEEP"], 1, {2}),
+    ("a statement that puts back brings the patch", ['json.dumps = lambda x: "p"', "json.dumps = KEEP"], 2, {1}),
+    ("a block between the two ran under the patch", ['json.dumps = lambda x: "p"', 'R.check("p", True)', "json.dumps = KEEP"], 2, {1, 3}),
+    ("a block after the two did not", ['json.dumps = lambda x: "p"', "json.dumps = KEEP", 'R.check("p", json.dumps(1) == "1")'], 3, set()),
+    ("a change a call made stands until a call undoes it", ["freeze(5)", 'R.check("five", json.detect_encoding == 5)', "freeze(None)"], 2, {1, 3}),
+    ("a call that puts back brings the call that changed", ["freeze(5)", "w = freeze(None) or 2", 'R.check("w", w == 2)'], 3, {1, 2}),
+    ("a value read under a patch brings the patch and its end", ['json.dumps = lambda x: "p"', "v = json.dumps(1)", "json.dumps = KEEP", 'R.check("v", v == "p")'], 4, {1, 2, 3}),
+    ("a variable that is never taken back is run by all", ['os.environ["HPO_BLOCKS_T"] = "1"', 'R.check("t", True)'], 2, {1}),
+    ("an undoing with a new object comes along", ['json.dumps = lambda x: "p"\njson.dumps = functools.partial(KEEP)', 'R.check("1", json.dumps(1) == "1")'], 2, {1}),
+    ("an import brings its path", ['Path(tmp, "hpo_m_t.py").write_text("v = 1")\nsys.path.insert(0, tmp)\nPLACE = sys.path\nimport hpo_m_t', 'R.check("m", hpo_m_t.v == 1)'], 2, {1}),
+)
+
 
 def selftest() -> int:
-    bad = 0
+    bad, count = 0, 0
 
     def check(name: str, ok: bool, detail: object = "") -> None:
-        nonlocal bad
-        bad += not ok
+        nonlocal bad, count
+        count, bad = count + 1, bad + (not ok)
         print(f"  {'ok  ' if ok else 'FAIL'} {name}" + (f" [{detail}]" if detail != "" and not ok else ""))
 
-    env, path0 = dict(os.environ), list(sys.path)
+    env, path0, js = dict(os.environ), list(sys.path), dict(vars(json))
 
     def fresh(fn, *a):
-        os.environ.clear()
-        os.environ.update(env)
-        sys.path[:] = path0
-        out, sys.stdout = sys.stdout, open(os.devnull, "w")
+        out, err = sys.stdout, sys.stderr
+        sys.stdout = sys.stderr = open(os.devnull, "w")
         try:
-            return fn(*a)
+            return json_copy(fn(*a))
         finally:
-            sys.stdout = out
+            sys.stdout, sys.stderr = out, err
+            os.environ.clear()
+            os.environ.update(env)
+            sys.path[:] = path0
+            sys.modules.pop("hpo_m_t", None)
+            vars(json).update(js)
+
+    def json_copy(x):
+        return KEEP_LOADS(KEEP_DUMPS(x))
+
+    KEEP_LOADS, KEEP_DUMPS = json.loads, json.dumps
+
+    def script(blocks: list) -> str:
+        return FIXTURE % "\n".join(f'R.section("{n}")\n{b}' for n, b in enumerate(blocks, 1))
 
     with tempfile.TemporaryDirectory() as tmp:
         f = os.path.join(tmp, "flat.py")
-        put = lambda text: Path(f).write_text(text, encoding="utf-8")
-        put(FIXTURE)
-        rec = json.loads(json.dumps(fresh(record, f)))
-        rec["seconds"] = [1.0] * len(rec["seconds"])     # the lanes below must not depend on this run's timing
-        s = Script(f)
-        check("the whole run records every block and check", rec["rc"] == 0 and sum(len(b["lines"]) for b in rec["blocks"]) == 7, rec["blocks"])
-        check("two sections of one title are two blocks", s.blocks[-2:] == ["five#1", "five#2"], s.blocks)
+
+        def put(text: str) -> Script:
+            Path(f).write_text(text, encoding="utf-8")
+            return Script(f)
+
+        def recorded(blocks: list) -> tuple:
+            s = put(script(blocks))
+            rec = fresh(record, f)
+            rec["seconds"] = [1.0] * len(s.nodes)       # the lanes must not depend on this run's timing
+            return s, rec
+
+        def needs(links: Links, block: int) -> set:
+            name, s = f"{block}#1", links.s
+            keep = next(keep for keep, names in links.lanes(len(s.blocks)) if names == [name])
+            return {int(s.block[i].split("#")[0]) for i in keep if s.block[i] and i not in s.tail} - {block}
+
+        for rule, blocks, block, want in LINK_CASES:
+            s, rec = recorded(blocks)
+            got = needs(Links(s, rec), block)
+            check(rule, rec["rc"] == 0 and got == want, (rec["rc"], got))
+        s, rec = recorded(LINK_CASES[-2][1])
         links = Links(s, rec)
-        block = lambda b: links.closure(i for i, x in enumerate(s.block) if x == b and i not in s.tail)
-        inside = lambda b: {s.block[i] for i in block(b)} - {None}
-        check("a changed object links its later reader", inside("three#1") == {"three#1", "one#1"}, inside("three#1"))
-        check("a scratch name bound first is no link", inside("two#1") == {"two#1"}, inside("two#1"))
-        check("a patch that was put back ties its pair, no other block", inside("five#1") == {"five#1"}, inside("five#1"))
-        check("a change never put back is in every lane", any("environ" in ast.unparse(s.nodes[i]) for i in links.base))
+        check("both halves of an undoing with a new object are in every lane", sum(s.block[i] == "1#1" for i in links.closure(links.base)) == 2)
+        s, rec = recorded(LINK_CASES[-1][1])
+        links = Links(s, rec)
+        at = next(i for i, n in enumerate(s.nodes) if isinstance(n, ast.Import) and n.names[0].name == "hpo_m_t")
+        check("an import needs the statement that lengthened sys.path", any("sys.path.insert" in ast.unparse(s.nodes[i]) for i in links.closure({at})))
+
+        text = ["n = grow(box)", 'R.check("two", True)\nk = 5', 'R.check("three says nothing", len(box) >= 1)', 'R.check("four", bag == {})', "R.section('4')\nR.check('again', 1)"]
+        s, rec = recorded(text)
+        check("the whole run records every block, check and end", rec["rc"] == 0 and [len(b["lines"]) for b in rec["blocks"]] == [0, 1, 1, 1, 0, 1, 0]
+              and all(b["end"] for b in rec["blocks"]), rec["blocks"])
+        check("two sections of one title are two blocks", "4#2" in s.blocks, s.blocks)
         runs = [fresh(lane, f, rec, k, 3) for k in (3, 1, 2)]
         check("three lanes in another order are the whole run", join_faults(s, rec, runs) == [], join_faults(s, rec, runs))
         check("a lane that is missing is refused", any("not 1..N" in x for x in join_faults(s, rec, runs[1:])))
@@ -747,43 +783,51 @@ def selftest() -> int:
         check("a lane that ran twice is refused", any("ran in 2 lanes" in x for x in join_faults(s, rec, [*runs, runs[0]])))
 
         def spoiled(change) -> list:
-            copy = json.loads(json.dumps(runs))
-            change(next(q for q in copy if any(b["name"] == "three#1" for b in q["blocks"])))
+            copy = json_copy(runs)
+            q = next(q for q in copy if any(b["name"] == "3#1" for b in q["blocks"]))
+            change(q, next(b for b in q["blocks"] if b["name"] == "3#1"))
             return join_faults(s, rec, copy)
 
-        three = lambda q: next(b for b in q["blocks"] if b["name"] == "three#1")
-        check("a lost check line is refused by name", any("three needs what one wrote" in x for x in spoiled(lambda q: three(q)["lines"].clear())))
-        check("a block without its end is refused", any("did not end" in x for x in spoiled(lambda q: three(q).update(end=False))))
-        check("a red lane is refused", any("rc 1" in x for x in spoiled(lambda q: q.update(rc=1))))
-        check("a lane of another text is refused", any("another text" in x for x in spoiled(lambda q: q.update(sha="0"))))
+        check("a lost check line is refused by name", any("three says nothing" in x for x in spoiled(lambda q, b: b["lines"].clear())))
+        check("a block without its end is refused", any("did not end" in x for x in spoiled(lambda q, b: b.update(end=False))))
+        check("a red lane is refused", any("rc 1" in x for x in spoiled(lambda q, b: q.update(rc=1))))
+        check("a lane of another text is refused", any("another text" in x for x in spoiled(lambda q, b: q.update(sha="0"))))
 
-        cut = json.loads(json.dumps(rec))   # the link of `three` to `one` taken out of recording and text alike
-        writer = next(i for i, n in enumerate(s.nodes) if isinstance(n, ast.For))
-        cut["wrote"].pop(str(writer))
-        text, Script.writes_by_text = Script.writes_by_text, lambda self, i: set()
-        try:
-            lost = [fresh(lane, f, cut, k, len(s.blocks)) for k in range(1, len(s.blocks) + 1)]
-        finally:
-            Script.writes_by_text = text
-        check("a lost link is an input difference", any("other inputs" in x for x in join_faults(s, rec, lost)), join_faults(s, rec, lost))
-
-        twin = json.loads(json.dumps(rec))
+        cut = json_copy(rec)            # the link of block 3 to block 1 lost; its check passes all the same
+        cut["wrote"] = {i: [x for x in w if x != "box"] for i, w in cut["wrote"].items()}
+        of = len(s.blocks)
+        lost = join_faults(s, rec, [fresh(lane, f, cut, k, of) for k in range(1, of + 1)])
+        check("a lost link is refused although every check passes", bool(lost) and all("other inputs" in x and "box" in x for x in lost), lost)
+        twin = json_copy(rec)
         twin["inputs_seen"]["box"][-1][1] = "other"
-        check("only an input that varies between whole runs stops being compared", settle(json.loads(json.dumps(rec)), twin) == ["box"]
-              and settle(json.loads(json.dumps(rec)), rec) == [])
+        settled = json_copy(cut)
+        check("only an input that varies between whole runs is settled", settle(settled, twin) == ["box"] and settle(json_copy(rec), rec) == [])
+        eased = join_faults(s, rec, [fresh(lane, f, settled, k, of) for k in range(1, of + 1)])
+        check("a settled input is not compared", eased == [], eased)
 
-        put(FIXTURE.replace('box.get("b") == 2', 'box.get("b") == 3'))
-        reds = [fresh(lane, f, rec, k, 3) for k in (1, 2, 3)]
-        check("a fault in an edited block is red in its lane alone", sorted(q["rc"] for q in reds) == [0, 0, 1], [q["rc"] for q in reds])
-        put(FIXTURE.replace('_c = 5\n', '_c = 5\nbox["b"] = 9\n'))
-        s2 = Script(f)
-        moved = Links(s2, rec)
-        need = {s2.block[i] for i in moved.closure(i for i, x in enumerate(s2.block) if x == "three#1")}
-        check("an edited statement is linked to later readers", "two#1" in need, need)
-    os.environ.clear()
-    os.environ.update(env)
-    sys.path[:] = path0
-    print(f"{'ALL' if not bad else bad} blocks pins {'PASSED' if not bad else 'FAILED'}")
+        s2 = put(script([text[0], text[1].replace("k = 5", "k = grow(bag)"), *text[2:]]))
+        check("an edited statement is linked to the later readers of what it can reach", needs(Links(s2, rec), 4) == {2}, needs(Links(s2, rec), 4))
+        s2 = put(script([*text[:3], text[3].replace("== {}", "== 0"), text[4]]))
+        reds = [fresh(lane, f, rec, k, 3)["rc"] for k in (1, 2, 3)]
+        check("a fault in an edited block is red in its lane alone", sorted(reds) == [0, 0, 1], reds)
+        put(script(["1 / 0", 'R.check("x", True)']))
+        check("a script that raises is red", fresh(record, f)["rc"] == 1)
+
+    module = types.ModuleType("heatpump_optimizer.store")
+    entry = lambda done, tasks=(): types.SimpleNamespace(latest=None if done is None else types.SimpleNamespace(done=lambda: done), tasks=tasks)
+    before = sys.modules.get(module.__name__)
+    sys.modules[module.__name__] = module
+    try:
+        none, done, going, task = entry(None), entry(True), entry(False), entry(True, ("t",))
+        module._READS = {"a": none, "b": done, "c": going, "d": task}
+        a, b, c, d = (repr(shape({"r": x}, False)) for x in (none, done, going, task))
+        check("a finished read and none are one input, a read in flight is another", a == b != c and c == d, (a, b, c, d))
+        check("only what the table holds is read that way", repr(shape({"r": entry(None)}, False)) != repr(shape({"r": entry(True)}, False)))
+    finally:
+        sys.modules.pop(module.__name__)
+        if before:
+            sys.modules[module.__name__] = before
+    print(f"{f'ALL {count}' if not bad else f'{bad} of {count}'} blocks pins {'PASSED' if not bad else 'FAILED'}")
     return int(bad > 0)
 
 
