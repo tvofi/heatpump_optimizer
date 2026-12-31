@@ -1,0 +1,415 @@
+[
+ {
+  "id": "D10-s1-01",
+  "scope": "D10-s1",
+  "step": "D10.M1",
+  "title": "A pump command or write that keeps failing logs the same WARNING on every cycle",
+  "severity": "low",
+  "claim": "Over 48 half-hourly cycles in which the same circulation-pump command keeps failing, circulation.command logs 48 identical WARNING records where the Silver rule log-when-unavailable wants one.",
+  "mechanism": "circulation.command catches the failure, does not record the command, so the next cycle sends it again and logs _LOGGER.warning each time; it does not use log_latch.log_held. pump_arbiter._not_held and supply_hold.return_heating likewise warn on every retry. The gate's allow list (tests/entities.py, _R10_LOG_ALLOWED_BY_REASON) excuses circulation.command as 'one record per failed call, an event and not a held condition' and the other two as spaced or per write; the spacing is RETRY_MINUTES = 5, so it does not bound a condition that persists.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/pump_log.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s1/pump_log.py",
+   "value": 48,
+   "unit": "WARNING records per 48 cycles",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud linux x86-64, 4 CPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "coverage run alongside; the number is a count",
+   "tolerance": "exact",
+   "load1": 0.99,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "circulation:command",
+  "perturbation": {
+   "change": "route circulation._LOGGER.warning through log_latch.log_held (in memory)",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "WARNING+ records the integration logs over 48 cycles while one pump command keeps failing with one error",
+  "phenomenon_property": "A persisting actuator failure is logged once when it starts and once when it clears, not once per retry",
+  "seam_rule": "grep -nE '_LOGGER\\.(warning|error|exception)\\(' custom_components/heatpump_optimizer/{circulation,pump_arbiter,supply_hold}.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/pump_log.py",
+   "value": 0,
+   "note": "the same 48 cycles with a pump that answers"
+  },
+  "reproduction_steps": [
+   "Run pump_log.py (circulation pumps)",
+   "Run outage.py: return_warnings_Cooling",
+   "Run retry_log.py: ignored_warnings"
+  ],
+  "proposed_fix_scope": "Route the three sites through log_latch (clearing on success) and drop their rows from the allow list; no change to the retry itself",
+  "files": [
+   "custom_components/heatpump_optimizer/circulation.py",
+   "custom_components/heatpump_optimizer/pump_arbiter.py",
+   "custom_components/heatpump_optimizer/supply_hold.py",
+   "tests/entities.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-log-flood",
+  "report_dir": "dev/audit/rounds/round13/D10/s1"
+ },
+ {
+  "id": "D10-s1-02",
+  "scope": "D10-s1",
+  "step": "D10.M1",
+  "title": "A token refused with a GraphQL UNAUTHENTICATED error never offers reauthentication",
+  "severity": "medium",
+  "claim": "For 2 of 4 refused-token replies (UNAUTHENTICATED on HTTP 200 and on 400) async_setup_entry raises ConfigEntryNotReady, not ConfigEntryAuthFailed, so Home Assistant retries for ever and starts no reauthentication flow.",
+  "mechanism": "price_model.pull_prices gives the reauth verdict for HTTP 401 and 403 alone; an errors list on HTTP 200 becomes a general PriceFailure and 400 a general HTTP failure. The config flow disagrees with it on the 200 reply, which validate_tibber_token calls an invalid token; for 400 the flow says cannot_connect. pyTibber 0.41.0 (tibber/response_handler.py), read from its wheel, raises InvalidLoginError for UNAUTHENTICATED on exactly HTTP 200 and 400. Tibber's live reply was not observed from this box; if it answers 401 or 403 alone, the defect is latent.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/auth_shape.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s1/auth_shape.py",
+   "value": 2,
+   "unit": "refused-token reply shapes of 4",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud linux x86-64, 4 CPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "coverage run alongside; the number is a count",
+   "tolerance": "exact",
+   "load1": 0.99,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator._fetch_tibber_prices",
+  "perturbation": {
+   "change": "the session answers the same refusal as HTTP 401",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "refused-token reply shapes for which async_setup_entry raises anything but ConfigEntryAuthFailed",
+  "phenomenon_property": "Every reply that refuses the token reaches ConfigEntryAuthFailed, and the config flow and the coordinator classify a reply alike",
+  "seam_rule": "grep -nE 'status in \\(401, 403\\)|\"errors\" in' custom_components/heatpump_optimizer/{price_model,config_flow}.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/auth_shape.py",
+   "value": 0,
+   "note": "a 503 stays ConfigEntryNotReady"
+  },
+  "reproduction_steps": [
+   "Run auth_shape.py"
+  ],
+  "proposed_fix_scope": "One shared classifier for a Tibber reply, reading errors[].extensions.code, used by pull_prices and validate_tibber_token; tests for both shapes",
+  "files": [
+   "custom_components/heatpump_optimizer/price_model.py",
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/config_flow.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D10/s1"
+ },
+ {
+  "id": "D10-s1-71",
+  "scope": "D10-s1",
+  "step": "D10.M1",
+  "title": "appropriate-polling reads done while UI flows expose optimization_interval driving update_interval",
+  "severity": "medium",
+  "claim": "quality_scale.yaml marks appropriate-polling done, yet both config flow (thermal) and options flow (tuning) expose optimization_interval and bind it directly to coordinator.update_interval.",
+  "mechanism": "config_flow.py:3234 includes CONF_OPTIMIZATION_INTERVAL in the thermal setup step and config_flow.py:1865 registers it in _OPTION_FIELDS under tuning. coordinator.py:2748 passes config.optimization_interval into DataUpdateCoordinator(..., update_interval=timedelta(minutes=...)) and coordinator.py:1914 resets coord.update_interval from _interval_in_force(coord). HA's Oct 12, 2026 appropriate-polling rule forbids user-configurable polling intervals in config/options flows.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "value": 2,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+   "tolerance": "exact",
+   "load1": 8.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.config_flow:HeatPumpOptimizerConfigFlow.async_step_thermal",
+  "perturbation": {
+   "change": "--perturb appropriate-polling removes CONF_OPTIMIZATION_INTERVAL from _OPTION_FIELDS and thermal _wizard_fields",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of config/options flow screens exposing CONF_OPTIMIZATION_INTERVAL (thermal + tuning) while coordinator.update_interval follows it (confirmed=1).",
+  "phenomenon_property": "Neither the config flow nor the options flow exposes a user-editable polling interval that sets DataUpdateCoordinator.update_interval.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+  "files": [
+   "custom_components/heatpump_optimizer/config_flow.py",
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/quality_scale.yaml"
+  ],
+  "proposed_fix_scope": "Remove CONF_OPTIMIZATION_INTERVAL from UI config/options flows and fix the polling cadence in code (or mark appropriate-polling todo in quality_scale.yaml).",
+  "stop_rule_class": "bug",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D10/s1-twin"
+ },
+ {
+  "id": "D10-s1-72",
+  "scope": "D10-s1",
+  "step": "D10.M1",
+  "title": "config-flow user step prompts for CONF_NAME contrary to HA config-flow rule",
+  "severity": "low",
+  "claim": "quality_scale.yaml marks config-flow done, yet _user_credentials_fields prompts for required CONF_NAME ('Name for this integration') on the initial user step.",
+  "mechanism": "config_flow.py:1259 defines vol.Required(CONF_NAME, default=DEFAULT_DEVICE_NAME): str in _user_credentials_fields(). HA's Dec 19, 2026 config-flow rule disallows asking for a generic integration name field (home-assistant-config-flow-name-field). Nuance: this integration has no hardware device name and uses the value as the entry title for multi-entry setups.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+   "tolerance": "exact",
+   "load1": 8.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.config_flow:_user_credentials_fields",
+  "perturbation": {
+   "change": "--perturb config-flow-name strips CONF_NAME from _user_credentials_fields",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Whether CONF_NAME is present in the schema returned by HeatPumpOptimizerConfigFlow.async_step_user().",
+  "phenomenon_property": "The initial config-flow user step does not ask for a generic CONF_NAME field; entry titles come from a fixed default or domain identifier.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+  "files": [
+   "custom_components/heatpump_optimizer/config_flow.py",
+   "custom_components/heatpump_optimizer/quality_scale.yaml"
+  ],
+  "proposed_fix_scope": "Remove CONF_NAME from _user_credentials_fields and derive the config entry title automatically (or record config-flow todo/deviation).",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D10/s1-twin"
+ },
+ {
+  "id": "D10-s1-73",
+  "scope": "D10-s1",
+  "step": "D10.M1",
+  "title": "Required connection setting price_entity is stored in entry.options instead of entry.data",
+  "severity": "low",
+  "claim": "On price_source='entity' setups, required connection setting CONF_PRICE_ENTITY is placed into entry.options instead of entry.data because entry_config.DATA_ONLY omits it.",
+  "mechanism": "entry_config.py:629-634 defines DATA_ONLY with only {'name', CONF_PRICE_SOURCE, CONF_TIBBER_TOKEN, CONF_WEATHER_ENTITY}. config_flow.py:2842-2869 collects CONF_PRICE_ENTITY as a required price-source connection field, yet placed() routes it into entry.options while tibber_token goes into entry.data.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+   "tolerance": "exact",
+   "load1": 8.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.entry_config:DATA_ONLY",
+  "perturbation": {
+   "change": "--perturb price-entity-data adds CONF_PRICE_ENTITY to entry_config.DATA_ONLY",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "1 when a completed price_source='entity' config flow writes CONF_PRICE_ENTITY to entry.options and omits it from entry.data; 0 otherwise.",
+  "phenomenon_property": "Every required connection/source field collected on the initial price-source screen is persisted in ConfigEntry.data, symmetric across price sources.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+  "files": [
+   "custom_components/heatpump_optimizer/entry_config.py",
+   "custom_components/heatpump_optimizer/config_flow.py"
+  ],
+  "proposed_fix_scope": "Add CONF_PRICE_ENTITY to entry_config.DATA_ONLY (with entry migration if needed) or confirm options-flow ownership.",
+  "stop_rule_class": "bug",
+  "class_guess": "N-entry-data-placement",
+  "report_dir": "dev/audit/rounds/round13/D10/s1-twin"
+ },
+ {
+  "id": "D10-s1-74",
+  "scope": "D10-s1",
+  "step": "D10.M1",
+  "title": "Reauthentication accepts a different Tibber account and rewrites unique_id; context fallback picks entries[0]",
+  "severity": "medium",
+  "claim": "async_step_reauth_confirm accepts a token from a different Tibber account, rewrites entry.unique_id, and returns reauth_successful without calling _abort_if_unique_id_mismatch.",
+  "mechanism": "validate_tibber_token (config_flow.py:429) queries only { viewer { name } } without fetching a stable account/user ID, and entry_identity hashes the token itself. async_step_reauth_confirm (config_flow.py:3412-3433) never calls _abort_if_unique_id_mismatch(reason='wrong_account') and instead spreads identity_update(...) into async_update_entry, silently overwriting entry.unique_id. Separately, _entry_from_context (config_flow.py:3410) returns entries[0] when entry_id is absent or unmatched on multi-entry installs (verified: reauth_context_fallback_wrong_entry=1).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+   "tolerance": "exact",
+   "load1": 8.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.config_flow:HeatPumpOptimizerConfigFlow.async_step_reauth_confirm",
+  "perturbation": {
+   "change": "--perturb reauth-mismatch patches identity_update to abort with wrong_account whenever unique_id would change",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "1 when submitting a different account token ('tok-account-B') to async_step_reauth_confirm returns reauth_successful and mutates entry.unique_id; 0 if aborted.",
+  "phenomenon_property": "Reauthentication verifies the new token belongs to the entry's original account via _abort_if_unique_id_mismatch and never falls back to an unrelated entry when entry_id is missing.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+  "files": [
+   "custom_components/heatpump_optimizer/config_flow.py",
+   "custom_components/heatpump_optimizer/quality_scale.yaml"
+  ],
+  "proposed_fix_scope": "Query stable Tibber userId for account check (or abort on mismatch via _abort_if_unique_id_mismatch(reason='wrong_account')) and make _entry_from_context fail closed when entry_id is missing/unmatched with multiple entries.",
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D10/s1-twin"
+ },
+ {
+  "id": "D10-s1-75",
+  "scope": "D10-s1",
+  "step": "D10.M1",
+  "title": "action-setup uses async def/plain async_register_services instead of @callback async_setup_services",
+  "severity": "low",
+  "claim": "quality_scale.yaml marks action-setup done, yet services.py defines plain async_register_services without @callback or the name async_setup_services, awaited via coroutine _async_register_services.",
+  "mechanism": "services.py:1594 defines `def async_register_services(hass)` without `@callback` and without the required `async_setup_services` name; __init__.py:270,382 awaits `_async_register_services(hass)` via `_async_lazy`. Registration does correctly happen in async_setup rather than async_setup_entry, but fails HA's Nov 9, 2026 action-setup shape check (home-assistant-invalid-setup-services).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "value": 3,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+   "tolerance": "exact",
+   "load1": 8.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.services:async_register_services",
+  "perturbation": {
+   "change": "--perturb action-setup-shape exposes @callback async_setup_services and synchronous _async_register_services",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Sum of 3 shape violations: missing services.async_setup_services, missing _hass_callback marker, and coroutine __init__._async_register_services.",
+  "phenomenon_property": "Service registration is defined as @callback def async_setup_services(hass) in services.py and called synchronously from async_setup.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+  "files": [
+   "custom_components/heatpump_optimizer/services.py",
+   "custom_components/heatpump_optimizer/__init__.py",
+   "custom_components/heatpump_optimizer/quality_scale.yaml"
+  ],
+  "proposed_fix_scope": "Rename async_register_services to @callback def async_setup_services(hass) (keeping compatibility wrapper only if needed) and align async_setup call shape.",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D10/s1-twin"
+ },
+ {
+  "id": "D10-s1-76",
+  "scope": "D10-s1",
+  "step": "D10.M1",
+  "title": "dependency-transparency reads done while manifest.json uses >= ranges instead of exact == pins",
+  "severity": "low",
+  "claim": "quality_scale.yaml marks dependency-transparency done, yet manifest.json declares numpy>=1.24.0 and scipy>=1.10.0 rather than exact == pins.",
+  "mechanism": "HA's Oct 12, 2026 dependency-transparency rule requires exact pinned requirements (`==`) enforced by hassfest for core integrations. Custom integrations face a real trade-off because exact-pinning numpy/scipy can conflict with HA's own bundled pins, so either mark the deviation or pin where compatible.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "value": 2,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+   "tolerance": "exact",
+   "load1": 8.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/manifest.json:requirements",
+  "perturbation": {
+   "change": "--perturb manifest-exact-pins replaces manifest requirements with exact == pins",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of entries in manifest.json requirements lacking an exact '==' pin.",
+  "phenomenon_property": "Every requirement in manifest.json uses an exact '==' version pin, or quality_scale.yaml documents the custom-integration compatibility deviation rather than bare done.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+  "files": [
+   "custom_components/heatpump_optimizer/manifest.json",
+   "custom_components/heatpump_optimizer/quality_scale.yaml"
+  ],
+  "proposed_fix_scope": "Document the custom-integration exception/deviation in quality_scale.yaml (or pin exact versions aligned with HA's constraints).",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D10/s1-twin"
+ },
+ {
+  "id": "D10-s1-77",
+  "scope": "D10-s1",
+  "step": "D10.M1",
+  "title": "Two entity unique_ids repeat their platform name (climate, optimizer_switch)",
+  "severity": "low",
+  "claim": "quality_scale.yaml marks entity-unique-id done, yet climate.py sets unique_id '<entry_id>_climate' and switch.py sets '<entry_id>_optimizer_switch', repeating platform names.",
+  "mechanism": "climate.py:124 calls self._pin_identity(entry, 'climate', object_id='heat_pump_optimizer') and switch.py:85 calls self._pin_identity(entry, 'optimizer_switch'). HA's Oct 12, 2026 entity-unique-id rule forbids redundant platform names (home-assistant-entity-unique-id-redundant-platform). Of 87 instantiated entities, 2 match (sensor_gap_advisor is a feature noun phrase, not a redundant platform suffix). Changing existing unique_ids requires entity-registry migration.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+   "value": 2,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+   "tolerance": "exact",
+   "load1": 8.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.entity:HeatPumpOptimizerEntity._pin_identity",
+  "perturbation": {
+   "change": "--perturb unique-id-strip strips redundant platform tokens inside _pin_identity",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of instantiated entities (out of 87) whose unique_id suffix equals the platform name, ends with '_<platform>', or contains the integration domain.",
+  "phenomenon_property": "Entity unique_id suffixes omit redundant platform and domain tokens (with registry migration for existing installs).",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+  "files": [
+   "custom_components/heatpump_optimizer/climate.py",
+   "custom_components/heatpump_optimizer/switch.py",
+   "custom_components/heatpump_optimizer/quality_scale.yaml"
+  ],
+  "proposed_fix_scope": "Rename the two keys with an entity-registry migration helper (or document legacy stability exception in quality_scale.yaml).",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D10/s1-twin"
+ },
+ {
+  "id": "D10-s1-78",
+  "scope": "D10-s1",
+  "step": "D10.M3",
+  "title": "typing_ruler.py accepts *-stubs packages shadowing py.typed distributions in the live typing env",
+  "severity": "low",
+  "claim": "tests/typing_ruler.py claims a stub-free ruler, yet check_pins() and find_suppression_surfaces() accept homeassistant-stubs 2026.9.3 installed beside homeassistant 2026.12.4, producing 29 false mypy errors on a clean 0-error codebase.",
+  "mechanism": "typing_ruler.py:976 checks only requirement_lines(budget) (a static list) for homeassistant-stubs, and find_suppression_surfaces() (lines 360-390) prunes virtualenvs whole. check_pins() (lines 563-609) verifies versions of python, mypy, homeassistant, and third_party, returning ok=True even when homeassistant-stubs 2026.9.3 shadows homeassistant 2026.12.4's py.typed metadata (probatio.Schema vs voluptuous.Schema). Removing homeassistant-stubs in a symlinked clean venv flips typing_ruler.py --mypy from 29 errors (rc=1) to 0 errors (10/10 passed, rc=0). CI installs from tests/requirements-typing.txt (no stubs), so impact is local/unclean typing environments.",
+  "evidence": {
+   "command": "<typing-python> dev/audit/rounds/round13/D10/s1-twin/typing_ruler_stubs_check.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s1-twin/typing_ruler_stubs_check.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.82)",
+   "tolerance": "exact",
+   "load1": 8.82,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests.typing_ruler:check_pins",
+  "perturbation": {
+   "change": "--perturb drop-shadow-stubs excludes shadowing *-stubs from active view (1 -> 0); --perturb reject-shadow-stubs makes check_pins fail on shadowing *-stubs (check_pins_ok 1 -> 0, check_pins_accepts_shadowed_env 1 -> 0)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "1 when check_pins() returns ok=True in an environment where a *-stubs distribution shadows a py.typed package listed in typing_budgets.json third_party; 0 otherwise.",
+  "phenomenon_property": "typing_ruler.py:check_pins() inspects importlib.metadata.distributions() and refuses any installed *-stubs package whose base distribution is in third_party and ships py.typed.",
+  "seam_rule": "<typing-python> dev/audit/rounds/round13/D10/s1-twin/typing_ruler_stubs_check.py",
+  "files": [
+   "tests/typing_ruler.py"
+  ],
+  "proposed_fix_scope": "Add a live-environment shadowing-stubs check to tests/typing_ruler.py:check_pins() and cover it in selftest().",
+  "stop_rule_class": "bug",
+  "class_guess": "I3",
+  "report_dir": "dev/audit/rounds/round13/D10/s1-twin"
+ }
+]

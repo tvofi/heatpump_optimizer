@@ -1,0 +1,274 @@
+{
+ "dimension": "D10",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D10/s2/REPORT.md",
+ "exposure": "README.md and docs/ were read for the docs-* rules",
+ "coverage": [
+  {
+   "step": "D10.M1",
+   "enumerator": "sed -n '/# Gold/,/# Platinum/p' custom_components/heatpump_optimizer/quality_scale.yaml | grep -E '^  [a-z0-9-]+:'",
+   "universe": 21,
+   "examined": 21,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    }
+   ],
+   "evidence": "rule pages and tiers.json read from raw.githubusercontent.com/home-assistant/developers.home-assistant (the source of the blocked host), 21 of 21 pages HTTP 200; one check per rule, tier table in REPORT.md; register id D10-s2-01 (reconfigure) met at reconfiguration-flow"
+  },
+  {
+   "step": "D10.M2",
+   "enumerator": "sed -n '/# Gold/,/# Platinum/p' custom_components/heatpump_optimizer/quality_scale.yaml | grep -E '^  [a-z0-9-]+:'",
+   "universe": 21,
+   "examined": 21,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C3",
+     "state": "examined"
+    }
+   ],
+   "evidence": "tier table in REPORT.md, draft in quality_scale.draft.yaml; the one todo rule, repair-issues, needs no API newer than the hacs.json floor 2025.6.0: the fix calls issues.clear_issue, which production already calls"
+  }
+ ],
+ "unfinished": [],
+ "findings": [
+  {
+   "id": "D10-s2-01",
+   "scope": "D10-s2",
+   "step": "D10.M1",
+   "title": "Persistent repair notices outlive the config entry they describe",
+   "severity": "medium",
+   "claim": "After an entry is unloaded and removed, all 6 persistent repair notices it raised are still in the issue registry, and nothing is left that could clear them.",
+   "mechanism": "issues.release keeps persistent notices at unload because their fact is in a store or the configuration, and drops the holder; async_remove_entry deletes that store and configuration but clears only the set-up check repairs. The rule asks for repairs the user can act on; this one names an installation that is gone. Fails Q2 of D10-criteria.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+    "harness_path": "dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+    "value": 6,
+    "unit": "count",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 CPU, 15 GB, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.48,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer:async_remove_entry",
+   "perturbation": {
+    "change": "after async_remove_entry, clear each persistent notice through issues.clear_issue (in memory, printed as persistent_after_removal_perturbed)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "persistent (domain, issue_id) rows left in the issue registry after unload and async_remove_entry of the entry that raised them",
+   "phenomenon_property": "A repair notice an entry raised does not outlive that entry, while a notice another entry still holds stays.",
+   "seam_rule": "grep -nE 'persistent=True' custom_components/heatpump_optimizer/*.py",
+   "stop_rule_class": "bug",
+   "class_guess": "N-uncleared-issue",
+   "files": [
+    "custom_components/heatpump_optimizer/__init__.py",
+    "custom_components/heatpump_optimizer/issues.py"
+   ],
+   "proposed_fix_scope": "async_remove_entry clears the entry's persistent notices; the holder must be known at removal, also after a restart restored the notice without one, and a notice another entry holds stays.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+    "read \"after removal:\" and RESULT persistent_after_removal"
+   ]
+  },
+  {
+   "id": "D10-s2-02",
+   "scope": "D10-s2",
+   "step": "D10.M1",
+   "title": "Three persistent repairs stay up after the feature they describe is switched off",
+   "severity": "medium",
+   "claim": "With disinfection turned off, or the power entity removed, the disinfection-unreachable, disinfection-unverified and efficiency-dropped notices are still up after a reload and 5 cycles.",
+   "mechanism": "The only clears are a tank reading at disinfection temperature and an efficiency sample. Turning the cycle off runs _close_disabled, which clears neither notice; the unverified notice is raised only where no tank sensor exists, so without one its clear cannot run at all. Without a power reading _observe_cop_health is not reached. _observe_frequency states and implements the opposite for freq_watchdog, the control here. Resembles D10-s2-01 of this report but the entry lives on. Fails Q2 of D10-criteria.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+    "harness_path": "dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+    "value": 3,
+    "unit": "count",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 CPU, 15 GB, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.48,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.legionella:_close_disabled",
+   "perturbation": {
+    "change": "legionella._close_disabled also calls clear_unverified_issue and clear_unreachable_issue (patched in memory); the efficiency notice remains",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "persistent notices of 5 tested still in the registry after their option is off, the entry reloaded and 5 input cycles run",
+   "phenomenon_property": "A persistent notice about a feature is withdrawn when the user turns that feature off or removes the entity it reads.",
+   "seam_rule": "grep -nE 'persistent=True' custom_components/heatpump_optimizer/*.py",
+   "stop_rule_class": "bug",
+   "class_guess": "N-uncleared-issue",
+   "files": [
+    "custom_components/heatpump_optimizer/legionella.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/thermal_learning.py"
+   ],
+   "proposed_fix_scope": "Clear the two disinfection notices where the cycle is inactive or hot water is off, and the efficiency notice where no power or heat reading is configured.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+    "read \"left after its feature is off:\" and RESULT stale_after_feature_off; control_freq_watchdog_left is the control"
+   ]
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "devices holds (done)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/entity_census.py",
+   "value": "92 of 92 entities carry device_info, 1 device id; entry_type service, manufacturer, model, sw_version, configuration_url set"
+  },
+  {
+   "claim": "diagnostics holds (done)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/diagnostics_drive.py",
+   "value": "0 planted markers in the output for location (solar and home), token, name and presence ids, in data, options and both; 14 with redaction emptied"
+  },
+  {
+   "claim": "discovery holds (exempt)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/static_rules.py",
+   "value": "0 discovery imports, 0 manifest discovery keys; reason holds"
+  },
+  {
+   "claim": "discovery-update-info holds (exempt)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/static_rules.py",
+   "value": "same basis; reason holds"
+  },
+  {
+   "claim": "docs-data-update holds (done)",
+   "command": "sed -n 47,75p docs/how-it-works.md",
+   "value": "interval stated (30 min, equal to DEFAULT_OPTIMIZATION_INTERVAL=30), sources and staleness limits listed"
+  },
+  {
+   "claim": "docs-examples holds (done)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/static_rules.py",
+   "value": "5 blueprints, 0 unlinked, 0 dead links"
+  },
+  {
+   "claim": "docs-known-limitations holds (done)",
+   "command": "sed -n 258,307p README.md",
+   "value": "section present, 10 limitations"
+  },
+  {
+   "claim": "docs-supported-devices holds (done)",
+   "command": "sed -n 232,256p README.md",
+   "value": "control paths listed; unsupported cases stated (cooling, on/off compressor for frequency control)"
+  },
+  {
+   "claim": "docs-supported-functions holds (done)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/static_rules.py",
+   "value": "84 default entities: 0 without a table row in the default set, 0 unit, 0 Diagnostic, 0 disabled-list mismatches; the conditional ones named in prose; 18 services, 0 undocumented"
+  },
+  {
+   "claim": "docs-troubleshooting holds (done)",
+   "command": "sed -n 936,1047p README.md",
+   "value": "section present: 7 symptoms and 59 repair notices"
+  },
+  {
+   "claim": "docs-use-cases holds (done)",
+   "command": "sed -n 198,230p README.md",
+   "value": "minimal setups and worked automations"
+  },
+  {
+   "claim": "dynamic-devices holds (exempt)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/static_rules.py",
+   "value": "0 device-registry create/remove/update sites; reason holds"
+  },
+  {
+   "claim": "entity-category holds (done)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/entity_census.py",
+   "value": "92 examined: 27 diagnostic, 2 config, 63 primary; the 84 default ones agree with their README rows"
+  },
+  {
+   "claim": "entity-device-class holds (done)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/entity_census.py",
+   "value": "92 examined: every measured quantity without a device class (rolling kWh, rolling money, unit price, ratios) is a pair Home Assistant refuses or a dimensionless figure, reason in code"
+  },
+  {
+   "claim": "entity-disabled-by-default holds (done)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/entity_census.py",
+   "value": "20 of 84 disabled on the default set, 21 of 92 with every conditional entity; equal to the README list"
+  },
+  {
+   "claim": "entity-translations holds (done)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/entity_census.py",
+   "value": "0 of 92 without translation_key, 0 names missing in da, de, en, fi, nb, sv"
+  },
+  {
+   "claim": "exception-translations holds (done)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/static_rules.py",
+   "value": "40 raise sites, 0 keyless, 0 literal keys missing, 0 catalogue gaps in 6 languages"
+  },
+  {
+   "claim": "icon-translations holds (done)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/entity_census.py",
+   "value": "0 _attr_icon pins, 0 entities without icon and device class, 0 orphan rows once the conditional entities are registered"
+  },
+  {
+   "claim": "reconfiguration-flow holds (done)",
+   "command": "grep -n \"async def async_step_reconfigure\" custom_components/heatpump_optimizer/config_flow.py",
+   "value": "step present; known open D10-s2-01 (register) limits it and is not re-reported"
+  },
+  {
+   "claim": "stale-devices holds (exempt)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/static_rules.py",
+   "value": "0 removal sites, one device per entry; reason holds"
+  },
+  {
+   "claim": "Every exception site, dynamic keys included, carries translation_domain and translation_key (tests/doc_claims.py in a clean copy of the baseline); the one failing check is the comment ratchet, refused because that copy has no git history to compare with",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 tests/doc_claims.py",
+   "value": "492 of 493 ok"
+  },
+  {
+   "claim": "known open D10-s2-01 (register): not re-measured here; async_step_reconfigure exists",
+   "command": "grep -n \"async def async_step_reconfigure\" custom_components/heatpump_optimizer/config_flow.py",
+   "value": "1 definition"
+  },
+  {
+   "claim": "Control: freq_watchdog and grid_fee_sign are withdrawn when their option is corrected",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+   "value": "0 of 2 left"
+  },
+  {
+   "claim": "No gold rule lacks a row, no row lacks a rule, no row reads todo, every exempt row has a comment",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/static_rules.py",
+   "value": "0, 0, 0, 0"
+  },
+  {
+   "claim": "Lead closed: docs/how-it-works.md links ../dev/archive/backlog.md, absent only from the export; present in the baseline tree",
+   "command": "git ls-tree 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 dev/archive/backlog.md",
+   "value": "1 blob"
+  },
+  {
+   "claim": "Lead closed: five ._*.py AppleDouble files are in the export only, not in git; they make tests/doc_claims.py fail to decode there",
+   "command": "git ls-tree -r --name-only 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 | grep -c \"/\\._\"",
+   "value": "0"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D10/s2/entity_census.py",
+  "dev/audit/rounds/round13/D10/s2/static_rules.py",
+  "dev/audit/rounds/round13/D10/s2/diagnostics_drive.py",
+  "dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "README.md",
+   "symbol": "conditional entities",
+   "what": "README names Slab Temperature, Upper Floor; the entity is named Slab Temperature, Upper Floor (Estimated)"
+  }
+ ]
+}

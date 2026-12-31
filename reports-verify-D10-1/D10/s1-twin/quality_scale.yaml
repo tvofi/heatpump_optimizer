@@ -1,0 +1,250 @@
+# Draft Home Assistant integration quality scale — D10-s1-twin (Round 13)
+# Baseline: 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
+# Scope: D10-s1 owns Bronze (20) and Silver (10) rules plus M3 (test-coverage, strict-typing).
+# Gold (21) and Platinum (3) rows are carried from baseline untouched (owned by D10-s2 / D10-s3),
+# with an informational note on strict-typing reflecting the D10.M3 finding and D10-s3-01 re-check.
+# Custom integrations cannot officially declare a tier; adherence is rule by rule.
+# HA floor in hacs.json: 2025.6.0.
+# Bronze/Silver draft totals: 24 done (2 vacuous), 0 exempt, 6 todo.
+rules:
+  # Bronze
+  action-setup:
+    status: todo
+    comment: >-
+      D10-s1-75: services.py:1594 defines plain `def async_register_services(hass)`
+      (not `@callback def async_setup_services(hass)`), and __init__.py:270,382 awaits
+      `_async_register_services` via `_async_lazy`. Runtime registration occurs in
+      async_setup (good), but fails the Nov 9, 2026 action-setup shape check
+      (home-assistant-invalid-setup-services). Min HA API: pre-2025.6.0 (@callback).
+  appropriate-polling:
+    status: todo
+    comment: >-
+      D10-s1-71: CONF_OPTIMIZATION_INTERVAL ("Recalculate every") is exposed in both
+      config flow (config_flow.py:3234, thermal step) and options flow (config_flow.py:1865,
+      tuning step) and directly sets coordinator.update_interval (coordinator.py:2748, 1914).
+      Violates Oct 12, 2026 appropriate-polling (home-assistant-config-flow-polling-field).
+      Min HA API: pre-2025.6.0.
+  brands:
+    status: done
+    comment: >-
+      Adapted check for custom integration: 8 valid PNG assets in brand/
+      (icon/dark_icon 256x256 and 512x512; logo/dark_logo 558x130 and 1116x259).
+  common-modules:
+    status: done
+    comment: >-
+      Shared helpers in const.py, entry_config.py, entity.py, schema_lib.py, log_latch.py.
+      Verified via Dec 19, 2026 rules/ index, integrations/file-structure/, HA
+      architecture discussion #1098 (item 036), and bronze_4pages_check.py (rc=0:
+      data_update_coordinator_in_coordinator_py=1, outside=0; base_entity_in_entity_py=1,
+      outside=0). Individual slug page was not directly browsable.
+  config-flow:
+    status: todo
+    comment: >-
+      D10-s1-72: _user_credentials_fields (config_flow.py:1259) prompts for CONF_NAME
+      ("Name for this integration"; nuance: no hardware device name, used as multi-entry
+      title). D10-s1-73: entry_config.DATA_ONLY (entry_config.py:629-634) omits
+      CONF_PRICE_ENTITY, so price_source="entity" setups store required price_entity in
+      entry.options instead of entry.data. data_description: 0 missing in strings.json.
+      D10-s1-03 no longer reproduces (4 data keys, 27 options keys). Min HA API: pre-2025.6.0.
+  config-flow-test-coverage:
+    status: done
+    comment: >-
+      Full 37-script coverage_tree.sh union achieves 100.00% statement coverage on
+      config_flow.py (1148/1148, 0 miss, 17 excl; >= 100.0% floor). Subset
+      tests/config_flow_steps.py alone measured 1142/1148 (99.48%, 6 miss) and
+      D10-s1-05 passed (flow_error_triples=104, unrecovered=0, rc=0, 1445 checks).
+  dependency-transparency:
+    status: todo
+    comment: >-
+      D10-s1-76: manifest.json declares requirements ["numpy>=1.24.0", "scipy>=1.10.0"]
+      using >= ranges instead of exact == pins required by hassfest under
+      dependency-transparency (Oct 12, 2026). Note custom-integration trade-off: exact
+      pinning numpy/scipy can conflict with HA's own bundled pins. Min HA API: N/A (manifest).
+  docs-actions:
+    status: done
+    comment: >-
+      18/18 services in services.yaml and 0 missing service fields in README.md and docs/*.md.
+  docs-triggers:
+    status: done
+    comment: >-
+      Vacuous — 0 trigger files (trigger.py, device_trigger.py, triggers.yaml).
+      Verified via Dec 19, 2026 rules/ index, HA architecture discussion #1413
+      (approved 2026-06-18), and bronze_4pages_check.py (rc=0: trigger_sites=0).
+      Individual slug page was not directly browsable.
+  docs-conditions:
+    status: done
+    comment: >-
+      Vacuous — 0 condition files (condition.py, device_condition.py, conditions.yaml).
+      Verified via Dec 19, 2026 rules/ index, HA architecture discussion #1413
+      (approved 2026-06-18), and bronze_4pages_check.py (rc=0: condition_sites=0).
+      Individual slug page was not directly browsable.
+  docs-high-level-description:
+    status: done
+    comment: >-
+      README.md provides high-level description of integration purpose and capabilities.
+      Verified via Dec 19, 2026 rules/ index, HA architecture discussion #1155
+      (item 040), and bronze_4pages_check.py (rc=0: readme_missing_service_mentions=0;
+      links developer.tibber.com, api.open-meteo.com, strutsfarm/ecl110, ha-nuclear-whatif).
+      Individual slug page was not directly browsable.
+  docs-installation-instructions:
+    status: done
+    comment: >-
+      HACS/Marketplace and manual installation instructions present in README.md / docs/setup.md.
+  docs-removal-instructions:
+    status: done
+    comment: >-
+      README.md:351 ("### Removal") documents entry removal, 24 .storage/ files,
+      dashboard resource cleanup, and Marketplace/manual uninstall steps.
+  entity-event-setup:
+    status: done
+    comment: >-
+      Only DutyStepSensor (sensor.py:981-984) subscribes, inside async_added_to_hass
+      with self.async_on_remove(...).
+  entity-unique-id:
+    status: todo
+    comment: >-
+      D10-s1-77: climate.py:124 sets unique_id "<entry_id>_climate" and switch.py:85 sets
+      "<entry_id>_optimizer_switch", repeating platform names (Oct 12, 2026 rule
+      home-assistant-entity-unique-id-redundant-platform). 0/87 instantiated entities
+      lack unique_id; sensor_gap_advisor is a feature noun phrase, not a platform suffix.
+      Changing requires entity-registry migration. Min HA API: pre-2025.6.0.
+  has-entity-name:
+    status: done
+    comment: >-
+      HeatPumpOptimizerEntity sets _attr_has_entity_name = True unconditionally (entity.py:314);
+      0/87 instantiated entities missing has_entity_name.
+  runtime-data:
+    status: done
+    comment: >-
+      12/12 entry points typed with HeatPumpOptimizerConfigEntry (0 bare). hass.data holds
+      only instance-level/reload-handover keys.
+  test-before-configure:
+    status: done
+    comment: >-
+      Tibber token validated via validate_tibber_token (config_flow.py:420); entity price
+      source validated via price_entity_error (config_flow.py:468) before entry creation.
+  test-before-setup:
+    status: done
+    comment: >-
+      __init__.py:316 awaits coordinator.async_config_entry_first_refresh();
+      ConfigEntryAuthFailed raised at coordinator.py:8173 and UpdateFailed at 8213.
+  unique-config-entry:
+    status: done
+    comment: >-
+      async_set_unique_id + _abort_if_unique_id_configured called in async_step_user_sensors
+      (config_flow.py:2883-2888). Nuance: identity hashes tibber_token rather than a stable
+      account ID (see D10-s1-74 under reauthentication-flow).
+
+  # Silver
+  action-exceptions:
+    status: done
+    comment: >-
+      All 18 service handlers raise ServiceValidationError/HomeAssistantError on refusal
+      or failure (services.py). Note: climate.py:254-259 catches Exception and logs WARNING
+      inside publish_then_refresh's background task (entity.py:454-488), off the synchronous
+      action return path (recorded as non-finding with executed harness check).
+  config-entry-unloading:
+    status: done
+    comment: >-
+      async_unload_entry unloads platforms, flushes stores, and calls
+      coordinator.async_shutdown -> _release_registrations; auxiliary stores and listeners
+      register entry.async_on_unload.
+  docs-configuration-parameters:
+    status: done
+    comment: >-
+      All 14 underlying concepts verified in docs/configuration.md; 16 options entries in
+      strings.json lack an exact literal UI label/key substring match (mostly "(optional)",
+      "(kW)", or "(kW/°C)" suffixes) — minor label drift noted in REPORT.md.
+  docs-installation-parameters:
+    status: done
+    comment: >-
+      4 config entries in strings.json lack an exact literal UI label/key substring match
+      in docs/setup.md + docs/configuration.md + README.md due to "(kW)"/"(kW/°C)" suffixes.
+  entity-unavailable:
+    status: done
+    comment: >-
+      All entity `available` overrides call super().available.
+  integration-owner:
+    status: done
+    comment: >-
+      manifest.json declares codeowners: ["@tvofi"].
+  log-when-unavailable:
+    status: done
+    comment: >-
+      0 _LOGGER.error calls in coordinator.py; log_latch.py latches failure transitions
+      (ERROR once, then DEBUG, INFO on recovery). HA Core 2026.12 added
+      UpdateFailedUnreachable (info-level unreachable logging), which is newer than
+      hacs.json floor 2025.6.0 (adopt only with version guard or floor bump to 2026.12.0).
+  parallel-updates:
+    status: done
+    comment: >-
+      6/6 platforms define integer PARALLEL_UPDATES (sensor/binary_sensor/button=0;
+      climate/switch/datetime=1).
+  reauthentication-flow:
+    status: todo
+    comment: >-
+      D10-s1-74: async_step_reauth_confirm (config_flow.py:3412-3441) omits
+      _abort_if_unique_id_mismatch(reason="wrong_account"), validate_tibber_token queries
+      only { viewer { name } } (no account ID), and identity_update silently rewrites
+      entry.unique_id so another account's token returns reauth_successful. Additionally,
+      _entry_from_context (config_flow.py:3410) silently falls back to entries[0] when
+      entry_id is absent/unmatched on multi-entry installs. Min HA API: pre-2025.6.0
+      (_get_reauth_entry and _abort_if_unique_id_mismatch).
+  test-coverage:
+    status: done
+    comment: >-
+      Full 37-script tools/coverage/coverage_tree.sh union measured with coverage==7.18.0:
+      43618/43734 statements = 99.73% (116 miss, 313 excl; >= 96.0% floor & ceiling);
+      config_flow.py 1148/1148 = 100.00%; lowest of 160 modules is fd_gradient.py at
+      95.32% (163/171, 0 below 95.0% floor; 125/160 at 100%); pragmas 8 <= 8.
+      tests/coverage_ratchet.py --coverage passed (rc=0). Identical totals with sibling
+      git-archive re-runs of doc_claims/deployment_shape and with harness_headers added.
+
+  # Gold (carried untouched from baseline — owned by D10-s2)
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: cloud API (Tibber) + user-picked HA entities; 0 discovery-mechanism imports
+  discovery-update-info:
+    status: exempt
+    comment: no network addresses to update; same basis as discovery
+  docs-data-update: done
+  docs-examples:
+    status: done
+    comment: carried untouched from baseline (owned by D10-s2)
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: 0 device-registry create sites; single static DeviceInfo
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: done
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow:
+    status: done
+    comment: >-
+      carried from baseline (owned by D10-s2); D10-s2-01 no longer reproduces at baseline
+      9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (reconfigure updated entry.options).
+  repair-issues: done
+  stale-devices:
+    status: exempt
+    comment: device lifetime equals config-entry lifetime; 0 removal sites
+
+  # Platinum (carried untouched from baseline — owned by D10-s3)
+  async-dependency: done
+  inject-websession: done
+  strict-typing:
+    status: done
+    comment: >-
+      carried from baseline (owned by D10-s3); D10-s3-01 no longer reproduces (threadpoolctl
+      absent from manifest.json). Clean stub-free typing_ruler.py --mypy passes 10/10 with
+      0 errors; MYPYPATH=tests/hastub yields 798 errors (691 custom_components, 107 tests).
+      See D10-s1-78: typing_ruler.py:check_pins() does not reject shadowing *-stubs packages
+      installed in site-packages (29 false errors under stale homeassistant-stubs 2026.9.3).

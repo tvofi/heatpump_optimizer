@@ -1,0 +1,151 @@
+{
+  "dimension": "D10",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D10/s3-twin/REPORT.md",
+  "exposure": "Read only baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 files (custom_components/heatpump_optimizer/, hacs.json, tests/typing_ruler.py, tests/typing_budgets.json, tests/requirements-typing.txt, tests/doc_claims.py, tests/entities.py), the official Home Assistant quality scale checklist and Platinum rule pages (developers.home-assistant.io and contributors.home-assistant.io), and the known-open list supplied in the task prompt (D10-s1-03, D10-s1-05, D10-s2-01, D10-s3-01). Did not read dev/audit/rounds/round13/D10/s3/, earlier findings registers, probe/r13-find-* or handoff/audit-r13-* refs, or run gh.",
+  "coverage": [
+    {
+      "step": "D10.M1",
+      "enumerator": "sed -n '/^  # Platinum/,$p' custom_components/heatpump_optimizer/quality_scale.yaml | grep -E '^  [a-z0-9-]+:'",
+      "universe": 3,
+      "examined": 3,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "not_reached"
+        },
+        {
+          "item": "C2",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Examined all 3 Platinum rules (async-dependency, inject-websession, strict-typing) with dedicated standalone harnesses. Fetched official checklist and rule pages: developers.home-assistant.io/docs/core/integration-quality-scale/checklist, .../rules/async-dependency, .../rules/inject-websession, and contributors.home-assistant.io/core/quality-scale/rules/ and .../strict-typing/ (54/54 rules match quality_scale.yaml: 20 bronze, 10 silver, 21 gold, 3 platinum; 0 missing, 0 extra). Full-dimension enumerator `grep -E '^  [a-z0-9-]+:' custom_components/heatpump_optimizer/quality_scale.yaml` prints 54 lines (51 lines belong to D10-s1 bronze/silver and D10-s2 gold). Known open D10-s3-01 (threadpoolctl in manifest.json) no longer reproduces at this baseline (threadpoolctl_in_manifest=0, threadpoolctl_pkg_imports=0); D10-s3-71 reports the distinct remaining manifest requirement gap on scipy>=1.10.0. C1 is marked not_reached because the 7 docs-* gold rules and entity-category/device-class/disabled-by-default belong to D10-s2 (HA Platinum pages and checklist were fetched for D10-s3). C2 is marked not_reached because round 12 first-cut reports for s1/s2/s3 are not archived and cannot be inspected (D10-s3 performed a fresh full pass over all 3 Platinum rules)."
+    },
+    {
+      "step": "D10.M2",
+      "enumerator": "sed -n '/^  # Platinum/,$p' custom_components/heatpump_optimizer/quality_scale.yaml | grep -E '^  [a-z0-9-]+:'",
+      "universe": 3,
+      "examined": 3,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C3",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Produced Platinum tier table in REPORT.md and draft quality_scale.yaml at dev/audit/rounds/round13/D10/s3-twin/quality_scale.yaml (51 bronze/silver/gold rows carried unexamined as D10-s1/D10-s2 cells; Platinum rows set async-dependency=done, inject-websession=done, strict-typing=todo pending D10-s3-71). Checked minimum HA release floor against hacs.json (2025.6.0): ConfigEntry[T] generic runtime_data alias arrived in HA 2024.4, aiohttp and async_get_clientsession predate 2025.6.0, so no Platinum rule requires an HA release newer than 2025.6.0 (strict-typing's todo status stems from upstream scipy packaging, not a missing HA API). C3 is marked not_reached because round 12 first-cut reports for s1/s2/s3 are not archived and cannot be inspected."
+    }
+  ],
+  "unfinished": [],
+  "findings": [
+    {
+      "id": "D10-s3-71",
+      "scope": "D10-s3",
+      "step": "D10.M1",
+      "title": "strict-typing marked done while manifest req scipy ships no py.typed or types-scipy; untyped_requirements unchecked",
+      "severity": "low",
+      "claim": "custom_components/heatpump_optimizer/quality_scale.yaml declares strict-typing done with untyped_requirements=0, but manifest.json requirement scipy>=1.10.0 (installed scipy==1.18.1) ships 0 py.typed files and has no types-scipy package, producing 2 mypy --strict [import-untyped] errors on dhw_planner.py:30 and optimizer.py:56 against the runtime venv while tests/doc_claims.py has 0 checks for untyped_requirements.",
+      "mechanism": "Under Home Assistant's official strict-typing rule (contributors.home-assistant.io/core/quality-scale/strict-typing/, updated 2026-10-23), every requirement in manifest.json must ship a PEP 561 py.typed file or have a separate types- stubs package. At baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, numpy==2.5.5 ships numpy/py.typed, and threadpoolctl (previously recorded as D10-s3-01) has been removed from manifest.json and replaced by fd_gradient.py:BlasThreadController. However, scipy==1.18.1 ships 0 py.typed files, no types-scipy distribution exists on PyPI (only types-scipy-sparse, limited to scipy.sparse and numpy<2), and mypy --strict run against the manifest runtime venv emits 2 [import-untyped] errors (dhw_planner.py:30, optimizer.py:56). The CI typing lane (tests/requirements-typing.txt) instead installs the third-party PEP 561 stub package scipy-stubs==1.18.1.1 (which does provide full typed overloads for linprog and minimize, passing tests/typing_ruler.py with 0 errors, though its [scipy] extra pins scipy>=1.18.1,<1.19 against manifest.json's scipy>=1.10.0). Meanwhile quality_scale.yaml:210 states untyped_requirements=0, and tests/doc_claims.py enforces qs_py_typed_files=1 and qs_entry_param_bare=0 but performs 0 checks for untyped_requirements. Resembles known-open D10-s3-01 (threadpoolctl) on a distinct requirement (scipy); D10-s3-01 itself no longer reproduces.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s3-twin/platinum_strict_typing.py",
+        "harness_path": "dev/audit/rounds/round13/D10/s3-twin/platinum_strict_typing.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count metric is contention-immune (wall/CPU/RSS numbers provisional: true)",
+        "tolerance": "exact",
+        "load1": 4.71,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/manifest.json:requirements",
+      "perturbation": {
+        "change": "Run platinum_strict_typing.py --perturb (drops scipy>=1.10.0 from the in-memory manifest requirements list and skips scipy caller files during the mypy check)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of manifest.json requirements lacking both an installed py.typed marker and a types-<pkg> stub package (0 = pass); paired with mypy --strict [import-untyped] errors on scipy callers.",
+      "phenomenon_property": "Every requirement in manifest.json ships a PEP 561 py.typed marker or has a matching types-<pkg> stub package for the declared version range, and every key=value anchor in quality_scale.yaml is verified by an automated gate check.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s3-twin/platinum_strict_typing.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s3-twin/platinum_strict_typing.py from the repository root using the CI runtime venv (numpy 2.5.5, scipy 1.18.1, no scipy-stubs).",
+        "Observe RESULT manifest_reqs_missing_py_typed=1 count, RESULT manifest_reqs_missing_types_pkg=1 count, RESULT scipy_import_untyped_errors=2 count, and RESULT doc_claims_untyped_req_checks=0 count.",
+        "Re-run with --perturb and observe manifest_reqs_missing_py_typed=0, manifest_reqs_missing_types_pkg=0, and scipy_import_untyped_errors=0."
+      ],
+      "proposed_fix_scope": "Either document an explicit custom-integration exception for scipy covered by scipy-stubs (matching quality_scale.yaml's wording without claiming untyped_requirements=0, or marking strict-typing todo with manifest.json adjusted per tests/entities.py's cumulative tier rule until scipy ships py.typed), and add an automated check in tests/doc_claims.py for the untyped_requirements anchor plus scipy-stubs version compatibility against manifest.json's lower bound.",
+      "files": [
+        "custom_components/heatpump_optimizer/manifest.json",
+        "custom_components/heatpump_optimizer/quality_scale.yaml",
+        "custom_components/heatpump_optimizer/dhw_planner.py",
+        "custom_components/heatpump_optimizer/optimizer.py",
+        "tests/doc_claims.py",
+        "tests/requirements-typing.txt"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "I5"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "Platinum rule async-dependency holds across manifest.json and all 160 integration .py files (zero blocking network imports, zero numpy I/O calls, zero non-optimize scipy imports, zero blocking calls inside async def; all 12 async_add_executor_job and 1 async_add_import_executor_job sites wrap local I/O, recorder reads, lazy imports, or CPU-bound work).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s3-twin/platinum_async_dependency.py",
+      "value": "async_dep_violations=0 count (files_scanned=160, blocking_net_imports=0, numpy_io_calls=0, scipy_non_opt_imports=0, blocking_in_async_def=0, executor_job_calls=12, import_executor_calls=1; --perturb moves async_dep_violations to 1)"
+    },
+    {
+      "claim": "Platinum rule inject-websession holds across all 160 integration .py files and all 3 HTTP runtime sites (config_flow.validate_tibber_token, open_meteo.OpenMeteoSolar.async_refresh, coordinator._fetch_tibber_prices -> price_model.pull_prices).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s3-twin/platinum_inject_websession.py",
+      "value": "inject_ws_violations=0 count (private_client_sessions=0, session_closed_sites=0, verify_ssl_false_sites=0, shared_session_sites=3, session_http_call_sites=3, injected_calls_verified=3; --perturb moves inject_ws_violations to 1)"
+    },
+    {
+      "claim": "Known open D10-s3-01 (threadpoolctl in manifest.json) no longer reproduces at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; threadpoolctl was removed from manifest.json and replaced by fd_gradient.py:BlasThreadController (verified limiting libscipy_openblas64_ threads 4 -> 1 -> 4).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s3-twin/platinum_strict_typing.py",
+      "value": "threadpoolctl_in_manifest=0 count, threadpoolctl_pkg_imports=0 count (runtime BlasThreadController check: 4 -> 1 -> 4)"
+    },
+    {
+      "claim": "Integration-side strict-typing checks pass: py.typed ships (0 bytes), mypy --strict via tests/typing_ruler.py passes with 0 errors across all 160 files under mypy 2.4.1 / homeassistant 2026.12.4 / scipy-stubs 1.18.1.1 (0 inline suppressions, 0 mypy config files, 0 bare ConfigEntry annotations, 0 untyped entry params, 0 untyped coordinators, 0 functions missing annotations), and reveal_type confirms linprog, minimize, HeatPumpOptimizerCoordinator.config_entry, and entry.runtime_data are fully typed.",
+      "command": "python3 tests/typing_ruler.py",
+      "value": "ALL 10 typing-ruler checks PASSED and ALL 15 typing-ruler source checks PASSED (0 errors across 0 codes; bare_entry_annotations=0, untyped_entry_params=0, untyped_coordinators=0, inline_suppressions=0, missing_func_annotations=0, pkg_py_typed_files=1)"
+    },
+    {
+      "claim": "mypy --strict --disallow-any-unimported reports 0 no-any-unimported errors across custom_components/heatpump_optimizer/ (7 errors under --warn-unreachable are defensive isinstance and sys.platform=='darwin' guards, not mypy --strict errors).",
+      "command": "$HPO_TYPING_PYTHON -m mypy --strict --disallow-any-unimported --warn-unreachable --no-error-summary --no-incremental --python-version 3.14 custom_components/heatpump_optimizer",
+      "value": "0 no-any-unimported errors; 7 unreachable errors (fd_gradient.py:269, open_meteo.py:192, optimizer.py:4671, coordinator.py:6623, sensor.py:1084/2691/2694)"
+    },
+    {
+      "claim": "Official Home Assistant quality scale checklist parity holds: all 54 rules (20 bronze, 10 silver, 21 gold, 3 platinum) appear exactly once in custom_components/heatpump_optimizer/quality_scale.yaml (50 done including 2 vacuous, 4 exempt, 0 todo), matching both developers.home-assistant.io/docs/core/integration-quality-scale/checklist and contributors.home-assistant.io/core/quality-scale/rules/.",
+      "command": "grep -E '^  [a-z0-9-]+:' custom_components/heatpump_optimizer/quality_scale.yaml | wc -l",
+      "value": "54 rules (0 missing, 0 extra; Counter({'done': 50, 'exempt': 4}))"
+    },
+    {
+      "claim": "None of the 3 Platinum rules requires a Home Assistant release newer than hacs.json floor 2025.6.0 (ConfigEntry[T] generic runtime_data alias arrived in HA 2024.4; aiohttp and async_get_clientsession predate 2025.6.0).",
+      "command": "python3 -c \"import json; print(json.load(open('hacs.json'))['homeassistant'])\"",
+      "value": "2025.6.0"
+    },
+    {
+      "claim": "Explicit Any annotation usage in price_model.py (_tibber_post and pull_prices annotate session: Any) is allowed under mypy --strict (not a strict-typing error; 3,875 Any AST occurrences and 51 cast() calls exist package-wide).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s3-twin/platinum_strict_typing.py",
+      "value": "0 mypy --strict errors; 3875 Any Name/Attr nodes, 51 cast() calls across 160 .py files"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D10/s3-twin/platinum_async_dependency.py",
+    "dev/audit/rounds/round13/D10/s3-twin/platinum_inject_websession.py",
+    "dev/audit/rounds/round13/D10/s3-twin/platinum_strict_typing.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D1-s1",
+      "file": "custom_components/heatpump_optimizer/coordinator.py",
+      "symbol": "mqtt",
+      "what": "Top-level unconditional 'from homeassistant.components import mqtt' (line 37) pulls in paho.mqtt.client even though manifest.json lists 'mqtt' only in after_dependencies (not dependencies), raising ModuleNotFoundError when importing coordinator.py, config_flow.py, diagnostics.py, or any entity platform in a Home Assistant environment without paho-mqtt installed; _async_setup_ecl110_state_subscription (line 3246) already handles MQTT absence."
+    },
+    {
+      "owner_seat": "unknown",
+      "file": "custom_components/heatpump_optimizer/setup_history.py",
+      "symbol": "async_report",
+      "what": "async_report (line 303) runs review(...) synchronously on the event loop, whereas sibling callers async_repairs (line 329) and setup_page.py:check_step (line 138) offload review via hass.async_add_executor_job."
+    }
+  ]
+}
