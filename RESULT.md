@@ -73,6 +73,7 @@ Reviewed at that SHA, base `dfbf802919`, against the first review (`ced45b7b4f`)
 | crash before the first check | killed | killed |
 | no change; a value nobody reads | lives | lives |
 
+- The second row was run on a script without planted FAIL lines (`run2.txt`); the others are the same in both logs or come from `run.txt`.
 - A stale pin passes in the same way as the first two rows.
 - **Why this does not block.** The first row does not occur today: the 71 planted FAIL lines of `entities.py` have fixed names, the same in two clean runs. The second is already pinned by checks in `entities.py` (#1453, #1521); the fault is in the design's measuring program, which counts any exit status.
 - The proof offered for part 5 shows neither, because its 38 pins are all expected to be killed. Note 2 closes both.
