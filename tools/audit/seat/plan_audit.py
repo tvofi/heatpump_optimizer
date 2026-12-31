@@ -1580,6 +1580,20 @@ def self_test() -> int:
             rc_inst = main(["compare", "--fork", str(p_fork), "--stamp", str(p_stamp)])
         t("main compare refuses mismatched instrument", rc_inst == 1 and "HOLDOUT FAIL instrument:" in buf.getvalue())
 
+        # The planted replan.py writes a good projection and then fails, so only
+        # the exit-code guard stands between it and a silent read of --out.
+        fake = Path(t_main) / REPLAN
+        fake.parent.mkdir(parents=True)
+        fake.write_text("import sys\nopen(sys.argv[sys.argv.index('--out') + 1], 'w')"
+                        ".write('{}')\nsys.exit(3)\n")
+        try:
+            _replan(Path(t_main), Path(t_main) / "projection.json")
+            replan_msg = ""
+        except SystemExit as exc:
+            replan_msg = str(exc.code)
+        t("_replan refuses when replan.py ends with an error",
+          "replan.py refused (rc=3)" in replan_msg, repr(replan_msg))
+
     print(f"plan_audit self-test: {checks} checks, {failures} failed")
     return 1 if failures else 0
 
