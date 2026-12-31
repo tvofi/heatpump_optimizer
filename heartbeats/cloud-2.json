@@ -1,15 +1,13 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T03:35:28Z",
+  "updated_at": "2026-12-31T19:28:00Z",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 2,
   "active_jobs": [
-    "r12-brc-pins6-1",
-    "r12-brc-pins6-2",
-    "r12-brc-pins6-3"
+    "r13-find-D3-s1-neon"
   ],
-  "load_avg": 7.13,
-  "mem_free_mb": 8399,
-  "note": "running r12-brc-pins6-1,2,3 (3/3 active)"
+  "load_avg": 8.43,
+  "mem_free_mb": 8165,
+  "note": "claimed r13-find-D3-s1-neon; 1/3 active"
 }
