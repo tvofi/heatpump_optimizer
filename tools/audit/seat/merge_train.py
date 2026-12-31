@@ -6487,30 +6487,16 @@ SWEEP_SEEN = "sweep-added.json"  # {pr: the head the sweep handed to `add`}
 AUTO_LEASE_SECONDS = 12 * 3600
 
 
-def auto_train_argv(repo: str, state: "str | Path", mandate: "str | None", *,
-                    now: "float | None" = None) -> "list[str]":
+def auto_train_argv(repo: str, state: "str | Path", mandate: "str | None") -> "list[str]":
     """The train.sh a sweep's or an event's `add` starts when none is live: a bare
-    launch carrying a loop lease (honouring HPO_LOOP_* when set), so it runs
-    RECOMMENDED and reads the state dir's mandate file itself."""
-    argv = ["bash", str(ROOT / "tools/audit/seat/train.sh"), "--repo", repo, "--state-dir", str(state),
-            *(["--mandate", mandate] if mandate else [])]
-    lease = os.environ.get("HPO_LOOP_LEASE", "").strip()
-    if lease:
-        argv += ["--lease", lease]
-    else:
-        ts = time.time() if now is None else now
-        owner = os.environ.get("HPO_LOOP_OWNER", "").strip() or "merge-train-auto"
-        end_t = (os.environ.get("HPO_LOOP_END_TIME", "").strip()
-                 or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ts + AUTO_LEASE_SECONDS)))
-        effect = os.environ.get("HPO_LOOP_EFFECT", "").strip() or "merge-completed"
-        argv += ["--owner-session", owner, "--end-time", end_t, "--sign-of-effect", effect]
-    for env_k, flag in (("HPO_LOOP_PINNED_HEAD", "--pinned-head"),
-                        ("HPO_LOOP_HEAD_REF", "--head-ref"),
-                        ("HPO_LOOP_LIVE_HEAD", "--live-head")):
-        v = os.environ.get(env_k, "").strip()
-        if v:
-            argv += [flag, v]
-    return argv
+    launch, so it runs RECOMMENDED and reads the state dir's mandate file itself. train.sh
+    reads HPO_LOOP_* too; here only the lease fields they leave open get a default."""
+    end = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + AUTO_LEASE_SECONDS))
+    lease = [] if os.environ.get("HPO_LOOP_LEASE") else [
+        x for var, *pair in (("OWNER", "--owner-session", "merge-train-auto"), ("END_TIME", "--end-time", end),
+                             ("EFFECT", "--sign-of-effect", "merge-completed")) if not os.environ.get(f"HPO_LOOP_{var}") for x in pair]
+    return ["bash", str(ROOT / "tools/audit/seat/train.sh"), "--repo", repo, "--state-dir", str(state),
+            *(["--mandate", mandate] if mandate else []), *lease]
 
 
 def open_train_stops(ledger_log: "str | None" = None) -> list:
@@ -9914,7 +9900,7 @@ def _queue_self_test(check) -> None:
     g["sweep"] = lambda t, argv, **kw: seen_argv.append(("sweep", t.mandate, argv)) or 0
     g["train_add"] = lambda t, item, argv, **kw: seen_argv.append(("add", item, argv)) or 0
     loop_env_keys = ("HPO_LOOP_LEASE", "HPO_LOOP_OWNER", "HPO_LOOP_END_TIME", "HPO_LOOP_EFFECT",
-                     "HPO_LOOP_PINNED_HEAD", "HPO_LOOP_HEAD_REF", "HPO_LOOP_LIVE_HEAD", "HPO_STATE_DIR")
+                     "HPO_LOOP_PINNED_HEAD", "HPO_LOOP_HEAD_REF", "HPO_STATE_DIR")
     saved_loop = {k: os.environ.pop(k, None) for k in loop_env_keys}
     try:
         rc1 = main(["sweep", "--state-dir", tmp.name, "--mandate", "M", "--repo", "o/r"])
@@ -9925,6 +9911,9 @@ def _queue_self_test(check) -> None:
         os.environ["HPO_LOOP_LEASE"] = str(Path(tmp.name) / "l.json")
         lease_argv = auto_train_argv("o/r", tmp.name, None)
         os.environ.pop("HPO_LOOP_LEASE", None)
+        os.environ["HPO_LOOP_OWNER"] = "me"
+        owner_argv = auto_train_argv("o/r", tmp.name, None)
+        os.environ.pop("HPO_LOOP_OWNER", None)
     finally:
         g["sweep"], g["train_add"] = real_sweep, real_add
         for k, v in saved_loop.items():
@@ -9945,7 +9934,8 @@ def _queue_self_test(check) -> None:
           and want_argv[2:8] == ["--repo", "o/r", "--state-dir", tmp.name, "--mandate", "M"]
           and "--owner-session" in want_argv and "--end-time" in want_argv and "--sign-of-effect" in want_argv
           and bare_no_m[2:6] == ["--repo", "o/r", "--state-dir", tmp.name]
-          and lease_argv[2:] == ["--repo", "o/r", "--state-dir", tmp.name, "--lease", str(Path(tmp.name) / "l.json")]
+          and lease_argv[2:] == ["--repo", "o/r", "--state-dir", tmp.name]
+          and owner_argv[6:9:2] == ["--end-time", "--sign-of-effect"] and len(owner_argv) == 10
           and not any(f in want_argv for f in RECOMMENDED))
     # P312: the spool drains priority (HOTFIX) entries first, then critical-path, then arrival order.
     def drain312(entries, cp=("cp",)):

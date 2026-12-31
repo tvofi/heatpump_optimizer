@@ -561,10 +561,13 @@ def cases() -> dict[str, bool]:
             ok_out = _run_hook("liveness.py", sl)
             res["lease: healthy relay and 24h-silent watcher emit no END/REFUSE"] = (
                 "END loop" not in ok_out and "REFUSE loop" not in ok_out)
+            orch = tmp / "leases-check" / "orch"  # its own origin
+            for a in (["commit", "-q", "--allow-empty", "-m", "c"], ["branch", "waited"], ["remote", "add", "origin", "."]):
+                subprocess.run(["git", "-C", str(orch), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True)
             (sl / "leases" / "moved.json").write_text(json.dumps({
                 "name": "pr-waiter", "owner_session": "orch-s13",
                 "end_time": fut, "sign_of_effect": "pr-head-settled",
-                "pinned_head": "1" * 40, "live_head": "2" * 40,
+                "pinned_head": "1" * 40, "head_ref": "refs/heads/waited",
             }))
             res["lease: moved head emits END loop"] = "END loop pr-waiter: head moved" in _run_hook("liveness.py", sl)
         finally:
@@ -698,7 +701,7 @@ MUTANTS = [  # (label, old text, new text): each must turn at least one case red
     ("the rules are read by change", "FULL = (\".claude/rules/\",)\nBY_CHANGE = (", "FULL = ()\nBY_CHANGE = (\".claude/rules/\", "),
     ("a missing core file still writes a corpus", "        if t is None:\n            return None\n        body +=", "        if t is None:\n            continue\n        body +="),
     ("the prompt arm never re-raises the proof", "        if (state / \"compact-owed\").exists():", "        if False:"),
-    ("liveness ignores a moved head lease", "        if not _heads_match(pinned, live):", "        if False:"),
+    ("liveness ignores a moved head lease", "if live.startswith(pin) else", "if True else"),
     ("_run_pg kills only the parent on timeout", "        _kill_tree(proc.pid)  # kill whole process tree\n",
      "        proc.kill()\n"),
     ("_run_pg does not walk nested process groups", "        pids = _tree_pids(root_pid)\n", "        pids = []\n"),

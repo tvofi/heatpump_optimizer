@@ -21,11 +21,11 @@
   Refusal: a live pidfile (take over only by removing it after checking the
   pid is dead), and a missing, invalid, excessive, expired or moved-head loop lease
   (`--lease FILE` or `--owner-session`, `--end-time` and `--sign-of-effect`,
-  with optional `--pinned-head` and `--live-head`/`--head-ref`, or the matching
+  with optional `--pinned-head` and `--head-ref`, or the matching
   `HPO_LOOP_*` variables, validated by `hooks/liveness.py --check-lease` before
-  any pidfile or child launch; `head_ref` is read from `origin` via `ls-remote`,
-  never from a local ref where `origin` exists; a pin or any other field beside
-  `--lease FILE` is refused, so put it in the file; silence alone never refuses).
+  any pidfile or child launch; `head_ref` is what `origin` of `--checkout` answers via
+  `ls-remote`, never a local ref, and a `repo` in the file is not read; a pin or any other
+  field beside `--lease FILE` is refused, so put it in the file; silence alone never refuses).
   While running, the train registers its lease in
   `$HPO_STATE_DIR/leases/train-<pid>.json` and its child
   `hooks/liveness.py --watch-lease` reads it every 5 s, `--lease FILE` in the file
@@ -34,11 +34,11 @@
   readings in a row (`MAX_FAILED_READINGS`, 5 minutes or more; a lease file
   deleted under a running train is one). A single failed reading is only logged. After a machine sleep past the
   end time the owner has 10 minutes awake to renew (`WAKE_GRACE_S`: two passes of
-  its wake loop). `train.pid` and the lease registration go last. `--self-test` fails
+  its wake loop). `train.pid` and the lease registration go last, and only those this start wrote. `--self-test` fails
   closed if `pr_args.sh`'s `pr_bounded` does not take, and drives the refusals
   (including missing/partial/expired/mixed/unguarded/unregistered leases and moved origin
-  heads), live registration and termination on expiry, moved origin head and a changed lease file,
-  the valid-lease launch, the child argv shape offline, the child's cwd on a
+  heads), registration and the end of a running train on expiry, moved origin head and a changed
+  lease file, two starts refused beside a running train, the child argv shape offline, the child's cwd on a
   launch without `--checkout`, and a bare launch's argv carrying no flag.
   `train.sh add <pr> <verdict> --repo R --state-dir D [--verdict-comment ID]
   [--front] [flags]` loads one pull request into that state dir's live train (its next
