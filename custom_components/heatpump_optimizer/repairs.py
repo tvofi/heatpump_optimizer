@@ -9,12 +9,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from homeassistant.components.repairs import RepairsFlowResult
+
     from .coordinator import HeatPumpOptimizerConfigEntry
 
-import voluptuous as vol
 from homeassistant.components.repairs import ConfirmRepairFlow, RepairsFlow
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import selector
 
 from . import scenario_offer
@@ -38,6 +38,7 @@ from .currency import adopted_currency, figure_currency
 from .inputs import write_setpoint
 from .issues import clear_issue
 from .price_model import price_feed
+from .schema_lib import vol
 from .setpoint_check import ISSUE_DHW, ISSUE_SPACE
 
 
@@ -46,12 +47,12 @@ class DhwSetpointRepairFlow(RepairsFlow):
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> RepairsFlowResult:
         return await self.async_step_confirm(user_input)
 
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> RepairsFlowResult:
         data = self.data or {}
         target = data.get("target")
         if user_input is None:
@@ -79,7 +80,7 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> RepairsFlowResult:
         return await self.async_step_confirm(user_input)
 
     async def _apply_connect(
@@ -129,7 +130,7 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
 
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> RepairsFlowResult:
         entry = scenario_offer.target_hpo_entry(self.hass, self.data)
         merged = (
             {**(getattr(entry, "data", {}) or {}), **(getattr(entry, "options", {}) or {})}
@@ -170,12 +171,12 @@ class CombiStoreRepairFlow(RepairsFlow):
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> RepairsFlowResult:
         return await self.async_step_confirm(user_input)
 
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> RepairsFlowResult:
         entry = scenario_offer.target_hpo_entry(self.hass, self.data)
         errors: dict[str, str] = {}
         if user_input is not None:

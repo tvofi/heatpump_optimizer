@@ -26,6 +26,11 @@ outputs:
       The Home Assistant version that tag carries (the image's io.hass.version
       label), empty when it could not be read.
     value: ${{ steps.tag.outputs.version }}
+  created:
+    description: >-
+      The image's creation timestamp (RFC 3339), empty on floor or when it
+      could not be read.
+    value: ${{ steps.tag.outputs.created }}
 runs:
   using: composite
   steps:
@@ -73,23 +78,29 @@ runs:
         if [ "$IMAGE" = floor ]; then
           tag=$(python3 -c 'import json; print(json.load(open("hacs.json"))["homeassistant"])')
           version=$tag
+          created=""
         else
           # A moving tag is pinned to the release it carries now, so the run
           # tests the version the change gate recorded; unreadable, the arm
           # runs the moving tag and the gate reads the version as unresolved.
-          version=$(docker buildx imagetools inspect \
+          meta=$(docker buildx imagetools inspect \
             "homeassistant/home-assistant:$IMAGE" --format '{{json .Image}}' \
             2>/dev/null | python3 -c '
         import json, sys
         img = json.load(sys.stdin)
         img = img.get("linux/amd64", img) if "config" not in img else img
-        print((img.get("config") or {}).get("Labels", {}).get("io.hass.version", ""))
+        labels = (img.get("config") or {}).get("Labels") or {}
+        print(labels.get("io.hass.version", ""))
+        print(img.get("created") or labels.get("org.opencontainers.image.created", ""))
         ' 2>/dev/null || true)
+          version=$(printf '%s\n' "$meta" | sed -n '1p')
+          created=$(printf '%s\n' "$meta" | sed -n '2p')
           tag=${version:-$IMAGE}
         fi
         echo "tag=$tag" >> "$GITHUB_OUTPUT"
         echo "version=$version" >> "$GITHUB_OUTPUT"
-        echo "Home Assistant image for the $IMAGE arm: $tag (version ${version:-unresolved})"
+        echo "created=$created" >> "$GITHUB_OUTPUT"
+        echo "Home Assistant image for the $IMAGE arm: $tag (version ${version:-unresolved}, created ${created:-unknown})"
 
     # Its own step so a registry failure is an unmistakable red here,
     # rather than a timeout somewhere inside the lane.
@@ -120,12 +131,14 @@ runs:
 
     # The typing job checks against tests/requirements-typing.txt's
     # homeassistant pin, statically; this arm runs the latest stable for real.
-    # The pin stays on that release (tvofi, 2026-12-06), so the arm refuses a
-    # pin behind the version its own resolver read above. Unresolved, it warns
-    # and passes: a registry failure alone is never this red.
-    - name: Refuse a typing pin behind the stable release
+    # The pin stays on that release (tvofi, 2026-12-06, decoupled post-v12):
+    # emit a notice during the 72h grace window while ha-typing-bump.yml lands
+    # the lock bump, and refuse only past 72h staleness (using PyPI publish
+    # time with the image's own created timestamp as fallback).
+    - name: Warn on a behind typing pin and refuse after 72h staleness
       if: ${{ !cancelled() && inputs.image == 'stable' && inputs.resolve-only != 'true' }}
       shell: bash
       env:
         STABLE_HA: ${{ steps.tag.outputs.version }}
-      run: python tests/typing_ruler.py --stable-ha "$STABLE_HA"
+        IMAGE_CREATED: ${{ steps.tag.outputs.created }}
+      run: python tests/typing_ruler.py --stable-ha "$STABLE_HA" --grace-hours 72 --image-created "$IMAGE_CREATED"

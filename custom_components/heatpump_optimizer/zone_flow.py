@@ -10,8 +10,6 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Final
 
-import voluptuous as vol
-
 from homeassistant.config_entries import OptionsFlow
 from homeassistant.helpers import selector
 
@@ -25,6 +23,7 @@ from .const import (
     TWO_ZONE_MODE_OFF,
     TWO_ZONE_MODE_ON,
 )
+from .schema_lib import vol
 from .thermal_model import ThermalParameters
 from .zone_answers import (
     AREA_M2,
