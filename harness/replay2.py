@@ -8,6 +8,7 @@ H0 = os.path.dirname(os.path.abspath(__file__))
 rv, v1, repo, pin = sys.argv[1:5]
 src = open(rv + "/replay_v.py").read().split('for lab, S in (("pull request"')[0]
 sys.argv = ["x", "--repo", repo, "--data", v1, "--only-tried", "--blocks", "blocks-proven.json"]
+src = src.replace('n.startswith(("tests / mutation-pins", "tests / mutation")) and "autofix" not in n', 'n.startswith("tests / mutation") and "autofix" not in n and "pins" not in n')  # the pins job drives new sites: nothing measured
 exec(src)
 import json; HF = json.load(open(os.path.join(H0, "heads-tests.json")))  # {head: test scripts it edits}, from git
 PIN = float(pin); CUR = {}; _b = blocks; EDIT = True
@@ -17,15 +18,15 @@ def blocks(sel, cut, whole=False):
     out = []
     for s in sel:
         c = CUTS.get(s) if cut and not whole else None; e = s in CUR["files"]
-        out += [sec.get(s, 0) * x for x in ([1.0] if not c or (e and MODE == "whole") else c["edited"] if e else c["lanes"])]
+        out += [sec.get(s, 0) * x for x in ([1.0] if not c or (e and MODE == "whole") else c["edited"][int(CUR["h"][:6], 16) % len(c["edited"])] if e else c["lanes"])]
     return out
 def run(X, mv, hard):
     out = []
     V.clear(); V.update(("notcut", "close", "queue") if hard else ())
-    for x in X: CUR["files"] = set(HF.get(x["head"], ())); out.append(end_of(x, mv, 2))
+    for x in X: CUR["h"] = x["head"]; CUR["files"] = set(HF.get(x["head"], ())); out.append(end_of(x, mv, 2))
     return out
 A1 = ("checkout", "headcopy", "table"); D1 = A1 + ("selftests",); M = D1 + ("measure",)
-ARMS = [("today", ()), ("1a-1c", A1), ("+ 1d self-tests sharded", D1), ("+ 2 two shards, whole scripts", M + ("whole",)), ("+ 3 two scripts cut", M + ("cut",)), (f"+ 5 pins (x{PIN})", M + ("cut", "pins")), ("5 without 3", M + ("whole", "pins"))]
+ARMS = [("today", ()), ("1a-1c", A1), ("+ 1d self-tests sharded", D1), ("+ 2 two shards, whole scripts", M + ("whole",)), ("+ 3 two scripts cut", M + ("cut",)), (f"+ 5 pins (x{PIN})", M + ("cut", "pins")), ("5 without 3", M + ("whole", "pins")), ("1a-1c + 5", A1 + ("pins",)), ("1a-1d + 5", D1 + ("pins",))]
 for e in ("pull_request", "push"):
     X = [x for x in rows if x["event"] == e]; b = run(X, (), True)
     ed = sum(any(s in HF.get(x["head"], ()) for s in CUTS) for x in X); print(f"\n{e}: {len(X)} heads; {ed} edit a cut script ({[(s.split('/')[-1], sum(s in HF.get(x['head'], ()) for x in X)) for s in CUTS]})")

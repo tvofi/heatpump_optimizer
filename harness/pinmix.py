@@ -42,7 +42,7 @@ def lpt(ws, n=3):
 
 
 with ThreadPoolExecutor(4) as ex: FS = list(ex.map(files, R))
-pooled = {k: sum(f[k] * f["whole"] for f in F.values()) / sum(f["whole"] for f in F.values()) for k in ("clean", "mutant", "stop", "wstop")}
+pooled = {k: sum(f[k] * f["whole"] for f in F.values() if f[k]) / sum(f["whole"] for f in F.values() if f[k]) for k in ("clean", "mutant", "stop", "wstop")}
 rng = random.Random(20261231); out = {}; stat = collections.defaultdict(list); cover = collections.Counter()
 for x, fs in zip(R, FS):
     pool = [k for f in fs for k in rng.sample(pins[f], min(3, len(pins[f]))) if k in sec]; rng.shuffle(pool)
@@ -51,12 +51,13 @@ for x, fs in zip(R, FS):
     d = set(pool); now = lpt([sec[k] * 1.08 for k in d]) + lpt([sec[k] for k in pool]); r = {}
     for k in pool: cover[k in F] += sec[k]
     for lab, dflt in (("floor", None), ("pooled", pooled)):
-        f = lambda k, w: F[k][w] if k in F else dflt[w] if dflt else 1.0
+        f = lambda k, w: F[k][w] if k in F and F[k][w] else dflt[w] if dflt else 1.0
         r["wstop_" + lab] = (lpt([sec[k] * 1.08 for k in d]) + lpt([sec[k] * f(k, "wstop") for k in pool])) / now
+        r["wstopnoclean_" + lab] = lpt([sec[k] * f(k, "wstop") for k in pool]) / now
         r["blocks_" + lab] = (lpt([sec[k] * f(k, "clean") for k in pool]) + lpt([sec[k] * f(k, "mutant") for k in pool])) / now
         r["blockstop_" + lab] = (lpt([sec[k] * f(k, "clean") for k in pool]) + lpt([sec[k] * f(k, "stop") for k in pool])) / now
     r["now"] = now; out[x["id"]] = r
     for k, v in r.items(): stat[k].append(v)
 json.dump(out, open(outf, "w"))
 print(f"{len(out)} of {len(R)} heads change a production file with pins; scripts with a measurement carry {100*cover[True]/sum(cover.values()):.0f} % of the drawn pins' seconds")
-for k in ("wstop_floor", "wstop_pooled", "blocks_floor", "blocks_pooled", "blockstop_floor", "blockstop_pooled"): v = sorted(stat[k]); print(f"  {k:<18} job's work after / before: median {st.median(v):.2f}, 80th pct {v[int(.8*len(v))]:.2f}, by time {sum(a*b for a, b in zip(stat[k], stat['now']))/sum(stat['now']):.2f}")
+for k in ("wstop_floor", "wstopnoclean_floor", "wstop_pooled", "blocks_floor", "blocks_pooled", "blockstop_floor", "blockstop_pooled"): v = sorted(stat[k]); print(f"  {k:<18} job's work after / before: median {st.median(v):.2f}, 80th pct {v[int(.8*len(v))]:.2f}, by time {sum(a*b for a, b in zip(stat[k], stat['now']))/sum(stat['now']):.2f}")

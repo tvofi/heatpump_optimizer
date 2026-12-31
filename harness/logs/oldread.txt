@@ -1,0 +1,9 @@
+== host answers
+base text read: True | raises named: ['tests/structure_budgets.json: class_excess_loc: 14725 -> 14775 (a cap went up)']
+7 git calls traced, 1 fetched old contents, 0 failed
+job rc=0
+== host silent
+base text read: False | raises named: []
+  OLD CONTENTS NOT READ: `git show HEAD^:tests/structure_budgets.json` -> 128
+4 git calls traced, 1 fetched old contents, 1 failed
+job rc=1

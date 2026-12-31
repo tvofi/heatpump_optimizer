@@ -1,0 +1,14 @@
+== entities.py
+PLAN tests/entities.py 4 lanes: longest 1112 s of 1632 s; shares [0.681, 0.164, 0.139, 0.138]; blocks [1, 1, 44, 26]; 0 statements touched
+2ac50c3b08 entities   every lane runs 167 statements, 33 s PLAN tests/entities.py 4 lanes: longest 1108 s of 1629 s; shares [0.68, 0.162, 0.137, 0.136]; blocks [1, 1, 53, 17]; 19 statements touched 
+78d4d388f6 entities   every lane runs 167 statements, 33 s PLAN tests/entities.py 4 lanes: longest 1112 s of 1632 s; shares [0.681, 0.164, 0.139, 0.138]; blocks [1, 1, 44, 26]; 0 statements touched 
+812c03f1a3 entities   every lane runs 167 statements, 33 s PLAN tests/entities.py 4 lanes: longest 1109 s of 1629 s; shares [0.681, 0.163, 0.135, 0.135]; blocks [1, 1, 31, 39]; 45 statements touched 
+f6ad93c6fb entities   every lane runs 167 statements, 33 s PLAN tests/entities.py 4 lanes: longest 1109 s of 1628 s; shares [0.681, 0.163, 0.135, 0.135]; blocks [1, 1, 30, 40]; 42 statements touched 
+55c2b7f008 entities   every lane runs 164 statements, 33 s PLAN tests/entities.py 4 lanes: longest 1109 s of 1629 s; shares [0.681, 0.163, 0.135, 0.135]; blocks [1, 1, 33, 37]; 56 statements touched
+== features_plan.py
+PLAN tests/features_plan.py 4 lanes: longest 948 s of 3699 s; shares [0.256, 0.256, 0.256, 0.256]; blocks [16, 18, 22, 10]; 0 statements touched
+36b9541907 features_plan   every lane runs 45 statements, 25 s PLAN tests/features_plan.py 4 lanes: longest 948 s of 3696 s; shares [0.257, 0.257, 0.257, 0.257]; blocks [11, 20, 18, 17]; 25 statements touched 
+78d4d388f6 features_plan   every lane runs 45 statements, 25 s PLAN tests/features_plan.py 4 lanes: longest 939 s of 3659 s; shares [0.257, 0.257, 0.257, 0.257]; blocks [22, 16, 13, 15]; 57 statements touched 
+812c03f1a3 features_plan   every lane runs 43 statements, 8 s PLAN tests/features_plan.py 4 lanes: longest 931 s of 3679 s; shares [0.253, 0.253, 0.253, 0.253]; blocks [20, 18, 18, 10]; 30 statements touched 
+8ce61c0af3 features_plan   every lane runs 43 statements, 8 s PLAN tests/features_plan.py 4 lanes: longest 931 s of 3679 s; shares [0.253, 0.253, 0.253, 0.253]; blocks [19, 19, 11, 17]; 39 statements touched 
+8405ade226 features_plan   every lane runs 43 statements, 8 s PLAN tests/features_plan.py 4 lanes: longest 931 s of 3679 s; shares [0.253, 0.253, 0.253, 0.253]; blocks [19, 18, 11, 15]; 39 statements touched

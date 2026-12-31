@@ -1,0 +1,124 @@
+== table of section 3
+
+pull_request: 579 heads; 243 edit a cut script ([('entities.py', 206), ('features_plan.py', 100)])
+  today                            p50   90.7 (  0 %)  p80  145.8 (  0 %)  one head: median   0 %, >=30 %:   0 %, later than today:   0 %  | graders-head-copy=173 closures=150 mutation-autofix=49 mutation=44
+  1a-1c                            p50   83.0 (  9 %)  p80  139.2 (  5 %)  one head: median   4 %, >=30 %:   4 %, later than today:   0 %  | coverage-ratchet=158 closures=136 instrument-self-tests=64 mutation-autofix=49
+  + 1d self-tests sharded          p50   83.0 (  9 %)  p80  139.2 (  5 %)  one head: median   4 %, >=30 %:   9 %, later than today:   0 %  | coverage-ratchet=158 closures=143 instrument-self-tests=54 mutation-autofix=49
+  + 2 two shards, whole scripts    p50   76.4 ( 16 %)  p80  146.0 ( -0 %)  one head: median   6 %, >=30 %:  10 %, later than today:  17 %  | coverage-ratchet=158 closures=144 mutation=54 instrument-self-tests=54
+  + 3 two scripts cut              p50   65.2 ( 28 %)  p80  139.4 (  4 %)  one head: median  16 %, >=30 %:  31 %, later than today:   9 %  | coverage-ratchet=133 closures=121 mutation=77 instrument-self-tests=54
+  + 5 pins (x0.71)                 p50   62.1 ( 31 %)  p80  137.7 (  6 %)  one head: median  22 %, >=30 %:  34 %, later than today:   9 %  | coverage-ratchet=155 closures=127 instrument-self-tests=54 mutation-autofix=53
+  5 without 3                      p50   74.2 ( 18 %)  p80  145.0 (  1 %)  one head: median  11 %, >=30 %:  11 %, later than today:  17 %  | coverage-ratchet=173 closures=153 coverage=55 instrument-self-tests=54
+  1a-1c + 5                        p50   80.8 ( 11 %)  p80  137.7 (  6 %)  one head: median   5 %, >=30 %:   4 %, later than today:   0 %  | coverage-ratchet=172 closures=145 instrument-self-tests=65 mutation-autofix=49
+  1a-1d + 5                        p50   80.8 ( 11 %)  p80  137.7 (  6 %)  one head: median   5 %, >=30 %:  10 %, later than today:   0 %  | coverage-ratchet=172 closures=152 instrument-self-tests=54 mutation-autofix=49
+  if an edited script had to run whole: after 3 p50 72.3 (20 %), after 5 67.7 (25 %)
+  1a-1c, 2, 3 without 1d: p50 65.2 (28 %)
+  1a-1c and 5 alone: p50 80.8 (11 %)
+  saving of the median after 3: 90 % of resamples in 25..31 %; below 30 % in 90 %
+  saving of the median after 5: 90 % of resamples in 28..33 %; below 30 % in 30 %
+
+push: 87 heads; 21 edit a cut script ([('entities.py', 18), ('features_plan.py', 6)])
+  today                            p50   91.0 (  0 %)  p80  116.6 (  0 %)  one head: median   0 %, >=30 %:   0 %, later than today:   0 %  | instrument-self-tests=48 ci-ratchet=37 arch-instrument=2
+  1a-1c                            p50   88.7 (  3 %)  p80  114.2 (  2 %)  one head: median   3 %, >=30 %:   0 %, later than today:   0 %  | instrument-self-tests=46 ci-ratchet=38 arch-instrument=3
+  + 1d self-tests sharded          p50   72.5 ( 20 %)  p80   91.3 ( 22 %)  one head: median   9 %, >=30 %:  21 %, later than today:   0 %  | ci-ratchet=82 arch-instrument=5
+  + 2 two shards, whole scripts    p50   64.0 ( 30 %)  p80   78.3 ( 33 %)  one head: median  23 %, >=30 %:  33 %, later than today:   5 %  | ci-ratchet=83 arch-instrument=4
+  + 3 two scripts cut              p50   55.1 ( 40 %)  p80   69.8 ( 40 %)  one head: median  37 %, >=30 %:  63 %, later than today:   1 %  | ci-ratchet=78 arch-instrument=9
+  + 5 pins (x0.71)                 p50   55.1 ( 40 %)  p80   69.8 ( 40 %)  one head: median  37 %, >=30 %:  63 %, later than today:   1 %  | ci-ratchet=78 arch-instrument=9
+  5 without 3                      p50   64.0 ( 30 %)  p80   78.3 ( 33 %)  one head: median  23 %, >=30 %:  33 %, later than today:   5 %  | ci-ratchet=83 arch-instrument=4
+  1a-1c + 5                        p50   88.7 (  3 %)  p80  114.2 (  2 %)  one head: median   3 %, >=30 %:   0 %, later than today:   0 %  | instrument-self-tests=46 ci-ratchet=38 arch-instrument=3
+  1a-1d + 5                        p50   72.5 ( 20 %)  p80   91.3 ( 22 %)  one head: median   9 %, >=30 %:  21 %, later than today:   0 %  | ci-ratchet=82 arch-instrument=5
+  if an edited script had to run whole: after 3 p50 57.1 (37 %), after 5 57.1 (37 %)
+  1a-1c, 2, 3 without 1d: p50 78.6 (14 %)
+  1a-1c and 5 alone: p50 88.7 (3 %)
+== pins 0.85
+
+pull_request: 579 heads; 243 edit a cut script ([('entities.py', 206), ('features_plan.py', 100)])
+  today                            p50   90.7 (  0 %)  p80  145.8 (  0 %)  one head: median   0 %, >=30 %:   0 %, later than today:   0 %  | graders-head-copy=173 closures=150 mutation-autofix=49 mutation=44
+  1a-1c                            p50   83.0 (  9 %)  p80  139.2 (  5 %)  one head: median   4 %, >=30 %:   4 %, later than today:   0 %  | coverage-ratchet=158 closures=136 instrument-self-tests=64 mutation-autofix=49
+  + 1d self-tests sharded          p50   83.0 (  9 %)  p80  139.2 (  5 %)  one head: median   4 %, >=30 %:   9 %, later than today:   0 %  | coverage-ratchet=158 closures=143 instrument-self-tests=54 mutation-autofix=49
+  + 2 two shards, whole scripts    p50   76.4 ( 16 %)  p80  146.0 ( -0 %)  one head: median   6 %, >=30 %:  10 %, later than today:  17 %  | coverage-ratchet=158 closures=144 mutation=54 instrument-self-tests=54
+  + 3 two scripts cut              p50   65.2 ( 28 %)  p80  139.4 (  4 %)  one head: median  16 %, >=30 %:  31 %, later than today:   9 %  | coverage-ratchet=133 closures=121 mutation=77 instrument-self-tests=54
+  + 5 pins (x0.85)                 p50   63.9 ( 30 %)  p80  138.5 (  5 %)  one head: median  19 %, >=30 %:  32 %, later than today:   9 %  | coverage-ratchet=146 closures=125 mutation=55 instrument-self-tests=54
+  5 without 3                      p50   74.9 ( 17 %)  p80  145.0 (  1 %)  one head: median  11 %, >=30 %:  10 %, later than today:  17 %  | coverage-ratchet=166 closures=145 instrument-self-tests=54 coverage=52
+  1a-1c + 5                        p50   81.5 ( 10 %)  p80  138.3 (  5 %)  one head: median   5 %, >=30 %:   4 %, later than today:   0 %  | coverage-ratchet=165 closures=140 instrument-self-tests=64 mutation-autofix=49
+  1a-1d + 5                        p50   81.5 ( 10 %)  p80  138.3 (  5 %)  one head: median   5 %, >=30 %:   9 %, later than today:   0 %  | coverage-ratchet=165 closures=147 instrument-self-tests=54 mutation-autofix=49
+  if an edited script had to run whole: after 3 p50 72.3 (20 %), after 5 69.5 (23 %)
+  1a-1c, 2, 3 without 1d: p50 65.2 (28 %)
+  1a-1c and 5 alone: p50 81.5 (10 %)
+  saving of the median after 3: 90 % of resamples in 25..31 %; below 30 % in 90 %
+  saving of the median after 5: 90 % of resamples in 26..31 %; below 30 % in 73 %
+
+push: 87 heads; 21 edit a cut script ([('entities.py', 18), ('features_plan.py', 6)])
+  today                            p50   91.0 (  0 %)  p80  116.6 (  0 %)  one head: median   0 %, >=30 %:   0 %, later than today:   0 %  | instrument-self-tests=48 ci-ratchet=37 arch-instrument=2
+  1a-1c                            p50   88.7 (  3 %)  p80  114.2 (  2 %)  one head: median   3 %, >=30 %:   0 %, later than today:   0 %  | instrument-self-tests=46 ci-ratchet=38 arch-instrument=3
+  + 1d self-tests sharded          p50   72.5 ( 20 %)  p80   91.3 ( 22 %)  one head: median   9 %, >=30 %:  21 %, later than today:   0 %  | ci-ratchet=82 arch-instrument=5
+  + 2 two shards, whole scripts    p50   64.0 ( 30 %)  p80   78.3 ( 33 %)  one head: median  23 %, >=30 %:  33 %, later than today:   5 %  | ci-ratchet=83 arch-instrument=4
+  + 3 two scripts cut              p50   55.1 ( 40 %)  p80   69.8 ( 40 %)  one head: median  37 %, >=30 %:  63 %, later than today:   1 %  | ci-ratchet=78 arch-instrument=9
+  + 5 pins (x0.85)                 p50   55.1 ( 40 %)  p80   69.8 ( 40 %)  one head: median  37 %, >=30 %:  63 %, later than today:   1 %  | ci-ratchet=78 arch-instrument=9
+  5 without 3                      p50   64.0 ( 30 %)  p80   78.3 ( 33 %)  one head: median  23 %, >=30 %:  33 %, later than today:   5 %  | ci-ratchet=83 arch-instrument=4
+  1a-1c + 5                        p50   88.7 (  3 %)  p80  114.2 (  2 %)  one head: median   3 %, >=30 %:   0 %, later than today:   0 %  | instrument-self-tests=46 ci-ratchet=38 arch-instrument=3
+  1a-1d + 5                        p50   72.5 ( 20 %)  p80   91.3 ( 22 %)  one head: median   9 %, >=30 %:  21 %, later than today:   0 %  | ci-ratchet=82 arch-instrument=5
+  if an edited script had to run whole: after 3 p50 57.1 (37 %), after 5 57.1 (37 %)
+  1a-1c, 2, 3 without 1d: p50 78.6 (14 %)
+  1a-1c and 5 alone: p50 88.7 (3 %)
+== no clean run in the job
+
+pull_request: 579 heads; 243 edit a cut script ([('entities.py', 206), ('features_plan.py', 100)])
+  today                            p50   90.7 (  0 %)  p80  145.8 (  0 %)  one head: median   0 %, >=30 %:   0 %, later than today:   0 %  | graders-head-copy=173 closures=150 mutation-autofix=49 mutation=44
+  1a-1c                            p50   83.0 (  9 %)  p80  139.2 (  5 %)  one head: median   4 %, >=30 %:   4 %, later than today:   0 %  | coverage-ratchet=158 closures=136 instrument-self-tests=64 mutation-autofix=49
+  + 1d self-tests sharded          p50   83.0 (  9 %)  p80  139.2 (  5 %)  one head: median   4 %, >=30 %:   9 %, later than today:   0 %  | coverage-ratchet=158 closures=143 instrument-self-tests=54 mutation-autofix=49
+  + 2 two shards, whole scripts    p50   76.4 ( 16 %)  p80  146.0 ( -0 %)  one head: median   6 %, >=30 %:  10 %, later than today:  17 %  | coverage-ratchet=158 closures=144 mutation=54 instrument-self-tests=54
+  + 3 two scripts cut              p50   65.2 ( 28 %)  p80  139.4 (  4 %)  one head: median  16 %, >=30 %:  31 %, later than today:   9 %  | coverage-ratchet=133 closures=121 mutation=77 instrument-self-tests=54
+  + 5 pins (x0.19)                 p50   60.3 ( 33 %)  p80  137.7 (  6 %)  one head: median  22 %, >=30 %:  39 %, later than today:   9 %  | coverage-ratchet=171 closures=138 instrument-self-tests=54 mutation-autofix=53
+  5 without 3                      p50   73.7 ( 19 %)  p80  145.0 (  1 %)  one head: median  11 %, >=30 %:  14 %, later than today:  17 %  | coverage-ratchet=183 closures=160 coverage=55 instrument-self-tests=54
+  1a-1c + 5                        p50   80.4 ( 11 %)  p80  137.7 (  6 %)  one head: median   5 %, >=30 %:   6 %, later than today:   0 %  | coverage-ratchet=178 closures=150 instrument-self-tests=65 coverage=49
+  1a-1d + 5                        p50   80.4 ( 11 %)  p80  137.7 (  6 %)  one head: median   5 %, >=30 %:  12 %, later than today:   0 %  | coverage-ratchet=179 closures=157 instrument-self-tests=54 coverage=49
+  if an edited script had to run whole: after 3 p50 72.3 (20 %), after 5 65.6 (28 %)
+  1a-1c, 2, 3 without 1d: p50 65.2 (28 %)
+  1a-1c and 5 alone: p50 80.4 (11 %)
+  saving of the median after 3: 90 % of resamples in 25..31 %; below 30 % in 90 %
+  saving of the median after 5: 90 % of resamples in 30..35 %; below 30 % in 4 %
+
+push: 87 heads; 21 edit a cut script ([('entities.py', 18), ('features_plan.py', 6)])
+  today                            p50   91.0 (  0 %)  p80  116.6 (  0 %)  one head: median   0 %, >=30 %:   0 %, later than today:   0 %  | instrument-self-tests=48 ci-ratchet=37 arch-instrument=2
+  1a-1c                            p50   88.7 (  3 %)  p80  114.2 (  2 %)  one head: median   3 %, >=30 %:   0 %, later than today:   0 %  | instrument-self-tests=46 ci-ratchet=38 arch-instrument=3
+  + 1d self-tests sharded          p50   72.5 ( 20 %)  p80   91.3 ( 22 %)  one head: median   9 %, >=30 %:  21 %, later than today:   0 %  | ci-ratchet=82 arch-instrument=5
+  + 2 two shards, whole scripts    p50   64.0 ( 30 %)  p80   78.3 ( 33 %)  one head: median  23 %, >=30 %:  33 %, later than today:   5 %  | ci-ratchet=83 arch-instrument=4
+  + 3 two scripts cut              p50   55.1 ( 40 %)  p80   69.8 ( 40 %)  one head: median  37 %, >=30 %:  63 %, later than today:   1 %  | ci-ratchet=78 arch-instrument=9
+  + 5 pins (x0.19)                 p50   55.1 ( 40 %)  p80   69.8 ( 40 %)  one head: median  37 %, >=30 %:  63 %, later than today:   1 %  | ci-ratchet=78 arch-instrument=9
+  5 without 3                      p50   64.0 ( 30 %)  p80   78.3 ( 33 %)  one head: median  23 %, >=30 %:  33 %, later than today:   5 %  | ci-ratchet=83 arch-instrument=4
+  1a-1c + 5                        p50   88.7 (  3 %)  p80  114.2 (  2 %)  one head: median   3 %, >=30 %:   0 %, later than today:   0 %  | instrument-self-tests=46 ci-ratchet=38 arch-instrument=3
+  1a-1d + 5                        p50   72.5 ( 20 %)  p80   91.3 ( 22 %)  one head: median   9 %, >=30 %:  21 %, later than today:   0 %  | ci-ratchet=82 arch-instrument=5
+  if an edited script had to run whole: after 3 p50 57.1 (37 %), after 5 57.1 (37 %)
+  1a-1c, 2, 3 without 1d: p50 78.6 (14 %)
+  1a-1c and 5 alone: p50 88.7 (3 %)
+== features.py cut too
+
+pull_request: 579 heads; 314 edit a cut script ([('entities.py', 206), ('features_plan.py', 100), ('features.py', 191)])
+  today                            p50   90.7 (  0 %)  p80  145.8 (  0 %)  one head: median   0 %, >=30 %:   0 %, later than today:   0 %  | graders-head-copy=173 closures=150 mutation-autofix=49 mutation=44
+  1a-1c                            p50   83.0 (  9 %)  p80  139.2 (  5 %)  one head: median   4 %, >=30 %:   4 %, later than today:   0 %  | coverage-ratchet=158 closures=136 instrument-self-tests=64 mutation-autofix=49
+  + 1d self-tests sharded          p50   83.0 (  9 %)  p80  139.2 (  5 %)  one head: median   4 %, >=30 %:   9 %, later than today:   0 %  | coverage-ratchet=158 closures=143 instrument-self-tests=54 mutation-autofix=49
+  + 2 two shards, whole scripts    p50   76.4 ( 16 %)  p80  146.0 ( -0 %)  one head: median   6 %, >=30 %:  10 %, later than today:  17 %  | coverage-ratchet=158 closures=144 mutation=54 instrument-self-tests=54
+  + 3 two scripts cut              p50   62.6 ( 31 %)  p80  137.7 (  6 %)  one head: median  19 %, >=30 %:  35 %, later than today:   7 %  | coverage-ratchet=122 closures=110 mutation=82 mutation-autofix=56
+  + 5 pins (x0.71)                 p50   58.4 ( 36 %)  p80  134.5 (  8 %)  one head: median  28 %, >=30 %:  39 %, later than today:   7 %  | coverage-ratchet=140 closures=118 mutation-autofix=56 instrument-self-tests=54
+  5 without 3                      p50   74.2 ( 18 %)  p80  145.0 (  1 %)  one head: median  11 %, >=30 %:  11 %, later than today:  17 %  | coverage-ratchet=173 closures=153 coverage=55 instrument-self-tests=54
+  1a-1c + 5                        p50   80.8 ( 11 %)  p80  137.7 (  6 %)  one head: median   5 %, >=30 %:   4 %, later than today:   0 %  | coverage-ratchet=172 closures=145 instrument-self-tests=65 mutation-autofix=49
+  1a-1d + 5                        p50   80.8 ( 11 %)  p80  137.7 (  6 %)  one head: median   5 %, >=30 %:  10 %, later than today:   0 %  | coverage-ratchet=172 closures=152 instrument-self-tests=54 mutation-autofix=49
+  if an edited script had to run whole: after 3 p50 71.5 (21 %), after 5 67.1 (26 %)
+  1a-1c, 2, 3 without 1d: p50 62.8 (31 %)
+  1a-1c and 5 alone: p50 80.8 (11 %)
+  saving of the median after 3: 90 % of resamples in 28..33 %; below 30 % in 41 %
+  saving of the median after 5: 90 % of resamples in 33..37 %; below 30 % in 0 %
+
+push: 87 heads; 26 edit a cut script ([('entities.py', 18), ('features_plan.py', 6), ('features.py', 15)])
+  today                            p50   91.0 (  0 %)  p80  116.6 (  0 %)  one head: median   0 %, >=30 %:   0 %, later than today:   0 %  | instrument-self-tests=48 ci-ratchet=37 arch-instrument=2
+  1a-1c                            p50   88.7 (  3 %)  p80  114.2 (  2 %)  one head: median   3 %, >=30 %:   0 %, later than today:   0 %  | instrument-self-tests=46 ci-ratchet=38 arch-instrument=3
+  + 1d self-tests sharded          p50   72.5 ( 20 %)  p80   91.3 ( 22 %)  one head: median   9 %, >=30 %:  21 %, later than today:   0 %  | ci-ratchet=82 arch-instrument=5
+  + 2 two shards, whole scripts    p50   64.0 ( 30 %)  p80   78.3 ( 33 %)  one head: median  23 %, >=30 %:  33 %, later than today:   5 %  | ci-ratchet=83 arch-instrument=4
+  + 3 two scripts cut              p50   52.4 ( 42 %)  p80   66.8 ( 43 %)  one head: median  39 %, >=30 %:  63 %, later than today:   1 %  | ci-ratchet=75 arch-instrument=12
+  + 5 pins (x0.71)                 p50   52.4 ( 42 %)  p80   66.8 ( 43 %)  one head: median  39 %, >=30 %:  63 %, later than today:   1 %  | ci-ratchet=75 arch-instrument=12
+  5 without 3                      p50   64.0 ( 30 %)  p80   78.3 ( 33 %)  one head: median  23 %, >=30 %:  33 %, later than today:   5 %  | ci-ratchet=83 arch-instrument=4
+  1a-1c + 5                        p50   88.7 (  3 %)  p80  114.2 (  2 %)  one head: median   3 %, >=30 %:   0 %, later than today:   0 %  | instrument-self-tests=46 ci-ratchet=38 arch-instrument=3
+  1a-1d + 5                        p50   72.5 ( 20 %)  p80   91.3 ( 22 %)  one head: median   9 %, >=30 %:  21 %, later than today:   0 %  | ci-ratchet=82 arch-instrument=5
+  if an edited script had to run whole: after 3 p50 55.1 (40 %), after 5 55.1 (40 %)
+  1a-1c, 2, 3 without 1d: p50 78.6 (14 %)
+  1a-1c and 5 alone: p50 88.7 (3 %)

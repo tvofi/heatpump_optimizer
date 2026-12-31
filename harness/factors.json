@@ -1,0 +1,51 @@
+{
+ "tests/features_surface.py": {
+  "whole": 144,
+  "clean": 0.439,
+  "mutant": 0.375,
+  "stop": 0.234,
+  "wstop": 0.342
+ },
+ "tests/features_inputs.py": {
+  "whole": 95,
+  "clean": 0.217,
+  "mutant": 0.161,
+  "stop": 0.062,
+  "wstop": 0.672
+ },
+ "tests/features_actuation.py": {
+  "whole": 285,
+  "clean": 0.035,
+  "mutant": 0.036,
+  "stop": 0.025,
+  "wstop": 0.414
+ },
+ "tests/features_model.py": {
+  "whole": 413,
+  "clean": 0.246,
+  "mutant": 0.113,
+  "stop": 0.025,
+  "wstop": 0.047
+ },
+ "tests/features_plan.py": {
+  "whole": 1996,
+  "clean": 0.18,
+  "mutant": 0.144,
+  "stop": 0.016,
+  "wstop": 0.1
+ },
+ "tests/features.py": {
+  "whole": 1728,
+  "clean": null,
+  "mutant": null,
+  "stop": null,
+  "wstop": 0.392
+ },
+ "tests/entities.py": {
+  "whole": 1888,
+  "clean": null,
+  "mutant": null,
+  "stop": null,
+  "wstop": 0.085
+ }
+}

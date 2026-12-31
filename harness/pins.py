@@ -27,9 +27,9 @@ if mode == "draw":
     json.dump(out, open(D, "w")); print(len(out), "pins drawn")
 elif mode == "wstop":     # the simpler arm: the whole script, unchanged and undivided, stopped at its first FAIL
     i, wt, logs = int(sys.argv[3]), sys.argv[5], sys.argv[6]; t = json.load(open(D))[i]; p = f"{wt}/{t['file']}"; src = open(p).read()
-    lane = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lane2.py"); L = src.splitlines(True); L[t["line"] - 1] = t["new"] + "\n"
+    lane = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lane.py"); L = src.splitlines(True); L[t["line"] - 1] = t["new"] + "\n"
     try:
-        open(p, "w").write("".join(L)); t0 = time.monotonic(); q = subprocess.run([sys.executable, lane, "whole", f"tests/{t['script']}.py", "--stop"], cwd=wt, capture_output=True, text=True); s = time.monotonic() - t0
+        open(p, "w").write("".join(L)); t0 = time.monotonic(); q = subprocess.run([sys.executable, lane, "whole", f"tests/{t['script']}.py", "--stop", "--known", f"{os.path.abspath(sys.argv[4])}/{t['script']}.txt"], cwd=wt, capture_output=True, text=True); s = time.monotonic() - t0
     finally: open(p, "w").write(src)
     open(f"{logs}/{i}-wstop.txt", "w").write(q.stdout + q.stderr); json.dump([q.returncode, len(re.findall(r"^\s+FAIL\s", q.stdout, re.M)), s], open(f"{logs}/{i}.wstop.json", "w"))
 elif mode == "run":
@@ -37,7 +37,7 @@ elif mode == "run":
     rec = json.load(open(f"{recd}/{s}.json")); allb = [b["name"].split("::", 1)[1] for b in rec["blocks"]]
     here = (set(t["on"]) | set(t["text"])) - {"<header>"}
     if not set(t["on"]) - {"<header>"}: here = set(allb)      # no block executes the line in this process: it may run in a child process
-    p = f"{wt}/{t['file']}"; src = open(p).read(); lane = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lane2.py"); r = dict(i=i, script=s, kind=t["kind"], line=f"{os.path.basename(t['file'])}:{t['line']}", blocks=len(here), of=len(allb))
+    p = f"{wt}/{t['file']}"; src = open(p).read(); lane = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lane.py"); r = dict(i=i, script=s, kind=t["kind"], line=f"{os.path.basename(t['file'])}:{t['line']}", blocks=len(here), of=len(allb))
     def go(tag, *x):
         t0 = time.monotonic(); q = subprocess.run([sys.executable, lane, "lane", f"tests/{s}.py", "--rec", f"{recd}/{s}.json", "--blocks", "\x1f".join(sorted(here)), "--no-verify", *x], cwd=wt, capture_output=True, text=True)
         open(f"{logs}/{i}-{tag}.txt", "w").write(q.stdout + q.stderr); return q.returncode, len(re.findall(r"^\s+FAIL\s", q.stdout, re.M)), time.monotonic() - t0

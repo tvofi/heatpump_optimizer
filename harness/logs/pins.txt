@@ -1,0 +1,57 @@
+== pins
+script              mutated line                    reached blocks: clean, mutant, to first FAIL  undivided, to first FAIL  whole
+features_surface    valve_store.py:172                                   94, 88, 2 s in 11 of 70                       2 s    144
+features_surface    scenario_offer.py:254                                42, 44, 40 s in 6 of 70                      68 s    144
+features_surface    scenario_offer.py:562                                50, 53, 42 s in 5 of 70                      78 s    144
+features_surface    duty_switch.py:794                                    49, 42, 3 s in 4 of 70                       2 s    144
+features_surface    process_plant.py:296                               115, 50, 43 s in 15 of 70                      56 s    144
+features_surface    sensor.py:286                                        41, 48, 54 s in 4 of 70                      69 s    144
+features_surface    scenario_savings.py:629                              51, 53, 52 s in 8 of 70                      68 s    144
+features_inputs     cycle_draw.py:70                                      40, 28, 7 s in 7 of 39                      64 s     95
+features_inputs     room_source.py:453                                     13, 5, 6 s in 2 of 39                      63 s     95
+features_inputs     pv_forecast.py:218                                      6, 6, 5 s in 1 of 39                      61 s     95
+features_inputs     running_signal.py:112                                 28, 30, 8 s in 9 of 39                      67 s     95
+features_inputs     zone_groups.py:169                                     26, 5, 5 s in 2 of 39                      74 s     95
+features_inputs     heat_energy.py:846                                    27, 28, 6 s in 3 of 39                      57 s     95
+features_inputs     external_heat.py:210                                    5, 5, 5 s in 1 of 39                      61 s     95
+features_actuation  pump_arbiter.py:1388                                  10, 10, 7 s in 8 of 35                      83 s    285
+features_actuation  pump_arbiter.py:2181                                  13, 14, 2 s in 6 of 35                       1 s    285
+features_actuation  pump_arbiter.py:900                                     8, 7, 7 s in 3 of 35                     219 s    285
+features_actuation  pump_arbiter.py:932                                     8, 8, 8 s in 3 of 35                     218 s    285
+features_actuation  off_restore.py:326                                   13, 13, 12 s in 6 of 35                      68 s    285
+features_plan       duty_switch.py:630                                   20, 19, 18 s in 1 of 66                     624 s   1996
+features_plan       runs.py:372                                         395, 70, 68 s in 2 of 66                     138 s   1996
+features_plan       runs.py:402                                     1001, 1042, 41 s in 12 of 66                      32 s   1996
+features_plan       wear.py:231                                           18, 18, 3 s in 1 of 66                       2 s   1996
+features_model      thermal_model.py:1698                               122, 20, 5 s in 23 of 73                       2 s    413
+features_model      hybrid_source.py:140                               120, 13, 13 s in 26 of 73                      16 s    413
+features_model      flow_meter.py:347                                    82, 77, 11 s in 6 of 73                      28 s    413
+features_model      heat_curve.py:656                                    82, 76, 12 s in 5 of 73                      31 s    413
+features            grid_fee.py:411                                                                                   39 s   1728
+features            freq_control.py:352                                                                               55 s   1728
+features            accuracy.py:1554                                                                                1335 s   1728
+features            heat_curve.py:418                                                                               1014 s   1728
+features            thermal_model.py:748                                                                              11 s   1728
+features            draw_range.py:330                                                                    1614 s NOT KILLED   1728
+entities            config_flow.py:944                                                                               119 s   1888
+entities            sensor.py:536                                                                                    133 s   1888
+entities            sensor.py:1051                                                                                   316 s   1888
+entities            entity.py:294                                                                                    128 s   1888
+entities            binary_sensor.py:218                                                                             104 s   1888
+features_surface {'whole': 144, 'clean': 0.439, 'mutant': 0.375, 'stop': 0.234, 'wstop': 0.342}
+features_inputs {'whole': 95, 'clean': 0.217, 'mutant': 0.161, 'stop': 0.062, 'wstop': 0.672}
+features_actuation {'whole': 285, 'clean': 0.035, 'mutant': 0.036, 'stop': 0.025, 'wstop': 0.414}
+features_model {'whole': 413, 'clean': 0.246, 'mutant': 0.113, 'stop': 0.025, 'wstop': 0.047}
+features_plan {'whole': 1996, 'clean': 0.18, 'mutant': 0.144, 'stop': 0.016, 'wstop': 0.1}
+features {'whole': 1728, 'clean': None, 'mutant': None, 'stop': None, 'wstop': 0.392}
+entities {'whole': 1888, 'clean': None, 'mutant': None, 'stop': None, 'wstop': 0.085}
+reached blocks: 27 of 27 killed; undivided, stopped at the first FAIL: 37 of 38 killed
+== the job
+290 of 579 heads change a production file with pins; scripts with a measurement carry 98 % of the drawn pins' seconds
+  wstop_floor        job's work after / before: median 0.71, 80th pct 0.71, by time 0.69
+  wstopnoclean_floor job's work after / before: median 0.19, 80th pct 0.19, by time 0.17
+  wstop_pooled       job's work after / before: median 0.71, 80th pct 0.71, by time 0.69
+  blocks_floor       job's work after / before: median 0.96, 80th pct 0.96, by time 0.95
+  blocks_pooled      job's work after / before: median 0.16, 80th pct 0.16, by time 0.16
+  blockstop_floor    job's work after / before: median 0.96, 80th pct 0.96, by time 0.95
+  blockstop_pooled   job's work after / before: median 0.11, 80th pct 0.11, by time 0.11

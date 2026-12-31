@@ -1,0 +1,31 @@
+== final rules: four scripts, 2 lanes
+features_model: whole 1204 checks; 2 lanes rc [0, 5] seconds [204, 157]; lines missing 0, only in a lane 0 (0 red); inputs-differ ['0', '1']
+features_actuation: whole 737 checks; 2 lanes rc [5, 5] seconds [127, 75]; lines missing 0, only in a lane 0 (0 red); inputs-differ ['44', '718']
+features_surface: whole 1460 checks; 2 lanes rc [5, 5] seconds [65, 82]; lines missing 0, only in a lane 0 (0 red); inputs-differ ['2', '1']
+features_inputs: whole 405 checks; 2 lanes rc [5, 5] seconds [47, 35]; lines missing 0, only in a lane 0 (0 red); inputs-differ ['23', '711']
+== final rules: entities.py, features.py, 4 lanes
+entities: whole 3645 checks; 4 lanes rc [1, 0, 1, 5] seconds [1419, 627, 505, 395]; lines missing 8, only in a lane 7 (3 red); inputs-differ ['0', '0', '13', '69']
+    missing FAIL the finite scrub reaches no isinstance for plain floats, ints, strings, None, dicts and lists  [119235 isinstance call(s)]
+    missing ok a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
+    missing ok hb:positive_control  [a 600 ms spin read as 600.4 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+    missing ok hb:positive_control  [a 600 ms spin read as 600.3 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+    extra   FAIL the finite scrub reaches no isinstance for plain floats, ints, strings, None, dicts and lists  [7 isinstance call(s)]
+    extra   ok hb:positive_control  [a 600 ms spin read as 605.1 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+    extra   ok hb:positive_control  [a 600 ms spin read as 600.2 ms; dump names the spin: True; sampler rc=0 names it: True; try 2 of 2 (at most 3)]
+    extra   ok hb:positive_control  [a 600 ms spin read as 601.4 ms; dump names the spin: True; sampler rc=0 names it: True; try 3 of 3 (at most 3)]
+features: whole 6602 checks; 4 lanes rc [1, 1, 1, 1] seconds [403, 138, 229, 182]; lines missing 2665, only in a lane 0 (0 red); inputs-differ ['36', '10', '355', '730']
+    missing ok a fault freezes the learners
+    missing ok unset, compose hands the other cap back untouched, the same object
+    missing ok starting the worker still registers an atexit backstop (#533)
+    missing ok what atexit will call reaps without a polling wait (#533)
+== features_plan.py, 4 lanes; and entities.py before three rules were added
+features_plan: whole 702 checks; 4 lanes rc [5, 5, 5, 5] seconds [522, 653, 316, 428]; lines missing 0, only in a lane 0 (0 red); inputs-differ ['266', '304', '344', '384']
+entities: whole 3645 checks; 4 lanes rc [1, 1, 1, 1] seconds [22, 245, 74, 144]; lines missing 1223, only in a lane 5 (5 red); inputs-differ ['0', '0', '0', '45']
+    missing ok the climate platform adds exactly one entity
+    missing ok the climate unique id is prefixed with the entry id
+    missing ok the climate entity is device-named (name None with has_entity_name)
+    missing ok the climate entity pins the corrected object id for new installs
+    extra   FAIL turning Block DHW on holds the block channel and not the boost  [[(['space'], ['dhw'])]]
+    extra   FAIL a later DHW boost press clears the DHW block  [[(['space'], ['dhw']), (['dhw', 'space'], [])]]
+    extra   FAIL a later Block DHW press clears the DHW boost  [[(['space'], ['dhw']), (['dhw', 'space'], []), (['space'], ['dhw'])]]
+    extra   FAIL turning Block DHW off releases the block channel  [[(['space'], ['dhw']), (['dhw', 'space'], []), (['space'], ['dhw']), (['space'], [])]]

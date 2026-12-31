@@ -4,7 +4,7 @@
     lane.py lane  SCRIPT --rec R.json [--rec2 R2.json] (--lane K/N | --blocks NAME#k,...) [--receipt F]
     lane.py whole SCRIPT --rec R.json --cov C.json        also: production line -> blocks that run it; file -> blocks that read it as text
     lane.py whole SCRIPT --rec R.json --watch OLD.json    looks after every statement at the names OLD could not place
-    lane.py whole SCRIPT --stop                           the script as it is, up to its first FAIL
+    lane.py whole SCRIPT --stop                           the script as it is, up to its first FAIL that a clean run's log (--known LOG) does not print
     lane.py lane ... --stop                               end at the first FAIL (for a mutant)
     lane.py plan  SCRIPT --rec R.json --n N               what each lane would hold, without running
 
@@ -19,7 +19,7 @@ import __future__
 import argparse, ast, builtins, collections, dis, functools, hashlib, heapq, json, os, re, sys, time, types
 
 ap = argparse.ArgumentParser(); ap.add_argument("mode"); ap.add_argument("script"); ap.add_argument("--rec"); ap.add_argument("--rec2")
-ap.add_argument("--lane"); ap.add_argument("--blocks"); ap.add_argument("--n", type=int); ap.add_argument("--receipt"); ap.add_argument("--no-verify", action="store_true"); ap.add_argument("--cov"); ap.add_argument("--watch"); ap.add_argument("--stop", action="store_true")
+ap.add_argument("--lane"); ap.add_argument("--blocks"); ap.add_argument("--n", type=int); ap.add_argument("--receipt"); ap.add_argument("--no-verify", action="store_true"); ap.add_argument("--cov"); ap.add_argument("--watch"); ap.add_argument("--stop", action="store_true"); ap.add_argument("--known")
 A = ap.parse_args()
 ROOT = os.getcwd(); SRC = open(A.script).read(); T = ast.parse(SRC).body
 FL = 0
@@ -29,7 +29,6 @@ for n in T:
 CODE = [compile(ast.Module([n], []), A.script, "exec", flags=FL, dont_inherit=True) for n in T]
 FUN = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
-COUNTER = {t.id for n in T if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and getattr(n.value.func, "id", getattr(n.value.func, "attr", "")) == "Results" for t in n.targets if isinstance(t, ast.Name)} | {"__annotations__"}
 
 
 def title(n):
@@ -37,6 +36,10 @@ def title(n):
     if isinstance(n, ast.Expr) and isinstance(c, ast.Call) and getattr(c.func, "attr", "") == "section" and c.args:
         a = c.args[0]
         return a.value if isinstance(a, ast.Constant) else ast.unparse(a)
+
+
+# the script's results counter: the object whose .section() opens its blocks. Every check raises it, no code under test reads it
+COUNTER = {n.value.func.value.id for n in T if title(n) is not None and isinstance(n.value.func.value, ast.Name)} | {"__annotations__"}
 
 
 SEC, seen, cur = [], collections.Counter(), None
@@ -142,11 +145,13 @@ class Out:
             m = re.match(r"\s+(ok|FAIL|SKIP)\s", l)
             if m:
                 CHK[NOW[0]][m[1]] += 1
-                if m[1] == "FAIL" and A.stop: self.f.flush(); print(f"FIRST-FAIL after {time.monotonic()-t0:.1f}s", file=self.f, flush=True); os._exit(1)
+                if m[1] == "FAIL" and A.stop and l.split("[")[0].strip() not in KNOWN: self.f.flush(); print(f"FIRST-FAIL after {time.monotonic()-t0:.1f}s", file=self.f, flush=True); os._exit(1)
         return len(s)
     def __getattr__(self, a): return getattr(self.f, a)
 
 
+# FAIL lines a script prints in a clean run: planted faults of its own (entities.py has 73). They are no kill
+KNOWN = {l.split("[")[0].strip() for l in open(A.known, errors="replace") if re.match(r"\s+FAIL\s", l)} if A.known else set()
 CHK, NOW, SECS = collections.defaultdict(collections.Counter), ["<header>"], collections.Counter()
 
 

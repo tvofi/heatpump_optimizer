@@ -16,7 +16,7 @@ short = lambda t: re.sub(r"[-\d.]+", "#", t.split("[")[0])[:90]
 def go(a):
     out, cwd, args = a; e = dict(os.environ, PYTHONPATH=f"{cwd}/tests:{cwd}/tests/hastub", GOLDEN_MODE="drift", GOLDEN_REF="origin/main", PYTHONDONTWRITEBYTECODE="1", PYTHONUNBUFFERED="1", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     t = time.monotonic()
-    with open(out, "w") as f: rc = subprocess.run([sys.executable, f"{H}/lane2.py", *args], cwd=cwd, env=e, stdout=f, stderr=subprocess.STDOUT).returncode
+    with open(out, "w") as f: rc = subprocess.run([sys.executable, f"{H}/lane.py", *args], cwd=cwd, env=e, stdout=f, stderr=subprocess.STDOUT).returncode
     return rc, time.monotonic() - t
 
 

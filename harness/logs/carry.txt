@@ -1,0 +1,5 @@
+== edited heads by main's recording
+== 9021428bab WHOLE rc=0 blocks=66 checks=1372 no-end= CARRIED: 75 statements new or changed, 85 touched, in 16 of 66 blocks
+features_surface: whole 1372 checks; 2 lanes rc [3, 5] seconds [71, 49]; lines missing 0, only in a lane 0 (0 red); inputs-differ ['138', '201']
+== 369dd17db7 WHOLE rc=0 blocks=36 checks=393 no-end=0 CARRIED: 29 statements new or changed, 41 touched, in 10 of 36 blocks
+features_inputs: whole 393 checks; 2 lanes rc [5, 3] seconds [23, 36]; lines missing 0, only in a lane 0 (0 red); inputs-differ ['12', '657']

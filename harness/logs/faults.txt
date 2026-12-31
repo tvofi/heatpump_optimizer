@@ -1,0 +1,18 @@
+== 12 planted faults
+features_inputs thermal_model.py:3928 whole rc 1 FAIL 0 | lanes rc [1, 1] FAIL 5; only whole 0, only lanes 5
+features_inputs external_heat.py:199 whole rc 1 FAIL 12 | lanes rc [0, 1] FAIL 12; only whole 0, only lanes 0
+features_inputs external_heat.py:215 whole rc 1 FAIL 5 | lanes rc [0, 1] FAIL 5; only whole 0, only lanes 0
+features_inputs sysid.py:142 whole rc 0 FAIL 0 | lanes rc [0, 0] FAIL 0; only whole 0, only lanes 0
+features_inputs zone_learning.py:409 whole rc 0 FAIL 0 | lanes rc [0, 0] FAIL 0; only whole 0, only lanes 0
+features_inputs rooms.py:82 whole rc 1 FAIL 0 | lanes rc [1, 1] FAIL 0; only whole 0, only lanes 0
+features_surface arbiter_record.py:223 whole rc 1 FAIL 2 | lanes rc [1, 1] FAIL 2; only whole 0, only lanes 0
+features_surface services.py:862 whole rc 0 FAIL 0 | lanes rc [0, 0] FAIL 0; only whole 0, only lanes 0
+features_surface ledger.py:386 whole rc 1 FAIL 2 | lanes rc [1, 1] FAIL 2; only whole 0, only lanes 0
+features_surface coordinator.py:2451 whole rc 1 FAIL 0 | lanes rc [1, 1] FAIL 0; only whole 0, only lanes 0
+features_surface zone_groups.py:348 whole rc 1 FAIL 9 | lanes rc [1, 1] FAIL 9; only whole 0, only lanes 0
+features_surface optimizer.py:796 whole rc 1 FAIL 1 | lanes rc [0, 1] FAIL 1; only whole 0, only lanes 0
+features_inputs: whole green, lanes green, same failing checks: 2
+features_inputs: whole red, lanes red, OTHER failing checks: 1
+features_inputs: whole red, lanes red, same failing checks: 3
+features_surface: whole green, lanes green, same failing checks: 1
+features_surface: whole red, lanes red, same failing checks: 5
