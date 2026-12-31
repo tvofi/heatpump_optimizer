@@ -465,7 +465,7 @@ async def curve_end(r):
 async def missed_persistent(r):
     st = await OR.async_consumer_state(r.hass, r.entry, HC.CONSUMER)
     if st.get("written") is not None:
-        r.put(OFFSET, st.get("previous", st.get("before", 0)) or 0)
+        r.put(OFFSET, st["previous"])
         st["misses"] = 1
 
 
@@ -496,11 +496,11 @@ FAULTS = {
     "mqtt_raises": called(lambda r: _topics(r, {"ecl/set", "ecl/cmd"}), lambda r: _topics(r, set())),
     "curve_unit": attrs(OFFSET, {"unit": "bar"}), "curve_narrow": attrs(OFFSET, {"attributes": {"min": 0, "max": 0}}),
     "curve_deaf": ({}, deaf_curve, curve_end), "curve_cap": ({}, cap, uncap),
-    "pers_unit": attrs(OFFSET, {"unit": "bar"}, PERS), "pers_narrow": attrs(OFFSET, {"attributes": {"min": 0, "max": 0}}, PERS),
+    "pers_unit": attrs(OFFSET, {"unit": "bar"}, PERS), "pers_narrow": attrs(OFFSET, {"attributes": {"min": -2, "max": -2}}, PERS),
     "pers_raises": (PERS, refuse(OFFSET)[1], refuse(OFFSET)[2]), "pers_same": (PERS, nothing, nothing), "pers_missed": (PERS, missed_persistent, nothing),
     "valve_flow_one_zone": ({"mixing_valve_write_target_kind": "flow"}, nothing, nothing),
     "space_misdeclared": ("indoor", attrs(SPACE, {"attributes": {"min": 25, "max": 60}})[1], attrs(SPACE, {})[2]),
-    "limit_dropped": ({"space_setpoint_max_flow": 21.0}, nothing, nothing),
+    "limit_dropped": attrs(SPACE, {"attributes": {"min": 32}}, {"space_setpoint_high_limit_c": 30.0}),
     "off_loop": called(L(off_loop, True), L(off_loop, False)), "solve": called(L(solve, True), L(solve, False)),
     "no_prices": called(L(horizon, "no", True), L(horizon, "no", False)), "late_prices": called(L(horizon, "late", True), L(horizon, "late", False)),
     "no_weather": called(L(horizon, "weather", True), L(horizon, "weather", False)),
@@ -522,7 +522,7 @@ FAULTS = {
 async def _topics(r, bad): r.bad_topics = bad
 
 
-AT = {"restore_fails": 16, "release_raises": 16, "stop_hook_raises": 16, "stop_hook_slow": 16, "space_misdeclared": 14, "cooling_mid": 17}
+AT = {"restore_fails": 16, "release_raises": 16, "stop_hook_raises": 16, "stop_hook_slow": 16, "space_misdeclared": 14, "cooling_mid": 17, "pers_missed": 17}
 WIN, OUT = (14, 19), 21  # the fault's minutes; the row is owed again from OUT
 
 
@@ -534,7 +534,7 @@ def scenario(state, fault, p1=False):
     seq = {"idle": ["partial", "idle", "partial", "idle"], "baseline": ["partial"], "disinfection": ["dhw-only", "partial", "full", "idle"]}.get(state) or \
         ["idle", state if state in KW else "partial", "full", "idle"]
     duty = state if state in ("observe", "off") else "control"
-    kw = dict(unit=unit, tank=40, inlet=28, duty=duty, extra={**BASE, **extra}, phase=22 if fault == "pers_same" else 5, on="on" if seq[0] != "idle" else "off")
+    kw = dict(unit=unit, tank=40, inlet=28, duty=duty, extra={**BASE, **extra}, phase=22 if fault in ("pers_same", "pers_missed") else 5, on="on" if seq[0] != "idle" else "off")
     err = []
 
     async def hook(m, r):
@@ -663,6 +663,7 @@ def store_of_previous():
 
 
 if __name__ == "__main__":
+    c0, t0 = time.process_time(), time.thread_time()
     pick = lambda n, d: [sys.argv[sys.argv.index(n) + 1]] if n in sys.argv else d  # noqa: E731
     if not (HERE / "upgrade_store.json").exists():
         store_of_previous()
@@ -691,4 +692,4 @@ if __name__ == "__main__":
     print(f"RESULT runs={len(out)} count\nRESULT cells={len(SITES) * len(STATES)} count\nRESULT entered={sum(len(v) for v in seen.values())} count")
     print(f"RESULT silent={sum(not seen[s] for s in SITES)} count\nRESULT control_wrong={sum(len(c['wrong']) for c in ctl.values())} min")
     print(f"RESULT rig_errors={sum(bool(o['err']) for o in out)} count")
-    tail_results(time.process_time(), time.thread_time() - 1)
+    tail_results(c0, t0)
