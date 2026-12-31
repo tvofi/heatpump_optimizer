@@ -152,6 +152,76 @@ How I looked: the guide and the documentation, all settings pages as texts, the 
 - **What would show it worked:** In the same simulated evening with guests on, the water never falls under the promised temperature during the promised time, and the learned habits are unchanged afterwards.
 - **Needs AI:** No
 
+## 11. 'Today is different': one evening or one morning only
+
+- **Today:** There are times for weekdays, weekends and a holiday calendar. A single exception, such as staying up late tonight or working from home on Thursday, means changing the lasting times and remembering to change them back.
+- **Instead:** On the card: 'Tonight: stay warm until 01:00', 'Tomorrow: at home all day', 'Tomorrow: sleep in until 9'. It covers that one day, for both rooms and hot water, and is then gone. It stands on the front while it applies.
+- **Who gains, how often:** Anyone with an irregular week, shift workers most; weekly.
+- **What it is worth:** Comfort without a lasting cost: today forgotten changes stay for months.
+- **What I saw:** The comfort settings know weekday, weekend and holiday only. The plan editor can fix run times for up to 20 hours, but that means choosing quarter hours for the pump, not saying when the family is up.
+- **Which houses:** Every installation; the thermostat change of idea 1 can share the same mechanism.
+- **Size:** M
+- **Touches:** Comfort schedule for one date, hot water times, card, one action for automations
+- **Main risk:** Two exceptions at once, for example guests and sleeping in. A simple rule, the warmer one wins, and it is shown.
+- **What would show it worked:** The day after an exception, the plan is identical to that of a house that never had one.
+- **Needs AI:** No
+
+## 12. A card for the family and one for the enthusiast
+
+- **Today:** The same card serves both. On a phone the full view holds 39 controls, tabs on two rows and small print down to 8 pixels, and its price legend is more than four screens wide to the side. The front page uses words such as 'optimization score' and 'vs. unoptimized heating'.
+- **Instead:** A setting on the card: 'Family' or 'Everything'. Family shows the house picture already decided, the sentence from idea 3 and four large buttons: Warmer, Hot water, Away, Guests. No kilowatts, no score, no tabs. 'Show more' leads to today's card, unchanged.
+- **Who gains, how often:** Everyone but the person who installed it; daily on a phone or wall tablet.
+- **What it is worth:** Time and trust: one person stops being the house's only operator.
+- **What I saw:** Measured at 390 by 844 pixels: 39 controls on the plan view, smallest text 8 pixels, legend 1578 pixels wide in a space of 342 (shots/phone-plan-light.png, shots/phone-tile-light.png).
+- **Which houses:** Every installation. An existing card stays as it is; buttons for things the house lacks are left out.
+- **Size:** M
+- **Touches:** Card only; it follows the house picture that is already decided
+- **Main risk:** Two views to keep up. The family view must be made from parts that exist, not from a second card.
+- **What would show it worked:** A family member finds 'more hot water' in under five seconds without help.
+- **Needs AI:** No
+
+## 13. The first weeks, told as a story
+
+- **Today:** After set-up the plan starts within half an hour. The guide mentions that some things take days and others weeks. In the product it stands as separate counters on the Health page, such as '6 of about 30 samples'. In between, people see odd behaviour and wonder whether it is broken.
+- **Instead:** One line on the front, for the first weeks only: 'Day 3. It is learning how fast your house cools. Expect small misses; about ten days to go.' And three short messages: first plan ready, the house is known, first month's result. If learning stands still, it says why and what would help.
+- **Who gains, how often:** Every new user, once; it decides whether they stay.
+- **What it is worth:** Trust in the weeks when most people give up.
+- **What I saw:** shots/phone-full-health-light.png: 'Still learning', 'Learning: 6 of about 30 samples', 'Not observable without a power or heat meter'. The documentation has no overall picture of the first weeks in one place.
+- **Which houses:** Every installation; what cannot be learned in a house is said once and not counted.
+- **Size:** S
+- **Touches:** Card, the learning progress that exists already, three messages
+- **Main risk:** Promised days that do not hold in mild weather; say 'about', and count by what was seen, not by the calendar.
+- **What would show it worked:** The line is gone in most test houses within three weeks, and never says 'done' while a main part is still learning.
+- **Needs AI:** No
+
+## 14. Summer: the card says that the heating rests
+
+- **Today:** From May to September the product shows the same winter screen: planned heating, plan by reason, idle for so many hours. Nothing says that heating is simply not needed.
+- **Instead:** When the forecast shows no need for heat for a week: 'The heating rests until autumn. Only hot water is made, about 1.50 a day.' Heating rows and winter hints disappear by themselves. In autumn: 'Heating starts again this week', with a short check that the pump, sensors and radiators answer before the first cold night.
+- **Who gains, how often:** Everyone; a third of the year, and most of all on the first cold day in autumn.
+- **What it is worth:** Calm, and faults found on a mild day in September and not in a cold spell in November.
+- **What I saw:** Three simulated summer days: no heating at all, about 1.50 kronor a day for hot water, and the explanation 'idle for 19.8 h, above the floor and coasting'. A search found no summer mode and no such text.
+- **Which houses:** Every installation in a climate with a warm season. It changes only what is shown; the plan stays free to heat on a cold June night. Houses that are heated all year never see it.
+- **Size:** S
+- **Touches:** Card, texts, one check in autumn that uses the set-up check
+- **Main risk:** Saying 'rests' just before a cold week. It looks at the forecast and at recent days, and takes it back openly.
+- **What would show it worked:** In a year's replay it changes at most twice in spring and twice in autumn.
+- **Needs AI:** No
+
+## 15. A month's result one can understand, compared with last year
+
+- **Today:** The savings page is a table: Baseline, Actual, Savings, percent. A month can show minus 12 without a word of explanation, and 'baseline' is not explained there. There is no year, no comparison with last winter and nothing about the weather, though the weather decides most of the bill.
+- **Instead:** A short text above the table: 'December cost 712 kronor. It was 3 degrees colder than last December; at the same weather you would have used 6 % less. Compared with an ordinary thermostat you paid 12 kronor more, because ...' And once a year a winter summary worth showing to the family. If the comparison is uncertain it says so.
+- **Who gains, how often:** The one who pays the bill; monthly, and once a year for everyone.
+- **What it is worth:** Trust: it is the only proof that all this is worth the trouble. Honest bad months build more of it than good ones.
+- **What I saw:** shots/phone-savings-light.png shows '-12.00, -2%' with no reason. No comparison with an earlier year, no correction for weather and no yearly summary were found in the code.
+- **Which houses:** Every installation with a power meter or the pump's own counter; others get the text marked as an estimate. The first year has no comparison and says so.
+- **Size:** M
+- **Touches:** Monthly records (must be kept for two years), savings page, monthly message
+- **Main risk:** Finding a wrong reason for a bad month. Give a reason only when one cause clearly dominates, otherwise say 'no single cause'.
+- **What would show it worked:** Readers can repeat what the month cost and why; the reason given matches the known one in simulated months with a planted cause.
+- **Needs AI:** No, the text is built from fixed parts.
+
 ## Considered and left out
 
 - Cooling in summer: large, a different product, and not asked for by the outside users I read.
