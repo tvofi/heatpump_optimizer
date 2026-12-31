@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T19:53:00Z",
+  "updated_at": "2026-12-31T20:02:36Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "r13-find-D9-s1-neon",
     "r13-find-D9-s3-neon"
   ],
-  "load_avg": "1.59",
-  "mem_free_mb": 15133,
-  "note": "r13-find-D1-s1-neon done; 2/3 active: r13-find-D9-s1-neon, r13-find-D9-s3-neon"
+  "load_avg": "2.17",
+  "mem_free_mb": 15139,
+  "note": "running D9-s1/s3 finders; 1 free slot; polling queue"
 }
