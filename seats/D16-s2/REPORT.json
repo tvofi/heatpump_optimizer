@@ -354,7 +354,7 @@
   {
    "claim": "P1 turns the state checks red",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2/states.py --p1 --no-upgrade",
-   "value": "36 of 36 checks failed on the 36-check version; 0 failed unperturbed (now 48 checks)"
+   "value": "46 of 46 checks failed (the two upgrade checks are skipped); unperturbed 0 failed"
   },
   {
    "claim": "At the default minimum mode legs a both step's heating leg between two hot-water runs is served whole as hot water: duty_legs R2, a rule the planner's stop availability reads too, not a late write",
