@@ -1,0 +1,1 @@
+RESULT close[shoulder/winter_cold/single-zone/no-dhw/plain/24h] base=48.570 energies=[88.2, 74.7, 74.7, 26.1, 0.0] found=63.9 {'ranked0.1': 0.214, 'ranked0.6': 0.134, 'ranked1.5': 0.076, 'below_q50': 0.0, 'below_q75': 0.0, 'early': 0.0, 'level': 0.007, 'noisy_best': 0.135, 'rolled_best': 0.0, 'ranked3': 0.203, 'ranked6': 0.203, 'max_when_paid': 0.0}
