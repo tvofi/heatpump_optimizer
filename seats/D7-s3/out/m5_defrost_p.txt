@@ -1,0 +1,18 @@
+CELL learned bucket (0,0): points lost 0 of 420
+CELL learned bucket (0,1): points lost 0 of 420
+CELL learned bucket (1,0): points lost 0 of 420
+CELL learned bucket (1,1): points lost 0 of 420
+CELL learned bucket (2,0): points lost 0 of 420
+CELL learned bucket (2,1): points lost 0 of 420
+CELL learned bucket (3,0): points lost 0 of 420
+CELL learned bucket (3,1): points lost 0 of 420
+CELL learned bucket (4,0): points lost 0 of 420
+CELL learned bucket (4,1): points lost 0 of 420
+CELL learned bucket (5,0): points lost 0 of 420
+CELL learned bucket (5,1): points lost 0 of 420
+CELL the red check's own point: 61 observations of 0.75 at 2 C / 85 %: factor=0.9053, blend=0.9053
+RESULT points_lost=0 of 5040
+RESULT worst_cop_overstatement=0.000 ratio
+RESULT thread_factor=1.000 ratio
+RESULT load1=7.17 load
+RESULT swapins=0 count

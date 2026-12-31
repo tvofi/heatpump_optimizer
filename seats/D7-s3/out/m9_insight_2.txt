@@ -1,0 +1,21 @@
+CELL winter_single_no_dhw insight=normal first8h/mean=2.50 on_now=True contradiction=False
+CELL shoulder insight=solar_anticipation first8h/mean=0.01 on_now=False contradiction=False
+CELL cool_rainy_summer insight=solar_anticipation first8h/mean=0.00 on_now=False contradiction=False
+CELL legionella_due_low_setpoint insight=normal first8h/mean=2.47 on_now=True contradiction=False
+CELL dhw_cold_tank insight=normal first8h/mean=2.42 on_now=True contradiction=False
+CELL start_above_band insight=normal first8h/mean=2.13 on_now=True contradiction=False
+CELL horizon_48h insight=normal first8h/mean=2.11 on_now=True contradiction=False
+CELL capacity_tariff_15min insight=normal first8h/mean=2.28 on_now=True contradiction=False
+CELL cop_scale_learned insight=normal first8h/mean=2.48 on_now=True contradiction=False
+CELL valve_storage insight=normal first8h/mean=1.79 on_now=True contradiction=False
+CELL valve_storage_small_tank insight=normal first8h/mean=1.72 on_now=True contradiction=False
+CELL wood_two_tank_smart_write insight=normal first8h/mean=1.83 on_now=True contradiction=False
+CELL tariff_plus_two_zone insight=normal first8h/mean=1.46 on_now=True contradiction=False
+CELL price_risk insight=normal first8h/mean=3.00 on_now=True contradiction=False
+CELL precip_snow insight=pre_heating first8h/mean=2.32 on_now=False contradiction=False
+RESULT plans=16 count
+RESULT plans_with_an_insight=3 count
+RESULT insight_against_plan=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.39 load
+RESULT swapins=0 count

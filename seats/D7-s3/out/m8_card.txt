@@ -1,0 +1,43 @@
+ heatpump-optimizer-card  v12.0.0 
+CELL degree target=17 tile=16 draft=16 sent=undefined
+CELL degree target=17.5 tile=16.5 draft=16.5 sent=undefined
+CELL degree target=18 tile=17 draft=17 sent=undefined
+CELL degree target=18.5 tile=17.5 draft=17.5 sent=undefined
+CELL degree target=19 tile=18 draft=18 sent=undefined
+CELL degree target=19.5 tile=18.5 draft=18.5 sent=undefined
+CELL degree target=20 tile=19 draft=19 sent=undefined
+CELL degree target=20.5 tile=19.5 draft=19.5 sent=undefined
+CELL degree target=21 tile=20 draft=20 sent=undefined
+CELL degree target=21.5 tile=20.5 draft=20.5 sent=undefined
+CELL degree target=22 tile=21 draft=21 sent=undefined
+CELL degree target=22.5 tile=21.5 draft=21.5 sent=undefined
+CELL degree target=23 tile=22 draft=22 sent=undefined
+CELL degree target=23.5 tile=22.5 draft=22.5 sent=undefined
+CELL degree target=24 tile=23 draft=23 sent=undefined
+CELL degree target=24.5 tile=23.5 draft=23.5 sent=undefined
+CELL degree target=25 tile=24 draft=24 sent=undefined
+CELL degree target=25.5 tile=24.5 draft=24 sent=undefined
+CELL degree target=26 tile=25 draft=24 sent=undefined
+CELL running p=0.03 card=false python=false
+CELL running p=0.05 card=false python=false
+CELL running p=0.06 card=true python=false
+CELL running p=0.07 card=true python=false
+CELL running p=0.08 card=true python=false
+CELL running p=0.09 card=true python=false
+CELL running p=0.1 card=true python=false
+CELL running p=0.11 card=true python=true
+CELL running p=0.2 card=true python=true
+CELL running p=0.5 card=true python=true
+CELL stale reload=+10 age=170 card=true limit=150 python=false limit=180
+CELL stale reload=+30 age=100 card=true limit=90 python=false limit=180
+CELL stale reload=+30 age=140 card=true limit=90 python=false limit=180
+CELL stale reload=+30 age=170 card=true limit=90 python=false limit=180
+CELL stale reload=+50 age=100 card=true limit=90 python=false limit=180
+CELL stale reload=+50 age=140 card=true limit=90 python=false limit=180
+CELL stale reload=+50 age=170 card=true limit=90 python=false limit=180
+RESULT degree_targets_missent=2 of 19
+RESULT running_powers_disagreeing=5 of 10
+RESULT stale_verdicts_disagreeing=7 of 20
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.71 load
+RESULT swapins=0 count

@@ -1,0 +1,23 @@
+CELL winter_single_dhw insight=normal first8h/mean=2.48 on_now=True contradiction=False
+CELL winter_two_zone_no_dhw insight=normal first8h/mean=1.76 on_now=True contradiction=False
+CELL shoulder_two_zone insight=solar_anticipation first8h/mean=2.22 on_now=False contradiction=True
+CELL flat_prices insight=normal first8h/mean=0.71 on_now=True contradiction=False
+CELL legionella_due insight=normal first8h/mean=2.47 on_now=True contradiction=False
+CELL dhw_schedule_off insight=normal first8h/mean=2.49 on_now=True contradiction=False
+CELL dhw_large_tank insight=normal first8h/mean=2.44 on_now=True contradiction=False
+CELL narrow_band insight=normal first8h/mean=1.78 on_now=True contradiction=False
+CELL horizon_6h insight=normal first8h/mean=1.00 on_now=True contradiction=False
+CELL cycling_cost insight=normal first8h/mean=2.51 on_now=True contradiction=False
+CELL away_setback insight=normal first8h/mean=0.00 on_now=True contradiction=False
+CELL valve_storage_low_target insight=normal first8h/mean=1.75 on_now=True contradiction=False
+CELL valve_storage_smart_write insight=normal first8h/mean=1.80 on_now=True contradiction=False
+CELL wood_coil insight=normal first8h/mean=2.07 on_now=True contradiction=False
+CELL everything_on insight=normal first8h/mean=1.74 on_now=True contradiction=False
+CELL fuse_guard insight=normal first8h/mean=2.30 on_now=True contradiction=False
+CELL confidence_margins insight=normal first8h/mean=2.28 on_now=True contradiction=False
+RESULT plans=17 count
+RESULT plans_with_an_insight=1 count
+RESULT insight_against_plan=1 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.93 load
+RESULT swapins=0 count

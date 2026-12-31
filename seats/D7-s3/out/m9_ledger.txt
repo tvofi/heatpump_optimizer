@@ -1,0 +1,177 @@
+__init__.py:183	async_migrate_entry	compat	a stored or host version decides the reader	no plan reaches it
+__init__.py:194	async_migrate_entry	compat	a stored or host version decides the reader	no plan reaches it
+__init__.py:214	async_migrate_entry	magic+compat	a stored or host version decides the reader	no plan reaches it
+accuracy.py:682	delivered_ratio	magic	a ratio needs a denominator above meter noise	no plan reaches it
+accuracy.py:1554	MeasuredCop._stored_measurement	magic	a ratio needs a denominator above meter noise	no plan reaches it
+assistant.py:520	_parse_json_envelope	compat	a stored or host version decides the reader	no plan reaches it
+assistant.py:533	_shown_value	magic	a parser refuses a malformed or implausible value	no plan reaches it
+away.py:278	estimate_recovery_hours	magic	a ratio needs a denominator above meter noise	no plan reaches it
+away.py:583	restore_override	compat	a stored or host version decides the reader	no plan reaches it
+away.py:763	_holiday_days	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+batchmath.py:52	row_sums	magic	a bounded cache or a batch size where the other route is faster or exact	gain +1504.3949 over 4 scenarios
+boost.py:688	_zero_blocked	product	an equipment or service the entry does or does not have	no plan reaches it
+boost.py:760	_store_payload	stated	absent data takes the absent path	no plan reaches it
+boost.py:766	_store_payload	stated	absent data takes the absent path	no plan reaches it
+boost.py:782	_store_payload	stated	absent data takes the absent path	no plan reaches it
+boost.py:950	persist_room_source	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+comfort_learning.py:188	ComfortLearner.observe_quiet_period	magic	a ratio needs a denominator above meter noise	no plan reaches it
+config_flow.py:442	validate_tibber_token	magic	an answer that is not HTTP 200 is no data	no plan reaches it
+config_flow.py:3418	HeatPumpOptimizerConfigFlow.async_step_reauth_confirm	product	an equipment or service the entry does or does not have	no plan reaches it
+coordinator.py:450	_humidity_with_data	stated	absent data takes the absent path	no plan reaches it
+coordinator.py:3248	HeatPumpOptimizerCoordinator._async_setup_ecl110_state_subscription	product	an equipment or service the entry does or does not have	no plan reaches it
+coordinator.py:3412	HeatPumpOptimizerCoordinator._dhw_plan_fields	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+coordinator.py:4196	HeatPumpOptimizerCoordinator.async_update_thermal_params	product	an equipment or service the entry does or does not have	no plan reaches it
+coordinator.py:4197	HeatPumpOptimizerCoordinator.async_update_thermal_params	product	an equipment or service the entry does or does not have	no plan reaches it
+coordinator.py:4507	HeatPumpOptimizerCoordinator._tibber_fetch_failed	product	an equipment or service the entry does or does not have	no plan reaches it
+coordinator.py:4534	HeatPumpOptimizerCoordinator._tibber_start_reauth	product	an equipment or service the entry does or does not have	no plan reaches it
+coordinator.py:4689	HeatPumpOptimizerCoordinator._fetch_solar_forecast	product	an equipment or service the entry does or does not have	no plan reaches it
+coordinator.py:4705	HeatPumpOptimizerCoordinator._fetch_solar_forecast	product	an equipment or service the entry does or does not have	no plan reaches it
+coordinator.py:4714	HeatPumpOptimizerCoordinator._solar_forecast_view	product	an equipment or service the entry does or does not have	no plan reaches it
+coordinator.py:4893	HeatPumpOptimizerCoordinator._apply_open_meteo	product	an equipment or service the entry does or does not have	no plan reaches it
+coordinator.py:5171	HeatPumpOptimizerCoordinator.async_publish_ecl110_command	product	an equipment or service the entry does or does not have	no plan reaches it
+coordinator.py:5179	HeatPumpOptimizerCoordinator.async_publish_ecl110_command	compat	a stored or host version decides the reader	no plan reaches it
+coordinator.py:5353	HeatPumpOptimizerCoordinator._thermal_view	product	an equipment or service the entry does or does not have	no plan reaches it
+coordinator.py:5656	HeatPumpOptimizerCoordinator._build_data_dict	stated	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+coordinator.py:6184	HeatPumpOptimizerCoordinator._on_power_event	magic	a ratio needs a denominator above meter noise	no plan reaches it
+coordinator.py:6482	HeatPumpOptimizerCoordinator._indoor_humidity_value	magic	a parser refuses a malformed or implausible value	no plan reaches it
+coordinator.py:6530	HeatPumpOptimizerCoordinator._immersion_dhw_margin	magic	a physical threshold (rain, a full or empty store)	no plan reaches it
+coordinator.py:6550	HeatPumpOptimizerCoordinator._capacity_caps	magic	a ratio needs a denominator above meter noise	no plan reaches it
+coordinator.py:6969	HeatPumpOptimizerCoordinator._current_humidity	magic	a parser refuses a malformed or implausible value	no plan reaches it
+coordinator.py:7475	HeatPumpOptimizerCoordinator._close_score_day	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+coordinator.py:7478	HeatPumpOptimizerCoordinator._close_score_day	magic	a ratio needs a denominator above meter noise	no plan reaches it
+debugger.py:636	replay_entities	product	an equipment or service the entry does or does not have	no plan reaches it
+debugger.py:650	_record	stated	absent data takes the absent path	no plan reaches it
+debugger.py:960	DebugCollector._async_finish	stated	absent data takes the absent path	no plan reaches it
+defrost.py:380	DefrostDerate.observe	magic	a ratio needs a denominator above meter noise	no plan reaches it
+defrost.py:555	DefrostDerate.from_dict	compat	a stored or host version decides the reader	no plan reaches it
+dhw_learning.py:526	DhwProfileLearner.async_load_profile	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+dhw_learning.py:572	DhwProfileLearner.apply_payload	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+dhw_learning.py:595	DhwProfileLearner._restore_daytypes	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+dhw_learning.py:696	DhwProfileLearner.async_learn_dynamics	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+dhw_learning.py:796	DhwProfileLearner.async_learn_usage	magic	a ratio needs a denominator above meter noise	no plan reaches it
+dhw_learning.py:800	DhwProfileLearner.async_learn_usage	magic	a ratio needs a denominator above meter noise	no plan reaches it
+dhw_planner.py:1441	DhwPlanner._apply_dhw_pins	magic	a manual pin is a 0..1 switch, on at a half	no plan reaches it
+dhw_schedule.py:152	format_day_selector	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+dhw_schedule.py:167	format_day_selector	magic	a parser refuses a malformed or implausible value	no plan reaches it
+dhw_schedule.py:182	_parse_time	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	reached, never true
+dhw_schedule.py:186	_parse_time	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	reached, never true
+dhw_schedule.py:188	_parse_time	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	reached, never true
+dhw_schedule.py:513	_normalize	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	reached, never true
+dhw_schedule.py:544	hour_in_windows	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	reached, never true
+diagnosis.py:120	attribute	magic	a published word for a band of a published figure	no plan reaches it
+draw_range.py:652	DrawRange.observe	compat	a stored or host version decides the reader	no plan reaches it
+drift.py:186	stored_instant	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+emitters.py:263	_cache_put	magic	a bounded cache or a batch size where the other route is faster or exact	reached, never true
+fabric_learning.py:447	restored_gains_profile	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+fd_gradient.py:233	_linux_loaded_libraries	magic	a parser refuses a malformed or implausible value	reached, never true
+fd_gradient.py:267	_loaded_libraries	product	an equipment or service the entry does or does not have	gain +0.0000 over 8 scenarios
+fd_gradient.py:269	_loaded_libraries	product	an equipment or service the entry does or does not have	no plan reaches it
+flow_lift.py:463	FlowCurveBias.as_dict	stated	absent data takes the absent path	no plan reaches it
+flow_lift.py:465	FlowCurveBias.as_dict	stated	absent data takes the absent path	no plan reaches it
+freq_control.py:215	FrequencyMap.observe	magic	a ratio needs a denominator above meter noise	no plan reaches it
+heat_curve.py:205	_mqtt_restorer.write_neutral	product	an equipment or service the entry does or does not have	no plan reaches it
+heat_curve.py:306	publish_ecl110_topics	stated	absent data takes the absent path	no plan reaches it
+heat_curve.py:308	publish_ecl110_topics	stated	an equipment or service the entry does or does not have	no plan reaches it
+heat_curve.py:351	publish	product	an equipment or service the entry does or does not have	no plan reaches it
+inputs.py:925	normalize_price_per_kwh	compat	a stored or host version decides the reader	no plan reaches it
+issued_forecasts.py:87	_validate_meta	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+ledger.py:462	savings_pct	magic	a ratio needs a denominator above meter noise	reached, never true
+legionella.py:434	LegionellaGuard._adopt	stated	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+legionella.py:491	LegionellaGuard.async_track	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+mixing_valve.py:195	recommend_target	magic	the branch returns the same target as the code after it; only the sentence differs	no plan reaches it
+modbus_prefill.py:203	_clock	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+narrative.py:301	build	magic	a ratio needs a denominator above meter noise	no plan reaches it
+open_meteo.py:191	_parse_block	stated	a parser refuses a malformed or implausible value	no plan reaches it
+open_meteo.py:401	OpenMeteoSolar._get_json	magic	an answer that is not HTTP 200 is no data	no plan reaches it
+optimizer.py:1657	_multi_start_minimize	magic	a bounded cache or a batch size where the other route is faster or exact	gain +0.0000 over 49 scenarios
+optimizer.py:2370	_apply_pins_to_bounds	magic	a manual pin is a 0..1 switch, on at a half	gain +0.0172 over 2 scenarios
+optimizer.py:2443	_mark_manual_reasons	magic	a manual pin is a 0..1 switch, on at a half	no plan reaches it
+optimizer.py:2811	OptimizationConfig._comfort_pair	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	reached, never true
+optimizer.py:3572	HeatPumpOptimizer._anticipatory_weights	magic	a warm-start nudge with four literals; the start only seeds a descent	gain +0.0173 over 5 scenarios
+optimizer.py:3575	HeatPumpOptimizer._anticipatory_weights	magic	a warm-start nudge with four literals; the start only seeds a descent	gain -0.0005 over 5 scenarios
+optimizer.py:4336	HeatPumpOptimizer._analyze_forecast_trajectory	magic	a physical threshold (rain, a full or empty store)	gain +0.0000 over 3 scenarios
+optimizer.py:4604	HeatPumpOptimizer.optimize	magic	a manual pin is a 0..1 switch, on at a half	no plan reaches it
+optimizer.py:5100	HeatPumpOptimizer._safety_release_steps._preceding_off	magic	a manual pin is a 0..1 switch, on at a half	no plan reaches it
+optimizer.py:5813	HeatPumpOptimizer.reference_day	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+optimizer.py:6157	HeatPumpOptimizer.get_current_action	magic	a published word for a band of a published figure	no plan reaches it
+optimizer.py:6159	HeatPumpOptimizer.get_current_action	magic	a published word for a band of a published figure	no plan reaches it
+optimizer.py:6161	HeatPumpOptimizer.get_current_action	magic	a published word for a band of a published figure	no plan reaches it
+price_model.py:184	_profile_index	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+price_model.py:1019	_tibber_post	magic	an answer that is not HTTP 200 is no data	no plan reaches it
+price_model.py:1064	pull_prices	magic	an answer that is not HTTP 200 is no data	no plan reaches it
+price_model.py:1079	pull_prices	magic	an answer that is not HTTP 200 is no data	no plan reaches it
+process_plant.py:135	_valve_inlet	magic	a four-way valve has two inlets	no plan reaches it
+process_plant.py:141	_valve_return	magic	a four-way valve has two inlets	no plan reaches it
+published_plan.py:166	plan_views	stated	absent data takes the absent path	no plan reaches it
+pump_signals.py:610	read	stated	absent data takes the absent path	no plan reaches it
+quiet_windows.py:323	_gchv_merge	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+repairs.py:91	ScenarioExternalOfferRepairFlow._apply_connect	magic	a parser refuses a malformed or implausible value	no plan reaches it
+replay_doc.py:391	_unit	magic	a parser refuses a malformed or implausible value	no plan reaches it
+scenario_offer.py:165	candidate_external_entities	product	an equipment or service the entry does or does not have	no plan reaches it
+scenario_offer.py:206	validate_entity_selection	product	an equipment or service the entry does or does not have	no plan reaches it
+scenario_offer.py:354	_external_stat_id	product	an equipment or service the entry does or does not have	no plan reaches it
+scenario_savings.py:120	month_bounds_utc	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+sensor.py:278	async_setup_entry	stated	a manual pin is a 0..1 switch, on at a half	no plan reaches it
+sensor.py:1397	PredictiveInsightSensor.native_value	magic	a published word for a band of a published figure	no plan reaches it
+sensor.py:1399	PredictiveInsightSensor.native_value	magic	a ratio needs a denominator above meter noise	no plan reaches it
+setup_check.py:460	format_figure	magic	a ratio needs a denominator above meter noise	no plan reaches it
+store.py:206	_bound_leaf	magic	a parser refuses a malformed or implausible value	no plan reaches it
+store.py:461	QuarantiningStore._async_migrate_func	compat	a stored or host version decides the reader	no plan reaches it
+store.py:463	QuarantiningStore._async_migrate_func	compat	a stored or host version decides the reader	no plan reaches it
+store.py:569	LedgerStore._async_migrate_func	compat	a stored or host version decides the reader	no plan reaches it
+sysid.py:892	_lm_solve	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:933	_slab_series	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:955	_slab_refusal	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:1127	_one_state_ua_halfwidth	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:2328	SystemIdentification.identify	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:2357	SystemIdentification.identify	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:2447	SystemIdentification.identify	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:2546	SystemIdentification.identify	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:2550	SystemIdentification.identify	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:2581	SystemIdentification.identify	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:2591	SystemIdentification.identify	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:2602	SystemIdentification.identify	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:2616	SystemIdentification.identify	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:2621	SystemIdentification.identify	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+sysid.py:2660	SystemIdentification.identify_slab	magic	a fit needs more rows than unknowns, inside a physical range	no plan reaches it
+tariff.py:100	_window_slot	magic	absent data takes the absent path	gain +0.0000 over 50 scenarios
+tariff.py:177	CapacityTariff.sample_factor	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	reached, never true
+thermal_learning.py:1099	ThermalLearning._fold_cop_evidence	magic	a ratio needs a denominator above meter noise	no plan reaches it
+thermal_learning.py:1111	ThermalLearning._fold_cop_evidence	magic	a ratio needs a denominator above meter noise	no plan reaches it
+thermal_learning.py:1212	ThermalLearning._observe_cop_health	magic	a ratio needs a denominator above meter noise	no plan reaches it
+thermal_learning.py:1224	ThermalLearning._observe_cop_health	stated	absent data takes the absent path	no plan reaches it
+thermal_learning.py:1226	ThermalLearning._observe_cop_health	stated	a ratio needs a denominator above meter noise	no plan reaches it
+thermal_learning.py:1256	ThermalLearning._fold_capacity	magic	a ratio needs a denominator above meter noise	no plan reaches it
+thermal_model.py:1010	ThermalParameters._windowed_draw_pattern	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	reached, never true
+thermal_model.py:1570	declared_modulation	compat	a stored or host version decides the reader	no plan reaches it
+thermal_model.py:1571	declared_modulation	compat	a stored or host version decides the reader	no plan reaches it
+thermal_model.py:1846	flow_setpoint_for_level	magic	a ratio needs a denominator above meter noise	no plan reaches it
+thermal_model.py:3033	ThermalModel.effective_heat_loss_coefficient	magic	a physical threshold (rain, a full or empty store)	gain -2.5402 over 3 scenarios
+thermal_model.py:3582	ThermalModel.simulate_trajectory_with_dhw	magic	a bounded cache or a batch size where the other route is faster or exact	gain +0.0000 over 39 scenarios
+topology.py:1162	describe_setup	stated	absent data takes the absent path	no plan reaches it
+wood_fuel.py:188	_sane_fuel	magic	a ratio needs a denominator above meter noise	no plan reaches it
+wood_fuel.py:302	_scan_wood_night	magic	a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)	no plan reaches it
+wood_fuel.py:334	night_advice	magic	a physical threshold (rain, a full or empty store)	no plan reaches it
+wood_fuel.py:342	night_advice	magic	a physical threshold (rain, a full or empty store)	no plan reaches it
+zone_physics.py:774	_PreparedPlant.horizon_ops	magic	a bounded cache or a batch size where the other route is faster or exact	reached, never true
+zone_physics.py:805	_PreparedPlant.step_mats	magic	a bounded cache or a batch size where the other route is faster or exact	reached, never true
+zone_physics.py:814	_PreparedPlant.direct_limits	magic	a bounded cache or a batch size where the other route is faster or exact	reached, never true
+CELL  29  a calendar or clock bound (24 h, 60 min, 7 days, weekend, December)
+CELL  22  a ratio needs a denominator above meter noise
+CELL  22  an equipment or service the entry does or does not have
+CELL  15  a fit needs more rows than unknowns, inside a physical range
+CELL  14  a stored or host version decides the reader
+CELL  14  absent data takes the absent path
+CELL   9  a parser refuses a malformed or implausible value
+CELL   7  a bounded cache or a batch size where the other route is faster or exact
+CELL   6  a manual pin is a 0..1 switch, on at a half
+CELL   5  an answer that is not HTTP 200 is no data
+CELL   5  a physical threshold (rain, a full or empty store)
+CELL   5  a published word for a band of a published figure
+CELL   3  NO GENERAL REASON
+CELL   2  a four-way valve has two inlets
+RESULT special_cases=158 count
+RESULT without_reason_or_gain=3 count
+RESULT load1=6.84 load
+RESULT thread_factor=1.000 ratio
+RESULT swapins=0 count

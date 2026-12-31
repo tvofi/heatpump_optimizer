@@ -1,0 +1,18 @@
+CELL shoulder shaped=True objective=5.5189 change without=+0.015144 (0.2744 %) null=+0.0e+00
+CELL shoulder_two_zone shaped=True objective=10.6883 change without=+0.000000 (0.0000 %) null=+0.0e+00
+CELL summer_dhw_only shaped=True objective=6405.5649 change without=+0.000000 (0.0000 %) null=+0.0e+00
+CELL cool_rainy_summer shaped=True objective=3.3708 change without=+0.000000 (0.0000 %) null=+0.0e+00
+CELL mild_windy_rain shaped=True objective=30.3347 change without=+0.000000 (0.0000 %) null=+0.0e+00
+CELL precip_snow shaped=True objective=29.6263 change without=+0.001558 (0.0053 %) null=+0.0e+00
+CELL flat_prices shaped=False objective=91.4233 change without=+0.000000 (0.0000 %) null=+0.0e+00
+CELL winter_single_dhw shaped=False objective=69.8725 change without=+0.000000 (0.0000 %) null=+0.0e+00
+RESULT warm_scenarios_shaped=6 count
+RESULT warm_objective_gain=0.0167 objective
+RESULT warm_gain_drop_best=0.0016 objective
+RESULT null_changed=0 count
+CELL recommend_target parameters ['comfort_min', 'comfort_max', 'price_ratio']
+RESULT valve_reasons=3 count
+RESULT valve_distinct_targets=1 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=7.04 load
+RESULT swapins=0 count

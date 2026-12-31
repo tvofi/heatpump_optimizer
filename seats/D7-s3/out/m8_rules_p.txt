@@ -1,0 +1,36 @@
+CELL weight configured=0.1 planned: learning off=0.10 on=0.10 evidence=0.0
+CELL weight configured=0.2 planned: learning off=0.20 on=0.20 evidence=0.0
+CELL weight configured=0.3 planned: learning off=0.30 on=0.30 evidence=0.0
+CELL weight configured=0.5 planned: learning off=0.50 on=0.50 evidence=0.0
+CELL weight configured=0.8 planned: learning off=0.80 on=0.80 evidence=0.0
+CELL weight configured=0.9 planned: learning off=0.90 on=0.90 evidence=0.0
+CELL weight configured=1.0 planned: learning off=1.00 on=1.00 evidence=0.0
+CELL weight configured=2.0 planned: learning off=2.00 on=2.00 evidence=0.0
+CELL weight configured=5.0 planned: learning off=5.00 on=5.00 evidence=0.0
+CELL weight configured=10.0 planned: learning off=10.00 on=10.00 evidence=0.0
+CELL weight configured=20.0 planned: learning off=20.00 on=20.00 evidence=0.0
+CELL restart configured=0.1 overrides before=6 after=6 learned before=0.14 after=0.14
+CELL restart configured=0.2 overrides before=6 after=6 learned before=0.28 after=0.28
+CELL restart configured=0.3 overrides before=6 after=6 learned before=0.42 after=0.42
+CELL restart configured=0.5 overrides before=6 after=6 learned before=0.70 after=0.70
+CELL restart configured=0.8 overrides before=6 after=6 learned before=1.11 after=1.11
+CELL restart configured=0.9 overrides before=6 after=6 learned before=1.25 after=1.25
+CELL restart configured=1.0 overrides before=6 after=6 learned before=1.39 after=1.39
+CELL restart configured=2.0 overrides before=6 after=6 learned before=2.78 after=2.78
+CELL restart configured=5.0 overrides before=6 after=6 learned before=6.96 after=6.96
+CELL restart configured=10.0 overrides before=6 after=6 learned before=13.92 after=13.92
+CELL restart configured=20.0 overrides before=6 after=6 learned before=27.83 after=27.83
+RESULT weights_losing_evidence_at_restart=0 of 11
+CELL weight options maximum=20, learned after repeated 'warmer' overrides=40.0
+RESULT weights_changed_by_learning_on=0 of 11
+RESULT learned_weight_ceiling=40.0 weight
+RESULT options_weight_ceiling=20.0 weight
+CELL metered min=0.0 idle=0.3 drawn=0.26 start-counter=True booked-as-heat=False
+CELL metered min=0.0 idle=0.3 drawn=0.30 start-counter=True booked-as-heat=False
+CELL metered min=0.3 idle=0.3 drawn=0.30 start-counter=True booked-as-heat=False
+RESULT metered_disagreeing=3 of 200
+RESULT night_floor_disagreeing=0 of 732
+RESULT legionella_overdue_before_due=0 of 24
+RESULT thread_factor=1.000 ratio
+RESULT load1=7.48 load
+RESULT swapins=0 count
