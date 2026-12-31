@@ -1,0 +1,7 @@
+null -> all rows as wanted
+fixture: the origin is not bare -> raises FileNotFoundError [Errno 2] No such file or directory: '<tmp>/origin.git/hooks/pre-receive'
+fixture: the work tree is a clone of src, not of origin -> {'good': (False, False, True), 'refused push': (False, False, False)}
+step: a refused push is passed over (needs the bare origin's hook) -> {'refused push': (False, False, False)}
+step: main is not fetched again (needs the clone's origin) -> {'main moved': (False, True, True)}
+step: the second lock compare is gone -> {'main moved': (False, True, True)}
+step: the old lock is read from a ref that is not there -> {'good': (True, False, False), 'open pull request': (True, False, False), 'main moved': (True, False, False), 'seat commit': (True, False, False)}

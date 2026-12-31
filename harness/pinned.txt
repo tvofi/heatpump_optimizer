@@ -1,0 +1,11 @@
+null: main stands still: red=False pushed=True landed=True pin==HEAD:[True] first arm ['bundle-rc 1'] | 
+lock moved before the checkout: red=False pushed=False landed=False pin==HEAD:[True] first arm ['bundle-rc 4'] | status=skip-base-moved cooldown_ok=None new_sdist=0
+lock moved after the checkout: red=False pushed=False landed=False pin==HEAD:[True] first arm ['bundle-rc 1'] | ::notice title=ha-typing-bump::skip-base-moved (main's lock moved before the push)
+lock moved before and after: red=False pushed=False landed=False pin==HEAD:[True] first arm ['bundle-rc 4'] | status=skip-base-moved cooldown_ok=None new_sdist=0
+other file moved before the checkout: red=False pushed=True landed=True pin==HEAD:[True] first arm ['bundle-rc 1'] | 
+a branch 'evil' and a tag 'main' at origin: red=False pushed=True landed=True pin==HEAD:[True] first arm ['bundle-rc 1'] | 
+source step gives nothing (PINNED empty), lock moved before: red=False pushed=False landed=False pin==HEAD:[] first arm ['bundle-rc 4'] | status=skip-base-moved cooldown_ok=None new_sdist=0
+source step gives nothing, main still: red=False pushed=True landed=True pin==HEAD:[] first arm ['bundle-rc 1'] | 
+null: PINNED is the pull request's branch: red=False pushed=False landed=False pin==HEAD:[] first arm ['bundle-rc 4'] | status=skip-base-moved cooldown_ok=None new_sdist=0
+source step without a HEAD: rc 0 output 'sha=\n'
+triggers ['schedule', 'workflow_dispatch'] | publish checkout {'ref': 'main', 'fetch-depth': 0, 'persist-credentials': False} | steps before source ['actions/checkout', 'actions/setup-python']
