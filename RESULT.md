@@ -31,7 +31,7 @@ One unseen fallback form is in the card today: line 18395, `Number.isFinite(frac
 
 ## 2. Innocent changes of the card
 
-- **26 harmless edits: 9 pass, 17 go red.**
+- **27 harmless edits: 10 pass, 17 go red.**
   - Pass: renaming `attrsOf`, `statAttrs`, `dhwHeatingNow`, `scoreAttributes` or `suffix`; moving a function; arrow to function; a temporary variable; comments; wrapped arguments.
   - Red in the "planted" check only (9): reordered attributes, a field on one line, a limit moved to a constant, renamed `clampNum`, `draft` or a tank constant. The plants are exact strings, and the message (`['a wrong limit']`) does not say that the text moved.
   - Red elsewhere (8): a second class after `wi-temp`; a constant equal to 0 as a limit; limits in an object; destructured, spread, `Object.keys` and looped reads; one nested template with a regular expression, which crashed the test (cause not found).
