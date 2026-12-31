@@ -1,0 +1,487 @@
+{
+ "dimension": "D16",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D16/s3/REPORT.md",
+ "exposure": "",
+ "coverage": [
+  {
+   "step": "D16.M5",
+   "enumerator": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+   "universe": 1022,
+   "examined": 86,
+   "not_reached": [
+    "hold coordinator.py:1506 _await_off_loop | all 14 states",
+    "hold coordinator.py:1513 _await_off_loop | all 14 states",
+    "hold coordinator.py:1648 _await_optimize | all 14 states",
+    "hold coordinator.py:1669 _await_optimize | all 14 states",
+    "hold coordinator.py:4155 HeatPumpOptimizerCoordinator._solve_landed | all 14 states",
+    "hold coordinator.py:4678 HeatPumpOptimizerCoordinator._solar_location | all 14 states",
+    "hold coordinator.py:4694 HeatPumpOptimizerCoordinator._fetch_solar_forecast | all 14 states",
+    "hold coordinator.py:4743 HeatPumpOptimizerCoordinator._price_series | all 14 states",
+    "hold coordinator.py:4759 HeatPumpOptimizerCoordinator._price_series | all 14 states",
+    "hold coordinator.py:4801 HeatPumpOptimizerCoordinator._weather_series | all 14 states",
+    "hold coordinator.py:5235 HeatPumpOptimizerCoordinator._command_valve_target | all 14 states",
+    "hold coordinator.py:5247 HeatPumpOptimizerCoordinator._command_valve_target | all 14 states",
+    "hold coordinator.py:548 _note_solve_failure | all 14 states",
+    "hold coordinator.py:7760 HeatPumpOptimizerCoordinator._command_frequency | all 14 states",
+    "hold coordinator.py:7762 HeatPumpOptimizerCoordinator._command_frequency | all 14 states",
+    "hold disinfection.py:232 DisinfectionSwitch.release | all 14 states",
+    "hold disinfection.py:242 DisinfectionSwitch.release | all 14 states",
+    "hold disinfection.py:303 DisinfectionSwitch._write | all 14 states",
+    "hold disinfection.py:308 DisinfectionSwitch._write | all 14 states",
+    "hold disinfection.py:315 DisinfectionSwitch._write | all 14 states",
+    "hold heat_curve.py:300 publish_ecl110_topics | all 14 states",
+    "hold heat_curve.py:303 publish_ecl110_topics | all 14 states",
+    "hold heat_curve.py:323 publish_ecl110_topics | all 14 states",
+    "hold heat_curve.py:326 publish_ecl110_topics | all 14 states",
+    "hold heat_curve.py:451 write_displace | all 14 states",
+    "hold heat_curve.py:453 write_displace | all 14 states",
+    "hold heat_curve.py:454 write_displace | all 14 states",
+    "hold heat_curve.py:461 write_displace | all 14 states",
+    "hold heat_curve.py:469 write_displace | all 14 states",
+    "hold heat_curve.py:496 _send | all 14 states",
+    "hold heat_curve.py:498 _send | all 14 states",
+    "hold heat_curve.py:603 write_persistent | all 14 states",
+    "hold heat_curve.py:630 write_persistent | all 14 states",
+    "hold heat_curve.py:646 _write_persistent_target | all 14 states",
+    "hold heat_curve.py:653 _write_persistent_target | all 14 states",
+    "hold inputs.py:1272 InputReader._age_gate | all 14 states",
+    "hold log_latch.py:124 async_call_held | all 14 states",
+    "hold log_latch.py:126 async_call_held | all 14 states",
+    "hold off_restore.py:330 _armed_of | baseline, boost-partial, both, dhw-only, disinfection, full, idle, min-cold-tank, observe, off, partial, unavailable, upgrade",
+    "hold off_restore.py:516 _captured | boost-partial, disinfection, observe, off, unavailable, upgrade",
+    "hold off_restore.py:563 _land | all 14 states",
+    "hold off_restore.py:704 _restore_key | all 14 states",
+    "hold off_restore.py:707 _restore_key | all 14 states",
+    "hold off_restore.py:796 _run_before_stop | all 14 states",
+    "hold off_restore.py:801 _run_before_stop | all 14 states",
+    "hold price_model.py:1086 pull_prices | all 14 states",
+    "hold price_model.py:805 _keep_plausible_rows | all 14 states",
+    "hold pump_arbiter.py:1501 _write | boost-partial, disinfection, observe, off, restart, unavailable, upgrade",
+    "hold pump_arbiter.py:1503 _write | boost-partial, disinfection, observe, off, unavailable, upgrade",
+    "hold pump_arbiter.py:1913 switch_supply | all 14 states",
+    "hold pump_arbiter.py:1917 switch_supply | all 14 states",
+    "hold pump_arbiter.py:521 _space_limit_c | boost-partial, both, dhw-only, disinfection, idle, observe, off, unavailable, upgrade",
+    "hold pump_arbiter.py:537 _space_target | boost-partial, disinfection, observe, off, unavailable, upgrade",
+    "hold pump_arbiter.py:547 _space_target | boost-partial, disinfection, observe, off, unavailable, upgrade",
+    "hold pump_mode.py:387 write_mode | all 14 states",
+    "hold pump_mode.py:389 write_mode | all 14 states",
+    "hold pv_forecast.py:254 read_forecast | all 14 states",
+    "hold store.py:301 save_held | boost-partial, disinfection, observe, off, restart, unavailable, upgrade",
+    "hold store.py:303 save_held | boost-partial, disinfection, observe, off, unavailable, upgrade",
+    "hold store.py:401 QuarantiningStore.async_load | boost-partial, disinfection, off, unavailable, upgrade",
+    "hold store.py:416 QuarantiningStore.async_load | boost-partial, disinfection, off, unavailable, upgrade",
+    "hold store.py:475 QuarantiningStore._surface_version | all 14 states",
+    "hold store.py:509 QuarantiningStore.async_save | boost-partial, disinfection, observe, off, unavailable, upgrade",
+    "write assistant_flow.py:141 async_answer_from_ai_task domain=? | all 14 states",
+    "write circulation.py:93 _send domain=homeassistant | all 14 states",
+    "write coordinator.py:2488 _disinfection_switch domain=? | all 14 states",
+    "write coordinator.py:7755 HeatPumpOptimizerCoordinator._command_frequency domain=number | all 14 states",
+    "write heat_curve.py:287 publish_ecl110_topics domain=mqtt | all 14 states",
+    "write heat_curve.py:310 publish_ecl110_topics domain=mqtt | all 14 states",
+    "write inputs.py:856 write_setpoint domain=? | all 14 states",
+    "write pump_arbiter.py:1497 _write domain=? | all 14 states",
+    "write pump_arbiter.py:1899 _send_supply domain=? | all 14 states",
+    "write pump_mode.py:384 write_mode domain=? | all 14 states"
+   ],
+   "redispatched": [
+    {
+     "item": "C2",
+     "state": "examined"
+    }
+   ],
+   "evidence": "86 hold cells reached through cells.py. Each cell counts only on this seat's own run of product_reads.py operation (RESULT examined=102, exit 0). Not witnessable there: sites that run outside an arbiter pass (coordinator, heat_curve, disinfection, circulation, pump_mode, off_restore's restores, the price and forecast holds, the supply switch), states the read has no token for (upgrade, boost-partial, disinfection), and inputs.py/log_latch.py (D16-s3-05). Driven besides the ledger, not counted: h7_hold_release.py closes 15 holds with no person; the stood-down frequency control (h4) is the one that needs a person. The price, solar, weather, solve and worker holds gate no actuator write by themselves; their cells are left not reached because no run here witnessed them. C2: no archived list came with the item, so it was answered by re-driving the step from its enumerator."
+  },
+  {
+   "step": "D16.M6",
+   "enumerator": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+   "universe": 1022,
+   "examined": 16,
+   "not_reached": [
+    "hold coordinator.py:1506 _await_off_loop | all 14 states",
+    "hold coordinator.py:1513 _await_off_loop | all 14 states",
+    "hold coordinator.py:1648 _await_optimize | all 14 states",
+    "hold coordinator.py:1669 _await_optimize | all 14 states",
+    "hold coordinator.py:4155 HeatPumpOptimizerCoordinator._solve_landed | all 14 states",
+    "hold coordinator.py:4678 HeatPumpOptimizerCoordinator._solar_location | all 14 states",
+    "hold coordinator.py:4694 HeatPumpOptimizerCoordinator._fetch_solar_forecast | all 14 states",
+    "hold coordinator.py:4743 HeatPumpOptimizerCoordinator._price_series | all 14 states",
+    "hold coordinator.py:4759 HeatPumpOptimizerCoordinator._price_series | all 14 states",
+    "hold coordinator.py:4801 HeatPumpOptimizerCoordinator._weather_series | all 14 states",
+    "hold coordinator.py:5235 HeatPumpOptimizerCoordinator._command_valve_target | all 14 states",
+    "hold coordinator.py:5247 HeatPumpOptimizerCoordinator._command_valve_target | all 14 states",
+    "hold coordinator.py:548 _note_solve_failure | all 14 states",
+    "hold coordinator.py:7760 HeatPumpOptimizerCoordinator._command_frequency | all 14 states",
+    "hold coordinator.py:7762 HeatPumpOptimizerCoordinator._command_frequency | all 14 states",
+    "hold disinfection.py:232 DisinfectionSwitch.release | all 14 states",
+    "hold disinfection.py:242 DisinfectionSwitch.release | all 14 states",
+    "hold disinfection.py:303 DisinfectionSwitch._write | all 14 states",
+    "hold disinfection.py:308 DisinfectionSwitch._write | all 14 states",
+    "hold disinfection.py:315 DisinfectionSwitch._write | all 14 states",
+    "hold heat_curve.py:300 publish_ecl110_topics | all 14 states",
+    "hold heat_curve.py:303 publish_ecl110_topics | all 14 states",
+    "hold heat_curve.py:323 publish_ecl110_topics | all 14 states",
+    "hold heat_curve.py:326 publish_ecl110_topics | all 14 states",
+    "hold heat_curve.py:451 write_displace | all 14 states",
+    "hold heat_curve.py:453 write_displace | all 14 states",
+    "hold heat_curve.py:454 write_displace | all 14 states",
+    "hold heat_curve.py:461 write_displace | all 14 states",
+    "hold heat_curve.py:469 write_displace | all 14 states",
+    "hold heat_curve.py:496 _send | all 14 states",
+    "hold heat_curve.py:498 _send | all 14 states",
+    "hold heat_curve.py:603 write_persistent | all 14 states",
+    "hold heat_curve.py:630 write_persistent | all 14 states",
+    "hold heat_curve.py:646 _write_persistent_target | all 14 states",
+    "hold heat_curve.py:653 _write_persistent_target | all 14 states",
+    "hold inputs.py:1272 InputReader._age_gate | all 14 states",
+    "hold log_latch.py:124 async_call_held | all 14 states",
+    "hold log_latch.py:126 async_call_held | all 14 states",
+    "hold off_restore.py:330 _armed_of | all 14 states",
+    "hold off_restore.py:516 _captured | all 14 states",
+    "hold off_restore.py:563 _land | all 14 states",
+    "hold off_restore.py:704 _restore_key | all 14 states",
+    "hold off_restore.py:707 _restore_key | all 14 states",
+    "hold off_restore.py:796 _run_before_stop | all 14 states",
+    "hold off_restore.py:801 _run_before_stop | all 14 states",
+    "hold price_model.py:1086 pull_prices | all 14 states",
+    "hold price_model.py:805 _keep_plausible_rows | all 14 states",
+    "hold pump_arbiter.py:1501 _write | all 14 states",
+    "hold pump_arbiter.py:1503 _write | all 14 states",
+    "hold pump_arbiter.py:1913 switch_supply | all 14 states",
+    "hold pump_arbiter.py:1917 switch_supply | all 14 states",
+    "hold pump_arbiter.py:521 _space_limit_c | all 14 states",
+    "hold pump_arbiter.py:537 _space_target | all 14 states",
+    "hold pump_arbiter.py:547 _space_target | all 14 states",
+    "hold pump_mode.py:387 write_mode | all 14 states",
+    "hold pump_mode.py:389 write_mode | all 14 states",
+    "hold pv_forecast.py:254 read_forecast | all 14 states",
+    "hold store.py:301 save_held | all 14 states",
+    "hold store.py:303 save_held | all 14 states",
+    "hold store.py:401 QuarantiningStore.async_load | all 14 states",
+    "hold store.py:416 QuarantiningStore.async_load | all 14 states",
+    "hold store.py:475 QuarantiningStore._surface_version | all 14 states",
+    "hold store.py:509 QuarantiningStore.async_save | all 14 states",
+    "write assistant_flow.py:141 async_answer_from_ai_task domain=? | all 14 states",
+    "write circulation.py:93 _send domain=homeassistant | all 14 states",
+    "write coordinator.py:2488 _disinfection_switch domain=? | all 14 states",
+    "write coordinator.py:7755 HeatPumpOptimizerCoordinator._command_frequency domain=number | all 14 states",
+    "write heat_curve.py:287 publish_ecl110_topics domain=mqtt | all 14 states",
+    "write heat_curve.py:310 publish_ecl110_topics domain=mqtt | all 14 states",
+    "write inputs.py:856 write_setpoint domain=? | boost-partial, disinfection, observe, off, unavailable, upgrade",
+    "write pump_arbiter.py:1497 _write domain=? | boost-partial, disinfection, observe, off, unavailable, upgrade",
+    "write pump_arbiter.py:1899 _send_supply domain=? | all 14 states",
+    "write pump_mode.py:384 write_mode domain=? | all 14 states"
+   ],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C3",
+     "state": "examined"
+    }
+   ],
+   "evidence": "16 write cells moved (pump_arbiter._write and inputs.write_setpoint). Each cell counts only on this seat's own run of product_reads.py operation (RESULT examined=102, exit 0). Not witnessable there: sites that run outside an arbiter pass (coordinator, heat_curve, disinfection, circulation, pump_mode, off_restore's restores, the price and forecast holds, the supply switch), states the read has no token for (upgrade, boost-partial, disinfection), and inputs.py/log_latch.py (D16-s3-05). Driven besides the ledger, not counted: h6_restore_matrix.py returns all 15 moved entities over 112 cells. C1: the silent switch, night registers and space pump driven through every trigger. C3 answered as C2. The known open D16-s1-02, D16-s1-03 and D16-s1-04 were neither met nor re-measured in these steps."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D16.M5",
+   "what": "936 cells the operation read did not witness, listed in not_reached: chiefly sites outside an arbiter pass, the upgrade, boost-partial and disinfection states, and inputs.py/log_latch.py until D16-s3-05 is fixed. No transition table was closed for the boost block or the early cut-off."
+  },
+  {
+   "step": "D16.M6",
+   "what": "1006 cells the operation read did not witness, listed in not_reached. The upgrade state (a store written by the previous tag) was not driven."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D16-s3-01",
+   "scope": "D16-s3",
+   "step": "D16.M6",
+   "title": "Re-pointing or clearing a held mode, tank or silent-switch entity leaves the old one on the plan's value",
+   "severity": "medium",
+   "claim": "When the user points the heat pump's mode select, hot-water set-point or silent switch at another entity, or clears it, while a plan step holds it, the old entity is never written back: 8 of 30 option-edit cells stay on the optimizer's value after the reload and an Off.",
+   "mechanism": "The row and the neutral consumers are armed as None, with no entity recorded. The unload defers the row, the setup's _retakes keeps it, and every later release resolves its entities from the new config (_slot_entity(inp.config, slot)), so the old one is out of reach. Rule R (off_restore docstring) protects only baseline entries. The same missing name strands the power switch and the heat-curve offset when they are unavailable at the unload and re-pointed: 14 of 30 cells, the switch left off among them.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h1_restore_names_entity.py",
+    "harness_path": "dev/audit/rounds/round13/D16/s3/h1_restore_names_entity.py",
+    "value": 8,
+    "unit": "cells",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU cloud box, CPython 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune; other harnesses of this seat ran beside it",
+    "tolerance": "exact",
+    "load1": 0.18,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.pump_arbiter:_release_row",
+   "perturbation": {
+    "change": "in memory: off_restore._KEEPS emptied, so the unload hands the row back at once on the config it was armed under (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Cells (written entity x option edit) whose old entity still reads the optimizer's value after reload, one pass and Off; key: delivered state.",
+   "phenomenon_property": "Every armed restore writes the entity it was armed on, whatever the config names when it runs.",
+   "seam_rule": "grep -nE 'neutral=|register_release\\(' custom_components/heatpump_optimizer/*.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h1_restore_names_entity.py",
+    "value": 0,
+    "note": "null_same_entity: a reload that keeps the entity leaves 0; space_rule_r_left=0: the space set-point, whose record names its entity, is restored in every cell"
+   },
+   "reproduction_steps": [
+    "Set up with a mode select and Control; let a heating-only step write Heating",
+    "Change the mode select option to another select, or clear it",
+    "Turn the optimizer off: the first select still reads Heating"
+   ],
+   "proposed_fix_scope": "off_restore/pump_arbiter: record the entity with each armed entry (row slots and neutral kinds) and restore it before the slot moves",
+   "files": [
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/off_restore.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "N-unreleased-hold"
+  },
+  {
+   "id": "D16-s3-02",
+   "scope": "D16-s3",
+   "step": "D16.M6",
+   "title": "One unavailable row entity stops the hand-back of the pump's silent switch and night registers",
+   "severity": "medium",
+   "claim": "While one entity of the arbiter's row is unavailable, Off, disable and removal leave the row's other, answering entities on the optimizer's values: 27 entities over 24 cells.",
+   "mechanism": "_release_row returns before _return_own when any row write is owed, and _return_own returns at its first owed slot, so everything behind it is never tried. Under Off that lasts as long as the outage (12 further cycles driven); after a disable or removal nothing tries again.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h2_row_release.py",
+    "harness_path": "dev/audit/rounds/round13/D16/s3/h2_row_release.py",
+    "value": 27,
+    "unit": "entities",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU cloud box, CPython 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune; other harnesses of this seat ran beside it",
+    "tolerance": "exact",
+    "load1": 0.49,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.pump_arbiter:_release_row",
+   "perturbation": {
+    "change": "in memory: _return_own runs for every slot whatever failed before it (--perturb-order)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Answering row entities still on the optimizer's value after the let-go while another row entity is unavailable, summed over 24 cells.",
+   "phenomenon_property": "A release tries every entity it owes on each pass; one that cannot be written delays no other.",
+   "seam_rule": "grep -nE 'register_release\\(|_return_own\\(|_release_row' custom_components/heatpump_optimizer/*.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h2_row_release.py",
+    "value": 0,
+    "note": "null_sibling_left: all entities available, same 12 drives"
+   },
+   "reproduction_steps": [
+    "Control inside a silent window; the silent switch is held on",
+    "The mode select becomes unavailable",
+    "Turn the optimizer off: the silent switch stays on"
+   ],
+   "proposed_fix_scope": "pump_arbiter._release_row and _return_own: try each slot, then report what is still owed",
+   "files": [
+    "custom_components/heatpump_optimizer/pump_arbiter.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "N-unreleased-hold",
+   "leave_one_out": {
+    "cells": 24,
+    "min": 0,
+    "max": 2,
+    "drop_most_favourable": 25
+   }
+  },
+  {
+   "id": "D16-s3-03",
+   "scope": "D16-s3",
+   "step": "D16.M6",
+   "title": "Disabling while a mode write waits for its 5-minute retry leaves the pump in a single-duty mode",
+   "severity": "medium",
+   "claim": "A disable that falls inside the five-minute retry wait of a not-held mode write sends no restore for it: the mode select stays on Heating and the silent switch behind it stays on (2 entities), though both answer.",
+   "mechanism": "_held_back applies the step's retry timer to a release write too, so _write returns False without sending. A final unload has no next cycle, so the owed row is never written.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h2_row_release.py",
+    "harness_path": "dev/audit/rounds/round13/D16/s3/h2_row_release.py",
+    "value": 2,
+    "unit": "entities",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU cloud box, CPython 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune; other harnesses of this seat ran beside it",
+    "tolerance": "exact",
+    "load1": 0.49,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.pump_arbiter:_held_back",
+   "perturbation": {
+    "change": "in memory: a release ignores a step's pending retry (--perturb-retry)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Answering row entities left on the optimizer's value after a disable while a not-held mode write waits for its retry.",
+   "phenomenon_property": "No timer of the step's own writes holds back a release write.",
+   "seam_rule": "grep -n '_held_back(' custom_components/heatpump_optimizer/pump_arbiter.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h2_row_release.py",
+    "value": 0,
+    "note": "null_retry_left: the same disable with no retry pending. Under Off the next due cycle restores it, so only a final unload strands it"
+   },
+   "reproduction_steps": [
+    "Control on a heating-only step; the pump falls back to its own mode twice, so the retry waits",
+    "The select then takes Heating",
+    "Disable the integration: Heating stays, and with it no hot water from the pump's own thermostat"
+   ],
+   "proposed_fix_scope": "pump_arbiter._held_back: skip the retry test when release is true",
+   "files": [
+    "custom_components/heatpump_optimizer/pump_arbiter.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "N-unreleased-hold"
+  },
+  {
+   "id": "D16-s3-04",
+   "scope": "D16-s3",
+   "step": "D16.M5",
+   "title": "Frequency control that stands down leaves the register on its last command until a person acts",
+   "severity": "medium",
+   "claim": "After the frequency watchdog trips, the register keeps the stood-down command in all 24 following cycles, although the reported frequency follows it again; it is neither handed back to its reading before the first write nor written.",
+   "mechanism": "The trip sets _freq_fallback and the mode reads observe, so _command_frequency writes nothing; no restore runs on the trip. The latch clears only on an option change. The repair text and the docs state the manual re-arm, so the latch itself is documented; the unrestored register is not.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h4_frequency_standdown.py",
+    "harness_path": "dev/audit/rounds/round13/D16/s3/h4_frequency_standdown.py",
+    "value": 24,
+    "unit": "cycles",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU cloud box, CPython 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune; other harnesses of this seat ran beside it",
+    "tolerance": "exact",
+    "load1": 0.18,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.freq_control:FrequencyWatchdog.note_report",
+   "perturbation": {
+    "change": "in memory: a tripped watchdog hands the register back through off_restore on the cycle's hand-back (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "Of 24 cycles after the report follows its set-point again, those whose register holds the stood-down command, unwritten.",
+   "phenomenon_property": "A writer that stops commanding an entity while the optimizer runs hands it back as Off does.",
+   "seam_rule": "grep -nE '_freq_fallback = True|_let_go\\(|async_cycle\\(' custom_components/heatpump_optimizer/*.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h4_frequency_standdown.py",
+    "value": 0,
+    "note": "null_stranded_cycles: no divergence, control goes on writing"
+   },
+   "reproduction_steps": [
+    "Frequency control on; the register is commanded to 45 Hz from 70",
+    "The actual-frequency sensor reports 85 Hz for three watched cycles, then follows",
+    "The register stays at 45 Hz until the option is changed or the optimizer is turned off"
+   ],
+   "proposed_fix_scope": "coordinator._observe_frequency / number_restore: restore FREQUENCY_RESTORE when the watchdog trips",
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/freq_control.py",
+    "custom_components/heatpump_optimizer/number_restore.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "N-unreleased-hold"
+  },
+  {
+   "id": "D16-s3-05",
+   "scope": "D16-s3",
+   "step": "D16.M5",
+   "title": "The operation read cannot record any hold in inputs.py or log_latch.py: 42 cells are never witnessable",
+   "severity": "low",
+   "claim": "product_reads.py operation records 0 events at InputReader._age_gate's hold while the site runs 2294 times in the same run, so its 14 cells and log_latch.py's 28 print not witnessed whatever check is cited.",
+   "mechanism": "launch imports tests/harness.py before it installs its import hook. The harness has by then loaded inputs and log_latch, and the hook patches a module only as it is first executed.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h5_ledger_blind_holds.py",
+    "harness_path": "dev/audit/rounds/round13/D16/s3/h5_ledger_blind_holds.py",
+    "value": 0,
+    "unit": "events",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU cloud box, CPython 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune; other harnesses of this seat ran beside it",
+    "tolerance": "exact",
+    "load1": 0.49,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/product_reads.py:launch",
+   "perturbation": {
+    "change": "in memory: launch also patches the listed modules that were already loaded when its hook went in (--perturb)",
+    "expected_direction": "up",
+    "observed_value": 2294
+   },
+   "metric_definition": "Hold events the read records at inputs.py's hold site over one run of cells.py; site_calls counts the calls themselves.",
+   "phenomenon_property": "Every module in HOLD_MODULES is patched whenever it was imported.",
+   "seam_rule": "PYTHONPATH=tests/hastub:tests:tools/audit python3 -c \"import sys, harness, product_reads as p; print([m for m in p.HOLD_MODULES if 'heatpump_optimizer.'+m in sys.modules])\"",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h5_ledger_blind_holds.py",
+    "value": 1353,
+    "note": "null_recorded_arbiter: the same run records the arbiter's hold sites"
+   },
+   "reproduction_steps": [
+    "Cite any check for the inputs.py hold cell in a ledger",
+    "Run product_reads.py operation: site never reached before the check"
+   ],
+   "proposed_fix_scope": "tools/audit/product_reads.py launch: patch already loaded modules when the hook is installed, with a self-test arm",
+   "files": [
+    "tools/audit/product_reads.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "C1: the silent switch, the GCHV night registers and the space circulation pump are written back on Off, disable, removal, an expired unload, a change to Observe or duty off, and an Off after a restart; so is every other entity the plan moved",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h6_restore_matrix.py",
+   "value": "not_back=0, extra_writes=0 over 112 cells, 15 entities moved; with _return_own emptied not_back=168"
+  },
+  {
+   "claim": "Each of 15 holds releases without a person once its condition ends: a fault alarm, eight unavailable entities, an unread set-point, a cooling mode, the power switch off, a refused service, a not-held write",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h7_hold_release.py",
+   "value": "never_released=0, slowest 5 one-minute passes; with the fault latch pinned never_released=1"
+  },
+  {
+   "claim": "A space set-point entity that shows no value is never written while the mode is; it releases as soon as the entity reads, the refusal is documented (off_restore) and a repair names it, so it is a hold with an automatic release. An entity that never reports a value stays unwritten",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h3_unread_space_setpoint.py",
+   "value": "unread_space_writes=0, null_space_writes=1; declared write_unread it writes 1"
+  },
+  {
+   "claim": "In every plan state the arbiter's pass leaves the device on the row D16.md asks for, healthy and after a refused service, a failed save, an unread set-point, a stamp ahead and an unreadable store, and the next pass repeats no write",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/cells.py",
+   "value": "324 checks, 0 failed"
+  },
+  {
+   "claim": "Harness gap: the disinfection switch read on after a restart and an Off until the rig ran the store load the coordinator spawns, which the stub's async_create_task closes unrun; with it loaded the switch is turned off",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3/h6_restore_matrix.py",
+   "value": "not_back=0 (2 before the rig loaded the record)"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D16/s3/rig.py",
+  "dev/audit/rounds/round13/D16/s3/h1_restore_names_entity.py",
+  "dev/audit/rounds/round13/D16/s3/h2_row_release.py",
+  "dev/audit/rounds/round13/D16/s3/h3_unread_space_setpoint.py",
+  "dev/audit/rounds/round13/D16/s3/h4_frequency_standdown.py",
+  "dev/audit/rounds/round13/D16/s3/h5_ledger_blind_holds.py",
+  "dev/audit/rounds/round13/D16/s3/h6_restore_matrix.py",
+  "dev/audit/rounds/round13/D16/s3/h7_hold_release.py",
+  "dev/audit/rounds/round13/D16/s3/cells.py"
+ ],
+ "leads": []
+}

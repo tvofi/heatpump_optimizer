@@ -1,4 +1,4 @@
-"""D16-s3-05. Metric: of 24 cycles after the reported frequency follows its set-point again, those in which the
+"""D16-s3-04. Metric: of 24 cycles after the reported frequency follows its set-point again, those in which the
 register still holds the stood-down command, neither handed back nor written (stranded_cycles).
 Key: the register's delivered state against its reading before the first write, and the writes that reach it.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, Linux x86_64 4-vCPU cloud box. Run from the export root:

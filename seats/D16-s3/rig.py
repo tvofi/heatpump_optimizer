@@ -65,9 +65,20 @@ def read(hass, ents):
     return {e: hass.states.get(e).state for e in ents}
 
 
+def plan_of(duties, c):
+    """The rig's plan; 'm' the modulation floor, 'f' the maximum, 'x' a plan whose last step has passed."""
+    if duties[0] not in "mfx":
+        return P._r11ar_plan(duties)
+    plan = P._r11ar_plan("s" * 8, start=T0 - timedelta(hours=4) if duties[0] == "x" else T0)
+    plan.duty_floor_kw = 1.0
+    if duties[0] != "x":
+        plan.power_schedule = [1.0 if duties[0] == "m" else float(c.effective_config.get("heat_pump_max_power") or 6.0)] * 8
+    return plan
+
+
 async def run_pass(c, duties="ssssssss", minute=2, on=True):
     c._mode = MODE_AUTO
-    c._optimization_result = P._r11ar_plan(duties)
+    c._optimization_result = plan_of(duties, c)
     c._current_action = {"heat_pump_on": on, "displace_value": 2.0, "valve_target": 20.0}
     P.learners_of(c).freq_map.recommend = lambda *_a, **_k: 45.0
     c._freq_last_write = None
@@ -79,6 +90,7 @@ async def start(hass, entry, duties="ssssssss", on=True, minute=2, disinfect=Fal
     await ha_setup_entry(integ, hass, entry)
     P._r11ar_settle(hass)
     c = entry.runtime_data
+    await c._legionella.async_load()  # the stub closes the store loads the coordinator spawns
     await run_pass(c, duties, minute, on)
     P._r11ar_settle(hass)
     if disinfect:

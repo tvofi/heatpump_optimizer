@@ -1,4 +1,4 @@
-"""D16-s3-04. Metric: space set-point writes delivered over 18 plan passes (6 min apart) while the set-point entity
+"""D16.M5 evidence (a non-finding). Metric: space set-point writes delivered over 18 plan passes (6 min apart) while the set-point entity
 takes writes but shows no value (state unknown), the passes with the mode written counted beside it.
 Key: service calls that reach the set-point entity.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, Linux x86_64 4-vCPU cloud box. Run from the export root:
