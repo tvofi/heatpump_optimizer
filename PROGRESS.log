@@ -4,3 +4,4 @@
 1798756518 HB load 13.17; controls running 4m lines=68 last=tools/audit/seat/wt_sync.sh20.0wt_sync: --self-test needs a value; mutants running 2m lines=38 last=tools/audit/seat/run_twins.pyCONTROLok0.1python3 tools/audit/seat/run_twins.py -
 1798756819 HB alive
 1798756821 HB load 1.95; controls running 9m lines=69 last=tools/audit/seat/pr_args.sh0452.8pr_args self-test: 307 checks, 0 failed; mutants running 7m lines=67 last=tools/audit/seat/tick_loop.shCONTROLok115.5bash tools/audit/seat/tick_loop.sh --
+1798757126 HB load 5.09; controls ended rc=0 lines=71 last=RESULT load1=0.97; mutants ended rc=143 lines=151 last=tools/audit/seat/plan_audit.py361:append:18011killed0.31 plan_audit self-test: 1; mutants2 running 1m lines=266 last=tools/audit/seat/roster_queue.py169:raise:8850SURVIVED4.5; prcontrol ended rc=0 lines=0 last=; prdiag running 0m lines=0 last=
