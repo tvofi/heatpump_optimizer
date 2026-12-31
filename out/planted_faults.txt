@@ -1,0 +1,44 @@
+away_solve | features_dhw | sites 1 | rc=1 | 496s | failed 1
+      FAIL #4437: the coordinator's solve copy takes the away values over its learned target and margin  [{'dhw_daily_consumption': 150.0, 'dhw_window_ready_energy': {'06:00-09:00': (3.0, 10)}, 'dhw_ready_margin_c': 3.0}]
+hold_adds_up | guard_pins | sites 1 | rc=1 | 81s | failed 1
+      FAIL dhw_charges hold: the losses of several charges never add up
+hold_old_tol | features_model | sites 1 | rc=1 | 928s | failed 1
+      FAIL a missed hour is served though a step hours later ends some hundredths of a kelvin colder, own tank or combi  [{'own tank': (8.829617849642311, 1.0), 'layered combi': (57.3166173808564, 45.0)}]
+hold_tol_1K | guard_pins | sites 1 | rc=1 | 80s | failed 3
+      FAIL r12-sd-17 dhw_charges 756/757/761/763/764 exact boundaries
+      FAIL dhw_charges hold: the losses of several charges never add up
+      FAIL dhw_charges hold: what one charge gave a step the next may not take back
+list_slot | guard_pins | sites 1 | rc=1 | 89s | failed 0
+    TypeError: cannot use 'list' as a dict key (unhashable type: 'list')
+live_probes | guard_pins | sites 1 | rc=1 | 101s | failed 1
+      FAIL r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoor + stale guard + a combi store's probes as the cycle reads them (null: fallback)
+night_clamp | guard_pins | sites 1 | rc=1 | 98s | failed 2
+      FAIL R11-MUTPIN-sysid #4699 _declared_night_halfwidth uses steady-state hold
+      FAIL R12-P3 sysid _declared_night_halfwidth clamps negative warm-night hold to 0 on throttling house (1152705b)
+no_softplus | guard_pins | sites 2 | rc=0 | 96s | failed 0
+    DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+no_softplus_plan | features_plan | sites 2 | rc=1 | 2040s | failed 3
+      FAIL the committed plans hold the tank no further under its floor than the uncommitted ones (0.05 K, the planners' tolerance), and the combined draw starts no more often  [{'cycling_cost': (0.02, 0.012, 4.0, 6.2986130000000005),
+      FAIL the scored capacity term keeps the hard threshold, and a descent's takes the softplus, scalar and batch alike  [scored 0.0, descent 0.0]
+      FAIL and that walk reaches the threshold, where a descent prices differently from the scored objective  [no row's descent objective differs from its scored one]
+null | guard_pins | sites 0 | rc=0 | 96s | failed 0
+    DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+rating_cap | guard_pins | sites 1 | rc=0 | 90s | failed 0
+    DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+rating_cap_dhw | features_dhw | sites 1 | rc=1 | 181s | failed 1
+      FAIL a separate tank's charge reaches the cycle's 60 C beside a draw of 4 kW in the same step  [65.0]
+settled_no_bend | guard_pins | sites 1 | rc=1 | 85s | failed 2
+      FAIL r12-brc settled two-zone house takes the radiators' bend
+      FAIL batch-e-36 valve_store L409 dt=0, L626/640 settled, L673/680 top_eq
+step_limit | guard_pins | sites 1 | rc=1 | 82s | failed 7
+      FAIL R10-DISINFECTION-STEP-NOTICE the slider grid raises 201 of 1750 under the instant rule
+      FAIL R10-DISINFECTION-STEP-NOTICE the slider grid raises 436 of 1750 under the hold rule
+      FAIL R10-DISINFECTION-STEP-NOTICE the instant rule's 201 are all at step 5
+      FAIL R10-DISINFECTION-STEP-NOTICE the harness grid raises 34 / 71 of 330 (instant / hold)
+target_user | guard_pins | sites 1 | rc=1 | 79s | failed 1
+      FAIL R12-4952 published_plan: dhw_target_temperature is the tank's set-point, combi and separate
+card wtE rc=0
+ALL CARD CHECKS PASSED
+card wtEm rc=1
+  FAIL  dragging a shared target moves the member under the press, not its first
+1 CARD CHECK(S) FAILED
