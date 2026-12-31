@@ -1,3 +1,4 @@
 1798748604 INIT r12-review-r12-owner-circulation-planning-64c2335a
 1798748607 HB NOT REVIEWED: stale job. Verdict on 64c2335a already published 2026-12-26 (blocked: conflict), now tag archive/probe/pre-owner-circulation-planning-64c2335a-local; PR 4962, the re-cut, merged 2026-12-29. No new verdict pushed.
 1798748611 HB QUEUE FAULT dispatch/q12-opus at 980f2fb0ed: claim.sh reads only live refs/heads/claim/q12/*, but claims were moved to refs/tags/archive/claim/q12/*, so 859 of 861 free entries are already-claimed old jobs and are offered first. Fresh and starved: 1011-review-r13-ci-time-3, 1012-fix-r13-tank-recovery-3. Fix: drop the archived entries from the queue tree, or have claim.sh also count refs/tags/archive/claim/q12/* as held.
+1798748614 DONE finished
