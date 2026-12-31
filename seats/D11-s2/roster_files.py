@@ -6,7 +6,7 @@ Metric: silent_dead_files = `files` entries of the live roster naming no tracked
   after-edge either way to a group that declared it as the absent strings.js.
 Run:  python3 dev/audit/rounds/round13/D11/s2/roster_files.py [--perturb]
 Hooks: tools/policy/brief_lint.mjs (run on the roster), dev/programme/rosters/wave-r13-groups.json
-Expected: silent_dead_files=3 lost_overlaps=see RESULT; --perturb (strings.js written as strings.json in a temp copy): 2 and 0
+Expected: silent_dead_files=3 lost_overlaps=2; --perturb (strings.js written as strings.json in a temp copy): 2 and 0
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux container; counts only.
 """
 import json, subprocess, sys, tempfile, os

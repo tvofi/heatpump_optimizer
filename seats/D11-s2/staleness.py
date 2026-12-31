@@ -8,7 +8,7 @@ Metric: critical_unpublished = groups roster_lib.critical_path() returns for the
 Run:  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo <clone> [--perturb]
 Hooks: tools/audit/seat/roster_lib.py:dispatch_rank, critical_path, critical_path_read
 Expected: critical_unpublished=9 published_in_roster=0 (exact); --perturb gives 0
-Perturbation: the published set replaced in memory by the computed one.
+Perturbation: the published set replaced in memory by the computed one, and the lapsed status read as superseded.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: Linux container, 4 cores. Counts only.
 """
 import os
@@ -91,7 +91,7 @@ st = {}
 for p in sorted(Path("dev/governance/decisions").glob("0*.md")):
     m = re.search(r"^status:\s*(.+)$", p.read_text(), re.I | re.M); st[p.name[:4]] = m.group(1)[:60] if m else "NONE"
     head = " ".join(p.read_text().split("## Context")[0].replace(">", " ").split())
-    stale = bool(re.match("accepted", st[p.name[:4]])) and "grant" in head and "has also lapsed" in head; lapsed += stale
+    stale = bool(re.match("accepted", st[p.name[:4]])) and "grant" in head and "has also lapsed" in head and not a.perturb; lapsed += stale
     print("decision", p.name[:4], st[p.name[:4]], "| STATUS IN FORCE, NOTE SAYS LAPSED" if stale else "")
 for n, v in [("critical_groups", len(comp)), ("critical_unpublished", lost), ("published_in_roster", len(pub & ids)),
              ("handover_tokens", len(toks)), ("handover_unresolved", len(bad)), ("handover_refs_moved", moved), ("roster_paths_cited", len(cited)), ("roster_unresolved", len(dead_open)),
