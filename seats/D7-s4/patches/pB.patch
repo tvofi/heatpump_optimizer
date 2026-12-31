@@ -1,0 +1,693 @@
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index c530a289..d122b258 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -1089,6 +1089,11 @@ def _entity_of(
+     return selector.EntitySelector({**config, "multiple": True} if multiple else config)
+ 
+ 
++def _text() -> selector.TextSelector:
++    """A free-text field of one line."""
++    return selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))
++
++
+ def _multiline_text() -> selector.TextSelector:
+     """A free-text field of several lines: the grid-fee rules, the performance map."""
+     return selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT, multiline=True))
+@@ -1105,6 +1110,14 @@ def _select(options: list[str], translation_key: str) -> selector.SelectSelector
+     )
+ 
+ 
++# Selectors that more than one field shows.
++_EMITTER = _select(list(presets.EMITTERS), "emitter")
++_COMFORT_DAY = _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, "°C", slider=True)
++_COMFORT_NIGHT = _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, "°C", slider=True)
++_DAY_START = _number(0, 23, 1, slider=True)
++_DAY_END = _number(1, 24, 1, slider=True)
++_VALVE_OUTLET = _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP_ENTITY]))
++
+ _METER_SOURCES = [METER_SOURCE_AUTO, METER_SOURCE_METER, METER_SOURCE_ESTIMATE]
+ 
+ 
+@@ -1169,8 +1182,8 @@ def _questionnaire_fields(
+         CONF_BUILDING_ERA: _select(list(presets.ERAS), "building_era"),
+         CONF_BUILDING_FOUNDATION: _select(list(presets.FOUNDATIONS), "building_foundation"),
+         CONF_HEATED_AREA: _number(20, 1000, 5, "m²"),
+-        CONF_UPPER_EMITTER: _select(list(presets.EMITTERS), "emitter"),
+-        CONF_LOWER_EMITTER: _select(list(presets.EMITTERS), "emitter"),
++        CONF_UPPER_EMITTER: _EMITTER,
++        CONF_LOWER_EMITTER: _EMITTER,
+     }
+     return {
+         (
+@@ -1736,26 +1749,26 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("comfort", CONF_MIN_TEMP, DEFAULT_MIN_TEMP, _number(14, 25, 0.5, '°C', slider=True), required=True, group="band"),
+     _F("comfort", CONF_NIGHT_MIN_OFFSET, DEFAULT_NIGHT_MIN_OFFSET, _number(0, 3, 0.1, 'K', slider=True), required=True, group="band"),
+     _F("comfort", CONF_MAX_TEMP, DEFAULT_MAX_TEMP, _number(18, 28, 0.5, '°C', slider=True), required=True, group="band"),
+-    _F("comfort", CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY, _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), required=True, group="schedule"),
+-    _F("comfort", CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT, _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), required=True, group="schedule"),
+-    _F("comfort", CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR, _number(0, 23, 1, slider=True), required=True, group="schedule"),
+-    _F("comfort", CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR, _number(1, 24, 1, slider=True), required=True, group="schedule"),
+-    _F("comfort", CONF_COMFORT_TEMP_DAY_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_DAY_WEEKEND, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY))), _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), group="weekend"),
+-    _F("comfort", CONF_COMFORT_TEMP_NIGHT_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_NIGHT_WEEKEND, cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT))), _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), group="weekend"),
+-    _F("comfort", CONF_DAY_START_HOUR_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_DAY_START_HOUR_WEEKEND, cur.get(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR))), _number(0, 23, 1, slider=True), group="weekend"),
+-    _F("comfort", CONF_DAY_END_HOUR_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_DAY_END_HOUR_WEEKEND, cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR))), _number(1, 24, 1, slider=True), group="weekend"),
+-    _F("comfort", CONF_HOLIDAY_COMFORT_DAY, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_COMFORT_DAY, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY))), _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), group="holiday"),
+-    _F("comfort", CONF_HOLIDAY_COMFORT_NIGHT, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_COMFORT_NIGHT, cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT))), _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), group="holiday"),
+-    _F("comfort", CONF_HOLIDAY_DAY_START_HOUR, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_DAY_START_HOUR, cur.get(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR))), _number(0, 23, 1, slider=True), group="holiday"),
+-    _F("comfort", CONF_HOLIDAY_DAY_END_HOUR, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_DAY_END_HOUR, cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR))), _number(1, 24, 1, slider=True), group="holiday"),
++    _F("comfort", CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY, _COMFORT_DAY, required=True, group="schedule"),
++    _F("comfort", CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT, _COMFORT_NIGHT, required=True, group="schedule"),
++    _F("comfort", CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR, _DAY_START, required=True, group="schedule"),
++    _F("comfort", CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR, _DAY_END, required=True, group="schedule"),
++    _F("comfort", CONF_COMFORT_TEMP_DAY_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_DAY_WEEKEND, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY))), _COMFORT_DAY, group="weekend"),
++    _F("comfort", CONF_COMFORT_TEMP_NIGHT_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_NIGHT_WEEKEND, cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT))), _COMFORT_NIGHT, group="weekend"),
++    _F("comfort", CONF_DAY_START_HOUR_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_DAY_START_HOUR_WEEKEND, cur.get(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR))), _DAY_START, group="weekend"),
++    _F("comfort", CONF_DAY_END_HOUR_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_DAY_END_HOUR_WEEKEND, cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR))), _DAY_END, group="weekend"),
++    _F("comfort", CONF_HOLIDAY_COMFORT_DAY, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_COMFORT_DAY, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY))), _COMFORT_DAY, group="holiday"),
++    _F("comfort", CONF_HOLIDAY_COMFORT_NIGHT, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_COMFORT_NIGHT, cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT))), _COMFORT_NIGHT, group="holiday"),
++    _F("comfort", CONF_HOLIDAY_DAY_START_HOUR, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_DAY_START_HOUR, cur.get(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR))), _DAY_START, group="holiday"),
++    _F("comfort", CONF_HOLIDAY_DAY_END_HOUR, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_DAY_END_HOUR, cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR))), _DAY_END, group="holiday"),
+     _F("comfort", CONF_MOLD_GUARD_ENABLED, DEFAULT_MOLD_GUARD_ENABLED, bool, group="mold"),
+     _F("comfort", CONF_INDOOR_HUMIDITY_ENTITY, _STORED, _entity_of('sensor', 'humidity'), group="mold"),
+     _F("comfort", CONF_THERMAL_BRIDGE_FRSI, DEFAULT_THERMAL_BRIDGE_FRSI, _number(0.3, 0.98, 0.01), group="mold"),
+     _F("comfort", CONF_MOLD_FLOOR_BREACH_MARGIN, DEFAULT_MOLD_FLOOR_BREACH_MARGIN, _number(0.0, 5.0, 0.1, '°C'), group="mold"),
+     # -- hot_water
+     _F("hot_water", CONF_DHW_SCHEDULE_ENABLED, DEFAULT_DHW_SCHEDULE_ENABLED, selector.BooleanSelector(), group="schedule"),
+-    _F("hot_water", CONF_DHW_WINDOWS, _Suggested(DEFAULT_DHW_WINDOWS, ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), group="schedule"),
+-    _F("hot_water", CONF_HOLIDAY_DHW_WINDOWS, _Suggested('', ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), group="schedule"),
++    _F("hot_water", CONF_DHW_WINDOWS, _Suggested(DEFAULT_DHW_WINDOWS, ""), _text(), group="schedule"),
++    _F("hot_water", CONF_HOLIDAY_DHW_WINDOWS, _Suggested('', ""), _text(), group="schedule"),
+     # #1260: the toggle reveals the seven per-day rows below (the wood
+     # block's ``when`` mechanism), and its default is computed from those
+     # rows -- on iff any holds a spec -- which is the same rule
+@@ -1763,7 +1776,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     # and the optimizer cannot disagree about what "on" is.
+     _F("hot_water", CONF_DHW_WINDOWS_BY_DAY, _Computed(lambda cur, _hass: day_overrides_enabled(cur)), selector.BooleanSelector(), group="schedule"),
+     *(
+-        _F("hot_water", key, _Suggested('', ''), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), when=day_overrides_enabled, group="by_day")
++        _F("hot_water", key, _Suggested('', ''), _text(), when=day_overrides_enabled, group="by_day")
+         for key in CONF_DHW_WINDOWS_DAY
+     ),
+     _F("hot_water", CONF_DHW_MIN_TEMP, DEFAULT_DHW_MIN_TEMP, _number(35, 55, 1, '°C', slider=True), group="temperatures"),
+@@ -1798,7 +1811,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("building", CONF_MIXING_VALVE_WRITE_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_MIXING_VALVE_WRITE_ENTITY])), group="valve"),
+     _F("building", CONF_MIXING_VALVE_WRITE_TARGET_KIND, DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _select(list(mixing_valve.WRITE_TARGET_KINDS), 'mixing_valve_write_target_kind'), group="valve"),
+     _F("building", CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED, selector.BooleanSelector(), group="valve", suggest=True),
+-    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP_ENTITY])), when=_valve_without_wood, group="valve"),
++    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _VALVE_OUTLET, when=_valve_without_wood, group="valve"),
+     _F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),
+     _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
+     _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room", suggest=True),
+@@ -1809,7 +1822,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("building", CONF_COMBI_POTABLE_VOLUME_L, DEFAULT_COMBI_POTABLE_VOLUME_L, _number(0, 500, 1, 'L'), group="combi"),
+     _F("building", CONF_DHW_COMBI_LEGIONELLA_FORCE, DEFAULT_DHW_COMBI_LEGIONELLA_FORCE, selector.BooleanSelector(), group="combi"),
+     _F("building", CONF_WOOD_FURNACE_ENABLED, _Computed(lambda cur, hass: wood_furnace_on(cur)), bool, group="wood"),
+-    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VALVE_OUTLET_TEMP_ENTITY])), when=wood_furnace_on, group="wood"),
++    _F("building", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED, _VALVE_OUTLET, when=wood_furnace_on, group="wood"),
+     _F("building", CONF_WOOD_TANK_TOP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_WOOD_TANK_TOP_ENTITY])), when=wood_furnace_on, group="wood"),
+     _F("building", CONF_WOOD_TANK_BOTTOM_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_WOOD_TANK_BOTTOM_ENTITY])), when=wood_furnace_on, group="wood"),
+     _F("building", CONF_WOOD_TANK_VOLUME, DEFAULT_WOOD_TANK_VOLUME, _number(50, 3000, 50, 'L', slider=True), when=wood_furnace_on, group="wood"),
+@@ -1906,8 +1919,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("grid", CONF_PEAK_TARIFF_PRICE, DEFAULT_PEAK_TARIFF_PRICE, _money(500, 1, "/kW")),
+     _F("grid", CONF_PEAK_TARIFF_COUNT, DEFAULT_PEAK_TARIFF_COUNT, _number(1, 10, 1, slider=True)),
+     _F("grid", CONF_PEAK_TARIFF_WINDOW, _Computed(lambda cur, hass: grid_fee.peak_window_shown(cur)), _select(list(grid_fee.PEAK_WINDOW_OPTIONS), 'peak_window')),
+-    _F("grid", CONF_PEAK_TARIFF_MONTHS, _Suggested(DEFAULT_PEAK_TARIFF_MONTHS, ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
+-    _F("grid", CONF_PEAK_TARIFF_HOURS, _Suggested(DEFAULT_PEAK_TARIFF_HOURS, ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
++    _F("grid", CONF_PEAK_TARIFF_MONTHS, _Suggested(DEFAULT_PEAK_TARIFF_MONTHS, ""), _text()),
++    _F("grid", CONF_PEAK_TARIFF_HOURS, _Suggested(DEFAULT_PEAK_TARIFF_HOURS, ""), _text()),
+     _F("grid", CONF_PEAK_TARIFF_WEEKDAYS_ONLY, DEFAULT_PEAK_TARIFF_WEEKDAYS_ONLY, bool),
+     _F("grid", CONF_PEAK_TARIFF_OFFPEAK_FACTOR, DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR, _number(0.0, 1.0, 0.05, slider=True)),
+     _F("grid", CONF_PEAK_TARIFF_DISTINCT_DAYS, DEFAULT_PEAK_TARIFF_DISTINCT_DAYS, bool),
+@@ -1917,7 +1930,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("grid_connection", CONF_FUSE_GUARD_ENABLED, DEFAULT_FUSE_GUARD_ENABLED, bool),
+     _F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool, when=power_guard.has_lever),
+     _F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True), when=power_guard.has_lever),
+-    _F("grid_connection", CONF_SILENT_MODE_WINDOWS, _Suggested(DEFAULT_SILENT_MODE_WINDOWS, ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
++    _F("grid_connection", CONF_SILENT_MODE_WINDOWS, _Suggested(DEFAULT_SILENT_MODE_WINDOWS, ""), _text()),
+     _F("grid_connection", CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION, _number(CAPACITY_FLOOR_FRACTION, 1.0, 0.05, slider=True)),
+     # -- grid_fees
+     _F("grid_fees", CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, _select(grid_fee.catalog_choices(), 'dso_product')),
+@@ -1967,7 +1980,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("learning_features", CONF_CURVE_LEARNING_ENABLED, DEFAULT_CURVE_LEARNING_ENABLED, bool, when=heat_curve.commanded, group="model", suggest=True),
+     # -- modbus_prefill: only the prefix is a row; the preview it opens is
+     # built from the rows of the keys it suggests (``_prefill_schema``).
+-    _F("modbus_prefill", CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
++    _F("modbus_prefill", CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, _text()),
+     # #1067 W1067-POST1: the offer switch, on the pre-fill's own page because
+     # that is where the pre-fill is met -- "offer this at setup" belongs beside
+     # the page it offers. Off by default, and stored rather than transient:
+@@ -2752,7 +2765,7 @@ async def _setup_overview_form(
+ #: The factory reset's one form: which scope, and the explicit confirmation.
+ _FACTORY_RESET_SCHEMA: Final = vol.Schema({
+     vol.Required("scope", default=FACTORY_RESET_SCOPES[2]): _select(list(FACTORY_RESET_SCOPES), "factory_reset_scope"),
+-    vol.Required("confirm", default=False): selector.BooleanSelector(),
++    **setup_page.confirm_field(),
+ })
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
+index 62a28e8e..a8298759 100644
+--- a/custom_components/heatpump_optimizer/const.py
++++ b/custom_components/heatpump_optimizer/const.py
+@@ -254,13 +254,14 @@ FLOW_UNIT_TO_KG_S: Final = {
+ # the same physical plant in °F (#961); a device-class-less sensor can carry
+ # the bare spellings some hubs publish. degC is the identity row so a metric
+ # read passes through unchanged, bit-for-bit.
++_FAHRENHEIT_TO_C: Final = (-32.0, 5.0 / 9.0)
+ TEMPERATURE_UNIT_TO_C: Final = {
+     "°C": (0.0, 1.0),
+     "C": (0.0, 1.0),
+     "degC": (0.0, 1.0),
+-    "°F": (-32.0, 5.0 / 9.0),
+-    "F": (-32.0, 5.0 / 9.0),
+-    "degF": (-32.0, 5.0 / 9.0),
++    "°F": _FAHRENHEIT_TO_C,
++    "F": _FAHRENHEIT_TO_C,
++    "degF": _FAHRENHEIT_TO_C,
+     "K": (-273.15, 1.0),
+ }
+ 
+diff --git a/custom_components/heatpump_optimizer/debugger.py b/custom_components/heatpump_optimizer/debugger.py
+index 60cd2015..c9666c25 100644
+--- a/custom_components/heatpump_optimizer/debugger.py
++++ b/custom_components/heatpump_optimizer/debugger.py
+@@ -520,6 +520,11 @@ def collection_window(rows: list[dict[str, Any]], now: datetime) -> dict[str, An
+     }
+ 
+ 
++def _elapsed_ms(began: float) -> float:
++    """Milliseconds since ``began``, a ``time.monotonic`` reading."""
++    return round((time.monotonic() - began) * 1000.0, 1)
++
++
+ async def _solver_smoke(coordinator: Any, rows: list[dict[str, Any]]) -> dict[str, Any]:
+     """One what-if solve with no override, which the live plan should equal.
+ 
+@@ -531,7 +536,7 @@ async def _solver_smoke(coordinator: Any, rows: list[dict[str, Any]]) -> dict[st
+     began = time.monotonic()
+     result = await coordinator.async_simulate({}, limited=False)
+     return {
+-        "wall_ms": round((time.monotonic() - began) * 1000.0, 1),
++        "wall_ms": _elapsed_ms(began),
+         "error": result.get("error"),
+         "cost_delta": result.get("cost_delta"),
+         "week_solve_ms": spread(
+@@ -563,7 +568,7 @@ async def run_self_tests(
+             outcome = {"error": "timeout"}
+         except Exception as err:  # noqa: BLE001 - one broken self-test must not hide the rest
+             outcome = {"error": repr(err)}
+-        out[name] = {**outcome, "ms": round((time.monotonic() - began) * 1000.0, 1)}
++        out[name] = {**outcome, "ms": _elapsed_ms(began)}
+     return out
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/defrost.py b/custom_components/heatpump_optimizer/defrost.py
+index b17a1bb9..53b98583 100644
+--- a/custom_components/heatpump_optimizer/defrost.py
++++ b/custom_components/heatpump_optimizer/defrost.py
+@@ -82,6 +82,9 @@ TEMP_EDGES: tuple[float, ...] = (-30.0, -5.0, 0.0, 2.0, 5.0, 8.0, 40.0)
+ # Humidity split. Frost needs moisture; dry cold air barely frosts at all.
+ HUMIDITY_EDGES: tuple[float, ...] = (0.0, 70.0, 101.0)
+ 
++_N_TEMP_BINS = len(TEMP_EDGES) - 1
++_N_HUMIDITY_BINS = len(HUMIDITY_EDGES) - 1
++
+ # Each bucket's learned value is taken to live at its centre, and
+ # :meth:`DefrostDerate.factor` interpolates bilinearly between centres. The
+ # factor is a function of two continuous forecasts -- outdoor temperature and
+@@ -90,11 +93,11 @@ HUMIDITY_EDGES: tuple[float, ...] = (0.0, 70.0, 101.0)
+ # input (R6-D2-01). Centres, not edges: a bucket's value is a point estimate,
+ # not a boundary condition.
+ TEMP_CENTERS: tuple[float, ...] = tuple(
+-    (TEMP_EDGES[i] + TEMP_EDGES[i + 1]) / 2.0 for i in range(len(TEMP_EDGES) - 1)
++    (TEMP_EDGES[i] + TEMP_EDGES[i + 1]) / 2.0 for i in range(_N_TEMP_BINS)
+ )
+ HUMIDITY_CENTERS: tuple[float, ...] = tuple(
+     (HUMIDITY_EDGES[i] + HUMIDITY_EDGES[i + 1]) / 2.0
+-    for i in range(len(HUMIDITY_EDGES) - 1)
++    for i in range(_N_HUMIDITY_BINS)
+ )
+ 
+ # The band whose under-delivery is attributed to frost. Two learners watch the
+@@ -177,8 +180,8 @@ def _interp_position(value: float, centers: tuple[float, ...]) -> tuple[int, flo
+ 
+ def _grid(fill: _T) -> list[list[_T]]:
+     return [
+-        [fill for _ in range(len(HUMIDITY_EDGES) - 1)]
+-        for _ in range(len(TEMP_EDGES) - 1)
++        [fill for _ in range(_N_HUMIDITY_BINS)]
++        for _ in range(_N_TEMP_BINS)
+     ]
+ 
+ 
+@@ -493,8 +496,8 @@ class DefrostDerate:
+         instance = cls()
+         if not isinstance(data, dict):
+             return instance
+-        n_t = len(TEMP_EDGES) - 1
+-        n_h = len(HUMIDITY_EDGES) - 1
++        n_t = _N_TEMP_BINS
++        n_h = _N_HUMIDITY_BINS
+         reset = 0
+ 
+         def _grid_of(
+@@ -594,8 +597,8 @@ class DefrostDerate:
+         MQTT transitions and nothing else on the row would show that.
+         """
+         out: list[DefrostBucket] = []
+-        for t in range(len(TEMP_EDGES) - 1):
+-            for h in range(len(HUMIDITY_EDGES) - 1):
++        for t in range(_N_TEMP_BINS):
++            for h in range(_N_HUMIDITY_BINS):
+                 source, value, count = self._decide(t, h)
+                 if source is None:
+                     continue
+diff --git a/custom_components/heatpump_optimizer/dhw_schedule.py b/custom_components/heatpump_optimizer/dhw_schedule.py
+index c133c659..63eac677 100644
+--- a/custom_components/heatpump_optimizer/dhw_schedule.py
++++ b/custom_components/heatpump_optimizer/dhw_schedule.py
+@@ -76,6 +76,7 @@ _TIME_RE = re.compile(r"^(\d{1,2})(?::(\d{1,2}))?$")
+ # Full-day window used when the user asks for "always available".
+ FULL_DAY: Window = (0.0, 24.0)
+ 
++_WEEKDAYS = (0, 1, 2, 3, 4)
+ #: Two-letter day tokens, Monday-first to match ``datetime.weekday()``.
+ _DAY_TOKENS = ("mo", "tu", "we", "th", "fr", "sa", "su")
+ 
+@@ -123,7 +124,7 @@ def _parse_day_selector(token: str) -> list[int]:
+         return list(range(7))
+     # Case-insensitive tokens: selectors are typed by humans.
+     if t == "weekdays":
+-        return [0, 1, 2, 3, 4]
++        return list(_WEEKDAYS)
+     if t in ("weekend", "weekends"):
+         return [5, 6]
+     m = _DAY_SELECTOR_RE.match(t)
+@@ -152,7 +153,7 @@ def format_day_selector(days: list[int]) -> str:
+     if len(days) == 7:
+         return "daily"
+     ordered = sorted(set(days))
+-    if ordered == [0, 1, 2, 3, 4]:
++    if ordered == list(_WEEKDAYS):
+         return "weekdays"
+     if ordered == [5, 6]:
+         return "weekend"
+diff --git a/custom_components/heatpump_optimizer/name_match.py b/custom_components/heatpump_optimizer/name_match.py
+index a815b2d3..b5dad595 100644
+--- a/custom_components/heatpump_optimizer/name_match.py
++++ b/custom_components/heatpump_optimizer/name_match.py
+@@ -144,6 +144,9 @@ def family(unit: str | None) -> str | None:
+     return None
+ 
+ 
++_TEMPERATURE_SENSOR = Role(("sensor",), ("temperature",), "temperature")
++_TEMPERATURE_NUMBER = Role(("number",), (), "temperature")
++
+ #: The roles the fallback can reach: a role is here only when its option reads
+ #: a physical quantity, and every one of these is also the unit a Home
+ #: Assistant state already carries, so the resolved scale is 1.0.
+@@ -153,19 +156,17 @@ def family(unit: str | None) -> str | None:
+ #: mode and the flag slots (no unit), and the capacity-limited switch. A name
+ #: is no evidence for any of them.
+ ROLE_FILTERS: dict[str, Role] = {
+-    CONF_OUTDOOR_TEMP_ENTITY: Role(("sensor",), ("temperature",), "temperature"),
+-    CONF_DHW_TEMP_ENTITY: Role(("sensor",), ("temperature",), "temperature"),
+-    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: Role(
+-        ("sensor",), ("temperature",), "temperature"),
+-    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: Role(
+-        ("sensor",), ("temperature",), "temperature"),
++    CONF_OUTDOOR_TEMP_ENTITY: _TEMPERATURE_SENSOR,
++    CONF_DHW_TEMP_ENTITY: _TEMPERATURE_SENSOR,
++    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: _TEMPERATURE_SENSOR,
++    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: _TEMPERATURE_SENSOR,
+     CONF_COMPRESSOR_FREQ_SENSOR: Role(("sensor",), ("frequency",), "frequency"),
+     # The GCHV package's own roles, which a device may carry as a set-point
+     # entity instead: register 404 is the hot water set-point, 405 the
+     # anti-legionella set-point and 406 the hot water minimum.
+-    "r404": Role(("number",), (), "temperature"),
+-    "r405": Role(("number",), (), "temperature"),
+-    "r406": Role(("number",), (), "temperature"),
++    "r404": _TEMPERATURE_NUMBER,
++    "r405": _TEMPERATURE_NUMBER,
++    "r406": _TEMPERATURE_NUMBER,
+     # The package's unit-capacity reading, which the plan's power figure is
+     # derived from. A rating, so a measured power or an energy total is not it.
+     "unit_capacity": Role(("sensor",), (), "power"),
+diff --git a/custom_components/heatpump_optimizer/narrative.py b/custom_components/heatpump_optimizer/narrative.py
+index 619bf308..8f679c57 100644
+--- a/custom_components/heatpump_optimizer/narrative.py
++++ b/custom_components/heatpump_optimizer/narrative.py
+@@ -208,6 +208,10 @@ TEMPLATES: dict[str, dict[str, str]] = {
+ ZERO_ENERGY_REASONS = IDLE_REASONS
+ 
+ 
++def _empty_totals() -> dict[str, float]:
++    return {"kwh": 0.0, "sek": 0.0, "hours": 0.0}
++
++
+ def group_by_reason(
+     powers: list[float],
+     prices: list[float],
+@@ -241,7 +245,7 @@ def group_by_reason(
+             if kwh - solar > 1e-9:
+                 parts.append((REASON_SCHEDULED, kwh - solar, p * price * dt_hours - solar * export_price))
+         for code, energy, money in parts:
+-            entry = groups.setdefault(code, {"kwh": 0.0, "sek": 0.0, "hours": 0.0})
++            entry = groups.setdefault(code, _empty_totals())
+             entry["kwh"] += energy
+             entry["sek"] += money
+             entry["hours"] += dt_hours
+@@ -274,9 +278,7 @@ def build(
+             export_price,
+         )
+         for reason, entry in groups.items():
+-            into = merged.setdefault(
+-                reason, {"kwh": 0.0, "sek": 0.0, "hours": 0.0}
+-            )
++            into = merged.setdefault(reason, _empty_totals())
+             into["kwh"] += entry["kwh"]
+             into["sek"] += entry["sek"]
+             # Hours are WALL CLOCK, so they do not add across channels the
+diff --git a/custom_components/heatpump_optimizer/setup_page.py b/custom_components/heatpump_optimizer/setup_page.py
+index 443f1c5c..af66f0f7 100644
+--- a/custom_components/heatpump_optimizer/setup_page.py
++++ b/custom_components/heatpump_optimizer/setup_page.py
+@@ -20,11 +20,18 @@ APPLY_STEP = "setup_check_apply"
+ #: The page that asks the building questions, the emitters among them, and the one that asks what is on the power meter.
+ _BUILDING, _METER = "building_preset", "entities_pump"
+ _STATES = (setup_check.QUESTION, setup_check.FITS, setup_check.UNCHECKED)
+-_CONFIRM_SCHEMA = vol.Schema({vol.Required("confirm", default=False): selector.BooleanSelector()})
+ _Validate = Callable[[dict[str, Any], dict[str, Any]], tuple[dict[str, str], dict[str, Any]]]
+ _NOTE_REFUSALS = frozenset({"transient_ceiling_cap", "out_of_widget_range", "still_learning", "cop_unmeasured", "scale_at_limit"})
+ 
+ 
++def confirm_field() -> dict[Any, Any]:
++    """The explicit confirmation a form asks for before it acts."""
++    return {vol.Required("confirm", default=False): selector.BooleanSelector()}
++
++
++_CONFIRM_SCHEMA = vol.Schema(confirm_field())
++
++
+ async def proposals(hass: HomeAssistant, proposed: Mapping[str, str]) -> str:
+     """The quick page's note: each answer a chosen setting switched on, and that setting."""
+     labels = await settings_index.load_translations(hass, "config")
+diff --git a/custom_components/heatpump_optimizer/store_schema.py b/custom_components/heatpump_optimizer/store_schema.py
+index c1b374ab..e4370db0 100644
+--- a/custom_components/heatpump_optimizer/store_schema.py
++++ b/custom_components/heatpump_optimizer/store_schema.py
+@@ -302,6 +302,8 @@ _LEARNER_SENSORS = tuple(SENSOR_LEARNERS)
+ #: The id of a sensor evidence was fitted on, "" where unset; null is an unreadable one, which voids nothing.
+ _SENSOR_ID = Domain("text", null=True)
+ 
++_EMITTER_TOTAL = Domain("real", 0.0, whole=_EMITTERS)
++_PAIR_COUNT = Domain("int", 0, whole=_PAIR)
+ DOMAINS: dict[str, dict[str, Domain | str]] = {
+     "thermal_learning": {
+         "buffer_cooling_rate": Domain("real", _POS), "buffer_tank_volume_anchor": Domain("real", 0.0, unread="re-derived from buffer_tank_volume on save; load resets cooling rate on size edit"),
+@@ -395,9 +397,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
+         "emitter_output/prior_scales/#": Domain("real", 0.1, 5.0, whole=_EMITTERS),
+         "emitter_output/precision/#/#": Domain("real", whole=_EMITTERS),
+         "emitter_output/rhs/#": Domain("real", whole=_EMITTERS),
+-        "emitter_output/excess_sum": Domain("real", 0.0, whole=_EMITTERS),
+-        "emitter_output/excess_weight": Domain("real", 0.0, whole=_EMITTERS),
+-        "emitter_output/excess_max": Domain("real", 0.0, whole=_EMITTERS),
++        "emitter_output/excess_sum": _EMITTER_TOTAL,
++        "emitter_output/excess_weight": _EMITTER_TOTAL,
++        "emitter_output/excess_max": _EMITTER_TOTAL,
+         **{f"emitter_output/{k}": Domain("choice", choices=(True, False), whole=_EMITTERS, unread="written True on save; _load_learner drops unconfirmed unmetered records" if k == "pump_off_confirmed" else "")
+            for k in ("states_disagree", "seeded_from_evidence", "pump_off_confirmed")},
+         "emitter_output/on_residuals/#": Domain("real", whole=_EMITTERS),
+@@ -413,8 +415,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
+     "price_model": {
+         "model/shapes/#/#": Domain("real", 1 / _SHAPE, _SHAPE, whole=_ROW),
+         "model/quarter_factors/#/#": Domain("real", 1 / _QUARTER, _QUARTER, whole=_ROW),
+-        "model/days/#": Domain("int", 0, whole=_PAIR),
+-        "model/quarter_days/#": Domain("int", 0, whole=_PAIR),
++        "model/days/#": _PAIR_COUNT,
++        "model/quarter_days/#": _PAIR_COUNT,
+         "model/residual_var/#/#": Domain("real", 0.0, RESIDUAL_VAR_MAX, whole=_PAIR),
+         # Sets of day keys: PriceShapeLearner.restore drops an unreadable day alone.
+         **{f"{k}/#": _DAY._replace(order_free="_newest_days reads the days as a set, ranked by date")
+diff --git a/custom_components/heatpump_optimizer/sysid.py b/custom_components/heatpump_optimizer/sysid.py
+index 24eb4719..8440fba1 100644
+--- a/custom_components/heatpump_optimizer/sysid.py
++++ b/custom_components/heatpump_optimizer/sysid.py
+@@ -62,6 +62,14 @@ from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
+ 
+ _LOGGER = logging.getLogger(__name__)
+ 
++# Refusals the one-state and two-state fits share.
++_TOO_FEW_SAMPLES = "not enough samples"
++_TOO_FEW_INTERVALS = "not enough usable intervals"
++_FIT_FAILED = "fit failed"
++_BAD_SIGNS = "fit gave implausible signs"
++_BAD_GAINS = "fitted gains outside plausible bounds"
++_BAD_PARAMETERS = "fitted parameters outside plausible bounds"
++
+ PHASE_IDLE = "idle"
+ PHASE_ARMED = "armed"
+ PHASE_SETTLING = "settling"
+@@ -654,6 +662,11 @@ _PROFILE_CHI2_95 = 3.8414588
+ _Z_975 = 1.959963984540054
+ 
+ 
++def _refused(reason: str) -> SysIdResult:
++    """A result that identified nothing, and why."""
++    return SysIdResult(completed=False, reason=reason)
++
++
+ def slab_mode_tau_fast(c_r: float, c_s: float, k_s: float) -> float:
+     """The slab-room fast mode's time constant, hours.
+ 
+@@ -946,16 +959,12 @@ def _slab_refusal(
+     gains into [0.0, 2.0] after this returns).
+     """
+     if ua <= 1e-6 or room_cap <= 1e-6:
+-        return SysIdResult(completed=False, reason="fit gave implausible signs")
++        return _refused(_BAD_SIGNS)
+     if not (-0.5 <= gains_kw <= 2.0):
+-        return SysIdResult(
+-            completed=False, reason="fitted gains outside plausible bounds"
+-        )
++        return _refused(_BAD_GAINS)
+     tau = (room_cap + slab_mass) / ua
+     if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):
+-        return SysIdResult(
+-            completed=False, reason="fitted parameters outside plausible bounds"
+-        )
++        return _refused(_BAD_PARAMETERS)
+     return None
+ 
+ 
+@@ -1913,12 +1922,12 @@ class SystemIdentification:
+         refused = why if kind is None else self.seed_from_plant(kind, plant)
+         if kind is None or refused is not None:
+             _LOGGER.info("System identification not armed: %s", refused)
+-            self.result = SysIdResult(completed=False, reason=refused or why)
++            self.result = _refused(refused or why)
+             return False
+         self.kind, self._step_hours, self._sweep = kind, self.config.step_hours, tuple(sweep or ())
+         self.probe_missed = self.probe_missed and kind != KIND_FIT
+         if why:
+-            self.result = SysIdResult(completed=False, reason=f"armed the {KIND_LABELS[kind]}: {why}")
++            self.result = _refused(f"armed the {KIND_LABELS[kind]}: {why}")
+         self.phase = PHASE_ARMED
+         self.phase_started = now
+         self.samples = []
+@@ -1957,7 +1966,7 @@ class SystemIdentification:
+             return
+         _LOGGER.info("Aborting system identification: %s", reason)
+         self.phase = PHASE_ABORTED
+-        self.result = SysIdResult(completed=False, reason=reason)
++        self.result = _refused(reason)
+ 
+     def stand_down(self, reason: str) -> None:
+         """The learners' freeze: a started experiment aborts, since its
+@@ -2181,7 +2190,7 @@ class SystemIdentification:
+             if not ok:
+                 if "converged" in reason:
+                     self.phase = PHASE_IDLE
+-                    self.result = SysIdResult(completed=False, reason=reason)
++                    self.result = _refused(reason)
+                 return None
+             _LOGGER.info("Starting system identification (%s): %s", self.kind, reason)
+             self.phase = PHASE_SETTLING
+@@ -2250,7 +2259,7 @@ class SystemIdentification:
+         self.phase = PHASE_DONE
+         if self.kind != KIND_FIT:
+             # Nothing is fitted: the meter's draws went to the draw store.
+-            self.result = SysIdResult(completed=False, reason=_run_reason(self, now))
++            self.result = _refused(_run_reason(self, now))
+             return
+         self.last_run = now
+         # An experiment armed on a declared plant is fitted in the two-state
+@@ -2273,7 +2282,7 @@ class SystemIdentification:
+             # whatever shape the divergence takes next.
+             _LOGGER.exception("System identification fit raised: %s", err)
+             self._slab_fit_used = False
+-            self.result = SysIdResult(completed=False, reason="fit raised")
++            self.result = _refused("fit raised")
+         if self.result.completed:
+             _LOGGER.info(
+                 "System identification complete: tau=%.2f h, UA=%.4f kW/°C, "
+@@ -2326,7 +2335,7 @@ class SystemIdentification:
+         """
+         usable = self._usable_samples()
+         if len(usable) < 6:
+-            return SysIdResult(completed=False, reason="not enough samples")
++            return _refused(_TOO_FEW_SAMPLES)
+ 
+         rows = []
+         targets = []
+@@ -2355,7 +2364,7 @@ class SystemIdentification:
+             row_dts.append(dt_h)
+ 
+         if len(rows) < 5:
+-            return SysIdResult(completed=False, reason="not enough usable intervals")
++            return _refused(_TOO_FEW_INTERVALS)
+ 
+         a = np.asarray(rows, dtype=float)
+         b = np.asarray(targets, dtype=float)
+@@ -2394,7 +2403,7 @@ class SystemIdentification:
+             dof = max(len(rows) - n_cols, 1)
+             s_noise = float(np.sqrt(np.sum(resid**2) / dof))
+         except np.linalg.LinAlgError:
+-            return SysIdResult(completed=False, reason="fit failed")
++            return _refused(_FIT_FAILED)
+         # --- D2-01: errors-in-variables correction -------------------------
+         # The previous room reading (``usable[i - 1].room_temp``) sits on BOTH
+         # sides of the regression -- in the rate (divided by dt) and in the
+@@ -2451,10 +2460,7 @@ class SystemIdentification:
+         n_rows = float(len(rows))
+         x1_spread2 = float(np.var(a[:, 0])) * n_rows / max(n_rows - 1.0, 1.0)
+         if sigma2 > 0.0 and sigma2 > x1_spread2 / 9.0:
+-            return SysIdResult(
+-                completed=False,
+-                reason="sensor noise dominates the excursion",
+-            )
++            return _refused("sensor noise dominates the excursion")
+         # --- end correction; solve via normal equations ---------------------
+         # Column equilibration before the normal-equation solve: the columns
+         # live at wildly different scales (delta ~20, power ~10, constant 1,
+@@ -2519,21 +2525,18 @@ class SystemIdentification:
+                     a, b, rcond=None
+                 )
+             except np.linalg.LinAlgError:
+-                return SysIdResult(completed=False, reason="fit failed")
++                return _refused(_FIT_FAILED)
+             if rank < 2:
+                 # Both regressors moved together, so they cannot be
+                 # separated. This is exactly the ambiguity the experiment
+                 # exists to break: the step was too small or too short.
+-                return SysIdResult(
+-                    completed=False,
+-                    reason="step gave insufficient excitation",
+-                )
++                return _refused("step gave insufficient excitation")
+             gains_kw = None
+             drift_c_per_h = None
+ 
+         ua_over_c, one_over_c = float(solution[0]), float(solution[1])
+         if one_over_c <= 1e-6 or ua_over_c <= 1e-6:
+-            return SysIdResult(completed=False, reason="fit gave implausible signs")
++            return _refused(_BAD_SIGNS)
+ 
+         capacity = 1.0 / one_over_c
+         ua = ua_over_c * capacity
+@@ -2564,10 +2567,7 @@ class SystemIdentification:
+                 # Rejecting, not clipping: a triple whose intercept was
+                 # clipped no longer satisfies the regression it came from,
+                 # so UA and C would carry the unclipped intercept's bias.
+-                return SysIdResult(
+-                    completed=False,
+-                    reason="fitted gains outside plausible bounds",
+-                )
++                return _refused(_BAD_GAINS)
+             gains_kw = float(np.clip(gains_kw, 0.0, 2.0))
+ 
+         # Confidence from how well the fit explains the data, tempered by how
+@@ -2600,9 +2600,7 @@ class SystemIdentification:
+         confidence *= _snr_weight(b, s_noise)
+ 
+         if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):
+-            return SysIdResult(
+-                completed=False, reason="fitted parameters outside plausible bounds"
+-            )
++            return _refused(_BAD_PARAMETERS)
+ 
+         # R3-D2-03: a drift the ridge shrank to ~0 leaves its ramp in UA
+         # under clean rate residuals. The tell is a settle of three rows or
+@@ -2619,10 +2617,7 @@ class SystemIdentification:
+                 if abs(den) > 1e-6:
+                     ua_ss = (last.power_kw + gains_kw) / den
+                     if ua_ss > 0.0 and abs(ua_ss - ua) / ua > 0.10:
+-                        return SysIdResult(
+-                            completed=False,
+-                            reason="the settle's own heat loss disagrees with the fit",
+-                        )
++                        return _refused("the settle's own heat loss disagrees with the fit")
+ 
+         return SysIdResult(
+             completed=True,
+@@ -2658,12 +2653,10 @@ class SystemIdentification:
+             return self.identify()
+         usable = self._usable_samples()
+         if len(usable) < 6:
+-            return SysIdResult(completed=False, reason="not enough samples")
++            return _refused(_TOO_FEW_SAMPLES)
+         series = _slab_series(usable)
+         if series is None:
+-            return SysIdResult(
+-                completed=False, reason="not enough usable intervals"
+-            )
++            return _refused(_TOO_FEW_INTERVALS)
+         rooms, _, _, dts, _ = series
+         slab_mass, slab_transfer = self._slab_pair
+         ua0, cr0 = self._slab_prior
+@@ -2681,7 +2674,7 @@ class SystemIdentification:
+                 float(cr0), float(slab_mass), float(slab_transfer), self.config
+             )
+             if not one_state_ok:
+-                return SysIdResult(completed=False, reason=one_state_why)
++                return _refused(one_state_why)
+             return SysIdResult(
+                 completed=False,
+                 reason=(
+@@ -2715,7 +2708,7 @@ class SystemIdentification:
+             if cost < best_cost:
+                 best_x, best_cost = x, cost
+         if best_x is None or not bool(np.all(np.isfinite(best_x))):
+-            return SysIdResult(completed=False, reason="fit failed")
++            return _refused(_FIT_FAILED)
+         return self._slab_outcome(best_x, rooms, dts, error, slab_mass, slab_transfer, told_error)
+ 
+     def _slab_outcome(
+diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
+index 55aec820..0f50e3ed 100644
+--- a/custom_components/heatpump_optimizer/zone_physics.py
++++ b/custom_components/heatpump_optimizer/zone_physics.py
+@@ -640,6 +640,11 @@ def dhw_clock_hours(n_steps: int, dt_hours: float, step_hours: np.ndarray | None
+     return np.asarray(clock, dtype=float) % 24.0
+ 
+ 
++def _zones_at_end(track: np.ndarray) -> tuple[float, ...]:
++    """Each zone's last temperature on the first candidate's track."""
++    return tuple(track[0, :, -1].tolist())
++
++
+ def end_state(start: ThermalState, run: Mapping[str, Any], weather: WeatherSeries) -> ThermalState:
+     """The house at the end of a batch's first schedule (``simulate_trajectory_batch``) that opened at ``start``."""
+     last = {name: float(run[name][0, -1]) for name in ("room", "slab", "upper", "lower", "buffer")}
+@@ -652,8 +657,8 @@ def end_state(start: ThermalState, run: Mapping[str, Any], weather: WeatherSerie
+         upper_slab_temperature=start.upper_slab_temperature if upper_slab is None else float(upper_slab[0, -1]),
+         outdoor_temperature=float(weather.outdoor_temps[at]), solar_radiation=0.0 if sun is None else float(sun[at]),
+         wood_tank_temperature=start.wood_tank_temperature if run["wood"] is None else float(run["wood"][0, -1]),
+-        zone_temperatures=tuple(run["zone_air"][0, :, -1].tolist()) if has_zones else start.zone_temperatures,
+-        zone_slab_temperatures=tuple(run["zone_slab"][0, :, -1].tolist()) if has_zones else start.zone_slab_temperatures)
++        zone_temperatures=_zones_at_end(run["zone_air"]) if has_zones else start.zone_temperatures,
++        zone_slab_temperatures=_zones_at_end(run["zone_slab"]) if has_zones else start.zone_slab_temperatures)
+ 
+ 
+ class DhwWalk(NamedTuple):

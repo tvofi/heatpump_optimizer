@@ -1,0 +1,241 @@
+diff --git a/custom_components/heatpump_optimizer/sysid.py b/custom_components/heatpump_optimizer/sysid.py
+index 24eb4719..6204c6ae 100644
+--- a/custom_components/heatpump_optimizer/sysid.py
++++ b/custom_components/heatpump_optimizer/sysid.py
+@@ -58,7 +58,7 @@ from .thermal_model import (
+     power_for_heat_kw,
+ )
+ from .emitters import zone_heat, bent, house_emitters, House, opened_house, slabs, zone_conductances
+-from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
++from .zone_groups import sum_by_zone, with_zone_temperatures, zone_arrays, zone_loss
+ 
+ _LOGGER = logging.getLogger(__name__)
+ 
+@@ -238,7 +238,7 @@ def _held_linear_terms(
+     """Steady-state balance matrix, total heat shares, and slab heat shares for linear emitters."""
+     if valved:
+         ua = np.array(zone_conductances(p))
+-        gives = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)
++        gives = zones.to_air(ua)
+         return base_bal + np.diag(gives), gives, gives
+     if h is not None and not h.alone:
+         every, beside = zone_heat(h, [c.share for c in h.circuits])
+@@ -268,16 +268,9 @@ def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[
+         k_n = len(zones.c_air)
+         air, slab, driver = np.full(k_n, observed), np.full(k_n, observed), observed + 15.0
+         for _ in range(30):
+-            ua_air, ua_slab = np.zeros(k_n), np.zeros(k_n)
+-            for c in h.circuits:
+-                nd = float(air[c.zone] if c.slab is None else slab[c.zone])
+-                u_eff = bent(c.ua, max(driver - nd, 0.1), c.bend)
+-                if c.slab is None:
+-                    ua_air[c.zone] += u_eff
+-                else:
+-                    ua_slab[c.zone] += u_eff
+-            series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
+-            gives = ua_air + series
++            ua_air, ua_slab = sum_by_zone(k_n, [(c.zone, c.slab is not None) for c in h.circuits], [
++                bent(c.ua, max(driver - float(air[c.zone] if c.slab is None else slab[c.zone]), 0.1), c.bend) for c in h.circuits])
++            gives = ua_air + zones.through_slab(ua_slab)
+             driver, air = _solve_held(base_bal + np.diag(gives), gives)
+             slab = np.divide(ua_slab * driver + zones.k_slab * air, ua_slab + zones.k_slab, out=air.copy(), where=zones.is_slab & (ua_slab + zones.k_slab > 0.0))
+         heat = gives * (driver - air)
+diff --git a/custom_components/heatpump_optimizer/valve_store.py b/custom_components/heatpump_optimizer/valve_store.py
+index 2c949dd8..1400bfb0 100644
+--- a/custom_components/heatpump_optimizer/valve_store.py
++++ b/custom_components/heatpump_optimizer/valve_store.py
+@@ -29,7 +29,7 @@ from .emitters import (
+     FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, loop_stopped, steepening, valve_ua, zone_conductances, zone_heat,
+ )
+ from .zone_groups import (
+-    ZoneArrays, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
++    ZoneArrays, sum_by_zone, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
+ )
+ 
+ if TYPE_CHECKING:
+@@ -829,7 +829,7 @@ def _zone_balance(zones: ZoneArrays, zone_loss_kw_k: np.ndarray, ua: np.ndarray)
+     ``zone_loss_kw_k`` times the outdoor one, plus ``series`` times the flow, plus
+     the free heat. ``series`` is each circuit's conductance from flow to air,
+     through its slab where it has one. ``zone_loss_kw_k`` is ``[..., K]``."""
+-    series = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)
++    series = zones.to_air(ua)
+     own = zone_loss_kw_k + series + zones.conductance.sum(axis=1)
+     return own[..., None] * np.eye(own.shape[-1]) - zones.conductance, series
+ 
+@@ -1028,21 +1028,12 @@ def _nzone_top_equilibrium(
+     k_n = len(zones.c_air)
+     solar_vec = zones.solar_share * model.compute_solar_gain(solar_radiation) + zones.area_share * p.internal_gains
+     for _ in range(12 if any(dc.bend for dc in circuits) else 1):
+-        ua_air, ua_slab = np.zeros(k_n), np.zeros(k_n)
+-        rhs_air, rhs_slab = zone_loss_kw_k * outdoor_temp + solar_vec, np.zeros(k_n)
+-        for (z_idx, is_sl), dc, t_c in zip(specs, circuits, top.tolist()):
+-            nd = float(slab[z_idx] if is_sl else air[z_idx])
+-            u_eff = bent(dc.ua, max(t_c - nd, 0.1), dc.bend)
+-            if is_sl:
+-                ua_slab[z_idx] += u_eff
+-                rhs_slab[z_idx] += u_eff * t_c
+-            else:
+-                ua_air[z_idx] += u_eff
+-                rhs_air[z_idx] += u_eff * t_c
+-        series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
+-        mat = np.diag(zone_loss_kw_k + ua_air + series + zones.conductance.sum(axis=1)) - zones.conductance
+-        slab_to_air = np.divide(rhs_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
+-        air = np.linalg.solve(mat, rhs_air + slab_to_air)
++        u_eff = np.array([bent(dc.ua, max(t_c - float(slab[z_idx] if is_sl else air[z_idx]), 0.1), dc.bend)
++                          for (z_idx, is_sl), dc, t_c in zip(specs, circuits, top.tolist())])
++        ua_air, ua_slab = sum_by_zone(k_n, specs, u_eff)
++        rhs_air, rhs_slab = sum_by_zone(k_n, specs, u_eff * top, zone_loss_kw_k * outdoor_temp + solar_vec)
++        mat = np.diag(zone_loss_kw_k + ua_air + zones.through_slab(ua_slab) + zones.conductance.sum(axis=1)) - zones.conductance
++        air = np.linalg.solve(mat, rhs_air + zones.through_slab(ua_slab, rhs_slab))
+         slab = np.divide(rhs_slab + zones.k_slab * air, ua_slab + zones.k_slab, out=slab.copy(), where=zones.is_slab & (ua_slab + zones.k_slab > 0.0))
+     if any((slab[z_idx] if is_sl else air[z_idx]) >= t_c for (z_idx, is_sl), dc, t_c in zip(specs, circuits, top.tolist()) if dc.ua > 0.0):
+         return None
+diff --git a/custom_components/heatpump_optimizer/zone_groups.py b/custom_components/heatpump_optimizer/zone_groups.py
+index 6bb22b3d..2860c5e3 100644
+--- a/custom_components/heatpump_optimizer/zone_groups.py
++++ b/custom_components/heatpump_optimizer/zone_groups.py
+@@ -13,7 +13,7 @@ from __future__ import annotations
+ 
+ import math
+ import re
+-from collections.abc import Collection, Mapping, Sequence
++from collections.abc import Collection, Iterable, Mapping, Sequence
+ from dataclasses import asdict, dataclass, replace
+ from functools import lru_cache, reduce
+ from itertools import combinations
+@@ -444,6 +444,17 @@ class ZoneArrays:
+         """The temperature each group's emitter heats, of ``[..., K]`` air and slab."""
+         return np.where(self.is_slab, slab, air)
+ 
++    def through_slab(self, ua_slab: np.ndarray, numerator: np.ndarray | None = None) -> np.ndarray:
++        """``ua_slab`` into each slab in series with its ``k_slab``, 0 without one; ``numerator``, where given,
++        stands for ``ua_slab`` above the line."""
++        above = ua_slab if numerator is None else numerator
++        return np.divide(above * self.k_slab, ua_slab + self.k_slab,
++                         out=np.zeros_like(ua_slab), where=self.is_slab & (self.k_slab > 0.0))
++
++    def to_air(self, ua: np.ndarray) -> np.ndarray:
++        """Each group's conductance to its air of ``ua`` into its emitter, through the slab where it has one."""
++        return np.where(self.is_slab, self.through_slab(ua), ua)
++
+ 
+ @lru_cache(maxsize=8)
+ def zone_arrays(groups: tuple[ZoneGroupSpec, ...]) -> ZoneArrays:
+@@ -492,6 +503,20 @@ def sum_groups(values: np.ndarray) -> Any:
+     return reduce(add, [values[..., k] for k in range(values.shape[-1])])
+ 
+ 
++def sum_by_zone(
++    k_n: int, places: Iterable[tuple[int, bool]], values: Iterable[float], air: np.ndarray | None = None,
++) -> tuple[np.ndarray, np.ndarray]:
++    """``(to air, into slab)``: the ``values`` summed by zone in order, each at its ``(zone, is_slab)`` place,
++    the air's onto ``air``, in place, where given."""
++    to_air, into_slab = np.zeros(k_n) if air is None else air, np.zeros(k_n)
++    for (zone, is_slab), value in zip(places, values):
++        if is_slab:
++            into_slab[zone] += value
++        else:
++            to_air[zone] += value
++    return to_air, into_slab
++
++
+ def zone_loss(model: ThermalModel, wind_speeds: Sequence[float], precipitation: Sequence[float]) -> np.ndarray:
+     """Each group's weather-adjusted loss coefficient, ``[n, K]`` kW/K, over ``n`` steps.
+ 
+diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
+index 55aec820..ce162882 100644
+--- a/custom_components/heatpump_optimizer/zone_physics.py
++++ b/custom_components/heatpump_optimizer/zone_physics.py
+@@ -816,6 +816,17 @@ class _PreparedPlant:
+             self.limits_cache[dt_hours] = hit
+         return hit
+ 
++    def limits_for(self, step: StepInput, dt_hours: float, limits: StepLimits | None) -> StepLimits | None:
++        """What bounds a step's direct delivery: ``limits``, else the plant's; ``None`` where the heat is metered."""
++        return (limits or self.direct_limits(dt_hours)) if step.measured_kw is None else None
++
++    def state_after(self, state: ThermalState, step: StepInput, x: np.ndarray, slab: np.ndarray, **changes: Any) -> ThermalState:
++        """``state`` after ``step``, its nodes at ``x``; ``slab``, the groups' slabs before it, is written in place."""
++        slab[self.slabs] = x[self.k:]
++        return with_zone_temperatures(
++            self.params, state, x[:self.k], slab, zones=self.zones,
++            outdoor_temperature=step.outdoor, solar_radiation=step.sun, **changes)
++
+ 
+ def _prepared_plant(model: ThermalModel, emitter_factor: float) -> _PreparedPlant:
+     p = model.params
+@@ -867,6 +878,16 @@ def _direct_q_list(
+     return q_list, refused
+ 
+ 
++def _direct_delivery(
++    model: ThermalModel, plant: _PreparedPlant, x_list: list[float], pump_kw: float, step: StepInput, dt_hours: float,
++    limits: StepLimits | None,
++) -> list[float]:
++    """:func:`_direct_q_list` of one step, the heat it refuses recorded on the model."""
++    q_list, model._step_buffer_refused = _direct_q_list(
++        plant, x_list, pump_kw, pump_kw + step.ext_kw, dt_hours, plant.limits_for(step, dt_hours, limits))
++    return q_list
++
++
+ def _step_unvalved_prep(
+     model: ThermalModel, plant: _PreparedPlant, state: ThermalState, step: StepInput, dt_hours: float,
+ ) -> tuple[tuple[float, ...], np.ndarray, np.ndarray, float, float]:
+@@ -889,12 +910,10 @@ def _step_unvalved_1z(
+     if step.room_heat_kw is not None:
+         h0 += float(step.room_heat_kw[0]) if len(step.room_heat_kw) == 1 else float(sum(step.room_heat_kw)) * plant.area_share_t[0]
+     x0, x1 = float(state.room_temperature), float(state.slab_temperature)
+-    held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
+-    q_list, refused = _direct_q_list(plant, [x0, x1] if plant.slabs_t else [x0], pump_kw, pump_kw + step.ext_kw, dt_hours, held_limits)
++    q_list = _direct_delivery(model, plant, [x0, x1] if plant.slabs_t else [x0], pump_kw, step, dt_hours, limits)
+     driven = [x0, x1, *q_list] if plant.slabs_t else [x0, *q_list]  # every circuit of the zone: radiators may stand beside its floor
+     new_x = step_nodes(law, np.array(driven)[:, None], gain_air[:, :1] * h0)[:, 0].tolist()
+     a0, s0 = new_x[0], new_x[1] if plant.slabs_t else x1
+-    model._step_buffer_refused = refused
+     out = copy.copy(state)
+     out.room_temperature = out.upper_floor_temperature = out.lower_floor_temperature = a0
+     out.slab_temperature, out.upper_slab_temperature = s0, None
+@@ -914,16 +933,10 @@ def _step_unvalved_fast(
+     held = _held_list(plant, step, u_t, sun_kw, model.internal_gains_at(step.hour_of_day))
+     air_t, slab_t = _state_tuples(plant, state)
+     x_list = [*air_t, *(slab_t[s] for s in plant.slabs_t)]
+-    held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
+-    q_list, refused = _direct_q_list(plant, x_list, pump_kw, pump_kw + step.ext_kw, dt_hours, held_limits)
++    q_list = _direct_delivery(model, plant, x_list, pump_kw, step, dt_hours, limits)
+     rise = np.einsum("kj,j->k", gain_air, np.array(held))
+     new_x = step_nodes(law, np.array(x_list + q_list)[:, None], rise[:, None])[:, 0]
+-    model._step_buffer_refused = refused
+-    new_slab = np.array(slab_t)
+-    new_slab[plant.slabs] = new_x[plant.k:]
+-    return with_zone_temperatures(
+-        model.params, state, new_x[:plant.k], new_slab, zones=plant.zones,
+-        outdoor_temperature=step.outdoor, solar_radiation=step.sun)
++    return plant.state_after(state, step, new_x, np.array(slab_t))
+ 
+ 
+ def _step_valved_prep(
+@@ -958,7 +971,7 @@ def _step_valved_fast(
+     air, slab = np.array(air_t, dtype=np.float64), np.array(slab_t, dtype=np.float64)
+     x = np.concatenate([air, slab[plant.slabs]])
+     driven = np.empty(plant.n_nodes + len(plant.places), dtype=np.float64)
+-    held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
++    held_limits = plant.limits_for(step, dt_hours, limits)
+     buffer = np.array([float(state.buffer_tank_temperature)], dtype=np.float64)
+     wood = None if state.wood_tank_temperature is None else np.array([float(state.wood_tank_temperature)], dtype=np.float64)
+     acc = np.zeros(6, dtype=np.float64)
+@@ -975,12 +988,9 @@ def _step_valved_fast(
+     (model._step_buffer_refused, model._step_wood_refused, model._step_source_kw, emitted_kw,
+      model._step_wood_draw_kw, model._step_wood_loss_kw) = (float(v) for v in acc)
+     model._step_emitter_kwh += emitted_kw * dt_hours
+-    new_slab = slab.copy()
+-    new_slab[plant.slabs] = x[plant.k:]
+-    return with_zone_temperatures(
+-        p, state, x[:plant.k], new_slab, zones=plant.zones,
+-        outdoor_temperature=step.outdoor, buffer_tank_temperature=float(buffer[0]),
+-        wood_tank_temperature=None if wood is None else float(wood[0]), solar_radiation=step.sun)
++    return plant.state_after(
++        state, step, x, slab, buffer_tank_temperature=float(buffer[0]),
++        wood_tank_temperature=None if wood is None else float(wood[0]))
+ 
+ 
+ def step_implicit_nzone(
