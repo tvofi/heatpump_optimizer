@@ -4170,8 +4170,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Set the operation mode, once a startup load has landed (R6)."""
         await self._accuracy_store.async_wait_for_read()
         boost.note_mode_change(self, self._mode, mode)  # #1935: the mode's settling tail
-        await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, self._mode, mode)
-        self._mode = mode
+        was, self._mode = self._mode, mode  # before the await: a choice made while Off restores is the newer one (#4751)
+        await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, was, mode)
         if mode not in SOLVING_MODES:
             # The plan stops being what runs, so its unmatured promises (T5 #16) are void:
             # scored against a fixed rule's room or tank, they charge the model with errors it never made.
