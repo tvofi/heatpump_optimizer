@@ -107,6 +107,27 @@ def planned_value(result: Any, now: datetime, attr: str = "optimal_setpoints") -
     return points[i] if i is not None and i < len(points) else None
 
 
+_DAY: Final = timedelta(days=1)
+
+
+def read_instants(starts: Sequence[datetime], steps: Sequence[datetime], ended: bool) -> Sequence[datetime]:
+    """Where in a forecast starting at ``starts`` to read each of ``steps``.
+
+    At the step itself, or, once the forecast has ``ended`` before the plan
+    starts, in its last whole day, over and over: the same hour of that day
+    tells the weather best, for every column alike. The sun sets, the cold
+    night returns and the wind keeps blowing (#4742). A series shorter than a
+    day has no such hour for every step, so its last row holds.
+    """
+    if not ended:
+        return steps
+    span = starts[-1] - starts[-2] if len(starts) > 1 else timedelta(hours=1)
+    end = starts[-1] + span
+    if end - starts[0] < _DAY:
+        return steps
+    return [step - _DAY * ((step - end) // _DAY + 1) for step in steps]
+
+
 OUTDOOR_ANCHOR_TAU_HOURS = 6.0
 
 
