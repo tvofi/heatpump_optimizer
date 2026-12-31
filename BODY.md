@@ -27,7 +27,15 @@ a2d563d0244d7c64c81a17beaae706b260087edb
 
 ## Null control
 
-EQTABLE
+Three heads recorded whole, whole again (the control), and as two joined shards; each then judged and merged by its own `closure.py`:
+
+| head | what it shows | scripts | whole against joined |
+|---|---|---|---|
+| 7c9b851d86 | under-scoped | 26 | same check text (one UNDER-SCOPED), same recordings, `closures.json` equal to the byte |
+| 7444da3276 | clean table, two failing scripts | 27 | same check text, same recordings with the same two failures, equal to the byte |
+| 56484e2df4 | clean in CI, under-scoped in this box | 8 | `tests/class_ratchet.py` differs, and differs between the two whole runs as well; the other seven are equal to the byte |
+
+The rosters leave out the longest scripts (`tests/entities.py`, `tests/features.py`, `tests/stress.py` and others); recording them six times was not done.
 
 - `closure.py selftest` on the unmodified copy: 187 pins pass.
 - `tests/class_ratchet.py` records a different set of files each time it runs, sharded or not (two whole recordings: 1085 and 1055 files), so its recording cannot be compared to the byte.

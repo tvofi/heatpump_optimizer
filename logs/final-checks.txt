@@ -8,3 +8,4 @@ shards rc=0
 structure rc=0
 sync rc=0
 freeze rc=0
+entities rc=0

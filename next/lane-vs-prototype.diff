@@ -1,0 +1,114 @@
+--- BOX/r/design/harness/lane.py	2026-12-31 05:42:36.000000000 +0000
++++ BOX/feat/v3/lane.py	2026-12-31 14:18:12.040181751 +0000
+-of plain top-level numbers and short strings; no floats). An input that differs is a red lane, even when each check printed ok. --rec2 drops inputs that differ between two whole runs.
++of plain top-level numbers and short strings; no floats). An input that differs is a red lane, even when each check printed ok. --rec2 drops inputs that differ between two whole runs,
++--admitted R.json ... those that differed in an admission run (its receipts) whose check lines were all the whole run's.
+-ap.add_argument("--lane"); ap.add_argument("--blocks"); ap.add_argument("--n", type=int); ap.add_argument("--receipt"); ap.add_argument("--no-verify", action="store_true"); ap.add_argument("--cov"); ap.add_argument("--watch"); ap.add_argument("--stop", action="store_true"); ap.add_argument("--known")
++ap.add_argument("--lane"); ap.add_argument("--blocks"); ap.add_argument("--n", type=int); ap.add_argument("--receipt"); ap.add_argument("--no-verify", action="store_true"); ap.add_argument("--cov"); ap.add_argument("--watch"); ap.add_argument("--stop", action="store_true"); ap.add_argument("--known"); ap.add_argument("--keep-going", action="store_true"); ap.add_argument("--admitted", nargs="*", default=[])
++def fed(i):
++    """Names statement i reads: those a path of its bytecode loads (or deletes) before storing them, and all its inner code loads. The value a loop
++    variable had before `for _c in ...: use(_c)` is no input; counting it linked every block that uses a common scratch name to every earlier one."""
++    c = CODE[i]; ins = [x for x in dis.get_instructions(c)]; at = {x.offset: k for k, x in enumerate(ins)}
++    names = frozenset(x.argval for x in ins if x.opname in ("STORE_NAME", "STORE_GLOBAL"))
++    if not names: return code_names(c)
++    hand = [(e.start, e.end, at[e.target]) for e in dis._parse_exception_table(c)]
++    IN = {0: frozenset()}; todo, out = [0], set()
++    while todo:
++        k = todo.pop(); x = ins[k]; have = IN[k]
++        if x.opname in ("STORE_NAME", "STORE_GLOBAL"): new = have | {x.argval}
++        elif x.opname == "DELETE_NAME": new = have - {x.argval}
++        else: new = have
++        go = [(t, have) for a, b, t in hand if a <= x.offset < b]
++        if x.opcode in dis.hasjump: go.append((at[x.argval], new))
++        if k + 1 < len(ins) and not x.opname.startswith(("RETURN", "RAISE", "RERAISE", "JUMP_FORWARD", "JUMP_BACKWARD")): go.append((k + 1, new))
++        for t, h in go:
++            n = IN[t] & h if t in IN else h
++            if t not in IN or n != IN[t]: IN[t] = n; todo.append(t)
++    for k, have in IN.items():
++        if ins[k].opname in ("LOAD_NAME", "LOAD_GLOBAL", "DELETE_NAME", "DELETE_GLOBAL") and ins[k].argval not in have: out.add(ins[k].argval)
++    for k in c.co_consts:
++        if isinstance(k, types.CodeType): out |= code_names(k)
++    return frozenset(out)
++
++
++@functools.lru_cache(None)
+-    out, st = set(), list(code_names(CODE[i]))
++    out, st = set(), list(fed(i))
+-                CHK[NOW[0]][m[1]] += 1
++                CHK[NOW[0]][m[1]] += 1; LINES[NOW[0]].append(l.strip())
+-CHK, NOW, SECS = collections.defaultdict(collections.Counter), ["<header>"], collections.Counter()
++CHK, LINES, NOW, SECS = collections.defaultdict(collections.Counter), collections.defaultdict(list), ["<header>"], collections.Counter()
++def leftover(rec, own):
++    """Changes outside the script that a call made and a later statement undid (dt.freeze(t) ... dt.freeze(None)): their text does not say what they change.
++    A block that ran while one stood gets the statement that set it last. -> the statements the given blocks need for that"""
++    need, last = set(), {}
++    for k, d in enumerate(rec.get("back", ())):
++        for r in [r for r in last if r <= k]: del last[r]
++        if SEC[k] in own: need |= set(last.values())
++        if d: last[d] = k
++    return need
++
++
++    for l in L: l[0] |= closure(leftover(rec, set(l[1])), rec)
+-                    e = {x: h for x, h in expect.get(str(i), {}).items() if x not in COUNTER}; df = [x for x in e if x in dg and dg[x] != e[x]] + [x for x in e if x not in dg]
++                    e = {x: h for x, h in expect.get(str(i), {}).items() if x not in COUNTER and (x in dg or x in fed(i) or x not in code_names(CODE[i]))}; df = [x for x in e if x in dg and dg[x] != e[x]] + [x for x in e if x not in dg]
+-            exec(CODE[i], G)
++            try: exec(CODE[i], G)
++            except Exception as e:
++                if not A.keep_going: raise
++                rc = 1; tb = e.__traceback__      # --keep-going: name every raising statement in one run instead of the first; the lane stays red
++                while tb.tb_next: tb = tb.tb_next
++                print(f"  LANE-RAISED line {T[i].lineno} of {(SEC[i] or '<header>')[:60]!r}: {type(e).__name__}: {str(e)[:200]} (at {os.path.basename(tb.tb_frame.f_code.co_filename)}:{tb.tb_lineno})")
+-                            if a == b or (a is None and len(k) > 1 and k[0] != "env"): continue     # a new attribute or module shadows nothing
++                            if a == b or (a is None and len(k) > 1 and k[0] != "env" and not gw.get(k)): continue     # a new attribute shadows nothing; one deleted before is put back
+-        rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
++        rc = rc or (e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
+-    return dict(script=A.script, sha=hashlib.sha256(SRC.encode()).hexdigest()[:16], rc=rc, inputs_differ=len(bad),
+-                blocks=[dict(name=f"{A.script}::{b}", checks=sum(CHK[b].values()), fail=CHK[b]["FAIL"], end=b in ended or b == "<header>", s=round(SECS[b], 1)) for b in names + ["<header>"] if b != "<header>" or CHK[b]])
++    return dict(script=A.script, sha=hashlib.sha256(SRC.encode()).hexdigest()[:16], rc=rc, inputs_differ=len(bad), inputs=bad,
++                blocks=[dict(name=f"{A.script}::{b}", checks=sum(CHK[b].values()), fail=CHK[b]["FAIL"], end=b in ended or b == "<header>", s=round(SECS[b], 1), lines=LINES[b]) for b in names + ["<header>"] if b != "<header>" or CHK[b]])
++# receipts of an admission run at the recorded tree, in which every check line was the whole run's: the inputs that differed there (state a repository
++# module keeps for the whole process, such as its table of store reads) are known. Any other input that differs is red
++for f in A.admitted:
++    q = json.load(open(f))
++    if q["sha"] != rec["sha"]: print(f"REFUSED: {f} admits another script"); sys.exit(4)
++    for i, xs in q["inputs"]:
++        for x in xs: rec["digest"].get(str(i), {}).pop(x, None)
+-    return out - {None} - COUNTER - IMPORTED
++            out |= {a.id for a in ast.walk(x.value) if isinstance(a, ast.Name)} - OWN if x is n else set()     # (Path(tmp) / "m.py").write_text(...), copy(src, tmp / "x"): tmp's files
++        if isinstance(x, ast.Call) and getattr(x.func, "id", getattr(x.func, "attr", "")) == "open" and any(isinstance(a, ast.Constant) and isinstance(a.value, str) and re.fullmatch("[rbt]*[wax+][rwbtax+]*", a.value) for a in [*x.args, *(k.value for k in x.keywords)]):
++            out |= {a.id for a in ast.walk(x) if isinstance(a, ast.Name)}
++    return out - {None} - COUNTER - IMPORTED - set(dir(builtins))
++def windows(dep):
++    """Between a statement that patches an attribute outside the script and the one that puts it back (the only links that point forward), every statement
++    ran under the patch, whichever block it is in and whether or not it names it: it needs both."""
++    for a, r in [(i, j) for i, d in enumerate(dep) for j in d if j > i + 1 and (patches(i) - {None}) & patches(j)]:
++        for k in range(a + 1, r): dep[k] |= {a, r}
++
++
++def put_back(dep, always):
++    """A statement every lane runs because its change outside the script never came back brings the later statements of its block that write the same
++    attribute: `del m.X` and the try/finally that sets it again, or a restore with an equal but new object, which the recorder does not recognise."""
++    for i in always:
++        P = patches(i) - {None}
++        for j in range(i + 1, len(T)) if P and SEC[i] else ():
++            if SEC[j] == SEC[i] and P & patches(j): dep[i].add(j); dep[j].add(i)
++
++
+-    fdef = held()
++    fdef = held(); back = [max((j for j in d if j > i + 1), default=0) for i, d in enumerate(old)]
+-        st, R = list(code_names(CODE[i])), set()
++        st, R = list(fed(i)), set()
++    windows(dep)
+-    return dict(rec, dep=[sorted(d) for d in dep])
++    put_back(dep, rec["all"])
++    return dict(rec, back=back, dep=[sorted(d) for d in dep])
+-        out, st = set(), list(code_names(CODE[i]))
++        out, st = set(), list(fed(i))
++    windows(dep)
++    put_back(dep, [m[o] for o in old["all"] if o in m])
+-    return dict(old, dep=[sorted(d) for d in dep], stmt_s=[st[back[i]] if i in back else med for i in range(len(T))], all=[m[i] for i in old["all"] if i in m],
++    fwd = {i: max((m[o] for o in old["dep"][a] if o in m and m[o] > i + 1), default=0) for i, a in back.items()}
++    return dict(old, back=[fwd.get(i, 0) for i in range(len(T))], dep=[sorted(d) for d in dep], stmt_s=[st[back[i]] if i in back else med for i in range(len(T))], all=[m[i] for i in old["all"] if i in m],
+-    keep = closure({i for i, s in enumerate(SEC) if s in set(names)} | base(rec), rec)
++    keep = closure({i for i, s in enumerate(SEC) if s in set(names)} | leftover(rec, set(names)) | base(rec), rec)

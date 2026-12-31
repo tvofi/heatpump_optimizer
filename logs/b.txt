@@ -1,1 +1,8 @@
 56484e2df4 wholeA rc 0 1037 s 8 scripts
+56484e2df4 wholeB rc 0 1708 s 8 scripts
+56484e2df4 shard 1 rc 0
+56484e2df4 shard 2 rc 0
+56484e2df4 join rc 0 shard-join: 2 shard(s), 8 recording(s) of tree 38de50354c797802f4d4c44e056193a19528ebe0
+56484e2df4 wholeA vs wholeB | check rc 1 1 same text False | merge rc 0 0 closures.json bytes same False | differing recordings ['class_ratchet.py.json'] | UNDER-SCOPED lines 2 2 last l derive_closures.sh off Linux replaces node-lane recordings; --single cannot shrink them. | failing []
+56484e2df4 wholeA vs joined | check rc 1 1 same text False | merge rc 0 0 closures.json bytes same False | differing recordings ['class_ratchet.py.json'] | UNDER-SCOPED lines 2 2 last l derive_closures.sh off Linux replaces node-lane recordings; --single cannot shrink them. | failing []
+ALL DONE

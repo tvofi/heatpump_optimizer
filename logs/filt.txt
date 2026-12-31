@@ -1,0 +1,6 @@
+wholeA with class_ratchet: ['UNDER-SCOPED: tests/class_ratchet.py really reads 259 file(s) the committed closure does not list:', 'UNDER-SCOPED: tests/harness_headers.py really reads 379 file(s) the committed closure does not list:']
+wholeB with class_ratchet: ['UNDER-SCOPED: tests/class_ratchet.py really reads 295 file(s) the committed closure does not list:', 'UNDER-SCOPED: tests/harness_headers.py really reads 379 file(s) the committed closure does not list:']
+joined with class_ratchet: ['UNDER-SCOPED: tests/class_ratchet.py really reads 304 file(s) the committed closure does not list:', 'UNDER-SCOPED: tests/harness_headers.py really reads 379 file(s) the committed closure does not list:']
+56484e2df4 without class_ratchet.py (7 scripts): wholeA vs wholeB: check rc 1 1 same text True; merge rc 0 0; closures.json bytes same True; UNDER-SCOPED 1
+56484e2df4 without class_ratchet.py (7 scripts): wholeA vs joined: check rc 1 1 same text True; merge rc 0 0; closures.json bytes same True; UNDER-SCOPED 1
+['UNDER-SCOPED: tests/harness_headers.py really reads 379 file(s) the committed closure does not list:']
