@@ -1,0 +1,58 @@
+tools/audit/seat/plan_phases.py	2	0.1	plan_phases.py: error: unrecognized arguments: --self-test
+tools/audit/seat/plan_audit.py	0	0.6	plan_audit self-test: 115 checks, 0 failed
+tools/audit/seat/plan_table.py	0	0.1	plan_table self-test: 30 checks, 0 failed
+tools/audit/seat/plan_page.py	0	1.6	plan_page self-test: 174 checks, 0 failed
+tools/audit/seat/plan_public.py	0	1.7	plan_public self-test: all checks passed
+tools/audit/seat/policy_reread_check.py	0	0.4	policy_reread_check self-test: 33 checks, 0 failed
+tools/audit/seat/plant_recall.py	0	4.1	plant_recall self-test: ok (with mutants)
+tools/audit/seat/pr_cap.py	0	0.1	pr_cap self-test: 32 checks, 0 failed
+tools/audit/seat/probe_bridge.py	0	0.1	probe_bridge self-test: 10 checks, 0 failed
+tools/audit/seat/proof_watch.py	0	0.2	proof_watch self-test: 56 checks, 0 failed
+tools/audit/seat/prune_refs.py	0	2.7	SELF-TEST PASS (139 checks)
+tools/audit/seat/postmerge.py	0	6.6	postmerge self-test: 97 checks, 0 failed
+tools/audit/seat/queue_pre_flight.py	0	0.2	queue_pre_flight self-test: 60 checks, 0 failed
+tools/audit/seat/r10_bash_kill_hook_drive.py	0	0.6	MUTANT M-pgrepkill killed=yes
+tools/audit/seat/pulse.py	0	2.4	pulse self-test: 70 checks, 0 failed
+tools/audit/seat/r10_deeplink_mutants.py	0	1.3	r10_deeplink_mutants self-test: 626 checks, 0 failed
+tools/audit/seat/r10_mandate_guard_mutants.py	0	0.2	r10_mandate_guard_mutants self-test: 9 checks, 0 failed
+tools/audit/seat/r10_ledger_mutants.py	0	2.2	r10_ledger_mutants self-test: 195 checks, 0 failed
+tools/audit/seat/r10_roster_sync_mutants.py	0	0.6	r10_roster_sync_mutants self-test: 101 checks, 0 failed
+tools/audit/seat/r10_stamp_round_mutants.py	0	0.3	r10_stamp_round_mutants self-test: 9 checks, 0 failed
+tools/audit/seat/r9_rc_bus_fetchhead.sh	2	0.0	usage: tools/audit/seat/r9_rc_bus_fetchhead.sh <bus.sh> [race|append|ootree]  (no bus.sh at '--self-test')
+tools/audit/seat/record_beat.py	0	0.2	record_beat self-test: 30 checks, 0 failed
+tools/audit/seat/record_row.py	0	1.0	record_row self-test: all checks passed
+tools/audit/seat/r10_roster_ops_mutants.py	0	4.1	r10_roster_ops_mutants self-test: 346 checks, 0 failed
+tools/audit/seat/remerge_main.sh	1	0.0	tools/audit/seat/remerge_main.sh: line 25: $2: unbound variable
+tools/audit/seat/remerge_main_selftest.py	0	2.8	remerge_main self-test: 11 checks, 0 failed
+tools/audit/seat/replay_draws.py	0	0.1	replay_draws self-test: 0 failed
+tools/audit/seat/resume_doc.py	0	0.1	resume_doc self-test: 15 checks, 0 failed
+tools/audit/seat/review_carry.py	0	5.3	review_carry self-test: 49 checks, 0 failed
+tools/audit/seat/ref_privacy.py	0	13.0	ref_privacy self-test: 175 checks, 0 failed
+tools/audit/seat/review_packet.py	0	4.7	review_packet self-test: 168 checks, 0 failed
+tools/audit/seat/review_strength.py	0	6.7	review_strength self-test: 148 checks, 0 failed
+tools/audit/seat/roster_lib.py	0	3.6	roster_lib self-test: 141 checks, 0 failed
+tools/audit/seat/roster_queue.py	0	3.0	roster_queue self-test: 114 checks, 0 failed
+tools/audit/seat/roster_sync.py	0	2.1	roster_sync self-test: 107 checks, 0 failed
+tools/audit/seat/roster_edit.py	0	32.7	roster_edit self-test: 336 checks, 0 failed
+tools/audit/seat/round_metrics_selftest.py	1	0.1	IndexError: list index out of range
+tools/audit/seat/row_position.py	2	0.0	row_position.py: error: unrecognized arguments: --self-test
+tools/audit/seat/run_twins.py	0	0.0	run_twins self-test: 4 checks, 0 failed
+tools/audit/seat/scorecard.py	0	3.7	scorecard self-test: ok (with mutants)
+tools/audit/seat/scorecard_selftest.py	1	0.1	scorecard self-test: FAIL A_prod: tools/ci/gate.py loads by path; report: twelve lines' worth over a planted state dir (S unread without a checkout); report: A_prod and A_mach read the cached listing 
+tools/audit/seat/seat_gen.py	0	7.3	seat_gen self-test: 63 checks, 0 failed
+tools/audit/seat/seat_gen_selftest.py	0	0.0	
+tools/audit/seat/seat_venv.sh	0	1.0	seat_venv self-test: 32 checks, 0 failed
+tools/audit/seat/selftest_absorb.py	0	6.6	selftest_absorb self-test: 124 checks, 0 failed
+tools/audit/seat/selftest_mutants.py	0	0.5	selftest_mutants self-test: 103 checks, 0 failed
+tools/audit/seat/selftest_wiring.py	0	0.1	selftest_wiring self-test: 51 checks, 0 failed
+tools/audit/seat/session_yield.py	0	10.9	session_yield self-test: 59 passed, 0 failed
+tools/audit/seat/shell_hazard.py	0	0.5	shell_hazard self-test: ok
+tools/audit/seat/state_docs.py	0	17.2	state_docs self-test: all checks passed
+tools/audit/seat/survivor_list.py	0	0.1	survivor_list self-test: 21 checks, 0 failed
+tools/audit/seat/sweep_driver.py	0	0.1	sweep_driver self-test: 20 checks, 0 failed
+tools/audit/seat/sweep_driver_selftest.py	0	0.1	
+tools/audit/seat/sweep_gantt.py	0	0.1	sweep_gantt self-test: 25 checks, 0 failed
+tools/audit/seat/sweep_render.py	0	0.2	sweep_render self-test: 39 checks, 0 failed
+tools/audit/seat/sweep_template.md	NOT-CODE	0.0	
+tools/audit/seat/round_metrics.py	0	94.5	round_metrics self-test: ok (with mutants)
+tools/audit/seat/tmp_paths.py	0	0.5	tmp_paths self-test: 65 checks, 0 failed

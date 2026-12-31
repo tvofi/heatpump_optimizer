@@ -1,0 +1,31 @@
+tools/audit/seat/plan_audit.py	CONTROL	ok	0.4	python3 tools/audit/seat/plan_audit.py --self-test -> 0 plan_audit self-test: 115 checks, 0 failed
+tools/audit/seat/plan_table.py	CONTROL	ok	0.4	python3 tools/audit/seat/plan_table.py --self-test -> 0 plan_table self-test: 30 checks, 0 failed
+tools/audit/seat/plan_public.py	CONTROL	ok	1.8	python3 tools/audit/seat/plan_public.py --self-test -> 0 plan_public self-test: all checks passed
+tools/audit/seat/policy_reread_check.py	CONTROL	ok	0.2	python3 tools/audit/seat/policy_reread_check.py --self-test -> 0 policy_reread_check self-test: 33 checks, 0 failed
+tools/audit/seat/plan_page.py	CONTROL	ok	2.5	python3 tools/audit/seat/plan_page.py --self-test -> 0 plan_page self-test: 174 checks, 0 failed
+tools/audit/seat/plan_phases.py	CONTROL	ok	2.8	python3 tools/audit/seat/plan_page.py --self-test -> 0 plan_page self-test: 174 checks, 0 failed
+tools/audit/seat/pr_cap.py	CONTROL	ok	0.2	python3 tools/audit/seat/pr_cap.py --self-test -> 0 pr_cap self-test: 32 checks, 0 failed
+tools/audit/seat/probe_bridge.py	CONTROL	ok	0.2	python3 tools/audit/seat/probe_bridge.py --self-test -> 0 probe_bridge self-test: 10 checks, 0 failed
+tools/audit/seat/proof_watch.py	CONTROL	ok	0.8	python3 tools/audit/seat/proof_watch.py --self-test -> 0 proof_watch self-test: 56 checks, 0 failed
+tools/audit/seat/plant_recall.py	CONTROL	ok	5.3	python3 tools/audit/seat/plant_recall.py --self-test -> 0 plant_recall self-test: ok (with mutants)
+tools/audit/seat/prune_refs.py	CONTROL	ok	3.5	python3 tools/audit/seat/prune_refs.py --self-test -> 0 SELF-TEST PASS (139 checks)
+tools/audit/seat/queue_pre_flight.py	CONTROL	ok	0.8	python3 tools/audit/seat/queue_pre_flight.py --self-test -> 0 queue_pre_flight self-test: 60 checks, 0 failed
+tools/audit/seat/pulse.py	CONTROL	ok	2.5	python3 tools/audit/seat/pulse.py --self-test -> 0 pulse self-test: 70 checks, 0 failed
+tools/audit/seat/r10_bash_kill_hook_drive.py	CONTROL	ok	0.7	python3 tools/audit/seat/r10_bash_kill_hook_drive.py -> 0 MUTANT M-pgrepkill killed=yes
+tools/audit/seat/r10_deeplink_mutants.py	CONTROL	ok	1.4	python3 tools/audit/seat/r10_deeplink_mutants.py --self-test -> 0 r10_deeplink_mutants self-test: 626 checks, 0 failed
+tools/audit/seat/r10_mandate_guard_mutants.py	CONTROL	ok	0.4	python3 tools/audit/seat/r10_mandate_guard_mutants.py --self-test -> 0 r10_mandate_guard_mutants self-test: 9 checks, 0 failed
+tools/audit/seat/r10_ledger_mutants.py	CONTROL	ok	3.1	python3 tools/audit/seat/r10_ledger_mutants.py --self-test -> 0 r10_ledger_mutants self-test: 195 checks, 0 failed
+tools/audit/seat/r10_roster_sync_mutants.py	CONTROL	ok	0.8	python3 tools/audit/seat/r10_roster_sync_mutants.py --self-test -> 0 r10_roster_sync_mutants self-test: 101 checks, 0 failed
+tools/audit/seat/r10_stamp_round_mutants.py	CONTROL	ok	0.4	python3 tools/audit/seat/r10_stamp_round_mutants.py --self-test -> 0 r10_stamp_round_mutants self-test: 9 checks, 0 failed
+tools/audit/seat/r9_rc_bus_fetchhead.sh	CONTROL	ok	0.0	bash -n tools/audit/seat/r9_rc_bus_fetchhead.sh -> 0 
+tools/audit/seat/record_beat.py	CONTROL	ok	0.3	python3 tools/audit/seat/record_beat.py --self-test -> 0 record_beat self-test: 30 checks, 0 failed
+tools/audit/seat/record_row.py	CONTROL	ok	1.8	python3 tools/audit/seat/record_row.py --self-test -> 0 record_row self-test: all checks passed
+tools/audit/seat/r10_roster_ops_mutants.py	CONTROL	ok	5.5	python3 tools/audit/seat/r10_roster_ops_mutants.py --self-test -> 0 r10_roster_ops_mutants self-test: 346 checks, 0 failed
+tools/audit/seat/remerge_main.sh	CONTROL	ok	5.2	python3 tools/audit/seat/remerge_main_selftest.py -> 0 remerge_main self-test: 11 checks, 0 failed
+tools/audit/seat/remerge_main_selftest.py	CONTROL	ok	4.4	python3 tools/audit/seat/remerge_main_selftest.py -> 0 remerge_main self-test: 11 checks, 0 failed
+tools/audit/seat/replay_draws.py	CONTROL	ok	0.2	python3 tools/audit/seat/replay_draws.py --self-test -> 0 replay_draws self-test: 0 failed
+tools/audit/seat/resume_doc.py	CONTROL	ok	0.2	python3 tools/audit/seat/resume_doc.py --self-test -> 0 resume_doc self-test: 15 checks, 0 failed
+tools/audit/seat/postmerge.py	CONTROL	ok	24.8	python3 tools/audit/seat/postmerge.py --self-test -> 0 postmerge self-test: 97 checks, 0 failed
+tools/audit/seat/ref_privacy.py	CONTROL	ok	19.5	python3 tools/audit/seat/ref_privacy.py --self-test -> 0 ref_privacy self-test: 175 checks, 0 failed
+tools/audit/seat/review_packet.py	CONTROL	ok	8.0	python3 tools/audit/seat/review_packet.py --self-test -> 0 review_packet self-test: 168 checks, 0 failed
+tools/audit/seat/review_carry.py	CONTROL	ok	10.1	python3 tools/audit/seat/review_carry.py --self-test -> 0 review_carry self-test: 49 checks, 0 failed

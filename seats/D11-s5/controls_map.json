@@ -1,0 +1,52 @@
+{
+ "tools/audit/seat/plan_phases.py": [
+  "python3 tools/audit/seat/plan_page.py --self-test"
+ ],
+ "tools/audit/seat/r10_bash_kill_hook_drive.py": [
+  "python3 tools/audit/seat/r10_bash_kill_hook_drive.py"
+ ],
+ "tools/audit/seat/remerge_main.sh": [
+  "python3 tools/audit/seat/remerge_main_selftest.py"
+ ],
+ "tools/audit/seat/remerge_main_selftest.py": [
+  "python3 tools/audit/seat/remerge_main_selftest.py"
+ ],
+ "tools/audit/seat/round_metrics_selftest.py": [
+  "python3 tools/audit/seat/round_metrics.py --self-test"
+ ],
+ "tools/audit/seat/scorecard_selftest.py": [
+  "python3 tools/audit/seat/scorecard.py --self-test"
+ ],
+ "tools/audit/seat/seat_gen_selftest.py": [
+  "python3 tools/audit/seat/seat_gen.py --self-test"
+ ],
+ "tools/audit/seat/sweep_driver_selftest.py": [
+  "python3 tools/audit/seat/sweep_driver.py --self-test"
+ ],
+ "tools/audit/seat/toolchain_selftest.py": [
+  "python3 tools/audit/seat/toolchain.py --self-test"
+ ],
+ "tools/audit/seat/wt_sync.sh": [
+  "python3 tools/audit/seat/ref_privacy.py --self-test"
+ ],
+ "tools/audit/seat/unread.py": [
+  "python3 tools/audit/seat/review_packet.py --self-test"
+ ],
+ "tools/audit/seat/row_position.py": [
+  "python3 tools/audit/seat/row_position.py --help"
+ ],
+ "tools/audit/seat/verify_eight.py": [
+  "python3 tools/audit/seat/verify_eight.py --help"
+ ],
+ "tools/audit/seat/r9_rc_bus_fetchhead.sh": [
+  "bash -n tools/audit/seat/r9_rc_bus_fetchhead.sh"
+ ],
+ "tools/audit/seat/roster_edit.py": [
+  "python3 tools/audit/seat/roster_edit.py --self-test",
+  "python3 tools/audit/seat/r10_roster_ops_mutants.py --self-test"
+ ],
+ "tools/audit/seat/roster_sync.py": [
+  "python3 tools/audit/seat/roster_sync.py --self-test",
+  "python3 tools/audit/seat/r10_roster_sync_mutants.py --self-test"
+ ]
+}
