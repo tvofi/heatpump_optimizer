@@ -1,4 +1,8 @@
-Evaluation review: revise 956bd5554af310f93f3767a3b83bdee907f9b03f three cards would mislead as written (E13-FINDER-RECORDS promises closure_slip back and its null control fails when run; E13-COVERAGE-SHORT sizes seats from sums that mix catch-up rows and offers the sampling the owner ruled out on 2026-12-31; E13-OPEN-AT-BASELINE says 168 findings have no home where 161 carry a class a roster group names) and E13-ESCAPE-FIELDS omits one owner group. Every verdict, every term and the tally stand and need no re-run; the replacement texts are in section 6, so the second pass is a diff of card text.
+Evaluation review: approve 39df9e3498359090889f76c38d31ca8b4080880b
+
+Second pass, 2026-12-31. This approves 39df9e3498359090889f76c38d31ca8b4080880b, the head of `eval/r13` after the first pass, not 956bd5554af310f93f3767a3b83bdee907f9b03f, which this seat was handed and on which its first verdict stays `revise`. Section 9 is the second pass; sections 1 to 8 are the first pass, unchanged, and its verdict line is kept here whole:
+
+> Evaluation review: revise 956bd5554af310f93f3767a3b83bdee907f9b03f three cards would mislead as written (E13-FINDER-RECORDS promises closure_slip back and its null control fails when run; E13-COVERAGE-SHORT sizes seats from sums that mix catch-up rows and offers the sampling the owner ruled out on 2026-12-31; E13-OPEN-AT-BASELINE says 168 findings have no home where 161 carry a class a roster group names) and E13-ESCAPE-FIELDS omits one owner group. Every verdict, every term and the tally stand and need no re-run; the replacement texts are in section 6, so the second pass is a diff of card text.
 
 Reviewer: review-evaluation-r13-cloud. Graded tree d04c3bef186f3f4df0bc8d4eead12773a32b869c (v12.0.0, equal to origin/main when read). `<T>`, `<W>`, `<R>` are the evaluation's `graded` values. `<produced>` is a directory this seat filled with `round_metrics.py produce` and the evaluation's `produce_closed.py list` and `mainjobs`.
 
@@ -180,3 +184,16 @@ Small errors, to apply in the same pass:
 - The 208 NO-READ keeps were sampled by the three in section 1 and the retired pair, not read one by one; the tally's 208 is the evaluator's classification and no string count gives it.
 - No full suite, no mutation run, no transcript, no DX0 record.
 - This seat published no token row: its instructions did not ask for one, and it would have created a branch on origin.
+
+## 9. Second pass: 39df9e3498 against section 6
+
+The evaluator answered the `revise` in two commits on `eval/r13`: 4ab781b4f5 and 39df9e3498. Read here as a diff of 956bd5554a against 39df9e3498.
+
+- `git diff --name-only 956bd5554a 39df9e3498` prints one file, `dev/audit/yardstick/round13/EVALUATION.json`, 32 lines each way.
+- Parsed and compared key by key, 32 values differ and none is added or removed: 29 card fields over ten cards (E13-FINDER-RECORDS 5, E13-COVERAGE-SHORT 6, E13-ESCAPE-FIELDS 4, E13-BUNDLE 3, E13-TOKEN-LEDGER 3, E13-OPEN-AT-BASELINE 2, E13-D16-LEDGER 2, E13-D12-LEDGER 2, E13-CAUSE-PER-BUG 1, E13-MERGE-GROUP-LINK 1), the `evidence` of the two retired role files, and `terms.coverage.no_read`. No verdict, term value, tally, `graded` value or object score moved.
+- Each of the 22 texts of section 6 is in place as written. One change goes past them and is right: E13-ESCAPE-FIELDS `for_the_owner` now reads "17 owner and outside groups of kind defect or fix, or of no kind", which text 14 implied and did not spell; 39df9e3498 is that commit.
+- `python3 -I tools/audit/check_scopes.py --repo . --ref 39df9e3498359090889f76c38d31ca8b4080880b --round 13` prints the same `FAIL start evaluation round=13: 20 gap(s), 0 card(s) beside the finders`: the reviewer's name, the review, and 18 owner decisions. Those are filled by this verdict and by the owner, not by the evaluator.
+
+The three cards that would have misled no longer do, and the missing group is on the list. Section 7's table already describes the cards as they now read. What section 8 lists as not done is still not done. The point for the owner on security and privacy stands as in the first pass.
+
+Still open and not the evaluator's to settle: whether "the full universe" is per finder or per dimension's finders together (section 4), and whether round 12's closure slip is worth the reader change (E13-FINDER-RECORDS part 3).
