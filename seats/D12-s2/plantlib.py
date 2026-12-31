@@ -186,7 +186,7 @@ async def _drive(hass, entry, mode=None, steps=0, tick=None):
     out.update(entities=ents, entity_errors=bad, values=values, stage="done")
     return out
 
-def run(config, names, *, session=None, options=None, mode=None, steps=0, tick=None, hold_mapped=False, **kw):
+def run(config, names, *, session=None, options=None, mode=None, steps=0, tick=None, hold_mapped=False, on_entry=None, **kw):
     """One install, set up and solved once. Returns a dict; an exception is returned under 'exc', never raised."""
     dt_util.DEFAULT_TIME_ZONE = timezone.utc
     now = START + timedelta(hours=6); dt_util.freeze(now)
@@ -199,6 +199,7 @@ def run(config, names, *, session=None, options=None, mode=None, steps=0, tick=N
     cfg = dict(config)
     for n in names: cfg[C(n)] = [eid(n)] if n == "CONF_PV_FORECAST_ENTITIES" else eid(n)
     hass = make_hass(cfg, names, **kw); entry = FakeEntry(data=cfg, options=options, entry_id=f"r13s2_{next(_IDS)}")  # the stub's Store outlives an install under one id
+    if on_entry: on_entry(entry)
     if hold_mapped:  # a house where every entity the entry maps exists: one with no state yet gets its slot's reading
         for n in E:
             for e in (lambda v: v if isinstance(v, list) else [v] if v else [])(entry.data.get(C(n))):

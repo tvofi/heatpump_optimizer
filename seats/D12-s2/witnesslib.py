@@ -63,20 +63,47 @@ DIRECTED.update({
  "price_empty": ({"price_source":"entity"}, CORE, {}),
  "hybrid_empty": ({"layout":"single_tank_valve","mixing_valve_mode":"smart_write","two_zone_mode":"off"}, CORE+["CONF_BUFFER_TANK_TEMP_ENTITY"], {"hybrid_source_enabled":True,"wood_furnace_enabled":False,"pv_enabled":True}),
 })
+def saved(entry):
+    """What saving the building and hot-water store pages does with the answers the entry holds: production's own derivations."""
+    from heatpump_optimizer import config_flow, presets
+    d = entry.data; d.update(presets.derive(presets.preset_from_config(d, {})))
+    fill = {"dhw_combi_tank_type": d["dhw_combi_tank_type"]}; config_flow._combi_preset_fill(fill, {"dhw_combi_tank_type": "unset"}); d.update(fill)
+_K = [{"kind":"fan_convectors"},{"kind":"radiators"}]; FANS = {"zone_emitters":{"house":_K,"upper":_K,"lower":_K}}
+FAN1 = {"two_zone_mode":"off","mixing_valve_mode":"smart_read","emitter":"radiators","climate":"winter_mild"}; FAN2 = dict(FAN1, two_zone_mode="on", mixing_valve_mode="none")  # behind a valve this house gets no plan: finding D12-s2-04
+_L = LV
+for _i in range(5):
+    DIRECTED[f"saved_{_i}"] = ({"structure":_L["structure"][_i % 4],"foundation":_L["foundation"][_i % 3],"era":_L["era"][_i],"combi_tank":_L["combi_tank"][_i % 3],"two_zone_mode":"off","mixing_valve_mode":"smart_read"},
+                               CORE+["CONF_DHW_TEMP_ENTITY","CONF_BUFFER_TANK_TEMP_ENTITY"], {"dhw_combi_tank_enabled":True, "combi_store":"tank_in_tank", "buffer_tank_volume":500.0, "dhw_wood_coil_enabled":False}, {}, saved)
+DIRECTED.update({
+ "fan_lower": (FAN1, CORE+["CONF_LOWER_FAN_ENTITY"], FANS),
+ "fan_lower_empty": (FAN1, CORE, FANS),
+ "fan_upper": (FAN2, CORE+["CONF_UPPER_FAN_ENTITY"], FANS),
+ "fan_upper_empty": (FAN2, CORE, FANS),
+ "displace_offset": ({"heat_curve_target_kind":"offset","two_zone_mode":"off","mixing_valve_mode":"none"}, CORE+["CONF_HEAT_CURVE_DISPLACE_ENTITY"], {}, {"CONF_HEAT_CURVE_DISPLACE_ENTITY":45.0}),
+ "displace_persistent": ({"heat_curve_target_kind":"persistent","two_zone_mode":"off","mixing_valve_mode":"none"}, CORE+["CONF_HEAT_CURVE_DISPLACE_ENTITY"], {}, {"CONF_HEAT_CURVE_DISPLACE_ENTITY":45.0}),
+ "switch_only": ({"compressor_modulation":"auto","two_zone_mode":"off","mixing_valve_mode":"none"}, CORE+["CONF_HEAT_PUMP_SWITCH_ENTITY"], {}),
+ "direct_slab": ({"layout":"valve_upper_direct_slab","two_zone_mode":"on","mixing_valve_mode":"smart_write"}, CORE+["CONF_LOWER_FLOOR_TEMP_ENTITY","CONF_MIXING_VALVE_WRITE_ENTITY"], {"wood_furnace_enabled":False}),
+})
+_W = CORE+["CONF_POWER_ENTITY","CONF_SPACE_SETPOINT_ENTITY","CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY","CONF_HEAT_PUMP_RETURN_TEMP_ENTITY","CONF_HEAT_PUMP_SWITCH_ENTITY","CONF_HEAT_PUMP_MODE_ENTITY"]
+for _n, _add in (("water_limits", ["CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY"]), ("water_limits_empty", [])):
+    DIRECTED[_n] = (dict(DUTY, two_zone_mode="off", mixing_valve_mode="none", space_setpoint_unit="flow", price_shape="flat", climate="winter_mild", compressor_modulation="modulating"), _W+_add, {"space_setpoint_power_feedback":True},
+                    {"CONF_INDOOR_TEMP_ENTITY":20.0,"CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY":45.0,"CONF_SPACE_HYSTERESIS_ENTITY":8.0,"CONF_SPACE_SETPOINT_ENTITY":35.0,"CONF_HEAT_PUMP_RETURN_TEMP_ENTITY":28.0,"CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY":32.0})
 def main_directed(name):
-    over, names, extra = DIRECTED[name]; inst = install(135, False)
+    over, names, extra, values, on_entry = (DIRECTED[name] + ({}, None))[:5] if len(DIRECTED[name]) < 5 else DIRECTED[name]; inst = install(135, False)
     inst["cell"].update({n: "present" if n in names else "absent" for n in p.E}); inst["cell"].update({"price_source":"tibber","grid_fee_mode":"none",**over})
-    return check(f"directed {name}", inst, extra, {p.eid(n): p.state_for(n, {}, "winter_typical", value=v) for n, v in SPECIAL.items() if n in names})
+    said = {**SPECIAL, **values}; p.HOLD_VALUES = said; p.dt_util.freeze(p.START + p.timedelta(hours=6))  # states carry the house's clock, not the host's
+    return check(f"directed {name}", inst, extra, {p.eid(n): p.state_for(n, {}, "winter_typical", value=v) for n, v in said.items() if n in names}, on_entry, 3 if name.startswith("water_limits") else 0)
 def main(k, mapped): return check(f"install {k} mapped={mapped}", install(k, mapped))
-def check(title, inst, extra=None, states=None):
+def check(title, inst, extra=None, states=None, on_entry=None, steps=0):
     R = Results(f"D12-s2 witness {title}"); cfg, names, kw = cells.to_install(inst); cfg.update(extra or {})
     # one generator call per profile: the whole install is built from it
     day, wx = p.profiles.prices(kw["shape"], p.START.replace(tzinfo=None)), p.profiles.weather(kw["climate"], p.START.replace(tzinfo=None))
     p.profiles.prices, p.profiles.weather = (lambda profile, start: day), (lambda profile, start: wx)
     p.cmod._run_in_process = lambda fn, args, _cancelled=None: fn(*args)  # production's in-process path: no child outlives a re-run
-    o = p.run(cfg, names, extra_states=states, hold_mapped=True, **kw)
+    o = p.run(cfg, names, extra_states=states, hold_mapped=True, on_entry=on_entry, steps=steps, **kw)
     bad = [b for b in cells.judge(inst, cfg, names, o) if b[0] not in ('fee-unknown-undisclosed', 'invented-pv')]  # the first is finding D12-s2-02, asserted by fee_entity.py; the second reads the feature list, not `extra`
     dig = delivered(cfg, o) if o.get("data") else {"exc": o.get("exc")}
     if os.environ.get("WITNESS_DUMP"): json.dump(dig, open(os.environ["WITNESS_DUMP"], "w"), default=str)
+    if os.environ.get("WITNESS_LOGS"): print([(b[0], str(b[1])[:700]) for b in bad], [l for l in o.get("logs", [])][:6], (o.get("tb") or "")[-600:])
     R.check("install delivers a working plan", not bad, f"{hashlib.sha256(json.dumps(dig, sort_keys=True, default=str).encode()).hexdigest()[:16]} {[b[0] for b in bad]}")
     return R.close("witness checks"), bad
