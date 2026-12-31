@@ -15,3 +15,4 @@
 1798751757 INBOX acked through 2
 1798751874 DONE returned
 1798751881 HB REPLY D7-s1: CMD 2 done. Largest file 20 KB, no nested .git; the save passed once a __pycache__ copied into seats/D7-s1 was removed (git's own error line was not captured). RETURNED 34c5e98a, report read back identical; no separate -save ref pushed
+1798751884 DONE finished
