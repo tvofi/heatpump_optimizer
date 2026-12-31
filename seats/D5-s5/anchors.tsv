@@ -3676,7 +3676,7 @@ tools/audit/seat/owner_only.py#78b6a6d117	tools/audit/seat/owner_only.py	if os.p
 tools/audit/seat/owner_only.py#5d8fc4f394	tools/audit/seat/owner_only.py	if os.geteuid() == 0:
 tools/audit/seat/owner_only.py#168e45ca24	tools/audit/seat/owner_only.py	"identity-ciproxy.pem", "hpo-runs.pem", "hpo-runs.appid.txt", "github_known_hosts")
 tools/audit/seat/owner_only.py#6993b45fd8	tools/audit/seat/owner_only.py	|PAT|PEM|NETRC)S?")
-tools/audit/seat/owner_only.py#0db18acbf6	tools/audit/seat/owner_only.py	the one model credential the launcher recorded and MESSAGING_TOKEN, the
+tools/audit/seat/owner_only.py#0db18acbf6	tools/audit/seat/owner_only.py	and name != MESSAGING_TOKEN and credential_named(name)
 tools/audit/seat/owner_only.py#28e7599cb3	tools/audit/seat/owner_only.py	SYSTEM_PATH = "/usr/local/bin:/usr/bin:/bin"
 tools/audit/seat/owner_only.py#54f7c4a6bd	tools/audit/seat/owner_only.py	ABSENT, DENIED, OPEN, UNKNOWN = "absent", "denied", "open", "unknown"
 tools/audit/seat/owner_only.py#9a6e0e806e	tools/audit/seat/owner_only.py	NO_CREDENTIAL = re.compile(r"could not read (?:Username|Password)")
