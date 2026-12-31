@@ -1,7 +1,10 @@
 {
   "id": "r13-find-D17-s2-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2026-12-31T19:41:45Z",
-  "note": "claimed by cloud-5"
+  "updated_at": "2026-12-31T20:01:27Z",
+  "note": "07adbe6631d15ee5d6122025fc44b4e8ed94a3ad 3 findings (D17-s2-71..73); D17.M1/M2/M3 160/160 examined, 0 unfinished",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D17-s2-neon"
+  ]
 }
