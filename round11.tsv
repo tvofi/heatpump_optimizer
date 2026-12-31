@@ -1,0 +1,242 @@
+carry	verdict	evidence
+11/R11-INTAKE-R10-RESIDUE/0	refused or answered	11/R11-INTAKE-R10-RESIDUE[0] moved -> 11/R11-CARRY-MERGE-TRAIN[10] moved -> 11/R11-CARRY-MERGE-TRAIN-P3[0] dismissed: #4103: carry 0 (P267 pause and cancel senders): pause built and wired (ci_pause.py, Train.pause_poll), every in-tree sender enumerated in the body Figures; a past cancel sender is in the organisation audit log only
+11/R11-INTAKE-R10-RESIDUE/19	landed	11/R11-INTAKE-R10-RESIDUE[19] moved -> 11/R11-ADVISOR-BRACKET-DAY[0] implemented d91a5436d32d
+11/R11-INTAKE-R10-RESIDUE/27	refused or answered	11/R11-INTAKE-R10-RESIDUE[27] dismissed: merged into carry 0 of this group (same root), which moves to R11-CARRY-MERGE-TRAIN: plan revision 7
+11/R11-INTAKE-R10-RESIDUE/29	landed	11/R11-INTAKE-R10-RESIDUE[29] moved -> 11/R11-SEAM-learners-freeze-walk[0] implemented 198e3c7399d0
+11/R11-INTAKE-R10-RESIDUE/30	landed	11/R11-INTAKE-R10-RESIDUE[30] moved -> 11/R11-CARRY-PREDICT[0] implemented 5e11c48f3918
+11/R11-INTAKE-R10-RESIDUE/64	refused or answered	11/R11-INTAKE-R10-RESIDUE[64] moved -> 11/R11-CARRY-LOOP-POLICY[5] dismissed: discharged by the hourly cloud probe routine trig_01Knnr5AtCwE3ZdFUkuo7nGE, owner option A, no code change
+11/R11-INTAKE-R10-RESIDUE/69	refused or answered	11/R11-INTAKE-R10-RESIDUE[69] moved -> 11/R11-CARRY-MERGE-TRAIN[11] moved -> 11/R11-CARRY-MERGE-TRAIN-P3[1] dismissed: #4103: carry 1 (BOT_HEAD stop count): owed by the train-log seat per the brief, not measurable by the fixer; the arm it sizes is unchanged at the base
+11/R11-INTAKE-R10-RESIDUE/71	refused or answered	11/R11-INTAKE-R10-RESIDUE[71] moved -> 11/R11-CARRY-LOOP-POLICY[6] dismissed: refused by pull request 4018, recorded in dev/audit/rca/R11-CARRY-UNTAUGHT-KEYING.md
+11/R11-INTAKE-R10-RESIDUE/110	landed	11/R11-INTAKE-R10-RESIDUE[105] moved -> 11/R11-SEAM-combi-split[0] implemented a181b4980afb
+11/R11-INTAKE-R10-RESIDUE/124	landed	11/R11-INTAKE-R10-RESIDUE[116] moved -> 11/R11-CARRY-FIXER-CONTRACT[5] implemented d14f9888a431
+11/R11-INTAKE-R10-RESIDUE/128	landed	11/R11-INTAKE-R10-RESIDUE[120] moved -> 11/R11-CARRY-PREDICT[4] implemented 5e11c48f3918
+11/R11-INTAKE-R10-RESIDUE/133	landed	handoff/audit-r11-roster 15aa12f44c: copy R11-CARRY-PREDICT[5] implemented 5e11c48f3918
+11/R11-INTAKE-R10-RESIDUE/153	landed	11/R11-INTAKE-R10-RESIDUE[144] moved -> 11/R11-CARRY-FIXER-CONTRACT[6] implemented d14f9888a431
+11/R11-INTAKE-R10-RESIDUE/154	landed	11/R11-INTAKE-R10-RESIDUE[145] moved -> 11/R11-CARRY-LOOP-POLICY[7] implemented 00c776842f31
+11/R11-INTAKE-R10-RESIDUE/155	landed	11/R11-INTAKE-R10-RESIDUE[146] moved -> 11/R11-CARRY-LOOP-POLICY[8] implemented 00c776842f31
+11/R11-INTAKE-R10-RESIDUE/156	landed	11/R11-INTAKE-R10-RESIDUE[147] moved -> 11/R11-CARRY-MACHINERY-CHECK[4] implemented 30d1fee7ee0d
+11/R11-INTAKE-R10-RESIDUE/157	landed	11/R11-INTAKE-R10-RESIDUE[148] moved -> 11/R11-CARRY-FIXER-CONTRACT[7] implemented d14f9888a431
+11/R11-INTAKE-R10-RESIDUE/159	stands elsewhere or ruled	P819 dev/programme/triage/r11-roundend.md:529-550 "Verdict: LOG" (carry 2, record-autofix automerge vs hold-delivery-rows ruling; next instance goes to the orchestrator as a ruling question); re-read P866 dev/programme/triage/r12-roundend.md:240 LOG
+11/R11-INTAKE-R10-RESIDUE/163	landed	11/R11-INTAKE-R10-RESIDUE[154] moved -> 11/R11-CARRY-TICK-OWED[10] moved -> 11/R11-CARRY-TICK-OWED-P2[0] implemented 2d6151ee6755
+11/R11-INTAKE-R10-RESIDUE/166	refused or answered	11/R11-INTAKE-R10-RESIDUE[157] moved -> 11/R11-CARRY-PREDICT[6] dismissed: PR 4062: a cold bound needs a per-branch runs listing that cannot say a commit is empty, so the fail-closed rule of ancestry_reds forbids the skip; measured there
+11/R11-INTAKE-R10-RESIDUE/173	landed	11/R11-INTAKE-R10-RESIDUE[164] moved -> 11/R11-CARRY-LOOP-LEDGER[3] implemented 927836a5be24
+11/R11-INTAKE-R10-RESIDUE/174	refused or answered	11/R11-INTAKE-R10-RESIDUE[165] dismissed: merged into carry 173 of this group (same root), which moves to R11-CARRY-LOOP-LEDGER: plan revision 7
+11/R11-INTAKE-R10-RESIDUE/175	landed	11/R11-INTAKE-R10-RESIDUE[166] moved -> 11/R11-CARRY-LOOP-LEDGER[4] implemented 927836a5be24
+11/R11-INTAKE-R10-RESIDUE/176	landed	11/R11-INTAKE-R10-RESIDUE[167] moved -> 11/R11-SEAM-store-cells[0] moved -> 11/R11-SEAM-store-cells-loaders[0] moved -> 11/R11-SEAM-store-cells-loaders-P2[0] implemented 27a31e37ff
+11/R11-INTAKE-R10-RESIDUE/177	landed	11/R11-INTAKE-R10-RESIDUE[168] moved -> 11/R11-SEAM-solver-coopt[0] implemented ea62d58ade02
+11/R11-INTAKE-R10-RESIDUE/180	landed	11/R11-INTAKE-R10-RESIDUE[171] moved -> 11/R11-CARRY-LOOP-POLICY[9] implemented 00c776842f31
+11/R11-INTAKE-R10-RESIDUE/183	landed	11/R11-INTAKE-R10-RESIDUE[174] moved -> 11/R11-CARRY-TOOLCHAIN[4] implemented 17e6fb1fbbdd
+11/R11-INTAKE-R10-RESIDUE/184	SECURITY	for the lead
+11/R11-INTAKE-R10-RESIDUE/185	SECURITY	for the lead
+11/R11-INTAKE-R10-RESIDUE/186	SECURITY	for the lead
+11/R11-OUTSIDE-HONEST-DHW-RUNS/0	landed	11/R11-OUTSIDE-HONEST-DHW-RUNS[0] implemented 274078eab0
+11/R11-OUTSIDE-HONEST-DHW-RUNS/1	landed	11/R11-OUTSIDE-HONEST-DHW-RUNS[1] implemented 274078eab0
+11/R11-OUTSIDE-HONEST-DHW-RUNS/2	landed	11/R11-OUTSIDE-HONEST-DHW-RUNS[2] implemented 274078eab0
+11/R11-OUTSIDE-HONEST-DHW-RUNS/3	refused or answered	11/R11-OUTSIDE-HONEST-DHW-RUNS[3] moved -> 11/R11-CLOSEOUT-CLEANUP[18] moved -> 11/R11-DHW-CANDIDATE-STAGE[0] dismissed: does not reproduce at c33242b84f: combi arm combined 0 in all arms, 0 kWh refused in 6 cells; null (rounds 0) reads 11 (handoff-wip/r11-dhw-candidate-stage-dispositions 452ee1ef93)
+11/R11-OUTSIDE-HONEST-DHW-RUNS/4	refused or answered	11/R11-OUTSIDE-HONEST-DHW-RUNS[4] moved -> 11/R11-CLOSEOUT-CLEANUP[19] moved -> 11/R11-DHW-CANDIDATE-STAGE[2] dismissed: owner decision under mandate 6893738184: tail not built; saves 0 starts in 4 of 4 cells, costs +0.19 kWh and -1.10 K worst gap on modulating clamped (452ee1ef93)
+11/R11-OUTSIDE-HONEST-DHW-RUNS/5	refused or answered	11/R11-OUTSIDE-HONEST-DHW-RUNS[5] moved -> 11/R11-OUTSIDE-START-APPROACH[0] moved -> 11/R11-D12-clamped-floor[3] dismissed: measured and dismissed in PR #4276 (cd24b20638, commit 4665cc44): dhw_charges.commit_charges ships 0 sub-floor steps and both planner remedies measured worse
+11/R11-OUTSIDE-HONEST-DHW-RUNS/6	landed	11/R11-OUTSIDE-HONEST-DHW-RUNS[6] moved -> 11/R11-OUTSIDE-START-APPROACH[1] moved -> 11/R11-OUTSIDE-RUNS-RESIDUE[0] implemented 436c55a491
+11/R11-OUTSIDE-HONEST-DHW-RUNS/7	refused or answered	11/R11-OUTSIDE-HONEST-DHW-RUNS[7] moved -> 11/R11-OUTSIDE-START-APPROACH[2] moved -> 11/R11-OUTSIDE-RUNS-RESIDUE[1] dismissed: already built on main by R10-DUTY-SWITCH-PLANNER-PRICE 4a8115bc10, re-measured end to end in #4180 (body, Carry 1)
+11/R11-OUTSIDE-HONEST-DHW-RUNS/8	landed	11/R11-OUTSIDE-HONEST-DHW-RUNS[8] implemented 274078eab0
+11/R11-OUTSIDE-HONEST-DHW-RUNS/9	landed	11/R11-OUTSIDE-HONEST-DHW-RUNS[9] implemented 274078eab0
+11/R11-OUTSIDE-HONEST-DHW-RUNS/10	landed	11/R11-OUTSIDE-HONEST-DHW-RUNS[10] implemented 7c55247149
+11/R11-OUTSIDE-HONEST-DHW-RUNS/11	landed	handoff/audit-r11-roster 15aa12f44c: moved on to R11-CLOSEOUT-CLEANUP, R11-DHW-CANDIDATE-STAGE[1], R11-SEAM-solver-coopt[1] implemented; last copy R11-D0-SOLVER-BASINS-P2[4] dismissed: already scoped on main, tests/features_plan.py at 30fe9f9428
+11/R11-OUTSIDE-HONEST-DHW-RUNS/12	landed	11/R11-OUTSIDE-HONEST-DHW-RUNS[12] moved -> 11/R11-SEAM-learners[17] moved -> 11/R11-RECUT-dhw-charge-heat[1] implemented a5d3b17e6941
+11/R11-OUTSIDE-HONEST-DHW-RUNS/13	landed	11/R11-OUTSIDE-HONEST-DHW-RUNS[13] implemented 274078eab0
+11/R11-OUTSIDE-HONEST-DHW-RUNS/14	landed	11/R11-OUTSIDE-HONEST-DHW-RUNS[14] moved -> 11/R11-SEAM-learners[18] moved -> 11/R11-RECUT-dhw-charge-heat[2] implemented a5d3b17e6941
+11/R11-CLOSEOUT-CLEANUP/0	landed	11/R11-CLOSEOUT-CLEANUP[0] moved -> 11/R11-CARRY-MERGE-TRAIN[12] moved -> 11/R11-CARRY-MERGE-TRAIN-P3[2] implemented 96ddd13eff26
+11/R11-CLOSEOUT-CLEANUP/1	refused or answered	11/R11-CLOSEOUT-CLEANUP[1] dismissed: duplicate of carry 0, which moves to R11-CARRY-MERGE-TRAIN (round-11 recut 2026-12-02)
+11/R11-CLOSEOUT-CLEANUP/4	landed	11/R11-CLOSEOUT-CLEANUP[4] moved -> 11/R11-CARRY-MERGE-TRAIN[13] moved -> 11/R11-CARRY-MERGE-TRAIN-P3[3] implemented 96ddd13eff26
+11/R11-CLOSEOUT-CLEANUP/5	landed	11/R11-CLOSEOUT-CLEANUP[5] moved -> 11/R11-RECUT-prepr-receipt[0] implemented ec0be4ec1f53
+11/R11-CLOSEOUT-CLEANUP/6	landed	item 1: b1dd81c958, tools/pr/prepr.sh:160-167; item 2: 2d6151ee67, roster_lib.py:956 group_model one reader; item 3: dismissed in R11-CARRY-BEAT-RECORD "a stamp rule still reads the nightly beat", true at tools/release/stamp.py:2902
+11/R11-CLOSEOUT-CLEANUP/7	stands elsewhere or ruled	items 1-3 built (b1dd81c958, 96ddd13eff, 3c98a7a2b1, all on main); item 4 dismissed as no longer reproducing (R11-CARRY-LOOP-LEDGER); items 5 and 6 are carries 1 and 2 of R12-TEXT-dev-docs in roster13.json (stage not-started, "Round 13, first in its fix phase")
+11/R11-CLOSEOUT-CLEANUP/8	stands elsewhere or ruled	unmarked in roster, copied into R11-REPO-LISTING-GROWTH; P825 dev/programme/triage/r11-roundend.md:649-662 "Verdict: LOG"; re-read P866 dev/programme/triage/r12-roundend.md:240 LOG
+11/R11-CLOSEOUT-CLEANUP/9	landed	P826 dev/programme/triage/r11-roundend.md:664-666 "Verdict: ACCEPT" into R12-RATCHET-LOCAL-ROWS, built by #4849 (6f2a57ea02; tests/structure.py:5308 PR-local). The open question is counted in the body on origin/handoff-body/r12-ratchet-local-rows lines 101-113 (9 absolute, 1 mixed, 1 changed); line 11: the delta allows zero growth, so the row lands before any raise. The per-merge count of the 14 is not in that body; P826 scopes the question to the other checkers
+11/R11-CLOSEOUT-CLEANUP/10	landed	11/R11-CLOSEOUT-CLEANUP[8] implemented f8e5c2f45969
+11/R11-CLOSEOUT-CLEANUP/11	refused or answered	11/R11-CLOSEOUT-CLEANUP[9] dismissed: no tracked file names bus.sh for a fixer push: dev/governance/roles/fixer.md step 6 names handoff/<topic> and seat/body_push.sh; the contradiction was in an out-of-tree dispatch text (round-11 recut 2026-12-02)
+11/R11-CLOSEOUT-CLEANUP/12	landed	items a,c: a5ce51741d; bus.sh:2710-2712 pins MECHANICAL_CLASSES within VERDICT_CLASSES, web-fix-wave.js:173 KNOWN_STAGES pinned by roster_lib.py:1507-1511; item b: 860a9d61 (#4345), policy_lint.mjs:2858 frictionResolves
+11/R11-CLOSEOUT-CLEANUP/13	landed	11/R11-CLOSEOUT-CLEANUP[11] moved -> 11/R11-RECUT-dhw-step0[0] implemented 0cb4942b935b
+11/R11-CLOSEOUT-CLEANUP/14	landed	11/R11-CLOSEOUT-CLEANUP[12] moved -> 11/R11-RECUT-dhw-step0[1] implemented 0cb4942b935b
+11/R11-CLOSEOUT-CLEANUP/16	refused or answered	11/R11-CLOSEOUT-CLEANUP[14] dismissed: duplicate of carry 0 (restated by the repair of 3942), which moves to R11-CARRY-MERGE-TRAIN (round-11 recut 2026-12-02)
+11/R11-CLOSEOUT-CLEANUP/17	landed	11/R11-CLOSEOUT-CLEANUP[15] moved -> 11/R11-CARRY-MERGE-TRAIN[14] moved -> 11/R11-CARRY-MERGE-TRAIN-P3[4] implemented 96ddd13eff26
+11/R11-CLOSEOUT-CLEANUP/18	subject gone	a3524eab85 rewrote dev/programme/HANDOVER.md statelessly; grep orch-root and closeout dry-run there is empty (only closeout.py step 1 at :344). Carry 0 of R12-TEXT-dev-docs still lists it
+11/R11-CARRY-MERGE-TRAIN/0	landed	11/R11-CARRY-MERGE-TRAIN[0] implemented 146d8b114f62
+11/R11-CARRY-MERGE-TRAIN/1	landed	11/R11-CARRY-MERGE-TRAIN[1] implemented 146d8b114f62
+11/R11-CARRY-MERGE-TRAIN/2	landed	11/R11-CARRY-MERGE-TRAIN[2] implemented 146d8b114f62
+11/R11-CARRY-MERGE-TRAIN/3	landed	11/R11-CARRY-MERGE-TRAIN[3] implemented 146d8b114f62
+11/R11-CARRY-MERGE-TRAIN/4	landed	11/R11-CARRY-MERGE-TRAIN[4] implemented 146d8b114f62
+11/R11-CARRY-MERGE-TRAIN/5	landed	11/R11-CARRY-MERGE-TRAIN[5] implemented 9425e7af4f2d
+11/R11-CARRY-MERGE-TRAIN/6	refused or answered	11/R11-CARRY-MERGE-TRAIN[6] dismissed: PR 4073: the tag archive/design-wip/r11-pre-parallel-pipeline at 24a515dfa5 carries the round-10 pipeline-design harness and its data
+11/R11-CARRY-MERGE-TRAIN/7	refused or answered	11/R11-CARRY-MERGE-TRAIN[7] dismissed: PR 4073: no part edits a required name in tools/ci/gate.py, and the carry is guidance for such an edit only
+11/R11-CARRY-MERGE-TRAIN/8	refused or answered	11/R11-CARRY-MERGE-TRAIN[8] dismissed: PR 4073: pre_approval_refusal is on main, built in d198277611
+11/R11-CARRY-MERGE-TRAIN/9	landed	11/R11-CARRY-MERGE-TRAIN[9] implemented 9425e7af4f2d
+11/R11-CARRY-ROSTER-WRITE/0	landed	11/R11-CARRY-ROSTER-WRITE[0] moved -> 11/R11-INSTR-roster-queue[3] implemented 9b6fd49b53fa
+11/R11-CARRY-ROSTER-WRITE/1	landed	11/R11-CARRY-ROSTER-WRITE[1] moved -> 11/R11-INSTR-roster-queue[4] implemented 9b6fd49b53fa
+11/R11-CARRY-ROSTER-WRITE/2	landed	11/R11-CARRY-ROSTER-WRITE[2] moved -> 11/R11-INSTR-roster-queue[5] implemented 2747609a0255
+11/R11-CARRY-ROSTER-WRITE/3	landed	11/R11-CARRY-ROSTER-WRITE[3] moved -> 11/R11-INSTR-roster-queue[6] implemented 2747609a0255
+11/R11-CARRY-ROSTER-WRITE/4	landed	11/R11-CARRY-ROSTER-WRITE[4] moved -> 11/R11-INSTR-roster-queue[7] implemented 2747609a0255
+11/R11-CARRY-FOLD-ARM/0	landed	11/R11-CARRY-FOLD-ARM[0] moved -> 11/R11-CARRY-TOOLCHAIN[6] implemented 615217932833
+11/R11-CARRY-FOLD-ARM/1	landed	11/R11-CARRY-FOLD-ARM[1] moved -> 11/R11-CARRY-TOOLCHAIN[7] moved -> 11/R11-CARRY-FOLD-REFUSAL[1] implemented d9347be5be62
+11/R11-CARRY-FOLD-ARM/2	landed	11/R11-CARRY-FOLD-ARM[2] moved -> 11/R11-CARRY-TOOLCHAIN[8] moved -> 11/R11-CARRY-FOLD-REFUSAL[2] implemented d9347be5be62
+11/R11-CARRY-RELAY-P12/0	landed	11/R11-CARRY-RELAY-P12[0] implemented f5bbe88ebf7c
+11/R11-CARRY-RELAY-P12/1	landed	11/R11-CARRY-RELAY-P12[1] implemented f5bbe88ebf7c
+11/R11-CARRY-RELAY-P12/2	landed	11/R11-CARRY-RELAY-P12[2] implemented f5bbe88ebf7c
+11/R11-CARRY-RELAY-P12/3	landed	11/R11-CARRY-RELAY-P12[3] implemented f5bbe88ebf7c
+11/R11-CARRY-RELAY-P12/4	refused or answered	11/R11-CARRY-RELAY-P12[4] dismissed: PR 4078: tick_loop.sh self-test run in a detached worktree at 6c36d87a3b moved HEAD in 0 of 1 runs
+11/R11-CARRY-RELAY-P12/5	landed	11/R11-CARRY-RELAY-P12[5] moved -> 11/R11-RELAY-UPDATE-CONFLICT[0] implemented 0718b3c629e8
+11/R11-CARRY-RELAY-P12/6	landed	11/R11-CARRY-RELAY-P12[6] moved -> 11/R11-RELAY-UPDATE-CONFLICT[1] implemented 0718b3c629e8
+11/R11-CARRY-RELAY-P12/7	refused or answered	11/R11-CARRY-RELAY-P12[7] moved -> 11/R11-RELAY-UPDATE-CONFLICT[2] dismissed: check-script half: no prototype exists to track (orchestrator answer under mandate 6893738184); watch-mode half kept as written (#4099 body, Carries)
+11/R11-CARRY-FIXER-CONTRACT/0	landed	11/R11-CARRY-FIXER-CONTRACT[0] implemented fe561d0597b4
+11/R11-CARRY-FIXER-CONTRACT/1	landed	11/R11-CARRY-FIXER-CONTRACT[1] implemented fe561d0597b4
+11/R11-CARRY-FIXER-CONTRACT/2	landed	11/R11-CARRY-FIXER-CONTRACT[2] implemented fe561d0597b4
+11/R11-CARRY-FIXER-CONTRACT/3	landed	11/R11-CARRY-FIXER-CONTRACT[3] implemented fe561d0597b4
+11/R11-CARRY-FIXER-CONTRACT/4	landed	11/R11-CARRY-FIXER-CONTRACT[4] implemented fe561d0597b4
+11/R11-CARRY-PREDICT/0	landed	11/R11-CARRY-PREDICT[0] implemented 5e11c48f3918
+11/R11-CARRY-PREDICT/1	landed	11/R11-CARRY-PREDICT[1] implemented 5e11c48f3918
+11/R11-CARRY-PREDICT/2	landed	11/R11-CARRY-PREDICT[2] implemented 5e11c48f3918
+11/R11-CARRY-LOOP-LEDGER/0	landed	11/R11-CARRY-LOOP-LEDGER[0] implemented 927836a5be24
+11/R11-CARRY-LOOP-LEDGER/1	landed	11/R11-CARRY-LOOP-LEDGER[1] implemented 927836a5be24
+11/R11-CARRY-LOOP-LEDGER/2	landed	11/R11-CARRY-LOOP-LEDGER[2] implemented 927836a5be24
+11/R11-CARRY-TICK-OWED/0	landed	11/R11-CARRY-TICK-OWED[0] implemented 88bb7ba959cd
+11/R11-CARRY-TICK-OWED/1	landed	11/R11-CARRY-TICK-OWED[1] implemented 88bb7ba959cd
+11/R11-CARRY-TICK-OWED/2	landed	11/R11-CARRY-TICK-OWED[2] implemented 88bb7ba959cd
+11/R11-CARRY-TICK-OWED/3	landed	11/R11-CARRY-TICK-OWED[3] implemented 88bb7ba959cd
+11/R11-CARRY-TICK-OWED/4	landed	11/R11-CARRY-TICK-OWED[4] implemented 88bb7ba959cd
+11/R11-CARRY-TICK-OWED/5	landed	11/R11-CARRY-TICK-OWED[5] implemented 2a16b5437bd0
+11/R11-CARRY-TICK-OWED/6	refused or answered	11/R11-CARRY-TICK-OWED[6] dismissed: approved design 780a64c4a8 section C6: the split is built on main (one_pr prints a gate race apart from NOT REVIEWABLE, 92eec85978) and the flag is refused as a new tick level; gate-sweep.yml reads active
+11/R11-CARRY-TICK-OWED/7	landed	11/R11-CARRY-TICK-OWED[7] implemented 2a16b5437bd0
+11/R11-CARRY-TICK-OWED/8	landed	11/R11-CARRY-TICK-OWED[8] implemented 2a16b5437bd0
+11/R11-CARRY-TICK-OWED/9	landed	11/R11-CARRY-TICK-OWED[9] implemented 2a16b5437bd0
+11/R11-CARRY-BEAT-RECORD/0	landed	11/R11-CARRY-BEAT-RECORD[0] moved -> 11/R11-CLOSEOUT-CLEANUP[27] implemented 004f30d3f57a
+11/R11-CARRY-BEAT-RECORD/1	landed	11/R11-CARRY-BEAT-RECORD[1] moved -> 11/R11-CLOSEOUT-CLEANUP[28] implemented 004f30d3f57a
+11/R11-CARRY-BEAT-RECORD/2	landed	11/R11-CARRY-BEAT-RECORD[2] implemented 004f30d3f57a
+11/R11-CARRY-BEAT-RECORD/3	landed	11/R11-CARRY-BEAT-RECORD[3] implemented 004f30d3f57a
+11/R11-CARRY-DISPATCH/0	landed	11/R11-CARRY-DISPATCH[0] moved -> 11/R11-CARRY-TOOLCHAIN[10] implemented 60aa20a774ac
+11/R11-CARRY-DISPATCH/1	landed	11/R11-CARRY-DISPATCH[1] moved -> 11/R11-CARRY-TOOLCHAIN[11] moved -> 11/R11-DISPATCH-STOP-TEXT[1] implemented 0f18cf249141
+11/R11-CARRY-DISPATCH/2	landed	11/R11-CARRY-DISPATCH[2] moved -> 11/R11-CARRY-TOOLCHAIN[12] moved -> 11/R11-DISPATCH-STOP-TEXT[2] implemented 0f18cf249141
+11/R11-CARRY-DISPATCH/3	landed	11/R11-CARRY-DISPATCH[3] moved -> 11/R11-CARRY-TOOLCHAIN[13] moved -> 11/R11-DISPATCH-STOP-TEXT[3] implemented 0f18cf249141
+11/R11-CARRY-DISPATCH/4	landed	11/R11-CARRY-DISPATCH[4] moved -> 11/R11-CARRY-TOOLCHAIN[14] implemented 60aa20a774ac
+11/R11-CARRY-DISPATCH/5	stands elsewhere or ruled	-07 dismissed, -09 built (PR 4075); -08 ruled P818 dev/programme/triage/r11-roundend.md:504-527 (carries 5,6 REJECT: roster_lib.py past third change, no ruling) and P823 :613-624 REJECT
+11/R11-CARRY-DISPATCH/6	stands elsewhere or ruled	P818 dev/programme/triage/r11-roundend.md:504-527 "Verdict: LOG" (carry 4, PC-1113-06); re-read at dev/programme/triage/r12-roundend.md:240 P866 "Verdict: LOG", still no owner decision on workflow scripts
+11/R11-CARRY-DISPATCH/7	refused or answered	11/R11-CARRY-DISPATCH[7] moved -> 11/R11-CARRY-TOOLCHAIN[17] dismissed: PR 4075: each of the three traps is a self-test arm of cloud_dispatch.py or bus.sh; the scripts themselves are out of tree
+11/R11-CARRY-DISPATCH/8	refused or answered	11/R11-CARRY-DISPATCH[8] moved -> 11/R11-CARRY-TOOLCHAIN[18] dismissed: design/r11-carry-toolchain at 19ccdd8060 section 1: the bound is built as WAIT_LINE and run-log liveness has no in-tree caller
+11/R11-CARRY-DISPATCH/9	landed	11/R11-CARRY-DISPATCH[9] moved -> 11/R11-CARRY-TOOLCHAIN[19] implemented 60aa20a774ac
+11/R11-CARRY-PLAN-PAGE/0	landed	11/R11-CARRY-PLAN-PAGE[0] moved -> 11/R11-CARRY-BEAT-RECORD[9] moved -> 11/R11-CLOSEOUT-CLEANUP[33] implemented 2ebc53eb34cc
+11/R11-CARRY-PLAN-PAGE/1	landed	11/R11-CARRY-PLAN-PAGE[1] moved -> 11/R11-CARRY-BEAT-RECORD[10] moved -> 11/R11-CLOSEOUT-CLEANUP[34] implemented 44bcd608243a
+11/R11-CARRY-PLAN-PAGE/2	landed	11/R11-CARRY-PLAN-PAGE[2] moved -> 11/R11-CARRY-BEAT-RECORD[11] moved -> 11/R11-CLOSEOUT-CLEANUP[35] implemented 44bcd608243a
+11/R11-CARRY-PLAN-PAGE/3	landed	11/R11-CARRY-PLAN-PAGE[3] moved -> 11/R11-CARRY-BEAT-RECORD[12] moved -> 11/R11-CLOSEOUT-CLEANUP[36] implemented 44bcd608243a
+11/R11-CARRY-PLAN-PAGE/4	landed	11/R11-CARRY-PLAN-PAGE[4] moved -> 11/R11-CARRY-BEAT-RECORD[13] moved -> 11/R11-CLOSEOUT-CLEANUP[37] implemented 44bcd608243a
+11/R11-CARRY-PLAN-PAGE/5	landed	11/R11-CARRY-PLAN-PAGE[5] moved -> 11/R11-CARRY-BEAT-RECORD[14] moved -> 11/R11-CLOSEOUT-CLEANUP[38] implemented 2ebc53eb34cc
+11/R11-CARRY-PLAN-PAGE/6	landed	11/R11-CARRY-PLAN-PAGE[6] moved -> 11/R11-CARRY-BEAT-RECORD[15] moved -> 11/R11-CLOSEOUT-CLEANUP[39] implemented 2ebc53eb34cc
+11/R11-CARRY-ROUND-METRICS/0	stands elsewhere or ruled	copied into refused R11-ROUND-METRICS-RECORDS; P820 dev/programme/triage/r11-roundend.md:552-571 "Verdict: LOG"; re-read P866 dev/programme/triage/r12-roundend.md:240 LOG (phase 12b audit-round input)
+11/R11-CARRY-ROUND-METRICS/1	stands elsewhere or ruled	copied into refused R11-ROUND-METRICS-RECORDS; P820 dev/programme/triage/r11-roundend.md:552-571 "Verdict: LOG"; re-read P866 dev/programme/triage/r12-roundend.md:240 LOG (phase 12b audit-round input)
+11/R11-CARRY-ROUND-START/0	stands elsewhere or ruled	copied into refused R11-ROUND-METRICS-RECORDS; P820 dev/programme/triage/r11-roundend.md:552-571 "Verdict: LOG"; re-read P866 dev/programme/triage/r12-roundend.md:240 LOG (phase 12b audit-round input)
+11/R11-CARRY-POLICY-BUDGETS/0	refused or answered	11/R11-CARRY-POLICY-BUDGETS[0] moved -> 11/R11-CLOSEOUT-POLICY-FRICTION[1] dismissed: PR 4081: policy_lint.mjs reports no orphan key at e648b60aae; the old-path key is the documented keying rule of policy_budgets.json
+11/R11-CARRY-POLICY-BUDGETS/1	refused or answered	11/R11-CARRY-POLICY-BUDGETS[1] moved -> 11/R11-CLOSEOUT-POLICY-FRICTION[2] dismissed: PR 4081: dev/audit/README.md cites CENSUS.md, which corpus_excluded.json excludes; the named-docs check is silent at e648b60aae
+11/R11-CARRY-LOOP-POLICY/0	landed	11/R11-CARRY-LOOP-POLICY[0] implemented b8561131abac
+11/R11-CARRY-LOOP-POLICY/1	landed	11/R11-CARRY-LOOP-POLICY[1] implemented b8561131abac
+11/R11-CARRY-LOOP-POLICY/2	landed	11/R11-CARRY-LOOP-POLICY[2] implemented b8561131abac
+11/R11-CARRY-LOOP-POLICY/3	landed	11/R11-CARRY-LOOP-POLICY[3] implemented 3f4ae8e57e39
+11/R11-CARRY-LOOP-POLICY/4	landed	11/R11-CARRY-LOOP-POLICY[4] implemented 3f4ae8e57e39
+11/R11-CARRY-MACHINERY-CHECK/0	landed	11/R11-CARRY-MACHINERY-CHECK[0] implemented 30d1fee7ee0d
+11/R11-CARRY-MACHINERY-CHECK/1	landed	11/R11-CARRY-MACHINERY-CHECK[1] implemented 30d1fee7ee0d
+11/R11-CARRY-MACHINERY-CHECK/2	landed	11/R11-CARRY-MACHINERY-CHECK[2] implemented 30d1fee7ee0d
+11/R11-CARRY-MACHINERY-CHECK/3	landed	11/R11-CARRY-MACHINERY-CHECK[3] implemented 30d1fee7ee0d
+11/R11-CARRY-TOOLCHAIN/0	landed	11/R11-CARRY-TOOLCHAIN[0] moved -> 11/R11-TOOLCHAIN-FRESHNESS[0] implemented 9cd3b1e48e8e
+11/R11-CARRY-TOOLCHAIN/1	LOST, still true	see texts/
+11/R11-CARRY-TOOLCHAIN/2	landed	11/R11-CARRY-TOOLCHAIN[2] implemented 17e6fb1fbbdd
+11/R11-CARRY-TOOLCHAIN/3	landed	11/R11-CARRY-TOOLCHAIN[3] implemented 17e6fb1fbbdd
+11/R11-SEAM-inputs-freshness/0	landed	11/R11-SEAM-inputs-freshness[0] implemented 4a08b5f060f9
+11/R11-SEAM-inputs-freshness/1	refused or answered	11/R11-SEAM-inputs-freshness[1] dismissed: answered by pull request 4005 (4a08b5f060): part 2 added no span to tests/features.py and no seam script, so nothing moves
+11/R11-SEAM-learners/0	landed	11/R11-SEAM-learners[0] implemented d66452586467
+11/R11-SEAM-learners/1	landed	11/R11-SEAM-learners[1] implemented d66452586467
+11/R11-SEAM-learners/2	stands elsewhere or ruled	R11-RECUT-cop-ask-band refused; no r11-roundend.md entry, ruled by owner ruling in roster11 resume.note: REFUSED 2026-12-04 "go with your recommendations"; reopens only on a named real install
+11/R11-SEAM-learners/3	stands elsewhere or ruled	R11-RECUT-cop-ask-band refused; no r11-roundend.md entry, ruled by owner ruling in roster11 resume.note: REFUSED 2026-12-04 "go with your recommendations"; reopens only on a named real install
+11/R11-SEAM-learners/4	landed	11/R11-SEAM-learners[4] implemented 95e30c6d40ec
+11/R11-SEAM-learners/5	landed	11/R11-SEAM-learners[5] moved -> 11/R11-RECUT-dhw-charge-heat[0] implemented a5d3b17e6941
+11/R11-SEAM-learners/6	landed	handoff/audit-r11-roster 15aa12f44c: R11-SEAM-learners[6] implemented 42d4b33cf333
+11/R11-SEAM-learners/7	landed	11/R11-SEAM-learners[7] implemented 42d4b33cf333
+11/R11-SEAM-learners/8	landed	11/R11-SEAM-learners[8] implemented 42d4b33cf333
+11/R11-SEAM-learners/9	landed	11/R11-SEAM-learners[9] implemented 42d4b33cf333
+11/R11-SEAM-learners/10	landed	11/R11-SEAM-learners[10] implemented 42d4b33cf333
+11/R11-SEAM-learners/11	landed	handoff/audit-r11-roster 15aa12f44c: copy R11-RECUT-drawmap-band[0] implemented b7083dd4a9c5 (#4047)
+11/R11-SEAM-learners/12	landed	11/R11-SEAM-learners[12] implemented 42d4b33cf333
+11/R11-SEAM-learners/13	landed	11/R11-SEAM-learners[13] moved -> 11/R11-RECUT-sysid[0] implemented 23aeef53504b
+11/R11-SEAM-learners/14	refused or answered	11/R11-SEAM-learners[14] moved -> 11/R11-RECUT-drawmap-band[1] dismissed: owner delegated 2026-12-04 and the ruling closes the band measurement of issue 3106 without the diagnostics download; the re-fired fixer, PR 4084, builds the verdict line and records the in-band set-point evidence as a reopen residual
+11/R11-SEAM-learners/15	stands elsewhere or ruled	R11-RECUT-cop-ask-band refused; no r11-roundend.md entry, ruled by owner ruling in roster11 resume.note: REFUSED 2026-12-04 "go with your recommendations"; reopens only on a named real install
+11/R11-SEAM-learners/16	refused or answered	11/R11-SEAM-learners[16] dismissed: answered: pull request 3933 (42d4b33cf3) moved its part B span to tests/features_surface.py and pull request 4009 added no span to tests/features.py
+11/R11-SEAM-actuation-writes/0	landed	11/R11-SEAM-actuation-writes[0] implemented f2d001c5ba0a
+11/R11-SEAM-actuation-writes/1	landed	11/R11-SEAM-actuation-writes[1] implemented f2d001c5ba0a
+11/R11-SEAM-actuation-writes/2	landed	11/R11-SEAM-actuation-writes[2] implemented f2d001c5ba0a
+11/R11-SEAM-actuation-writes/3	landed	11/R11-SEAM-actuation-writes[3] implemented 42d4b33cf333
+11/R11-SEAM-actuation-writes/4	refused or answered	11/R11-SEAM-actuation-writes[4] dismissed: closed as measured by pull request 3897 (f2d001c5ba) under the orchestrator's ruling (its inbox NOTE 5): each of the seven re-written entities is documented as written by its own option's text; every other unrestored arm reads 0
+11/R11-SEAM-actuation-writes/5	landed	11/R11-SEAM-actuation-writes[5] implemented f2d001c5ba0a
+11/R11-SEAM-cycle-reporting/0	landed	11/R11-SEAM-cycle-reporting[0] moved -> 11/R11-SEAM-cycle-reporting-p2[0] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting/1	landed	11/R11-SEAM-cycle-reporting[1] moved -> 11/R11-SEAM-cycle-reporting-p2[1] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting/2	landed	11/R11-SEAM-cycle-reporting[2] moved -> 11/R11-SEAM-cycle-reporting-p2[2] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting/3	landed	11/R11-SEAM-cycle-reporting[3] moved -> 11/R11-SEAM-cycle-reporting-p2[3] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting/4	landed	11/R11-SEAM-cycle-reporting[4] moved -> 11/R11-SEAM-cycle-reporting-p2[4] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting/5	landed	11/R11-SEAM-cycle-reporting[5] moved -> 11/R11-SEAM-cycle-reporting-p2[5] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting/6	landed	11/R11-SEAM-cycle-reporting[6] moved -> 11/R11-SEAM-cycle-reporting-p2[6] implemented 43d7276b5b21
+11/R11-SEAM-product-text/0	landed	11/R11-SEAM-product-text[0] moved -> 11/R11-OUTSIDE-THERMAL-PRICE[0] moved -> 11/R11-OWNER-LANGUAGES[3] implemented 80c210f5cd
+11/R11-SEAM-product-text/1	landed	11/R11-SEAM-product-text[1] moved -> 11/R11-OUTSIDE-THERMAL-PRICE[1] moved -> 11/R11-OWNER-LANGUAGES[4] implemented 1dba0f90a2
+11/R11-SEAM-product-text/2	landed	11/R11-SEAM-product-text[2] moved -> 11/R11-SEAM-SERVICE-ERROR-KEYS[0] implemented 1d75d73a31
+11/R11-SEAM-docs/0	landed	11/R11-SEAM-docs[0] moved -> 11/R11-DOCS-SCREENSHOTS-CARD[1] implemented 2d47ce76febb
+11/R11-SEAM-docs/1	landed	11/R11-SEAM-docs[1] moved -> 11/R11-DOCS-SCREENSHOTS[5] implemented 39bab0c3f9a2
+11/R11-SEAM-docs/2	landed	11/R11-SEAM-docs[2] moved -> 11/R11-DOCS-HEAT-CURVE-EVIDENCE[0] implemented 34246f686887
+11/R11-ARCH-fabric-learner/0	landed	11/R11-ARCH-fabric-learner[0] implemented 167c12567e
+11/R11-ARCH-fabric-learner/1	landed	11/R11-ARCH-fabric-learner[1] moved -> 11/R11-D3-PINS-fabric[0] implemented aa8f3a2fe3a8
+11/R11-OWNER-FAULT-HOLD/0	landed	11/R11-OWNER-FAULT-HOLD[0] implemented e384d2568709
+11/R11-OWNER-FAULT-HOLD/1	landed	11/R11-OWNER-FAULT-HOLD[1] implemented e7c66fb4a447
+11/R11-OWNER-FAULT-HOLD/2	landed	11/R11-OWNER-FAULT-HOLD[2] implemented e384d2568709
+11/R11-OWNER-FAULT-HOLD/3	landed	11/R11-OWNER-FAULT-HOLD[3] implemented e384d2568709
+11/R11-OWNER-FAULT-HOLD/4	landed	11/R11-OWNER-FAULT-HOLD[4] implemented e384d2568709
+11/R11-OWNER-FAULT-HOLD/5	landed	11/R11-OWNER-FAULT-HOLD[5] implemented e7c66fb4a447
+11/R11-OWNER-FAULT-HOLD/6	landed	11/R11-OWNER-FAULT-HOLD[6] implemented e384d2568709
+11/R11-OWNER-FAULT-HOLD/7	landed	11/R11-OWNER-FAULT-HOLD[7] implemented e384d2568709
+11/R11-OWNER-FAULT-HOLD/8	landed	11/R11-OWNER-FAULT-HOLD[8] implemented e384d2568709
+11/R11-OWNER-FAULT-HOLD/9	landed	11/R11-OWNER-FAULT-HOLD[9] implemented e384d2568709
+11/R11-OWNER-STEP-KICK/0	landed	11/R11-OWNER-STEP-KICK[0] implemented 7a9d34db47
+11/R11-OWNER-STEP-KICK/1	landed	11/R11-OWNER-STEP-KICK[1] implemented 7a9d34db47
+11/R11-OWNER-STEP-KICK/2	landed	11/R11-OWNER-STEP-KICK[2] implemented 7a9d34db47
+11/R11-OWNER-STEP-KICK/3	landed	11/R11-OWNER-STEP-KICK[3] implemented 7a9d34db47
+11/R11-OWNER-STEP-KICK/4	refused or answered	11/R11-OWNER-STEP-KICK[4] dismissed: a cost record with nothing to build, PR 3970 Forward-carry, items f6ad2e1b
+11/R11-OWNER-FAULT-TEXT/0	landed	handoff/audit-r11-roster 15aa12f44c: moved to R11-OWNER-FAULT-HOLD, whose carries 1 and 5 ask the same (the hold's 10 minutes in the pre-fill rows), implemented e7c66fb4a447 (#3872, #4003)
+11/R11-CARRY-D0-CONTINUATION/0	landed	11/R11-CARRY-D0-CONTINUATION[0] implemented 958c1df78f
+11/R11-SEAM-cycle-reporting-p2/0	landed	11/R11-SEAM-cycle-reporting-p2[0] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/1	landed	11/R11-SEAM-cycle-reporting-p2[1] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/2	landed	11/R11-SEAM-cycle-reporting-p2[2] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/3	landed	11/R11-SEAM-cycle-reporting-p2[3] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/4	landed	11/R11-SEAM-cycle-reporting-p2[4] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/5	landed	11/R11-SEAM-cycle-reporting-p2[5] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/6	landed	11/R11-SEAM-cycle-reporting-p2[6] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/7	landed	11/R11-SEAM-cycle-reporting-p2[7] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/8	landed	11/R11-SEAM-cycle-reporting-p2[8] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/9	landed	11/R11-SEAM-cycle-reporting-p2[9] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/10	landed	11/R11-SEAM-cycle-reporting-p2[10] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/11	landed	11/R11-SEAM-cycle-reporting-p2[11] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/12	landed	11/R11-SEAM-cycle-reporting-p2[12] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/13	landed	11/R11-SEAM-cycle-reporting-p2[13] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/14	landed	11/R11-SEAM-cycle-reporting-p2[14] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/15	landed	11/R11-SEAM-cycle-reporting-p2[15] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/16	landed	11/R11-SEAM-cycle-reporting-p2[16] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/17	landed	11/R11-SEAM-cycle-reporting-p2[17] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/18	landed	11/R11-SEAM-cycle-reporting-p2[18] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/19	landed	11/R11-SEAM-cycle-reporting-p2[19] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/20	landed	11/R11-SEAM-cycle-reporting-p2[20] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/21	landed	11/R11-SEAM-cycle-reporting-p2[21] implemented 43d7276b5b21
+11/R11-SEAM-cycle-reporting-p2/22	subject gone	survivor D3-wave-61e748f094f2daa8 patched "_solve_failures >= SOLVE_FAILURE_ISSUE_COUNT"; that line is gone, now coordinator.py:549 "== SOLVE_FAILURE_ISSUE_COUNT" with killed_by rows. The roster mark reason is truncated ("non-finding per")
+11/R11-SEAM-cycle-reporting-p2/23	subject gone	survivor D3-wave-9dcd374ac007dfc9 patched the guard "power_cap_kw in overrides and simulated.predictive_info"; grep for simulated.predictive_info in coordinator.py is empty; dev/audit/rounds/round11/D3/harvest/DISPOSITIONS.tsv:168-169 dropped-anchor-gone for async_simulate sites
+11/R11-SELFTEST-SCOPE-P3/1	landed	11/R11-SELFTEST-SCOPE-P3[1] implemented 1b4070dfd4
+11/R11-DX0-OWNER-ACTS/0	SECURITY	for the lead
+11/R11-DX0-OWNER-ACTS/1	SECURITY	for the lead
+11/R11-DX0-OWNER-ACTS/2	SECURITY	for the lead
+11/R11-D3-JUDGE-RETAKE/0	landed	11/R11-D3-JUDGE-RETAKE[0] implemented 91dff0fd91
+11/R11-D3-JUDGE-RETAKE/1	landed	11/R11-D3-JUDGE-RETAKE[1] implemented 91dff0fd91
+11/R11-CI-CASE-SELECT-P3/0	refused or answered	11/R11-CI-CASE-SELECT-P3[0] moved -> 11/R11-CI-CASE-SELECT-P4[0] dismissed: part B not built: approved design outcome stop (gain_day<cost_day); mandate ruling 2026-12-02T08:44Z; reopen on FRACTION ruling with 7 Linux day recordings or FULL arms shrinking
+11/R11-CI-CASE-SELECT-P3/1	refused or answered	11/R11-CI-CASE-SELECT-P3[1] moved -> 11/R11-CI-CASE-SELECT-P4[1] dismissed: part B not built: approved design outcome stop (gain_day<cost_day); mandate ruling 2026-12-02T08:44Z; reopen on FRACTION ruling with 7 Linux day recordings or FULL arms shrinking
+11/R11-CI-CASE-SELECT-P3/2	refused or answered	11/R11-CI-CASE-SELECT-P3[2] moved -> 11/R11-CI-CASE-SELECT-P4[2] dismissed: part B not built: approved design outcome stop (gain_day<cost_day); mandate ruling 2026-12-02T08:44Z; reopen on FRACTION ruling with 7 Linux day recordings or FULL arms shrinking
+11/R11-CI-CASE-SELECT-P3/3	refused or answered	11/R11-CI-CASE-SELECT-P3[3] moved -> 11/R11-CI-CASE-SELECT-P4[3] dismissed: part B not built: approved design outcome stop (gain_day<cost_day); mandate ruling 2026-12-02T08:44Z; reopen on FRACTION ruling with 7 Linux day recordings or FULL arms shrinking
+11/R11-ARBITER-PLANT/0	landed	11/R11-ARBITER-PLANT[0] implemented ce099b49a4e2
+11/R11-ARBITER-PLANT/1	landed	11/R11-ARBITER-PLANT[1] implemented 379a761d5472
+11/R11-ARBITER-PLANT/2	landed	handoff/audit-r11-roster 15aa12f44c: remaining half in R11-OWNER-COOLING-AUTORETURN[0] and [1], implemented 49776afc431c
