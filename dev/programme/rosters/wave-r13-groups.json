@@ -710,7 +710,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "9021428bab5d98cdc69aac084878e8102e92ffd7",
     "last_step": null,
@@ -1063,7 +1063,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
@@ -1311,7 +1311,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
@@ -1768,7 +1768,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "69f6d29224d9de05061521f98c405ae51a80af13",
     "last_step": null,
@@ -1964,7 +1964,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": "fix/r12-batch-g",
     "commit": "ba7b69f92ef524468937d3bd5febb9bc5264544f",
     "last_step": null,
@@ -2203,7 +2203,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "5420958c86d800d4ef5b41aba8d931f875e7c0d2",
     "last_step": null,
@@ -2283,7 +2283,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "e404079adf98ea003934175514dabc22ca56fb77",
     "last_step": null,
@@ -2358,7 +2358,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": "handoff/r12-fix-nzone-cycle-surface-p2",
     "commit": "e404079adf98ea003934175514dabc22ca56fb77",
     "last_step": null,
@@ -2433,7 +2433,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": "handoff/r12-fix-nzone-config-flow-r3",
     "commit": "0cb9e028e76db4a6cfcfb5dac5683c8b6638d6a6",
     "last_step": null,
@@ -2503,7 +2503,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": "handoff/r12-nzone-card-docs",
     "commit": "1ecef44c72adc6a26f05a4d4fb728a3547b39627",
     "last_step": null,
@@ -2561,7 +2561,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
@@ -2632,7 +2632,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
@@ -2718,7 +2718,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "555db4e38bb400f5d30012912511ef78b0aa6c05",
     "last_step": null,
@@ -3005,7 +3005,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
@@ -3212,7 +3212,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "55c2b7f008587f1aaa78c3d5d6a771b6be79d7ca",
     "last_step": null,
@@ -3353,7 +3353,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": "handoff/r12-fix-solver-tank-credit-r2",
     "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a",
     "last_step": null,
@@ -3385,7 +3385,7 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": "handoff/r12-owner-disinfection-cycle",
     "note": "Sixth review: Fix review: blocked 2c4d51f60e0283d16a77a14e8c31b80d39da5e40 product-tradeoff-regression: a pump that tops out between 59.0 and 59.5 C is held again and again with no notice that it stopped, and the rooms get colder than on D2 alone at a higher bill. Repair queued as fix-r12-owner-disinfection-cycle-r7 with the coordinator rulings.",
     "commit": "369dd17db793c0fd31fdb35d69599273eddd303d",
@@ -3432,7 +3432,7 @@
    ],
    "brief": "Owner group (tvofi, 25 December), production, above the cap, design first. Seam: physical model, combi store. Decision: whether a combi store is modelled as two zones, and which combi code is deleted by it. Design at design/r12-owner-combi-layered; design review on opus; the build is a round-12 group after R12-SEAM-solver-tank-credit, which ships first for the mixed node and gets no further combi rules; the small direct-draw group carry and h8 move here. Data and candidate: the designer job design-r12-owner-combi-layered. Solutions simple and general, no rule for one row.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first | set-files files ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/zone_physics.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/coordinator.py']; hot_files [] -> ['optimizer.py', 'thermal_model.py', 'valve_store.py', 'coordinator.py'] (cite origin/plan/r12-simplify@0a305e1fa3)",
     "branch": "handoff/r12-brc-engine-fixes",
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). The acceptance against v11.2.0 is met on the matching house at 6d1eb7ec38 (probe/pre-t-field-house-final e45d06a310). Left: carries 1 to 5 and 7, and the weaknesses of 5033.",
@@ -3498,7 +3498,7 @@
    "source": "user",
    "brief": "Owner group (tvofi, 25 December), verbatim: \"Any other policy or machinery documents that have gone stale or orphaned and is not stateless?\" and \"Also look for dead documents that should be cleaned up\". First step: audit-r12-stateless-docs, read-only, on opus (Model: opus because it separates a standing rule from a spent one); its table on audit/r12-stateless-docs covers every tracked document, and tvofi sees the list before any cut. Then apply it: cut spent and dead text, move what stands into its one living home, make standing rules stateless (no round number, date, version, issue number or one-time order as a condition), keep files tests or closure read, evidence a bug class or open issue cites, user pages and licence files unless each has its own line of proof. Name the last commit that holds each deleted file. Policy text is read by tvofi before merge. Control: the same brief_lint check as R12-OWNER-ROUND-PLAYBOOK refuses a round, version, date or issue number in the policy text it covers, shown red before and green after. Its time counts in the closing date; it lands before R12-CLOSEOUT-CLEANUP. Correction (tvofi, 25 December, verbatim): \"Archives of past work history should not be classified as dead\". The record of past work is kept and never listed as dead (audit round reports, root-cause records, decision records, delivery rows, finished rosters and state folders, triage, register, dev/archive); for such a file the only questions are whether it poses as current (then marked or moved as archive, text unchanged) and whether a living document still sends readers to it as in force. Dead means only neither history nor in use.\n\nPart 1, may start before the survey: tvofi, verbatim: \"Yes, remove the Cursor copy of the rules\". Job fix-r12-stateless-docs-p1-cursor on sonnet, base the tools batch\u2019s next head; it lands after the tools batch together with R12-LEDGERED-SURVIVORS part 2. Delete .cursor/rules and whatever under .cursor serves only Cursor; rules_sync.mjs writes and checks only .claude/rules; CI steps, closure.py lists, layout, policy budgets (recorded down), policy_lint and every sentence naming .cursor/rules or a rule as .mdc follow; instruments that exist only for Cursor sessions are named for the survey, not deleted.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-tests-readme, R12-TEXT-verify-dev): owner group 25 December: stale and dead documents | set-size L -> S",
     "commit": "a3524eab85c2df956307d90e275df9ecd1d0ac08",
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carries 0 (policy homes), 3 (round numbers in policy pages) and the 5031 carry."
@@ -3541,7 +3541,7 @@
    ],
    "brief": "Owner group, tvofi 25 December, design first (opus), all this round. Part 1: a weekly set-up check of the sensors' history inside the house that says what does not fit, and a page of outcomes, both without a model. Part 2: the model turns the user's words into set-up answers, explains findings, and suggests figures from sensor data only where truly helpful. Part 3: trying values for price against comfort, only if the ten-house test and the time on a small computer hold. Shares files with R12-CLASS-CLOSE-PRODUCT's assistant faults, R12-NZONE-CONFIG-FLOW and R12-MOVE-M4; goes before the text groups.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An owner group of 25 December; the text and docs groups that share its files are ordered after it. | set-files files ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/da.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/fi.json', 'custom_components/heatpump_optimizer/translations/nb.json', 'custom_components/heatpump_optimizer/translations/sv.json']; hot_files [] -> ['assistant.py', 'assistant_flow.py', 'config_flow.py', 'strings.json'] (cite origin/plan/r12-simplify@0a305e1fa3)",
     "branch": "handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms",
     "pr": 5017,
@@ -3611,7 +3611,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": "handoff-wip/r12-fix-r12-simplify-p08-comms",
     "commit": null,
     "last_step": null,
@@ -3677,7 +3677,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "0cb9e028e76db4a6cfcfb5dac5683c8b6638d6a6",
     "last_step": null,
@@ -3730,7 +3730,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "ba7b69f92ef524468937d3bd5febb9bc5264544f",
     "last_step": null,
@@ -3787,7 +3787,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "369dd17db793c0fd31fdb35d69599273eddd303d",
     "last_step": null,
@@ -3843,7 +3843,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": "handoff/r12-simplify-p17",
     "commit": "ba7b69f92ef524468937d3bd5febb9bc5264544f",
     "last_step": null,
@@ -3903,7 +3903,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": null,
     "commit": "9021428bab5d",
     "last_step": null,
@@ -3972,7 +3972,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": "handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms",
     "commit": "0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af",
     "last_step": null,
@@ -4104,7 +4104,7 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": "handoff/r12-brc-engine-fixes",
     "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a",
     "last_step": null,
@@ -4160,7 +4160,7 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): \"I want you to add recording the cause of every bug\". Extend loop_ledger.py and roster_edit.py, no second record: every verified objective bug (by finding id or issue) gets found_by, owned_by, caused_by = the pull request that introduced it, \"original\" or \"external\". A command proposes the cause from the fix's changed lines (blame to the introducing merge); the fix reviewer confirms or corrects it, never the fixer. --require-recorded refuses a round close with a gap. Backfill round 12's judged bugs and escapes and print injected, whole and per dimension; unread stays unread. Null: a planted wrong cause is refused; a deleted row reddens.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": "handoff/r12-owner-bug-cause",
     "commit": "8eb4a0f4f7608feb81ee015a876dcdebb7dad08f",
     "last_step": null,
@@ -4210,7 +4210,7 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): \"automated tests across all setups (to a reasonable/realistic degree)\". Design first (opus). Build on tests/generality_matrix.py and product_reads.py generality, no second matrix: the smallest set of whole houses covering every level and pair, full rows for features sharing a store, zone or actuator, plus the known installs (R12-OWNER-INSTALL-REPLAY owns them); each house runs through the coordinator end to end and asserts outcomes (plan published, writes equal plan and are released, no limit broken, no feature worse than off beyond the null). A pull request runs the rows its diff can reach, in minutes; the whole set nightly in shards; row count, wall time and what is not covered are printed. Known-red rows are named findings with an owner.\n\nAdded from pull request 5031 (its carry to the late repairs): the setup lane runs near its time limit, and tests/setup_outcomes.py still has --allow-known-d2-red (defined at line 3568 at e8abc421c1, used by no workflow).",
    "resume": {
-    "stage": "carries-open",
+    "stage": "not-started",
     "branch": "handoff-wip/r12-design-r12-owner-setup-tests-comms",
     "commit": "3aa34f9a3c34a382e7d6282549916ff4cd053dc8",
     "last_step": null,
