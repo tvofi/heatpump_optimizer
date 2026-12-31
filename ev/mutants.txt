@@ -1,0 +1,31 @@
+B1 discharged ignores the rule | killed | FAIL one rule for done: replan at a ref reads the unproven groups open (got: {'R13-LIVE', 'R13-UNMARKED'})
+B2 closeout reads raw | killed | FAIL one rule for done: closeout reads the unproven groups open (got: ['R13-HELD', 'R13-LIVE'])
+B2 tick reads raw | killed | FAIL one rule for done: the tick at a ref reads the unproven groups open (got: ['R13-HELD', 'R13-LIVE'])
+B2 beat_jobs reads raw | killed | FAIL one rule for done: beat_jobs reads the unproven groups open (got: {'R13-HELD', 'R13-LIVE'})
+B2 sweep_gantt reads raw | killed | FAIL one rule for done: sweep_gantt reads the unproven groups open (got: ['R13-HELD', 'R13-LIVE'])
+B2 group_costs reads raw | killed | FAIL one rule for done: group_costs --roster reads the unproven groups open (got: ['R13-HELD', 'R13-LIVE'])
+B2 replan file reads raw | killed | FAIL one rule for done: replan on a file reads the unproven groups open (got: {'R13-LIVE'})
+B2 round_metrics reads raw | killed | FAIL one rule for done: round_metrics reads the unproven groups open (got: ['R13-HELD', 'R13-LIVE'])
+B2 prune_refs reads raw | killed | FAIL one rule for done: prune_refs reads the unproven groups open (got: frozenset({'R13-LIVE', 'R13-HELD'}))
+B2 brief_lint reads raw | killed | FAIL one rule for done: brief_lint reads the unproven groups open (got: ['[]\n', ''])
+B2 a copy has no round | killed | FAIL one rule for done: load_roster_file on a copy reads the unproven groups open (got: ['R13-HELD', 'R13-LIVE'])
+B3 off_main never consulted | killed | FAIL mark-carry keeps an implemented mark whose sha is on main (got: (0, ["the group's own commit [implemented: 97cf4ad8
+B3 no replacement | killed | FAIL mark-carry replaces a mark whose sha is not on main, losing no text, and the group closes (got: (2, 'carries-open',
+B3 the same mark again | killed | FAIL mark-carry refuses the same mark again: a replayed queue line adds nothing (got: (0, ["the group's own commit [impl
+B3 record-commit beside an implemented carry | killed | FAIL record-commit refuses where a carry is marked implemented, and no sha (got: (0, ["the group's own commit [implement
+B3 record-commit does not close | killed | FAIL record-commit closes a merged group that has no carry (got: (0, 'carries-open', ["the group's own commit [implement
+B4 one ask per group | killed | FAIL derive_done: git is asked once for all marks, not once per carry (got: ['rev-parse', 'rev-parse', 'rev-parse', 'rev
+B5 show_roster does not derive | killed | FAIL one rule for done: show_roster reads the unproven groups open (got: ['R13-HELD', 'R13-LIVE'])
+B5 stage test | killed | FAIL derive_done: a proven group and an in-progress one are left as they are (got: )
+B5 stage test at the rewrite | killed | FAIL derive_done: every unproven done or rca-done is rewritten and named, a held group is not (got: ['R13-NOCARRY', 'R13
+B5 shallow refusal at the write | killed | FAIL a shallow clone refuses to write a done it cannot check (got: (0, 'carries-open', "roster: dev/programme/rosters/wa
+B5 directory clause | killed | FAIL derived done: a directory in files covers what is under it, no name it only begins (got: )
+B5 first-parent test | killed | FAIL derived done: a merge of main into a branch does not count what main held (got: None)
+B5 -c to -m | killed | FAIL derived done: a merge of main into a branch does not count what main held (got: None)
+rca-done left out | killed | FAIL derive_done: every unproven done or rca-done is rewritten and named, a held group is not (got: ['R13-NOCARRY', 'R13
+5 dismissed alone | killed | FAIL derived done: a dismissed carry counts beside an implemented one, never alone (got: )
+5 moved without its text | killed | FAIL derived done: a moved carry whose destination lacks the text or is no group reads open (got: )
+6 no line in a shallow clone | killed | FAIL a reader in a shallow clone reads open and says once that done could not be checked (got: (['R13-DISMISSED', 'R13-H
+the stored key | killed | FAIL a pushed `done` with no commit on main is written carries-open, its reason printed and not stored (got: (0, 'carrie
+7 the round is not asked | killed | FAIL derive_done: a round before the marks is read as written, under its name and as a copy (got: )
+30 killed of 30
