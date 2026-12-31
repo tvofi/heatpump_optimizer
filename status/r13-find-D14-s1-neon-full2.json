@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D14-s1-neon-full2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T21:47:42Z",
-  "note": "claimed by cloud-3 (slot 3/3)"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D14-s1-neon"
+  ],
+  "updated_at": "2026-12-31T21:55:35Z",
+  "note": "done commit=18b7f159b5d12719e999f2a0dc2c30fdb26270ba (model=neon-high added; all 54 not_reached redispatched items now carry one-line reasons in REPORT.json+REPORT.md [51 out-of-scope D14-s2/D14-s3, 3 mixed carries C144/C147/C150 with D14-s1 sub-items examined]; D14-s1-71..74 preserved byte-equal; NEW D14-s1-75 N-period-rollover medium bug [day_counter_inflations null=0 perturb=3]; schema errors=0; privacy clean); scripts: n_finally_return.py/n_leaf_imports_solver.py/p2_fact_twice.py loop rc=0 last='RESULT seams_live=32'; AST locator check rc=0 last='SCRIPT tools/audit/classes/p2_fact_twice.py: checked=115 missing=0 bad_line=0 ast_sym_miss=4 ...'; detect_r13_full2_items.py rc=0 last='RESULT swapins=0 count'; detect_r13_full2_items.py --null rc=0 last='RESULT swapins=0 count'; detect_r13_full2_items.py --perturb rc=0 last='RESULT swapins=0 count'; update_reports.py rc=0 last='WROTE REPORT.json (5 findings, 54 not_reached reasons) and REPORT.md'; Draft-07 validator rc=0 last='VALIDATION errors=0 redispatched=151 examined=97 not_reached=54 mirror_missing=0 findings=5 model=neon-high'; privacy scan rc=0 last='COMMIT_MSG_SCAN=CLEAN'; git push rc=0 last='4c867ee..18b7f15  HEAD -> probe/r13-find-D14-s1-neon'; ls-remote rc=0 last='18b7f159b5d12719e999f2a0dc2c30fdb26270ba refs/heads/probe/r13-find-D14-s1-neon'; cleanup+main repo status rc=0 (empty); NOT RUN: already-measured 4c867ee harnesses (continuation rule), GH-input harness/API checks (already measured; D14.md forbids), 51 D14-s2/D14-s3 detector/barriered suites incl. tests/stress.py tests/run.sh replay.py (out of scope), c4e1e0c07^ runtime replay (kernel_routes post-dates it), formal proofs across 160 modules (kept in unfinished[]), role_pack.py render (policy files read directly)."
 }
