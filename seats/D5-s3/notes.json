@@ -1,0 +1,94 @@
+{
+ "blind": "Blind second reading pending.",
+ "exposure": "The brief's list of known open D5 findings; the earlier audit ids that code comments cite. No register, issue, pull request or earlier report was read. For C2, mech.py resolves names over the whole export, so a file name under dev/audit/rounds could vouch for a comment.",
+ "method": "Every unit of both enumerators was read beside its code by a helper reader (41 shards), who wrote one Python expression per claim that is True when the claim holds. The expressions run on the code with comments and docstrings removed (ns.py), so no comment vouches for another. The seat ran every expression again, read each contradiction beside the code it cites, and overturned those in adjudicate.json. The mechanical criteria (absent files and names, sentence length, restatement, history) ran over all units in mech.py and c3c4.py.",
+ "non_findings": [
+  {
+   "claim": "known open D5-s3-03 still reproduces: comment units with a sentence over 40 words",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/mech.py",
+   "value": "292 of 4366 units in 36 files (this sentence splitter)"
+  },
+  {
+   "claim": "C3: no unit confirmed as a pure restatement of its statement; the 28 candidates are section labels of flat tables or short notes that add a fact",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c3c4.py",
+   "value": "28 candidates, 0 confirmed"
+  },
+  {
+   "claim": "C4: of 42 candidates, 41 carry a reason, a constraint or a label and 1 is history alone (returned as a finding)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c3c4.py",
+   "value": "42 candidates, 1 confirmed"
+  },
+  {
+   "claim": "C2: the other 6 of 9 unresolved names are examples, upstream files at a pinned commit, numpy's own or a harness arm that exists",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/mech.py",
+   "value": "9 candidates, 3 confirmed"
+  },
+  {
+   "claim": "harness gap found and closed: mech.py first reported the emitters.py names p.emitter_output, p.emitter_evidence and p.emitter_open_part as absent because its word pattern skipped one-letter names; all three are ThermalParameters fields",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/mech.py",
+   "value": "10 candidates before, 9 after"
+  },
+  {
+   "claim": "five of six languages of the combi-store note give the figures in the right place",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/fi_note.py",
+   "value": "en sv nb da de: 0 swapped"
+  },
+  {
+   "claim": "M3 and M4 ledgers close and refuse a planted omission",
+   "command": "python3 tools/audit/text_ledger.py check --dim D5|D6 dev/audit/rounds/round13/D5/s3/ledger_m4.tsv|ledger_m3.tsv --plant --seat D5-s3 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "value": "unrowed 0, orphan 0, malformed 0, plant_refused 1 for both"
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D5.M4",
+   "what": "C1: a true row says its one to three anchors hold, not that every sentence of a long unit was executed; many anchors are patterns over the code, not runs of it. Blind second reading pending."
+  },
+  {
+   "step": "D5.M4",
+   "what": "C5's undefined-term half has no executed check; readers marked it unevenly. Issue and pull-request numbers were not resolved, as the seat reads no GitHub. 7 units are unverifiable: history, or facts about Home Assistant."
+  },
+  {
+   "step": "D5.M3",
+   "what": "6 strings are unverifiable: external tariff facts, or who changed a value outside the integration. The labels of tests/features_inputs.py were checked against the code; the suite was not run."
+  }
+ ],
+ "leads": [
+  {
+   "owner_seat": "D2-s1",
+   "file": "custom_components/heatpump_optimizer/defrost.py",
+   "symbol": "DefrostDerate._factor_uncached",
+   "what": "The shortcut `if f00 == f10 == f01: return f00` ignores f11: with only bucket (3,1) derated at 0.8 the factor steps from 1.0 at 3.4 °C to 0.80 at 3.5 °C (85.4 % humidity), where the text promises a continuous factor."
+  },
+  {
+   "owner_seat": "D2-s1",
+   "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+   "symbol": "hold_steps",
+   "what": "Reads getattr(store, 'limited', False), a field DhwStore does not have, so it returns 0 for every store and shows_a_cycle accepts one sample at temperature where the credit asks for a 20 min hold."
+  },
+  {
+   "owner_seat": "D2-s1",
+   "file": "custom_components/heatpump_optimizer/draw_range.py",
+   "symbol": "solve_approach",
+   "what": "The solve calls it with banded parameters while the learned approach is keyed on the configured ones, so the objective gets approach=None whenever the band differs, yet solve_band and received_schedule still report the approach energy."
+  },
+  {
+   "owner_seat": "D2-s1",
+   "file": "custom_components/heatpump_optimizer/approach.py",
+   "symbol": "Approach.observe",
+   "what": "Samples only the first quiet interval after a run, so only bin 0 of the ramp-down profile ever fills."
+  },
+  {
+   "owner_seat": "D2-s1",
+   "file": "custom_components/heatpump_optimizer/comfort_learning.py",
+   "symbol": "record_quiet_period",
+   "what": "Two quiet weeks subtract 0.35 a day (4.9), more than one 3 K override adds (3.0), though the comment says they cannot outweigh a clear complaint; a flat span below the no-opportunity fraction counts as evidence, the reverse of its comment."
+  },
+  {
+   "owner_seat": "D1-s1",
+   "file": "custom_components/heatpump_optimizer/duty_switch.py",
+   "symbol": "DutySwitchLearner.edge",
+   "what": "Books an off time unclamped; one over 86400 s is stored, and from_record then refuses the whole record at the next load. Whether a real pump reaches it was not shown."
+  }
+ ]
+}
