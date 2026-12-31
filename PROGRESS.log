@@ -7,3 +7,4 @@
 1798756758 HB load 0.29; fetchprs ended rc=0 lines=215 last=RESULT fetch_failures=0 count
 1798757056 HB alive
 1798757062 HB load 0.16; fetchprs ended rc=0 lines=215 last=RESULT fetch_failures=0 count
+1798757215 HB REPLY D11-s2: report complete and saved; finish refuses on 1 of 123 M2 cells, ISO/IEC 42001, which my task forbids trying (www.iso.org blocked, 'leave that part unread'). I will not mark it examined. Please accept with that cell not_reached, or say how it should be recorded.
