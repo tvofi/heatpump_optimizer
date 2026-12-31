@@ -1,7 +1,7 @@
 {
   "job_id": "r13-find-D2-s3-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-31T20:43:21Z",
-  "note": "claimed by cloud-6"
+  "updated_at": "2026-12-31T21:11:34Z",
+  "note": "839af32a80025259c12701b94d05d4984cbd530c final: D2-s3-twin; D2.M3 260/260 D2.M4 32/32, 8 findings (D2-s3-71..78: 5 medium, 3 low)"
 }
