@@ -2,4 +2,5 @@ INCOMPLETE
 
 # build-r13-ci-time-2
 
-Base: main 718a1296a75310becb712074a1a93a5ffbb8ff2e. Work branch: handoff-wip/r13-ci-time-2. Order: closures first, then coverage.
+Head: a2d563d0244d7c64c81a17beaae706b260087edb on refs/heads/handoff-wip/r13-ci-time-2. `closures` is handed off alone; `coverage` is built but held (below).
+Open: the clean head's comparison, and the last whole run of tests/entities.py at this head.

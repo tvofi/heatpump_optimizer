@@ -1,0 +1,22 @@
+7c9b851d86 wholeA rc 0 366 s 26 scripts
+7c9b851d86 wholeB rc 0 793 s 26 scripts
+7c9b851d86 shard 1 rc 0
+7c9b851d86 shard 2 rc 0
+7c9b851d86 join rc 0 shard-join: 2 shard(s), 26 recording(s) of tree c7baa6a82fb1a12b56283714ca2b6e26fbc7bad6
+7c9b851d86 wholeA vs wholeB | check rc 1 1 same text True | merge rc 0 0 closures.json bytes same True | differing recordings [] | failing []
+7c9b851d86 wholeA vs joined | check rc 1 1 same text True | merge rc 0 0 closures.json bytes same True | differing recordings [] | failing []
+56484e2df4 wholeA rc 0 12 s 2 scripts
+56484e2df4 wholeB rc 0 23 s 2 scripts
+56484e2df4 shard 1 rc 2
+56484e2df4 shard 2 rc 2
+56484e2df4 join rc 1 shard-join: REFUSE 2 shard(s) for 1 group(s) of scripts
+56484e2df4 wholeA vs wholeB | check rc 0 0 same text True | merge rc 0 0 closures.json bytes same True | differing recordings [] | failing []
+56484e2df4 wholeA vs joined | check rc 0 1 same text False | merge rc 0 1 closures.json bytes same True | differing recordings ['card_drift.mjs.json', 'plan_view.py.json'] | failing []
+7444da3276 wholeA rc 0 1070 s 27 scripts
+7444da3276 wholeB rc 0 1750 s 27 scripts
+7444da3276 shard 1 rc 0
+7444da3276 shard 2 rc 0
+7444da3276 join rc 0 shard-join: 2 shard(s), 27 recording(s) of tree ccf4cf5c2dd1bd4781a4b66279b322c819834630
+7444da3276 wholeA vs wholeB | check rc 0 0 same text True | merge rc 0 0 closures.json bytes same True | differing recordings [] | failing ['features_model.py.json', 'doc_claims.py.json']
+7444da3276 wholeA vs joined | check rc 0 0 same text True | merge rc 0 0 closures.json bytes same True | differing recordings [] | failing ['features_model.py.json', 'doc_claims.py.json']
+ALL DONE

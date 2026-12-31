@@ -1,0 +1,6 @@
+null control                                 rc=0 table written=True | shard-join: 2 shard(s), 26 recording(s) of tree c7baa6a82fb1a12b56283714ca2b6e26fbc7bad6
+shard dies midway (no receipt)               rc=1 table written=False | shard-join: REFUSE closures-shard-2: no readable receipt (FileNotFoundError)
+shard cancelled (no artifact)                rc=1 table written=False | shard-join: REFUSE shard 2/2 is missing
+shard returns nothing (empty artifact)       rc=1 table written=False | shard-join: REFUSE closures-shard-2: no readable receipt (FileNotFoundError)
+receipt of another tree                      rc=1 table written=False | shard-join: REFUSE closures-shard-2: a receipt of tree 0000000000000000000000000000000000000000, this is c7baa
+one recording lost after the receipt         rc=1 table written=False | shard-join: REFUSE tests/assistant.py: the receipt names a recording that is not there

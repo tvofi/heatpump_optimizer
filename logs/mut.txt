@@ -1,0 +1,13 @@
+control 0 0 [] 14
+missing shard 1 3 ['FAIL the join refuses a missing shard  [rc=1 left=[] shard-join: REFUSE tests/s1.py: never recorded'] 15
+doubled shard 1 1 ['FAIL the join refuses a doubled shard  [rc=1 left=[] shard-join: REFUSE tests/s0.py: recorded 2 times'] 12
+never recorded 1 1 ['FAIL the join refuses a script never recorded  [rc=1 left=[] shard-join: REFUSE closures-shard-1: its scripts '] 15
+recorded twice 1 1 ['FAIL the join refuses a script recorded twice  [rc=1 left=[] shard-join: REFUSE closures-shard-2: its scripts '] 22
+not of roster 1 1 ['FAIL the join refuses a script not of the roster  [rc=1 left=[] shard-join: REFUSE closures-shard-2: its scrip'] 15
+wrong of 1 1 ["FAIL the join refuses a shard of another count  [rc=0 left=['s0.py.json', 's0.py.out', 's1.py.json', 's1.py.ou"] 13
+other tree 1 1 ["FAIL the join refuses a receipt of another tree  [rc=0 left=['s0.py.json', 's0.py.out', 's1.py.json', 's1.py.o"] 12
+hash 1 1 ["FAIL the join refuses a recording changed after its receipt  [rc=0 left=['s0.py.json', 's0.py.out', 's1.py.jso"] 19
+no receipt 1 3 ['FAIL the join refuses a shard with no receipt  [rc=1 left=[] shard-join: REFUSE shard 2/2 is missing'] 16
+refusal returns 0 1 20 ['FAIL the join refuses a missing shard  [rc=0 left=[] shard-join: REFUSE shard 2/2 is missing'] 13
+matrix 1 1 ["FAIL the join refuses a matrix that is not the plan's  [rc=0 left=['s0.py.json', 's0.py.out', 's1.py.json', 's"] 8
+price 0 when unknown 1 8 ['FAIL seconds of nan price at the 75th percentile of the usable ones  [0.0]'] 5

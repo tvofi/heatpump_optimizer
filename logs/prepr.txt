@@ -1,0 +1,34 @@
+  ok       body path              not directly in a shared root
+  ok       merge-base             [0s] 9fdad610b6dde673db474719a0c1ba8b0383131c
+  ok       code steps             scoped default (PREPR_SKIP_CODE=1): no heavy slot, and the steps keyed to the code alone are dropped (set PREPR_FULL='<reason>' for a full run)
+  ok       transport              [0s] no commit since the merge base writes under tools/audit/handoff/ handoff/
+  skip     code-keyed steps       PREPR_SKIP_CODE: heavy slot, gate mode, policy_lint, mutants, rules_sync, fragments, hooks, codeowners_gap, machinery ratchet, brief_lint, field coverage, agreement lane, register check
+  ok       temp paths             [3s] tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 9fdad610b6dd
+  ok       ref privacy            [4s] ref_privacy --check at HEAD: 38 file(s) with a push site, 14 guarded, 680 line(s) added since 9fdad610b6dd judged, 0 refused
+  ok       shell hazard           [1s] no shell hazard on an added tools/**/*.sh line, no host hazard on any
+  ok       inline walks           [6s] every inlined repo_root walk matches the canonical helper
+  ok       check scopes           [9s] D5/D6 ledger seat(s) within max_units (D5:s4=4346, D5:s6=4268, D5:s8=4221, D5:s9=4354, D6:s5=4224)
+  ok       lang subsets           no added literal names a strict subset of shipped languages
+  skip     code-keyed steps       PREPR_SKIP_CODE: pinned graders, self-test, wave-script
+  ok       no version edit        [0s] 
+  ok       claim files            [0s] byte-identical to origin/main
+  ok       claims hygiene         [0s] claims hygiene: 9fdad610b6dde673db474719a0c1ba8b0383131c ok
+  skip     closures               PREPR_SKIP_CLOSURES is set -- closures-autofix is the only check left
+  ok       merged structure       [43s] STRUCTURE RATCHET PASSED (tests/structure.py at a2d563d0244d, HEAD merged with origin/main)
+  ok       ci predict             [195s] CI PREDICT: no closures, fast, governance or instrument red predicted against 9fdad610b6dd (a data-file read is not seen) (at a2d563d0244d, HEAD merged with origin/main)
+  skip     code-keyed steps       PREPR_SKIP_CODE: diff mutants, no-copies
+  ok       layout guard           [1s] layout: GUARD: 0 refusal(s) against 9fdad610b6dd
+  skip     code-keyed steps       PREPR_SKIP_CODE: throwaway git, claims register
+  ok       preflight              [0s] 
+  REFUSE   pr-body                [1s] ERROR   [pr-body] BOX/r/BODY.try.md: `## Contribution licence`'s box is unticked: tick it to certify the three points of docs/CONTRIBUTING.md's licence section, or do not submit the change. (1 error line(s) in all) -- no budget leaf raised over 9fdad610b6...a2d563d024
+  ok       figures                [0s] FIGURES: 1 resolved, 0 not verified, 0 refused
+  ok       figure blocks          [0s] figure_block verify: 0 stored block marker(s) refused
+  ok       carry                  [2s] CARRY-AUDIT: 1 finding item(s): 1 routed, 0 unrouted, 0 bad destination(s), at origin/handoff/audit-r13-roster 49df82287f
+  info     carry targets          no roster group answers for branch handoff-wip/r13-ci-time-2
+  skip     unpinned sites         the diff adds no unpinned mutation site
+  WARN     mutation rule C        1 of 1 LINE_REVERT site(s) have no result named in the body (advisory)
+  ok       push order             [0s] origin/handoff-wip/r13-ci-time-2 is at a2d563d024 -- local mirror, unfetched
+  skip     ancestry reds          no pushed commit carries any check run, so there is no red to answer and none confirmed absent
+  skip     receipt                rc=1, so none written
+PRE-PR: a2d563d0244d7c64c81a17beaae706b260087edb 0000000000000010000 rc=1 elapsed=274s; full log: TMP (PREPR_VERBOSE=1 prints it on stdout)
+rc=1

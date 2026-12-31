@@ -1,0 +1,4 @@
+7c9b851d86 join rc 0 shard-join: 2 shard(s), 26 recording(s) of tree c7baa6a82fb1a12b56283714ca2b6e26fbc7bad6
+7c9b851d86 wholeA vs wholeB | check rc 1 1 same text True | merge rc 0 0 closures.json bytes same True | differing recordings [] | UNDER-SCOPED lines 1 1 last l derive_closures.sh off Linux replaces node-lane recordings; --single cannot shrink them. | failing []
+7c9b851d86 wholeA vs joined | check rc 1 1 same text True | merge rc 0 0 closures.json bytes same True | differing recordings [] | UNDER-SCOPED lines 1 1 last l derive_closures.sh off Linux replaces node-lane recordings; --single cannot shrink them. | failing []
+ALL DONE

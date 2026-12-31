@@ -1,0 +1,4 @@
+7444da3276 join rc 0 shard-join: 2 shard(s), 27 recording(s) of tree ccf4cf5c2dd1bd4781a4b66279b322c819834630
+7444da3276 wholeA vs wholeB | check rc 0 0 same text True | merge rc 0 0 closures.json bytes same True | differing recordings [] | UNDER-SCOPED lines 0 0 last ot touch (safe: over-scoped) closure: committed closures cover every file this run touched | failing ['features_model.py.json', 'doc_claims.py.json']
+7444da3276 wholeA vs joined | check rc 0 0 same text True | merge rc 0 0 closures.json bytes same True | differing recordings [] | UNDER-SCOPED lines 0 0 last ot touch (safe: over-scoped) closure: committed closures cover every file this run touched | failing ['features_model.py.json', 'doc_claims.py.json']
+ALL DONE

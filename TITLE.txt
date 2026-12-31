@@ -1,0 +1,1 @@
+ci: split the closures recording over shards, and measure one tree once
