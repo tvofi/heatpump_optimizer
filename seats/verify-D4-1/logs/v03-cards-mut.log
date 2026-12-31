@@ -1,0 +1,6 @@
+RESULT cards-mut_rc=0 code
+  ok    every slider can show a value stored between its old steps: 21.3 and 45.3 degrees, a share of 0.62, and a ceiling of 50.3
+
+ALL CARD CHECKS PASSED
+RESULT load1=2.55 load
+RESULT thread_factor=1 ratio
