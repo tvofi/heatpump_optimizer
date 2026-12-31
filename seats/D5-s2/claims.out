@@ -1,0 +1,84 @@
+CONTRADICTED	docs/how-it-works.md#abee764443	'so the two tanks cost the same per kWh at the same water temperature'	states=0.0	live=1.066
+CONTRADICTED	docs/how-it-works.md#8ce55066cf	'the lower zone starts from the room sensor and is carried forward by t'	states=False	live=True
+CONTRADICTED	docs/how-it-works.md#032f226091	'but only when a buffer tank temperature sensor is configured'	states=False	live=True
+CONTRADICTED	docs/how-it-works.md#c4708c2f88	'the fit degrades to the two-column form and reports no gains figure'	states='identify'	live='identify_slab'
+CONTRADICTED	docs/how-it-works.md#f83a1b5d21	'All three detectors'	states=3	live=2
+CONTRADICTED	docs/how-it-works.md#a8799df82e	'once that is established'	states=0.0	live=0.375
+CONTRADICTED	docs/how-it-works.md#87810985fd	'counts realised starts from the power meter'	states='sensor.power'	live='sensor.freq'
+CONTRADICTED	docs/how-it-works.md#e0f2af6e90	'A COP is *measured* only where both sides are meters'	states=False	live=True
+CONTRADICTED	docs/how-it-works.md#cd14d6585c	'**The fuse advisor** answers, monthly,'	states=30	live=7
+CONTRADICTED	docs/configuration.md#4f44912c4e	'or toward 35 °C when no return sensor is configured'	states=1	live=4
+CONTRADICTED	docs/configuration.md#36403cbcac	'return sits at least 5 K below the ceiling'	states=5.0	live=10.0
+CONTRADICTED	docs/configuration.md#2e32b20e3e	'a system-identification experiment and unloading the integration all g'	states=True	live=False
+CONTRADICTED	docs/configuration.md#40be79f91e	'nothing is written to the pump, not even the fallback row'	states=True	live=False
+CONTRADICTED	docs/configuration.md#aa6ebc4c79	'and the plan uses the rooms only with the setting below'	states=22.0	live=18.0
+CONTRADICTED	docs/configuration.md#a5152ec74c	'Turning it on adds the *Second Heat Source* and *Manual Control* switc'	states='Manual Control'	live='Second Heat Source Manual Control'
+CONTRADICTED	docs/configuration.md#efb6aade98	'Applied to entity-sourced prices as value × VAT + surcharge'	states=0.0	live=1.0
+CONTRADICTED	dev/audit/harnesses/r10_weekday_range_twins.py#eecc5ebfa0	'range with its own wrap'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r11_advisor_measures.py#25f2c90d21	"beside the estimate's two ends at the loop's first solve"	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py#6fb6a4bbc1	'(time, reading, heating, true_offset_k)'	states=4	live=3
+CONTRADICTED	docs/how-it-works.md#20db0b7abb	'`ThermalModel._zone_loss`'	states=True	live=False
+CONTRADICTED	README.md#b7f615aeaa	'Eight more exist only while their feature is configured'	states=8	live=9
+CONTRADICTED	README.md#0398e91cf3	'is capped at a few writes a day'	states=True	live=False
+CONTRADICTED	tools/pr/preflight.sh#a07c6b9f68	'its `Before step 1:` line'	states=True	live=False
+CONTRADICTED	tools/pr/ci_predict.py#0543336bdd	'the 2.3 s the four drivers take'	states=4	live=6
+CONTRADICTED	tools/pr/ci_predict.py#5bf0802a80	"but the `agreement` arm's and `GRADER_EXEMPT`'s"	states=True	live=False
+CONTRADICTED	tools/pr/codeql_scope.py#6909e1148d	"a leg skips only when EVERY changed file has a suffix on that leg's IN"	states='analyze'	live='skip'
+CONTRADICTED	tools/pr/codeql_scope.py#6909e1148d	"`.github/workflows/codeql.yml`'s `scope` job runs it"	states=True	live=False
+CONTRADICTED	tools/pr/lang_subsets.py#f50ea8e90a	'Exit 0 always (advisory)'	states=0	live=2
+CONTRADICTED	tools/pr/prepr.sh#d30b445e86	'`preflight.sh ... || true`, so the check binds nowhere'	states=True	live=False
+CONTRADICTED	tools/pr/prepr.sh#8ca4bb5991	'It runs after 7b because it reads the remote head ref 7b derives'	states=True	live=False
+CONTRADICTED	tests/features_actuation.py#ae35c299c2	'Minute 17 is 14:17'	states='14:17'	live='06:17'
+CONTRADICTED	tests/features_actuation.py#cd098a5c85	'a warm heating pass 5 K colder than the top'	states=5.0	live=2.0
+CONTRADICTED	docs/img/card/make_card_figures.mjs#215b241791	'so the generator needs no closure entry'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r12_capacity_envelope_solve.py#eb9b455754	'dev/audit/rounds/round12/D2/m2_capacity_solve.py'	states=False	live=True
+CONTRADICTED	dev/audit/harnesses/ux10_flow_into_model.py#efcf70fce7	'Function ``_single_zone_rates`` puts'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/ux10_flow_into_model.py#efcf70fce7	'prints one SCALE line per variant'	states=1	live=12
+CONTRADICTED	dev/audit/harnesses/r12_circulation_tank_stop.py#9cff406e83	'``off`` (stands all day)'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_dhw_start_hysteresis.py#2ca753bd0d	'and judges raw set-point'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_dhw_charge_settle_p90.py#3a3e073747	'Draw 5 min after the last heated sample.'	states=5	live=10
+CONTRADICTED	dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py#c6fca0ab45	'Then three plants'	states=3	live=4
+CONTRADICTED	dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh#d29f56383b	'the caller passes no `with:`'	states=False	live=True
+CONTRADICTED	dev/audit/harnesses/r10_cop_gate_vent.py#994e280cec	'Four arms, all through'	states=4	live=7
+CONTRADICTED	dev/audit/harnesses/r10_cop_partload.py#7bae105e2e	'Four parts:'	states=4	live=3
+CONTRADICTED	dev/audit/harnesses/r10_cop_partload_equiv.py#601d2bf389	'every RESULT count above must read 0'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_plan_page_mutants.py#4b4e042d3b	'and every one for M0'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r12_direct_slab_curve.py#3678a24138	'refuses the row, but for an entity'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh#0c3c28e44f	'exact-once, or exit 3'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_tick_owed_level.py#61c0112483	'followed by four event lines'	states=4	live=5
+CONTRADICTED	dev/audit/harnesses/r10_train_raise_hold_mutants.sh#6d71437782	'runs both self-tests'	states=0	live=2
+CONTRADICTED	dev/audit/harnesses/r10_vent_probe_companion.py#1c6347442e	"side=-1)`` -- the primitive's default"	states=-1	live=1
+CONTRADICTED	dev/audit/harnesses/r10_two_zone_hhl_inert.py#de7b853ddd	'only when every two_zone_* line is 0'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_carry_sink_barrier.py#25113370f9	"count under that live owner's stage"	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_channel_running_rule.py#8327c42de4	'on a payload carrying only ``dhw_schedule``'	states=1	live=2
+CONTRADICTED	dev/audit/harnesses/h8_single_scenario.py#b199a57b67	'is run three times over its own'	states=3	live=4
+CONTRADICTED	dev/audit/harnesses/host_zone_features.py#7bda99e01a	'when a zone other than UTC reads it red'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/hotfile_conflicts.py#29ad802ef8	'refuses (exit 2)'	states=2	live=1
+CONTRADICTED	dev/audit/harnesses/lane_reads_delivery.py#c92f17fba4	'under one `strace -f -y`'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_roster_sync_base.py#fb94101272	'The fixture is built twice'	states=2	live=3
+CONTRADICTED	dev/audit/harnesses/r10_sav_baseline_mutants.py#77888fdc55	'Three mutants are retired'	states=3	live=2
+CONTRADICTED	dev/audit/harnesses/r11_nightly_gate_replay.py#a02b6a756b	'against five lanes a night'	states=5	live=6
+CONTRADICTED	dev/audit/harnesses/r11_owner_criteria.py#1de4ac0841	'one met and one unmet plant per criteria file'	states=1	live=2
+CONTRADICTED	dev/audit/harnesses/r11_owner_flow_meter_house.py#e8a8736e58	'and PC +30.00 (as scale 1.30)'	states=30.0	live=0.0
+CONTRADICTED	dev/audit/harnesses/r11_owner_scenario_savings.py#5760870897	'Analytical `flat` and `scaled`'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r11_owner_wood_cost_saving.py#f66ce4e7b7	'Three arms, each printing'	states=3	live=4
+CONTRADICTED	dev/audit/harnesses/merge_collision_names.py#637af6ea5c	'Exit 0 always'	states=0	live=2
+CONTRADICTED	dev/audit/harnesses/prepr_slot_nested.py#60ec308b8c	'no slot, no label (:4192)'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_advisor_steady_bracket.py#ecf9b96d16	'The last line times ``reference_day``'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/mode_legs.py#498ddd4083	'redraws the hot water of the step being served and the next one'	states=1	live=2
+CONTRADICTED	dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py#15eca8285d	'every two-zone figure re-solved with the BLAS'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r12_slow_device_cycles.py#18368da0a8	'Not one line of ThermalModel is in the plant.'	states=0	live=1
+CONTRADICTED	dev/audit/harnesses/r12_simplify_p09.py#66bed78b1b	'(30..120, multiple of 15)'	states=30	live=10
+CONTRADICTED	dev/audit/harnesses/room_lift_solve.py#93d034f673	'B and C at theirs'	states=0.0	live=4.399999999999999
+CONTRADICTED	dev/audit/harnesses/sav_reasons_booking.py#43acbb5d0e	'it always exits 0'	states=0	live=1
+CONTRADICTED	dev/audit/harnesses/vendor_text_census.py#497762a06a	'prints `thermia 1`'	states='thermia'	live='Thermia'
+CONTRADICTED	dev/audit/harnesses/r10_gh_read_retry_mutants.py#f9807556a9	'-> n-1 (when >= 0)'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_gh_read_retry_mutants.py#f9807556a9	'Each mutant runs `bash tools/pr/app_approve.sh --self-test`'	states=True	live=False
+CONTRADICTED	dev/audit/harnesses/r10_i1_sweep_guards.py#17bd9c8055	"get_current_action's twelve sites"	states=12	live=7
+CONTRADICTED	dev/audit/harnesses/r10_mandate_guard_instances.py#855018a512	'`gh_comment.py post --dry-run` for #201'	states=201	live=3394
+RESULT rows=78 claims
+RESULT contradicted=78 units
+RESULT files=56 files
+RESULT thread_factor=1.00
+RESULT load1=0.12
+RESULT swapins=0

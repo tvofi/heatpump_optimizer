@@ -1,0 +1,4034 @@
+{
+ "dimension": "D5",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D5/s2/REPORT.md",
+ "exposure": "The task's list of known open D5 findings and redispatched items; docs/ and README.md; finding ids cited in comments. The seat ran no gh.",
+ "coverage": [
+  {
+   "step": "D5.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 | awk -F'\\t' '$3==\"document\"'",
+   "universe": 10,
+   "examined": 10,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    },
+    {
+     "item": "C353",
+     "state": "examined"
+    },
+    {
+     "item": "C361",
+     "state": "not_reached"
+    },
+    {
+     "item": "C370",
+     "state": "examined"
+    },
+    {
+     "item": "C372",
+     "state": "examined"
+    },
+    {
+     "item": "C381",
+     "state": "not_reached"
+    },
+    {
+     "item": "C383",
+     "state": "examined"
+    }
+   ],
+   "evidence": "reader_paths.py: 0 dead ends on the three paths, 0 of 10 documents unreachable; each document also read in full. The scope gives this seat M1 only on code files, which hold no document rows; the enumerator prints the 10 documents, so all were walked. Known open D5-s1-01, D5-s1-03, D5-s1-05."
+  },
+  {
+   "step": "D5.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 495,
+   "examined": 486,
+   "not_reached": [
+    "link https://github.com/strutsfarm/ecl110 at README.md:37",
+    "link https://github.com/strutsfarm/ecl110 at docs/heat-curve.md:14",
+    "link https://github.com/strutsfarm/heatpump_optimizer at README.md:36",
+    "link https://github.com/strutsfarm/heatpump_optimizer at README.md:1198",
+    "link https://github.com/tvofi/esphome-heating-monitor at README.md:743",
+    "link https://github.com/tvofi/esphome-heating-monitor at docs/configuration.md:701",
+    "link https://github.com/tvofi/ha-nuclear-whatif at README.md:75",
+    "link https://github.com/tvofi/tuya_heat_pump at docs/configuration.md:695",
+    "link https://buymeacoffee.com/rpgshcwb2tpn"
+   ],
+   "redispatched": [
+    {
+     "item": "C384",
+     "state": "examined"
+    }
+   ],
+   "evidence": "structure_check.py --external: 0 broken internal links but dev/archive/backlog.md, which the export strips and the baseline holds; 0 depth skips; one repeated heading, no repeated paragraph; 0 orphans. The blocked hosts' links answer 200 by the orchestrator's note of 19:35Z in the task. Known open D5-s2-02 no longer reproduces: docs/CONTRIBUTING.md is linked."
+  },
+  {
+   "step": "D5.M3",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 14081,
+   "examined": 10903,
+   "not_reached": [
+    "docs/configuration.md: 1124 units",
+    "docs/dashboard-card.md: 577 units",
+    "README.md: 559 units",
+    "docs/how-it-works.md: 523 units",
+    "docs/setup.md: 170 units",
+    "docs/heat-curve.md: 124 units",
+    "docs/architecture.md: 48 units",
+    "docs/CONTRIBUTING.md: 28 units",
+    "docs/automations.md: 24 units",
+    "docs/ecl110.md: 1 units"
+   ],
+   "redispatched": [
+    {
+     "item": "C3",
+     "state": "examined"
+    },
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C354",
+     "state": "not_reached"
+    },
+    {
+     "item": "C362",
+     "state": "not_reached"
+    },
+    {
+     "item": "C371",
+     "state": "not_reached"
+    },
+    {
+     "item": "C373",
+     "state": "not_reached"
+    },
+    {
+     "item": "C382",
+     "state": "not_reached"
+    },
+    {
+     "item": "C385",
+     "state": "examined"
+    }
+   ],
+   "evidence": "ledger_m3.tsv: {'unverifiable': 3178, 'true': 1314, '-': 9569, 'false': 20}. All ten documents were read in full beside the code by delegated readers; every contradiction returned was re-checked by claims.py. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11."
+  },
+  {
+   "step": "D5.M4",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 4222,
+   "examined": 2628,
+   "not_reached": [
+    "tests/features_actuation.py: 182 units",
+    "tools/pr/prepr.sh: 165 units",
+    "dev/audit/harnesses/r10_seat_selftests_mutants.py: 60 units",
+    "tools/pr/ci_predict.py: 48 units",
+    "tools/pr/app_approve.sh: 47 units",
+    "tools/pr/app_push.sh: 43 units",
+    "dev/audit/harnesses/r12_d14_gh_inputs.py: 30 units",
+    "tools/pr/prepr_receipt.py: 28 units",
+    "tools/pr/outside.py: 27 units",
+    "tools/pr/gh_comment.py: 24 units",
+    "docs/img/card/make_card_figures.mjs: 21 units",
+    "tools/pr/cancel_superseded.py: 19 units",
+    "dev/audit/harnesses/m4_effect.py: 18 units",
+    "tools/pr/push.sh: 18 units",
+    "dev/audit/harnesses/r10_product_page.mjs: 17 units",
+    "dev/audit/harnesses/r10_sav_wood_reference.py: 17 units",
+    "dev/audit/harnesses/r12_simplify_p08.py: 17 units",
+    "dev/audit/harnesses/superseded_runs.py: 17 units",
+    "dev/audit/harnesses/r10_gh_read_retry_mutants.py: 16 units",
+    "tools/pr/approve_held_runs.sh: 16 units",
+    "dev/audit/harnesses/r10_cop_gate_vent.py: 13 units",
+    "dev/audit/harnesses/r12_circulation_tank_stop.py: 13 units",
+    "dev/audit/harnesses/r12_unread_flags.py: 13 units",
+    "dev/audit/harnesses/r12_d6_flow_claims.py: 12 units",
+    "tools/pr/merge_main_bot.py: 12 units",
+    "dev/audit/harnesses/lane_reads_delivery.py: 11 units",
+    "dev/audit/harnesses/r10_carry_parser_mutants.py: 11 units",
+    "dev/audit/harnesses/r10_structure_alias.py: 11 units",
+    "dev/audit/harnesses/r11_owner_step_kick.py: 11 units",
+    "tools/pr/codeql_scope.py: 11 units",
+    "dev/audit/harnesses/r10_diag_ages_export.py: 10 units",
+    "dev/audit/harnesses/r12_slow_device_cycles.py: 10 units",
+    "dev/audit/harnesses/r12_zone_plan_plant.py: 10 units",
+    "dev/audit/harnesses/owner_only_channel.py: 9 units",
+    "dev/audit/harnesses/r10_rca_gate_busy_defer_2.py: 9 units",
+    "dev/audit/harnesses/r10_review_strength_mutants.py: 9 units",
+    "docs/img/model/make_model_figures.py: 9 units",
+    "dev/audit/harnesses/h9_basin_coverage.py: 8 units",
+    "dev/audit/harnesses/r10_advisor_degree.py: 8 units",
+    "dev/audit/harnesses/r10_errexit_capture.py: 8 units",
+    "dev/audit/harnesses/r12_emitter_rows.py: 8 units",
+    "dev/audit/harnesses/r12_order_trace.py: 8 units",
+    "dev/audit/harnesses/learner_state_bits.py: 7 units",
+    "dev/audit/harnesses/livehead_cancels.py: 7 units",
+    "dev/audit/harnesses/r10_ci_gate_core.py: 7 units",
+    "dev/audit/harnesses/r10_gate_defer_race.py: 7 units",
+    "dev/audit/harnesses/r11_honest_starts_runs.py: 7 units",
+    "dev/audit/harnesses/r12_refusal_reach.py: 7 units",
+    "tools/pr/app_comment.sh: 7 units",
+    "tools/pr/gate_priority.py: 7 units",
+    "dev/audit/harnesses/m4_freq.py: 6 units",
+    "dev/audit/harnesses/mutant_guard.py: 6 units",
+    "dev/audit/harnesses/r10_cop_partload.py: 6 units",
+    "dev/audit/harnesses/r10_hotfix_ci_critpath_4/replay.py: 6 units",
+    "dev/audit/harnesses/r10_slot_floor_twins.py: 6 units",
+    "dev/audit/harnesses/r10_store_load_leads.py: 6 units",
+    "dev/audit/harnesses/r12_d2_m5_booking.py: 6 units",
+    "dev/audit/harnesses/r12_power_switch_outage.py: 6 units",
+    "tools/pr/depgraph.py: 6 units",
+    "tools/pr/figure_block.py: 6 units",
+    "dev/audit/harnesses/plan_breach_matrix.py: 5 units",
+    "dev/audit/harnesses/r10_advisor_residue.py: 5 units",
+    "dev/audit/harnesses/r10_gate_defer_read_final.py: 5 units",
+    "dev/audit/harnesses/r10_tick_selftest_checkout.sh: 5 units",
+    "dev/audit/harnesses/r10_train_raise_hold_replay.py: 5 units",
+    "dev/audit/harnesses/r11_advisor_measures.py: 5 units",
+    "dev/audit/harnesses/r11_no_indoor_learners.py: 5 units",
+    "dev/audit/harnesses/r11_outside_hybrid_source.py: 5 units",
+    "dev/audit/harnesses/r12_charge_flag.py: 5 units",
+    "dev/audit/harnesses/r12_early_red_replay.py: 5 units",
+    "dev/audit/harnesses/roster_queue_stale_lint.py: 5 units",
+    "tools/pr/preflight.sh: 5 units",
+    "dev/audit/harnesses/host_zone_features.py: 4 units",
+    "dev/audit/harnesses/m4_drop.py: 4 units",
+    "dev/audit/harnesses/mode_legs.py: 4 units",
+    "dev/audit/harnesses/prepr_slot_nested.py: 4 units",
+    "dev/audit/harnesses/r10_duty_switch_price_section.py: 4 units",
+    "dev/audit/harnesses/r10_rca_gate_busy_defer_4.py: 4 units",
+    "dev/audit/harnesses/r10_rca_sweep_settle_loop.py: 4 units",
+    "dev/audit/harnesses/r10_relay_owed_class_reach.py: 4 units",
+    "dev/audit/harnesses/r10_replay_loopnorm.py: 4 units",
+    "dev/audit/harnesses/r10_scores_envelope.py: 4 units",
+    "dev/audit/harnesses/r10_train_raise_hold_mutants.sh: 4 units",
+    "dev/audit/harnesses/r10_train_upgrade_mutants.py: 4 units",
+    "dev/audit/harnesses/r10_water_setpoint_feedback.py: 4 units",
+    "dev/audit/harnesses/r11_chmod_census.py: 4 units",
+    "dev/audit/harnesses/r11_wallclock_dst.py: 4 units",
+    "dev/audit/harnesses/r12_capacity_envelope_roundtrip.py: 4 units",
+    "dev/audit/harnesses/r12_d6_golden_claims.py: 4 units",
+    "dev/audit/harnesses/r12_direct_slab_curve.py: 4 units",
+    "dev/audit/harnesses/r12_simplify_p09.py: 4 units",
+    "docs/img/model/make_card_weekly_figure.mjs: 4 units",
+    "docs/img/readme/make_readme_figures.py: 4 units",
+    "dev/audit/harnesses/k1725_blas_kernel_gap.py: 3 units",
+    "dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py: 3 units",
+    "dev/audit/harnesses/r10_codescan_wait_race.py: 3 units",
+    "dev/audit/harnesses/r10_merge_subject_differential.mjs: 3 units",
+    "dev/audit/harnesses/r10_night_folds_alternatives.py: 3 units",
+    "dev/audit/harnesses/r10_partload_pricing.py: 3 units",
+    "dev/audit/harnesses/r10_plan_page_mutants.py: 3 units",
+    "dev/audit/harnesses/r10_raise_paths.sh: 3 units",
+    "dev/audit/harnesses/r10_ratio_anchor.py: 3 units",
+    "dev/audit/harnesses/r10_rca_sav_estimate.py: 3 units",
+    "dev/audit/harnesses/r10_roster_push_race.sh: 3 units",
+    "dev/audit/harnesses/r10_sav_valuation_residue.py: 3 units",
+    "dev/audit/harnesses/r10_tick_train_mutants.sh: 3 units",
+    "dev/audit/harnesses/r10_train_rejoin_no_recarry_mutants.py: 3 units",
+    "dev/audit/harnesses/r10_triage_p391.py: 3 units",
+    "dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py: 3 units",
+    "dev/audit/harnesses/r11_owner_scenario_savings.py: 3 units",
+    "dev/audit/harnesses/r11_shared_files_p2_mutants.sh: 3 units",
+    "dev/audit/harnesses/r12_4546_approval_carry.py: 3 units",
+    "dev/audit/harnesses/r12_exact_zone_step.py: 3 units",
+    "dev/audit/harnesses/r12_outside_why_now.py: 3 units",
+    "dev/audit/harnesses/r12_whatif_fit.py: 3 units",
+    "dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py: 3 units",
+    "dev/audit/harnesses/scale_writer_seams.py: 3 units",
+    "dev/audit/harnesses/h8_single_scenario.py: 2 units",
+    "dev/audit/harnesses/learner_inputs_swap.py: 2 units",
+    "dev/audit/harnesses/nightly_drain_breakdown.py: 2 units",
+    "dev/audit/harnesses/r10_advisor_steady_seams.py: 2 units",
+    "dev/audit/harnesses/r10_band_census.py: 2 units",
+    "dev/audit/harnesses/r10_card_evidence_kinds.py: 2 units",
+    "dev/audit/harnesses/r10_card_user_text.mjs: 2 units",
+    "dev/audit/harnesses/r10_ci_layout_p1/critpath.py: 2 units",
+    "dev/audit/harnesses/r10_ci_slim/gate_satisfiable.py: 2 units",
+    "dev/audit/harnesses/r10_cloud_setup_toolchain.py: 2 units",
+    "dev/audit/harnesses/r10_configflow_pages.py: 2 units",
+    "dev/audit/harnesses/r10_cop_gate_slab.py: 2 units",
+    "dev/audit/harnesses/r10_cop_partload_equiv.py: 2 units",
+    "dev/audit/harnesses/r10_dead_rate_limit.py: 2 units",
+    "dev/audit/harnesses/r10_demand_overbook.py: 2 units",
+    "dev/audit/harnesses/r10_dhw_charge_settle_p90.py: 2 units",
+    "dev/audit/harnesses/r10_field_coverage_paths.sh: 2 units",
+    "dev/audit/harnesses/r10_flow_autotrain_mutants.sh: 2 units",
+    "dev/audit/harnesses/r10_flow_dispatch_mutants.py: 2 units",
+    "dev/audit/harnesses/r10_gate_defer_barrier_mutants.py: 2 units",
+    "dev/audit/harnesses/r10_live_away_heating.py: 2 units",
+    "dev/audit/harnesses/r10_merge_subject_argv_seam.mjs: 2 units",
+    "dev/audit/harnesses/r10_merge_subject_census.mjs: 2 units",
+    "dev/audit/harnesses/r10_night_folds_learners.py: 2 units",
+    "dev/audit/harnesses/r10_outside_intake_p2_mutants.py: 2 units",
+    "dev/audit/harnesses/r10_partload_residue.py: 2 units",
+    "dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh: 2 units",
+    "dev/audit/harnesses/r10_rca_cop_unmeasured.py: 2 units",
+    "dev/audit/harnesses/r10_rca_setpoint_latch.py: 2 units",
+    "dev/audit/harnesses/r10_red_list_lag.py: 2 units",
+    "dev/audit/harnesses/r10_row_head_carry.py: 2 units",
+    "dev/audit/harnesses/r10_sav_baseline.py: 2 units",
+    "dev/audit/harnesses/r10_setpoint_boost.py: 2 units",
+    "dev/audit/harnesses/r10_stress_intern_fill.py: 2 units",
+    "dev/audit/harnesses/r10_vent_bias_window.py: 2 units",
+    "dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py: 2 units",
+    "dev/audit/harnesses/r11_dead_state_mutants.sh: 2 units",
+    "dev/audit/harnesses/r11_dhw_start_drop_scan.py: 2 units",
+    "dev/audit/harnesses/r11_honest_dhw_runs.py: 2 units",
+    "dev/audit/harnesses/r11_inputs_freshness_current_weather.py: 2 units",
+    "dev/audit/harnesses/r11_kernel_step_agree.py: 2 units",
+    "dev/audit/harnesses/r11_owner_fault_latch.py: 2 units",
+    "dev/audit/harnesses/r11_owner_wood_cost_saving.py: 2 units",
+    "dev/audit/harnesses/r12_4645_review_domain.py: 2 units",
+    "dev/audit/harnesses/r12_d6_coordinator_claims.py: 2 units",
+    "dev/audit/harnesses/r12_seat_capacity.py: 2 units",
+    "dev/audit/harnesses/r9_dbg2_selftest_price.py: 2 units",
+    "dev/audit/harnesses/r9_fr3_family_consumer.mjs: 2 units",
+    "dev/audit/harnesses/record_api_calls.sh: 2 units",
+    "dev/audit/harnesses/room_source_learned_coeff.py: 2 units",
+    "dev/audit/harnesses/sav_reasons_booking.py: 2 units",
+    "dev/audit/harnesses/solve_inputs_parity.py: 2 units",
+    "dev/audit/harnesses/start_counter_edges.py: 2 units",
+    "dev/audit/harnesses/twozone_lower_carry.py: 2 units",
+    "docs/img/readme/render_mermaid.mjs: 2 units",
+    "tools/pr/app_mint.sh: 2 units",
+    "tools/pr/local_alerts.py: 2 units",
+    "dev/audit/harnesses/hotfile_conflicts.py: 1 units",
+    "dev/audit/harnesses/j5_gil.py: 1 units",
+    "dev/audit/harnesses/learner_freeze_mutants.py: 1 units",
+    "dev/audit/harnesses/mutation_draw_cost.py: 1 units",
+    "dev/audit/harnesses/owner_only_mutants.py: 1 units",
+    "dev/audit/harnesses/prepr_6d_arms.py: 1 units",
+    "dev/audit/harnesses/r10_2205_replay_cost_arms.py: 1 units",
+    "dev/audit/harnesses/r10_advisor_steady_carrier.py: 1 units",
+    "dev/audit/harnesses/r10_arch_docs_mutants.py: 1 units",
+    "dev/audit/harnesses/r10_archscore_any_spellings.py: 1 units",
+    "dev/audit/harnesses/r10_card_blocker_names.py: 1 units",
+    "dev/audit/harnesses/r10_carry_sweep_rows.py: 1 units",
+    "dev/audit/harnesses/r10_channel_running_rule.py: 1 units",
+    "dev/audit/harnesses/r10_ci_slim/c7_replay.py: 1 units",
+    "dev/audit/harnesses/r10_ci_slim/edit_runs.py: 1 units",
+    "dev/audit/harnesses/r10_cloud_setup_mutants.py: 1 units",
+    "dev/audit/harnesses/r10_combi_tank.py: 1 units",
+    "dev/audit/harnesses/r10_cop_conversions.py: 1 units",
+    "dev/audit/harnesses/r10_cop_gate.py: 1 units",
+    "dev/audit/harnesses/r10_cop_gate_band.py: 1 units",
+    "dev/audit/harnesses/r10_cop_gate_top.py: 1 units",
+    "dev/audit/harnesses/r10_dhw_start_hysteresis.py: 1 units",
+    "dev/audit/harnesses/r10_fahrenheit_setpoints.py: 1 units",
+    "dev/audit/harnesses/r10_fly_nightly_hb.py: 1 units",
+    "dev/audit/harnesses/r10_fly_orphans_landed.sh: 1 units",
+    "69 more files, 69 units (ledger rows unverifiable)"
+   ],
+   "redispatched": [
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    },
+    {
+     "item": "C212",
+     "state": "not_reached"
+    },
+    {
+     "item": "C213",
+     "state": "not_reached"
+    },
+    {
+     "item": "C214",
+     "state": "not_reached"
+    },
+    {
+     "item": "C215",
+     "state": "not_reached"
+    },
+    {
+     "item": "C216",
+     "state": "not_reached"
+    },
+    {
+     "item": "C217",
+     "state": "not_reached"
+    },
+    {
+     "item": "C218",
+     "state": "not_reached"
+    },
+    {
+     "item": "C219",
+     "state": "not_reached"
+    },
+    {
+     "item": "C220",
+     "state": "not_reached"
+    },
+    {
+     "item": "C221",
+     "state": "not_reached"
+    },
+    {
+     "item": "C222",
+     "state": "not_reached"
+    },
+    {
+     "item": "C223",
+     "state": "not_reached"
+    },
+    {
+     "item": "C224",
+     "state": "not_reached"
+    },
+    {
+     "item": "C225",
+     "state": "not_reached"
+    },
+    {
+     "item": "C226",
+     "state": "not_reached"
+    },
+    {
+     "item": "C227",
+     "state": "not_reached"
+    },
+    {
+     "item": "C228",
+     "state": "not_reached"
+    },
+    {
+     "item": "C229",
+     "state": "not_reached"
+    },
+    {
+     "item": "C230",
+     "state": "not_reached"
+    },
+    {
+     "item": "C231",
+     "state": "not_reached"
+    },
+    {
+     "item": "C232",
+     "state": "examined"
+    },
+    {
+     "item": "C233",
+     "state": "not_reached"
+    },
+    {
+     "item": "C234",
+     "state": "not_reached"
+    },
+    {
+     "item": "C235",
+     "state": "not_reached"
+    },
+    {
+     "item": "C236",
+     "state": "not_reached"
+    },
+    {
+     "item": "C237",
+     "state": "not_reached"
+    },
+    {
+     "item": "C238",
+     "state": "not_reached"
+    },
+    {
+     "item": "C239",
+     "state": "not_reached"
+    },
+    {
+     "item": "C240",
+     "state": "not_reached"
+    },
+    {
+     "item": "C241",
+     "state": "not_reached"
+    },
+    {
+     "item": "C242",
+     "state": "not_reached"
+    },
+    {
+     "item": "C243",
+     "state": "not_reached"
+    },
+    {
+     "item": "C244",
+     "state": "not_reached"
+    },
+    {
+     "item": "C245",
+     "state": "not_reached"
+    },
+    {
+     "item": "C246",
+     "state": "not_reached"
+    },
+    {
+     "item": "C247",
+     "state": "not_reached"
+    },
+    {
+     "item": "C248",
+     "state": "not_reached"
+    },
+    {
+     "item": "C249",
+     "state": "not_reached"
+    },
+    {
+     "item": "C250",
+     "state": "not_reached"
+    },
+    {
+     "item": "C251",
+     "state": "not_reached"
+    },
+    {
+     "item": "C252",
+     "state": "not_reached"
+    },
+    {
+     "item": "C253",
+     "state": "not_reached"
+    },
+    {
+     "item": "C254",
+     "state": "not_reached"
+    },
+    {
+     "item": "C255",
+     "state": "not_reached"
+    },
+    {
+     "item": "C256",
+     "state": "not_reached"
+    },
+    {
+     "item": "C257",
+     "state": "not_reached"
+    },
+    {
+     "item": "C258",
+     "state": "not_reached"
+    },
+    {
+     "item": "C259",
+     "state": "not_reached"
+    },
+    {
+     "item": "C260",
+     "state": "not_reached"
+    },
+    {
+     "item": "C261",
+     "state": "not_reached"
+    },
+    {
+     "item": "C262",
+     "state": "not_reached"
+    },
+    {
+     "item": "C263",
+     "state": "not_reached"
+    },
+    {
+     "item": "C264",
+     "state": "not_reached"
+    },
+    {
+     "item": "C265",
+     "state": "not_reached"
+    },
+    {
+     "item": "C266",
+     "state": "not_reached"
+    },
+    {
+     "item": "C267",
+     "state": "not_reached"
+    },
+    {
+     "item": "C268",
+     "state": "not_reached"
+    },
+    {
+     "item": "C269",
+     "state": "not_reached"
+    },
+    {
+     "item": "C270",
+     "state": "not_reached"
+    },
+    {
+     "item": "C271",
+     "state": "not_reached"
+    },
+    {
+     "item": "C272",
+     "state": "not_reached"
+    },
+    {
+     "item": "C273",
+     "state": "not_reached"
+    },
+    {
+     "item": "C274",
+     "state": "not_reached"
+    },
+    {
+     "item": "C275",
+     "state": "not_reached"
+    },
+    {
+     "item": "C276",
+     "state": "not_reached"
+    },
+    {
+     "item": "C277",
+     "state": "not_reached"
+    },
+    {
+     "item": "C278",
+     "state": "not_reached"
+    },
+    {
+     "item": "C279",
+     "state": "not_reached"
+    },
+    {
+     "item": "C280",
+     "state": "not_reached"
+    },
+    {
+     "item": "C281",
+     "state": "not_reached"
+    },
+    {
+     "item": "C282",
+     "state": "not_reached"
+    },
+    {
+     "item": "C283",
+     "state": "not_reached"
+    },
+    {
+     "item": "C284",
+     "state": "not_reached"
+    },
+    {
+     "item": "C285",
+     "state": "not_reached"
+    },
+    {
+     "item": "C286",
+     "state": "not_reached"
+    },
+    {
+     "item": "C287",
+     "state": "not_reached"
+    },
+    {
+     "item": "C288",
+     "state": "not_reached"
+    },
+    {
+     "item": "C289",
+     "state": "not_reached"
+    },
+    {
+     "item": "C290",
+     "state": "not_reached"
+    },
+    {
+     "item": "C291",
+     "state": "not_reached"
+    },
+    {
+     "item": "C292",
+     "state": "not_reached"
+    },
+    {
+     "item": "C293",
+     "state": "not_reached"
+    },
+    {
+     "item": "C294",
+     "state": "not_reached"
+    },
+    {
+     "item": "C295",
+     "state": "not_reached"
+    },
+    {
+     "item": "C296",
+     "state": "not_reached"
+    },
+    {
+     "item": "C297",
+     "state": "not_reached"
+    },
+    {
+     "item": "C298",
+     "state": "not_reached"
+    },
+    {
+     "item": "C299",
+     "state": "not_reached"
+    },
+    {
+     "item": "C300",
+     "state": "not_reached"
+    },
+    {
+     "item": "C301",
+     "state": "not_reached"
+    },
+    {
+     "item": "C302",
+     "state": "not_reached"
+    },
+    {
+     "item": "C303",
+     "state": "not_reached"
+    },
+    {
+     "item": "C304",
+     "state": "not_reached"
+    },
+    {
+     "item": "C305",
+     "state": "not_reached"
+    },
+    {
+     "item": "C306",
+     "state": "not_reached"
+    },
+    {
+     "item": "C307",
+     "state": "not_reached"
+    },
+    {
+     "item": "C308",
+     "state": "not_reached"
+    },
+    {
+     "item": "C309",
+     "state": "not_reached"
+    },
+    {
+     "item": "C310",
+     "state": "not_reached"
+    },
+    {
+     "item": "C311",
+     "state": "not_reached"
+    },
+    {
+     "item": "C312",
+     "state": "not_reached"
+    },
+    {
+     "item": "C313",
+     "state": "not_reached"
+    },
+    {
+     "item": "C314",
+     "state": "not_reached"
+    },
+    {
+     "item": "C315",
+     "state": "not_reached"
+    },
+    {
+     "item": "C316",
+     "state": "not_reached"
+    },
+    {
+     "item": "C317",
+     "state": "not_reached"
+    },
+    {
+     "item": "C318",
+     "state": "not_reached"
+    },
+    {
+     "item": "C319",
+     "state": "not_reached"
+    },
+    {
+     "item": "C320",
+     "state": "not_reached"
+    },
+    {
+     "item": "C321",
+     "state": "not_reached"
+    },
+    {
+     "item": "C322",
+     "state": "examined"
+    },
+    {
+     "item": "C323",
+     "state": "examined"
+    },
+    {
+     "item": "C324",
+     "state": "examined"
+    },
+    {
+     "item": "C325",
+     "state": "examined"
+    },
+    {
+     "item": "C326",
+     "state": "examined"
+    },
+    {
+     "item": "C327",
+     "state": "examined"
+    },
+    {
+     "item": "C328",
+     "state": "examined"
+    },
+    {
+     "item": "C329",
+     "state": "examined"
+    },
+    {
+     "item": "C330",
+     "state": "examined"
+    },
+    {
+     "item": "C331",
+     "state": "examined"
+    },
+    {
+     "item": "C332",
+     "state": "examined"
+    },
+    {
+     "item": "C333",
+     "state": "examined"
+    },
+    {
+     "item": "C334",
+     "state": "examined"
+    },
+    {
+     "item": "C335",
+     "state": "examined"
+    },
+    {
+     "item": "C336",
+     "state": "examined"
+    },
+    {
+     "item": "C337",
+     "state": "examined"
+    },
+    {
+     "item": "C338",
+     "state": "examined"
+    },
+    {
+     "item": "C339",
+     "state": "examined"
+    },
+    {
+     "item": "C340",
+     "state": "examined"
+    },
+    {
+     "item": "C341",
+     "state": "examined"
+    },
+    {
+     "item": "C342",
+     "state": "not_reached"
+    },
+    {
+     "item": "C343",
+     "state": "not_reached"
+    },
+    {
+     "item": "C344",
+     "state": "not_reached"
+    },
+    {
+     "item": "C345",
+     "state": "not_reached"
+    },
+    {
+     "item": "C346",
+     "state": "not_reached"
+    },
+    {
+     "item": "C347",
+     "state": "not_reached"
+    },
+    {
+     "item": "C348",
+     "state": "not_reached"
+    },
+    {
+     "item": "C349",
+     "state": "not_reached"
+    },
+    {
+     "item": "C350",
+     "state": "not_reached"
+    },
+    {
+     "item": "C351",
+     "state": "not_reached"
+    },
+    {
+     "item": "C352",
+     "state": "not_reached"
+    },
+    {
+     "item": "C355",
+     "state": "not_reached"
+    },
+    {
+     "item": "C356",
+     "state": "not_reached"
+    },
+    {
+     "item": "C357",
+     "state": "not_reached"
+    },
+    {
+     "item": "C358",
+     "state": "not_reached"
+    },
+    {
+     "item": "C359",
+     "state": "not_reached"
+    },
+    {
+     "item": "C360",
+     "state": "not_reached"
+    },
+    {
+     "item": "C363",
+     "state": "not_reached"
+    },
+    {
+     "item": "C364",
+     "state": "not_reached"
+    },
+    {
+     "item": "C365",
+     "state": "not_reached"
+    },
+    {
+     "item": "C366",
+     "state": "not_reached"
+    },
+    {
+     "item": "C367",
+     "state": "not_reached"
+    },
+    {
+     "item": "C368",
+     "state": "not_reached"
+    },
+    {
+     "item": "C369",
+     "state": "not_reached"
+    },
+    {
+     "item": "C374",
+     "state": "not_reached"
+    },
+    {
+     "item": "C375",
+     "state": "not_reached"
+    },
+    {
+     "item": "C376",
+     "state": "not_reached"
+    },
+    {
+     "item": "C377",
+     "state": "not_reached"
+    },
+    {
+     "item": "C378",
+     "state": "not_reached"
+    },
+    {
+     "item": "C379",
+     "state": "not_reached"
+    },
+    {
+     "item": "C380",
+     "state": "not_reached"
+    },
+    {
+     "item": "C386",
+     "state": "examined"
+    }
+   ],
+   "evidence": "ledger_m4.tsv: {'-': 502, 'true': 2070, 'false': 56, 'unverifiable': 1594}; text_ledger.py check passes (check.out). Every file was read in full beside its code; a true row means its named anchors resolve and the reading found no contradiction, not that each sentence was executed. Known open met: D5-s5-01, D5-s5-02, D5-s5-03, D5-k1-51, D5-s10-07, D5-s2-04, D5-s2-06, D5-k2-1."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D5.M2",
+   "what": "host blocked (github.com, repositories other than this one: the box's proxy answers 403 for them): the HEAD check of 8 external link rows"
+  },
+  {
+   "step": "D5.M2",
+   "what": "host blocked (buymeacoffee.com): 403 to scripts by the orchestrator's note, so unread"
+  },
+  {
+   "step": "D5.M3",
+   "what": "3178 document units name nothing an executed check can take; they were read against the code and no contradiction was found."
+  },
+  {
+   "step": "D5.M3",
+   "what": "The documents' measured figures (savings, rollouts, SVG contents) were not re-run. Some readings rest on the source text rather than on running it. Reported by a reader and not executed here: configuration.md lines 1014, 1022, 1132, 1173, 1179, 1230; how-it-works.md lines 114, 389, 573, 621, 995, 1259, 1421, 1693."
+  },
+  {
+   "step": "D5.M4",
+   "what": "1594 comment units have no executed anchor: read beside the code, no contradiction found, rowed unverifiable."
+  },
+  {
+   "step": "D5.M4",
+   "what": "C1 was not executed sentence by sentence. The harnesses' Expected values were not re-run. C3 was judged by reading only (about 120 candidates, not returned as findings); C4 was not measured. Issue numbers were not resolved, since the seat reads no GitHub."
+  },
+  {
+   "step": "D5.M4",
+   "what": "Redispatched items naming files outside this seat's cells, or remainders spread over many files, are not_reached here."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D5-s2-01",
+   "scope": "D5-s2",
+   "step": "D5.M3",
+   "title": "README.md: 2 statements the code contradicts (C1)",
+   "severity": "low",
+   "claim": "README.md states 'Eight more exist only while their feature is configured' (states=8, live=9); 'is capped at a few writes a day' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file README.md",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 2,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over README.md, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file README.md",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "README.md"
+   ]
+  },
+  {
+   "id": "D5-s2-02",
+   "scope": "D5-s2",
+   "step": "D5.M3",
+   "title": "docs/configuration.md: 7 statements the code contradicts (C1)",
+   "severity": "medium",
+   "claim": "docs/configuration.md states 'or toward 35 °C when no return sensor is configured' (states=1, live=4); 'return sits at least 5 K below the ceiling' (states=5.0, live=10.0); 'a system-identification experiment and unloading the integration all g' (states=True, live=False); 'nothing is written to the pump, not even the fallback row' (states=True, live=False); 'and the plan uses the rooms only with the setting below' (states=22.0, live=18.0); 'Turning it on adds the *Second Heat Source* and *Manual Control* switc' (states='Manual Control', live='Second Heat Source Manual Control'); 'Applied to entity-sourced prices as value × VAT + surcharge' (states=0.0, live=1.0), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/configuration.md",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 7,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/configuration.md, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/configuration.md",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "docs/configuration.md"
+   ]
+  },
+  {
+   "id": "D5-s2-03",
+   "scope": "D5-s2",
+   "step": "D5.M3",
+   "title": "docs/how-it-works.md: 10 statements the code contradicts (C1)",
+   "severity": "medium",
+   "claim": "docs/how-it-works.md states 'so the two tanks cost the same per kWh at the same water temperature' (states=0.0, live=1.066); 'the lower zone starts from the room sensor and is carried forward by t' (states=False, live=True); 'but only when a buffer tank temperature sensor is configured' (states=False, live=True); 'the fit degrades to the two-column form and reports no gains figure' (states='identify', live='identify_slab'); 'All three detectors' (states=3, live=2); 'once that is established' (states=0.0, live=0.375); 'counts realised starts from the power meter' (states='sensor.power', live='sensor.freq'); 'A COP is *measured* only where both sides are meters' (states=False, live=True); '**The fuse advisor** answers, monthly,' (states=30, live=7); '`ThermalModel._zone_loss`' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/how-it-works.md",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 10,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/how-it-works.md, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/how-it-works.md",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "docs/how-it-works.md"
+   ]
+  },
+  {
+   "id": "D5-s2-04",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "tests/features_actuation.py: 2 statements the code contradicts (C1)",
+   "severity": "low",
+   "claim": "tests/features_actuation.py states 'Minute 17 is 14:17' (states='14:17', live='06:17'); 'a warm heating pass 5 K colder than the top' (states=5.0, live=2.0), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tests/features_actuation.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 2,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tests/features_actuation.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tests/features_actuation.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "tests/features_actuation.py"
+   ]
+  },
+  {
+   "id": "D5-s2-05",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "tools/pr/ci_predict.py: 2 statements the code contradicts (C1)",
+   "severity": "low",
+   "claim": "tools/pr/ci_predict.py states 'the 2.3 s the four drivers take' (states=4, live=6); \"but the `agreement` arm's and `GRADER_EXEMPT`'s\" (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/ci_predict.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 2,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/ci_predict.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/ci_predict.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "tools/pr/ci_predict.py"
+   ]
+  },
+  {
+   "id": "D5-s2-06",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "tools/pr/codeql_scope.py: 2 statements the code contradicts (C1)",
+   "severity": "low",
+   "claim": "tools/pr/codeql_scope.py states \"a leg skips only when EVERY changed file has a suffix on that leg's IN\" (states='analyze', live='skip'); \"`.github/workflows/codeql.yml`'s `scope` job runs it\" (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/codeql_scope.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 2,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/codeql_scope.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/codeql_scope.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "tools/pr/codeql_scope.py"
+   ]
+  },
+  {
+   "id": "D5-s2-07",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "tools/pr/lang_subsets.py: 'Exit 0 always (advisory)' is contradicted by the code",
+   "severity": "low",
+   "claim": "tools/pr/lang_subsets.py states 'Exit 0 always (advisory)' (states=0, live=2), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/lang_subsets.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/lang_subsets.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/lang_subsets.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "tools/pr/lang_subsets.py"
+   ]
+  },
+  {
+   "id": "D5-s2-08",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "tools/pr/preflight.sh: 'its `Before step 1:` line' is contradicted by the code",
+   "severity": "low",
+   "claim": "tools/pr/preflight.sh states 'its `Before step 1:` line' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/preflight.sh",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/preflight.sh, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/preflight.sh",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "tools/pr/preflight.sh"
+   ]
+  },
+  {
+   "id": "D5-s2-09",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "tools/pr/prepr.sh: 2 statements the code contradicts (C1)",
+   "severity": "low",
+   "claim": "tools/pr/prepr.sh states '`preflight.sh ... || true`, so the check binds nowhere' (states=True, live=False); 'It runs after 7b because it reads the remote head ref 7b derives' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/prepr.sh",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 2,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over tools/pr/prepr.sh, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file tools/pr/prepr.sh",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "tools/pr/prepr.sh"
+   ]
+  },
+  {
+   "id": "D5-s2-10",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "h8_single_scenario.py: 'is run three times over its own' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/h8_single_scenario.py states 'is run three times over its own' (states=3, live=4), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/h8_single_scenario.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/h8_single_scenario.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/h8_single_scenario.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/h8_single_scenario.py"
+   ]
+  },
+  {
+   "id": "D5-s2-11",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "host_zone_features.py: 'when a zone other than UTC reads it red' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/host_zone_features.py states 'when a zone other than UTC reads it red' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/host_zone_features.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/host_zone_features.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/host_zone_features.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/host_zone_features.py"
+   ]
+  },
+  {
+   "id": "D5-s2-12",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "hotfile_conflicts.py: 'refuses (exit 2)' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/hotfile_conflicts.py states 'refuses (exit 2)' (states=2, live=1), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/hotfile_conflicts.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/hotfile_conflicts.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/hotfile_conflicts.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/hotfile_conflicts.py"
+   ]
+  },
+  {
+   "id": "D5-s2-13",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "lane_reads_delivery.py: 'under one `strace -f -y`' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/lane_reads_delivery.py states 'under one `strace -f -y`' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/lane_reads_delivery.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/lane_reads_delivery.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/lane_reads_delivery.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/lane_reads_delivery.py"
+   ]
+  },
+  {
+   "id": "D5-s2-14",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "merge_collision_names.py: 'Exit 0 always' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/merge_collision_names.py states 'Exit 0 always' (states=0, live=2), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/merge_collision_names.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/merge_collision_names.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/merge_collision_names.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/merge_collision_names.py"
+   ]
+  },
+  {
+   "id": "D5-s2-15",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "mode_legs.py: 'redraws the hot water of the step being served and the next ' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/mode_legs.py states 'redraws the hot water of the step being served and the next one' (states=1, live=2), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/mode_legs.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/mode_legs.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/mode_legs.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/mode_legs.py"
+   ]
+  },
+  {
+   "id": "D5-s2-16",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "prepr_slot_nested.py: 'no slot, no label (:4192)' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/prepr_slot_nested.py states 'no slot, no label (:4192)' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/prepr_slot_nested.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/prepr_slot_nested.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/prepr_slot_nested.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/prepr_slot_nested.py"
+   ]
+  },
+  {
+   "id": "D5-s2-17",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_advisor_steady_bracket.py: 'The last line times ``reference_day``' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_advisor_steady_bracket.py states 'The last line times ``reference_day``' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_advisor_steady_bracket.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_advisor_steady_bracket.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_advisor_steady_bracket.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_advisor_steady_bracket.py"
+   ]
+  },
+  {
+   "id": "D5-s2-18",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_carry_sink_barrier.py: 'count under that live owner's stage' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_carry_sink_barrier.py states \"count under that live owner's stage\" (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_carry_sink_barrier.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_carry_sink_barrier.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_carry_sink_barrier.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_carry_sink_barrier.py"
+   ]
+  },
+  {
+   "id": "D5-s2-19",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_channel_running_rule.py: 'on a payload carrying only ``dhw_schedule``' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_channel_running_rule.py states 'on a payload carrying only ``dhw_schedule``' (states=1, live=2), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_channel_running_rule.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_channel_running_rule.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_channel_running_rule.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_channel_running_rule.py"
+   ]
+  },
+  {
+   "id": "D5-s2-20",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_ci_layout_u4/unitcheck.sh: 'the caller passes no `with:`' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh states 'the caller passes no `with:`' (states=False, live=True), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh"
+   ]
+  },
+  {
+   "id": "D5-s2-21",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_ci_layout_u5/unitcheck.py: 'Then three plants' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py states 'Then three plants' (states=3, live=4), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py"
+   ]
+  },
+  {
+   "id": "D5-s2-22",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_cop_gate_vent.py: 'Four arms, all through' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_cop_gate_vent.py states 'Four arms, all through' (states=4, live=7), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_cop_gate_vent.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_cop_gate_vent.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_cop_gate_vent.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_cop_gate_vent.py"
+   ]
+  },
+  {
+   "id": "D5-s2-23",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_cop_partload.py: 'Four parts:' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_cop_partload.py states 'Four parts:' (states=4, live=3), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_cop_partload.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_cop_partload.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_cop_partload.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_cop_partload.py"
+   ]
+  },
+  {
+   "id": "D5-s2-24",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_cop_partload_equiv.py: 'every RESULT count above must read 0' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_cop_partload_equiv.py states 'every RESULT count above must read 0' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_cop_partload_equiv.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_cop_partload_equiv.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_cop_partload_equiv.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_cop_partload_equiv.py"
+   ]
+  },
+  {
+   "id": "D5-s2-25",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_dhw_charge_settle_p90.py: 'Draw 5 min after the last heated sample.' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_dhw_charge_settle_p90.py states 'Draw 5 min after the last heated sample.' (states=5, live=10), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_dhw_charge_settle_p90.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_dhw_charge_settle_p90.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_dhw_charge_settle_p90.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_dhw_charge_settle_p90.py"
+   ]
+  },
+  {
+   "id": "D5-s2-26",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_dhw_start_hysteresis.py: 'and judges raw set-point' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_dhw_start_hysteresis.py states 'and judges raw set-point' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_dhw_start_hysteresis.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_dhw_start_hysteresis.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_dhw_start_hysteresis.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_dhw_start_hysteresis.py"
+   ]
+  },
+  {
+   "id": "D5-s2-27",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_gh_read_retry_mutants.py: 2 statements the code contradicts (C1)",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_gh_read_retry_mutants.py states '-> n-1 (when >= 0)' (states=True, live=False); 'Each mutant runs `bash tools/pr/app_approve.sh --self-test`' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_gh_read_retry_mutants.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 2,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_gh_read_retry_mutants.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_gh_read_retry_mutants.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_gh_read_retry_mutants.py"
+   ]
+  },
+  {
+   "id": "D5-s2-28",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_i1_sweep_guards.py: 'get_current_action's twelve sites' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_i1_sweep_guards.py states \"get_current_action's twelve sites\" (states=12, live=7), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_i1_sweep_guards.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_i1_sweep_guards.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_i1_sweep_guards.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_i1_sweep_guards.py"
+   ]
+  },
+  {
+   "id": "D5-s2-29",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_mandate_guard_instances.py: '`gh_comment.py post --dry-run` for #201' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_mandate_guard_instances.py states '`gh_comment.py post --dry-run` for #201' (states=201, live=3394), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_mandate_guard_instances.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_mandate_guard_instances.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_mandate_guard_instances.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_mandate_guard_instances.py"
+   ]
+  },
+  {
+   "id": "D5-s2-30",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_plan_page_mutants.py: 'and every one for M0' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_plan_page_mutants.py states 'and every one for M0' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_plan_page_mutants.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_plan_page_mutants.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_plan_page_mutants.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_plan_page_mutants.py"
+   ]
+  },
+  {
+   "id": "D5-s2-31",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_pusher_reap_launch_mutants.sh: 'exact-once, or exit 3' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh states 'exact-once, or exit 3' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh"
+   ]
+  },
+  {
+   "id": "D5-s2-32",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_roster_sync_base.py: 'The fixture is built twice' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_roster_sync_base.py states 'The fixture is built twice' (states=2, live=3), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_roster_sync_base.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_roster_sync_base.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_roster_sync_base.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_roster_sync_base.py"
+   ]
+  },
+  {
+   "id": "D5-s2-33",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_sav_baseline_mutants.py: 'Three mutants are retired' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_sav_baseline_mutants.py states 'Three mutants are retired' (states=3, live=2), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_sav_baseline_mutants.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_sav_baseline_mutants.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_sav_baseline_mutants.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_sav_baseline_mutants.py"
+   ]
+  },
+  {
+   "id": "D5-s2-34",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_tick_owed_level.py: 'followed by four event lines' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_tick_owed_level.py states 'followed by four event lines' (states=4, live=5), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_tick_owed_level.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_tick_owed_level.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_tick_owed_level.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_tick_owed_level.py"
+   ]
+  },
+  {
+   "id": "D5-s2-35",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_train_raise_hold_mutants.sh: 'runs both self-tests' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_train_raise_hold_mutants.sh states 'runs both self-tests' (states=0, live=2), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_train_raise_hold_mutants.sh",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_train_raise_hold_mutants.sh, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_train_raise_hold_mutants.sh",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_train_raise_hold_mutants.sh"
+   ]
+  },
+  {
+   "id": "D5-s2-36",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_two_zone_hhl_inert.py: 'only when every two_zone_* line is 0' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_two_zone_hhl_inert.py states 'only when every two_zone_* line is 0' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_two_zone_hhl_inert.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_two_zone_hhl_inert.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_two_zone_hhl_inert.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_two_zone_hhl_inert.py"
+   ]
+  },
+  {
+   "id": "D5-s2-37",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_vent_probe_companion.py: 'side=-1)`` -- the primitive's default' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_vent_probe_companion.py states \"side=-1)`` -- the primitive's default\" (states=-1, live=1), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_vent_probe_companion.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_vent_probe_companion.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_vent_probe_companion.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_vent_probe_companion.py"
+   ]
+  },
+  {
+   "id": "D5-s2-38",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r10_weekday_range_twins.py: 'range with its own wrap' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r10_weekday_range_twins.py states 'range with its own wrap' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_weekday_range_twins.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r10_weekday_range_twins.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r10_weekday_range_twins.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r10_weekday_range_twins.py"
+   ]
+  },
+  {
+   "id": "D5-s2-39",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r11_advisor_measures.py: 'beside the estimate's two ends at the loop's first solve' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r11_advisor_measures.py states \"beside the estimate's two ends at the loop's first solve\" (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_advisor_measures.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_advisor_measures.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_advisor_measures.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r11_advisor_measures.py"
+   ]
+  },
+  {
+   "id": "D5-s2-40",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r11_dhw_unflagged_charge_heat.py: '(time, reading, heating, true_offset_k)' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py states '(time, reading, heating, true_offset_k)' (states=4, live=3), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py"
+   ]
+  },
+  {
+   "id": "D5-s2-41",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r11_nightly_gate_replay.py: 'against five lanes a night' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r11_nightly_gate_replay.py states 'against five lanes a night' (states=5, live=6), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_nightly_gate_replay.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_nightly_gate_replay.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_nightly_gate_replay.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r11_nightly_gate_replay.py"
+   ]
+  },
+  {
+   "id": "D5-s2-42",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r11_owner_criteria.py: 'one met and one unmet plant per criteria file' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r11_owner_criteria.py states 'one met and one unmet plant per criteria file' (states=1, live=2), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_owner_criteria.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_owner_criteria.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_owner_criteria.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r11_owner_criteria.py"
+   ]
+  },
+  {
+   "id": "D5-s2-43",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r11_owner_flow_meter_house.py: 'and PC +30.00 (as scale 1.30)' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r11_owner_flow_meter_house.py states 'and PC +30.00 (as scale 1.30)' (states=30.0, live=0.0), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_owner_flow_meter_house.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_owner_flow_meter_house.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_owner_flow_meter_house.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r11_owner_flow_meter_house.py"
+   ]
+  },
+  {
+   "id": "D5-s2-44",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r11_owner_scenario_savings.py: 'Analytical `flat` and `scaled`' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r11_owner_scenario_savings.py states 'Analytical `flat` and `scaled`' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_owner_scenario_savings.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_owner_scenario_savings.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_owner_scenario_savings.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r11_owner_scenario_savings.py"
+   ]
+  },
+  {
+   "id": "D5-s2-45",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r11_owner_wood_cost_saving.py: 'Three arms, each printing' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r11_owner_wood_cost_saving.py states 'Three arms, each printing' (states=3, live=4), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_owner_wood_cost_saving.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r11_owner_wood_cost_saving.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r11_owner_wood_cost_saving.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r11_owner_wood_cost_saving.py"
+   ]
+  },
+  {
+   "id": "D5-s2-46",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r12_capacity_envelope_solve.py: 'dev/audit/rounds/round12/D2/m2_capacity_solve.py' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r12_capacity_envelope_solve.py states 'dev/audit/rounds/round12/D2/m2_capacity_solve.py' (states=False, live=True), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_capacity_envelope_solve.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_capacity_envelope_solve.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_capacity_envelope_solve.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-move-stale-path",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r12_capacity_envelope_solve.py"
+   ]
+  },
+  {
+   "id": "D5-s2-47",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r12_circulation_tank_stop.py: '``off`` (stands all day)' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r12_circulation_tank_stop.py states '``off`` (stands all day)' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_circulation_tank_stop.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_circulation_tank_stop.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_circulation_tank_stop.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r12_circulation_tank_stop.py"
+   ]
+  },
+  {
+   "id": "D5-s2-48",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r12_direct_slab_curve.py: 'refuses the row, but for an entity' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r12_direct_slab_curve.py states 'refuses the row, but for an entity' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_direct_slab_curve.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_direct_slab_curve.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_direct_slab_curve.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r12_direct_slab_curve.py"
+   ]
+  },
+  {
+   "id": "D5-s2-49",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r12_simplify_p09.py: '(30..120, multiple of 15)' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r12_simplify_p09.py states '(30..120, multiple of 15)' (states=30, live=10), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_simplify_p09.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_simplify_p09.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_simplify_p09.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r12_simplify_p09.py"
+   ]
+  },
+  {
+   "id": "D5-s2-50",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r12_slow_device_cycles.py: 'Not one line of ThermalModel is in the plant.' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r12_slow_device_cycles.py states 'Not one line of ThermalModel is in the plant.' (states=0, live=1), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_slow_device_cycles.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r12_slow_device_cycles.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r12_slow_device_cycles.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r12_slow_device_cycles.py"
+   ]
+  },
+  {
+   "id": "D5-s2-51",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "r9_rc_blas_kernel_red_f21_p3.py: 'every two-zone figure re-solved with the BLAS' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py states 'every two-zone figure re-solved with the BLAS' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py"
+   ]
+  },
+  {
+   "id": "D5-s2-52",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "room_lift_solve.py: 'B and C at theirs' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/room_lift_solve.py states 'B and C at theirs' (states=0.0, live=4.399999999999999), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/room_lift_solve.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/room_lift_solve.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/room_lift_solve.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/room_lift_solve.py"
+   ]
+  },
+  {
+   "id": "D5-s2-53",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "sav_reasons_booking.py: 'it always exits 0' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/sav_reasons_booking.py states 'it always exits 0' (states=0, live=1), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/sav_reasons_booking.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/sav_reasons_booking.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/sav_reasons_booking.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/sav_reasons_booking.py"
+   ]
+  },
+  {
+   "id": "D5-s2-54",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "ux10_flow_into_model.py: 2 statements the code contradicts (C1)",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/ux10_flow_into_model.py states 'Function ``_single_zone_rates`` puts' (states=True, live=False); 'prints one SCALE line per variant' (states=1, live=12), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/ux10_flow_into_model.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 2,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/ux10_flow_into_model.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/ux10_flow_into_model.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/ux10_flow_into_model.py"
+   ]
+  },
+  {
+   "id": "D5-s2-55",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "vendor_text_census.py: 'prints `thermia 1`' is contradicted by the code",
+   "severity": "low",
+   "claim": "dev/audit/harnesses/vendor_text_census.py states 'prints `thermia 1`' (states='thermia', live='Thermia'), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/vendor_text_census.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over dev/audit/harnesses/vendor_text_census.py, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file dev/audit/harnesses/vendor_text_census.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "dev/audit/harnesses/vendor_text_census.py"
+   ]
+  },
+  {
+   "id": "D5-s2-56",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "docs/img/card/make_card_figures.mjs: 'so the generator needs no closure entry' is contradicted by the code",
+   "severity": "low",
+   "claim": "docs/img/card/make_card_figures.mjs states 'so the generator needs no closure entry' (states=True, live=False), which fails criterion C1 or C2 of D5-criteria.md.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/img/card/make_card_figures.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/claims.py",
+    "value": 1,
+    "unit": "contradicted statements",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units over docs/img/card/make_card_figures.mjs, against the code each row's check runs or parses",
+   "perturbation": {
+    "change": "claims.py --perturb corrects each quoted wording in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "statements of the file whose quoted words stand in a ledger unit while the row's check on the live tree returns another value",
+   "phenomenon_property": "a comment, docstring or document sentence states a count, name, exit code or behaviour the code it describes does not have",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/claims.py --file docs/img/card/make_card_figures.mjs",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "correct the listed wording, or the code where the wording is the intent",
+   "files": [
+    "docs/img/card/make_card_figures.mjs"
+   ]
+  },
+  {
+   "id": "D5-s2-57",
+   "scope": "D5-s2",
+   "step": "D5.M3",
+   "title": "The card gives no idle reason for a 0.05-0.1 kW step dashboard-card.md calls idle",
+   "severity": "low",
+   "claim": "docs/dashboard-card.md says a channel counts as heating only above 0.1 kW combined and 0.05 kW of its own; the card's hover tests the channel's own 0.05 kW alone, so a 0.06 or 0.09 kW step is idle to the plan and unexplained by the card.",
+   "evidence": {
+    "command": "PY=<venv python> node dev/audit/rounds/round13/D5/s2/card_idle_rule.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/card_idle_rule.mjs",
+    "value": 2,
+    "unit": "of 6 planned draws",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.12,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:idleWhyHtml",
+   "perturbation": {
+    "change": "RUNNING_KW 0.05 -> 0.1 in memory (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "planned draws, one channel alone, the plan's rule calls idle and the card's hover leaves unexplained",
+   "phenomenon_property": "the plan's running threshold and the card's differ, so a document of one is false of the other",
+   "seam_rule": "grep -n 'RUNNING_KW' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+   "stop_rule_class": "bug",
+   "class_guess": "N-duplicated-rule",
+   "proposed_fix_scope": "one running rule for plan and card, or the document states the card's",
+   "files": [
+    "docs/dashboard-card.md",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+   ]
+  },
+  {
+   "id": "D5-s2-58",
+   "scope": "D5-s2",
+   "step": "D5.M4",
+   "title": "tests/features_actuation.py: 16 comment units hold a sentence over 40 words (C5)",
+   "severity": "low",
+   "claim": "16 comment units of tests/features_actuation.py hold a sentence over 40 words, which fails C5; it resembles D5-s7-01, which names tests/features.py only.",
+   "evidence": {
+    "command": "REPO=<git repo> PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/comment_check.py --out F; awk -F'\\t' '$6!=\"-\"' F | grep -c ^tests/features_actuation.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s2/comment_check.py",
+    "value": 16,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, Linux x86_64, 4 cores, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.35,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units",
+   "perturbation": {
+    "change": "--plant adds one unit with a 45-word sentence",
+    "expected_direction": "up",
+    "observed_value": "+1 on RESULT long"
+   },
+   "metric_definition": "comment units of the file with a sentence over 40 words, by the ledger's sentence split",
+   "phenomenon_property": "a comment sentence longer than 40 words",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/comment_check.py --out F",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "proposed_fix_scope": "split the listed sentences",
+   "files": [
+    "tests/features_actuation.py"
+   ]
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Internal links and anchors of README.md and docs/*.md resolve",
+   "command": "structure_check.py",
+   "value": "broken_internal=1, the export-stripped dev/archive/backlog.md, present at the baseline"
+  },
+  {
+   "claim": "No heading skips a level",
+   "command": "structure_check.py",
+   "value": "depth_skips=0"
+  },
+  {
+   "claim": "No document is orphaned",
+   "command": "structure_check.py",
+   "value": "orphan_documents=0"
+  },
+  {
+   "claim": "No body paragraph stands twice across README.md and docs/*.md",
+   "command": "structure_check.py",
+   "value": "duplicate_paragraphs=1, a heading line of configuration.md and setup.md"
+  },
+  {
+   "claim": "The three reader paths reach their goal",
+   "command": "reader_paths.py",
+   "value": "0, 0 and 0 dead ends"
+  },
+  {
+   "claim": "Reachable external links answer below 400",
+   "command": "structure_check.py --external",
+   "value": "9 of 14 distinct answer 200; the other 5 are the proxy's 403"
+  },
+  {
+   "claim": "assign_entity takes 48 keys as configuration.md says",
+   "command": "len(setup_slots.ASSIGNABLE_KEYS)",
+   "value": "48"
+  },
+  {
+   "claim": "Thirteen optional entity slots on Heat pump telemetry",
+   "command": "strings.json options.step.entities_pump.data",
+   "value": "13 entity slots"
+  },
+  {
+   "claim": "setup.md's two-tank gate needs a throttling valve, two zones and a wood probe",
+   "command": "ThermalParameters.topology_layout",
+   "value": "agrees"
+  },
+  {
+   "claim": "Defrost derate is 1 - duty x 1.5",
+   "command": "defrost.DEFROST_LOSS_MULTIPLIER",
+   "value": "1.5"
+  },
+  {
+   "claim": "known open D5-s5-01 still reproduces",
+   "command": "comment_check.py",
+   "value": "tools/pr/prepr.sh units at lines 29 and 1144 name absent paths"
+  },
+  {
+   "claim": "known open D5-s5-03 still reproduces",
+   "command": "comment_check.py",
+   "value": "tools/pr/preflight.sh line 141 names tools/audit/briefs/fix-review.md, absent"
+  },
+  {
+   "claim": "known open D5-k1-51 still reproduces",
+   "command": "comment_check.py",
+   "value": "244 tools/pr units over 40 words"
+  },
+  {
+   "claim": "known open D5-s10-07 still reproduces",
+   "command": "comment_check.py",
+   "value": "303 harness units over 40 words"
+  },
+  {
+   "claim": "known open D5-s2-06 still reproduces",
+   "command": "comment_check.py",
+   "value": "1 unit(s) of make_card_weekly_figure.mjs over 40 words"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D5/s2/claims.py",
+  "dev/audit/rounds/round13/D5/s2/comment_check.py",
+  "dev/audit/rounds/round13/D5/s2/structure_check.py",
+  "dev/audit/rounds/round13/D5/s2/reader_paths.py",
+  "dev/audit/rounds/round13/D5/s2/card_idle_rule.mjs",
+  "dev/audit/rounds/round13/D5/s2/build_report.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "tools/audit/text_ledger.py",
+   "symbol": "main",
+   "what": "units prints each unit cut to 200 characters (1108 of this seat's 4222), so a seat judging the printed text misses long sentences and late citations"
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "dev/audit/harnesses/ux10_flow_into_model.py",
+   "symbol": "main",
+   "what": "its mutants name functions the integration no longer defines, so the documented command may no longer run"
+  }
+ ]
+}

@@ -97,7 +97,7 @@ CLAIMS = [
  ("tools/pr/ci_predict.py", "the 2.3 s the four drivers take", "the time the drivers take", 4, lambda: len(set(re.findall(r"tools/audit/seat/(r10_\w+_mutants\.py) --self-test", src(GOV))))),
  ("tools/pr/ci_predict.py", "but the `agreement` arm's and `GRADER_EXEMPT`'s", "but the `agreement` arm's and the exempt ones", True, lambda: "GRADER_EXEMPT_PROGS" not in fn("tools/pr/ci_predict.py", "grader_runs")),
  ("tools/pr/codeql_scope.py", "a leg skips only when EVERY changed file has a suffix on that leg's INERT list", "a leg also skips on a diff outside the package", "analyze",
-  lambda: __import__("runpy").run_path("tools/pr/codeql_scope.py")["decide"].__name__ and ("skip" if "ANALYZED_PREFIXES) for f in files" in code("tools/pr/codeql_scope.py") else "analyze")),
+  lambda: __import__("runpy").run_path("tools/pr/codeql_scope.py", run_name="x")["decide"]("python", "pull_request", ["tools/pr/hunks.py"])[0]),
  ("tools/pr/codeql_scope.py", "`.github/workflows/codeql.yml`'s `scope` job runs it", "`tools/ci/prelude.py` runs it", True, lambda: bool(re.search(r"^  scope:", src(".github/workflows/codeql.yml"), re.M))),
  ("tools/pr/lang_subsets.py", "Exit 0 always (advisory)", "Exit 0 on hits, 1 on a refusal", 0, lambda: count(r"sys\.exit\('REFUSE", code("tools/pr/lang_subsets.py"))),
  ("tools/pr/prepr.sh", "`preflight.sh ... || true`, so the check binds nowhere", "`preflight.sh`", True, lambda: bool(re.search(r"^\s*[^#\n]*preflight\.sh[^\n]*\|\| true", src(".github/workflows/pr-contract.yml"), re.M))),
