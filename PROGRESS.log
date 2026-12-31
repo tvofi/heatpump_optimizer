@@ -22,3 +22,4 @@
 1798678275 INBOX acked through 3
 1798678378 HB waits for done-pf
 1798678459 CKPT light-air bound: main takes it by circuit, the batch by zone; measuring in whole solves snapshot d931be46c050
+1798678638 CKPT CMD 3 answered: carry, not block; form accepts it, no learner, 120 solves unchanged; plant faults running snapshot 282694aa7484
