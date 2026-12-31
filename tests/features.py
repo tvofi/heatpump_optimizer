@@ -4900,7 +4900,7 @@ def _tk_floor(hours, tank_c, return_h=True):
     state = away_mode.with_tank_recovery(_away_resolve(
         AWAY_CFG, now=now, presence_raw="on", presence_attributes=None,
         return_raw=(now + timedelta(hours=hours)).isoformat() if return_h else None, comfort_temp=21.0,
-        estimate_recovery=_away_estimate(house, _tk_model, 22.0)), _tk_model, house)
+        estimate_recovery=_away_estimate(house, _tk_model, 22.0)), _tk_model, house, away_mode.AwayState())
     return away_mode.solve_bands(_TkConfig(), _tk_params, state)[1]["dhw_min_temp"], state
 
 

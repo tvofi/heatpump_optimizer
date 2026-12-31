@@ -38,7 +38,7 @@ from .entry_config import EntryConfig
 from .inputs import parse_bool
 from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
-from .thermal_model import power_for_heat_kw
+from .thermal_model import _top_charge_share, power_for_heat_kw
 from .zone_solver import ZoneComfort, own_figures, widened_floor, with_house_band, zone_configs
 
 if TYPE_CHECKING:
@@ -303,18 +303,24 @@ def tank_recovery_hours(model: Any, thermal_state: Any) -> float:
         return 0.0
     store = p.dhw_store
     floor = store.store_temp_for_tap(p.dhw_min_temp)
-    heat = store.capacity_kwh_per_c * (floor - float(thermal_state.dhw_temperature))
+    # The whole charge: a combi store's heating part takes its share beside the tap's.
+    heat = store.capacity_kwh_per_c * (floor - float(thermal_state.dhw_temperature)) / _top_charge_share(p)
     if not heat > 0.0:
         return 0.0
     cop = max(float(model.compute_cop_dhw(thermal_state.outdoor_temperature, floor)), 1.0)
     return min(MAX_RECOVERY_HOURS, power_for_heat_kw(p, cop, heat) / max(float(p.max_electrical_power), 1e-3))
 
 
-def with_tank_recovery(state: AwayState, model: Any, thermal_state: Any) -> AwayState:
-    """``state`` with the hot water's own recovery started its reheat and the margin before the return."""
+def with_tank_recovery(state: AwayState, model: Any, thermal_state: Any, held: AwayState) -> AwayState:
+    """``state`` with the hot water's own recovery started its reheat and the margin before the return.
+
+    Once started it lasts while the stated return is ``held``'s, the last
+    resolve's: a tank that warms faster than estimated is not stopped half way.
+    """
     left = state.hours_until_return
-    return replace(state, dhw_recovery_active=left is not None and left <= (
-        tank_recovery_hours(model, thermal_state) + RECOVERY_MARGIN_HOURS))
+    return replace(state, dhw_recovery_active=left is not None and (
+        (held.dhw_recovery_active and held.return_time == state.return_time)
+        or left <= tank_recovery_hours(model, thermal_state) + RECOVERY_MARGIN_HOURS))
 
 
 def expire_override(
