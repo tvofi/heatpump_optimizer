@@ -10823,7 +10823,7 @@
    "git": []
   },
   "hooks-setup": {
-   "run_sha": "9f46638b450f0c1c11914f0ab66e131f73054dd3ce75d039a317d7657bb4a921",
+   "run_sha": "7f5d3fae3c7c774707a28c760779497243a7bb30c7089b666f6460dafafb8cd8",
    "files": [
     ".claude/hooks/pre-bash.sh",
     ".claude/settings.json",
