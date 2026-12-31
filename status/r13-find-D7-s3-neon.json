@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D7-s3-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T20:49:13Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D7-s3-neon"
+  ],
+  "updated_at": "2026-12-31T21:04:42Z",
+  "note": "pushed orphan refs/heads/probe/r13-find-D7-s3-neon@3f9f0784530111d8bbf713c3ecd56d711801b9e3 (11 findings D7-s3-71..81, 6 non_findings, 3 leads, 4 harnesses, coverage M5 31/31, M6 160/160, M8 160/160, M9 71/71); m5_added_modules.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; m6_dead_code.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; m8_duplicated_shapes.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; m9_special_cases.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; tests/structure.py rc=0 last_line='STRUCTURE RATCHET PASSED'; validate_report.py rc=0 last_line='OK REPORT.json valid: findings=11 non_findings=6 leads=3 coverage=4 harnesses=4'; privacy check rc=0 last_line='PRIVACY_OK=0_hits'; NOT RUN: C1 m5_train.py mutate --retry (stripped from export), function-level deletion mutants on long scripts & env_drift.py --all, audit/r12-special-cases-judge (not in checkout), unscoped tests/run.sh / full tests/replay.py / tests/stress.py"
 }
