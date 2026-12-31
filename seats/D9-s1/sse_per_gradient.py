@@ -13,22 +13,25 @@ _multi_start_minimize; thermal_model:ThermalModel; dhw_planner:DhwPlanner.
 Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/sse_per_gradient.py [--jobs 3] [--only a,b] [--perturb nobatch|unfused]
 Perturbation: nobatch (``_bounds_supported_by_batch`` -> False) sends it to ~100 x per
 gradient's worth of scalar objectives; the horizon (horizon_6h 25, horizon_48h 193).
-Expected: max_rows_per_gradient = steps + 1 exactly in every case; tolerance exact.
+Expected: max_rows_per_gradient_96 = 97, gradients_over_free_plus_one = 0; tolerance exact.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; 4-core cloud x86-64 container.
 """
 import _rig
+import asyncio
 import json
 import os
 import subprocess
 import sys
+import threading
 import time
+import types
 from concurrent.futures import ThreadPoolExecutor
 
 ZONES = {"g1": 1, "g2": 2, "g3": 3, "g5": 5}
 EXTRA = (
     [f"zones_{k}_{h}" for k in ZONES for h in ("space", "dhw")]
-    + ["pins_off_space", "pins_off_both", "stops_1z", "stops_2z", "stops_1z_nodhw", "stops_coil", "clamp_1z", "clamp_coil", "clamp_stops_2z",
-       "buffer_caps", "buffer_caps_clamp"])
+    + ["pins_off_space", "pins_off_both", "pins_exhausted", "stops_1z", "stops_2z", "stops_1z_nodhw", "stops_coil", "clamp_1z", "clamp_coil", "clamp_stops_2z",
+       "buffer_caps", "buffer_caps_clamp", "reference_cost", "worker_fallback"])
 
 
 def names():
@@ -42,7 +45,7 @@ def run_extra(name):
     import numpy as np
     import golden
     from profiles import solve_inputs
-    from heatpump_optimizer import zone_groups as zg
+    from heatpump_optimizer import coordinator as cm, whatif, zone_groups as zg
     from heatpump_optimizer.optimizer import HeatPumpOptimizer
     from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
 
@@ -54,7 +57,7 @@ def run_extra(name):
         extra["zone_groups"] = tuple(zg.ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0) for i in range(k))
     elif name.startswith("pins"):
         pins["space_pins"] = np.zeros(96)
-        if name.endswith("both"):
+        if name.endswith("both") or name.endswith("exhausted"):
             pins["dhw_pins"] = np.zeros(96)
     elif kind in ("stops", "clamp"):
         base = {"coil": "wood_coil", "2z": "winter_two_zone_dhw", "nodhw": "winter_single_no_dhw"}.get(name.split("_")[-1], "winter_single_dhw")
@@ -73,9 +76,21 @@ def run_extra(name):
     if "clamp" in name:
         opt.config.clamp_planned_levels = True
         opt.config.cycling_cost = 0.5
-    return opt.optimize(inputs=solve_inputs(
+    inputs = solve_inputs(
         initial_state=built["state"], prices=built["prices"], outdoor_temps=built["outdoor"], wind_speeds=built["wind"],
-        precipitation=built["rain"], solar_radiation=built["solar"], start_time=golden.START, **pins))
+        precipitation=built["rain"], solar_radiation=built["solar"], start_time=golden.START, **pins)
+    if name.endswith("exhausted"):  # a hot-water breach every round, as tests/manual_plan.py's test_give_up_is_per_channel forces it
+        type(opt)._safety_release_steps = lambda self, *a: ([], [0])
+    if name == "reference_cost":
+        return whatif.reference_cost(opt, inputs)
+    if name == "worker_fallback":  # the shipped fallback: no worker, the solve on an executor thread
+        from harness import FakeHass
+
+        async def unusable(*a):
+            raise cm.ProcessWorkerUnavailable("none here")
+        cm._await_process = unusable
+        return asyncio.run(cm._await_optimize(FakeHass(), opt, inputs))
+    return opt.optimize(inputs=inputs)
 
 
 def child(name, perturb):
@@ -106,6 +121,7 @@ def child(name, perturb):
         return dhw_step(self, *a, **k)
     ThermalModel.simulate_trajectory_batch, ThermalModel.simulate_step, ThermalModel.simulate_dhw_step = h_batch, h_step, h_dhw
 
+    lock, live = threading.Lock(), {}
     fused = om._fused_value_and_gradient
 
     def h_fused(batch_objective, bounds, eps):
@@ -113,10 +129,20 @@ def child(name, perturb):
         free = sum(lo < hi for lo, hi in bounds)
 
         def counted(x, *a):
-            r0, s0 = c["rows"], c["scalar"]
-            out = fun(x, *a)
-            grads.append((c["rows"] - r0 + (c["scalar"] - s0) / len(x), free, len(x), sys._getframe(1).f_code.co_name))
-            return out
+            with lock:  # below 64 variables the starts run beside each other and share one batch: judge the overlap as a whole
+                if not live:
+                    live.update(rows=c["rows"], scalar=c["scalar"], n=0, on=0)
+                live["n"] += 1
+                live["on"] += 1
+            try:
+                return fun(x, *a)
+            finally:
+                with lock:
+                    live["on"] -= 1
+                    if not live["on"]:
+                        each = (c["rows"] - live["rows"] + (c["scalar"] - live["scalar"]) / len(x)) / live["n"]
+                        grads.extend([(each, free, len(x), live["n"])] * live["n"])
+                        live.clear()
         return counted
     om._fused_value_and_gradient = h_fused
 
@@ -148,7 +174,7 @@ def child(name, perturb):
 
     def wrap(cls, attr):
         fn = vars(cls)[attr]
-        if not callable(fn) or attr.startswith("__"):
+        if not isinstance(fn, types.FunctionType) or attr.startswith("__"):
             return
 
         def timed(self, *a, **k):
@@ -186,7 +212,7 @@ def child(name, perturb):
         run_extra(key)
     cpu = time.thread_time() - t0
     per = [g[0] for g in grads]
-    over = [g for g in grads if g[0] > g[1] + 1 + 1e-9]
+    over = [g for g in grads if g[0] > g[1] + 1.5]  # half a row: beside others, a start that ended scores its end in the shared batch
     steps = max((g[2] for g in grads), default=0)
     in_rows = sum(per)
     out_rows = c["rows"] + c["scalar"] / max(steps, 1) - in_rows

@@ -13,7 +13,7 @@ Hooks: optimizer:_multi_start_minimize, HeatPumpOptimizer.optimize;
 coordinator:HeatPumpOptimizerCoordinator._async_update_data,
 _maybe_run_fuse_advisor, _maybe_refresh_price_tile, async_simulate,
 async_diagnose_interval; diagnosis:diagnose_record; tests/replay.py:run_fixture drives.
-Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic|owner [--heat] [--features] [--asks] [--profile] [--cycles N]
+Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic|owner [--heat] [--features [--fuse 20]] [--asks] [--profile] [--cycles N]
 ``--features`` turns on price tiles, the fuse guard and advisor, the peak guard and tariff,
 both circulation pumps, Open-Meteo irradiance and every learner; ``--asks`` adds one user what-if and one diagnosis after each cycle.
 Perturbation: --features (tiles, advisor) moves solves per cycle up; --double-loop spins the
@@ -49,6 +49,8 @@ def fixture():
     data = json.loads(Path(f"tests/replay/{name}.json").read_text())
     if "--features" in ARGS:
         data["entry"]["options"].update(FEATURES)
+        if "--fuse" in ARGS:  # amperes on one phase: at 20 the next size down binds the pump, so the advisor solves
+            data["entry"]["options"].update(main_fuse_amperes=float(opt("--fuse", "20")), main_fuse_phases=1)
         for pump in ("switch.vvc", "switch.space_pump"):
             data["states"][pump] = [[data["window"]["start"], "off", {}, None]]
     if "--heat" in ARGS:  # the recorded mode serves hot water alone; without the entity both channels are planned
