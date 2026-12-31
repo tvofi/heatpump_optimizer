@@ -3,3 +3,4 @@
 1798756188 HB alive
 1798756491 HB load 0.99; null1 running 0m lines=0 last=
 1798756794 HB alive
+1798756794 HB load 10.20; entbase running 3m lines=0 last=; null1 ended rc=143 lines=16 last=16/203 tests/md_tables.mjs green 0.3s; null2 ended rc=1 lines=15 last=FileNotFoundError: [Errno 2] No such file or directory: '/root/audit-r13-D11-s3/; null3 running 1m lines=0 last=
