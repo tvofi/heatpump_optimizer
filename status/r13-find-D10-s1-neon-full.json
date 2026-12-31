@@ -1,6 +1,249 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T21:05:00Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D10-s1-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "bronze_4pages_check.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "tests/features.py (coverage_tree.sh)",
+      "rc": 1,
+      "last_line": "1 of 6435 FEATURE CHECKS FAILED"
+    },
+    {
+      "cmd": "tests/features_plan.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 690 FEATURE CHECKS (PLAN SEAM) PASSED"
+    },
+    {
+      "cmd": "tests/features_surface.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 1474 FEATURE CHECKS (surface) PASSED"
+    },
+    {
+      "cmd": "tests/features_inputs.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 386 FEATURE CHECKS (inputs) PASSED"
+    },
+    {
+      "cmd": "tests/features_model.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 1199 FEATURE CHECKS (MODEL SEAM) PASSED"
+    },
+    {
+      "cmd": "tests/features_actuation.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 740 FEATURE CHECKS (ACTUATION SEAM) PASSED"
+    },
+    {
+      "cmd": "tests/features_cycle.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 105 FEATURE CHECKS (CYCLE SEAM) PASSED"
+    },
+    {
+      "cmd": "tests/features_dhw.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 217 FEATURE CHECKS (DHW SEAM) PASSED"
+    },
+    {
+      "cmd": "tests/entities.py (coverage_tree.sh)",
+      "rc": 1,
+      "last_line": "    --output <file>       output to a specific file"
+    },
+    {
+      "cmd": "tests/setup_check.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 396 SETUP CHECK CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/block_duty.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 286 BLOCK DUTY CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/boost_duration.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 75 BOOST DURATION CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/doc_claims.py (coverage_tree.sh)",
+      "rc": 1,
+      "last_line": "subprocess.CalledProcessError: Command '['git', 'ls-files']' returned non-zero exit status 128."
+    },
+    {
+      "cmd": "tests/wood_advisor.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 38 wood-advisor checks PASSED"
+    },
+    {
+      "cmd": "tests/config_flow_steps.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 1445 checks PASSED"
+    },
+    {
+      "cmd": "tests/assistant.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 217 assistant checks PASSED"
+    },
+    {
+      "cmd": "tests/cycle_lane.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 30 checks PASSED"
+    },
+    {
+      "cmd": "tests/structure.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "STRUCTURE RATCHET PASSED"
+    },
+    {
+      "cmd": "tests/typing_ruler.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 15 typing-ruler source checks PASSED"
+    },
+    {
+      "cmd": "tests/ha_contract.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 4 convention checks PASSED"
+    },
+    {
+      "cmd": "tests/manual_plan.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 187 manual plan checks PASSED"
+    },
+    {
+      "cmd": "tests/open_meteo.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL OPEN-METEO CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/solar_alignment.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL SOLAR ALIGNMENT CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/guard_pins.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 1198 GUARD PIN CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/debug_collect.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 238 DEBUG COLLECT CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/finite_boundary.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 167 FINITE BOUNDARY CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/class_ratchet.py (coverage_tree.sh)",
+      "rc": 1,
+      "last_line": "RESULT classes=27 controls_run=25 void=1 failed=1"
+    },
+    {
+      "cmd": "tests/deployment_shape.py (coverage_tree.sh)",
+      "rc": 1,
+      "last_line": "subprocess.CalledProcessError: Command '['git', '-C', '<export>', 'ls-files', '-z', '--', 'custom_components/heatpump_optimizer']' returned non-zero exit status 128."
+    },
+    {
+      "cmd": "tests/golden.py (strict) (coverage_tree.sh)",
+      "rc": 1,
+      "last_line": "commit message; `--record` is meant to be a decision, not a reflex."
+    },
+    {
+      "cmd": "tests/validate.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "NO ISSUES"
+    },
+    {
+      "cmd": "tests/edge.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL EDGE CASES PASS"
+    },
+    {
+      "cmd": "tests/backtest.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 25 BACKTEST CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/boost_drift_replay.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 46 BOOST DRIFT CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/optimality.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL 116 OPTIMALITY CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/plan_view.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "plan reason codes, price provenance and slot energy OK"
+    },
+    {
+      "cmd": "tests/frontend.py (coverage_tree.sh)",
+      "rc": 0,
+      "last_line": "ALL FRONTEND CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/stress.py (coverage_tree.sh)",
+      "rc": 1,
+      "last_line": "9 of 130 STRESS CHECKS FAILED"
+    },
+    {
+      "cmd": "tests/deployment_shape.py (git archive)",
+      "rc": 0,
+      "last_line": "ALL DEPLOYMENT SHAPE CHECKS PASSED"
+    },
+    {
+      "cmd": "tests/doc_claims.py (git archive)",
+      "rc": null,
+      "last_line": "1 of 493 checks FAILED",
+      "note": "rc not captured: watcher hit 600s timeout; comment_ratchet has no base in single-commit archive"
+    },
+    {
+      "cmd": "tests/closure.py selftest (git archive)",
+      "rc": 0,
+      "last_line": "ALL 137 closure shrink pins PASSED"
+    },
+    {
+      "cmd": "tests/layout.py (git archive)",
+      "rc": 0,
+      "last_line": "layout self-test: ok"
+    },
+    {
+      "cmd": "tests/harness_headers.py (git archive)",
+      "rc": 1,
+      "last_line": "13 of 120 HARNESS HEADER CHECKS FAILED",
+      "note": "all 13 from sysid_estimator_frontier.py SIGXCPU under coverage tracing"
+    },
+    {
+      "cmd": "tests/coverage_ratchet.py --coverage coverage_37.json",
+      "rc": 0,
+      "last_line": "COVERAGE RATCHET PASSED"
+    },
+    {
+      "cmd": "tests/coverage_ratchet.py --coverage coverage_37_git.json",
+      "rc": 0,
+      "last_line": "COVERAGE RATCHET PASSED"
+    }
+  ],
+  "not_run": [
+    "bronze_silver_checks.py",
+    "typing_ruler_stubs_check.py",
+    "tests/env_drift.py",
+    "tests/rolling.py",
+    "tests/arch_score.py",
+    "tests/arch_score_head.py",
+    "tests/run.sh",
+    "tests/replay.py",
+    "tools/pr/prepr.sh"
+  ],
+  "updated_at": "2026-12-31T22:56:33Z",
+  "note": "D10-s1 full continuation: D10.M3 160/160, M1/M2 30/54 (Gold/Platinum owned by s2/s3); 8 findings preserved, 0 new; package coverage 43618/43734 99.73%; orphan commit bffc10b2 schema-valid."
 }
