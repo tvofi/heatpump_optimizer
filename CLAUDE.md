@@ -64,6 +64,7 @@ approves non-code-owned PRs; `@tvofi` reviews code-owned paths. `hpo-runs`
 approves held CI runs. Direct-to-`main` exemptions (0011, C2): stamp pushes
 (`stamp.py --push --push-key`) and `hpo-ledger` (`ci: record nightly kills`);
 Scorecard stays as measured, and any other direct push counts.
+Mechanical lockfile/table PRs auto-merge via `hpo-approver` + `gate` (0011).
 
 ## Where the policy is — the whole set, and who each part binds
 

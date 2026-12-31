@@ -1075,7 +1075,7 @@ await block('the scoped round driver', async () => {
   if (!blk) return
   t('the dispatch block draws on no randomness and no clock', !/Math\.random|Date\b|performance\.now|crypto/.test(blk[0]), 'found one')
   t('and no planSeats: seats come from the scopes, not a rotation over the ledger', !/planSeats/.test(rd), 'audit-find.js still names planSeats')
-  const D = new Function(`${blk[0]}\nreturn { seatsFromScopes, BOXES, CHROMIUM, boxGaps, pairedDimsOf: typeof pairedDimsOf === 'function' ? pairedDimsOf : undefined, ownerOnlyOf: typeof ownerOnlyOf === 'function' ? ownerOnlyOf : undefined, carryOf: typeof carryOf === 'function' ? carryOf : undefined, seatCarry: typeof seatCarry === 'function' ? seatCarry : undefined, denominatorGaps: typeof denominatorGaps === 'function' ? denominatorGaps : undefined }`)()
+  const D = new Function(`${blk[0]}\nreturn { seatsFromScopes, BOXES, CHROMIUM, boxGaps, pairedDimsOf: typeof pairedDimsOf === 'function' ? pairedDimsOf : undefined, ownerOnlyOf: typeof ownerOnlyOf === 'function' ? ownerOnlyOf : undefined, carryOf: typeof carryOf === 'function' ? carryOf : undefined, seatCarry: typeof seatCarry === 'function' ? seatCarry : undefined, standing: typeof standing === 'function' ? standing : undefined, seatCounts: typeof seatCounts === 'function' ? seatCounts : undefined, denominatorGaps: typeof denominatorGaps === 'function' ? denominatorGaps : undefined }`)()
   // The denominator is unconditional (COMMON.md; tvofi 2026-11-13): the schema's
   // coverage rows require it AND the driver enforces it. Each half is read from
   // its own file, so dropping `enumerator` from the schema and the driver's
@@ -1149,7 +1149,7 @@ await block('the scoped round driver', async () => {
     const carry = D.seatCarry(args.rotation, args.round, seat)
     return seat.steps.map((m) => ({ step: `${seat.dim}.${m}`, enumerator: 'stub-enumerator', universe: 1, examined: 1, not_reached: [], redispatched: carry.filter((c) => c.step === m).map((c) => ({ item: c.id, state: 'examined' })), evidence: 'stub' }))
   }
-  const drive = async (args, { prep = {}, report = () => ({}), nullSeats = [], leadsOut = {}, gather, src = rbody } = {}) => {
+  const drive = async (args, { prep = {}, report = () => ({}), nullSeats = [], leadsOut = {}, gather, collected = () => {}, src = rbody } = {}) => {
     const calls = []
     const agent = async (prompt, o) => {
       calls.push({ label: o.label, model: o.model, prompt, schema: o.schema })
@@ -1160,6 +1160,7 @@ await block('the scoped round driver', async () => {
       if (nullSeats.includes(o.label)) return null
       if (o.label === 'intake') return { branch: 'b', registered: [], rejected: [] }
       if (o.label === 'quiet') return { quiet_path: '/q', d3_confirmed: [] }
+      if (o.label.startsWith('collect-')) collected(prompt)
       if (o.label.startsWith('collect-')) return { branch: 'b', commit: 'c' }
       return { dimension: o.label.split('-')[0], report_path: `/r/${o.label}`, coverage: closed(o.label, args), unfinished: [], findings: [], non_findings: [], harnesses: [], leads: [], ...report(o.label) }
     }
@@ -1272,7 +1273,7 @@ await block('the scoped round driver', async () => {
     d14.length > 0 && [d14[0], d14.at(-1)].every((l) => !walled(p(l)) && /(tools\/audit|dev\/audit\/config)\/bugclasses\.json/.test(p(l)) && /pre-fix commits/.test(p(l))), p(d14[0] ?? '').slice(0, 200))
   t('every other finder keeps the earlier-findings wall (null control)', others.length > 0 && others.every((l) => walled(p(l))), others.filter((l) => !walled(p(l))).join(', '))
   // D15's bundle is out of tree, so its path reaches a seat only from args; with
-  // none, the seat is told to report every step unfinished. The rest never see it.
+  // none, the seat is told why D15 stays open. The rest never see it.
   // Keyed on the brief, not on audit-find.js's BUNDLE_DIMS: a driver declaring
   // no bundle dimension, or the wrong one, is what these pins exist to refuse
   // (#2268). Which briefs take a bundle is a design choice written here: D15.md's
@@ -1283,13 +1284,8 @@ await block('the scoped round driver', async () => {
   const pb = (l) => withBundle.calls.find((c) => c.label === l)?.prompt ?? ''
   const isBundle = (l) => bundleDims.includes(l.split('-')[0])
   const dB = finders.filter(isBundle)
-  // Two driver forms are accepted, each whole and never mixed: one tells an
-  // unbundled seat to report every step unfinished, the other that D15 stays open.
-  const unfin = /report every step unfinished/
-  const stays = /D15 stays open because no bundle was handed to this round/
-  const told = (yes, no) => dB.every((l) => yes.test(p(l)) && !no.test(p(l)))
-  t(`once D15.md exists, its finders carry the named bundle and export, or are told to report every step unfinished (or that D15 stays open) (${armed ? dB.join(', ') : 'no D15 brief'})`,
-    !armed || (dB.length > 0 && dB.every((l) => pb(l).includes('/o/diag.json') && pb(l).includes('/o/export.json')) && (told(unfin, stays) || told(stays, unfin))), pb(dB[0] ?? '').slice(0, 200) || 'no D15 finder')
+  t(`once D15.md exists, its finders carry the named bundle and export, or are told D15 stays open for want of one (${armed ? dB.join(', ') : 'no D15 brief'})`,
+    !armed || (dB.length > 0 && dB.every((l) => pb(l).includes('/o/diag.json') && pb(l).includes('/o/export.json') && /D15 stays open because no bundle was handed to this round/.test(p(l)))), pb(dB[0] ?? '').slice(0, 200) || 'no D15 finder')
   t('...and no other finder is handed the bundle (null control)', withBundle.error === '' && finders.filter((l) => !isBundle(l)).every((l) => !pb(l).includes('/o/diag.json')), withBundle.error || finders.filter((l) => !isBundle(l) && pb(l).includes('/o/diag.json')).join(', '))
   const two = await drive({ ...base, debug_bundle: ['install-1=/o/a.json', 'install-2=/o/b.json'] })
   t('every bundle of a list reaches the D15 finders, under its label', !armed || (two.error === '' && dB.length > 0 && dB.every((l) => { const q = two.calls.find((c) => c.label === l)?.prompt ?? ''; return q.includes('install-1=/o/a.json') && q.includes('install-2=/o/b.json') })), two.error || 'a bundle is missing')
@@ -1400,17 +1396,11 @@ await block('the scoped round driver', async () => {
     t('seatCarry marks the age-2 item overdue at bound 3, not at bound 4, not with no rotate', ov({ M3: { bound: 3 } }) === true && ov({ M3: { bound: 4 } }) === false && ov(undefined) === false, J([ov({ M3: { bound: 3 } }), ov({ M3: { bound: 4 } }), ov(undefined)]))
 
     // Driven: the real committed scopes and ledger at round 11.
-    const b11 = { ...base, round: 11 }
-    // The bundle keeps D15 closed, so a driver that lists open seats lists D1-s1 alone.
-    const empty = await drive({ ...b11, debug_bundle: '/o/d.json' }, { report: (l) => (l === 'D1-s1' ? { coverage: [] } : {}) })
-    // Two driver forms, each whole and never mixed. One ends the seat missing and
-    // runs no intake; the other keeps it open on every step and runs intake.
-    const n41 = empty.labels.filter((l) => l === 'D1-s1').length
-    const endsMissing = J(empty.out?.missing) === J(['D1-s1']) && !empty.labels.includes('intake') && empty.out?.open === undefined
-    const keptOpen = J(empty.out?.missing) === J([]) && empty.labels.includes('intake') && J(Object.keys(empty.out?.open ?? {})) === J(['D1-s1'])
-      && D.seatsFromScopes(scopes, 'D1').find((x) => x.id === 'D1-s1').steps.every((m) => empty.out.open['D1-s1'].some((x) => x.startsWith(`D1.${m}: `)) && (empty.out.rotation_round?.D1?.unfinished ?? []).some((u) => u.step === m && u.what.startsWith('D1-s1: ')))
-    t('a seat whose report carries no denominator is dispatched twice, then ends missing with intake not run, or is kept open with intake run',
-      n41 === 2 && ((endsMissing && (!armed || told(unfin, stays))) || (keptOpen && (!armed || told(stays, unfin)))), J({ n: n41, missing: empty.out?.missing, open: empty.out?.open, error: empty.error }))
+    const b11 = { ...base, round: 11, debug_bundle: '/o/d.json' }
+    const empty = await drive(b11, { report: (l) => (l === 'D1-s1' ? { coverage: [] } : {}) })
+    t('a seat whose report carries no denominator is dispatched twice, then kept: it is open on every step, in the ledger too, and intake runs',
+      empty.labels.filter((l) => l === 'D1-s1').length === 2 && J(empty.out?.missing) === J([]) && empty.labels.includes('intake') && J(Object.keys(empty.out?.open ?? {})) === J(['D1-s1'])
+        && D.seatsFromScopes(scopes, 'D1').find((x) => x.id === 'D1-s1').steps.every((m) => empty.out.open['D1-s1'].some((x) => x.startsWith(`D1.${m}: `)) && empty.out.rotation_round.D1.unfinished.some((u) => u.step === m && u.what.startsWith('D1-s1: '))), J({ n: empty.labels.filter((l) => l === 'D1-s1').length, missing: empty.out?.missing, error: empty.error }))
     const full11 = await drive(b11)
     t('...and with the default stub every seat reports and intake runs (null control)', full11.error === '' && J(full11.out?.missing) === J([]) && full11.labels.includes('intake') && full11.labels.filter((l) => l === 'D1-s1').length === 1, J({ error: full11.error, missing: full11.out?.missing }))
 
@@ -1454,6 +1444,126 @@ await block('the scoped round driver', async () => {
     t(`a carried item of a step ${sh?.ss.length} seats own (${sh?.d}.${sh?.m}) leaves the ledger once the seat holding its cell (${last}) examined it`,
       !!sh && held.error === '' && J(held.missing) === J([]) && J(held.nr) === J([]), J(held))
     t('...and stays, once, when no owner examined it (null control)', !!sh && none1.error === '' && J(none1.nr) === J([sh.item]), J(none1))
+
+    // A short report that closes is taken; what it left stays open (tvofi 2026-12-31).
+    const shortRep = { coverage: [row('M1', { examined: 1, not_reached: ['a'] }), row('M2')] }
+    t('denominatorGaps passes a short row whose counts close', J(gaps(shortRep)) === J([]), J(gaps(shortRep)))
+    const both1 = { coverage: [row('M1'), row('M2')], unfinished: [{ step: 'D1.M2', what: 'x' }] }
+    t('denominatorGaps does not send back a step closed and unfinished: openOf lists it', J(gaps(both1)) === J([]), J(gaps(both1)))
+    // A universe of 0 stands only where the enumerator, run for that seat, printed 0.
+    const nothing = { coverage: [row('M1', { universe: 0, examined: 0 }), row('M2')] }
+    const holds = (counts, rep = nothing) => (D.standing?.({ ...seat, id: 'D1-s1' }, rep, [], counts) ?? [{ what: 'no standing' }]).map((g) => g.what)
+    t('a universe of 0 is not sent back, and holds the seat open where no enumerator run, or one printing lines, says otherwise',
+      J(gaps(nothing)) === J([]) && holds({}).length === 1 && holds({ 'D1-s1': { M1: 3 } }).length === 1 && /prints 3/.test(holds({ 'D1-s1': { M1: 3 } })[0]) && holds({ 'D1-s2': { M1: 0 } }).length === 1, J([gaps(nothing), holds({})]))
+    t('...and stands where it printed 0 for that seat (null control)', J(holds(D.seatCounts?.('D1-s1 M1 0\nD1-s1 M2 2'))) === J([]), J(holds(D.seatCounts?.('D1-s1 M1 0'))))
+    t('a universe below what the enumerator prints holds the seat open', holds({ 'D1-s1': { M1: 2, M2: 5 } }, ok).length === 1 && holds({ 'D1-s1': { M1: 2, M2: 2 } }, ok).length === 0, J(holds({ 'D1-s1': { M1: 2, M2: 5 } }, ok)))
+
+    // The blocker of the second review: a short first report, and nothing after it.
+    const cutRows = (l) => (l !== 'D3-s1' ? {} : { coverage: closed(l, b11).map((r) => ({ ...r, universe: 2, examined: 1, not_reached: ['left-item'] })), findings: [{ id: 'D3-s1-01', scope: 'D3-s1', class_guess: 'new', step: 'D3.M1', severity: 'low', title: 't' }] })
+    let asked = 0
+    const once = await drive(b11, { report: cutRows, nullSeats: { includes: (l) => l === 'D3-s1' && asked++ > 0 } })
+    const ip = (r) => r.calls.find((c) => c.label === 'intake')?.prompt ?? ''
+    const openIds = (r) => Object.keys(r.out?.open ?? {})
+    t('a short report is taken on one dispatch: its finding reaches intake and the seat is open, with what it left',
+      once.labels.filter((l) => l === 'D3-s1').length === 1 && J(once.out?.missing) === J([]) && /"id":"D3-s1-01"/.test(ip(once)) && J(openIds(once)) === J(['D3-s1']) && once.out.open['D3-s1'].every((x) => /left-item/.test(x)) && /does not close while one is open/.test(ip(once)),
+      J({ n: asked, missing: once.out?.missing, open: once.out?.open, error: once.error }))
+    t('...while a full round lists nothing open and writes no box evidence (null control)', J(full11.out?.open) === J({}) && !full11.labels.some((l) => l.startsWith('collect-')) && !/does not close while one is open/.test(ip(full11)), J(full11.out?.open))
+    t('...and a round that ran every box in one launch writes box evidence where something is left', once.labels.includes('collect-B14') && once.labels.indexOf('collect-B14') < once.labels.indexOf('intake'), J(once.labels.slice(-6)))
+
+    // args.left relaunches the named seats only, with what they left.
+    const give = { 'D3-s1': ['D3.M1: left-item'] }
+    const again = await drive({ ...b11, box: 'B14', left: give })
+    const ap = again.calls.find((c) => c.label === 'D3-s1')?.prompt ?? ''
+    const cp = again.calls.find((c) => c.label === 'collect-B14')?.prompt ?? ''
+    t('args.left dispatches only the named seats, told what they left, and the collector keeps the other entries',
+      J(again.labels.filter(isFinder)) === J(['D3-s1']) && ap.includes('RELAUNCH:') && ap.includes('D3.M1: left-item') && /handoff\/audit-r11-find-B14/.test(ap) && /"D3-s2":\{/.test(cp) && /delete no file/.test(cp), J({ labels: again.labels, error: again.error }))
+    const b14 = await drive({ ...b11, box: 'B14' })
+    t('...and a box without it dispatches every seat of the box, with neither text (null control)', b14.labels.filter(isFinder).length === 2 && !b14.calls.some((c) => c.prompt.includes('RELAUNCH:') || /this is a relaunch/.test(c.prompt)), J(b14.labels))
+    t('args.left naming no seat of the round is refused', /no seat of this round: D3-s9/.test((await drive({ ...b11, box: 'B14', left: { 'D3-s9': ['x'] } })).error), 'not refused')
+    t('args.left naming no seat of the box, without args.box, or a seat with nothing left, is refused',
+      /no seat of box B14/.test((await drive({ ...b11, box: 'B14', left: { 'D1-s1': ['x'] } })).error) && /takes args\.box/.test((await drive({ ...b11, left: give })).error) && /takes args\.box/.test((await drive({ ...b11, box: 'B14', left: { 'D3-s1': [] } })).error), 'not refused')
+
+    // No report that came in is lost, whatever it lacks and whenever it came (the
+    // third review's blockers 1 and 2). `script` gives a seat one reply per
+    // dispatch, null for none; the box branch is what the collector was handed.
+    const D3F = (n, title) => ({ id: `D3-s1-${n}`, scope: 'D3-s1', class_guess: 'new', step: 'D3.M1', severity: 'low', title })
+    const cov = (o) => closed('D3-s1', b11).map((r, i) => (i ? r : { ...r, universe: 2, examined: 2, ...o }))
+    const scripted = (replies, id = 'D3-s1') => { let n = 0; const at = () => replies[Math.min(n, replies.length - 1)]; return { nullSeats: { includes: (l) => l === id && at() === null && ++n > 0 }, report: (l) => { if (l !== id) return {}; const r = at(); n++; return r } } }
+    const titles = (r) => [...(ip(r).split('The accepted findings: ')[1] ?? '').matchAll(/"id":"(D3-s1-\d+)"[^}]*?"title":"([^"]+)"/g)].map((m) => m[2]).sort()
+    const written = (c) => { const m = /trailing newline\): (\{.*\})\. Commit and push/s.exec(c); return m ? JSON.parse(m[1]) : null }
+    const boxFile = (r, b = 'B14') => written(r.calls.filter((x) => x.label === `collect-${b}`).at(-1)?.prompt ?? '')
+    const bad = { coverage: cov({ examined: 1 }), findings: [D3F('01', 'first')] }
+    for (const [what, first] of [['counts that do not close', bad], ['a step both closed and unfinished', { unfinished: [{ step: 'D3.M1', what: 'gate not run' }], findings: [D3F('01', 'first')] }], ['a universe of 0', { coverage: cov({ universe: 0, examined: 0 }), findings: [D3F('01', 'first')] }]]) {
+      for (const [when, a] of [['', b11], [', deferred', { ...b11, defer: ['D3-s1'] }]]) {
+        const r = await drive(a, scripted([first, null]))
+        t(`a report with ${what}${when} keeps its finding, and its seat is open, in the ledger too`, J(titles(r)) === J(['first']) && J(openIds(r)) === J(['D3-s1']) && J(r.out?.missing) === J([]) && r.out.rotation_round.D3.unfinished.some((u) => u.step === 'M1'), J({ got: titles(r), open: r.out?.open, missing: r.out?.missing, error: r.error }))
+      }
+    }
+    const re = await drive(b11, scripted([bad, { coverage: cov({}), findings: [D3F('01', 'second')] }]))
+    t('a retry that numbers another finding 01 adds it, and the first keeps its id; closed, the seat is not open', J(titles(re)) === J(['first', 'second']) && /"id":"D3-s1-01"[^}]*"title":"first"/.test(ip(re)) && J(re.out?.open) === J({}), J({ got: titles(re), open: re.out?.open }))
+    t('...and it was told why it runs again and what is kept', /RE-RUN: [^\n]*M1 examined 1 of 2[^\n]*D3-s1-01/.test(re.calls.filter((c) => c.label === 'D3-s1')[1]?.prompt ?? '') && !re.calls.filter((c) => c.label === 'D3-s1')[0].prompt.includes('RE-RUN:'), 'no RE-RUN text')
+    t('a D5 seat of code only states 0 for M1 to M3: open without the count, whole with it',
+      await (async () => { const zero = { report: (l) => (l !== 'D5-s3' ? {} : { coverage: closed(l, b11).map((r) => (r.step === 'D5.M4' ? r : { ...r, universe: 0, examined: 0 })) }) }
+        const [un, counted] = [await drive(b11, zero), await drive(b11, { ...zero, prep: { seat_counts: 'D5-s3 M1 0\nD5-s3 M2 0\nD5-s3 M3 0\nD5-s3 M4 1' } })]
+        return J(openIds(un)) === J(['D5-s3']) && J(counted.out?.open) === J({}) && counted.labels.filter((l) => l === 'D5-s3').length === 1 })(), 'the 0 was not read off the enumerator')
+
+    // A relaunch, over a branch that holds finding 01.
+    const firstRun = await drive({ ...b11, box: 'B14' }, scripted([{ coverage: cov({ examined: 1, not_reached: ['left-item'] }), findings: [D3F('01', 'first')] }]))
+    const relaunch = async (replies, { drop = false } = {}) => {
+      let file = boxFile(firstRun)
+      const r = await drive({ ...b11, box: 'B14', left: give }, { ...scripted(replies), gather: () => ({ reports: file.reports, absent_boxes: [] }), collected: (prompt) => { if (!drop) file = written(prompt) } })
+      const wrote = boxFile(r)
+      return { r, wrote, in: (wrote?.reports?.['D3-s1']?.findings ?? []).map((f) => f.title).sort() }
+    }
+    for (const [what, replies, want, open] of [['nothing', [null], ['first'], true], ['counts that do not close, twice', [{ ...bad, findings: [D3F('01', 'later')] }], ['first', 'later'], true], ['a whole report without the earlier finding', [{ coverage: cov({}), findings: [D3F('02', 'later')] }], ['first', 'later'], false], ['a smaller universe', [{ findings: [D3F('02', 'later')] }], ['first', 'later'], true]]) {
+      const x = await relaunch(replies)
+      t(`a relaunch that returns ${what} leaves the earlier finding on the box branch, the seat ${open ? 'open' : 'closed'}`, J(x.in) === J(want) && (('D3-s1' in (x.r.out?.open ?? {})) === open) && !!x.wrote?.reports?.['D3-s2'], J({ in: x.in, open: x.r.out?.open, error: x.r.error }))
+    }
+    const lostRun = await relaunch([{ findings: [D3F('02', 'later')] }], { drop: true })
+    t('a relaunch reads the branch back: a finding the push did not carry is collected again, then named and held open',
+      lostRun.r.labels.filter((l) => l === 'collect-B14').length === 2 && J(lostRun.r.out?.lost) === J([{ seat: 'D3-s1', id: 'D3-s1-02' }]) && /D3-s1-02 is not on the box branch/.test(J(lostRun.r.out?.open)), J({ labels: lostRun.r.labels, lost: lostRun.r.out?.lost }))
+    for (const [what, reply] of [['null', null], ['no branch', { reports: {}, absent_boxes: ['B14'] }], ['an entry cut off', { reports: { 'D3-s1': '{"cov' }, absent_boxes: [] }]]) {
+      const r = await drive({ ...b11, box: 'B14', left: give }, { gather: () => reply })
+      t(`a relaunch whose branch reads as ${what} runs no seat`, /no seat was run/.test(r.error) && !r.labels.some(isFinder), J({ error: r.error, labels: r.labels }))
+    }
+    t('a survivor the window did not gate relaunches no finder', /gated by from: "intake"/.test((await drive({ ...b11, box: 'B14', left: { 'D3-s1': ['D3.M3: survivor not gated: m (D3-s1-01)'] } })).error), 'a finder ran')
+
+    // `open` is args.left's own shape: a missing seat is in it, and a twin's survivor is its twin's.
+    const gone1 = await drive(b11, { nullSeats: ['D3-s1'] })
+    t('a missing seat is open too, and its box evidence is written', J(gone1.out?.missing) === J(['D3-s1']) && J(gone1.out?.open) === J({ 'D3-s1': ['the whole seat: not reported'] }) && gone1.labels.includes('collect-B14'), J(gone1.out?.open))
+    const noQuiet = await drive(b11, { nullSeats: ['quiet'] })
+    t('a quiet window that returns nothing still leaves every box its evidence', /quiet window failed/.test(noQuiet.error) && noQuiet.labels.filter((l) => l.startsWith('collect-')).length === seatBoxes.length, J(noQuiet.labels.slice(-4)))
+    const bare = await drive({ ...base, round: 11 })
+    t('a round with no bundle leaves every D15 seat open with that reason, in the ledger too',
+      J(openIds(bare)) === J(fileSeats.filter((x) => x.startsWith('D15-'))) && Object.values(bare.out.open).flat().every((x) => /no bundle was handed to this round$/.test(x)) && scopes.D15.steps.every((m) => bare.out.rotation_round.D15.unfinished.some((u) => u.step === m && u.what === 'no bundle was handed to this round')), J(bare.out?.open))
+    const older = await drive({ ...b11 }, { prep: { seat_counts: 'D15-s1 M1 2' } })
+    t('...and one that states fewer bundles than the register lists is open on them', J(openIds(older)) === J(['D15-s1']) && /its enumerator prints 2/.test(J(older.out.open)), J(older.out?.open))
+
+    // A deferred seat: open only where it did not report whole.
+    const gone11 = await drive({ ...b11, defer: ['D1-s1'] }, { nullSeats: ['D1-s1'] })
+    const dSteps = D.seatsFromScopes(scopes, 'D1').find((x) => x.id === 'D1-s1').steps
+    const whole = (r, d = 'D1', steps = dSteps) => steps.every((m) => (r.out?.rotation_round?.[d]?.coverage?.[m]?.not_reached ?? []).includes('the whole step'))
+    t("a deferred seat's steps are recorded not reached, it is listed open and intake is told the round stays open", dSteps.length > 0 && whole(gone11) && !whole(full11) && J(openIds(gone11)) === J(['D1-s1']) && /deferred to a catch-up batch[^`]*Their steps stand not reached, and the round does not close while one is open/.test(ip(gone11)), J(gone11.out?.open))
+    const there = await drive({ ...b11, defer: ['D1-s1'] })
+    t('...and a deferred seat that did report whole is neither (null control)', !whole(there) && J(there.out?.open) === J({}), J(there.out?.open))
+    const b13 = { ...b11, round: 13 }
+    const twinPrep13 = { ...PREP, worktrees: { ...PREP.worktrees, ...Object.fromEntries(Object.entries(PREP.worktrees).map(([k, v]) => [`${k}-twin`, `${v}-twin`])) } }
+    const noTwin = await drive({ ...b13, defer: ['D1-s1-twin'] }, { prep: twinPrep13, nullSeats: ['D1-s1-twin'] })
+    t("a deferred twin's steps are recorded not reached too", whole(noTwin) && openIds(noTwin).includes('D1-s1-twin'), J(noTwin.error || openIds(noTwin)))
+    const shortTwin = await drive(b13, { prep: twinPrep13, report: (l) => (l !== 'D1-s1-twin' ? {} : { coverage: closed(l, b13).map((r) => ({ ...r, universe: 2, examined: 1, not_reached: ['twin-left'] })) }) })
+    t('what a short twin left is unfinished in the ledger, under its own id', (shortTwin.out?.rotation_round?.D1?.unfinished ?? []).some((u) => /^D1-s1-twin: not reached: twin-left$/.test(u.what)) && openIds(shortTwin).includes('D1-s1-twin'), J(shortTwin.out?.rotation_round?.D1?.unfinished ?? shortTwin.error))
+
+    const q11 = full11.calls.find((c) => c.label === 'quiet')?.prompt ?? ''
+    t('the quiet window gates every survivor, its schema requires ungated, and intake never rejects an ungated one', /window ends when none is left/.test(q11) && !/window does not get to/.test(q11) && (full11.calls.find((c) => c.label === 'quiet')?.schema?.required ?? []).includes('ungated') && /goes to `unfinished` of D3\.M3, never rejected/.test(ip(full11)), q11.slice(-500))
+    const ungatedSrc = rbody.replace("if (!quiet) throw", "quiet.ungated = [{ mutant: 'mut-x', finding_id: 'D3-s1-01' }]\n  if (!quiet) throw")
+    const ung = await drive(b11, { src: ungatedSrc })
+    const d3left = (r) => (r.out?.rotation_round?.D3?.unfinished ?? []).filter((u) => u.step === 'M3' && u.what.includes('mut-x'))
+    t("...and one the window did not gate is unfinished D3.M3 in the ledger and open on its seat", d3left(ung).length === 1 && d3left(full11).length === 0 && /mut-x/.test(J(ung.out?.open?.['D3-s1'] ?? [])), J(ung.out?.open ?? ung.error))
+
+    const twinUng = await drive({ ...b11, round: 13 }, { prep: { ...PREP, worktrees: new Proxy({}, { get: (_, k) => (k === 'toJSON' ? undefined : `/w/${String(k)}`) }) }, src: ungatedSrc.replace("'D3-s1-01' }]", "'D3-s1-71' }]") })
+    t("...and a twin's survivor is open on the twin", J(openIds(twinUng)) === J(['D3-s1-twin']), J(twinUng.out?.open ?? twinUng.error))
+    const uni = (d) => scopes[d].universe.join(' ')
+    t("each dimension's universe holds the files its brief names", /strings\.json/.test(uni('D8')) && /translations/.test(uni('D8')) && /heatpump-optimizer-card\.js/.test(uni('D12')) && /blueprints/.test(uni('D12')) && /hacs\.json/.test(uni('D10')) && ['issues', 'coordinator', 'legionella', 'pump_arbiter', 'frontend'].every((f) => new RegExp(`[{,]${f}[,}]`).test(uni('D4'))), J(['D4', 'D8', 'D10', 'D12'].map(uni)))
 
     // Two-finder pairing from round 13 (tvofi 2026-12-26; finder_overlap.py):
     // product dimensions dispatch an isolated twin per area (`<seat>-twin`),
@@ -1929,8 +2039,8 @@ if (PANEL_DRIVER) await block('the panel verification pass', async () => {
     let judged = []
     const agent = async (prompt, o) => {
       const label = o?.label ?? '?'
-      calls.push({ label, prompt })
-      if (label === 'read') return { findings: readText ? readText(J([...d1, ...d2])) : [...d1, ...d2] }
+      calls.push({ label, prompt, schema: o?.schema })
+      if (label === 'read') return { corroborations: [{ id: 'D1-s1-09', issue: '#12' }], findings: readText ? readText(J([...d1, ...d2])) : [...d1, ...d2] }
       const m = verifierLabelRe('v([123])|verify').exec(label)
       if (m && isVerifier(label)) {
         if (label === nullLabel) return null
@@ -1960,6 +2070,11 @@ if (PANEL_DRIVER) await block('the panel verification pass', async () => {
     const out = await fn(agent, () => {}, () => {}, parallel, pipeline, { round: 9, repo: '/repo', ...args })
     return { out, calls, judged }
   }
+  const apart = await drive({})
+  t('a corroboration of an open issue is listed apart with its number, not dropped',
+    J(apart.out?.corroborations) === J([{ id: 'D1-s1-09', issue: '#12' }]) && /list each apart under corroborations/.test(apart.calls.find((c) => c.label === 'read')?.prompt ?? ''), J(apart.out?.corroborations ?? apart.error))
+  t('and the register read must return the list, which the code reads as empty where it is absent',
+    (apart.calls.find((c) => c.label === 'read')?.schema?.required ?? []).includes('corroborations'), 'not required')
   const r = await drive({})
   const vs = r.calls.filter((c) => isVerifier(c.label))
   const dedupPrompt = r.calls.find((c) => c.label === 'judge/dedup')?.prompt ?? ''

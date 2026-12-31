@@ -293,7 +293,8 @@
       "custom_components/heatpump_optimizer/{strings,icons}.json",
       "custom_components/heatpump_optimizer/translations/*.json",
       "custom_components/heatpump_optimizer/services.yaml",
-      "blueprints/**"
+      "blueprints/**",
+      "custom_components/heatpump_optimizer/{issues,coordinator,legionella,pump_arbiter,frontend}.py"
     ],
     "steps": [
       "M1",
@@ -854,7 +855,9 @@
   "D8": {
     "mode": "cells",
     "universe": [
-      "custom_components/heatpump_optimizer/{sensor,binary_sensor,climate,switch,button,datetime,entity}.py"
+      "custom_components/heatpump_optimizer/{sensor,binary_sensor,climate,switch,button,datetime,entity}.py",
+      "custom_components/heatpump_optimizer/strings.json",
+      "custom_components/heatpump_optimizer/translations/*.json"
     ],
     "steps": [
       "M1",
@@ -964,7 +967,8 @@
   "D10": {
     "mode": "cells",
     "universe": [
-      "custom_components/heatpump_optimizer/**"
+      "custom_components/heatpump_optimizer/**",
+      "hacs.json"
     ],
     "steps": [
       "M1",
@@ -1147,7 +1151,9 @@
   "D12": {
     "mode": "cells",
     "universe": [
-      "custom_components/heatpump_optimizer/*.py"
+      "custom_components/heatpump_optimizer/*.py",
+      "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+      "blueprints/**"
     ],
     "steps": [
       "M1",
