@@ -1,0 +1,6 @@
+derive rc=0
+note: tests/class_ratchet.py lists 173 file(s) this run did not touch (safe: over-scoped)
+note: tests/entities.py lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/harness_headers.py lists 3 file(s) this run did not touch (safe: over-scoped)
+closure: committed closures cover every file this run touched
+check rc=0

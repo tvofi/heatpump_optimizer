@@ -1,4 +1,4 @@
-INCOMPLETE
+Fix done: fb51262cbed2f7413317d38fb6cb98457ffbe910
 
 # fix-r13-ha-deps-3
 
@@ -6,7 +6,7 @@ INCOMPLETE
 
 | line | ref | head |
 |---|---|---|
-| PR 2 | `handoff-wip/r13-ha-deps-pr2` | `pending` (three commits on `0774e16136`) |
+| PR 2 | `handoff-wip/r13-ha-deps-pr2` | `fb51262cbe` (three commits on `0774e16136`) |
 
 ## 1. G1, in `verify_bundle`
 
@@ -17,7 +17,7 @@ INCOMPLETE
 
 The review's `live.py`, unchanged, on live PyPI with the switch `on`:
 
-| row | `0774e16136` | `pending` |
+| row | `0774e16136` | `fb51262cbe` |
 |---|---|---|
 | control, homeassistant 2026.12.3 to 2026.12.4 | rc 0, none refused | rc 0, none refused |
 | `iniconfig==2.0.0` added | rc 0, none refused | rc 1, by name |
@@ -67,17 +67,18 @@ Carry: dismissed: inherent to a cooldown, whose length the owner sets
 | `attack.py`, `state.py` | output identical at both heads |
 | `mine.py` | the two G1 rows go from accepted to refused; one other row, refused before, gives a second reason |
 | `recompile.py`, uv 0.14.0, live PyPI, `pyric` built | rc 0; 1 of aiohttp's 161 hashes stays 1; homeassistant alone changed |
-| `mutate.py` | pending |
+| `mutate.py` | 74 mutants, 0 survive; control passes |
 
-Joined with main `dfbf802919` (no conflict; `closures.json` resolved by its ledger driver):
+Joined with main, no conflict. Main moved during the work, so the checks were run on both:
 
-| check | result |
-|---|---|
-| `tests/entities.py` | pending |
-| `tests/doc_claims.py`, `tests/class_ratchet.py`, `tests/harness_headers.py` | pending |
-| `closure.py check --partial` over those four recordings | pending |
-| `tests/typing_ruler.py`, `tests/structure.py` | pending |
-| `policy_lint.mjs`, `rules_sync.mjs --check` | pending |
+| check | main `dfbf802919` | main `3e0d92eee2` |
+|---|---|---|
+| `tests/entities.py` | rc 0 while recorded, all 3523 | rc 0, all 3523 |
+| `tests/doc_claims.py` | rc 0 while recorded | rc 0 |
+| `tests/class_ratchet.py`, `tests/harness_headers.py` | rc 0 while recorded | not run |
+| `closure.py check --partial` over those four recordings | rc 0 | not run |
+| `tests/typing_ruler.py`, `tests/structure.py`, `policy_lint.mjs` | rc 0, one commit before the last | rc 0 |
+| `rules_sync.mjs --check` | rc 0, one commit before the last | not run |
 
 - **Closures:** `closure.py affected` asks for every script, because the tool is a gate file. I recorded only the four scripts whose closure holds a file changed here. The full recording is the last round's, at `0774e16136`.
 - **`mutate.py`** is changed, copy in `harness/`: 13 rows for the new code. One row was dropped, "extra marker ignored", because its line moved; the row "extras require too" covers it. It first left one survivor, `homeassistant` built from source, which now has a test.

@@ -1,0 +1,8 @@
+S1 first run, gate pending: (0, ['pending: gate is not green at 111111111111; a later run merges']) merged=None approvals standing at heads [] live head 1
+   then another writer pushes head 2 and gate goes green there: the ruleset's own test (one approval, gate green) = False
+S1 next run that reaches land: (0, ['REFUSED: head']) merged=None approvals standing at heads [] live head 2
+S2 push between approval and merge: (0, ['::warning title=ha-typing-bump::gate is green at 111111111111 and GitHub refused the merge of #9 (HTTP 409); approval withdrawn, a later run tries again']) merged=None approvals standing at heads [] live head 2
+S3 gate rerun red after green: (0, ['pending: gate is not green at 111111111111; a later run merges']) merged=None approvals standing at heads [] live head 1
+S4 all good: (0, ['merged #9 at 111111111111']) merged=1 approvals standing at heads ['1'] live head 1
+S5 switch off, a run reaches land: (0, ['REFUSED: switch off']) merged=None approvals standing at heads [] live head 1
+rc=0

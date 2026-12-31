@@ -1,0 +1,3 @@
+passes control
+74 mutants, 0 survive
+rc=0

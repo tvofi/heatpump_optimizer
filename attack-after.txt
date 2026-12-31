@@ -1,0 +1,19 @@
+control good: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=True | automerge refusals=[]
+-- first review's cases
+N3 'ON': ["HA_TYPING_AUTOMERGE is 'ON', not 'on'"] | ' on': ["HA_TYPING_AUTOMERGE is ' on', not 'on'"]
+N4 removed pin: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=True | automerge refusals=["pin(s) removed from the lock: ['zeroconf']"]
+N4 below: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=True | automerge refusals=["pin(s) below the target's own requirement (None: unread): ['zeroconf==1.0 < 1.1']"]
+F1 armed+switch off -> land
+-- hidden or replaced content
+A1 option line behind a comment ending in backslash: verify-bundle rc=1 changed=['homeassistant'] cooldown_ok=False | automerge refusals=["lockfile form: not a pin with its hashes: '# note \\\\\\n--extra-index-url https://evil.invalid/simple\\n'", 'verify-bundle refused the lock: ["lockfile form: not a pin with its hashes: \'# note \\\\\\\\\\\\n--extra-index-url https://evil.invalid/simple\\\\n\'"]', 'new sdist-only package(s) require manual review: None', 'pin(s) removed from the lock: None', "pin(s) below the target's own requirement (None: unread): None", 'release-age cooldown not yet satisfied']
+A1 control, plain option line: verify-bundle rc=1 changed=['homeassistant'] cooldown_ok=False | automerge refusals=["lockfile form: not a pin with its hashes: '--extra-index-url https://evil.invalid/simple\\n'", 'verify-bundle refused the lock: ["lockfile form: not a pin with its hashes: \'--extra-index-url https://evil.invalid/simple\\\\n\'"]', 'new sdist-only package(s) require manual review: None', 'pin(s) removed from the lock: None', "pin(s) below the target's own requirement (None: unread): None", 'release-age cooldown not yet satisfied']
+A2 new hash on an unchanged pin: verify-bundle rc=1 changed=['homeassistant'] cooldown_ok=False | automerge refusals=["zeroconf==1.0 is unchanged but its lines are not main's", 'verify-bundle refused the lock: ["zeroconf==1.0 is unchanged but its lines are not main\'s"]', 'new sdist-only package(s) require manual review: None', 'pin(s) removed from the lock: None', "pin(s) below the target's own requirement (None: unread): None", 'release-age cooldown not yet satisfied']
+A3 file added to the release 6 min ago, first file 80 h old: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=False | automerge refusals=['release-age cooldown not yet satisfied']
+A4 no hash equals PyPI's digest: verify-bundle rc=1 changed=['homeassistant'] cooldown_ok=False | automerge refusals=["aiohttp==3.14.5 is unchanged but its lines are not main's", "homeassistant-stubs==2026.9.3 is unchanged but its lines are not main's", "mypy==2.4.1 is unchanged but its lines are not main's", "zeroconf==1.0 is unchanged but its lines are not main's", 'verify-bundle refused the lock: ["aiohttp==3.14.5 is unchanged but its lines are not main\'s", "homeassistant-stubs==2026.9.3 is unchanged but its lines are not main\'s", "mypy==2.4.1 is unchanged but its lines are not main\'s", "zeroconf==1.0 is unchanged but its lines are not main\'s"]', 'new sdist-only package(s) require manual review: None', 'pin(s) removed from the lock: None', "pin(s) below the target's own requirement (None: unread): None", 'release-age cooldown not yet satisfied']
+-- target
+A5 older target: check-release ('up-to-date', 'the typing lock pins homeassistant 2026.12.4; the stable image runs 2026.12.1')
+A5 older target: verify-bundle rc=0 changed=['homeassistant'] cooldown_ok=True | automerge refusals=[]
+-- runs that never reach land
+A6 yanked after approval: check-release waiting-pypi  verify-bundle rc 1
+A6 stable rolled back: check-release up-to-date  unread: skip-unread
+rc=0

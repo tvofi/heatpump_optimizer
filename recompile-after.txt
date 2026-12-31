@@ -1,0 +1,4 @@
+lock homeassistant 2026.12.4 aiohttp hashes in the old lock 1 of 161
+after compile: aiohttp==3.14.5 1 hashes
+verify-bundle rc 0 changed {'homeassistant': '2026.12.4'} cooldown_ok True removed [] below []
+rc=0
