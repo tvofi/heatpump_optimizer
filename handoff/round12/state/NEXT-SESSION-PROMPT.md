@@ -30,28 +30,24 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-TEXT-card (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-TEXT-tests-readme (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-TEXT-verify-card (stage carries-open): no branch pushed yet, so nothing to fetch
-- R12-SEAM-solver-tank-credit (stage in-progress, branch `handoff/r12-fix-solver-tank-credit-r2`): `git fetch origin handoff/r12-fix-solver-tank-credit-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-OWNER-MERGE-METHODS (stage carries-open): no branch pushed yet, so nothing to fetch
+- R12-SEAM-solver-tank-credit (stage carries-open, branch `handoff/r12-fix-solver-tank-credit-r2`): `git fetch origin handoff/r12-fix-solver-tank-credit-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-DISINFECTION-CYCLE (stage carries-open, branch `handoff/r12-owner-disinfection-cycle`): `git fetch origin handoff/r12-owner-disinfection-cycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-OWNER-COMBI-LAYERED (stage in-progress, branch `handoff/r12-brc-engine-fixes`): `git fetch origin handoff/r12-brc-engine-fixes && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-OWNER-COMBI-LAYERED (stage carries-open, branch `handoff/r12-brc-engine-fixes`): `git fetch origin handoff/r12-brc-engine-fixes && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-CLOSEOUT-CLEANUP (stage carries-open): no branch pushed yet, so nothing to fetch
-- R12-OWNER-STATELESS-DOCS (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-OWNER-ROUND-PLAYBOOK (stage carries-open): no branch pushed yet, so nothing to fetch
+- R12-OWNER-STATELESS-DOCS (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-OWNER-ASSISTANT-GUIDE (stage carries-open, branch `handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms`): `git fetch origin handoff-wip/r12-fix-r12-owner-assistant-guide-1a-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SIMPLIFY-P08 (stage in-progress, branch `handoff-wip/r12-fix-r12-simplify-p08-comms`): `git fetch origin handoff-wip/r12-fix-r12-simplify-p08-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SIMPLIFY-P10 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SIMPLIFY-P08 (stage carries-open, branch `handoff-wip/r12-fix-r12-simplify-p08-comms`): `git fetch origin handoff-wip/r12-fix-r12-simplify-p08-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SIMPLIFY-P11 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P05 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P09 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-SIMPLIFY-P17 (stage carries-open, branch `handoff/r12-simplify-p17`): `git fetch origin handoff/r12-simplify-p17 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-ONE-ENGINE-CPU (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-SEAM-actuation-feedback-P2 (stage carries-open, branch `handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms`): `git fetch origin handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-ONE-ENGINE (stage in-progress, branch `handoff/r12-brc-engine-fixes`): `git fetch origin handoff/r12-brc-engine-fixes && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-ONE-ENGINE (stage carries-open, branch `handoff/r12-brc-engine-fixes`): `git fetch origin handoff/r12-brc-engine-fixes && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-BUG-CAUSE (stage carries-open, branch `handoff/r12-owner-bug-cause`): `git fetch origin handoff/r12-owner-bug-cause && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-SETUP-TESTS (stage carries-open, branch `handoff-wip/r12-design-r12-owner-setup-tests-comms`): `git fetch origin handoff-wip/r12-design-r12-owner-setup-tests-comms && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-LATE-REPAIRS (stage in-progress, branch `handoff-wip/r12-late-repairs`): `git fetch origin handoff-wip/r12-late-repairs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-LATE-REPAIRS, R12-OWNER-BUG-CAUSE, R12-OWNER-MERGE-METHODS, R12-OWNER-STATELESS-DOCS, R12-SEAM-actuation-feedback-P2, R12-SEAM-solver-tank-credit, R12-SIMPLIFY-P05
+Ready next (after-edges satisfied; nothing open constrains them): R12-CLOSEOUT-CLEANUP
 
 ## Resume steps
 
