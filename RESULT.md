@@ -1,4 +1,4 @@
-INCOMPLETE
+COMPLETE
 
 Fix review: merge b1b9164b92287970e9893061f45876520b3d63c3
 Fix review: blocked 0774e16136288660d8dc10700e953e296b31453e class-open: pins added or moved down that nothing requires (e.g. an old release of an unrelated project)
@@ -98,7 +98,7 @@ Steps 8 and 9 write to GitHub and need the owner's word at that time.
 
 | check | main + PR 1 | main + PR 2 |
 |---|---|---|
-| `tests/entities.py` | still running | all 3520 checks pass (the exit code was not caught) |
+| `tests/entities.py` | rc 0, all 3498 checks pass | all 3520 checks pass (the exit code was not caught) |
 | `tests/doc_claims.py` | rc 0 | rc 0 |
 | `tests/typing_ruler.py` | rc 0 | rc 0 |
 | `tests/structure.py` | rc 0 | rc 0 |
