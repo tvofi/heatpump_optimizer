@@ -7,3 +7,4 @@
 1798675973 HB waits for done-pins
 1798676000 INBOX acked through 1
 1798676021 CKPT 171 houses and the join pins done; reading f9ac98bb04 snapshot 93ecb1cf69c5
+1798676065 CKPT findings published at 56-chain, no block; waits for the final head snapshot 2019387a06c9
