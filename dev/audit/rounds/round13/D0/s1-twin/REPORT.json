@@ -1,0 +1,335 @@
+{
+  "dimension": "D0",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D0/s1-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D0.M1",
+      "enumerator": "python3 tools/audit/enumerate.py d0-modules",
+      "universe": 130,
+      "examined": 130,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        }
+      ],
+      "evidence": "AST-inventoried all 130 d0-modules (9 active solver-path modules matching solver/bound/pin/LP/DP symbols, 2 importing scipy: optimizer.py and dhw_planner.py, plus whatif.py invoking optimize(instead=_price_reference) for baseline pricing). Captured 60 _multi_start_minimize calls and 150 dhw_planner.linprog calls across 46 sweep cells spanning all 8 price profiles, all 5 plants (plain, manual-valve-buffer, valve-storage, flow-setpoint-behind-valve, wood), single/two-zone, DHW on/off, and 6h/24h/48h horizons via dev/audit/rounds/round13/D0/s1-twin/d0_modules_audit.py (parity_max_abs_err=0.000e+00 SEK, lp_failures=0). Also audited candidate capture under manual pins/caps/off_steps in f3_unclipped_pin_start_ranking.py (finding D0-s1-73). Known open D0-s3-02 did not reproduce across the 14 summer_negative storage-plant configurations tested (d0_s3_02_max_gap=-0.014400 SEK)."
+    },
+    {
+      "step": "D0.M2",
+      "enumerator": "python3 tools/audit/enumerate.py d0-modules",
+      "universe": 130,
+      "examined": 130,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C2",
+          "state": "examined"
+        }
+      ],
+      "evidence": "Raced structured seeds, continuation, eps (1e-6/1e-5/1e-4/1e-3), maxiter (300/600/1000), ftol (1e-6/1e-9/1e-12), _RESOLVED_CANDIDATES expansion, and DESCENT_HINGE_KW smooth top-k continuation against exact recorded production objectives across the active solver modules (optimizer.py, dhw_planner.py, dhw_charges.py, duty_legs.py, fd_gradient.py, lockstep.py, valve_store.py, work.py, coordinator.py); remaining 121 modules hold no scipy.optimize or multi-start/LP/DP calls (verified by d0_modules_audit.py). Produced findings D0-s1-71 (f1_dhw_twozone_continuation.py), D0-s1-72 (f2_resolved_candidates_cap.py), and D0-s1-74 (f4_peak_tariff_hinge.py). Known open D0-s3-02 did not reproduce on summer_negative storage plants (all 14 beat space_blocked all-off). Global differential_evolution outer bound and DHW MILP outer bound are noted in unfinished."
+    },
+    {
+      "step": "D0.M3",
+      "enumerator": "python3 tools/audit/enumerate.py d0-modules",
+      "universe": 130,
+      "examined": 130,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C3",
+          "state": "examined"
+        }
+      ],
+      "evidence": "Verified feasibility parity (finiteness, non-negative schedules, combined draw <= p_max, clamp_planned_levels realizability, DHW availability and ceiling, manual pin enforcement, power_caps_extra, off_steps, space_blocked/dhw_blocked) across all 46 sweep cells of d0_modules_audit.py (feasibility_errors=0), all 10 cells of f1_dhw_twozone_continuation.py (all_feasible=1), all 10 cells of f2_resolved_candidates_cap.py (all_feasible=1), and all pinned/capped/blocked/clamped cases of f3_unclipped_pin_start_ranking.py. Verified split-step sub-p_min space values on caps_extra_clamped satisfy space + dhw >= p_min (non-finding)."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D0.M2",
+      "what": "Global outer bound via scipy.optimize.differential_evolution or coarsened dynamic program across all 9 active solver-path modules was not run within seat wall budget; challengers used structured multi-start seeds, comfort-corner continuation, eps/ftol/maxiter sweeps, _RESOLVED_CANDIDATES=99, and DESCENT_HINGE_KW continuation."
+    },
+    {
+      "step": "D0.M2",
+      "what": "MILP/DP outer bound for DHW planning (dhw_planner.py + dhw_charges.py:hold_to_the_hour) was not built; exploratory trace on winter_extreme (dhw_temperature=40.0) showed DHW electricity cost rising from LP 16.8027 SEK to final 18.8482 SEK (+1.143 SEK in ship_charges/hold_to_the_hour), recorded under leads."
+    },
+    {
+      "step": "D0.M2",
+      "what": "Closed-loop MPC money verification for D0-s1-72 (_RESOLVED_CANDIDATES=2) and D0-s1-74 (unengaged peak_tariff DESCENT_HINGE_KW continuation + polish) was not executed; f4 notes the #1293/#2612 stop-tolerance caveat."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D0-s1-71",
+      "scope": "D0-s1",
+      "step": "D0.M2",
+      "title": "_descend omits _with_continuation on two-zone DHW solves",
+      "severity": "medium",
+      "claim": "On two-zone DHW solves, optimizer._descend omits _with_continuation (present in sibling _solve_space_only), leaving delivered plans up to 1.068326 SEK/day (+0.71%, mean +0.566745 SEK, LOO drop-best mean +0.483149 SEK) worse on the production objective than descending after _CONTINUATION_WIDTH_K comfort-corner smoothing across plain, manual-valve-buffer, and valve-storage plants.",
+      "mechanism": "optimizer._solve_space_only (lines 5356-5362) passes move_starts=partial(_with_continuation, ...) when several_zones is True and nzone_active is False, smoothing the comfort floor corner at _CONTINUATION_WIDTH_K=0.1 before descending on the sharp objective. optimizer._descend (lines 268-272), called by _relaxed_plans on the DHW path, passes move_starts only when nzone_active is True, leaving two-zone DHW solves on the unsmoothed corner where L-BFGS-B stops in worse basins. On 6h-replan closed-loop MPC, plain/winter_extreme shifted from 0.0020 K-steps floor violation (125.6395 SEK) to 0.0000 K-steps (127.9263 SEK, -2.2868 SEK electricity), while plain/flat saved 3.1185 SEK (110.9003 -> 107.7818 SEK) at 0.0000 violation. Note that replacing cands outright with moved[:2] slightly worsened open-loop plain/flat (-0.2352 SEK); keeping original candidates alongside moved ones avoids that regression.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f1_dhw_twozone_continuation.py",
+        "harness_path": "dev/audit/rounds/round13/D0/s1-twin/f1_dhw_twozone_continuation.py",
+        "value": 1.068326,
+        "unit": "SEK",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.12, pinned 1 BLAS thread",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared 4-vCPU VM; load1=5.16, metric is deterministic objective value (contention-immune)",
+        "tolerance": "+/-0.15 SEK",
+        "load1": 5.16,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:_descend",
+      "perturbation": {
+        "change": "DESCEND_WITH_CONT=1 (default) patches optimizer._descend to pass move_starts mirroring _solve_space_only's _with_continuation at _CONTINUATION_WIDTH_K=0.1; DESCEND_WITH_CONT=0 restores baseline (gap drops to 0.0).",
+        "expected_direction": "down",
+        "observed_value": "149.570 -> 148.502 SEK (manual-valve-buffer/winter_extreme, -1.068326 SEK); 132.644 -> 131.594 SEK (plain/winter_extreme, -1.0504 SEK); non-flat mean -0.566745 SEK, LOO drop-best -0.483149 SEK"
+      },
+      "metric_definition": "Delivered objective_value reduction (base - continued, SEK-equivalent) on two-zone DHW solves under identical objective, bounds, and feasibility parity.",
+      "phenomenon_property": "Every two-zone multi-start descent on the unsmoothed comfort penalty receives the same _with_continuation smoothing as _solve_space_only (retaining unmoved candidates so flat days do not regress).",
+      "seam_rule": "rg -n \"_multi_start_minimize\\(|def _descend\" custom_components/heatpump_optimizer/optimizer.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f1_dhw_twozone_continuation.py",
+        "value": 0.10622,
+        "note": "Mean across 3 flat-price cells (plain/flat=-0.2352 SEK, manual-valve-buffer/flat=+0.2769 SEK, valve-storage/flat=+0.2769 SEK; max=0.276908 SEK), vs non-flat mean +0.566745 SEK (5.3x larger). The effect persists partially at flat prices because the root cause is a non-convex comfort-corner kink, amplified on peaky winter prices."
+      },
+      "leave_one_out": {
+        "cells": 7,
+        "min": 0.123655,
+        "max": 1.068326,
+        "drop_most_favourable": 0.483149
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f1_dhw_twozone_continuation.py from repo root.",
+        "Confirm RESULT max_gap_non_flat ~= 1.068326 SEK, RESULT loo_drop_most_favourable_mean ~= 0.483149 SEK, RESULT all_feasible=1.",
+        "Run with DESCEND_WITH_CONT=0 to verify all gaps drop to 0.0."
+      ],
+      "proposed_fix_scope": "Pass _with_continuation (or retain original seeds alongside continued seeds) in optimizer._descend when model.params.several_zones and not nzone_active, then re-evaluate closed-loop MPC bill and comfort violations across all plants including flat null.",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P4"
+    },
+    {
+      "id": "D0-s1-72",
+      "scope": "D0-s1",
+      "step": "D0.M2",
+      "title": "_RESOLVED_CANDIDATES=2 in _best_runs drops cheaper committed run masks",
+      "severity": "medium",
+      "claim": "In optimizer._best_runs, truncating level re-solving to the top _RESOLVED_CANDIDATES=2 masks ranked by their un-re-solved score leaves delivered plans up to 1.955966 SEK/day (+4.44%, mean +0.830552 SEK, LOO drop-best mean +0.642983 SEK) worse than re-solving all distinct candidate masks under identical bounds, cycling cost, and realizability parity.",
+      "mechanism": "optimizer._best_runs (lines 564, 734) scores every candidate run mask from _run_plans with power levels frozen at the relaxed solution, sorts ascending, and passes only order[:_RESOLVED_CANDIDATES] (2 masks) to _resolved_runs for L-BFGS-B level optimization within each mask's fixed on/off runs. Candidate masks ranked 3rd or lower before level optimization can beat the top-2 masks once their power levels shift inside their runs (up to +1.9560 SEK / +4.44% on plain/winter_moderate at cycling_cost=1.5, +1.5143 SEK / +1.54% on manual-valve-buffer/winter_typical at cycling_cost=0.5, and +0.8862 SEK / +1.4723 SEK energy savings on plain/winter_narrow at cycling_cost=1.5).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f2_resolved_candidates_cap.py",
+        "harness_path": "dev/audit/rounds/round13/D0/s1-twin/f2_resolved_candidates_cap.py",
+        "value": 1.955966,
+        "unit": "SEK",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.12, pinned 1 BLAS thread",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared 4-vCPU VM; load1=5.34, metric is deterministic objective value (contention-immune)",
+        "tolerance": "+/-0.15 SEK",
+        "load1": 5.34,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:_RESOLVED_CANDIDATES",
+      "perturbation": {
+        "change": "mock.patch.object(optimizer, '_RESOLVED_CANDIDATES', 99) (overridable via RESOLVED_CAP_PERTURB; setting RESOLVED_CAP_PERTURB=2 collapses all gaps to 0.0).",
+        "expected_direction": "down",
+        "observed_value": "44.0747 -> 42.1188 SEK (plain/winter_moderate cyc=1.5, -1.955966 SEK); 98.4026 -> 96.8883 SEK (manual-valve-buffer/winter_typical cyc=0.5, -1.5143 SEK); non-flat mean -0.830552 SEK, LOO drop-best -0.642983 SEK"
+      },
+      "metric_definition": "Delivered objective_value reduction (base cap=2 minus perturbed cap=99, SEK-equivalent) on clamped/cycling-cost solves with realizability parity ({0} U [p_min, p_max]).",
+      "phenomenon_property": "Committed run-mask selection in _best_runs must not discard a strictly cheaper realizable mask solely because its un-re-solved score ranked outside the top 2 before level optimization.",
+      "seam_rule": "rg -n \"_RESOLVED_CANDIDATES|_resolved_runs\\(|def _best_runs\" custom_components/heatpump_optimizer/optimizer.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f2_resolved_candidates_cap.py",
+        "value": 0.124196,
+        "note": "Mean across 3 flat-price cells (plain/flat cyc=0.5=+0.0989 SEK, plain/flat cyc=1.5=+0.0989 SEK, manual-valve-buffer/flat cyc=0.5=+0.1748 SEK; max=0.174753 SEK), vs non-flat mean +0.830552 SEK (6.7x) and max +1.955966 SEK (11.2x; +4.44% vs +0.10%)."
+      },
+      "leave_one_out": {
+        "cells": 7,
+        "min": 0.148989,
+        "max": 1.955966,
+        "drop_most_favourable": 0.642983
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f2_resolved_candidates_cap.py from repo root.",
+        "Confirm RESULT max_gap_non_flat ~= 1.955966 SEK, RESULT loo_drop_most_favourable_mean ~= 0.642983 SEK, RESULT step0_moves=9, RESULT all_feasible=1.",
+        "Run with RESOLVED_CAP_PERTURB=2 to confirm all gaps collapse to 0.0."
+      ],
+      "proposed_fix_scope": "Raise _RESOLVED_CANDIDATES (balancing Pi CPU budget in work.py) or re-solve distinct mask families before pruning in optimizer._best_runs, verified with closed-loop MPC and CPU-ratio check against tests/stress.py.",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P4"
+    },
+    {
+      "id": "D0-s1-73",
+      "scope": "D0-s1",
+      "step": "D0.M1",
+      "title": "Start generators emit un-clipped seeds scored before clipping in ranked_starts",
+      "severity": "low",
+      "claim": "Under manual space_pins, _space_only_starts and _dhw_space_starts emit seeds outside bounds (24 un-clipped candidates across 7 pinned/capped cases) that _multi_start_minimize / ranked_starts scores without clipping, distorting start scores by up to 55906.629266 SEK-eq and causing 3 rank inversions and 1 top-1 swap.",
+      "mechanism": "optimizer._solve_space clips only guess (index 0) via _seed_pinned_guess before calling _dhw_space_starts (line 4892), and _solve_space_only clips only initial_power before calling _space_only_starts (lines 5349-5353). Neither _dhw_space_starts nor _space_only_starts clips its remaining generated seeds to bounds. _multi_start_minimize passes those raw candidates directly into lockstep.ranked_starts (line 1659), which evaluates infeasible power on pinned-off steps (scoring 3.6k to 55.9k SEK-eq lower than the clipped point) and flips start order (pushing the feasible guess from rank 1 to rank 3 on dhw_pins_off_winter under work_budget=25000.0). At work_budget=25000.0, L-BFGS-B clipped internally so final objective delta was 0.000000 SEK, keeping severity low.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f3_unclipped_pin_start_ranking.py",
+        "harness_path": "dev/audit/rounds/round13/D0/s1-twin/f3_unclipped_pin_start_ranking.py",
+        "value": 55906.629266,
+        "unit": "SEK",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.12, pinned 1 BLAS thread",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU VM; load1=10.35, metric is deterministic candidate count and objective distortion (contention-immune)",
+        "tolerance": "exact",
+        "load1": 10.35,
+        "thread_factor": 1.0002
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:_multi_start_minimize",
+      "perturbation": {
+        "change": "Clipping every candidate inside spy_ms to [lo, hi] before scoring and calling ranked_starts/descents.",
+        "expected_direction": "to_zero",
+        "observed_value": "unclipped_candidates 24 -> 0, rank_inversions 3 -> 0, max_score_distortion_abs 55906.629266 -> 0.0"
+      },
+      "metric_definition": "Maximum absolute difference |f(c) - f(clip(c, lo, hi))| among candidate starts handed to _multi_start_minimize, plus count of un-clipped candidates and resulting rank inversions.",
+      "phenomenon_property": "Every candidate passed to ranked_starts in _multi_start_minimize lies inside [lo, hi] bounds so start ranking compares feasible points only (matching L-BFGS-B's own clipped start).",
+      "seam_rule": "rg -n \"ranked_starts\\(|def _(space_only|dhw_space)_starts\" custom_components/heatpump_optimizer/optimizer.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f3_unclipped_pin_start_ranking.py",
+        "value": 0,
+        "note": "Unpinned null cases (null_no_pins_space_only, null_no_pins_dhw) produce 0 un-clipped candidates and 0.000000 SEK distortion; flat-price pinned cases also show 55305-55907 SEK-eq distortion and 1 inversion, confirming this is a bounds-clipping defect affecting pinned solves regardless of price curve."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f3_unclipped_pin_start_ranking.py from repo root.",
+        "Verify unclipped_candidates_baseline=24 -> perturbed=0, rank_inversions_baseline=3 -> perturbed=0, top1_changed_baseline=1, null_no_pins_unclipped=0."
+      ],
+      "proposed_fix_scope": "Clip all candidates to bounds in _multi_start_minimize (before _unique_starts/ranked_starts) or inside _space_only_starts and _dhw_space_starts.",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P4"
+    },
+    {
+      "id": "D0-s1-74",
+      "scope": "D0-s1",
+      "step": "D0.M2",
+      "title": "Unengaged peak_tariff solves optimize unsmoothed hinge, missing cheaper exact plans",
+      "severity": "medium",
+      "claim": "On peak-tariff solves with cycling_cost=0 and clamp_planned_levels=False, _descent_pair skips DESCENT_HINGE_KW smoothing, leaving delivered exact objectives up to 2.956378 SEK/day (+1.99%, peak 6.027 -> 5.928 kW; mean +0.641991 SEK, LOO drop-best mean +0.311364 SEK) worse than DESCENT_HINGE_KW continuation followed by exact-objective polish.",
+      "mechanism": "optimizer._grid_terms (lines 4180-4184) passes DESCENT_HINGE_KW to peak_cost_smooth/peak_cost_batch only when descent is truthy. Because _descent_pair (lines 256-258) leaves descent=None whenever _engaged(opt) is False (cycling_cost==0 and clamp_planned_levels==False), unengaged peak-tariff solves descend directly on the sharp threshold hinge. Running the multi-start under DESCENT_HINGE_KW and polishing on the exact unsmoothed objective (eps in {1e-4, 1e-3}, ftol in {1e-6, 1e-9}) strictly lowers the exact unsmoothed objective on all 8 non-flat cells (up to -2.956378 SEK on dhw=False/winter_extreme, -0.7050 SEK on dhw=True/winter_narrow, -0.6601 SEK on dhw=False/winter_typical). Caveat per D0.md traps (#1293/#2612): this challenger combines DESCENT_HINGE_KW continuation with exact-objective polish, and closed-loop MPC realised money was not yet measured.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f4_peak_tariff_hinge.py",
+        "harness_path": "dev/audit/rounds/round13/D0/s1-twin/f4_peak_tariff_hinge.py",
+        "value": 2.956378,
+        "unit": "SEK",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.12, pinned 1 BLAS thread",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared 4-vCPU VM; load1=4.26, metric is deterministic exact objective value (contention-immune)",
+        "tolerance": "+/-0.20 SEK",
+        "load1": 4.26,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:_descent_pair",
+      "perturbation": {
+        "change": "PEAK_HINGE_PERTURB=1 (default) adds a DESCENT_HINGE_KW-smoothed multi-start followed by exact-objective polish (eps in {1e-4, 1e-3}, ftol in {1e-6, 1e-9}) and keeps the lower exact objective; PEAK_HINGE_PERTURB=0 restores baseline (gap drops to 0.0).",
+        "expected_direction": "down",
+        "observed_value": "148.480 -> 145.524 SEK (dhw=False/winter_extreme, pk 6.027 -> 5.928 kW, -2.956378 SEK); non-flat mean -0.641991 SEK, LOO drop-best -0.311364 SEK"
+      },
+      "metric_definition": "Exact unsmoothed objective_value reduction (baseline minus DESCENT_HINGE_KW-warmed and polished challenger, SEK-equivalent) on unengaged capacity-tariff solves.",
+      "phenomenon_property": "Unengaged capacity-tariff descents smooth the peak threshold hinge with DESCENT_HINGE_KW before scoring/polishing on the exact peak_cost_smooth objective, matching engaged descents.",
+      "seam_rule": "rg -n \"DESCENT_HINGE_KW|def _descent_pair|peak_cost_(smooth|batch)\\(\" custom_components/heatpump_optimizer/optimizer.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f4_peak_tariff_hinge.py",
+        "value": 0.071014,
+        "note": "Mean across 2 flat-price cells (dhw=False/flat=+0.142029 SEK, dhw=True/flat=+0.000000 SEK), vs non-flat mean +0.641991 SEK (9.0x) and max +2.956378 SEK (20.8x)."
+      },
+      "leave_one_out": {
+        "cells": 8,
+        "min": 0.021275,
+        "max": 2.956378,
+        "drop_most_favourable": 0.311364
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/f4_peak_tariff_hinge.py from repo root.",
+        "Confirm RESULT max_gap_non_flat ~= 2.956378 SEK, RESULT loo_drop_most_favourable_mean ~= 0.311364 SEK, RESULT step0_moves=8.",
+        "Run with PEAK_HINGE_PERTURB=0 to confirm all gaps drop to 0.0."
+      ],
+      "proposed_fix_scope": "Enable DESCENT_HINGE_KW continuation for unengaged solves when peak_price_per_kw > 0 and polish on the exact unsmoothed objective; verify closed-loop MPC realised money against flat null (#1293/#2612 rule).",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P4"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "batch_objective matches scalar objective to 0.000e+00 SEK across 60 captured _multi_start_minimize calls spanning all 8 price profiles, all 5 plants, both zones, DHW on/off, and 6h/24h/48h horizons.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/d0_modules_audit.py",
+      "value": "parity_max_abs_err=0.000e+00 SEK across 60/60 batch-supported calls (perturbed _bounds_supported_by_batch=False drops batch_supported_calls to 0)"
+    },
+    {
+      "claim": "All 150 captured dhw_planner.linprog calls solved cleanly across the 46-cell sweep.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/d0_modules_audit.py",
+      "value": "lp_calls=150, lp_failures=0"
+    },
+    {
+      "claim": "Feasibility parity (finite, non-negative, combined draw <= p_max) held on all 46 sweep cells and all cells of f1/f2.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/d0_modules_audit.py",
+      "value": "feasibility_errors=0 across 46 cells; f1 all_feasible=1; f2 all_feasible=1"
+    },
+    {
+      "claim": "Known open D0-s3-02 does not reproduce on the 14 summer_negative storage-plant configurations tested (valve-storage, manual-valve-buffer, flow-setpoint-behind-valve, wood x single/two-zone x DHW on/off, buffer_tank_temperature=40.0): every production plan strictly beats space_blocked=True all-off.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/d0_modules_audit.py",
+      "value": "d0_s3_02_max_gap=-0.014400 SEK (range -1.344441 to -0.014400 SEK); wood/two-zone/dhw/summer_negative high objective (22414.10 vs space_blocked 22415.62) is passive wood-tank heat in July, and negative-price buffer charging beats off by 1.52 SEK"
+    },
+    {
+      "claim": "6h-horizon two-zone DHW solves show zero objective gap under continuation and eps=1e-3 across plain, manual-valve-buffer, and valve-storage plants on winter_typical, winter_extreme, and flat.",
+      "command": "probe_defg2.py Part 4 (scratch diagnostic over 9 6h cells)",
+      "value": "gap=+0.0000 SEK on all 9 6h cells"
+    },
+    {
+      "claim": "Sub-p_min space steps observed on caps_extra_clamped (steps 22, 23, 79) are split steps beside DHW where combined draw space+dhw >= p_min=1.0 kW; off_steps_clamped had zero sub-p_min space steps.",
+      "command": "probe_defg2.py Part 1 (scratch diagnostic)",
+      "value": "[(22, 0.898+1.0=1.898), (23, 0.165+1.792=1.957), (79, 0.366+1.0=1.366)]; off_steps_clamped=[]"
+    },
+    {
+      "claim": "Static AST audit of all 130 d0-modules confirmed only optimizer.py and dhw_planner.py import scipy; 9 modules match SOLVER_PAT (plus whatif.py calling optimize(instead=_price_reference) for baseline pricing only) and 120 modules hold no optimizer/LP/DP solver entry.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s1-twin/d0_modules_audit.py",
+      "value": "modules_universe=130, modules_examined=130, active_solver_modules=9, scipy_modules=2"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D0/s1-twin/d0_modules_audit.py",
+    "dev/audit/rounds/round13/D0/s1-twin/f1_dhw_twozone_continuation.py",
+    "dev/audit/rounds/round13/D0/s1-twin/f2_resolved_candidates_cap.py",
+    "dev/audit/rounds/round13/D0/s1-twin/f3_unclipped_pin_start_ranking.py",
+    "dev/audit/rounds/round13/D0/s1-twin/f4_peak_tariff_hinge.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D0-s3",
+      "file": "custom_components/heatpump_optimizer/dhw_charges.py",
+      "symbol": "hold_to_the_hour",
+      "what": "Exploratory DHW stage trace on winter_extreme (initial dhw_temperature=40.0) showed DHW electricity cost rising from LP 16.8027 SEK to 17.7052 SEK after min_run/clamp/repair and then to 18.8482 SEK (+1.143 SEK, +12.2% vs LP) inside ship_charges/hold_to_the_hour; flat moved 10.3355 -> 10.5275 SEK (+1.9%). Worth racing against an exact MILP/DP outer bound."
+    },
+    {
+      "owner_seat": "D0-s1",
+      "file": "custom_components/heatpump_optimizer/optimizer.py",
+      "symbol": "_solve_space",
+      "what": "48h horizon two-zone DHW solves show even larger continuation gaps in scratch probe_defg2.py (+2.7318 SEK on manual-valve-buffer/winter_extreme vs +0.8178 flat; +0.9757 SEK on plain/winter_typical vs +0.0567 eps1e-3 flat); f1 covers 24h to stay fast."
+    },
+    {
+      "owner_seat": "D0-s3",
+      "file": "custom_components/heatpump_optimizer/optimizer.py",
+      "symbol": "_co_optimize",
+      "what": "On valve-storage and flow-setpoint-behind-valve with winter_narrow, _solve_space's single warm_start beat full _dhw_space_starts by 0.3978 SEK (165.2666 vs 165.6644), showing the warm-start and structured seeds are mutually exclusive instead of combined."
+    }
+  ]
+}
