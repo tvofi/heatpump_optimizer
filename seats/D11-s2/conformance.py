@@ -7,7 +7,7 @@ Metrics (one fraction each over the merged pull requests in <dir>):
   verdict_or_carry  the same, or tools/audit/seat/review_carry.py answers CARRY from the last merge verdict to the head
   first_contract    the earliest completed pr-contract check run at the merged head concluded success
   disposition       a `Merged #<N>` line on the record issue, or a dev/programme/delivery/<N>.md row at the baseline
-  red_answered      every head check whose first or last run failed is named under the body's `## Red checks`
+  red_answered      every head check (aggregates and main-state reporters aside) whose first or last run failed is named under the body's `## Red checks`
 Run:  python3 dev/audit/rounds/round13/D11/s2/conformance.py --prs <dir> --record <record.json> [--plant] [--repo DIR]
       (fetch_prs.py fills <dir>; record.json is fetched here on first use)
 --plant: in memory, changes one hex digit of every verdict SHA; verdict_at_head must fall to 0.
@@ -17,6 +17,10 @@ import argparse, collections, glob, json, os, re, subprocess
 
 V = re.compile(r"^Fix review:\s+(merge|blocked)\s+([0-9a-f]{40})")
 BAD = {"failure", "timed_out", "action_required", "startup_failure"}
+
+
+# `gate` only aggregates; the other two report main's state (policy_lint.mjs MAIN_STATE_REPORTERS)
+AGGREGATE = {"gate", "tests / nightly-status", "governance / delivery-status"}
 
 
 def record(path, issues, since):
@@ -76,7 +80,7 @@ def main():
         for c in sorted(p["checks"], key=lambda c: c["at"] or ""):
             if c["conclusion"] not in (None, "skipped", "cancelled", "neutral"):
                 by[c["name"]].append(c["conclusion"])
-        red = [k for k, v in by.items() if v[0] in BAD or v[-1] in BAD]
+        red = [k for k, v in by.items() if (v[0] in BAD or v[-1] in BAD) and k not in AGGREGATE]
         sec = re.search(r"^## Red checks\s*\n(.*?)(?=^## |\Z)", p["pr"]["body"] or "", re.S | re.M)
         sec = sec[1] if sec else ""
         # a check is answered by its full name or by its last ` / ` segment

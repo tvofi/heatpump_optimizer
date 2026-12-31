@@ -1,0 +1,365 @@
+-- first_contract missed by 92
+    #4779 'build(deps): bump mermaid from 12.4.1 to 13.0.0 in /tools/si' failure
+    #4780 'build(deps): bump playwright from 1.65.2 to 1.66.1 in /tests' failure
+    #4795 'tests: pin two mutation-nightly survivors (0ce0b9e4, ea16c6a' no run at head
+    #4800 "ci: absorb main's measured self-test reads" no run at head
+    #4803 'scopes: spread D11.M4/M5 over all three D11 seats by tool fa' failure
+    #4807 'test(solver): kill surviving mutants on R12-SEAM-solver-publ' no run at head
+    #4810 'Remove test-oracle and dead name-kept production symbols (#4' no run at head
+    #4812 'tests(ledger): drop 8 stale mutation anchors moved by R12-SE' no run at head
+    #4813 'record: delivery rows for #4796, #4797, #4802, #4804, #4806' no run at head
+    #4814 'build(deps): bump the actions group across 1 directory with ' failure
+    #4815 'record: delivery rows for #4799, #4805, #4807, #4812 (autofi' no run at head
+    #4816 'record: delivery rows for #4810 (autofix)' no run at head
+    #4839 'R12-INSTR-CLASS-BARRIERS: fail-closed class enumerators and ' no run at head
+    #4842 'R12-SEAM-money-scenario-hybrid: route unit, currency, cost a' no run at head
+    #4843 'R12-SEAM-learners-admission: one learner admission, reload p' no run at head
+    #4847 'R12-SEAM-blueprints: fix manual-plan spam, wood note guard, ' no run at head
+    #4850 'R12-CI-STRESS-SCOPE: scope the PR stress lane, floor rss_att' failure
+    #4851 'R12-SEAM-entity-metadata: align entity metadata with what ea' no run at head
+    #4852 'R12-SEAM-plant-shape: gate features, curves, heat-loss basis' no run at head
+    #4853 'R12-SEAM-entry-config: one option parse, migrated-choice rep' no run at head
+    #4855 'R12-SEAM-inputs-freshness: every live entity read passes the' no run at head
+    #4856 'R12-HARN-D6-M2: flow, coordinator and golden claim-verificat' no run at head
+    #4857 'R12-SEAM-modes: away, holiday, comfort and manual modes each' no run at head
+    #4858 'R12-SEAM-structure-counters: the structure counters see ever' no run at head
+    #4860 'R12-SEAM-services-repairs: a handler logs or raises, never b' no run at head
+    #4877 'record: delivery rows for #4780, #4808, #4814, #4830, #4831,' no run at head
+    #4879 'R12-SEAM-PLAN-BREACH-SURFACE: a plan that must break the com' no run at head
+    #4880 'R12-SEAM-CLIMATE-STATE: the climate entity shows what the pu' no run at head
+    #4886 'policy_lint: a Dependabot head answers the owed reds only' no run at head
+    #4890 'R12-GOV-SUPPLY-CHAIN: scope workflow write grants to jobs an' no run at head
+    #4891 'R12-GOV-IDENTITY-EXEMPTION: record the direct-to-main exempt' no run at head
+    #4893 "R12-EVAL-RULE-YIELD: yield reads both sides of a rule's date" failure
+    #4894 'R12-OBJECTIVE-THRESHOLDS: set the four R12 threshold values ' no run at head
+    #4895 'env-matrix: use origin/main for since-ref empty-window null ' failure
+    #4896 'R12-EVAL-COVERAGE: seats for the steps one seat could not ex' failure
+    #4900 "Register the structure ratchet's owner as pending in field c" no run at head
+    #4903 'record: owner rulings of 2026-12-23 in RULINGS.md' failure
+    #4907 'R12-SEAM-actuation-release: count a write as landed only onc' no run at head
+    #4909 'R12-EVAL-regret-installs: debug bundles carry the issued for' no run at head
+    #4910 "R12-NZONE-SCHEMA: the zone schema's refusals reach setup, an" no run at head
+    #4914 "R12-SEAM-actuation-step: the step's writes are delivered and" no run at head
+    #4918 'Batch B of round 12: schema, tariff, validation and repair f' no run at head
+    #4919 'Batch C of round 12: zone modes and physics, the input bound' no run at head
+    #4920 'Card batch of round 12: the card states what it knows, the p' no run at head
+    #4922 'v11.1.1: a ready plan is shown and used at once, and a faile' no run at head
+    #4935 'Round 12 batch F: the power switch is handed back at a stop,' no run at head
+    #4936 'Records: the round 12 owner rulings, and the spent rulings m' failure
+    #4937 'Why now tells the real reason of a heating run, a held power' failure
+    #4951 'feat(r12): Batch H — emitter conductance P1, simplify P04/P0' no run at head
+    #4952 'fix(r12): R12-D2-COMBI-V1133 — combi tank physics cure and n' failure
+    #4954 'ci(r12): tools batch 3 — install-replay, finder-pairs, setup' failure
+    #4955 'R12 Tools Batch 4: round playbook, stateless docs, and gover' no run at head
+    #4957 'docs(r12): clean comments and docstrings on 8 disjoint produ' failure
+    #4958 'test(mutation): triage 210 open mutation survivors (B1+B2+B3' no run at head
+    #4961 'R12 Tools Batch 7: finder-pairs + P849/P850/P851/P852/P869 (' no run at head
+    #4962 'R12-OWNER-CIRCULATION-PLANNING: circulation planning (clean ' no run at head
+    #4963 'R12 Tools Batch 6: class-close-gov-p2 + closeout-p1 + nzone-' no run at head
+    #4964 'feat(r12): Batch L — R12-OWNER-NIGHT-MINIMUM + R12-MOVE-M6-S' no run at head
+    #4966 'refactor(r12): R12-MOVE-M8-LEARNER-STATE — extract ThermalLe' no run at head
+    #4967 'test(r12): R12-OWNER-SETUP-TESTS Part 2 — realism tiers, hou' no run at head
+    #4970 'fix(r12): Batch M — owner disinfection cycle and simplify P0' no run at head
+    #4977 'feat(r12): Batch O — stateless docs P2 moves, P09 shortfall ' failure
+    #4982 'feat(replay): Batch U — install replay across registered hou' no run at head
+    #4983 'gov(r12): merge methods study, batch-aware instruments, and ' no run at head
+    #4985 'chore(r12): R12-OWNER-PROPOSAL-TRIAGE + R12-OWNER-PROPOSAL-B' no run at head
+    #4987 'fix(ci): runner-calibrated limits/timeouts, CodeQL ReDoS #89' no run at head
+    #4988 'fix(tests): select closure.py select --diff lines directly i' no run at head
+    #4991 "Merge remote-tracking branch 'origin/main' into HEAD" no run at head
+    #4992 "Merge remote-tracking branch 'origin/main' into HEAD" no run at head
+    #4993 'fix(fd_gradient): rename _ThreadHandle._library to library' no run at head
+    #4994 'fix(harness): register thermal_learning in features_freeze m' no run at head
+    #4995 'fix(tests): import heatpump_optimizer.fd_gradient in _blas_p' no run at head
+    #4997 'chore(batch-k): drop 10 redundant D5 s4 docstrings and resto' no run at head
+    #4999 'fix(settings_index): type learned_note entry as HeatPumpOpti' no run at head
+    #5003 'fix(r12): cure #4997 Batch K x #4966 M8 main-red regressions' no run at head
+    #5006 'fix(card): use auth/sign_path and DOM-attached anchor for di' failure
+    #5009 'fix(closures): except dev/audit/config/bundles.json from INE' no run at head
+    #5013 'fix(tests): drop stale entities.py entry and raise winter/1z' no run at head
+    #5016 'feat(r12): Batch E r6 v12 cold-house emitter learner (0 unpi' no run at head
+    #5017 'feat(r12): Batch P r8 — options schema, nzone config flow, a' no run at head
+    #5018 'fix(r12): omit <config>/tests from worker PYTHONPATH (hacs/d' no run at head
+    #5019 'feat(r12): Unified Batch V — card modules, docs, product str' no run at head
+    #5021 'feat(r12): slow-device fallback (R12-OWNER-SLOW-DEVICE-FALLB' no run at head
+    #5022 'fix(card): cure v11.3.4 card syntax error and main-red check' no run at head
+    #5023 'feat(r12): Batch Q-AG r9 over v11.3.5' no run at head
+    #5024 'fix(ci): cure v11.3.5 main-red checks (8 files, +63/-15)' no run at head
+    #5025 'fix(main): cure stress, features #546, coverage-ratchet, and' no run at head
+    #5026 'feat(r12): Batch I-2 r13 (clean merge over #5023)' no run at head
+    #5027 'fix(ci): pre-full-CI fixes, coverage ratchet, and +65 Linux ' no run at head
+    #5028 "ci: absorb main's measured self-test reads" no run at head
+    #5031 "fix(r12): late repairs before 12.0.0, the running house's sa" failure
+    #5033 'feat(r12): combi tanks planned in two layers, one zone engin' no run at head
+-- red_answered missed by 50
+    #4779 'build(deps): bump mermaid from 12.4.1 to 13.0.0 in /tools/si' ['pr-contract / pr-contract']
+    #4780 'build(deps): bump playwright from 1.65.2 to 1.66.1 in /tests' ['pr-contract / pr-contract']
+    #4800 "ci: absorb main's measured self-test reads" ['governance / env-matrix']
+    #4801 'evaluation r12: E12-COVERAGE, E12-D12, E12-D16 non-gating (o' ['tests / fast (3.14, 1/4)']
+    #4803 'scopes: spread D11.M4/M5 over all three D11 seats by tool fa' ['pr-contract / pr-contract']
+    #4807 'test(solver): kill surviving mutants on R12-SEAM-solver-publ' ['validate / validate-hacs', 'governance / wave-script']
+    #4809 'Fix money and tariff pricing seams (R12-SEAM-money-tariff)' ['governance / instrument-self-tests']
+    #4813 'record: delivery rows for #4796, #4797, #4802, #4804, #4806' ['governance / env-matrix']
+    #4814 'build(deps): bump the actions group across 1 directory with ' ['pr-contract / pr-contract']
+    #4819 'fix(main): restore fast 1/4, 2/4, 3/4, 4/4 and nightly slow ' ['tests / replay']
+    #4822 'R12-DESIGN-REVIEW-READINESS PR 1: verdict vocabulary, carry_' ['tests / fast (3.14, 1/4)']
+    #4842 'R12-SEAM-money-scenario-hybrid: route unit, currency, cost a' ['tests / fast (3.14, 3/4)']
+    #4850 'R12-CI-STRESS-SCOPE: scope the PR stress lane, floor rss_att' ['pr-contract / pr-contract']
+    #4857 'R12-SEAM-modes: away, holiday, comfort and manual modes each' ['tests / fast (3.14, 3/4)']
+    #4871 'R12-SEAM-solver-objective: the solver prices the maximum tem' ['tests / fast (3.14, 3/4)']
+    #4875 'tests: the blueprint template environment states its escapin' ['tests / fast (3.14, 2/4)']
+    #4893 "R12-EVAL-RULE-YIELD: yield reads both sides of a rule's date" ['pr-contract / pr-contract']
+    #4895 'env-matrix: use origin/main for since-ref empty-window null ' ['pr-contract / pr-contract']
+    #4896 'R12-EVAL-COVERAGE: seats for the steps one seat could not ex' ['pr-contract / pr-contract']
+    #4903 'record: owner rulings of 2026-12-23 in RULINGS.md' ['pr-contract / pr-contract']
+    #4909 'R12-EVAL-regret-installs: debug bundles carry the issued for' ['governance / instrument-self-tests']
+    #4936 'Records: the round 12 owner rulings, and the spent rulings m' ['pr-contract / pr-contract']
+    #4937 'Why now tells the real reason of a heating run, a held power' ['pr-contract / pr-contract']
+    #4952 'fix(r12): R12-D2-COMBI-V1133 — combi tank physics cure and n' ['pr-contract / pr-contract']
+    #4954 'ci(r12): tools batch 3 — install-replay, finder-pairs, setup' ['tests / graders-head-copy', 'tests / coverage-ratchet']
+    #4957 'docs(r12): clean comments and docstrings on 8 disjoint produ' ['tests / replay', 'tests / coverage-ratchet', 'pr-contract / pr-contract']
+    #4961 'R12 Tools Batch 7: finder-pairs + P849/P850/P851/P852/P869 (' ['tests / closures', 'tests / fast (3.14, 1/4)', 'tests / closures-autofix']
+    #4962 'R12-OWNER-CIRCULATION-PLANNING: circulation planning (clean ' ['validate / validate-hacs']
+    #4966 'refactor(r12): R12-MOVE-M8-LEARNER-STATE — extract ThermalLe' ['validate / validate-hacs', 'tests / coverage', 'tests / nightly-ha (stable)', 'tests / coverage-ratchet']
+    #4967 'test(r12): R12-OWNER-SETUP-TESTS Part 2 — realism tiers, hou' ['validate / validate-hacs']
+    #4977 'feat(r12): Batch O — stateless docs P2 moves, P09 shortfall ' ['tests / replay', 'tests / coverage-ratchet', 'pr-contract / pr-contract']
+    #4982 'feat(replay): Batch U — install replay across registered hou' ['tests / replay', 'tests / fast (3.14, 2/4)', 'tests / claims-autofix']
+    #4988 'fix(tests): select closure.py select --diff lines directly i' ['tests / coverage', 'tests / coverage-ratchet']
+    #4992 "Merge remote-tracking branch 'origin/main' into HEAD" ['validate / validate-hacs', 'arch-score / arch-score', 'governance / policy-docs', 'tests / coverage-ratchet']
+    #4993 'fix(fd_gradient): rename _ThreadHandle._library to library' ['validate / validate-hacs']
+    #4994 'fix(harness): register thermal_learning in features_freeze m' ['tests / fast (3.14, 1/4)']
+    #4997 'chore(batch-k): drop 10 redundant D5 s4 docstrings and resto' ['governance / wave-script', 'validate / validate-hacs']
+    #4999 'fix(settings_index): type learned_note entry as HeatPumpOpti' ['tests / coverage', 'tests / coverage-ratchet']
+    #5003 'fix(r12): cure #4997 Batch K x #4966 M8 main-red regressions' ['validate / validate-hacs']
+    #5006 'fix(card): use auth/sign_path and DOM-attached anchor for di' ['tests / coverage-ratchet', 'pr-contract / pr-contract']
+    #5016 'feat(r12): Batch E r6 v12 cold-house emitter learner (0 unpi' ['validate / validate-hacs']
+    #5017 'feat(r12): Batch P r8 — options schema, nzone config flow, a' ['governance / policy-docs']
+    #5018 'fix(r12): omit <config>/tests from worker PYTHONPATH (hacs/d' ['validate / validate-hacs']
+    #5022 'fix(card): cure v11.3.4 card syntax error and main-red check' ['tests / fast (3.14, 3/4)', 'tests / arch-instrument']
+    #5023 'feat(r12): Batch Q-AG r9 over v11.3.5' ['budget-raise-gate / budget-raise-gate']
+    #5024 'fix(ci): cure v11.3.5 main-red checks (8 files, +63/-15)' ['tests / fast (3.14, 1/4)']
+    #5031 "fix(r12): late repairs before 12.0.0, the running house's sa" ['tests / coverage-ratchet', 'pr-contract / pr-contract']
+    #5039 'test(governance): let the wave-check rows accept the finder-' ['tests / fast (3.14, 2/4)']
+    #5044 "docs(yardstick): round 13's start evaluation, with its revie" ['tests / fast (3.14, 1/4)']
+    #5050 "docs(yardstick): round 13's start evaluation rates the two n" ['tests / fast (3.14, 2/2)']
+-- gate_green_last missed by 96
+    #4795 'tests: pin two mutation-nightly survivors (0ce0b9e4, ea16c6a' ['failure', 'failure']
+    #4800 "ci: absorb main's measured self-test reads" ['failure', 'failure', 'failure']
+    #4801 'evaluation r12: E12-COVERAGE, E12-D12, E12-D16 non-gating (o' ['failure', 'failure', 'failure']
+    #4803 'scopes: spread D11.M4/M5 over all three D11 seats by tool fa' ['failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure']
+    #4807 'test(solver): kill surviving mutants on R12-SEAM-solver-publ' ['failure']
+    #4808 'R12-SEAM-kernel-time: route instant decoding and DST math th' ['failure', 'failure', 'failure', 'failure']
+    #4810 'Remove test-oracle and dead name-kept production symbols (#4' ['failure']
+    #4812 'tests(ledger): drop 8 stale mutation anchors moved by R12-SE' ['failure']
+    #4813 'record: delivery rows for #4796, #4797, #4802, #4804, #4806' ['failure']
+    #4815 'record: delivery rows for #4799, #4805, #4807, #4812 (autofi' ['failure', 'failure']
+    #4816 'record: delivery rows for #4810 (autofix)' ['failure', 'failure']
+    #4819 'fix(main): restore fast 1/4, 2/4, 3/4, 4/4 and nightly slow ' ['failure', 'failure']
+    #4822 'R12-DESIGN-REVIEW-READINESS PR 1: verdict vocabulary, carry_' ['failure', 'failure', 'failure', 'failure']
+    #4839 'R12-INSTR-CLASS-BARRIERS: fail-closed class enumerators and ' ['failure', 'failure', 'failure']
+    #4842 'R12-SEAM-money-scenario-hybrid: route unit, currency, cost a' ['failure']
+    #4843 'R12-SEAM-learners-admission: one learner admission, reload p' ['failure']
+    #4847 'R12-SEAM-blueprints: fix manual-plan spam, wood note guard, ' ['failure']
+    #4850 'R12-CI-STRESS-SCOPE: scope the PR stress lane, floor rss_att' ['failure', 'failure', 'failure']
+    #4851 'R12-SEAM-entity-metadata: align entity metadata with what ea' ['failure']
+    #4852 'R12-SEAM-plant-shape: gate features, curves, heat-loss basis' ['failure', 'failure']
+    #4853 'R12-SEAM-entry-config: one option parse, migrated-choice rep' ['failure']
+    #4855 'R12-SEAM-inputs-freshness: every live entity read passes the' ['failure', 'failure']
+    #4856 'R12-HARN-D6-M2: flow, coordinator and golden claim-verificat' ['failure']
+    #4857 'R12-SEAM-modes: away, holiday, comfort and manual modes each' ['failure']
+    #4858 'R12-SEAM-structure-counters: the structure counters see ever' None
+    #4860 'R12-SEAM-services-repairs: a handler logs or raises, never b' ['failure', 'failure']
+    #4869 "ci: absorb main's measured self-test reads" ['failure', 'success', 'success', 'failure']
+    #4870 'R12-CLASS-R11-RESIDUE: instrument fixes and class-ratchet ti' ['failure', 'failure', 'success', 'failure', 'failure', 'failure']
+    #4871 'R12-SEAM-solver-objective: the solver prices the maximum tem' ['failure', 'failure', 'failure']
+    #4875 'tests: the blueprint template environment states its escapin' ['failure', 'failure', 'failure', 'failure']
+    #4877 'record: delivery rows for #4780, #4808, #4814, #4830, #4831,' ['failure']
+    #4879 'R12-SEAM-PLAN-BREACH-SURFACE: a plan that must break the com' None
+    #4880 'R12-SEAM-CLIMATE-STATE: the climate entity shows what the pu' None
+    #4886 'policy_lint: a Dependabot head answers the owed reds only' ['failure']
+    #4888 'R12-GOV-RECORD-CONTRACTS: enforce record shapes and post the' ['failure', 'failure', 'success', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'success', 'failure', 'success', 'failure', 'success', 'success', 'failure', 'failure', 'failure']
+    #4890 'R12-GOV-SUPPLY-CHAIN: scope workflow write grants to jobs an' ['failure']
+    #4891 'R12-GOV-IDENTITY-EXEMPTION: record the direct-to-main exempt' ['failure']
+    #4893 "R12-EVAL-RULE-YIELD: yield reads both sides of a rule's date" ['failure', 'failure']
+    #4894 'R12-OBJECTIVE-THRESHOLDS: set the four R12 threshold values ' ['failure']
+    #4895 'env-matrix: use origin/main for since-ref empty-window null ' ['failure', 'failure', 'failure', 'failure', 'failure']
+    #4896 'R12-EVAL-COVERAGE: seats for the steps one seat could not ex' ['failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'success', 'failure', 'failure', 'failure', 'failure', 'success', 'failure', 'success', 'success', 'success', 'failure']
+    #4900 "Register the structure ratchet's owner as pending in field c" ['failure', 'failure', 'failure']
+    #4907 'R12-SEAM-actuation-release: count a write as landed only onc' ['failure', 'failure', 'failure']
+    #4909 'R12-EVAL-regret-installs: debug bundles carry the issued for' ['failure', 'failure']
+    #4910 "R12-NZONE-SCHEMA: the zone schema's refusals reach setup, an" None
+    #4914 "R12-SEAM-actuation-step: the step's writes are delivered and" None
+    #4918 'Batch B of round 12: schema, tariff, validation and repair f' ['failure', 'failure']
+    #4919 'Batch C of round 12: zone modes and physics, the input bound' ['failure', 'failure']
+    #4920 'Card batch of round 12: the card states what it knows, the p' ['failure', 'failure', 'failure']
+    #4921 'Archscore recalibration: respellings no longer raise the sco' ['failure', 'failure', 'failure', 'failure']
+    #4922 'v11.1.1: a ready plan is shown and used at once, and a faile' ['failure', 'failure', 'failure']
+    #4924 'Round 12 tools batch: checks that stayed green under their d' ['failure', 'failure', 'failure', 'failure', 'failure', 'failure']
+    #4935 'Round 12 batch F: the power switch is handed back at a stop,' ['failure', 'failure', 'failure']
+    #4937 'Why now tells the real reason of a heating run, a held power' ['failure', 'failure', 'failure', 'failure', 'failure']
+    #4944 'ci(r12): tools batch 1 — stateless moves, platform rules, ar' ['failure', 'failure']
+    #4951 'feat(r12): Batch H — emitter conductance P1, simplify P04/P0' ['failure', 'failure']
+    #4955 'R12 Tools Batch 4: round playbook, stateless docs, and gover' ['failure', 'failure']
+    #4958 'test(mutation): triage 210 open mutation survivors (B1+B2+B3' None
+    #4961 'R12 Tools Batch 7: finder-pairs + P849/P850/P851/P852/P869 (' ['failure', 'failure']
+    #4962 'R12-OWNER-CIRCULATION-PLANNING: circulation planning (clean ' None
+    #4963 'R12 Tools Batch 6: class-close-gov-p2 + closeout-p1 + nzone-' ['failure', 'failure']
+    #4964 'feat(r12): Batch L — R12-OWNER-NIGHT-MINIMUM + R12-MOVE-M6-S' ['failure', 'failure']
+    #4966 'refactor(r12): R12-MOVE-M8-LEARNER-STATE — extract ThermalLe' ['failure', 'failure']
+    #4967 'test(r12): R12-OWNER-SETUP-TESTS Part 2 — realism tiers, hou' None
+    #4970 'fix(r12): Batch M — owner disinfection cycle and simplify P0' ['failure']
+    #4975 "ci: absorb main's measured self-test reads" ['failure', 'failure', 'failure', 'failure', 'success', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'failure', 'success', 'failure', 'success', 'failure', 'failure', 'success', 'success', 'success', 'failure', 'failure', 'failure', 'success', 'failure', 'success', 'failure', 'success', 'failure']
+    #4982 'feat(replay): Batch U — install replay across registered hou' ['failure', 'failure']
+    #4983 'gov(r12): merge methods study, batch-aware instruments, and ' ['failure', 'failure']
+    #4985 'chore(r12): R12-OWNER-PROPOSAL-TRIAGE + R12-OWNER-PROPOSAL-B' ['failure']
+    #4987 'fix(ci): runner-calibrated limits/timeouts, CodeQL ReDoS #89' ['failure', 'failure']
+    #4988 'fix(tests): select closure.py select --diff lines directly i' ['failure']
+    #4991 "Merge remote-tracking branch 'origin/main' into HEAD" ['failure']
+    #4992 "Merge remote-tracking branch 'origin/main' into HEAD" ['failure']
+    #4993 'fix(fd_gradient): rename _ThreadHandle._library to library' ['failure']
+    #4994 'fix(harness): register thermal_learning in features_freeze m' ['failure', 'failure']
+    #4995 'fix(tests): import heatpump_optimizer.fd_gradient in _blas_p' ['failure', 'failure']
+    #4997 'chore(batch-k): drop 10 redundant D5 s4 docstrings and resto' ['failure']
+    #4999 'fix(settings_index): type learned_note entry as HeatPumpOpti' ['failure']
+    #5003 'fix(r12): cure #4997 Batch K x #4966 M8 main-red regressions' None
+    #5006 'fix(card): use auth/sign_path and DOM-attached anchor for di' ['failure', 'failure', 'failure', 'failure']
+    #5009 'fix(closures): except dev/audit/config/bundles.json from INE' None
+    #5013 'fix(tests): drop stale entities.py entry and raise winter/1z' None
+    #5016 'feat(r12): Batch E r6 v12 cold-house emitter learner (0 unpi' None
+    #5017 'feat(r12): Batch P r8 — options schema, nzone config flow, a' None
+    #5018 'fix(r12): omit <config>/tests from worker PYTHONPATH (hacs/d' None
+    #5019 'feat(r12): Unified Batch V — card modules, docs, product str' None
+    #5021 'feat(r12): slow-device fallback (R12-OWNER-SLOW-DEVICE-FALLB' None
+    #5022 'fix(card): cure v11.3.4 card syntax error and main-red check' None
+    #5023 'feat(r12): Batch Q-AG r9 over v11.3.5' None
+    #5024 'fix(ci): cure v11.3.5 main-red checks (8 files, +63/-15)' ['failure']
+    #5025 'fix(main): cure stress, features #546, coverage-ratchet, and' None
+    #5026 'feat(r12): Batch I-2 r13 (clean merge over #5023)' None
+    #5027 'fix(ci): pre-full-CI fixes, coverage ratchet, and +65 Linux ' None
+    #5028 "ci: absorb main's measured self-test reads" None
+    #5031 "fix(r12): late repairs before 12.0.0, the running house's sa" ['failure', 'failure', 'failure']
+    #5033 'feat(r12): combi tanks planned in two layers, one zone engin' ['failure']
+-- disposition missed by 6
+    #4798 'policy: require rendered screenshot review for every support' 
+    #4800 "ci: absorb main's measured self-test reads" 
+    #4803 'scopes: spread D11.M4/M5 over all three D11 seats by tool fa' 
+    #4813 'record: delivery rows for #4796, #4797, #4802, #4804, #4806' 
+    #4910 "R12-NZONE-SCHEMA: the zone schema's refusals reach setup, an" 
+    #4912 'R12-TEXT-act-wrong-first: correct the texts that make a user' 
+-- verdict_at_head missed by 58
+    #4801 'evaluation r12: E12-COVERAGE, E12-D12, E12-D16 non-gating (o' 0 verdicts, last None
+    #4807 'test(solver): kill surviving mutants on R12-SEAM-solver-publ' 3 verdicts, last ('merge', '1d6058bb6c9ef1da947af55e32ce4f80f909d79f')
+    #4809 'Fix money and tariff pricing seams (R12-SEAM-money-tariff)' 2 verdicts, last ('blocked', '8b2ac2127f1a441c00908070c3539cce4f75722e')
+    #4810 'Remove test-oracle and dead name-kept production symbols (#4' 3 verdicts, last ('merge', '3fa62434a29811741e37e495961045ca9c05f380')
+    #4812 'tests(ledger): drop 8 stale mutation anchors moved by R12-SE' 0 verdicts, last None
+    #4813 'record: delivery rows for #4796, #4797, #4802, #4804, #4806' 0 verdicts, last None
+    #4815 'record: delivery rows for #4799, #4805, #4807, #4812 (autofi' 0 verdicts, last None
+    #4816 'record: delivery rows for #4810 (autofix)' 0 verdicts, last None
+    #4817 'R12-SEAM-test-gates: retention slope, full profile, warm str' 1 verdicts, last ('merge', 'c93eb7b458b545fe7ae323d532ba98f251be1a1b')
+    #4818 "ci: absorb main's measured self-test reads" 0 verdicts, last None
+    #4819 'fix(main): restore fast 1/4, 2/4, 3/4, 4/4 and nightly slow ' 2 verdicts, last ('merge', 'ef2f419842dc2790c38e7078f853f5b0ad31319f')
+    #4823 'record: delivery rows for #4801, #4819, #4820, #4822 (autofi' 0 verdicts, last None
+    #4827 "ci: absorb main's measured self-test reads" 0 verdicts, last None
+    #4837 'record: delivery rows for #4826, #4828 (autofix)' 0 verdicts, last None
+    #4843 'R12-SEAM-learners-admission: one learner admission, reload p' 2 verdicts, last ('merge', '197f4dc99ba65d067d8679bf2585fd6625947284')
+    #4856 'R12-HARN-D6-M2: flow, coordinator and golden claim-verificat' 2 verdicts, last ('merge', '0dd25df493cfeddc77f0f9a4dae345c644d02ff3')
+    #4858 'R12-SEAM-structure-counters: the structure counters see ever' 0 verdicts, last None
+    #4871 'R12-SEAM-solver-objective: the solver prices the maximum tem' 0 verdicts, last None
+    #4877 'record: delivery rows for #4780, #4808, #4814, #4830, #4831,' 0 verdicts, last None
+    #4898 "ci: absorb main's measured self-test reads" 0 verdicts, last None
+    #4901 'record: delivery rows for #4779, #4782, #4851, #4883, #4884,' 1 verdicts, last ('merge', '8c77f81776c73e4e691c724f8c47dd1860629613')
+    #4906 'record: delivery rows for #4859, #4867, #4870, #4872, #4876,' 0 verdicts, last None
+    #4909 'R12-EVAL-regret-installs: debug bundles carry the issued for' 0 verdicts, last None
+    #4910 "R12-NZONE-SCHEMA: the zone schema's refusals reach setup, an" 0 verdicts, last None
+    #4912 'R12-TEXT-act-wrong-first: correct the texts that make a user' 0 verdicts, last None
+    #4914 "R12-SEAM-actuation-step: the step's writes are delivered and" 1 verdicts, last ('merge', '3fc2b8a5ddc7066781cf9c03592201ec33379dec')
+    #4917 'record: delivery rows for #4845, #4885, #4888, #4899, #4908,' 0 verdicts, last None
+    #4933 'record: delivery rows for #4921, #4925 (autofix)' 0 verdicts, last None
+    #4937 'Why now tells the real reason of a heating run, a held power' 1 verdicts, last ('merge', '1ef62960777c0f0c0cce6fa9695e9cd6eab123a7')
+    #4940 'Round 12 batch G: special cases removed from the learners, t' 1 verdicts, last ('merge', '29f5879b27cb59b8885d99bdaf42b9dd6fa72c4d')
+    #4943 "ci: absorb main's measured self-test reads" 0 verdicts, last None
+    #4945 'ci(r12): tools batch 2 — bug-cause, release-speed, D2 ruling' 1 verdicts, last ('merge', 'c928183fd6f4dd10d4ea20c2aa93834aa4acda33')
+    #4947 'perf(r12): R12-CLASS-CLOSE-PRODUCT p2+p2b — cut slow-machine' 1 verdicts, last ('merge', '8fa0b15572a7fedc3cf0f9a29d1fe0d65050de44')
+    #4948 'record: delivery rows for #4943, #4944, #4946 (autofix)' 0 verdicts, last None
+    #4951 'feat(r12): Batch H — emitter conductance P1, simplify P04/P0' 0 verdicts, last None
+    #4952 'fix(r12): R12-D2-COMBI-V1133 — combi tank physics cure and n' 1 verdicts, last ('merge', '2d121ee47f66ea87192db378c45364ce493d4d0c')
+    #4954 'ci(r12): tools batch 3 — install-replay, finder-pairs, setup' 0 verdicts, last None
+    #4956 'build(deps): bump the pip group in /tests with 9 updates' 0 verdicts, last None
+    #4957 'docs(r12): clean comments and docstrings on 8 disjoint produ' 0 verdicts, last None
+    #4959 'test(r12): tag all 992 plant_cells with regime, validity, an' 0 verdicts, last None
+    #4960 "ci: absorb main's measured self-test reads" 0 verdicts, last None
+    #4963 'R12 Tools Batch 6: class-close-gov-p2 + closeout-p1 + nzone-' 1 verdicts, last ('merge', '84d5833db0cb7cd01cb2701d825f99753f93cc40')
+    #4965 'docs(r12): Batch 8 — R12-TEXT-product-strings + R12-TEXT-doc' 0 verdicts, last None
+    #4968 'docs(r12): Docs & Text Batch 9 — card/test comments, mechani' 0 verdicts, last None
+    #4969 'record: delivery rows for #4945, #4947, #4954, #4957, #4960 ' 0 verdicts, last None
+    #4971 'feat(r12): Batch N — owner learned edits and simplify P16' 0 verdicts, last None
+    #4973 'feat(r12): card modules — R12-OWNER-CARD-MODULES' 0 verdicts, last None
+    #4974 'docs(r12): developer docs pass — R12-TEXT-dev-docs' 0 verdicts, last None
+    #4976 'record: delivery rows for #4956, #4959, #4965, #4968, #4971,' 0 verdicts, last None
+    #4977 'feat(r12): Batch O — stateless docs P2 moves, P09 shortfall ' 0 verdicts, last None
+    #4981 "ci: absorb main's measured self-test reads" 0 verdicts, last None
+    #4982 'feat(replay): Batch U — install replay across registered hou' 1 verdicts, last ('merge', '2abde70f2c5017ade494749929a86b136db18d6d')
+    #4984 'record: delivery rows for #4955, #4961, #4963, #4972, #4975,' 0 verdicts, last None
+    #4989 'record: delivery rows for #4964, #4966 (autofix)' 0 verdicts, last None
+    #5010 'record: delivery rows for #4992, #4993, #4994, #4995, #4997,' 0 verdicts, last None
+    #5015 "ci: absorb main's measured self-test reads" 0 verdicts, last None
+    #5032 'record: delivery rows for #5023, #5024, #5025, #5026, #5027,' 0 verdicts, last None
+    #5033 'feat(r12): combi tanks planned in two layers, one zone engin' 2 verdicts, last ('merge', 'e8abc421c1b92c34d0c03020c4e1b03354bd2833')
+-- verdict_or_carry missed by 43
+    #4801 'evaluation r12: E12-COVERAGE, E12-D12, E12-D16 non-gating (o' no merge verdict
+    #4809 'Fix money and tariff pricing seams (R12-SEAM-money-tariff)' no merge verdict
+    #4812 'tests(ledger): drop 8 stale mutation anchors moved by R12-SE' no merge verdict
+    #4813 'record: delivery rows for #4796, #4797, #4802, #4804, #4806' no merge verdict
+    #4815 'record: delivery rows for #4799, #4805, #4807, #4812 (autofi' no merge verdict
+    #4816 'record: delivery rows for #4810 (autofix)' no merge verdict
+    #4818 "ci: absorb main's measured self-test reads" no merge verdict
+    #4823 'record: delivery rows for #4801, #4819, #4820, #4822 (autofi' no merge verdict
+    #4827 "ci: absorb main's measured self-test reads" no merge verdict
+    #4837 'record: delivery rows for #4826, #4828 (autofix)' no merge verdict
+    #4858 'R12-SEAM-structure-counters: the structure counters see ever' no merge verdict
+    #4871 'R12-SEAM-solver-objective: the solver prices the maximum tem' no merge verdict
+    #4877 'record: delivery rows for #4780, #4808, #4814, #4830, #4831,' no merge verdict
+    #4898 "ci: absorb main's measured self-test reads" no merge verdict
+    #4901 'record: delivery rows for #4779, #4782, #4851, #4883, #4884,' review_carry: 8c77f8177 -> bddfa1b99  main=origin/main
+  branch-only commits: 0
+  why: force-push: bddfa1b99 is not a descendant of 8c77f8177
+review_carry: FRES
+    #4906 'record: delivery rows for #4859, #4867, #4870, #4872, #4876,' no merge verdict
+    #4909 'R12-EVAL-regret-installs: debug bundles carry the issued for' no merge verdict
+    #4910 "R12-NZONE-SCHEMA: the zone schema's refusals reach setup, an" no merge verdict
+    #4912 'R12-TEXT-act-wrong-first: correct the texts that make a user' no merge verdict
+    #4917 'record: delivery rows for #4845, #4885, #4888, #4899, #4908,' no merge verdict
+    #4933 'record: delivery rows for #4921, #4925 (autofix)' no merge verdict
+    #4943 "ci: absorb main's measured self-test reads" no merge verdict
+    #4948 'record: delivery rows for #4943, #4944, #4946 (autofix)' no merge verdict
+    #4951 'feat(r12): Batch H — emitter conductance P1, simplify P04/P0' no merge verdict
+    #4954 'ci(r12): tools batch 3 — install-replay, finder-pairs, setup' no merge verdict
+    #4956 'build(deps): bump the pip group in /tests with 9 updates' no merge verdict
+    #4957 'docs(r12): clean comments and docstrings on 8 disjoint produ' no merge verdict
+    #4959 'test(r12): tag all 992 plant_cells with regime, validity, an' no merge verdict
+    #4960 "ci: absorb main's measured self-test reads" no merge verdict
+    #4965 'docs(r12): Batch 8 — R12-TEXT-product-strings + R12-TEXT-doc' no merge verdict
+    #4968 'docs(r12): Docs & Text Batch 9 — card/test comments, mechani' no merge verdict
+    #4969 'record: delivery rows for #4945, #4947, #4954, #4957, #4960 ' no merge verdict
+    #4971 'feat(r12): Batch N — owner learned edits and simplify P16' no merge verdict
+    #4973 'feat(r12): card modules — R12-OWNER-CARD-MODULES' no merge verdict
+    #4974 'docs(r12): developer docs pass — R12-TEXT-dev-docs' no merge verdict
+    #4976 'record: delivery rows for #4956, #4959, #4965, #4968, #4971,' no merge verdict
+    #4977 'feat(r12): Batch O — stateless docs P2 moves, P09 shortfall ' no merge verdict
+    #4981 "ci: absorb main's measured self-test reads" no merge verdict
+    #4984 'record: delivery rows for #4955, #4961, #4963, #4972, #4975,' no merge verdict
+    #4989 'record: delivery rows for #4964, #4966 (autofix)' no merge verdict
+    #5010 'record: delivery rows for #4992, #4993, #4994, #4995, #4997,' no merge verdict
+    #5015 "ci: absorb main's measured self-test reads" no merge verdict
+    #5032 'record: delivery rows for #5023, #5024, #5025, #5026, #5027,' no merge verdict
+approvals {(('tvofi', 'APPROVED'),): 163, (('hpo-approver[bot]', 'APPROVED'),): 40, (('hpo-approver[bot]', 'APPROVED'), ('tvofi', 'APPROVED')): 3, (): 7}
+merged_by {'tvofi': 193, 'hpo-author[bot]': 11, 'None': 9}
+authors {'dependabot[bot]': 5, 'hpo-author[bot]': 208}
+RESULT merged_prs=213 count
+RESULT record_comments=340 count
+RESULT verdict_at_head=155/213 fraction
+RESULT verdict_or_carry=170/213 fraction
+RESULT first_contract=121/213 fraction
+RESULT disposition=207/213 fraction
+RESULT red_answered=163/213 fraction
+RESULT gate_green_last=117/213 fraction
