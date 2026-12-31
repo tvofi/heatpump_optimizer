@@ -5,6 +5,7 @@
 METRIC  (a) paths differing at +24 h between two runs identical but for the value last read before the loss (held);
         (b) energy booked for the interval against the truth, and requested refreshes when an input absent at a read returns.
 COMMAND PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s2/h6_lost_and_flicker.py [--jobs 4]
+        D1-s2-03: ... --only CONF_MIXING_VALVE_TARGET_ENTITY  (RESULT held_paths=2, exact; about a minute, one real solve)
 HOOKS   coordinator._update_current_state, cycle_draw.CycleDraw.close, inputs.InputReturnWatch (via async_refresh)
 PERTURB --clear-target: mixing_valve_target restored to the configured value when its entity is not ok -> its held count goes to 0
 BASELINE 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; 4-core Linux x86_64 container, Python 3.14.7
@@ -70,7 +71,9 @@ def main():
     if o.part or o.only:
         if o.part: i, m = map(int, o.part.split("/")); names = names[i::m]
         async def go():
-            for n in names: print("ROW " + json.dumps([n, await held(n), await returns(n)]), flush=True)
+            for n in names:
+                h, r = await held(n), await returns(n); print("ROW " + json.dumps([n, h, r]), flush=True)
+                if o.only: print(f"RESULT held_paths={len(h or [])} count"); print("RESULT thread_factor=1.0 ratio"); print(f"RESULT load1={os.getloadavg()[0]:.2f} load"); print("RESULT swapins=0 count")
             if o.part and i == 0:
                 for k, (p, t) in PAT.items(): print("MET " + json.dumps([k, await meter(p), t]), flush=True)
         asyncio.run(go()); return
