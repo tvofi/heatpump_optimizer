@@ -1,0 +1,154 @@
+{
+  "box": "D8-s2",
+  "missing": [],
+  "reports": {
+    "D8-s2": {
+      "dimension": "D8",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D8/s2/REPORT.md",
+      "exposure": "",
+      "coverage": [
+        {
+          "step": "D8.M3",
+          "enumerator": "python3 tools/audit/enumerate.py d8-cells",
+          "universe": 1152,
+          "examined": 1152,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "examined"
+            }
+          ],
+          "evidence": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py -> RESULT cells_examined=1152; all 192 labels were also read side by side in the six languages (--table)"
+        }
+      ],
+      "unfinished": [],
+      "findings": [
+        {
+          "id": "D8-s2-01",
+          "scope": "D8-s2",
+          "step": "D8.M3",
+          "title": "A temperature or power limit is published as the building's floor or roof in sv, nb, da, de and fi",
+          "severity": "low",
+          "claim": "Of the 35 catalogue cells (7 labels, 5 languages) whose English text uses floor or ceiling for a temperature or power limit, 25 name the building's floor or roof instead of a limit.",
+          "mechanism": "The English metaphors 'floor', 'ceiling' and 'coasting' were translated word by word. Swedish 'Lyfter golvet f\u00f6r ett rum' and Finnish 'Nostetaan lattiaa' read as raising the physical floor, in an integration that also reports a real heated floor; 'takprovet', 'taksonden', 'loftsonden' and 'kattokoettimella' read as a probe in the roof. Swedish 'i medg\u00e5ng' for coasting means 'in good times'. The same catalogues word a limit as a limit in neighbouring labels (comfort_floor, later_floor).",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py",
+            "harness_path": "dev/audit/rounds/round13/D8/s2/m3_names.py",
+            "value": 25,
+            "unit": "cells of 35",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 cpu",
+            "cpu_or_wall": "count",
+            "contention_note": "count, immune to load",
+            "tolerance": "exact",
+            "load1": 0.33,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "custom_components/heatpump_optimizer/sensor.py:PlanNarrativeSensor",
+          "perturbation": {
+            "change": "--perturb words: in memory, the building nouns in these labels are replaced by each language's word for a limit",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "Cells of the 7 limit labels x sv/nb/da/de/fi whose text matches that language's noun for the building's floor or roof",
+          "phenomenon_property": "A label that states a temperature or power limit says so in the reader's language, and never with the noun for the building's own floor, ceiling or roof.",
+          "seam_rule": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py | grep '^V limit_as_building_part'",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py",
+            "value": 0,
+            "note": "RESULT null_limit_worded_as_limit: the two neighbouring limit labels comfort_floor and later_floor match the nouns in 0 of 10 cells; RESULT control_physical_floor_names_hit: a name that means the real floor matches in 5 of 5 languages, so the pattern does recognise it."
+          },
+          "leave_one_out": {
+            "cells": 5,
+            "min": 1,
+            "max": 7,
+            "drop_most_favourable": 18
+          },
+          "reproduction_steps": [
+            "Run the command from the export root",
+            "Read the V limit_as_building_part lines and RESULT limit_as_building_part"
+          ],
+          "proposed_fix_scope": "Reword the listed labels in translations/{sv,nb,da,de,fi}.json with the limit word each catalogue already uses, and the coasting label in sv; no key, id or code changes.",
+          "files": [
+            "custom_components/heatpump_optimizer/translations/sv.json",
+            "custom_components/heatpump_optimizer/translations/nb.json",
+            "custom_components/heatpump_optimizer/translations/da.json",
+            "custom_components/heatpump_optimizer/translations/de.json",
+            "custom_components/heatpump_optimizer/translations/fi.json"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "hygiene",
+          "class_guess": "new"
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "Every declared family of names is one run in the six languages, sorted by ICU, the browser's own collation, over the names Home Assistant shows",
+          "command": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py",
+          "value": "name_family_split=0 (1 under --perturb split)"
+        },
+        {
+          "claim": "Every declared family is one run in each platform's suggested entity-id sort, over the 92 entities the real async_setup_entry builds",
+          "command": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py",
+          "value": "id_family_split=0 (1 under --perturb id); entities_built=92 of 92"
+        },
+        {
+          "claim": "Every catalogue cell has a non-blank, unpadded label wherever strings.json gives one, and en.json equals strings.json",
+          "command": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py",
+          "value": "missing_label=0, padded_label=0, en_differs_from_strings=0 over 1152 cells (missing 1 under --perturb drop)"
+        },
+        {
+          "claim": "No two entities show the same name in one language, and no two states of one entity share a label",
+          "command": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py",
+          "value": "duplicate_name=0 (1 under --perturb dup), duplicate_state_label=0"
+        },
+        {
+          "claim": "One state code with one English label has one label in every language",
+          "command": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py",
+          "value": "one_state_two_words=0"
+        },
+        {
+          "claim": "Every sensor with a fixed list of states labels exactly those states, and every labelled attribute code exists as a string in the module that produces it",
+          "command": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py",
+          "value": "options_vs_labels=0, attr_label_without_code=0"
+        },
+        {
+          "claim": "Text left identical to English is only the preset 'Auto' in da, de, fi and nb, the ordinary word in each",
+          "command": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_names.py",
+          "value": "same_as_english=4"
+        },
+        {
+          "claim": "The lower and upper floor temperature sensors use the storey word their catalogue uses most",
+          "command": "PYTHONPATH=tests/hastub:tests:custom_components $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D8/s2/m3_terms.py",
+          "value": "entity_term_minority=0 of 10 (8 under --perturb)"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D8/s2/m3_names.py",
+        "dev/audit/rounds/round13/D8/s2/m3_terms.py"
+      ],
+      "leads": [
+        {
+          "owner_seat": "unknown",
+          "file": "custom_components/heatpump_optimizer/translations/de.json",
+          "symbol": "config/options texts naming the lower floor",
+          "what": "The German settings call one storey Untergeschoss (usually a basement), untere Etage and Erdgeschoss; sv, nb and da also mix two or more words (m3_terms.py: 8 of 10 language and storey pairs)."
+        },
+        {
+          "owner_seat": "unknown",
+          "file": "custom_components/heatpump_optimizer/narrative.py",
+          "symbol": "TEMPLATES",
+          "what": "The narrative sentences for room_floor and idle_coasting carry the same literal floor wording (sv golvet and 'i medg\u00e5ng', nb/da gulvet, fi lattian nosto), so a fix of D8-s2-01 should cover them."
+        },
+        {
+          "owner_seat": "unknown",
+          "file": "custom_components/heatpump_optimizer/translations/",
+          "symbol": "exceptions.system_identification_not_armed_*, issues.comfort_band_contradiction*",
+          "what": "The ceiling probe and the comfort band's top are worded as a roof in nb, da and fi, and partly in sv."
+        }
+      ]
+    }
+  }
+}
