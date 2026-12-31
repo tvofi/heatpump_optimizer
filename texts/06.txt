@@ -1,0 +1,1 @@
+Lost between rounds, from R10-CI-LAYOUT-P1 of round 10: a committed harness cannot run on the pinned interpreter: dev/audit/harnesses/r10_tick_drivers.py:43 imports `jsonschema`, which no tests/requirements-*.txt carries at main 3080188d92. Ask: drop the import, pin the package, or mark the harness as a record that is not re-run. Re-measure at your merge base.

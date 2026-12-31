@@ -1,0 +1,796 @@
+carry	verdict	evidence
+10/R10-FAHRENHEIT/0	landed	custom_components/heatpump_optimizer/setpoint_check.py:180-189 floor bounded on the entity grid with rounding="up" (#2805)
+10/R10-RATIO-SITES/0	nothing owed	Standing condition on new code, enforced by the barrier arms in tests/entities.py (around :50731); group 8c6d940b0
+10/R10-VENT-DETECTOR/0	nothing owed	Authoring rule for new log sites and bisect lookups, enforced by the barrier at tests/entities.py:51328 (#2391, 768bfc0c3).
+10/R10-NIGHT-FOLDS/0	LOST, still true	see texts/
+10/R10-NIGHT-FOLDS/1	landed	dev/audit/harnesses/r10_vent_sun_transient.py docstring records the probe at both ends (same reading, so features stays at 0.4 K); tests/features.py:21431 check
+10/R10-INPUT-STALENESS/0	landed	git grep ATTR_MIN_TEMP|ATTR_MAX_TEMP custom_components is empty; inputs.py:511-515 comment rewritten in the package's own terms.
+10/R10-CURRENCY/0	landed	custom_components/heatpump_optimizer/coordinator.py:2037-2039 _with_current_fee is None-safe, :5523 current_price uses it, sysid.py:1982 handles price None; tests/features.py:30698 and the N-no-expiry barrier (:50716).
+10/R10-LEAF-IMPORTS/0	nothing owed	API fact for the fixer; custom_components/heatpump_optimizer/tariff.py:934 PeakBilling, built by optimizer.py:4188 _peak_billing; group commit 234087a51
+10/R10-UX-SETUP/0	nothing owed	Design background and authoring rule for new link buttons; nothing to build. Group 9804c7700f.
+10/R10-UX-SETUP/1	landed	tests/ci_budgets.json:4 archscore.card_dead_definitions 0; :3 card_clone_copies 38, re-recorded downward; textWidth is now used (card js :13064).
+10/R10-ADVISOR/0	landed	tests/card.mjs:15066 'const PENDING = {}' (advisor:settings row gone); card i18n advisor.step_* copy names the options step (heatpump-optimizer-card.js:428-432). #2572 f24895c0c0.
+10/R10-ADVISOR/1	nothing owed	Measurement method for a flat-price null (hold outdoor temperature constant); dev/audit/harnesses/r10_sav_null_terms.py has the const arm. No deliverable.
+10/R10-ADVISOR/2	nothing owed	Data-contract fact ('read these, do not recompute'); the card reads row.savings_sek/actual_sek directly (heatpump-optimizer-card.js:23326-23327). #2572.
+10/R10-ADVISOR/3	nothing owed	Conditional duty for a card stage adding unexecuted code, consumed with #2572; the residual stays documented at tests/card.mjs:15050-15059.
+10/R10-ADVISOR/4	landed	tests/card.mjs:15034-15038: every addEventListener call site must register a listener a drive reached.
+10/R10-ADVISOR/5	landed	tests/card.mjs:15155-15158: an on<event> property or attribute wiring is refused.
+10/R10-ADVISOR/6	landed	tests/card.mjs:544 check 'no navigation token in the card's code outside navigateTo' (static arm over the declared names, list at :461-500).
+10/R10-ADVISOR/7	nothing owed	Re-measure-at-own-base instruction for the stage, consumed with #2572; residual documented at tests/card.mjs:15050-15059.
+10/R10-ADVISOR/8	landed	heatpump-optimizer-card.js:7473-7476 REASON_LABELS has boost, comfort_mode, system_identification, with reasons.* strings.
+10/R10-SCORES/0	landed	custom_components/heatpump_optimizer/coordinator.py:2353-2377 envelope_score reads _effective_house_heat_loss and presets.house_grade with the learned split (#2239)
+10/R10-SCORES/1	nothing owed	Definitions handed to a consumer ("read these figures; do not recompute"); background fact, consumed at 14405df593
+10/R10-SCORES/2	landed	10/R10-SCORES[2] twin 1.0 -> 10/R10-UX-HEALTH[6] implemented 9644fb7d0
+10/R10-LIVESTATE/0	landed	tests/arch_score_head.py:50 CYCLE_HUB_WRITERS is empty; tests/ci_budgets.json:14 hub_solve_writes 16; group merge 94bec976b on main
+10/R10-LIVESTATE/1	nothing owed	precondition on the group PR, consumed at merge 94bec976b; harness ported there (commit 79a26b8b62)
+10/R10-LIVESTATE/2	landed	custom_components/heatpump_optimizer/drift.py:123 utc_shift is in the drift clock owner; accuracy.py:63 imports it
+10/R10-LIVESTATE/3	nothing owed	background fact; grep for word _price_tiles in custom_components/heatpump_optimizer/coordinator.py is empty; merge 94bec976b
+10/R10-LIVESTATE/4	landed	10/R10-LIVESTATE[4] twin 1.0 -> 10/R10-UX-HEALTH[6] implemented 9644fb7d0
+10/R10-LIVESTATE/5	landed	tests/features.py:76307 keeps the D14-s1-01 handed-off-loop and switch-during-await control; merge 94bec976b
+10/R10-LIVESTATE/6	landed	tests/features.py:76333 unexpired-override check present; custom_components/heatpump_optimizer/coordinator.py:6871-6879 _expire_away_override still returns (active, ret)
+10/R10-LIVESTATE/7	landed	D1-s1-02 mode write during solve fixed: solve_pipeline.py:173 mode_superseded; tests/features.py:86237-86299
+10/R10-LIVESTATE/8	LOST, still true	see texts/
+10/R10-ARCHSCORE-COVERAGE/0	nothing owed	Ordering precondition (re-measure from the post-STRUCTURE-BLIND base); consumed when the group merged acfeaf8b4e.
+10/R10-ARCHSCORE-COVERAGE/1	subject gone	grep for HA_CONVENTION_METHODS|is_ha_method under tools/audit/archscore is empty; only tests/structure.py:369 has them, where they are read.
+10/R10-ARCHSCORE-COVERAGE/2	nothing owed	Precondition on how to re-derive the corpus at dispatch; consumed by the group merge acfeaf8b4e.
+10/R10-ARCHSCORE-COVERAGE/3	landed	tools/policy/field_coverage.mjs:530-534 census 'archscore card_dead_definitions' with gate and plant; dev/audit/config/bugclasses.json N-structure-blind barrier now says the card's .js is included.
+10/R10-PARAMS-OWNER/0	landed	custom_components/heatpump_optimizer/services.py:827 resolves _loaded_coordinators first; census tests/features.py:42466 (D10-s1-51), registered tests/entities.py:4812
+10/R10-PARAMS-OWNER/1	nothing owed	Design-step ruling "not needed"; group merged in #2817
+10/R10-PARAMS-OWNER/2	LOST, still true	see texts/
+10/R10-PARAMS-OWNER/3	landed	thermal_model.py:692 envelope_thermal_mass (air and slab, all zones) used by coordinator.py:2353 envelope_score; the 20-100 h band is replaced by presets.house_grade (#2816)
+10/R10-PARAMS-OWNER/4	landed	coordinator.py:1799 frozen CoordinatorContext; mixing_valve_target and ambient_humidity publish via _publish_params (coordinator.py:4295,4401)
+10/R10-PARAMS-OWNER/5	landed	coordinator.py:4193 awaits thermal and DHW stores before writing; coordinator.py:6767 restore awaits every restored store
+10/R10-PARAMS-OWNER/6	nothing owed	Statement that item ls-r1 is already in the brief; nothing owed; group merged in #2817
+10/R10-PARAMS-OWNER/7	landed	R10-LEARNED-STORE-LOAD took the #2674 leads: 79f765e6b2 (#3185) on main; coordinator.py:6763-6768
+10/R10-SENSOR-PAYLOAD/0	landed	10/R10-SENSOR-PAYLOAD[0] twin 1.0 -> 10/R10-UX-HEALTH[6] implemented 9644fb7d0
+10/R10-ARCH-SHAPES/0	landed	custom_components/heatpump_optimizer/quiet_windows.py:393-403 _within_nameplate is the range bound on a measured ceiling (D7-s2-61)
+10/R10-ARCH-SHAPES/1	nothing owed	PR-body instruction consumed at merge 4f3c730204; the bool policy is in custom_components/heatpump_optimizer/const.py:1643-1648
+10/R10-ARCH-SHAPES/2	nothing owed	Pre-merge gate steps of #2819: ledger pins re-keyed in 4f3c730204 (tests/mutation_ledger); the stress re-take is that PR's own gate run, nothing later depends on it
+10/R10-ARCH-SHAPES/3	landed	custom_components/heatpump_optimizer/dhw_schedule.py:141 and :164 use cyclic_span; tests/entities.py:4317-4318 owner cyclic_span, dispositions={}
+10/R10-ARCH-SHAPES/4	landed	custom_components/heatpump_optimizer/thermal_model.py:1314-1332 CHANNEL_ACTIVE_KW / channel_heating_steps is the one owner; plan_slots.py:116 reads it; tests/entities.py:3865 pins the 0.05 line
+10/R10-ARCH-SHAPES/5	LOST, still true	see texts/
+10/R10-ARCH-SHAPES/6	nothing owed	Design-step ruling ('not needed'); group merged 4f3c730204
+10/R10-ARCH-SHAPES/7	nothing owed	Constraint on a new reader during the group's build, plus 'drop that item'; consumed at merge 4f3c730204
+10/R10-LEARNER-ETA/0	landed	custom_components/heatpump_optimizer/learner_progress.py:39,323 reads house_loss_converged (fabric_learning.py:137); no second threshold there.
+10/R10-HEAT-METER/0	landed	tests/features.py:87895ff (R10-HEAT-METER section): reset/rollover refused, 'heat over electricity is the plant's COP exactly', mode split at last_changed (10 of 30 min); null 'heat equal to COP times electric ... scale holds at 1.0' near :88324
+10/R10-HEAT-METER/1	landed	custom_components/heatpump_optimizer/const.py:1754 HEAT_LOSS_BASES includes measured_heat; custom_components/heatpump_optimizer/thermal_learning.py:1531 _async_earn_basis voids and calls self._reanchor before the first metered replay
+10/R10-HEAT-METER/2	landed	custom_components/heatpump_optimizer/const.py:341 CONF_HEAT_ENERGY_ENTITY: 180.0 in INPUT_MAX_AGE_MINUTES
+10/R10-HEAT-METER/3	nothing owed	ordering/background fact about R10-COP-GATE's scope; consumed at merge ea36188c3
+10/R10-HEAT-METER/4	landed	measured per-channel split replaces plan split where observed: custom_components/heatpump_optimizer/heat_energy.py:288 attribution (mode dwell, else plan), :596 booked_dhw_share; coordinator.py:7285 books with it. Unobserved intervals still use the plan split, as the module documents
+10/R10-HEAT-METER/5	landed	10/R10-HEAT-METER[5] twin 1.0 -> 10/R10-UX-HEALTH[6] implemented 9644fb7d0
+10/R10-HEAT-METER/6	nothing owed	instruction to re-read flow_meter.py/flow_lift.py at merge base before citing a call site; consumed at ea36188c3
+10/R10-HEAT-METER/7	landed	custom_components/heatpump_optimizer/const.py:2062 CONF_HEAT_ENERGY_ENTITY in the on-change override tuple of INPUT_ON_CHANGE_MAX_AGE_MINUTES; declaration check tests/features.py _r10st_same (~:24623)
+10/R10-HEAT-METER/8	landed	custom_components/heatpump_optimizer/thermal_learning.py:1445 replay heat goes through meter.interval_space_heat_kw (dwell attribution + unplanned charge); heat_energy.py:295 space_heat_kw never time-splits a point reading; tests/features.py:88200 'a configured heat counter outranks the thermal power entity and the flow meter'
+10/R10-HEAT-METER/9	nothing owed	design call on clamp-reset; ruled 'keep clamp means reset' (carry 13 of this group, design-verdict ad376684f); group merged ea36188c3
+10/R10-HEAT-METER/10	nothing owed	binding design pointer, consumed at ea36188c3; custom_components/heatpump_optimizer/heat_energy.py exists; dr3-earned-in-memory seen at thermal_learning.py:843 (self._meter.earned); EPS stated at heat_energy.py:56-61
+10/R10-HEAT-METER/11	landed	10/R10-HEAT-METER[11] twin 0.96 -> 10/R10-LIVE-BUNDLE-READS[2] implemented d1e7dbbbbe33
+10/R10-HEAT-METER/12	landed	custom_components/heatpump_optimizer/snapshots.py:75-116 snapshot records unhealthy_input (names D15 L9); tests/features.py:89588 stale-input-named vs healthy control. The live install's old snapshots cannot be re-listed from the tree
+10/R10-HEAT-METER/13	nothing owed	ruling: keep 'clamp means reset'; heat-meter void path cannot fire the clamp; re-measure-before-relying only; group merged ea36188c3
+10/R10-CONFIGFLOW-PAGES/0	nothing owed	dispatch instruction (which patch overlay to use); consumed when 7e848d0d8f (#2946) merged.
+10/R10-CONFIGFLOW-PAGES/1	nothing owed	in-PR obligation (mutation-ledger re-key), consumed when 7e848d0d8f (#2946) passed the gate and merged.
+10/R10-CONFIGFLOW-PAGES/2	landed	814f944f18: tests/ci_budgets.json:26 archscore.unused_boundary_imports 0; grep for dr/device_registry in config_flow.py is empty.
+10/R10-CONFIGFLOW-PAGES/3	landed	814f944f18 lowers archscore.literal_clone_copies 186 -> 123 (tests/ci_budgets.json:17).
+10/R10-CONFIGFLOW-PAGES/4	landed	10/R10-CONFIGFLOW-PAGES[4] twin 1.0 -> 10/R10-UX-HEALTH[6] implemented 9644fb7d0
+10/R10-SOLVER/0	nothing owed	A calling convention to follow; main holds it (tariff.py:1157-1160 peak_cost takes bill: PeakBilling, optimizer.py:4188 _peak_billing).
+10/R10-STRUCTURE-BLIND/0	landed	tests/structure.py:28-35 class_excess_loc and the planted verbatim-move control at :6362-6389 ("moves no class row"); 8186403516 (#2340) on main
+10/R10-I5-DOCS/0	landed	tests/README.md:250 now cites dev/audit/harnesses/k1725_blas_kernel_gap.py
+10/R10-TICK-DRIVERS/0	landed	tools/audit/seat/state_docs.py:412-416 watches the round's roster branch when no --roster-ref is given; tools/audit/seat/beat_jobs.py:477 starts it with neither flag (the restart itself is an operational step).
+10/R10-TICK-DRIVERS/1	landed	tools/pr/codeql_scope.py:254-261 changed_files returns closure.changed_between; the self-test at :405 pins it.
+10/R10-TICK-TRAIN/0	landed	tools/audit/seat/train.sh:271-288 self-test launches without --checkout and asserts the child runs in the repository root
+10/R10-BRIEFS-FOLD/0	landed	dev/governance/roles/fix-review.md:56-58 teaches both words; dev/audit/rounds/round10/D13/s2/blocks_friction.mjs:11,37 and D14/sweep-N-gate-yield/enumerate.mjs:26-27 place them
+10/R10-BRIEFS-FOLD/1	LOST, still true	see texts/
+10/R10-BRIEFS-FOLD/2	landed	dev/governance/roles/fix-review.md:56-58 teaches both words; dev/audit/rounds/round10/D13/s2/blocks_friction.mjs:11,37 and D14/sweep-N-gate-yield/enumerate.mjs:26-27 place them
+10/R10-BRIEFS-FOLD/3	nothing owed	Permissive only ('may cite'); counters are in tools/audit/archscore/ABOUT.md; group merged b24cfe517
+10/R10-BRIEFS-FOLD/4	landed	Clause superseded by carry 6; #2373 folds those spellings (ABOUT.md:346-373), residue recorded as open there; dev/governance/dimensions/D7.md step 7 voids blind-spot gains
+10/R10-BRIEFS-FOLD/5	nothing owed	Permissive ('may cite') plus cite ABOUT.md at merge base; group merged b24cfe517
+10/R10-BRIEFS-FOLD/6	landed	tools/audit/archscore/ABOUT.md:369-376 records both spellings as open; D7.md step 7 'blind-spot gains void'; control harness dev/audit/harnesses/r10_literal_respelled_replant.py
+10/R10-BRIEFS-FOLD/7	landed	dev/governance/dimensions/D15.md:8-10 (replay filled when recorder set up, else manifest says why) and :21 (a row's version is its release)
+10/R10-BRIEFS-FOLD/8	landed	tools/policy/check-wave-script.mjs:692-699 shadowed predicate with negative and null controls
+10/R10-BRIEFS-FOLD/9	landed	dev/governance/rules/claim-files.md:35 'A may-drift fixture is claimed with its entry suspended for this release; the stamp owes it back verbatim'
+10/R10-BRIEFS-FOLD/10	nothing owed	Background for a finder; the exemption and its reason are recorded at tools/policy/field_coverage.mjs:573
+10/R10-BRIEFS-FOLD/11	nothing owed	Friction about a consumed group brief (#2448); constant still read at setup_check.py:319 as the carry says; nothing asked of the tree
+10/R10-BRIEFS-FOLD/12	landed	dev/governance/roles/fixer.md:95-99: push handoff/<topic>, body by body_push.sh; 'That push is the handoff; handoff_push.sh opens the PR'
+10/R10-BRIEFS-FOLD/13	landed	dev/governance/rules/ci-autofix.md:81 'A pin stales the body's ## Red checks mutation line; the reviewer re-checks it'
+10/R10-BRIEFS-FOLD/14	landed	dev/governance/roles/fixer.md:261-262 'git status lists each (git check-ignore -v names a local exclude hiding one)'
+10/R10-BRIEFS-FOLD/15	landed	dev/governance/roles/fixer.md:261-262 'git status lists each (git check-ignore -v names a local exclude hiding one)'
+10/R10-BRIEFS-FOLD/16	LOST, still true	see texts/
+10/R10-BRIEFS-FOLD/17	landed	tests/README.md:250 cites dev/audit/harnesses/k1725_blas_kernel_gap.py
+10/R10-BRIEFS-FOLD/18	landed	dev/governance/dimensions/D2.md:47-49 'every learner driven together ... internal gains only at a converged heat-loss level with a genuine gain'
+10/R10-BRIEFS-FOLD/19	nothing owed	Instruction to the fixer, consumed at b24cfe517; fix-review.md:58 puts the class word first and the detector is in check-wave-script.mjs:692
+10/R10-REPLAY-LANE/0	landed	0280e6efdf (#2514): archive/handoff-body/r10-replay-lane BODY.md records the series by ruler era (pre 1.659x, post 1.283x); the harness is dev/audit/harnesses/r10_replay_loopnorm.py --series; tests/replay.py:507-517.
+10/R10-REPLAY-LANE/1	landed	tests/replay.py:507-528 records the runner-sensitivity finding and re-centres the cap off 0.111; later re-derived per class (replay.py:590-672).
+10/R10-REPLAY-LANE/2	landed	10/R10-REPLAY-LANE[2] twin 1.0 -> 10/R10-REPLAY-REAL-DAY[5] moved -> 10/R10-CARRY-RESIDUE[3] implemented 80016a71f567
+10/R10-REPLAY-LANE/3	landed	the replay loop_cpu_ratio budget it names was re-derived on main (tests/replay.py:586-606, COST_LOOP_RUNNER_CLASSES at :658).
+10/R10-RCA-FRICTION/0	landed	dev/audit/rca/R10-RCA-FRICTION-RESIDUE.md:378-387 'C1, #2452's census cost: recorded refusal'
+10/R10-RCA-FRICTION/1	landed	dev/audit/rca/R10-RCA-FRICTION-RESIDUE.md:389 'C1, #2479's cross-run count: taken' (section 5)
+10/R10-POLICY-FIXER-MD/0	landed	.github/workflows/kernel-points.yml:14-19: a push to a labelled PR runs the job, so a label put on before the file reached the head (#2368) now gets a run; ci.yml:37-38
+10/R10-POLICY-FIXER-MD/1	landed	dev/governance/roles/fixer.md:73 'the body passes tools/pr/prepr.sh, run on a committed tree'
+10/R10-POLICY-FIXER-MD/2	landed	dev/governance/roles/fixer.md:93-99 step 6: handoff/<topic> plus seat/body_push.sh is the fixer's push; handoff_push.sh opens the PR (merge 662a3809ce)
+10/R10-POLICY-FIXER-MD/3	landed	dev/governance/roles/fixer.md:31-32 'Run the ledger's own mutant before claiming a kill (#2445)'
+10/R10-POLICY-FIXER-MD/4	landed	tests/entities.py:25793-25798 stand-in environment drops BASH_ENV; :26233 check '... under a BASH_ENV that re-prepends a toolchain (#2835)'
+10/R10-POLICY-FIXER-MD/5	landed	tools/pr/prepr.sh:1391 carry_line runs carry_audit.py check --body; called at :5618
+10/R10-POLICY-FIXER-MD/6	landed	dev/governance/roles/fixer.md:101-103 merge main only on merge-tree conflict or DIRTY; fix-review.md step 11 at 662a3809ce took the green pr-contract run as evidence
+10/R10-POLICY-FIXER-MD/7	nothing owed	Says the items are already in the brief and to re-measure at the merge base; consumed at merge 662a3809ce
+10/R10-POLICY-FIXER-MD/8	landed	dev/governance/roles/fixer.md:29-31 names tests/mutation_ledger/survivor_triage/ as where a triage is written ('the ratchet reads no body')
+10/R10-POLICY-FIXER-MD/9	subject gone	The 'Identity and flow' boilerplate exists only in round-10 briefs; grep -c 'Identity and flow' on roster11/12/13 is 0
+10/R10-POLICY-FIXER-MD/10	landed	dev/governance/roles/fixer.md:7-9 one seat/ci-watch.sh or proof_watch.py, never polling; fix-review.md:12 refers to it
+10/R10-POLICY-FIXER-MD/11	landed	dev/governance/roles/fixer.md:9-10 rotation between stages by ~150k/~300k tokens; fix-review.md:12
+10/R10-POLICY-FIXER-MD/12	landed	dev/governance/roles/fixer.md:21-22 '`exit $?` to `exit 0` under `set -e` (write `|| true; exit 0`; #2709)'
+10/R10-POLICY-GATE-SCOPING/0	landed	dev/governance/rules/gate-scoping.md:31-32 'take first (#2368)'; tests/run.sh:384-385 refuses at once when the seat never took the label (c686fe3668).
+10/R10-POLICY-GATE-SCOPING/1	SECURITY	for the lead
+10/R10-RCA-HEADMOVED/0	landed	dev/audit/rca/R10-RCA-HEADMOVED.md (#2909, eab04d0ebf): measures what remains after the flow fixes, process state (section 4), cost test (section 5), CM-2 (the narrow candidate) refused.
+10/R10-RCA-HEADMOVED/1	refused or answered	10/R10-RCA-HEADMOVED[1] twin 1.0 -> 10/R10-FLY-ROW-HEAD-CARRY[1] moved -> 10/R10-HANDOFF-PATH[2] dismissed: informational: records the ruling that lifted carry 1, and asks for no work
+10/R10-RCA-HEADMOVED/2	landed	R10-RCA-HEADMOVED.md section 8 reconciles P242 (CM-1 for seat merges, bot hold refused); the #2887 stranded-commit case has its countermeasure as review_packet.py:58 'handoff-not-applied' (triage s6-batch45.md:170-193).
+10/R10-MUTATION-ANCHOR/0	landed	tests/mutation_table.py:1392-1400 pin_entry reason no longer depends on the base ref (P-L, #2632)
+10/R10-POLICY-LINT-FAMILY/0	landed	tools/policy/policy_lint_mutants.mjs:328-346,425 recordKnownBadArm: null control plus the shadowing `at` mutant
+10/R10-POLICY-LINT-FAMILY/1	landed	tools/policy/policy_lint_mutants.mjs:328-346,425 recordKnownBadArm: null control plus the shadowing `at` mutant
+10/R10-POLICY-LINT-FAMILY/2	subject gone	dev/governance/roles/nudge.md retired (1ed1329e41); --over-cap is now advisory (tools/audit/seat/open_pr.sh:48-52); orchestrator.md has no watcher/tick-loop instruction
+10/R10-POLICY-LINT-FAMILY/3	landed	tools/policy/policy_lint.mjs:2915 family members include test-vacuous, vacuous-test, vacuous-check, mutant-survives; double-count fixture at :6918-6930
+10/R10-POLICY-LINT-FAMILY/4	landed	tools/policy/budget_raise_gate.py:583 check_body, self-tests :1439-1453; called from tools/policy/policy_lint.mjs:7991
+10/R10-POLICY-LINT-FAMILY/5	landed	tools/policy/budget_raise_gate.py:583 check_body, self-tests :1439-1453; called from tools/policy/policy_lint.mjs:7991
+10/R10-POLICY-LINT-FAMILY/6	landed	tools/policy/budget_raise_gate.py:583 check_body, self-tests :1439-1453; called from tools/policy/policy_lint.mjs:7991 with --base/--head (C2); body_push.sh:347 and body_patch.sh:141 run --pr-body (C3); dev/audit/config/bugclasses.json:2755 (C4); title seam recorded with no instance, dev/audit/rca/R10-RCA-RAISE-GATE-GRAMMAR.md:58
+10/R10-DEAD-RATE-LIMIT/0	landed	custom_components/heatpump_optimizer/thermal_model.py:2682-2686: the dead clip was removed (R10-DEAD-RATE-LIMIT), d85b8c246c in merge d4fb5351be
+10/R10-MERGE-SUBJECT-HARDEN/0	landed	tools/policy/agreement.mjs:563-564,828-867 "(awaits <path>)" clause lets a registration land before its second reader, with an age window (82f333b9ce).
+10/R10-MERGE-SUBJECT-HARDEN/1	landed	10/R10-MERGE-SUBJECT-HARDEN[1] twin 1.0 -> 10/R10-MERGE-SUBJECT-CASEARM[7] moved -> 10/R10-CARRY-RESIDUE[2] implemented 82f333b9ceb8
+10/R10-MERGE-SUBJECT-HARDEN/2	landed	10/R10-MERGE-SUBJECT-HARDEN[2] twin 1.0 -> 10/R10-MERGE-SUBJECT-CASEARM[1] implemented 58952e905
+10/R10-CI-LAYOUT/0	landed	tools/pr/prepr.sh:1439-1450 runs tests/throwaway_git.py --check; planted-raw-call and null self-test arms at prepr.sh:3004-3017.
+10/R10-CI-LAYOUT/1	landed	.github/workflows/governance.yml:946-948 runs selftest_wiring.py --check (run now: 185 self-testing, 185 wired, 0 unwired); merge_pr.sh --self-test at governance.yml:1221.
+10/R10-CI-LAYOUT/2	landed	governance.yml:1078-1081 and 2125-2130: restore list derived by agreement_py.py --restore (run now: 29 closure files, 0 missing); tests/delivery_status.py at :2138, tools/release/stamp.py at :2175.
+10/R10-CI-LAYOUT/3	landed	(a) tests/run.sh:764-768 moves the arch_score pair to the arch-instrument job; (b) tools/coverage/coverage_tree.sh:297-321 re-measures only reused; (c) tests/ci_ratchet.py:466-471 excludes reused. Follow-up cost: the arch-instrument job stands down on product-only diffs (tests.yml:548-550).
+10/R10-CI-LAYOUT/4	landed	tools/pr/ci_predict.py:492-506 carry_preds runs carry_audit.audit over --body, pr-contract's own function.
+10/R10-CI-LAYOUT/5	LOST, still true	see texts/
+10/R10-CI-LAYOUT/6	SECURITY	for the lead
+10/R10-CI-LAYOUT/7	landed	tools/audit/seat/record_row.py:553-567 generated Red checks section names nightly-status; self-test pins it at record_row.py:1339-1363.
+10/R10-CI-LAYOUT/8	landed	selftest_wiring.py covers all of tools/ (docstring names the #2444 carry); --check run now: 0 unwired; governance.yml:946-948.
+10/R10-CI-LAYOUT/9	landed	tools/audit/seat/handoff_push.sh:8 and :209/:229 (mut:push-update, mut:push-open) pin push lines with a stub app_push; merge_pr.sh:654 '# mut:merge', self-test comment at merge_pr.sh:352 says a merge line replaced by exit 0 reddens.
+10/R10-CI-LAYOUT/10	LOST, still true	see texts/
+10/R10-CI-LAYOUT/11	landed	tests/composed_closures.json is gone; budget re-recorded (tests/ci_budgets.json script_runs_per_push 78); _cir_once_count at tests/entities.py:46174 and _coverage_revalidation at :45931 remain.
+10/R10-CI-LAYOUT/12	landed	tests/ci_ratchet.py:466-471 keeps the reused exclusion; tests/entities.py:45913-45926 keeps the _CIR_REUSE pin.
+10/R10-CI-LAYOUT/13	landed	tests/ci_ratchet.py:471 reused exclusion kept; tests/run.sh:885-888 keeps stress then harness_headers alone on the box.
+10/R10-CI-LAYOUT/14	subject gone	.github/workflows/pr-contract-rerun.yml no longer exists (ls fails); workflow_run sweeping is gate-sweep.yml / tools/ci/sweep.py (ci.yml:401-406).
+10/R10-CI-LAYOUT/15	landed	.github/workflows/codeql.yml:259 path-scopes the pull-request python leg (ignores tests/**, dev/**); per-leg cap at :186-188 (python 165).
+10/R10-CI-LAYOUT/16	landed	tests/ci_ratchet.py:188-204 refuses an empty or truncated body as a failed fetch with cause, with retry (:281, :711); tests/entities.py:45861-45867 pins that the inline fetch is gone.
+10/R10-CI-LAYOUT/17	landed	dev/programme/triage/s6-batch26.md:19 'Ruleset 23698884 requires only `gate` (read 2026-10-25)'.
+10/R10-CI-LAYOUT/18	landed	base now carries the reader: governance.yml:1081 runs agreement_py.py --restore and :2193-2199 states the restored reader refuses while a file is missing; run now: 0 missing.
+10/R10-CI-LAYOUT/19	landed	instrument-self-tests steps and the wave-script restore pathspecs sit together in .github/workflows/governance.yml (:282 job, :2125-2184 restore list).
+10/R10-CI-LAYOUT/20	subject gone	critical_path_minutes is no longer graded: tests/ci_ratchet.py:121 REPORT_ONLY = {'critical_path_minutes'}.
+10/R10-CI-LAYOUT/21	landed	6188936a8b (#3301, on main): tools/pr/ci_predict.py:1317 grader_preds runs restoring jobs' graders with the base's copy; roster10 R10-PREPR-CAP marks this carry implemented there.
+10/R10-CI-LAYOUT/22	nothing owed	friction record with no stated ask; group merged 5a755f53ef. dev/audit/rca/R10-RCA-PREPR-DARWIN-SELFTEST.md:93 'the cloud seats are Linux', so seats now run CI's bash.
+10/R10-CI-LAYOUT/23	nothing owed	conditional background (entries 'only over-select'; act only if a later seat finds an artefact); consumed with 5a755f53ef.
+10/R10-CI-LAYOUT/24	SECURITY	for the lead
+10/R10-CI-LAYOUT/25	subject gone	the 'base does not carry the derivation; skipped' branch no longer exists (grep of governance.yml empty); agreement_py.py --restore runs unconditionally at governance.yml:1081.
+10/R10-CI-LAYOUT/26	nothing owed	records that two texts read differently with the same outcome; all of tools/ is covered (selftest_wiring.py docstring), group 5a755f53ef.
+10/R10-OPENPR-SILENT/0	landed	tools/audit/seat/orchestrator_tick.py:69,2703 runs carry_audit.py sweep --last N --issues over both roster refs; self-test block :4475
+10/R10-STAMP/0	nothing owed	One-off restart instruction for the round-10 beat; tools/audit/seat/state_docs.py:55-56 now defaults to the round roster ref with no --roster-ref
+10/R10-STAMP/1	landed	8947ee7603 (ancestor of main) drops the inherited coverage_floor_override; no tests/*.json carries the key
+10/R10-STAMP/2	nothing owed	Ordering instruction; stamp done (v7.0.1, daca95c5d4)
+10/R10-STAMP/3	landed	dev/audit/config/bugclasses.json:4752 'landed': 'ecdeb42c (#2441)'
+10/R10-STAMP/4	LOST, still true	see texts/
+10/R10-STAMP/5	landed	Re-routed to R10-PARTLOAD-RESIDUE (roster10) and built at 3231c071b2 (#3291, ancestor of main): dev/audit/harnesses/r10_partload_residue.py measures process_time
+10/R10-STAMP/6	subject gone	_relaxed_starts (subject of X5/X6) no longer in optimizer.py, replaced by _commit_runs (dev/audit/harnesses/r10_partload_residue.py docstring); the invariant was quoted without counts in the v7.0.1 notes (daca95c5d4)
+10/R10-STAMP/7	nothing owed	Ordering instruction; stamp done (v7.0.1, daca95c5d4)
+10/R10-SEAT-SELFTESTS-CI/0	landed	.github/workflows/governance.yml:264 pathspec lists tests/ci_budgets.json, tests/ci_ratchet*, tools/audit/archscore and the card's www/.
+10/R10-ROSTER-OPS/0	landed	tools/audit/seat/roster_lib.py:683-698 gate_kind and orchestrator_tick.py:2539-2566 count only owner gates; orchestrator_tick.py:531 excludes --self-test processes (374beec25f); roster_edit.py:38-48 pushes by commit sha.
+10/R10-ROSTER-OPS/1	LOST, still true	see texts/
+10/R10-ROSTER-OPS/2	landed	tools/audit/seat/update_pr.sh:1314-1344 self-test arm runs with no ps or pgrep, naming this carry.
+10/R10-ROSTER-OPS/3	LOST, still true	see texts/
+10/R10-ROSTER-OPS/4	LOST, still true	see texts/
+10/R10-ROSTER-OPS/5	LOST, still true	see texts/
+10/R10-ROSTER-OPS/6	landed	10/R10-ROSTER-OPS[6] twin 1.0 -> 10/R10-ORCH-ROSTER-SCHEMA[13] moved -> 10/R10-ROSTER-WRITE-SWEEP[15] implemented 28482eceeb6b
+10/R10-BUFFER-STORE/0	landed	Measured and closed: R10-OVERBOOK-RESIDUAL carry 0 'refuted by PR 3183 (fc338b804), both arms re-run'; fc338b8048 is an ancestor of origin/main.
+10/R10-BUFFER-STORE/1	landed	custom_components/heatpump_optimizer/tank_memory.py:85,159-160 seeds the dhw and buffer tanks from measurement or the previous plan; merge 15e34edb8b (#3268) on main.
+10/R10-BUFFER-STORE/2	landed	Signs defined in accuracy.py:388-411 and pinned at tests/features.py:5331-5334; dev/audit/harnesses/r10_buffer_store.py:101 accuracy mode (#2887, bb48cf61b3); R10-STORE-RACES carry 4 records two separate biases, neither a sign slip.
+10/R10-BUFFER-STORE/3	landed	dev/audit/harnesses/r10_buffer_store.py:31 'bench N' (#2887). Run here with N=10: owner 750 L arm median 4.8 s, max 8.5 s, peak RSS 93 MB; null 1.3/1.6 s. The install's 272 s was not reproduced.
+10/R10-UPDATE-PR-SIGNALS/0	LOST, still true	see texts/
+10/R10-ORCH-MACHINERY/0	nothing owed	A residual explicitly accepted or carried as a bounded delay, not red; asks for no build. Hold still at tools/audit/seat/merge_train.py:1691
+10/R10-ORCH-MACHINERY/1	nothing owed	Records an owner decision not to build #1763; recorded by 9654defab51e (R10-ROUND-PLAYBOOK, #3319, on main)
+10/R10-ORCH-MACHINERY/2	landed	The detector RCA-BULK-3 section 1 asked for exists: .github/workflows/tests.yml:1863-1873 runs the pull request policy_lint.mjs and field_coverage.mjs under the Actions token (graders-head-copy)
+10/R10-ORCH-MACHINERY/3	landed	All four issues read closed/completed (2265 11-05, 2259 11-04, 2252 10-24, 2235 10-25) by a read-only gh api query; roster10 holds done groups for each (R10-TICK-DRIVERS, R10-ARCHSCORE-COVERAGE, R10-TRUST-RELATIVE, R10-STRUCTURE-BLIND)
+10/R10-ORCH-MACHINERY/4	nothing owed	A residual explicitly accepted or carried as a bounded delay, not red; asks for no build. Hold still at tools/audit/seat/merge_train.py:1691
+10/R10-ORCH-MACHINERY/5	subject gone	The premise (two trains sharing the hold ref) is refused now: tools/audit/seat/merge_train.py:2305-2346 one train per repository by flock (ae28c40385)
+10/R10-ORCH-MACHINERY/6	landed	10/R10-ORCH-MACHINERY[6] twin 1.0 -> 10/R10-FLOW-BOARD[3] implemented 00ab2e97b
+10/R10-ORCH-MACHINERY/7	nothing owed	Design-step ruling: no design needed
+10/R10-ORCH-MACHINERY/8	landed	tools/audit/seat/bus.sh:209-225 review_gate runs merge_train.py classify --stage review before any reviewer mint; pending/not-ready/unreadable do not mint
+10/R10-ORCH-MACHINERY/9	LOST, still true	see texts/
+10/R10-ORCH-MACHINERY/10	stands elsewhere or ruled	roster10 R10-BEAT-JOB-TABLE resume.note "closed by instrument audit s10 2026-11-01 (tvofi card 1): arms b and c below the improvement bar"; the body_patch hosted one-shot was in those arms (stranded carry 53, routed there)
+10/R10-ORCH-MACHINERY/11	nothing owed	Asks only to reword a round-10 carry sentence (roster10 R10-ORCH-BEATD[2], still names R10-ARCH-DOCS); round 10 is cut over and those groups are done, so nothing can consume it
+10/R10-ORCH-MACHINERY/12	LOST, still true	see texts/
+10/R10-ORCH-MACHINERY/13	landed	tools/audit/seat/bus.sh:209-225 and :285 dispatch asks merge_train classify and refuses a red or unreadable head
+10/R10-LEARNER-DEFAULT/0	LOST, still true	see texts/
+10/R10-TICK-OWED-LEVEL/0	landed	295c874e8e (#2547): the grammar is ledger.py's (:118-175 kinds and census); orchestrator_tick.py:1200 refuses a level line of no ledger kind.
+10/R10-RCA-HANDOFF-SLIP/0	landed	af56818b57 (on main): tools/audit/seat/ledger.py:629 ages only arrivals after the last opening; self-test at :1244; orchestrator_tick.py:1136-1209.
+10/R10-HANDOVER-REFRESH/0	landed	tools/audit/seat/handover_prompt.py:81-82 no fetch line when branch is null; check :252-257
+10/R10-CI-LAYOUT-P1/0	landed	grep in .github/workflows/*.yml for the GITHUB_TOKEN push no-pull_request-run sentences is empty; merge fae523a14
+10/R10-CI-LAYOUT-P1/1	LOST, still true	see texts/
+10/R10-CI-LAYOUT-P1/2	nothing owed	per-merge recarry instruction for this stage branch, consumed at merge fae523a14
+10/R10-CI-LAYOUT-P1/3	nothing owed	design-step ruling, consumed at merge fae523a14
+10/R10-CI-LAYOUT-P1/4	landed	train hold kept at .github/workflows/nightly.yml:1408-1417 beside record-autofix; tools/audit/seat/record_row.py:370 pitch_wait; merge fae523a14
+10/R10-CI-LAYOUT-P2/0	LOST, still true	see texts/
+10/R10-CI-LAYOUT-P2/1	landed	tools/pr/ci_predict.py:534 runs selftest_wiring.py --check as a prepr prediction arm; .github/workflows/governance.yml:948 runs it in CI.
+10/R10-CI-LAYOUT-P2/2	landed	.github/workflows/tests.yml:528 has the parallel arch-instrument job (split out of fast, #2665).
+10/R10-CI-LAYOUT-P2/3	nothing owed	Design-step ruling ('not needed'); consumed when the group merged (#2673, deb7a4c1e1).
+10/R10-CI-LAYOUT-P2/4	landed	.github/workflows/ci.yml:50 'merge_group: types: [checks_requested]' - gate reports on the queue commit.
+10/R10-CI-LAYOUT-P2/5	landed	10/R10-CI-LAYOUT-P2[5] twin 1.0 -> 10/R10-FLOW-BOARD[3] implemented 00ab2e97b
+10/R10-CI-LAYOUT-P2/6	nothing owed	Ownership/no-duplicate instruction; R10-RECORD-API-BUDGET merged as #2629 (97b4fddf21).
+10/R10-CI-LAYOUT-P2/7	SECURITY	for the lead
+10/R10-CI-LAYOUT-P2/8	nothing owed	Background constraint on nightly.yml's schedule; already pinned by the check at tests/entities.py:34578-34585. Asks for nothing new.
+10/R10-CI-LAYOUT-P2/9	nothing owed	Usage caution for reading ci_critpath.py --drop-edge windows before quoting a W figure; no change requested. Group merged #2673.
+10/R10-CI-LAYOUT-P2/10	landed	Commit 130b898678 (ancestor of origin/main) deleted the pre_cutover keys, gate.py's 17-renamed self-check and merge_train.py's A5 layouts pair; grep for pre_cutover in gate.py, merge_train.py and required-contexts.json is empty.
+10/R10-CI-LAYOUT-P2/11	landed	Commit 130b898678 (ancestor of origin/main) deleted the pre_cutover keys, gate.py's 17-renamed self-check and merge_train.py's A5 layouts pair; grep for pre_cutover in gate.py, merge_train.py and required-contexts.json is empty.
+10/R10-CI-LAYOUT-P2/12	landed	Commit 130b898678 (ancestor of origin/main) deleted the pre_cutover keys, gate.py's 17-renamed self-check and merge_train.py's A5 layouts pair; grep for pre_cutover in gate.py, merge_train.py and required-contexts.json is empty.
+10/R10-CI-LAYOUT-P2/13	LOST, still true	see texts/
+10/R10-CI-LAYOUT-P2/14	nothing owed	Window-opening precondition, consumed by the cut-over (ruleset PUT 2026-10-23T23:54Z per 130b898678); tools/ci/ruleset_cutover.py:399 main_ratchet_green reads it.
+10/R10-CI-LAYOUT-P2/15	nothing owed	Precondition for opening the cut-over window only; the window has passed (required-contexts.json contexts = ['gate']; PUT recorded in 130b898678). The post-#2665 refinement was not built in ruleset_cutover.py:399-416 but can no longer be owed for that cut-over.
+10/R10-CI-LAYOUT-P2/16	landed	tools/ci/gate.py:526 'arch-instrument is required on every event class'; tools/policy/fixtures/required-contexts.json gate_required lists tests / arch-instrument.
+10/R10-CI-LAYOUT-P2/17	nothing owed	Describes a bounded window closed by the ruleset PUT; required-contexts.json contexts is ['gate'] and gate.py:526 requires arch-instrument.
+10/R10-CI-LAYOUT-P2/18	SECURITY	for the lead
+10/R10-CI-LAYOUT-P2/19	refused or answered	10/R10-CI-LAYOUT-P2[19] twin 1.0 -> 10/R10-FLY-ROW-HEAD-CARRY[1] moved -> 10/R10-HANDOFF-PATH[2] dismissed: informational: records the ruling that lifted carry 1, and asks for no work
+10/R10-FLOW-BODY-PATCH/0	landed	tools/audit/seat/body_patch.sh:9-40,121 patches the body from the current worktree's objects and never checks out the PR branch; moved head refuses before any write (:195, self-test :435). No held-branch fixture, the hazard having no code path
+10/R10-FLOW-JIDOKA/0	nothing owed	Background pointer to a pre-study section; asks nothing. Group merged 53c4b9cb0d (#2853).
+10/R10-FLOW-JIDOKA/1	landed	10/R10-FLOW-JIDOKA[1] twin 1.0 -> 10/R10-FLOW-BOARD[3] implemented 00ab2e97b
+10/R10-FLOW-JIDOKA/2	nothing owed	Scope/dispatch statement: the disposition moved to fly-in R10-FLY-CARRY-DISPOSITION; group keeps prepr scope. Group 53c4b9cb0d.
+10/R10-FLOW-JIDOKA/3	landed	10/R10-FLOW-JIDOKA[3] twin 1.0 -> 10/R10-PREPR-CAP[27] implemented 6188936a8b
+10/R10-FLOW-JIDOKA/4	SECURITY	for the lead
+10/R10-FLOW-JIDOKA/5	nothing owed	Owner ruling bounding what may be added to prepr (quick checks only); a constraint consumed by the group 53c4b9cb0d.
+10/R10-FLOW-JIDOKA/6	landed	10/R10-FLOW-JIDOKA[6] twin 1.0 -> 10/R10-PREPR-CAP[7] implemented 6188936a8b
+10/R10-FLOW-JIDOKA/7	landed	tools/pr/prepr.sh --body-check runs figures_check ("figures ok / REFUSE figures", block at :2229-2270); tools/audit/seat/body_push.sh:345 runs --body-check on every body push.
+10/R10-FLOW-JIDOKA/8	landed	tools/pr/ci_predict.py:36-40 AGREEMENT arm runs the agreement lane under the base copy (6188936a8b, ancestor of origin/main).
+10/R10-FLOW-JIDOKA/9	landed	tools/audit/seat/handoff_push.sh:229 carries "push_app 2 > /dev/null; out=$PUSH_OUT # mut:push-open", the exact S36 pattern in dev/audit/harnesses/r10_seat_selftests_mutants.py:203.
+10/R10-FLOW-JIDOKA/10	stands elsewhere or ruled	item (1) of the round-11 opening list; dismissed on measurement by R11-CARRY-PREDICT-P2: body on refs/tags/archive/handoff-body/r11-carry-predict-p2 line 41 "the open path refuses no body class the return check passes" (5 of 5 arms)
+10/R10-FLOW-JIDOKA/11	LOST, still true	see texts/
+10/R10-FLOW-JIDOKA/12	landed	10/R10-FLOW-JIDOKA[12] twin 1.0 -> 10/R10-PREPR-CAP[8] implemented 8cdb72704
+10/R10-FLOW-JIDOKA/13	LOST, still true	see texts/
+10/R10-FLOW-JIDOKA/14	landed	008bdbf269 STEP REPLAY (ancestor of main), tools/pr/ci_predict.py:680-704 replays instrument-self-tests steps keyed by changed files
+10/R10-FLOW-JIDOKA/15	landed	tools/pr/ci_predict.py:40-43 GRADER arm runs every base-restoring job's program (incl. field_coverage) on the head's tree; 6188936a8b on main.
+10/R10-FLOW-JIDOKA/16	landed	tools/pr/prepr.sh:978 fill_red and :2278 --fill-red; tools/audit/seat/body_push.sh:337 runs it.
+10/R10-FLOW-JIDOKA/17	landed	tools/pr/prepr.sh:552-556 WAVE_INPUTS lists dev/governance/roles/*.md and dimensions/*.md.
+10/R10-FLOW-JIDOKA/18	SECURITY	for the lead
+10/R10-FLOW-JIDOKA/19	landed	tools/pr/prepr.sh:558-612 step 6g claims_reg_line reruns claims.py when the diff touches its read set (README, docs); self-test :4129 refuses a README link without re-recording.
+10/R10-FLOW-JIDOKA/20	landed	tools/pr/prepr.sh:320 inline_walk_line runs harness_headers.inline_scan and the step "inline walks" gates on it.
+10/R10-FLOW-JIDOKA/21	landed	dev/audit/rca/R10-RCA-FRICTION-SWEEP.md:36-40 section 2 measures the #2835 gate-scoping.md friction; 567565eec1 on main (#3255).
+10/R10-FLOW-JIDOKA/22	landed	10/R10-FLOW-JIDOKA[22] twin 1.0 -> 10/R10-PREPR-CAP[9] moved -> 10/R10-SEAT-SCRIPT-OUTPUT[0] implemented 5288db5dadbf
+10/R10-FLOW-JIDOKA/23	landed	Quiet output: tools/pr/prepr.sh summary_start/PREPR_VERBOSE (8cdb72704); tools/audit/seat/merge_train.py:2832 quiet_log (5288db5dad); update_pr.sh:207 and open_pr.sh:198 send pusher output to logs.
+10/R10-FLOW-JIDOKA/24	landed	All twelve named scripts under tools/audit/seat/ call pr_bounded on --self-test (e.g. body_patch.sh:257, train.sh:153); 5288db5dad.
+10/R10-FLOW-JIDOKA/25	LOST, still true	see texts/
+10/R10-FLOW-JIDOKA/26	stands elsewhere or ruled	roster11.json R11-PREDICT-RESIDUE carry 0: "(4) a predicting detector for the HEAD-ONLY class" and "items 1, 3 and 4 are dismissed".
+10/R10-FLOW-JIDOKA/27	landed	10/R10-FLOW-JIDOKA[27] twin 1.0 -> 10/R10-PREPR-CAP[21] moved -> 10/R10-PREPR-RESIDUE[4] implemented 6e100ef69802
+10/R10-FLOW-JIDOKA/28	landed	Same twelve self-tests: each calls pr_bounded under tools/audit/seat/ (5288db5dad).
+10/R10-FLOW-JIDOKA/29	landed	tools/pr/prepr.sh --body-check runs figures_check (figure_lint --pr-body) and tools/audit/seat/body_push.sh:345 runs it at body push.
+10/R10-FLOW-MAIN-GATE/0	landed	tools/audit/seat/review_packet.py:47-51 'required-red' refusal (classified via merge_train.py classify); bus.sh dispatch dies on the refusal; self-test at review_packet.py:1276.
+10/R10-FLOW-MAIN-GATE/1	landed	tools/audit/seat/merge_train.py:1583-1634 (INFRA_STRINGS, qualification) and :5760-5790 (INFRA-RED / INFRA-RERUN, rerun-failed-jobs).
+10/R10-FLOW-POSTMERGE/0	nothing owed	Pre-study pointer; asks nothing. Work folded and merged in 38dcb6c5db (#3090).
+10/R10-FLOW-POSTMERGE/1	landed	tools/audit/seat/ledger.py:115 "postmerge-owed": "event"; tools/audit/seat/postmerge.py:399 opens it through ledger.py.
+10/R10-FLOW-POSTMERGE/2	landed	10/R10-FLOW-POSTMERGE[2] twin 1.0 -> 10/R10-FLOW-BOARD[3] implemented 00ab2e97b
+10/R10-FLOW-POSTMERGE/3	subject gone	dev/governance/roles/nudge.md no longer exists; retired by 1ed1329e41 "Retire dev/governance/roles/nudge.md and re-point every reference".
+10/R10-FLOW-POSTMERGE/4	landed	tools/audit/seat/ledger.py:115 event kind; tools/audit/seat/postmerge.py:399 open, :401 close on a clean rerun.
+10/R10-FLOW-POSTMERGE/5	landed	tools/audit/seat/ledger.py:115 event kind; tools/audit/seat/postmerge.py:399 open, :401 close on a clean rerun.
+10/R10-FLOW-POSTMERGE/6	nothing owed	Dispatch priority plus a standing owner constraint for that dispatch; the work runs as a script from the merge paths (merge_pr.sh:660). Merged 38dcb6c5db.
+10/R10-FLOW-POSTMERGE/7	landed	tools/audit/seat/merge_pr.sh:163-167 carried_head refuses "CARRIED HEAD" naming the merge_train route; called at :620, self-test :543.
+10/R10-FLOW-POSTMERGE/8	landed	tools/audit/seat/record_beat.py:15,54 (40-char sha) with read-back refusal and self-test :247,:273; run from postmerge.py.
+10/R10-FLOW-POSTMERGE/9	landed	tools/audit/seat/postmerge.py:124 "main" step: merge_train.py classify <merge sha> --main reads main's suite state after each merge; RED or unreadable is OWED (docstring :46-48).
+10/R10-FLOW-POSTMERGE/10	landed	tools/audit/seat/postmerge.py:124 "main" step: merge_train.py classify <merge sha> --main reads main's suite state after each merge; RED or unreadable is OWED (docstring :46-48).
+10/R10-FLOW-POSTMERGE/11	LOST, still true	see texts/
+10/R10-FLOW-RECORD-PITCH/0	nothing owed	Confirms an after-edge hold and a conditional close; consumed when the group merged (#2836, 28800999b).
+10/R10-FLOW-RECORD-PITCH/1	landed	tools/audit/seat/record_row.py:283 and :1905 (a record-class merge owes no row); tests/delivery_status.py:575-587 self_disposing.
+10/R10-FLOW-RECORD-PITCH/2	landed	record_row.py:333-368 batch floor/age; .github/workflows/nightly.yml:1185-1190 --batch-due, :1479 --pitch-check; tools/release/stamp.py:2902 flush dispatch. The post-merge measurement was re-routed to R10-ROUND-PLAYBOOK carry 14, marked implemented 9654defab51e.
+10/R10-FLOW-RECORD-PITCH/3	landed	record_row.py:333-340 BATCH_FLOOR_ROWS = 8, BATCH_CEILING_ROWS = 27; nightly.yml train-hold arm ~1420-1440; harness dev/audit/harnesses/record_batch_measure.py.
+10/R10-FLOW-RECORD-PITCH/4	landed	tools/audit/seat/merge_train.py:3158-3195 sweep_bots admits the record/autofix PR on record_row.py --automerge-check --require-green alone; self-test ~:7089-7116.
+10/R10-FLOW-RECORD-PITCH/5	refused or answered	10/R10-FLOW-RECORD-PITCH[5] twin 1.0 -> 10/R10-FLY-ROW-HEAD-CARRY[1] moved -> 10/R10-HANDOFF-PATH[2] dismissed: informational: records the ruling that lifted carry 1, and asks for no work
+10/R10-FLOW-ROSTER-FREEZE/0	nothing owed	pre-study pointer only; group commit 71fe1f7fc
+10/R10-FLOW-ROSTER-FREEZE/1	landed	tools/audit/seat/cloud_relay.sh:578-607 review_freeze reads bus.sh's dispatch record as the live-reviewer registry
+10/R10-FLOW-ROSTER-FREEZE/2	landed	10/R10-FLOW-ROSTER-FREEZE[2] twin 1.0 -> 10/R10-FLOW-BOARD[3] implemented 00ab2e97b
+10/R10-FLOW-ROSTER-FREEZE/3	landed	tools/audit/seat/cloud_relay.sh:562-569 hold_list plain PR-number grammar, malformed refuses; :786 level line handoff-hold-malformed; self-test :1826-1842
+10/R10-FLOW-ROSTER-FREEZE/4	landed	tools/audit/seat/cloud_relay.sh:573-594 VERDICT freeze / HELD-VERDICT on merge verdict at head, release file; null controls in self-test :1854-1909
+10/R10-FLOW-ROSTER-FREEZE/5	landed	10/R10-FLOW-ROSTER-FREEZE[5] twin 1.0 -> 10/R10-ORCH-LEDGER[25] moved -> 10/R10-FLY-STANDING-CONTRACTS[12] moved -> 10/R10-STANDING-CONTRACTS-P2[10] implemented 1b174e9b3196
+10/R10-FLOW-ROSTER-FREEZE/6	landed	tools/audit/carry_audit.py:568-573 stale tree reads origin/main roster with NOTE; self-test :1577-1588
+10/R10-FLOW-ROSTER-FREEZE/7	landed	tools/audit/seat/cloud_relay.sh:1876-1878 self-test arm 'a listed verdict ref the fetch cannot find freezes the head' + 'says UNREAD'
+10/R10-FLOW-WIP/0	nothing owed	Background pointer to the pre-study (section K4); asks for nothing. Group closed without its own merge; bundle disposed by 55729ac601.
+10/R10-FLOW-WIP/1	nothing owed	Reading/ordering instruction for the group's own fixer (use the ledger's handoff-no-pr); ledger.py now exists (tools/audit/seat/ledger.py:579). Nothing owed on its own.
+10/R10-FLOW-WIP/2	stands elsewhere or ruled	Refused in the dev/programme/rosters/wave-r10-groups.json record: the FLOW-WIP bundle (R10-ORCH-LEDGER carry 18) was re-routed to R10-TICK-GROUP-LINES (884a54b24a) and dropped there (drop-carry 55729ac601) in the instrument-group audit; that brief: 'keep and route defects' (s6-batch110.md), 'The ... CONWIP lane caps and the routing-invariant line are dropped'. This asks only how the dropped lane count should count stranded handoffs.
+10/R10-FLOW-WIP/3	landed	10/R10-FLOW-WIP[3] twin 1.0 -> 10/R10-FLOW-BOARD[3] implemented 00ab2e97b
+10/R10-FLOW-WIP/4	LOST, still true	see texts/
+10/R10-FLOW-WIP/5	stands elsewhere or ruled	Refused in the dev/programme/rosters/wave-r10-groups.json record: the FLOW-WIP bundle (R10-ORCH-LEDGER carry 18) was re-routed to R10-TICK-GROUP-LINES (884a54b24a) and dropped there (drop-carry 55729ac601) in the instrument-group audit; that brief: 'keep and route defects' (s6-batch110.md), 'The ... CONWIP lane caps and the routing-invariant line are dropped'. STALE-SLOT detector: no match in tools/. The merged-PR cause is separately covered by tools/audit/seat/roster_sync.py (MERGED sets done); P286 (s6-batch61.md) calls the rest a reporting defect.
+10/R10-FLOW-WIP/6	LOST, still true	see texts/
+10/R10-FLOW-WIP/7	LOST, still true	see texts/
+10/R10-FLOW-WIP/8	LOST, still true	see texts/
+10/R10-FLOW-WIP/9	LOST, still true	see texts/
+10/R10-FLOW-WIP/10	stands elsewhere or ruled	Refused in the dev/programme/rosters/wave-r10-groups.json record: the FLOW-WIP bundle (R10-ORCH-LEDGER carry 18) was re-routed to R10-TICK-GROUP-LINES (884a54b24a) and dropped there (drop-carry 55729ac601) in the instrument-group audit; that brief: 'keep and route defects' (s6-batch110.md), 'The ... CONWIP lane caps and the routing-invariant line are dropped'. The ranked next list it extends does not exist (no next subcommand in tools/audit/seat); the ci_priority order itself orders owed lines (tools/audit/seat/orchestrator_tick.py:920).
+10/R10-FLOW-WIP/11	nothing owed	Ordering/design instruction to the group (land after R10-FLY-PR-CAP-COUNT, build lanes on open PRs); the lanes were dropped (55729ac601). The unbuilt count itself is carried by 10/R10-FLOW-WIP/12.
+10/R10-FLOW-WIP/12	LOST, still true	see texts/
+10/R10-FLOW-WIP/13	LOST, still true	see texts/
+10/R10-FLOW-ARCH-PLANNER/0	landed	dev/governance/roles/proposal-triage.md exists; tools/audit/seat/roster_edit.py:124-134 refuses proposal-sourced roster text without a ruling; CLAUDE.md:122 has the row (#2633, f38f91852e).
+10/R10-FLOW-ARCH-PLANNER/1	nothing owed	Hot-file accounting for the group's own PR; consumed by #2633 (f38f91852e).
+10/R10-FLOW-ARCH-PLANNER/2	landed	dev/governance/roles/orchestrator.md:75-84: a ready critical-path group starts regardless of every cap, with --over-cap 'critical path: <group>', and goes first in every queue.
+10/R10-FLOW-ARCH-PLANNER/3	landed	dev/governance/roles/standing-merge.md and standing-dispatch.md; tools/audit/seat/sweep_template.md:70 'Standing-seat liveness' with pulse.py STOPPED arm. The tick and roster contracts were later retired into beat rows (CLAUDE.md:126).
+10/R10-FLOW-ARCH-PLANNER/4	subject gone	dev/governance/roles/nudge.md was retired (1ed1329e41); the critical-path rule it was to mirror is at dev/governance/roles/orchestrator.md:75-80, with no cap condition.
+10/R10-FLOW-AUTOTRAIN/0	landed	tools/audit/seat/sweep_template.md:74 item (3) names the live train next batch and --bot-prs, no pitch
+10/R10-FLOW-AUTOTRAIN/1	refused or answered	10/R10-FLOW-AUTOTRAIN[1] twin 1.0 -> 10/R10-ORCH-LEDGER[24] moved -> 10/R10-FLY-STANDING-CONTRACTS[11] moved -> 10/R10-STANDING-CONTRACTS-P2[9] dismissed: orchestrator ruling under mandate 6715477401, triage s14-42 (s6-batch234 P708): recorded refusal, not a deferral; the merge and dispatch seats stay standing seats for round 10 (standing-dispatch.md:17-18 states the hand-over condition; standing-merge.md is the live contract); beatd.jobs.json has no merge or dispatch row and an L design plus one live cycle does not fit the closing chain
+10/R10-FLOW-AUTOTRAIN/2	nothing owed	dispatch priority instruction, consumed when the group merged 0825aee641
+10/R10-FLOW-AUTOTRAIN/3	landed	tools/audit/seat/bus.sh:728-750 train_add adds to the live train; pitch dropped (no def pitch in tools/audit/seat/merge_train.py)
+10/R10-FLOW-AUTOTRAIN/4	landed	tools/audit/seat/bus.sh:728-750 event-driven add; tools/audit/seat/tick_loop.sh --sweep backstop (30 min); tools/audit/seat/merge_train.py:6183 admit_add
+10/R10-FLOW-AUTOTRAIN/5	landed	tools/audit/seat/merge_train.py:6183 admit_add is the admission seam, :2574 launch_detached, :2053 queue.open
+10/R10-FLOW-AUTOTRAIN/6	landed	tools/audit/seat/merge_train.py:6183 admit_add carry rule (app_approve --carry); self-test :9055 carried add ADDED, :9058 content move refused carry
+10/R10-FLOW-AUDIT-PLAN/0	nothing owed	A null control for that group's own build; consumed at merge 6f44346080 (#2869); control not re-run here
+10/R10-FLOW-AUDIT-PLAN/1	nothing owed	Pointer to the pre-study directory; consumed at 6f44346080 (#2869)
+10/R10-FLOW-AUDIT-PLAN/2	landed	10/R10-FLOW-AUDIT-PLAN[2] twin 1.0 -> 10/R10-FLOW-BOARD[3] implemented 00ab2e97b
+10/R10-FLY-CAP-LINE/0	LOST, still true	see texts/
+10/R10-FLY-CARRY-DISPOSITION/0	landed	tools/audit/carry_audit.py:678 landed(), :713 land_ops, :1025 subcommands; tools/audit/seat/bus.sh:947 dispatch refuses via carry_landed
+10/R10-FLY-CARRY-DISPOSITION/1	landed	tools/audit/carry_audit.py:766 fold_problems; module docstring FOLDS: a Closes #N body answers each Fold (x) line, FOLD-UNANSWERED names the letter
+10/R10-FLY-CARRY-DISPOSITION/2	landed	tools/audit/carry_audit.py:579-582 load_dests also reads the round roster branch; .github/workflows/pr-contract.yml fetches it before carry_audit check
+10/R10-FLY-CARRY-DISPOSITION/3	landed	tools/audit/carry_audit.py:288-290 lead_flag cleared at a section change (#2645); self-test :2148-2149
+10/R10-FLY-CARRY-DISPOSITION/4	landed	tools/audit/seat/bus.sh:336 carry_gate, :400 push_verdict dies on it
+10/R10-FLY-CARRY-DISPOSITION/5	landed	tools/audit/carry_audit.py:142-148 FINDINGS_HEADING declared grammar, cites the #2683 Body heading
+10/R10-FLY-CARRY-DISPOSITION/6	landed	tools/audit/carry_audit.py:583-586 load_dests extra_ref; tools/audit/seat/queue_pre_flight.py:200 passes extra_ref=head; self-test tools/audit/carry_audit.py:1493-1504
+10/R10-FLY-CARRY-DISPOSITION/7	landed	tools/audit/carry_audit.py:713-724 land_ops tagged (items <id>), bad destination never landed; tools/audit/seat/bus.sh:947 wired at dispatch
+10/R10-FLY-CARRY-DISPOSITION/8	SECURITY	for the lead
+10/R10-FLY-CARRY-DISPOSITION/9	subject gone	per-PR delivery row retired (card C5): tools/audit/seat/bus.sh:157-159 dispatch no longer reads it; :1677-1680 self-test
+10/R10-FLY-CARRY-DISPOSITION/10	landed	tools/audit/seat/bus.sh:336-350 carry_gate over the verdict as its one comment, called at :400 before review/<pr> moves
+10/R10-FLY-CARRY-DISPOSITION/11	landed	tools/audit/seat/body_push.sh:362-377 runs carry_audit landed, refuses rc 1, says rc 3; round branch counted by load_dests
+10/R10-FLY-CARRY-DISPOSITION/12	landed	tools/audit/carry_audit.py:189-190 SUPERSEDES, :619-627 audit(); self-test :2039-2061
+10/R10-FLY-CARRY-DISPOSITION/13	subject gone	the word-tuned Evidence arm was replaced by structural reading (P308/P314), tools/audit/carry_audit.py:135-141 and :301-304; NOT_REQUIRED no longer exists; the nothing-owed null is covered at :155-156, :2015
+10/R10-FLY-CARRY-DISPOSITION/14	subject gone	same replacement: tools/audit/carry_audit.py:135-141 no word is read in an Evidence section, so the Red checks: lead test has no subject
+10/R10-FLY-ORPHANS-REWRITTEN/0	landed	tools/audit/seat/ledger.py:514-520 merges-only arm (rev-list --no-merges, plus combined-diff check); bus.sh orphans uses it (077dee8567)
+10/R10-FLY-ORPHANS-REWRITTEN/1	LOST, still true	see texts/
+10/R10-FLY-ORPHANS-REWRITTEN/2	LOST, still true	see texts/
+10/R10-FLY-DEPGRAPH-STALE/0	SECURITY	for the lead
+10/R10-FLY-DEPGRAPH-STALE/1	landed	20fc628eee (on main) took mypy 2.4.1 / stubs 2026.10.0 and moved tests/typing_budgets.json ruler; main now mypy==2.4.1, cryptography==51.0.1; stubs later held at 2026.9.3 on purpose (f402c1e8a9; dependabot ignores it)
+10/R10-FLY-DEPGRAPH-STALE/2	landed	.github: every setup-python use is one SHA (6d4fd22b, v7.1.0), 31 uses including the nightly-ha action
+10/R10-FLY-DEPGRAPH-STALE/3	landed	tests/requirements-build.txt:68 setuptools==84.2.1 (past 84.1.0)
+10/R10-FLY-GH-READ-RETRY/0	landed	.github/workflows/pr-contract.yml:223-239 reads via gh_read_run.py; tools/audit/seat/gh_read.py:92 NON_JSON transient, :656 sleeps 5/15/45
+10/R10-RCA-FRICTION-RESIDUE/0	landed	dev/audit/rca/R10-RCA-FRICTION-RESIDUE.md:378 (#2452 census cost: recorded refusal) and :389 (#2479 cross-run count: taken, section 5); merge c814c2eec0
+10/R10-RCA-FRICTION-RESIDUE/1	landed	dev/audit/rca/R10-RCA-FRICTION-RESIDUE.md:410-411 dispositions rows for #2593 and #2597
+10/R10-RCA-FRICTION-RESIDUE/2	landed	dev/audit/rca/R10-RCA-FRICTION-RESIDUE.md:332 section 8 and :409 '#2438 ... cause + control-enumerator lint, and C3's #2612'
+10/R10-ARCH-DOCS-FIRST/0	nothing owed	Scope record for a files-list overlap check of a group that has merged (9b4cfd8c26)
+10/R10-ARCH-DOCS-FIRST/1	landed	README.md:12-14 coffee button (in-tree docs/img/brand/coffee.svg); tools/site/build_docs.mjs:241 shared footer carries the bmc link
+10/R10-ARCH-DOCS-FIRST/2	landed	docs/index.html:615 a.bmc in the landing footer; tools/site/build_docs.mjs:241 shared footer
+10/R10-RECORD-API-BUDGET/0	landed	dev/audit/harnesses/record_api_calls.sh refuses a partial mode (failure markers, exit 1) and a zero --record on a non-empty window
+10/R10-RECORD-API-BUDGET/1	landed	dev/audit/harnesses/record_burst_replay.py replays runs under M1 and M1+M2 (built in 97b4fddf2); demand measured in dev/audit/rca/ratelimit-recur.md:250-260
+10/R10-RECORD-API-BUDGET/2	nothing owed	Instruction to the fixer on which record revision to read; consumed at 97b4fddf2
+10/R10-RECORD-API-BUDGET/3	landed	Decision O-1 taken and built: dev/audit/rca/ratelimit-recur.md:250-265; record_api_calls.sh:10 the two modes no longer run on a push
+10/R10-NIGHTLY-HB-RESPAWN/1	nothing owed	Changes the premise: a respawn is owed only if a nightly fails again; a background condition handed to the group, which is done.
+10/R10-NIGHTLY-HB-RESPAWN/2	landed	tests/entities.py:24201-24215 _hb_stdlib_arm skips PermissionError on darwin only, with rows for darwin, linux and other exceptions (:24232-24247).
+10/R10-RCA-BODY-LINT/0	landed	10/R10-RCA-BODY-LINT[0] twin 1.0 -> 10/R10-PREPR-CAP[23] implemented d91e464aafe8
+10/R10-FLY-PRUNE-REFS/0	landed	10/R10-FLY-PRUNE-REFS[0] open -> 11/R10-CLOSEOUT-CLEANUP[6] implemented 6125b263d94e
+10/R10-FLY-PRUNE-REFS/1	landed	10/R10-FLY-PRUNE-REFS[1] open -> 11/R10-CLOSEOUT-CLEANUP[6] implemented 6125b263d94e
+10/R10-FLY-PRUNE-REFS/2	landed	10/R10-FLY-PRUNE-REFS[2] open -> 11/R10-CLOSEOUT-CLEANUP[6] implemented 6125b263d94e
+10/R10-FLY-PRUNE-REFS/3	landed	10/R10-FLY-PRUNE-REFS[3] open -> 11/R10-CLOSEOUT-CLEANUP[6] implemented 6125b263d94e
+10/R10-FLY-PRUNE-REFS/4	landed	10/R10-FLY-PRUNE-REFS[4] open -> 11/R10-CLOSEOUT-CLEANUP[6] implemented 6125b263d94e
+10/R10-ORCH-DISPATCH-REG/0	landed	10/R10-ORCH-DISPATCH-REG[0] twin 1.0 -> 10/R10-ORCH-PLANPAGE[0] implemented 3a9eca600
+10/R10-ORCH-DISPATCH-REG/1	landed	tools/audit/seat/cloud_dispatch.py:1211 _bus_dispatch mints or re-records the reviewer nonce through bus.sh dispatch; tools/audit/seat/bus.sh:1059-1071 writes the $S/dispatched registry line and closes reviewer-fire (merge bfc4a1e297)
+10/R10-ORCH-DISPATCH-REG/2	nothing owed	Seam-ownership statement naming R10-ORCH-MACHINERY; the named work is in main at tools/audit/seat/bus.sh:1059-1071; consumed at merge bfc4a1e297
+10/R10-ORCH-DISPATCH-REG/3	landed	tools/audit/seat/bus.sh:1069-1071 `close reviewer-fire`; registry $S/dispatched kept (bus.sh:860-866); tools/audit/seat/cloud_dispatch.py:1800 checks the control
+10/R10-ORCH-DISPATCH-REG/4	landed	Restates carry 3: tools/audit/seat/bus.sh:1069-1071 and tools/audit/seat/cloud_dispatch.py:1800
+10/R10-ORCH-DISPATCH-REG/5	stands elsewhere or ruled	dev/programme/triage/s6-batch234.md:27-29 P708 'retire the merge and dispatch seats into beat jobs ... (carries 9, 12, 13, 14)' Verdict: DISMISS; carry 12 is this text moved to R10-STANDING-CONTRACTS-P2 (roster10)
+10/R10-ORCH-DISPATCH-REG/6	landed	tools/audit/seat/bus.sh:215 review_gate asks merge_train.py classify --stage review and refuses a red head with REPAIR-OWED (rc 5), the refusal the suggested control names
+10/R10-ORCH-DISPATCH-REG/7	landed	tools/audit/seat/review_packet.py:400 hot_file_refusals, applied in the render at :1078; bus.sh dispatch() refuses on a `REFUSE hot-file` packet (advisory only where HPO_BUS_TRAIN_STATE is unset, review_packet.py:1160)
+10/R10-ORCH-DISPATCH-REG/8	landed	tools/audit/seat/bus.sh:1059 records the model in the registry and confirm_locked writes `bus-model:`; tools/audit/seat/review_strength.py:138 and :499 print a model:<m> guardrail arm
+10/R10-ORCH-DISPATCH-REG/9	landed	10/R10-ORCH-DISPATCH-REG[9] twin 1.0 -> 10/R10-ORCH-LEDGER[29] moved -> 10/R10-PLANTED-DEFECT-AUDIT[0] implemented a2240924bdbc
+10/R10-ORCH-DISPATCH-REG/10	landed	tools/audit/seat/bus.sh:1177-1181 confirm_locked refuses a replay against posted-signed before append_commit
+10/R10-ORCH-DISPATCH-REG/11	landed	tools/audit/seat/bus.sh:1085 dispatch_handoff, :1125 rekey (run by tools/audit/seat/open_pr.sh:228); cloud_relay.sh:464-483 HELD-NOPR and review_carry CARRY; standing-dispatch.md:10-12
+10/R10-ORCH-DISPATCH-REG/12	landed	tools/audit/seat/ledger.py:708 review_owed with git_recarry (:745) prints CARRY instead of REVIEW OWED; orchestrator_tick.py passes it (lg.git_recarry call)
+10/R10-ORCH-DISPATCH-REG/13	landed	tools/audit/seat/bus.sh:822 three_rounds (## Re-cut note, --past-three logged in $S/past-three)
+10/R10-ORCH-DISPATCH-REG/14	nothing owed	Ownership/ordering ruling between two groups (triage s6-batch26 P133); consumed at merge bfc4a1e297
+10/R10-ORCH-BEATD/0	landed	10/R10-ORCH-BEATD[0] twin 1.0 -> 10/R10-ORCH-PLANPAGE[0] implemented 3a9eca600
+10/R10-ORCH-BEATD/1	landed	tools/audit/seat/beatd.py:60,599 ALERT pulse-silent; self-test at beatd.py:1259 "pulse-silent while beatd reads healthy"
+10/R10-ORCH-BEATD/2	landed	tools/audit/seat/beatd.jobs.json is the job table (pinned by beat_jobs_selftest.py:878-881); event kinds are the KINDS table at tools/audit/seat/ledger.py:106, checked at ledger.py:1708
+10/R10-ORCH-BEATD/3	stands elsewhere or ruled	roster10.json R10-BEAT-JOB-TABLE resume note: 'closed by instrument audit s10 2026-11-01 (tvofi card 1): arms b and c below the improvement bar' (handoff job reading the hold was arm b/c; no such beat row; the hold is read by bus.sh:743 train_add only)
+10/R10-ORCH-BEATD/4	stands elsewhere or ruled	roster10.json R10-BEAT-JOB-TABLE resume note: 'closed by instrument audit s10 2026-11-01 (tvofi card 1): arms b and c below the improvement bar' (no heartbeat row in beatd.jobs.json; tools/audit/seat/tick_loop.sh:248 still calls heartbeat.sh)
+10/R10-ORCH-BEATD/5	stands elsewhere or ruled	roster10.json R10-BEAT-JOB-TABLE resume note: 'closed by instrument audit s10 2026-11-01 (tvofi card 1): arms b and c below the improvement bar' (its brief names 'the hosted one-shot shape'); similar carry R10-ORCH-LEDGER[31] dismissed to it
+10/R10-ORCH-BEATD/6	stands elsewhere or ruled	roster10.json R10-BEAT-JOB-TABLE resume note: 'closed by instrument audit s10 2026-11-01 (tvofi card 1): arms b and c below the improvement bar' (hosted one-shot argument shape); R10-ORCH-LEDGER[32] dismissed to it
+10/R10-ORCH-BEATD/7	landed	tools/audit/seat/beatd.py:611 STALE-CODE behind=<n> against origin/main (self-test :1264)
+10/R10-ORCH-BEATD/8	subject gone	Replaced: the beat has no job that runs the tick; tools/audit/seat/beat_jobs.py:383 tick_digest only reads the board tick_loop.sh writes, so the tick takes HPO_LEDGER_AGING from tick_loop's environment (orchestrator_tick.py:1157); relay ledger calls unchanged
+10/R10-ORCH-BEATD/9	subject gone	Restates BEATD/8. Replaced: the beat has no job that runs the tick; tools/audit/seat/beat_jobs.py:383 tick_digest only reads the board tick_loop.sh writes, so the tick takes HPO_LEDGER_AGING from tick_loop's environment (orchestrator_tick.py:1157); relay ledger calls unchanged
+10/R10-ORCH-BEATD/10	landed	dev/governance/roles/standing-tick.md:3 "Retired ... into the tick-digest and owed-check rows"; orchestrator.md:84; commit 1b174e9b31 on main
+10/R10-ORCH-BEATD/11	landed	10/R10-ORCH-BEATD[11] twin 1.0 -> 10/R10-ORCH-PLANPAGE[9] moved -> 10/R10-FLY-STANDING-CONTRACTS[10] moved -> 10/R10-STANDING-CONTRACTS-P2[8] implemented 1b174e9b3196
+10/R10-ORCH-BEATD/12	landed	Built at ebe41fd85f (#3510, on main): dev/audit/README.md there carried the 150k/300k/500k caps by role. Note: 75e91b6f67 later removed that paragraph; today only fixer.md:9-10, fix-review.md:12 and standing.md:39 state caps (none for orchestrator or design/plan seats)
+10/R10-ORCH-BEATD/13	stands elsewhere or ruled	roster10.json R10-BEAT-JOB-TABLE resume note: 'closed by instrument audit s10 2026-11-01 (tvofi card 1): arms b and c below the improvement bar' (watcher re-hosting); R10-ORCH-LEDGER[26] dismissed to it; no ci-watch/proof_watch row in beatd.jobs.json
+10/R10-ORCH-BEATD/14	landed	tools/audit/seat/sweep_template.md:74 (3) queues to the merge seat, (6) :90 to the dispatch seat; 8a550692da on main
+10/R10-ORCH-BEATD/15	landed	tools/audit/seat/pulse.py:6 --seat-alive; sweep_template.md:70 step (1b) passes {{seat_alives}}
+10/R10-ORCH-BEATD/16	landed	dev/governance/roles/standing.md:5 "## Wait" binds both remaining standing seats; tick and roster retired
+10/R10-ORCH-BEATD/17	stands elsewhere or ruled	lock-owner alarm built (tools/audit/seat/beatd.py:594); handoff-ahead covered by bus.sh orphans STRANDED update lines (bus.sh:45-62); self-test-old alarm absent, it was in R10-BEAT-JOB-TABLE stranded carry 1 (section 6 d2), closed by the s10 audit. R10-TICK-DRIVERS-2 note records "1 duplicates BODY-AHEAD", which does not name the self-test alarm
+10/R10-ORCH-BEATD/18	landed	10/R10-ORCH-BEATD[18] twin 1.0 -> 10/R10-FLY-SEAT-ALIVE-ID[4] moved -> 10/R10-FLY-STANDING-CONTRACTS[22] moved -> 10/R10-SEAT-IDENTITY-P5[0] implemented 099d4fa3f219
+10/R10-ORCH-BEATD/19	landed	10/R10-ORCH-BEATD[19] twin 0.96 -> 10/R10-FLY-SEAT-ALIVE-ID[2] moved -> 10/R10-FLY-STANDING-CONTRACTS[6] implemented b707d89329c7
+10/R10-ORCH-BEATD/20	landed	10/R10-ORCH-BEATD[20] twin 0.98 -> 10/R10-FLY-STANDING-CONTRACTS[1] moved -> 10/R10-STANDING-CONTRACTS-P2[2] implemented 1b174e9b3196
+10/R10-ORCH-BEATD/21	LOST, still true	see texts/
+10/R10-ORCH-BEATD/22	landed	tools/audit/seat/beat_jobs.py:423 roster_drain runs roster_queue.py pass; dev/governance/roles/standing-roster.md:3 retired into roster-drain
+10/R10-ORCH-BEATD/23	landed	10/R10-ORCH-BEATD[23] twin 1.0 -> 10/R10-ORCH-LEDGER[36] moved -> 10/R10-TICK-LEVELS[11] implemented 2b777aad7971
+10/R10-ORCH-BEATD/24	stands elsewhere or ruled	the same measurement is carry 14 of R10-ROUND-PLAYBOOK, marked implemented 9654defab51e
+10/R10-ORCH-BEATD/25	landed	10/R10-ORCH-BEATD[25] twin 0.99 -> 10/R10-FLY-SEAT-ALIVE-ID[3] moved -> 10/R10-FLY-STANDING-CONTRACTS[7] implemented b707d89329c7
+10/R10-ORCH-BEATD/26	landed	dev/audit/rca/R10-RCA-FRICTION-SWEEP.md:68-85 cost test of R10-FLOW-ANDON and the recorded decision (567565eec1 on main)
+10/R10-ORCH-BEATD/27	landed	tools/audit/seat/heartbeat.sh --watch (off-host owner-scheduled task), beatd.py per-job locks and late status, record loops now beat rows plan-beat/postmerge-drain in beatd.jobs.json
+10/R10-ORCH-BEATD/28	stands elsewhere or ruled	triage dev/programme/triage/s6-batch234.md:27 P708 'Verdict: DISMISS' (merge/dispatch seats into beat jobs); beatd.jobs.json has no dispatch row
+10/R10-ORCH-BEATD/29	landed	10/R10-ORCH-BEATD[29] twin 1.0 -> 10/R10-ORCH-LEDGER[39] moved -> 10/R10-PLANTED-DEFECT-AUDIT[1] implemented a2240924bdbc
+10/R10-ORCH-BEATD/30	nothing owed	Alignment record: part (4) is the existing bus dispatch registry, (4b) already on main, other parts carried elsewhere; group 0b17333c2f
+10/R10-ORCH-BEATD/31	stands elsewhere or ruled	roster10.json R10-BEAT-JOB-TABLE resume note: 'closed by instrument audit s10 2026-11-01 (tvofi card 1): arms b and c below the improvement bar' (the 'seats job' was never built; orchestrator_tick.py:1545 WORKERS still reads its own JSON file, :1123 reads the registry only for REVIEW OWED)
+10/R10-ORCH-BEATD/32	stands elsewhere or ruled	triage dev/programme/triage/s6-batch234.md:27 P708 'Verdict: DISMISS' (merge/dispatch seats into beat jobs); beatd.jobs.json has no dispatch row
+10/R10-ORCH-BEATD/33	landed	tools/audit/seat/beat_jobs.py:692 audit_dispatch row and audit-dispatch in beatd.jobs.json; a2240924bd on main
+10/R10-ORCH-BEATD/34	nothing owed	Background correction on a triage stand-down ("The DEFER is unaffected either way"); asks no change; group 0b17333c2f
+10/R10-ORCH-BEATD/35	landed	10/R10-ORCH-BEATD[35] twin 1.0 -> 10/R10-FLY-SEAT-ALIVE-ID[5] moved -> 10/R10-FLY-STANDING-CONTRACTS[23] moved -> 10/R10-SEAT-IDENTITY-P5[1] implemented 099d4fa3f219
+10/R10-ORCH-BEATD/36	stands elsewhere or ruled	triage dev/programme/triage/s6-batch234.md:27 P708 'Verdict: DISMISS' (merge/dispatch seats into beat jobs); beatd.jobs.json has no dispatch row (the dispatch-owed arm was not built); the skip predicate itself is in main at ledger.py:708,727 with a record/autofix control at orchestrator_tick.py:5854
+10/R10-FLY-WORKTREE-GC/0	landed	10/R10-FLY-WORKTREE-GC[0] open -> 11/R10-CLOSEOUT-CLEANUP[2] implemented 6125b263d94e
+10/R10-FLY-WORKTREE-GC/1	landed	10/R10-FLY-WORKTREE-GC[1] open -> 11/R10-CLOSEOUT-CLEANUP[2] implemented 6125b263d94e
+10/R10-FLY-CIPREDICT-LAYOUT/0	landed	tools/pr/ci_predict.py:1255 agreement_preds (CI-tree run under the base's copy) and privacy_preds (ref_privacy.py --check); tools/pr/prepr.sh:295
+10/R10-FLY-CIPREDICT-LAYOUT/1	landed	tools/pr/ci_predict.py:1189 ci_tree_run merges HEAD into base and restores the job's pathspecs; :1255 keyed on restored_hit; privacy_preds runs --check
+10/R10-FLY-CIPREDICT-LAYOUT/2	landed	Restates carry 0: tools/pr/ci_predict.py agreement_preds and privacy_preds
+10/R10-FLY-CLOUD-SETUP-TOOLCHAIN/0	landed	tools/audit/seat/cloud-setup.sh:296-303 installs a current uv from PyPI to fetch the census python (6c25b26d62)
+10/R10-FLY-CLOUD-SETUP-TOOLCHAIN/1	landed	tools/audit/seat/cloud-setup.sh:86-113,159-175: PATH set for non-login shells and --check refuses a system python3 (6c25b26d62)
+10/R10-FLY-CLOUD-SETUP-TOOLCHAIN/2	landed	tools/audit/seat/cloud-setup.sh:86-113,159-175: PATH set for non-login shells and --check refuses a system python3 (6c25b26d62)
+10/R10-FLY-CLOUD-SETUP-TOOLCHAIN/3	landed	cloud-setup.sh:188-189 nested bash keeps a caller's stub ahead under BASH_ENV; tests/entities.py:25793-25798 drops BASH_ENV, check at :26233
+10/R10-FLY-CLOUD-SETUP-TOOLCHAIN/4	landed	10/R10-FLY-CLOUD-SETUP-TOOLCHAIN[4] twin 1.0 -> 10/R10-FLY-SUITE-ENV-FLAKES[11] moved -> 10/R10-SEAT-IDENTITY-GUARDS[5] implemented d1cab99a11ea
+10/R10-FLY-YIELD-GUARD/0	nothing owed	Usage condition (run review_strength.py at or after the #2645 head); any current head satisfies it; group 8a11b8bdd6 on main
+10/R10-STRUCTURE-ALIAS/0	landed	tests/structure.py:181-190 seam cut counts each (seam, attribute) pair once, 'so an alias buys nothing', and prices a getter's hand-out (merge 5c0ee10930)
+10/R10-IMMERSION-LATCH/0	landed	custom_components/heatpump_optimizer/setpoint_check.py:180-204 rounds the floor up on the entity's step (10f75266e6 line, merge 2b274fe06d on main).
+10/R10-IMMERSION-LATCH/1	stands elsewhere or ruled	R12-OWNER-DISINFECTION-CYCLE (round 13, live, #4970): a started disinfection is held until it finishes or its time bound passes, and the notice names which side ended it; custom_components/heatpump_optimizer/legionella.py:512 already holds a shown cycle
+10/R10-DIAG-REDACT/0	SECURITY	for the lead
+10/R10-DIAG-REDACT/1	landed	custom_components/heatpump_optimizer/diagnostics.py:476 exported_at; debugger.py:1004-1005 collection_window(rows, now) and :512-519 age_hours (#2814)
+10/R10-DIAG-REDACT/2	landed	custom_components/heatpump_optimizer/diagnostics.py:55-58 and :317: plan_age_minutes measured at export from last_optimization; tests/debug_collect.py:1961
+10/R10-ADVISOR-RESIDUE/0	landed	custom_components/heatpump_optimizer/fuse_advisor.py:44 cost_delta_sek_month reads steady_key; price_tiles.py:240-266 monthly_deltas/schedule_figure give monthly_steady_cost_delta to panel and fuse advisor (#2963/#3481, 0a1ef512f4 on main)
+10/R10-ADVISOR-RESIDUE/1	landed	custom_components/heatpump_optimizer/sensor.py:2855-2863 _gap_energy_rate prices from recent_kwh_price (#2257 item 6); coordinator.py:5690 _dhw_setpoint_sweep(data['recent_kwh_price']); merge 0137c4cb0
+10/R10-ADVISOR-RESIDUE/2	nothing owed	background fact for a later change wanting a convexity check; the card checks order only and says why (www/heatpump-optimizer-card.js:15043-15051); harness arm 'asym' in dev/audit/harnesses/r10_advisor_residue.py
+10/R10-ADVISOR-RESIDUE/3	landed	tests/features.py:40691-40704 unequal-count fixture (day with 1 solve, day with 3): publishes 6.0, pooled would be 9 (MX4)
+10/R10-ADVISOR-RESIDUE/4	landed	docs/dashboard-card.md:644 states the row prices the whole comfort schedule by one degree of room temperature, 'not just the setting (a moved setting may shift room temperature by less)'; merged 0137c4cb0
+10/R10-ADVISOR-RESIDUE/5	landed	tests/features.py:40691-40704 unequal-count fixture (day with 1 solve, day with 3): publishes 6.0, pooled would be 9 (MX4)
+10/R10-ADVISOR-RESIDUE/6	landed	docs/dashboard-card.md:644 states the row prices the whole comfort schedule by one degree of room temperature, 'not just the setting (a moved setting may shift room temperature by less)'; merged 0137c4cb0
+10/R10-ADVISOR-RESIDUE/7	landed	docs/dashboard-card.md:644 states the row prices the whole comfort schedule by one degree of room temperature, 'not just the setting (a moved setting may shift room temperature by less)'; merged 0137c4cb0
+10/R10-ADVISOR-RESIDUE/8	landed	measured by the 'mixing' arm added in #2834: dev/audit/harnesses/r10_advisor_residue.py docstring 'mixing The 30-day mean folds days priced at different schedules' (0137c4cb0)
+10/R10-ADVISOR-RESIDUE/9	landed	what-if panel reads the steady figure (custom_components/heatpump_optimizer/price_tiles.py:243-266); follow-on groups R10-ADVISOR-WHATIF/STEADY-START, 0a1ef512f4 is on origin/main
+10/R10-ADVISOR-RESIDUE/10	landed	custom_components/heatpump_optimizer/plan_slots.py:88 def plan_slots (builder moved out of coordinator.py)
+10/R10-ROUTING-INVARIANTS/0	landed	10/R10-ROUTING-INVARIANTS[0] twin 1.0 -> 10/R10-BODY-CONTRACT[42] implemented c9c8833650e3
+10/R10-ROUTING-INVARIANTS/1	refused or answered	10/R10-ROUTING-INVARIANTS[1] twin 1.0 -> 10/R10-ORCH-ROSTER-SCHEMA[3] dismissed: routing-audit measurement behind the invariants #3054 built
+10/R10-ROUTING-INVARIANTS/2	refused or answered	10/R10-ROUTING-INVARIANTS[2] twin 1.0 -> 10/R10-ORCH-ROSTER-SCHEMA[4] dismissed: measured instances behind the invariants #3054 built
+10/R10-SAV-ACTUATION/0	landed	tests/features.py:89596-89701 'supply switch at step boundaries (#2492)': phase 0 and 14 min book identical duty verdicts; pump_arbiter.py:129-131 one-minute ticks
+10/R10-SAV-ACTUATION/1	landed	custom_components/heatpump_optimizer/store_schema.py:587 'written/silent/0' declared in the pump_duty domain, :593 its stamp
+10/R10-SAV-ACTUATION/2	landed	tests/features.py:89596-89701 'supply switch at step boundaries (#2492)': phase 0 and 14 min book identical duty verdicts; pump_arbiter.py:129-131 one-minute ticks; merge 5d4e0bcfb
+10/R10-GATE-DEFER/0	LOST, no longer true	the change is on main with its self-test (tools/ci/prelude.py, waits_on); only the before-and-after count around that merge was never recorded, and it can change nothing now
+10/R10-TRAIN-UPGRADE/0	landed	tools/audit/seat/merge_train.py:4088-4094 approve once per head, :5404 approved at admission, :4706-4730 waits on the CI review run; self-test :7460
+10/R10-TRAIN-UPGRADE/1	landed	10/R10-TRAIN-UPGRADE[1] twin 1.0 -> 10/R10-TRAIN-MERGE-LOOP[8] moved -> 10/R10-TRAIN-MERGE-LOOP-2[4] implemented 72940b7954
+10/R10-HOUSE-GRADE/0	landed	custom_components/heatpump_optimizer/presets.py:343-401 house_grade: 100/(1+ratio**slope), 50 at typical for type/era, floor 1 (b2a7e44932 on main).
+10/R10-HOUSE-GRADE/1	landed	presets.py:398-401 driver codes summing to grade-50; www/heatpump-optimizer-card.js:1116-1119, 14639 scoreDrivers (every shown grade has a reason).
+10/R10-HOUSE-GRADE/2	landed	www/heatpump-optimizer-card.js:1080 score.part_envelope explains W/K, thermal-mass correction, type/era and mid-scale 50 (de :3205).
+10/R10-RCA-RATELIMIT-RECUR/0	landed	dev/audit/rca/ratelimit-recur.md; merged d8a803130 (#2852, record beat reads once per merge)
+10/R10-ERREXIT-COUNTERMEASURES/0	landed	tests/entities.py:36190-36300 tree-wide errexit $?-read check, ported from dev/audit/harnesses/r10_errexit_capture.py
+10/R10-ERREXIT-COUNTERMEASURES/1	landed	.github/workflows/gate-sweep.yml:52 "... --run "$RUN_ID" 2>&1) || true"; tests/entities.py:25789 _GHA_RUN = bash -e -c, used by _gs_step_verdict :25807
+10/R10-ERREXIT-COUNTERMEASURES/2	landed	_train_hold_status, _pt_trigger, _cov_trust, _cov_marker run [*_GHA_RUN] (tests/entities.py:36727,37123,38733,38744); tests/arch_score.py base_runs_the_gate uses bash -e -c
+10/R10-ERREXIT-COUNTERMEASURES/3	LOST, still true	see texts/
+10/R10-ERREXIT-COUNTERMEASURES/4	landed	tests/entities.py:36299-36300 arithmetic (( $? )) planted cases
+10/R10-ERREXIT-COUNTERMEASURES/5	landed	tests/entities.py:36727-36728, 25807-25808 bash -e via _GHA_RUN with env=_stub_path_env kept
+10/R10-RECORD-API-O1/0	landed	PR #2954 (e867edb1d9, ancestor of origin/main): .github/workflows/governance.yml 'THE PUSH ARM READS --record ALONE ... decision O-1', report-only steps gated at ~2414/2472; dev/audit/harnesses/record_burst_replay.py:4,117 counts record + enumerate + rest; later friction window #4605.
+10/R10-RECORD-API-O1/1	landed	.github/workflows/nightly.yml:995 and :1020 print RATE_LIMIT enumerate before/after around 'Enumerate the window's merges' (e867edb1d9).
+10/R10-RECORD-API-O1/2	SECURITY	for the lead
+10/R10-RECORD-API-O1/3	landed	PR #2954 (e867edb1d9, ancestor of origin/main): .github/workflows/governance.yml 'THE PUSH ARM READS --record ALONE ... decision O-1', report-only steps gated at ~2414/2472; dev/audit/harnesses/record_burst_replay.py:4,117 counts record + enumerate + rest; later friction window #4605.
+10/R10-RECORD-API-O1/4	landed	.github/workflows/nightly.yml:995 and :1020 print RATE_LIMIT enumerate before/after around 'Enumerate the window's merges' (e867edb1d9).
+10/R10-RECORD-API-O1/5	SECURITY	for the lead
+10/R10-RECORD-API-O1/6	SECURITY	for the lead
+10/R10-RECORD-HOLD-APPROVE/0	landed	tools/audit/seat/ledger.py:708 review_owed(skip_branch=...); orchestrator_tick.py:777 passes record_row.RECORD_BRANCH; dev/governance/roles/standing-dispatch.md:10.
+10/R10-FRICTION-MUTATION-SURVIVOR/0	landed	tools/audit/seat/cloud_dispatch.py:1791-1792 arm requires the 'pass --head' reason, pinning the refusal at :1095-1096.
+10/R10-FRICTION-MUTATION-SURVIVOR/1	landed	dev/audit/rca/R10-RCA-MUTATION-VACUOUS.md:127 '## 6. #2942 ... a new cause, not state (c) of the old one'.
+10/R10-FRICTION-GATE-SCOPING/0	nothing owed	Friction entry, dispositioned: dev/audit/rca/R10-FRICTION-GATE-SCOPING.md:123-140,210 (#2870 interpreter case refused, cure is in the rule)
+10/R10-DIAG-AGES/0	landed	custom_components/heatpump_optimizer/diagnostics.py: input ages re-aged to export (:264-272), plan_stale judged at export (:292), module docstring :55-60 says the debug manifest states when stored self-tests ran (#2873, beb570c817).
+10/R10-STORE-RACES/0	stands elsewhere or ruled	R12-ONE-ENGINE-CPU (round 13, live) owns the solve time of every house: at most 30 s on the box and a median of at most 1.1 times main's, measured on two arms with the null beside
+10/R10-STORE-RACES/1	landed	One home now: custom_components/heatpump_optimizer/emitters.py:566-570 buffer_capacity; grep finds no other inline 0.04 fallback; zone_physics.py:146 and valve_store.py:210 call it
+10/R10-STORE-RACES/3	stands elsewhere or ruled	R12-ONE-ENGINE-CPU (round 13, live) owns the solve time of every house: at most 30 s on the box and a median of at most 1.1 times main's, measured on two arms with the null beside
+10/R10-STORE-RACES/4	landed	Moved to R10-OVERBOOK-RESIDUAL (roster10), dismissed as refuted by PR 3183 (fc338b804, on main) with both arms re-run; harness dev/audit/harnesses/r10_demand_overbook.py
+10/R10-STORE-RACES/5	landed	One home now: custom_components/heatpump_optimizer/emitters.py:566-570 buffer_capacity; grep finds no other inline 0.04 fallback; zone_physics.py:146 and valve_store.py:210 call it
+10/R10-TRIAGE-B36/0	nothing owed	Registration record for an orphan handoff; consumed when #2877 merged (3ce45cbf6b).
+10/R10-ROSTER-BATCH24/0	nothing owed	reason the group was registered; consumed at merge 22a2c9c707
+10/R10-TRIAGE-B37/0	nothing owed	Registration rationale for the group; PR #2879 merged (6eb552157b on main), dev/programme/triage/s6-batch37.md present.
+10/R10-REVIEW-CARRY/0	landed	tools/audit/seat/review_carry.py; dev/governance/roles/fix-review.md:78 carry rule; merge b87019b868
+10/R10-REVIEW-CARRY/1	nothing owed	measured instances as background; merge b87019b868
+10/R10-REVIEW-CARRY/2	landed	helper tools/audit/seat/review_carry.py plus contract sentences dev/governance/roles/orchestrator.md:159 and fix-review.md:78
+10/R10-REVIEW-CARRY/3	landed	10/R10-REVIEW-CARRY[3] twin 1.0 -> 10/R10-ORCH-REVIEW-PACKET[4] implemented fb0a6d5a3
+10/R10-TRIAGE-S6/0	nothing owed	Registration bookkeeping to wire batch PR #2900; group merged c08720395f
+10/R10-FLY-NIGHTLY-HB/0	landed	tests/nightly_ha.py:2441-2460 hb:positive_control passes if any of HB_CONTROL_TRIES tries shows it (8b3d430820, #2964)
+10/R10-FLY-RELAY-TOOLS-LEVEL/0	landed	10/R10-FLY-RELAY-TOOLS-LEVEL[0] twin 1.0 -> 10/R10-FLY-RELAY-REVIEW-FF[14] implemented a568a2e12
+10/R10-ARCH-DOCS-WIRING/0	landed	tests/doc_claims.py:4065-4100 coffee_button_findings checks README top, docs/index.html footer, every built page footer, in-tree image and tokens
+10/R10-ARCH-DOCS-WIRING/1	landed	dev/governance/config/corpus_excluded.json:2 _comment now gives the reason for the dev/README.md entry
+10/R10-HOTFIX-LEARNER-INPUTS/0	landed	button.py:204-218 reset button, services.py:1387-1396 and services.yaml:599 reset_heat_loss_learners with learners list, coordinator.py:2971 (0cae227c32)
+10/R10-START-COUNTER-EDGES/2	landed	10/R10-START-COUNTER-EDGES[2] open -> 11/R10-START-COUNTER-EDGES[2] implemented d9e3d1550f9b
+10/R10-START-COUNTER-EDGES/3	landed	custom_components/heatpump_optimizer/duty_switch.py:840-855 running_now reads running_signal.running_now with the executing-step fallback; 7b13e73fc2 is on origin/main
+10/R10-GH-READ-RESIDUE-P3/0	landed	10/R10-GH-READ-RESIDUE-P3[0] open -> 11/R10-GH-READ-RESIDUE-P3[0] implemented 03c97b746441
+10/R10-GH-READ-RESIDUE-P3/1	landed	10/R10-GH-READ-RESIDUE-P3[1] open -> 11/R10-GH-READ-RESIDUE-P3[1] implemented 8f39313a44a4
+10/R10-GH-READ-RESIDUE-P3/3	landed	10/R10-GH-READ-RESIDUE-P3[3] open -> 11/R10-GH-READ-RESIDUE-P3[3] implemented 03c97b746441
+10/R10-GH-READ-RESIDUE-P3/4	refused or answered	10/R10-GH-READ-RESIDUE-P3[4] open -> 11/R10-GH-READ-RESIDUE-P3[4] dismissed: refused-proposal-PC-1113-13-recorded-in-r10-round-end-triage
+10/R10-PREPR-DARWIN-SELFTEST-LANE/0	landed	10/R10-PREPR-DARWIN-SELFTEST-LANE[0] open -> 11/R10-PREPR-DARWIN-SELFTEST-LANE[0] implemented a57433c661
+10/R10-PREPR-DARWIN-SELFTEST-LANE/1	landed	10/R10-PREPR-DARWIN-SELFTEST-LANE[1] open -> 11/R10-PREPR-DARWIN-SELFTEST-LANE[1] implemented a57433c661
+10/R10-PREPR-DARWIN-SELFTEST-LANE/3	landed	10/R10-PREPR-DARWIN-SELFTEST-LANE[3] open -> 11/R10-PREPR-DARWIN-SELFTEST-LANE[3] implemented a57433c661
+10/R10-PREPR-DARWIN-SELFTEST-LANE/5	landed	10/R10-PREPR-DARWIN-SELFTEST-LANE[5] open -> 11/R10-PREPR-DARWIN-SELFTEST-LANE[5] implemented a57433c661
+10/R10-PREPR-DARWIN-SELFTEST-LANE/6	landed	10/R10-PREPR-DARWIN-SELFTEST-LANE[6] open -> 11/R10-PREPR-DARWIN-SELFTEST-LANE[6] implemented a57433c661
+10/R10-NUDGE-RETIRE/0	landed	10/R10-NUDGE-RETIRE[0] open -> 11/R10-NUDGE-RETIRE[0] implemented e30408f7881c
+10/R10-NUDGE-RETIRE/1	landed	10/R10-NUDGE-RETIRE[1] open -> 11/R10-NUDGE-RETIRE[1] implemented 18eba6b39757
+10/R11-OUTSIDE-HONEST-STARTS-RUNS/0	refused or answered	10/R11-OUTSIDE-HONEST-STARTS-RUNS[0] open -> 11/R11-OUTSIDE-HONEST-STARTS-RUNS[0] dismissed: obsolete: the group design and build ran and PR 3602 merged at 2c84a85c88
+10/R11-OUTSIDE-HONEST-STARTS-RUNS/3	refused or answered	10/R11-OUTSIDE-HONEST-STARTS-RUNS[3] open -> 11/R11-OUTSIDE-HONEST-STARTS-RUNS[3] dismissed: superseded by owner ruling D2 in this group carry 11, which confirms c1 with no code change
+10/R11-OUTSIDE-HONEST-STARTS-RUNS/6	landed	10/R11-OUTSIDE-HONEST-STARTS-RUNS[6] open -> 11/R11-OUTSIDE-HONEST-STARTS-RUNS[6] implemented 15681e443808
+10/R11-OUTSIDE-HONEST-STARTS-RUNS/10	landed	10/R11-OUTSIDE-HONEST-STARTS-RUNS[10] open -> 11/R11-OUTSIDE-HONEST-STARTS-RUNS[1] moved -> 11/R11-OUTSIDE-HONEST-METERED-FLOOR[0] implemented 7ae657e0e2bf
+10/R11-OUTSIDE-HONEST-STARTS-RUNS/11	refused or answered	10/R11-OUTSIDE-HONEST-STARTS-RUNS[11] open -> 11/R11-OUTSIDE-HONEST-STARTS-RUNS[11] dismissed: record-only: ruling confirms the built behaviour, no code change owed, PR 3602 merged so no body edit remains
+10/R10-SELFTEST-SCOPE-UNION-GUARD/1	landed	10/R10-SELFTEST-SCOPE-UNION-GUARD[1] open -> 11/R10-SELFTEST-SCOPE-UNION-GUARD[1] implemented ead035be1c23
+10/R10-SELFTEST-SCOPE-UNION-GUARD/9	landed	10/R10-SELFTEST-SCOPE-UNION-GUARD[9] open -> 11/R10-SELFTEST-SCOPE-UNION-GUARD[9] implemented ead035be1c23
+10/R11-INTAKE-R10-RESIDUE/0	refused or answered	10/R11-INTAKE-R10-RESIDUE[0] open -> 11/R11-INTAKE-R10-RESIDUE[0] moved -> 11/R11-CARRY-MERGE-TRAIN[10] moved -> 11/R11-CARRY-MERGE-TRAIN-P3[0] dismissed: #4103: carry 0 (P267 pause and cancel senders): pause built and wired (ci_pause.py, Train.pause_poll), every in-tree sender enumerated in the body Figures; a past cancel sender is in the organisation audit log only
+10/R11-INTAKE-R10-RESIDUE/6	landed	Re-routed via R11-CLOSEOUT-CLEANUP carry 5 to R11-RECUT-prepr-receipt, ec0be4ec1f (on main, #4035); tools/audit/seat/body_push.sh:209-243 reads the parent tip Prepr trailer and writes Prepr-absent with reasons; self-test arms at :162-193
+10/R11-INTAKE-R10-RESIDUE/7	landed	Re-routed via R11-CLOSEOUT-CLEANUP carry 5 to R11-RECUT-prepr-receipt, ec0be4ec1f (on main, #4035); tools/audit/seat/body_push.sh:209-243 reads the parent tip Prepr trailer and writes Prepr-absent with reasons; self-test arms at :162-193
+10/R11-INTAKE-R10-RESIDUE/8	landed	10/R11-INTAKE-R10-RESIDUE[8] open -> 11/R11-INTAKE-R10-RESIDUE[8] moved -> 11/R11-PREPR-STEP-TIMING[0] implemented fd93aa3e9b
+10/R11-INTAKE-R10-RESIDUE/9	landed	10/R11-INTAKE-R10-RESIDUE[9] open -> 11/R11-INTAKE-R10-RESIDUE[9] moved -> 11/R11-PREPR-STEP-TIMING[1] implemented fd93aa3e9b
+10/R11-INTAKE-R10-RESIDUE/18	LOST, still true	see texts/
+10/R11-INTAKE-R10-RESIDUE/19	landed	10/R11-INTAKE-R10-RESIDUE[19] open -> 11/R11-INTAKE-R10-RESIDUE[19] moved -> 11/R11-ADVISOR-BRACKET-DAY[0] implemented d91a5436d32d
+10/R11-INTAKE-R10-RESIDUE/20	landed	10/R11-INTAKE-R10-RESIDUE[20] open -> 11/R11-INTAKE-R10-RESIDUE[20] moved -> 11/R11-ADVISOR-MEASURES[0] implemented 948808e4fc73
+10/R11-INTAKE-R10-RESIDUE/21	landed	10/R11-INTAKE-R10-RESIDUE[21] open -> 11/R11-INTAKE-R10-RESIDUE[21] moved -> 11/R11-ADVISOR-MEASURES[1] implemented 948808e4fc73
+10/R11-INTAKE-R10-RESIDUE/25	refused or answered	10/R11-INTAKE-R10-RESIDUE[25] open -> 11/R11-INTAKE-R10-RESIDUE[25] dismissed: superseded on main 5825e1346c: .github/dependabot.yml:30-36 ignores homeassistant-stubs and mypy, so no bot bump is owed; a pin move is a deliberate typing-census re-record (tests/requirements-typing.txt pins 2026.9.3)
+10/R11-INTAKE-R10-RESIDUE/26	refused or answered	10/R11-INTAKE-R10-RESIDUE[26] open -> 11/R11-INTAKE-R10-RESIDUE[26] dismissed: superseded: the round-10 roster holds no open group since the 11-15 cutover, and append-group refuses a group without source on main 5825e1346c (tools/audit/seat/roster_edit.py:420)
+10/R11-INTAKE-R10-RESIDUE/27	refused or answered	10/R11-INTAKE-R10-RESIDUE[27] open -> 11/R11-INTAKE-R10-RESIDUE[27] dismissed: merged into carry 0 of this group (same root), which moves to R11-CARRY-MERGE-TRAIN: plan revision 7
+10/R11-INTAKE-R10-RESIDUE/29	landed	10/R11-INTAKE-R10-RESIDUE[29] open -> 11/R11-INTAKE-R10-RESIDUE[29] moved -> 11/R11-SEAM-learners-freeze-walk[0] implemented 198e3c7399d0
+10/R11-INTAKE-R10-RESIDUE/30	landed	10/R11-INTAKE-R10-RESIDUE[30] open -> 11/R11-INTAKE-R10-RESIDUE[30] moved -> 11/R11-CARRY-PREDICT[0] implemented 5e11c48f3918
+10/R11-INTAKE-R10-RESIDUE/64	refused or answered	10/R11-INTAKE-R10-RESIDUE[64] open -> 11/R11-INTAKE-R10-RESIDUE[64] moved -> 11/R11-CARRY-LOOP-POLICY[5] dismissed: discharged by the hourly cloud probe routine trig_01Knnr5AtCwE3ZdFUkuo7nGE, owner option A, no code change
+10/R11-INTAKE-R10-RESIDUE/69	refused or answered	10/R11-INTAKE-R10-RESIDUE[69] open -> 11/R11-INTAKE-R10-RESIDUE[69] moved -> 11/R11-CARRY-MERGE-TRAIN[11] moved -> 11/R11-CARRY-MERGE-TRAIN-P3[1] dismissed: #4103: carry 1 (BOT_HEAD stop count): owed by the train-log seat per the brief, not measurable by the fixer; the arm it sizes is unchanged at the base
+10/R11-INTAKE-R10-RESIDUE/71	refused or answered	10/R11-INTAKE-R10-RESIDUE[71] open -> 11/R11-INTAKE-R10-RESIDUE[71] moved -> 11/R11-CARRY-LOOP-POLICY[6] dismissed: refused by pull request 4018, recorded in dev/audit/rca/R11-CARRY-UNTAUGHT-KEYING.md
+10/R11-INTAKE-R10-RESIDUE/72	landed	cb19070965 (#3598, on main): custom_components/heatpump_optimizer/running_signal.py owns the edges in every duty mode, start counter always subscribed (:6-24), immersion gate (:13, :94)
+10/R11-INTAKE-R10-RESIDUE/74	refused or answered	10/R11-INTAKE-R10-RESIDUE[74] open -> 11/R11-INTAKE-R10-RESIDUE[26] dismissed: superseded: the round-10 roster holds no open group since the 11-15 cutover, and append-group refuses a group without source on main 5825e1346c (tools/audit/seat/roster_edit.py:420)
+10/R11-INTAKE-R10-RESIDUE/75	refused or answered	10/R11-INTAKE-R10-RESIDUE[75] open -> 11/R11-INTAKE-R10-RESIDUE[27] dismissed: merged into carry 0 of this group (same root), which moves to R11-CARRY-MERGE-TRAIN: plan revision 7
+10/R11-INTAKE-R10-RESIDUE/77	refused or answered	10/R11-INTAKE-R10-RESIDUE[77] open -> 11/R11-INTAKE-R10-RESIDUE[74] dismissed: duplicate of carry 30 of this group (1-based at roster 8b730d82ba), which stays the one record
+10/R11-INTAKE-R10-RESIDUE/78	refused or answered	10/R11-INTAKE-R10-RESIDUE[78] open -> 11/R11-INTAKE-R10-RESIDUE[75] dismissed: duplicate of carry 129 of this group (1-based at roster 8b730d82ba), which stays the one record
+10/R11-INTAKE-R10-RESIDUE/81	stands elsewhere or ruled	dev/governance/dimensions/D6.md:4-10 binds every round to all documentation; round 11 did not reach 312 rows of RELEASE_NOTES.md (dev/audit/rounds/round11/D6/s1/REPORT.json)
+10/R11-INTAKE-R10-RESIDUE/82	stands elsewhere or ruled	dev/governance/dimensions/D5.md:6-9 and its step 4 bind every round to row and execute every comment; round 11 executed 35 of 3200 units in the product (dev/audit/rounds/round11/D5/s4/REPORT.json), so the rest is owed by the standing dimension; the instrument half was deferred by dev/programme/RULINGS.md:110; R12-TEXT-verify-comments (round 13, live) re-reads the findings
+10/R11-INTAKE-R10-RESIDUE/83	stands elsewhere or ruled	same dimension brief, with test comments in scope by D6.md:9-10; round 11 left about 1900 test-comment units undecided
+10/R11-INTAKE-R10-RESIDUE/85	refused or answered	10/R11-INTAKE-R10-RESIDUE[85] open -> 11/R11-INTAKE-R10-RESIDUE[79] dismissed: record-only: the mutants harness is the evidence of closed group 3404 and the carry owes no fix or re-run
+10/R11-INTAKE-R10-RESIDUE/86	LOST, still true	see texts/
+10/R11-INTAKE-R10-RESIDUE/88	landed	P11: dev/governance/roles/orchestrator.md:95 instrument freeze (#3627); P13: planted-defect dispatch a2240924 and recall 71eda8644e; X2: tools/audit/seat/finder_overlap.py
+10/R11-INTAKE-R10-RESIDUE/89	landed	80c210f5cd (on main, via R11-OWNER-LANGUAGES): www/heatpump-optimizer-card.js:649 "Charging the tank inside a hot water window", :651 "Charging the tank outside the hot water windows"
+10/R11-INTAKE-R10-RESIDUE/90	landed	10/R11-INTAKE-R10-RESIDUE[90] open -> 11/R11-INTAKE-R10-RESIDUE[82] moved -> 11/R11-SERVICE-SCHEMA[2] implemented c22c267e2fce
+10/R11-INTAKE-R10-RESIDUE/91	landed	10/R11-INTAKE-R10-RESIDUE[91] open -> 11/R11-INTAKE-R10-RESIDUE[83] moved -> 11/R11-SERVICE-SCHEMA[0] implemented 6d369cd68faf
+10/R11-INTAKE-R10-RESIDUE/92	landed	10/R11-INTAKE-R10-RESIDUE[92] open -> 11/R11-INTAKE-R10-RESIDUE[84] moved -> 11/R11-SERVICE-SCHEMA[1] implemented 6d369cd68faf
+10/R11-INTAKE-R10-RESIDUE/93	landed	10/R11-INTAKE-R10-RESIDUE[93] twin 0.97 -> 10/R10-DOCS-STRINGS-RESIDUE[2] implemented d051cb3edfb9
+10/R11-INTAKE-R10-RESIDUE/94	landed	10/R11-INTAKE-R10-RESIDUE[94] twin 0.97 -> 10/R10-DOCS-STRINGS-RESIDUE[3] implemented d051cb3edfb9
+10/R11-INTAKE-R10-RESIDUE/95	landed	10/R11-INTAKE-R10-RESIDUE[95] twin 0.97 -> 10/R10-DOCS-STRINGS-RESIDUE[4] implemented d051cb3edfb9
+10/R11-INTAKE-R10-RESIDUE/96	landed	10/R11-INTAKE-R10-RESIDUE[96] twin 0.95 -> 10/R10-DOCS-STRINGS-RESIDUE[5] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/97	landed	10/R11-INTAKE-R10-RESIDUE[97] twin 0.95 -> 10/R10-DOCS-STRINGS-RESIDUE[6] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/98	landed	10/R11-INTAKE-R10-RESIDUE[98] twin 0.95 -> 10/R10-DOCS-STRINGS-RESIDUE[7] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/99	landed	10/R11-INTAKE-R10-RESIDUE[99] twin 0.96 -> 10/R10-DOCS-STRINGS-RESIDUE[8] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/100	landed	39bab0c3f9 (R11-DOCS-SCREENSHOTS, on main): docs/configuration.md:1350 says only Flow temperature requires two-zone; Indoor temperature works with one zone or two
+10/R11-INTAKE-R10-RESIDUE/101	landed	docs/how-it-works.md:948-950 "projected start count is not published on any entity"
+10/R11-INTAKE-R10-RESIDUE/102	refused or answered	10/R11-INTAKE-R10-RESIDUE[102] open -> 11/R11-INTAKE-R10-RESIDUE[85] dismissed: on main 5825e1346c: docs/configuration.md:1146 gives Estimate prices past the published horizon default on
+10/R11-INTAKE-R10-RESIDUE/103	landed	10/R11-INTAKE-R10-RESIDUE[103] open -> 11/R11-PRODUCT-TEXT-PINS[0] implemented a07ed5fb1a78
+10/R11-INTAKE-R10-RESIDUE/104	landed	10/R11-INTAKE-R10-RESIDUE[104] open -> 11/R11-PRODUCT-TEXT-PINS[1] implemented a07ed5fb1a78
+10/R11-INTAKE-R10-RESIDUE/105	landed	10/R11-INTAKE-R10-RESIDUE[105] open -> 11/R11-INTAKE-R10-RESIDUE[86] moved -> 11/R11-PRODUCT-TEXT-PINS[2] implemented a07ed5fb1a78
+10/R11-INTAKE-R10-RESIDUE/106	landed	10/R11-INTAKE-R10-RESIDUE[106] twin 0.97 -> 10/R10-DOCS-STRINGS-RESIDUE[9] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/107	landed	10/R11-INTAKE-R10-RESIDUE[107] twin 0.97 -> 10/R10-DOCS-STRINGS-RESIDUE[10] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/108	landed	10/R11-INTAKE-R10-RESIDUE[108] twin 0.97 -> 10/R10-DOCS-STRINGS-RESIDUE[11] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/109	refused or answered	10/R11-INTAKE-R10-RESIDUE[109] open -> 11/R11-INTAKE-R10-RESIDUE[95] dismissed: duplicate of carry 92 of this group (1-based at roster 8b730d82ba), which stays the one record
+10/R11-INTAKE-R10-RESIDUE/110	landed	10/R11-INTAKE-R10-RESIDUE[110] twin 0.98 -> 10/R10-DOCS-STRINGS-RESIDUE[13] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/111	refused or answered	10/R11-INTAKE-R10-RESIDUE[111] open -> 11/R11-INTAKE-R10-RESIDUE[87] dismissed: duplicate of carry 92 of this group (1-based at roster 8b730d82ba), which stays the one record
+10/R11-INTAKE-R10-RESIDUE/112	refused or answered	10/R11-INTAKE-R10-RESIDUE[112] open -> 11/R11-INTAKE-R10-RESIDUE[88] dismissed: duplicate of carry 92 of this group (1-based at roster 8b730d82ba), which stays the one record
+10/R11-INTAKE-R10-RESIDUE/113	refused or answered	10/R11-INTAKE-R10-RESIDUE[113] open -> 11/R11-INTAKE-R10-RESIDUE[89] dismissed: dismiss by plan revision 4 (INTAKE-TRIAGE.md at plan/r11 50a932de3b): records a control that is built (the nightly faketime step) and a refusal already measured; it owes nothing
+10/R11-INTAKE-R10-RESIDUE/114	landed	10/R11-INTAKE-R10-RESIDUE[114] open -> 11/R11-INTAKE-R10-RESIDUE[90] moved -> 11/R11-SERVICE-SCHEMA[3] implemented c22c267e2fce
+10/R11-INTAKE-R10-RESIDUE/118	landed	10/R11-INTAKE-R10-RESIDUE[118] open -> 11/R11-INTAKE-R10-RESIDUE[94] moved -> 11/R11-VALVE-REFERENCE[0] implemented 1da13aafb7c2
+10/R11-INTAKE-R10-RESIDUE/119	landed	10/R11-INTAKE-R10-RESIDUE[119] twin 1.0 -> 10/R10-DOCS-STRINGS-RESIDUE[9] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/120	landed	10/R11-INTAKE-R10-RESIDUE[120] twin 1.0 -> 10/R10-DOCS-STRINGS-RESIDUE[10] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/121	landed	10/R11-INTAKE-R10-RESIDUE[121] twin 1.0 -> 10/R10-DOCS-STRINGS-RESIDUE[11] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/122	refused or answered	10/R11-INTAKE-R10-RESIDUE[122] open -> 11/R11-INTAKE-R10-RESIDUE[95] dismissed: duplicate of carry 92 of this group (1-based at roster 8b730d82ba), which stays the one record
+10/R11-INTAKE-R10-RESIDUE/123	landed	10/R11-INTAKE-R10-RESIDUE[123] twin 1.0 -> 10/R10-DOCS-STRINGS-RESIDUE[13] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/125	landed	10/R11-INTAKE-R10-RESIDUE[125] twin 1.0 -> 10/R10-DOCS-STRINGS-RESIDUE[1] implemented d051cb3edfb9
+10/R11-INTAKE-R10-RESIDUE/126	landed	10/R11-INTAKE-R10-RESIDUE[126] twin 1.0 -> 10/R10-DOCS-STRINGS-RESIDUE[2] implemented d051cb3edfb9
+10/R11-INTAKE-R10-RESIDUE/127	landed	10/R11-INTAKE-R10-RESIDUE[127] twin 1.0 -> 10/R10-DOCS-STRINGS-RESIDUE[3] implemented d051cb3edfb9
+10/R11-INTAKE-R10-RESIDUE/128	landed	10/R11-INTAKE-R10-RESIDUE[128] twin 1.0 -> 10/R10-DOCS-STRINGS-RESIDUE[4] implemented d051cb3edfb9
+10/R11-INTAKE-R10-RESIDUE/129	landed	10/R11-INTAKE-R10-RESIDUE[129] twin 1.0 -> 10/R10-DOCS-STRINGS-RESIDUE[5] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/130	landed	10/R11-INTAKE-R10-RESIDUE[130] twin 1.0 -> 10/R10-DOCS-STRINGS-RESIDUE[6] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/131	landed	10/R11-INTAKE-R10-RESIDUE[131] twin 1.0 -> 10/R10-DOCS-STRINGS-RESIDUE[7] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/132	landed	10/R11-INTAKE-R10-RESIDUE[132] twin 1.0 -> 10/R10-DOCS-STRINGS-RESIDUE[8] implemented 237fad44532d
+10/R11-INTAKE-R10-RESIDUE/133	landed	39bab0c3f9 (R11-DOCS-SCREENSHOTS, on main): docs/configuration.md:1350 says only Flow temperature requires two-zone; Indoor temperature works with one zone or two
+10/R11-INTAKE-R10-RESIDUE/134	landed	docs/how-it-works.md:948-950 "projected start count is not published on any entity"
+10/R11-INTAKE-R10-RESIDUE/135	refused or answered	10/R11-INTAKE-R10-RESIDUE[135] open -> 11/R11-INTAKE-R10-RESIDUE[85] dismissed: on main 5825e1346c: docs/configuration.md:1146 gives Estimate prices past the published horizon default on
+10/R11-INTAKE-R10-RESIDUE/136	landed	10/R11-INTAKE-R10-RESIDUE[136] open -> 11/R11-PRODUCT-TEXT-PINS[0] implemented a07ed5fb1a78
+10/R11-INTAKE-R10-RESIDUE/137	landed	10/R11-INTAKE-R10-RESIDUE[137] open -> 11/R11-PRODUCT-TEXT-PINS[1] implemented a07ed5fb1a78
+10/R11-INTAKE-R10-RESIDUE/138	landed	10/R11-INTAKE-R10-RESIDUE[138] open -> 11/R11-INTAKE-R10-RESIDUE[86] moved -> 11/R11-PRODUCT-TEXT-PINS[2] implemented a07ed5fb1a78
+10/R11-INTAKE-R10-RESIDUE/139	landed	80c210f5cd (on main, via R11-OWNER-LANGUAGES): www/heatpump-optimizer-card.js:649 "Charging the tank inside a hot water window", :651 "Charging the tank outside the hot water windows"
+10/R11-INTAKE-R10-RESIDUE/140	landed	10/R11-INTAKE-R10-RESIDUE[140] open -> 11/R11-INTAKE-R10-RESIDUE[82] moved -> 11/R11-SERVICE-SCHEMA[2] implemented c22c267e2fce
+10/R11-INTAKE-R10-RESIDUE/141	landed	10/R11-INTAKE-R10-RESIDUE[141] open -> 11/R11-INTAKE-R10-RESIDUE[83] moved -> 11/R11-SERVICE-SCHEMA[0] implemented 6d369cd68faf
+10/R11-INTAKE-R10-RESIDUE/142	landed	10/R11-INTAKE-R10-RESIDUE[142] open -> 11/R11-INTAKE-R10-RESIDUE[101] moved -> 11/R11-PRODUCT-TEXT-PINS[3] implemented a07ed5fb1a78
+10/R11-INTAKE-R10-RESIDUE/143	landed	10/R11-INTAKE-R10-RESIDUE[143] open -> 11/R11-INTAKE-R10-RESIDUE[102] moved -> 11/R11-PRODUCT-TEXT-PINS[4] implemented a07ed5fb1a78
+10/R11-INTAKE-R10-RESIDUE/144	landed	10/R11-INTAKE-R10-RESIDUE[144] open -> 11/R11-INTAKE-R10-RESIDUE[84] moved -> 11/R11-SERVICE-SCHEMA[1] implemented 6d369cd68faf
+10/R11-INTAKE-R10-RESIDUE/145	landed	10/R11-INTAKE-R10-RESIDUE[145] open -> 11/R11-INTAKE-R10-RESIDUE[90] moved -> 11/R11-SERVICE-SCHEMA[3] implemented c22c267e2fce
+10/R11-INTAKE-R10-RESIDUE/146	landed	10/R11-INTAKE-R10-RESIDUE[146] open -> 11/R11-INTAKE-R10-RESIDUE[105] moved -> 11/R11-SEAM-combi-split[0] implemented a181b4980afb
+10/R11-INTAKE-R10-RESIDUE/147	refused or answered	10/R11-INTAKE-R10-RESIDUE[147] open -> 11/R11-INTAKE-R10-RESIDUE[89] dismissed: dismiss by plan revision 4 (INTAKE-TRIAGE.md at plan/r11 50a932de3b): records a control that is built (the nightly faketime step) and a refusal already measured; it owes nothing
+10/R11-INTAKE-R10-RESIDUE/150	refused or answered	10/R11-INTAKE-R10-RESIDUE[150] open -> 11/R11-INTAKE-R10-RESIDUE[108] dismissed: duplicate of carry 27, superseded the same way: round-10 roster closed, append-group refuses a source-less group (roster_edit.py:420)
+10/R11-INTAKE-R10-RESIDUE/151	refused or answered	10/R11-INTAKE-R10-RESIDUE[151] open -> 11/R11-INTAKE-R10-RESIDUE[109] dismissed: duplicate of carry 28 of this group (1-based at roster 8b730d82ba), which stays the one record
+10/R11-INTAKE-R10-RESIDUE/155	landed	10/R11-INTAKE-R10-RESIDUE[155] open -> 11/R11-INTAKE-R10-RESIDUE[113] moved -> 11/R11-SEAM-tests[0] implemented 3210fcd733
+10/R11-INTAKE-R10-RESIDUE/156	LOST, still true	see texts/
+10/R11-INTAKE-R10-RESIDUE/157	refused or answered	10/R11-INTAKE-R10-RESIDUE[157] open -> 11/R11-CARRY-DRAWMAP[15] moved -> 11/R11-SEAM-learners[14] moved -> 11/R11-RECUT-drawmap-band[1] dismissed: owner delegated 2026-12-04 and the ruling closes the band measurement of issue 3106 without the diagnostics download; the re-fired fixer, PR 4084, builds the verdict line and records the in-band set-point evidence as a reopen residual
+10/R11-INTAKE-R10-RESIDUE/158	landed	custom_components/heatpump_optimizer/draw_range.py:1326-1331 diagnostics_view publishes map_rows and window_rows; chain ends R11-SEAM-cycle-reporting-p2 implemented 43d7276b5b
+10/R11-INTAKE-R10-RESIDUE/159	refused or answered	10/R11-INTAKE-R10-RESIDUE[159] open -> 11/R11-INTAKE-R10-RESIDUE[114] dismissed: enforced on main 5825e1346c: tests/card.mjs:12705-12709 copCodes fails any COP_REFUSED_ literal lacking its three-language words; judge_ratio sits on CopInterval (accuracy.py:819-899); no fix owed
+10/R11-INTAKE-R10-RESIDUE/160	refused or answered	10/R11-INTAKE-R10-RESIDUE[160] open -> 11/R11-INTAKE-R10-RESIDUE[115] dismissed: guidance only, no fix owed: per its own text a seat re-running one of these record harnesses ports it first
+10/R11-INTAKE-R10-RESIDUE/161	landed	10/R11-INTAKE-R10-RESIDUE[161] open -> 11/R11-INTAKE-R10-RESIDUE[116] moved -> 11/R11-CARRY-FIXER-CONTRACT[5] implemented d14f9888a431
+10/R11-INTAKE-R10-RESIDUE/163	landed	10/R11-INTAKE-R10-RESIDUE[163] open -> 11/R10-PREPR-DARWIN-SELFTEST-LANE[6] implemented a57433c661
+10/R11-INTAKE-R10-RESIDUE/164	refused or answered	10/R11-INTAKE-R10-RESIDUE[164] open -> 11/R11-INTAKE-R10-RESIDUE[118] dismissed: duplicate of carry 20 of this group (1-based at roster 8b730d82ba), which stays the one record
+10/R11-INTAKE-R10-RESIDUE/165	landed	10/R11-INTAKE-R10-RESIDUE[165] open -> 11/R11-INTAKE-R10-RESIDUE[119] moved -> 11/R11-VALVE-REFERENCE[1] implemented 1da13aafb7c2
+10/R11-INTAKE-R10-RESIDUE/166	landed	10/R11-INTAKE-R10-RESIDUE[166] open -> 11/R11-INTAKE-R10-RESIDUE[120] moved -> 11/R11-CARRY-PREDICT[4] implemented 5e11c48f3918
+10/R11-INTAKE-R10-RESIDUE/168	landed	10/R11-INTAKE-R10-RESIDUE[168] open -> 11/R11-INTAKE-R10-RESIDUE[122] moved -> 11/R11-VALVE-REFERENCE[2] implemented 1da13aafb7c2
+10/R11-INTAKE-R10-RESIDUE/171	landed	10/R11-INTAKE-R10-RESIDUE[171] open -> 11/R11-CARRY-PREDICT[5] implemented 5e11c48f3918
+10/R11-INTAKE-R10-RESIDUE/179	landed	10/R11-INTAKE-R10-RESIDUE[179] open -> 11/R11-INTAKE-R10-RESIDUE[132] moved -> 11/R11-CLOSEOUT-CLEANUP[2] implemented 66464081cbb2
+10/R11-INTAKE-R10-RESIDUE/182	landed	10/R11-INTAKE-R10-RESIDUE[182] open -> 11/R11-CARRY-PREDICT[5] implemented 5e11c48f3918
+10/R11-INTAKE-R10-RESIDUE/183	landed	10/R11-INTAKE-R10-RESIDUE[183] open -> 11/R11-INTAKE-R10-RESIDUE[122] moved -> 11/R11-VALVE-REFERENCE[2] implemented 1da13aafb7c2
+10/R11-INTAKE-R10-RESIDUE/187	LOST, still true	see texts/
+10/R11-INTAKE-R10-RESIDUE/188	refused or answered	10/R11-INTAKE-R10-RESIDUE[188] open -> 11/R11-CARRY-DRAWMAP[15] moved -> 11/R11-SEAM-learners[14] moved -> 11/R11-RECUT-drawmap-band[1] dismissed: owner delegated 2026-12-04 and the ruling closes the band measurement of issue 3106 without the diagnostics download; the re-fired fixer, PR 4084, builds the verdict line and records the in-band set-point evidence as a reopen residual
+10/R11-INTAKE-R10-RESIDUE/189	landed	custom_components/heatpump_optimizer/draw_range.py:1326-1331 diagnostics_view publishes map_rows and window_rows; chain ends R11-SEAM-cycle-reporting-p2 implemented 43d7276b5b
+10/R11-INTAKE-R10-RESIDUE/190	refused or answered	10/R11-INTAKE-R10-RESIDUE[190] open -> 11/R11-INTAKE-R10-RESIDUE[114] dismissed: enforced on main 5825e1346c: tests/card.mjs:12705-12709 copCodes fails any COP_REFUSED_ literal lacking its three-language words; judge_ratio sits on CopInterval (accuracy.py:819-899); no fix owed
+10/R11-INTAKE-R10-RESIDUE/191	refused or answered	10/R11-INTAKE-R10-RESIDUE[191] open -> 11/R11-INTAKE-R10-RESIDUE[115] dismissed: guidance only, no fix owed: per its own text a seat re-running one of these record harnesses ports it first
+10/R11-INTAKE-R10-RESIDUE/192	landed	10/R11-INTAKE-R10-RESIDUE[192] open -> 11/R11-INTAKE-R10-RESIDUE[116] moved -> 11/R11-CARRY-FIXER-CONTRACT[5] implemented d14f9888a431
+10/R11-INTAKE-R10-RESIDUE/195	landed	10/R11-INTAKE-R10-RESIDUE[195] open -> 11/R11-OUTSIDE-SELF-SETTING-PUMP[0] implemented 3f7f29e778e0
+10/R11-INTAKE-R10-RESIDUE/196	landed	10/R11-INTAKE-R10-RESIDUE[196] open -> 11/R11-OUTSIDE-SELF-SETTING-PUMP[1] implemented 3f7f29e778e0
+10/R11-INTAKE-R10-RESIDUE/197	landed	10/R11-INTAKE-R10-RESIDUE[197] open -> 11/R11-OUTSIDE-SELF-SETTING-PUMP[2] implemented 3f7f29e778e0
+10/R11-INTAKE-R10-RESIDUE/198	refused or answered	10/R11-INTAKE-R10-RESIDUE[198] open -> 11/R11-OUTSIDE-SELF-SETTING-PUMP[3] dismissed: owner ruling 2026-11-16 accepts both as residuals (Accept both)
+10/R11-INTAKE-R10-RESIDUE/199	refused or answered	10/R11-INTAKE-R10-RESIDUE[199] open -> 11/R11-OUTSIDE-SELF-SETTING-PUMP[4] dismissed: owner ruling 2026-11-16 accepts both as residuals (Accept both)
+10/R11-INTAKE-R10-RESIDUE/200	landed	10/R11-INTAKE-R10-RESIDUE[200] open -> 11/R11-INTAKE-R10-RESIDUE[144] moved -> 11/R11-CARRY-FIXER-CONTRACT[6] implemented d14f9888a431
+10/R11-INTAKE-R10-RESIDUE/201	landed	10/R11-INTAKE-R10-RESIDUE[201] open -> 11/R11-INTAKE-R10-RESIDUE[145] moved -> 11/R11-CARRY-LOOP-POLICY[7] implemented 00c776842f31
+10/R11-INTAKE-R10-RESIDUE/202	landed	10/R11-INTAKE-R10-RESIDUE[202] open -> 11/R11-INTAKE-R10-RESIDUE[146] moved -> 11/R11-CARRY-LOOP-POLICY[8] implemented 00c776842f31
+10/R11-INTAKE-R10-RESIDUE/203	landed	10/R11-INTAKE-R10-RESIDUE[203] open -> 11/R11-INTAKE-R10-RESIDUE[147] moved -> 11/R11-CARRY-MACHINERY-CHECK[4] implemented 30d1fee7ee0d
+10/R11-PRE-TOOLCHAIN-PIN/0	landed	10/R11-PRE-TOOLCHAIN-PIN[0] open -> 11/R11-PRE-TOOLCHAIN-PIN[0] implemented c89b77ae6b01
+10/R11-PRE-TOOLCHAIN-PIN/1	landed	10/R11-PRE-TOOLCHAIN-PIN[1] open -> 11/R11-PRE-TOOLCHAIN-PIN[1] implemented 8c99790ec91a
+10/R11-PRE-TOOLCHAIN-PIN/2	landed	10/R11-PRE-TOOLCHAIN-PIN[2] open -> 11/R11-PRE-TOOLCHAIN-PIN[2] implemented 8c99790ec91a
+10/R11-PRE-TOOLCHAIN-PIN/3	landed	10/R11-PRE-TOOLCHAIN-PIN[3] open -> 11/R11-PRE-TOOLCHAIN-PIN[3] implemented 68c755c8de51
+10/R11-PRE-TOOLCHAIN-PIN/4	landed	10/R11-PRE-TOOLCHAIN-PIN[4] open -> 11/R11-PRE-TOOLCHAIN-PIN[4] moved -> 11/R11-CARRY-MACHINERY-CHECK[0] implemented 30d1fee7ee0d
+10/R11-PRE-TOOLCHAIN-PIN/5	landed	10/R11-PRE-TOOLCHAIN-PIN[5] open -> 11/R11-PRE-TOOLCHAIN-PIN[5] moved -> 11/R11-CARRY-MACHINERY-CHECK[1] implemented 30d1fee7ee0d
+10/R11-PRE-TOOLCHAIN-PIN/6	landed	10/R11-PRE-TOOLCHAIN-PIN[6] open -> 11/R11-PRE-TOOLCHAIN-PIN[6] moved -> 11/R11-CARRY-MACHINERY-CHECK[2] implemented 30d1fee7ee0d
+10/R11-PRE-TOOLCHAIN-PIN/7	landed	10/R11-PRE-TOOLCHAIN-PIN[7] open -> 11/R11-PRE-TOOLCHAIN-PIN[7] moved -> 11/R11-CARRY-TOOLCHAIN[0] moved -> 11/R11-TOOLCHAIN-FRESHNESS[0] implemented 9cd3b1e48e8e
+10/R11-PRE-TOOLCHAIN-PIN/8	landed	10/R11-PRE-TOOLCHAIN-PIN[8] open -> 11/R11-PRE-TOOLCHAIN-PIN[8] moved -> 11/R11-CARRY-MACHINERY-CHECK[3] implemented 30d1fee7ee0d
+10/R11-PRE-MACHINERY-LIMITER/0	landed	10/R11-PRE-MACHINERY-LIMITER[0] open -> 11/R11-PRE-MACHINERY-LIMITER[0] implemented 363f3e7df788
+10/R11-PRE-MACHINERY-LIMITER/1	landed	10/R11-PRE-MACHINERY-LIMITER[1] open -> 11/R11-PRE-MACHINERY-LIMITER[1] implemented 6a42af4a9568
+10/R11-PRE-MACHINERY-LIMITER/2	landed	10/R11-PRE-MACHINERY-LIMITER[2] open -> 11/R11-PRE-MACHINERY-LIMITER[2] implemented 363f3e7df788
+10/R11-PRE-MACHINERY-LIMITER/3	landed	10/R11-PRE-MACHINERY-LIMITER[3] open -> 11/R11-PRE-MACHINERY-LIMITER[3] implemented 5bf9d68599ff
+10/R11-PRE-MACHINERY-LIMITER/4	landed	10/R11-PRE-MACHINERY-LIMITER[4] open -> 11/R11-PRE-MACHINERY-LIMITER[4] implemented 8c4c92d27d55
+10/R11-PRE-MACHINERY-LIMITER/5	refused or answered	10/R11-PRE-MACHINERY-LIMITER[5] open -> 11/R11-PRE-MACHINERY-LIMITER[5] moved -> 11/R11-CARRY-POLICY-BUDGETS[0] moved -> 11/R11-CLOSEOUT-POLICY-FRICTION[1] dismissed: PR 4081: policy_lint.mjs reports no orphan key at e648b60aae; the old-path key is the documented keying rule of policy_budgets.json
+10/R11-PRE-MACHINERY-LIMITER/6	refused or answered	10/R11-PRE-MACHINERY-LIMITER[6] open -> 11/R11-PRE-MACHINERY-LIMITER[6] moved -> 11/R11-CARRY-POLICY-BUDGETS[1] moved -> 11/R11-CLOSEOUT-POLICY-FRICTION[2] dismissed: PR 4081: dev/audit/README.md cites CENSUS.md, which corpus_excluded.json excludes; the named-docs check is silent at e648b60aae
+10/R11-PRE-MACHINERY-LIMITER/7	landed	10/R11-PRE-MACHINERY-LIMITER[7] open -> 11/R11-PRE-MACHINERY-LIMITER[7] moved -> 11/R11-CARRY-LOOP-POLICY[0] implemented b8561131abac
+10/R11-PRE-MACHINERY-LIMITER/8	landed	10/R11-PRE-MACHINERY-LIMITER[8] open -> 11/R11-PRE-MACHINERY-LIMITER[8] moved -> 11/R11-CARRY-LOOP-POLICY[1] implemented b8561131abac
+10/R11-PRE-MACHINERY-LIMITER/9	landed	10/R11-PRE-MACHINERY-LIMITER[9] open -> 11/R11-PRE-MACHINERY-LIMITER[9] moved -> 11/R11-CARRY-LOOP-POLICY[2] implemented b8561131abac
+10/R11-PRE-MACHINERY-LIMITER/10	landed	10/R11-PRE-MACHINERY-LIMITER[10] open -> 11/R11-PRE-MACHINERY-LIMITER[10] moved -> 11/R11-CARRY-LOOP-POLICY[3] implemented 3f4ae8e57e39
+10/R11-PRE-MACHINERY-LIMITER/11	landed	10/R11-PRE-MACHINERY-LIMITER[11] open -> 11/R11-PRE-MACHINERY-LIMITER[11] moved -> 11/R11-CARRY-LOOP-POLICY[4] implemented 3f4ae8e57e39
+10/R11-PRE-MACHINERY-LIMITER/12	landed	10/R11-PRE-MACHINERY-LIMITER[12] open -> 11/R11-PRE-MACHINERY-LIMITER[12] implemented 6a42af4a9568
+10/R11-PRE-MACHINERY-LIMITER/13	landed	10/R11-PRE-MACHINERY-LIMITER[13] open -> 11/R11-PRE-MACHINERY-LIMITER[13] moved -> 11/R11-CLOSEOUT-CLEANUP[3] implemented 66464081cbb2
+10/R11-PRE-ROUND-METRICS/0	landed	10/R11-PRE-ROUND-METRICS[0] open -> 11/R11-PRE-ROUND-METRICS[0] implemented 30d545ce63aa
+10/R11-PRE-ROUND-METRICS/1	landed	10/R11-PRE-ROUND-METRICS[1] open -> 11/R11-PRE-ROUND-METRICS[1] implemented 71eda8644ec3
+10/R11-PRE-ROUND-METRICS/2	landed	10/R11-PRE-ROUND-METRICS[2] open -> 11/R11-PRE-ROUND-METRICS[0] implemented 30d545ce63aa
+10/R11-PRE-ROUND-METRICS/3	landed	10/R11-PRE-ROUND-METRICS[3] open -> 11/R11-PRE-ROUND-METRICS[1] implemented 71eda8644ec3
+10/R11-PRE-ROUND-METRICS/4	landed	10/R11-PRE-ROUND-METRICS[4] open -> 11/R11-PRE-ROUND-METRICS[4] implemented b0051ab6df2f
+10/R11-PRE-ROUND-METRICS/5	stands elsewhere or ruled	Chain: R11-CARRY-ROUND-METRICS -> CLOSEOUT-CLEANUP -> R11-ROUND-METRICS-RECORDS, refused: dev/programme/triage/r11-roundend.md#P820 "Verdict: LOG" (round 12 phase 12b reads the decision 0018 records)
+10/R11-PRE-ROUND-METRICS/6	refused or answered	10/R11-PRE-ROUND-METRICS[6] open -> 11/R11-PRE-ROUND-METRICS[6] dismissed: duplicate of R11-PRE-ROUND-METRICS carry 5, same text, routed to its new group
+10/R11-PRE-ROUND-METRICS/7	landed	10/R11-PRE-ROUND-METRICS[7] open -> 11/R11-PRE-ROUND-METRICS[7] implemented 30d545ce63aa
+10/R11-PRE-ROUND-METRICS/8	landed	10/R11-PRE-ROUND-METRICS[8] open -> 11/R11-PRE-ROUND-METRICS[8] implemented 30d545ce63aa
+10/R11-PRE-TOKEN-LEDGER/0	landed	10/R11-PRE-TOKEN-LEDGER[0] open -> 11/R11-PRE-TOKEN-LEDGER[0] implemented 8f22a3b284
+10/R11-PRE-TOKEN-LEDGER/1	landed	10/R11-PRE-TOKEN-LEDGER[1] open -> 11/R11-PRE-TOKEN-LEDGER[1] implemented 8f22a3b284
+10/R11-PRE-TOKEN-LEDGER/2	landed	10/R11-PRE-TOKEN-LEDGER[2] open -> 11/R11-PRE-TOKEN-LEDGER[1] implemented 8f22a3b284
+10/R11-PRE-RULINGS-FILE/0	landed	10/R11-PRE-RULINGS-FILE[0] open -> 11/R11-PRE-RULINGS-FILE[0] implemented e160fcdbddf1
+10/R11-PRE-SHARED-FILES/0	refused or answered	10/R11-PRE-SHARED-FILES[0] open -> 11/R11-PRE-SHARED-FILES[0] dismissed: built at PR 3708 (6d7d52709f) but for the bot job, which is carry 13, moved to R11-SELFTEST-SCOPE-P3
+10/R11-PRE-SHARED-FILES/1	landed	10/R11-PRE-SHARED-FILES[1] open -> 11/R11-PRE-SHARED-FILES[1] implemented 6d7d52709f
+10/R11-PRE-SHARED-FILES/2	landed	10/R11-PRE-SHARED-FILES[2] open -> 11/R11-PRE-SHARED-FILES[2] implemented 6d7d52709f
+10/R11-PRE-SHARED-FILES/3	landed	10/R11-PRE-SHARED-FILES[3] open -> 11/R11-PRE-SHARED-FILES[3] implemented 6d7d52709f
+10/R11-PRE-SHARED-FILES/4	refused or answered	10/R11-PRE-SHARED-FILES[4] open -> 11/R11-PRE-SHARED-FILES[4] dismissed: built at PR 3708 (6d7d52709f) but for the main-side union job, which is carry 13, moved to R11-SELFTEST-SCOPE-P3
+10/R11-PRE-SHARED-FILES/5	landed	10/R11-PRE-SHARED-FILES[5] open -> 11/R11-PRE-SHARED-FILES[5] implemented fc06c46c5e
+10/R11-PRE-SHARED-FILES/6	landed	10/R11-PRE-SHARED-FILES[6] open -> 11/R11-PRE-SHARED-FILES[6] moved -> 11/R11-RECARRY-HEAD-RULE[0] implemented 46626b09d783
+10/R11-PRE-SHARED-FILES/7	landed	10/R11-PRE-SHARED-FILES[7] open -> 11/R11-PRE-SHARED-FILES[7] implemented fc06c46c5e
+10/R11-PRE-SHARED-FILES/8	refused or answered	10/R11-PRE-SHARED-FILES[8] open -> 11/R11-PRE-SHARED-FILES[8] dismissed: the same job as carry 13 (PR 3837 Brief carries), moved with it to R11-SELFTEST-SCOPE-P3
+10/R11-PRE-HANDOFF-BOOKKEEPING/0	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[0] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[0] implemented b616193b6a97
+10/R11-PRE-HANDOFF-BOOKKEEPING/1	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[1] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[0] implemented b616193b6a97
+10/R11-PRE-HANDOFF-BOOKKEEPING/2	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[2] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[2] implemented cdffe9f3f935
+10/R11-PRE-HANDOFF-BOOKKEEPING/3	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[3] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[3] implemented d1ab45b42c93
+10/R11-PRE-HANDOFF-BOOKKEEPING/4	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[4] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[4] implemented e8aaab0fd3a0
+10/R11-PRE-HANDOFF-BOOKKEEPING/5	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[5] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[5] moved -> 11/R11-CARRY-ROSTER-WRITE[0] moved -> 11/R11-INSTR-roster-queue[3] implemented 9b6fd49b53fa
+10/R11-PRE-HANDOFF-BOOKKEEPING/6	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[6] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[6] moved -> 11/R11-CARRY-ROSTER-WRITE[1] moved -> 11/R11-INSTR-roster-queue[4] implemented 9b6fd49b53fa
+10/R11-PRE-HANDOFF-BOOKKEEPING/7	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[7] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[7] moved -> 11/R11-CARRY-ROSTER-WRITE[2] moved -> 11/R11-INSTR-roster-queue[5] implemented 2747609a0255
+10/R11-PRE-HANDOFF-BOOKKEEPING/8	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[8] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[8] moved -> 11/R11-CARRY-ROSTER-WRITE[3] moved -> 11/R11-INSTR-roster-queue[6] implemented 2747609a0255
+10/R11-PRE-HANDOFF-BOOKKEEPING/9	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[9] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[9] moved -> 11/R11-CARRY-FOLD-ARM[0] moved -> 11/R11-CARRY-TOOLCHAIN[6] implemented 615217932833
+10/R11-PRE-HANDOFF-BOOKKEEPING/10	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[10] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[10] moved -> 11/R11-CARRY-FOLD-ARM[1] moved -> 11/R11-CARRY-TOOLCHAIN[7] moved -> 11/R11-CARRY-FOLD-REFUSAL[1] implemented d9347be5be62
+10/R11-PRE-HANDOFF-BOOKKEEPING/11	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[11] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[11] moved -> 11/R11-CARRY-FOLD-ARM[2] moved -> 11/R11-CARRY-TOOLCHAIN[8] moved -> 11/R11-CARRY-FOLD-REFUSAL[2] implemented d9347be5be62
+10/R11-PRE-HANDOFF-BOOKKEEPING/12	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[12] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[12] implemented fdeb2e1e4ecd
+10/R11-PRE-HANDOFF-BOOKKEEPING/13	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[13] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[13] moved -> 11/R11-CARRY-FIXER-CONTRACT[0] implemented fe561d0597b4
+10/R11-PRE-HANDOFF-BOOKKEEPING/14	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[14] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[14] moved -> 11/R11-CARRY-FIXER-CONTRACT[1] implemented fe561d0597b4
+10/R11-PRE-HANDOFF-BOOKKEEPING/15	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[15] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[15] moved -> 11/R11-CARRY-FIXER-CONTRACT[2] implemented fe561d0597b4
+10/R11-PRE-HANDOFF-BOOKKEEPING/16	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[16] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[16] moved -> 11/R11-CARRY-PREDICT[0] implemented 5e11c48f3918
+10/R11-PRE-HANDOFF-BOOKKEEPING/17	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[17] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[17] implemented 107988b792
+10/R11-PRE-HANDOFF-BOOKKEEPING/18	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[18] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[18] moved -> 11/R11-CARRY-PREDICT[1] implemented 5e11c48f3918
+10/R11-PRE-HANDOFF-BOOKKEEPING/19	landed	10/R11-PRE-HANDOFF-BOOKKEEPING[19] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[19] moved -> 11/R11-CARRY-ROSTER-WRITE[4] moved -> 11/R11-INSTR-roster-queue[7] implemented 2747609a0255
+10/R11-PRE-RELAY-REBUILD/0	landed	10/R11-PRE-RELAY-REBUILD[0] open -> 11/R11-PRE-RELAY-REBUILD[0] implemented 5c8d035372d0
+10/R11-PRE-RELAY-REBUILD/1	landed	10/R11-PRE-RELAY-REBUILD[1] open -> 11/R11-PRE-RELAY-REBUILD[1] implemented 5c8d035372d0
+10/R11-PRE-RELAY-REBUILD/2	landed	10/R11-PRE-RELAY-REBUILD[2] open -> 11/R11-PRE-RELAY-REBUILD[2] implemented 5c8d035372d0
+10/R11-PRE-RELAY-REBUILD/3	landed	10/R11-PRE-RELAY-REBUILD[3] open -> 11/R11-PRE-RELAY-REBUILD[3] implemented 5c8d035372d0
+10/R11-PRE-RELAY-REBUILD/4	landed	10/R11-PRE-RELAY-REBUILD[4] open -> 11/R11-PRE-RELAY-REBUILD[4] implemented 5c8d035372d0
+10/R11-PRE-RELAY-REBUILD/5	landed	10/R11-PRE-RELAY-REBUILD[5] open -> 11/R11-PRE-RELAY-REBUILD[5] moved -> 11/R11-CARRY-RELAY-P12[0] implemented f5bbe88ebf7c
+10/R11-PRE-RELAY-REBUILD/6	landed	10/R11-PRE-RELAY-REBUILD[6] open -> 11/R11-PRE-RELAY-REBUILD[6] moved -> 11/R11-CARRY-RELAY-P12[1] implemented f5bbe88ebf7c
+10/R11-PRE-RELAY-REBUILD/7	landed	10/R11-PRE-RELAY-REBUILD[7] open -> 11/R11-PRE-RELAY-REBUILD[7] moved -> 11/R11-CARRY-RELAY-P12[2] implemented f5bbe88ebf7c
+10/R11-PRE-RELAY-REBUILD/8	landed	10/R11-PRE-RELAY-REBUILD[8] open -> 11/R11-PRE-RELAY-REBUILD[8] moved -> 11/R11-CARRY-RELAY-P12[3] implemented f5bbe88ebf7c
+10/R11-PRE-RELAY-REBUILD/9	refused or answered	10/R11-PRE-RELAY-REBUILD[9] open -> 11/R11-PRE-RELAY-REBUILD[9] moved -> 11/R11-CARRY-RELAY-P12[4] dismissed: PR 4078: tick_loop.sh self-test run in a detached worktree at 6c36d87a3b moved HEAD in 0 of 1 runs
+10/R11-PRE-RELAY-REBUILD/10	landed	10/R11-PRE-RELAY-REBUILD[10] open -> 11/R11-PRE-RELAY-REBUILD[10] moved -> 11/R11-CARRY-RELAY-P12[5] moved -> 11/R11-RELAY-UPDATE-CONFLICT[0] implemented 0718b3c629e8
+10/R11-PRE-RELAY-REBUILD/11	landed	10/R11-PRE-RELAY-REBUILD[11] open -> 11/R11-PRE-RELAY-REBUILD[11] moved -> 11/R11-CARRY-RELAY-P12[6] moved -> 11/R11-RELAY-UPDATE-CONFLICT[1] implemented 0718b3c629e8
+10/R11-PRE-RELAY-REBUILD/12	refused or answered	10/R11-PRE-RELAY-REBUILD[12] open -> 11/R11-PRE-RELAY-REBUILD[12] moved -> 11/R11-CARRY-RELAY-P12[7] moved -> 11/R11-RELAY-UPDATE-CONFLICT[2] dismissed: check-script half: no prototype exists to track (orchestrator answer under mandate 6893738184); watch-mode half kept as written (#4099 body, Carries)
+10/R11-PRE-ACK-COMPLETION/0	landed	10/R11-PRE-ACK-COMPLETION[0] open -> 11/R11-PRE-ACK-COMPLETION[0] implemented d1ee130c48ef
+10/R11-PRE-ACK-COMPLETION/1	landed	10/R11-PRE-ACK-COMPLETION[1] open -> 11/R11-PRE-ACK-COMPLETION[1] implemented 441f741b9f7e
+10/R11-PRE-ACK-COMPLETION/2	landed	10/R11-PRE-ACK-COMPLETION[2] open -> 11/R11-PRE-ACK-COMPLETION[2] implemented 0f33b1d8528b
+10/R11-PRE-ACK-COMPLETION/3	landed	10/R11-PRE-ACK-COMPLETION[3] open -> 11/R11-PRE-ACK-COMPLETION[3] implemented 2e8a2e0b0e43
+10/R11-PRE-ACK-COMPLETION/4	landed	10/R11-PRE-ACK-COMPLETION[4] open -> 11/R11-PRE-ACK-COMPLETION[4] implemented c2eb197c21ad
+10/R11-PRE-ACK-COMPLETION/5	landed	10/R11-PRE-ACK-COMPLETION[5] open -> 11/R11-PRE-ACK-COMPLETION[5] implemented b36ccd1c17d9
+10/R11-PRE-ACK-COMPLETION/6	landed	10/R11-PRE-ACK-COMPLETION[6] open -> 11/R11-PRE-ACK-COMPLETION[6] implemented 9a6e5a55415b
+10/R11-PRE-ACK-COMPLETION/7	landed	10/R11-PRE-ACK-COMPLETION[7] open -> 11/R11-PRE-ACK-COMPLETION[7] implemented c2eb197c21ad
+10/R11-PRE-ACK-COMPLETION/8	landed	10/R11-PRE-ACK-COMPLETION[8] open -> 11/R11-PRE-ACK-COMPLETION[8] implemented 8ad9de0e1ce5
+10/R11-PRE-ACK-COMPLETION/9	landed	10/R11-PRE-ACK-COMPLETION[9] open -> 11/R11-PRE-ACK-COMPLETION[9] implemented 93fddbf6e3de
+10/R11-PRE-ACK-COMPLETION/10	landed	10/R11-PRE-ACK-COMPLETION[10] open -> 11/R11-PRE-ACK-COMPLETION[10] moved -> 11/R11-CARRY-TICK-OWED[0] implemented 88bb7ba959cd
+10/R11-PRE-ACK-COMPLETION/11	landed	10/R11-PRE-ACK-COMPLETION[11] open -> 11/R11-PRE-ACK-COMPLETION[11] moved -> 11/R11-CARRY-TICK-OWED[1] implemented 88bb7ba959cd
+10/R11-PRE-ACK-COMPLETION/12	landed	10/R11-PRE-ACK-COMPLETION[12] open -> 11/R11-PRE-ACK-COMPLETION[12] moved -> 11/R11-CARRY-PLAN-PAGE[0] moved -> 11/R11-CARRY-BEAT-RECORD[9] moved -> 11/R11-CLOSEOUT-CLEANUP[33] implemented 2ebc53eb34cc
+10/R11-PRE-ACK-COMPLETION/13	stands elsewhere or ruled	triage dev/programme/triage/r11-roundend.md:552 P820 'round-metrics records and the pickup refusal', Verdict: LOG, 'both are still open'
+10/R11-PRE-ACK-COMPLETION/14	landed	10/R11-PRE-ACK-COMPLETION[14] open -> 11/R11-PRE-ACK-COMPLETION[14] moved -> 11/R11-CARRY-TICK-OWED[2] implemented 88bb7ba959cd
+10/R11-PRE-ACK-COMPLETION/15	landed	10/R11-PRE-ACK-COMPLETION[15] open -> 11/R11-PRE-ACK-COMPLETION[15] moved -> 11/R11-CARRY-TICK-OWED[3] implemented 88bb7ba959cd
+10/R11-PRE-STANDING-SCRIPTS/0	refused or answered	10/R11-PRE-STANDING-SCRIPTS[0] open -> 11/R11-PRE-STANDING-SCRIPTS[0] moved -> 11/R11-CARRY-TICK-OWED[6] dismissed: approved design 780a64c4a8 section C6: the split is built on main (one_pr prints a gate race apart from NOT REVIEWABLE, 92eec85978) and the flag is refused as a new tick level; gate-sweep.yml reads active
+10/R11-PRE-STANDING-SCRIPTS/1	landed	10/R11-PRE-STANDING-SCRIPTS[1] open -> 11/R11-PRE-STANDING-SCRIPTS[1] moved -> 11/R11-CARRY-TICK-OWED[7] implemented 2a16b5437bd0
+10/R11-PRE-STANDING-SCRIPTS/2	landed	10/R11-PRE-STANDING-SCRIPTS[2] open -> 11/R11-PRE-STANDING-SCRIPTS[2] moved -> 11/R11-CARRY-TICK-OWED[8] implemented 2a16b5437bd0
+10/R11-PRE-STANDING-SCRIPTS/3	landed	10/R11-PRE-STANDING-SCRIPTS[3] open -> 11/R11-PRE-STANDING-SCRIPTS[3] moved -> 11/R11-CARRY-BEAT-RECORD[0] moved -> 11/R11-CLOSEOUT-CLEANUP[27] implemented 004f30d3f57a
+10/R11-PRE-STANDING-SCRIPTS/4	landed	10/R11-PRE-STANDING-SCRIPTS[4] open -> 11/R11-PRE-STANDING-SCRIPTS[4] implemented d0f225c60260
+10/R11-PRE-STANDING-SCRIPTS/5	landed	10/R11-PRE-STANDING-SCRIPTS[5] open -> 11/R11-PRE-STANDING-SCRIPTS[5] moved -> 11/R11-CARRY-BEAT-RECORD[1] moved -> 11/R11-CLOSEOUT-CLEANUP[28] implemented 004f30d3f57a
+10/R11-PRE-STANDING-SCRIPTS/6	landed	10/R11-PRE-STANDING-SCRIPTS[6] open -> 11/R11-PRE-STANDING-SCRIPTS[6] moved -> 11/R11-CARRY-BEAT-RECORD[2] implemented 004f30d3f57a
+10/R11-PRE-STANDING-SCRIPTS/7	landed	10/R11-PRE-STANDING-SCRIPTS[7] open -> 11/R11-PRE-STANDING-SCRIPTS[7] moved -> 11/R11-CARRY-BEAT-RECORD[3] implemented 004f30d3f57a
+10/R11-PRE-STANDING-SCRIPTS/8	landed	10/R11-PRE-STANDING-SCRIPTS[8] open -> 11/R11-PRE-STANDING-SCRIPTS[8] moved -> 11/R11-CARRY-DISPATCH[1] moved -> 11/R11-CARRY-TOOLCHAIN[11] moved -> 11/R11-DISPATCH-STOP-TEXT[1] implemented 0f18cf249141
+10/R11-PRE-STANDING-SCRIPTS/9	landed	10/R11-PRE-STANDING-SCRIPTS[9] open -> 11/R11-PRE-STANDING-SCRIPTS[9] moved -> 11/R11-CARRY-DISPATCH[2] moved -> 11/R11-CARRY-TOOLCHAIN[12] moved -> 11/R11-DISPATCH-STOP-TEXT[2] implemented 0f18cf249141
+10/R11-PRE-STANDING-SCRIPTS/10	landed	10/R11-PRE-STANDING-SCRIPTS[10] open -> 11/R11-PRE-STANDING-SCRIPTS[10] moved -> 11/R11-CARRY-DISPATCH[3] moved -> 11/R11-CARRY-TOOLCHAIN[13] moved -> 11/R11-DISPATCH-STOP-TEXT[3] implemented 0f18cf249141
+10/R11-PRE-STANDING-SCRIPTS/11	landed	10/R11-PRE-STANDING-SCRIPTS[11] open -> 11/R11-PRE-STANDING-SCRIPTS[11] moved -> 11/R11-CARRY-TICK-OWED[9] implemented 2a16b5437bd0
+10/R11-PRE-STANDING-SCRIPTS/12	landed	10/R11-PRE-STANDING-SCRIPTS[12] open -> 11/R11-PRE-STANDING-SCRIPTS[12] implemented 95a12bf02734
+10/R11-PRE-STANDING-SCRIPTS/13	landed	10/R11-PRE-STANDING-SCRIPTS[13] open -> 11/R11-PRE-STANDING-SCRIPTS[13] moved -> 11/R11-CARRY-DISPATCH[4] moved -> 11/R11-CARRY-TOOLCHAIN[14] implemented 60aa20a774ac
+10/R11-PRE-STANDING-SCRIPTS/14	refused or answered	10/R11-PRE-STANDING-SCRIPTS[14] open -> 11/R11-PRE-STANDING-SCRIPTS[14] moved -> 11/R11-CARRY-DISPATCH[5] moved -> 11/R11-CARRY-TOOLCHAIN[15] dismissed: PR 4075: PC-1113-07 dismissed with its self-test arms and PC-1113-09 built as --design-requested; PC-1113-08 stays open as carry 20, moved to R11-DISPATCH-STOP-TEXT
+10/R11-PRE-STANDING-SCRIPTS/15	refused or answered	10/R11-PRE-STANDING-SCRIPTS[15] open -> 11/R11-PRE-STANDING-SCRIPTS[15] moved -> 11/R11-CARRY-DISPATCH[6] moved -> 11/R11-CARRY-TOOLCHAIN[16] moved -> 11/R11-DISPATCH-STOP-TEXT[4] moved -> 11/R11-CARRY-TOOLCHAIN-HELD[0] dismissed: held with this group for round-end instrument triage (ruling 2026-11-17), not built mid-round; the text stays here verbatim
+10/R11-PRE-STANDING-SCRIPTS/16	refused or answered	10/R11-PRE-STANDING-SCRIPTS[16] open -> 11/R11-PRE-STANDING-SCRIPTS[16] moved -> 11/R11-CARRY-DISPATCH[7] moved -> 11/R11-CARRY-TOOLCHAIN[17] dismissed: PR 4075: each of the three traps is a self-test arm of cloud_dispatch.py or bus.sh; the scripts themselves are out of tree
+10/R11-PRE-STANDING-SCRIPTS/17	refused or answered	10/R11-PRE-STANDING-SCRIPTS[17] open -> 11/R11-PRE-STANDING-SCRIPTS[17] moved -> 11/R11-CARRY-DISPATCH[8] moved -> 11/R11-CARRY-TOOLCHAIN[18] dismissed: design/r11-carry-toolchain at 19ccdd8060 section 1: the bound is built as WAIT_LINE and run-log liveness has no in-tree caller
+10/R11-PRE-PLAN-RENDER/0	landed	10/R11-PRE-PLAN-RENDER[0] open -> 11/R11-PRE-PLAN-RENDER[0] moved -> 11/R11-CARRY-PLAN-PAGE[1] moved -> 11/R11-CARRY-BEAT-RECORD[10] moved -> 11/R11-CLOSEOUT-CLEANUP[34] implemented 44bcd608243a
+10/R11-PRE-PLAN-RENDER/1	landed	10/R11-PRE-PLAN-RENDER[1] open -> 11/R11-PRE-PLAN-RENDER[1] moved -> 11/R11-CARRY-PLAN-PAGE[2] moved -> 11/R11-CARRY-BEAT-RECORD[11] moved -> 11/R11-CLOSEOUT-CLEANUP[35] implemented 44bcd608243a
+10/R11-PRE-PLAN-RENDER/2	landed	10/R11-PRE-PLAN-RENDER[2] open -> 11/R11-PRE-PLAN-RENDER[2] moved -> 11/R11-CARRY-PLAN-PAGE[3] moved -> 11/R11-CARRY-BEAT-RECORD[12] moved -> 11/R11-CLOSEOUT-CLEANUP[36] implemented 44bcd608243a
+10/R11-PRE-PLAN-RENDER/3	landed	10/R11-PRE-PLAN-RENDER[3] open -> 11/R11-PRE-PLAN-RENDER[3] moved -> 11/R11-CARRY-PLAN-PAGE[4] moved -> 11/R11-CARRY-BEAT-RECORD[13] moved -> 11/R11-CLOSEOUT-CLEANUP[37] implemented 44bcd608243a
+10/R11-PRE-PLAN-RENDER/4	landed	10/R11-PRE-PLAN-RENDER[4] open -> 11/R11-PRE-PLAN-RENDER[4] moved -> 11/R11-CARRY-PLAN-PAGE[5] moved -> 11/R11-CARRY-BEAT-RECORD[14] moved -> 11/R11-CLOSEOUT-CLEANUP[38] implemented 2ebc53eb34cc
+10/R11-PRE-PLAN-RENDER/5	landed	10/R11-PRE-PLAN-RENDER[5] open -> 11/R11-PRE-PLAN-RENDER[5] moved -> 11/R11-CARRY-PLAN-PAGE[6] moved -> 11/R11-CARRY-BEAT-RECORD[15] moved -> 11/R11-CLOSEOUT-CLEANUP[39] implemented 2ebc53eb34cc
+10/R11-PRE-PLAN-RENDER/6	landed	10/R11-PRE-PLAN-RENDER[6] open -> 11/R11-PRE-PLAN-RENDER[6] implemented 987b9f9a312f
+10/R10-COP-LEARNER-DRAW-FLOOR/9	landed	10/R10-COP-LEARNER-DRAW-FLOOR[9] open -> 11/R11-PRE-HANDOFF-BOOKKEEPING[20] moved -> 11/R11-CARRY-FIXER-CONTRACT[3] implemented fe561d0597b4
+10/R11-PRE-PARALLEL-PIPELINE/0	landed	10/R11-PRE-PARALLEL-PIPELINE[0] open -> 11/R11-PRE-PARALLEL-PIPELINE[0] moved -> 11/R11-CARRY-MERGE-TRAIN[0] implemented 146d8b114f62
+10/R11-PRE-PARALLEL-PIPELINE/1	landed	10/R11-PRE-PARALLEL-PIPELINE[1] open -> 11/R11-PRE-PARALLEL-PIPELINE[1] implemented d198277611a2
+10/R11-PRE-PARALLEL-PIPELINE/2	landed	10/R11-PRE-PARALLEL-PIPELINE[2] open -> 11/R11-PRE-PARALLEL-PIPELINE[2] moved -> 11/R11-CARRY-MERGE-TRAIN[1] implemented 146d8b114f62
+10/R11-PRE-PARALLEL-PIPELINE/3	landed	10/R11-PRE-PARALLEL-PIPELINE[3] open -> 11/R11-PRE-PARALLEL-PIPELINE[3] implemented 76ee1b30375b
+10/R11-PRE-PARALLEL-PIPELINE/4	landed	10/R11-PRE-PARALLEL-PIPELINE[4] open -> 11/R11-PRE-PARALLEL-PIPELINE[4] implemented 02f0c1d09716
+10/R11-PRE-PARALLEL-PIPELINE/5	landed	10/R11-PRE-PARALLEL-PIPELINE[5] open -> 11/R11-PRE-PARALLEL-PIPELINE[5] implemented 868f8a726bf2
+10/R11-PRE-PARALLEL-PIPELINE/6	landed	10/R11-PRE-PARALLEL-PIPELINE[6] open -> 11/R11-PRE-PARALLEL-PIPELINE[6] implemented 95a12bf02734
+10/R11-PRE-PARALLEL-PIPELINE/7	landed	10/R11-PRE-PARALLEL-PIPELINE[7] open -> 11/R11-PRE-PARALLEL-PIPELINE[7] implemented dbe75142ac7c
+10/R11-PRE-PARALLEL-PIPELINE/8	landed	10/R11-PRE-PARALLEL-PIPELINE[8] open -> 11/R11-PRE-PARALLEL-PIPELINE[8] moved -> 11/R11-CARRY-MERGE-TRAIN[2] implemented 146d8b114f62
+10/R11-PRE-PARALLEL-PIPELINE/9	landed	10/R11-PRE-PARALLEL-PIPELINE[9] open -> 11/R11-PRE-PARALLEL-PIPELINE[9] moved -> 11/R11-CARRY-MERGE-TRAIN[3] implemented 146d8b114f62
+10/R11-PRE-PARALLEL-PIPELINE/10	landed	10/R11-PRE-PARALLEL-PIPELINE[10] open -> 11/R11-PRE-PARALLEL-PIPELINE[10] moved -> 11/R11-CARRY-MERGE-TRAIN[4] implemented 146d8b114f62
+10/R11-PRE-PARALLEL-PIPELINE/11	landed	10/R11-PRE-PARALLEL-PIPELINE[11] open -> 11/R11-PRE-PARALLEL-PIPELINE[11] moved -> 11/R11-CARRY-MERGE-TRAIN[5] implemented 9425e7af4f2d
+10/R11-PRE-PARALLEL-PIPELINE/12	refused or answered	10/R11-PRE-PARALLEL-PIPELINE[12] open -> 11/R11-PRE-PARALLEL-PIPELINE[12] moved -> 11/R11-CARRY-MERGE-TRAIN[6] dismissed: PR 4073: the tag archive/design-wip/r11-pre-parallel-pipeline at 24a515dfa5 carries the round-10 pipeline-design harness and its data
+10/R10-DRAW-MAP-EVIDENCE/0	landed	10/R10-DRAW-MAP-EVIDENCE[0] open -> 11/R10-DRAW-MAP-EVIDENCE[0] moved -> 11/R11-CARRY-DRAWMAP[0] moved -> 11/R11-SEAM-cycle-reporting[0] moved -> 11/R11-SEAM-cycle-reporting-p2[0] implemented 43d7276b5b21
+10/R10-DRAW-MAP-EVIDENCE/1	landed	10/R10-DRAW-MAP-EVIDENCE[1] open -> 11/R10-DRAW-MAP-EVIDENCE[1] moved -> 11/R11-CARRY-DRAWMAP[1] moved -> 11/R11-SEAM-learners[6] implemented 42d4b33cf333
+10/R10-DRAW-MAP-EVIDENCE/2	landed	10/R10-DRAW-MAP-EVIDENCE[2] open -> 11/R10-DRAW-MAP-EVIDENCE[2] moved -> 11/R11-CARRY-DRAWMAP[2] moved -> 11/R11-SEAM-learners[7] implemented 42d4b33cf333
+10/R10-DRAW-MAP-EVIDENCE/3	landed	10/R10-DRAW-MAP-EVIDENCE[3] open -> 11/R10-DRAW-MAP-EVIDENCE[3] moved -> 11/R11-CARRY-DRAWMAP[3] moved -> 11/R11-SEAM-actuation-writes[3] implemented 42d4b33cf333
+10/R10-DRAW-MAP-EVIDENCE/4	landed	10/R10-DRAW-MAP-EVIDENCE[4] open -> 11/R10-DRAW-MAP-EVIDENCE[4] moved -> 11/R11-CARRY-DRAWMAP[4] moved -> 11/R11-SEAM-learners[8] implemented 42d4b33cf333
+10/R10-DRAW-MAP-EVIDENCE/5	landed	dev/audit/harnesses/draw_map_sweep.py:274-275 prints r17 ceiling_sample_kw beside row_drawn_mean_kw; roster11 R11-SEAM-learners carry 'implemented: 42d4b33cf3' (on main)
+10/R10-DRAW-MAP-EVIDENCE/6	landed	custom_components/heatpump_optimizer/draw_range.py:143-147 sweep origin and ceiling source; sysid.py:1450,1623 (r15),1663 ([CE] 2 gate); 42d4b33cf3 on main
+10/R10-DRAW-MAP-EVIDENCE/7	landed	10/R10-DRAW-MAP-EVIDENCE[7] open -> 11/R10-DRAW-MAP-EVIDENCE[7] moved -> 11/R11-CARRY-DRAWMAP[7] moved -> 11/R11-SEAM-cycle-reporting[2] moved -> 11/R11-SEAM-cycle-reporting-p2[2] implemented 43d7276b5b21
+10/R10-DRAW-MAP-EVIDENCE/8	landed	10/R10-DRAW-MAP-EVIDENCE[8] open -> 11/R10-DRAW-MAP-EVIDENCE[8] moved -> 11/R11-CARRY-DRAWMAP[8] moved -> 11/R11-SEAM-learners[11] moved -> 11/R11-RECUT-drawmap-band[0] implemented b7083dd4a9c5
+10/R10-DRAW-MAP-EVIDENCE/10	landed	custom_components/heatpump_optimizer/debugger.py:1097 arbiter_cells(pump_arbiter.state_for(coordinator).last_pass) (hook renamed as the carry allowed); 43d7276b5b on main
+10/R10-DRAW-MAP-EVIDENCE/13	landed	10/R10-DRAW-MAP-EVIDENCE[13] open -> 11/R10-DRAW-MAP-EVIDENCE[13] moved -> 11/R11-CARRY-DRAWMAP[10] moved -> 11/R11-SEAM-cycle-reporting[4] moved -> 11/R11-SEAM-cycle-reporting-p2[4] implemented 43d7276b5b21
+10/R10-DRAW-MAP-EVIDENCE/14	landed	10/R10-DRAW-MAP-EVIDENCE[14] open -> 11/R10-DRAW-MAP-EVIDENCE[14] moved -> 11/R11-CARRY-DRAWMAP[11] moved -> 11/R11-SEAM-learners[12] implemented 42d4b33cf333
+10/R10-DRAW-MAP-EVIDENCE/15	landed	10/R10-DRAW-MAP-EVIDENCE[15] open -> 11/R10-DRAW-MAP-EVIDENCE[15] moved -> 11/R11-CARRY-DRAWMAP[12] implemented 35402f781750
+10/R10-DRAW-MAP-EVIDENCE/16	landed	10/R10-DRAW-MAP-EVIDENCE[16] open -> 11/R10-DRAW-MAP-EVIDENCE[16] moved -> 11/R11-CARRY-DRAWMAP[13] moved -> 11/R11-SEAM-learners[13] moved -> 11/R11-RECUT-sysid[0] implemented 23aeef53504b
+10/R10-DRAW-MAP-EVIDENCE/17	landed	10/R10-DRAW-MAP-EVIDENCE[17] open -> 11/R10-DRAW-MAP-EVIDENCE[17] moved -> 11/R11-CARRY-DRAWMAP[14] moved -> 11/R11-SEAM-cycle-reporting[5] moved -> 11/R11-SEAM-cycle-reporting-p2[5] implemented 43d7276b5b21
+10/R10-DRAW-MAP-EVIDENCE/18	landed	fe561d0597 (#4004); tools/audit/seat/cloud_dispatch.py:406 and :2437 brief now says "conflict or ... DIRTY", matching fixer.md:102-103
+10/R10-DRAW-MAP-EVIDENCE/19	landed	10/R10-DRAW-MAP-EVIDENCE[19] open -> 11/R10-DRAW-MAP-EVIDENCE[19] moved -> 11/R11-CARRY-PREDICT[2] implemented 5e11c48f3918
+10/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3/0	landed	tools/audit/seat/merge_train.py:3779 fork_head and :3839 outside_contract, and tools/audit/seat/merge_pr.sh:27-55, call tools/pr/outside.py's own definitions.
+10/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3/1	landed	tools/ci/selftest_closures.json: steps merge-train and pr-merger both list tools/pr/outside.py.
+10/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3/2	refused or answered	10/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3[2] open -> 11/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3[0] dismissed: duplicate of R11-INTAKE-R10-RESIDUE carry 172
+10/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3/3	landed	handoff/audit-r11-roster 15aa12f44c: marked implemented 38576ddca2d8 with the group
+10/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3/4	SECURITY	for the lead
+10/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3/5	SECURITY	for the lead
+10/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3/6	SECURITY	for the lead
+10/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3/7	landed	10/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3[7] open -> 11/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3[1] implemented 38576ddca2d8
+10/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3/8	refused or answered	10/R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3[8] open -> 11/R11-OUTSIDE-HONEST-STARTS-RUNS-P2[1] dismissed: duplicate of R11-INTAKE-R10-RESIDUE carry 172
+10/R11-HOTFIX-SELFTEST-FLAKE-ARMS/0	landed	10/R11-HOTFIX-SELFTEST-FLAKE-ARMS[0] open -> 11/R11-HOTFIX-SELFTEST-FLAKE-ARMS[0] implemented f38124f19c65
+10/R11-OUTSIDE-HONEST-STARTS-RUNS-P2/0	landed	10/R11-OUTSIDE-HONEST-STARTS-RUNS-P2[0] open -> 11/R11-OUTSIDE-HONEST-STARTS-RUNS-P2[0] implemented f7146ba6bdec
+10/R11-OUTSIDE-HONEST-STARTS-RUNS-P3/0	landed	10/R11-OUTSIDE-HONEST-STARTS-RUNS-P3[0] open -> 11/R11-OUTSIDE-HONEST-STARTS-RUNS-P3[0] implemented 332da69b7465
+10/R11-OUTSIDE-HONEST-STARTS-RUNS-P3/1	landed	10/R11-OUTSIDE-HONEST-STARTS-RUNS-P3[1] open -> 11/R11-OUTSIDE-HONEST-STARTS-RUNS-P3[1] implemented 332da69b7465
+10/R11-OUTSIDE-HONEST-DHW-RUNS/0	landed	10/R11-OUTSIDE-HONEST-DHW-RUNS[0] open -> 11/R11-OUTSIDE-HONEST-DHW-RUNS[0] implemented 274078eab0
+10/R11-OUTSIDE-HONEST-METERED-FLOOR/0	landed	10/R11-OUTSIDE-HONEST-METERED-FLOOR[0] open -> 11/R11-OUTSIDE-HONEST-METERED-FLOOR[0] implemented 7ae657e0e2bf
+10/R11-OUTSIDE-HONEST-METERED-FLOOR/1	landed	10/R11-OUTSIDE-HONEST-METERED-FLOOR[1] open -> 11/R11-OUTSIDE-HONEST-METERED-FLOOR[1] implemented 7ae657e0e2bf
+10/R11-PRE-FINDER-CONTRACT/0	landed	10/R11-PRE-FINDER-CONTRACT[0] open -> 11/R11-PRE-FINDER-CONTRACT[0] implemented 46466bf42b62
+10/R11-PRE-FINDER-CONTRACT/1	landed	10/R11-PRE-FINDER-CONTRACT[1] open -> 11/R11-PRE-FINDER-CONTRACT[1] implemented aebbe9a8f93e
+10/R11-PRE-FINDER-CONTRACT/2	landed	10/R11-PRE-FINDER-CONTRACT[2] open -> 11/R11-PRE-FINDER-CONTRACT[2] implemented 46466bf42b62
+10/R11-PRE-BRIEFS-CENSUS/0	landed	10/R11-PRE-BRIEFS-CENSUS[0] open -> 11/R11-PRE-BRIEFS-CENSUS[0] implemented 5c2babe92e71
+10/R11-PRE-BRIEFS-TEXT/0	landed	10/R11-PRE-BRIEFS-TEXT[0] open -> 11/R11-PRE-BRIEFS-TEXT[0] implemented 02d85c00e74d
+10/R11-PRE-BRIEFS-TEXT/1	landed	10/R11-PRE-BRIEFS-TEXT[1] open -> 11/R11-PRE-BRIEFS-TEXT[1] implemented 02d85c00e74d
+10/R11-PRE-BRIEFS-TEXT/2	landed	10/R11-PRE-BRIEFS-TEXT[2] open -> 11/R11-PRE-BRIEFS-TEXT[2] implemented 02d85c00e74d
+10/R11-PRE-NEW-DIMENSIONS/0	landed	10/R11-PRE-NEW-DIMENSIONS[0] open -> 11/R11-PRE-NEW-DIMENSIONS[0] implemented 59c963b418dc
