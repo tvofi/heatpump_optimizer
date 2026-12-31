@@ -18,6 +18,7 @@ from rig import *
 import argparse, copy, math, pickle, random, hashlib, subprocess, zlib
 from zoneinfo import ZoneInfo
 from heatpump_optimizer import store as S, const, off_restore, notifier, debugger, fault_log, scenario_offer
+from heatpump_optimizer import store_schema as SCH
 from heatpump_optimizer.entry_config import EntryConfig
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEEDS = json.load(open(HERE + "/seeds.json"))
@@ -69,6 +70,9 @@ def mutate(seed, rng):
         else: par[k] = copy.deepcopy(rng.choice(BAD)); op = "swap"
         label.append(f"{op}:{'/'.join(map(str, p))}")
     return m, label
+
+def corrupt(key, m):  # the schema's own verdict, not the mutator's: a swap to a legal value is no corruption
+    return not isinstance(m, dict) or bool(SCH.off_domain(key, json.loads(json.dumps(m).replace("NaN", "null").replace("-Infinity", "null").replace("Infinity", "null"))))
 
 def nonfinite(o, p="", d=0):
     if isinstance(o, float): return [] if math.isfinite(o) else [p]
@@ -148,7 +152,7 @@ async def shard(names, n, show):
             m, label = mutate(SEEDS[key], rng)
             if not label or json.dumps(m) == json.dumps(SEEDS[key]): continue
             t["n"] += 1; r = await run_one(key, m)
-            hits = {"boot": bool(r["boot"]), "nonfinite": any(r["nf"]), "silent": not r["logged"] and any(x.split(":")[0] in ("swap", "nest", "strdict", "root") for x in label)}
+            hits = {"boot": bool(r["boot"]), "nonfinite": any(r["nf"]), "silent": not r["logged"] and corrupt(key, m)}
             for i in range(3):
                 hits[f"fail{i+1}"] = not r["ok"][i]; extra = r["bad"][i] - base["bad"][i]; hits[f"err{i+1}"] = bool(extra)
                 if extra: ex.setdefault(f"err{i+1}", {}).setdefault(str(sorted(extra))[:300], label)
