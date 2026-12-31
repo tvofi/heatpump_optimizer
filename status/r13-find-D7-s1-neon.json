@@ -1,7 +1,7 @@
 {
   "job_id": "r13-find-D7-s1-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-31T20:43:21Z",
-  "note": "claimed by cloud-6"
+  "updated_at": "2026-12-31T21:09:00Z",
+  "note": "6212b3b93c4778d5bde1653ba6aa9fbe268d96f4 final: D7-s1-twin; D7.M1 25/25 keys, C1 examined, 5 findings (D7-s1-71..75)"
 }
