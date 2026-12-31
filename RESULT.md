@@ -1,4 +1,4 @@
-INCOMPLETE
+Fix done: ae08b9aed9934a351fa8264578bcf7c3612053a9
 
 # fix-r13-tank-recovery-2
 
@@ -102,4 +102,12 @@ With the outlet limit within about 1 K of the needed store temperature, the esti
 
 ## Tests
 
-The scoped gate is still running.
+The scoped gate names 35 scripts; all 35 pass (rc 0). The gate's own run was cut into two parts to save time, so there is no single closing line of `run.sh`:
+
+- By `GATE_SCOPE=auto tests/run.sh` at a49f4f054e: `features.py`, `features_plan.py`, `arch_score_head.py`, `boost_drift_replay.py`, `env_drift.py --all`, `plan_view.py`, `card.mjs`, `card_drift.mjs`. Since then only `tests/features_dhw.py` and two mutation ledger files changed. That run was then stopped, because the rest had been run apart.
+- Directly, at the head: the other 27, among them `entities.py`, `structure.py`, `guard_pins.py`, `golden.py` (drift mode), `doc_claims.py`, `features_dhw.py` and, under the gate lease, `harness_headers.py`.
+
+- `prepr.sh`, scoped (`PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`): rc 0; its log says the code steps were skipped. `BODY.md` had one count corrected afterwards and passes `policy_lint.mjs --pr-body` with 0 errors. The red history of earlier heads was not read here.
+- Architecture score against the merge base: dS +0.0000. Check scopes accepts every seat, so `scopes.json` is unchanged.
+- Mutants: every one in `mutants.txt` is killed by the new block in `features_dhw.py`, except `no-dhw-guard` (killed by `features.py` in the review, m7) and `bands-guard-off` (killed by `features_actuation.py`, run here: 1 of 740 fails). `mutation` stays predicted red in CI until the bot pins the sites named in `BODY.md`.
+- `harness/` holds the review's harness with `taper.py`, `cmp.py` and `mut2.py` added; the last two expect the working folders of this run.

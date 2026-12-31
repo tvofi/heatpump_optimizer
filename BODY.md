@@ -43,7 +43,7 @@ With the checks added and the repair absent, four of the new checks fail: the es
 - Tank model stepped at full power, 2 kW and 200 l, share 0.7: 3.15 h at 15 C and 6.40 h at -10 C outside. The estimate was 1.21 h and 2.17 h. `PYTHONPATH=tests/hastub python3 tests/features_dhw.py`
 - Closed loop over the review's 56 houses. Tank at the return, before and after this commit: `uniform_flow` 40.5 and 55.5 C, `uniform_flow_big_pump` 47.7 and 55.9 C, `uniform_flow_out0` 40.8 and 54.2 C; each needs 51.2 C. The harness and the full table are on `probe/pre-t-fix-r13-tank-recovery-2`.
 - One house of 56 stands lower than on main: `combi_real`, 54.6 against 54.7 C, 3.4 K above its need. It starts half an hour earlier and coasts.
-- Signal switchings in the five houses where a fast tank dropped it: 5, 3, 7, 3 and 7 before, 1 each after. `moved_later` keeps its 3, because the stated return itself moves there.
+- Signal switchings in the six houses where a fast tank dropped it: 5, 3, 7, 3, 7 and 3 before, 1 each after. `moved_later` keeps its 3, because the stated return itself moves there.
 - Architecture score against the merge base: dS +0.0000. `python3 tools/audit/archscore/score.py --diff 9fdad610b6`
 
 ## Red checks
