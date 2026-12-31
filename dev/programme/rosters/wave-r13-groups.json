@@ -3613,7 +3613,7 @@
    "resume": {
     "stage": "not-started",
     "branch": "handoff-wip/r12-fix-r12-simplify-p08-comms",
-    "commit": null,
+    "commit": "801d6d7a502195ea644e908e4c77a97bcd9d7e4d",
     "last_step": null,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: the walk to the shortfall and the second continuation, see the carry.",
     "pr": null,
