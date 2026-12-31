@@ -1,4 +1,4 @@
-INCOMPLETE
+Fix review: merge 7b9efb1e1efaad17b5d13b6e8643762a050389b1
 
 Round 3 of the records, a delta on `44167c0840`. The branch's own diff is three records under `dev/programme/`: `HANDOVER.md`, `RULINGS.md` and `triage/r12-roundend.md`. No code, test or harness is touched, so under C5 every finding is a note.
 The earlier review's corrections are made, and the verdict counts are what the entries hold. Notes 1 and 2 are the ones worth a correction before a fixer builds from P884 or P885.
@@ -43,6 +43,7 @@ The brief gives no bus nonce, so there is no `bus-nonce:` line.
 - GitHub: #5037, #5039, #5041 and #5044 are merged at the commits named; #5042 is open at `8c190ab5ae`; #5048 is open.
 - The branch merges with main at `3080188d92` without a conflict. Joining main at `112bd310b5` changed nothing in the three records.
 - `policy_lint.mjs`: 0 errors; `--budgets` exit 0; `brief_lint.mjs` exit 0, all at the head.
+- `tests/entities.py`: 3498 checks passed, exit 0, at the head.
 
 Not verified: the figures the entries take from the local register, since its files are not on origin; the two job results P885 cites, which the earlier review read. The red history was not read here (boxlint).
 No mutation proof or finder's harness applies: the diff changes no behaviour. The timing script of note 2 is mine: it replaces `ast._splitlines_no_ff` by one that splits a source once and returns the first `maxlines` lines, two runs each way, side by side.
