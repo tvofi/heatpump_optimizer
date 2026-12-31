@@ -5,7 +5,7 @@
 {"unit": "custom_components/heatpump_optimizer/boost.py#6fe1b2617a", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/boost.py#db61188b5d", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/boost.py#47b6aa3b68", "state": "held", "msg": ""}
-{"unit": "custom_components/heatpump_optimizer/boost.py#7f39f30b52", "state": "failed", "msg": ""}
+{"unit": "custom_components/heatpump_optimizer/boost.py#7f39f30b52", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/boost.py#52fd771f35", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/boost.py#a0de8cb4ab", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/boost.py#be6858283a", "state": "held", "msg": ""}

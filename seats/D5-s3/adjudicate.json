@@ -1,0 +1,12 @@
+{
+ "custom_components/heatpump_optimizer/boost.py#7f39f30b52": {
+  "was": "false",
+  "verdict": "true",
+  "why": "the field default is what is read until the restore writes it; the interleaving inside the restore is not what the comment is about"
+ },
+ "tests/features_inputs.py#1299a8605a": {
+  "was": "false",
+  "verdict": "true",
+  "why": "the banner heads the overlay section; the overlay walks step times only with a client"
+ }
+}
