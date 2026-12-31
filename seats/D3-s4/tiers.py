@@ -2,7 +2,7 @@
 
 metric: per mutant, killed at tier N or alive after every (script, section) that reaches it
 cmd: PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/tiers.py   (needs ~/s4work/{inv.json,plans.bin,reach/})
-tiers: tm0-tm2 the module-level mutants, rebound in the fork; t0 recorded killer <=5 s; t05 recorded killer >5 s; t1 every script <=1 s; t2 every script 1-5 s; t3 every script 5-30 s; t4 every script >30 s
+tiers: tw0-tw1 the twins of twins.py; tm0-tm2 the module-level mutants, rebound in the fork; t0 recorded killer <=5 s; t05 recorded killer >5 s; t1 every script <=1 s; t2 every script 1-5 s; t3 every script 5-30 s; t4 every script >30 s
 expected: RESULT lines per tier; baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: 4-core cloud container
 """
 import collections, glob, json, os, subprocess, sys, time
@@ -15,7 +15,7 @@ def rows(): return [json.loads(l) for f in glob.glob(W + "t*/*.jsonl") for l in 
 def tier(name, lo, hi, killer_only):
     if name.startswith("tm"): os.environ["REBIND"] = "1"
     d = W + name + "/"; os.makedirs(d, exist_ok=True); dead = {r["key"] for r in rows() if r["res"] in ("killed", "same-bytecode", *(() if name.startswith("tm") else ("noswap",)))}
-    alive = [s for s in inv if s["key"] not in dead]; jobs = []
+    alive = [s for s in inv if s["key"] not in dead and bool(s.get("twin")) == name.startswith("tw")]; jobs = []
     if name.startswith("tm"): ns = {r["key"] for r in rows() if r["res"] == "noswap"}; alive = [s for s in alive if s["key"] in ns]
     for n, sp in R.items():
         c = sum(x["s"] for x in sp)
@@ -29,6 +29,6 @@ def tier(name, lo, hi, killer_only):
         with open(W + "drive.log", "a") as f: f.write(f"{name} {n} exit={r.returncode} wall={time.time() - t0:.0f}\n")
     with ThreadPoolExecutor(3) as ex: list(ex.map(go, [n for _, n in sorted(jobs)]))
     dead = {r["key"] for r in rows() if r["res"] in ("killed", "same-bytecode", "noswap")}
-    with open(W + "drive.log", "a") as f: f.write(f"TIER {name} alive {sum(s['key'] not in dead for s in inv)} {collections.Counter(r['res'] for r in rows())} done\n")
-for t in (("t0", -1, 5, True), ("t05", 5, 1e9, True), ("t1", -1, 1, False), ("t2", 1, 5, False), ("t3", 5, 30, False), ("t4", 30, 1e9, False), ("tm0", -1, 5, True), ("tm1", 5, 1e9, True), ("tm2", -1, 5, False)):
-    if (not only and not t[0].startswith("tm")) or t[0] in only: tier(*t)
+    with open(W + "drive.log", "a") as f: f.write(f"TIER {name} alive {sum(s['key'] not in dead for s in inv if bool(s.get('twin')) == name.startswith('tw'))} {collections.Counter(r['res'] for r in rows())} done\n")
+for t in (("t0", -1, 5, True), ("t05", 5, 1e9, True), ("t1", -1, 1, False), ("t2", 1, 5, False), ("t3", 5, 30, False), ("t4", 30, 1e9, False), ("tm0", -1, 5, True), ("tm1", 5, 1e9, True), ("tm2", -1, 5, False), ("tw0", -1, 5, False), ("tw1", 5, 1e9, False)):
+    if (not only and t[0][:2] not in ("tm", "tw")) or t[0] in only: tier(*t)
