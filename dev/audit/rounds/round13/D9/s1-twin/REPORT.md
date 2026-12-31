@@ -29,16 +29,16 @@
 | C3 | examined | `open_meteo.py`: `cycle:feat_open_meteo_1x` 63.677 ms (`overlay` 32.886 ms = 51.6%); finding **`D9-s1-75`** |
 | C4 | examined | `notifier.py`: `cycle:feat_notifier` 20.969 ms, `hook:notifier_all5_fire` 0.191 ms (`events=6, saves=1`) |
 | C5–C9 | examined | `device_prefill`, `name_match`, `prefill_offer`, `quick_setup`, `repairs`: 0 periodic cycle calls; `quick_setup` 0.165 ms, `repairs` 0.951 ms; `prefill_offer`/`name_match` → finding **`D9-s1-73`** (`retained_bytes` half is C18/`D9-s2`) |
-| C10 | not_reached | `D9-s2` `retained_bytes` axis (`ru_maxrss` subprocess, `>672`-cycle `_accuracy` plateau); routed as lead |
+| C10 | not_reached | Out of `D9-s1` scope (`D9-s2` `retained_bytes` axis per `scopes.json` and `D9.md`: `ru_maxrss` subprocess, `>672`-cycle `_accuracy` plateau); routed as lead to `D9-s2` |
 | C11 | examined | `gil_hold.py` all 14×5=70 cells (`baseline`, `no_yield`, `sleep_1ms`, `sleep_2ms`, `contyield_5ms`, provisional); `D9-s1-02` reproduced on `wood_coil`, `wood_two_tank`, `two_zone_dhw_48h` and via `coordinator.py:1665`; **`D9-s1-74`** found |
 | C12 | examined | `solves_per_cycle.py` (incl. `--perturb disable_steady` and `--perturb no_price_tiles`): `price_tile:turn_0..3`, `async_simulate:*`, `whatif:reference_cost`, `fuse_advisor:cold`, `combined_cycle`, `diagnose:settled_two_zone` (`opt=0`, `sim_step=6`, 2.6 ms); finding **`D9-s1-72`** |
 | C13 | examined | DHW planning loops split out across 40 golden + 10 extra DHW scenarios (50 total); finding **`D9-s1-76`** + `_StoreProgram.plan` (non-finding note) + `_dhw_coil_wood_forecast` (in `D9-s1-71`) |
 | C14 | examined | All 4 features configured in `loop_thread_work.py` (`power_guard`, `pump_schedule`, `open_meteo`, `notifier`) |
-| C15 | not_reached | `D9-s2` `retained_bytes` axis; routed as lead |
-| C16 | not_reached | `D9-s2` axes (owner fixture `tests/replay/install-away.json` retained/payload); routed as lead |
+| C15 | not_reached | Out of `D9-s1` scope (`D9-s2` `retained_bytes` axis per `scopes.json`: duplicate carry of C10 for `ru_maxrss` subprocess and `>672`-cycle `_accuracy` plateau); routed as lead to `D9-s2` |
+| C16 | not_reached | Out of `D9-s1` scope (`D9-s2` `retained_bytes` and `payload_bytes` axes per `scopes.json`: owner fixture `tests/replay/install-away.json` `retained.py`/`payload.py` runs); routed as lead to `D9-s2` |
 | C17 | examined | Redispatched C1/C2/C3 handed to `D9-s1`; answered under C11/C12/C13 |
-| C18 | not_reached | `D9-s2` `retained_bytes` axis for C5–C9; routed as lead |
-| C19 | not_reached | Process item (round 12 first-cut archive); earlier rounds intentionally not read |
+| C18 | not_reached | Out of `D9-s1` scope (`D9-s2` `retained_bytes` axis per `scopes.json`: dynamic retained-bytes check for C5–C9; `D9-s1` `loop_thread_work` side is already examined); routed as lead to `D9-s2` |
+| C19 | not_reached | Out of `D9-s1` scope (round-12 archival process note `rotation.json` U1, not a baseline cell on any `D9-s1` axis; earlier rounds must not be read per `COMMON.md`) |
 
 ## Known open findings check
 
