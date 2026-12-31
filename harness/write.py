@@ -1,10 +1,10 @@
 import subprocess, os
 def t(w): return subprocess.run(['python3', os.path.expanduser('~/h/table.py'), w], capture_output=True, text=True, check=True).stdout
-head = '''CONDITION MET f2d7113d32923f7956b41aa1b7b0f9d72a417d03
+head = '''CONDITION MET 6d1eb7ec38f99b513436f13b63d0e92009309a95
 
 # field-house-final
 
-FINAL is f2d7113d32923f7956b41aa1b7b0f9d72a417d03, also the tip of handoff-wip/r12-last-hold-speed when claimed. v11.3.5 is 84f71d783d, v11.2.0 ab7f45c2ad.
+FINAL was run as f2d7113d32923f7956b41aa1b7b0f9d72a417d03, the tip of handoff-wip/r12-last-hold-speed when claimed. The branch has since moved to 6d1eb7ec38f99b513436f13b63d0e92009309a95; the two differ only in tests/features_model.py and mutation-ledger files (custom_components and the test stubs the lives import are identical), so the verdict names the newer head. v11.3.5 is 84f71d783d, v11.2.0 ab7f45c2ad.
 82 lives, all ended with exit 0, no stderr, every plan `optimal`. Four days counted after half a day lived in, a plan every hour, end heat counted.
 
 ## Verdict on the rule for "worse"
