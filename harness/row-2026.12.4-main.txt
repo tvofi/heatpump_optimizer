@@ -1,0 +1,19 @@
+ha 2026.12.4
+A °C bad row null: all good  held=False -> fetched, 24 rows, stale=False, None
+A °C bad row null: all good  held=True  -> fetched, 24 rows, stale=False, None
+A °C bad row 'x'             held=False -> fetched, 24 rows, stale=False, None
+A °C bad row 'x'             held=True  -> fetched, 24 rows, stale=False, None
+A °C bad row None            held=False -> fetched, 24 rows, stale=False, None
+A °C bad row None            held=True  -> fetched, 24 rows, stale=False, None
+A °F bad row null: all good  held=False -> fetched, 24 rows, stale=False, None
+A °F bad row null: all good  held=True  -> fetched, 24 rows, stale=False, None
+A °F bad row 'x'             held=False -> made from present weather, 48 rows, stale=True, Error fetching weather forecast: dictionary update sequence element #0 has length 1; 2 is required
+A °F bad row 'x'             held=True  -> held kept, 1 rows, stale=True, Error fetching weather forecast: dictionary update sequence element #0 has length 1; 2 is required
+A °F bad row None            held=False -> made from present weather, 48 rows, stale=True, Error fetching weather forecast: 'NoneType' object is not iterable
+A °F bad row None            held=True  -> held kept, 1 rows, stale=True, Error fetching weather forecast: 'NoneType' object is not iterable
+B metric native row null: all good  -> reply 1 rows, ['dict']
+B US native row null: all good  -> reply 1 rows, ['dict']
+B metric native row 'x'             -> the service itself raises ValueError: dictionary update sequence element #0 has length 1; 2 is required
+B US native row 'x'             -> the service itself raises ValueError: dictionary update sequence element #0 has length 1; 2 is required
+B metric native row None            -> the service itself raises TypeError: 'NoneType' object is not iterable
+B US native row None            -> the service itself raises TypeError: 'NoneType' object is not iterable

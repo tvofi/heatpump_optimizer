@@ -1,0 +1,12 @@
+g1016: 1839 ok lines before the stop
+FAIL a dumb mixing valve persists the manual setpoint without an entity  [options={'heat_pump_cop_nominal': 3.9, 'heat_pump_power_entity': 'sensor.hp_power', 'mixing_valve_target_entity': None, 'dhw_temp_entity': 'sensor.dhw_probe'} response={'key': 'mixing_valve_target_entity', 'entity_id': None, 'manual_setpoint': 21.0}]
+ok   a manual setpoint sent with another slot is ignored
+FAIL and from_config uses that persisted number as the valve target
+g1040: 1840 ok lines before the stop
+FAIL a dumb mixing valve persists the manual setpoint without an entity  [options={'heat_pump_cop_nominal': 3.9, 'heat_pump_power_entity': 'sensor.hp_power', 'mixing_valve_target_entity': None, 'dhw_temp_entity': 'sensor.dhw_probe', 'mixing_valve_target': 21.0} response={'key': 'mixing_valve_target_entity', 'entity_id': None}]
+ok   a manual setpoint sent with another slot is ignored
+ok   and from_config uses that persisted number as the valve target
+slot: 1840 ok lines before the stop
+ok   a dumb mixing valve persists the manual setpoint without an entity
+FAIL a manual setpoint sent with another slot is ignored  [options={'heat_pump_cop_nominal': 3.9, 'heat_pump_power_entity': 'sensor.hp_power', 'mixing_valve_target_entity': None, 'dhw_temp_entity': 'sensor.dhw_probe', 'mixing_valve_target': 21.0} response={'key': 'heat_pump_power_entity', 'entity_id': 'sensor.hp_power', 'manual_
+ok   and from_config uses that persisted number as the valve target
