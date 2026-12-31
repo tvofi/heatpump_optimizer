@@ -57,4 +57,4 @@ if __name__ == "__main__":
     with ThreadPoolExecutor(2) as ex:
         r = list(ex.map(one, [k for k in CASES if len(sys.argv) < 2 or sys.argv[1] in k]))
     print(f"RESULT hand_only={sum(x[1] for x in r if x[0] not in NULLS)} count\nRESULT nulls_red={sum(not x[1] and any(x[2]) for x in r if x[0] in NULLS)} count")
-    print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
+    C.footer()

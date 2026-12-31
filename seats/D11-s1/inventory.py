@@ -53,4 +53,4 @@ for f in files:
 (HERE / "inventory.tsv").write_text("file\tkind\trole\trefusal_sites\tstarted_or_named_by\tcontrol\n" + "\n".join(out) + "\n")
 for k, v in sorted(count.items()): print(f"RESULT {k}={v} count")
 print("NO CONTROL:", *[o.split("\t")[0] + f"({o.split(chr(9))[3]};{o.split(chr(9))[4]})" for o in out if o.endswith("\tNONE") and o.split("\t")[2] == "mechanism"], sep="\n  ")
-print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
+C.footer()

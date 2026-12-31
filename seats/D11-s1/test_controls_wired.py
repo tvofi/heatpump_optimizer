@@ -9,6 +9,9 @@ Perturbation: append a run.sh line `python3 tests/<file> --self-test` -> that fi
 Expected: see REPORT.md, exact. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.
 """
 import importlib.util, json, os, re, subprocess, sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parent))
+import controls as C
 from pathlib import Path
 R = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[6]
 sp = importlib.util.spec_from_file_location("sw", R / "tools/audit/seat/selftest_wiring.py"); sw = importlib.util.module_from_spec(sp); sp.loader.exec_module(sw)
@@ -30,4 +33,4 @@ for t in own:
         n += 1
     print(("WIRED  " if hits else "UNWIRED"), t, "|", (hits or near)[:4])
 print(f"RESULT tests_self_testing={len(own)} count\nRESULT tests_unwired={n} count")
-print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
+C.footer()

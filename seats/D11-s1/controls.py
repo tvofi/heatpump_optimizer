@@ -24,6 +24,18 @@ BASE = "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894"
 WORK = Path(os.environ.get("TMPDIR", tempfile.gettempdir())) / "d11s1"
 
 
+def _swapins():
+    return next((int(l.split()[1]) for l in open("/proc/vmstat") if l.startswith("pswpin ")), 0)
+
+
+_SWAP0 = _swapins()
+
+
+def footer():
+    """The contract's closing lines, measured: this process's CPU over its main thread's, load, swap-ins since start."""
+    print(f"RESULT thread_factor={time.process_time() / max(time.thread_time(), 1e-9):.2f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins={_swapins() - _SWAP0}")
+
+
 def clone(name):
     """A private clone of the baseline whose origin is a throwaway bare repository."""
     dst = WORK / name
@@ -54,8 +66,6 @@ OWN = {  # the invocation CI or the file's own header gives, where it is not `<f
     "tools/audit/check_scopes.py": ["python3", "-IB", "tools/audit/check_scopes.py", "--self-test", "--repo", "."],
     "tools/audit/seat/queue_pre_flight.py": ["python3", "-B", "tools/audit/seat/queue_pre_flight.py", "--self-test"],
     "tests/closure.py": ["python3", "-B", "tests/closure.py", "selftest"],
-    "tests/arch_score.py": ["python3", "-B", "tests/arch_score.py"],
-    "tests/entities.py": ["python3", "-B", "tests/entities.py"],
 }
 
 
@@ -78,7 +88,8 @@ def tools(root):
     for d in ("tests", ".claude/hooks"):
         for p in sorted((root / d).iterdir()):
             if p.suffix in (".py", ".sh", ".mjs") and re.search(r"--self-test|self-test\)", p.read_text(errors="replace")):
-                if p.name != "run.sh":      # it names other scripts' self-tests and has none: the flag would run the suite
+                # these name other files' self-tests and have none of their own: the flag would run a whole suite
+                if p.name not in ("run.sh", "entities.py", "arch_score.py"):
                     out.append(f"{d}/{p.name}")
     return out
 
@@ -121,7 +132,7 @@ def main():
     rows = [json.loads(l) for l in res.open()]
     print("RESULT controls=%d count" % len(rows))
     print("RESULT red=%d count" % sum(r["rc"] != 0 for r in rows))
-    print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
+    footer()
 
 
 if __name__ == "__main__":

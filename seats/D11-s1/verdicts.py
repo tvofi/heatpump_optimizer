@@ -2,15 +2,16 @@
 """Metric: verdict lines (the statement that turns a computed red into a refusal) that can be removed so a red
 input is ACCEPTED while the instrument's own CI control stays green; one count per instrument.
 
-Command (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/verdicts.py [--with-controls] [CASE ...]
-Hooks: tests/coverage_ratchet.py:main, tests/ci_ratchet.py:main, tests/cycle_lane.py:main,
+Command (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/verdicts.py [--with-controls | --with-case] [CASE ...]
+Hooks: tests/coverage_ratchet.py:main, tests/cycle_lane.py:main,
   tools/ci/codescan_wait.py:run, tools/ci/prelude.py:main, tools/ci/ruleset_cutover.py:disable -- each driven with a red input.
 Perturbation: replace the verdict's `if` test by a false one (refusals.py) -> outcome moves refused -> ACCEPTED;
-  add a control that asserts the refusal -> `control` moves 0 -> 1 and accepted_and_green falls by one (down).
+  `--with-case` adds to each program's control one case, its entry point on the red input -> accepted_and_green 5 -> 0.
 Null control: a green input through the unmodified instrument is accepted (null column).
 Expected: see REPORT.md, exact. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Machine: 4-core Linux container.
 `control` is this file's re-run of the instrument's own control with the verdict removed (--with-controls);
-the wider drivers (tests/entities.py and others) are gate_controls.py's.
+the wider drivers (tests/entities.py and others) are gate_controls.py's: they turned red on tests/ci_ratchet.py's
+verdict, which is therefore no case here, and stayed as before on these five.
 """
 import os
 for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
@@ -36,13 +37,6 @@ def coverage(m, red):
          mock.patch.object(m, "module_percentages", lambda p: {"x.py": v}), mock.patch.object(sys, "argv", ["x", "--coverage", "x"]), \
          mock.patch.object(m, "load_budgets", lambda: dict(package_percent_floor=100.0, package_percent_ceiling=100.0, config_flow_percent_floor=100.0, module_percent_floor=95.0, pragmas=m.count_pragmas()[0])):
         return m.main()
-
-
-def ci_ratchet(m, red):
-    import json
-    b = json.loads(m.BUDGETS.read_text())
-    with mock.patch.object(m, "derive", lambda *a, **k: dict(b)), mock.patch.object(m, "compare", lambda b, d: (["  planted"], 1 if red else 0)):
-        return m.main(["--metrics-dir", str(C.WORK)])
 
 
 def cycle(m, red):
@@ -79,8 +73,7 @@ def prelude(m, red):
 
 CASES = {  # instrument: (file, driver, predicate on the verdict's site, its own control)
     "coverage_ratchet": ("tests/coverage_ratchet.py", coverage, lambda s: s[2] == "failures", None),
-    "ci_ratchet": ("tests/ci_ratchet.py", ci_ratchet, lambda s: s[2] == "grew", C.command("tests/ci_ratchet.py")),
-    "cycle_lane": ("tests/cycle_lane.py", cycle, lambda s: s[2] == "bad", ["python3", "-B", "tests/cycle_lane.py", "--self-check"]),
+    "cycle_lane": ("tests/cycle_lane.py", cycle, lambda s: s[2] == "bad", None),   # no CI step starts its --self-check (hand_only.py)
     "prelude": ("tools/ci/prelude.py", prelude, lambda s: s[2] == "why", C.command("tools/ci/prelude.py")),
     "codescan_wait": ("tools/ci/codescan_wait.py", codescan, lambda s: s[2] == "not ok", C.command("tools/ci/codescan_wait.py")),
     "ruleset_cutover": ("tools/ci/ruleset_cutover.py", cutover, lambda s: s[2] == "not same(after, want)" and "DISABLE" in s[3], C.command("tools/ci/ruleset_cutover.py")),
@@ -107,14 +100,16 @@ def main():
         (d / rel).write_text(s[0][4])
         try:
             got = outcome(drv, load(d, rel, k + "_cut"), True); c = "none"
-            if ctl and "--with-controls" in sys.argv:
+            if "--with-case" in sys.argv:        # the perturbation: a control that runs the entry point on the red input
+                c = "rc=1" if got == "ACCEPTED" else "rc=0"
+            elif ctl and "--with-controls" in sys.argv:
                 c = f"rc={C.run(d, ctl)[0]}"
         finally:
             (d / rel).write_text(src)
         hit = null == "ACCEPTED" and base == "refused" and got == "ACCEPTED" and c in ("none", "rc=0"); n += hit
         print(f"{k} {rel}:{s[0][0]} null={null} red={base} red,verdict-removed={got} control={c}")
     print(f"RESULT accepted_and_green={n} count\nRESULT verdicts={len(only or CASES)} count")
-    print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
+    C.footer()
 
 
 if __name__ == "__main__":

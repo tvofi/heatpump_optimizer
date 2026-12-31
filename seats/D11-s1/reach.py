@@ -68,7 +68,7 @@ def main():
     [x.start() for x in th]; [x.join() for x in th]
     rows = [json.loads(l) for l in res.open()]; ok = [r for r in rows if r["rc"] == 0]
     print(f"RESULT reach_tools={len(ok)} count\nRESULT reach_sites={sum(r['sites'] for r in ok)} count\nRESULT unreached={sum(len(r['unreached']) for r in ok)} count\nRESULT unmeasured_tools={len(rows) - len(ok)} count")
-    print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
+    C.footer()
 
 
 if __name__ == "__main__":

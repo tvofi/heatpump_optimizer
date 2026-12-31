@@ -8,9 +8,11 @@ Perturbation: a self-test case that trips a listed site -> uncovered_judging fal
 Leave-one-out: the share with each instrument dropped. Expected: see REPORT.md, exact.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Machine: 4-core Linux container.
 """
-import collections, json, os, re
+import collections, json, os, re, sys
 from pathlib import Path
 H = Path(__file__).resolve().parent
+sys.path.insert(0, str(H))
+import controls as C, refusals as R  # noqa: E402
 USAGE = re.compile(r"usage|__doc__|argv|unknown option|len\(pos\)|is required|needs --|needs exactly", re.I)
 CALL = re.compile(r"returncode|HTTP|status != 200|st != 200|\brc != 0|rc_rdy|stderr|could not (read|run|check out)|which\(|mktemp|\|\| (return|exit) [0-9]|exited", re.I)
 CONTROL = re.compile(r"selftest|self_test|mutants")
@@ -18,7 +20,6 @@ rows = []
 for l in (H / "refusals.jsonl").open():
     r = json.loads(l); rows.append((r["tool"], r["line"], r["test"], r["body"], r["rc"] == 0, "neutered"))
 if (H / "reach.jsonl").exists():
-    import sys; sys.path.insert(0, str(H)); import controls as C, refusals as R
     for l in (H / "reach.jsonl").open():
         r = json.loads(l)
         if r["rc"]: continue
@@ -32,9 +33,10 @@ for r in rows:
     if k == "judging": per[r[0]][0] += 1; per[r[0]][1] += r[4]
 for r in rows:
     if r[4] and kind(r) == "judging": print("UNCOVERED", f"{r[0]}:{r[1]}", r[5], "|", r[2][:80], "|", r[3][:90])
+(H / "uncovered.txt").write_text("\n".join(sorted({f"{r[0]}:{r[1]}" for r in rows if r[4] and kind(r) == "judging"})) + "\n")
 for k in t: print(f"RESULT {k}_sites={t[k]} count\nRESULT uncovered_{k}={u[k]} count")
 T, U = t["judging"], u["judging"]
 loo = {x: (U - b) / (T - a) for x, (a, b) in per.items() if T > a}
 print(f"RESULT instruments={len(per)} count\nRESULT instruments_with_gap={sum(b > 0 for a, b in per.values())} count\nRESULT share={U / T:.3f} ratio")
 print(f"RESULT loo_min={min(loo.values()):.3f} ratio ({min(loo, key=loo.get)})\nRESULT loo_max={max(loo.values()):.3f} ratio")
-print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
+C.footer()

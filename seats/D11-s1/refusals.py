@@ -7,7 +7,7 @@ int, exits non-zero or appends to an error list; in shell an `exit N`/`return N`
 Neutering makes the `if` test false (the test is still evaluated) / the exit a `:`.
 
 Command (export root):
-  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/refusals.py [--jobs 4] [--only SUBSTR] [--list] [--max-secs S]
+  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/refusals.py [--jobs 4] [--only SUBSTR] [--list] [--max-secs S] | --perturb
 Hooks: each instrument named on its output line, through its own `--self-test`.
 Perturbation: add one self-test case driving a surviving site -> that site's rc moves 0 -> non-zero (count down).
 Null control: the unmutated self-test is run in the same clone first; an instrument whose own run is red is not measured.
@@ -118,7 +118,23 @@ def all_sites(root, rel):
         return []
 
 
+def perturb():
+    """The named perturbation, run: one self-test case added for tools/plan/size_durations.py's `not xs` refusal."""
+    rel = "tools/plan/size_durations.py"; d = C.clone("pt"); src = (d / rel).read_text(); out = []
+    case = "\n    try:\n        pctl([], 50); check('percentile of nothing is refused', False)\n    except ValueError:\n        check('percentile of nothing is refused', True)\n    except IndexError:\n        check('percentile of nothing is refused', False)\n"
+    mark = "\n    # The REST read writes the GraphQL read's cache"
+    assert src.count(mark) == 1
+    for name, text in (("as is", src), ("with the case", src.replace(mark, case + mark))):
+        cut = next(s[4] for s in py_sites(text) if s[2] == "not xs")
+        for arm, t in (("whole", text), ("refusal neutered", cut)):
+            (d / rel).write_text(t); out.append(C.run(d, C.command(rel))[0]); print(name, "|", arm, "| rc", out[-1])
+    (d / rel).write_text(src)
+    print(f"RESULT perturb_uncovered_before={int(out[1] == 0)} count\nRESULT perturb_uncovered_after={int(out[3] == 0)} count\nRESULT perturb_whole_green={int(out[0] == 0 and out[2] == 0)} count"); C.footer()
+
+
 def main():
+    if "--perturb" in sys.argv:
+        return perturb()
     a = argparse.ArgumentParser(); a.add_argument("--jobs", type=int, default=4); a.add_argument("--only", default="")
     a.add_argument("--max-secs", type=float, default=1e9); a.add_argument("--list", action="store_true"); a = a.parse_args()
     base = {json.loads(l)["tool"]: json.loads(l) for l in (C.HERE / "controls.jsonl").open()} if (C.HERE / "controls.jsonl").exists() else {}
@@ -162,7 +178,7 @@ def main():
     rows = [json.loads(l) for l in res.open()]
     print("RESULT sites=%d count" % len(rows))
     print("RESULT surviving=%d count" % sum(r["rc"] == 0 for r in rows))
-    print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
+    C.footer()
 
 
 if __name__ == "__main__":

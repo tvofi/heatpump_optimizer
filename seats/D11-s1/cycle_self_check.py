@@ -17,4 +17,4 @@ L = [l for l in o.splitlines() if l.startswith("SELF-CHECK")]
 print("\n".join(L) or o[-1500:])
 arms = [l for l in L if ":" in l]
 print(f"RESULT self_check_rc={rc} count\nRESULT arms={len(arms)} count\nRESULT failing_arms={sum(l.endswith('FAIL') for l in arms)} count")
-print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
+C.footer()

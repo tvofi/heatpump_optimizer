@@ -33,4 +33,4 @@ for k in clean: print(k, "clean", clean[k], "doubled", dbl[k], "re-recorded doub
 print(f"RESULT scenarios={len(clean)} count\nRESULT doubled_accepted={sum(v[2] == 'ok' for v in dbl.values())} count")
 print(f"RESULT doubled_accepted_rerecorded={sum(v[2] == 'ok' for v in dbl2.values())} count\nRESULT clean_ok={sum(v[2] == 'ok' for v in [*clean.values(), *clean2.values()])} count")
 s = sorted(f.values()); print(f"RESULT admitted_min={s[0]:.2f} ratio\nRESULT admitted_max={s[-1]:.2f} ratio\nRESULT admitted_max_dropping_top={s[-2]:.2f} ratio")
-print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
+C.footer()

@@ -26,4 +26,4 @@ if __name__ == "__main__":
         print(f"rc={rc} {s:.0f}s {' '.join(c)} | {last[0][:160]}", flush=True)
         if "mutants.mjs" in c[1]:
             for w in ("PIN", "SKIP", "DRIVEN", "ACCEPTED", "CRASH"): print(f"RESULT policy_{w}={len(re.findall(rf'^\s*{w}\b', o, re.M))} count", flush=True)
-    print(f"RESULT other_controls={n} count\nRESULT red={red} count\nRESULT thread_factor=1.0\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins=0")
+    print(f"RESULT other_controls={n} count\nRESULT red={red} count"); C.footer()

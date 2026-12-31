@@ -4,7 +4,7 @@ every program that names the gate stays exactly as green as before (FAIL lines a
 
 Command (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/gate_controls.py ARM [...]
   ARM is `null`, a key of ARMS, or `everything` (every arm but structure, plus hand_only.py's planted crashes: green there
-  means each is green alone). Drivers: tests/entities.py, tests/doc_claims.py, tests/harness_headers.py,
+  means each is green alone), or `survivors` (uncovered.txt, which classify.py writes). Drivers: tests/entities.py, tests/doc_claims.py, tests/harness_headers.py,
   tests/closure.py selftest, tests/ci_ratchet.py --self-test, tools/policy/check-wave-script.mjs, and the gate itself.
 Hooks: the refusal named in ARMS (file:condition). Perturbation: a driver case that feeds the gate the bad
 input -> the arm's `new_fails` goes from 0 to >0 (up).
@@ -79,8 +79,13 @@ def main():
             for rel in H.CASES:
                 if rel not in H.NULLS:
                     H.plant(d, rel); n += 1
+        if arm == "survivors":                   # every judging refusal its own self-test missed, neutered at once
+            for l in (C.HERE / "uncovered.txt").read_text().split():
+                rel, ln = l.rsplit(":", 1)
+                n += neuter(d, rel, lambda s: s[0] == int(ln)) if rel.endswith(".py") else 0
+            print("  neutered", n, flush=True)
         # `all` neuters every arm but `structure` in one clone: green there means every arm is green
-        for a in ([] if arm in ("null", "bombs") else [x for x in ARMS if x not in ("structure", "coverage_floor")] if arm in ("all", "everything") else [arm]):
+        for a in ([] if arm in ("null", "bombs", "survivors") else [x for x in ARMS if x not in ("structure", "coverage_floor")] if arm in ("all", "everything") else [arm]):
             rel, pick = ARMS[a]; k = neuter(d, rel, pick); n += k; print("  neutered", a, k, flush=True)
         got = drive(d)
         data = json.loads(res.read_text()) if res.exists() else {}
@@ -88,7 +93,7 @@ def main():
         if "null" in data:
             new = {k: sorted(set(v["fails"]) - set(data["null"]["drivers"][k]["fails"])) + (["rc"] if v["rc"] != data["null"]["drivers"][k]["rc"] else []) for k, v in got.items()}
             print(f"RESULT {arm}_sites={n} count\nRESULT {arm}_new_fails={sum(map(len, new.values()))} count", {k: v[:3] for k, v in new.items() if v}, flush=True)
-    print("RESULT thread_factor=1.0\nRESULT load1=%.2f\nRESULT swapins=0" % os.getloadavg()[0])
+    C.footer()
 
 
 if __name__ == "__main__":
