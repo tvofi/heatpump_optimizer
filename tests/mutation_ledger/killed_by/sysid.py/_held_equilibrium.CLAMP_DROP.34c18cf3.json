@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_held_equilibrium CLAMP_DROP 34c18cf3",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            uas = [bent(c.share * ua, max(tank - (lower if c.zone else observed), BENT_MIN_K), c.bend) for c in house.circuits]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`uas = [bent(c.share * ua, (tank - (lower if c.zone else observed)), c.bend) for c in house.circuits]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

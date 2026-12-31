@@ -177,6 +177,8 @@ class FlowContext(NamedTuple):
     same_setting: Callable[[Any, Any], bool]
     dynamic_marker: Any
     multiline_text: Callable[[], Any]
+    #: The figures a page's refusal text names, from (submit, stored).
+    refusal_figures: Callable[[Mapping[str, Any], Mapping[str, Any]], dict[str, str]]
 
 
 class _StagedProposal(NamedTuple):
@@ -192,14 +194,13 @@ def page_gates() -> dict[str, Callable[[Mapping[str, Any]], bool]]:
     return assistant.build_page_gates(two_zone_from_config, dhw_enabled_from_config)
 
 
-def shape_tuple(config: Mapping[str, Any]) -> tuple[bool, bool, bool, bool, bool]:
-    """Plant shape 5-tuple from ``ThermalParameters.from_config`` and ``wood_furnace_on``."""
+def shape_tuple(config: Mapping[str, Any]) -> tuple[bool, bool, bool, bool]:
+    """Plant shape 4-tuple from ``ThermalParameters.from_config`` and ``wood_furnace_on``."""
     params = ThermalParameters.from_config(config)
     return (
         bool(params.dhw_enabled),
         bool(params.two_zone_enabled),
         bool(params.buffer_is_store),
-        bool(params.combi_tank_active),
         bool(wood_furnace_on(config)),
     )
 
@@ -611,7 +612,7 @@ class OptionsAssistantMixin(_OptionsFlowBase):
             data_schema=schema,
             errors=errors or {},
             description_placeholders={
-                "stage_banner": banner,
+                **ctx.refusal_figures(submitted or {}, stored), "stage_banner": banner,
                 "summary": _format_review_summary(valid_items, refused, stored, catalog),
             },
         )

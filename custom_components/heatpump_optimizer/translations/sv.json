@@ -82,9 +82,9 @@
           "target_temperature": "Husets referenstemperatur: termostatentiteten (climate) visar och ställer in den. Själva planen siktar på komforttemperaturerna för dag och natt nedan och avviker bara från dem för att undvika dyra timmar. Den måste ligga mellan den kallaste och den varmaste acceptabla temperaturen.",
           "min_temperature": "Det kallaste planen tar huset till på dagtid; på natten är gränsen lägre med det tillåtna nattfallet (0,5 K om inget annat anges). Optimeringsläget Ekonomi sänker den med ytterligare 1,5 K, och ett upptäckt öppet fönster med 1 K när Dämpa värmen medan ett fönster är öppet är på, aldrig under 15 °C. En hårt prissatt gräns snarare än ett absolut villkor — ett absolut villkor skulle lämna en kall morgon som pumpen inte hinner värma igenom helt utan plan — men att gå under den kostar långt mer än den el som sparas, vid priser ett par tiopotenser över verkliga, så planen håller sig ovanför. Ett större avstånd till komforttemperaturerna ger mer utrymme att spara.",
           "night_min_offset": "Hur mycket kallare än den kallaste acceptabla temperaturen huset får bli på natten. Nattens komforttemperatur är det planen siktar på; detta är hur långt den får falla. 0 behåller miniminivån även på natten.",
-          "max_temperature": "Det varmaste planen förvärmer huset till under billiga timmar. Prissatt mindre fast än miniminivån: planen kan gå något över den när den värmen är värd mer senare (uppmätt upp till 0,18 K vid standardkomfortvikten). En gräns, aldrig ett mål: planen siktar på komforttemperaturerna för dag och natt och närmar sig den här bara när billiga timmar gör det värt att lagra värme. Den kan inte hålla tillbaka värme som huset får gratis, så ett soligt sommarrum kan ändå glida över den.",
+          "max_temperature": "Det varmaste planen förvärmer huset till under billiga timmar. Prissatt mindre fast än miniminivån: planen kan gå något över den när den värmen är värd mer senare. En gräns, aldrig ett mål: planen siktar på komforttemperaturerna för dag och natt och närmar sig den här bara när billiga timmar gör det värt att lagra värme. Den kan inte hålla tillbaka värme som huset får gratis, så ett soligt sommarrum kan ändå glida över den.",
           "comfort_temp_day": "Önskad temperatur under vakna timmar.",
-          "comfort_temp_night": "Önskad temperatur nattetid. Ett par grader lägre sparar pengar och ger oftast bättre sömn.",
+          "comfort_temp_night": "Önskad temperatur nattetid. Ett par grader lägre sparar pengar och ger oftast bättre sömn. För att nå den vid nattens början kan planen börja glida ner under kvällens sista timmar, särskilt med trög golvvärme.",
           "day_start_hour": "Timmen på morgonen då dagtemperaturen tar över.",
           "day_end_hour": "Timmen på kvällen då nattemperaturen tar över."
         }
@@ -215,7 +215,7 @@
           "dhw_windows": "Tider då varmvatten måste finnas, t.ex. 06:00-08:30, 17:00-22:00. Olika dagar kan få olika tider med en dagväljare: \"weekdays 06:00-08:30, weekend 08:00-09:30\" eller \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Utan väljare gäller tiderna varje dag.",
           "dhw_min_temperature": "Temperaturen planen siktar på att beredaren når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
           "dhw_idle_min_temperature": "Hur kall beredaren får bli utanför dessa perioder. Lägre sparar mer. Standardvärdet motsvarar ungefär rumstemperatur, alltså att ingen energi alls läggs på beredaren.",
-          "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank ger gränsen också vika när värmen, eller Varmvattentemperatur du behöver, kräver en varmare tank.",
+          "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank är detta gränsen för varmvattendelen, och den ger vika när Varmvattentemperatur du behöver kräver en varmare tank; värmedelen får laddas till Högsta temperatur i ackumulatortanken.",
           "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar.",
           "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
           "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar. Ändrar du värdet börjar inlärningen om från det nya värdet.",
@@ -367,8 +367,8 @@
           "two_zone": "På för ett hus med två separat värmda plan, av för ett enda. Ett tvåzonshus låter optimeraren balansera det golvvärmda nedre planet mot det övre.",
           "buffer_tank": "En tank mellan värmepumpen och värmekretsarna, stor nog att lagra värme. På registrerar en lagringsstor volym (500 liter; standardvärdet 35 liter modellerar en liten hydraulisk avlastare, som inte kan lagra en natts värme). Optimeraren planerar bara kring den som ett lager när en strypande shuntventil också är inställd, under Inställningar; utan en sådan sätter detta bara tankens storlek i modellen.",
           "dhw_tank": "En beredare som värmepumpen håller full med varmvatten. Lämna på om din värmepump gör varmvatten.",
-          "wood_furnace": "En vedpanna som värmer samma vattenkrets. På registrerar pannan och dess vedinställningar. Optimeraren planerar med brasans värme och låter pumpen stå tillbaka medan brasan brinner så snart Upptäck vedpanna eller annan värmekälla och dess givare är inställda under Alternativ (en strypande blandningsventil krävs inte).",
-          "wood_buffer_tank": "En andra tank som vedpannan värmer, skild från värmepumpens buffert. Dess temperaturgivare väljs här nedan. Optimeraren planerar med tvåtanksmodellen först när en givare är angiven, en strypande blandningsventil är inställd under Alternativ och två eller fler zoner är aktiverade; utan en registrerar detta bara tanken.",
+          "wood_furnace": "En vedpanna som värmer samma vattenkrets. På registrerar pannan och dess vedinställningar. När Upptäck vedpanna eller annan värmekälla är på under Alternativ hålls varmvattenladdning som tanken klarar sig utan tillbaka medan en brasa upptäcks. Med givarna i toppen av vedtanken, på värmepumpens tank och efter shuntventilen räknar planen även med brasans värme. En strypande blandningsventil krävs inte.",
+          "wood_buffer_tank": "En andra tank som vedpannan värmer, skild från värmepumpens buffert. Dess temperaturgivare väljs här nedan. Optimeraren planerar med tvåtanksmodellen först när vedtankens toppgivare är angiven, en strypande blandningsventil är inställd under Alternativ och två eller fler zoner är aktiverade, om inte en en-tanks-layout har valts; annars registrerar detta bara tanken.",
           "wood_tank_top_entity": "Tillsammans med bottengivaren ger den värmen som finns kvar i vedtanken: medelvärdet av de två avläsningarna, räknat bara över ackumulatortankens temperatur plus 2 °C. Med enbart den här toppgivaren tas medelvärdet som 5 °C under den.",
           "wood_tank_bottom_entity": "Se toppgivaren. Toppgivaren ensam räcker för uppskattningen av kvarvarande energi, som läses konservativt; enbart bottengivaren ger ingen uppskattning.",
           "building_structure": "Tunga material innanför isoleringen lagrar värme, och det är just det som gör att optimeraren kan köpa värmen billigt och använda den senare.",
@@ -728,6 +728,9 @@
     "process_worker_timeout": {
       "message": "Optimeringsprocessen svarade inte inom {minutes} minuter och startades om; den senaste planen gäller fortfarande"
     },
+    "process_worker_killed": {
+      "message": "Optimeringsprocessen stoppades av operativsystemet, troligen på grund av minnesbrist, och startas om nästa cykel; den senaste planen gäller fortfarande"
+    },
     "process_worker_unusable": {
       "message": "Optimeringsprocessen misslyckades {cycles} cykler i rad; den senaste planen gäller fortfarande"
     },
@@ -1022,7 +1025,7 @@
               "target_temperature": "Önskad inomhustemperatur"
             },
             "data_description": {
-              "max_temperature": "Det varmaste planen förvärmer huset till under billiga timmar. Prissatt mindre fast än miniminivån: planen kan gå något över den när den värmen är värd mer senare (uppmätt upp till 0,18 K vid standardkomfortvikten). En gräns, aldrig ett mål: planen siktar på komforttemperaturerna för dag och natt och närmar sig den här bara när billiga timmar gör det värt att lagra värme. Den kan inte hålla tillbaka värme som huset får gratis, så ett soligt sommarrum kan ändå glida över den.",
+              "max_temperature": "Det varmaste planen förvärmer huset till under billiga timmar. Prissatt mindre fast än miniminivån: planen kan gå något över den när den värmen är värd mer senare. En gräns, aldrig ett mål: planen siktar på komforttemperaturerna för dag och natt och närmar sig den här bara när billiga timmar gör det värt att lagra värme. Den kan inte hålla tillbaka värme som huset får gratis, så ett soligt sommarrum kan ändå glida över den.",
               "min_temperature": "Det kallaste planen tar huset till på dagtid; på natten är gränsen lägre med det tillåtna nattfallet (0,5 K om inget annat anges). Optimeringsläget Ekonomi sänker den med ytterligare 1,5 K, och ett upptäckt öppet fönster med 1 K när Dämpa värmen medan ett fönster är öppet är på, aldrig under 15 °C. En hårt prissatt gräns snarare än ett absolut villkor — ett absolut villkor skulle lämna en kall morgon som pumpen inte hinner värma igenom helt utan plan — men att gå under den kostar långt mer än den el som sparas, vid priser ett par tiopotenser över verkliga, så planen håller sig ovanför. Ett större avstånd till komforttemperaturerna ger mer utrymme att spara.",
               "night_min_offset": "Hur mycket kallare än den kallaste acceptabla temperaturen huset får bli på natten. Nattens komforttemperatur är det planen siktar på; detta är hur långt den får falla. 0 behåller miniminivån även på natten.",
               "target_temperature": "Husets referenstemperatur: termostatentiteten (climate) visar och ställer in den. Själva planen siktar på komforttemperaturerna för dag och natt nedan och avviker bara från dem för att undvika dyra timmar. Den måste ligga mellan den kallaste och den varmaste acceptabla temperaturen."
@@ -1092,7 +1095,7 @@
       },
       "hot_water": {
         "title": "Varmvatten",
-        "description": "Tala om när du faktiskt behöver varmvatten. Optimeringen siktar då på en användbar temperatur under de perioderna och värmer vattnet under de billigaste timmarna innan. Utanför perioderna får beredaren svalna, så inget läggs på att hålla vatten varmt som ingen använder.",
+        "description": "Tala om när du faktiskt behöver varmvatten. Optimeringen siktar då på en användbar temperatur under de perioderna och värmer vattnet under de billigaste timmarna innan. Utanför perioderna får beredaren svalna, så inget läggs på att hålla vatten varmt som ingen använder.\n\n{combi_note}",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -1147,7 +1150,7 @@
             "data_description": {
               "dhw_idle_min_temperature": "Hur kall beredaren får bli utanför dessa perioder. Lägre sparar mer. Standardvärdet motsvarar ungefär rumstemperatur, alltså att ingen energi alls läggs på beredaren.",
               "dhw_min_temperature": "Temperaturen planen siktar på att beredaren når under perioderna ovan. Runt 45 °C räcker för en vanlig dusch.",
-              "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank ger gränsen också vika när värmen, eller Varmvattentemperatur du behöver, kräver en varmare tank.",
+              "dhw_setpoint": "En övre gräns för laddning, inte ett mål. Före varje varmvattenperiod värms beredaren till den temperatur som den väntade varmvattenanvändningen kräver, mellan Varmvattentemperatur du behöver och den här gränsen; den fylls högre än så bara när det lönar sig att lagra extra billig värme. Legionellacykeln är undantaget och kan ta beredaren över den här gränsen. I en kombitank är detta gränsen för varmvattendelen, och den ger vika när Varmvattentemperatur du behöver kräver en varmare tank; värmedelen får laddas till Högsta temperatur i ackumulatortanken.",
               "dhw_setpoint_entity": "Valfritt. Number-, helper-, climate- eller water_heater-enheten som är pumpens eget varmvattenbörvärde. När det ligger under desinfektionstemperaturen eller varmvattenminimum du ställt in här erbjuder ett reparationskort att höja det till den siffran."
             }
           },
@@ -1168,7 +1171,7 @@
       },
       "building": {
         "title": "Värmesystem och värmelagring",
-        "description": "Allt mellan värmekällorna och värmeavgivarna: shuntventilen, ackumulatortanken som lager och vedpannans tank med sina givare. Lämna ventilen på \"Ingen shuntventil\" om du inte har någon — modellen är redan korrekt för det fallet. Ventilinställningarna fungerar med både enzons- och tvåzonsmodellen; bara att skriva en Framledningstemperatur till ventilens styrentitet kräver tvåzonsmodellen.",
+        "description": "Allt mellan värmekällorna och värmeavgivarna: shuntventilen, ackumulatortanken som lager och vedpannans tank med sina givare. Lämna ventilen på \"Ingen shuntventil\" om du inte har någon — modellen är redan korrekt för det fallet. Ventilinställningarna fungerar med både enzons- och tvåzonsmodellen; bara att skriva en Framledningstemperatur till ventilens styrentitet kräver tvåzonsmodellen.\n\n{combi_note}",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -1205,7 +1208,7 @@
             },
             "data_description": {
               "buffer_max_temperature": "Tanken laddas aldrig över detta, hur billig elen än är.",
-              "buffer_tank_volume": "Liter. Tanken mellan värmepumpen och värmekretsarna. Optimeraren planerar kring den som ett lager av billig värme först när en strypande shuntventil är inställd under Inställningar och tanken rymmer minst 100 liter; annars dimensionerar volymen bara tanken i modellen."
+              "buffer_tank_volume": "Liter. Tanken mellan värmepumpen och värmekretsarna. Optimeraren planerar kring den som ett lager av billig värme först när en strypande shuntventil är inställd under Inställningar och tanken rymmer minst 100 liter; annars dimensionerar volymen bara tanken i modellen. På en kombitank är detta och Varmvattenberedarens volym (på sidan för varmvattentanken) tillsammans hela tanken: ange hälften i varje om du inte vet. Ange inte hela tanken här."
             }
           },
           "plant_room": {
@@ -1222,18 +1225,18 @@
           "combi": {
             "name": "Kombitank (varmvatten från ackumulatortanken)",
             "data": {
-              "dhw_combi_tank_enabled": "Varmvattnet görs i ackumulatortanken",
               "dhw_combi_tank_type": "Hur tanken gör varmvatten",
               "combi_dhw_effectiveness": "Växlarens verkningsgrad",
               "combi_potable_volume_l": "Tappvatten inne i tanken",
-              "dhw_combi_legionella_force": "Kör legionellacykeln ändå"
+              "dhw_combi_legionella_force": "Kör legionellacykeln ändå",
+              "combi_store": "Kombitank (gemensam tank för värme och varmvatten)"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Slå på när en tank med värmevatten försörjer både värmen och varmvattnet och det inte finns någon separat varmvattentank: en multifunktions- eller hygientank, en tank-i-tank eller en färskvattenmodul på ackumulatortanken. Kräver en strypande shuntventil, en ackumulatortank på minst 100 L, varmvatten påslaget och ingen vedslinga. Ange tankens volym värmevatten som ackumulatortankens storlek. För avsvalningen, använd helst databladets ErP-stilleståndsförlust S i watt vid 65 °C: förlusten per kelvin är S / 45 K (rumstemperatur 20 °C antagen). Peka ackumulatortankens temperaturgivare på tankens mittersta dykrör: en givare läses som hela tankens medeltemperatur. Det här valet är för en blandad kombitank, där toppen inte är tydligt varmare än botten. En uppdelad kombitank, där toppen är tydligt varmare än botten (vanligen mer än 10 grader), eller en med en ackumulatordel under en varmvattendel, konfigureras i stället som två tankar med det här avstängt: den övre delen som varmvattentank och den nedre som ackumulatortank, var och en med egen volym och temperaturgivare.",
               "dhw_combi_tank_type": "Att välja en typ fyller i de två talen nedan; ändra dem efteråt, eller välj Egen för att ange egna. Exempel: en multifunktionstank med en slinga på 40 L är Inbyggd slinga med 40 L.",
               "combi_dhw_effectiveness": "Hur nära tanktemperaturen tappvattnet kommer vid ditt vanliga tappflöde, från 0,1 till 1: (tapp − kallvatten) / (tank − kallvatten). Ungefär 0,85 för en slinga, 0,95 för tank-i-tank och 0,75 för en färskvattenmodul. En moduls verkningsgrad sjunker när flödet ökar, så läs dess tabell vid ditt typiska flöde; tillverkarna rekommenderar högst 60 °C på primärsidan mot kalkavlagring. Så här mäter du ditt värde: låt varmvattnet rinna med fullt flöde i några minuter med en termometer i strålen medan du läser av samma tankgivare som optimeraren använder, gör det med fulladdad tank, eftersom en tank som är varmare upptill ger högre värden; gör sedan likadant med kallvattnet och ange det under Varmvattentank och inlopp → Kallvattnets inloppstemperatur.",
               "combi_potable_volume_l": "Liter tappvatten som står inne i tanken: slingans innehåll eller innertanken (ungefär 100–250 L). 0 för en färskvattenmodul.",
-              "dhw_combi_legionella_force": "Med 3 L tappvatten eller mindre i tanken står inget vatten kvar att desinficera, så legionellacykeln är av som standard; slå på detta för att köra den ändå. Om en så liten tank behöver cykeln avgörs av lokala riktlinjer; fråga din installatör."
+              "dhw_combi_legionella_force": "Med 3 L tappvatten eller mindre i tanken står inget vatten kvar att desinficera, så legionellacykeln är av som standard; slå på detta för att köra den ändå. Om en så liten tank behöver cykeln avgörs av lokala riktlinjer; fråga din installatör.",
+              "combi_store": "För en tank som försörjer både värme och varmvatten. Är vattnet högst upp tydligt varmare än i botten, vanligen mer än 10 grader? Ja: varmvatten planeras överst och värmevatten under. Ingen tydlig skillnad: en varmvattenladdning värmer även den nedre delen. Tank-i-tank: en mindre varmvattentank inuti den större. Två separata tankar: det är ingen kombitank. En kombitank kräver en strypande shuntventil, minst 100 L i sina två delar tillsammans, varmvatten påslaget och ingen vedslinga som värmer varmvattnet."
             }
           },
           "wood": {
@@ -1533,7 +1536,7 @@
       },
       "thermal_model": {
         "title": "Termisk modell (expert)",
-        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt talfält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}\n\n{learned_note}",
+        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt talfält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "house_thermal_mass": "Husets termiska massa (kWh/°C)",
           "house_heat_loss_coefficient": "Värmeförlustkoefficient (kW/°C)",
@@ -1660,8 +1663,8 @@
           "two_zone": "På för ett hus med två separat värmda plan, av för ett enda. Ett tvåzonshus låter optimeraren balansera det golvvärmda nedre planet mot det övre.",
           "buffer_tank": "En tank mellan värmepumpen och värmekretsarna, stor nog att lagra värme. På registrerar en lagringsstor volym (500 liter; standardvärdet 35 liter modellerar en liten hydraulisk avlastare, som inte kan lagra en natts värme). Optimeraren planerar bara kring den som ett lager när en strypande shuntventil också är inställd, under Inställningar; utan en sådan sätter detta bara tankens storlek i modellen.",
           "dhw_tank": "En beredare som värmepumpen håller full med varmvatten. Lämna på om din värmepump gör varmvatten.",
-          "wood_furnace": "En vedpanna som värmer samma vattenkrets. På registrerar pannan och dess vedinställningar. Optimeraren planerar med brasans värme och låter pumpen stå tillbaka medan brasan brinner så snart Upptäck vedpanna eller annan värmekälla och dess givare är inställda under Alternativ (en strypande blandningsventil krävs inte).",
-          "wood_buffer_tank": "En andra tank som vedpannan värmer, skild från värmepumpens buffert. Dess temperaturgivare väljs här nedan. Optimeraren planerar med tvåtanksmodellen först när en givare är angiven, en strypande blandningsventil är inställd under Alternativ och två eller fler zoner är aktiverade; utan en registrerar detta bara tanken.",
+          "wood_furnace": "En vedpanna som värmer samma vattenkrets. På registrerar pannan och dess vedinställningar. När Upptäck vedpanna eller annan värmekälla är på under Alternativ hålls varmvattenladdning som tanken klarar sig utan tillbaka medan en brasa upptäcks. Med givarna i toppen av vedtanken, på värmepumpens tank och efter shuntventilen räknar planen även med brasans värme. En strypande blandningsventil krävs inte.",
+          "wood_buffer_tank": "En andra tank som vedpannan värmer, skild från värmepumpens buffert. Dess temperaturgivare väljs här nedan. Optimeraren planerar med tvåtanksmodellen först när vedtankens toppgivare är angiven, en strypande blandningsventil är inställd under Alternativ och två eller fler zoner är aktiverade, om inte en en-tanks-layout har valts; annars registrerar detta bara tanken.",
           "wood_tank_top_entity": "Tillsammans med bottengivaren ger den värmen som finns kvar i vedtanken: medelvärdet av de två avläsningarna, räknat bara över ackumulatortankens temperatur plus 2 °C. Med enbart den här toppgivaren tas medelvärdet som 5 °C under den.",
           "wood_tank_bottom_entity": "Se toppgivaren. Toppgivaren ensam räcker för uppskattningen av kvarvarande energi, som läses konservativt; enbart bottengivaren ger ingen uppskattning.",
           "building_structure": "Tunga material innanför isoleringen lagrar värme, och det är just det som gör att optimeraren kan köpa värmen billigt och använda den senare.",
@@ -1823,7 +1826,7 @@
         "data_description": {
           "heat_pump_mode_entity": "Valfritt. Pumpens eget lägesval - kyla, värme, varmvatten eller en kombination av två. Läses bara av, om inte Styrning av pumpens uppgift står på Styrning eller Ingen kylkrets är på. En pump som står i kylläge eller enbart varmvatten kan inte värma huset, och en som står i enbart värmeläge kan inte göra varmvatten. Utan det här kan planen alltså lova värme som pumpen just då inte kan leverera. Lämnas fältet tomt antar optimeringen att pumpen klarar allt.",
           "no_cooling_circuit": "Av som standard. Slå bara på om installationen saknar kylkrets, så att ett kylläge aldrig är avsett. Medan driftläget ovan visar Kyla eller Kyla + varmvatten skriver optimeraren då Värme (eller Värme + varmvatten) till det, högst en gång var 5:e minut, så att värmen som planen eller en boost begär levereras utan att någon behöver röra pumpen efter ett strömavbrott. Inget skrivs medan Optimeraren aktiv är av eller felpausen håller, eller till en lägesentitet som är en givare. Avstängt lämnas ett kylläge orört och ger en reparation.",
-          "pump_duty_mode": "Av (standard) skriver aldrig pumpens börvärden, och skriver dess driftläge bara för att ställa tillbaka ett kylläge till värme medan Ingen kylkrets är på. Observera skriver inte mer än Av och för en 24-timmarslogg, i diagnostiken, över vilken uppgift varje planerat steg bad om och vad pumpen gjorde (från effektentiteten, driftläget och tanktemperaturen). Med något av de tre styrs strömbrytaren för värmepumpen, om du har ställt in en, ändå av planen. Styrning skriver driftläget ovan (bara varmvatten på steg med bara varmvatten, bara värme på steg med bara rumsvärme, oförändrat på vilande steg (förutom när enbart rumsvärme är blockerat och varmvattentank är aktiverad, då skrivs varmvattenläget); på ett steg som planerar båda bara varmvatten under stegets varmvattendel och sedan värme, där en andel under 5 minuter går till den andra uppgiften; de kortaste perioderna nedan förlänger eller slår ihop perioder, och pumpen lämnar varken en varmvattenperiod, eller en värmeperiod mellan två varmvattenperioder, tidigare eller går in i en som planen håller kortare; Värme + varmvatten medan en boost eller en legionellacykel kräver båda, och närhelst planen inte styr), varmvattnets börvärdesentitet (varmvattnets börvärde från varmvattensidan, eller legionellatemperaturen under en cykel) och rumsvärmens börvärdesentitet (för ett framledningsbörvärde ett mål som följer den planerade effekten — värmeframledningen (55 °C, eller Högsta framledning vid värme) vid full effekt, mot 5 °C (eller Minsta höjning över inkommande vatten) över den första färska avläsningen av värmepumpens retur, ackumulatortanken, golvreturen eller ventilens utlopp (35 °C när ingen är inställd) vid moduleringsgolvet — på steg som värmer huset, 25 °C på steg som inte gör det (20 °C för ett Returtemperatur-börvärde, eller entitetens eget minimum om det är högre), och 35 °C eller värmekurvan, det som är högst, när planen inte styr; för ett inomhusbörvärde den planerade rumstemperaturen). Där driftläget saknar ett läge för bara en uppgift, som i GCHV Modbus-paketet, sänks i stället den andra uppgiftens börvärde: varmvattnets till 30 °C, ett framledningsbörvärde till samma 25 °C (20 °C för Returtemperatur), ett inomhusbörvärde till 5 °C, aldrig under entitetens eget minimum. En sträcka med bara varmvatten begränsas till 90 minuter (30 under -10 °C ute), om inte rummet redan har sin planerade temperatur. Där Begränsad effekt (nattläge) är en brytare och tysta tidsfönster är schemalagda håller Styrning också den brytaren på inom ett tyst fönster och av utanför ett. Medan Optimeraren aktiv är på skrivs varje ändring av entiteterna som optimeraren inte gjorde tillbaka direkt; stäng av Optimeraren aktiv för att ändra pumpen för hand. Ett värde som pumpen inte behåller ger en varning och skickas igen var 5:e minut.",
+          "pump_duty_mode": "Av (standard) skriver aldrig pumpens börvärden, och skriver dess driftläge bara för att ställa tillbaka ett kylläge till värme medan Ingen kylkrets är på. Observera skriver inte mer än Av och för en 24-timmarslogg, i diagnostiken, över vilken uppgift varje planerat steg bad om och vad pumpen gjorde (från effektentiteten, driftläget och tanktemperaturen). Med något av de tre styrs strömbrytaren för värmepumpen, om du har ställt in en, ändå av planen. Styrning skriver driftläget ovan (bara varmvatten på steg med bara varmvatten, bara värme på steg med bara rumsvärme, oförändrat på vilande steg (förutom när enbart rumsvärme är blockerat och varmvattentank är aktiverad, då skrivs varmvattenläget, eller medan Frostskydd håller pumpen på, då skrivs värme); på ett steg som planerar båda bara varmvatten under stegets varmvattendel och sedan värme, där en andel under 5 minuter går till den andra uppgiften; de kortaste perioderna nedan förlänger eller slår ihop perioder, och pumpen lämnar varken en varmvattenperiod, eller en värmeperiod mellan två varmvattenperioder, tidigare eller går in i en som planen håller kortare; Värme + varmvatten medan en boost eller en legionellacykel kräver båda, och närhelst planen inte styr), varmvattnets börvärdesentitet (varmvattnets börvärde från varmvattensidan, eller legionellatemperaturen under en cykel) och rumsvärmens börvärdesentitet (för ett framledningsbörvärde ett mål som följer den planerade effekten — värmeframledningen (55 °C, eller Högsta framledning vid värme) vid full effekt, mot 5 °C (eller Minsta höjning över inkommande vatten) över den första färska avläsningen av värmepumpens retur, ackumulatortanken, golvreturen eller ventilens utlopp (35 °C när ingen är inställd) vid moduleringsgolvet — på steg som värmer huset, 25 °C på steg som inte gör det (20 °C för ett Returtemperatur-börvärde, eller entitetens eget minimum om det är högre), och 35 °C eller värmekurvan, det som är högst, när planen inte styr; för ett inomhusbörvärde den planerade rumstemperaturen). Där driftläget saknar ett läge för bara en uppgift, som i GCHV Modbus-paketet, sänks i stället den andra uppgiftens börvärde: varmvattnets till 30 °C, eller till tanktemperaturen plus pumpens starthysteres om det är lägre, ett framledningsbörvärde till samma 25 °C (20 °C för Returtemperatur), ett inomhusbörvärde till 5 °C, aldrig under entitetens eget minimum. En sträcka med bara varmvatten begränsas till 90 minuter (30 under -10 °C ute), om inte rummet redan har sin planerade temperatur. Där Begränsad effekt (nattläge) är en brytare och tysta tidsfönster är schemalagda håller Styrning också den brytaren på inom ett tyst fönster och av utanför ett. Medan Optimeraren aktiv är på skrivs varje ändring av entiteterna som optimeraren inte gjorde tillbaka direkt; stäng av Optimeraren aktiv för att ändra pumpen för hand. Ett värde som pumpen inte behåller ger en varning och skickas igen var 5:e minut.",
           "mode_leg_heat_min_minutes": "Pumpen stannar i värmedrift minst så här länge mellan två varmvattenkörningar; en kortare värmeperiod körs som varmvatten i stället. Varje byte till varmvatten kan på vissa installationer lösa ut pumpens eget skydd. 0 stänger av detta.",
           "mode_leg_dhw_min_minutes": "En varmvattenkörning är minst så här lång; en kortare förlängs. 0 stänger av detta.",
           "space_hysteresis_entity": "Valfritt. En sensor eller ett tal med pumpens egen starthysteres för uppvärmning som temperaturskillnad i K (°C läses likadant, °F räknas om; 0 till 20 K): dess styrning börjar värma först när målet ligger så mycket över vattnet. För ett framlednings- eller returbörvärde blir lyftet över det uppmätta vattnet på den lägsta planerade nivån då aldrig mindre, så ett planerat värmesteg är ett som pumpen startar. En styrning som bara publicerar själva startgränsen (till exempel en Luxtroniks Demand border, ingång 10107) behöver en mallsensor av returmålet minus den gränsen. Lämnas fältet tomt eller oläsbart gäller det konfigurerade lyftet.",
@@ -1845,7 +1848,7 @@
       },
       "hot_water_tank": {
         "title": "Varmvattentank och inlopp",
-        "description": "Tankstorlek, kallvatten och avancerad varmvatteninlärning.\n\n{learned_note}",
+        "description": "Tankstorlek, kallvatten och avancerad varmvatteninlärning.\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "after_save": "Efter sparande"
         },
@@ -1864,7 +1867,7 @@
             "data_description": {
               "dhw_cooling_rate": "Hur snabbt beredaren svalnar när ingen använder varmvatten, mätt vid 45 °C i ett 20-gradigt rum. Detta är bara en startpunkt: integrationen mäter beredarens faktiska avsvalning och justerar värdet automatiskt. En beredare som håller värmen väl kan laddas längre i förväg, så att mer av uppvärmningen hamnar på billiga timmar. Ändrar du värdet börjar inlärningen om från det nya värdet.",
               "dhw_daily_consumption": "Ungefär hur många liter varmvatten hushållet använder per dygn. Används för att räkna ut hur mycket som behöver lagras före varje period.",
-              "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar. Om du ändrar den startar den inlärda tankförlusten om från det inställda värdet.",
+              "dhw_tank_volume": "Liter. En större beredare lagrar mer billig el och kan hoppa över fler dyra timmar. Om du ändrar den startar den inlärda tankförlusten om från det inställda värdet. På en kombitank är detta och Ackumulatortankens volym (på sidan för värmesystemet) tillsammans hela tanken: ange hälften i varje om du inte vet. Ange inte hela tanken här.",
               "shower_flow_lpm": "Ditt duschmunstyckes flöde. Används bara för att räkna om tankens innehåll till duschminuter på sensorn \"Varmvatten blandat\"."
             }
           },
@@ -2136,7 +2139,7 @@
         "data_description": {
           "prefill_device": "Välj värmepumpens egen enhet för att läsa dess entiteter i stället för ett Modbus-paket. Lämna tomt för att använda prefixet nedan. Förslagen kommer från integrationens publicerade definitioner, eller från entiteternas namn där inget är publicerat - inte från en avläsning av din enhet - så kontrollera dem.",
           "modbus_prefill_prefix": "Början på paketets entitets-id: \"hp\" för sensor.hp_outdoor_air_temperature. Det sparas bara när paketet hittades under det.",
-          "dhw_setpoint": "Läst ur pumpens register för normalt varmvattenbörvärde (0194H), gånger 0,1.",
+          "dhw_setpoint": "Läses från pumpens register för normalt varmvattenbörvärde (0194H) gånger 0,1, eller från den valda enhetens motsvarande entitet (t.ex. Tuya).",
           "dhw_min_temperature": "Läst ur pumpens register för ekonomiskt varmvattenbörvärde (0196H), gånger 0,1.",
           "dhw_windows": "Läst ur pumpens register för varmvattenschemats start och stopp (02C8H, 02C9H), vardera timme gånger 256 plus minut, bara medan schemat har en dag vald. Att spara en tidsram för varmvatten här slår på planeringen av varmvatten, precis som på sidan Varmvatten.",
           "dhw_legionella_temperature": "Läst ur pumpens register för legionellabörvärde (0195H), gånger 0,1.",
@@ -2160,7 +2163,7 @@
       },
       "factory_reset": {
         "title": "Återställ till fabriksinställningar",
-        "description": "Återställ inställningarna, de inlärda värdena eller båda till samma läge som en nyinstallation. Besparingsbokföringen, de debiterade topparna och driftläget behålls vad du än väljer. Välj vad som ska återställas:\n\n- **Inställningar**: varje inställning på de här sidorna (komfort, varmvatten, priser och avgifter, den termiska modellen, lägen och funktioner) återgår till sitt standardvärde. Dina givare och andra tilldelade entiteter, zonerna och värmesystemen, uppställningen med varmvattentank (inkl. kombitankstyp och buffertvolym), ventil, slinga, tankkoppling, pumpinlopp, värmeväxlare och vedpanna, anläggningslayout och diagrampositioner, rumskällornas typer och zoner, ventilens och värmekurvans måltyper, börvärdesenheten, Modbus-förifyllnadsprefixet, priskällan, solprognoskällan, värmekurvans MQTT-inställningar och huvudsäkringen behålls, så att optimeraren förblir ansluten till huset.\n- **Inlärda värden**: det optimeraren har lärt sig om huset glöms (värmeförlusten, nedervåningens andel, komfortvikten, COP, varmvattnets avsvalning och förbrukning, avfrostning, värmekurvan, en rumsvärmekälla och historiken för prognosträffsäkerhet), och inlärningen börjar om från inställningarna.\n- **Båda**.\n\nInnan något ändras tas en ögonblicksbild. Fram till nästa veckovisa ögonblicksbild, ungefär en vecka, ångrar åtgärden Återställ inlärd ögonblicksbild återställningen: inställningarna och de inlärda värdena kommer tillbaka som de var, med givarna som de är nu. Integrationen laddas sedan om och planerar på nytt direkt.",
+        "description": "Återställ inställningarna, de inlärda värdena eller båda till samma läge som en nyinstallation. Besparingsbokföringen, de debiterade topparna och driftläget behålls vad du än väljer. Välj vad som ska återställas:\n\n- **Inställningar**: varje inställning på de här sidorna (komfort, varmvatten, priser och avgifter, den termiska modellen, lägen och funktioner) återgår till sitt standardvärde. Dina givare och andra tilldelade entiteter, zonerna och värmesystemen, varmvattentankens förekomst och typ samt buffertvolymen (inte volymerna för varmvatten- eller vedtank), ventil, slinga, tankkoppling, pumpinlopp, värmeväxlare och vedpanna, anläggningslayout och diagrampositioner, rumskällornas typer och zoner, ventilens och värmekurvans måltyper, börvärdesenheten, Modbus-förifyllnadsprefixet, priskällan, solprognoskällan, värmekurvans MQTT-inställningar och huvudsäkringen behålls, så att optimeraren förblir ansluten till huset.\n- **Inlärda värden**: det optimeraren har lärt sig om huset glöms (värmeförlusten, nedervåningens andel, komfortvikten, COP, varmvattnets avsvalning och förbrukning, avfrostning, värmekurvan, en rumsvärmekälla och historiken för prognosträffsäkerhet), och inlärningen börjar om från inställningarna.\n- **Båda**.\n\nInnan något ändras tas en ögonblicksbild. Fram till nästa veckovisa ögonblicksbild, ungefär en vecka, ångrar åtgärden Återställ inlärd ögonblicksbild återställningen: inställningarna och de inlärda värdena kommer tillbaka som de var, med givarna som de är nu. Integrationen laddas sedan om och planerar på nytt direkt.",
         "data": {
           "scope": "Vad som ska återställas",
           "confirm": "Ja, återställ"
@@ -2374,7 +2377,7 @@
       "night_below_limit": "Nattemperaturen ligger under det huset får falla till på natten.",
       "day_window_empty": "Dagen skulle sluta innan den börjar, så ingen dagperiod blir kvar alls.",
       "comfort_outside_band": "Dagens komforttemperatur måste ligga inom komfortbandet, och nattens får inte ligga över det",
-      "partload_derate_above_limit": "Den här COP-förlusten är för brant för effektbandet: levererad värme skulle sjunka när effekten närmar sig max. Håll den under band / (band + maxeffekt), där bandet är max- minus mineffekt: under 0,44 för en pump på 1–5 kW, under 0,16 för en på 4–5 kW.",
+      "partload_derate_above_limit": "Den här COP-förlusten är för brant för effektbandet: levererad värme skulle sjunka när effekten närmar sig max. Håll den under band / (band + maxeffekt), där bandet är max- minus mineffekt: högst 0,44 för en pump på 1–5 kW, högst 0,16 för en på 4–5 kW.",
       "min_power_above_max": "Värmepumpens lägsta effekt ligger över dess högsta.",
       "stored_value_out_of_range": "Utanför det intervall som normalt godtas: {refused_fields}. Intervallet har vidgats så att sidan ändå går att spara – kontrollera värdet och ändra det om det ser fel ut.",
       "flow_target_needs_two_zone": "\"Framledningstemperatur\" beräknas från tvåzonsmodellens egen flödeskurva, som denna anläggning inte har konfigurerad. Konfigurera tvåzonsmodellen först, eller lämna detta på \"Inomhustemperatur\".",
@@ -2386,7 +2389,7 @@
       "prefill_device_unreadable": "Enheten kunde inte läsas. Dess integration har ingen mappning här ännu, eller så har ingen av dess entiteter något värde. Lämna enheten tom för att hoppa över förifyllningen och fortsätta installationen; vägen via Modbus-paketets prefix finns på sidan Inställningar, under Förifyll från en värmepumpsenhet.",
       "prefill_nothing_suggested": "Det finns inget att föreslå från den källan: ingen entitet den mappar har något värde, eller så är alla värden redan inställda här. Kontrollera prefixet eller välj värmepumpsenheten.",
       "dhw_windows_day_selector": "Fältet namnger redan sin dag — skriv bara tider, t.ex. 06:00-08:30. Dagväljare som \"weekdays 06:00-08:30\" hör hemma i fältet för de vanliga fönstren ovan.",
-      "combi_needs_store": "En kombitank är själva ackumulatortanken: den kräver en strypande shuntventil, en ackumulatortank på minst 100 L, varmvatten påslaget och ingen vedslinga som värmer varmvattnet. Ändra det eller stäng av kombitanken.",
+      "combi_needs_store": "En kombitank kräver en strypande shuntventil, minst 100 L i sina två delar tillsammans, varmvatten påslaget och ingen vedslinga som värmer varmvattnet. Ändra det, eller välj Två separata tankar under Kombitank.",
       "heat_curve_not_offset": "Den entitetens eget intervall innehåller inte 0, så den är ingen förskjutning: den ser ut som en absolut kurvpunkt. Välj styrningens förskjutningsentitet.",
       "heat_curve_unreadable": "Den entiteten har inget värde just nu, så värdet den skulle återställas till vid avstängning är okänt. Välj en entitet som rapporterar ett värde, eller spara igen när den gör det.",
       "heat_curve_out_of_range": "Den entiteten visar ett värde utanför sitt eget angivna intervall, så den kan inte förskjutas säkert. Kontrollera entiteten i dess integration först.",
@@ -2425,7 +2428,8 @@
       "zone_groups_refused": "Zonerna kan inte sparas tillsammans. Kontrollera varje zons rum, golvyta och mål.",
       "zone_night_above_day": "Sätt nattmålet högst lika högt som dagmålet.",
       "emitter_kinds_against_answer": "Golvvärme måste finnas både i listan och i svaret för våningen ovan, eller i ingetdera: svaret avgör hur mycket värme golvet lagrar.",
-      "emitter_size_without_kind": "Storleken hör inte till någon värmare. Välj sorten i listan för samma våning, eller töm storleken."
+      "emitter_size_without_kind": "Storleken hör inte till någon värmare. Välj sorten i listan för samma våning, eller töm storleken.",
+      "combi_store_max_below_dhw": "Med de här varmvatteninställningarna måste kombitanken nå {store_needed} °C, men Högsta temperatur i ackumulatortanken stoppar den vid {store_max} °C. Höj den gränsen till minst {store_needed} °C, eller sänk varmvattentemperaturerna."
     },
     "abort": {
       "already_configured": "En annan post använder redan den här priskällan med de här enheterna, så inget sparades. Ändra den posten eller välj andra enheter här.",
@@ -2715,6 +2719,21 @@
         "same_water": "Slingans och pumpens vatten skilda åt",
         "tank_level": "Varmvattnets temperatur"
       }
+    },
+    "combi_store": {
+      "options": {
+        "separate": "Två separata tankar (ingen kombitank)",
+        "layered": "Ja, varmvatten överst och värmevatten under",
+        "uniform": "Ingen tydlig skillnad",
+        "tank_in_tank": "Det är en tank-i-tank: en mindre varmvattentank inuti den större"
+      }
+    },
+    "combi_store_answer": {
+      "options": {
+        "layered": "Ja, varmvatten överst och värmevatten under",
+        "uniform": "Ingen tydlig skillnad",
+        "tank_in_tank": "Det är en tank-i-tank: en mindre varmvattentank inuti den större"
+      }
     }
   },
   "issues": {
@@ -2862,6 +2881,10 @@
       "title": "Värmepumpens maximala framledningstemperatur är lägre än desinfektionstemperaturen",
       "description": "Legionellacykeln kördes och tanken nådde {reached} °C av {target} °C, medan värmepumpens inställning för maximal framledningstemperatur är {max_outlet} °C, så ingen desinfektion bekräftades. Höj inställningen för maximal framledningstemperatur om pumpen klarar mer, använd pumpens eget desinfektionsprogram eller en elpatron för de sista graderna, eller sänk desinfektionstemperaturen till något pumpen klarar. Cykeln provas igen efter ett helt intervall, eftersom en dag till inte skulle ändra det. Meddelandet försvinner när en cykel har bekräftats."
     },
+    "dhw_legionella_unreachable_store_max": {
+      "title": "Högsta temperatur i ackumulatortanken är under desinfektionstemperaturen",
+      "description": "Legionellacykeln kördes och tanken nådde {reached} °C av {target} °C, medan inställningen för högsta temperatur i ackumulatortanken är {store_max} °C, så ingen desinfektion bekräftades. Höj inställningen för högsta temperatur i ackumulatortanken om tanken säkert tål högre temperaturer, eller sänk desinfektionstemperaturen till något tanken tillåter. Cykeln provas igen efter ett helt intervall, eftersom en dag till inte skulle ändra det. Meddelandet försvinner när en cykel har bekräftats."
+    },
     "dhw_legionella_off_step": {
       "title": "Desinfektionstemperaturen ligger mellan varmvattenbörvärdets steg",
       "description": "Legionellacykeln är inställd på {legionella_temp} °C, men varmvattenbörvärdet tar bara steg om {step}, och cykeln skriver aldrig över den temperatur du valt, så den skriver {written} °C. Det ligger för långt under {legionella_temp} °C för att cykeln ska räknas som en desinfektion: den körs ändå, inget tillgodoräknas, och den försöks igen ungefär ett dygn senare, eller först efter ett helt legionellaintervall om ingen temperaturgivare för tanken är angiven. Inget är fel på värmepumpen eller tanken, och ingen elpatron behövs. Ställ desinfektionstemperaturen på ett värde i börvärdets steg: {above} °C för att desinficera minst så varmt som du valt, eller {below} °C om det är varmt nog för dig. Meddelandet försvinner av sig självt när inställningen ligger på ett steg."
@@ -2894,13 +2917,9 @@
       "title": "Temperaturen på nedre plan är modellerad, inte uppmätt",
       "description": "Tvåzonsplanering är på och ingen givare för nedre plan är konfigurerad, så nedre zonen utgår från rumsgivaren och räknas därefter fram av den termiska modellen — kurvan \"Nedre plan (modellerad)\" i plandiagrammet. Så måste zonen planeras utan givare, och det är inget returgivaren kan bidra med: returvattnet ligger 3–9 K över rummet det värmer, så det används till uppskattningen av plattan, vilket är det som det verkligen är ett mått på. Det en modellerad zon inte kan göra är att korrigera sig själv, så under en lång köldperiod kan den glida ifrån det verkliga nedre planet. Ange \"Givare för temperaturen på nedre plan\" under \"Givare och entiteter\" så sluts den kretsen; då försvinner meddelandet."
     },
-    "combi_store_direct_slab": {
-      "title": "Varmvattnet kan ta slut: golvet är kopplat direkt till tanken",
-      "description": "En och samma tank gör varmvattnet och matar en golvkrets utan blandningsventil emellan. Vatten som är varmt nog för kranen går då också ut i golvet, så med den här kopplingen kan planen sällan ge både den varmvattentemperatur du behöver och rum under sin högsta temperatur. Den håller igen för rummens skull, och varmvattnet kan bli kallare än du har begärt. Lösningen är en blandningsventil i golvkretsen. När den är installerad väljer du en layout där ventilen också matar golvet, och då försvinner meddelandet."
-    },
     "valve_target_above_comfort": {
       "title": "Ventilens börvärde över komfortintervallet",
-      "description": "Blandningsventilens börvärde är {target} °C, vilket ligger över toppen av ditt komfortintervall på {ceiling} °C. Värdet läses som inomhustemperaturen som blandningskretsen håller, inte som en vattentemperatur, så en framledningstemperatur som skrivs där får planen att värma huset mot den, och med en kombitank kan den förbruka varmvattnet till det. Ingenting har ändrats åt dig: ett börvärde över komfort kan vara avsiktligt, till exempel vid laddning av betongplatta. Om det inte är det, sätt det till din rumstemperatur eller 0 (toppen av komfortintervallet); meddelandet försvinner vid nästa cykel."
+      "description": "Blandningsventilens börvärde är {target} °C, vilket ligger över toppen av ditt komfortintervall på {ceiling} °C. Värdet läses som inomhustemperaturen som blandningskretsen håller, inte som en vattentemperatur, så en framledningstemperatur som skrivs där får planen att värma huset mot den. Ingenting har ändrats åt dig: ett börvärde över komfort kan vara avsiktligt, till exempel vid laddning av betongplatta. Om det inte är det, sätt det till din rumstemperatur eller 0 (toppen av komfortintervallet); meddelandet försvinner vid nästa cykel."
     },
     "comfort_band_contradiction": {
       "title": "Dina komforttemperaturer motsäger varandra",
@@ -3111,6 +3130,27 @@
     "emitter_kind_unknown": {
       "title": "En sorts värmare är okänd",
       "description": "Inställningarna anger en sorts värmare som den här versionen inte känner till: {kinds}. Den behandlas som radiatorer, utan sin storlek. Öppna sidan Hustyp och värmesystem, välj rätt sort och spara, eller uppdatera integrationen."
+    },
+    "combi_store_layered": {
+      "title": "Berätta hur din kombitank beter sig",
+      "fix_flow": {
+        "flow_title": "Skiktning i kombitank",
+        "step": {
+          "confirm": {
+            "title": "Är vattnet högst upp i tanken tydligt varmare än i botten, vanligen mer än 10 grader?",
+            "description": "Kombitankar planeras nu som varmvatten överst och värmevatten under. Tills du svarar planeras din tank så. Svara en gång på hur din tank beter sig; när du sparar laddas integrationen om och den här notisen rensas.",
+            "data": {
+              "combi_store": "Hur beter sig din kombitank?"
+            },
+            "data_description": {
+              "combi_store": "Välj ‘Ja, varmvatten överst och värmevatten under’ om toppen är tydligt varmare, ‘Ingen tydlig skillnad’ om hela tanken är ungefär lika varm, eller tank-i-tank om en mindre varmvattentank sitter inuti den större."
+            }
+          }
+        },
+        "error": {
+          "combi_store_invalid": "Välj en av de tre tanktyperna."
+        }
+      }
     }
   },
   "device": {
@@ -3878,7 +3918,7 @@
         },
         "tank_coupling": {
           "name": "Tankkoppling",
-          "description": "Hur de två tankarna är kopplade: separata, eller förbundna med ett topp- och ett bottenrör. Utelämna för att lämna den som den är."
+          "description": "Hur de två tankarna i layouten two_tank_4way är kopplade: separata, eller förbundna med ett topp- och ett bottenrör. Utelämna för att lämna den som den är."
         },
         "pump_inlet": {
           "name": "Värmepumpens inlopp",

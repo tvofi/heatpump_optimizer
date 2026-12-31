@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_state_tuples BOOLOP b5caa61f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    slab_t = zs if (zs is not None and len(zs) == k) else (float(state.slab_temperature),) * k",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`slab_t = zs if (zs is not None or len(zs) == k) else (float(state.slab_temperature),) * k`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

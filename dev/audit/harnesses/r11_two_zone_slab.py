@@ -32,6 +32,7 @@ from heatpump_optimizer.optimizer import _thermostat_held_state
 from heatpump_optimizer.thermal_model import (
     ThermalModel, ThermalParameters, ThermalState, WeatherSeries)
 from heatpump_optimizer.valve_store import _valve_draw_circuits
+from heatpump_optimizer.zone_groups import zone_loss
 from profiles import house
 
 
@@ -62,7 +63,7 @@ def row(name, p, outdoor):
             f"{s.upper_floor_temperature:.3f}/{s.lower_floor_temperature:.3f} tank {s.buffer_tank_temperature:.1f}")
     if p.slab_fed_direct:
         (a, curve, *_), _ = _valve_draw_circuits(m, st, outdoor, 3.0, 0.0)
-        u_upper, _ = m._zone_loss(3.0, 0.0)
+        u_upper = float(zone_loss(m, [3.0], [0.0])[0, 0])
         c, r, g = p.inter_zone_transfer, p.upper_floor_area_ratio, p.internal_gains
         upper = (a * curve + u_upper * outdoor + c * 21.0 + r * g) / (a + u_upper + c)
         text += f" curve {curve:.3f} upper {upper:.3f} miss {upper - 21.0:+.3f}"

@@ -108,7 +108,7 @@ whenever it and the code disagree, so it cannot fall behind a release.
 
 [7] Read each refresh for the buffer tank and a combi store; while the sensor is absent, unavailable or stale, the tank room temperature number applies.
 
-[8] Where wood is configured, the saving counts the heat wood delivered and subtracts an estimated firewood cost when a firewood price and the sensors that estimate it are available (`saving_wood_cost` is `estimated` when counted, `not_counted` when missing price/sensors leave it uncounted).
+[8] Where wood is configured, the saving counts the heat wood delivered and subtracts an estimated firewood cost when price, wood type, packing, the valve-outlet and wood-tank-top sensors are set and **Detect a wood furnace or other heat source** is on (`saving_wood_cost` is `estimated` when counted, `not_counted` otherwise).
 
 [9] A boiler, pellet stove or district-heat exchanger in series on the heating flow after the buffer tank, behind a throttling valve on one tank; the integration never switches it.
 
@@ -234,7 +234,7 @@ sensible value you can refine later in Options.
 | Two-zone house | off | The house has two separately heated floors. The optimizer then balances the slab-heated lower floor against the upper floor instead of treating the house as one room. |
 | Buffer tank | off | A tank between the heat pump and the heating circuits, large enough to store heat. "Yes" records a store-sized tank (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat). The tank is only treated as a store — holding cheap heat and releasing it during expensive hours — if your heating system page also has a throttling mixing valve. |
 | Hot water tank | **on** | A tank the heat pump keeps full of domestic hot water. Leave it on if your heat pump makes hot water; turning it off removes hot water from the plan entirely. |
-| Wood furnace | off | A wood furnace heating the same water loop. The optimizer factors its heat in, and stands the pump down while the fire is lit once **Detect a wood furnace or other heat source** is switched on in Options (it is off by default). |
+| Wood furnace | off | A wood furnace heating the same water loop. Once **Detect a wood furnace or other heat source** is switched on in Options (it is off by default), hot-water charging the tank can do without is held back while a fire is detected. With the wood tank top, pump-side tank and after-valve sensors the plan also counts the fire's heat. No throttling mixing valve is required. |
 | Wood buffer tank | off | A second tank the wood furnace heats, separate from the heat pump's buffer. "Yes" records the tank's volume — and with a throttling mixing valve and the two-zone model, either probe below it switches the two-tank physics on. |
 
 The two probe pickers under the wood questions are the wood buffer's own

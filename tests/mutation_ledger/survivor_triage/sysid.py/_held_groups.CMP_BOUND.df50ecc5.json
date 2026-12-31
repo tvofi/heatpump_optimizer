@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_held_groups CMP_BOUND df50ecc5",
+  "old": "            slab = np.divide(ua_slab * driver + zones.k_slab * air, ua_slab + zones.k_slab, out=air.copy(), where=zones.is_slab & (ua_slab + zones.k_slab > 0.0))",
+  "reason": "Equivalent (CMP_BOUND). This arm runs only for a house without stored groups, whose slab transfer `floor_slabs` floors at 1e-6, and no conductance is below 0: `ua_slab + zones.k_slab` is above 0 wherever `is_slab` is true. Compared over 150 random plants (one, two or up to four groups, with and without a valve, some circuits shut): every room, slab and tank track, step, held state and valve curve was the same float.",
+  "verdict": "equivalent"
+}

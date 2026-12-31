@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_step CMP_BOUND 8feacd6c",
-  "old": "        if all((limits is None, electrical_power, n_sub > 1)):",
-  "reason": "Pre-hoist of direct_limits before the substep loop (previously triaged at d73d582b); each substep calls direct_limits with identical arguments when limits is None.",
-  "verdict": "equivalent"
-}

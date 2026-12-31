@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_batch_two_zone_direct CLAMP_DROP 811669db",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            ex = direct_two_zone_excess(limits, pump_heat_i, [h0, h1], dt, house) if peak_i > sure * (ceil_c - max(h0.max(), h1.max())) else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`ex = direct_two_zone_excess(limits, pump_heat_i, [h0, h1], dt, house) if peak_i > sure * (ceil_c - (h0.max())) else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

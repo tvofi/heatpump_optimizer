@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._simulate_step_single CLAMP_DROP c323c01e",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        ext_kw, new_buf = max(0.0, external_heat_kw), state.buffer_tank_temperature",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`ext_kw, new_buf = (0.0), state.buffer_tank_temperature`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=7."
-}

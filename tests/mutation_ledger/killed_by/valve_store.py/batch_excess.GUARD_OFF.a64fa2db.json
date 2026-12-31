@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:batch_excess GUARD_OFF a64fa2db",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if not peak_kw > limits.sure * (limits.ceiling_c - max([node.max() for node in heated])):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

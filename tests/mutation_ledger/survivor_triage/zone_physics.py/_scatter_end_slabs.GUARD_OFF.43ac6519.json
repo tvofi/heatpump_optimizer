@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_scatter_end_slabs GUARD_OFF 43ac6519",
+  "old": "        if len(end_slab) == rows:",
+  "reason": "Equivalent (GUARD_OFF). Fast path when len(end_slab) equals rows, where last_of equals np.arange(rows); np.take(end_slab, last_of, axis=0, out=slabs[:, k, 0]) is identical to slabs[:, k, 0] = end_slab.",
+  "verdict": "equivalent"
+}

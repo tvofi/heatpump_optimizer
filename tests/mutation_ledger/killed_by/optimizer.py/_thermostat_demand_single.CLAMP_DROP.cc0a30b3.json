@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_thermostat_demand_single CLAMP_DROP cc0a30b3",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        + max(0.0, q_demand) * slab_part / k_slab",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`+ (0.0) * slab_part / k_slab`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

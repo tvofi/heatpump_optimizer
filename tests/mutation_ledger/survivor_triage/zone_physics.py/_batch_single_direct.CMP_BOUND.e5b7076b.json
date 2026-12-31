@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_batch_single_direct CMP_BOUND e5b7076b",
-  "old": "            ex = direct_two_zone_excess(limits, pump_heat_i, [h_node], dt, house) if peak_i > sure * (ceil_c - h_node.max()) else None",
-  "reason": "Peak fast-skip `peak_i > sure * (ceil_c - h_node.max())` before direct_two_zone_excess; at exact equality direct_two_zone_excess returns None identically.",
-  "verdict": "equivalent"
-}

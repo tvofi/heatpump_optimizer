@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:ship_charges CLAMP_DROP 07aa1efe",
-  "killed_by": "tests/features_model.py",
-  "old": "    held_kw = 0.0 if planner.charge_runs is None else min(ctx.p_dhw_max, runs.floor_kw(planner.model.params.min_electrical_power))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`held_kw = 0.0 if planner.charge_runs is None else (ctx.p_dhw_max)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

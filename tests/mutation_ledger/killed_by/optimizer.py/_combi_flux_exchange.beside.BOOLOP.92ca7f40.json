@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_combi_flux_exchange.beside BOOLOP 92ca7f40",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return opt._limits.beside(space_power, schedule) if opt._limits is not None and store.limited else space_power",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return opt._limits.beside(space_power, schedule) if opt._limits is not None or store.limited else space_power`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery BOOLOP f8023825",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if T_wood is None and not excess.any():  # a valve that passes nothing asks nothing of the tank",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if T_wood is None or not excess.any():  # a valve that passes nothing asks nothing of the tank`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=12."
+}

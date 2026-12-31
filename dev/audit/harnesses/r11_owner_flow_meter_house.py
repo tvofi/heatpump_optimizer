@@ -52,6 +52,7 @@ scale 1.30) on the ``house`` arm of every row; exit 2 then.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import inspect
 import sys
 
@@ -117,7 +118,7 @@ def run(row_key: str, pert_key: str, arm: str, passes: int) -> float:
                 state, elec, OUTDOOR, dt_hours=DT, measured_heat_kw=q_hp,
                 external_heat_kw=pert.get("unseen", 0.0))
             pl.house_heat_loss_scale = scale
-            observed = tm._copy_state_with(state, slab_temperature=est_slab)
+            observed = dataclasses.replace(state, slab_temperature=est_slab)
             q_in = None if arm == "house_only" else q_hp
             house_kw = {} if arm == "hp" else {"house_heat_kw": truth._step_emitter_kwh / DT}
             pred = learner.simulate_step(

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner.observe BOOLOP 97351862",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            if self.count == 0 and not any(self.zone_counts):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self.count == 0 or not any(self.zone_counts):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -213,7 +213,7 @@ def _evidence(
         dhw=params.dhw_enabled,
         apart_supply=apart.supply, apart_return=apart.ret, one_circuit=not params.slab_fed_direct,
         loop_tempered=_loop_tempered(config, params),
-        one_tank=params.combi_tank_active,
+        one_tank=params.one_store,
         tank_kept=_tank_hours(params, own, rows, when, live, since), tank_new=since is not None and bool(when) and since.timestamp() > when[0].timestamp(),
         schedule=repr((params.dhw_schedule_enabled, params.dhw_windows, params.dhw_weekly_windows, params.dhw_day_windows, params.dhw_holiday_windows)),
         loss_scale=live.get("house_heat_loss_scale") if live.get("house_heat_loss_learned") else None,
@@ -327,6 +327,8 @@ async def async_repairs(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
     prefix, suffix = _ISSUE, f"_{entry.entry_id}"
     raised = _raised(hass, entry.entry_id)
     ask, clear = speak(raised, await hass.async_add_executor_job(review, evidence))
+    for retired in ("combi_store_direct_slab", "floor_return_implausible", "return_sensor_shared"):
+        issues.clear_issue(hass, retired)
     for key in clear:
         issues.clear_issue(hass, f"{prefix}{key}{suffix}")
     for verdict in ask:

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_direct_q_list CMP_BOUND 7338f2e9",
+  "old": "    if held_limits is not None and pump_kw > held_limits.sure * (held_limits.ceiling_c - max(x_list[pl] for pl in plant.places_t)):",
+  "reason": "Equivalent (CMP_BOUND). Pump heat exactly at the bound refuses nothing: StepLimits.sure is the least any circuit passes per kelvin less 1e-9, so direct_excess_kw is exactly 0 there and the loop subtracts 0. 9600 draws with the heat set to the bound itself: refused 0.0, circuits bit for bit the same on Haswell and SkylakeX.",
+  "verdict": "equivalent"
+}

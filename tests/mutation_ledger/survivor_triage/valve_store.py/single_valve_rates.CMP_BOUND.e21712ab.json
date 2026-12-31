@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:single_valve_rates CMP_BOUND e21712ab",
-  "old": "            elif np.any(drawn > q_store):",
-  "reason": "Shortfall branch `elif np.any(drawn > q_store):` (previously triaged at fb5a0a18); at exact equality drawn == q_store the scaling factor is q_store / drawn == 1.0.",
-  "verdict": "equivalent"
-}

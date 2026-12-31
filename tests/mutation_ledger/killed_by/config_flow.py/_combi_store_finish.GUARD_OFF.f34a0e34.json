@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_combi_store_finish GUARD_OFF f34a0e34",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    if choice == COMBI_STORE_UNIFORM:",
+  "reason": "Recorded by mutation_table.py --pin-killed at 888fc080abaf (zero prod diff to 1ef376fac9): GUARD_OFF killed by tests/config_flow_steps.py."
+}

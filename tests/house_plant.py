@@ -33,7 +33,7 @@ for _p in (str(ROOT / "tests" / "hastub"), str(ROOT / "tests"), str(ROOT / "cust
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from heatpump_optimizer import const as C, thermal_model as TM, valve_store  # noqa: E402
+from heatpump_optimizer import const as C, tank_memory, thermal_model as TM, valve_store  # noqa: E402
 
 WATER_KWH_PER_L_K = 1.163e-3
 DEFAULT_START_DATE = datetime(2026, 1, 15)
@@ -73,6 +73,10 @@ class Plant:
     heat from stores proportionally to ``max(0, T_bottom - min(zone))``;
     ``balance_mode="equal_back"`` (circulation-harness option) sends equal flow
     through every store bottom so a cold bottom is warmed instead of drawn on.
+
+    A combi store is the two parts ``ThermalParameters`` reads the setup as:
+    taps empty the upper part, the rooms' circuit reaches only the lower one,
+    and a hot-water charge warms the lower one by ``dhw_charge_below``.
     """
 
     def __init__(
@@ -101,7 +105,7 @@ class Plant:
         self.n = 2 if self.two else 1
         self.balance_mode = balance_mode
         self.wood_on = bool(c.get(C.CONF_WOOD_FURNACE_ENABLED) or p.wood_tank_configured)
-        self.combi = bool(p.combi_tank_active)
+        self.combi = bool(p.one_store)
         self.has_dhw = bool(p.dhw_enabled)
         self.direct = bool(p.slab_fed_direct)
         if self.two:
@@ -125,6 +129,10 @@ class Plant:
         self.mcp = max(0.2, loss * 36.0 / 8.0)  # circuit water, kW/K
         vol = [p.buffer_tank_volume] + ([p.wood_tank_volume] if p.wood_tank_configured else [])
         self.c = [max(v, 1.0) * WATER_KWH_PER_L_K / 2.0 for v in vol]
+        self.c_hot_part = p.dhw_tank_thermal_mass
+        if self.combi:
+            self.c[0] = p.buffer_tank_thermal_mass
+        self.hot_store = p.dhw_store
         self.S = [[float(tank), float(tank) - 5.0] for _ in vol]
         self.T = [21.0] * self.n
         self.slab = 22.0
@@ -146,6 +154,15 @@ class Plant:
             max_d = float(self.draw.max()) if self.draw.size else 0.0
             self.wants = (self.draw > 0.5 * max_d) if max_d > 0.0 else (self.draw > 0.0)
 
+    def caps(self, k: int) -> tuple[float, float]:
+        """Heat capacity of store ``k``'s upper and lower part, kWh/K."""
+        return (self.c_hot_part if self.combi and k == 0 else self.c[k]), self.c[k]
+
+    def hot_water_ask(self, p_max: float) -> float:
+        """What the pump's own thermostat puts into hot water, kW."""
+        t, want = (self.S[0][0], self.p.dhw_tank_setpoint) if self.combi else (self.dhw, 50.0)
+        return min(p_max, 2.0) if self.has_dhw and t < want else 0.0
+
     def cop(self, out: float, t: float) -> float:
         return float(np.clip(3.4 + 0.05 * out - 0.03 * (t - 40.0), 1.6, 5.5))
 
@@ -161,8 +178,10 @@ class Plant:
         dt: float,
     ) -> float:
         """Advance the plant by ``dt`` hours. ``set_t`` is the valve's indoor target."""
-        top = max(x[0] for x in self.S)
-        hot = int(np.argmax([x[0] for x in self.S]))
+        reach = [x[1] if self.combi and k == 0 else x[0] for k, x in enumerate(self.S)]
+        top = max(reach)
+        hot = int(np.argmax(reach))
+        part = 1 if self.combi and hot == 0 else 0
         q = [0.0, 0.0]
         warm = max(self.T)
         ask = warm + 12.0 * (set_t - warm) + 2.0
@@ -186,21 +205,22 @@ class Plant:
                 ret = max(flow - tot / self.mcp, min(zone))
                 if node == 0:
                     x, c = self.S[hot], self.c[hot]
-                    m = min(tot / max(x[0] - ret, 1.0), 0.8 * c / dt)
-                    got = m * (x[0] - ret)
-                    x[0] = x[0] + m * (x[1] - x[0]) * dt / c
+                    m = min(tot / max(x[part] - ret, 1.0), 0.8 * c / dt)
+                    got = m * (x[part] - ret)
+                    if part == 0:
+                        x[0] = x[0] + m * (x[1] - x[0]) * dt / c
                     x[1] = x[1] + m * (ret - x[1]) * dt / c
                     q = [y * got / tot for y in q]
                 elif self.balance_mode == "equal_back":
                     if self.direct:
-                        self.S[hot][0] -= q[1] * dt / self.c[hot]
+                        self.S[hot][part] -= q[1] * dt / self.c[hot]
                         tot = q[0]
                     back = flow - tot / self.mcp
                     for x, c in zip(self.S, self.c):
                         x[1] += self.mcp / len(self.S) * (back - x[1]) * dt / c
                 else:
                     if self.direct:
-                        self.S[hot][0] -= q[1] * dt / self.c[hot]
+                        self.S[hot][part] -= q[1] * dt / self.c[hot]
                         tot = q[0]
                     ex = [max(0.0, x[1] - min(zone)) for x in self.S]
                     denom = max(sum(ex), 1e-9)
@@ -211,11 +231,13 @@ class Plant:
         if self.wood_on and 17.0 <= hour < 21.0:
             self.S[-1][1] += 7.0 * dt / self.c[-1]
         draw = float(self.draw[int(hour * 4.0) % len(self.draw)]) if (self.has_dhw and len(self.draw)) else 0.0
-        if self.combi and draw > 0.0:
-            t_top = max(x[0] for x in self.S)
-            self.missed += dt * float(t_top < 45.0)
-            i_hot = int(np.argmax([x[0] for x in self.S]))
-            self.S[i_hot][1] -= draw * dt / self.c[i_hot]
+        if self.combi:
+            x, below = self.S[0], self.p.dhw_charge_below
+            if draw > 0.0:
+                self.missed += dt * float(self.hot_store.tap_temp_for_store(x[0]) < self.p.dhw_min_temp)
+            charge = q_dhw * self.cop(out, x[0])
+            x[0] += (charge * (1.0 - below) - draw) * dt / self.c_hot_part
+            x[1] += charge * below * dt / self.c[0]
         elif self.has_dhw:
             if draw > 0.0:
                 self.missed += dt * float(self.dhw < 43.0)
@@ -226,11 +248,12 @@ class Plant:
                 w[1] -= got / 2.0 * dt / self.c[-1]
                 draw -= got
             self.dhw += (q_dhw * self.cop(out, self.dhw) - draw - 0.002 * (self.dhw - 20.0)) * dt / self.c_dhw
-        for x, c in zip(self.S, self.c):
-            x[0] -= 0.0015 * (x[0] - 18.0) * dt / c
-            x[1] -= 0.0015 * (x[1] - 18.0) * dt / c
+        for k, x in enumerate(self.S):
+            up, low = self.caps(k)
+            x[0] -= 0.0015 * (x[0] - 18.0) * dt / up
+            x[1] -= 0.0015 * (x[1] - 18.0) * dt / low
             if x[1] > x[0]:
-                x[0] = x[1] = sum(x) / 2.0
+                x[0] = x[1] = (up * x[0] + low * x[1]) / (up + low)
             x[0], x[1] = min(x[0], 95.0), min(x[1], 95.0)
         q_s = self.k_slab * (self.slab - self.T[-1])
         self.slab += (q[1] - q_s) * dt / self.c_slab
@@ -248,7 +271,7 @@ class Plant:
     def held(self) -> float:
         """Total thermal energy held above 0 °C across stores, slab, rooms, and DHW tank (kWh)."""
         return (
-            sum(c * sum(x) for x, c in zip(self.S, self.c))
+            sum(c * t for k, x in enumerate(self.S) for c, t in zip(self.caps(k), x))
             + self.c_slab * self.slab
             + sum(c * t for c, t in zip(self.c_air, self.T))
             + (self.c_dhw * self.dhw if self.has_dhw and not self.combi else 0.0)
@@ -278,7 +301,7 @@ class House(Plant):
             coil=coil,
             balance_mode=balance_mode,
         )
-        self.store = bool(p.buffer_is_store or p.combi_tank_active)
+        self.store = bool(p.buffer_is_store or p.one_store)
         self.share = float(p.radiator_power_fraction) if self.two else 0.0
         if not self.store:
             self.c = [0.05] + self.c[1:]
@@ -298,7 +321,7 @@ class House(Plant):
         dt = 1.0 / 60.0
         extra_kwh = extra * dt
         if self.store:
-            self.S[0][0] += extra_kwh / self.c[0]
+            self.S[0][1 if self.combi else 0] += extra_kwh / self.c[0]
             self.step(True, q_el, q_dhw, out, so, hour, set_t, dt)
         else:
             heat = q_el * self.cop(out, 35.0) * dt + extra_kwh
@@ -309,7 +332,7 @@ class House(Plant):
 
 def measured(s: Plant, out: float) -> TM.ThermalState:
     """Build a planner ``ThermalState`` snapshot from the plant's current state."""
-    b = float(np.mean(s.S[0]))
+    b = float(s.S[0][1] if s.combi else np.mean(s.S[0]))
     return TM.ThermalState(
         room_temperature=float(np.mean(s.T)),
         slab_temperature=s.slab,
@@ -357,16 +380,20 @@ def settled_states(
             o = float(ot[q % len(ot)])
             sol = float(so[q % len(so)])
             q_el = p_max if min(s.T) < target - 0.3 else (0.4 * p_max if min(s.T) < target else 0.0)
-            q_dhw = min(p_max, 2.0) if (s.has_dhw and not s.combi and s.dhw < 50.0) else 0.0
-            if s.combi and s.has_dhw and max(x[0] for x in s.S) < 50.0:
-                q_el = max(q_el, min(p_max, 2.0))
+            q_dhw = s.hot_water_ask(p_max)
             for mn in range(15):
                 q_el_m = 0.0 if max(x[0] for x in s.S) >= s.top_max else q_el
                 s.step(True, q_el_m, q_dhw, o, sol, h + mn / 60.0, target, 1.0 / 60.0)
+        # A combi store's buffer probe stands where the product reads it.
+        probes = tank_memory.store_probes(
+            s.combi, cfg.get(C.CONF_DHW_TEMP_ENTITY), cfg.get(C.CONF_BUFFER_TANK_TEMP_ENTITY),
+            read_lower=p.combi_read_lower_probe,
+        )
+        buffer = s.S[0][0 if probes.direct_dhw == "buffer" else 1] if s.combi else np.mean(s.S[0])
         states = {
             C.CONF_INDOOR_TEMP_ENTITY: f"{float(np.mean(s.T) if not s.two else s.T[0]):.2f}",
             C.CONF_LOWER_FLOOR_TEMP_ENTITY: f"{float(s.T[-1]):.2f}",
-            C.CONF_BUFFER_TANK_TEMP_ENTITY: f"{float(np.mean(s.S[0])):.2f}",
+            C.CONF_BUFFER_TANK_TEMP_ENTITY: f"{float(buffer):.2f}",
             C.CONF_DHW_TEMP_ENTITY: f"{float(s.S[0][0] if s.combi else s.dhw):.2f}",
             C.CONF_WOOD_TANK_TOP_ENTITY: f"{float(s.S[-1][0]):.2f}",
             C.CONF_WOOD_TANK_BOTTOM_ENTITY: f"{float(s.S[-1][1]):.2f}",
@@ -452,7 +479,43 @@ def run_self_test() -> int:
         h_direct.minute(4.0, 0.0, 0.0, -5.0, 0.0, 12.0, 21.0)
     arm("storeless House.minute updates room temperature", h_direct.T[0] != t0 and np.isfinite(h_direct.T[0]))
 
-    # 4. Invalid balance_mode refused.
+    # 4. A combi store is the two parts the product reads from the setup.
+    cfg_combi = {
+        **cfg_base, C.CONF_TOPOLOGY_LAYOUT: C.TOPOLOGY_SINGLE_TANK_VALVE, C.CONF_MIXING_VALVE_MODE: "manual",
+        C.CONF_BUFFER_TANK_VOLUME: 500.0, C.CONF_DHW_TANK_VOLUME: 200.0,
+        C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_COMBI_DHW_EFFECTIVENESS: 0.85,
+    }
+    p_combi = TM.ThermalParameters.from_config(cfg_combi)
+
+    def combi(top: float, low: float, room: float, minutes: int, *, draw: bool, **kw: float) -> House:
+        h = House(cfg_combi, p_combi, 1, 40.0)
+        h.S[0], h.T, h.slab = [top, low], [room], room
+        h.draw = np.full(96, 1.0 if draw else 0.0)
+        for _ in range(minutes):
+            h.minute(kw.get("q_el", 0.0), kw.get("q_dhw", 0.0), 0.0, -5.0, 0.0, 12.0, 21.0)
+        return h
+
+    h_combi = combi(60.0, 35.0, 19.0, 0, draw=False)
+    arm(
+        "combi parts hold the product's litres",
+        h_combi.caps(0) == (p_combi.dhw_tank_thermal_mass, p_combi.buffer_tank_thermal_mass)
+        and abs(sum(h_combi.caps(0)) - 700.0 * TM.WATER_SPECIFIC_HEAT) < 1e-9,
+        str(h_combi.caps(0)),
+    )
+    h_rooms = combi(60.0, 35.0, 19.0, 60, draw=False)
+    arm("the rooms' circuit empties the lower part only", h_rooms.S[0][0] > 59.5 and h_rooms.S[0][1] < 33.0, str(h_rooms.S[0]))
+    h_tap = combi(60.0, 20.0, 21.5, 30, draw=True)
+    arm("taps empty the upper part only", h_tap.S[0][0] < 58.5 and abs(h_tap.S[0][1] - 20.0) < 0.2, str(h_tap.S[0]))
+    h_charge = combi(45.0, 20.0, 21.5, 30, draw=False, q_dhw=1.0)
+    arm("a layered store's hot-water charge warms the upper part", h_charge.S[0][0] > 49.0 and abs(h_charge.S[0][1] - 20.0) < 0.2, str(h_charge.S[0]))
+    h_short, h_enough = (combi(t, 20.0, 21.5, 1, draw=True) for t in (50.5, 52.0))
+    arm(
+        "a missed hour is counted at the tap, behind the exchanger",
+        h_short.missed > 0.0 and h_enough.missed == 0.0,
+        f"{h_short.missed} {h_enough.missed}",
+    )
+
+    # 5. Invalid balance_mode refused.
     try:
         Plant(cfg_base, p_base, False, False, 1, 40.0, balance_mode="bogus")
         arm("invalid balance_mode refused", False, "did not raise ValueError")

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_step CMP_BOUND 6a98dc04",
-  "old": "        if all((n_sub > 1, not two_zone, house.alone, measured_heat_kw is not None, self.params.mixing_valve_mode not in mixing_valve.THROTTLING_MODES)):",
-  "reason": "Fast path delegating stiff unvalved single-zone alone measured steps (n_sub > 1) to step_single_direct; changing `>` to `>=` executes the exact same Euler arithmetic as the fallback loop.",
-  "verdict": "equivalent"
-}

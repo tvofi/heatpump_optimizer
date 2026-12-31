@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_held_groups._solve_held RETURN_DEL c287b8ad",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return drv, rest + per_unit * drv",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=9."
+}

@@ -93,9 +93,9 @@ def combi() -> None:
     from datetime import datetime, timezone
 
     tp = om.ThermalParameters(
-        min_electrical_power=0.53, max_electrical_power=3.0, dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85,
-        combi_potable_volume_l=40.0, buffer_tank_volume=504.0, mixing_valve_mode="smart_write", dhw_enabled=True,
-        dhw_tank_volume=200.0)
+        min_electrical_power=0.53, max_electrical_power=3.0, one_store=True, dhw_effectiveness=0.85,
+        combi_potable_volume_l=40.0, buffer_tank_volume=272.0, mixing_valve_mode="smart_write", valve_write_configured=True,
+        dhw_enabled=True, dhw_tank_volume=272.0)
     opt = om.HeatPumpOptimizer(om.ThermalModel(tp), om.OptimizationConfig(clamp_planned_levels=True))
     n, real, arms = opt.config.n_steps, om._lowest_arm, []
 
