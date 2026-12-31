@@ -1,0 +1,21 @@
+--- a/custom_components/heatpump_optimizer/zone_physics.py
++++ b/custom_components/heatpump_optimizer/zone_physics.py
+@@ -720,7 +720,7 @@
+     """``ThermalParameters.__setattr__``: an assigned field drops the stamp, the caches written during use do not."""
+     object.__setattr__(params, name, value)
+     if not name.startswith("_"):
+-        params.__dict__.pop("_stamp", None)
++        params.__dict__["_stamp"] = object()
+ 
+ 
+ def _stamp(p: ThermalParameters) -> object:
+@@ -749,8 +749,8 @@
+ 
+     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
+         p = model.params
+-        self.params, self.emitter_factor = copy.deepcopy(p), emitter_factor  # its own copy, so that an edit inside a field is seen
+         self.stamp = _stamp(p)
++        self.params, self.emitter_factor = copy.deepcopy(p), emitter_factor  # its own copy, so that an edit inside a field is seen
+         # An assigned field drops the stamp; a list or table edited in place does not, so those alone are compared.
+         self.watch = attrgetter("two_zone_enabled", *(f.name for f in fields(p) if f.compare and _editable(getattr(p, f.name))))
+         self.seen = self.watch(self.params)

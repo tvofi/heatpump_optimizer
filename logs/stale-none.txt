@@ -1,0 +1,23 @@
+perturbation none
+assign                           checks  1045 moved   332 STALE 0 []
+assign and back                  checks  1043 moved  1043 STALE 0 []
+replace()                        checks  1043 moved   330 STALE 0 []
+emitter factor                   checks    10 moved     5 STALE 0 []
+in place                         checks  1690 moved    20 STALE 0 []
+assigned then in place           checks  1690 moved  1690 STALE 0 []
+equal swapped then in place      checks  1690 moved  1690 STALE 0 []
+shared container                 checks  1690 moved    20 STALE 0 []
+params copy                      checks   360 moved   360 STALE 0 []
+model copy                       checks   360 moved   360 STALE 0 []
+params deepcopy                  checks   360 moved   360 STALE 0 []
+model deepcopy                   checks   360 moved   360 STALE 0 []
+params pickle                    checks   360 moved   360 STALE 0 []
+model pickle                     checks   360 moved   360 STALE 0 []
+params replace                   checks   360 moved   360 STALE 0 []
+alternating                      checks    60 moved    60 STALE 0 []
+two models, one set              checks    20 moved    20 STALE 0 []
+BYPASS object.__setattr__        checks    10 moved     8 STALE 8 ['1z:', '1z-radiators:', '2z:', '1z-valve:']
+BYPASS __dict__                  checks    10 moved     8 STALE 8 ['1z:', '1z-radiators:', '2z:', '1z-valve:']
+random walk                      checks   400 moved   400 STALE 0 []
+TOTAL 12921 STALE 16
+rc=0

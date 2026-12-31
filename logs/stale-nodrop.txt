@@ -1,0 +1,23 @@
+perturbation nodrop
+assign                           checks  1045 moved   332 STALE 154 ['1z:room_thermal_mass', '1z:slab_thermal_mass', '1z:heat_loss_coefficient', '1z:house_heat_loss_scale']
+assign and back                  checks  1043 moved  1043 STALE 0 []
+replace()                        checks  1043 moved   330 STALE 0 []
+emitter factor                   checks    10 moved     5 STALE 0 []
+in place                         checks  1690 moved    20 STALE 0 []
+assigned then in place           checks  1690 moved  1690 STALE 0 []
+equal swapped then in place      checks  1690 moved  1690 STALE 0 []
+shared container                 checks  1690 moved    20 STALE 0 []
+params copy                      checks   360 moved   360 STALE 87 ['1z:room_thermal_mass own0', '1z:room_thermal_mass back0', '1z:room_thermal_mass swapped1', '1z:heat_loss_coefficient own0']
+model copy                       checks   360 moved   360 STALE 174 ['1z:room_thermal_mass old0', '1z:room_thermal_mass new0', '1z:room_thermal_mass old again0', '1z:room_thermal_mass old1']
+params deepcopy                  checks   360 moved   360 STALE 29 ['1z:room_thermal_mass own0', '1z:heat_loss_coefficient own0', '1z:buffer_tank_volume own0', '1z-radiators:room_thermal_mass own0']
+model deepcopy                   checks   360 moved   360 STALE 87 ['1z:room_thermal_mass old0', '1z:room_thermal_mass old again0', '1z:room_thermal_mass new1', '1z:heat_loss_coefficient old0']
+params pickle                    checks   360 moved   360 STALE 29 ['1z:room_thermal_mass own0', '1z:heat_loss_coefficient own0', '1z:buffer_tank_volume own0', '1z-radiators:room_thermal_mass own0']
+model pickle                     checks   360 moved   360 STALE 87 ['1z:room_thermal_mass old0', '1z:room_thermal_mass old again0', '1z:room_thermal_mass new1', '1z:heat_loss_coefficient old0']
+params replace                   checks   360 moved   360 STALE 29 ['1z:room_thermal_mass own0', '1z:heat_loss_coefficient own0', '1z:buffer_tank_volume own0', '1z-radiators:room_thermal_mass own0']
+alternating                      checks    60 moved    60 STALE 0 []
+two models, one set              checks    20 moved    20 STALE 16 ['1z:', '1z:', '1z-radiators:', '1z-radiators:']
+BYPASS object.__setattr__        checks    10 moved     8 STALE 8 ['1z:', '1z-radiators:', '2z:', '1z-valve:']
+BYPASS __dict__                  checks    10 moved     8 STALE 8 ['1z:', '1z-radiators:', '2z:', '1z-valve:']
+random walk                      checks   400 moved   400 STALE 52 ['1z:2:1:room_thermal_mass', '1z:3:1:wood_tank_configured', '1z:4:2:flow_curve_cop', '1z:5:2:flow_heat_c']
+TOTAL 12921 STALE 760
+rc=0
