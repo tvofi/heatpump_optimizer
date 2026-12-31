@@ -77,3 +77,4 @@
 1798676904 HB waits for done-fin8
 1798676954 HB alive
 1798677388 CKPT URGENT for PR 5031 (late 9d8268147f): tests/entities.py is red there too, check 'every InputReader key is an options-flow entity field': it takes arbiter_record.LiveRead.read (coordinator arbiter_inputs, .live.read((...)) from 36ae0e8c42) for a sensor reader. One-word cure: rename the method (join uses LiveRead.kept) snapshot fd712c64e5ac
+1798677565 HB alive
