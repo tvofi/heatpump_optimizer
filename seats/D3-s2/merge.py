@@ -41,9 +41,14 @@ def build(out):
             else:
                 t["plain_timeout" if d["rc"] == 124 else "plain_green"].append(d["script"])
     for log in sorted(out.glob("fork-*.jsonl")):
+        broken = {why.split(" [")[0] for _k, _v, why in lines(out / log.name.replace("fork-", "null-"))}
         for d in lines(log):
+            if d["id"] < 0:
+                continue
             t = table[d["id"]]
-            if d["verdict"].startswith("KILLED"):
+            if d["verdict"].startswith("KILLED") and d["why"].split(" [")[0] in broken:
+                t["fork_green"].append("%s:FORK-BROKEN" % d["script"])
+            elif d["verdict"].startswith("KILLED"):
                 if not t["killed_by"]:
                     t.update(killed_by=d["script"], why=d["why"][:200], how="fork")
             else:

@@ -6,12 +6,14 @@ the seat, after which of the script's checks the line ran. `fork` replays the
 script and, before each such stretch, forks a child for the site; the child swaps
 the mutated code objects in and runs WINDOW checks on, exiting at the first
 failing check of the script's own `Results` or at an uncaught exception. A site
-no window kills is WINDOW-GREEN. The parent stays unmutated: it must end green,
+no window kills is WINDOW-GREEN. `--null` also forks an unmutated child at every
+window: a check red there is broken by the fork, is written to null-<script>.jsonl
+and merge.py takes no kill from it. The parent stays unmutated: it must end green,
 which is the control. WINDOW-GREEN is NOT a survivor (state the mutant would have
 carried past a window is unseen): plain.py re-runs it with the mutant on disk.
 
 Run:  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/forkdrive.py record tests/features_cycle.py OUT
-      PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/forkdrive.py fork tests/features_cycle.py OUT [--jobs 3] [--sites recorded|FILE]
+      PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s2/forkdrive.py fork tests/features_cycle.py OUT [--jobs 3] [--sites recorded|FILE] [--null]
 Expected: RESULT parent_failures=0 (exact); killed counts exact, bar timeouts.
 Baseline: 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.  Machine: 4-core cloud container.
 Perturbation: the mutant itself; the null is the unmutated parent.
@@ -152,7 +154,7 @@ def record(script, out):
         script, rc if isinstance(rc, int) else "EXC", doc["checks"], doc["seconds"], len(hits)))
 
 
-def fork_all(script, out, jobs, which):
+def fork_all(script, out, jobs, which, null=False):
     import sites
     rec = json.loads((out / ("rec-%s.json" % pathlib.Path(script).stem)).read_text())
     rows = sites.load()
@@ -195,6 +197,14 @@ def fork_all(script, out, jobs, which):
         r["forks"] = 0
         for k in starts:
             due[k].append(r)
+    nulls = out / ("null-%s.jsonl" % pathlib.Path(script).stem)
+    if null:
+        nulls.write_text("")
+        blank = dict(id=-1, key="null", line=0, new="", spent=0.0, notes=[], forks=0)
+        blanks = list(range(0, rec["checks"], WINDOW))
+        windows[-1] = len(blanks)
+        for k in blanks:
+            due[k].append(blank)
     rig, live, dead = Rig(script), {}, set()
     # Checks already red on the unmutated tree under this runner decide nothing.
     rig.ignore = set(rec.get("ignore", []))
@@ -251,6 +261,12 @@ def fork_all(script, out, jobs, which):
             live.clear()
 
             def end(verdict, why):
+                if site["id"] < 0:
+                    with nulls.open("a") as fh:
+                        fh.write(json.dumps([k, verdict, why]) + "\n")
+                    if verdict == "KILLED":
+                        return
+                    os._exit(0)
                 note.write_text(json.dumps([verdict, why]))
                 os._exit(0)
 
@@ -265,7 +281,8 @@ def fork_all(script, out, jobs, which):
             signal.signal(signal.SIGALRM, signal.SIG_DFL)
             signal.setitimer(signal.ITIMER_REAL, CHILD_SECONDS)
             try:
-                apply_mutant(site)
+                if site["id"] >= 0:
+                    apply_mutant(site)
             except BaseException as exc:
                 end("NOTAPPLIED", repr(exc)[:300])
             return
@@ -302,6 +319,6 @@ if __name__ == "__main__":
     else:
         fork_all(script, out,
                  int(opts[opts.index("--jobs") + 1]) if "--jobs" in opts else 3,
-                 opts[opts.index("--sites") + 1] if "--sites" in opts else "recorded")
+                 opts[opts.index("--sites") + 1] if "--sites" in opts else "recorded", "--null" in opts)
     sys.stdout.flush()
     os._exit(0)
