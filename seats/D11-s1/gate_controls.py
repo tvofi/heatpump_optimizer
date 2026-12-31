@@ -27,6 +27,11 @@ ARMS = {  # arm: (file, predicate on the site's (line, kind, test, body))
     "ha_typing_bump": ("tools/ci/ha_typing_bump.py", lambda s: s[1] == "append" and s[2] != "why"),
     "host_probe": ("tests/host_probe.py", lambda s: "CHECKSUM" in s[2]),
     "setup_outcomes": ("tests/setup_outcomes.py", lambda s: s[1] == "append" and s[3].startswith(("errs", "fails"))),
+    "codescan_verdict": ("tools/ci/codescan_wait.py", lambda s: s[2] == "not ok"),
+    "gate_title": ("tools/ci/gate.py", lambda s: s[2] == "t is None" and "unreadable title" in s[3]),
+    "ci_ratchet_verdict": ("tests/ci_ratchet.py", lambda s: s[2] == "grew" or s[2] == "problems"),
+    "plan_audit_verdict": ("tools/audit/seat/plan_audit.py", lambda s: s[2] == "bad" and s[0] > 900),
+    "ruleset_cutover": ("tools/ci/ruleset_cutover.py", lambda s: s[2] in ("not same(after, want)", "not same(six(live), six(rollback))", "rc != 0")),
     "structure": ("tests/structure.py", lambda s: True),
 }
 DRIVERS = {
@@ -65,8 +70,9 @@ def main():
     for arm in sys.argv[1:]:
         d = C.clone("g_" + arm)
         n = 0
-        if arm != "null":
-            rel, pick = ARMS[arm]; n = neuter(d, rel, pick)
+        # `all` neuters every arm but `structure` in one clone: green there means every arm is green
+        for a in ([] if arm == "null" else [x for x in ARMS if x not in ("structure", "coverage_floor")] if arm == "all" else [arm]):
+            rel, pick = ARMS[a]; k = neuter(d, rel, pick); n += k; print("  neutered", a, k, flush=True)
         got = drive(d)
         data = json.loads(res.read_text()) if res.exists() else {}
         data[arm] = dict(sites=n, drivers=got); res.write_text(json.dumps(data, indent=1))

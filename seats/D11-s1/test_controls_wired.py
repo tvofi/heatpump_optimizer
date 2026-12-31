@@ -13,6 +13,7 @@ from pathlib import Path
 R = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[6]
 sp = importlib.util.spec_from_file_location("sw", R / "tools/audit/seat/selftest_wiring.py"); sw = importlib.util.module_from_spec(sp); sp.loader.exec_module(sw)
 sw.TOOLS = "tests"
+sw.SELF_TEST_RE = re.compile(r"--self-?(?:test|check)|self-test\)")   # cycle_lane.py spells its control --self-check
 own = [t for t in sw.self_testing(R) if t.endswith((".py", ".sh", ".mjs")) and "/" not in t]
 files = [f for f in subprocess.run(["git", "-C", str(R), "ls-files", "tests", "tools", ".github", ".claude/hooks"], capture_output=True, text=True).stdout.split()
          if f.endswith((".py", ".sh", ".mjs", ".yml")) and (R / f).is_file()]
@@ -24,7 +25,7 @@ for t in own:
             continue
         for i, l in enumerate((R / f).read_text(errors="replace").splitlines(), 1):
             if t in l and not l.lstrip().startswith(("#", "//", "*")):
-                (hits if re.search(r"self-?_?test", l.replace(t, "")) else near).append(f"{f}:{i}: {l.strip()[:140]}")
+                (hits if re.search(r"self-?_?(?:test|check)", l.replace(t, "")) else near).append(f"{f}:{i}: {l.strip()[:140]}")
     if not hits:
         n += 1
     print(("WIRED  " if hits else "UNWIRED"), t, "|", (hits or near)[:4])
