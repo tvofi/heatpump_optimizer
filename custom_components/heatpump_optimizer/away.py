@@ -33,6 +33,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
 from .accuracy import utc_elapsed_seconds
+from .dhw_charges import run_levels
 from .drift import stored_instant, utc_shift, utc_step_starts
 from .entry_config import EntryConfig
 from .inputs import parse_bool
@@ -293,7 +294,7 @@ def estimate_recovery_hours(
 
 
 def tank_recovery_hours(model: Any, thermal_state: Any) -> float:
-    """How long full power takes to bring the tank back to its configured minimum, in hours.
+    """How long the plan's hot-water run power takes to bring the tank back to its configured minimum, in hours.
 
     The rooms' estimate says nothing of it: a warm house needs no recovery,
     and its tank may still stand at the away minimum.
@@ -308,7 +309,8 @@ def tank_recovery_hours(model: Any, thermal_state: Any) -> float:
         return 0.0
     heat += charge_below_kw(p, heat)  # a combi store's heating part takes its share of the same charge
     cop = max(float(model.compute_cop_dhw(thermal_state.outdoor_temperature, floor)), 1.0)
-    return min(MAX_RECOVERY_HOURS, power_for_heat_kw(p, cop, heat) / max(float(p.max_electrical_power), 1e-3))
+    run_kw = run_levels(p.max_electrical_power, p.min_electrical_power, False, None, None)[0]
+    return min(MAX_RECOVERY_HOURS, power_for_heat_kw(p, cop, heat) / run_kw)
 
 
 def with_tank_recovery(state: AwayState, model: Any, thermal_state: Any, held: AwayState) -> AwayState:

@@ -3509,24 +3509,30 @@ R.check(
 )
 
 # The tank's own reheat before a stated return (#4749): the estimate against the
-# tank model stepped at full power, and the start signal's memory.
-def _tr_model(**kw):
+# tank model stepped at the power the plan runs a block at, and the start signal's memory.
+from heatpump_optimizer.dhw_charges import run_levels as _tr_levels
+
+
+def _tr_model(litres=200.0, max_kw=2.0, **kw):
     return ThermalModel(ThermalParameters(
-        dhw_enabled=True, dhw_tank_volume=200.0, dhw_min_temp=45.0, max_electrical_power=2.0, **kw))
+        dhw_enabled=True, dhw_tank_volume=litres, dhw_min_temp=45.0, max_electrical_power=max_kw, **kw))
 
 
 def _tr_stepped(model, outdoor_c):
-    """Hours the tank model itself needs at full power from 22 C to where the tap has its minimum."""
+    """Hours the tank model itself needs at the plan's run power from 22 C to where the tap has its minimum."""
     p, tank, hours = model.params, 22.0, 0.0
+    run_kw = _tr_levels(p.max_electrical_power, p.min_electrical_power, False, None, None)[0]
     while tank < p.dhw_store.store_temp_for_tap(p.dhw_min_temp) and hours < 40.0:
-        heat = _lim_tm.dhw_charge_kw(model, tank, p.max_electrical_power, outdoor_c)
+        heat = _lim_tm.dhw_charge_kw(model, tank, run_kw, outdoor_c)
         tank, hours = _lim_tm.store_step(p.dhw_store, tank, heat, 0.0, 20.0, 0.05)[0], hours + 0.05
     return hours
 
 
 # (estimate, stepped) per store and outdoor temperature. A combi store of the
 # kind ``uniform`` warms its tap through an exchanger and gives 0.7 of a charge
-# to its heating part; the last row's outlet limit also slows a charge near it.
+# to its heating part; an outlet limit also slows a charge near it. The upper
+# bound is the estimate's one simplification: it takes the COP of the reheat's
+# end for all of it, 2 to 31 % over in these rows and most in mild weather.
 _TR_COMBI = {"one_store": True, "dhw_effectiveness": 0.85, "dhw_charge_below": 0.7}
 _tr_rows = {
     (name, out): (_dh_away.tank_recovery_hours(model, ThermalState(dhw_temperature=22.0, outdoor_temperature=out)),
@@ -3534,10 +3540,11 @@ _tr_rows = {
     for name, model in {
         "separate": _tr_model(), "uniform": _tr_model(**_TR_COMBI),
         "uniform, limited outlet": _tr_model(**_TR_COMBI, pump_max_outlet_c=60.0, charge_offset_dhw_k=8.0),
+        "tank in tank": _tr_model(one_store=True, dhw_effectiveness=0.85), "uniform, long": _tr_model(300.0, **_TR_COMBI),
     }.items() for out in (15.0, -10.0)}
 R.check(
-    "#4749: the reheat estimate covers the stepped tank, a combi store's share and exchanger counted, by at most 40 %",
-    all(real <= est <= 1.4 * real for est, real in _tr_rows.values()),
+    "#4749: the reheat estimate covers the tank stepped at the plan's power, a combi store's share and exchanger counted, by at most 35 %",
+    all(real <= est <= 1.35 * real for est, real in _tr_rows.values()),
     str({k: (round(e, 2), round(r, 2)) for k, (e, r) in _tr_rows.items()}),
 )
 # A tap minimum of 45 C asks more of the store behind an exchanger, at every share.
@@ -3550,11 +3557,18 @@ R.check(
     _tr_coil > 0.5 and _tr_plain == 0.0, f"{_tr_coil:.2f} h, {_tr_plain:.2f} h",
 )
 _tr_cold = ThermalState(dhw_temperature=22.0, outdoor_temperature=15.0)
-_tr_capped = [_dh_away.tank_recovery_hours(ThermalModel(_dh_replace(_tr_model().params, max_electrical_power=kw)), _tr_cold)
-              for kw in (0.05, 0.0)]
+_tr_capped = [_dh_away.tank_recovery_hours(_tr_model(max_kw=kw, **_TR_COMBI), _tr_cold) for kw in (0.05, 0.0)]
 R.check(
     "#4749: a pump too weak for the reheat, or of no power, starts at the 24 h limit",
     _tr_capped == [_dh_away.MAX_RECOVERY_HOURS] * 2, str(_tr_capped),
+)
+# The power is the planner's whole expression: 0.8 of nameplate (1.6 kW), the
+# pump's minimum where that is higher, and never under 0.1 kW.
+_tr_kwh = [kw * _dh_away.tank_recovery_hours(_tr_model(max_kw=top, min_electrical_power=low), _tr_cold)
+           for kw, top, low in ((1.6, 2.0, 1.0), (1.9, 2.0, 1.9), (0.1, 0.1, 0.0))]
+R.check(
+    "#4749: the estimate runs at the planner's level, also where the pump's minimum or the 0.1 kW floor sets it",
+    max(_tr_kwh) - min(_tr_kwh) < 1e-6 and _tr_kwh[0] > 1.0, str(_tr_kwh),
 )
 _tr_low = _tr_model()
 with _lim_mock.patch.object(_tr_low, "compute_cop_dhw", side_effect=(0.5, 1.0)):
