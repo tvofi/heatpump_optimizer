@@ -44,7 +44,7 @@ GATE_CHECK = "gate"
 STANDING = "chore/ha-typing-bump"
 LOCK_REL = "tests/requirements-typing.txt"
 BUILD_REL = "tests/requirements-build.txt"
-TRIPLE_ORIGIN_HOURS = 6.0
+TRIPLE_ORIGIN_HOURS = 24.0
 FALLBACK_HA_HOURS = 24.0
 TRANSITIVE_HOURS = 72.0
 
