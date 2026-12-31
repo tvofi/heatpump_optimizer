@@ -1,12 +1,7 @@
 INCOMPLETE
 
-Head 4d2b45880f581946117fc3b8cec153e648504571 on refs/heads/handoff-wip/r13-step-speed. No newer head exists.
+NEW HEAD d80588f0e958218565f31c69e6af301c52c4386d on refs/heads/handoff-wip/r13-step-speed (supersedes the reviewed 4d2b45880f).
 
-## Proven at this head
-- Time of one simulate_step (typical_slab plant, medians of 5 alternating): 7.15 us at dfbf802919, 14.05 us at the base, 8.83 us with the fix (goal: at most 9).
-- sysid_estimator_frontier.py processor time (medians of 5): 160.0 s at dfbf802919, 185.1 s at the base, 136.7 s with the fix.
-- Bit identity: 200 random houses (1 to 3 zones, 8 store setups) and the 55 stress scenarios, base against fix. All 62 result fields equal as raw bits except solve_time_ms (wall clock). Null control: a 1e-9 change of the loss scale changed 24 of 24 houses. Run at the product code before `_editable` was rewritten to `suppress` (same results expected, not re-run).
-- Structure ratchet passes without a raise (class_excess_loc and module_excess_loc down by 1, recorded). mutation_table --scope changed --max 0 passes; 11 new sites, each killed by tests/guard_pins.py.
-
-## Not yet done
-- The scoped gate ran on 4d2b45880f: one script failed, tests/golden.py. Being compared with the base tree now.
+Remedy of review 8f3e52c43f applied: stamp taken before the deep copy; assignment renews the stamp instead of removing it, only where one exists (a token on every construction broke the guard pin that rebuilds parameters from __dict__). One guard pin each, red without its line. Stray blank line removed.
+guard_pins 1204 pass; structure passes; mutation_table --max 0 passes. golden.py (the gate's one failure, strict mode): its output is byte-identical between base and the first head (56 of 57 differ on both, this box's build), and drift mode passes on both.
+Still running: features_model, bit identity at the new head, the profile of sysid_estimator_frontier.py.
