@@ -27375,7 +27375,7 @@ R.check(
 )
 # (a1 x R1 coupling -- the merge-path pre-study's explicit condition): the
 # dispatch arm's SCOPED case is derived by `closure-scope` above and consumed
-# by the closures job's shared "Re-record the closures" step, which R1
+# by the closures-shard jobs' shared "Re-record the closures" step, which R1
 # (#2131) drives through ONE `--scripts-from` lane run (`closure.py
 # lane-plan` shards it, bounded to three lanes on a CI runner) instead of a
 # serial `--single` loop. The step carries no event gate of its own, so a
@@ -27383,7 +27383,8 @@ R.check(
 # "couple (a1) to that runner or scoped proofs pay serial sums". A step that
 # regrew a per-script loop, or grew an event gate that sent dispatches
 # elsewhere, would put batch proofs back on the serial SUM.
-_rerec_step = [s for s in _CLOSURES_JOB.split("\n      - ")
+_SHARD_JOB = _workflow_job(_TESTS_YML, "closures-shard")
+_rerec_step = [s for s in _SHARD_JOB.split("\n      - ")
                if s.startswith("name: Re-record the closures")]
 R.check(
     "the dispatch arm's scoped derivation goes through the lane runner",
@@ -27400,7 +27401,7 @@ R.check(
 def _rerec_drive(text: str, host: str, case: str, scripts: str) -> "tuple[bool, list[str]]":
     """(whether tests.yml's re-record step failed, the names of the programs it reached past its
     guards): its own `run:` under the runner's shell, `uname`, `git` and derive_closures.sh stubbed."""
-    run = next(str(st["run"]) for st in _yaml.safe_load(text)["jobs"]["closures"]["steps"]
+    run = next(str(st["run"]) for st in _yaml.safe_load(text)["jobs"]["closures-shard"]["steps"]
                if st.get("name") == "Re-record the closures")
     with tempfile.TemporaryDirectory() as d:
         Path(d, "tests").mkdir()
@@ -27454,11 +27455,109 @@ R.check(
 )
 # A floor, not the value: under the longest full re-record projected on
 # 2026-12-23 (111.3 min, #4840) the job is cut and the required gate reddens.
-_CLOSURES_CAP = _yaml.safe_load(_TESTS_YML)["jobs"]["closures"].get("timeout-minutes")
+# One shard may hold the whole re-record (closure.shard_count), so it is each shard's.
+_CLOSURES_CAP = _yaml.safe_load(_TESTS_YML)["jobs"]["closures-shard"].get("timeout-minutes")
 R.check(
-    "the closures job's limit clears its longest projected re-record",
+    "a closures-shard job's limit clears the longest projected re-record",
     isinstance(_CLOSURES_CAP, int) and _CLOSURES_CAP >= 112,
     f"timeout-minutes={_CLOSURES_CAP!r}, want 112 or more",
+)
+
+
+# The shards' wiring. closure.py's selftest holds the plan and the join; these
+# hold that tests.yml runs them: a shard that never reaches the join, or a join
+# the check does not wait for, is a table smaller than it reads.
+def _shard_join_rc(run: str, result: str, join_rc: str = "0") -> int:
+    """The join step's exit status, `closure.py` and `git` stubbed."""
+    with tempfile.TemporaryDirectory() as d:
+        for name, body in (("python", 'exit "$JOIN_RC"'), ("git", "echo tree")):
+            Path(d, name).write_text(f"#!/bin/sh\n{body}\n")
+            Path(d, name).chmod(0o755)
+        return _subprocess.run([*_GHA_RUN, run], cwd=d, capture_output=True, text=True, timeout=30,
+                               env=_stub_path_env(d, RUNNER_TEMP=d, SCOPE_CASE="full", SCOPE_SCRIPTS="",
+                                                  MATRIX="", SHARDS_RESULT=result, JOIN_RC=join_rc)).returncode
+
+
+def _shard_defects(text: str) -> "list[str]":
+    """Every way tests.yml's closures-shard and closures jobs depart from their wiring."""
+    out = []
+    jobs = _yaml.safe_load(text)["jobs"]
+    shard, join = jobs["closures-shard"], jobs["closures"]
+    if join.get("needs") != ["closure-scope", "closures-shard"] or shard.get("needs") != ["closure-scope"]:
+        out.append(f"needs: closures {join.get('needs')}, closures-shard {shard.get('needs')}")
+    if join.get("if") != "${{ !cancelled() }}":
+        out.append(f"closures if: {join.get('if')!r}")
+    strat = shard["strategy"]
+    literal = json.dumps([*range(1, _closure.SHARD_CAP + 1)])
+    if strat.get("fail-fast") is not False or strat["matrix"] != {"shard": "${{ fromJSON("
+            "needs.closure-scope.outputs.closure_shards || '" + literal + "') }}"}:
+        out.append(f"strategy: {strat}, want the planned shards or {literal}")
+    up = [s for s in shard["steps"] if "upload-artifact@" in str(s.get("uses"))]
+    name = str((up[0].get("with") or {}).get("name")) if up else ""
+    if (len(up) != 1 or name.count("${{ matrix.shard }}") != 1 or up[0]["with"].get("overwrite") is not True
+            or not str(up[0].get("if")).startswith("always()")):
+        out.append(f"shard upload: {up}")
+    names = [str(s.get("name")) for s in join["steps"]]
+    order = ["Download the shards' recordings", "Join the shards' recordings",
+             "Fail if tests/closures.json under-approximates"]
+    if [n for n in names if n in order] != order:
+        out.append(f"closures' steps: {names}")
+        return out
+    down, fold, check = (join["steps"][names.index(n)] for n in order)
+    if "${{" in name.replace("${{ matrix.shard }}", "") \
+            or down["with"].get("pattern") != name.replace("${{ matrix.shard }}", "*"):
+        out.append(f"the join downloads {down['with']}, a shard uploads {name}")
+    if len({str(s.get("if")) for s in (down, fold, check)}) != 1 \
+            or any(s.get("continue-on-error") for s in (down, fold, check)):
+        out.append("the download, the join and the check do not run on one condition")
+    run = str(fold["run"])
+    if "closure.py shard-join" not in run or '--out-dir "$RUNNER_TEMP/closures"' not in run \
+            or (fold.get("env") or {}).get("SHARDS_RESULT") != "${{ needs.closures-shard.result }}":
+        out.append("the join step does not join the shards' result into the check's directory")
+    got = {(r, rc): _shard_join_rc(run, r, rc) != 0
+           for r, rc in (("success", "0"), ("success", "1"), ("failure", "0"), ("cancelled", "0"),
+                         ("skipped", "0"), ("", "0"))}
+    if got != {k: k != ("success", "0") for k in got}:
+        out.append(f"the join step fails on (shards' result, shard-join's rc): {got}")
+    # A shard stands down exactly where `closures` joins nothing.
+    for ev in ("pull_request", "merge_group", "workflow_dispatch", "push"):
+        for case in ("skip", "scoped", "full", ""):
+            for mach in ("", "false", "true"):
+                for down_ in ("", "coverage closures typing", "closures-autofix"):
+                    ctx = {"github.event_name": ev, "needs.closure-scope.outputs.case": case if ev != "push" else "",
+                           "inputs.machinery": mach, "inputs.stand_down": down_}
+                    idle = [_ghx(join["env"][v], ctx) for v in ("DOCS_ONLY_FAST", "MACHINERY_IDLE")]
+                    if _ghx(" ".join(str(shard["if"]).split()), ctx) is not (idle == [False, False]):
+                        out.append(f"closures-shard's if: disagrees with closures' arms {idle} on {ctx}")
+    return out
+
+
+_SHARD_BAD = _shard_defects(_TESTS_YML)
+R.check(
+    "closures waits for closures-shard, joins every shard's own artifact and only then checks",
+    _SHARD_BAD == [],
+    f"{_SHARD_BAD[:4]}",
+)
+_SHARD_PLANTS = {
+    "the shards unneeded": ("needs: [closure-scope, closures-shard]", "needs: [closure-scope]"),
+    "a fail-safe of three shards": ("'[1, 2, 3, 4]'", "'[1, 2, 3]'"),
+    "one artifact name for every shard": ("name: closures-shard-${{ matrix.shard }}", "name: closures-shard-1"),
+    "no overwrite on a re-run": ("          overwrite: true\n", ""),
+    "a pattern that misses the artifacts": ("pattern: closures-shard-*", "pattern: closure-shard-*"),
+    "a red shard joined": ('if [ "$SHARDS_RESULT" != "success" ]', 'if [ "$SHARDS_RESULT" = "none" ]'),
+    "a refused join passed": ('--in-dir "$RUNNER_TEMP/closures-shards" --out-dir "$RUNNER_TEMP/closures"\n',
+                              '--in-dir "$RUNNER_TEMP/closures-shards" --out-dir "$RUNNER_TEMP/closures" || true\n'),
+    "the join after the check": ("- name: Join the shards' recordings", "- name: Joined"),
+    "a shard that records on a light push": (
+        "      && !contains(format(' {0} ', inputs.stand_down), ' closures ')\n", ""),
+    "a shard that stands down on a scoped case": ("outputs.case != 'skip'\n", "outputs.case == 'full'\n"),
+}
+_SHARD_UNSEEN = [k for k, (a, b) in _SHARD_PLANTS.items()
+                 if a not in _TESTS_YML or not _shard_defects(_TESTS_YML.replace(a, b))]
+R.check(
+    "and each of those links cut alone is refused (null control)",
+    not _SHARD_UNSEEN,
+    f"unseen: {_SHARD_UNSEEN}",
 )
 # Round-9 C1: the FULL arm plans through the same planner, over a recording
 # set derived from the tree (`lane-plan --all-scripts`), not a hard-coded
@@ -33816,8 +33915,8 @@ R.check(
 # #523, and `mutation-autofix` the same two since it was argued for as the
 # ledger half of the mutation ratchet; `nightly-status` reads the Actions API.
 # Round 9 added two READ-ONLY widenings, each argued where it is used: the
-# `closures` job queries the artifacts API by name to consume the batch
-# proof's recordings (C2), and `ci-ratchet` downloads the recent ci-metrics
+# `closures-shard` jobs query the artifacts API by name to consume the batch
+# proof's recordings (C2; `closures` did, before it only joined them), and `ci-ratchet` downloads the recent ci-metrics
 # window the same way. Reads only -- a write override here still has to be
 # argued for on its own.
 _NS_OVERRIDES = sorted(
@@ -33829,7 +33928,7 @@ R.check(
     "exactly seven jobs in tests.yml override the workflow's read-only floor "
     "(cancel-superseded, `actions: write`, is ci.yml's since the umbrella)",
     _NS_OVERRIDES == ["ci-ratchet", "claims-autofix",
-                      "closures", "closures-autofix", "mutation-autofix",
+                      "closures-autofix", "closures-shard", "mutation-autofix",
                       "nightly-status", "setup-outcomes"],
     f"jobs with a permissions block: {_NS_OVERRIDES}",
 )
@@ -45530,7 +45629,7 @@ R.check(
     f"got {_hp.work(1)}: a changed probe is a changed unit -- re-derive "
     "PROBE_REFERENCE_S and re-record critical_path_minutes with it",
 )
-_HP_JOBS = ("fast", "arch-instrument", "coverage", "closures")
+_HP_JOBS = ("fast", "arch-instrument", "coverage", "closures-shard")
 _hp_bad = []
 for _job in _HP_JOBS:
     _txt = _workflow_job(_TESTS_YML, _job)
@@ -46277,7 +46376,8 @@ R.check(
     not _C1_LEFT and not Path("tests/composed_closures.json").exists()
     and not Path("tools/coverage/composed_proof.sh").exists()
     and "\n  closures:\n" in _TESTS_YML
-    and "needs: [closure-scope]\n" in _workflow_job(_TESTS_YML, "closures"),
+    and "needs: [closure-scope, closures-shard]\n" in _workflow_job(_TESTS_YML, "closures")
+    and "needs: [closure-scope]\n" in _workflow_job(_TESTS_YML, "closures-shard"),
     f"tokens left: {_C1_LEFT}",
 )
 R.check(
