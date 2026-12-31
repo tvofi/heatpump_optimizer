@@ -1,7 +1,7 @@
 {
   "job_id": "r13-find-D12-s3-neon-full",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-31T21:09:11Z",
-  "note": "claimed by cloud-6"
+  "updated_at": "2026-12-31T21:44:32Z",
+  "note": "b88fa958b74866f8b91976a7f653ebfd90d8979e final: D12-s3-twin full coverage; D12.M3 17091+11580/28671, D12.M5 56/56, findings D12-s3-71..76"
 }
