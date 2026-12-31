@@ -1,6 +1,6 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T21:12:03Z",
+  "updated_at": "2026-12-31T21:22:00Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "r13-find-D3-s4-neon-full",
     "r13-find-D14-s3-neon-full"
   ],
-  "load_avg": "11.91",
-  "mem_free_mb": 13507,
-  "note": "finished D16-s2-full (1022/1022); 2/3 active (D3-s4-full, D14-s3-full); scanning queue"
+  "load_avg": "16.74",
+  "mem_free_mb": 10863,
+  "note": "2/3 active (D3-s4-full, D14-s3-full); 1 free slot; polling queue"
 }
