@@ -1,4 +1,4 @@
-INCOMPLETE
+COMPLETE
 
 # fix-r13-ha-deps-2
 
@@ -7,7 +7,7 @@ INCOMPLETE
 | line | ref | head |
 |---|---|---|
 | PR 1 | `handoff-wip/r13-ha-deps-pr1` | `b1b9164b92` (one commit on `bcf4edc21f`) |
-| PR 2 | `handoff-wip/r13-ha-deps-pr2` | `534b4f245c` (on `d1e272d047`, holds PR 1's new commit by a merge) |
+| PR 2 | `handoff-wip/r13-ha-deps-pr2` | `0774e16136` (on `d1e272d047`, holds PR 1's new commit by a merge) |
 
 The brief said not to touch PR 1. NOTE 1 of the inbox changed that, and the final review confirms its reason: PR 1 is blocked by P4.
 
@@ -45,7 +45,22 @@ Taken out on the way: the second set of lock conditions (one function now serves
 
 ## Checks
 
-@@CHECKS@@
+Joined with main `dfbf802919` (`git merge-tree`, no conflict):
+
+| check | PR 2 (`0774e16136`, holds PR 1) | PR 1 (`b1b9164b92`) |
+|---|---|---|
+| `tests/entities.py` | rc 0, all 3520 | rc 0 while recorded |
+| `tests/doc_claims.py` | rc 0 | rc 0 while recorded |
+| `tests/typing_ruler.py`, `tests/structure.py`, `policy_lint.mjs` | rc 0 | the first two rc 0 while recorded; lint not run alone |
+| every script recorded anew | rc 0, every script exits 0 | rc 0, every script exits 0 |
+| `closure.py check` over that | rc 0 | rc 0, after one script was recorded again |
+| `closure.py canonical` | in the layout | not run; its closures are not touched |
+
+- **PR 2's recording** was made at `534b4f245c` and refused one line: `tests/class_ratchet.py` reads `app_mint.sh`. That line is the last commit, the only difference between the two trees, and the check over the same recording then gives rc 0. Entities and doc claims were run again at the last commit.
+- **PR 1's first recording was refused.** In it `tests/entities.py` had opened 10280 files that count as unread; PR 2's recording has 13. Two entities runs overlapped then. Recorded again alone, the check gives rc 0. I did not find the cause.
+- **On its own older base** the PR 2 line fails 2 entity checks (`zone_rows.py` neither skipped nor run; the arch pair of `RUN_PART`). The unchanged `d1e272d047` fails the same two, and both pass once joined with main.
+- **Self-tests:** `app_push.sh` 261, `body_patch.sh` 109, `app_comment.sh` 92, `bus.sh` 314, none failed.
+- **Check scopes (step 3f10): red, and not repaired.** It does not refuse D5 s2, and `69b4891c`'s lines are already in the base. It refuses s9 and s10, over the cap of 4500: s10 at 4552, the same at `bcf4edc21f`; s9 at 4548 there, 4559 at `d1e272d047` and 4560 at `247816e273`, not counted again since. Main alone holds 4688 and 4847. The brief allows no other scope edit.
 
 ## To know before the next review
 
