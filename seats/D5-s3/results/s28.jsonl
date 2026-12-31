@@ -57,7 +57,7 @@
 {"unit": "custom_components/heatpump_optimizer/early_cutoff.py#508c64e667", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/early_cutoff.py#2017aeb2c8", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/early_cutoff.py#deb106b0d0", "state": "held", "msg": ""}
-{"unit": "custom_components/heatpump_optimizer/early_cutoff.py#0b1a92324e", "state": "failed", "msg": ""}
+{"unit": "custom_components/heatpump_optimizer/early_cutoff.py#0b1a92324e", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/early_cutoff.py#eab33abeee", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/early_cutoff.py#4a5ea5db6a", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/early_cutoff.py#3faa49a176", "state": "held", "msg": ""}

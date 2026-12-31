@@ -40,12 +40,12 @@ def main(plant):
     n = 0; b2, b5 = [], []
     for i, f in enumerate(files):
         src = (ROOT / f).read_text()
-        if plant and i == 0: src += "\n\n# See tools/nope/dead_path.py and ``dead_symbol_xyz``. " + "Word " + "word " * 44 + "end.\n"
+        if plant and i == 0: src += "\n\n# See tools/nope/DEAD_NOTE.md and ``dead_symbol_xyz``. " + "Word " + "word " * 44 + "end.\n"
         for uid, line, kind, text in TL.units_of(f, src, "D5"):
             n += 1; bad = c2(text); w = max((len(s.split()) for s in sentences(text)), default=0)
             if bad: b2.append((uid, line, bad, text[:300]))
             if w > 40: b5.append((uid, line, w))
     if not plant: (H / "results_mech.json").write_text(json.dumps({"c2": b2, "c5": b5}, indent=0))
-    print(f"RESULT units={n} count\nRESULT c2_candidates={len(b2)} units\nRESULT c5_over_40={len(b5)} units in {len({u.split('#')[0] for u,_,_ in b5})} files")
+    print(f"RESULT units={n} count\nRESULT c2_candidates={len(b2)} units\nRESULT c2_absent_notes={sum(any(x.endswith('.md') for x in b[2]) for b in b2)} units\nRESULT c5_over_40={len(b5)} units in {len({u.split('#')[0] for u,_,_ in b5})} files")
     print(f"RESULT thread_factor={(time.process_time()-t0)/max(time.thread_time()-c0,1e-9):.2f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins=0")
 if __name__ == "__main__": main("--plant" in sys.argv)
