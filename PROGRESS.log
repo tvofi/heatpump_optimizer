@@ -2,3 +2,4 @@
 1798751080 CKPT wording applied snapshot 51de9fce33ba
 1798751088 HB alive
 1798751202 CKPT committed, gate running snapshot adbd3a206ac7
+1798751207 HB waits for done-gate
