@@ -45,3 +45,15 @@ def total(r):
     """Production's ranking score (`_better_objective`): objective_value + ranked hot-water breach."""
     b = getattr(r, "_ranked_dhw_breach_cost", None)
     return float(r.objective_value) + float(r.dhw_breach_cost if b is None else b)
+
+
+def _pswpin():
+    return next(int(x.split()[1]) for x in open("/proc/vmstat") if x.startswith("pswpin "))
+
+
+_SWAP0 = _pswpin()
+
+
+def swapins():
+    """Pages the machine swapped in since this process imported the builder (/proc/vmstat)."""
+    return _pswpin() - _SWAP0

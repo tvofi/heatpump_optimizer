@@ -14,7 +14,7 @@ SHA 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: 4 vCPU Linux container. C
 """
 import sys
 sys.path.insert(0, "dev/audit/rounds/round13/D0/s1")
-from cells import build, total, om  # noqa: E402  (pins threads before numpy)
+from cells import build, total, om, swapins  # noqa: E402  (pins threads before numpy)
 import argparse, json, os, subprocess, time, warnings  # noqa: E402,E401
 from unittest import mock  # noqa: E402
 import numpy as np  # noqa: E402
@@ -253,6 +253,10 @@ def main():
                 row = dict(cell=cells[j], error=traceback.format_exc()[-700:])
             fh.write(json.dumps(row) + "\n")
             fh.flush()
+            if a.cells and "error" not in row:
+                print(f"RESULT starts_gap[{cells[j]}]={row['starts']['gap']:.4f} score (parity_ok={row['starts']['ok']}, polish={row.get('polish', 0):.4f}, de={row.get('de', 0):.4f}, production {row['prod']:.3f})")
+
+    print(f"RESULT thread_factor={time.process_time() / max(time.thread_time(), 1e-9):.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins={swapins()}")
 
 
 if __name__ == "__main__":

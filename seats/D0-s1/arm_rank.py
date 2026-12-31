@@ -44,3 +44,6 @@ for c in cells:
         print(json.dumps(dict(cell=c, regret=round(g, 3), shipped=round(ship.objective_value, 2), breach=[round(ship.dhw_breach_cost, 1), round(low.dhw_breach_cost, 1)], cost=round(r.predicted_cost, 2),
                               kwh=[round(float(np.sum(ship.space) * .25), 2), round(float(np.sum(low.space) * .25), 2)])), flush=True)
 print(f"RESULT cells_with_two_arms={n} of {len(cells)}\nRESULT shipped_dearer_arm={worse}")
+import os, time  # noqa: E402,E401
+from cells import swapins  # noqa: E402
+print(f"RESULT thread_factor={time.process_time() / max(time.thread_time(), 1e-9):.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins={swapins()}")

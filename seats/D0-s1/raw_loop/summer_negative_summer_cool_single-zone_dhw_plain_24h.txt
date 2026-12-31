@@ -4,4 +4,3 @@ RESULT realised_dhw_gain[summer_negative/summer_cool/single-zone/dhw/plain/24h]=
 RESULT realised_share[summer_negative/summer_cool/single-zone/dhw/plain/24h]=0.25602 ratio
 RESULT thread_factor=0.998
 RESULT load1=7.68
-RESULT swapins=0

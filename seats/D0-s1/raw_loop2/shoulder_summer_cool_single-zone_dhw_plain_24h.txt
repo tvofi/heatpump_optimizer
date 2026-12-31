@@ -4,4 +4,3 @@ RESULT realised_dhw_gain[shoulder/summer_cool/single-zone/dhw/plain/24h]=0.1663 
 RESULT realised_share[shoulder/summer_cool/single-zone/dhw/plain/24h]=0.03786 ratio
 RESULT thread_factor=0.998
 RESULT load1=7.89
-RESULT swapins=0

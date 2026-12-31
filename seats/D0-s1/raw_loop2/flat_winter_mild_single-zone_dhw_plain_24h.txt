@@ -4,4 +4,3 @@ RESULT realised_dhw_gain[flat/winter_mild/single-zone/dhw/plain/24h]=0.1503 SEK/
 RESULT realised_share[flat/winter_mild/single-zone/dhw/plain/24h]=-0.07017 ratio
 RESULT thread_factor=0.998
 RESULT load1=7.82
-RESULT swapins=0

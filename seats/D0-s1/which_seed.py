@@ -63,3 +63,6 @@ for cell in sys.argv[1:]:
     for n, p in picks.items():
         out[n] = round(base - run(cell, p)[0], 3)
     print(f"RESULT close[{cell}] base={base:.3f} energies={[round(float(c.sum()) * .25, 1) for c in seen[0][0]]} found={best.sum() * .25:.1f} {out}", flush=True)
+import os, time  # noqa: E402,E401
+from cells import swapins  # noqa: E402
+print(f"RESULT thread_factor={time.process_time() / max(time.thread_time(), 1e-9):.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins={swapins()}")

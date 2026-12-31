@@ -41,3 +41,6 @@ with off:
                 gaps.append(res["prod"] - res["starts"])
 print(f"RESULT pin_breaches_prod={bad['prod']} steps\nRESULT pin_breaches_starts={bad['starts']} steps\nRESULT released_pins={released} steps")
 print(f"RESULT starts_gap_pinned_max={max(gaps):.4f} score over {len(gaps)} cells, over 0.1: {sum(g > .1 for g in gaps)}")
+import os, time  # noqa: E402,E401
+from cells import swapins  # noqa: E402
+print(f"RESULT thread_factor={time.process_time() / max(time.thread_time(), 1e-9):.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins={swapins()}")

@@ -9,7 +9,7 @@ SHA 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: 4 vCPU Linux container. N
 """
 import sys
 sys.path.insert(0, "dev/audit/rounds/round13/D0/s1")
-from cells import build, om  # noqa: E402  (pins threads before numpy)
+from cells import build, om, swapins  # noqa: E402  (pins threads before numpy)
 import dataclasses, json, os, time  # noqa: E402,E401
 from datetime import timedelta  # noqa: E402
 from unittest import mock  # noqa: E402
@@ -78,7 +78,7 @@ def main():
         credit = (rise[1] - rise[0]) * float(np.mean(inp.forecast.prices)) / (days - 1)
         print("ROW", json.dumps(dict(cell=cell, prod=a, seeded=b)))
         print(f"RESULT realised_gain[{cell}]={a['paid'] - b['paid'] + credit:.4f} SEK/day", flush=True)
-    print(f"RESULT thread_factor={(time.process_time() - t0) / max(time.thread_time(), 1e-9):.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins=0")
+    print(f"RESULT thread_factor={(time.process_time() - t0) / max(time.thread_time(), 1e-9):.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins={swapins()}")
 
 
 if __name__ == "__main__":

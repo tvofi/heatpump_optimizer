@@ -14,6 +14,7 @@ from dhw_dp import build, total, om, PLAYED, DT, dp, np, mock, json  # noqa: E40
 import dataclasses, os, time  # noqa: E402,E401
 from datetime import timedelta  # noqa: E402
 import cells as cells_mod  # noqa: E402
+from cells import swapins  # noqa: E402
 import golden  # noqa: E402
 
 EVERY, DAY = 2, 96
@@ -94,7 +95,7 @@ def main():
         print(f"RESULT realised_gain[{cell}]={a['paid'] - b['paid'] + credit:.4f} SEK/day")
         print(f"RESULT realised_dhw_gain[{cell}]={a['dhw_paid'] - b['dhw_paid'] + credit:.4f} SEK/day")
         print(f"RESULT realised_share[{cell}]={(a['paid'] - b['paid'] + credit) / max(abs(a['paid']), 1e-9):.5f} ratio", flush=True)
-    print(f"RESULT thread_factor={(time.process_time() - t0) / max(time.thread_time(), 1e-9):.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins=0")
+    print(f"RESULT thread_factor={(time.process_time() - t0) / max(time.thread_time(), 1e-9):.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins={swapins()}")
 
 
 if __name__ == "__main__":
