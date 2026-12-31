@@ -1,0 +1,14 @@
+RESULT house_barred_ended=180 min of 180
+RESULT null_combined_ended=0 min
+RESULT perturbed_ended=0 min
+RESULT house_barred_stale=180 min of 180
+RESULT null_combined_stale=0 min
+RESULT perturbed_stale=0 min
+RESULT house_barred_lease=85 min of 85
+RESULT null_combined_lease=0 min
+RESULT perturbed_lease=0 min
+RESULT disinfection_in_heating_only=1 count
+RESULT null_disinfection_combined=0 count
+RESULT thread_factor=1.00
+RESULT load1=3.01
+RESULT swapins=0 count

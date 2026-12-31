@@ -26,6 +26,14 @@ for cell in cells:
 # Two cells whose first check has nothing in its payload to move: cite a check that has.
 rows = [r.replace("::indoor/modbus restart", "::indoor/tuya restart") if "1497 _write" in r else r for r in rows]
 rows = [r.split("\t")[0] + "\ttests/guard_pins.py::#1913 GCHV writes" if "1497 _write" in r and "| idle" in r else r for r in rows]
+# Cells only a suite script reaches in a pass (survey.py).
+import json, os
+if os.path.exists(os.path.dirname(OUT) + "/survey.json"):
+    have = {r.split("\t")[0] for r in rows}
+    for script, found in json.load(open(os.path.dirname(OUT) + "/survey.json")).items():
+        for cell, chk in found.items():
+            if cell not in have:
+                have.add(cell); rows.append(f"{cell}\t{script}::{chk}"); print("from", script, cell)
 open(OUT, "w").write("\n".join(rows) + "\n")
 print("rows", len(rows), "of", len(cells), "unwitnessable states:", sorted({c.split("| ")[1] for c in cells} - {r.split("| ")[1].split("\t")[0] for r in rows}))
 out = {}

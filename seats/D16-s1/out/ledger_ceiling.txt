@@ -1,0 +1,8 @@
+by state {'boost-partial': 73, 'disinfection': 73, 'unavailable': 63, 'upgrade': 73}
+RESULT cells_no_run_can_witness=282 of 1022
+RESULT perturbed_cells_no_run_can_witness=0 count
+write sites seen only outside a pass, plan live: ['custom_components/heatpump_optimizer/coordinator.py:7755', 'custom_components/heatpump_optimizer/heat_curve.py:287', 'custom_components/heatpump_optimizer/pump_arbiter.py:1497', 'custom_components/heatpump_optimizer/pump_arbiter.py:1899']
+RESULT write_sites_outside_every_pass=4 count (inside: 1)
+RESULT thread_factor=1.00
+RESULT load1=3.44
+RESULT swapins=0 count

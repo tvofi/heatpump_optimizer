@@ -1,0 +1,17 @@
+RESULT grid_violations=0 of 108 cells
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+cooling Cooling declared True wrote ['Heating'] ok
+Pump duty: the pump's mode reads Cooling while asked for heat; leaving it alone
+cooling Cooling declared False wrote [] ok
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+cooling Cooling + DHW declared True wrote ['Heating + DHW'] ok
+Pump duty: the pump's mode reads Cooling and hot water while asked for heat; leaving it alone
+cooling Cooling + DHW declared False wrote [] ok
+Pump duty: the pump's mode reads Cooling and hot water on an install with no cooling circuit; writing HEATDHW
+cooling Cool + DHW declared True wrote ['Heat + DHW'] ok
+Pump duty: the pump's mode reads Cooling and hot water while asked for heat; leaving it alone
+cooling Cool + DHW declared False wrote [] ok
+RESULT cooling_return_violations=0 of 6 cells
+RESULT thread_factor=1.00
+RESULT load1=3.09
+RESULT swapins=0 count
