@@ -5651,6 +5651,31 @@ def _ff_coord(config, states):
     return c
 
 
+def _fx_outdoor(ends_h, sensor):
+    """The outdoor temperature the plan's 24 h take, first and last step, on a held +4 C forecast whose last row
+    ended ``ends_h`` ago (negative: still to come), with -12 C on the thermometer or none."""
+    c = _ff_coord({_in_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out"} if sensor else {},
+                  {"sensor.out": _ff_at("-12", 1, False, "°C")})
+    end = _FR_NOW - timedelta(hours=ends_h)
+    c._weather_forecast = [{"datetime": (end - timedelta(hours=h)).isoformat(), "temperature": 4.0} for h in range(48, 0, -1)]
+    c._solar_radiation_forecast = []
+    _sl_asyncio.run(c._update_current_state())
+    series = c._weather_series(96, _FR_NOW, 0)[0]
+    return round(series[0], 1), round(series[-1], 1)
+
+
+_ep_dt.freeze(_FR_NOW)
+try:
+    _fx = {name: _fx_outdoor(*arm) for name, arm in {
+        "expired": (12, True), "just expired": (0, True), "current": (-24, True), "last hour": (-1, True), "expired, no thermometer": (12, False)}.items()}
+finally:
+    _ep_dt.freeze(None)
+R.check("a held forecast that ended before the plan starts is not planned on: the measured outdoor temperature is (#4742)",
+        _fx["expired"] == _fx["just expired"] == (-12.0, -12.0), str(_fx))
+R.check("null: a forecast that still covers the plan's start is planned on, the thermometer fading into it",
+        _fx["current"][0] == _fx["last hour"][0] == -12.0 and _fx["current"][1] > 3.0 and _fx["last hour"][1] > 3.0, str(_fx))
+
+
 # --- D1-s2-11 and D6-s4-01/unavailable-input-pill
 _FF_SECOND = {
     _in_const.CONF_DHW_INLET_ENTITY: "°C", _in_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "°C",
