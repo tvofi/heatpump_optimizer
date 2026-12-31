@@ -67,6 +67,11 @@ def has(f, *subs):
     return all(s in code(f) for s in subs)
 
 
+def plain(t: str) -> str:
+    """A unit's text on one line, its comment marks dropped."""
+    return re.sub(r"\s+", " ", re.sub(r"\s*\n\s*(?:#:?\s?)?", " ", t))
+
+
 CLAIMS = []  # (file, unit hash, statement, predicate -> bool contradiction, truth)
 
 
@@ -91,8 +96,8 @@ def main() -> int:
             continue
         if f not in units:
             units[f] = {u[0].rsplit("#", 1)[1]: u for u in text_ledger.units_of(f, (R / f).read_text(), "D5")}
-        u = units[f].get(h)
-        text = re.sub(r"\s+", " ", re.sub(r"\s*\n\s*(?:#:?\s?)?", " ", u[3])) if u else ""
+        u = units[f].get(h) if h else next((x for x in units[f].values() if said in plain(x[3])), None)
+        h, text = (u[0].rsplit("#", 1)[1], plain(u[3])) if u else (h, "")
         if a.perturb:
             text = text.replace(said, "[corrected]")
         try:
