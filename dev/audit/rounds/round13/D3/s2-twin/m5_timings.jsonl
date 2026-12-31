@@ -1,0 +1,9 @@
+{"script": "tests/frontend.py", "rc": 0, "wall_s": 0.16, "load1": 2.31, "stdout_tail": "ALL FRONTEND CHECKS PASSED", "stderr_tail": "Another copy of the Heat Pump Optimizer card is registered at /local/heatpump-optimizer-card.js. It may load instead of the bundled card, leaving you on an old version. Remove it under Settings > Dash"}
+{"script": "tests/open_meteo.py", "rc": 0, "wall_s": 0.48, "load1": 2.53, "stdout_tail": "ALL OPEN-METEO CHECKS PASSED", "stderr_tail": "Could not fetch solar irradiance from Open-Meteo; continuing with cached data"}
+{"script": "tests/golden.py", "rc": 1, "wall_s": 1043.66, "load1": 4.4, "stdout_tail": "machine where golden.py already reports them as DIFF.", "stderr_tail": ""}
+{"script": "tests/validate.py", "rc": 0, "wall_s": 54.78, "load1": 4.94, "stdout_tail": "NO ISSUES", "stderr_tail": ""}
+{"script": "tests/structure.py", "rc": 1, "wall_s": 83.13, "load1": 4.22, "stdout_tail": "message: main's history keeps it and never a pull-request body.", "stderr_tail": ""}
+{"script": "tests/edge.py", "rc": 0, "wall_s": 84.79, "load1": 3.98, "stdout_tail": "ALL EDGE CASES PASS", "stderr_tail": ""}
+{"script": "tests/setup_check.py", "rc": 0, "wall_s": 83.61, "load1": 4.14, "stdout_tail": "ALL 396 SETUP CHECK CHECKS PASSED", "stderr_tail": "Setup check: history unread: database is locked"}
+{"script": "tests/config_flow_steps.py", "rc": 0, "wall_s": 118.1, "load1": 4.1, "stdout_tail": "ALL 1445 checks PASSED", "stderr_tail": "Invalid per-day DHW window 'x' for dhw_windows_sun (Invalid window 'x' (expected HH:MM-HH:MM)); that day keeps the default schedule"}
+{"script": "tests/class_ratchet.py", "rc": 0, "wall_s": 218.67, "load1": 5.38, "stdout_tail": "RESULT classes=27 controls_run=25 void=1 failed=0", "stderr_tail": ""}
