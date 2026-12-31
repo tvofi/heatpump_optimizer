@@ -4,7 +4,7 @@ Metric: per level, failed checks (cells.judge), and for levels that only re-expr
 irradiance source) max abs difference of the delivered space+DHW plan against the base install's, kW; plus the published saving, %.
 Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/levels.py --cells <d12-cells --cells output> --out <jsonl> [--shape flat]
 Instrumented: heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_update_data. Key: delivered plan and payload.
-Perturbation: --mislabel power_unit declares W on a kW value: the invariance difference must leave 0. Null control: --shape flat.
+Perturbation: --mislabel power_unit declares W on a kW value: failing installs on --axis power_unit must go 0 -> 4 (reading-lost). Null control: --shape flat.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86_64, 4 vCPU, Python 3.14.7."""
 import argparse, concurrent.futures as cf, json, multiprocessing as mp, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

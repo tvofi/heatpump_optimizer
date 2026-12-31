@@ -70,6 +70,7 @@ def price_series(shape):
         for h in range(24): out.append((START+timedelta(days=i, hours=h), float(day[4*h])))
     return out
 
+HOLD_VALUES = None
 class Resp:
     def __init__(self, status, payload): self.status, self._p = status, payload
     async def json(self, content_type=None): return self._p
@@ -156,15 +157,19 @@ class Capture(logging.Handler):
 
 PLATFORMS = ("sensor","binary_sensor","climate","switch","number","button","select","datetime","time","text")
 
-async def _drive(hass, entry, mode=None):
+async def _drive(hass, entry, mode=None, steps=0, tick=None):
     out = {"stage":"setup"}
     ok = await ha_setup_entry(integration, hass, entry)
     c = entry.runtime_data; out.update(ok=ok, light=c.data, coord=c, stage="refresh")
     if mode: await c.async_set_mode(mode, refresh=False)
     await c.async_refresh()
+    for k in range(steps):
+        dt_util.freeze(START + timedelta(hours=6, minutes=30*(k+1)))
+        if tick: tick(hass, k+1)
+        await c.async_refresh()
     out.update(success=c.last_update_success, error=c.last_exception if hasattr(c,"last_exception") else None, data=c.data,
                result=c._optimization_result, stage="entities")
-    ents, bad = 0, []
+    ents, bad, values = 0, [], {}
     import importlib
     for pf in PLATFORMS:
         try: m = importlib.import_module(f"heatpump_optimizer.{pf}")
@@ -176,12 +181,12 @@ async def _drive(hass, entry, mode=None):
             e.hass = hass
             for prop in ("available","native_value","is_on","current_option","extra_state_attributes","current_temperature","target_temperature","hvac_mode"):
                 if not hasattr(type(e), prop): continue
-                try: getattr(e, prop)
+                try: values[f"{pf}.{type(e).__name__}.{getattr(e, '_attr_translation_key', '')}.{prop}"] = getattr(e, prop)
                 except Exception as err: bad.append((pf, type(e).__name__, prop, repr(err)[:160]))
-    out.update(entities=ents, entity_errors=bad, stage="done")
+    out.update(entities=ents, entity_errors=bad, values=values, stage="done")
     return out
 
-def run(config, names, *, session=None, options=None, mode=None, **kw):
+def run(config, names, *, session=None, options=None, mode=None, steps=0, tick=None, hold_mapped=False, **kw):
     """One install, set up and solved once. Returns a dict; an exception is returned under 'exc', never raised."""
     dt_util.DEFAULT_TIME_ZONE = timezone.utc
     now = START + timedelta(hours=6); dt_util.freeze(now)
@@ -194,8 +199,12 @@ def run(config, names, *, session=None, options=None, mode=None, **kw):
     cfg = dict(config)
     for n in names: cfg[C(n)] = [eid(n)] if n == "CONF_PV_FORECAST_ENTITIES" else eid(n)
     hass = make_hass(cfg, names, **kw); entry = FakeEntry(data=cfg, options=options, entry_id=f"r13s2_{next(_IDS)}")  # the stub's Store outlives an install under one id
+    if hold_mapped:  # a house where every entity the entry maps exists: one with no state yet gets its slot's reading
+        for n in E:
+            for e in (lambda v: v if isinstance(v, list) else [v] if v else [])(entry.data.get(C(n))):
+                if hass.states.get(e) is None: hass.states.set(e, state_for(n, kw.get("units") or {}, kw.get("shape", "winter_typical"), value=(HOLD_VALUES or {}).get(n)))
     out = {}
-    try: out = asyncio.run(_drive(hass, entry, mode))
+    try: out = asyncio.run(_drive(hass, entry, mode, steps, tick))
     except Exception as err:
         import traceback
         out = {"exc": repr(err)[:300], "tb": traceback.format_exc()[-1500:], "success": False}
