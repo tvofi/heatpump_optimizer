@@ -23,6 +23,11 @@ The common thread: the product explains its plan in money and in its own terms. 
 | 13 | Ready when setup ends: a first page and three next steps | M |
 | 14 | Hot water by a certain time, once | M |
 | 15 | Undo for settings | M |
+| 16 | Move or reinstall without starting over | M |
+| 17 | Replace the score with two plain answers | S |
+| 18 | A small card for the rest of the family | S |
+| 19 | Everyday words on the front | S |
+| 20 | Fewer notices, each with a button | M |
 
 ## If only three could be built
 
@@ -240,6 +245,76 @@ Number 4, prices, is next: it decides who can start at all. If reaching more peo
 - **Touches:** A small stored list of changes, one options page, and the check that is already made when saving.
 - **Main risk:** Putting back an old value that no longer fits the others. It must pass the same checks as any change.
 - **What would show it worked:** Any change of the last 30 days can be put back in two clicks, and the plan is then the same as before.
+- **Needs AI:** No. 
+
+## 16. Move or reinstall without starting over
+
+- **Today:** Remove the integration and add it again, or move to a new computer without a full restore, and weeks of learning are lost. The old files stay on the disk, but a new installation never reads them.
+- **Instead:** When adding, it asks: 'I found what was learned in your former installation, last used 3 days ago. Use it?' And there is one file to save and load, with settings and learning together.
+- **Who gains, how often:** Anyone who reinstalls to fix a problem, which new users often do, and all who change computer.
+- **Worth:** Two to four weeks of poorer plans each time.
+- **What shows the need:** README, Removal: the files are left behind and 'a re-added entry gets a new id and never reads them'.
+- **Which installations:** All.
+- **Size:** M
+- **Touches:** Adding and removing, and the reading of the stored files, which already copes with older versions.
+- **Main risk:** Taking over learning from another house or an exchanged pump. Ask about both, and leave out what does not fit. The saved file must not contain the price account's key.
+- **What would show it worked:** After removing and adding again the next plan is the same as before the removal.
+- **Needs AI:** No. 
+
+## 17. Replace the score with two plain answers
+
+- **Today:** The card gives the plan a grade out of 100. It is made from how well the pump works and how cheap the hours were. Whether the rooms are warm does not count, so a cold house can get full marks.
+- **Instead:** The number goes away from the front. In its place: 'Warm enough: yes' (or 'No, 0.8 below your limit since 05:00') and 'Cheap hours: good'. The details of the grade stay on the Health tab for those who like them.
+- **Who gains, how often:** Everybody who looks at the card.
+- **Worth:** Trust. A top grade in a cold room does harm.
+- **What shows the need:** #3616: score 100 of 100 while the plan held no heating and the rooms were well under the wanted temperature. The code averages two of its three parts and none is about warmth.
+- **Which installations:** All. Without an indoor sensor the first answer reads 'expected'.
+- **Size:** S
+- **Touches:** The front of the card and one new line in the data behind it. The old sensor stays for those who use it.
+- **Main risk:** Some like the number. It is still there, one tap away.
+- **What would show it worked:** No simulated day with rooms below the limit shows a good sign on the front.
+- **Needs AI:** No. 
+
+## 18. A small card for the rest of the family
+
+- **Today:** There is one large card with six figures, two folds, three charts and 28 buttons when opened. The process view is a card of its own, but it is for the technically curious.
+- **Instead:** A second card of two lines for a phone or the tablet in the hall: '20.9 degrees, resting until 14:00 because power is expensive now', and buttons for a little warmer, extra hot water, and away. No charts, nothing that can break a setting.
+- **Who gains, how often:** All who live there and did not install it, daily.
+- **Worth:** Comfort and peace. The installer is asked less.
+- **What shows the need:** shots/phone-card-and-tabs.png: on a phone the charts are too small to read and the reason for the present state is in a closed fold.
+- **Which installations:** All. Buttons appear only for what the house has. It goes beyond the planned house picture, which is the large card's main view.
+- **Size:** S
+- **Touches:** A new small card built from parts that exist, best after ideas 1 and 14.
+- **Main risk:** One more thing to keep in order. Keep it to two lines and three buttons for good.
+- **What would show it worked:** Family members can say what the heating is doing without opening anything.
+- **Needs AI:** No. 
+
+## 19. Everyday words on the front
+
+- **Today:** The front speaks the language of the maker: 'Heating space+DHW', 'Heat pump COP', 'Solved 12 min ago, 96 steps', 'sensors that would tighten the model', 'leaving the house warm past the horizon'.
+- **Instead:** Fixed rules for all that is shown outside the expert pages: 'Heating rooms and water', 'Plan updated 12 minutes ago', 'warm for tomorrow morning'. A short word list decides, a check refuses the others on the front pages, and each language gets the same care.
+- **Who gains, how often:** Every user, daily, in all six languages.
+- **Worth:** Understanding, and fewer questions.
+- **What shows the need:** All quotes are from the card with the demo data. #3643: an outside user asked for a simpler word in place of 'dearer'.
+- **Which installations:** All.
+- **Size:** S
+- **Touches:** Texts in six languages, and the existing text checks. The planned text work corrects wrong or unclear strings; this adds a rule for which words may be used where.
+- **Main risk:** Experts miss exact terms. They stay on the expert pages and in the names of the entities.
+- **What would show it worked:** Five people who do not know the product explain every line on the front correctly.
+- **Needs AI:** No. A list of words and a simple check. A native speaker for each language is better than a machine.
+
+## 20. Fewer notices, each with a button
+
+- **Today:** There are texts for about 90 different notices, several of them variants of the same trouble. Only three kinds can be put right from the notice itself; the others tell you which page to look for.
+- **Instead:** Notices are gathered: one for a sensor that is wrong, one for hot water, one for a plan that cannot keep you warm. Each says what it means for the house ('you may get lukewarm water tomorrow'), how urgent it is, and has a button that opens the right choice or puts it right. Things that fix themselves within a day go only into the log.
+- **Who gains, how often:** Users with trouble, most often in the first two weeks.
+- **Worth:** Time and calm.
+- **What shows the need:** Counted from the texts: 91 entries, 15 of them about disinfection alone. The README needs more than 60 lines to explain them.
+- **Which installations:** All.
+- **Size:** M
+- **Touches:** The notices and their texts, and small repair dialogs. It goes well with the planned help page, which can hold the long explanations.
+- **Main risk:** Hiding something that matters. Safety, frost and disinfection are never held back.
+- **What would show it worked:** Notices per installation in the first two weeks of simulated setups fall by half, and most can be solved without leaving the dialog.
 - **Needs AI:** No. 
 
 ## Defects seen on the way

@@ -1,6 +1,6 @@
 INCOMPLETE
 
-Ideas so far: 15
+Ideas so far: 20
 
 IDEAS.md has the text, IDEAS.json the same as a list, shots/ four pictures of the card with demo data.
 
