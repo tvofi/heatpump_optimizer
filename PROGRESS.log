@@ -1,3 +1,4 @@
 1798725555 INIT r12-prework-r13-stale-and-restore
 1798725566 HB alive
 1798725728 HB waits for done-fetch
+1798725754 CKPT NOTE on rework estimate taken; walk under way at main 9fdad610 snapshot fbef4c4b7041
