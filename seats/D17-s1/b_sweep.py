@@ -31,13 +31,17 @@ def flat(o, pre="", out=None):
             [round(x, 3) if isinstance(x, float) else x for x in o]) if isinstance(o, (list, tuple)) else repr(o)
     return out
 
-def observe(entry, states, restarts=1, cycles=1, now=rig.NOW, seed=None, prep=None, snaps=None):
+def observe(entry, states, restarts=1, cycles=1, now=rig.NOW, seed=None, prep=None, snaps=None, stale_h=0):
     if snaps is None:
         snaps = []; storage._reset_store_disk()
     for r in range(len(snaps), restarts):
         t0 = now + timedelta(hours=2 * r)
         hass, coord = rig.build_coord(entry, states, now=t0, seed=seed)
+        if prep == 'swing':
+            from d_oracle import swing as prep
         if prep: prep(coord)
+        if stale_h:
+            for eid, v in states.items(): hass.states.set(eid, rig.as_state(eid, v, t0 - timedelta(hours=stale_h)))
         for i in range(cycles):
             t = t0 + timedelta(minutes=30 * i); rig.dt_util.freeze(t)
             for eid, v in {**rig.BASE_STATES, **states}.items():
@@ -107,7 +111,7 @@ def one(step, field, verbose=False):
         k0 = (cn, step)
         if k0 not in _BASE:
             res, e0 = asyncio.run(rig.save_option(step, None, None, data, opts))
-            _BASE[k0] = (res.get("errors"), observe(e0, states, 2, now=now, prep=c.get('prep')))
+            _BASE[k0] = (res.get("errors"), observe(e0, states, 2, now=now, prep=c.get('prep'), cycles=c.get('cycles', 1), stale_h=c.get('stale_h', 0)))
         err0, s0 = _BASE[k0]
         for v in values(field, key, sel, step):
             res, e1 = asyncio.run(rig.save_option(step, field, v, data, opts))
@@ -117,8 +121,8 @@ def one(step, field, verbose=False):
             st = dict(states)
             for eid in (v if isinstance(v, list) else [v]):
                 if isinstance(eid, str) and re.match(r"^[a-z_]+\.x_", eid): st[eid] = STATE_FOR.get(field, "1.0")
-            s1 = observe(e1, st, 1, now=now, prep=c.get('prep')); d1, d2 = diff(s0[0], s1[0], field), []
-            if d1: d2 = diff(s0[1], observe(e1, st, 2, now=now, prep=c.get('prep'), snaps=s1)[1], field)
+            s1 = observe(e1, st, 1, now=now, prep=c.get('prep'), cycles=c.get('cycles', 1), stale_h=c.get('stale_h', 0)); d1, d2 = diff(s0[0], s1[0], field), []
+            if d1: d2 = diff(s0[1], observe(e1, st, 2, now=now, prep=c.get('prep'), cycles=c.get('cycles', 1), stale_h=c.get('stale_h', 0), snaps=s1)[1], field)
             stored = e1.options.get(field, "<absent>")
             row = ("MOVED" if d1 else "SILENT", cn, v, d1, d2, f"stored={stored!r}"[:80] + (f" base_err={err0}" if err0 else ""))
             if best is None or (best[0] != "MOVED" and (d1 or best[0] in ("NOTRENDERED", "REFUSED"))): best = row

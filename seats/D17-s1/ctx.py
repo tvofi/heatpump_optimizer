@@ -148,3 +148,9 @@ CTX["wear"] = {"options": {"wear_autotune_enabled": True, "compressor_rated_star
 by(["sunny"], "building_preset.window_area building_preset.solar_heat_gain_coefficient assistant.window_area assistant.solar_heat_gain_coefficient "
    "assistant.solar_orientation_factor thermal_model_zones.solar_orientation_factor")
 by(["wear"], "tuning.compressor_rated_starts tuning.compressor_replacement_cost tuning.wear_autotune_enabled")
+import ctx2
+ctx2.add(CTX, FIELD_CTX, FIELD_VALUE, STATE_FOR, METER, METER_ST, VALVE, VALVE_ST, WOOD, WOOD_ST, DUTY, DUTY_ST)
+CTX["silent1"] = {"options": {"silent_mode_power_fraction": 0.5}}
+by(["silent1"], "grid_connection.silent_mode_windows")
+CTX["fee0"] = {"options": {"grid_fee_mode": "rules", "grid_fee_rules": "06:00-22:00 = 0.10"}}
+by(["fee0"], "grid_fees.grid_fee_rules")
