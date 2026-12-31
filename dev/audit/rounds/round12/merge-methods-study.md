@@ -1,6 +1,6 @@
 # Round 12 Merge-Methods Study & Round 13 Merge Design (`R12-OWNER-MERGE-METHODS`)
 
-**Status**: Approved design for Round 13 (`R12-OWNER-MERGE-METHODS`). Window is still open; final closeout figures append to `## Figures` at Round 12 closeout.
+**Status**: Approved design for Round 13 (`R12-OWNER-MERGE-METHODS`). The figures after the study's own cut are in F5; the window closes with the round's stamp.
 **Baseline**: `v11.0.0` (`8178ae9f363a`) through `origin/main` `b1664ef07e3f` (`2026-12-28T10:45Z`).
 
 ---
@@ -127,6 +127,38 @@ print(f"open_groups={len(open_g)} stale_merged={len(stale)} leaked_open_issues={
 
 - Stale open roster groups already merged/complete on `origin/main`: `21` (out of `73` roster-open groups).
 - Already-fixed open GitHub issues whose constituent `Fixes #<N>` lines were omitted from batch PR bodies (`#4937..#4974`): `59`.
+
+### F5. After the study's cut (`2026-12-28T10:45Z` to `dfbf802919`, `2026-12-30T17:53Z`)
+
+F1 to F4 stand as the study read them. This part was read on 30 December with F1's classes and F3's rules, over REST (`pulls?state=closed`, `actions/workflows/ci.yml/runs?created=<day>`). F1's command, run again over the whole window, prints `211` commits = `186` pull requests + `18` stamps + `7` nightly records; the `49` after the cut are:
+
+| Single-PR | Joined-Batch | `selftest-absorb` | `record/*` | Dependabot | Stamp | Nightly Kills | Total |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 26 | 13 | 4 | 3 | 0 | 3 | 0 | 49 |
+
+- F1's class reads the branch name: `#5003`, a hotfix, counts as a batch because its branch is `hotfix-batchk-m8`.
+- `14` of the `39` work pull requests repair a red `main` or its tests by their branch name (`hotfix-*`: `#4987 #4988 #4991 #4993 #4994 #4995 #4999 #5003`; `main-*`: `#5009 #5013 #5022 #5024 #5025 #5030`).
+
+| Cohort after the cut | Opened -> merged | The study's window, read the same way |
+|---|---|---|
+| Single-PR | median `0.20 h`, p90 `49.46 h` (`26`) | median `7.11 h`, p90 `22.92 h` (`96`) |
+| Joined-Batch | median `4.47 h`, p90 `28.26 h` (`13`) | median `5.43 h`, p90 `10.86 h` (`15`) |
+
+Half of the single pull requests merged within 12 minutes of being opened; the hotfixes were not timed apart from the rest. The two p90 of the study's window differ from F3's (`23.32 h`, `13.67 h`) at the same counts and medians; the cause was not looked for.
+
+| `ci.yml` runs created after the cut | Runs | Success | Failure | Cancelled |
+|---|---:|---:|---:|---:|
+| `CI code` (`pull_request`) | 89 | 3 | 10 | 76 (`85.4%`) |
+| `CI edit` (`pull_request`) | 50 | 7 | 23 | 20 (`40.0%`) |
+| `pull_request_review` | 64 | 8 | 38 | 18 (`28.1%`) |
+| `push` (`main`) | 49 | 0 | 6 | 43 (`87.8%`) |
+| `workflow_dispatch` | 1 | 0 | 1 | 0 |
+
+No push run of `main` succeeded after the cut: 43 were cancelled and the six that finished were red.
+
+Roster bookkeeping, F4's command at roster `073e388475`: `13` open groups, `1` of them with its commit on `main` (`R12-OWNER-STATELESS-DOCS`); `57` open issues are named by a group whose commit is on `main`. That is no count of forgotten closing lines: many of these groups moved to round 13 with their issues open on purpose.
+
+Not read: tokens per landed group (no transcripts here) and runner minutes.
 
 ---
 
