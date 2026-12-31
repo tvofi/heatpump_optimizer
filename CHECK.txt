@@ -3,3 +3,4 @@ ok D1-s3
 ok D1-s1
 ok D1-s2
 ok D8-s1
+ok D12-s1

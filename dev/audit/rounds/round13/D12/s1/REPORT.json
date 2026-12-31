@@ -1,0 +1,795 @@
+{
+ "dimension": "D12",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D12/s1/REPORT.md",
+ "exposure": "dev/audit/config/bugclasses.json was read for class ids; its instance lists name earlier finding ids, which were not followed. No GitHub, no earlier report.",
+ "coverage": [
+  {
+   "step": "D12.M1",
+   "enumerator": "python3 -I tools/audit/enumerate.py d12-cells --pairs",
+   "universe": 28671,
+   "examined": 28617,
+   "not_reached": [
+    "level CONF_PV_FORECAST_ENTITIES=absent",
+    "level energy_unit=MWh",
+    "level energy_unit=Wh",
+    "level energy_unit=kWh",
+    "level era=1960_1980",
+    "level era=1980_2005",
+    "level era=low_energy",
+    "level era=post_2005",
+    "level era=pre_1960",
+    "level flow_unit=L/h",
+    "level flow_unit=L/min",
+    "level flow_unit=L/s",
+    "level flow_unit=kg/h",
+    "level flow_unit=kg/min",
+    "level flow_unit=kg/s",
+    "level flow_unit=m³/h",
+    "level flow_unit=m³/s",
+    "level foundation=crawlspace",
+    "level foundation=heated_basement",
+    "level foundation=none",
+    "level ha_version_floor=2025.6.0",
+    "level ha_version_typed=2026.12.4",
+    "level house_size=default",
+    "level house_size=max",
+    "level house_size=min",
+    "level language=da",
+    "level language=de",
+    "level language=en",
+    "level language=fi",
+    "level language=nb",
+    "level language=sv",
+    "level operation_mode=auto",
+    "level operation_mode=boost",
+    "level operation_mode=comfort",
+    "level operation_mode=economy",
+    "level operation_mode=off",
+    "level power_unit=MW",
+    "level power_unit=W",
+    "level power_unit=kW",
+    "level power_unit=mW",
+    "level structure=concrete_slab",
+    "level structure=masonry",
+    "level structure=timber_crawlspace",
+    "level structure=timber_slab",
+    "level tank_volume=default",
+    "level tank_volume=max",
+    "level tank_volume=min",
+    "level temperature_unit=C",
+    "level temperature_unit=F",
+    "level temperature_unit=K",
+    "level temperature_unit=degC",
+    "level temperature_unit=degF",
+    "level temperature_unit=°C",
+    "level temperature_unit=°F"
+   ],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    },
+    {
+     "item": "C3",
+     "state": "examined"
+    },
+    {
+     "item": "C4",
+     "state": "examined"
+    },
+    {
+     "item": "C5",
+     "state": "examined"
+    },
+    {
+     "item": "C6",
+     "state": "examined"
+    },
+    {
+     "item": "C7",
+     "state": "examined"
+    },
+    {
+     "item": "C8",
+     "state": "examined"
+    },
+    {
+     "item": "C9",
+     "state": "examined"
+    },
+    {
+     "item": "C10",
+     "state": "examined"
+    },
+    {
+     "item": "C11",
+     "state": "examined"
+    },
+    {
+     "item": "C12",
+     "state": "examined"
+    },
+    {
+     "item": "C13",
+     "state": "examined"
+    },
+    {
+     "item": "C14",
+     "state": "examined"
+    },
+    {
+     "item": "C15",
+     "state": "examined"
+    },
+    {
+     "item": "C16",
+     "state": "examined"
+    },
+    {
+     "item": "C17",
+     "state": "examined"
+    },
+    {
+     "item": "C18",
+     "state": "examined"
+    },
+    {
+     "item": "C19",
+     "state": "examined"
+    },
+    {
+     "item": "C20",
+     "state": "examined"
+    },
+    {
+     "item": "C21",
+     "state": "examined"
+    },
+    {
+     "item": "C22",
+     "state": "examined"
+    },
+    {
+     "item": "C23",
+     "state": "examined"
+    },
+    {
+     "item": "C24",
+     "state": "examined"
+    },
+    {
+     "item": "C25",
+     "state": "examined"
+    },
+    {
+     "item": "C26",
+     "state": "examined"
+    },
+    {
+     "item": "C27",
+     "state": "examined"
+    },
+    {
+     "item": "C28",
+     "state": "examined"
+    },
+    {
+     "item": "C29",
+     "state": "examined"
+    },
+    {
+     "item": "C30",
+     "state": "examined"
+    },
+    {
+     "item": "C31",
+     "state": "examined"
+    },
+    {
+     "item": "C32",
+     "state": "examined"
+    },
+    {
+     "item": "C33",
+     "state": "examined"
+    },
+    {
+     "item": "C34",
+     "state": "examined"
+    },
+    {
+     "item": "C35",
+     "state": "examined"
+    },
+    {
+     "item": "C36",
+     "state": "examined"
+    },
+    {
+     "item": "C37",
+     "state": "examined"
+    },
+    {
+     "item": "C38",
+     "state": "examined"
+    },
+    {
+     "item": "C39",
+     "state": "examined"
+    },
+    {
+     "item": "C40",
+     "state": "examined"
+    },
+    {
+     "item": "C41",
+     "state": "examined"
+    },
+    {
+     "item": "C42",
+     "state": "examined"
+    },
+    {
+     "item": "C43",
+     "state": "examined"
+    },
+    {
+     "item": "C44",
+     "state": "examined"
+    },
+    {
+     "item": "C45",
+     "state": "examined"
+    },
+    {
+     "item": "C46",
+     "state": "examined"
+    },
+    {
+     "item": "C47",
+     "state": "examined"
+    },
+    {
+     "item": "C48",
+     "state": "examined"
+    },
+    {
+     "item": "C49",
+     "state": "examined"
+    },
+    {
+     "item": "C50",
+     "state": "examined"
+    },
+    {
+     "item": "C51",
+     "state": "examined"
+    },
+    {
+     "item": "C52",
+     "state": "examined"
+    },
+    {
+     "item": "C53",
+     "state": "examined"
+    },
+    {
+     "item": "C54",
+     "state": "examined"
+    },
+    {
+     "item": "C55",
+     "state": "examined"
+    },
+    {
+     "item": "C56",
+     "state": "examined"
+    },
+    {
+     "item": "C57",
+     "state": "examined"
+    },
+    {
+     "item": "C58",
+     "state": "examined"
+    },
+    {
+     "item": "C59",
+     "state": "examined"
+    },
+    {
+     "item": "C60",
+     "state": "examined"
+    },
+    {
+     "item": "C61",
+     "state": "examined"
+    },
+    {
+     "item": "C62",
+     "state": "examined"
+    },
+    {
+     "item": "C63",
+     "state": "examined"
+    },
+    {
+     "item": "C64",
+     "state": "examined"
+    },
+    {
+     "item": "C65",
+     "state": "examined"
+    },
+    {
+     "item": "C66",
+     "state": "examined"
+    },
+    {
+     "item": "C67",
+     "state": "examined"
+    },
+    {
+     "item": "C68",
+     "state": "examined"
+    },
+    {
+     "item": "C69",
+     "state": "examined"
+    },
+    {
+     "item": "C70",
+     "state": "examined"
+    },
+    {
+     "item": "C71",
+     "state": "examined"
+    },
+    {
+     "item": "C72",
+     "state": "examined"
+    },
+    {
+     "item": "C73",
+     "state": "examined"
+    },
+    {
+     "item": "C74",
+     "state": "examined"
+    },
+    {
+     "item": "C75",
+     "state": "examined"
+    },
+    {
+     "item": "C76",
+     "state": "examined"
+    },
+    {
+     "item": "C77",
+     "state": "examined"
+    },
+    {
+     "item": "C78",
+     "state": "examined"
+    },
+    {
+     "item": "C79",
+     "state": "examined"
+    },
+    {
+     "item": "C80",
+     "state": "examined"
+    },
+    {
+     "item": "C81",
+     "state": "examined"
+    }
+   ],
+   "evidence": "28174 pairs on 165 accepted houses through _async_update_data, the other pairs on covering rows the options flow refuses by name (pairs_left=0); 186 levels witnessed by product_reads.py generality; 6 surfaces. The 54 levels not reached are the ledger's rule, not unrun cells: the read has no observable for units, language, operation mode, versions, tank and house size (all driven here outside it: unit_misreads=0, two real cores), the building presets act only in the options form, and the read can map the PV forecast list only as a bare string. C1/C2 name the older floor and typed versions; the baseline's are 2025.6.0 and 2026.12.4, both run on the real core. C3/C4: the enumerator prints no ._ file at this baseline. Known open D12-s3-03 not met."
+  },
+  {
+   "step": "D12.M6",
+   "enumerator": "python3 -I tools/audit/enumerate.py d12-cells --pairs",
+   "universe": 28671,
+   "examined": 28671,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C82",
+     "state": "examined"
+    }
+   ],
+   "evidence": "Every accepted house rerun with one sensor, hot water, wood, solar power or a zone taken away: drop_sensor_houses=165 moved=165 plan_moved=120; drop_dhw_houses=95 moved=95 plan_moved=95; drop_wood_houses=86 moved=86 plan_moved=59; drop_pv_houses=18 moved=18 plan_moved=15; drop_zone_houses=102 moved=102 plan_moved=73. Every slot of every house switched (10667 switches, null_moved=0). Covering rows with every price source gone: 73 of 73 refused, from 62. Blueprints 0 to 4 faults under a rename; the card script stops with one layout renamed."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D12.M1",
+   "what": "level CONF_PV_FORECAST_ENTITIES=absent: tried in product_reads.py generality: it maps the slot as a bare string where the integration takes a list, so the check cannot move"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level energy_unit=MWh: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level energy_unit=Wh: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level energy_unit=kWh: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level era=1960_1980: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level era=1980_2005: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level era=low_energy: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level era=post_2005: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level era=pre_1960: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level flow_unit=L/h: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level flow_unit=L/min: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level flow_unit=L/s: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level flow_unit=kg/h: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level flow_unit=kg/min: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level flow_unit=kg/s: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level flow_unit=m³/h: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level flow_unit=m³/s: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level foundation=crawlspace: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level foundation=heated_basement: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level foundation=none: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level ha_version_floor=2025.6.0: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; run on a real Home Assistant 2025.6.0: 0 failures"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level ha_version_typed=2026.12.4: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; run on a real Home Assistant 2026.12.4: 0 failures"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level house_size=default: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level house_size=max: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level house_size=min: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level language=da: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level language=de: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level language=en: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level language=fi: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level language=nb: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level language=sv: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level operation_mode=auto: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level operation_mode=boost: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level operation_mode=comfort: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level operation_mode=economy: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level operation_mode=off: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level power_unit=MW: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level power_unit=W: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level power_unit=kW: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level power_unit=mW: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level structure=concrete_slab: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level structure=masonry: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level structure=timber_crawlspace: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level structure=timber_slab: tried in product_reads.py generality: reached or not carried, never moved. No run-time code reads the option; the options form turns it into derived values. Driven directly in unread_levels.py: the derived building moves, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level tank_volume=default: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level tank_volume=max: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level tank_volume=min: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: it moves the coordinator, nothing raises"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level temperature_unit=C: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level temperature_unit=F: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level temperature_unit=K: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level temperature_unit=degC: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level temperature_unit=degF: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level temperature_unit=°C: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  },
+  {
+   "step": "D12.M1",
+   "what": "level temperature_unit=°F: tried in product_reads.py generality: it answers 'no witness: no observable in the stub' whatever the check; driven directly in unread_levels.py: the units move nothing, as they must"
+  }
+ ],
+ "findings": [
+  {
+   "id": "D12-s1-01",
+   "scope": "D12-s1",
+   "step": "D12.M1",
+   "title": "Hot water switched off in the options still has its set-point and pump mode commanded",
+   "severity": "medium",
+   "claim": "With dhw_enabled off and Pump duty control at Control, the pump arbiter still writes the mapped dhw_setpoint_entity in 8 of 8 houses, and holds it at 30 degC for 9 h of a cold day.",
+   "mechanism": "pump_arbiter.desired builds the hot-water row (_dhw_write, and _dhw_gate_c on a space step) whenever the slot is mapped and never reads params.dhw_enabled. The plan holds no hot-water step, so a tank the pump does heat is parked at 30 degC while the house is heated; on idle steps the entity gets the integration's own dhw_setpoint (55 degC here), over whatever the owner set on the pump. On a pump with a mode select the only word sent is heat (3 writes in 12 h, against DHW, heat, heat, DHW with hot water on). The option's text says to leave it off unless the pump heats a tank and that the other fields only apply when it is on; nothing says a mapped set-point is still written.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/dhw_off_writes.py",
+    "harness_path": "dev/audit/rounds/round13/D12/s1/dhw_off_writes.py",
+    "value": 9,
+    "unit": "hours at 30 degC in a followed cold day",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, 4 vCPU, Linux 6.18",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; identical at load1 4 and 9",
+    "tolerance": "0",
+    "load1": 8.52,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.pump_arbiter:desired",
+   "perturbation": {
+    "change": "in memory, desired() returns no hot-water value where params.dhw_enabled is false",
+    "expected_direction": "to_zero",
+    "observed_value": "written 8 -> 0 houses; parked hours -> 0"
+   },
+   "metric_definition": "hours of a 24 h followed day in which the last value written to the hot-water set-point entity is 30 degC or lower, with dhw_enabled false",
+   "phenomenon_property": "No refresh writes an entity of a plant part whose own option is off, unless the option's text says so.",
+   "seam_rule": "grep -nE '_dhw_(write|target|gate_c)\\(|\"dhw_setpoint\"|dhw_setpoint=' custom_components/heatpump_optimizer/pump_arbiter.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/dhw_off_writes.py --part null",
+    "value": "0 writes on observe, 0 with no set-point entity mapped",
+    "note": "six refreshes of the cold house"
+   },
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "files": [
+    "custom_components/heatpump_optimizer/pump_arbiter.py"
+   ],
+   "proposed_fix_scope": "desired(), _idle_row and the release row send no hot-water set-point, and _row_mode takes no hot-water word away, while params.dhw_enabled is false; the hand-back on switching the option off restores what the owner had. A test drives the arbiter with dhw_enabled false."
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every accepted house refreshes through the real coordinator, publishes a plan or names its refusal, and plans no hardware it lacks",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/pair_cells.py --report DIR",
+   "value": "fail_count=0 of 165 houses, 28174 of 28425 pairs"
+  },
+  {
+   "claim": "Pairs no accepted house can hold are refused by name in the options flow, and none raises unnamed",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/refused_and_gated_cells.py --houses H --cells DIR",
+   "value": "unnamed=0, pairs_left=0"
+  },
+  {
+   "claim": "Room sources, a second source, scenario, fans, presence and holiday switched on raise nowhere",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/refused_and_gated_cells.py --houses H --cells DIR",
+   "value": "gated_faults=0 of 165 houses; 165 with every price source taken away"
+  },
+  {
+   "claim": "Switching any optional slot (mapped, unmapped, mapped with its entity gone) raises in no house",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/slot_sweep.py --report DIR",
+   "value": "raising=0, gone_raising=0 of 10667 switches"
+  },
+  {
+   "claim": "The units of the sensors never move what the solver is given",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/slot_sweep.py --report DIR",
+   "value": "unit_misreads=0 of 165 houses"
+  },
+  {
+   "claim": "Slots the sweep calls dead are gated features that were off, or a price entity beside a Tibber source: each moves once its feature is on",
+   "command": "python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round13/D12/s1/generality.tsv --repo . --jobs 1",
+   "value": "dead_slots=16 in the sweep; their levels are witnessed in the ledger"
+  },
+  {
+   "claim": "The integration sets up, plans, reloads and unloads on real Home Assistant 2025.6.0 and 2026.12.4",
+   "command": "<venv>/bin/python dev/audit/rounds/round13/D12/s1/realcore_setup.py",
+   "value": "real_core_failures=0 on both; 2 with HPO_BREAK=1"
+  },
+  {
+   "claim": "The levels the ledger read cannot observe raise nowhere; every one but the units moves the coordinator or the derived building, and the units move nothing",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/unread_levels.py",
+   "value": "direct_faults=0, direct_moved=29 of 51, unit_inputs_moved=0 (22 unit levels)"
+  },
+  {
+   "claim": "The five blueprints load on both real cores and name only entities, events, services and fields the integration has",
+   "command": "<venv>/bin/python dev/audit/rounds/round13/D12/s1/blueprint_cells.py",
+   "value": "blueprint_faults=0 of 5 on both; 4 with HPO_RENAME=1"
+  },
+  {
+   "claim": "The card draws every install topology",
+   "command": "bash dev/audit/rounds/round13/D12/s1/card_cell.sh",
+   "value": "card_failures=0, card_rc=0; the script stops (rc 1) with one layout renamed"
+  },
+  {
+   "claim": "The hot-water circulation pump is written with hot water off, as its help text says (left on)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/off_part_writes.py --report DIR",
+   "value": "off_writes=68 on control (26 set-points are D12-s1-01, 42 circulation pumps), 42 on observe"
+  },
+  {
+   "claim": "The controller's minimum set-point sensor binds only in Follow the planned power and Frost hold, as documented; the maximum caps every heating step",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/flow_limits.py",
+   "value": "25 degC written with a 29 degC minimum mapped; 53 falls to 30 degC under a 30 degC maximum"
+  },
+  {
+   "claim": "Harness gap, disproved lead: plans that moved with the units were the solver landing elsewhere",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/slot_sweep.py --report DIR",
+   "value": "canonical inputs scaled by 1+1e-12 moved the same plans; the solver's inputs did not move (solver_nudge.py)"
+  },
+  {
+   "claim": "Harness gap, disproved lead: a sensor count that grew between runs was the stub's store shared under one entry id",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/slot_sweep.py --report DIR",
+   "value": "null_moved=0 houses once every run has its own entry"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D12/s1/blueprint_cells.py",
+  "dev/audit/rounds/round13/D12/s1/card_cell.sh",
+  "dev/audit/rounds/round13/D12/s1/dhw_off_writes.py",
+  "dev/audit/rounds/round13/D12/s1/flow_limits.py",
+  "dev/audit/rounds/round13/D12/s1/level_high_off.py",
+  "dev/audit/rounds/round13/D12/s1/level_high_on.py",
+  "dev/audit/rounds/round13/D12/s1/level_house_cindoor1_solved.py",
+  "dev/audit/rounds/round13/D12/s1/level_house_curo_solved.py",
+  "dev/audit/rounds/round13/D12/s1/level_house_curp_solved.py",
+  "dev/audit/rounds/round13/D12/s1/level_house_fee_solved.py",
+  "dev/audit/rounds/round13/D12/s1/level_house_hol_solved.py",
+  "dev/audit/rounds/round13/D12/s1/level_house_nodhwsp_solved.py",
+  "dev/audit/rounds/round13/D12/s1/level_house_nohol_solved.py",
+  "dev/audit/rounds/round13/D12/s1/level_house_rooms_solved.py",
+  "dev/audit/rounds/round13/D12/s1/level_house_sw_solved.py",
+  "dev/audit/rounds/round13/D12/s1/level_house_tit_solved.py",
+  "dev/audit/rounds/round13/D12/s1/level_house_zone_solved.py",
+  "dev/audit/rounds/round13/D12/s1/level_low_off.py",
+  "dev/audit/rounds/round13/D12/s1/level_low_on.py",
+  "dev/audit/rounds/round13/D12/s1/level_witness.py",
+  "dev/audit/rounds/round13/D12/s1/off_part_writes.py",
+  "dev/audit/rounds/round13/D12/s1/pair_cells.py",
+  "dev/audit/rounds/round13/D12/s1/plant_cycle.py",
+  "dev/audit/rounds/round13/D12/s1/realcore_setup.py",
+  "dev/audit/rounds/round13/D12/s1/refused_and_gated_cells.py",
+  "dev/audit/rounds/round13/D12/s1/slot_sweep.py",
+  "dev/audit/rounds/round13/D12/s1/solver_nudge.py",
+  "dev/audit/rounds/round13/D12/s1/unread_levels.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/optimizer.py",
+   "symbol": "HeatPumpOptimizer.optimize",
+   "what": "Inputs scaled by 1+1e-12 move the plan's predicted cost by 2.8 % on one house (12.125 to 12.470) and 0.3 % on another, while the same inputs twice give the identical plan: the solve lands in a different local optimum (solver_nudge.py)."
+  },
+  {
+   "owner_seat": "D9-s1",
+   "file": "custom_components/heatpump_optimizer/work.py",
+   "symbol": "budget",
+   "what": "One full solve of a large accepted house (heated area 1000 m2, 1 kW/K) took 109 s and 107 s of solve_time_ms on a 4 vCPU cloud box, against 57 s for a default-size two-zone house on a flat winter price (houses 87, 122, 155 of the matrix; box shared, provisional). On Raspberry-Pi-class hardware this may meet the 1800 s deadline and its shortened plans."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/setpoint_check.py",
+   "symbol": "_dhw",
+   "what": "Read, not run: the low hot-water set-point repair and its Fix button consult no dhw_enabled, so a house with hot water off may be offered a write to the same entity."
+  }
+ ]
+}
