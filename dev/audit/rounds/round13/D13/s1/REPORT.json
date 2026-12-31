@@ -1,0 +1,250 @@
+{
+ "dimension": "D13",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D13/s1/REPORT.md",
+ "exposure": "GitHub, as the D13 brief directs: commits, pull requests, comments and reviews of the window, and the r12-era verdict files on numbered probe/verdict/review refs and archive tags. dev/programme/RULINGS.md for the exemption ruling. The seat task text listed four known open findings.",
+ "coverage": [
+  {
+   "step": "D13.M1",
+   "enumerator": "node dev/audit/rounds/round13/D13/s1/measure.mjs --enumerate",
+   "universe": 214,
+   "examined": 214,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "197 first-parent merges plus 17 carried by a batch, all read for verdicts on both endpoints; numbered refs joined for the 197 (the 17 were not joined with refs). Findings D13-s1-01, -02, -03 of this report."
+  },
+  {
+   "step": "D13.M2",
+   "enumerator": "node dev/audit/rounds/round13/D13/s1/measure.mjs --enumerate",
+   "universe": 214,
+   "examined": 214,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "Every merge classed by title type, lane, author and exemption. Known open D13-s1-01 met and still reproducing (12 of 197 not exempt, 18 of 214 with the carried ones)."
+  }
+ ],
+ "unfinished": [],
+ "findings": [
+  {
+   "id": "D13-s1-01",
+   "scope": "D13-s1",
+   "step": "D13.M1",
+   "title": "First-verdict yield reads 0.852 where 0.698 is true: blocks held on refs are never posted or counted",
+   "severity": "medium",
+   "claim": "Of the 138 merges whose first posted verdict is `merge`, 27 had a `blocked` verdict earlier on their own numbered ref that no comment carries, so `--stats` prints first-verdict yield 138/162 = 0.852 where joining the refs gives at most 113/162 = 0.698.",
+   "mechanism": "Reviewer seats publish a round as a commit on probe/pre-<N>-*, probe/rev-<N>-*, verdict/<N> or review/<N>; what reaches the pull request is often only the final merge verdict. fetchWindow asks for issue comments and reviews alone, and statsHistogram computes yield and rounds from those. 55 blocked and 74 merge verdicts at (head, verdict) pairs no comment names sit on the refs, against 30 posted blocks; the mean is 1.457 posted verdicts per merge and 2.253 joined. The first lines of all 44 blocks behind the 27 flips were read: each names a head no posted verdict names and was committed after its pull request opened. Two merges move the other way (first posted verdict blocked, an earlier ref verdict merge), so 138-27+2=113. Refs named by topic rather than number are not joined, so the hidden count is a lower bound.",
+   "evidence": {
+    "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+    "harness_path": "dev/audit/rounds/round13/D13/s1/measure.mjs",
+    "value": "0.852 posted, 0.698 with refs; 27 merges flipped; 55 hidden blocks against 30 posted",
+    "unit": "share; merges; verdicts",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only, contention-immune",
+    "tolerance": "exact (offline, from window.json)",
+    "load1": 0.07,
+    "thread_factor": 1.09
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:statsHistogram",
+   "perturbation": {
+    "change": "node dev/audit/rounds/round13/D13/s1/measure.mjs --perturb publish-blocks: each hidden block becomes a comment of its pull request (what posting every verdict, or reading the refs, would deliver). --perturb hide-ref-block removes one hidden block.",
+    "expected_direction": "to_zero",
+    "observed_value": "publish-blocks: hidden_blocks 55 -> 0, flipped 27 -> 0, posted_first_yield 0.852 -> 0.685; hide-ref-block: hidden_blocks 55 -> 54, true_first_yield 113 -> 114"
+   },
+   "metric_definition": "merges whose first posted verdict is merge while an earlier blocked verdict at an unposted head sits on a ref numbered for that pull request",
+   "phenomenon_property": "Every verdict a reviewer publishes on a merged pull request is in the population the yield, round and block-class figures are computed from.",
+   "seam_rule": "node dev/audit/rounds/round13/D13/s1/measure.mjs --list",
+   "null_control": {
+    "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs --perturb publish-blocks",
+    "value": "flipped_prs=0",
+    "note": "with the blocks posted, the posted and the joined reading have no flipped merge"
+   },
+   "leave_one_out": {
+    "cells": 11,
+    "min": 0.0,
+    "max": 0.391,
+    "drop_most_favourable": 0.129
+   },
+   "reproduction_steps": [
+    "GITHUB_TOKEN=... node dev/audit/rounds/round13/D13/s1/fetch.mjs raw.json",
+    "python3 -I dev/audit/rounds/round13/D13/s1/refs.py raw.json vfiles.json",
+    "node dev/audit/rounds/round13/D13/s1/snapshot.mjs raw.json vfiles.json inner.json",
+    "node dev/audit/rounds/round13/D13/s1/measure.mjs --list"
+   ],
+   "proposed_fix_scope": "Either the relay posts every verdict, blocked ones included, or the --stats walk also reads the numbered verdict refs and their archive tags; until then the yield line says it covers posted verdicts only.",
+   "files": [
+    "tools/policy/policy_lint.mjs",
+    "tools/audit/seat/bus.sh"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  },
+  {
+   "id": "D13-s1-02",
+   "scope": "D13-s1",
+   "step": "D13.M1",
+   "title": "Pull requests a batch carried to main are missing from the merge population: 17 of 214",
+   "severity": "medium",
+   "claim": "enumerateMerges returns 197 merges for v11.0.0..baseline while 214 pull requests merged into main; the 17 missing ones were carried by a batch, and 6 of them hold no posted verdict.",
+   "mechanism": "fetchPullsBySha maps each first-parent commit to one pull request (rows[0]) and enumerateMerges keeps one per commit. When a batch or stacked head merges, GitHub marks every contained pull request merged, 9 of the 17 with a merge_commit_sha that is itself a first-parent commit of the window, but /commits/<sha>/pulls returned only the carrier. The gap line prints nothing for them, so the coverage and yield denominators shrink silently. Counted in, merges without a verdict that no rule exempts rise from 12 to 18. #4809 was carried with `blocked` as its newest posted verdict.",
+   "evidence": {
+    "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+    "harness_path": "dev/audit/rounds/round13/D13/s1/measure.mjs",
+    "value": 17,
+    "unit": "merged pull requests not enumerated",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only, contention-immune",
+    "tolerance": "exact (offline, from window.json)",
+    "load1": 0.07,
+    "thread_factor": 1.09
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:enumerateMerges",
+   "perturbation": {
+    "change": "node dev/audit/rounds/round13/D13/s1/measure.mjs --perturb enumerate-carried: one carried pull request is handed to enumerateMerges on a row of its own.",
+    "expected_direction": "down",
+    "observed_value": "carried 17 -> 16, merges 197 -> 198"
+   },
+   "metric_definition": "pull requests into main merged in the window (API list) for which enumerateMerges returns no row",
+   "phenomenon_property": "Every pull request merged into main in the window is in the enumerated population, whichever commit carried it.",
+   "seam_rule": "python3 -I dev/audit/rounds/round13/D13/s1/merge_set.py",
+   "null_control": {
+    "command": "python3 -I dev/audit/rounds/round13/D13/s1/merge_set.py",
+    "value": "only_window=1",
+    "note": "#5048 alone: it is the baseline merge itself, and merged_at is one second after the commit time that bounds the list"
+   },
+   "reproduction_steps": [
+    "python3 -I dev/audit/rounds/round13/D13/s1/merge_set.py",
+    "node dev/audit/rounds/round13/D13/s1/measure.mjs"
+   ],
+   "proposed_fix_scope": "Compare the enumerated numbers with the API list of merged pull requests for the window, add the carried ones as rows naming their carrier, and print their count.",
+   "files": [
+    "tools/policy/policy_lint.mjs"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  },
+  {
+   "id": "D13-s1-03",
+   "scope": "D13-s1",
+   "step": "D13.M1",
+   "title": "16 verdicts were posted twice, and the second copy counts as a review round",
+   "severity": "low",
+   "claim": "16 of the 236 posted verdicts repeat the preceding comment of the same pull request (same first line, same first 400 characters), which lowers the one-round yield --stats prints from 116/162 = 0.716 to 100/162 = 0.617.",
+   "mechanism": "The copies follow within about four minutes, most within seconds. In #5021 the first copy carries the bus relay line and the second does not, so two posting paths ran. tools/pr/app_comment.sh posts without first reading the comments already there. statsHistogram puts the copy in its `repeat` row and takes the merge out of oneRound.",
+   "evidence": {
+    "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+    "harness_path": "dev/audit/rounds/round13/D13/s1/measure.mjs",
+    "value": 16,
+    "unit": "verdict comments",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only, contention-immune",
+    "tolerance": "exact (offline, from window.json)",
+    "load1": 0.07,
+    "thread_factor": 1.09
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:statsHistogram",
+   "perturbation": {
+    "change": "node dev/audit/rounds/round13/D13/s1/measure.mjs --perturb drop-double-post removes one second copy.",
+    "expected_direction": "down",
+    "observed_value": "double_posts 16 -> 15, one_round_posted 100 -> 101, repeat_entries 20 -> 19"
+   },
+   "metric_definition": "posted verdicts whose first line and first 400 following characters equal those of the preceding posted verdict on the same pull request",
+   "phenomenon_property": "One verdict is one comment, and one comment counted once is one round.",
+   "seam_rule": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "null_control": {
+    "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+    "value": "4 of the 20 repeat entries are not copies",
+    "note": "verdicts at an unchanged head with different text are separate reviews and stay rounds"
+   },
+   "reproduction_steps": [
+    "node dev/audit/rounds/round13/D13/s1/measure.mjs"
+   ],
+   "proposed_fix_scope": "The poster reads the pull request first and refuses a verdict whose first line and nonce are already there; the counter does not take a repeat of the same verdict at the same head as a round.",
+   "files": [
+    "tools/pr/app_comment.sh",
+    "tools/policy/policy_lint.mjs"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "known open D13-s1-01 still reproduces: merges with no parsable verdict",
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs --list",
+   "value": "35 of 197: 23 exempt by the ruling of 2026-12-30 (16 record/autofix, 7 handoff/selftest-absorb), 12 not exempt (#4977 #4971 #4965 #4956 #4968 #4973 #4974 #4959 #4954 #4957 #4801 #4812)"
+  },
+  {
+   "claim": "known open D13-s1-01, second half: --stats now splits by title type, which still mixes exempt and skipped",
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "value": "class ci: 8 without a verdict, 7 exempt and 1 (#4954) not; fetchWindow keeps no head branch, which is what the exemption is keyed on"
+  },
+  {
+   "claim": "the commit-to-pull-request map was read whole",
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "value": "api_failures=0 over 223 first-parent commits; the 26 without a pull request are 19 release stamps and 7 nightly-kill records"
+  },
+  {
+   "claim": "no verdict arrived as a pull-request review",
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "value": "comments 236, reviews 0; both endpoints read"
+  },
+  {
+   "claim": "verdicts outside the grammar",
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "value": "1: #4812 carries its verdict on line 56 of the comment, reported by the production reader and not counted"
+  },
+  {
+   "claim": "no comment list was cut off at one page",
+   "command": "node dev/audit/rounds/round13/D13/s1/fetch.mjs raw.json",
+   "value": "0 pull requests with 100 or more comments or reviews (measured on raw.json from fetch.mjs)"
+  },
+  {
+   "claim": "rounds per merge, posted verdicts",
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "value": "mean 1.457, max 4, distribution 1x100 2x51 3x10 4x1; later rounds: 30 after a block, 24 re-verifying a moved head, 20 repeats"
+  },
+  {
+   "claim": "coverage by author",
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs",
+   "value": "hpo-author[bot] 34 of 192 without a verdict, dependabot[bot] 1 of 5 (#4956)"
+  },
+  {
+   "claim": "one verdict put out of the grammar lowers coverage by one",
+   "command": "node dev/audit/rounds/round13/D13/s1/measure.mjs --perturb reshape",
+   "value": "covered 162 -> 161, outside_grammar 1 -> 2"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D13/s1/measure.mjs",
+  "dev/audit/rounds/round13/D13/s1/merge_set.py",
+  "dev/audit/rounds/round13/D13/s1/fetch.mjs",
+  "dev/audit/rounds/round13/D13/s1/refs.py",
+  "dev/audit/rounds/round13/D13/s1/snapshot.mjs"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "tools/audit/seat/batch_build.py",
+   "symbol": "readers",
+   "what": "#4809 reached main inside #4918 with `Fix review: blocked 8b2ac212...` as its newest posted verdict. Whether a later merge verdict exists on a ref was not checked."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "tools/pr/app_approve.sh",
+   "symbol": "--carry",
+   "what": "15 merges landed at a head their last posted verdict does not name (measure.mjs last_verdict_not_at_merged_head). Whether each was a valid carry (own diff unchanged) was not measured."
+  },
+  {
+   "owner_seat": "D13-s2",
+   "file": ".claude/workflows/web-fix-wave.js",
+   "symbol": "VERDICT_CLASSES",
+   "what": "The posted blocks use class words the vocabulary lacks (double-fix, correctness, test-failure, logic-bug, fail-open, regression), and the 55 blocks only on refs use more (card-css, wrong-caption, rule-lost, policy-lint). A block-class table built from comments misses the 55."
+  }
+ ]
+}
