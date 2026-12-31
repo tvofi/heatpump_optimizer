@@ -2,7 +2,7 @@ COMPLETE: the records can be finished 6 minutes after #5033 merges; GitHub's run
 
 # m4-rehearse
 
-- **Records branch:** `handoff-wip/r12-m4-ready` at `683dda074a`. It is #5033's head `e8abc421c1`, the records `78159ae753`, the finder texts `40656e6acd` with the reviewed wording, and four commits of repairs. It differs from #5033 in 36 files; none is code, a test or a tool.
+- **Records branch:** `handoff-wip/r12-m4-ready` at `683dda074a`. It is #5033's head `e8abc421c1`, the records `78159ae753`, the finder texts `40656e6acd` with the reviewed wording, and four commits of repairs. It differs from #5033 in 36 files. None is product code, a test or a tool; one is a workflow script, `audit-find.js`.
 - **`finish.sh records`** takes 5 min 33 s, **`finish.sh tag`** 55 s (4 cores, nothing else running). The stamp's trial passes every rule but one: main has no green run yet.
 - **`NOTES-v12.md`** is filled, with #5033 and #5031. One marked place is left, the number of the records pull request; `finish.sh tag` fills it.
 
