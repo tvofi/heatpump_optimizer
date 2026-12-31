@@ -6,6 +6,7 @@
 //   NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/grid.mjs --out <file.jsonl>
 //     [--shard i/n] [--states a,b] [--langs en,de] [--vps 375,768,1280] [--modes light,dark,reduced,coarse]
 //     [--text [--timefmt 12|24]]   (record the texts only, hass.locale set as HA sets it; read by copy.mjs)
+//     [--translated]   (payload labels as topology.py:_TRANSLATIONS publishes them; the rig's are hand-written English)
 //     [--card <card.js>]   (a perturbed copy of the card: the numbers must move)
 // Then: node dev/audit/rounds/round13/D4/s1/summary.mjs <file.jsonl>...
 // Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Machine: linux x64, Chromium headless shell 1260 (tests lane lock).
@@ -15,6 +16,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const opt = (k, d) => { const i = process.argv.indexOf("--" + k); return i < 0 ? d : process.argv[i + 1]; };
 const repo = process.cwd();
@@ -51,7 +53,9 @@ window.matchMedia = (q) => { const r = mm(q);
   const f = (/pointer: *coarse/.test(q) && force.coarse) || (/prefers-reduced-motion/.test(q) && force.reduced);
   return f ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : r; };
 ${rigBody.replace(/^function buildCard/m, "function buildCardStub")}
+const __tr = (v) => { if (v && typeof v === "object") for (const k of Object.keys(v)) { if (typeof v[k] === "string" && window.__cell.tr[v[k]] && k !== "key" && k !== "place") { v[k] = window.__cell.tr[v[k]]; window.__cell.nTr = (window.__cell.nTr || 0) + 1; } else __tr(v[k]); } };
 function buildCard(Card, st, config, extra) {
+  if (window.__cell.tr) for (const e of Object.values(st)) for (const k of ["setup_topology", "sensor_advisor"]) if (e.attributes && e.attributes[k]) { e.attributes[k] = JSON.parse(JSON.stringify(e.attributes[k])); __tr(e.attributes[k]); }
   const c = document.createElement(CARD_TAG);
   c.setConfig({ type: "custom:" + CARD_TAG, ...(config || {}) });
   const hass = { states: st, ...(extra || {}), language: window.__cell.lang, themes: { darkMode: window.__cell.dark }, ...(window.__cell.locale ? { locale: window.__cell.locale,
@@ -149,6 +153,8 @@ H.hoverDiff = (i) => { let w = 0, who = ""; for (const [e, r, t] of H.snap) { if
   return w > 0.5 ? lab(H.hv[i]) + " moves " + who + " " + w.toFixed(1) : null; };
 })();`;
 
+const TR = process.argv.includes("--translated") ? JSON.parse(execFileSync(process.env.HPO_PY || "python3", ["-c",
+  "import sys,json;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import topology as t;print(json.dumps(t._TRANSLATIONS))"], { encoding: "utf8", maxBuffer: 1 << 26 })) : null;
 const VP = { 375: [375, 812], 768: [768, 1024], 1280: [1280, 800] };
 const names = [...between(drift, "const STATES = [", "\n];").matchAll(/^  \{ name: "(\w+)"/gm)].map((m) => m[1]);
 const pick = (k, all) => (opt(k) ? opt(k).split(",") : all);
@@ -179,7 +185,7 @@ for (const mode of pick("modes", ["light", "dark", "reduced", "coarse"])) for (c
         document.getElementById("theme").textContent = `html{${css};background:var(--primary-background-color)}body{margin:0;padding:8px;font-family:"Liberation Sans",Arial,sans-serif;color:var(--primary-text-color)}heatpump-optimizer-card{display:block;width:${w2}px}`;
         if (!customElements.get("ha-card")) customElements.define("ha-card", class extends HTMLElement { constructor() { super();
           this.attachShadow({ mode: "open" }).innerHTML = "<style>:host{background:var(--card-background-color,white);color:var(--primary-text-color);box-sizing:border-box;border-radius:12px;border:1px solid var(--divider-color,#e0e0e0);display:block;position:relative;}</style><slot></slot>"; } });
-      }, [THEMES[theme], w - 16, { lang, dark: theme === "dark", locale: TEXT ? { language: lang, number_format: "language", time_format: opt("timefmt", "language") } : null }]);
+      }, [THEMES[theme], w - 16, { lang, dark: theme === "dark", tr: TR ? TR[lang] || {} : null, locale: TEXT ? { language: lang, number_format: "language", time_format: opt("timefmt", "language") } : null }]);
       await page.addScriptTag({ content: cardSrc });
       await page.addScriptTag({ content: `(${instrument.trim()})();` });
       await page.addScriptTag({ content: driver });
@@ -220,6 +226,7 @@ for (const mode of pick("modes", ["light", "dark", "reduced", "coarse"])) for (c
           rec.tab = await page.evaluate(() => window.__p9.walkEnd());
         }
       }
+      if (TR) rec.translated = await page.evaluate(() => window.__cell.nTr || 0);
       rec.console = errs.slice();
     } catch (e) { rec.threw = String((e && e.message) || e).slice(0, 300); if (page) await page.close().catch(() => {}); page = null; }
     appendFileSync(out, JSON.stringify(rec) + "\n");
