@@ -1,0 +1,80 @@
+
+## null [-]
+  stv_store_combi_internal_coil: ok
+  stv_store_combi_tank_in_tank: ok
+  stv_store_combi_hybrid: ok
+  edge_stv_combi_external_station: ok
+  house_plant: ok
+  setup_outcomes: ok
+
+## planner believes a charge gives half as much again [planner only]
+  stv_store_combi_internal_coil: ok
+  stv_store_combi_tank_in_tank: ok
+  stv_store_combi_hybrid: ok
+  edge_stv_combi_external_station: ok
+  house_plant: ok
+  setup_outcomes: ok
+
+## planner believes taps draw half [planner only]
+  stv_store_combi_internal_coil: missed_hot_water=0.55
+  stv_store_combi_tank_in_tank: missed_hot_water=0.683333
+  stv_store_combi_hybrid: missed_hot_water=0.55
+  edge_stv_combi_external_station: ok
+  house_plant: ok
+  setup_outcomes: RED:  FAIL hybrid curated houses include positive source_fuel_cost and source_kw_sum: {"hyb": [82.581031, 275.2701], "cmbh": [55.636601, 185.4553, 0.55, true]}
+
+## planner believes the hot part never cools and taps draw nothing [planner only]
+  stv_store_combi_internal_coil: missed_hot_water=3.933333
+  stv_store_combi_tank_in_tank: missed_hot_water=3.066667
+  stv_store_combi_hybrid: missed_hot_water=3.933333
+  edge_stv_combi_external_station: missed_hot_water=5.2
+  house_plant: ok
+  setup_outcomes: RED:  FAIL hybrid curated houses include positive source_fuel_cost and source_kw_sum: {"hyb": [79.952038, 266.5068], "cmbh": [53.695137, 178.9838, 3.933333, true]}
+
+## hot part twice as large [shared]
+  stv_store_combi_internal_coil: ok
+  stv_store_combi_tank_in_tank: ok
+  stv_store_combi_hybrid: ok
+  edge_stv_combi_external_station: ok
+  house_plant: RED:  FAIL a layered store's hot-water charge warms the upper part: [48.13717455343972, 19.997415408832676]
+  setup_outcomes: ok
+
+## tap as warm as the store, no exchanger [shared]
+  stv_store_combi_internal_coil: ok
+  stv_store_combi_tank_in_tank: ok
+  stv_store_combi_hybrid: ok
+  edge_stv_combi_external_station: ok
+  house_plant: RED:  FAIL a missed hour is counted at the tap, behind the exchanger: 0.0 0.0
+  setup_outcomes: ok
+
+## exchanger stated at 0.85 read as 1 [shared]
+  stv_store_combi_internal_coil: ok
+  stv_store_combi_tank_in_tank: ok
+  stv_store_combi_hybrid: ok
+  edge_stv_combi_external_station: ok
+  house_plant: RED:  FAIL a missed hour is counted at the tap, behind the exchanger: 0.0 0.0
+  setup_outcomes: ok
+
+## tap minimum read 8 K lower on a combi store [shared]
+  stv_store_combi_internal_coil: ok
+  stv_store_combi_tank_in_tank: ok
+  stv_store_combi_hybrid: ok
+  edge_stv_combi_external_station: ok
+  house_plant: RED:  FAIL a missed hour is counted at the tap, behind the exchanger: 0.0 0.0
+  setup_outcomes: ok
+
+## half of each hot-water charge booked to the lower part [shared]
+  stv_store_combi_internal_coil: ok
+  stv_store_combi_tank_in_tank: ok
+  stv_store_combi_hybrid: ok
+  edge_stv_combi_external_station: ok
+  house_plant: RED:  FAIL a layered store's hot-water charge warms the upper part: [48.09166739783068, 21.270222654252603]
+  setup_outcomes: RED:  FAIL a combi plan without its hot-water charge misses hot water, whatever the room heat: {"charged": 1.2, "left_out": 7.183333, "left_out_room_heat": 7.183333}
+
+## tank set point without its margin [shared]
+  stv_store_combi_internal_coil: ok
+  stv_store_combi_tank_in_tank: ok
+  stv_store_combi_hybrid: ok
+  edge_stv_combi_external_station: missed_hot_water=4.066667
+  house_plant: ok
+  setup_outcomes: ok

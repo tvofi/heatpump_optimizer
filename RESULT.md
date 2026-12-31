@@ -1,10 +1,10 @@
 INCOMPLETE
 
-Findings are complete for a924c3d201867e011103d85e1d71e06a612e1f5f and for f9ac98bb047ad7ae150b83c4545e603603d5f7bf, which adds tests and ledger rows and no production line. The final line waits for the final head and for the open question on four combi houses in tests/setup_outcomes.py.
+Findings are complete up to 3f286166e34caf34bce32f161815b12ccc64668c, with no block. The final line waits for the final head to be named.
 
 ## Blocks
 
-None so far.
+None.
 
 ## What this covers, and by whom
 
@@ -55,6 +55,32 @@ The late side's own harness `buffer_rate.py`, store written by v11.3.5: the owne
 
 Six test commits: new checks in guard_pins.py and ledger rows. The reasons of the equivalence rows were read; two of them were measured again (note 2), the others were not.
 
+## 916d001f88, 64bcdc9fa2 and 3f286166e3
+
+- 916d001f88: one tighter pin and ledger rows.
+- 64bcdc9fa2: `LiveRead.read` is now called `kept`; the one caller follows. The 60 pins and every row of the table above come out the same. It also joins the test plant of 7dbfc07429, judged below.
+- 3f286166e3: `running_cycle.judge` takes its two limits as one pair, in the order `_cycle_limits_c` returns them. `judge_same.py`: 5760 mixes of arguments, 25 distinct verdicts, none different from before. boost_duration.py: all 75 pass. One structure budget goes down by one.
+
+## Asked: is the repaired combi plant independent enough? (7dbfc07429)
+
+**Yes for a plan that leaves hot water out, no for a planner that overrates a charge. Not a block.** Nine faults were planted in production code, one tree each; then the four curated combi houses and both self-tests (`plant_faults.py`, `out/plant_faults.txt`).
+
+| fault in production | four houses | self-tests |
+|---|---|---|
+| none | green | green |
+| planner: taps draw half | 3 of 4 red | red |
+| planner: hot part never cools, taps draw nothing | 4 of 4 red | red |
+| **planner: a charge gives half as much heat again** | **green** | **green** |
+| shared: hot part twice as large | green | red |
+| shared: no exchanger; exchanger read as 1; tap minimum 8 K lower | green | red, each |
+| shared: half of each charge booked to the lower part | green | red |
+| shared: set point without its margin | 1 of 4 red | green |
+
+- What the plant shares with the product cannot turn the houses red, as feared. The fixed figures in the plant's self-test do it instead: 50.5 and 52.0 C at the tap, 49 C after a charge.
+- Holding the lower part at the plan's own temperature hides no missed charge. Without that hold the check goes blind when the rooms' heat is high, and its own pin turns red.
+- The hole is slack, not shared code: that plant's household draws less than the plan reckons with and its pump gives more heat per kWh, as 7dbfc07429's report says itself. See note 3.
+- That the plan is right rests on a second plant too: the four-day lives of 6f79c7c950 on a store that takes nothing from the product, at most 0.10 K h under 45 C on the three combi stores.
+
 ## Notes
 
 1. **Asked: the bound `direct_limits` over very light air. Carry, not block.** It is new in this batch (e4cb52b381): main takes `sure` by circuit, the batch by zone, so a radiator beside floor heating is judged by the slab's mass.
@@ -65,7 +91,16 @@ Six test commits: new checks in guard_pins.py and ledger rows. The reasons of th
    - Carry: R12-ONE-ENGINE
 2. The ledger row `_nzone_pump_heat.RETURN_DEL.2d933fc7` says nothing in the package reads the `known` attribute. `zone_physics._direct_span` reads it. The verdict of the row holds all the same: without the attribute the span asks for the same heat step by step. `known_fault.py`, 150 random houses without a valve: every output the same to the bit. Only the sentence is wrong.
    - Carry: R12-ONE-ENGINE
+3. The four combi houses stay green when the planner believes a charge gives half as much heat again. The plant's draw and its COP for hot water should be the plan's own, or worse, before this check is relied on for that.
+   - Carry: r12-cloud-brc-hotwater
+4. Combi rooms are planned cooler than in v11.3.5, inside the set limits and as in a house with separate tanks: the coldest 18.7 C against 19.8 to 20.0. Reported by probe/pre-t-brc-combi-outcomes, not measured here. Users of a combi store will see it, so the release notes should say it.
+   - Carry: r12-cloud-brc-hotwater
 
 ## Not run here
 
-Whole test files, the mutation table, claims, structure and archscore: other boxes. Harnesses are the earlier reviews' (`solves.py`, `settled2.py`, `buffer_rate.py`) or this review's (`live_probe.py`, `join_pins.py`).
+Whole test files, the mutation table, claims, structure and archscore: other boxes, read at a924c3d201.
+- brc-fin-a: seven scripts, all green, among them features.py, guard_pins.py and structure.py.
+- brc-fin-c: red. `arch_score_head` on the parameters of `running_cycle.judge`; 3f286166e3 answers that, its rerun is not seen here. One card check, "dragging a shared target moves the member under the press, not its first", failed there without a valid run at main: it is open and owes an answer before the merge.
+- brc-fin-d: stress.py red in five coverage checks, because the batch plans 54 of 55 scenarios anew; no cost check is red. main is red too, on another check.
+- brc-fin-b: no result yet.
+ Harnesses are the earlier reviews' (`solves.py`, `settled2.py`, `buffer_rate.py`) or this review's (`live_probe.py`, `join_pins.py`).
