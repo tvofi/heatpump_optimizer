@@ -7,7 +7,7 @@
 # N is a pull request number, SHA its merge commit on main. Open the records pull request as a draft early: its number is needed for its own row.
 # Options (environment): BRANCH=handoff-wip/r12-m4-ready  MAIN=origin/main  ROSTER=origin/handoff/audit-r12-roster  REMOTE=origin
 #   OUT=<work folder, default ../finish-r12>  NOTES=<NOTES-v12.md, default beside this file>  OBJ_REUSE=1 (keep a finished objective run of the same main)
-#   ALL=1 runs entities.py and the whole objective here even when main after the batch is the rehearsed tree
+#   ALL=1 runs entities.py, doc_claims.py and the whole objective here even when main after the batch is the rehearsed tree
 #   QUICK=1 leaves out the three long checks and therefore never passes
 # Without --push nothing leaves this clone. --push writes BRANCH only, as a fast-forward. It never writes main, the roster branch, a tag or an issue.
 # Exit 0 all done and every check passed; 1 a check failed (named); 2 refused before anything was written.
@@ -118,9 +118,9 @@ P
     r brief_lint node tools/policy/brief_lint.mjs & r policy_lint node tools/policy/policy_lint.mjs & r policy_budgets node tools/policy/policy_lint.mjs --budgets & r rules_sync node tools/policy/rules_sync.mjs --check &
     r claims python3 tests/env_drift.py --claims-only "$MAIN" & r class_ratchet python3 tests/class_ratchet.py & r scopes python3 -I tools/audit/check_scopes.py --repo . --ref HEAD &
     [ -n "${QUICK:-}$same" ] || r entities python3 tests/entities.py &
-    [ -n "${QUICK:-}" ] || r doc_claims python3 tests/doc_claims.py & wait ) &
+    [ -n "${QUICK:-}$same" ] || r doc_claims python3 tests/doc_claims.py & wait ) &
   did "objective run and checks side by side"; wait
-  long="objective doc_claims"; if [ -z "$same" ]; then long="$long entities"; elif [ -z "${QUICK:-}" ]; then did "entities.py (over 30 min) is left to GitHub's tests / fast: it passed on this tree in the rehearsal, with the records on top"; fi
+  long=objective; if [ -z "$same" ]; then long="$long entities doc_claims"; elif [ -z "${QUICK:-}" ]; then did "entities.py and doc_claims.py are left to GitHub's tests / fast; RESULT.md says how they stood on this tree in the rehearsal"; fi
   [ -z "${QUICK:-}" ] || { long=; fail "QUICK: objective, entities and doc_claims were not run"; }
   if [ "$(rc_of objective)" = 0 ]; then
     sed 's/ (this folder.s operation.tsv; not in the tree yet)/ (this folder'"'"'s operation.tsv)/' "$OUT/objective/OBJECTIVE.json" > dev/audit/yardstick/round12/OBJECTIVE.json
@@ -145,7 +145,7 @@ else
 import pathlib, sys
 n, b, l, r = sys.argv[1:]; t = pathlib.Path(n).read_text()
 for k, v in (("[PR-BATCH]", b), ("[PR-LATE]", l), ("[PR-RECORDS]", r)):
-    assert k in t, f"no {k} in the notes"; t = t.replace(k, "#" + v)
+    t = t.replace(k, "#" + v); assert f"\n- #{v} " in t, f"the notes have no line for #{v}"
 p = pathlib.Path("RELEASE_NOTES.md"); old = p.read_text(); assert not old.startswith("## v12"), "the notes are there already"
 p.write_text(t.rstrip("\n") + "\n\n" + old)
 P

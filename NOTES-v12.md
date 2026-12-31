@@ -37,8 +37,8 @@
 - #5025 Fixes a card box and plan-run bookkeeping.
 - #5024 Fixes left over from v11.3.5 checks.
 - #5030 Takes back a plan-search change from #5026 that made two-floor planning about twice as slow.
-- [PR-BATCH] Models combi tanks in layers, removes the `dhw_split` attribute and changes the savings reference.
-- [PR-LATE] Late repairs: emitter evidence, combi limit and live sensor reading in pump control, buffer learning, diagnostics and texts.
+- #5033 Models combi tanks in layers, removes the `dhw_split` attribute and changes the savings reference.
+- #5031 Late repairs: emitter evidence, combi limit and live sensor reading in pump control, buffer learning, diagnostics and texts.
 
 ### Development and tests
 
