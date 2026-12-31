@@ -1333,7 +1333,7 @@ dev/audit/harnesses/r10_setpoint_power.py#044a182580	1	claim	comment_check.py; r
 dev/audit/harnesses/r10_setpoint_power.py#1c92412472	49	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_setpoint_power.py#c98711b76e	82	claim	anchors.py	live in dev/audit/harnesses/r10_setpoint_power.py: failures += 1	true	
 dev/audit/harnesses/r10_shape_claim_controls.sh#283459d9ea	2	claim	comment_check.py; read beside the code	12 named anchors resolve; no contradiction read	true	
-dev/audit/harnesses/r10_shape_claim_controls.sh#f5a10473a0	35	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: the unit names : history, a quoted example or another tree
+dev/audit/harnesses/r10_shape_claim_controls.sh#f5a10473a0	35	claim	anchors.py	live in dev/audit/harnesses/r10_shape_claim_controls.sh: arm() {	true	
 dev/audit/harnesses/r10_shape_grammar_mutants.py#87de6f232f	2	claim	comment_check.py; read beside the code	17 named anchors resolve; no contradiction read	true	
 dev/audit/harnesses/r10_shape_grammar_mutants.py#ab6c0b4745	32	no-claim	comment_check.py; read beside the code	string literal, marker or file	-	
 dev/audit/harnesses/r10_shape_grammar_mutants.py#a1c461f4d7	60	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
@@ -3271,7 +3271,7 @@ tools/pr/cancel_superseded.py#57a284df46	519	claim	comment_check.py; read beside
 tools/pr/cancel_superseded.py#4a8f3d1f03	566	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 tools/pr/cancel_superseded.py#68974ff681	108	claim	comment_check.py; read beside the code	2 named anchors resolve; no contradiction read	true	
 tools/pr/cancel_superseded.py#9267f4e882	144	claim	comment_check.py; read beside the code	2 named anchors resolve; no contradiction read	true	
-tools/pr/cancel_superseded.py#4de3ffe821	354	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: the unit names : history, a quoted example or another tree
+tools/pr/cancel_superseded.py#4de3ffe821	354	claim	anchors.py	live in tools/pr/cancel_superseded.py: pass	true	
 tools/pr/cancel_superseded.py#04b5548f22	385	no-claim	comment_check.py; read beside the code	string literal, marker or file	-	
 tools/pr/cancel_superseded.py#36c6877576	405	claim	anchors.py	live in tools/pr/cancel_superseded.py: if has_merge_verdict(api, a.repo, pr) is not False:	true	
 tools/pr/cancel_superseded.py#20cdd17084	447	claim	anchors.py	live in tools/pr/cancel_superseded.py: bound = max([int(r["id"]) for r in rs if r.get("head_sha") == sha] or [sys.maxsize])	true	

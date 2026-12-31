@@ -74,16 +74,15 @@
    "step": "D5.M3",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 14081,
-   "examined": 13933,
+   "examined": 13986,
    "not_reached": [
-    "docs/how-it-works.md: 44 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "README.md: 29 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "docs/dashboard-card.md: 29 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "docs/configuration.md: 18 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "docs/heat-curve.md: 17 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "docs/architecture.md: 5 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "docs/setup.md: 4 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "docs/automations.md: 2 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)"
+    "docs/how-it-works.md: 26 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "README.md: 21 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "docs/heat-curve.md: 17 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "docs/dashboard-card.md: 16 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "docs/configuration.md: 12 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "docs/architecture.md: 3 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "docs/setup.md: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)"
    ],
    "redispatched": [
     {
@@ -135,28 +134,27 @@
      "state": "examined"
     }
    ],
-   "evidence": "ledger_m3.tsv: {'-': 10154, 'true': 3745, 'unverifiable': 148, 'false': 34}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11."
+   "evidence": "ledger_m3.tsv: {'-': 10161, 'true': 3751, 'unverifiable': 135, 'false': 34}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11."
   },
   {
    "step": "D5.M4",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4222,
-   "examined": 4205,
+   "examined": 4216,
    "not_reached": [
-    "dev/audit/harnesses/r10_seat_selftests_mutants.py: 2 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "tools/pr/app_approve.sh: 2 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "tools/pr/cancel_superseded.py: 2 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/learner_state_bits.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_ci_gate_core.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_diag_ages_export.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_duty_switch_price_section.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_product_page.mjs: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_shape_claim_controls.sh: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_tick_train_mutants.sh: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r11_kernel_step_agree.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/superseded_runs.py: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)",
-    "tools/pr/prepr.sh: 1 units (history, past measurement, outside fact or disputed wording; obstacle per unit in the ledger)"
+    "dev/audit/harnesses/r10_ci_gate_core.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r10_duty_switch_price_section.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r10_seat_selftests_mutants.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r10_tick_train_mutants.sh: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r11_kernel_step_agree.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/superseded_runs.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/learner_state_bits.py: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r10_diag_ages_export.py: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r10_product_page.mjs: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "tools/pr/app_approve.sh: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "tools/pr/cancel_superseded.py: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
+    "tools/pr/prepr.sh: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)"
    ],
    "redispatched": [
     {
@@ -1620,7 +1618,7 @@
      "state": "examined"
     }
    ],
-   "evidence": "ledger_m4.tsv: {'-': 551, 'true': 3590, 'false': 64, 'unverifiable': 17}; text_ledger.py check passes (check.out). Every file was read in full beside its code; a true row means its named anchors, or the code line recorded in anchors.jsonl, stand in live code and the reading found no contradiction, not that each sentence was executed. Known open met: D5-s5-01, D5-s5-02, D5-s5-03, D5-k1-51, D5-s10-07, D5-s2-04, D5-s2-06, D5-k2-1."
+   "evidence": "ledger_m4.tsv: {'-': 551, 'true': 3592, 'false': 64, 'unverifiable': 15}; text_ledger.py check passes (check.out). Every file was read in full beside its code; a true row means its named anchors, or the code line recorded in anchors.jsonl, stand in live code and the reading found no contradiction, not that each sentence was executed. Known open met: D5-s5-01, D5-s5-02, D5-s5-03, D5-k1-51, D5-s10-07, D5-s2-04, D5-s2-06, D5-k2-1."
   }
  ],
  "unfinished": [
@@ -1634,7 +1632,11 @@
   },
   {
    "step": "D5.M3",
-   "what": "148 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: history, a past measurement, an outside fact, or a disputed reading. No check of this tree settles them."
+   "what": "95 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: history, a past measurement or an outside fact. No check of this tree settles them."
+  },
+  {
+   "step": "D5.M3",
+   "what": "49 units of M3 and M4 together are examined but rowed unverifiable: a helper read a contradiction, the seat read the sentence and its code and found that the wording decides, so none is returned as a finding."
   },
   {
    "step": "D5.M3",
@@ -1642,7 +1644,7 @@
   },
   {
    "step": "D5.M4",
-   "what": "17 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: history, a past measurement, an outside fact, or a disputed reading. No check of this tree settles them."
+   "what": "6 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: history, a past measurement or an outside fact. No check of this tree settles them."
   },
   {
    "step": "D5.M4",

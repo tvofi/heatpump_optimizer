@@ -14,7 +14,7 @@ README.md#6fd4607bad	18	claim	anchors.py	live in custom_components/heatpump_opti
 README.md#37c736e984	19	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: outside: support policy, no code implements it
 README.md#08b2614ead	19	claim	anchors.py	live in custom_components/heatpump_optimizer/coordinator.py: await pump_arbiter.write_supply(self, switch_entity, value, reason)	true	
 README.md#8b6c50d1bb	20	claim	anchors.py	live in custom_components/heatpump_optimizer/strings.json: no warranty of any kind; any use is entirely at your own risk	true	
-README.md#296748334c	21	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: the unit names : history, a quoted example or another tree
+README.md#296748334c	21	claim	anchors.py	live in DISCLAIMER.md: **It is not a safety device.** Do not rely on it for frost protection	true	
 README.md#6da6ecf1c9	21	no-claim	comment_check.py; read beside the code	label: link lead-in	-	
 README.md#aecb968ca3	22	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 README.md#95f95104d4	24	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
@@ -750,8 +750,8 @@ README.md#0053774134	1125	no-claim	comment_check.py; read beside the code	advice
 README.md#7276fef9e2	1125	no-claim	comment_check.py; read beside the code	advice line	-	
 README.md#9622174302	1125	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: history line
 README.md#f3dfdcf7e6	1128	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: history line
-README.md#342bc3684f	1128	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: the unit names : history, a quoted example or another tree
-README.md#b36d3ee70a	1128	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: the unit names : history, a quoted example or another tree
+README.md#342bc3684f	1128	claim	anchors.py	live in dev/governance/roles/fixer.md: 2. **Failing test first**, importing the production symbol	true	
+README.md#b36d3ee70a	1128	claim	anchors.py	live in dev/governance/roles/fixer.md: **Every quantified claim carries a null control, not only cost, gain and	true	
 README.md#97bbd66fca	1128	claim	anchors.py	live in tests/structure.py: if current > budget:	true	
 README.md#cef497e77d	1128	claim	anchors.py	live in tests/env_drift.py: CLAIM_FILE = os.path.join("tests", "golden", "claimed_drift.txt")	true	
 README.md#e9854e4575	1128	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
@@ -7614,7 +7614,7 @@ docs/architecture.md#962592a159	492	claim	anchors.py	live in tests/entities.py: 
 docs/architecture.md#f467fbba3d	497	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
 docs/architecture.md#71b38813a2	499	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
 docs/architecture.md#4fb6aa9b50	502	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
-docs/architecture.md#b5f0869f6d	502	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: the unit names : history, a quoted example or another tree
+docs/architecture.md#b5f0869f6d	502	claim	anchors.py	live in tools/audit/archscore/ABOUT.md: a decomposition elsewhere (the optimizer) reads NULL.	true	
 docs/architecture.md#90b3700d21	502	claim	anchors.py	live in tools/ci/gate.py: set(REQUIRED["pr-cc"]) - set(REQUIRED["pr"]), {"arch-score / arch-score"})	true	
 docs/architecture.md#bc3b3442c2	508	no-claim	comment_check.py; read beside the code	label line	-	
 docs/architecture.md#f9f0a2a894	510	no-claim	comment_check.py; read beside the code	label line	-	
@@ -7650,7 +7650,7 @@ docs/architecture.md#ceb1365839	530	claim	comment_check.py; read beside the code
 docs/architecture.md#d631d4fab8	534	claim	comment_check.py; read beside the code	2 named anchors resolve; no contradiction read	true	
 docs/automations.md#c0a430f8f8	1	no-claim	comment_check.py; read beside the code	string literal, marker or file	-	
 docs/automations.md#fd5cb04922	3	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
-docs/automations.md#ec311e47a5	3	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: the unit names switch.ev_charger: history, a quoted example or another tree
+docs/automations.md#ec311e47a5	3	claim	anchors.py	live in docs/automations.md: entity_id: sensor.heat_pump_optimizer_cost_power_headroom	true	
 docs/automations.md#f291fe9afd	3	claim	comment_check.py; read beside the code	5 named anchors resolve; no contradiction read	true	
 docs/automations.md#67f079a87c	13	no-claim	comment_check.py; read beside the code	label line	-	
 docs/automations.md#9cabb68623	15	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
@@ -7672,7 +7672,7 @@ docs/automations.md#2454b8a96a	101	claim	comment_check.py; read beside the code	
 docs/automations.md#522c811b90	101	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/automations.md#f4bf4eb67f	107	no-claim	comment_check.py; read beside the code	label line	-	
 docs/automations.md#f02afb556a	109	claim	comment_check.py; read beside the code	2 named anchors resolve; no contradiction read	true	
-docs/automations.md#87344eb218	109	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: the unit names : history, a quoted example or another tree
+docs/automations.md#87344eb218	109	claim	anchors.py	live in docs/automations.md: != trigger.to_state.attributes.manual_override.expires_at }}	true	
 docs/automations.md#8ef1681ec3	109	claim	anchors.py	live in custom_components/heatpump_optimizer/manual_plan.py: [ReleasedStep(step=i, reason="safety") for i in steps]	true	
 docs/automations.md#b64dcab803	116	claim	comment_check.py; read beside the code	9 named anchors resolve; no contradiction read	true	
 docs/automations.md#454b306985	139	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
@@ -10832,7 +10832,7 @@ docs/how-it-works.md#93bcf51819	1174	claim	anchors.py	live in custom_components/
 docs/how-it-works.md#9dbf4f82ba	1174	claim	anchors.py	live in custom_components/heatpump_optimizer/pump_signals.py: elif observed and capability.cooling:	true	
 docs/how-it-works.md#84c022e501	1184	claim	anchors.py	live in custom_components/heatpump_optimizer/learning_freeze.py: return REASON_DEFROSTING	true	
 docs/how-it-works.md#1b5c434fe9	1186	claim	anchors.py	live in custom_components/heatpump_optimizer/pump_signals.py: freeze = FREEZE_OFFLINE	true	
-docs/how-it-works.md#12225e27bc	1186	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: opinion: claim of uniqueness as framing
+docs/how-it-works.md#12225e27bc	1186	no-claim	comment_check.py; read beside the code	opinion: claim of uniqueness as framing	-	
 docs/how-it-works.md#28a8b1f93e	1186	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: outside: vendor cloud integration behaviour
 docs/how-it-works.md#d3e22127b6	1186	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: outside: vendor cloud integration behaviour
 docs/how-it-works.md#43672063a7	1186	claim	anchors.py	live in custom_components/heatpump_optimizer/pump_signals.py: if online is False:	true	
@@ -10841,7 +10841,7 @@ docs/how-it-works.md#a21adb5738	1195	claim	anchors.py	live in custom_components/
 docs/how-it-works.md#b8bbbe5110	1196	claim	anchors.py	live in custom_components/heatpump_optimizer/pump_signals.py: freeze = FREEZE_COOLING	true	
 docs/how-it-works.md#100a06b922	1196	claim	anchors.py	live in custom_components/heatpump_optimizer/pump_signals.py: FREEZE_COOLING = "pump_cooling"	true	
 docs/how-it-works.md#798e62a91d	1200	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: An unreadable mode entity keeps its last mode for 180 minutes, so a cooling freeze persists; unavailable is not "no evidence" there.
-docs/how-it-works.md#9dfd0a6632	1200	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: opinion: design rationale
+docs/how-it-works.md#9dfd0a6632	1200	no-claim	comment_check.py; read beside the code	opinion: design rationale	-	
 docs/how-it-works.md#a5d6016d73	1200	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: outside: integration polling and push behaviour
 docs/how-it-works.md#d814c2501f	1200	no-claim	comment_check.py; read beside the code	advice: hypothetical rationale	-	
 docs/how-it-works.md#75b0541826	1209	no-claim	comment_check.py; read beside the code	label: heading	-	
@@ -10859,7 +10859,7 @@ docs/how-it-works.md#1b4e968081	1228	claim	anchors.py	live in custom_components/
 docs/how-it-works.md#bb968b2641	1228	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
 docs/how-it-works.md#89339a7179	1237	claim	anchors.py	live in custom_components/heatpump_optimizer/thermal_learning.py: self._apply_house_scale(new_scale)	true	
 docs/how-it-works.md#79fb33d357	1241	claim	anchors.py	live in custom_components/heatpump_optimizer/fabric_learning.py: BUFFER_COOLING_ALPHA_DOWN	true	
-docs/how-it-works.md#824f32b8a8	1241	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: opinion: estimator design rationale
+docs/how-it-works.md#824f32b8a8	1241	no-claim	comment_check.py; read beside the code	opinion: estimator design rationale	-	
 docs/how-it-works.md#4d255895b1	1241	claim	anchors.py	live in custom_components/heatpump_optimizer/fabric_learning.py: if abs(residual) <= HOUSE_LOSS_MAX_RESIDUAL:	true	
 docs/how-it-works.md#154f609a36	1249	no-claim	comment_check.py; read beside the code	label: lead-in heading	-	
 docs/how-it-works.md#36d8aa5df3	1249	claim	anchors.py	live in custom_components/heatpump_optimizer/thermal_learning.py: heat_kw, clean, frozen, fold = self._replay_gate(interval, span_heat_kw, raw)	true	
@@ -10913,7 +10913,7 @@ docs/how-it-works.md#8c16cfdda8	1372	claim	comment_check.py; read beside the cod
 docs/how-it-works.md#d68b17f09a	1372	claim	anchors.py	live in custom_components/heatpump_optimizer/thermal_learning.py: self._observe_cop_health(float(observed_cop), cop_curve_dhw, install.cop_sensor)	true	
 docs/how-it-works.md#1b4496323c	1372	claim	anchors.py	live in custom_components/heatpump_optimizer/thermal_learning.py: if not cop_curve_dhw and heat_energy.dhw_share(	true	
 docs/how-it-works.md#27945069c8	1380	no-claim	comment_check.py; read beside the code	label: heading	-	
-docs/how-it-works.md#e329ecc193	1382	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: opinion: promotional framing
+docs/how-it-works.md#e329ecc193	1382	no-claim	comment_check.py; read beside the code	opinion: promotional framing	-	
 docs/how-it-works.md#870737849b	1382	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: Production fits a two-state slab-and-room model, not a first-order response; the one-state identify() is harness-only.
 docs/how-it-works.md#c64970ff78	1382	claim	anchors.py	live in custom_components/heatpump_optimizer/sysid.py: self.samples[-1].power_kw = house.delivered_heat(thermal_cop, self._step_power)	true	
 docs/how-it-works.md#bfef75c392	1382	claim	anchors.py	live in custom_components/heatpump_optimizer/sysid.py: self.abort("room temperature drifted beyond the allowed excursion")	true	
@@ -11003,7 +11003,7 @@ docs/how-it-works.md#f83a1b5d21	1583	claim	claims.py --file docs/how-it-works.md
 docs/how-it-works.md#736e403861	1583	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/how-it-works.md#241110d8db	1592	no-claim	comment_check.py; read beside the code	label: heading	-	
 docs/how-it-works.md#147dc3fb30	1594	claim	anchors.py	live in custom_components/heatpump_optimizer/plan_rows.py: "reason": why, "pv_surplus": pv, "heat_price": hp, **extra}	true	
-docs/how-it-works.md#6a24782c89	1594	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: opinion: why reason codes matter
+docs/how-it-works.md#6a24782c89	1594	no-claim	comment_check.py; read beside the code	opinion: why reason codes matter	-	
 docs/how-it-works.md#c00c36f6c1	1594	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/how-it-works.md#c35fc081c8	1594	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: Several listed surfaces (thermal battery, accuracy bias, score grades) are not built on reason codes.
 docs/how-it-works.md#d194c47031	1603	no-claim	comment_check.py; read beside the code	label: table header	-	
@@ -11046,13 +11046,13 @@ docs/how-it-works.md#a6db1aed81	1670	claim	comment_check.py; read beside the cod
 docs/how-it-works.md#2c3b763422	1673	claim	anchors.py	live in tests/rolling.py: overshoot < 3.0,	true	
 docs/how-it-works.md#27280660e0	1678	no-claim	comment_check.py; read beside the code	label: lead-in	-	
 docs/how-it-works.md#4b6535921f	1678	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	reading disputed, wording decides: The test requires the scale to move more than 0.05 upward, a tighter lower bound than merely "toward the truth".
-docs/how-it-works.md#301748af27	1678	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: opinion: documentation philosophy
+docs/how-it-works.md#301748af27	1678	no-claim	comment_check.py; read beside the code	opinion: documentation philosophy	-	
 docs/how-it-works.md#4e54d2ee50	1683	claim	comment_check.py; read beside the code	4 named anchors resolve; no contradiction read	true	
 docs/how-it-works.md#1b97d883fa	1688	no-claim	comment_check.py; read beside the code	label: table header	-	
 docs/how-it-works.md#f3ea31447f	1690	no-claim	comment_check.py; read beside the code	string literal, marker or file	-	
 docs/how-it-works.md#1f8a63b894	1695	no-claim	comment_check.py; read beside the code	advice: results vary	-	
 docs/how-it-works.md#e9f191ef66	1695	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: measurement: reading of a past scenario table
-docs/how-it-works.md#a99ee7b52e	1695	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: opinion: both levers work
+docs/how-it-works.md#a99ee7b52e	1695	no-claim	comment_check.py; read beside the code	opinion: both levers work	-	
 docs/how-it-works.md#a562d24ed7	1701	no-claim	comment_check.py; read beside the code	label: heading	-	
 docs/how-it-works.md#15f735b712	1703	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/how-it-works.md#743a40b1d7	1704	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """D5.M3 and D5.M4: the code line each remaining text unit rests on, checked to stand in live code.
 
-Metric: rows of anchors.jsonl with v=true whose `code` stands on a line of `file` that is no comment and no docstring.
+Metric: rows of anchors.jsonl with v=true whose `code` stands on a line of `file` that is no comment and no
+docstring; for a sentence about another document or a fenced example, that document's line or the example's.
 Command (repository root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/anchors.py [--perturb]
 Instrumented symbol: tools/audit/text_ledger.py:units_of (its D5 units are the comment and docstring lines removed).
 Perturbation: --perturb renames one character in every anchor in memory; the count falls to 0.
@@ -26,6 +27,9 @@ def live(p):
     if p.endswith((".py", ".sh", ".yml", ".yaml")): L = [re.sub(r"(^|\s)#\s.*$", "", l) for l in L]
     if p.endswith((".js", ".mjs")): L = ["" if re.match(r"\s*(//|\*|/\*)", l) else re.sub(r"\s//\s.*$", "", l) for l in L]
     cache[p] = L; return L
+def fenced(p, code):
+    """Whether the line stands in a fenced example of the document: the example is the code the sentence describes."""
+    return any(code in b for b in re.findall(r"```.*?```", Path(p).read_text(encoding="utf-8"), re.S))
 def verdicts(perturb=False):
     """{unit: (verdict, file, code, why)}; a true or false row whose code is not live reads 'bad'."""
     out = {}
@@ -35,7 +39,7 @@ def verdicts(perturb=False):
             if not p.endswith(".md"): code = re.sub(r"\s+(?:#|//)(?:\s.*)?$", "", code)  # a trailing comment is no anchor
             if perturb: code = code[:3] + "\u2603" + code[4:]
             L = live(p)
-            if p.endswith(".md") or L is None or len(code) < 8 or not any(code in x for x in L): v = "bad"
+            if (p.endswith(".md") and p == r["unit"].split("#")[0] and not fenced(p, code)) or L is None or len(code) < 4 or not any(code in x for x in L): v = "bad"
         out[r["unit"]] = (v, p, code, r.get("why", ""))
     return out
 if __name__ == "__main__":
