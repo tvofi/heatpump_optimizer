@@ -40,6 +40,9 @@ s6 = {c: r["starts"]["gap"] for c, r in race.items() if c.endswith("/6h")}
 v24 = sorted(s24.values())
 over = lambda d, x: sum(v > x for v in d.values())  # noqa: E731
 f24 = {c: v for c, v in s24.items() if c.startswith("flat/")}
+strict = rows("raw_strict")
+met = {c: r for c, r in strict.items() if r["ok"] and r["breach"][1] < 1e-6}
+short = sum(r["gaps"] > 0 for r in dp.values())
 badok = sum(not r["ok"] for r in dp.values())
 E1, E2 = "winter_extreme/winter_mild/single-zone/dhw/plain/24h", "winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h"
 space = "; ".join(f"{c}: {v:+.3f} SEK/day" for (k, c), v in sorted(ls.items()))
@@ -55,7 +58,8 @@ findings = [dict(
     id="D0-s1-01", scope="D0-s1", step="D0.M2", severity="medium", stop_rule_class="bug", class_guess="new",
     title="Hot-water plan rounds LP trickles up to the pump's least block; dearer than an equal-comfort plan",
     claim=f"The shipped hot-water schedule costs more than another schedule on the same tank walk that keeps every floor, the ceiling, the end temperature, the least block and the pump limit: "
-          f"{dp[E1]['gain']:.2f} SEK of a {dp[E1]['cost']:.1f} SEK plan in {E1}, mean {S.mean(g):.2f} SEK over {len(g)} 24 h cells.",
+          f"{dp[E1]['gain']:.2f} SEK of a {dp[E1]['cost']:.1f} SEK plan in {E1}, mean {S.mean(g):.2f} SEK over {len(g)} 24 h cells. "
+          f"The same step also leaves {short} of {len(dp)} hot-water cells short of their requirement; {len(met)} of the {len(strict)} re-solved have a plan that meets all of it, and in {sum(r['gain'] > 0 for r in met.values())} that plan is also cheaper.",
     mechanism="`_plan_dhw_min_cost` solves a linear program with no least block and spreads window heat as 0.3-0.6 kW trickles; `_apply_dhw_min_run` raises every weak step to the least block, tested against the "
               "ceiling only, not price or need; the greedy and floor repairs then add blocks (in the evidence cell 0.6 kW at 16:75 h and 17:00 h at 7.40 SEK/kWh). No later pass removes a block the floors no longer need, or merges trickles into fewer, cheaper blocks.".replace("16:75 h", "16:45").replace("17:00 h", "17:00"),
     evidence=ev(RUN + f"dhw_dp.py --out $(mktemp -d) --cells {E1},{flat(E1)}", "dhw_dp.py", 1.2489, "SEK per 24 h plan", 5.77),
@@ -95,11 +99,10 @@ nf = [
     ("A tighter stop (ftol 1e-11, eps 1e-5) from the shipped seam plan rarely pays, consistent with #1293/#2612; plan score only, no closed loop run", RUN + "race.py --shard 0/4 --out DIR", f"over 0.1 in {sum(r.get('polish', 0) > .1 for r in race.values())} of {len(race)} cells, max {max(r.get('polish', 0) for r in race.values()):.3f}"),
     ("Manual pins and the power bound hold in production and challenger plans (32 cells)", RUN + "pins.py", "0 breaches each; 87 with pin bounds removed (--no-bounds)"),
     ("The priced hot-water shortfall never makes `_lowest_arm` ship an arm with a higher space objective (24 h cells with a shipped shortfall). The --unpriced control also gives 0, so this shows no case, not sensitivity", RUN + "arm_rank.py 24h", "0 of 70 cells"),
-    ("The bound seldom removes a shipped hot-water shortfall; most are forced by the 55 C ready target meeting the 55 C ceiling", RUN + "dhw_dp.py --shard 0/4 --out DIR", f"{sum(r['gaps'] > 0 for r in dp.values())} cells ship one, the DP clears {sum(r['ok'] and r['breach'][0] > 1 and r['breach'][1] < 1 for r in dp.values())}"),
 ]
 common = f"{len(race)} of {len(grid)} cells raced (raw/). Known open D0-s3-02 was met on negative-price storage cells but not re-measured. "
 cov = {"D0.M1": common + "Every outer _multi_start_minimize call recorded with objective, candidates, bounds, args and result (race.py Seam).",
-       "D0.M2": common + f"Arms: nine extra starts, tight polish, DE on 6 h cells, and a hot-water DP on all {len(dp)} dhw cells ({badok} of them found no DP plan inside parity, so are unbounded for hot water; the start race still covers them).",
+       "D0.M2": common + f"Arms: nine extra starts, tight polish, DE on 6 h cells, and a hot-water DP on all {len(dp)} dhw cells ({badok} of them found no DP plan inside parity, so are unbounded for hot water by that run; the start race still covers them).",
        "D0.M3": common + "Comfort K h, hot-water shortfall, power and seam bounds compared for every challenger; pins on 32 extra cells (pins.py), since the grid carries none."}
 groups = sorted(left) if len(left) <= 200 else sorted({c.rsplit("/", 1)[1] for c in left})
 coverage = [dict(step=s, enumerator="python3 tools/audit/enumerate.py d0-grid", universe=len(grid), examined=len(race), not_reached=groups,
@@ -119,6 +122,9 @@ for f in findings:
 md.append(f"#### Realised money for D0-s1-01 (`dhw_loop.py`, re-planned every 30 min, day 2 scored)\n\nThe hot-water bill falls in all {len(r1)} days at a 1 kW pump minimum ({rng(r1)} SEK/day; flat price {r1.get(flat(E1), float('nan')):.2f} and "
           f"{r1.get('flat/summer_cool/single-zone/dhw/plain/24h', float('nan')):.2f}) and in {sum(v > 0 for v in r2.values())} of {len(r2)} at 2 kW ({rng(r2)}). Re-planning therefore masks much of the plan gap (1.25 becomes {r1[E1]:.2f} in the evidence cell). "
           "The whole bill, also printed, is not quoted: the two arms end with different heat in the house, and that moves it by several SEK in both directions.\n")
+md.append(f"#### Avoidable hot-water shortfall (`dhw_dp.py --close-shortfall`, raw_strict/)\n\n{short} cells ship a tank under its requirement, by at most {max(r['gaps'] for r in dp.values()):.2f} K summed over the plan, typically just under the 55 C ready target. "
+          f"With the full requirement as the floor the DP meets it in {len(met)} of {len(strict)} cells. It shares the mechanism: on winter_extreme/summer_cool/single-zone/dhw/plain/48h the shortfall is 0.40 K at a 1 kW pump minimum and 0 at 0.17 kW. "
+          "The amount is small for comfort; production prices it in the thousands.\n")
 md.append("#### Realised money for D0-s1-02 (`space_loop.py`, 48 h cells)\n\n" + (space or "Not finished; the finding rests on plan scores only.") + "\n")
 md.append("## Non-findings\n")
 md += [f"- {a}: {c}. `{b}`" for a, b, c in nf]

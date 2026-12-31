@@ -12,12 +12,13 @@ SHA 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: 4 vCPU Linux container. N
 import sys
 sys.path.insert(0, "dev/audit/rounds/round13/D0/s1")
 from cells import build, total, om, swapins  # noqa: E402  (pins threads before numpy)
-import argparse, json, os, subprocess, time, traceback, warnings  # noqa: E402,E401
+import argparse, glob, json, os, subprocess, time, traceback, warnings  # noqa: E402,E401
 from unittest import mock  # noqa: E402
 import numpy as np  # noqa: E402
 import cells as cells_mod  # noqa: E402
 
 warnings.filterwarnings("ignore")
+STRICT = [False]  # --close-shortfall: the floor is the requirement itself, also where the shipped plan misses it
 PLAYED, DT, GRID = om._played_plan, 0.25, 0.01
 
 
@@ -60,6 +61,8 @@ def bound(opt, inp, a, st, margin):
     base = walk(dhw)
     req = np.asarray(getattr(st[1], "owed", st[1]), float)[:n]
     lo = np.minimum(req - margin, base[1:])  # inside the planner's own 0.05 K shortfall tolerance
+    if STRICT[0]:
+        lo = req - max(margin, 0.0)
     hi = np.maximum(float(pm.dhw_max_temp), base[1:])
     end = base[-1]
     knots = np.arange(np.floor(min(lo.min(), base.min())) - 6, np.ceil(hi.max()) + 2.0, 1.0)
@@ -136,11 +139,16 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--cells", default="")
     ap.add_argument("--floor-power", type=float)
+    ap.add_argument("--close-shortfall", action="store_true", help="only cells raw_dp/ shows short; ok = a plan meeting the whole requirement exists")
     a = ap.parse_args()
     if a.floor_power is not None:
         cells_mod.PLANTS = {k: ({**c, "heat_pump_min_power": a.floor_power}, s) for k, (c, s) in cells_mod.PLANTS.items()}
     ids = a.cells.split(",") if a.cells else [c for c in subprocess.run(
         [sys.executable, "tools/audit/enumerate.py", "d0-grid"], capture_output=True, text=True, check=True).stdout.split() if "/dhw/" in c]
+    if a.close_shortfall:
+        STRICT[0] = True
+        short = {q["cell"] for f in glob.glob("dev/audit/rounds/round13/D0/s1/raw_dp/*.jsonl") for q in map(json.loads, open(f)) if q.get("gaps", 0) > 0}
+        ids = [c for c in ids if c in short]
     i, m = map(int, a.shard.split("/"))
     os.makedirs(a.out, exist_ok=True)
     path = os.path.join(a.out, f"d{i}of{m}.jsonl")
@@ -158,6 +166,7 @@ def main():
             fh.flush()
             if a.cells and "error" not in row:
                 print(f"RESULT dhw_gain[{ids[j]}]={row['gain']:.4f} SEK (parity_ok={row['ok']}, shipped hot-water bill {row['ship']:.3f}, plan bill {row['cost']:.3f})")
+                print(f"RESULT shipped_shortfall[{ids[j]}]={row['gaps']:.4f} K (priced {row['breach'][0]:.1f}; the DP plan's {row['breach'][1]:.1f})")
 
     print(f"RESULT thread_factor={time.process_time() / max(time.thread_time(), 1e-9):.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins={swapins()}")
 

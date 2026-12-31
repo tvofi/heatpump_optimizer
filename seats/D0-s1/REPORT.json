@@ -8,134 +8,46 @@
    "step": "D0.M1",
    "enumerator": "python3 tools/audit/enumerate.py d0-grid",
    "universe": 2400,
-   "examined": 2376,
-   "not_reached": [
-    "flat/shoulder/single-zone/no-dhw/wood/6h",
-    "flat/shoulder/two-zone/no-dhw/wood/24h",
-    "flat/summer_warm/single-zone/no-dhw/valve-storage/6h",
-    "flat/summer_warm/two-zone/no-dhw/valve-storage/6h",
-    "flat/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h",
-    "flat/winter_mild/two-zone/dhw/plain/24h",
-    "shoulder/winter_cold/single-zone/dhw/plain/48h",
-    "shoulder/winter_mild/single-zone/no-dhw/wood/48h",
-    "summer_typical/summer_warm/single-zone/no-dhw/valve-storage/6h",
-    "summer_typical/winter_cold/two-zone/no-dhw/manual-valve-buffer/24h",
-    "summer_typical/winter_mild/two-zone/dhw/plain/6h",
-    "winter_extreme/shoulder/single-zone/dhw/manual-valve-buffer/48h",
-    "winter_extreme/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/6h",
-    "winter_extreme/summer_cool/two-zone/no-dhw/plain/24h",
-    "winter_extreme/summer_warm/single-zone/no-dhw/plain/6h",
-    "winter_extreme/winter_mild/single-zone/no-dhw/wood/48h",
-    "winter_moderate/shoulder/two-zone/no-dhw/valve-storage/6h",
-    "winter_moderate/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h",
-    "winter_narrow/summer_cool/single-zone/no-dhw/wood/48h",
-    "winter_narrow/summer_warm/single-zone/no-dhw/flow-setpoint-behind-valve/6h",
-    "winter_narrow/summer_warm/two-zone/dhw/plain/6h",
-    "winter_typical/summer_cool/single-zone/dhw/wood/48h",
-    "winter_typical/winter_mild/single-zone/no-dhw/valve-storage/6h",
-    "winter_typical/winter_mild/two-zone/no-dhw/manual-valve-buffer/6h"
-   ],
+   "examined": 2400,
+   "not_reached": [],
    "redispatched": [
     {
      "item": "C1",
-     "state": "not_reached"
+     "state": "examined"
     }
    ],
-   "evidence": "2376 of 2400 cells raced (raw/). Known open D0-s3-02 was met on negative-price storage cells but not re-measured. Every outer _multi_start_minimize call recorded with objective, candidates, bounds, args and result (race.py Seam)."
+   "evidence": "2400 of 2400 cells raced (raw/). Known open D0-s3-02 was met on negative-price storage cells but not re-measured. Every outer _multi_start_minimize call recorded with objective, candidates, bounds, args and result (race.py Seam)."
   },
   {
    "step": "D0.M2",
    "enumerator": "python3 tools/audit/enumerate.py d0-grid",
    "universe": 2400,
-   "examined": 2376,
-   "not_reached": [
-    "flat/shoulder/single-zone/no-dhw/wood/6h",
-    "flat/shoulder/two-zone/no-dhw/wood/24h",
-    "flat/summer_warm/single-zone/no-dhw/valve-storage/6h",
-    "flat/summer_warm/two-zone/no-dhw/valve-storage/6h",
-    "flat/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h",
-    "flat/winter_mild/two-zone/dhw/plain/24h",
-    "shoulder/winter_cold/single-zone/dhw/plain/48h",
-    "shoulder/winter_mild/single-zone/no-dhw/wood/48h",
-    "summer_typical/summer_warm/single-zone/no-dhw/valve-storage/6h",
-    "summer_typical/winter_cold/two-zone/no-dhw/manual-valve-buffer/24h",
-    "summer_typical/winter_mild/two-zone/dhw/plain/6h",
-    "winter_extreme/shoulder/single-zone/dhw/manual-valve-buffer/48h",
-    "winter_extreme/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/6h",
-    "winter_extreme/summer_cool/two-zone/no-dhw/plain/24h",
-    "winter_extreme/summer_warm/single-zone/no-dhw/plain/6h",
-    "winter_extreme/winter_mild/single-zone/no-dhw/wood/48h",
-    "winter_moderate/shoulder/two-zone/no-dhw/valve-storage/6h",
-    "winter_moderate/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h",
-    "winter_narrow/summer_cool/single-zone/no-dhw/wood/48h",
-    "winter_narrow/summer_warm/single-zone/no-dhw/flow-setpoint-behind-valve/6h",
-    "winter_narrow/summer_warm/two-zone/dhw/plain/6h",
-    "winter_typical/summer_cool/single-zone/dhw/wood/48h",
-    "winter_typical/winter_mild/single-zone/no-dhw/valve-storage/6h",
-    "winter_typical/winter_mild/two-zone/no-dhw/manual-valve-buffer/6h"
-   ],
+   "examined": 2400,
+   "not_reached": [],
    "redispatched": [
     {
      "item": "C2",
-     "state": "not_reached"
+     "state": "examined"
     }
    ],
-   "evidence": "2376 of 2400 cells raced (raw/). Known open D0-s3-02 was met on negative-price storage cells but not re-measured. Arms: nine extra starts, tight polish, DE on 6 h cells, and a hot-water DP on all 1200 dhw cells (43 of them found no DP plan inside parity, so are unbounded for hot water; the start race still covers them)."
+   "evidence": "2400 of 2400 cells raced (raw/). Known open D0-s3-02 was met on negative-price storage cells but not re-measured. Arms: nine extra starts, tight polish, DE on 6 h cells, and a hot-water DP on all 1200 dhw cells (43 of them found no DP plan inside parity, so are unbounded for hot water by that run; the start race still covers them)."
   },
   {
    "step": "D0.M3",
    "enumerator": "python3 tools/audit/enumerate.py d0-grid",
    "universe": 2400,
-   "examined": 2376,
-   "not_reached": [
-    "flat/shoulder/single-zone/no-dhw/wood/6h",
-    "flat/shoulder/two-zone/no-dhw/wood/24h",
-    "flat/summer_warm/single-zone/no-dhw/valve-storage/6h",
-    "flat/summer_warm/two-zone/no-dhw/valve-storage/6h",
-    "flat/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h",
-    "flat/winter_mild/two-zone/dhw/plain/24h",
-    "shoulder/winter_cold/single-zone/dhw/plain/48h",
-    "shoulder/winter_mild/single-zone/no-dhw/wood/48h",
-    "summer_typical/summer_warm/single-zone/no-dhw/valve-storage/6h",
-    "summer_typical/winter_cold/two-zone/no-dhw/manual-valve-buffer/24h",
-    "summer_typical/winter_mild/two-zone/dhw/plain/6h",
-    "winter_extreme/shoulder/single-zone/dhw/manual-valve-buffer/48h",
-    "winter_extreme/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/6h",
-    "winter_extreme/summer_cool/two-zone/no-dhw/plain/24h",
-    "winter_extreme/summer_warm/single-zone/no-dhw/plain/6h",
-    "winter_extreme/winter_mild/single-zone/no-dhw/wood/48h",
-    "winter_moderate/shoulder/two-zone/no-dhw/valve-storage/6h",
-    "winter_moderate/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h",
-    "winter_narrow/summer_cool/single-zone/no-dhw/wood/48h",
-    "winter_narrow/summer_warm/single-zone/no-dhw/flow-setpoint-behind-valve/6h",
-    "winter_narrow/summer_warm/two-zone/dhw/plain/6h",
-    "winter_typical/summer_cool/single-zone/dhw/wood/48h",
-    "winter_typical/winter_mild/single-zone/no-dhw/valve-storage/6h",
-    "winter_typical/winter_mild/two-zone/no-dhw/manual-valve-buffer/6h"
-   ],
+   "examined": 2400,
+   "not_reached": [],
    "redispatched": [
     {
      "item": "C3",
-     "state": "not_reached"
+     "state": "examined"
     }
    ],
-   "evidence": "2376 of 2400 cells raced (raw/). Known open D0-s3-02 was met on negative-price storage cells but not re-measured. Comfort K h, hot-water shortfall, power and seam bounds compared for every challenger; pins on 32 extra cells (pins.py), since the grid carries none."
+   "evidence": "2400 of 2400 cells raced (raw/). Known open D0-s3-02 was met on negative-price storage cells but not re-measured. Comfort K h, hot-water shortfall, power and seam bounds compared for every challenger; pins on 32 extra cells (pins.py), since the grid carries none."
   }
  ],
- "unfinished": [
-  {
-   "step": "D0.M1",
-   "what": "24 grid cells"
-  },
-  {
-   "step": "D0.M2",
-   "what": "24 grid cells"
-  },
-  {
-   "step": "D0.M3",
-   "what": "24 grid cells"
-  }
- ],
+ "unfinished": [],
  "findings": [
   {
    "id": "D0-s1-01",
@@ -145,7 +57,7 @@
    "stop_rule_class": "bug",
    "class_guess": "new",
    "title": "Hot-water plan rounds LP trickles up to the pump's least block; dearer than an equal-comfort plan",
-   "claim": "The shipped hot-water schedule costs more than another schedule on the same tank walk that keeps every floor, the ceiling, the end temperature, the least block and the pump limit: 1.25 SEK of a 39.3 SEK plan in winter_extreme/winter_mild/single-zone/dhw/plain/24h, mean 0.28 SEK over 393 24 h cells.",
+   "claim": "The shipped hot-water schedule costs more than another schedule on the same tank walk that keeps every floor, the ceiling, the end temperature, the least block and the pump limit: 1.25 SEK of a 39.3 SEK plan in winter_extreme/winter_mild/single-zone/dhw/plain/24h, mean 0.28 SEK over 393 24 h cells. The same step also leaves 309 of 1200 hot-water cells short of their requirement; 309 of the 309 re-solved have a plan that meets all of it, and in 301 that plan is also cheaper.",
    "mechanism": "`_plan_dhw_min_cost` solves a linear program with no least block and spreads window heat as 0.3-0.6 kW trickles; `_apply_dhw_min_run` raises every weak step to the least block, tested against the ceiling only, not price or need; the greedy and floor repairs then add blocks (in the evidence cell 0.6 kW at 16:45 and 17:00 at 7.40 SEK/kWh). No later pass removes a block the floors no longer need, or merges trickles into fewer, cheaper blocks.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/dhw_dp.py --out $(mktemp -d) --cells winter_extreme/winter_mild/single-zone/dhw/plain/24h,flat/winter_mild/single-zone/dhw/plain/24h",
@@ -199,7 +111,7 @@
    "stop_rule_class": "bug",
    "class_guess": "new",
    "title": "Space multi-start misses the best basin on some storage and two-zone cells; no single start closes them",
-   "claim": "Nine extra starts at `_multi_start_minimize` give a lower production score by more than 0.1 in 17 of 795 24 h cells (largest 0.83, 0.5 % of its score) and 38 of 793 48 h cells (largest 2.11 of 8.16).",
+   "claim": "Nine extra starts at `_multi_start_minimize` give a lower production score by more than 0.1 in 17 of 800 24 h cells (largest 0.83, 0.5 % of its score) and 39 of 800 48 h cells (largest 2.11 of 8.16).",
    "mechanism": "The descent is multi-modal in total energy. Which start closes the gap differs by cell (raw_seed/): 0.1x, 0.6x or 1.5x price-ranked, a level plan, or steps under a price quantile; so this is a coverage gap, not one missing seed. The shipped horizon default is 24 h (OptimizationConfig.horizon_hours); the 48 h figures are grid cells, not the default product.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --out $(mktemp -d) --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h,flat/winter_cold/two-zone/dhw/valve-storage/24h",
@@ -226,13 +138,13 @@
    "null_control": {
     "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --out $(mktemp -d) --cells flat/winter_cold/two-zone/dhw/valve-storage/24h",
     "value": 0.0,
-    "note": "The flat twin of the evidence cell is 0. Over the grid 1 of 97 flat 24 h cells still exceed 0.1, so part of the effect is descent quality, not price."
+    "note": "The flat twin of the evidence cell is 0. Over the grid 1 of 100 flat 24 h cells still exceed 0.1, so part of the effect is descent quality, not price."
    },
    "leave_one_out": {
-    "cells": 795,
+    "cells": 800,
     "min": -0.0106,
     "max": 0.8296,
-    "drop_most_favourable": 0.0087
+    "drop_most_favourable": 0.00886
    },
    "reproduction_steps": [
     "run the evidence command",
@@ -249,22 +161,22 @@
   {
    "claim": "Differential evolution (60 members, 300 generations) finds nothing better than the shipped seam plan on any 6 h cell",
    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --shard 0/4 --out DIR --filter /6h",
-   "value": "0 of 788 cells over 0.01; largest gain 0.0050"
+   "value": "0 of 800 cells over 0.01; largest gain 0.0050"
   },
   {
    "claim": "Extra starts do not improve 6 h cells",
    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --shard 0/4 --out DIR --filter /6h",
-   "value": "max gap 0.0178 over 788 cells"
+   "value": "max gap 0.0178 over 800 cells"
   },
   {
    "claim": "Every production solve in the grid ends optimal; no plan exceeds the pump maximum or falls more than 0.01 K h under the comfort floor",
    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --shard 0/4 --out DIR",
-   "value": "2376/2376 optimal, max draw 6.000 kW, floor breaches 0"
+   "value": "2400/2400 optimal, max draw 6.000 kW, floor breaches 0"
   },
   {
    "claim": "A tighter stop (ftol 1e-11, eps 1e-5) from the shipped seam plan rarely pays, consistent with #1293/#2612; plan score only, no closed loop run",
    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --shard 0/4 --out DIR",
-   "value": "over 0.1 in 24 of 2376 cells, max 0.709"
+   "value": "over 0.1 in 24 of 2400 cells, max 0.709"
   },
   {
    "claim": "Manual pins and the power bound hold in production and challenger plans (32 cells)",
@@ -275,11 +187,6 @@
    "claim": "The priced hot-water shortfall never makes `_lowest_arm` ship an arm with a higher space objective (24 h cells with a shipped shortfall). The --unpriced control also gives 0, so this shows no case, not sensitivity",
    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/arm_rank.py 24h",
    "value": "0 of 70 cells"
-  },
-  {
-   "claim": "The bound seldom removes a shipped hot-water shortfall; most are forced by the 55 C ready target meeting the 55 C ceiling",
-   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/dhw_dp.py --shard 0/4 --out DIR",
-   "value": "309 cells ship one, the DP clears 12"
   }
  ],
  "harnesses": [
