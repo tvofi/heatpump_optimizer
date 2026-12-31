@@ -1,6 +1,6 @@
 INCOMPLETE
 
-Findings are complete up to 3f286166e34caf34bce32f161815b12ccc64668c, with no block. The final line waits for the final head to be named.
+Findings are complete up to e8abc421c1b92c34d0c03020c4e1b03354bd2833, with no block. The final line waits for the final head to be named.
 
 ## Blocks
 
@@ -55,11 +55,17 @@ The late side's own harness `buffer_rate.py`, store written by v11.3.5: the owne
 
 Six test commits: new checks in guard_pins.py and ledger rows. The reasons of the equivalence rows were read; two of them were measured again (note 2), the others were not.
 
-## 916d001f88, 64bcdc9fa2 and 3f286166e3
+## The heads after f9ac98bb04
 
 - 916d001f88: one tighter pin and ledger rows.
 - 64bcdc9fa2: `LiveRead.read` is now called `kept`; the one caller follows. The 60 pins and every row of the table above come out the same. It also joins the test plant of 7dbfc07429, judged below.
 - 3f286166e3: `running_cycle.judge` takes its two limits as one pair, in the order `_cycle_limits_c` returns them. `judge_same.py`: 5760 mixes of arguments, 25 distinct verdicts, none different from before. boost_duration.py: all 75 pass. One structure budget goes down by one.
+
+- e8abc421c1: `LiveRead.kept` is now called `at`; the one caller follows, and the 60 pins and the table come out the same. It also changes the card check below.
+
+## The red card check was the check's fault
+
+"dragging a shared target moves the member under the press, not its first" passed at main and failed at a924c3d201. Card and plan were crossed: main's card fails on the batch's plan, the batch's card passes on main's. In the batch's plan the next slot starts at 16:45 in place of 17:00, so a slot dragged by an hour runs into it and the two merge, as they should. By 15, 30 or 45 minutes only the pressed slot moves, on both plans (`out/card_drag.txt`). e8abc421c1 drags by one plan step and first checks that there is room; both checks pass there.
 
 ## Asked: is the repaired combi plant independent enough? (7dbfc07429)
 
@@ -100,7 +106,7 @@ Six test commits: new checks in guard_pins.py and ledger rows. The reasons of th
 
 Whole test files, the mutation table, claims, structure and archscore: other boxes, read at a924c3d201.
 - brc-fin-a: seven scripts, all green, among them features.py, guard_pins.py and structure.py.
-- brc-fin-c: red. `arch_score_head` on the parameters of `running_cycle.judge`; 3f286166e3 answers that, its rerun is not seen here. One card check, "dragging a shared target moves the member under the press, not its first", failed there without a valid run at main: it is open and owes an answer before the merge.
+- brc-fin-c: red. `arch_score_head` on the parameters of `running_cycle.judge`; 3f286166e3 answers that, its rerun is not seen here. Its red card check is explained above.
 - brc-fin-d: stress.py red in five coverage checks, because the batch plans 54 of 55 scenarios anew; no cost check is red. main is red too, on another check.
 - brc-fin-b: no result yet.
  Harnesses are the earlier reviews' (`solves.py`, `settled2.py`, `buffer_rate.py`) or this review's (`live_probe.py`, `join_pins.py`).
