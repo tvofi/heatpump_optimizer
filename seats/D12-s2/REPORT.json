@@ -1,0 +1,492 @@
+{
+ "dimension": "D12",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D12/s2/REPORT.md",
+ "exposure": "dev/audit/config/bugclasses.json was printed to choose class_guess; it lists earlier findings' ids per class. No earlier report, register or GitHub record was opened.",
+ "coverage": [
+  {
+   "step": "D12.M2",
+   "enumerator": "python3 -I tools/audit/enumerate.py d12-cells --pairs",
+   "universe": 28671,
+   "examined": 28599,
+   "not_reached": [
+    "level CONF_LOWER_FAN_ENTITY=absent",
+    "level CONF_LOWER_FAN_ENTITY=present",
+    "level CONF_PV_FORECAST_ENTITIES=absent",
+    "level CONF_SPACE_HYSTERESIS_ENTITY=absent",
+    "level CONF_SPACE_HYSTERESIS_ENTITY=present",
+    "level CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY=absent",
+    "level CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY=present",
+    "level CONF_UPPER_FAN_ENTITY=absent",
+    "level CONF_UPPER_FAN_ENTITY=present",
+    "level combi_tank=external_station",
+    "level combi_tank=internal_coil",
+    "level combi_tank=tank_in_tank",
+    "level compressor_modulation=auto",
+    "level energy_unit=MWh",
+    "level energy_unit=Wh",
+    "level energy_unit=kWh",
+    "level era=1960_1980",
+    "level era=1980_2005",
+    "level era=low_energy",
+    "level era=post_2005",
+    "level era=pre_1960",
+    "level flow_unit=L/h",
+    "level flow_unit=L/min",
+    "level flow_unit=L/s",
+    "level flow_unit=kg/h",
+    "level flow_unit=kg/min",
+    "level flow_unit=kg/s",
+    "level flow_unit=m³/h",
+    "level flow_unit=m³/s",
+    "level foundation=crawlspace",
+    "level foundation=heated_basement",
+    "level foundation=none",
+    "level ha_version_floor=2025.6.0",
+    "level ha_version_typed=2026.12.4",
+    "level heat_curve_target_kind=offset",
+    "level heat_curve_target_kind=persistent",
+    "level house_size=default",
+    "level house_size=max",
+    "level house_size=min",
+    "level language=da",
+    "level language=de",
+    "level language=en",
+    "level language=fi",
+    "level language=nb",
+    "level language=sv",
+    "level layout=no_valve",
+    "level layout=two_tank_4way",
+    "level layout=valve_upper_direct_slab",
+    "level operation_mode=auto",
+    "level operation_mode=boost",
+    "level operation_mode=comfort",
+    "level operation_mode=economy",
+    "level operation_mode=off",
+    "level power_unit=MW",
+    "level power_unit=W",
+    "level power_unit=kW",
+    "level power_unit=mW",
+    "level structure=concrete_slab",
+    "level structure=masonry",
+    "level structure=timber_crawlspace",
+    "level structure=timber_slab",
+    "level tank_volume=default",
+    "level tank_volume=max",
+    "level tank_volume=min",
+    "level temperature_unit=C",
+    "level temperature_unit=F",
+    "level temperature_unit=K",
+    "level temperature_unit=degC",
+    "level temperature_unit=degF",
+    "level temperature_unit=°C",
+    "level temperature_unit=°F",
+    "pair ha_version_floor=2025.6.0 & ha_version_typed=2026.12.4"
+   ],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    },
+    {
+     "item": "C3",
+     "state": "examined"
+    },
+    {
+     "item": "C9",
+     "state": "examined"
+    }
+   ],
+   "evidence": "Every pair but one ran inside a whole install (cells.py: 70 installs drawn by a seeded pairwise generator, 27948 pairs; realha.py: the pairs with a Home Assistant version, in real 2025.6.0 and 2026.12.4). The remaining pair names two Home Assistant versions, which one install cannot run. Levels are counted only by product_reads.py generality on generality.tsv: RESULT read=generality universe=28671 examined=2301 levels=169 pairs=2132 reached-only=0. Every level not counted was still run and asserted in cells.py and levels.py; the read prints no witness for it (no observable: operation mode, units, language, tank, house size, versions) or the delivered output does not depend on it in the coordinator (layout, structure, era, foundation, combi type: the options form writes their numbers at save) or no install tried made it matter. Setup and one solving cycle, each optional entity both mapped and omitted; the network sources ran past the fetch on a scripted HTTP session (sources.py, 15 answers). D12-s3-03 was not met: its counter spans are M3's."
+  },
+  {
+   "step": "D12.M4",
+   "enumerator": "python3 -I tools/audit/enumerate.py d12-cells --pairs",
+   "universe": 28671,
+   "examined": 28599,
+   "not_reached": [
+    "level CONF_LOWER_FAN_ENTITY=absent",
+    "level CONF_LOWER_FAN_ENTITY=present",
+    "level CONF_PV_FORECAST_ENTITIES=absent",
+    "level CONF_SPACE_HYSTERESIS_ENTITY=absent",
+    "level CONF_SPACE_HYSTERESIS_ENTITY=present",
+    "level CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY=absent",
+    "level CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY=present",
+    "level CONF_UPPER_FAN_ENTITY=absent",
+    "level CONF_UPPER_FAN_ENTITY=present",
+    "level combi_tank=external_station",
+    "level combi_tank=internal_coil",
+    "level combi_tank=tank_in_tank",
+    "level compressor_modulation=auto",
+    "level energy_unit=MWh",
+    "level energy_unit=Wh",
+    "level energy_unit=kWh",
+    "level era=1960_1980",
+    "level era=1980_2005",
+    "level era=low_energy",
+    "level era=post_2005",
+    "level era=pre_1960",
+    "level flow_unit=L/h",
+    "level flow_unit=L/min",
+    "level flow_unit=L/s",
+    "level flow_unit=kg/h",
+    "level flow_unit=kg/min",
+    "level flow_unit=kg/s",
+    "level flow_unit=m³/h",
+    "level flow_unit=m³/s",
+    "level foundation=crawlspace",
+    "level foundation=heated_basement",
+    "level foundation=none",
+    "level ha_version_floor=2025.6.0",
+    "level ha_version_typed=2026.12.4",
+    "level heat_curve_target_kind=offset",
+    "level heat_curve_target_kind=persistent",
+    "level house_size=default",
+    "level house_size=max",
+    "level house_size=min",
+    "level language=da",
+    "level language=de",
+    "level language=en",
+    "level language=fi",
+    "level language=nb",
+    "level language=sv",
+    "level layout=no_valve",
+    "level layout=two_tank_4way",
+    "level layout=valve_upper_direct_slab",
+    "level operation_mode=auto",
+    "level operation_mode=boost",
+    "level operation_mode=comfort",
+    "level operation_mode=economy",
+    "level operation_mode=off",
+    "level power_unit=MW",
+    "level power_unit=W",
+    "level power_unit=kW",
+    "level power_unit=mW",
+    "level structure=concrete_slab",
+    "level structure=masonry",
+    "level structure=timber_crawlspace",
+    "level structure=timber_slab",
+    "level tank_volume=default",
+    "level tank_volume=max",
+    "level tank_volume=min",
+    "level temperature_unit=C",
+    "level temperature_unit=F",
+    "level temperature_unit=K",
+    "level temperature_unit=degC",
+    "level temperature_unit=degF",
+    "level temperature_unit=°C",
+    "level temperature_unit=°F",
+    "pair ha_version_floor=2025.6.0 & ha_version_typed=2026.12.4"
+   ],
+   "redispatched": [
+    {
+     "item": "C4",
+     "state": "examined"
+    },
+    {
+     "item": "C5",
+     "state": "examined"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "examined"
+    },
+    {
+     "item": "C10",
+     "state": "examined"
+    }
+   ],
+   "evidence": "Every pair but one ran inside a whole install (cells.py: 70 installs drawn by a seeded pairwise generator, 27948 pairs; realha.py: the pairs with a Home Assistant version, in real 2025.6.0 and 2026.12.4). The remaining pair names two Home Assistant versions, which one install cannot run. Levels are counted only by product_reads.py generality on generality.tsv: RESULT read=generality universe=28671 examined=2301 levels=169 pairs=2132 reached-only=0. Every level not counted was still run and asserted in cells.py and levels.py; the read prints no witness for it (no observable: operation mode, units, language, tank, house size, versions) or the delivered output does not depend on it in the coordinator (layout, structure, era, foundation, combi type: the options form writes their numbers at save) or no install tried made it matter. C6 and C7 name versions the baseline no longer declares (2025.2.0, 2026.11.1); the declared 2025.6.0 and 2026.12.4 ran in real Home Assistant, 32 of 32 installs loaded, planned and unloaded without an error record, but the ledger read has no observable for a version. Surfaces: card.mjs and blueprints.py on those installs' entities."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D12.M2",
+   "what": "71 levels without a counted witness (named in not_reached): 41 have no observable in tools/audit/product_reads.py; the others moved no delivered output when switched alone, in any witness install tried; and the pair of the two Home Assistant versions, which needs two installs at once."
+  },
+  {
+   "step": "D12.M4",
+   "what": "71 levels without a counted witness (named in not_reached): 41 have no observable in tools/audit/product_reads.py; the others moved no delivered output when switched alone, in any witness install tried; and the pair of the two Home Assistant versions, which needs two installs at once."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D12-s2-01",
+   "scope": "D12-s2",
+   "step": "D12.M4",
+   "title": "A house the pump cannot hold is shown a false negative saving, down to -44 % on equal energy",
+   "severity": "high",
+   "claim": "On a house colder than its pump can hold, plan and reference thermostat buy the same 120 kWh, yet the published saving is -14.65 to -43.86 % instead of 0.",
+   "mechanism": "_compute_baseline_power starts the reference from _thermostat_held_state, a house steadily held at the target, while the plan starts from the measured house. When the pump cannot reach the held state the reference carries heat into the day that this pump could never have stored, and _settle_horizon books the difference against the plan as deferred energy; _start_gap_cost does not undo it. A second seam errs the other way: _baseline_dhw_economics adds the reference tank's power on top of a space schedule already at heat_pump_max_power, so the reference buys up to 7.41 kWh a day that the pump cannot draw.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/saturated.py",
+    "harness_path": "dev/audit/rounds/round13/D12/s2/saturated.py",
+    "value": -27.91,
+    "unit": "%",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+    "cpu_or_wall": "n/a",
+    "contention_note": "other runs of this seat on the box; the number is a count or a deterministic model output, no timing: mean published savings_percentage over the six grid cells where plan and reference buy the same energy",
+    "tolerance": "+-5 %",
+    "load1": 4.01,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.optimizer:_thermostat_held_state",
+   "perturbation": {
+    "change": "in memory, _thermostat_held_state returns the measured state it was given (arm measured_start); second: heat_pump_max_power 5 -> 14 kW",
+    "expected_direction": "to_zero",
+    "observed_value": "0.00 to 1.52 % (measured start); at least 5.31 % at 14 kW"
+   },
+   "metric_definition": "published savings_percentage where |plan space kWh - reference space kWh| < 0.5 over the 24 h horizon",
+   "phenomenon_property": "The reference the published saving is measured against must be a day the configured pump could have run: its starting heat reachable with that pump, and its space plus hot-water power within heat_pump_max_power at every step. A plan that buys the same schedule as the reference publishes a saving of 0.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/saturated.py  (cells with equal energy and saving != 0, and reference_over_pump_dhw_max > 0)",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/saturated.py",
+    "value": "-70.54 to -10.82 %",
+    "note": "flat prices: nothing can be shifted, so the honest saving is about 0; the false loss is larger there, which places it in the reference and not in price shifting"
+   },
+   "leave_one_out": {
+    "cells": 6,
+    "min": -43.86,
+    "max": -14.65,
+    "drop_most_favourable": -24.72
+   },
+   "reproduction_steps": [
+    "House loss 0.30 kW/K or more, 5 kW pump, outdoor -16 to -8 C (winter_cold), room 21 C",
+    "Run one coordinator cycle",
+    "Read savings_percentage beside power_schedule and baseline_power_schedule"
+   ],
+   "proposed_fix_scope": "Start the reference from a state its pump can hold (the measured state where the held one is unreachable) and bound the reference's space plus hot-water power by the pump, in optimizer.py and dhw_planner.py; a test that equal schedules publish 0.",
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-unmetered-reference"
+  },
+  {
+   "id": "D12-s2-02",
+   "scope": "D12-s2",
+   "step": "D12.M4",
+   "title": "Live grid fee saved without its sensor: no price, 0.00 booked for real energy, and nothing says why",
+   "severity": "medium",
+   "claim": "With grid_fee_mode=entity and the sensor slot empty, the form reports no error, current_price is unknown, the plan leaves the fee out, 2.8 kWh is booked at 0.00, and no surface names the missing sensor.",
+   "mechanism": "live_price_errors returns no error when the slot is empty, record_secondary records only a mapped sensor, and _with_current_fee turns an unknown fee into an unknown price; fee_vector falls back to the fixed fee, so the plan is solved on the energy price alone.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/fee_entity.py",
+    "harness_path": "dev/audit/rounds/round13/D12/s2/fee_entity.py",
+    "value": 0,
+    "unit": "count",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; the number is a count or a deterministic model output, no timing: entity_empty_told: form errors + problem inputs + repair notices + warnings + input health not ok",
+    "tolerance": "exact",
+    "load1": 8.06,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.coordinator:_with_current_fee",
+   "perturbation": {
+    "change": "fill the same slot with an unavailable sensor (arm entity_dead): same outputs, but now told",
+    "expected_direction": "up",
+    "observed_value": 2
+   },
+   "metric_definition": "count of disclosures (form errors, problem inputs, repair notices, warnings, input health) for a live-fee install with an empty sensor slot",
+   "phenomenon_property": "A feature switch whose own text requires a sensor is either refused at save without it, or the running integration names the missing sensor on a surface the user sees.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/switches.py  (every RESULT silent_<switch>=1; at the baseline grid_fee_entity, valve_smart_write, mold_guard)",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/fee_entity.py",
+    "value": "4.62 SEK booked, price published",
+    "note": "grid_fee_mode=none on the same house and meter"
+   },
+   "reproduction_steps": [
+    "Options > Transfer fees and contract: Live sensor, leave the sensor empty, save",
+    "Read Current electricity price, Input problem and Total cost after two hours"
+   ],
+   "proposed_fix_scope": "Refuse the empty slot at save as frequency control and disinfection already do, and record an empty required slot in input health for installs already saved so.",
+   "files": [
+    "custom_components/heatpump_optimizer/inputs.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/config_flow.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-swallowed-failure"
+  },
+  {
+   "id": "D12-s2-03",
+   "scope": "D12-s2",
+   "step": "D12.M2",
+   "title": "A Tibber account whose first home has no subscription never sets up, though another home has prices",
+   "severity": "medium",
+   "claim": "When the first home in the Tibber answer has no current subscription and the second has one, setup fails on every attempt with 'Price feed covers no step at now'; the same account with the homes swapped plans normally.",
+   "mechanism": "prices_from_tibber_payload reads homes[0] only and returns an empty list when its currentSubscription is null; the coordinator then reports missing coverage. The token check asks only for the viewer's name, so the form accepts the account, and no option picks a home.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/sources.py",
+    "harness_path": "dev/audit/rounds/round13/D12/s2/sources.py",
+    "value": 0,
+    "unit": "bool",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; the number is a count or a deterministic model output, no timing: homes_subscribed_second_planned",
+    "tolerance": "exact",
+    "load1": 7.71,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.price_model:prices_from_tibber_payload",
+   "perturbation": {
+    "change": "swap the two homes in the scripted answer (homes_subscribed_first)",
+    "expected_direction": "up",
+    "observed_value": 1
+   },
+   "metric_definition": "1 if the install publishes an optimal plan from an account whose only live subscription is on its second home, else 0",
+   "phenomenon_property": "An account with a live Tibber subscription on any home yields prices, or setup names the home problem; the order of homes in the answer decides nothing silently.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/sources.py  (every homes_* arm with a live subscription and planned=0)",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/sources.py",
+    "value": 1,
+    "note": "single-home account (homes_single_planned)"
+   },
+   "reproduction_steps": [
+    "Tibber account with a former home listed first and the present home second",
+    "Add the integration with its token"
+   ],
+   "proposed_fix_scope": "Use the homes that carry a subscription, let the user choose when there are several, and name the case of none.",
+   "files": [
+    "custom_components/heatpump_optimizer/price_model.py",
+    "custom_components/heatpump_optimizer/config_flow.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-partial-payload-parse"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Setup, plan, payload, entities, readings and writes hold on every install of the pairwise array, apart from finding 02",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/cells.py --cells <pairs> --out <jsonl>",
+   "value": "70 installs, 15 failing, all of them the undisclosed fee of D12-s2-02; pairs 27948. Perturbed read (--break): 10 of 10 fail"
+  },
+  {
+   "claim": "Units, language and price source change nothing in the plan (same facts, other spelling)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/levels.py --cells <cells> --out <jsonl>",
+   "value": "478 installs; largest plan change 0.899 kW, on one bare house read in F, where rounding the reading moves the solver to a neighbouring plan costing 0.05 SEK more; 0 to 0.004 kW elsewhere. A mislabelled power unit makes 4 of 10 installs fail"
+  },
+  {
+   "claim": "The shipped package loads, plans and unloads in real Home Assistant 2025.6.0 and 2026.12.4",
+   "command": "<venv>/bin/python dev/audit/rounds/round13/D12/s2/realha.py --cells <pairs> --out <jsonl>",
+   "value": "32 of 32 installs loaded, 0 error records, 238 levels in each version. A failing price answer (--drop-price) turns the Tibber install to setup_retry"
+  },
+  {
+   "claim": "Tibber and Open-Meteo failures are named, and Open-Meteo's never stop the plan",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/sources.py",
+   "value": "Tibber 500, 401, connect error, API error, no home, no token: setup refused by name (401 starts reauthentication); quarter-hour query refused: hourly fallback plans; Open-Meteo 500, connect error, API error: plan published, one warning"
+  },
+  {
+   "claim": "The recorded real house, the recorded hot-water-only house and the golden installs (null control, coord_all_features among them) work, whole and with each mapped sensor dropped",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/known_installs.py",
+   "value": "39 installs, 0 failing, 1 refused by name (price entity dropped from an entity-priced house); perturbed read: 8 of 8 fail"
+  },
+  {
+   "claim": "The card finds and draws the plan on real installs",
+   "command": "node dev/audit/rounds/round13/D12/s2/card.mjs <states>",
+   "value": "32 installs, 6 languages: 0 threw, 0 empty, 0 without a plan entity; with both plan sensors removed the not-found notice appears on 16 of 32 (the other 16: see leads)"
+  },
+  {
+   "claim": "The five blueprints validate and their default entities exist in both versions",
+   "command": "<venv>/bin/python dev/audit/rounds/round13/D12/s2/blueprints.py --states <states>",
+   "value": "0 of 5 failing, 0 default entities absent, in 2025.6.0 and 2026.12.4; with an input renamed 5 of 5 fail"
+  },
+  {
+   "claim": "Identical inputs give the identical plan (a lead disproved: two plans for one install came from the stub's Store, which outlives an install under a shared entry id)",
+   "command": "CELLS=<cells> PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/repeat.py bare 12 4",
+   "value": "1 distinct plan of 12, and 1 of 8 serially"
+  },
+  {
+   "claim": "An entity-priced install without its price entity is refused by name",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/cells.py --cells <pairs> --out <jsonl>",
+   "value": "ConfigEntryNotReady: Price entity is empty"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D12/s2/baseline_cap.py",
+  "dev/audit/rounds/round13/D12/s2/blueprints.py",
+  "dev/audit/rounds/round13/D12/s2/card.mjs",
+  "dev/audit/rounds/round13/D12/s2/cells.py",
+  "dev/audit/rounds/round13/D12/s2/fee_entity.py",
+  "dev/audit/rounds/round13/D12/s2/known_installs.py",
+  "dev/audit/rounds/round13/D12/s2/levels.py",
+  "dev/audit/rounds/round13/D12/s2/plantlib.py",
+  "dev/audit/rounds/round13/D12/s2/realha.py",
+  "dev/audit/rounds/round13/D12/s2/repeat.py",
+  "dev/audit/rounds/round13/D12/s2/saturated.py",
+  "dev/audit/rounds/round13/D12/s2/sources.py",
+  "dev/audit/rounds/round13/D12/s2/switches.py",
+  "dev/audit/rounds/round13/D12/s2/witness_bare_100.py",
+  "dev/audit/rounds/round13/D12/s2/witness_bare_108.py",
+  "dev/audit/rounds/round13/D12/s2/witness_bare_110.py",
+  "dev/audit/rounds/round13/D12/s2/witness_bare_114.py",
+  "dev/audit/rounds/round13/D12/s2/witness_bare_121.py",
+  "dev/audit/rounds/round13/D12/s2/witness_bare_129.py",
+  "dev/audit/rounds/round13/D12/s2/witness_bare_135.py",
+  "dev/audit/rounds/round13/D12/s2/witness_bare_136.py",
+  "dev/audit/rounds/round13/D12/s2/witness_bare_137.py",
+  "dev/audit/rounds/round13/D12/s2/witness_bare_147.py",
+  "dev/audit/rounds/round13/D12/s2/witness_bare_148.py",
+  "dev/audit/rounds/round13/D12/s2/witness_blind.py",
+  "dev/audit/rounds/round13/D12/s2/witness_curve_offset.py",
+  "dev/audit/rounds/round13/D12/s2/witness_holds_empty.py",
+  "dev/audit/rounds/round13/D12/s2/witness_holds_mapped.py",
+  "dev/audit/rounds/round13/D12/s2/witness_holiday_only.py",
+  "dev/audit/rounds/round13/D12/s2/witness_hybrid_empty.py",
+  "dev/audit/rounds/round13/D12/s2/witness_limits.py",
+  "dev/audit/rounds/round13/D12/s2/witness_mapped_135.py",
+  "dev/audit/rounds/round13/D12/s2/witness_mapped_140.py",
+  "dev/audit/rounds/round13/D12/s2/witness_price_empty.py",
+  "dev/audit/rounds/round13/D12/s2/witness_rooms_empty.py",
+  "dev/audit/rounds/round13/D12/s2/witness_rooms_flags.py",
+  "dev/audit/rounds/round13/D12/s2/witness_rooms_surface_a.py",
+  "dev/audit/rounds/round13/D12/s2/witness_rooms_surface_b.py",
+  "dev/audit/rounds/round13/D12/s2/witness_two_masses.py",
+  "dev/audit/rounds/round13/D12/s2/witness_water_flow.py",
+  "dev/audit/rounds/round13/D12/s2/witness_water_return.py",
+  "dev/audit/rounds/round13/D12/s2/witnesslib.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+   "symbol": "diagnose",
+   "what": "With both plan sensors removed from the state machine (as when a user disables them), the card names the missing entity on 16 of 32 real installs and shows no notice on the other 16 (card.mjs --drop-plan; e.g. 2025.6.0 install 1, da). Cause not looked into. For the card seat."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/optimizer.py",
+   "symbol": "HeatPumpOptimizer.optimize",
+   "what": "One install of the array (two-zone, smart_write valve, on/off compressor, wood coil, 1.0 kW/K house, capacity tariff and fuse guard on) needed 586 696 work units and 153 s for a single solve on this 4-vCPU box (provisional); a Raspberry-Pi-class host takes a multiple. For the CPU seat."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/optimizer.py",
+   "symbol": "HeatPumpOptimizer.optimize",
+   "what": "A 1e-7 K change of the outdoor reading (F rounding) moved a bare house to a different plan, up to 0.9 kW in a step at 0.16 % higher cost. For the price-optimality seat."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "tools/audit/product_reads.py",
+   "symbol": "observables",
+   "what": "41 of the 240 declared levels (operation mode, four unit axes, language, tank, house size, two versions) have no observable, so a generality ledger can never count them, whatever a seat runs."
+  }
+ ]
+}

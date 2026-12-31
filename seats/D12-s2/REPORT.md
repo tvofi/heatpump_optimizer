@@ -1,0 +1,135 @@
+# D12-s2, round 13: generalization, steps M2 and M4
+
+Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Linux x86_64, 4 vCPU, Python 3.14.7 (stub), real Home Assistant 2025.6.0 on 3.13 and 2026.12.4 on 3.14.
+
+## Method
+
+A whole house is built from any subset of the axes (`plantlib.py`): every sensor has a state in the declared unit, Tibber and Open-Meteo answer on a scripted HTTP session, and the install goes through the real `async_setup_entry`, one solving refresh and every platform's entities.
+
+- `cells.py` draws a seeded pairwise array from the enumerator's own cells and asserts each install.
+- `levels.py` switches every level alone on two base houses.
+- `realha.py` runs the package in a real core of each declared version; `card.mjs` and `blueprints.py` use the entities those installs published.
+- `witness_*.py` with `witnesslib.py` are the asserting scripts behind `generality.tsv`. Their house gives a reading to every entity the entry maps, the one the read switches in included, as a house with that sensor would; without that, a switched-in entity is only a missing one. They solve in the calling process, production's own fallback, so that no solver outlives a re-run.
+
+## Coverage
+
+`python3 -I tools/audit/enumerate.py d12-cells --pairs`: 28671 lines; 28599 examined; not reached: 71 levels and 1 pair.
+
+Ledger read: `RESULT read=generality universe=28671 examined=2301 levels=169 pairs=2132 reached-only=0`
+
+Levels without a counted witness:
+
+`CONF_LOWER_FAN_ENTITY=absent`, `CONF_LOWER_FAN_ENTITY=present`, `CONF_PV_FORECAST_ENTITIES=absent`, `CONF_SPACE_HYSTERESIS_ENTITY=absent`, `CONF_SPACE_HYSTERESIS_ENTITY=present`, `CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY=absent`, `CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY=present`, `CONF_UPPER_FAN_ENTITY=absent`, `CONF_UPPER_FAN_ENTITY=present`, `combi_tank=external_station`, `combi_tank=internal_coil`, `combi_tank=tank_in_tank`, `compressor_modulation=auto`, `energy_unit=MWh`, `energy_unit=Wh`, `energy_unit=kWh`, `era=1960_1980`, `era=1980_2005`, `era=low_energy`, `era=post_2005`, `era=pre_1960`, `flow_unit=L/h`, `flow_unit=L/min`, `flow_unit=L/s`, `flow_unit=kg/h`, `flow_unit=kg/min`, `flow_unit=kg/s`, `flow_unit=m³/h`, `flow_unit=m³/s`, `foundation=crawlspace`, `foundation=heated_basement`, `foundation=none`, `ha_version_floor=2025.6.0`, `ha_version_typed=2026.12.4`, `heat_curve_target_kind=offset`, `heat_curve_target_kind=persistent`, `house_size=default`, `house_size=max`, `house_size=min`, `language=da`, `language=de`, `language=en`, `language=fi`, `language=nb`, `language=sv`, `layout=no_valve`, `layout=two_tank_4way`, `layout=valve_upper_direct_slab`, `operation_mode=auto`, `operation_mode=boost`, `operation_mode=comfort`, `operation_mode=economy`, `operation_mode=off`, `power_unit=MW`, `power_unit=W`, `power_unit=kW`, `power_unit=mW`, `structure=concrete_slab`, `structure=masonry`, `structure=timber_crawlspace`, `structure=timber_slab`, `tank_volume=default`, `tank_volume=max`, `tank_volume=min`, `temperature_unit=C`, `temperature_unit=F`, `temperature_unit=K`, `temperature_unit=degC`, `temperature_unit=degF`, `temperature_unit=°C`, `temperature_unit=°F`
+
+Every pair but one ran inside a whole install (cells.py: 70 installs drawn by a seeded pairwise generator, 27948 pairs; realha.py: the pairs with a Home Assistant version, in real 2025.6.0 and 2026.12.4). The remaining pair names two Home Assistant versions, which one install cannot run. Levels are counted only by product_reads.py generality on generality.tsv: RESULT read=generality universe=28671 examined=2301 levels=169 pairs=2132 reached-only=0. Every level not counted was still run and asserted in cells.py and levels.py; the read prints no witness for it (no observable: operation mode, units, language, tank, house size, versions) or the delivered output does not depend on it in the coordinator (layout, structure, era, foundation, combi type: the options form writes their numbers at save) or no install tried made it matter.
+
+## Findings
+
+### D12-s2-01 (high): A house the pump cannot hold is shown a false negative saving, down to -44 % on equal energy
+
+On a house colder than its pump can hold, plan and reference thermostat buy the same 120 kWh, yet the published saving is -14.65 to -43.86 % instead of 0.
+
+- Mechanism: _compute_baseline_power starts the reference from _thermostat_held_state, a house steadily held at the target, while the plan starts from the measured house. When the pump cannot reach the held state the reference carries heat into the day that this pump could never have stored, and _settle_horizon books the difference against the plan as deferred energy; _start_gap_cost does not undo it. A second seam errs the other way: _baseline_dhw_economics adds the reference tank's power on top of a space schedule already at heat_pump_max_power, so the reference buys up to 7.41 kWh a day that the pump cannot draw.
+- Number: {"command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/saturated.py", "harness_path": "dev/audit/rounds/round13/D12/s2/saturated.py", "value": -27.91, "unit": "%", "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894", "machine": "Linux x86_64, 4 vCPU, Python 3.14.7", "cpu_or_wall": "n/a", "contention_note": "other runs of this seat on the box; the number is a count or a deterministic model output, no timing: mean published savings_percentage over the six grid cells where plan and reference buy the same energy", "tolerance": "+-5 %", "load1": 4.01, "thread_factor": 1.0}
+- Perturbation: in memory, _thermostat_held_state returns the measured state it was given (arm measured_start); second: heat_pump_max_power 5 -> 14 kW -> 0.00 to 1.52 % (measured start); at least 5.31 % at 14 kW
+- Null control: -70.54 to -10.82 % (flat prices: nothing can be shifted, so the honest saving is about 0; the false loss is larger there, which places it in the reference and not in price shifting)
+- Property: The reference the published saving is measured against must be a day the configured pump could have run: its starting heat reachable with that pump, and its space plus hot-water power within heat_pump_max_power at every step. A plan that buys the same schedule as the reference publishes a saving of 0.
+- Seams: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/saturated.py  (cells with equal energy and saving != 0, and reference_over_pump_dhw_max > 0)`
+- Fix scope: Start the reference from a state its pump can hold (the measured state where the held one is unreachable) and bound the reference's space plus hot-water power by the pump, in optimizer.py and dhw_planner.py; a test that equal schedules publish 0.
+
+### D12-s2-02 (medium): Live grid fee saved without its sensor: no price, 0.00 booked for real energy, and nothing says why
+
+With grid_fee_mode=entity and the sensor slot empty, the form reports no error, current_price is unknown, the plan leaves the fee out, 2.8 kWh is booked at 0.00, and no surface names the missing sensor.
+
+- Mechanism: live_price_errors returns no error when the slot is empty, record_secondary records only a mapped sensor, and _with_current_fee turns an unknown fee into an unknown price; fee_vector falls back to the fixed fee, so the plan is solved on the energy price alone.
+- Number: {"command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/fee_entity.py", "harness_path": "dev/audit/rounds/round13/D12/s2/fee_entity.py", "value": 0, "unit": "count", "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894", "machine": "Linux x86_64, 4 vCPU, Python 3.14.7", "cpu_or_wall": "count", "contention_note": "other runs of this seat on the box; the number is a count or a deterministic model output, no timing: entity_empty_told: form errors + problem inputs + repair notices + warnings + input health not ok", "tolerance": "exact", "load1": 8.06, "thread_factor": 1.0}
+- Perturbation: fill the same slot with an unavailable sensor (arm entity_dead): same outputs, but now told -> 2
+- Null control: 4.62 SEK booked, price published (grid_fee_mode=none on the same house and meter)
+- Property: A feature switch whose own text requires a sensor is either refused at save without it, or the running integration names the missing sensor on a surface the user sees.
+- Seams: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/switches.py  (every RESULT silent_<switch>=1; at the baseline grid_fee_entity, valve_smart_write, mold_guard)`
+- Fix scope: Refuse the empty slot at save as frequency control and disinfection already do, and record an empty required slot in input health for installs already saved so.
+
+### D12-s2-03 (medium): A Tibber account whose first home has no subscription never sets up, though another home has prices
+
+When the first home in the Tibber answer has no current subscription and the second has one, setup fails on every attempt with 'Price feed covers no step at now'; the same account with the homes swapped plans normally.
+
+- Mechanism: prices_from_tibber_payload reads homes[0] only and returns an empty list when its currentSubscription is null; the coordinator then reports missing coverage. The token check asks only for the viewer's name, so the form accepts the account, and no option picks a home.
+- Number: {"command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/sources.py", "harness_path": "dev/audit/rounds/round13/D12/s2/sources.py", "value": 0, "unit": "bool", "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894", "machine": "Linux x86_64, 4 vCPU, Python 3.14.7", "cpu_or_wall": "count", "contention_note": "other runs of this seat on the box; the number is a count or a deterministic model output, no timing: homes_subscribed_second_planned", "tolerance": "exact", "load1": 7.71, "thread_factor": 1.0}
+- Perturbation: swap the two homes in the scripted answer (homes_subscribed_first) -> 1
+- Null control: 1 (single-home account (homes_single_planned))
+- Property: An account with a live Tibber subscription on any home yields prices, or setup names the home problem; the order of homes in the answer decides nothing silently.
+- Seams: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/sources.py  (every homes_* arm with a live subscription and planned=0)`
+- Fix scope: Use the homes that carry a subscription, let the user choose when there are several, and name the case of none.
+
+## Non-findings
+
+- Setup, plan, payload, entities, readings and writes hold on every install of the pairwise array, apart from finding 02: 70 installs, 15 failing, all of them the undisclosed fee of D12-s2-02; pairs 27948. Perturbed read (--break): 10 of 10 fail (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/cells.py --cells <pairs> --out <jsonl>`)
+- Units, language and price source change nothing in the plan (same facts, other spelling): 478 installs; largest plan change 0.899 kW, on one bare house read in F, where rounding the reading moves the solver to a neighbouring plan costing 0.05 SEK more; 0 to 0.004 kW elsewhere. A mislabelled power unit makes 4 of 10 installs fail (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/levels.py --cells <cells> --out <jsonl>`)
+- The shipped package loads, plans and unloads in real Home Assistant 2025.6.0 and 2026.12.4: 32 of 32 installs loaded, 0 error records, 238 levels in each version. A failing price answer (--drop-price) turns the Tibber install to setup_retry (`<venv>/bin/python dev/audit/rounds/round13/D12/s2/realha.py --cells <pairs> --out <jsonl>`)
+- Tibber and Open-Meteo failures are named, and Open-Meteo's never stop the plan: Tibber 500, 401, connect error, API error, no home, no token: setup refused by name (401 starts reauthentication); quarter-hour query refused: hourly fallback plans; Open-Meteo 500, connect error, API error: plan published, one warning (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/sources.py`)
+- The recorded real house, the recorded hot-water-only house and the golden installs (null control, coord_all_features among them) work, whole and with each mapped sensor dropped: 39 installs, 0 failing, 1 refused by name (price entity dropped from an entity-priced house); perturbed read: 8 of 8 fail (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/known_installs.py`)
+- The card finds and draws the plan on real installs: 32 installs, 6 languages: 0 threw, 0 empty, 0 without a plan entity; with both plan sensors removed the not-found notice appears on 16 of 32 (the other 16: see leads) (`node dev/audit/rounds/round13/D12/s2/card.mjs <states>`)
+- The five blueprints validate and their default entities exist in both versions: 0 of 5 failing, 0 default entities absent, in 2025.6.0 and 2026.12.4; with an input renamed 5 of 5 fail (`<venv>/bin/python dev/audit/rounds/round13/D12/s2/blueprints.py --states <states>`)
+- Identical inputs give the identical plan (a lead disproved: two plans for one install came from the stub's Store, which outlives an install under a shared entry id): 1 distinct plan of 12, and 1 of 8 serially (`CELLS=<cells> PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/repeat.py bare 12 4`)
+- An entity-priced install without its price entity is refused by name: ConfigEntryNotReady: Price entity is empty (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/cells.py --cells <pairs> --out <jsonl>`)
+
+## Leads
+
+- unknown: `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` `diagnose`: With both plan sensors removed from the state machine (as when a user disables them), the card names the missing entity on 16 of 32 real installs and shows no notice on the other 16 (card.mjs --drop-plan; e.g. 2025.6.0 install 1, da). Cause not looked into. For the card seat.
+- unknown: `custom_components/heatpump_optimizer/optimizer.py` `HeatPumpOptimizer.optimize`: One install of the array (two-zone, smart_write valve, on/off compressor, wood coil, 1.0 kW/K house, capacity tariff and fuse guard on) needed 586 696 work units and 153 s for a single solve on this 4-vCPU box (provisional); a Raspberry-Pi-class host takes a multiple. For the CPU seat.
+- unknown: `custom_components/heatpump_optimizer/optimizer.py` `HeatPumpOptimizer.optimize`: A 1e-7 K change of the outdoor reading (F rounding) moved a bare house to a different plan, up to 0.9 kW in a step at 0.16 % higher cost. For the price-optimality seat.
+- unknown: `tools/audit/product_reads.py` `observables`: 41 of the 240 declared levels (operation mode, four unit axes, language, tank, house size, two versions) have no observable, so a generality ledger can never count them, whatever a seat runs.
+
+## Not finished
+
+- D12.M2: 71 levels without a counted witness (named in not_reached): 41 have no observable in tools/audit/product_reads.py; the others moved no delivered output when switched alone, in any witness install tried; and the pair of the two Home Assistant versions, which needs two installs at once.
+- D12.M4: 71 levels without a counted witness (named in not_reached): 41 have no observable in tools/audit/product_reads.py; the others moved no delivered output when switched alone, in any witness install tried; and the pair of the two Home Assistant versions, which needs two installs at once.
+
+## Exposure
+
+dev/audit/config/bugclasses.json was printed to choose class_guess; it lists earlier findings' ids per class. No earlier report, register or GitHub record was opened.
+
+## Harnesses
+
+- `dev/audit/rounds/round13/D12/s2/baseline_cap.py`
+- `dev/audit/rounds/round13/D12/s2/blueprints.py`
+- `dev/audit/rounds/round13/D12/s2/card.mjs`
+- `dev/audit/rounds/round13/D12/s2/cells.py`
+- `dev/audit/rounds/round13/D12/s2/fee_entity.py`
+- `dev/audit/rounds/round13/D12/s2/known_installs.py`
+- `dev/audit/rounds/round13/D12/s2/levels.py`
+- `dev/audit/rounds/round13/D12/s2/plantlib.py`
+- `dev/audit/rounds/round13/D12/s2/realha.py`
+- `dev/audit/rounds/round13/D12/s2/repeat.py`
+- `dev/audit/rounds/round13/D12/s2/saturated.py`
+- `dev/audit/rounds/round13/D12/s2/sources.py`
+- `dev/audit/rounds/round13/D12/s2/switches.py`
+- `dev/audit/rounds/round13/D12/s2/witness_bare_100.py`
+- `dev/audit/rounds/round13/D12/s2/witness_bare_108.py`
+- `dev/audit/rounds/round13/D12/s2/witness_bare_110.py`
+- `dev/audit/rounds/round13/D12/s2/witness_bare_114.py`
+- `dev/audit/rounds/round13/D12/s2/witness_bare_121.py`
+- `dev/audit/rounds/round13/D12/s2/witness_bare_129.py`
+- `dev/audit/rounds/round13/D12/s2/witness_bare_135.py`
+- `dev/audit/rounds/round13/D12/s2/witness_bare_136.py`
+- `dev/audit/rounds/round13/D12/s2/witness_bare_137.py`
+- `dev/audit/rounds/round13/D12/s2/witness_bare_147.py`
+- `dev/audit/rounds/round13/D12/s2/witness_bare_148.py`
+- `dev/audit/rounds/round13/D12/s2/witness_blind.py`
+- `dev/audit/rounds/round13/D12/s2/witness_curve_offset.py`
+- `dev/audit/rounds/round13/D12/s2/witness_holds_empty.py`
+- `dev/audit/rounds/round13/D12/s2/witness_holds_mapped.py`
+- `dev/audit/rounds/round13/D12/s2/witness_holiday_only.py`
+- `dev/audit/rounds/round13/D12/s2/witness_hybrid_empty.py`
+- `dev/audit/rounds/round13/D12/s2/witness_limits.py`
+- `dev/audit/rounds/round13/D12/s2/witness_mapped_135.py`
+- `dev/audit/rounds/round13/D12/s2/witness_mapped_140.py`
+- `dev/audit/rounds/round13/D12/s2/witness_price_empty.py`
+- `dev/audit/rounds/round13/D12/s2/witness_rooms_empty.py`
+- `dev/audit/rounds/round13/D12/s2/witness_rooms_flags.py`
+- `dev/audit/rounds/round13/D12/s2/witness_rooms_surface_a.py`
+- `dev/audit/rounds/round13/D12/s2/witness_rooms_surface_b.py`
+- `dev/audit/rounds/round13/D12/s2/witness_two_masses.py`
+- `dev/audit/rounds/round13/D12/s2/witness_water_flow.py`
+- `dev/audit/rounds/round13/D12/s2/witness_water_return.py`
+- `dev/audit/rounds/round13/D12/s2/witnesslib.py`
