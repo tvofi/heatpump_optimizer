@@ -2,3 +2,4 @@
 1798675529 HB alive
 1798675715 CKPT join read against a mechanical merge; replaying the cure snapshot cc774d9d6655
 1798675863 CKPT checkpoint 1 published snapshot b5f13e3d4faf
+1798675869 HB waits for done-h171
