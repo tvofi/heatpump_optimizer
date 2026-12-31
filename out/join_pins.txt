@@ -1,0 +1,29 @@
+null: 60 pins, 0 fail
+batch: hold bound back to 0.001 K: 60 pins, 2 fail
+      dhw_charges hold: the losses of several charges never add up
+      r12-sd-exact4 dhw_charges 764 left == short + SHORTFALL_K accepted
+batch: losses may add up: 60 pins, 1 fail
+      dhw_charges hold: the losses of several charges never add up
+batch: settled house without the bend: 60 pins, 1 fail
+      r12-brc settled two-zone house takes the radiators' bend
+batch: no combi heat stop in the arbiter: 60 pins, 2 fail
+      r12-s0 c33 combi written space flow capped at combi/outlet limits + feedback loop + return offset (nulls: sep/60 C stay 55 C)
+      r12-brc-engine c33 pump_arbiter written setpoint <= min(combi_max, pump_outlet)
+batch: one store not counted as mixed: 60 pins, 0 fail
+late: frozen store reading not refused: 60 pins, 2 fail
+      r12-late-m1-delta emitter_learning store_frozen refuses draw
+      brc-over-main thermal_learning _store_admitted refuses emitter sample
+late: admission test not passed on: 60 pins, 1 fail
+      brc-over-main thermal_learning _store_admitted refuses emitter sample
+late: live read off: 60 pins, 1 fail
+      r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoor + stale guard + a combi store's probes as the cycle reads them (null: fallback)
+late: list slot looked up: 56 pins, 1 fail
+      _r12_safety_s0_pins raised TypeError: cannot use 'list' as a dict key (unhashable type: 'list')
+join: both levels from one probe: 60 pins, 1 fail
+      r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoor + stale guard + a combi store's probes as the cycle reads them (null: fallback)
+join: no probe rule at all: 60 pins, 1 fail
+      r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoor + stale guard + a combi store's probes as the cycle reads them (null: fallback)
+join: store kind out of the key: 60 pins, 1 fail
+      r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoor + stale guard + a combi store's probes as the cycle reads them (null: fallback)
+join: read_lower out of the key: 60 pins, 1 fail
+      r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoor + stale guard + a combi store's probes as the cycle reads them (null: fallback)
