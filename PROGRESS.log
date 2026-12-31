@@ -3,22 +3,25 @@
 1798751088 HB alive
 1798751202 CKPT committed, gate running snapshot adbd3a206ac7
 1798751207 HB waits for done-gate
-1798751279 INIT r12-build
-1798751294 HB alive
-1798751518 CKPT Question (work goes on): brief item 3 asks the quiet-mode step 0.01 -> 0.05, but 528b11f3c8 (#3783, 2026-12-28) raised it from 0.05 to 0.01 on purpose and tests/card.mjs pins 0.62 on that grid. Default unless a NOTE says otherwise: the step stays, the test declares it, and the 0.05 edit goes beside RESULT.md as a patch snapshot 8c8005402c45
-1798751632 HB card lister works, python evaluator in progress
-1798751843 CKPT test written, red on main for the slider; also finds dhw_heating_active read off the plan sensor, which never publishes it snapshot 6b933c2255a5
-1798751900 HB alive
-1798752068 CKPT card repaired (slider 26, clamp 26, process view reads the hot water sensor), suites running snapshot 1275f18a8b4d
-1798752441 CKPT committed; card suite and scoped gate running snapshot fbea7dedca9e
-1798752446 HB waits for done-card
-1798752505 HB alive
-1798752545 HB waits for done-gate
-1798752823 HB waits for done-gate
-1798753103 HB alive
-1798753137 HB waits for done-gate
-1798753357 HB waits for done-browser
-1798753548 HB waits for done-gate
-1798753709 HB alive
-1798753825 CKPT card, drift, features, browser suites green; rest of the scoped gate running snapshot d772152f0d99
-1798754092 HB waits for done-ent
+1798751479 HB waits for done-gate
+1798751694 HB alive
+1798751752 HB waits for done-gate
+1798752025 HB waits for done-gate
+1798752297 HB waits for done-gate
+1798752300 HB alive
+1798752569 HB waits for done-gate
+1798752842 HB waits for done-gate
+1798752903 INIT r12-build
+1798753032 HB alive
+1798753194 HB alive
+1798753195 CKPT per-test coverage lookup started snapshot 60427f285bd6
+1798753202 HB waits for done-scout
+1798753284 CKPT coverage mapped: a/b/c on main snapshot 732479dba4d4
+1798753315 HB waits for done-base
+1798753429 HB waits for done-fa
+1798753595 HB waits for done-builder
+1798753800 HB alive
+1798753823 CKPT commit made, running gate snapshot 57a710c8f03d
+1798753876 HB alive
+1798753877 HB waits for done-gate
+1798754150 HB waits for done-gate
