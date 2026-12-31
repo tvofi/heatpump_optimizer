@@ -25,7 +25,5 @@
 1798753876 HB alive
 1798753877 HB waits for done-gate
 1798754150 HB waits for done-gate
-1798754406 HB alive
-1798754426 HB waits for done-gate
-1798754482 HB alive
-1798754550 INIT r12-build
+1798754366 HB alive
+1798754551 HB waits for done-ent-head
