@@ -62,6 +62,17 @@ Commands
                                     what `affected` selected, --all-scripts the
                                     full arm's whole recording set
 
+    shard-plan (--scripts-from FILE | --all-scripts) [--of N] [--count | --shard K/N]
+                                    split a derivation over CI jobs: the
+                                    `closure_shards=` output line, the count, or
+                                    one shard's scripts
+    shard-receipt (--scripts-from FILE | --all-scripts) --shard K/N --out-dir DIR
+                   [--from DIR]     name and hash one shard's recordings
+    shard-join (--scripts-from FILE | --all-scripts) --tree SHA --in-dir DIR
+                   --out-dir DIR [--matrix JSON] [--of N]
+                                    one recordings dir from every shard, or a
+                                    refusal per fault
+
     show                            print the committed closures
     selftest                        pin merge() against a silent shrink (#527)
 
@@ -71,9 +82,12 @@ from __future__ import annotations
 
 import argparse
 import ast
+import collections
 import contextlib
+import hashlib
 import io
 import json
+import math
 import os
 import platform
 import re
@@ -4142,6 +4156,226 @@ def _lane_plan_cmd(scripts: list[str], out_dir: Path,
 
 
 # ---------------------------------------------------------------------------
+# The `closures` job's shards: one recording set, split over CI jobs. Each
+# `closures-shard` job records its own scripts and signs a receipt, and
+# `closures` joins them. A lost, partial, stale or doubled piece must redden the
+# join: a smaller table would let a later change skip the test that catches it.
+
+#: Each shard is one more runner of an account whose concurrent jobs are
+#: capped, so four at most. tests.yml's fail-safe matrix lists 1..SHARD_CAP.
+SHARD_CAP = 4
+#: What one more shard costs before it records: checkout, the pinned installs,
+#: node, strace and the probe. A count that shortens the longest shard by no
+#: more than this is not worth its runner.
+SHARD_START_S = 180.0
+#: A script's price when no recording holds a usable second.
+SHARD_UNKNOWN_S = 60.0
+SHARD_RECEIPT = "shard-receipt.json"
+
+
+def full_roster() -> list[str]:
+    """The full arm's recording set, derived rather than hard-coded (round-9
+    C1): `merge`'s own expectation set -- every runnable test script but the
+    SLOW_GATED ones. Selectable scripts plus the driven children whose closure
+    folds into their driver's (dst_checks.py records beside features.py either
+    way)."""
+    return [s for s in test_scripts() if Path(s).name not in SLOW_GATED]
+
+
+def shard_prices(scripts: list[str], recorded: dict) -> dict[str, dict]:
+    """``{script: {"seconds"}}`` for `lane_plan`: the recorded seconds, else the
+    75th percentile of the usable ones. Never 0, which would hide a script."""
+    known = {}
+    for s in scripts:
+        entry = recorded.get(s)
+        v = entry.get("seconds") if isinstance(entry, dict) else None
+        if (isinstance(v, (int, float)) and not isinstance(v, bool)
+                and math.isfinite(v) and v > 0):
+            known[s] = float(v)
+    ranked = sorted(known.values())
+    default = ranked[math.ceil(0.75 * len(ranked)) - 1] if ranked else SHARD_UNKNOWN_S
+    return {s: {"seconds": known.get(s, default)} for s in scripts}
+
+
+def shard_wall(scripts: list[str], prices: dict[str, dict]) -> float:
+    """One shard's estimated recording seconds: the longest of its CI lanes."""
+    return max(sum(prices[s]["seconds"] for s in lane)
+               for lane in lane_plan(scripts, prices, LANE_CAP_CI))
+
+
+def shard_count(scripts: list[str], prices: dict[str, dict]) -> int:
+    """The smallest count beyond which one more shard shortens the longest one
+    by no more than `SHARD_START_S`, up to `SHARD_CAP`."""
+    def longest(n: int) -> float:
+        return max(shard_wall(s, prices) for s in lane_plan(scripts, prices, n))
+
+    n = 1
+    while n < SHARD_CAP and longest(n) - longest(n + 1) > SHARD_START_S:
+        n += 1
+    return n
+
+
+def shard_plan(scripts: list[str], recorded: dict,
+               of: int | None = None) -> list[list[str]]:
+    """The scripts of shard 1..N: `lane_plan`'s own packing, longest constraint
+    group first, over N shards. ``of`` forces the count (the tests' argument)."""
+    if not scripts:
+        raise ValueError("the roster is empty")
+    prices = shard_prices(scripts, recorded)
+    n = shard_count(scripts, prices) if of is None else of
+    plan = lane_plan(scripts, prices, n)
+    if len(plan) != n:
+        raise ValueError(f"{n} shard(s) for {len(plan)} group(s) of scripts")
+    return plan
+
+
+def _shard_scripts(scripts: list[str], shard: str) -> tuple[int, int, list[str]]:
+    """(K, N, the scripts of shard ``K/N``) over the committed recordings."""
+    m = re.fullmatch(r"([1-9][0-9]*)/([1-9][0-9]*)", shard)
+    if not m or int(m[1]) > int(m[2]):
+        raise ValueError(f"{shard!r} is not a shard K/N")
+    k, n = int(m[1]), int(m[2])
+    return k, n, shard_plan(scripts, recorded_table(), n)[k - 1]
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _shard_plan_cmd(scripts: list[str], of: int | None, count: bool,
+                    shard: str | None) -> int:
+    """Print one shard's scripts, the count, or the workflow's output line.
+    The plan itself goes to stderr."""
+    try:
+        if shard:
+            print("\n".join(_shard_scripts(scripts, shard)[2]))
+            return 0
+        plan = shard_plan(scripts, recorded_table(), of)
+    except ValueError as exc:
+        print(f"shard-plan: {exc}", file=sys.stderr)
+        return 2
+    prices = shard_prices(scripts, recorded_table())
+    for k, own in enumerate(plan, 1):
+        print(f"shard {k}/{len(plan)} (~{shard_wall(own, prices) / 60:.1f} min, "
+              f"{len(own)} scripts): " + ", ".join(own), file=sys.stderr)
+    print(len(plan) if count
+          else "closure_shards=" + json.dumps([*range(1, len(plan) + 1)]))
+    return 0
+
+
+def shard_receipt(scripts: list[str], shard: str, out_dir: Path,
+                  from_dir: Path | None = None) -> int:
+    """Sign one shard's recordings: the tree, K/N, and each owned recording's
+    sha256. Refuses, and writes nothing, while an owned script has none.
+    ``from_dir`` is a proof's recordings of this tree (C2), copied in first."""
+    try:
+        k, n, own = _shard_scripts(scripts, shard)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        if from_dir is not None:
+            for s in own:
+                shutil.copy(from_dir / f"{Path(s).name}.json", out_dir)
+        tree = subprocess.run(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT,
+                              capture_output=True, text=True, check=True).stdout.strip()
+        hashes = {s: _sha256(out_dir / f"{Path(s).name}.json") for s in own}
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        print(f"shard-receipt: no receipt: {exc}", file=sys.stderr)
+        return 1
+    (out_dir / SHARD_RECEIPT).write_text(json.dumps(
+        {"tree": tree, "shard": k, "of": n, "recordings": hashes}, indent=1) + "\n")
+    print(f"shard-receipt: shard {k}/{n} of tree {tree}, {len(own)} recording(s)")
+    return 0
+
+
+def _shard_receipts(in_dir: Path) -> tuple[list[tuple[Path, dict]], list[str]]:
+    """(every readable receipt with its directory, the unreadable ones as faults).
+    One directory per artifact, or `in_dir` itself: actions/download-artifact
+    extracts a lone match there."""
+    subdirs = sorted(d for d in in_dir.iterdir() if d.is_dir()) if in_dir.is_dir() else []
+    out, faults = [], []
+    for d in ([in_dir] if in_dir.is_dir() and any(in_dir.glob("*.json")) else []) + subdirs:
+        try:
+            r = json.loads((d / SHARD_RECEIPT).read_text())
+            if not (type(r["shard"]) is type(r["of"]) is int and isinstance(r["tree"], str)
+                    and isinstance(r["recordings"], dict)):
+                raise ValueError("not a receipt")
+            out.append((d, r))
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            faults.append(f"{d.name}: no readable receipt ({type(exc).__name__})")
+    return out, faults
+
+
+def _shard_files_faults(d: Path, r: dict) -> list[str]:
+    """The faults of one shard's files against its own receipt."""
+    names = {f"{Path(s).name}.json": s for s in r["recordings"]}
+    faults = [f"{d.name}: unexpected {p.name}" for p in sorted(d.glob("*.json"))
+              if p.name not in names and p.name != SHARD_RECEIPT]
+    for name, s in names.items():
+        try:
+            if _sha256(d / name) != r["recordings"][s]:
+                faults.append(f"{s}: its recording is not the one the receipt hashed")
+            rec = json.loads((d / name).read_text())
+            if rec["script"] != s or not isinstance(rec["files"], list):
+                faults.append(f"{s}: its recording is not a recording of it")
+        except OSError:
+            faults.append(f"{s}: the receipt names a recording that is not there")
+        except (ValueError, KeyError, TypeError):
+            faults.append(f"{s}: its recording does not parse")
+    return faults
+
+
+def shard_faults(scripts: list[str], tree: str, in_dir: Path, of: int | None = None,
+                 matrix: str = "") -> tuple[list[str], list[tuple[Path, dict]]]:
+    """(every reason not to join the shards under ``in_dir``, their receipts),
+    against the plan drawn here from this tree, never the shards' word for it."""
+    try:
+        plan = shard_plan(scripts, recorded_table(), of)
+    except ValueError as exc:
+        return [str(exc)], []
+    n = len(plan)
+    receipts, faults = _shard_receipts(in_dir)
+    if matrix.strip() not in ("", json.dumps([*range(1, n + 1)])):
+        faults.append(f"the matrix ran shards {matrix}, the plan has 1..{n}")
+    seen = collections.Counter(r["shard"] for _, r in receipts)
+    faults += [f"shard {k}/{n} is missing" for k in range(1, n + 1) if not seen[k]]
+    faults += [f"shard {k} came {c} times" for k, c in sorted(seen.items()) if c > 1]
+    ran = collections.Counter(s for _, r in receipts for s in r["recordings"])
+    faults += [f"{s}: never recorded" for s in scripts if not ran[s]]
+    faults += [f"{s}: recorded {c} times" for s, c in sorted(ran.items()) if c > 1]
+    faults += [f"{s}: not of the roster" for s in sorted(set(ran) - set(scripts))]
+    for d, r in receipts:
+        if r["of"] != n:
+            faults.append(f"{d.name}: a shard of {r['of']}, the plan has {n}")
+        elif not 1 <= r["shard"] <= n or set(r["recordings"]) != set(plan[r["shard"] - 1]):
+            faults.append(f"{d.name}: its scripts are not the plan's for shard {r['shard']}")
+        if r["tree"] != tree:
+            faults.append(f"{d.name}: a receipt of tree {r['tree']}, this is {tree}")
+        faults += _shard_files_faults(d, r)
+    return faults, receipts
+
+
+def shard_join(scripts: list[str], tree: str, in_dir: Path, out_dir: Path,
+               of: int | None = None, matrix: str = "") -> int:
+    """Join the shards' recordings into ``out_dir``, laid out as one unsharded
+    derivation leaves them, or refuse (1) and copy nothing. A recording with a
+    nonzero ``rc`` is joined: `check` and the autofix judge it as ever."""
+    faults, receipts = shard_faults(scripts, tree, in_dir, of, matrix)
+    if out_dir.is_dir() and any(out_dir.glob("*.json")):
+        faults.append(f"{out_dir} already holds recordings")
+    if faults:
+        for f in faults:
+            print(f"shard-join: REFUSE {f}", file=sys.stderr)
+        return 1
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for d, r in receipts:
+        for s in r["recordings"]:
+            for p in (d / f"{Path(s).name}.json", d / f"{Path(s).name}.out"):
+                if p.suffix == ".json" or p.is_file():
+                    shutil.copy(p, out_dir)
+    print(f"shard-join: {len(receipts)} shard(s), {len(scripts)} recording(s) of tree {tree}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # #527: a full merge used to replace tests/card_drift.mjs's committed 66 with
 # the raw 6-file trace, and the refusal that said "run a full re-derivation"
 # was the same path. A partial merge aborted the whole overlay at the first
@@ -4805,6 +5039,10 @@ def selftest() -> int:
     _selftest_proof(pin)
     print("\n=== the scoped re-derive's lane plan (round-9 R1) ===")
     _selftest_lane_plan(pin)
+    print("\n=== the closures job's shards ===")
+    _selftest_shard_plan(pin)
+    _selftest_shard_join(pin)
+    _selftest_shard_runner(pin)
     print("\n=== the changed-file list keeps both sides of a rename (O17) ===")
     _selftest_renames(pin)
     _selftest_inert_split(pin)
@@ -5156,6 +5394,211 @@ def _selftest_lane_plan(pin) -> None:
             and got == ["q1.py.json", "q2.py.json", "q3.py.json"],
             f"rc={res.returncode} got={got} {res.stdout[-300:]} "
             f"{res.stderr[-200:]}")
+
+
+def _selftest_shard_plan(pin) -> None:
+    """The plan: every script once, the constraints kept, stable, priced by
+    usable seconds only, and the count drawn from the estimate."""
+    full = full_roster()
+    table = recorded_table()
+    print("  ..   full roster, estimated minutes per shard: " + "; ".join(
+        f"{n}: " + "/".join(f"{shard_wall(s, shard_prices(full, table)) / 60:.1f}"
+                            for s in shard_plan(full, table, n))
+        for n in range(1, SHARD_CAP + 1)))
+    for n in range(1, SHARD_CAP + 1):
+        plan = shard_plan(full, table, n)
+        pin(f"{n} shard(s) hold the full roster exactly once, each constraint in one shard",
+            sorted(s for sh in plan for s in sh) == sorted(full) and len(plan) == n
+            and all(any(a in sh and b in sh for sh in plan) for a, b in lane_edges(full)),
+            repr(plan))
+    pin("the plan is the same at every draw",
+        shard_plan(full, table) == shard_plan(list(full), dict(reversed(table.items()))))
+    six = [f"tests/s{i}.py" for i in range(6)]
+
+    def rec(**over) -> dict:
+        return {s: {"seconds": over.get(Path(s).stem, 600.0)} for s in six}
+
+    prices = shard_prices(six, rec(s0=1.0, s1=2.0))
+    pin("a recorded second is the price (null control)",
+        prices["tests/s0.py"]["seconds"] == 1.0, repr(prices))
+    for bad in (float("nan"), float("inf"), 0, -5.0, "9", None, True):
+        got = shard_prices(six, rec(s0=bad, s1=2.0))["tests/s0.py"]["seconds"]
+        pin(f"seconds of {bad!r} price at the 75th percentile of the usable ones",
+            got == 600.0, repr(got))
+    pin("a script with no recording prices there too, and an empty table at a constant",
+        shard_prices(six, {six[1]: {"seconds": 7.0}})[six[0]]["seconds"] == 7.0
+        and shard_prices(six, {})[six[0]]["seconds"] == SHARD_UNKNOWN_S)
+    before = shard_plan(six, rec(), 2)
+    after = shard_plan(six, rec(s5=6000.0), 2)
+    pin("a script that grew moves at the next recording, with no edit",
+        [len(s) for s in before] == [3, 3] and ["tests/s5.py"] in after, repr((before, after)))
+    # Six equal scripts are two deep on one shard's three lanes, one deep on two shards'.
+    counts = {name: len(shard_plan(sc, r)) for name, sc, r in (
+        ("one heavy script", six, rec(**{f"s{i}": 10.0 for i in range(1, 6)})),
+        ("a gain equal to the start cost", six, rec(**{f"s{i}": SHARD_START_S for i in range(6)})),
+        ("a gain just past it", six, rec(**{f"s{i}": SHARD_START_S + 1 for i in range(6)})),
+        ("more work than the cap takes", [f"tests/w{i}.py" for i in range(60)],
+         {f"tests/w{i}.py": {"seconds": 3000.0} for i in range(60)}))}
+    pin("the count grows only while a shard saves more than its start, up to the cap",
+        list(counts.values()) == [1, 1, 2, SHARD_CAP], repr(counts))
+    for what, sc, of in (("an empty roster", [], None), ("a repeated script", six + six[:1], None),
+                         ("more shards than groups", six, 7), ("a count of 0", six, 0)):
+        try:
+            got = shard_plan(sc, rec(), of)
+        except ValueError:
+            got = None
+        pin(f"the plan refuses {what}", got is None, repr(got))
+
+
+def _selftest_shard_join(pin) -> None:
+    """One good set of shards joins; each planted fault refuses, names itself
+    and copies nothing."""
+    roster = [f"tests/s{i}.py" for i in range(6)]
+    tree = "a" * 40
+    plan = shard_plan(roster, recorded_table(), 2)
+
+    def drive(plant=None, **kw) -> tuple[int, str, list[str]]:
+        with tempfile.TemporaryDirectory() as tds:
+            td = Path(tds)
+            for k, own in enumerate(plan, 1):
+                d = td / "in" / f"closures-shard-{k}"
+                d.mkdir(parents=True)
+                for s in own:
+                    (d / f"{Path(s).name}.json").write_text(json.dumps(
+                        {"script": s, "rc": int(s == roster[0]), "seconds": 1.0, "files": [s]}))
+                    (d / f"{Path(s).name}.out").write_text("log\n")
+                (d / SHARD_RECEIPT).write_text(json.dumps(
+                    {"tree": tree, "shard": k, "of": 2, "recordings": {
+                        s: _sha256(d / f"{Path(s).name}.json") for s in own}}))
+            if plant:
+                plant(td / "in" / "closures-shard-1", td / "in" / "closures-shard-2")
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                rc = shard_join(kw.pop("roster", roster), tree, td / "in", td / "out",
+                                kw.pop("of", 2), **kw)
+            left = sorted(p.name for p in (td / "out").glob("*")) if (td / "out").is_dir() else []
+            return rc, out.getvalue() + err.getvalue(), left
+
+    def receipt(d: Path, edit) -> None:
+        r = json.loads((d / SHARD_RECEIPT).read_text())
+        edit(r)
+        (d / SHARD_RECEIPT).write_text(json.dumps(r))
+
+    def give(a: Path, b: Path) -> None:
+        """Shard 2 records and signs shard 1's first script too."""
+        name = f"{Path(plan[0][0]).name}.json"
+        shutil.copy(a / name, b)
+        receipt(b, lambda r: r["recordings"].update({plan[0][0]: _sha256(b / name)}))
+
+    def stranger(a: Path, b: Path) -> None:
+        (b / "x.py.json").write_text('{"script": "tests/x.py", "files": []}')
+        receipt(b, lambda r: r["recordings"].update({"tests/x.py": _sha256(b / "x.py.json")}))
+
+    first = f"{Path(plan[0][0]).name}.json"
+    whole = sorted(f"{Path(s).name}{x}" for s in roster for x in (".json", ".out"))
+    for what, plant, kw in (
+            ("every shard", None, {}),
+            ("a matrix naming the plan's shards", None, {"matrix": "[1, 2]"}),
+            ("a lone artifact extracted into the directory itself",
+             lambda a, b: ([p.rename(a.parent / p.name) for p in [*a.iterdir()]], a.rmdir()), {})):
+        rc, log, left = drive(plant, **kw)
+        pin(f"the join takes {what}, a recording with rc 1 included (null control)",
+            rc == 0 and left == whole and f"2 shard(s), 6 recording(s) of tree {tree}" in log,
+            f"rc={rc} left={left} {log}")
+    faults = (
+        ("a missing shard", lambda a, b: shutil.rmtree(b), "shard 2/2 is missing"),
+        ("no shard at all", lambda a, b: shutil.rmtree(a.parent), "shard 1/2 is missing"),
+        ("a doubled shard", lambda a, b: shutil.copytree(a, a.parent / "again"), "shard 1 came 2 times"),
+        ("a shard of another count", lambda a, b: receipt(b, lambda r: r.update(of=3)), "a shard of 3"),
+        ("a receipt of another tree", lambda a, b: receipt(b, lambda r: r.update(tree="b" * 40)),
+         "a receipt of tree b"),
+        ("a shard with no receipt", lambda a, b: (b / SHARD_RECEIPT).unlink(), "no readable receipt"),
+        ("a receipt that is no receipt", lambda a, b: (b / SHARD_RECEIPT).write_text("[]"),
+         "no readable receipt"),
+        ("a script never recorded",
+         lambda a, b: ((a / first).unlink(), receipt(a, lambda r: r["recordings"].pop(plan[0][0]))),
+         f"{plan[0][0]}: never recorded"),
+        ("a script recorded twice", give, f"{plan[0][0]}: recorded 2 times"),
+        ("a script the plan gives another shard", lambda a, b: (
+            give(a, b), (a / first).unlink(), receipt(a, lambda r: r["recordings"].pop(plan[0][0]))),
+         "not the plan's for shard 2"),
+        ("a script not of the roster", stranger, "tests/x.py: not of the roster"),
+        ("a recording changed after its receipt",
+         lambda a, b: (a / first).write_text((a / first).read_text() + " "), "not the one the receipt hashed"),
+        ("a recording the receipt names and nobody uploaded",
+         lambda a, b: (a / first).unlink(), "a recording that is not there"),
+        ("an unparsable recording", lambda a, b: (
+            (a / first).write_text("{"),
+            receipt(a, lambda r: r["recordings"].update({plan[0][0]: _sha256(a / first)}))),
+         "does not parse"),
+        ("another script's recording under its name", lambda a, b: (
+            (a / first).write_text('{"script": "tests/x.py", "files": []}'),
+            receipt(a, lambda r: r["recordings"].update({plan[0][0]: _sha256(a / first)}))),
+         "not a recording of it"),
+        ("an unexpected json", lambda a, b: (b / "extra.json").write_text("{}"), "unexpected extra.json"),
+        ("a loose json beside the shards", lambda a, b: (a.parent / "extra.json").write_text("{}"),
+         "no readable receipt"),
+    )
+    for what, plant, want in faults:
+        rc, log, left = drive(plant)
+        pin(f"the join refuses {what}", rc == 1 and want in log and not left,
+            f"rc={rc} left={left} {log}")
+    for what, want, kw in (("an empty roster", "the roster is empty", {"roster": []}),
+                           ("shards of a count the plan does not draw", "shard 3/3 is missing", {"of": 3}),
+                           ("a matrix that is not the plan's", "the matrix ran shards", {"matrix": "[1, 2, 3]"})):
+        rc, log, left = drive(**kw)
+        pin(f"the join refuses {what}", rc == 1 and want in log and not left,
+            f"rc={rc} left={left} {log}")
+
+
+def _selftest_shard_runner(pin) -> None:
+    """The real derive_closures.sh --shard over the real planner; only
+    ``record`` is a stub, which writes a recording or, on request, none."""
+    roster = ["tests/card.mjs", "tests/plan_view.py", "tests/layout.py", "tests/frontend.py"]
+    with tempfile.TemporaryDirectory() as tds:
+        td = Path(tds)
+        (td / "in.txt").write_text("".join(f"{s}\n" for s in roster))
+        stub = td / "py"
+        stub.write_text(
+            "#!/bin/sh\n"
+            "[ \"$1\" = tests/gate_lock.py ] && exit 0\n"
+            "[ \"$2\" = record ] || exec \"$REALPY\" \"$@\"\n"
+            "[ \"$3\" != \"$DROP\" ] || exit 9\n"
+            "printf '{\"script\": \"%s\", \"rc\": 0, \"files\": []}' \"$3\" "
+            "> \"$5/$(basename \"$3\").json\"\n")
+        stub.chmod(0o755)
+
+        def derive(*args: str, drop: str = "") -> subprocess.CompletedProcess:
+            return subprocess.run(
+                ["bash", "tests/derive_closures.sh", "--scripts-from", str(td / "in.txt"), *args],
+                cwd=ROOT, env={**os.environ, "PYTHON": str(stub), "REALPY": sys.executable,
+                               "DROP": drop}, capture_output=True, text=True)
+
+        def shard(k: int, into: str, **kw) -> tuple[int, set[str]]:
+            d = td / into / f"closures-shard-{k}"
+            res = derive("--shard", f"{k}/2", "--record-only", "--out-dir", str(d), **kw)
+            return res.returncode, {p.name for p in d.glob("*.json")}
+
+        got = [shard(k, "good") for k in (1, 2)]
+        tree = subprocess.run(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT,
+                              capture_output=True, text=True).stdout.strip()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            rc = shard_join(roster, tree, td / "good", td / "out", 2)
+        pin("two --shard runs record their own scripts, sign them, and join to the whole list",
+            [g[0] for g in got] == [0, 0] and got[0][1] & got[1][1] == {SHARD_RECEIPT}
+            and rc == 0 and {p.name for p in (td / "out").glob("*.json")}
+            == {f"{Path(s).name}.json" for s in roster}, f"{got} rc={rc} {err.getvalue()}")
+        rc, names = shard(1, "short", drop=shard_plan(roster, recorded_table(), 2)[0][0])
+        pin("a shard missing one of its recordings fails and signs nothing",
+            rc != 0 and SHARD_RECEIPT not in names, f"rc={rc} {names}")
+        rc, _ = shard(1, "good")
+        pin("a shard refuses a directory that already holds recordings", rc == 2, f"rc={rc}")
+        for args in (["--shard", "1/2"], ["--shard", "1/2", "--record-only"],
+                     ["--shard", "3/2", "--record-only", "--out-dir", str(td / "o")],
+                     ["--shard", "1/9", "--record-only", "--out-dir", str(td / "o")]):
+            rc = derive(*args).returncode
+            pin(f"derive_closures.sh refuses {' '.join(args[:3])}{' without --out-dir' if len(args) == 3 else ''}",
+                rc == 2, f"rc={rc}")
 
 
 def _selftest_recorded(pin) -> None:
@@ -5634,6 +6077,13 @@ def _selftest_merge_failure_diagnostic() -> tuple[str, str, str, str]:
     return drive(["LICENSE"]) + drive(["tests/harness.py"])
 
 
+def _roster(a: argparse.Namespace) -> list[str]:
+    """The scripts a planning command was given: a file's, or the full arm's."""
+    if a.all_scripts:
+        return full_roster()
+    return [l.strip() for l in Path(a.scripts_from).read_text().splitlines() if l.strip()]
+
+
 def main() -> int:
     if len(sys.argv) > 1 and sys.argv[1] == "--exec-record":
         return _exec_record(sys.argv[2], sys.argv[3], sys.argv[4:])
@@ -5688,6 +6138,25 @@ def main() -> int:
     lp.add_argument("--all-scripts", action="store_true")
     lp.add_argument("--lanes", type=int)
     lp.add_argument("--out-dir", required=True)
+    for name in ("shard-plan", "shard-receipt", "shard-join"):
+        sp = sub.add_parser(name)
+        roster = sp.add_mutually_exclusive_group(required=True)
+        roster.add_argument("--scripts-from")
+        roster.add_argument("--all-scripts", action="store_true")
+        if name != "shard-join":
+            sp.add_argument("--shard", required=name == "shard-receipt")
+        if name != "shard-receipt":
+            sp.add_argument("--of", type=int, help="force the count; only the tests do")
+        if name == "shard-plan":
+            sp.add_argument("--count", action="store_true")
+            continue
+        sp.add_argument("--out-dir", required=True)
+        if name == "shard-receipt":
+            sp.add_argument("--from", dest="from_dir", type=Path)
+            continue
+        sp.add_argument("--in-dir", required=True)
+        sp.add_argument("--tree", required=True)
+        sp.add_argument("--matrix", default="")
     nr = sub.add_parser("not-run"); nr.add_argument("--workdir", required=True)
     cs = sub.add_parser("coverage-split")
     cs.add_argument("--plan", required=True)
@@ -5735,19 +6204,13 @@ def main() -> int:
             print("lane-plan: give exactly one of --scripts-from and "
                   "--all-scripts", file=sys.stderr)
             return 2
-        if a.all_scripts:
-            # The full arm's recording set, derived rather than hard-coded
-            # (round-9 C1): `merge`'s own expectation set -- every runnable
-            # test script but the SLOW_GATED ones. Selectable scripts plus
-            # the driven children whose closure folds into their driver's
-            # (dst_checks.py records beside features.py either way).
-            scripts = [s for s in test_scripts()
-                       if Path(s).name not in SLOW_GATED]
-        else:
-            scripts = [l.strip() for l in
-                       Path(a.scripts_from).read_text().splitlines()
-                       if l.strip()]
-        return _lane_plan_cmd(scripts, Path(a.out_dir), a.lanes)
+        return _lane_plan_cmd(_roster(a), Path(a.out_dir), a.lanes)
+    if a.cmd == "shard-plan":
+        return _shard_plan_cmd(_roster(a), a.of, a.count, a.shard)
+    if a.cmd == "shard-receipt":
+        return shard_receipt(_roster(a), a.shard, Path(a.out_dir), a.from_dir)
+    if a.cmd == "shard-join":
+        return shard_join(_roster(a), a.tree, Path(a.in_dir), Path(a.out_dir), a.of, a.matrix)
     if a.cmd == "no-copies":
         return no_copies()
     if a.cmd == "selftest":
