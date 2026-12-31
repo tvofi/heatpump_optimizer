@@ -15211,7 +15211,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
     )
 
     # --- dhw_charges.py hold_to_the_hour constants & boundaries ---
-    def _walk(plan):
+    def _walk(plan, *_a):
         t = [50.0]
         for kw in plan:
             t.append(t[-1] + float(kw) * 4.0 - 0.5)
@@ -15518,16 +15518,16 @@ def _r12_slow_device_final_pins() -> dict[str, bool]:
     w317_ok = work._day_refusal(p_tiny, c_base, _mk_inp(outdoor=0.0)) == "little_to_heat"
 
     # dhw_charges.py:728, 756, 757, 761, 763, 764
-    def _w(plan):
+    def _w(plan, *_a):
         return np.array([50.0] + [50.0 + float(x) * 4.0 for x in np.cumsum(plan)])
     # 728 exact walk[hour+1] == ceiling_c
-    hh_eq = dhw_charges._hold_hour(np.zeros(4), _w, 0, 54.0, 1.0, 5.0)
+    hh_eq = dhw_charges._hold_hour(np.zeros(4), _w, _w(np.zeros(4)), 0, 54.0, 1.0, 5.0)
     # 756/757/761/763/764
     pl_757 = np.array([0.5, 0.0, 0.0, 0.0])
     out_757 = dhw_charges.hold_to_the_hour(pl_757, _w, np.full(4, 52.0), np.full(4, 60.0), 1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 0.1), 5.0)
     out_764_no = dhw_charges.hold_to_the_hour(np.zeros(4), _w, np.full(4, 52.0), np.full(4, 60.0), 1.0, 0.5, lambda *_a: False, lambda t: np.full(len(t), 5.0), 5.0)
     out_764_eq = dhw_charges.hold_to_the_hour(np.zeros(4), _w, np.full(4, 52.0), np.full(4, 60.0), 1.0, 1.0, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0)
-    out_short_eq = dhw_charges.hold_to_the_hour(np.zeros(4), lambda p_: np.full(5, 50.0), np.full(4, 50.0 + dhw_charges.SHORTFALL_K), np.full(4, 60.0), 1.0, 0.5, lambda *_a: True, lambda t: t, 5.0)
+    out_short_eq = dhw_charges.hold_to_the_hour(np.zeros(4), lambda p_, *_a: np.full(5, 50.0), np.full(4, 50.0 + dhw_charges.SHORTFALL_K), np.full(4, 60.0), 1.0, 0.5, lambda *_a: True, lambda t: t, 5.0)
     dc_final_ok = (
         hh_eq[0] == 1.0
         and out_757[0] == 0.5
@@ -15682,17 +15682,17 @@ def _r12_slow_device_zero_pins() -> dict[str, bool]:
     )
 
     # dhw_charges.py:756, 757, 761, 763, 764
-    def _w(plan):
+    def _w(plan, *_a):
         return np.array([50.0] + [50.0 + float(x) * 4.0 for x in np.cumsum(plan)])
     # 756 exact short == SHORTFALL_K must NOT be held
     s_eq = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([50.0, 50.0, 55.0, 55.0, 55.0]),
+        np.zeros(4), lambda p_, *_a: np.array([50.0, 50.0, 55.0, 55.0, 55.0]),
         np.full(4, 50.0 + dhw_charges.SHORTFALL_K), np.full(4, 60.0), 1.0, 0.5,
         lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
     # 757 plan[0] > 0.0 must be skipped even when short[0] > SHORTFALL_K
     s_pos = dhw_charges.hold_to_the_hour(
-        np.array([0.5, 0.0, 0.0, 0.0]), lambda p_: np.array([50.0, 50.0, 55.0, 55.0, 55.0]),
+        np.array([0.5, 0.0, 0.0, 0.0]), lambda p_, *_a: np.array([50.0, 50.0, 55.0, 55.0, 55.0]),
         np.full(4, 52.0), np.full(4, 60.0), 1.0, 0.5,
         lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
@@ -15703,7 +15703,7 @@ def _r12_slow_device_zero_pins() -> dict[str, bool]:
     )
     # 763 temps[1:] above need must clamp left to 0.0 (not become negative and fake sum reduction)
     s_c = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([50.0, 50.0 + p_[0] * 1.0, 50.0 + p_[0] * 50.0, 50.0, 50.0]),
+        np.zeros(4), lambda p_, *_a: np.array([50.0, 50.0 + p_[0] * 1.0, 50.0 + p_[0] * 50.0, 50.0, 50.0]),
         np.full(4, 52.0), np.full(4, 120.0), 1.0, 0.5, lambda *_a: True, lambda t: t, 5.0,
     )
     dc_ok = (
@@ -15795,7 +15795,7 @@ def _r12_slow_device_last17_pins() -> dict[str, bool]:
     dc692_ok = len(seen_need) == 1 and np.array_equal(seen_need[0], np.array([55.0, 40.0]))
 
     # dhw_charges.py:756, 757, 761, 763, 764
-    def _w(plan):
+    def _w(plan, *_a):
         return np.array([50.0] + [50.0 + float(x) * 4.0 for x in np.cumsum(plan)])
     # 756/757 exact short == SHORTFALL_K MUST NOT be held (even when adding 1.0 would fix it)
     s_eq = dhw_charges.hold_to_the_hour(
@@ -15818,18 +15818,18 @@ def _r12_slow_device_last17_pins() -> dict[str, bool]:
         1.0, 1.0, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
     s_tiny_gain = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([50.0, 50.0 + float(p_[0]) * 0.0005, 55.0, 55.0, 55.0]),
+        np.zeros(4), lambda p_, *_a: np.array([50.0, 50.0 + float(p_[0]) * 0.0005, 55.0, 55.0, 55.0]),
         np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
     s_worse_step = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([50.0, 50.0 + float(p_[0]) * 1.0, 50.0 - float(p_[0]) * 0.052, 55.0, 55.0]),
+        np.zeros(4), lambda p_, *_a: np.array([50.0, 50.0 + float(p_[0]) * 1.0, 50.0 - float(p_[0]) * 0.052, 55.0, 55.0]),
         np.array([52.0, 52.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
     # 763: later step far above need must clamp left to 0.0
     s_clamp = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([50.0, 50.0 + float(p_[0]) * 0.0001, 50.0 + float(p_[0]) * 20.0, 55.0, 55.0]),
+        np.zeros(4), lambda p_, *_a: np.array([50.0, 50.0 + float(p_[0]) * 0.0001, 50.0 + float(p_[0]) * 20.0, 55.0, 55.0]),
         np.array([52.0, 52.0, 50.0, 50.0]), np.full(4, 120.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
@@ -15926,19 +15926,19 @@ def _r12_slow_device_last12_pins() -> dict[str, bool]:
     p_need8 = replace(p_base, heat_loss_coefficient=(8.0 / 24.0 + 0.3) / 21.0, room_thermal_mass=0.1, slab_thermal_mass=0.0)
     w317_ok = work._day_refusal(p_need8, c_base, inp_0) == ""
 
-    def _w(plan):
+    def _w(plan, *_a):
         return np.array([50.0] + [50.0 + float(x) * 4.0 for x in np.cumsum(plan)])
     s_eq_least_eps = dhw_charges.hold_to_the_hour(
         np.array([0.0, 0.8, 0.8, 0.0]), _w, np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.array([5.0, 0.5 - 1e-9, 0.8, 5.0]), 5.0,
     )
     s_left_eq = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([50.0, 50.0 + float(p_[0]) * 1.0, 50.0 - float(p_[0]) * 0.001, 55.0, 55.0]),
+        np.zeros(4), lambda p_, *_a: np.array([50.0, 50.0 + float(p_[0]) * 1.0, 50.0 - float(p_[0]) * 0.001, 55.0, 55.0]),
         np.array([52.0, 52.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
     s_sum_eq = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([50.0, 50.0 + float(p_[0]) * 0.001, 55.0, 55.0, 55.0]),
+        np.zeros(4), lambda p_, *_a: np.array([50.0, 50.0 + float(p_[0]) * 0.001, 55.0, 55.0, 55.0]),
         np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
@@ -15981,7 +15981,7 @@ def _r12_slow_device_exact4_pins() -> dict[str, bool]:
         and work._day_refusal(replace(p_base, room_thermal_mass=6.41), c_base, inp_0) == "little_to_heat"
     )
 
-    def _w(plan):
+    def _w(plan, *_a):
         return np.array([50.0] + [50.0 + float(x) * 4.0 for x in np.cumsum(plan)])
     # 761: room == trial[hour+1:] (0.4 == 0.4) AND room < least_kw - 1e-9 MUST NOT be zeroed
     s_761_eq = dhw_charges.hold_to_the_hour(
@@ -15990,19 +15990,19 @@ def _r12_slow_device_exact4_pins() -> dict[str, bool]:
     )
     # 764: exact left[1] == short[1] + SHORTFALL_K (in exact binary/float: short=0.0, left=SHORTFALL_K)
     s_764_eq = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([0.0, float(p_[0]) * 1.0, -float(p_[0]) * dhw_charges.SHORTFALL_K, 5.0, 5.0]),
+        np.zeros(4), lambda p_, *_a: np.array([0.0, float(p_[0]) * 1.0, -float(p_[0]) * dhw_charges.SHORTFALL_K, 5.0, 5.0]),
         np.array([1.0, 1.0, 0.0, 0.0]), np.full(4, 10.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
     # Two charges that each cost a later step 0.03 K: the second is refused, for the losses count together.
     s_adds_up = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([0.0, float(p_[0]), float(p_[1]), -0.03 * float(p_[0] + p_[1]), 5.0]),
+        np.zeros(4), lambda p_, *_a: np.array([0.0, float(p_[0]), float(sum(p_[1:2])), -0.03 * float(p_[0] + sum(p_[1:2])), 5.0]),
         np.array([1.0, 1.0, 0.0, 0.0]), np.full(4, 10.0),
         1.0, 0.5, lambda *_a: True, lambda t: t, 5.0,
     )
     # The first charge serves a later step too; a second that would take half of that back is refused.
     s_keeps = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([0.0, float(p_[0]), float(p_[1]), float(p_[0]) - 0.5 * float(p_[1]), 5.0]),
+        np.zeros(4), lambda p_, *_a: np.array([0.0, float(p_[0]), float(sum(p_[1:2])), float(p_[0]) - 0.5 * float(sum(p_[1:2])), 5.0]),
         np.array([1.0, 1.0, 1.0, 0.0]), np.full(4, 10.0),
         1.0, 0.5, lambda *_a: True, lambda t: t, 5.0,
     )
@@ -16039,7 +16039,7 @@ def _r12_slow_device_last8_pins() -> dict[str, bool]:
     # float(np.sum(left)) == float(np.sum(short)) - 1e-3 bit-for-bit => `<` is False, `<=` is True
     s_sum_exact = dhw_charges.hold_to_the_hour(
         np.zeros(4),
-        lambda p_: np.array([0.0, float(p_[0]) * 1e-3, 5.0, 5.0, 5.0]),
+        lambda p_, *_a: np.array([0.0, float(p_[0]) * 1e-3, 5.0, 5.0, 5.0]),
         np.array([1.0, 0.0, 0.0, 0.0]),
         np.full(4, 10.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,

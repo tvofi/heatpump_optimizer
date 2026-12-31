@@ -16418,6 +16418,68 @@ def _gwy_far_missed(hour, start_c, mean_c, sun, config, prices):
     return float(np.sum(np.maximum(_gwy_dp.owed_gaps(opt._dhw_requirement, res.dhw_temp_trajectory), 0.0)))
 
 
+def _gwy_walked(solve):
+    """One solve: per search the steps it walked and the most it may, whether any walk left the span that changed, the
+    charges moved, and whether every plan is the one that walking each trial from the first step gives."""
+    hold, search, extend = _r12_dc.hold_to_the_hour, _r12_dc._hold_hour, ThermalModel.extend_dhw_temps
+    walks, seen, same, moved = [], [], [], []
+
+    def searched(plan, *args):
+        hour = next(a for a in args if isinstance(a, int))
+        first = int(np.append(0, np.flatnonzero(plan[:hour] > 0.0))[-1])
+        walks.clear()
+        out = search(plan, *args)
+        # Fifteen levels at the charge before, one walk under the chosen one, fourteen levels at the hour itself.
+        seen.append((sum(end - start for start, end in walks), 15 * (hour + 1 - first) + (hour - first) + 14,
+                     all(first <= start and end <= hour + 1 for start, end in walks)))
+        return out
+
+    def extended(self, temps, start, plan, *args, **kw):
+        walks.append((start, len(plan)))
+        return extend(self, temps, start, plan, *args, **kw)
+
+    def held(plan, walk, *args):
+        out = hold(plan, walk, *args)
+        with mock.patch.object(_r12_dc, "_hold_hour", search):
+            whole = hold(plan, lambda trial, *_known: walk(trial), *args)
+        same.append(np.array_equal(out, whole))
+        moved.append(int(np.sum((out > 0.0) & (plan <= 0.0))))
+        return out
+
+    with mock.patch.object(_r12_dc, "hold_to_the_hour", held), mock.patch.object(_r12_dc, "_hold_hour", searched), \
+            mock.patch.object(ThermalModel, "extend_dhw_temps", extended):
+        solve()
+    return seen, same, moved
+
+
+_gwy_w = {name: _gwy_walked(solve) for name, solve in {
+    "tank": lambda: _gwy_solve(True), "combi": lambda: _gwy_solve(True, one_store=True, dhw_effectiveness=0.85),
+    **{name: lambda case=case: _gwy_far_missed(*case[1:]) for name, case in _GWY_FAR.items()}}.items()}
+R.check("the search for a missed hour's room walks the tank from the charge it changes to that hour, no step before or after",
+        all(seen and all(inside and steps <= most for steps, most, inside in seen) for seen, _, _ in _gwy_w.values()),
+        repr({k: v[0] for k, v in _gwy_w.items()}))
+R.check("and finds the plan that walking every trial from the first step finds, to the bit, over several hours of one plan",
+        all(all(same) for _, same, _ in _gwy_w.values()) and max(max(moved) for _, _, moved in _gwy_w.values()) > 1,
+        repr({k: v[1:] for k, v in _gwy_w.items()}))
+
+
+def _gwy_off(closed):
+    """The plan, and the walks taken, for a tank 1 K short at its second step, that step forced off or not."""
+    walks = []
+
+    def walk(plan, *_known):
+        walks.append(len(plan))
+        return 50.0 + np.append(0.0, np.cumsum(plan))
+
+    plan = _r12_dc.hold_to_the_hour(
+        np.zeros(4), walk, np.array([50.0, 51.0, 50.0, 50.0]), np.full(4, 60.0), 1.0, 1.0, lambda *_a: True,
+        lambda trial: trial, 5.0, np.arange(4) == (1 if closed else 3))
+    return plan.tolist(), len(walks)
+
+
+R.check("an hour forced off is refused before its search: the plan's own walk and no other; null: another hour forced off is searched and served",
+        _gwy_off(True) == ([0.0] * 4, 1) and _gwy_off(False)[0] == [0.0, 1.0, 0.0, 0.0] and _gwy_off(False)[1] > 1,
+        repr((_gwy_off(True), _gwy_off(False))))
 _gwy_far = {name: (_gwy_far_missed(*house), most) for name, (most, *house) in _GWY_FAR.items()}
 R.check("a missed hour is served though a step hours later ends some hundredths of a kelvin colder, own tank or combi",
         all(missed < most for missed, most in _gwy_far.values()), repr(_gwy_far))
