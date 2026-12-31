@@ -809,10 +809,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.STAND_DOWN != 'true'
 
-      # Not matrixed over the interpreters `fast` uses. The pin is a PAIR and
-      # the two halves constrain each other: homeassistant-stubs 2026.9.3
-      # refuses to install below Python 3.14.2, so exactly one interpreter
-      # line satisfies the pin this ruler is defined by (#504). A second leg
+      # Not matrixed over the interpreters `fast` uses. The pin is a PAIR, mypy
+      # and homeassistant, and homeassistant 2026.12.4 refuses to install below
+      # Python 3.14.2 (its Requires-Python), so exactly one interpreter line
+      # satisfies the pin this ruler is defined by (#504). A second leg
       # would either fail to install or measure something else and call it
       # the same number.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -822,12 +822,13 @@ jobs:
           cache: pip
           cache-dependency-path: tests/requirements-*.txt
 
-      # The versions are recorded in tests/typing_budgets.json and installed
-      # from tests/requirements-typing.txt, the hash-pinned resolution of
-      # exactly what `typing_ruler.py --print-requirements` names (#1548).
-      # The two cannot drift apart unseen: the source-only ruler in `fast`
-      # refuses a lock whose mypy or homeassistant-stubs pin is not the
-      # recorded pair, and guard 2 below refuses an installed pair that is not.
+      # mypy's version is recorded in tests/typing_budgets.json, homeassistant's
+      # in tests/requirements-typing.txt, the hash-pinned resolution of what
+      # `typing_ruler.py --print-requirements` names (#1548). The two cannot
+      # drift apart unseen: the source-only ruler in `fast` refuses a lock
+      # whose mypy pin is not the recorded one or that lacks a named package,
+      # and guard 2 below refuses an installed mypy or homeassistant that is
+      # not the pinned one.
       # --no-deps: the lock overrides homeassistant's cryptography pin (see
       # its header), and it is already the complete resolution.
       - name: Install the pinned toolchain
