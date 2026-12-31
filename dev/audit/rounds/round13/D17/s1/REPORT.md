@@ -56,6 +56,18 @@ Control: 0 of 3 lost in winter; 0 of 3 lost at 12 C (mild12_fb, --summer). 15 in
 
 Property: An event the help says is recorded is on disk before the cycle that recorded it ends, whatever the other learners do.
 
+### D17-s1-05 (medium): The assistant page says comfort temperatures are never proposed, but a zone proposal changes them
+
+A pasted reply that proposes 25/24 C for a zone stored at 21/19 C passes the assistant's check and, approved at the review page's defaults, changes 2 stored comfort targets, though the page, README and setup guide say comfort temperatures are never proposed.
+
+Mechanism: zone_answers._SUGGESTED_KEYS and SUGGESTED_RANGES accept day_c and night_c, and assistant.with_zones puts them with their 5-28 C range in the brief whose own rules say 'never propose comfort temperatures'. Nothing compares a proposed target with the stored one. A reply that follows the rule and leaves the targets out drops all 4 stored targets instead, because _one_suggested starts a stored zone from ZoneAnswer's defaults. The house's own comfort temperature is refused as not suggestible.
+
+Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/t_zones.py` gives 2 count; perturbed (day_c and night_c taken out of the accepted zone keys): 0.
+
+Control: the same reply with the zones' own targets 0; the house's own comfort temperature is refused. The review page does show the old and new temperatures, so the change can be seen before it is saved. The 24 h space heating plan goes from 29.4 to 55.3 kWh.
+
+Property: No assistant proposal, zones included, changes or removes a stored comfort target: approving one leaves every zone's day and night target as it was.
+
 `D17-s1-04` above is this round's number; the register's known-open entry with the same id is a different finding (compressor modulation).
 
 ## Non-findings
@@ -75,18 +87,18 @@ Property: An event the help says is recorded is on disk before the cycle that re
 - Scenario scale, offset, entity, factor and source change the booked counterfactual only: own 1.327 SEK unchanged; scenario 1.327 to 3.980 at scale 3 (`m_last.py --only scen`)
 - Seeded learners and events act: elastic legionella, price prior and risk, snow, capacity curve, peak guard, outage recovery, comfort learning, confidence margins: 14 of 17 rows act; the other 3 act in m_last.py or p_final.py (`l_seeded.py`)
 - All 43 options steps render and every menu entry opens: rendered=43 of 43; 11 menus, 0 bad entries (`a_forms.py; p_final.py`)
+- The device pre-fill suggests the pump's fault description as a one-entity list, only while the slot is empty; saved, its codes reach the fault log, again after a second restart. The first session's miss was a harness gap: q_device.py's stub sensor had unique id fd1, the integration's ends in _fault_description: faulttext_held=8, failed=0; table row removed: no suggestion; device without the sensor: none (`s_faulttext.py`)
+- A zone proposal ticked on the review page saves the same zones, and gives the same plan after a restart, as the same zones entered by hand; unticked it keeps the house or the stored zones; it is not offered without room thermometers, an unusable list writes nothing, and the prompt carries no room id or zone name: zones_held=9, failed=0; plan 32.82 kWh both ways, 33.64 kWh without zones (`t_zones.py`)
 
 ## Coverage
 
 - D17.M1: 472 of 472; not reached: none. strings.json help of every option and step tabulated; a_forms.py renders 43 of 43 steps. Two helper agents tabulated the text; the oracles were written from it.
-- D17.M2: 470 of 472; not reached: option modbus_prefill.heat_pump_fault_text_entities, option assistant.zone_groups. 70 rows carry a directional oracle (d_oracle.py); the others test the presence of the named effect (b_sweep, e_writes, f_pages, i_saves, l_seeded, m_last, p_final, q_device), a weaker check than direction.
-- D17.M3: 470 of 472; not reached: option modbus_prefill.heat_pump_fault_text_entities, option assistant.zone_groups. Every arm saves through the options flow and builds a new coordinator from the entry. C4: the section-nested fields are in the enumerator now and were run. C5: holiday and restart exercised for the options; the config-step and config-field rows it names are not cells of this seat. D17-s1-04 (register) and D17-s2-02 were met: r_known.py does not reproduce either in this rig (0 sub-minimum steps; outdoor sensor moves 96 of 96 plan steps), one scenario each, which closes neither.
+- D17.M2: 472 of 472; not reached: none. The last two, modbus_prefill.heat_pump_fault_text_entities and assistant.zone_groups, are in s_faulttext.py and t_zones.py. 70 rows carry a directional oracle (d_oracle.py); the others test the presence of the named effect (b_sweep, e_writes, f_pages, i_saves, l_seeded, m_last, p_final, q_device), a weaker check than direction.
+- D17.M3: 472 of 472; not reached: none. The last two, modbus_prefill.heat_pump_fault_text_entities and assistant.zone_groups, are in s_faulttext.py and t_zones.py. Every arm saves through the options flow and builds a new coordinator from the entry. C4: the section-nested fields are in the enumerator now and were run. C5: holiday and restart exercised for the options; the config-step and config-field rows it names are not cells of this seat. D17-s1-04 (register) and D17-s2-02 were met: r_known.py does not reproduce either in this rig (0 sub-minimum steps; outdoor sensor moves 96 of 96 plan steps), one scenario each, which closes neither.
 
 ## Unfinished
 
-- D17.M3: modbus_prefill.heat_pump_fault_text_entities: the stub device never drew the suggestion, so whether the page offers it is unmeasured; the same option on entities_pump works
-- D17.M3: assistant.zone_groups: a zone proposal was not driven through the review
-- D17.M2: the same two items
+None. This report joins two sessions of the seat; the second measured the two options the first had left.
 
 ## Leads
 
@@ -117,3 +129,5 @@ Property: An event the help says is recorded is on disk before the cycle that re
 - `dev/audit/rounds/round13/D17/s1/q_device.py`
 - `dev/audit/rounds/round13/D17/s1/r_known.py`
 - `dev/audit/rounds/round13/D17/s1/rig.py`
+- `dev/audit/rounds/round13/D17/s1/s_faulttext.py`
+- `dev/audit/rounds/round13/D17/s1/t_zones.py`
