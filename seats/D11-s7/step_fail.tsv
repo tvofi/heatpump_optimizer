@@ -1,0 +1,529 @@
+arch-score.yml	arch-score	1	Name the pull request and read its body	default	-	red	gh api repos/o/r/pulls/x
+arch-score.yml	arch-score	1	Name the pull request and read its body	default	-	red	jq -r .body // ""
+arch-score.yml	arch-score	2	Score the change, and refuse an unexplained rise	default	-	baseline-red	git cat-file -e x:tools/audit/archscore/gate.py
+arch-score.yml	arch-score	2	Score the change, and refuse an unexplained rise	default	-	baseline-red	git worktree add -q --detach /tmp/d11s7sf-2tzolquj/tmpvdjmm040/rt/base x
+budget-raise-gate.yml	budget-raise-gate	1	Restore the check source from the base commit	default	-	baseline-red	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+budget-raise-gate.yml	budget-raise-gate	1	Restore the check source from the base commit	default	-	baseline-red	git hash-object -t tree /dev/null
+budget-raise-gate.yml	budget-raise-gate	1	Restore the check source from the base commit	default	-	baseline-red	git diff --name-only -z  1111111111111111111111111111111111111111 -- .claude/workflows/*.py tools/policy/*.py tools/pr/*.py tests/layout.py
+budget-raise-gate.yml	budget-raise-gate	2	Refuse a budget raise the owner has not approved at this hea	default	-	red	python3 -I tools/policy/budget_raise_gate.py --base 1111111111111111111111111111111111111111 --head x --pr x
+ci.yml	prelude	1	Restore the programs from the base	default	-	swallowed	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+ci.yml	prelude	1	Restore the programs from the base	default	-	red	git checkout 1111111111111111111111111111111111111111 -- tools/ci/*.py tools/pr/codeql_scope.py tests/closure.py
+ci.yml	prelude	2	Derive kind, PR, base, scope and legs	default	-	red	python3 -I tools/ci/prelude.py --changed-from /tmp/d11s7sf-2tzolquj/tmpsnznhfkj/rt/changed.txt
+ci.yml	prelude	3	Defer: sources still running	default	-	no-command	::error title=deferred::run(s) x at this head can still add a source; the gate sweep re-runs this ru
+ci.yml	cancel-superseded	1	Restore the programs from the base	default	-	swallowed	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+ci.yml	cancel-superseded	1	Restore the programs from the base	default	-	red	git checkout 1111111111111111111111111111111111111111 -- tools/pr/cancel_superseded.py tools/ci/*.py
+ci.yml	cancel-superseded	2	Cancel this branch's runs at superseded heads	default	-	red	python3 -I tools/pr/cancel_superseded.py run --repo x --workflow ci.yml --pr 7 --head-sha 1111111111111111111111111111111111111111 --branch x --run-id
+ci.yml	cancel-superseded	3	Re-run the stale green gates at this head	default	-	red	python3 -I tools/ci/gate.py --refresh
+ci.yml	gate	1	Restore the programs from the base	default	-	red	git checkout 1111111111111111111111111111111111111111 -- tools/ci/*.py
+ci.yml	gate	2	Judge this head	default	-	red	python3 -I tools/ci/gate.py --pr x --base x --kind x
+ci.yml	sweep-self	1	Restore the programs from the base	default	-	red	git fetch -q --no-tags origin 1111111111111111111111111111111111111111
+ci.yml	sweep-self	1	Restore the programs from the base	default	-	red	git checkout 1111111111111111111111111111111111111111 -- tools/ci/*.py
+ci.yml	sweep-self	2	Re-judge the other gates at this head	default	-	baseline-red	python3 -I tools/ci/gate.py --sweep --run 7
+codeql.yml	analyze	0	Say what the prelude decided for this leg	default	-	no-command	codeql scope for x: x
+codeql.yml	analyze	2	Restore the decision program from the base	default	-	swallowed	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+codeql.yml	analyze	2	Restore the decision program from the base	default	-	red	git checkout 1111111111111111111111111111111111111111 -- tools/pr/codeql_scope.py
+codeql.yml	analyze	3	Write main's analysis as the skipped leg's stand-in	default	-	swallowed	python3 -I tools/pr/codeql_scope.py stand-in --language x --base-sha 1111111111111111111111111111111111111111 --out /tmp/d11s7sf-2tzolquj/tmpqfvnvklr/
+codeql.yml	analyze	7	Check the extracted files against the INERT list (D-5)	default	-	red	python3 -I tools/pr/codeql_scope.py extracted --language x --archive /tmp/d11s7sf-2tzolquj/tmpqgouij6s/rt/codeql_databases/x/src.zip
+dependabot-automerge.yml	arm	2	Decide	default	-	red	python3 -I tools/pr/dependabot_merge.py decide --update-type x
+dependabot-automerge.yml	arm	4	Approve (non-code-owned only) and arm auto-merge	default	-	red	gh pr merge 7 --repo o/r --auto --merge --match-head-commit 1111111111111111111111111111111111111111
+dependabot-automerge.yml	arm	4	Approve (non-code-owned only) and arm auto-merge	default	-	red	gh api repos/o/r/pulls/7 --jq "auto-merge: \(.auto_merge.merge_method // "NOT armed")"
+dependency-graph.yml	check	1	Refuse a dependency graph that differs from the tree's pins	default	-	red	gh api repos/o/r/dependency-graph/sbom
+dependency-graph.yml	check	1	Refuse a dependency graph that differs from the tree's pins	default	-	red	python3 -I tools/pr/depgraph.py check --sbom /tmp/d11s7sf-2tzolquj/tmpx6qq3ozo/rt/sbom.json
+dependency-graph.yml	submit	1	Submit the pip locks' snapshot	default	-	red	python3 -I tools/pr/depgraph.py snapshot --sha 1111111111111111111111111111111111111111 --ref refs/heads/x --job-id 7
+dependency-graph.yml	submit	1	Submit the pip locks' snapshot	default	-	red	gh api -X POST repos/o/r/dependency-graph/snapshots --input /tmp/d11s7sf-2tzolquj/tmpviznndg9/rt/snapshot.json
+gate-sweep.yml	sweep	1	Re-judge the older gates at this head	default	-	no-command	::error title=sweep refused::run id malformed
+governance.yml	policy-docs	2	Restore the check source from the base commit	default	-	baseline-red	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+governance.yml	policy-docs	3	Refuse a Cursor rule that is not the generated form of its s	default	-	red	node tools/policy/rules_sync.mjs --check
+governance.yml	policy-docs	4	Refuse a check script no CODEOWNERS pattern owns	default	-	red	python3 -I dev/audit/rounds/round6/D11/fix/codeowners_gap.py --check
+governance.yml	policy-docs	5	Lint the policy corpus	default	-	red	node tools/policy/policy_lint.mjs
+governance.yml	policy-docs	6	Refuse a prompt fragment that has drifted from its canonical	default	-	red	node tools/policy/fragments_sync.mjs
+governance.yml	policy-docs	7	Report what the linter found	default	-	swallowed	node tools/policy/policy_lint.mjs --report
+governance.yml	policy-docs	8	Refuse a window of merges past the machinery caps	default	-	red	python3 -I tools/audit/machinery_ratchet.py --check-event
+governance.yml	policy-docs	9	Refuse a hook that is missing, unwired, or fails its own sel	default	-	red	node tools/policy/policy_lint.mjs --hooks
+governance.yml	policy-docs	10	Refuse a governance check input field no check reads	default	-	swallowed	git cat-file -e 1111111111111111111111111111111111111111:tools/policy/field_coverage.mjs
+governance.yml	policy-docs	10	Refuse a governance check input field no check reads	default	-	swallowed	git diff --quiet 1111111111111111111111111111111111111111 HEAD -- .claude/settings.json .claude/hooks .claude/workflows .github/workflows tools/releas
+governance.yml	instrument-self-tests	2	Choose the self-tests this diff reaches	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/ci/selftest_scope.py ids
+governance.yml	instrument-self-tests	3	Install strace for the read-set measurement	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	swallowed	sudo apt-get update -q
+governance.yml	instrument-self-tests	3	Install strace for the read-set measurement	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	sudo apt-get install -y -q strace
+governance.yml	instrument-self-tests	3	Install strace for the read-set measurement	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/ci/selftest_scope.py settle
+governance.yml	instrument-self-tests	4	Start the five slowest self-tests beside the rest of the job	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	f-2tzolquj/tmpsg9rkyko/rt/selftest-scope.txt: No such file or directory grep: /tmp/d11s7sf-2tzolquj/
+governance.yml	instrument-self-tests	5	Refuse a corpus or record-mode check that survives its own d	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	node tools/policy/policy_lint_mutants.mjs
+governance.yml	instrument-self-tests	6	Show the fragment check refusing its own perturbation	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	node tools/policy/fragments_sync.mjs --self-test
+governance.yml	instrument-self-tests	7	Show the lane-skip decision refusing every unsafe skip	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 tests/lane_skip.py self-test
+governance.yml	instrument-self-tests	8	Show the probe bridge deriving the reference and refusing wi	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 tools/audit/seat/probe_bridge.py --self-test
+governance.yml	instrument-self-tests	9	Show the plan page stager refusing a page it may not publish	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/plan_public.py --self-test
+governance.yml	instrument-self-tests	10	Show the outside intake owing, answering once and refusing i	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/outside_intake.py --self-test
+governance.yml	instrument-self-tests	11	Show the bottleneck alert tripping each rule once and silent	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/bottleneck_check.py --self-test
+governance.yml	instrument-self-tests	12	Show the scorecard holding each of its lines to its null con	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/scorecard.py --self-test
+governance.yml	instrument-self-tests	13	Show the stable tools ref promoting only a machinery-green c	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/toolchain.py --self-test
+governance.yml	instrument-self-tests	14	Show replay_draws passing gh's escape flag only where this g	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/replay_draws.py --self-test
+governance.yml	instrument-self-tests	15	Show the round metrics reading unread on an empty input and 	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/round_metrics.py --self-test
+governance.yml	instrument-self-tests	16	Show the token ledger keying usage per seat and leaving an u	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/token_ledger.py --self-test
+governance.yml	instrument-self-tests	17	Show the release speed verdict reddening only beyond its nul	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/replay/release_speed.py --self-test
+governance.yml	instrument-self-tests	18	Show the session reads counting rule loads, refusals with th	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/session_yield.py --self-test
+governance.yml	instrument-self-tests	19	Show planted-defect recall refusing an unsound plant and rea	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/plant_recall.py --self-test
+governance.yml	instrument-self-tests	20	Show the two-finder overlap estimate counting after the judg	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/finder_overlap.py --self-test
+governance.yml	instrument-self-tests	21	Show the owner-only launcher's probe refusing an account tha	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/owner_only.py --self-test
+governance.yml	instrument-self-tests	22	Show the corpus mirror pausing at its cursor under a rate li	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/corpus_mirror.py --self-test
+governance.yml	instrument-self-tests	23	Show the leak detectors firing on a planted twin and quiet o	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/leak_detectors.py --self-test
+governance.yml	instrument-self-tests	24	Show a planted owner-only canary reaching no public path of 	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I dev/audit/harnesses/owner_only_channel.py
+governance.yml	instrument-self-tests	25	Show the D14 GitHub input reader refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I dev/audit/harnesses/r12_d14_gh_inputs.py --self-test
+governance.yml	instrument-self-tests	26	Show the early-red replay listing each wrong return	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I dev/audit/harnesses/r12_early_red_replay.py --self-test
+governance.yml	instrument-self-tests	27	Show the stale-hash census reading a kept hash set as stale 	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I dev/audit/harnesses/dependabot_stale_hash.py --self-test
+governance.yml	instrument-self-tests	28	Show the loop ledger reading unread on an empty or partial l	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/loop_ledger.py --self-test
+governance.yml	instrument-self-tests	29	Show field coverage refusing each shape it exists to refuse	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	node tools/policy/field_coverage.mjs --self-test
+governance.yml	instrument-self-tests	30	Show the product page's day generator holding its planner in	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	node tools/site/day_chart.mjs --self-test
+governance.yml	instrument-self-tests	31	Show the comment poster refusing every body it cannot vouch 	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 tools/pr/gh_comment.py self-test
+governance.yml	instrument-self-tests	32	Show the record-predicate sweep refusing its own perturbatio	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	node tools/policy/record-predicate/sweep.mjs --self-test
+governance.yml	instrument-self-tests	33	Show the push script's decisions refusing their own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/pr/push.sh: No such file or directory
+governance.yml	instrument-self-tests	34	Show the App push refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/pr/app_push.sh: No such file or directory
+governance.yml	instrument-self-tests	35	Show the App approval refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/pr/app_approve.sh: No such file or directory
+governance.yml	instrument-self-tests	36	Show the merge-main bot refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 tools/pr/merge_main_bot.py --self-test
+governance.yml	instrument-self-tests	37	Show the superseded-run canceller refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 tools/pr/cancel_superseded.py --self-test
+governance.yml	instrument-self-tests	38	Show the figure-block renderer refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/pr/figure_block.py --self-test
+governance.yml	instrument-self-tests	39	Show the Dependabot merge decision refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/pr/dependabot_merge.py --self-test
+governance.yml	instrument-self-tests	40	Show the dependency-graph census refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/pr/depgraph.py --self-test
+governance.yml	instrument-self-tests	41	Show the App verdict poster refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/pr/app_comment.sh: No such file or directory
+governance.yml	instrument-self-tests	42	Show the verdict bus refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/bus.sh: No such file or directory
+governance.yml	instrument-self-tests	43	Show the budget-raise gate refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 tools/policy/budget_raise_gate.py --self-test
+governance.yml	instrument-self-tests	44	Show the machinery ratchet refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/machinery_ratchet.py --self-test
+governance.yml	instrument-self-tests	45	Show the CodeQL leg scope refusing every unsafe skip	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/pr/codeql_scope.py --self-test
+governance.yml	instrument-self-tests	46	Show the merge fast path refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 tools/audit/merge_fastpath.py --self-test
+governance.yml	instrument-self-tests	47	Show the P3 move ledger and holdout check refusing their own	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/plan_audit.py --self-test
+governance.yml	instrument-self-tests	48	Refuse a temp or machine path in a tracked script or decisio	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/tmp_paths.py --self-test
+governance.yml	instrument-self-tests	48	Refuse a temp or machine path in a tracked script or decisio	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/tmp_paths.py --check
+governance.yml	instrument-self-tests	49	Refuse a bare array expansion in a set -u script	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/bare_array.py --self-test
+governance.yml	instrument-self-tests	49	Refuse a bare array expansion in a set -u script	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/bare_array.py --check
+governance.yml	instrument-self-tests	49	Refuse a bare array expansion in a set -u script	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/shell_hazard.py --self-test
+governance.yml	instrument-self-tests	49	Refuse a bare array expansion in a set -u script	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/shell_hazard.py --check --all
+governance.yml	instrument-self-tests	50	Refuse a push that names the host, and an unregistered pushe	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/ref_privacy.py --self-test
+governance.yml	instrument-self-tests	50	Refuse a push that names the host, and an unregistered pushe	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/content_guard.py --self-test
+governance.yml	instrument-self-tests	50	Refuse a push that names the host, and an unregistered pushe	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/origin_scan.py --self-test
+governance.yml	instrument-self-tests	50	Refuse a push that names the host, and an unregistered pushe	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tools/audit/seat/ref_privacy.py --check
+governance.yml	instrument-self-tests	51	Render the sweep template, and the policy re-read predicate	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/sweep_render.py --self-test
+governance.yml	instrument-self-tests	52	Show the orchestrator tick deciding its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/orchestrator_tick.py --self-test
+governance.yml	instrument-self-tests	53	Refuse a self-testing seat instrument that no step runs	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/selftest_wiring.py --self-test
+governance.yml	instrument-self-tests	54	Show the review-strength enumerator deciding its own fixture	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/review_strength.py --self-test
+governance.yml	instrument-self-tests	55	Show the critical-path and flow instruments deciding their o	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/ci_critpath.py --self-test
+governance.yml	instrument-self-tests	56	Show the shared readers paging to the window and raising on 	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/round4/D11/d11lib.py --self-test
+governance.yml	instrument-self-tests	57	Show the change-failure rates counting measured merges only	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I dev/audit/rounds/round4/D11/dora_keys.py --self-test
+governance.yml	instrument-self-tests	58	Show the governance cost counting each execution once on its	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/round4/D11/governance_cost.py --self-test
+governance.yml	instrument-self-tests	59	Show the body PATCH refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/body_patch.sh: No such file or directory
+governance.yml	instrument-self-tests	61	Show the regret oracle reading its planted and null controls	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	/tmp/d11s7sf-2tzolquj/tmpc5ow9pzf/s.sh: line 3: x: command not found
+governance.yml	instrument-self-tests	62	Show the self-tests outside tools/audit/seat/ refusing their	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/archscore/gate.py --self-test
+governance.yml	instrument-self-tests	62	Show the self-tests outside tools/audit/seat/ refusing their	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/check_scopes.py --self-test --repo .
+governance.yml	instrument-self-tests	62	Show the self-tests outside tools/audit/seat/ refusing their	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/enumerate.py --self-test
+governance.yml	instrument-self-tests	62	Show the self-tests outside tools/audit/seat/ refusing their	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/product_reads.py --self-test
+governance.yml	instrument-self-tests	62	Show the self-tests outside tools/audit/seat/ refusing their	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/text_ledger.py --self-test
+governance.yml	instrument-self-tests	62	Show the self-tests outside tools/audit/seat/ refusing their	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/merge_throughput.py --self-test
+governance.yml	instrument-self-tests	63	Show the CI watcher refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/ci-watch.sh: No such file or directory
+governance.yml	instrument-self-tests	64	Show the cloud dispatcher refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/cloud_dispatch.py --self-test
+governance.yml	instrument-self-tests	65	Show the cloud relay refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/cloud_relay.sh: No such file or directory
+governance.yml	instrument-self-tests	66	Show the obligations ledger refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/ledger.py --self-test
+governance.yml	instrument-self-tests	67	Show the post-merge record line refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/record_beat.py --self-test
+governance.yml	instrument-self-tests	68	Show the post-merge bookkeeping refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/postmerge.py --self-test
+governance.yml	instrument-self-tests	69	Show the roster queue runner refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/roster_queue.py --self-test
+governance.yml	instrument-self-tests	70	Show the owed-line reader refusing a stale board and a lapse	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/owed_unactioned.py --self-test
+governance.yml	instrument-self-tests	71	Show the topic grammar refusing a bare number and a prefix a	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/topic_grammar.py --self-test
+governance.yml	instrument-self-tests	72	Show the detached launcher refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/daemonize.py --self-test
+governance.yml	instrument-self-tests	73	Show the delivery-row writer refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/delivery_row.sh: No such file or directory
+governance.yml	instrument-self-tests	74	Show the failure-log reader refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/failure_logs.sh: No such file or directory
+governance.yml	instrument-self-tests	75	Show the features block refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/features_block.py --self-test
+governance.yml	instrument-self-tests	76	Show the mutant driver killing, sparing and restoring its ow	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/mutant_run.py --self-test
+governance.yml	instrument-self-tests	77	Show the handoff push refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/handoff_push.sh: No such file or directory
+governance.yml	instrument-self-tests	78	Show the handover prompt refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/handover_prompt.py --self-test
+governance.yml	instrument-self-tests	79	Show the PR merger refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/merge_pr.sh: No such file or directory
+governance.yml	instrument-self-tests	80	Show the moved-path reader refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/moved_paths.py --self-test
+governance.yml	instrument-self-tests	81	Show the plan table refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/plan_table.py --self-test
+governance.yml	instrument-self-tests	82	Show the gantt drift reader refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/gantt_drift.py --self-test
+governance.yml	instrument-self-tests	83	Show the plan page refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/plan_page.py --self-test
+governance.yml	instrument-self-tests	84	Show the dispatch cap refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/pr_cap.py --self-test
+governance.yml	instrument-self-tests	85	Show the CI-priority rule and the train pause refusing their	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/ci_priority.py --self-test
+governance.yml	instrument-self-tests	86	Show the open driver refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/open_driver.py --self-test
+governance.yml	instrument-self-tests	87	Show the seat generation token and session lock refusing the	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/seat_gen.py --self-test
+governance.yml	instrument-self-tests	88	Show the proof watcher refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/proof_watch.py --self-test
+governance.yml	instrument-self-tests	89	Show the ref pruner refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/prune_refs.py --self-test
+governance.yml	instrument-self-tests	90	Show the round closeout refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/closeout.py --self-test
+governance.yml	instrument-self-tests	91	Show the programme pulse refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/pulse.py --self-test
+governance.yml	instrument-self-tests	92	Show the record-row generator refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/record_row.py --self-test
+governance.yml	instrument-self-tests	93	Show the workflow read runner refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/gh_read_run.py --self-test
+governance.yml	instrument-self-tests	94	Show the resume renderer refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/resume_doc.py --self-test
+governance.yml	instrument-self-tests	95	Show the review packet refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/review_packet.py --self-test
+governance.yml	instrument-self-tests	96	Show the review carry deciding its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/review_carry.py --self-test
+governance.yml	instrument-self-tests	97	Show the roster editor refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/roster_edit.py --self-test
+governance.yml	instrument-self-tests	98	Show the roster-ops mutation harness pinning its own plants	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/r10_roster_ops_mutants.py --self-test
+governance.yml	instrument-self-tests	99	Show the stamp round-close mutation harness pinning its own 	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/r10_stamp_round_mutants.py --self-test
+governance.yml	instrument-self-tests	100	Show the ledger mutation harness pinning its own plants	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/r10_ledger_mutants.py --self-test
+governance.yml	instrument-self-tests	101	Show the mandate-guard mutation harness pinning its own plan	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/r10_mandate_guard_mutants.py --self-test
+governance.yml	instrument-self-tests	102	Show the roster library refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/roster_lib.py --self-test
+governance.yml	instrument-self-tests	103	Show the roster-sync reconciler refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/roster_sync.py --self-test
+governance.yml	instrument-self-tests	104	Show the twin-run reader refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/run_twins.py --self-test
+governance.yml	instrument-self-tests	105	Show the seat venv recipe refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/seat_venv.sh: No such file or directory
+governance.yml	instrument-self-tests	106	Show the gh call-log shim refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/gh_calls.py --self-test
+governance.yml	instrument-self-tests	107	Show the cloud setup profile refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/cloud-setup.sh: No such file or directory
+governance.yml	instrument-self-tests	108	Show the state-doc writer refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/state_docs.py --self-test
+governance.yml	instrument-self-tests	109	Show the outside-contributor contract (tools/pr/outside.py) 	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/pr/outside.py --self-test
+governance.yml	instrument-self-tests	110	Show the tick loop refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/tick_loop.sh: No such file or directory
+governance.yml	instrument-self-tests	111	Show the heartbeat andon refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/heartbeat.sh: No such file or directory
+governance.yml	instrument-self-tests	112	Show the beat's job rows refusing their own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/beat_jobs.py --self-test
+governance.yml	instrument-self-tests	113	Show the selftest-absorb beat row absorbing main's red runs 	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/selftest_absorb.py --self-test
+governance.yml	instrument-self-tests	114	Show the hook installer refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/hooks_setup.py --self-test
+governance.yml	instrument-self-tests	115	Show the offline spy refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/offline_spy.py --self-test
+governance.yml	instrument-self-tests	116	Show the Antigravity local ports refusing unset env, host pa	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/agy_cloud_dispatch.py --self-test
+governance.yml	instrument-self-tests	117	Refuse a throwaway git repository built without the shared h	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tests/throwaway_git.py --self-test
+governance.yml	instrument-self-tests	117	Refuse a throwaway git repository built without the shared h	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I tests/throwaway_git.py --check
+governance.yml	instrument-self-tests	118	Show the merge train refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 tools/audit/seat/merge_train.py --self-test
+governance.yml	instrument-self-tests	119	Show the head-readiness table answering its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/head_ready.py --self-test
+governance.yml	instrument-self-tests	120	Show the batch builder planning, building and checking throw	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/batch_build.py --self-test
+governance.yml	instrument-self-tests	121	Show the carry check and the queue pre-flight refusing their	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/carry_audit.py --self-test
+governance.yml	instrument-self-tests	122	Show the train launcher refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	bash: tools/audit/seat/train.sh: No such file or directory
+governance.yml	instrument-self-tests	123	Show the figure check refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	node tools/policy/figure_lint.mjs --self-test
+governance.yml	instrument-self-tests	124	Show the figure census pinning its counting rule	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	node tools/policy/figure_census.mjs --self-test
+governance.yml	instrument-self-tests	125	Show the pin rule refusing every probe and admitting its con	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	red	python3 -I dev/audit/rounds/round6/D11/fix/codeowners_gap.py --self-test
+governance.yml	instrument-self-tests	126	Show the GitHub REST client (tools/ci/ghapi.py) refusing its	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/ci/ghapi.py --self-test
+governance.yml	instrument-self-tests	127	Show the CI prelude (tools/ci/prelude.py) refusing its own f	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/ci/prelude.py --self-test
+governance.yml	instrument-self-tests	128	Show the fast-lane shard planner (tools/ci/shards.py) refusi	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/ci/shards.py --self-test
+governance.yml	instrument-self-tests	129	Show the gate predicate (tools/ci/gate.py) refusing its own 	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/ci/gate.py --self-test
+governance.yml	instrument-self-tests	130	Show the gate sweep (tools/ci/sweep.py) refusing its own fix	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/ci/sweep.py --self-test
+governance.yml	instrument-self-tests	131	Show the code-scanning alert lister (tools/ci/alert_list.py)	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/ci/alert_list.py --self-test
+governance.yml	instrument-self-tests	132	Show the ruleset cut-over instrument (tools/ci/ruleset_cutov	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/ci/ruleset_cutover.py --self-test
+governance.yml	instrument-self-tests	133	Show the sweep driver (tools/audit/seat/sweep_driver.py) ref	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/sweep_driver.py --self-test
+governance.yml	instrument-self-tests	134	Show the beat's Gantt, verdict-audit, owed-watch and churn-g	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/sweep_gantt.py --self-test
+governance.yml	instrument-self-tests	135	Show the survivor-list check (tools/audit/seat/survivor_list	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/survivor_list.py --self-test
+governance.yml	instrument-self-tests	136	Show the mutant router (tools/audit/seat/mutant_router.py) r	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/mutant_router.py --self-test
+governance.yml	instrument-self-tests	137	Show the CI probe instrument (tools/audit/seat/ci_probe.py) 	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/ci_probe.py --self-test
+governance.yml	instrument-self-tests	138	Show the code-scanning wait (tools/ci/codescan_wait.py) driv	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/ci/codescan_wait.py --self-test
+governance.yml	instrument-self-tests	139	Show the CI predictor (tools/pr/ci_predict.py) predicting pr	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/pr/ci_predict.py --self-test
+governance.yml	instrument-self-tests	140	Show the local alert lister (tools/pr/local_alerts.py) refus	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/pr/local_alerts.py --self-test
+governance.yml	instrument-self-tests	141	Show the alert lister's mutants each refused by its self-tes	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	sh: 0: cannot open tools/ci/alert_list_mutants.sh: No such file
+governance.yml	instrument-self-tests	142	Show the pre-PR self-check refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	/tmp/d11s7sf-2tzolquj/tmp74eg5ocf/s.sh: line 1: /tmp/d11s7sf-2tzolquj/tmp74eg5ocf/rt/bg/lib.sh: No s
+governance.yml	instrument-self-tests	143	Show the PR opener (delivery_row.sh's and pr_args.sh's self-	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	/tmp/d11s7sf-2tzolquj/tmpqwzp23k1/s.sh: line 2: /tmp/d11s7sf-2tzolquj/tmpqwzp23k1/rt/bg/lib.sh: No s
+governance.yml	instrument-self-tests	144	Show the PR argument builder refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	/tmp/d11s7sf-2tzolquj/tmp_m4yrfuf/s.sh: line 2: /tmp/d11s7sf-2tzolquj/tmp_m4yrfuf/rt/bg/lib.sh: No s
+governance.yml	instrument-self-tests	145	Show the supervised beat refusing its own fixtures	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	/tmp/d11s7sf-2tzolquj/tmpw7w9zwni/s.sh: line 2: /tmp/d11s7sf-2tzolquj/tmpw7w9zwni/rt/bg/lib.sh: No s
+governance.yml	instrument-self-tests	146	Show the PR updater (delivery_row.sh's and pr_args.sh's self	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	/tmp/d11s7sf-2tzolquj/tmp6c365nbf/s.sh: line 2: /tmp/d11s7sf-2tzolquj/tmp6c365nbf/rt/bg/lib.sh: No s
+governance.yml	instrument-self-tests	147	Show the dev/ controls the tools name refusing their own fix	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I dev/audit/rca/inherited_red.py --self-test
+governance.yml	instrument-self-tests	148	Show the remerge driver and the kill hook refusing their own	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/remerge_main_selftest.py
+governance.yml	instrument-self-tests	149	Refuse a mutant driver whose plants no longer apply	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/audit/seat/r10_roster_sync_mutants.py --self-test
+governance.yml	instrument-self-tests	150	Show the self-test scope (tools/ci/selftest_scope.py) refusi	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/ci/selftest_scope.py --self-test
+governance.yml	instrument-self-tests	151	Show the self-test scope refusing each mutant of its trace r	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	sh: 0: cannot open tools/ci/selftest_scope_mutants.sh: No such file
+governance.yml	instrument-self-tests	152	Refuse a self-test read set the committed table misses	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	baseline-red	python3 -I tools/ci/selftest_scope.py check --traces /tmp/d11s7sf-2tzolquj/tmpoy6bqyas/rt/selftest-trace --write /tmp/d11s7sf-2tzolquj/tmpoy6bqyas/rt/
+governance.yml	instrument-self-tests	155	Refuse a detached self-test whose status no step read	bash --noprofile --norc tools/ci/selftest_step.sh {0}	-	no-command	/tmp/d11s7sf-2tzolquj/tmp1iv0w0sa/s.sh: line 1: /tmp/d11s7sf-2tzolquj/tmp1iv0w0sa/rt/bg/lib.sh: No s
+governance.yml	env-matrix	2	Put origin/main where the matrix looks for it	default	-	red	git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+governance.yml	env-matrix	3	Restore the check source from the base commit	default	-	baseline-red	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+governance.yml	env-matrix	4	Require each declared environment shape to produce its decla	default	-	swallowed	git rev-parse HEAD
+governance.yml	env-matrix	4	Require each declared environment shape to produce its decla	default	-	red	node tools/policy/policy_lint_envmatrix.mjs /tmp/d11s7sf-2tzolquj/tmp23in3jnv/ws /tmp/d11s7sf-2tzolquj/tmp23in3jnv/rt/envmatrix 1111111111111111111111
+governance.yml	wave-script	2	Restore the check source from the base commit	default	-	baseline-red	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+governance.yml	wave-script	3	Drive the wave script's branching	default	-	red	node tools/policy/check-wave-script.mjs
+governance.yml	wave-script	5	Refuse two readers of one concept that disagree	default	-	swallowed	git cat-file -e 1111111111111111111111111111111111111111:tools/policy/agreement.mjs
+governance.yml	wave-script	5	Refuse two readers of one concept that disagree	default	-	red	python3 -I tools/policy/agreement_py.py --out /tmp/d11s7sf-2tzolquj/tmpff_or4ys/rt/agreement.json
+governance.yml	wave-script	5	Refuse two readers of one concept that disagree	default	-	red	node tools/policy/agreement.mjs --py-json /tmp/d11s7sf-2tzolquj/tmp9ug88tl8/rt/agreement.json
+governance.yml	wave-script	6	Show the agreement lane refusing each shape it exists to ref	default	-	red	node tools/policy/agreement.mjs --self-test
+governance.yml	wave-script	7	Check the bug-class register against the rounds in the tree	default	-	red	python3 -I tools/audit/fold_ledger.py --self-test
+governance.yml	wave-script	7	Check the bug-class register against the rounds in the tree	default	-	red	python3 -I tools/audit/fold_ledger.py check
+governance.yml	record	2	GITHUB_TOKEN rate limit before the window walk	default	-	swallowed	gh api rate_limit --jq "RATE_LIMIT before: \(.resources.core)"
+governance.yml	record	3	Choose the window	default	-	swallowed	git describe --tags --abbrev=0 --match v*
+governance.yml	record	3	Choose the window	default	-	swallowed	git rev-parse -q --verify HEAD^
+governance.yml	record	3	Choose the window	default	-	swallowed	git diff --quiet HEAD^ HEAD -- VERSION
+governance.yml	record	3	Choose the window	default	-	swallowed	git rev-list --max-parents=0 HEAD
+governance.yml	record	4	Every merged pull request has a disposition	default	continue-on-error	red	node tools/policy/policy_lint.mjs --record --since x --window-cache /tmp/d11s7sf-2tzolquj/tmp9lmlrf3b/rt/window.json
+governance.yml	record	5	Friction and verdict histograms	default	-	swallowed	node tools/policy/policy_lint.mjs --stats --since x --window-cache /tmp/d11s7sf-2tzolquj/tmpebbp1h49/rt/x
+governance.yml	record	6	Show the friction filer refusing its own fixtures	default	-	red	node tools/policy/friction_issues.mjs --self-test
+governance.yml	record	7	File the recurring-friction issues the histogram named	default	-	red	node tools/policy/friction_issues.mjs --stats-file /tmp/d11s7sf-2tzolquj/tmpz9j1kx_b/rt/stats.txt --since x
+governance.yml	record	8	Rules that have outlived their reason	default	-	swallowed	node tools/policy/policy_lint.mjs --sunset --since x --window-cache /tmp/d11s7sf-2tzolquj/tmpqx71waez/rt/window.json
+governance.yml	record	9	GITHUB_TOKEN rate limit after the window walk	default	-	swallowed	gh api rate_limit --jq "RATE_LIMIT after: \(.resources.core)"
+governance.yml	record	10	Report the refusal on the run summary	default	-	no-command	the batch interval the record protocol promises, cleared by the next `record:` beat writing the row.
+ha-typing-bump.yml	withdraw	1	Withdraw an approval an earlier run left standing	default	-	no-command	/tmp/d11s7sf-2tzolquj/tmp43wexmdn/s.sh: line 12: tools/pr/app_mint.sh: No such file or directory
+ha-typing-bump.yml	prepare	3	Choose target release	default	-	no-command	Target Home Assistant version: x
+ha-typing-bump.yml	prepare	4	Check lock currency and PyPI availability	default	-	red	python3 -I tools/ci/ha_typing_bump.py check-release --lock tests/requirements-typing.txt --target x
+ha-typing-bump.yml	prepare	5	Bootstrap hash-pinned uv and recompile lock in-place	default	-	baseline-red	python3 -m venv /tmp/d11s7sf-2tzolquj/tmp4to01stj/rt/venv-uv
+ha-typing-bump.yml	prepare	6	Seal the lock before anything of it runs	default	-	no-command	cat: /tmp/d11s7sf-2tzolquj/tmpfivm2gy0/rt/base_lock_sha256: No such file or directory
+ha-typing-bump.yml	check	3	Install the new lock and run the mypy census	default	-	baseline-red	python3 -m venv /tmp/d11s7sf-2tzolquj/tmpukfo0chx/rt/venv-verify
+ha-typing-bump.yml	publish	2	Name main's head as the lock's source	default	-	swallowed	git rev-parse --verify HEAD
+ha-typing-bump.yml	publish	4	Independently verify the lock, publish the PR and merge at a	default	-	no-command	::error::ha-typing-bump: no lock downloaded sha256sum: /tmp/d11s7sf-2tzolquj/tmpluw_x0yn/rt/bundle/r
+hassfest.yml	hassfest	0	Say the light decision this run stands on	default	-	no-command	hassfest: stand down on a light run (prelude.stand_down, #3885): x
+hassfest.yml	hassfest	2	Warm the hassfest image cache	default	-	swallowed	docker pull ghcr.io/home-assistant/hassfest
+kernel-points.yml	kernel-points	0	Ref guard	default	-	no-command	::error::dispatch off main must name the pull request (-f pr=N)
+kernel-points.yml	kernel-points	3	Install dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+kernel-points.yml	kernel-points	4	Run the kernel harness	default	-	baseline-red	python3 dev/audit/harnesses/k1725_blas_kernel_gap.py
+main-cancel.yml	main-cancel	1	Cancel the superseded main run when this push is graded in f	default	-	swallowed	python3 -I tools/ci/prelude.py
+main-cancel.yml	main-cancel	1	Cancel the superseded main run when this push is graded in f	default	-	swallowed	python3 -I tools/pr/cancel_superseded.py main --repo x --workflow ci.yml --head-sha 1111111111111111111111111111111111111111 --scope unknown
+merge-main.yml	merge-main	2	Install main's merge drivers	default	-	red	git config user.name github-actions[bot]
+merge-main.yml	merge-main	2	Install main's merge drivers	default	-	red	git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+merge-main.yml	merge-main	2	Install main's merge drivers	default	-	red	python3 -I tools/merge/ledger_merge.py --install
+merge-main.yml	merge-main	2	Install main's merge drivers	default	-	red	python3 -I tests/env_drift.py --install-merge-driver
+merge-main.yml	merge-main	2	Install main's merge drivers	default	-	red	git config --get-regexp ^merge\.
+merge-main.yml	merge-main	3	Merge main where only a driver file conflicts	default	-	red	python3 -I tools/pr/merge_main_bot.py run --repo x --main 1111111111111111111111111111111111111111 --pushed-file /tmp/d11s7sf-2tzolquj/tmpbnl5tgiq/rt/
+merge-main.yml	merge-main	4	Approve the runs the pushes left holding	default	-	no-command	nothing pushed
+merge-main.yml	merge-main	5	Skip dispatch where a green or active CI run already exists	default	-	no-command	nothing pushed
+merge-main.yml	merge-main	6	Dispatch the checks a token push leaves holding	default	-	no-command	nothing pushed
+nightly.yml	nightly-gate	3	Decide the lanes	default	-	swallowed	python3 tools/ci/nightly_gate.py decide --record /tmp/d11s7sf-2tzolquj/tmpd9inlynu/rt/nightly-gate/record.json --sha 111111111111111111111111111111111
+nightly.yml	mutation-nightly	2	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+nightly.yml	mutation-nightly	4	Drive the table over the whole package	bash	-	red	python3 tests/mutation_table.py --scope full --max 40 --jobs 3 --budget-minutes 270 --seed 20261231 --pool-seconds /tmp/d11s7sf-2tzolquj/tmprh8iq4ql/r
+nightly.yml	mutation-nightly	5	Report the pins the draw did not reproduce	bash	-	no-command	
+nightly.yml	mutation-ledger-plan	2	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+nightly.yml	mutation-ledger-plan	4	Baseline every drain driver once and deal the shards	default	-	red	python3 tests/mutation_table.py --scope full --make-plan /tmp/d11s7sf-2tzolquj/tmpnmfxmuvb/rt/drain-plan --shards 4 --jobs 4 --seed 7 --budget-minutes
+nightly.yml	mutation-ledger-plan	5	Save the pool measurement for the next nightly	default	-	no-command	no pool_seconds.json measured this run; the prior seed stays
+nightly.yml	mutation-ledger	2	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+nightly.yml	mutation-ledger	5	Drive a slice of the unpinned stock	bash	-	baseline-red	python3 tests/mutation_table.py --scope full --drain /tmp/d11s7sf-2tzolquj/tmpq17qhyh7/rt/mutation-ledger --shard 111111111111111111111111111111111111
+nightly.yml	mutation-ledger	6	Save the pool measurement for the next nightly	default	-	no-command	no pool_seconds.json measured this run; the prior seed stays
+nightly.yml	mutation-ledger-push	3	Merge the shards into one slice	default	-	red	python3 -I -c import sys; sys.path.append("tests"); import mutation_table as m; print("shards merged:", m.merge_pin_shards(sys.argv[1], sys.argv[2]))
+nightly.yml	mutation-ledger-push	4	Mint the ledger-writer App token	default	-	baseline-red	openssl base64 -A
+nightly.yml	mutation-ledger-push	4	Mint the ledger-writer App token	default	-	baseline-red	openssl base64 -A
+nightly.yml	mutation-ledger-push	4	Mint the ledger-writer App token	default	-	baseline-red	openssl base64 -A
+nightly.yml	mutation-ledger-push	4	Mint the ledger-writer App token	default	-	baseline-red	openssl base64 -A
+nightly.yml	mutation-ledger-push	5	Record the killed sites on main	default	-	red	git config user.name hpo-ledger[bot]
+nightly.yml	mutation-ledger-push	5	Record the killed sites on main	default	-	red	git config user.email hpo-ledger[bot]@users.noreply.github.com
+nightly.yml	mutation-ledger-push	5	Record the killed sites on main	default	-	swallowed	git -c http.https://github.com/.extraheader=AUTHORIZATION: basic eC1hY2Nlc3MtdG9rZW46eA== fetch -q origin main
+nightly.yml	mutation-ledger-push	5	Record the killed sites on main	default	-	swallowed	git reset -q --hard origin/main
+nightly.yml	mutation-ledger-push	5	Record the killed sites on main	default	-	swallowed	python3 -I -
+nightly.yml	mutation-ledger-push	6	Report whether the slice reached main	default	-	red	python3 -I -c import sys; sys.path.append("tests"); import mutation_table as m; sys.exit(m.drain_report(sys.argv[1])) x
+nightly.yml	mutation-ledger-push	7	Grade the survivor routing on main	default	-	red	git fetch -q origin main
+nightly.yml	mutation-ledger-push	7	Grade the survivor routing on main	default	-	red	git reset -q --hard origin/main
+nightly.yml	mutation-ledger-push	7	Grade the survivor routing on main	default	-	red	python3 -I -c import sys; sys.path.append("tests"); import mutation_table as m; sys.exit(m.nightly_routing(sys.argv[1])) 2026-12-31
+nightly.yml	slow	2	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+nightly.yml	slow	3	Resolve the golden comparison ref	default	-	red	git rev-parse --verify --quiet HEAD^1^{commit}
+nightly.yml	slow	4	Report committed-fixture drift values	default	-	red	python3 tests/env_drift.py --all
+nightly.yml	slow	5	Stress and solve-time guards	default	-	red	python3 tests/stress.py
+nightly.yml	slow	6	Closed-loop simulation	default	-	red	python3 tests/rolling.py
+nightly.yml	slow	7	Zone-sensitive scripts under Asia/Kolkata	default	-	red	python3 tests/features.py
+nightly.yml	slow	7	Zone-sensitive scripts under Asia/Kolkata	default	-	red	python3 tests/finite_boundary.py
+nightly.yml	slow	8	Replay recorded days through the real coordinator	default	-	red	python3 tests/replay.py
+nightly.yml	slow	9	Self-test every class ratchet, the slow ones included	default	-	red	python3 tests/class_ratchet.py --self-test
+nightly.yml	setup-outcomes	2	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+nightly.yml	setup-outcomes	3	Run whole-house setup outcomes and emit reach map	default	-	red	python3 tests/setup_outcomes.py --nightly --emit-reach /tmp/d11s7sf-2tzolquj/tmp3ddv4dsb/rt/setup-outcomes-reach.json
+nightly.yml	nightly-gate-record	2	Record the lanes this run proved green	default	-	red	python3 -
+nightly.yml	nightly-gate-record	2	Record the lanes this run proved green	default	-	swallowed	python3 tools/ci/nightly_gate.py record --record /tmp/d11s7sf-2tzolquj/tmp6nqynpg4/rt/nightly-gate/record.json --out /tmp/d11s7sf-2tzolquj/tmp6nqynpg4
+nightly.yml	record-autofix	2	GITHUB_TOKEN rate limit before the enumeration	default	-	swallowed	gh api rate_limit --jq "RATE_LIMIT enumerate before: \(.resources.core)"
+nightly.yml	record-autofix	3	Enumerate the window's merges	default	-	swallowed	git describe --tags --abbrev=0 --match v*
+nightly.yml	record-autofix	3	Enumerate the window's merges	default	-	red	python3 -I tools/audit/seat/record_row.py --enumerate --repo x --since
+nightly.yml	record-autofix	4	GITHUB_TOKEN rate limit after the enumeration	default	-	swallowed	gh api rate_limit --jq "RATE_LIMIT enumerate after: \(.resources.core)"
+nightly.yml	record-autofix	5	Mint the record-writer App token	default	-	baseline-red	openssl base64 -A
+nightly.yml	record-autofix	5	Mint the record-writer App token	default	-	baseline-red	openssl base64 -A
+nightly.yml	record-autofix	5	Mint the record-writer App token	default	-	baseline-red	openssl dgst -sha256 -sign /tmp/d11s7sf-2tzolquj/tmpgzlg9z02/rt/hpo-app.pem -binary
+nightly.yml	record-autofix	5	Mint the record-writer App token	default	-	baseline-red	openssl base64 -A
+nightly.yml	record-autofix	6	Write the rows and push the record branch	default	-	red	git config user.name hpo-author[bot]
+nightly.yml	record-autofix	6	Write the rows and push the record branch	default	-	red	git config user.email hpo-author[bot]@users.noreply.github.com
+nightly.yml	record-autofix	6	Write the rows and push the record branch	default	-	swallowed	git fetch -q origin +refs/heads/x:refs/remotes/origin/x
+nightly.yml	record-autofix	6	Write the rows and push the record branch	default	-	swallowed	python3 -I tools/audit/seat/record_row.py --find-open --repo x --owner x
+nightly.yml	record-autofix	6	Write the rows and push the record branch	default	-	swallowed	python3 -I tools/audit/seat/record_row.py --automerge-check --hold --repo x --pr
+nightly.yml	record-autofix	7	Open or update the record pull request	default	-	baseline-red	python3 -I -c import sys,json; a=json.load(sys.stdin); print(a[0]["number"] if a else "")
+nightly.yml	record-autofix	7	Open or update the record pull request	default	-	baseline-red	python3 -I -c import sys,json; a=json.load(sys.stdin); print(a[0]["number"] if a else "")
+nightly.yml	record-autofix	7	Open or update the record pull request	default	-	baseline-red	git rev-parse HEAD
+nightly.yml	record-autofix	7	Open or update the record pull request	default	-	baseline-red	python3 -I - 1111111111111111111111111111111111111111 1111111111111111111111111111111111111111
+nightly.yml	record-autofix	7	Open or update the record pull request	default	-	baseline-red	curl -sS -o /tmp/d11s7sf-2tzolquj/tmphx9b_59h/rt/resp.json -w %{http_code} -X POST -H Authorization: Bearer x -H Accept: application/vnd.github+json -
+nightly.yml	record-autofix	8	Approve and merge a row-only record pull request	default	-	swallowed	curl -fsS -H Authorization: Bearer x -H Accept: application/vnd.github+json https://api.github.com/repos/x/pulls/x
+nightly.yml	record-autofix	8	Approve and merge a row-only record pull request	default	-	swallowed	curl -fsS -H Authorization: Bearer x -H Accept: application/vnd.github+json https://api.github.com/repos/x/pulls/x
+nightly.yml	record-autofix	8	Approve and merge a row-only record pull request	default	-	swallowed	python3 -I tools/audit/seat/record_row.py --automerge-check --repo x --pr x --head
+nightly.yml	record-autofix	8	Approve and merge a row-only record pull request	default	-	swallowed	python3 -I -c import sys,json; h=sys.argv[1]; print(any(r.get("state")=="APPROVED" and r.get("commit_id")==h and (r.get("user") or {}).get("login")=="
+nightly.yml	record-autofix	8	Approve and merge a row-only record pull request	default	-	swallowed	python3 -I -c import sys,json; h=sys.argv[1]; print(any(r.get("state")=="APPROVED" and r.get("commit_id")==h and (r.get("user") or {}).get("login")=="
+nightly.yml	record-autofix	8	Approve and merge a row-only record pull request	default	-	red	python3 -I -c import json,sys; print(json.dumps({"commit_id": sys.argv[1], "event": "APPROVE", "body": "Automerge guard: row-only record pull request
+nightly.yml	record-autofix	8	Approve and merge a row-only record pull request	default	-	swallowed	curl -fsS -o /dev/null -X POST -H Authorization: Bearer x -H Accept: application/vnd.github+json -d @/tmp/d11s7sf-2tzolquj/tmp7dmw_9fx/rt/review.json
+nightly.yml	record-autofix	8	Approve and merge a row-only record pull request	default	-	swallowed	curl -sS -o /tmp/d11s7sf-2tzolquj/tmpi6rgozuy/rt/train-hold.json -w %{http_code} -H Authorization: Bearer x -H Accept: application/vnd.github+json htt
+nightly.yml	record-autofix	8	Approve and merge a row-only record pull request	default	-	swallowed	python3 -I tools/audit/seat/record_row.py --pitch-check --merges-file /tmp/d11s7sf-2tzolquj/tmp38qlaqy2/rt/merges.json --event x
+nightly.yml	record-autofix	8	Approve and merge a row-only record pull request	default	-	swallowed	python3 -I tools/audit/seat/record_row.py --automerge-check --repo x --pr x --head  --require-green
+nightly.yml	record-autofix	8	Approve and merge a row-only record pull request	default	-	red	python3 -I -c import json,sys; print(json.dumps({"sha": sys.argv[1], "merge_method": "merge"}))
+nightly.yml	record-autofix	8	Approve and merge a row-only record pull request	default	-	swallowed	curl -sS -o /tmp/d11s7sf-2tzolquj/tmp600siy2w/rt/merge-resp.json -w %{http_code} -X PUT -H Authorization: Bearer x -H Accept: application/vnd.github+j
+nightly.yml	record-autofix	9	Revoke the App installation tokens	default	-	swallowed	curl -sS -o /dev/null -X DELETE -H Authorization: Bearer x -H Accept: application/vnd.github+json https://api.github.com/installation/token
+nightly.yml	record-autofix	9	Revoke the App installation tokens	default	-	swallowed	curl -sS -o /dev/null -X DELETE -H Authorization: Bearer x -H Accept: application/vnd.github+json https://api.github.com/installation/token
+nightly.yml	record-autofix	10	Report whether the beat landed	default	-	no-command	::error::a record beat was owed (or the window could not be read) and did not land: x
+pages.yml	pages-build	1	Ask whether Pages is enabled	default	-	red	gh api repos/o/r/pages --jq .build_type
+pages.yml	pages-build	2	Stage the round's plan page	default	-	red	git fetch --no-tags --quiet origin +refs/heads/handoff/audit-r*-plan:refs/remotes/origin/handoff/audit-r*-plan
+pages.yml	pages-build	2	Stage the round's plan page	default	-	red	python3 -I tools/audit/seat/plan_public.py stage --out /tmp/d11s7sf-2tzolquj/tmpwf1kct0f/rt/plan-site
+pages.yml	pages-build	3	Check out the release	default	-	red	git ls-remote --tags --refs --sort=-v:refname origin refs/tags/v*
+pages.yml	pages-build	5	Install the site's lockfile	default	-	red	npm ci --ignore-scripts --prefix tools/site
+pages.yml	pages-build	6	Stage the site	default	-	no-command	rm: command not found
+pages.yml	pages-build	7	Render the documentation sub-pages	default	-	baseline-red	git ls-files
+pages.yml	pages-build	7	Render the documentation sub-pages	default	-	baseline-red	node tools/site/build_docs.mjs --root . --tree /tmp/d11s7sf-2tzolquj/tmp7pkp0uuw/rt/tree.txt --out _site
+pages.yml	pages-build	8	Add the round's plan page	default	-	no-command	
+pages.yml	pages-build	9	Refuse a published markdown file	default	-	no-command	find: '_site': No such file or directory
+pr-contract.yml	pr-contract	2	Restore the check source from the base commit	default	-	no-command	rm: command not found
+pr-contract.yml	pr-contract	3	Name the pull request this run grades	default	-	no-command	pull request x at x on base 1111111111111111111111111111111111111111
+pr-contract.yml	pr-contract	4	Read the body off the API, not the event payload	default	-	red	python3 -I tools/audit/seat/gh_read_run.py gh api repos/o/r/pulls/7 --jq .body // ""
+pr-contract.yml	pr-contract	4	Read the body off the API, not the event payload	default	-	red	python3 -I tools/audit/seat/gh_read_run.py gh api repos/o/r/pulls/7 --jq .user.login // ""
+pr-contract.yml	pr-contract	4	Read the body off the API, not the event payload	default	-	red	python3 -I tools/audit/seat/gh_read_run.py gh api repos/o/r/pulls/7 --jq .title // ""
+pr-contract.yml	pr-contract	4	Read the body off the API, not the event payload	default	-	red	python3 -I tools/audit/seat/gh_read_run.py gh api repos/o/r/pulls/7
+pr-contract.yml	pr-contract	4	Read the body off the API, not the event payload	default	-	red	python3 -I tools/audit/seat/gh_read_run.py gh api --paginate repos/o/r/pulls/7/commits --jq .[] | [.sha, (.author.login // ""), (.committer.login // "
+pr-contract.yml	pr-contract	5	List the paths this pull request changes	default	-	red	git diff --no-renames --name-only x...x
+pr-contract.yml	pr-contract	5	List the paths this pull request changes	default	-	red	git diff --no-renames --name-only --diff-filter=a x...x
+pr-contract.yml	pr-contract	6	Wait for code scanning and list its open alerts	default	-	red	python3 -I tools/ci/codescan_wait.py --pr 7 --base x
+pr-contract.yml	pr-contract	7	List the red checks at this head	default	-	red	python3 -I tools/audit/seat/gh_read_run.py gh api --paginate repos/o/r/commits/x/check-runs --jq .check_runs[]          | select(.status == "completed
+pr-contract.yml	pr-contract	8	Check the body against the contract	default	-	red	node tools/policy/policy_lint.mjs --pr-body /tmp/pr-body.md --head x --base x --title  --author  --commits-file /tmp/pr-commits.tsv --paths-file /tmp/
+pr-contract.yml	pr-contract	9	Every figure's command resolves at this head	default	-	red	node tools/policy/figure_lint.mjs --pr-body /tmp/pr-body.md
+pr-contract.yml	pr-contract	10	The body stores no figure block	default	-	red	python3 -I tools/pr/figure_block.py verify /tmp/pr-body.md
+pr-contract.yml	pr-contract	11	Pre-flight the body for unmeasured claims	default	-	baseline-red	jq -rs --rawfile body /tmp/pr-body.md . as $r | [$r[].groups[]? | .fixes[]?] as $fixes | [$r[].groups[]? | .issues[]?] as $issues | [$issues[] | selec
+pr-contract.yml	pr-contract	12	Refuse a version, manifest-version or notes-heading edit	default	-	baseline-red	git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+pr-contract.yml	pr-contract	13	Render the registered figures at this head	default	-	swallowed	python3 -I tools/pr/figure_block.py render merge-base --base x --head x
+pr-contract.yml	pr-contract	13	Render the registered figures at this head	default	-	swallowed	python3 -I tools/pr/figure_block.py render scope-line --base x --head x
+pr-contract.yml	pr-contract	13	Render the registered figures at this head	default	-	swallowed	python3 -I tools/pr/figure_block.py render structure-ratchet --base x --head x
+pr-contract.yml	pr-contract	14	Every finding the body records names its destination	default	-	red	git fetch --no-tags origin +refs/heads/handoff/audit-r*-roster:refs/remotes/origin/handoff/audit-r*-roster
+pr-contract.yml	pr-contract	14	Every finding the body records names its destination	default	-	red	python3 -I tools/audit/carry_audit.py check --body /tmp/pr-body.md --branch x
+release.yml	release	1	Resolve the tag	default	-	no-command	refusing to release '': not a vN.N.N tag name
+release.yml	release	2	Refuse a commit that is not on main	default	-	red	git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+release.yml	release	2	Refuse a commit that is not on main	default	-	red	git merge-base --is-ancestor 1111111111111111111111111111111111111111 refs/remotes/origin/main
+release.yml	release	3	Refuse a tag whose tree does not carry its version	default	-	no-command	/tmp/d11s7sf-2tzolquj/tmp4su9dd5z/s.sh: line 3: VERSION: No such file or directory
+release.yml	release	4	Extract the tag's section from RELEASE_NOTES.md	default	-	no-command	awk: cannot open "RELEASE_NOTES.md" (No such file or directory)
+release.yml	release	5	Build the integration ZIP	default	-	red	git archive --format=zip -o /tmp/d11s7sf-2tzolquj/tmpel8ketii/rt/heatpump_optimizer.zip 1111111111111111111111111111111111111111:custom_components/hea
+release.yml	release	5	Build the integration ZIP	default	-	red	git show 1111111111111111111111111111111111111111:LICENSE
+release.yml	release	5	Build the integration ZIP	default	-	red	git show 1111111111111111111111111111111111111111:NOTICE
+release.yml	release	5	Build the integration ZIP	default	-	red	zip -q -X /tmp/d11s7sf-2tzolquj/tmp0a__lvh2/rt/heatpump_optimizer.zip LICENSE NOTICE
+release.yml	release	6	Check the integration ZIP	default	-	red	python3 - /tmp/d11s7sf-2tzolquj/tmpzju11oi7/rt/heatpump_optimizer.zip
+release.yml	release	7	Digest the tag's tree	default	-	baseline-red	git archive --format=tar 1111111111111111111111111111111111111111
+release.yml	release	10	Stage the provenance bundle	default	-	no-command	
+release.yml	release	11	Create the GitHub release	default	-	red	gh release create  /tmp/d11s7sf-2tzolquj/tmpc2iqqrew/rt/heatpump_optimizer.zip /tmp/d11s7sf-2tzolquj/tmpc2iqqrew/rt/heatpump_optimizer.zip.sigstore.js
+release.yml	release	12	Publish the release once its asset is on it	default	-	baseline-red	sleep 10
+release.yml	release	12	Publish the release once its asset is on it	default	-	baseline-red	sleep 10
+release.yml	release	12	Publish the release once its asset is on it	default	-	baseline-red	sleep 10
+release.yml	release	12	Publish the release once its asset is on it	default	-	baseline-red	sleep 10
+selftest-absorb.yml	selftest-absorb	2	Absorb main's measured self-test reads and land the table pu	default	-	no-command	/tmp/d11s7sf-2tzolquj/tmpj5nd8o4j/s.sh: line 19: tools/pr/app_mint.sh: No such file or directory
+tests.yml	fast	0	Report the lane-skip decision this run stands on	default	-	no-command	fast: closure-scope decided 'x' for this base and diff.
+tests.yml	fast	4	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+tests.yml	fast	5	Probe the runner's speed (python ${{ matrix.python-version }	default	-	red	python3 tests/host_probe.py
+tests.yml	fast	6	Does this shard run the drift capture	default	-	red	python3 -I tools/ci/shards.py route --shard 1111111111111111111111111111111111111111
+tests.yml	fast	7	Resolve the golden comparison ref	default	-	red	git rev-parse --verify --quiet HEAD^1^{commit}
+tests.yml	fast	8	Key the drift baseline cache	default	-	swallowed	python tests/env_drift.py --cache-keys  --all
+tests.yml	fast	10	Key the warmed drift baseline	default	-	swallowed	python tests/env_drift.py --cache-key 1111111111111111111111111111111111111111 --all
+tests.yml	fast	11	Run the suite	default	-	no-command	/tmp/d11s7sf-2tzolquj/tmpkx0edpfu/s.sh: line 1: ./tests/run.sh: No such file or directory
+tests.yml	arch-instrument	0	Say the lane-skip decision this run stands on	default	-	no-command	arch-instrument: closure-scope decided 'x' for fast's base and diff.
+tests.yml	arch-instrument	3	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+tests.yml	arch-instrument	4	Probe the runner's speed (python 3.14)	default	-	red	python3 tests/host_probe.py
+tests.yml	arch-instrument	5	Run the architecture-score pair	default	-	no-command	/tmp/d11s7sf-2tzolquj/tmpjuh1yesp/s.sh: line 1: ./tests/run.sh: No such file or directory
+tests.yml	browser	0	Say the lane-skip decision this run stands on	default	-	no-command	browser: closure-scope decided 'x' for this base and diff.
+tests.yml	browser	4	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+tests.yml	browser	6	Install playwright and Chromium	default	-	no-command	cp: cannot stat 'tests/pwlane/package.json': No such file or directory cp: cannot stat 'tests/pwlane
+tests.yml	browser	7	Write the plan payload	default	-	red	python tests/plan_view.py
+tests.yml	browser	8	Run the layout lane	default	-	red	node tests/card_browser.mjs
+tests.yml	briefs	2	Restore the check source from the base commit	default	-	baseline-red	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+tests.yml	briefs	3	Lint every wave roster's citations	default	-	red	node tools/policy/brief_lint.mjs
+tests.yml	typing	0	Say the lane-skip decision this run stands on	default	-	no-command	typing: closure-scope decided 'x' for this base and diff.
+tests.yml	typing	3	Install the pinned toolchain	default	-	baseline-red	python3 -m venv .venv-typing
+tests.yml	typing	4	Run the ruler and ratchet its three numbers	default	-	no-command	/tmp/d11s7sf-2tzolquj/tmpntzdd5_o/s.sh: line 1: .venv-typing/bin/python: No such file or directory
+tests.yml	coverage	0	Say whether this lane stands down	default	-	no-command	coverage stand-down: x (prelude: 'x')
+tests.yml	coverage	3	Key the per-script coverage	default	-	red	git merge-base origin/main HEAD
+tests.yml	coverage	3	Key the per-script coverage	default	-	red	python -c import sys; print(sys.version.split()[0])
+tests.yml	coverage	5	Check the restored coverage is main's push run's	default	-	red	python tests/closure.py coverage-trust --reuse-dir /tmp/d11s7sf-2tzolquj/tmp682kay97/rt/coverage-base --expect push refs/heads/main x
+tests.yml	coverage	6	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+tests.yml	coverage	7	Probe the runner's speed (python 3.13)	default	-	red	python3 tests/host_probe.py
+tests.yml	coverage	8	Install the tracer	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-coverage.txt
+tests.yml	coverage	9	SLOW_RUNNER: fail fast for single retry	default	-	red	python3 tests/host_probe.py
+tests.yml	coverage	9	SLOW_RUNNER: fail fast for single retry	default	-	red	python3 -I -c  import re, sys m = re.search(r"host_probe:\s+([0-9.]+)\s+s\b", sys.stdin.read()) print(m.group(1) if m else "")
+tests.yml	coverage	10	Measure the tree	default	-	baseline-red	python3 tests/host_probe.py --deadline-minutes --base 80 --ceiling 130 --fallback 90 --py 3.13
+tests.yml	coverage	11	Summarize the per-script reuse	default	-	no-command	
+tests.yml	coverage	14	Stage this commit's per-script coverage	default	-	no-command	cp: cannot stat '/out/per': No such file or directory
+tests.yml	coverage	15	Carry the range base's per-script coverage forward	default	-	baseline-red	git rev-parse HEAD
+tests.yml	coverage-ratchet	0	Say whether this lane stands down	default	-	no-command	coverage-ratchet stand-down: x (prelude: 'x')
+tests.yml	coverage-ratchet	4	Ratchet the floor and the pragma count with the base's grade	default	-	baseline-red	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+tests.yml	coverage-ratchet	4	Ratchet the floor and the pragma count with the base's grade	default	-	baseline-red	git checkout 1111111111111111111111111111111111111111 -- tests/coverage_ratchet.py
+tests.yml	coverage-ratchet	4	Ratchet the floor and the pragma count with the base's grade	default	-	baseline-red	git hash-object tests/coverage_ratchet.py
+tests.yml	coverage-ratchet	4	Ratchet the floor and the pragma count with the base's grade	default	-	baseline-red	git rev-parse 1111111111111111111111111111111111111111:tests/coverage_ratchet.py
+tests.yml	coverage-ratchet	5	Refuse a measurement that never happened	default	-	no-command	::error::coverage did not produce its artifact (coverage job: x; cancelled or timed out before its u
+tests.yml	mutation	2	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+tests.yml	mutation	3	Drive the table over what this diff tested	bash	-	red	git fetch --no-tags origin main
+tests.yml	mutation	3	Drive the table over what this diff tested	bash	-	red	python3 tests/mutation_table.py --scope changed --base origin/main --max 10 --jobs 3 --budget-minutes 120
+tests.yml	mutation	5	Size the shard matrix from the sites the diff added	default	-	red	python3 -I - /tmp/d11s7sf-2tzolquj/tmp1agy7z9t/rt/mutation-table.txt
+tests.yml	mutation-pins	2	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+tests.yml	mutation-pins	4	Measure pins for the sites this diff added unpinned	bash	-	baseline-red	git fetch --no-tags origin main
+tests.yml	mutation-pins	4	Measure pins for the sites this diff added unpinned	bash	-	baseline-red	python3 -c import json, sys; sys.path.insert(0, "tests"); import mutation_table as m; print(json.dumps(m.load_budgets()))
+tests.yml	replay	2	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+tests.yml	replay	3	Replay recorded days through the real coordinator	default	-	red	python3 tests/replay.py
+tests.yml	replay	4	Refuse the install replay's planted faults	default	-	red	python3 tools/replay/install_replay.py --self-test
+tests.yml	setup-outcomes	2	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+tests.yml	setup-outcomes	3	Fetch latest nightly reach-map artifact	default	-	swallowed	gh api repos/x/actions/artifacts?name=setup-outcomes-reach&per_page=10 --jq [.artifacts[] | select(.expired == false)][0].archive_download_url // empt
+tests.yml	setup-outcomes	4	Select and run diff-reached houses (5-minute budget)	default	-	red	python3 tests/setup_outcomes.py --select --reach-map /tmp/d11s7sf-2tzolquj/tmp9jdyywpe/rt/reach/setup-outcomes-reach.json --diff origin/x
+tests.yml	nightly-status	2	Report the last scheduled run's conclusion	default	-	baseline-red	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+tests.yml	nightly-status	2	Report the last scheduled run's conclusion	default	-	baseline-red	git checkout 1111111111111111111111111111111111111111 -- tests/nightly_status.py
+tests.yml	nightly-status	2	Report the last scheduled run's conclusion	default	-	baseline-red	git hash-object tests/nightly_status.py
+tests.yml	nightly-status	2	Report the last scheduled run's conclusion	default	-	baseline-red	git rev-parse 1111111111111111111111111111111111111111:tests/nightly_status.py
+tests.yml	graders-head-copy	2	Name the pinned graders this pull request changes	default	-	red	python tests/closure.py changed --base 1111111111111111111111111111111111111111 --head 1111111111111111111111111111111111111111
+tests.yml	graders-head-copy	2	Name the pinned graders this pull request changes	default	-	swallowed	git diff --quiet 1111111111111111111111111111111111111111...1111111111111111111111111111111111111111 -- .claude/workflows/*.mjs .claude/workflows/*.py
+tests.yml	graders-head-copy	4	The pull request's coverage_ratchet.py, as `coverage-ratchet	default	-	red	python3 tests/coverage_ratchet.py --coverage /tmp/d11s7sf-2tzolquj/tmp_mmzt7ch/rt/coverage/coverage.json
+tests.yml	graders-head-copy	6	The pull request's policy_lint.mjs, under the Actions token	default	-	red	node tools/policy/policy_lint.mjs
+tests.yml	graders-head-copy	7	The pull request's field_coverage.mjs, under the Actions tok	default	-	red	node tools/policy/field_coverage.mjs
+tests.yml	lane-proofs	0	Record fast's green run at this base and diff	default	-	no-command	x
+tests.yml	lane-proofs	2	Record coverage's green run at this base and diff	default	-	no-command	x
+tests.yml	lane-proofs	4	Record browser's green run at this base and diff	default	-	no-command	x
+tests.yml	closure-scope	2	Identify the diff and base the heavy lanes would judge	default	-	red	git fetch --no-tags origin main
+tests.yml	closure-scope	2	Identify the diff and base the heavy lanes would judge	default	-	swallowed	git merge-base origin/main HEAD
+tests.yml	closure-scope	2	Identify the diff and base the heavy lanes would judge	default	-	swallowed	git diff 1111111111111111111111111111111111111111...1111111111111111111111111111111111111111
+tests.yml	closure-scope	2	Identify the diff and base the heavy lanes would judge	default	-	red	git hash-object --stdin
+tests.yml	closure-scope	6	Decide whether fast may skip	default	-	red	python tests/lane_skip.py decide --lane fast --diff-ref x --state-file /tmp/d11s7sf-2tzolquj/tmpjpdg9_h1/rt/lane-proof-fast/state.json --workdir /tmp/
+tests.yml	closure-scope	7	Decide whether coverage may skip	default	-	red	python tests/lane_skip.py decide --lane coverage --diff-ref x --state-file /tmp/d11s7sf-2tzolquj/tmprjija1en/rt/lane-proof-coverage/state.json --workd
+tests.yml	closure-scope	8	Decide whether browser may skip	default	-	red	python tests/lane_skip.py decide --lane browser --diff-ref x --state-file /tmp/d11s7sf-2tzolquj/tmpln5a1yhe/rt/lane-proof-browser/state.json --workdir
+tests.yml	closure-scope	9	Decide whether typing may skip	default	-	red	python tests/lane_skip.py decide --lane typing --diff-ref x --workdir /tmp/d11s7sf-2tzolquj/tmphdx7nxll/rt/lane-skip/typing
+tests.yml	closure-scope	10	decide	default	-	baseline-red	python tests/closure.py changed --base 1111111111111111111111111111111111111111 --head 1111111111111111111111111111111111111111
+tests.yml	closure-scope	10	decide	default	-	baseline-red	git diff --quiet 1111111111111111111111111111111111111111...1111111111111111111111111111111111111111 -- tests/nightly_ha.py tests/ha_contract.py tests
+tests.yml	closure-scope	10	decide	default	-	baseline-red	python tests/closure.py replay-reach --files-from /tmp/d11s7sf-2tzolquj/tmpi5xt89vx/rt/changed.txt
+tests.yml	closure-scope	10	decide	default	-	baseline-red	python tests/closure.py setup-outcomes-reach --files-from /tmp/d11s7sf-2tzolquj/tmpetp2z_4t/rt/changed.txt
+tests.yml	closure-scope	10	decide	default	-	baseline-red	python tests/closure.py affected --files-from /tmp/d11s7sf-2tzolquj/tmpu2b5f4as/rt/changed.txt --workdir /tmp/d11s7sf-2tzolquj/tmpu2b5f4as/rt/affected
+tests.yml	closures	3	Install pinned test dependencies	default	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+tests.yml	closures	4	Probe the runner's speed (python 3.13)	default	-	red	python3 tests/host_probe.py
+tests.yml	closures	5	Install strace	default	-	red	sudo apt-get update
+tests.yml	closures	5	Install strace	default	-	red	sudo apt-get install -y strace
+tests.yml	closures	6	Fast arm -- re-derive the skip case and refuse anything else	default	-	baseline-red	python tests/closure.py changed --base 1111111111111111111111111111111111111111 --head 1111111111111111111111111111111111111111
+tests.yml	closures	6	Fast arm -- re-derive the skip case and refuse anything else	default	-	baseline-red	python tests/closure.py affected --files-from /tmp/d11s7sf-2tzolquj/tmpl9hlrk12/rt/changed.txt --workdir /tmp/d11s7sf-2tzolquj/tmpl9hlrk12/rt/affected
+tests.yml	closures	7	Consume the batch proof's recordings when the tree is byte-i	default	-	red	git rev-parse HEAD^{tree}
+tests.yml	closures	7	Consume the batch proof's recordings when the tree is byte-i	default	-	swallowed	gh api repos/x/actions/artifacts?name=closure-recordings-tree-1111111111111111111111111111111111111111 --jq [.artifacts[] | select(.expired == false)]
+tests.yml	closures	8	Re-record the closures	default	-	baseline-red	git rev-parse --verify --quiet HEAD^1^{commit}
+tests.yml	closures	9	Fail if tests/closures.json under-approximates	default	-	baseline-red	python -u tests/closure.py check --in-dir /tmp/d11s7sf-2tzolquj/tmpo6nlw1tu/rt/closures
+tests.yml	closures	10	Fail if a test file re-implements a production symbol	default	-	red	python tests/closure.py no-copies
+tests.yml	closures	11	Write the recordings' tree hash	default	-	red	git rev-parse HEAD^{tree}
+tests.yml	ci-ratchet	2	Self-test the window fetch and parse	default	-	red	python3 -I tests/ci_ratchet.py --self-test
+tests.yml	ci-ratchet	3	Gather the metrics and the recent push runs' durations	default	-	red	python3 -I tests/ci_ratchet.py --gather-runs /tmp/d11s7sf-2tzolquj/tmpkxef_bgk/rt/runs.json
+tests.yml	ci-ratchet	3	Gather the metrics and the recent push runs' durations	default	-	swallowed	gh run download 7 --name ci-metrics-fast --dir /tmp/d11s7sf-2tzolquj/tmppjroml9w/rt/metrics
+tests.yml	ci-ratchet	3	Gather the metrics and the recent push runs' durations	default	-	swallowed	gh run download 7 --name ci-metrics-coverage --dir /tmp/d11s7sf-2tzolquj/tmp_c94_zd2/rt/metrics
+tests.yml	ci-ratchet	3	Gather the metrics and the recent push runs' durations	default	-	swallowed	gh run download 7 --name ci-metrics-closures --dir /tmp/d11s7sf-2tzolquj/tmpswg9svsb/rt/metrics
+tests.yml	ci-ratchet	3	Gather the metrics and the recent push runs' durations	default	-	red	python3 -I tests/ci_ratchet.py --gather --metrics-dir /tmp/d11s7sf-2tzolquj/tmpsjpdv1z8/rt/metrics
+tests.yml	ci-ratchet	4	Grade the ratchet	default	-	red	python3 tests/ci_ratchet.py --metrics-dir /tmp/d11s7sf-2tzolquj/tmp1fs5or6g/rt/metrics --runs-json /tmp/d11s7sf-2tzolquj/tmp1fs5or6g/rt/runs.json
+tests.yml	closures-autofix	1	Restore the programs this job runs from the base commit	default	-	baseline-red	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+tests.yml	closures-autofix	1	Restore the programs this job runs from the base commit	default	-	baseline-red	git checkout 1111111111111111111111111111111111111111 -- tests/closure.py
+tests.yml	closures-autofix	1	Restore the programs this job runs from the base commit	default	-	baseline-red	git reset -q -- tests/closure.py
+tests.yml	closures-autofix	4	Merge UNDER-SCOPED recordings	default	-	swallowed	git log -1 --pretty=%s
+tests.yml	closures-autofix	4	Merge UNDER-SCOPED recordings	default	-	red	python3 -I -
+tests.yml	closures-autofix	5	Push the merged closures	default	-	red	git config user.name github-actions[bot]
+tests.yml	closures-autofix	5	Push the merged closures	default	-	red	git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+tests.yml	closures-autofix	5	Push the merged closures	default	-	red	git add tests/closures.json tests/closures_recorded/
+tests.yml	closures-autofix	5	Push the merged closures	default	-	swallowed	git diff --cached --quiet
+tests.yml	closures-autofix	6	Approve the runs the push left holding	default	-	baseline-red	openssl base64 -A
+tests.yml	closures-autofix	6	Approve the runs the push left holding	default	-	baseline-red	openssl base64 -A
+tests.yml	closures-autofix	6	Approve the runs the push left holding	default	-	baseline-red	openssl base64 -A
+tests.yml	closures-autofix	6	Approve the runs the push left holding	default	-	baseline-red	openssl base64 -A
+tests.yml	closures-autofix	7	Dispatch the umbrella when no held run was approved	default	-	red	gh workflow run ci.yml --ref x -f pr=x -f base=x
+tests.yml	closures-autofix	8	Report whether the repair happened	default	-	red	python3 -I /tmp/d11s7sf-2tzolquj/tmpernlb3_d/rt/pinned/closure.py autofix-report --job closures-autofix --status x
+tests.yml	claims-autofix	1	Restore the programs this job runs from the base commit	default	-	baseline-red	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+tests.yml	claims-autofix	1	Restore the programs this job runs from the base commit	default	-	baseline-red	git checkout 1111111111111111111111111111111111111111 -- tests/closure.py tests/env_drift.py
+tests.yml	claims-autofix	1	Restore the programs this job runs from the base commit	default	-	baseline-red	git reset -q -- tests/closure.py tests/env_drift.py
+tests.yml	claims-autofix	3	Drop inherited claim lists	default	-	red	git fetch --no-tags origin main
+tests.yml	claims-autofix	3	Drop inherited claim lists	default	-	swallowed	git log -1 --pretty=%s
+tests.yml	claims-autofix	3	Drop inherited claim lists	default	-	red	python3 -I -
+tests.yml	claims-autofix	4	Push emptied claim files	default	-	red	git config user.name github-actions[bot]
+tests.yml	claims-autofix	4	Push emptied claim files	default	-	red	git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+tests.yml	claims-autofix	4	Push emptied claim files	default	-	red	git add tests/golden/claimed_drift.txt tests/golden/card_claimed_drift.txt
+tests.yml	claims-autofix	4	Push emptied claim files	default	-	swallowed	git diff --cached --quiet
+tests.yml	claims-autofix	5	Approve the runs the push left holding	default	-	baseline-red	openssl base64 -A
+tests.yml	claims-autofix	5	Approve the runs the push left holding	default	-	baseline-red	openssl base64 -A
+tests.yml	claims-autofix	5	Approve the runs the push left holding	default	-	baseline-red	openssl dgst -sha256 -sign /tmp/d11s7sf-2tzolquj/tmp83mwmey1/rt/hpo-runs.pem -binary
+tests.yml	claims-autofix	5	Approve the runs the push left holding	default	-	baseline-red	openssl base64 -A
+tests.yml	claims-autofix	6	Dispatch the umbrella when no held run was approved	default	-	red	gh workflow run ci.yml --ref x -f pr=x -f base=x
+tests.yml	claims-autofix	7	Report whether the repair happened	default	-	red	python3 -I /tmp/d11s7sf-2tzolquj/tmprsy5vmsn/rt/pinned/closure.py autofix-report --job claims-autofix --status x
+tests.yml	mutation-autofix	1	Restore the programs this job runs from the base commit	default	-	baseline-red	git cat-file -e 1111111111111111111111111111111111111111^{commit}
+tests.yml	mutation-autofix	1	Restore the programs this job runs from the base commit	default	-	baseline-red	git checkout 1111111111111111111111111111111111111111 -- tests/closure.py tests/mutation_table.py
+tests.yml	mutation-autofix	1	Restore the programs this job runs from the base commit	default	-	baseline-red	git reset -q -- tests/closure.py tests/mutation_table.py
+tests.yml	mutation-autofix	4	Take the pinned ledger	default	-	swallowed	git log -1 --pretty=%s
+tests.yml	mutation-autofix	4	Take the pinned ledger	default	-	red	python3 -I -
+tests.yml	mutation-autofix	5	Push the pinned ledger	default	-	red	git config user.name github-actions[bot]
+tests.yml	mutation-autofix	5	Push the pinned ledger	default	-	red	git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+tests.yml	mutation-autofix	5	Push the pinned ledger	default	-	red	git add tests/mutation_budgets.json tests/mutation_ledger/
+tests.yml	mutation-autofix	5	Push the pinned ledger	default	-	swallowed	git diff --cached --quiet
+tests.yml	mutation-autofix	6	Approve the runs the push left holding	default	-	baseline-red	openssl base64 -A
+tests.yml	mutation-autofix	6	Approve the runs the push left holding	default	-	baseline-red	openssl base64 -A
+tests.yml	mutation-autofix	6	Approve the runs the push left holding	default	-	baseline-red	openssl dgst -sha256 -sign /tmp/d11s7sf-2tzolquj/tmptdpjiyun/rt/hpo-runs.pem -binary
+tests.yml	mutation-autofix	6	Approve the runs the push left holding	default	-	baseline-red	openssl base64 -A
+tests.yml	mutation-autofix	7	Dispatch the umbrella when no held run was approved	default	-	red	gh workflow run ci.yml --ref x -f pr=x -f base=x
+tests.yml	mutation-autofix	8	Report whether the repair happened	default	-	red	python3 -I /tmp/d11s7sf-2tzolquj/tmp8e4070dl/rt/pinned/closure.py autofix-report --job mutation-autofix --status x
+validate.yml	validate-hacs	0	Say the light decision this run stands on	default	-	no-command	validate: stand down on a light run (prelude.stand_down, #3885): x
+actions/nightly-ha/action.yml	runs	1	Install pinned test dependencies	bash	-	red	pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt -r tests/requirements-nightly-ha.txt
+actions/nightly-ha/action.yml	runs	2	Resolve the Home Assistant image tag	bash	-	swallowed	docker buildx imagetools inspect homeassistant/home-assistant:x --format {{json .Image}}
+actions/nightly-ha/action.yml	runs	2	Resolve the Home Assistant image tag	bash	-	swallowed	python3 -c  import json, sys img = json.load(sys.stdin) img = img.get("linux/amd64", img) if "config" not in img else img labels = (img.get("config")
+actions/nightly-ha/action.yml	runs	3	Pull the Home Assistant image	bash	-	red	docker pull homeassistant/home-assistant:x
+actions/nightly-ha/action.yml	runs	4	Run the integration inside Home Assistant	bash	-	red	python tests/nightly_ha.py --image homeassistant/home-assistant:x
+actions/nightly-ha/action.yml	runs	5	Verify the floor-names snapshot in Home Assistant itself	bash	-	red	python tests/ha_floor.py verify --image homeassistant/home-assistant:x
+actions/nightly-ha/action.yml	runs	6	Warn on a behind typing pin and refuse after 72h staleness	bash	-	red	python tests/typing_ruler.py --stable-ha x --grace-hours 72 --image-created x

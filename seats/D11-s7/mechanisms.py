@@ -8,7 +8,7 @@ command:  python3 dev/audit/rounds/round13/D11/s7/mechanisms.py [--sites|--jobs]
 expected: the counts in REPORT.md, exact; baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
 machine:  any (pure parse)
 """
-import ast, glob, os, re, sys
+import ast, glob, os, re, subprocess, sys
 import yaml
 
 TEST_NAME = re.compile(r"self_?test|_test$|^test_|_control|_fixture|_mutant", re.I)
@@ -64,9 +64,26 @@ def py_sites(path, src):
 SH = re.compile(r"(?<![\w.$\"'-])(exit|return) ([1-9]\d*)\b")
 
 
+def sh_test_range(src):
+    """The inline self-test: the `if [ "$1" = --self-test ]` block, or all after an `!=` block."""
+    L = src.splitlines()
+    for i, l in enumerate(L):
+        m = re.match(r'if \[ "\$\{1:-\}" (!?=) "--self-test" \]; then', l)
+        if m:
+            for e in range(i + 1, len(L)):
+                if re.match(r"fi\b", L[e]) and subprocess.run(["bash", "-n"], input="\n".join(L[i:e+1]) + "\n",
+                                                              text=True, capture_output=True).returncode == 0:
+                    return (e + 2, len(L)) if m[1] == "!=" else (i + 1, e + 1)
+    return (0, -1)
+
+
 def sh_sites(path, src):
     out, fn, intest, here = [], None, False, None
+    lo, hi = sh_test_range(src)
     for i, l in enumerate(src.splitlines(), 1):
+        if lo <= i <= hi:
+            here = None
+            continue
         if here:
             if l.strip() == here:
                 here = None
@@ -77,9 +94,9 @@ def sh_sites(path, src):
         if re.match(r"^[})]", l):
             intest = False
         code = re.sub(r"(^|\s)#.*$", "", l)
-        h = re.search(r"<<-?\s*[\"']?([A-Za-z_]\w*)[\"']?", code)
+        h = re.search(r"(?<!<)<<-?\s*[\"']?([A-Za-z_]\w*)[\"']?", code)
         if not intest:
-            m = re.match(r"^\s*step\s.*(\$\?|\"?\$\{?r\w*\}?\"?)", code)
+            m = re.match(r'^\s*step "[^"]*" (\$\?|"\$\w+")', code)
             if m and path.endswith("prepr.sh"):
                 out.append((i, m.start(1), i, m.end(1), "step"))
             for m in SH.finditer(code):
