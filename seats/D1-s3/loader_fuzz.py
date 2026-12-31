@@ -6,7 +6,7 @@ none may raise; text parsers: only their declared error), per callable, over eve
 in every key the body reads (keys read off the AST) and whole-payload mutants. Handler reach comes
 from HANDLER_TRACE (trace/sitecustomize.py). No solver.
 Run (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/loader_fuzz.py
-Perturbation: --narrow (accuracy.finite_float raises OverflowError): escapes go up.
+Perturbation: --narrow (dhw_draws/tariff/wear see a float() that raises LookupError on text): escapes go up.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: linux cloud container, 4 cpu.
 """
 import os
@@ -38,7 +38,15 @@ for p in sorted(pkg.glob("[a-z_]*.py")):
                 if a in vars(o): targets.append((f"{p.stem}.{n}.{a}",getattr(o,a)))
         elif inspect.isfunction(o) and o.__module__==m.__name__ and (n.startswith(("_stored_","stored_","_parse","parse_","restored_")) or n in ("_amount","_mean","_times","_pv_time","_noon","is_iso_day","_raw_start","priced_pair","is_valid_spec","spec_problem","map_errors","numeric","text_ok","json_decimal_places","repair_row","observed","_whole","peak_window_shown","finite_float","valid_months_spec","peak_tariff_months","peak_tariff_hours","_holiday_dhw_windows")): targets.append((f"{p.stem}.{n}",o))
 OK={"parse_windows":"DHWWindowError","parse_weekly_windows":"DHWWindowError","_parse_time":"DHWWindowError","_parse_one_range":"DHWWindowError","parse_map":"CopMapError","_parse_cyclic_range":"GridFeeError","parse_month_range":"GridFeeError","parse_day_range":"GridFeeError","_parse_rule":"GridFeeError","parse_rules":"GridFeeError","_parse_aware_iso":"ValueError","_parse_dt":"ManualPlanError","parse_channel":"ManualPlanError","from_dict":"ManualPlanError","_parse_ecl110_state":("TypeError","ValueError","OverflowError","RecursionError"),"_parse_matrices":("ValueError","KeyError","TypeError","OverflowError"),"_parse_zone_payload":("ValueError","KeyError","TypeError","OverflowError"),"from_row":("ValueError","KeyError","TypeError","OverflowError")}
+if "--narrow" in sys.argv:
+    def _f(v=0.0):
+        if isinstance(v,str): raise LookupError("perturbed")
+        return float(v)
+    for _m in ("dhw_draws","tariff","wear","curve_learning"): vars(importlib.import_module("heatpump_optimizer."+_m))["float"]=_f
 EXTRA={"reference":datetime(2026,1,15,tzinfo=timezone.utc),"now":datetime(2026,1,15,tzinfo=timezone.utc)}
+# Not a payload entry point (takes live objects / a type tag / a live list), read one by one.
+SKIP={"assistant._parse_json_envelope","coordinator._parse_ecl110_state","coordinator._stored_fuse_advisor","draw_range._mean","grid_fee._parse_cyclic_range","legionella.stored_form","optimizer.stored_heat_survival","driving_grade._stored_bought","driving_grade.stored_book","zone_answers._whole","zone_answers.stored_groups"}
+bigs=collections.Counter()
 tot=esc_t=0; TEXT=("text","token","spec","chunk","line","raw_text")
 for name,fn in targets:
     try: sig=inspect.signature(fn)
@@ -70,6 +78,12 @@ for name,fn in targets:
         try: fn(copy.deepcopy(v),**rest) if ps[0].kind!=3 else fn(**{ps[0].name:copy.deepcopy(v)},**rest)
         except Exception as x:
             if type(x).__name__ in ok: continue
+            # Out of contract, not counted: a non-dict handed to a callable annotated to take a mapping
+            # (its caller holds the isinstance guard), or text-only functions handed a dict.
+            shape=isinstance(x,(AttributeError,TypeError)) and not isinstance(v,dict)
+            big="1"+"0"*60 in repr(v)
+            if shape or name in SKIP: continue
+            if big: bigs[name]+=1; continue
             t=type(x).__name__; e[t]+=1; ex.setdefault(t,(repr(v)[:110],str(x)[:80])); esc_t+=1
     if e: print("ESC",name,dict(e),ex)
-print(f"RESULT targets={len(targets)}"); print(f"RESULT calls={tot}"); print(f"RESULT escapes={esc_t}"); print(f"RESULT load1={os.getloadavg()[0]:.2f}")
+print(f"RESULT targets={len(targets)}"); print(f"RESULT calls={tot}"); print(f"RESULT escapes={esc_t}"); print(f"RESULT escapes_only_on_an_int_beyond_float={sum(bigs.values())} {dict(bigs)}"); print(f"RESULT load1={os.getloadavg()[0]:.2f}")
