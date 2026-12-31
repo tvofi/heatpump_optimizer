@@ -1,6 +1,6 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T21:15:59Z",
+  "updated_at": "2026-12-31T21:22:30Z",
   "state": "working",
   "max_slots": 3,
   "free_slots": 1,
@@ -8,7 +8,7 @@
     "r13-find-D9-s1-neon-full",
     "r13-find-D4-s1-neon-full"
   ],
-  "load_avg": "3.80,3.71,3.27",
-  "mem_free_mb": 14825,
+  "load_avg": "1.85,2.30,2.77",
+  "mem_free_mb": 14618,
   "note": "running r13-find-D9-s1-neon-full, r13-find-D4-s1-neon-full; 1 slot free, polling (18 jobs done)"
 }
