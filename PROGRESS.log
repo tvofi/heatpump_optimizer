@@ -1,2 +1,3 @@
 1798747707 INIT r12-fix-r12-text-tests-readme
 1798747712 HB alive
+1798747726 DONE BLOCKED, nothing pushed. Question: should the r12 queue still hold fix-r12-text-tests-readme? wave-r13-groups.json on main carries R12-TEXT-tests-readme ('Round 13, first in its fix phase', tvofi 2026-12-30), and the brief's base heads 25e21cba and 266b0070 are already on main. #4540 is open. Earlier work handoff/r12-text-tests-readme 774b040d is NOT on main and conflicts in tests/README.md and tools/ci/selftest_closures.json; its body is at archive/handoff-wip/r12-text-tests-readme-body. Round 13's fixer can start from it.
