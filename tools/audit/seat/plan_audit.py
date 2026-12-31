@@ -1536,6 +1536,26 @@ def self_test() -> int:
     t("a blob reads off the checkout, and an absent path reads None",
       bool(_blob("HEAD", "tools/audit/seat/plan_audit.py")) and _blob("HEAD", "no/such/path") is None)
 
+    # The real open_cards over a planted tree whose check_scopes.py prints a card
+    # list and exits `rc`; only the exit code separates the refusal from its control.
+    with tempfile.TemporaryDirectory(prefix="plan-audit-cards-") as tmp:
+        stub = Path(tmp) / "tools/audit/check_scopes.py"
+        stub.parent.mkdir(parents=True)
+
+        def cards(rc: int) -> tuple[set[str] | None, str]:
+            stub.write_text("import json, sys\nprint(json.dumps({'open_cards': ['C1']}))\n"
+                            f"print('planted error', file=sys.stderr)\nsys.exit({rc})\n")
+            try:
+                return open_cards(Path(tmp), "HEAD", 1), ""
+            except SystemExit as exc:
+                return None, str(exc.code)
+
+        got, msg = cards(2)
+        t("open_cards refuses when check_scopes.py --open-cards ends with an error",
+          got is None and "rc=2" in msg and "planted error" in msg, repr((got, msg)))
+        t("the null control: open_cards reads the cards on exit 0 and on exit 1",
+          cards(0) == ({"C1"}, "") and cards(1) == ({"C1"}, ""))
+
     from unittest import mock
     saved_ablate = os.environ.get("ARCHSCORE_ABLATE")
     real_run = subprocess.run
