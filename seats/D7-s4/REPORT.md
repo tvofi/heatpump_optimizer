@@ -23,7 +23,7 @@ All arms are static counts: load does not move them.
 
 ## Suite
 
-Pending: the runs on both trees had not ended when this draft was written.
+40 scripts of the tree's suite (tests/run.sh's list without env_drift, arch_score, arch_score_head, card_drift and harness_headers, which were not run) ran on both trees and are compared line by line in suite_compare.out. No behaviour check changes: golden.py's 428 lines are identical (it exits 1 on both trees, strict mode on this machine), and stress.py judges 55 of 55 scenarios' solver work against the baseline with none re-planned. One check newly fails: entities.py names mutation-ledger marks in the edited functions as stale, which a pull request re-anchors. structure.py exits 2 because three budgets improved and are not re-recorded. The other changed FAIL lines are the same check with another reading, or checks that need a merge base the baseline tree had none of. The first runs found two faults in the prototypes, both repaired: a sysid helper named `_refused`, which doc_claims.py reads as a raised translation key, and one untyped return (typing_ruler.py). After those two edits the scripts they reach were run again; features.py, features_plan.py, features_surface.py and entities.py were not. One stress.py run under load read winter/tariff+pv+cycle as 3.55 times cheaper than its record, over the 3.5 limit; run alone it passed on both trees.
 
 A real pull request would also owe the structure budget re-record (three metrics improve) and new anchors for the mutation-ledger entries that quote `_pin_is_free`; other moved anchors were not checked. The patches change call spellings in five test files and drop two rows of `PARAMS_OVER_10_LEFT`; no expected value changes.
 

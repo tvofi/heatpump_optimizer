@@ -115,7 +115,7 @@
     "cpu_or_wall": "count",
     "contention_note": "static AST/token count; load does not move it",
     "tolerance": "0",
-    "load1": 6.7,
+    "load1": 2.87,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/sysid.py:_held_groups; custom_components/heatpump_optimizer/valve_store.py:_nzone_top_equilibrium; custom_components/heatpump_optimizer/zone_physics.py:_step_unvalved_fast",
@@ -155,12 +155,12 @@
     "cpu_or_wall": "count",
     "contention_note": "static AST/token count; load does not move it",
     "tolerance": "0",
-    "load1": 6.7,
+    "load1": 2.87,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/config_flow.py:_OPTION_FIELDS; custom_components/heatpump_optimizer/sysid.py:SysIdResult; custom_components/heatpump_optimizer/name_match.py:Role",
    "perturbation": {
-    "change": "apply patches/pB.patch: named selectors, _refused(), role, domain and bin constants",
+    "change": "apply patches/pB.patch: named selectors, _no_result(), role, domain and bin constants",
     "expected_direction": "down",
     "observed_value": "28"
    },
@@ -202,7 +202,7 @@
     "cpu_or_wall": "count",
     "contention_note": "static AST/token count; load does not move it",
     "tolerance": "0",
-    "load1": 6.7,
+    "load1": 2.87,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._build_result; custom_components/heatpump_optimizer/topology.py:rank_sensor_gaps",
@@ -241,7 +241,7 @@
     "cpu_or_wall": "count",
     "contention_note": "static AST/token count; load does not move it",
     "tolerance": "0",
-    "load1": 6.7,
+    "load1": 2.87,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/manual_plan.py:_pin_is_free",
@@ -280,7 +280,7 @@
     "cpu_or_wall": "count",
     "contention_note": "static AST/token count; load does not move it",
     "tolerance": "0",
-    "load1": 6.7,
+    "load1": 2.87,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:headlineSignature, tilesHtml, forecastStepMs, receiptHtml",
@@ -350,7 +350,7 @@
   {
    "claim": "The tree's own suite on the patched tree against the baseline",
    "command": "python3 dev/audit/rounds/round13/D7/s4/suite_run.py --compare BASE_OUT PATCHED_OUT",
-   "value": "Pending: the runs on both trees had not ended when this draft was written."
+   "value": "40 scripts of the tree's suite (tests/run.sh's list without env_drift, arch_score, arch_score_head, card_drift and harness_headers, which were not run) ran on both trees and are compared line by line in suite_compare.out. No behaviour check changes: golden.py's 428 lines are identical (it exits 1 on both trees, strict mode on this machine), and stress.py judges 55 of 55 scenarios' solver work against the baseline with none re-planned. One check newly fails: entities.py names mutation-ledger marks in the edited functions as stale, which a pull request re-anchors. structure.py exits 2 because three budgets improved and are not re-recorded. The other changed FAIL lines are the same check with another reading, or checks that need a merge base the baseline tree had none of. The first runs found two faults in the prototypes, both repaired: a sysid helper named `_refused`, which doc_claims.py reads as a raised translation key, and one untyped return (typing_ruler.py). After those two edits the scripts they reach were run again; features.py, features_plan.py, features_surface.py and entities.py were not. One stress.py run under load read winter/tariff+pv+cycle as 3.55 times cheaper than its record, over the 3.5 limit; run alone it passed on both trees."
   }
  ],
  "harnesses": [
