@@ -9,7 +9,7 @@
 
 Authorized D14 ledger exception: read dev/audit/config/bugclasses.json (all 88 class entries), dev/audit/config/class_ratchet.json (measured_at=0607c41b14), dev/audit/rca/R11-N-objective-as-money.md, dev/audit/rca/R11-N-orphan-doc.md, pre-fix git commits from the local repo (957f4a1ed7^1, 003f89cf9c^1, 1386441425, c8780ea33d, 9c988fc58^1, 21b1ed140, d7b171229, 7215e39df, 234087a510), and the 7-row GitHub snapshot written by dev/audit/harnesses/r12_d14_gh_inputs.py over 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z (base_sha=0875fa9d26dcabd0adacbb5033cac146ce5ca599, errors=[]). Did not read dev/audit/rounds/round13/D14/s2/, any probe/r13-find-* or handoff/audit-r13-* ref, or call gh directly.
 
-## Findings (4)
+## Findings (5)
 
 | ID | Step | Class | Severity | Type | Metric | Null / Perturb | Harness |
 |---|---|---|---|---|---|---|---|
@@ -17,6 +17,7 @@ Authorized D14 ledger exception: read dev/audit/config/bugclasses.json (all 88 c
 | `D14-s2-72` | `D14.M3` | `N-order-coupling` | medium | bug | `3` (leaked attribute assignments across 2 rejected branches) | null `0` / perturb `0` | `dev/audit/rounds/round13/D14/s2-twin/order_coupling_co_optimize.py` |
 | `D14-s2-73` | `D14.M3` | `N-livehead-operator-cancel` | medium | bug | `25` (live-head non-bot cancelled ci.yml attempts (260.3 runner-minutes)) | null `0` / perturb `0` | `dev/audit/rounds/round13/D14/s2-twin/livehead_cancel_snapshot.py` |
 | `D14-s2-74` | `D14.M1` | `I5` | low | hygiene | `8` (drifted class entries (2 open_but_ratcheted + 6 stale_count)) | null `n/a` / perturb `0` | `dev/audit/rounds/round13/D14/s2-twin/ledger_ratchet_drift.py` |
+| `D14-s2-75` | `D14.M3` | `N-move-stale-path` | medium | bug | `3` (stale plant anchors of 5 in `p2_fact_twice.py:PLANTS`) | null `0` / perturb `0` | `dev/audit/rounds/round13/D14/s2-twin/p2_stale_plants.py` |
 
 ### D14-s2-71: solve_gate._GATES WeakKeyDictionary retains torn-down coordinators via gate.extras after async_shutdown
 
@@ -58,14 +59,24 @@ Authorized D14 ledger exception: read dev/audit/config/bugclasses.json (all 88 c
 - **Proposed fix scope:** Sync the 8 drifted entries (plus N-registry-leak's stale residual prose) in dev/audit/config/bugclasses.json, and add a cross-check between bugclasses.json and class_ratchet.json in tools/audit/fold_ledger.py or governance checks.
 - **Files:** `dev/audit/config/bugclasses.json`, `dev/audit/config/class_ratchet.json`, `tools/audit/fold_ledger.py`
 
+### D14-s2-75: p2_fact_twice.py PLANTS has 3 of 5 stale anchors (--control crashes) and ratchet.py TIMEOUT_S=900 cuts P2 self-test
+
+- **Claim:** On baseline 9b111749ab, 3 of 5 plant anchors in tools/audit/classes/p2_fact_twice.py:PLANTS match 0 times in their named files so --control exits 1 with AssertionError before checking any JUDGED site, and tools/audit/classes/ratchet.py:37 hardcodes TIMEOUT_S=900 so class_ratchet.py --self-test P2 times out even though p2_fact_twice.py --perturb --live passes all 14 live families.
+- **Mechanism:** In tools/audit/classes/p2_fact_twice.py, control() calls _edit() which asserts s.count(old) == 1 for each PLANTS entry. On 9b111749ab: (1) D12-s2-01 (thermal_model.py: `if two_zone_mode == const.TWO_ZONE_MODE_ON:`) moved to entry_config.py:747; (2) D2-s1-01 (thermal_model.py: `return max(0.25, carnot_flow / carnot_ref)`) moved to cop_law.py:212 (`return maximum(CARNOT_RATIO_FLOOR, carnot_flow / carnot_ref)`); (3) D2-s1-02 (mixing_valve.py: `return max(0.0, ua * (mix_temp - zone_temp))`) was removed when eb337096eb switched zone simulations to the single n-zone engine. D12-s3-01 and D2-s3-06 still match once. Additionally, F02_reader_settings and F03_data_shadow anchors in VOID_FAMILIES match 0 times, and tools/audit/classes/ratchet.py:37 hardcodes TIMEOUT_S=900, killing tests/class_ratchet.py --self-test P2 inside p2_fact_twice.py --perturb --live under shared-box load even though running --perturb --live directly passes 14/14 (perturb_not_plus_one=0).
+- **Command:** `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/p2_stale_plants.py`
+- **Instrumented symbol:** `tools/audit/classes/p2_fact_twice.py:PLANTS`
+- **Perturbation:** Re-anchor D12-s2-01 to entry_config.py and D2-s1-01 to cop_law.py, and drop removed D2-s1-02 emitter_delivery anchor (--perturb) → `0` (`to_zero`)
+- **Proposed fix scope:** Re-anchor D12-s2-01 (entry_config.py:747) and D2-s1-01 (cop_law.py:212) and retire/re-anchor D2-s1-02 in tools/audit/classes/p2_fact_twice.py:PLANTS (plus check VOID_FAMILIES anchors), and make tools/audit/classes/ratchet.py TIMEOUT_S configurable or higher for P2 --self-test.
+- **Files:** `tools/audit/classes/p2_fact_twice.py`, `tools/audit/classes/ratchet.py`
+
 ## Coverage (`python3 tools/audit/enumerate.py d14-classes` -> 88 lines)
 
 | Step | Universe | Examined | Not reached | Redispatched answered |
 |---|---:|---:|---:|---:|
 | `D14.M1` | 88 | 88 | 0 | 0 |
-| `D14.M2` | 88 | 50 | 38 | 27 |
-| `D14.M3` | 88 | 49 | 39 | 60 |
-| `D14.M4` | 88 | 49 | 39 | 64 |
+| `D14.M2` | 88 | 59 | 29 (D14-s1 axis) | 27 (all 4 s2 examined) |
+| `D14.M3` | 88 | 59 | 29 (D14-s1 axis) | 60 (all 19 s2 examined) |
+| `D14.M4` | 88 | 59 | 29 (D14-s1 axis) | 64 (all 21 s2 examined) |
 | `D14.M5` | 88 | 88 | 0 | 0 |
 
 ### Non-findings and Verified Known-Open Items
@@ -81,6 +92,16 @@ Authorized D14 ledger exception: read dev/audit/config/bugclasses.json (all 88 c
 - **6 barriered classes show trigger.barriered_any=False solely because fold_ledger.py:207 defines barriered_any as (status == 'barriered' and total >= 1)** — `nl -ba tools/audit/fold_ledger.py | sed -n '204,210p'` → `total==0 barriered classes read False by definition`
 - **tests/closure.py selftest 2-of-137 failures and tests/entities.py line 2938 (closure.py check --partial) are prepare_baseline.sh --strip artifacts caused by deleted dev/audit/rounds/* files** — `python3 tests/closure.py check --partial --in-dir <tmp>` → `stripped_wt prints PHANTOM on dev/audit/rounds/round10/D0/leads/...; unstripped repo selftest returns expected skip-merge-failed/changed`
 - **All remaining executed barrier/detector scripts and slices passed cleanly with 0 failures** — `relay_handoff_lag.py, pulse.py, r10_rca_sav_estimate.py, shell_hazard.py, topic_grammar.py, budget_raise_gate.py, selftest_absorb.py, record_row.py, merge_train.py, selftest_scope_mutants.sh, roster_sync.py, roster_edit.py, agreement.mjs, field_coverage.mjs --self-test, body_push.sh --self-test, moved_paths.py --self-test, features_inputs.py, dst_checks.py, features_cycle.py, features_surface.py, structure.py, ha_contract.py, finite_boundary.py, entities.py slices (P2, P6, P11, N-unload-return, N-no-expiry, N-log-flood, N-confounded-learner)` → `all RC=0 (or ok on every barrier assertion inside the entities.py slices); 0 missing paths in bugclasses.json`
+- **I1 mutation_table.py confirms 0 unpinned sites across all 13,417 ratcheted sites (7 operators), 0 unrouted gaps, pin-drive equality 7/8, and all in-memory controls pass** — `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base HEAD --max 0 && --routing && --selftest-pin-drive && --list <7 ops>` → `0/13417 unpinned (GUARD_OFF=5356, RETURN_DEL=3280, CMP_BOUND=2108, BOOLOP=1221, CLAMP_DROP=1023, CONST=415, RAISE_DEL=14); routing 0 open/0 unrouted/59 gap; null=0 trade_perturb=1 count_refuse=1 base_none_refuse=1 move_exempt=0`
+- **I2 closure.py selftest passes all 137 shrink pins on the unstripped baseline, and live strace recording + check --partial on tests/finite_boundary.py passes** — `python3 tests/closure.py selftest && PYTHONPATH=tests/hastub python3 tests/closure.py record tests/finite_boundary.py --out-dir <tmp> && PYTHONPATH=tests/hastub python3 tests/closure.py check --partial --in-dir <tmp>` → `ALL 137 closure shrink pins PASSED; check --partial RC=0`
+- **I5 tests/doc_claims.py passes all 493 checks** — `PYTHONPATH=tests/hastub python3 tests/doc_claims.py` → `ALL 493 checks PASSED (0 FAIL lines; single Traceback is the intentional planted solve failure control at line 6122)`
+- **N-shared-config tests/arch_score_head.py passes all 18 checks** — `PYTHONPATH=tests/hastub python3 tests/arch_score_head.py` → `RC=0; ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED (540.0s)`
+- **N-untranslated-splice JS half node tests/card.mjs passes all checks incl. js-errmsg/js-errfield** — `HPO_PLANDATA=<tmp>/plan.json node tests/card.mjs` → `RC=0; ALL CARD CHECKS PASSED (1130.1s; 37 errmsg + 19 errfield + 20 clean null ok)`
+- **P2 p2_fact_twice.py passes --fixture, --broken refusal, and all 14 live families under --perturb --live** — `PYTHONPATH=tests/hastub python3 tools/audit/classes/p2_fact_twice.py --fixture / --broken / --perturb --live` → `fixture.total=0 (rc=0); broken SyntaxError broken.py (rc=1); perturb_families=14 perturb_not_plus_one=0 (rc=0)`
+- **P4 tests/optimality.py passes all 116 checks** — `PYTHONPATH=tests/hastub python3 tests/optimality.py` → `RC=0; ALL 116 OPTIMALITY CHECKS PASSED`
+- **P9 node tests/card_browser.mjs passes full 486-cell grid using chromium_headless_shell-1255 via executablePath shim** — `HPO_PLANDATA=<tmp>/plan.json node tests/card_browser.mjs` → `RC=0; P9 grid: 486 cells, 30403 text runs, 7 box-intersecting pairs inked, 167 colour rules, 462.8 s; ALL BROWSER CHECKS PASSED`
+- **N-restart (RC2), N-shared-config (#1736), and P5 (R9-P5) all pass inside full tests/features.py** — `PYTHONPATH=tests/hastub python3 tests/features.py` → `RC=0; ALL 6435 FEATURE CHECKS PASSED (4400.6s)`
+- **R11-SELFTEST-LIVE-CAP-RACE tools/audit/check_scopes.py --self-test --repo . passes all scope, evaluation, population, and ledger cap arms** — `python3 -I tools/audit/check_scopes.py --self-test --repo .` → `RC=0; SELF-TEST passed (every perturbed scope refused); eval 68/68, pop 28/28, D16/D17 5/5`
 
 ### D14.M5 Permanent Homes & Gate Ceilings
 
@@ -94,6 +115,7 @@ Authorized D14 ledger exception: read dev/audit/config/bugclasses.json (all 88 c
 
 ### Unfinished
 
-- **`D14.M2`:** I1 (mutation_table.py --scope changed needs origin/main diff and mutation drive budget), I3 (--only census timed out at 240s; --self-test passed), I5 (doc_claims.py timed out at 300s after D5-s2-01 and supported-installs checks passed), I2 (closure.py check needs strace recording dir), N-restart and P5 (features.py timed out at 480s before lines 51753/74212), N-shared-config (arch_score_head.py timed out at 240s), N-solve-recompute (stress.py not run on shared contended host), N-untranslated-splice JS half (card.mjs timed out at 300s; features_surface.py passed), P4 (optimality.py timed out at 240s), P9 (card_browser.mjs needs chromium_headless_shell-1260; VM has 1255), R11-SELFTEST-LIVE-CAP-RACE (check_scopes.py --self-test timed out at 600s).
-- **`D14.M3`:** Same 10 s2 classes listed in D14.M3 not_reached (incl. P2 --self-test timing out at 600s); N-log-flood shipped-planted slice helper needed throwaway_git_init (live R10/R12 barrier checks passed); remaining historical pre-fix re-finds beyond N-host-platform-unrun, N-finally-return, N-staleness, and N-vocabulary-drift were not re-checked from git.
-- **`D14.M4`:** Full seam sweep across the 10 unreached s2 classes awaits completion of M2/M3; quiet-window wall/CPU/RSS gate timings for M5 were not measured on this shared contended box.
+- **All 59/59 `D14-s2` `detector`/`barriered` classes are now examined across `D14.M2`, `D14.M3`, and `D14.M4` (and 88/88 in `D14.M1` and `D14.M5`).**
+- **`D14.M2` / `D14.M3` / `D14.M4` (scope wall):** 29 `open`/`prototype-only` classes belong to `D14-s1` per `dev/audit/config/scopes.json`; left in `not_reached` (`pending owner confirmation` before crossing `COMMON.md` line 30 scope wall).
+- **`D14.M2` / `D14.M3` (dispatch rule / `--no-tags`):** Full `tests/stress.py` not run per dispatch rule prohibiting unscoped full `tests/stress.py` (`N-solve-recompute` covered by `class_ratchet.py` / `n_solve_recompute.py --controls`). `agreement_py.py --run` requires tag `v6.5.0` absent under `--no-tags`.
+- **`D14.M3` / `D14.M4`:** Remaining historical pre-fix git re-finds beyond cited commits were not re-checked; quiet-window wall/CPU/RSS gate timings for `M5` were not measured on this shared contended box.
