@@ -1,7 +1,7 @@
 """D2.M5 booked-against-metered: the plan's booked space energy against what the followed plant's stores and house took.
 
-Metric: heat the plan books (Sum power x plan COP x dt) / heat an independent enthalpy balance finds delivered in the
-        followed plant (store enthalpy change + envelope loss - gains), space circuit; 1.0 = booked energy is delivered.
+Metric: (each side priced at its own run's tank temperature) heat the plan books (Sum power x plan COP x dt) / heat an independent enthalpy balance finds delivered in the
+        followed plant (store enthalpy change + envelope loss - gains, still-air dark run of the same schedule, plus what that run's tank ceiling refused), space circuit; 1.0 = booked energy is delivered.
 Command: PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s4/booked_metered.py
 Expected: +-0.01. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86-64.
 Hooks: optimizer.HeatPumpOptimizer.optimize, thermal_model.ThermalModel.simulate_trajectory (Tracks.refused).
@@ -49,10 +49,16 @@ def cell(a):
         dE += p.buffer_tank_thermal_mass * (buf[-1] - buf[0]); loss += .25 * float(np.sum(p.buffer_tank_heat_loss_coefficient * (mid(buf) - room_b)))
         if tq.wood is not None:
             w = tr_(tq.wood); dE += p.wood_tank_thermal_mass * (w[-1] - w[0]); loss += .25 * float(np.sum(p.wood_tank_heat_loss_coefficient * (mid(w) - room_b)))
-    balance = loss + dE - p.internal_gains * .25 * len(P)
+    balance = loss + dE - p.internal_gains * .25 * len(P) + float(np.sum(tr_(tq.refused)) * .25)  # what the still-air run's ceilings refused was asked too
+    valved = p.topology_layout != "no_valve"
+    price = lambda o_, b_: model.compute_cop(float(o_), flow_temp=float(b_)) if valved else model.compute_cop(float(o_))
+    booked_still = .25 * sum(P[i] * price(out[i], buf[i]) for i in range(len(P)))  # the same schedule priced at this run's own tank
+    own = np.asarray(tr.buffer, dtype=float).ravel()
+    cop_gap = max([abs(cop[i] - price(out[i], own[i])) / cop[i] for i in range(len(P)) if P[i] > .05] or [0.0])
+    still_refused, bmax = float(np.sum(tr_(tq.refused)) * .25), float(buf.max())
     plan_buf = np.asarray(r.buffer_temp_trajectory if r.buffer_temp_trajectory is not None else [], dtype=float); b = np.asarray(tr.buffer, dtype=float).ravel()
     gap = float(np.max(np.abs(plan_buf[: len(b)] - b[: len(plan_buf)]))) if plan_buf.size else float("nan")
-    return a, model.params.topology_layout, float(P.sum() * .25), booked, refused, gap, balance, names, month(lay, emit) if day == 0 else None, r.status
+    return a, model.params.topology_layout, float(P.sum() * .25), booked, refused, gap, booked / booked_still * balance, (names, f'still_refused={still_refused:.2f} buffer_max={bmax:.1f} booked_at_own_tank={booked_still:.2f} published_cop_gap={100 * cop_gap:.2f}%'), month(lay, emit) if day == 0 else None, r.status
 
 def month(lay, emit):
     """30 days of 30 min intervals booked by coordinator._record_accuracy: space kWh booked / kWh the meter integrates."""

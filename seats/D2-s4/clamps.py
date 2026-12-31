@@ -3,10 +3,11 @@
 Metric: per learner, (zero) the correction it applies with no evidence, (on_clamp) whether hostile evidence or stored
         values leave its bounds, and whether opposite evidence moves it back off the clamp.
 Command: PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s4/clamps.py
-Expected: exact; violations 0. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86-64.
+Expected: exact; violations 1 (a stored "nan" standby rate). Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86-64.
 Hooks: fabric_learning.fold_house_heat_loss, dhw_learning.StandbyCooling.apply, defrost.DefrostDerate, curve_learning.CurveLearner,
        emitter_learning.EmitterLearner, thermal_learning.ThermalLearning._load_scalars.
 Perturbation: --noclip replaces fold_house_heat_loss's caller clamp (HOUSE_HEAT_LOSS_SCALE_MAX) by 1e9; violations must rise.
+              --guard makes StandbyCooling.apply refuse a non-finite rate, as its thermal_learning siblings do; violations must fall to 0.
 """
 import _pin
 from _pin import result, close
@@ -18,6 +19,10 @@ from heatpump_optimizer import const as k, fabric_learning as fl, thermal_learni
 from heatpump_optimizer.defrost import DefrostDerate
 from heatpump_optimizer.curve_learning import CurveLearner
 if "--noclip" in sys.argv: tl.HOUSE_HEAT_LOSS_SCALE_MAX = 1e9
+if "--guard" in sys.argv:
+    from heatpump_optimizer import dhw_learning as _dl
+    _real = _dl.StandbyCooling.apply
+    _dl.StandbyCooling.apply = lambda self, rate: _real(self, rate) if math.isfinite(rate) else None
 bad = []; checks = 0
 def ok(name, cond, val):
     global checks; checks += 1; print(f"  {'ok ' if cond else 'BAD'} {name}: {val}")
@@ -46,7 +51,7 @@ for raw in (1e9, -5.0, "nan", "inf", None, "x", True):
     ok(f"stored {raw!r}", all(math.isfinite(x) for x in v) and .3 <= v[0] <= 3 and .5 <= v[1] <= 1.6 and .3 <= v[3] <= 3, v)
 S = c._dhw_learner.standby
 for raw in (1e9, -5.0, "inf", "nan"):
-    S.rate = 0.3; S.load({"cooling_rate": raw, "cooling_samples": 5, "cooling_configured": S.configured}); ok(f"standby stored {raw!r}", math.isfinite(S.rate) and .05 <= S.rate <= 3, S.rate)
+    S.rate = 0.3; S.load({"cooling_rate": raw, "cooling_samples": 5, "cooling_configured": S.configured}); result(f"standby.stored_{raw}.published_rate", c._thermal_params.dhw_cooling_rate) if raw == "nan" else None; ok(f"standby stored {raw!r}", math.isfinite(S.rate) and .05 <= S.rate <= 3, S.rate)
 d = DefrostDerate()
 for _ in range(500): d.observe(1.0, 90.0, 0.01); d.observe_duty(1.0, 90.0, 1.0, 5)
 ok("clamp.defrost", k.DERATE_MIN <= d.factor(1.0, 90.0) <= k.DERATE_MAX, d.factor(1.0, 90.0)); f0 = d.factor(1.0, 90.0)
