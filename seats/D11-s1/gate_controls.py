@@ -3,7 +3,8 @@
 every program that names the gate stays exactly as green as before (FAIL lines and exit status equal).
 
 Command (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/gate_controls.py ARM [...]
-  ARM is `null` or a key of ARMS. Drivers: tests/entities.py, tests/doc_claims.py, tests/harness_headers.py,
+  ARM is `null`, a key of ARMS, or `everything` (every arm but structure, plus hand_only.py's planted crashes: green there
+  means each is green alone). Drivers: tests/entities.py, tests/doc_claims.py, tests/harness_headers.py,
   tests/closure.py selftest, tests/ci_ratchet.py --self-test, tools/policy/check-wave-script.mjs, and the gate itself.
 Hooks: the refusal named in ARMS (file:condition). Perturbation: a driver case that feeds the gate the bad
 input -> the arm's `new_fails` goes from 0 to >0 (up).
@@ -56,12 +57,14 @@ def neuter(root, rel, pick):
 def drive(d, only=None):
     out = {}
     os.environ["PYTHONPATH"] = "tests/hastub"
-    for k, cmd in DRIVERS.items():
+    order = sorted(DRIVERS, key=lambda k: k == "entities")
+    for k in order:
+        cmd = DRIVERS[k]
         if only and k not in only:
             continue
         rc, s, o = C.run(d, cmd, limit=7200)
         fails = sorted({re.sub(r"\d+(\.\d+)?", "#", l.strip())[:160] for l in o.splitlines() if re.match(r"\s*(FAIL|not ok|✗|Traceback|\w*Error\b)", l)})
-        out[k] = dict(rc=rc, secs=round(s), fails=fails, tail=o[-300:])
+        out[k] = dict(rc=rc, secs=round(s), fails=fails, tail=o[-300:], summary=[l.strip()[:160] for l in o.splitlines() if re.search(r"(ALL|FAILED) \d+.*(PASSED|CHECKS)|\d+ (checks|passed), \d+ failed|self-?test.*(ok|pass)", l, re.I)][-3:])
         print("  driver", k, "rc", rc, "secs", round(s), "fails", len(fails), flush=True)
     return out
 
@@ -71,14 +74,13 @@ def main():
     for arm in sys.argv[1:]:
         d = C.clone("g_" + arm)
         n = 0
-        if arm == "bombs":                       # crash the hand-only controls: green means no driver reaches them
+        if arm in ("bombs", "everything"):                       # crash the hand-only controls: green means no driver reaches them
             import hand_only as H
             for rel in H.CASES:
                 if rel not in H.NULLS:
                     H.plant(d, rel); n += 1
-            rel, pick = ARMS["prelude_verdict"]; n += neuter(d, rel, pick)
         # `all` neuters every arm but `structure` in one clone: green there means every arm is green
-        for a in ([] if arm in ("null", "bombs") else [x for x in ARMS if x not in ("structure", "coverage_floor")] if arm == "all" else [arm]):
+        for a in ([] if arm in ("null", "bombs") else [x for x in ARMS if x not in ("structure", "coverage_floor")] if arm in ("all", "everything") else [arm]):
             rel, pick = ARMS[a]; k = neuter(d, rel, pick); n += k; print("  neutered", a, k, flush=True)
         got = drive(d)
         data = json.loads(res.read_text()) if res.exists() else {}
