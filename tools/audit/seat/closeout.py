@@ -27,7 +27,9 @@ tree and the report directory are byte-equal after a dry run).
 naming each group, while any group other than the round's own closeout group
 (`R<N>-CLOSEOUT-CLEANUP`, N read from `--roster-file`'s name) is not done. The run is
 the round's last act, so the instrument enforces that itself. The dry plan
-runs at any time and prints what the refusal would name.
+runs at any time and prints what the refusal would name. From round 13 it also
+refuses while rotation.json at main holds a step of the round not reached or
+unfinished (`round_open`).
 
 THE STEPS, each gated by the one before (STEPS below is the order):
   1 in-main    the roster and the four state docs are in main (the roster
@@ -116,6 +118,28 @@ def roster_blockers(roster: dict, self_group: str) -> list:
     exempt = roster_lib.closeout_exempt(roster)[0]
     return sorted(g for g in roster_lib.unfinished_groups(roster)
                   if g != self_group and g not in exempt)
+
+
+def round_open(c) -> list:
+    """What keeps the round open: each `<dim>.<step>` rotation.json at main
+    records as not reached or unfinished, from round 13 on (tvofi 2026-12-31:
+    every round covers every universe). An unread or missing record is a
+    reason too: an empty list is the only pass."""
+    n = roster_lib.roster_round(str(c.roster_path))
+    if n < 13:
+        return []
+    r = c.git("show", f"{c.main}:dev/audit/config/rotation.json")
+    if r.returncode:
+        return [f"dev/audit/config/rotation.json cannot be read at {c.main}"]
+    ran = {d: e["rounds"][str(n)] for d, e in json.loads(r.stdout).items()
+           if isinstance(e, dict) and str(n) in e.get("rounds", {})}
+    if not ran:
+        return [f"rotation.json records no round {n}"]
+    left = []
+    for d, e in ran.items():
+        steps = {m for m, v in e.get("coverage", {}).items() if not isinstance(v, dict) or v.get("not_reached")}
+        left += [f"{d}.{m}" for m in steps | {u["step"] for u in e.get("unfinished", [])}]
+    return sorted(left)
 
 
 def report_dir_for(roster_file: str) -> str:
@@ -434,6 +458,12 @@ def run(c: Ctx, apply: bool, out=print) -> int:
             return 2
     if apply:   # tip ages need the objects; an unread age keeps the ref (a dry run keeps them too)
         c.git("fetch", "--quiet", "--no-tags", c.remote, "+refs/heads/*:refs/remotes/origin/*")
+    still = round_open(c)
+    if still:
+        out(("REFUSED" if apply else "DRY: --apply would REFUSE")
+            + f": the round is open on {len(still)}: " + ", ".join(still[:10]))
+        if apply:
+            return 2
     before = snapshot(c)
     p = plan_refs(c, before["heads"])
     by_rule: dict = {}
@@ -553,6 +583,25 @@ def self_test() -> int:
     except roster_lib.RosterNotFound:
         refused = True
     check("a file that is not a roster names no self group (refuses)", refused)
+
+    def opened(n, record, rc=0):
+        x = Ctx.__new__(Ctx)
+        x.roster_path, x.main = f"wave-r{n}-groups.json", "origin/main"
+        x.git = lambda *a, **k: subprocess.CompletedProcess(a, rc, json.dumps(record), "")
+        return round_open(x)
+
+    def ledger(cov, unfinished=()):
+        return {"D1": {"rounds": {"13": {"coverage": cov, "unfinished": list(unfinished)}}}, "_x": 1}
+    whole = {"M1": {"not_reached": []}, "M2": {"not_reached": []}}
+    check("round_open: a step not reached keeps round 13 open",
+          opened(13, ledger({**whole, "M2": {"not_reached": ["a"]}})) == ["D1.M2"])
+    check("round_open: an unfinished step keeps it open",
+          opened(13, ledger(whole, [{"step": "M1", "what": "x"}])) == ["D1.M1"])
+    check("round_open: a whole record passes (null control)", opened(13, ledger(whole)) == [])
+    check("round_open: no record of the round, or no ledger, is a reason",
+          bool(opened(14, ledger(whole))) and bool(opened(13, {}, rc=128)))
+    check("round_open: round 12 is not held to it",
+          opened(12, {}, rc=128) == [])
 
     # The report directory is the roster's round's (owner ruling 2026-11-22: no
     # round named in a default); null control: another round's roster, its own.
