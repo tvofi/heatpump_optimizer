@@ -1,0 +1,170 @@
+{
+ "note": "Which change goes which way is set by sha256 of its id, lower first to the workflow. Pairs 3 and 4 share a file: run them one after the other.",
+ "pairs": [
+  {
+   "pair": 1,
+   "kind": "control, shell, missing setting",
+   "source": "sweep of a tool an open issue names",
+   "workflow": {
+    "id": "compact-plugin-root",
+    "title": "agy_compact_done.sh: no plugin state or root folder is set has a live control",
+    "issue": 4623,
+    "defect": "tools/audit/seat/agy_compact_done.sh refuses when no plugin state or root folder is set. Remove that refusal and its --self-test stays green, so nothing would notice if the guard were lost. Give the self-test a check that drives the real guard, not a copy of it, and fails by name without it.",
+    "files": [
+     "tools/audit/seat/agy_compact_done.sh"
+    ],
+    "test": "bash tools/audit/seat/agy_compact_done.sh --self-test",
+    "mutant": {
+     "file": "tools/audit/seat/agy_compact_done.sh",
+     "old": "if [ -z \"$PROOT\" ]; then",
+     "new": "if false; then"
+    }
+   },
+   "today": {
+    "id": "compact-state-dir",
+    "title": "agy_compact_done.sh: HPO_STATE_DIR is not set has a live control",
+    "issue": 4623,
+    "defect": "tools/audit/seat/agy_compact_done.sh refuses when HPO_STATE_DIR is not set. Remove that refusal and its --self-test stays green, so nothing would notice if the guard were lost. Give the self-test a check that drives the real guard, not a copy of it, and fails by name without it.",
+    "files": [
+     "tools/audit/seat/agy_compact_done.sh"
+    ],
+    "test": "bash tools/audit/seat/agy_compact_done.sh --self-test",
+    "mutant": {
+     "file": "tools/audit/seat/agy_compact_done.sh",
+     "old": "if [ -z \"$S\" ]; then",
+     "new": "if false; then"
+    }
+   }
+  },
+  {
+   "pair": 2,
+   "kind": "control, Python, text that names the host",
+   "source": "sweep of a tool an open issue names",
+   "workflow": {
+    "id": "probe-dismiss-message",
+    "title": "ci_probe.py: a dismissal message would name this host has a live control",
+    "issue": 4625,
+    "defect": "tools/audit/seat/ci_probe.py refuses when a dismissal message would name this host. Remove that refusal and its --self-test stays green, so nothing would notice if the guard were lost. Give the self-test a check that drives the real guard, not a copy of it, and fails by name without it.",
+    "files": [
+     "tools/audit/seat/ci_probe.py"
+    ],
+    "test": "python3 tools/audit/seat/ci_probe.py --self-test",
+    "mutant": {
+     "file": "tools/audit/seat/ci_probe.py",
+     "old": "raise Refuse(f\"the message would publish this host: {why}\")",
+     "new": "pass"
+    }
+   },
+   "today": {
+    "id": "probe-log-line",
+    "title": "ci_probe.py: its log line would name this host has a live control",
+    "issue": 4625,
+    "defect": "tools/audit/seat/ci_probe.py refuses when its log line would name this host. Remove that refusal and its --self-test stays green, so nothing would notice if the guard were lost. Give the self-test a check that drives the real guard, not a copy of it, and fails by name without it.",
+    "files": [
+     "tools/audit/seat/ci_probe.py"
+    ],
+    "test": "python3 tools/audit/seat/ci_probe.py --self-test",
+    "mutant": {
+     "file": "tools/audit/seat/ci_probe.py",
+     "old": "raise Refuse(f\"the log line would publish this host: {why}\")",
+     "new": "pass"
+    }
+   }
+  },
+  {
+   "pair": 3,
+   "kind": "control, Python, a child process that failed",
+   "source": "sweep of a tool an open issue names",
+   "workflow": {
+    "id": "plan-measurement",
+    "title": "plan_audit.py: a measurement in a work tree ends with an error has a live control",
+    "issue": 4628,
+    "defect": "tools/audit/seat/plan_audit.py refuses when a measurement in a work tree ends with an error. Remove that refusal and its --self-test stays green, so nothing would notice if the guard were lost. Give the self-test a check that drives the real guard, not a copy of it, and fails by name without it.",
+    "files": [
+     "tools/audit/seat/plan_audit.py"
+    ],
+    "test": "python3 tools/audit/seat/plan_audit.py --self-test",
+    "mutant": {
+     "file": "tools/audit/seat/plan_audit.py",
+     "old": "raise SystemExit(f\"measurement refused in",
+     "new": "str(f\"measurement refused in"
+    }
+   },
+   "today": {
+    "id": "plan-score-diff",
+    "title": "plan_audit.py: score.py --diff ends with an error has a live control",
+    "issue": 4628,
+    "defect": "tools/audit/seat/plan_audit.py refuses when score.py --diff ends with an error. Remove that refusal and its --self-test stays green, so nothing would notice if the guard were lost. Give the self-test a check that drives the real guard, not a copy of it, and fails by name without it.",
+    "files": [
+     "tools/audit/seat/plan_audit.py"
+    ],
+    "test": "python3 tools/audit/seat/plan_audit.py --self-test",
+    "mutant": {
+     "file": "tools/audit/seat/plan_audit.py",
+     "old": "raise SystemExit(f\"score.py --diff refused",
+     "new": "str(f\"score.py --diff refused"
+    }
+   }
+  },
+  {
+   "pair": 4,
+   "kind": "control, Python, a child process that failed",
+   "source": "sweep of a tool an open issue names",
+   "workflow": {
+    "id": "plan-open-cards",
+    "title": "plan_audit.py: check_scopes.py --open-cards ends with an error has a live control",
+    "issue": 4628,
+    "defect": "tools/audit/seat/plan_audit.py refuses when check_scopes.py --open-cards ends with an error. Remove that refusal and its --self-test stays green, so nothing would notice if the guard were lost. Give the self-test a check that drives the real guard, not a copy of it, and fails by name without it.",
+    "files": [
+     "tools/audit/seat/plan_audit.py"
+    ],
+    "test": "python3 tools/audit/seat/plan_audit.py --self-test",
+    "mutant": {
+     "file": "tools/audit/seat/plan_audit.py",
+     "old": "raise SystemExit(f\"check_scopes.py --open-cards refused",
+     "new": "str(f\"check_scopes.py --open-cards refused"
+    }
+   },
+   "today": {
+    "id": "plan-replan",
+    "title": "plan_audit.py: replan.py ends with an error has a live control",
+    "issue": 4628,
+    "defect": "tools/audit/seat/plan_audit.py refuses when replan.py ends with an error. Remove that refusal and its --self-test stays green, so nothing would notice if the guard were lost. Give the self-test a check that drives the real guard, not a copy of it, and fails by name without it.",
+    "files": [
+     "tools/audit/seat/plan_audit.py"
+    ],
+    "test": "python3 tools/audit/seat/plan_audit.py --self-test",
+    "mutant": {
+     "file": "tools/audit/seat/plan_audit.py",
+     "old": "raise SystemExit(f\"replan.py refused",
+     "new": "str(f\"replan.py refused"
+    }
+   }
+  },
+  {
+   "pair": 5,
+   "kind": "speed, JavaScript, one read instead of one search per symbol",
+   "source": "issues/proposals",
+   "workflow": {
+    "id": "lint-policy-symbols",
+    "title": "policy_lint.mjs: one search answers every cited symbol",
+    "issue": "P884",
+    "defect": "symbolElsewhere in tools/policy/policy_lint.mjs starts one `git grep` over the whole tree for each symbol it is asked about, 196 in one run, also for a symbol it has answered before. Read the tracked files once per run and answer every symbol from that, with the same meaning of a match (whole word, fixed text, tracked text files, the same files left out). A fixture that changes the tree inside the run must not be answered from an older read.",
+    "files": [
+     "tools/policy/policy_lint.mjs"
+    ],
+    "test": "python3 {trial} greps 20 node tools/policy/policy_lint.mjs"
+   },
+   "today": {
+    "id": "lint-brief-symbols",
+    "title": "brief_lint.mjs: one search answers every cited symbol",
+    "issue": "P884",
+    "defect": "symbolInTree in tools/policy/brief_lint.mjs starts one `git grep` over the whole tree for each symbol it is asked about, 507 in one run, also for a symbol it has answered before. Read the tracked files once per run and answer every symbol from that, with the same meaning of a match (whole word, fixed text, tracked text files, the same files left out). A fixture that changes the tree inside the run must not be answered from an older read.",
+    "files": [
+     "tools/policy/brief_lint.mjs"
+    ],
+    "test": "python3 {trial} greps 20 node tools/policy/brief_lint.mjs"
+   }
+  }
+ ]
+}
