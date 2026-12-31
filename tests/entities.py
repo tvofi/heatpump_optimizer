@@ -27559,6 +27559,139 @@ R.check(
     not _SHARD_UNSEEN,
     f"unseen: {_SHARD_UNSEEN}",
 )
+
+
+# The coverage lane's wiring, as the closures one's above: one plan, every later
+# job on that plan's artifact, and a lost shard red whatever the percentages say.
+def _cov_refuse_rc(run: str, plan: str, shards: str, result: str, down: str = "false") -> int:
+    """The refusal step's exit status."""
+    with tempfile.TemporaryDirectory() as d:
+        return _subprocess.run([*_GHA_RUN, run], cwd=d, capture_output=True, text=True, timeout=30,
+                               env=_stub_path_env(d, RUNNER_TEMP=d, PLAN_RESULT=plan, SHARDS=shards,
+                                                  SHARDS_RESULT=result, STAND_DOWN=down)).returncode
+
+
+def _cov_shard_rc(run: str, rc: int, wrote: bool) -> int:
+    """A measuring or joining step's exit status, the instrument exiting `rc`."""
+    with tempfile.TemporaryDirectory() as d:
+        tool = Path(d, "tools/coverage/coverage_tree.sh")
+        tool.parent.mkdir(parents=True)
+        tool.write_text('#!/bin/sh\nmkdir -p "$W5P_WORK/out"\n'
+                        + ('echo "{}" > "$W5P_WORK/out/coverage.json"\n' if wrote else "") + f"exit {rc}\n")
+        tool.chmod(0o755)
+        Path(d, "tests").mkdir()
+        Path(d, "tests/host_probe.py").write_text("print(1)\n")
+        Path(d, "timeout").write_text('#!/bin/sh\nshift 2\nexec "$@"\n')
+        Path(d, "timeout").chmod(0o755)
+        run = re.sub(r"\$\{\{[^}]*\}\}", "false", run)
+        return _subprocess.run([*_GHA_RUN, run], cwd=d, capture_output=True, text=True, timeout=30,
+                               env=_stub_path_env(d, RUNNER_TEMP=d, GITHUB_ENV=str(Path(d, "env")), TMPDIR=d,
+                                                  K="1", SHARDS="[1, 2]")).returncode
+
+
+def _covshard_defects(text: str) -> "list[str]":
+    """Every way tests.yml's coverage-plan, -shard and coverage jobs depart from their wiring."""
+    out = []
+    jobs = _yaml.safe_load(text)["jobs"]
+    plan, shard, join = (jobs[n] for n in ("coverage-plan", "coverage-shard", "coverage"))
+    needs = [j.get("needs") for j in (plan, shard, join)]
+    if needs != [["closure-scope"], ["coverage-plan"], ["closure-scope", "coverage-plan", "coverage-shard"]]:
+        out.append(f"needs: {needs}")
+    if plan.get("if") != join.get("if") or "!cancelled()" not in str(join.get("if")):
+        out.append("coverage-plan and coverage do not run on one condition that outlives a red need")
+    if shard["strategy"] != {"fail-fast": False, "matrix": {
+            "shard": "${{ fromJSON(needs.coverage-plan.outputs.shards) }}"}}:
+        out.append(f"strategy: {shard['strategy']}")
+    for res in ("success", "failure"):
+        for sh in ("", "[]", "[1, 2]"):
+            ctx = {"needs.coverage-plan.result": res, "needs.coverage-plan.outputs.shards": sh}
+            if _ghx(" ".join(str(shard["if"]).split()), ctx) is not (res == "success" and sh == "[1, 2]"):
+                out.append(f"coverage-shard's if: on {ctx}")
+
+    def steps(job, action):
+        return [s for s in job["steps"] if f"{action}@" in str(s.get("uses"))]
+
+    restores = [n for n, j in jobs.items() if n.startswith("coverage") and steps(j, "actions/cache/restore")]
+    if restores != ["coverage-plan"]:
+        out.append(f"the base is restored by {restores}, want one draw by coverage-plan")
+    ups = steps(plan, "upload-artifact") + steps(shard, "upload-artifact")
+    if len(ups) != 2 or any(u["with"].get("include-hidden-files") is not True
+                            or u["with"].get("overwrite") is not True for u in ups):
+        out.append(f"uploads: {ups}, want both to carry .coverage.* files and to replace a former attempt's")
+        return out
+    if any(s["with"].get("overwrite") is not True for s in steps(join, "upload-artifact")):
+        out.append("a re-run of the join cannot replace its artifacts")
+    name = str(ups[1]["with"]["name"])
+    if name.count("${{ matrix.shard }}") != 1 or "needs.coverage-plan.outputs.attempt" not in name \
+            or not str(ups[1].get("if")).startswith("always()"):
+        out.append(f"the shard's artifact: {ups[1]}")
+    downs = {str((s["with"].get("name") or s["with"].get("pattern"))): s
+             for j in (shard, join) for s in steps(j, "download-artifact")}
+    if len(steps(shard, "download-artifact") + steps(join, "download-artifact")) != 3 \
+            or set(downs) != {"coverage-plan", name.replace("${{ matrix.shard }}", "*")} \
+            or any(s.get("continue-on-error") for s in downs.values()):
+        out.append(f"downloads: {sorted(downs)}")
+    names = [str(s.get("name")) for s in join["steps"]]
+    order = ["Download the shards' measurements", "Refuse a plan or a shard that did not finish",
+             "Join the shards and finish the measurement", "Stage this commit's per-script coverage"]
+    if [n for n in names if n in order] != order:
+        out.append(f"coverage's steps: {names}")
+        return out
+    refuse, fold = (join["steps"][names.index(n)] for n in order[1:3])
+    if refuse.get("if") or any(s.get("continue-on-error") for s in (refuse, fold)) or refuse.get("env") != {
+            "PLAN_RESULT": "${{ needs.coverage-plan.result }}", "SHARDS": "${{ needs.coverage-plan.outputs.shards }}",
+            "SHARDS_RESULT": "${{ needs.coverage-shard.result }}"}:
+        out.append(f"the refusal: {refuse.get('if')!r} {refuse.get('env')}")
+    want = {("success", "[1, 2]", "success", "false"): 0, ("success", "[]", "skipped", "false"): 0,
+            ("success", "", "skipped", "true"): 0}
+    cases = [*want, *((p, s, r, d) for p, s, r, d in (
+        ("success", "[1, 2]", "failure", "false"), ("success", "[1, 2]", "cancelled", "false"),
+        ("success", "[1, 2]", "skipped", "false"), ("success", "", "skipped", "false"),
+        ("success", "[]", "success", "false"), ("failure", "", "skipped", "false"),
+        ("cancelled", "", "skipped", "true"), ("", "[1, 2]", "success", "false")))]
+    got = {c: _cov_refuse_rc(str(refuse["run"]), *c) for c in cases}
+    if {c for c, rc in got.items() if rc == 0} != set(want):
+        out.append(f"the refusal passes {[c for c, rc in got.items() if rc == 0]}")
+    if (fold.get("env") or {}).get("W5P_SHARD") != "join":
+        out.append("the join step does not join")
+    for step in (next(s for s in shard["steps"] if s.get("name") == "Measure this shard"), fold):
+        rcs = [_cov_shard_rc(str(step["run"]), rc, True) != 0 for rc in (0, 1, 124)]
+        if rcs != [False, True, True]:
+            out.append(f"{step['name']} fails on the instrument's exits 0, 1 and 124: {rcs}")
+    if not _cov_shard_rc(str(fold["run"]), 0, False):
+        out.append("the join step passes with no coverage.json")
+    return out
+
+
+_COVSHARD_BAD = _covshard_defects(_TESTS_YML)
+R.check(
+    "coverage joins every shard of the one plan coverage-plan drew, and is red when a shard is lost",
+    _COVSHARD_BAD == [],
+    f"{_COVSHARD_BAD[:4]}",
+)
+_COVSHARD_PLANTS = {
+    "the shards unneeded": ("needs: [closure-scope, coverage-plan, coverage-shard]", "needs: [closure-scope, coverage-plan]"),
+    "shards that stop at the first red": (
+        "fail-fast: false\n      matrix:\n        shard: ${{ fromJSON(needs.coverage-plan",
+        "fail-fast: true\n      matrix:\n        shard: ${{ fromJSON(needs.coverage-plan"),
+    "a shard run on a red plan": ("needs.coverage-plan.result == 'success'\n", "needs.coverage-plan.result != 'x'\n"),
+    "hidden files left behind": ("          include-hidden-files: true\n", ""),
+    "one artifact name for every shard": ("attempt }}-${{ matrix.shard }}", "attempt }}-1"),
+    "a pattern that takes any attempt's shards": ("pattern: coverage-shard-${{ needs.coverage-plan.outputs.attempt }}-*",
+                                                  "pattern: coverage-shard-*"),
+    "a red shard joined": ('[ "$SHARDS_RESULT" != "$WANT" ]', '[ "$SHARDS_RESULT" = "none" ]'),
+    "a red plan joined": ('if [ "$PLAN_RESULT" != "success" ]', 'if [ "$PLAN_RESULT" = "none" ]'),
+    "an instrument's refusal passed": ('          [ "$cov_rc" -eq 0 ] || exit "$cov_rc"\n', ""),
+    "a join that measures": ("          W5P_SHARD: join\n", "          W5P_SHARD: ''\n"),
+    "a second restore": ("actions/cache/save@", "actions/cache/restore@"),
+}
+_COVSHARD_UNSEEN = [k for k, (a, b) in _COVSHARD_PLANTS.items()
+                    if a not in _TESTS_YML or not _covshard_defects(_TESTS_YML.replace(a, b))]
+R.check(
+    "and each of those coverage links cut alone is refused (null control)",
+    not _COVSHARD_UNSEEN,
+    f"unseen: {_COVSHARD_UNSEEN}",
+)
 # Round-9 C1: the FULL arm plans through the same planner, over a recording
 # set derived from the tree (`lane-plan --all-scripts`), not a hard-coded
 # lane layout. A `rec tests/...` line in derive_closures.sh is the layout
@@ -38743,8 +38876,10 @@ R.check(
 # that marker at the key's base. Both steps' own `run:` are executed here, the
 # staging one's marker fed to the check, so the two cannot drift apart.
 def _cov_steps():
-    _job = ((_RC_DOCS.get("tests.yml") or {}).get("jobs") or {}).get("coverage") or {}
-    _by = {str(_st.get("id") or _st.get("name")): _st for _st in _job.get("steps") or []}
+    # `coverage-plan` restores and checks, `coverage` stages and saves.
+    _jobs = (_RC_DOCS.get("tests.yml") or {}).get("jobs") or {}
+    _job = {"steps": [_st for _n in ("coverage-plan", "coverage") for _st in (_jobs.get(_n) or {}).get("steps") or []]}
+    _by = {str(_st.get("id") or _st.get("name")): _st for _st in _job["steps"]}
     return _job, _by.get("covtrust"), _by.get("Stage this commit's per-script coverage")
 
 
@@ -45629,7 +45764,7 @@ R.check(
     f"got {_hp.work(1)}: a changed probe is a changed unit -- re-derive "
     "PROBE_REFERENCE_S and re-record critical_path_minutes with it",
 )
-_HP_JOBS = ("fast", "arch-instrument", "coverage", "closures-shard")
+_HP_JOBS = ("fast", "arch-instrument", "coverage", "coverage-shard", "closures-shard")
 _hp_bad = []
 for _job in _HP_JOBS:
     _txt = _workflow_job(_TESTS_YML, _job)

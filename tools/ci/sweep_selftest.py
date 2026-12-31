@@ -971,11 +971,19 @@ def run_checks():
     def slow_run(rid, attempt=1, step_name=sweep.SLOW_RUNNER_STEP, extra_jobs=()):
         r = run(rid, "1", g="failure", started="5", attempt=attempt)
         r["units"] = [{
-            "id": rid * 100 + 7, "name": sweep.SLOW_RUNNER_JOB, "status": "completed",
+            "id": rid * 100 + 7, "name": "tests / coverage-shard (2)", "status": "completed",
             "conclusion": "failure", "started_at": "2", "completed_at": "3",
             "steps": [{"name": step_name, "conclusion": "failure"}],
+        }, {    # what a red shard makes red: the join and the ratchet
+            "id": rid * 100 + 5, "name": "tests / coverage", "status": "completed", "conclusion": "failure",
+            "started_at": "3", "completed_at": "4",
+            "steps": [{"name": "Refuse a plan or a shard that did not finish", "conclusion": "failure"}],
         }, *extra_jobs]
         return r
+
+    def shard(rid, concl, step):
+        return {"id": rid * 100 + 8, "name": "tests / coverage-shard (1)", "status": "completed", "conclusion": concl,
+                "started_at": "2", "completed_at": "4", "steps": [{"name": step, "conclusion": concl}]}
 
     w = World([slow_run(11, attempt=1)], 11)
     rc, out = w.sweep()
@@ -986,9 +994,19 @@ def run_checks():
     rc, out = w.sweep()
     ok("SLOW_RUNNER livelock cap (null): attempt-2 slow-runner failure does NOT rerun-failed-jobs",
        w.posts == [] and "SLOW_RUNNER" not in out)
-    w = World([slow_run(13, attempt=1, step_name="Measure the tree")], 13)
+    w = World([slow_run(13, attempt=1, step_name="Measure this shard")], 13)
     rc, out = w.sweep()
-    ok("SLOW_RUNNER null: coverage failure on another step (Measure the tree) is NOT retried as SLOW_RUNNER",
+    ok("SLOW_RUNNER null: coverage failure on another step (Measure this shard) is NOT retried as SLOW_RUNNER",
+       w.posts == [] and "SLOW_RUNNER" not in out)
+    w = World([slow_run(21, extra_jobs=[shard(21, "success", "Measure this shard")])], 21)
+    w.sweep()
+    ok("SLOW_RUNNER: one slow shard beside a green one is retried", w.posts == ["repos/o/r/actions/runs/21/rerun-failed-jobs"])
+    w = World([slow_run(22, extra_jobs=[shard(22, "failure", sweep.SLOW_RUNNER_STEP)])], 22)
+    w.sweep()
+    ok("SLOW_RUNNER: two slow shards are retried once", w.posts == ["repos/o/r/actions/runs/22/rerun-failed-jobs"])
+    w = World([slow_run(23, extra_jobs=[shard(23, "failure", "Measure this shard")])], 23)
+    rc, out = w.sweep()
+    ok("SLOW_RUNNER null: a slow shard beside one that failed its measurement is NOT retried",
        w.posts == [] and "SLOW_RUNNER" not in out)
     w = World([slow_run(14, attempt=1, extra_jobs=[{
         "id": 1409, "name": "tests / fast (3.14)", "status": "completed",

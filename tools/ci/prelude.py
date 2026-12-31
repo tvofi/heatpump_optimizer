@@ -420,6 +420,7 @@ def machinery(changed: "list[str] | None", closures_json: Path = CLOSURES_JSON, 
 LIGHT_GATE = {("tests.yml", "browser"): "browser", ("tests.yml", "typing"): "typing",
               ("tests.yml", "closures"): "closures", ("tests.yml", "closures-shard"): "closures", ("governance.yml", "env-matrix"): "env-matrix",
               ("hassfest.yml", "hassfest"): "hassfest", ("validate.yml", "validate-hacs"): "validate",
+              ("tests.yml", "coverage-plan"): "coverage",   # coverage-shard runs only the shards it plans
               ("tests.yml", "coverage"): "coverage", ("tests.yml", "coverage-ratchet"): "coverage"}
 
 

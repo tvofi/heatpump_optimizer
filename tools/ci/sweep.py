@@ -121,10 +121,10 @@ PINNED_PROGRAMS = "tools/ci/"                             # Its pathspec 'tools/
 SWEEP_ACTOR = "github-actions[bot]"   # gate-sweep.yml's github.token; ci.yml's refresh posts as it too.
 SELF_JOB = "sweep-self"               # The ci.yml job sweeping its own run from inside it (module doc).
 DEFER_STEP = "Defer: sources still running"   # The ci.yml prelude step a deferring run fails on (module doc).
-SLOW_RUNNER_JOB = "tests / coverage"
+SLOW_RUNNER_JOB = "tests / coverage-shard ("       # Its shard number follows; `coverage` joins them.
 SLOW_RUNNER_STEP = "SLOW_RUNNER: fail fast for single retry"
 SLOW_RUNNER_DOWNSTREAM = frozenset({
-    SLOW_RUNNER_JOB, "gate", "pr-contract / pr-contract", "tests / coverage-ratchet", SELF_JOB,
+    "tests / coverage", "gate", "pr-contract / pr-contract", "tests / coverage-ratchet", SELF_JOB,
 })
 SLOW_RUNNER_CLEAN_CONCL = frozenset({None, "success", "skipped", "neutral", "cancelled"})
 
@@ -175,14 +175,14 @@ def deferred(jobs):
 
 
 def slow_runner(jobs):
-    """Whether a run's latest listing shows `tests / coverage` failed on SLOW_RUNNER_STEP
-    with no unrelated code job failing (R12-OWNER-MERGE-METHODS single-retry guard)."""
-    cov = next((j for j in jobs if j.get("name") == SLOW_RUNNER_JOB), None)
-    if not (cov and cov.get("conclusion") == "failure" and any(
-            st.get("name") == SLOW_RUNNER_STEP and st.get("conclusion") == "failure"
-            for st in cov.get("steps") or ())):
-        return False
-    return not any(j.get("name") not in SLOW_RUNNER_DOWNSTREAM and j.get("conclusion") not in SLOW_RUNNER_CLEAN_CONCL for j in jobs)
+    """Whether a run's latest listing shows a `tests / coverage-shard (K)` failed on SLOW_RUNNER_STEP
+    with no unrelated code job failing, another shard on another step included
+    (R12-OWNER-MERGE-METHODS single-retry guard)."""
+    slow = [j for j in jobs if str(j.get("name")).startswith(SLOW_RUNNER_JOB) and j.get("conclusion") == "failure"
+            and any(st.get("name") == SLOW_RUNNER_STEP and st.get("conclusion") == "failure"
+                    for st in j.get("steps") or ())]
+    return bool(slow) and not any(j not in slow and j.get("name") not in SLOW_RUNNER_DOWNSTREAM
+                                  and j.get("conclusion") not in SLOW_RUNNER_CLEAN_CONCL for j in jobs)
 
 
 def latest_gate(jobs):
@@ -425,7 +425,7 @@ class Sweep:
                      "no source at the head is busy")
 
     def retry_slow_runner(self, v):
-        """Re-run failed jobs ONCE when an attempt-1 completed run failed tests / coverage on
+        """Re-run failed jobs ONCE when an attempt-1 completed run failed a coverage shard on
         SLOW_RUNNER_STEP with no unrelated job failures. Hard-capped at run_attempt == 1."""
         if (v.get("status") != "completed" or int(v.get("run_attempt") or 1) != 1
                 or v["id"] == self.caller or v["id"] in self.rerun_ids or v["id"] in self.deferred_ids):
