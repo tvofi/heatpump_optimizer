@@ -802,6 +802,13 @@ async def _repairs() -> None:
         now["made"] = plant(0, pipe="valve")
         await sh.async_repairs(FakeHass(), entry)
         R.check("the right entry clears it, and another entry's repair stays", set(issues_seen) == {(C.DOMAIN, "setup_check_power_x_other")}, str(issues_seen))
+        # Every notice v11.3.5 could raise whose text is gone since. One of them was persistent, so a restart does not end it.
+        old = ("combi_store_direct_slab", "floor_return_implausible", "return_sensor_shared")
+        for text_free in old:
+            issues_seen[(C.DOMAIN, text_free)] = {}
+        await sh.async_repairs(FakeHass(), entry)
+        R.check("a start clears the notices of an older release whose text is gone, and no other",
+                not set(old) & set(_texts("en")["issues"]) and set(issues_seen) == {(C.DOMAIN, "setup_check_power_x_other")}, str(issues_seen))
 
 
 class _Hass(FakeHass):
