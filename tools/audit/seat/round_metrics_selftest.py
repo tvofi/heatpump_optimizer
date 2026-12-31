@@ -304,14 +304,16 @@ def coverage_cases(m, tests: Path, r: dict) -> None:
         row = lambda step, ex, un, left=(): {"step": step, "examined": ex, "universe": un, "not_reached": list(left)}
         whole = {"D1-s1": [row("D1.M1", 4, 4), row("D1.M2", 3, 3)], "D2-s1": [row("D2.M1", 5, 5)]}
 
-        def read(seats: dict, more: dict | None = None, missing=(), sweep=None, base=base) -> list[str]:
+        def read(seats: dict, more: dict | None = None, missing=(), sweep=None, base=base, n=None) -> list[str]:
             """The lines over reports-B1.json holding `seats`, any further report file, and a sweep ledger."""
             doc = lambda s, miss=(): json.dumps({"missing": list(miss), "reports": {k: v and {"baseline_sha": base, "coverage": v}
                                                                                     for k, v in s.items()}})
-            files = {rd + "reports-B1.json": doc(seats, missing), rd + "reports-X.json": doc(more) if more else None,
-                     rd + "sweep_coverage.json": json.dumps(sweep) if sweep else None}
+            n = n or (12 if sweep else 2)   # only round 12 reads a sweep ledger
+            at = f"dev/audit/rounds/round{n}/"
+            files = {at + "reports-B1.json": doc(seats, missing), at + "reports-X.json": doc(more) if more else None,
+                     at + "sweep_coverage.json": json.dumps(sweep) if sweep else None}
             commit(files)
-            return m.coverage_lines({"n": 2, "repo": repo})
+            return m.coverage_lines({"n": n, "repo": repo})
 
         head = lambda k, n, x="": (f"coverage {k}/2 dimensions at 1 (round 2: the least examined/universe over each dimension's steps; "
                                    f"{n} step rows on origin/main{x})")
@@ -377,6 +379,8 @@ def coverage_cases(m, tests: Path, r: dict) -> None:
         r["coverage carry: a word that is also an extensionless file's name names no file by itself"] = chk(
             lambda: credited(["the git history"]) == 0)
         r["coverage carry: the closure is the baseline's, not the sweep's"] = chk(lambda: credited(["tests/v.py"]) == 0)
+        r["coverage carry: no round but 12 reads a sweep ledger"] = chk(
+            lambda: read(trim, sweep=led(), n=2)[1] == "coverage D1 0.200 (2 steps; below 1: D1.M1 2/10)")
         r["coverage carry null: without the sweep's ledger nothing is carried"] = chk(
             lambda: read(trim)[1] == "coverage D1 0.200 (2 steps; below 1: D1.M1 2/10)")
         r["coverage carry null: a step the sweep did not finish or did not run carries nothing"] = chk(
@@ -400,7 +404,7 @@ def coverage_cases(m, tests: Path, r: dict) -> None:
             lambda: read(trim, sweep=led(ex=12, un=12))[1].endswith("; fewer cells than the sweep's: D1.M1 10 of 12)"))
         r["coverage carry: a baseline or sweep commit this clone does not hold leaves the read unread"] = chk(
             lambda: [read(trim, sweep=led(**k), base=b) for k, b in (({"from": "0" * 40}, base), ({}, "1" * 40))] ==
-            [[f"coverage unread (round 2: the sweep's carry needs {x} in this clone)"]
+            [[f"coverage unread (round 12: the sweep's carry needs {x} in this clone)"]
              for x in (f"{'0' * 10} and {base[:10]}", f"{old[:10]} and {'1' * 10}")])
 
 
