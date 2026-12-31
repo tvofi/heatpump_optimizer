@@ -1,0 +1,57 @@
+diff --git a/custom_components/heatpump_optimizer/dhw_charges.py b/custom_components/heatpump_optimizer/dhw_charges.py
+index 335eb8086a..973bb9be6e 100644
+--- a/custom_components/heatpump_optimizer/dhw_charges.py
++++ b/custom_components/heatpump_optimizer/dhw_charges.py
+@@ -536,7 +536,7 @@ def planned_tank(
+ 
+ def hold_steps(store: DhwStore, dt: float) -> int:
+     """The steps after a disinfection cycle's own that its charge stays on for the hold it is credited on."""
+-    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if getattr(store, "limited", False) else 0
++    return math.ceil(DHW_LEGIONELLA_HOLD_MINUTES / 60.0 / dt) if store.limited else 0
+ 
+ 
+ def shows_a_cycle(tank_c: Sequence[float], target_c: float, store: DhwStore, dt: float) -> bool:
+diff --git a/custom_components/heatpump_optimizer/dhw_planner.py b/custom_components/heatpump_optimizer/dhw_planner.py
+index 2b1156eb4b..e1e759620c 100644
+--- a/custom_components/heatpump_optimizer/dhw_planner.py
++++ b/custom_components/heatpump_optimizer/dhw_planner.py
+@@ -32,7 +32,7 @@ from scipy.optimize import linprog
+ from . import pv, work
+ from .const import DHW_QUANTILE_MIN_EVENTS
+ from .dhw_charges import (
+-    beside_series, ChargeRuns, forced_off_with, legionella_charge, legionella_off_mask,
++    beside_series, ChargeRuns, forced_off_with, hold_steps, legionella_charge, legionella_off_mask,
+     place_legionella_step, refill_premium, run_levels, ship_charges, SHORTFALL_K, walk_beside,
+     walk_to_shortfall, whole_charges, with_placement_ban,
+ )
+@@ -612,6 +612,8 @@ class DhwPlanner:
+             decay, gain = _tank_decay(store, dt)
+             everyday = float(store.charge_max_temp)
+             max_temp[legionella_step] = boost_top
++            held = slice(legionella_step + 1, legionella_step + 1 + hold_steps(store, dt))
++            max_temp[held] = runup_temps[held] = boost_top
+ 
+             # Run-up: walk backwards along the fastest charge the pump can
+             # actually deliver, inverting the same tank recursion the LP
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+index 4ea921427c..3f5502fd98 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -2166,6 +2166,8 @@ class DhwStore:
+     inlet_c: float
+     #: The air the tank stands in, °C (``tank_room_temp``).
+     ambient_c: float = DEFAULT_TANK_ROOM_TEMP
++    #: One body of water with the heating's, which draws a charge down within the hour.
++    limited: bool = False
+ 
+     def store_temp_for_tap(self, tap_c: float) -> float:
+         """The store temperature at which the tap delivers ``tap_c``."""
+@@ -2196,7 +2198,7 @@ def dhw_store_of(p: ThermalParameters) -> DhwStore:
+         p.dhw_tank_thermal_mass, p.dhw_tank_heat_loss_coefficient,
+         p.dhw_tank_volume, p.dhw_max_temp, p.dhw_hard_max_temp, _clamp_effectiveness(p.dhw_effectiveness),
+         p.dhw_inlet_reference, p.buffer_room_temp if p.one_store else p.tank_room_temp,
+-
++        p.one_store and not p.combi_read_lower_probe,
+     )
+ 
+ def dhw_probe_isolated(p: ThermalParameters) -> bool:
