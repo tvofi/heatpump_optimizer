@@ -2082,7 +2082,7 @@ def _self_test() -> int:
               and roster_lib.UNPROVEN not in g, (rc, stage, out[-300:]))
         derived("set-files", None, "--add", "README.md")
         shallow = Path(tmp, "shallow")
-        run(["git", "clone", "-q", "--depth", "1", origin.as_uri(), str(shallow)])
+        throwaway_git_clone(origin.as_uri(), shallow, "-q", "--depth", "1")
         rc, stage, _, out, _ = derived("set-stage", "done", checkout=shallow)
         check("a shallow clone refuses to write a done it cannot check",
               rc == 2 and stage == "carries-open" and "nothing written" in out and "shallow" in out,

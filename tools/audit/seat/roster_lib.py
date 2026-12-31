@@ -1617,6 +1617,7 @@ def _derived_self_test(check) -> None:
     import io
     import os
     import tempfile
+    from throwaway_git import throwaway_git_clone, throwaway_git_init  # _self_test put tests/ on the path
     with tempfile.TemporaryDirectory() as td:
         def g(*a):
             return subprocess.run(["git", "-C", td, "-c", "user.name=t", "-c", "user.email=t@t", *a],
@@ -1629,8 +1630,7 @@ def _derived_self_test(check) -> None:
             g("commit", "-qm", name)
             return g("rev-parse", "HEAD")
 
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        g("init", "-q", "-b", "main")
+        env = throwaway_git_init(td, "-q", "-b", "main")
         root = commit("base")
         g("checkout", "-qb", "side")
         side = commit("a.py")
@@ -1789,7 +1789,7 @@ def _derived_self_test(check) -> None:
             check(f"one rule for done: {name} reads the unproven groups open", sorted(got) == open_, got)
 
         with tempfile.TemporaryDirectory() as shallow:
-            g("clone", "-q", "--depth", "1", f"file://{td}", shallow)
+            throwaway_git_clone(f"file://{td}", shallow, "-q", "--depth", "1")
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
                 got = open_groups(show_roster(shallow, "origin/main"))

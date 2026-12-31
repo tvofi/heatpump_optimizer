@@ -1012,11 +1012,11 @@ def _self_test_derived(results: list) -> None:
     proves is an open group, so its branch is kept and named."""
     import contextlib
     import io
-    import os
     import tempfile
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import roster_lib
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
+    from throwaway_git import throwaway_git_init
     with tempfile.TemporaryDirectory(prefix="prune_refs_derived.") as td:
         d = Path(td)
 
@@ -1024,7 +1024,7 @@ def _self_test_derived(results: list) -> None:
             return subprocess.run(["git", "-C", td, "-c", "user.name=t", "-c", "user.email=t@t", *a],
                                   capture_output=True, text=True, check=True, env=env).stdout.strip()
 
-        g("init", "-q", "-b", "main")
+        env = throwaway_git_init(td, "-q", "-b", "main")
         (d / "a.py").write_text("a")
         g("add", "a.py")
         g("commit", "-qm", "a")
