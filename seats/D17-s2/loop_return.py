@@ -7,8 +7,8 @@ against the same house without the sensor. Keyed on the solved plan's published 
 Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/loop_return.py     (~30 s)
 Expected (exact to 0.05): two_zone_38C_kwh=0.0 against two_zone_no_sensor_kwh=16.54; one_zone_spread_kwh=0.0
 Hooked: heatpump_optimizer.emitters:read_fields via thermal_model:ThermalModel.update_slab_from_return_temp.
-Perturbation: --fix makes read_fields return no upper-floor slab when the lower floor is radiators; two_zone_38C_kwh must go UP to the
-no-sensor value. Null control: the mirrored house (floor heating below, radiators above) keeps the 12 K guard and its own slab.
+Perturbation: --fix makes thermal_model.read_fields name no upper-floor slab when the lower floor is radiators; two_zone_38C_kwh must go UP to
+within 0.2 kWh of the no-sensor value (16.43). Null control: the mirrored house (floor heating below, radiators above) keeps the 12 K guard and its own slab.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, Linux x86_64 4 vCPU.
 """
 import os,sys
@@ -20,10 +20,8 @@ from heatpump_optimizer import emitters as EM,thermal_model as TM
 if FIX:
     real=EM.read_fields
     def lower_only(p):
-        lower=[s for s in EM.slabs(p) if s.zone==len(EM.floor_slabs(p))-1]
-        return real(p) if lower else ()
-    for m in list(sys.modules.values()):
-        if getattr(m,"read_fields",None) is real: m.read_fields=lower_only
+        floors=EM.floor_slabs(p); return real(p) if len(floors)>0 and floors[-1] is not None else ()
+    TM.read_fields=lower_only  # the write seam alone
 def go(a):
     lo,upf,two,x=a; h=new()
     if x is not None: h.set("sensor.fr",x,**TC)

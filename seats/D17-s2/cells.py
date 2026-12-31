@@ -3,8 +3,9 @@
 Metric: per field, the oracle's published quantity in arm A and arm B (the field changed on the real wizard page), and in arm B
 after a restart (new coordinator, same entry, same Store disk). `holds` = the documented direction, in the live and restart arms.
 Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/cells.py   (~1 min, 3 processes)
-Expected: RESULT cells_failing equals the value in REPORT.md, exact. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, Linux x86_64 4 vCPU.
-Perturbation: --stub swaps ThermalParameters/OptimizationConfig loading for the defaults, so every cell must stop holding.
+Expected: RESULT cells_failing =0, exact. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, Linux x86_64 4 vCPU.
+Perturbation: --stub swaps ThermalParameters/OptimizationConfig loading for the defaults, so the cells fail, but for thermal.optimization_interval, thermal.comfort_weight
+(also read outside those loaders) and building_describe.upper_floor_emitter (its oracle is equality).
 """
 import os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

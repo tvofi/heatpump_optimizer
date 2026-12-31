@@ -1,0 +1,200 @@
+{
+ "dimension": "D17",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D17/s2/REPORT.md",
+ "exposure": "README.md, docs/configuration.md and strings.json, as the brief requires; no earlier round's findings.",
+ "coverage": [
+  {
+   "step": "D17.M1",
+   "enumerator": "for k in config-field config-step; do python3 tools/audit/enumerate.py d17-features --kind $k; done",
+   "universe": 160,
+   "examined": 160,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C6",
+     "state": "examined"
+    }
+   ],
+   "evidence": "ORACLE.tsv: one documented effect with its strings.json key per enumerator line"
+  },
+  {
+   "step": "D17.M2",
+   "enumerator": "for k in config-field config-step; do python3 tools/audit/enumerate.py d17-features --kind $k; done",
+   "universe": 160,
+   "examined": 160,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C7",
+     "state": "examined"
+    }
+   ],
+   "evidence": "Each oracle is written from ORACLE.tsv's sentence as a check in cells.py, sensor_cells.py, flow_cells.py or state_cells.py; perturbations --stub, --drop, --noderive and --weekday fail the rows they reach"
+  },
+  {
+   "step": "D17.M3",
+   "enumerator": "for k in config-field config-step; do python3 tools/audit/enumerate.py d17-features --kind $k; done",
+   "universe": 160,
+   "examined": 160,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "examined"
+    },
+    {
+     "item": "C8",
+     "state": "examined"
+    }
+   ],
+   "evidence": "cells.py 52, sensor_cells.py 28, flow_cells.py 34 checks, state_cells.py 18, loop_return.py. C1 to C4: an options-page item: the option axis is seat D17-s1's cell, whose answer decides it. C5: restart arms run on every row that publishes a payload; the entry survives a JSON round trip; no field of these two kinds reads the holiday state. D17-s2-02: see non_findings."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D17.M3",
+   "what": "C1, C2 (system_identification_enabled), C3 (backup heater, capacity limited, booster entities) and C4 (148 section-nested option fields), and the comfort step's weekend and holiday sections: an options-page item: the option axis is seat D17-s1's cell, whose answer decides it."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D17-s2-01",
+   "scope": "D17-s2",
+   "step": "D17.M3",
+   "title": "A radiator loop's return reading is stored as upper-floor slab heat, or dropped, not as that loop's heat",
+   "severity": "high",
+   "claim": "With the lower floor on radiators, the loop return sensor placed where its help says (in the radiator loop) is written to the upper floor's slab on a two-zone house, taking planned heating from 16.54 to 0.00 kWh at 38 C, and has no effect at all on a one-zone house.",
+   "mechanism": "emitters.read_fields names the house's only slab whichever floor it is on, so on radiators below and floor heating above ThermalModel.update_slab_from_return_temp merges the radiator water into upper_slab_temperature (3.15 kWh/K). slab_seed.above_room_limit lifts the 12 K guard because the lower emitter is radiators, so the hot water is accepted. On a one-zone radiator house slabs() is empty, read_fields is (), and the accepted reading is written nowhere.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/loop_return.py",
+    "harness_path": "dev/audit/rounds/round13/D17/s2/loop_return.py",
+    "value": 0.0,
+    "unit": "kWh planned over 24 h (no sensor: 16.54)",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64 cloud container, 4 vCPU, Python 3.14",
+    "cpu_or_wall": "n/a",
+    "contention_note": "solver output, not a timing; three harness processes shared the box",
+    "tolerance": "±0.1 kWh",
+    "load1": 2.49,
+    "thread_factor": 2.276
+   },
+   "instrumented_symbol": "heatpump_optimizer.thermal_model:ThermalModel.update_slab_from_return_temp (its read_fields call)",
+   "perturbation": {
+    "change": "loop_return.py --fix: thermal_model.read_fields names no slab when the lower floor has none",
+    "expected_direction": "up",
+    "observed_value": 16.43
+   },
+   "metric_definition": "space_plan.total_energy_kwh of the second solved cycle, lower radiator loop reading 38 C, outdoor -3 C, quick setup two zones, radiators below, floor above",
+   "phenomenon_property": "A loop return reading updates only the heat store of the loop the sensor is in: never another floor's store, and never nothing while the page says it gauges that loop.",
+   "seam_rule": "grep -rn 'read_fields\\|above_room_limit' custom_components/heatpump_optimizer --include=*.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/loop_return.py",
+    "value": "21.28 kWh with the sensor at 38 C and 21.28 without",
+    "note": "mirrored house, floor heating below and radiators above: the 12 K guard holds. In the failing house a 21 C reading plans 16.43 kWh, 25 C 12.68, 30 C 7.91, 34 C and above 0.00."
+   },
+   "reproduction_steps": [
+    "Quick setup: two-zone on, lower floor radiators, upper floor floor heating; loop return sensor assigned",
+    "Set the sensor to 38 C (radiator water), indoor 21 C, outdoor -3 C; run two cycles",
+    "Read space_plan.total_energy_kwh and upper_floor slab: 0.00 kWh, 37.47 C; without the sensor 16.54 kWh, 21.89 C",
+    "One zone, radiators: readings 21 to 45 C all plan 18.06 kWh with the slab at 22.00 C"
+   ],
+   "proposed_fix_scope": "Resolve the reading's store from the lower floor's emitter: its slab where it has one, its radiator circuit's store where it is radiators, else refuse the reading with the page saying so.",
+   "files": [
+    "custom_components/heatpump_optimizer/emitters.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/slab_seed.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "52 numeric, choice and switch fields of temperature, building_describe, building_extras, thermal, zones, dhw and weather_sensitivity move the plan or payload in the documented direction, live and after a restart",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/cells.py",
+   "value": "cells_failing=0 of 52"
+  },
+  {
+   "claim": "Each of the 14 sensor and entity fields has its documented observable on the fresh page and on Reconfigure, restart included",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/sensor_cells.py",
+   "value": "checks_failing=0 of 28"
+  },
+  {
+   "claim": "Prices, scenario savings, quick setup, device pre-fill, assistant, AI task, zone editor, reauth, name and weather fields and the 22 steps do what their text says",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/flow_cells.py",
+   "value": "checks_failing=0 of 34 checks (68 rows)"
+  },
+  {
+   "claim": "Weekend selectors, windows across midnight, day hours 0 to 24, degF sensors, sensor dropout, a 10-minute fault, zone removal, cleared sensors and a JSON round-trip restart follow the text",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/state_cells.py",
+   "value": "checks_failing=1 of 18; the one is D17-s2-01"
+  },
+  {
+   "claim": "The disinfection temperature and interval reach the plan once the start-up store load has run. Harness gap: tests/harness.py FakeHass.async_create_task closes every coroutine unrun, so under it the clock never starts and no cycle is planned",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/cells.py dhw.dhw_legionella_temperature dhw.dhw_legionella_interval_days",
+   "value": "56.0 and 67.98 C planned peaks for 56 and 68 C; interval 2 days 60.0, 9 days 55.0"
+  },
+  {
+   "claim": "The on/off switch follows the plan above the frost hold's threshold and is handed back on at unload; at -3 C the documented frost hold (on by default, +2 C) keeps it on",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/sensor_cells.py heat_pump_switch_entity",
+   "value": "plan and switch agree on 17 of 17 cycles at +6 C; off before unload, on after"
+  },
+  {
+   "claim": "Known open D17-s2-02 did not reproduce in this rig: with a 48-hour forecast at -3 C the outdoor sensor sets the plan's first hours and fades to the forecast",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/sensor_cells.py outdoor_temp_entity",
+   "value": "sensor -8 C: 27.94 kWh, horizon outdoor starts at -8.0; sensor +6 C: 18.59 kWh, starts at 6.0"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D17/s2/cells.py",
+  "dev/audit/rounds/round13/D17/s2/sensor_cells.py",
+  "dev/audit/rounds/round13/D17/s2/flow_cells.py",
+  "dev/audit/rounds/round13/D17/s2/state_cells.py",
+  "dev/audit/rounds/round13/D17/s2/loop_return.py",
+  "dev/audit/rounds/round13/D17/s2/rig.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D17-s3",
+   "file": "custom_components/heatpump_optimizer/emitters.py",
+   "symbol": "slab_reading_flags",
+   "what": "A floor return reading refused by the 12 K rule (38 C over a 21 C room) still publishes reading_ok.slab_temperature True and lists slab in battery.measured_components, while the slab shown is the model's estimate."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/strings.json",
+   "symbol": "config.step.thermal / building_extras heat_pump_cop_nominal, heat_pump_min_power",
+   "what": "D5: the help says what the number is, not what it changes, so the item has no documented effect."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "tests/harness.py",
+   "symbol": "FakeHass.async_create_task",
+   "what": "Closes start-up store loads unrun, so any coordinator test on it that needs loaded stores (the disinfection clock, learners after a restart) passes or fails on an unloaded coordinator."
+  },
+  {
+   "owner_seat": "D17-s1",
+   "file": "custom_components/heatpump_optimizer/strings.json",
+   "symbol": "options.step.comfort.sections weekend and holiday",
+   "what": "C1 to C4 and the owed weekend and holiday cell are option items and were left to this seat."
+  }
+ ]
+}
