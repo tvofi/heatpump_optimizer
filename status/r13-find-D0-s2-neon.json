@@ -1,6 +1,148 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T20:04:05Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D0-s2-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "validate_finding.py finding.schema.json REPORT.json",
+      "rc": 0,
+      "last_line": "VALID against finding.schema.json"
+    },
+    {
+      "cmd": "m4_m5_grid.py --mode coord / coord-flat",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m4_m5_grid.py --mode grid/flat --horizons 6 --quick",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m4_m5_grid.py --mode grid --horizons 24 --quick shards 0..5 (8-way)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m4_m5_grid.py --mode grid --horizons 24 --quick --shard 6/8",
+      "rc": -1,
+      "last_line": "[25/50] max_gap_obj=0.0165 (0.07%) at winter_moderate/shoulder/two-zone/no-dhw/valve-storage/24h errors=0",
+      "note": "timeout at 39/50; 11 tail cells re-run inline rc=0"
+    },
+    {
+      "cmd": "m4_m5_grid.eval_cell inline s6 tail 11 cells",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m4_m5_grid.py grid 24h shards 7/16 and 15/16",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m4_m5_grid.py --mode flat --horizons 24 --shard 0/4",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "f1_hold_schedule_coupling.py --mode open-6h",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "f1_hold_schedule_coupling.py --mode mpc then open-24h",
+      "rc": -1,
+      "last_line": "  [MPC] winter_moderate/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/6h cad=120m gap_jr=1.1330 (0.99%) vt=2->6/12 cost=54.51->52.68",
+      "note": "timeout after 4 MPC rows; open-24h not reached"
+    },
+    {
+      "cmd": "f1_hold_schedule_coupling.py --mode mpc flat cases",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "f2_commit_zero_floor.py --mode quick",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "f2_commit_zero_floor.py --mode open --shard 0/2",
+      "rc": -1,
+      "last_line": "[20/40] winter_moderate/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.0 pct=0.0 s0=0.0 sub_kwh=0.0",
+      "note": "timeout at 27/40"
+    },
+    {
+      "cmd": "f2_commit_zero_floor.py --mode open (winter clean subset)",
+      "rc": -1,
+      "last_line": "[10/20] winter_narrow/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.0 pct=0.0 s0=0.0 sub_kwh=0.0",
+      "note": "timeout at 19/20"
+    },
+    {
+      "cmd": "f2_commit_zero_floor.py --mode open flat",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "f2_commit_zero_floor.py --mode mpc",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "f3_run_bounds_dhw_headroom.py --quick",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "f4_dhw_continuation.py (two runs)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m4_deep_audit.py --probe dhw_cont",
+      "rc": -1,
+      "last_line": "  [dhw_cont] winter_extreme/winter_cold/two-zone/dhw/wood/24h gap=0.2908 (0.22%)",
+      "note": "timeout at 8/15"
+    },
+    {
+      "cmd": "m4_deep_audit.py --probe cap_repair",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m6_mpc_masking.py --mode c10-matrix --indices 36,96,98,99",
+      "rc": -1,
+      "last_line": "",
+      "note": "timeout at 0/4; empty output; re-run per index"
+    },
+    {
+      "cmd": "m6_mpc_masking.py --mode c10-matrix indices 96, 98, 99",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m6_mpc_masking.py --mode masking (two runs)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "inline diagnostics (4 runs)",
+      "rc": 0,
+      "last_line": "diff idx: [0, 3, 6, 7, 8, 9, 60, 61, 62, 80] count: 10"
+    }
+  ],
+  "not_run": [
+    "m4_global_de.py",
+    "m4_m5_grid.py --horizons 48",
+    "m4_m5_grid.py --mode flat --horizons 24 shards 1/4..3/4",
+    "m4_deep_audit.py --probe commit_runs/invariants/full valve_hold",
+    "m6_mpc_masking.py --mode closed-loop",
+    "m6_mpc_masking.py c10-matrix remaining 112/115 indices incl 36 and 97",
+    "f1_hold_schedule_coupling.py --mode open-24h",
+    "f3_run_bounds_dhw_headroom.py full (non-quick)",
+    "f4_dhw_continuation.py on shoulder/winter_mild and 24h MPC"
+  ],
+  "updated_at": "2026-12-31T22:14:03Z",
+  "note": "D0-s2 partial coverage: M4 800/1200, M5 500/1200, M6 800/1200 examined; 4 findings (D0-s2-71 high); orphan commit 5b268b28 schema-valid; unfinished 48h cells and c10 matrix listed in REPORT."
 }
