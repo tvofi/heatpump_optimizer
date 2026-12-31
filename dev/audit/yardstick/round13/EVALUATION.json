@@ -1562,7 +1562,7 @@
  ],
  "check": {
   "command": "python3 -I tools/audit/check_scopes.py --repo . --ref <this branch's head> --round 13",
-  "printed": "FAIL start evaluation round=13: 20 gap(s), 0 card(s) beside the finders: , , and 18 lines ; no line names a term, an object, a verdict, a NO-READ builder or an unset owner value",
+  "printed": "FAIL start evaluation round=13: 20 gap(s), 0 card(s) beside the finders: one line `review is not an approve verdict`, one line `evaluator ... and reviewer '' must be two seats, neither the orchestrator`, and 18 lines `card E13-... carries no owner decision`; no line names a term, an object, a verdict, a NO-READ builder or an unset owner value",
   "reading": "the 20 gaps are the reviewer's verdict and the owner's 18 rulings, which this seat may not write"
  },
  "helpers": {
