@@ -221,3 +221,8 @@ tools/pr/push.sh:696:2	exit	survived	4.7	exit 4	rc=0 81 passed, 0 failed
 tools/pr/push.sh:704:2	exit	survived	3.9	exit 4	rc=0 81 passed, 0 failed
 tools/pr/push.sh:716:4	exit	survived	4.0	exit 3	rc=0 81 passed, 0 failed
 tools/pr/push.sh:735:302	exit	survived	3.6	say REFUSE "create" "the branch reached the remote and \`gh pr create\` failed, so no pull request was opened FROM HERE. If one is already open on $BR	rc=0 81 passed, 0 failed
+tools/pr/ci_predict.py:1494:12	verdict	hung	120.3	return False	
+tools/pr/ci_predict.py:1577:8	verdict	hung	120.2	return f"timed out after {timeout_s}s", -124	
+tools/pr/ci_predict.py:610:4	verdict	hung	120.5	return False	
+tools/pr/ci_predict.py:1545:8	raise	hung	120.4	raise RuntimeError(f"cannot load {cand}")	
+tools/ci/selftest_scope.py:285:8	verdict	killed	0.3	return (f"its steps differ from the workflow's: missing {sorted(set(by_id) - have)}, "	rc=1 KeyError: 'b'
