@@ -32,3 +32,4 @@
 1798754325 SEAT D12-s1 reported
 1798754331 RETURN 85d3bbe057af
 1798754334 DONE
+1798754345 HB REPLY D12-s1 finished and RETURNED 85d3bbe0; seat_comms.sh does not exist on this box, so 'done finished' could not be posted
