@@ -8,29 +8,14 @@
    "step": "D12.M2",
    "enumerator": "python3 -I tools/audit/enumerate.py d12-cells --pairs",
    "universe": 28671,
-   "examined": 28599,
+   "examined": 28624,
    "not_reached": [
-    "level CONF_LOWER_FAN_ENTITY=absent",
-    "level CONF_LOWER_FAN_ENTITY=present",
     "level CONF_PV_FORECAST_ENTITIES=absent",
     "level CONF_SPACE_HYSTERESIS_ENTITY=absent",
     "level CONF_SPACE_HYSTERESIS_ENTITY=present",
-    "level CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY=absent",
-    "level CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY=present",
-    "level CONF_UPPER_FAN_ENTITY=absent",
-    "level CONF_UPPER_FAN_ENTITY=present",
-    "level combi_tank=external_station",
-    "level combi_tank=internal_coil",
-    "level combi_tank=tank_in_tank",
-    "level compressor_modulation=auto",
     "level energy_unit=MWh",
     "level energy_unit=Wh",
     "level energy_unit=kWh",
-    "level era=1960_1980",
-    "level era=1980_2005",
-    "level era=low_energy",
-    "level era=post_2005",
-    "level era=pre_1960",
     "level flow_unit=L/h",
     "level flow_unit=L/min",
     "level flow_unit=L/s",
@@ -39,13 +24,8 @@
     "level flow_unit=kg/s",
     "level flow_unit=m³/h",
     "level flow_unit=m³/s",
-    "level foundation=crawlspace",
-    "level foundation=heated_basement",
-    "level foundation=none",
     "level ha_version_floor=2025.6.0",
     "level ha_version_typed=2026.12.4",
-    "level heat_curve_target_kind=offset",
-    "level heat_curve_target_kind=persistent",
     "level house_size=default",
     "level house_size=max",
     "level house_size=min",
@@ -57,7 +37,6 @@
     "level language=sv",
     "level layout=no_valve",
     "level layout=two_tank_4way",
-    "level layout=valve_upper_direct_slab",
     "level operation_mode=auto",
     "level operation_mode=boost",
     "level operation_mode=comfort",
@@ -67,10 +46,6 @@
     "level power_unit=W",
     "level power_unit=kW",
     "level power_unit=mW",
-    "level structure=concrete_slab",
-    "level structure=masonry",
-    "level structure=timber_crawlspace",
-    "level structure=timber_slab",
     "level tank_volume=default",
     "level tank_volume=max",
     "level tank_volume=min",
@@ -101,35 +76,20 @@
      "state": "examined"
     }
    ],
-   "evidence": "Every pair but one ran inside a whole install (cells.py: 70 installs drawn by a seeded pairwise generator, 27948 pairs; realha.py: the pairs with a Home Assistant version, in real 2025.6.0 and 2026.12.4). The remaining pair names two Home Assistant versions, which one install cannot run. Levels are counted only by product_reads.py generality on generality.tsv: RESULT read=generality universe=28671 examined=2301 levels=169 pairs=2132 reached-only=0. Every level not counted was still run and asserted in cells.py and levels.py; the read prints no witness for it (no observable: operation mode, units, language, tank, house size, versions) or the delivered output does not depend on it in the coordinator (layout, structure, era, foundation, combi type: the options form writes their numbers at save) or no install tried made it matter. Setup and one solving cycle, each optional entity both mapped and omitted; the network sources ran past the fetch on a scripted HTTP session (sources.py, 15 answers). D12-s3-03 was not met: its counter spans are M3's."
+   "evidence": "Every pair but one ran inside a whole install (cells.py: 70 installs drawn by a seeded pairwise generator, 27948 pairs; realha.py: the pairs with a Home Assistant version, in real 2025.6.0 and 2026.12.4). The remaining pair names two Home Assistant versions, which one install cannot run. Levels are counted only by product_reads.py generality on generality.tsv: RESULT read=generality universe=28671 examined=2345 levels=194 pairs=2151 reached-only=0. Every level not counted was still run and asserted in cells.py and levels.py; the read prints no witness for it (no observable: operation mode, units, language, tank, house size, versions) or the delivered output does not depend on it in the coordinator (layout, structure, era, foundation, combi type: the options form writes their numbers at save) or no install tried made it matter. Tried for the last ones: the heating-start hysteresis input in 96 pairs of installs (inert_probe.py: flow, return and indoor target, two room temperatures, one and three cycles, two weather shapes, with and without power feedback; the low-limit sensor moves the output in the same grid); PV forecast sensors, where the read switches a list option to a bare string; layouts no_valve and two_tank_4way, whose next level production folds back to the same layout. Setup and one solving cycle, each optional entity both mapped and omitted; the network sources ran past the fetch on a scripted HTTP session (sources.py, 15 answers). D12-s3-03 was not met: its counter spans are M3's."
   },
   {
    "step": "D12.M4",
    "enumerator": "python3 -I tools/audit/enumerate.py d12-cells --pairs",
    "universe": 28671,
-   "examined": 28599,
+   "examined": 28624,
    "not_reached": [
-    "level CONF_LOWER_FAN_ENTITY=absent",
-    "level CONF_LOWER_FAN_ENTITY=present",
     "level CONF_PV_FORECAST_ENTITIES=absent",
     "level CONF_SPACE_HYSTERESIS_ENTITY=absent",
     "level CONF_SPACE_HYSTERESIS_ENTITY=present",
-    "level CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY=absent",
-    "level CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY=present",
-    "level CONF_UPPER_FAN_ENTITY=absent",
-    "level CONF_UPPER_FAN_ENTITY=present",
-    "level combi_tank=external_station",
-    "level combi_tank=internal_coil",
-    "level combi_tank=tank_in_tank",
-    "level compressor_modulation=auto",
     "level energy_unit=MWh",
     "level energy_unit=Wh",
     "level energy_unit=kWh",
-    "level era=1960_1980",
-    "level era=1980_2005",
-    "level era=low_energy",
-    "level era=post_2005",
-    "level era=pre_1960",
     "level flow_unit=L/h",
     "level flow_unit=L/min",
     "level flow_unit=L/s",
@@ -138,13 +98,8 @@
     "level flow_unit=kg/s",
     "level flow_unit=m³/h",
     "level flow_unit=m³/s",
-    "level foundation=crawlspace",
-    "level foundation=heated_basement",
-    "level foundation=none",
     "level ha_version_floor=2025.6.0",
     "level ha_version_typed=2026.12.4",
-    "level heat_curve_target_kind=offset",
-    "level heat_curve_target_kind=persistent",
     "level house_size=default",
     "level house_size=max",
     "level house_size=min",
@@ -156,7 +111,6 @@
     "level language=sv",
     "level layout=no_valve",
     "level layout=two_tank_4way",
-    "level layout=valve_upper_direct_slab",
     "level operation_mode=auto",
     "level operation_mode=boost",
     "level operation_mode=comfort",
@@ -166,10 +120,6 @@
     "level power_unit=W",
     "level power_unit=kW",
     "level power_unit=mW",
-    "level structure=concrete_slab",
-    "level structure=masonry",
-    "level structure=timber_crawlspace",
-    "level structure=timber_slab",
     "level tank_volume=default",
     "level tank_volume=max",
     "level tank_volume=min",
@@ -208,17 +158,17 @@
      "state": "examined"
     }
    ],
-   "evidence": "Every pair but one ran inside a whole install (cells.py: 70 installs drawn by a seeded pairwise generator, 27948 pairs; realha.py: the pairs with a Home Assistant version, in real 2025.6.0 and 2026.12.4). The remaining pair names two Home Assistant versions, which one install cannot run. Levels are counted only by product_reads.py generality on generality.tsv: RESULT read=generality universe=28671 examined=2301 levels=169 pairs=2132 reached-only=0. Every level not counted was still run and asserted in cells.py and levels.py; the read prints no witness for it (no observable: operation mode, units, language, tank, house size, versions) or the delivered output does not depend on it in the coordinator (layout, structure, era, foundation, combi type: the options form writes their numbers at save) or no install tried made it matter. C6 and C7 name versions the baseline no longer declares (2025.2.0, 2026.11.1); the declared 2025.6.0 and 2026.12.4 ran in real Home Assistant, 32 of 32 installs loaded, planned and unloaded without an error record, but the ledger read has no observable for a version. Surfaces: card.mjs and blueprints.py on those installs' entities."
+   "evidence": "Every pair but one ran inside a whole install (cells.py: 70 installs drawn by a seeded pairwise generator, 27948 pairs; realha.py: the pairs with a Home Assistant version, in real 2025.6.0 and 2026.12.4). The remaining pair names two Home Assistant versions, which one install cannot run. Levels are counted only by product_reads.py generality on generality.tsv: RESULT read=generality universe=28671 examined=2345 levels=194 pairs=2151 reached-only=0. Every level not counted was still run and asserted in cells.py and levels.py; the read prints no witness for it (no observable: operation mode, units, language, tank, house size, versions) or the delivered output does not depend on it in the coordinator (layout, structure, era, foundation, combi type: the options form writes their numbers at save) or no install tried made it matter. Tried for the last ones: the heating-start hysteresis input in 96 pairs of installs (inert_probe.py: flow, return and indoor target, two room temperatures, one and three cycles, two weather shapes, with and without power feedback; the low-limit sensor moves the output in the same grid); PV forecast sensors, where the read switches a list option to a bare string; layouts no_valve and two_tank_4way, whose next level production folds back to the same layout. C6 and C7 name versions the baseline no longer declares (2025.2.0, 2026.11.1); the declared 2025.6.0 and 2026.12.4 ran in real Home Assistant, 32 of 32 installs loaded, planned and unloaded without an error record, but the ledger read has no observable for a version. Surfaces: card.mjs and blueprints.py on those installs' entities."
   }
  ],
  "unfinished": [
   {
    "step": "D12.M2",
-   "what": "71 levels without a counted witness (named in not_reached): 41 have no observable in tools/audit/product_reads.py; the others moved no delivered output when switched alone, in any witness install tried; and the pair of the two Home Assistant versions, which needs two installs at once."
+   "what": "46 levels without a counted witness (named in not_reached): 41 have no observable in tools/audit/product_reads.py, tried by running the read on them; the other five are named with what was tried in the coverage evidence; and the pair of the two Home Assistant versions, which needs two installs at once."
   },
   {
    "step": "D12.M4",
-   "what": "71 levels without a counted witness (named in not_reached): 41 have no observable in tools/audit/product_reads.py; the others moved no delivered output when switched alone, in any witness install tried; and the pair of the two Home Assistant versions, which needs two installs at once."
+   "what": "46 levels without a counted witness (named in not_reached): 41 have no observable in tools/audit/product_reads.py, tried by running the read on them; the other five are named with what was tried in the coverage evidence; and the pair of the two Home Assistant versions, which needs two installs at once."
   }
  ],
  "findings": [
@@ -370,11 +320,59 @@
    ],
    "stop_rule_class": "bug",
    "class_guess": "N-partial-payload-parse"
+  },
+  {
+   "id": "D12-s2-04",
+   "scope": "D12-s2",
+   "step": "D12.M4",
+   "title": "Two floors behind a mixing valve, one with two kinds of emitter: every solve crashes and no plan is ever made",
+   "severity": "high",
+   "claim": "A two-zone house with any mixing valve mode on, where at least one floor lists two emitter kinds, gets no plan: every solve raises 'operands could not be broadcast together', in 20 of 20 installs.",
+   "mechanism": "emitter_circuits returns one circuit per listed emitter (3 or 4), while valve_store._zone_balance, reached through _settled_groups and _nzone_steady, combines them with one value per zone (2). The one-zone and the valveless paths do not reach it.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/emitters_multi.py",
+    "harness_path": "dev/audit/rounds/round13/D12/s2/emitters_multi.py",
+    "value": 20,
+    "unit": "count",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; the number is a count or a deterministic model output, no timing: installs without a plan of the 20 two-kind installs behind a valve",
+    "tolerance": "exact",
+    "load1": 3.86,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.emitters:emitter_circuits",
+   "perturbation": {
+    "change": "list one emitter kind per floor instead of two, same house, valve and weather",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "two-zone installs behind a mixing valve, a floor listing two emitter kinds, that publish no plan after one solving cycle",
+   "phenomenon_property": "Every emitter list the options form accepts solves in every valve mode and zone layout: per-circuit and per-zone arrays are never combined without the circuit-to-zone map.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/emitters_multi.py  (every two-kind cell with planned=0; RESULT two_kinds_<valve>_unplanned)",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/emitters_multi.py",
+    "value": "0 of 31",
+    "note": "one kind per floor (0 of 18), the same lists with no valve (0 of 10), in one zone or with no list (0 of 3)"
+   },
+   "reproduction_steps": [
+    "Two zones on, mixing valve mode other than none",
+    "Emitters: lower floor floor heating and radiators; the form reports no error",
+    "Wait for a solve: the log shows the broadcast error, the plan sensors stay without a plan"
+   ],
+   "proposed_fix_scope": "Fold circuits to zones in valve_store's steady-state balance by the circuit's own zone, and add a two-kind, two-zone, valve install to the solve tests.",
+   "files": [
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/emitters.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
   }
  ],
  "non_findings": [
   {
-   "claim": "Setup, plan, payload, entities, readings and writes hold on every install of the pairwise array, apart from finding 02",
+   "claim": "Setup, plan, payload, entities, readings and writes hold on every install of the pairwise array, apart from finding 02 (emitter lists are not an axis of the enumerator; finding 04 came from the ledger's directed installs)",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/cells.py --cells <pairs> --out <jsonl>",
    "value": "70 installs, 15 failing, all of them the undisclosed fee of D12-s2-02; pairs 27948. Perturbed read (--break): 10 of 10 fail"
   },
@@ -424,7 +422,9 @@
   "dev/audit/rounds/round13/D12/s2/blueprints.py",
   "dev/audit/rounds/round13/D12/s2/card.mjs",
   "dev/audit/rounds/round13/D12/s2/cells.py",
+  "dev/audit/rounds/round13/D12/s2/emitters_multi.py",
   "dev/audit/rounds/round13/D12/s2/fee_entity.py",
+  "dev/audit/rounds/round13/D12/s2/inert_probe.py",
   "dev/audit/rounds/round13/D12/s2/known_installs.py",
   "dev/audit/rounds/round13/D12/s2/levels.py",
   "dev/audit/rounds/round13/D12/s2/plantlib.py",
@@ -446,6 +446,13 @@
   "dev/audit/rounds/round13/D12/s2/witness_bare_148.py",
   "dev/audit/rounds/round13/D12/s2/witness_blind.py",
   "dev/audit/rounds/round13/D12/s2/witness_curve_offset.py",
+  "dev/audit/rounds/round13/D12/s2/witness_direct_slab.py",
+  "dev/audit/rounds/round13/D12/s2/witness_displace_offset.py",
+  "dev/audit/rounds/round13/D12/s2/witness_displace_persistent.py",
+  "dev/audit/rounds/round13/D12/s2/witness_fan_lower.py",
+  "dev/audit/rounds/round13/D12/s2/witness_fan_lower_empty.py",
+  "dev/audit/rounds/round13/D12/s2/witness_fan_upper.py",
+  "dev/audit/rounds/round13/D12/s2/witness_fan_upper_empty.py",
   "dev/audit/rounds/round13/D12/s2/witness_holds_empty.py",
   "dev/audit/rounds/round13/D12/s2/witness_holds_mapped.py",
   "dev/audit/rounds/round13/D12/s2/witness_holiday_only.py",
@@ -458,12 +465,26 @@
   "dev/audit/rounds/round13/D12/s2/witness_rooms_flags.py",
   "dev/audit/rounds/round13/D12/s2/witness_rooms_surface_a.py",
   "dev/audit/rounds/round13/D12/s2/witness_rooms_surface_b.py",
+  "dev/audit/rounds/round13/D12/s2/witness_saved_0.py",
+  "dev/audit/rounds/round13/D12/s2/witness_saved_1.py",
+  "dev/audit/rounds/round13/D12/s2/witness_saved_2.py",
+  "dev/audit/rounds/round13/D12/s2/witness_saved_3.py",
+  "dev/audit/rounds/round13/D12/s2/witness_saved_4.py",
+  "dev/audit/rounds/round13/D12/s2/witness_switch_only.py",
   "dev/audit/rounds/round13/D12/s2/witness_two_masses.py",
   "dev/audit/rounds/round13/D12/s2/witness_water_flow.py",
+  "dev/audit/rounds/round13/D12/s2/witness_water_limits.py",
+  "dev/audit/rounds/round13/D12/s2/witness_water_limits_empty.py",
   "dev/audit/rounds/round13/D12/s2/witness_water_return.py",
   "dev/audit/rounds/round13/D12/s2/witnesslib.py"
  ],
  "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/emitters.py",
+   "symbol": "still_fans",
+   "what": "In a one-zone house heated only by fan convectors behind a valve, a fan sensor reading off takes the circuit to 0.0 kW/K, yet the plan changes by 0.0000 kW in every step (emitters_multi.py --fans, 4 pairs): the fan sensor changes nothing the plan does. For the feature-effect seat."
+  },
   {
    "owner_seat": "unknown",
    "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
