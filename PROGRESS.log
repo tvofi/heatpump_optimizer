@@ -1,3 +1,4 @@
 1798730407 INIT r12-replay-r13-agent-starts
 1798730414 HB alive
 1798730693 CKPT records fetched and parsed snapshot f291f5fa8e47
+1798730980 HB waits for done-scout
