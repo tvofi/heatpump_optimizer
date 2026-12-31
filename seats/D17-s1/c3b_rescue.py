@@ -15,29 +15,32 @@ import rig, asyncio
 from datetime import timedelta
 from concurrent.futures import ProcessPoolExecutor
 
-def arm(boost, save, feedback, days=5):
+def arm(boost, save, feedback, days=5, per_day=4, wobble=False):
     base = {"dhw_temp_entity": "sensor.dhw", "immersion_feedback_enabled": feedback}
     st0 = {"sensor.dhw": "42.0", "binary_sensor.sig": "off"}
     res, e = asyncio.run(rig.save_option("entities_pump", "heat_pump_dhw_booster_entity", "binary_sensor.sig", rig.BASE_DATA, base))
     assert e.options.get("heat_pump_dhw_booster_entity"), res
     from homeassistant.helpers import storage; storage._reset_store_disk()
     h, c = rig.build_coord(e, st0); track = []
-    for i in range(days * 4):
-        t = rig.NOW + timedelta(hours=6 * i); rig.dt_util.freeze(t)
+    for i in range(days * per_day):
+        t = rig.NOW + timedelta(hours=24 / per_day * i); rig.dt_util.freeze(t)
         c._prices = rig.prices(t)
-        for k, v in {**rig.BASE_STATES, **st0, "binary_sensor.sig": "on" if boost and i % 4 == 1 else "off"}.items():
+        for k, v in {**rig.BASE_STATES, **st0, **({"sensor.indoor": str(round(21 + 0.4 * ((i % 7) - 3) / 3, 2)), "sensor.dhw": str(48 - (i % 12) * 0.5)} if wobble else {}), "binary_sensor.sig": "on" if boost and i % per_day in range(1, 1 + max(1, per_day // 24)) else "off"}.items():
             h.states.set(k, rig.as_state(k, v, t))
         d = rig.run_cycles(c, 1)
         if save: asyncio.run(c._learned.async_save())
         track.append((len(c._immersion_events), storage.SAVE_COUNTS.get("heatpump_optimizer_d17s1_thermal_learning", 0)))
-    before = list(c._immersion_events)
+    before, m0 = list(c._immersion_events), c._immersion_dhw_margin(t)
     h2, c2 = rig.build_coord(e, st0, now=t)
+    m1 = c2._immersion_dhw_margin(t)
     d2 = rig.run_cycles(c2, 1)
-    return len(before), len(c2._immersion_events), track, round(sum(d["horizon"]["dhw_power"]), 2), round(sum(d2["horizon"]["dhw_power"]), 2), round(max(x for x in d["horizon"]["dhw_temp"] if x), 2), round(max(x for x in d2["horizon"]["dhw_temp"] if x), 2)
+    return len(before), len(c2._immersion_events), (m0, m1), track[-1], round(sum(d["horizon"]["dhw_power"]), 2), round(sum(d2["horizon"]["dhw_power"]), 2), round(max(x for x in d["horizon"]["dhw_temp"] if x), 2), round(max(x for x in d2["horizon"]["dhw_temp"] if x), 2)
 
 ARMS = {"daily_fb": (True, False, True), "daily_nofb": (True, False, False), "never_fb": (False, False, True), "daily_fb_saved": (True, True, True)}
+if "--half-hour" in sys.argv:  # the shipped 30-min cadence with moving rooms and tank, so the other learners sample too
+    ARMS = {"halfhour_fb": (True, False, True, 4, 48, True), "halfhour_fb_saved": (True, True, True, 4, 48, True)}
 if __name__ == "__main__":
     with ProcessPoolExecutor(4) as ex: rs = list(ex.map(arm, *zip(*ARMS.values())))
     for n, r in zip(ARMS, rs):
-        print(n, r); print(f"RESULT rescues_before_{n}={r[0]} count"); print(f"RESULT rescues_lost_{n}={r[0]-r[1]} count")
+        print(n, r); print(f"RESULT rescues_before_{n}={r[0]} count"); print(f"RESULT ready_margin_after_restart_{n}={r[2][1]} C (before {r[2][0]})"); print(f"RESULT rescues_lost_{n}={r[0]-r[1]} count")
     print(f"RESULT thread_factor={rig.thread_factor()}"); print(f"RESULT load1={rig.load1()}")

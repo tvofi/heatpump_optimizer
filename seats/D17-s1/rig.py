@@ -53,12 +53,17 @@ def load1():
         return -1.0
 
 
+FLOW_STATES = {}  # what the flow's own hass can read while a page is open; an arm sets it
+
+
 def new_flow(data=None, options=None, entry_id="d17s1"):
     """A fresh install: the stub's process-wide store disk is emptied first, so no
     arm inherits another arm's persisted state (a restart inside one arm keeps it)."""
     from homeassistant.helpers import storage
     storage._reset_store_disk()
     hass = FakeHass()
+    for eid, st in {**BASE_STATES, **FLOW_STATES}.items():
+        hass.states.set(eid, as_state(eid, st, NOW))
     entry = FakeEntry(data=dict(data if data is not None else BASE_DATA),
                       options=dict(options or {}), entry_id=entry_id)
     hass.config_entries.entries.append(entry)

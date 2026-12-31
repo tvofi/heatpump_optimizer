@@ -15,7 +15,7 @@ METER_ST = {"sensor.pw": "2.0", "sensor.th": "7.0", "sensor.dhw": "42.0", "senso
 VALVE = {"mixing_valve_mode": "manual", "mixing_valve_target": 21.0, "buffer_tank_volume": 750.0,
          "buffer_tank_temp_entity": "sensor.buf"}
 VALVE_ST = {**METER_ST, "sensor.buf": "45.0"}
-TWO = {"two_zone_mode": True, "lower_floor_temp_entity": "sensor.low"}
+TWO = {"two_zone_mode": "on", "lower_floor_temp_entity": "sensor.low"}
 WOOD = {**VALVE, "wood_furnace_enabled": True, "wood_tank_volume": 750.0, "wood_tank_top_entity": "sensor.wt",
         "wood_tank_bottom_entity": "sensor.wb", "wood_price_sek_m3": 900.0, "wood_type": "birch"}
 WOOD_ST = {**VALVE_ST, "sensor.wt": "78.0", "sensor.wb": "60.0"}
@@ -31,10 +31,10 @@ CTX = {
     "wood": {"options": {**METER, **WOOD}, "states": WOOD_ST},
     "hybrid": {"options": {**METER, **VALVE, "hybrid_source_enabled": True, "hybrid_source_cost": 0.3,
                            "hybrid_source_capacity_kw": 6.0}, "states": VALVE_ST},
-    "combi": {"options": {**METER, **VALVE, "combi_store": "combi", "dhw_combi_tank_type": "custom",
+    "combi": {"options": {**METER, **VALVE, "combi_store": "layered", "dhw_combi_tank_type": "custom",
                           "combi_dhw_effectiveness": 0.8, "combi_potable_volume_l": 100.0}, "states": VALVE_ST},
-    "room": {"options": {**METER, "room_source_a_kind": "wood_stove", "room_source_a_flag_entity": "binary_sensor.fire",
-                         "room_source_b_kind": "wood_stove", "room_source_b_flag_entity": "binary_sensor.fire2"},
+    "room": {"options": {**METER, "room_source_a_kind": "stove", "room_source_a_flag_entity": "binary_sensor.fire",
+                         "room_source_b_kind": "stove", "room_source_b_flag_entity": "binary_sensor.fire2"},
              "states": {**METER_ST, "binary_sensor.fire": "on", "binary_sensor.fire2": "on"}},
     "duty": {"options": DUTY, "states": DUTY_ST},
     "freq": {"options": {**METER, "compressor_freq_entity": "number.hz", "compressor_freq_sensor": "sensor.hz",
@@ -61,7 +61,7 @@ CTX = {
     "byday": {"options": {"dhw_windows_by_day": True}},
     "mold": {"options": {"mold_guard_enabled": True, "indoor_humidity_entity": "sensor.rh"}, "states": {"sensor.rh": "72"}},
     "vvc": {"options": {"vvc_pump_entity": "switch.vvc"}, "states": {"switch.vvc": "off"}},
-    "disinf": {"options": {"dhw_disinfection_mode": "switch", "dhw_disinfection_switch_entity": "switch.dis"},
+    "disinf": {"options": {"dhw_disinfection_mode": "control", "dhw_disinfection_switch_entity": "switch.dis"},
                "states": {"switch.dis": "off"}},
     "pv": {"now": SUMMER, "options": {"pv_enabled": True, "pv_peak_kw": 8.0, "pv_production_entity": "sensor.pv",
                                       "pv_export_price": 0.2}, "states": {"sensor.pv": "3000"}},
@@ -74,7 +74,7 @@ FIELD_CTX = {}
 FIELD_VALUE = {
     "dhw_windows": "10:00-12:00", "holiday_dhw_windows": "10:00-12:00", "silent_mode_windows": "05:00-12:00",
     **{f"dhw_windows_{d}": "10:00-12:00" for d in ("mon", "tue", "wed", "thu", "fri", "sat", "sun")},
-    "peak_tariff_months": "6-8", "peak_tariff_hours": "07:00-09:00",
+    "peak_tariff_months": "Jun-Aug", "peak_tariff_hours": "07:00-09:00",
     "grid_fee_rules": "06:00-22:00 = 0.60", "ecl110_displace_set_topic": "ecl/set2",
     "ecl110_command_topic": "ecl/cmd2", "ecl110_state_topic": "ecl/state",
     "heat_pump_cop_map": "-15,35,2.0\n-5,35,2.4\n5,35,3.0\n-5,50,1.8", "zone_label": "Z",
@@ -134,3 +134,17 @@ by(["friday"], "hot_water.dhw_windows_fri hot_water.dhw_windows_sat")
 by(["disinf"], "hot_water_tank.dhw_disinfection_mode hot_water_tank.dhw_disinfection_switch_entity")
 by(["vvc"], "vvc_lead_minutes vvc_pump_entity")
 by(["pv"], "assistant.pv_system_efficiency")
+
+def _peaks(co):
+    co._peak_tracker.month = "2026-01"; co._peak_tracker._keep_ranked([(4.0, "2026-01-03"), (3.5, "2026-01-05"), (3.0, "2026-01-08")])
+def _sun(co):
+    for w in co._weather_forecast:
+        w["solar_irradiance"] = 600.0 if 8 <= datetime.fromisoformat(w["datetime"]).hour < 17 else 0.0
+    co._solar_radiation_forecast = [w["solar_irradiance"] for w in co._weather_forecast]
+CTX["tariff"]["prep"] = CTX["tariff_sat"]["prep"] = CTX["fuse"]["prep"] = _peaks
+CTX["pv"]["prep"] = _sun
+CTX["sunny"] = {"prep": _sun}
+CTX["wear"] = {"options": {"wear_autotune_enabled": True, "compressor_rated_starts": 1000, "compressor_replacement_cost": 50000}}
+by(["sunny"], "building_preset.window_area building_preset.solar_heat_gain_coefficient assistant.window_area assistant.solar_heat_gain_coefficient "
+   "assistant.solar_orientation_factor thermal_model_zones.solar_orientation_factor")
+by(["wear"], "tuning.compressor_rated_starts tuning.compressor_replacement_cost tuning.wear_autotune_enabled")
