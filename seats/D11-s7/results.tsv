@@ -258,3 +258,50 @@ tools/pr/app_approve.sh:277:7	return	survived	127.4	*) return 1 ;;	rc=0 app_appr
 tools/pr/app_approve.sh:279:47	return	survived	125.8	o=$(git merge-base "$a" "$b" 2>/dev/null) || return 1	rc=0 app_approve self-test: 367 checks, 0 failed
 tools/pr/app_approve.sh:280:20	return	survived	122.2	d=$(mktemp -d) || return 1	rc=0 app_approve self-test: 367 checks, 0 failed
 tools/pr/app_approve.sh:304:4	return	killed	113.1	return 1	rc=1 app_approve self-test: 367 checks, 4 failed
+tools/pr/app_approve.sh:316:128	return	killed	96.3	|| { echo "origin's branch heads could not be listed, so whether $h is a head of ours is unknown (fail closed): $GH_ERR"; return 1; }	rc=1 app_approve self-test: 367 checks, 1 failed
+tools/pr/app_approve.sh:351:63	return	killed	96.3	[ $# -eq 2 ] || { echo "$c merges more than one branch"; return 1; }	rc=1 app_approve self-test: 367 checks, 1 failed
+tools/pr/app_approve.sh:366:67	return	survived	97.3	echo "$c: git merge-tree wrote no tree for its parents"; return 1 ;;	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:369:66	return	killed	98.6	|| { echo "$c is not the automatic merge of its parents"; return 1; }	rc=1 app_approve self-test: 367 checks, 7 failed
+tools/pr/app_approve.sh:378:102	return	killed	98.1	else echo "$c merges a commit that is not main's, on a head that is no branch tip of origin"; return 1; fi	rc=1 app_approve self-test: 367 checks, 2 failed
+tools/pr/app_approve.sh:383:134	return	killed	99.7	|| { echo "$c leaves the merge-driver file $p other than main's at ${ms:0:9}, on a head that is no branch tip of origin"; return 1; }	rc=1 app_approve self-test: 367 checks, 1 failed
+tools/pr/app_approve.sh:403:119	return	killed	102.1	|| { echo "$c resolves $p to something other than the union of its parents or main's driver output on them"; return 1; }	rc=1 app_approve self-test: 367 checks, 4 failed
+tools/pr/app_approve.sh:406:180	return	killed	100.2	echo "$c is a commit after the reviewed head, on a head that is no branch tip of origin: there only an automatic merge of main carries, whatever its s	rc=1 app_approve self-test: 367 checks, 9 failed
+tools/pr/app_approve.sh:419:95	return	killed	106.4	|| { echo "$c is a ci: commit that changes files outside main's merge-driver files"; return 1; }	rc=1 app_approve self-test: 367 checks, 1 failed
+tools/pr/app_approve.sh:426:164	return	killed	106.3	|| { echo "$c is a commit under a bot's or the delivery row's subject that changes files outside main's merge-driver files and the paths of its subjec	rc=1 app_approve self-test: 367 checks, 8 failed
+tools/pr/app_approve.sh:428:84	return	killed	105.7	|| { echo "$c is authored by $ae, not the writer of its subject ($subj)"; return 1; }	rc=1 app_approve self-test: 367 checks, 2 failed
+tools/pr/app_approve.sh:433:78	return	killed	107.9	|| { echo "$c adds claim lines, and its subject only drops them"; return 1; } ;;	rc=1 app_approve self-test: 367 checks, 1 failed
+tools/pr/app_approve.sh:486:111	return	survived	107.2	mv=$(git merge-base "$main" "$v") && mh=$(git merge-base "$main" "$h") || { echo "no merge base with $main"; return 1; }	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:497:116	return	survived	107.0	echo "the branch's own commits ${own% } follow a reviewed head that does not merge automatically onto $mh"; return 1 ;;	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:500:120	return	killed	110.7	|| { echo "the branch's own commits ${own% } change its content: $h is not the reviewed head $v merged onto $mh"; return 1; }	rc=1 app_approve self-test: 367 checks, 6 failed
+tools/pr/app_approve.sh:567:134	return	killed	109.3	echo "$p at $h is not the reviewed head $v merged onto $mh, main's driver output on them, nor what a carried bot commit wrote"; return 1	rc=1 app_approve self-test: 367 checks, 10 failed
+tools/pr/app_approve.sh:582:72	return	killed	110.2	|| { echo "the branch's own diff differs: $mv..$v against $mh..$h"; return 1; }	rc=1 app_approve self-test: 367 checks, 10 failed
+tools/pr/app_comment.sh:66:53	exit	killed	32.1	die() { printf 'app_comment: REFUSE: %s\n' "$*" >&2; exit 1; }	rc=1 app_comment self-test: 92 checks, 36 failed
+tools/pr/app_comment.sh:178:38	exit	killed	31.2	print(int(d["id"]))' "$APP_LOGIN") || exit 1	rc=1 app_comment self-test: 92 checks, 1 failed
+tools/pr/app_approve.sh:835:35	exit	killed	107.4	echo "CARRY: no $2 -> $3: $why"; exit 1	rc=1 app_approve self-test: 367 checks, 60 failed
+tools/pr/app_push.sh:153:50	exit	killed	124.2	die() { printf 'app_push: REFUSE: %s\n' "$*" >&2; exit 1; }	rc=1 app_push self-test: 261 checks, 50 failed
+tools/pr/app_push.sh:148:107	exit	killed	125.6	[ -f "$PR_ARGS" ] || { printf 'app_push: REFUSE: no pr_args.sh beside this script at %s\n' "$PR_ARGS" >&2; exit 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:189:74	return	survived	123.9	[[ $RV_HEAD =~ ^[0-9a-f]{40}$ ]] || { _rv_no "HEAD does not read back"; return 1; }	rc=0 app_push self-test: 261 checks, 0 failed
+tools/pr/app_push.sh:191:100	return	killed	123.2	&& [[ $live =~ ^[0-9a-f]{40}$ ]] || { _rv_no "no open pull request whose live head reads back"; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:193:90	return	killed	124.1	[ "${#ps[@]}" -eq 2 ] || { _rv_no "HEAD has ${#ps[@]} parent(s), not a 2-parent merge"; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:195:102	return	killed	124.2	[ "$p1" = "$live" ] || { _rv_no "parent 1 ${p1:0:8} is not the live pull-request head ${live:0:8}"; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:196:96	return	killed	127.7	git -C "$wt" fetch -q origin main 2>/dev/null || { _rv_no "origin/main could not be fetched"; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:203:101	return	killed	131.1	|| { _rv_no "parent 2 ${p2:0:8} is not on the freshly fetched origin/main's first-parent chain"; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:205:95	return	killed	129.5	|| { _rv_no "parent 1 and parent 2 do not merge cleanly; a resolution goes through prepr"; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:207:101	return	killed	132.7	|| { _rv_no "HEAD's tree is not the clean merge of its parents: it carries more than the merge"; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:224:74	return	survived	131.9	[[ $RV_HEAD =~ ^[0-9a-f]{40}$ ]] || { _rv_no "HEAD does not read back"; return 1; }	rc=0 app_push self-test: 261 checks, 0 failed
+tools/pr/app_push.sh:211:67	return	killed	132.5	|| { _rv_no "the body file is not the live pull-request body"; return 1; }	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:227:95	return	killed	125.2	[[ $live =~ ^[0-9a-f]{40}$ ]] || { _rv_no "no open pull request whose live head reads back"; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:230:110	return	killed	123.0	[ "${ps[0]}" = "$live" ] || { _rv_no "parent 1 ${ps[0]:0:8} is not the live pull-request head ${live:0:8}"; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:229:101	return	killed	124.4	[ "${#ps[@]}" -eq 1 ] || { _rv_no "HEAD has ${#ps[@]} parent(s), not one commit on the live head"; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:231:129	return	survived	123.8	. "$(dirname -- "$0")/../audit/seat/delivery_row.sh" || { _rv_no "delivery_row.sh did not load, so the row's path is unknown"; return 1; }	rc=0 app_push self-test: 261 checks, 0 failed
+tools/pr/app_push.sh:234:68	return	survived	123.1	|| { _rv_no "the diff against the live head could not be read"; return 1; }	rc=0 app_push self-test: 261 checks, 0 failed
+tools/pr/app_push.sh:236:181	return	killed	124.1	|| { _rv_no "the head adds or changes more than this pull request's own row $row (git diff --name-status: $(printf '%s' "$d" | tr '\t' ' ' | paste -sd	rc=1 app_push self-test: 261 checks, 3 failed
+tools/pr/app_push.sh:251:98	return	killed	124.7	|| { _rv_no "the body file is not the live pull-request body under one new \`## Head\` note"; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:262:69	return	killed	123.7	|| { echo "the worktree's prepr.sh has no --selftest-owed mode"; return 2; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:263:91	return	survived	122.7	paths=$(mktemp "${TMPDIR:-/tmp}/app_push-paths.XXXXXXXX") || { echo "no temporary file"; return 2; }	rc=0 app_push self-test: 261 checks, 0 failed
+tools/pr/app_push.sh:265:68	return	killed	123.6	|| { rm -f "$paths"; echo "the diff $2...$3 could not be read"; return 2; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:272:55	return	killed	122.9	*) echo "prepr.sh --selftest-owed did not answer"; return 2 ;;	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:312:15	exit	survived	122.5	( cd "$1" || exit 1	rc=0 app_push self-test: 261 checks, 0 failed
+tools/pr/app_push.sh:316:95	exit	killed	120.0	|| { rm -f "$p" "$e"; echo "the changed-path list did not derive from $base...HEAD" >&2; exit 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:313:104	exit	killed	121.4	base=$(git merge-base origin/main HEAD 2>/dev/null) || { echo "no merge base with origin/main" >&2; exit 1; }	rc=1 app_push self-test: 261 checks, 1 failed
+tools/pr/app_push.sh:436:107	return	killed	119.9	git -C "$1" fetch -q origin main 2>/dev/null || { echo "app_push: origin/main could not be fetched" >&2; return 1; }	rc=1 app_push self-test: 261 checks, 1 failed
