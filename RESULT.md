@@ -1,4 +1,4 @@
-INCOMPLETE
+COMPLETE
 
 Fix review: merge fb51262cbed2f7413317d38fb6cb98457ffbe910
 
@@ -31,7 +31,7 @@ I looked for a way from `check`, the only job that runs the new lock, into what 
 | the lock's bytes | taken by artifact id, then compared with the digest `prepare` put in its outputs | mutant 2 goes red; the action's source at the pinned commit |
 | a second artifact of the same name, or the first one deleted | no artifact with that id: the action throws and the run is red | the action's source |
 | other values of `check` | its only output is `mypy_rc`; `publish` reads that and the job's result | workflow; the self-test refuses a third |
-| odd text as the exit code | `argparse` takes an integer; 6 other forms end the run, and a line break is printed escaped | `harness/rc-forms.txt` |
+| odd text as the exit code | `argparse` takes an integer; 5 other forms end the run, and a line break is printed escaped | `harness/rc-forms.txt` |
 | a token | `contents: read`, no secret, no environment. The job's own runtime token reaches artifacts and caches only | workflow; the token's reach is my knowledge of GitHub, not tested |
 | the cache | `prepare`, `publish` and `withdraw` restore none | workflow; mutant 5 goes red |
 
@@ -88,7 +88,11 @@ Carry: dismissed: a redundant guard whose loss pushes nothing
 
 `git merge-tree` gives rc 0; `tests/closures.json` is resolved by its ledger driver. The delta touches four files: no `VERSION`, notes, claim file, golden, budget or `custom_components/`.
 
-The test scripts are still running.
+| check on the joined tree | result |
+|---|---|
+| `tests/entities.py` | rc 0, all 3523 |
+| `tests/doc_claims.py` | rc 0, all 493 |
+| `tests/typing_ruler.py`, `tests/structure.py`, `rules_sync.mjs --check` | rc 0 |
 
 ## Not run or not read
 
