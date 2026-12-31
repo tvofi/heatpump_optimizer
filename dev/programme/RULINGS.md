@@ -726,11 +726,37 @@ the lead's session; no second copy.
   recorded; the cards, by these short names, are `CARDS.json` on
   `probe/pre-t-judge-r13-ideas`): accepted `thermostat`, `safe-if-stopped`,
   `honest-saving`, `phone-messages`, `cold-alarm`, `all-well`, `pause`,
-  `still-learning`, `price-sources`, `fewer-entries`, `first-hour`,
+  `still-learning`, `price-sources`, `fewer-entries` (withdrawn
+  the same day, see `clear-first-setup` below), `first-hour`,
   `hot-water-by`, `feel-buttons`, `comfort-choice`, `backup-heater`,
   `look-back`, `fewer-notices`, `family-view`, `power-limit`, `plan-calendar`,
   `pump-recipes`, `hot-water-device`; refused `typed-prices`; `calm-releases`
   is answered by the releases entry above; the rest later.
+- 2026-12-31 (round 13 finders that returned with cells unreached): "Remember
+  coverage should be complete, so you have to cover with more finders or give
+  generous time limits"
+- 2026-12-31 (seats that run long): "Start long running finders with the two-way
+  communication and heartbeat and tell them to run long scripts in the
+  background (if possible without timing out) so you can verify the liveness of
+  them"; "There is a tracked tool for two way" (orchestrator's reading:
+  `seat_comms.sh`).
+- 2026-12-31 (`clear-first-setup`, in place of the withdrawn `fewer-entries`):
+  "I want to revert the decision on the 80 to 15 entities change, but change the
+  group to instead be very very clear on first onboarding which settings are
+  mandatory and which are not, and be clear about which additional ones helps
+  the most. (if it is not clear already, then the group drops altogether)"; and:
+  "There is already some functionality like this in the card that might need to
+  be aligned with this, so we dont create two sources of truth"
+- 2026-12-31 (one source of truth, on four proposals, given here in the
+  orchestrator's wording: a rule in `dev/governance/roles/fixer.md` step 17; a
+  wider step 8 in `dev/governance/dimensions/D7.md` and step 1 in
+  `dev/governance/roles/architect-planner.md`; a test that compares the card
+  with the Python code; no new score metric): "Agree all 4"
+- 2026-12-31 (the board; adds to the entries on owed work under Priority): "The
+  rule is, you should always act on all new board lines, record their
+  disposition, in the same turn"; and, on the reading after each compaction:
+  "The point with your policy and rulings re-read is to always follow those
+  rules"
 
 ## Superseded, spent or expired
 
@@ -759,3 +785,5 @@ Entries retired up to 2026-12-26 are in
   its version bump. It should land efficiently and optimally" Spent with v12.0.0.
 - 2026-12-30, (who builds Batch R + Combi after its second review) "Dont take
   the batch over if it truly would cost a day." Spent with v12.0.0.
+- 2026-12-31, the card `fewer-entries`, accepted: withdrawn the same day by "I
+  want to revert the decision on the 80 to 15 entities change".
