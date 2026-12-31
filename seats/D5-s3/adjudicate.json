@@ -28,5 +28,10 @@
   "was": "false",
   "verdict": "unverifiable",
   "why": "history-relative: \"as it did\" names a behaviour the baseline does not hold"
+ },
+ "tests/features_inputs.py#e38daabd17": {
+  "was": "false",
+  "verdict": "true",
+  "why": "a gist of the return, the three it names are returned"
  }
 }

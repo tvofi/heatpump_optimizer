@@ -74,7 +74,7 @@
 {"unit": "tests/features_inputs.py#50d768a7e0", "state": "held", "msg": ""}
 {"unit": "tests/features_inputs.py#5f6de262eb", "state": "held", "msg": ""}
 {"unit": "tests/features_inputs.py#b81ab4dc05", "state": "held", "msg": ""}
-{"unit": "tests/features_inputs.py#e38daabd17", "state": "failed", "msg": ""}
+{"unit": "tests/features_inputs.py#e38daabd17", "state": "held", "msg": ""}
 {"unit": "tests/features_inputs.py#e59dd40be3", "state": "held", "msg": ""}
 {"unit": "tests/features_inputs.py#744b2db07b", "state": "held", "msg": ""}
 {"unit": "tests/features_inputs.py#5b53ce0443", "state": "held", "msg": ""}
