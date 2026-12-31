@@ -1,0 +1,86 @@
+UNPINNED accuracy.py:1509:MeasuredCop.residual entered by 40 chunks, driven 11, cheapest undriven 0.1s features.py
+UNPINNED accuracy.py:1561:diagnostics_view entered by 10 chunks, driven 4, cheapest undriven 1.6s features.py
+UNPINNED coordinator.py:1542:_recovery_off_loop.<locals>.estimate entered by 4 chunks, driven 0, cheapest undriven 8.2s features.py
+UNPINNED coordinator.py:5733:HeatPumpOptimizerCoordinator._async_save_price_model.<locals>.save entered by 55 chunks, driven 10, cheapest undriven 0.1s features_cycle.py
+UNPINNED coordinator.py:712:_publish_uncycled entered by 33 chunks, driven 7, cheapest undriven 5.4s features_surface.py
+UNPINNED dhw_charges.py:537:hold_steps entered by 36 chunks, driven 9, cheapest undriven 0.3s features.py
+UNPINNED dhw_charges.py:542:shows_a_cycle entered by 36 chunks, driven 9, cheapest undriven 0.3s features.py
+UNPINNED diagnostics.py:415:_solve_pace_view entered by 22 chunks, driven 5, cheapest undriven 0.0s debug_collect.py
+UNPINNED duty_legs.py:496:switch_ban entered by 7 chunks, driven 2, cheapest undriven 54.1s features_plan.py
+UNPINNED early_cutoff.py:376:diagnostics_view entered by 21 chunks, driven 5, cheapest undriven 0.0s debug_collect.py
+UNPINNED emitter_learning.py:641:_stay_diag_row entered by 12 chunks, driven 4, cheapest undriven 1.5s features.py
+UNPINNED fault_hold.py:167:diagnostics_view entered by 12 chunks, driven 4, cheapest undriven 0.2s features.py
+UNPINNED flow_anchor.py:204:diagnostics_view entered by 21 chunks, driven 5, cheapest undriven 0.0s debug_collect.py
+UNPINNED lockstep.py:53:_Lane._run entered by 30 chunks, driven 9, cheapest undriven 3.5s features_plan.py
+UNPINNED lockstep.py:77:_Lane.ask entered by 30 chunks, driven 9, cheapest undriven 3.5s features_plan.py
+UNPINNED lockstep.py:91:_Shared.__init__ entered by 30 chunks, driven 9, cheapest undriven 3.5s features_plan.py
+UNPINNED lockstep.py:95:_Shared.__call__ entered by 30 chunks, driven 9, cheapest undriven 3.5s features_plan.py
+UNPINNED notifier.py:294:Notifier._async_save entered by 7 chunks, driven 3, cheapest undriven 27.2s features_surface.py
+UNPINNED optimizer.py:1773:_walked_breach entered by 43 chunks, driven 8, cheapest undriven 1.7s plan_view.py
+UNPINNED optimizer.py:1785:_hot_water_better entered by 43 chunks, driven 8, cheapest undriven 1.7s plan_view.py
+UNPINNED optimizer.py:1789:_hot_water_better.<locals>.total entered by 43 chunks, driven 7, cheapest undriven 1.7s plan_view.py
+UNPINNED optimizer.py:528:_avoid_priced_switches.<locals>.first_short entered by 8 chunks, driven 1, cheapest undriven 41.0s features_plan.py
+UNPINNED quiet_windows.py:291:silent_unenforceable entered by 127 chunks, driven 11, cheapest undriven 0.0s solar_alignment.py
+UNPINNED room_record.py:131:async_note_and_refresh entered by 38 chunks, driven 8, cheapest undriven 0.1s features.py
+UNPINNED running_signal.py:121:attach.<locals>._changed entered by 3 chunks, driven 0, cheapest undriven 5.6s features.py
+UNPINNED running_signal.py:201:_arm_timer.<locals>._due entered by 1 chunks, driven 0, cheapest undriven 5.6s features.py
+UNPINNED setpoint_check.py:106:_evaluate entered by 122 chunks, driven 11, cheapest undriven 0.0s solar_alignment.py
+UNPINNED setpoint_check.py:148:_quiet entered by 121 chunks, driven 11, cheapest undriven 0.0s solar_alignment.py
+UNPINNED setup_check.py:350:speak entered by 5 chunks, driven 3, cheapest undriven 58.4s setup_check.py
+UNPINNED setup_history.py:295:async_evidence entered by 6 chunks, driven 3, cheapest undriven 58.4s setup_check.py
+UNPINNED setup_history.py:320:async_repairs entered by 5 chunks, driven 3, cheapest undriven 58.4s setup_check.py
+NEVER-ENTERED assistant_flow.py:481:_assistant_ctx
+NEVER-ENTERED assistant_flow.py:483:_current
+NEVER-ENTERED assistant_flow.py:485:_save
+NEVER-ENTERED assistant_flow.py:486:_save_or_menu
+NEVER-ENTERED assistant_flow.py:489:_parent_menu
+NEVER-ENTERED assistant_flow.py:663:async_step_finish_setup
+NEVER-ENTERED assistant_flow.py:666:async_step_quick_setup
+NEVER-ENTERED boost.py:163:adopt_action
+NEVER-ENTERED config_flow.py:29:async_show_form
+NEVER-ENTERED const.py:1630:finite_float
+NEVER-ENTERED const.py:1632:finite_float
+NEVER-ENTERED const.py:1634:finite_float
+NEVER-ENTERED dhw_planner.py:267:initial_state
+NEVER-ENTERED dhw_planner.py:269:prices
+NEVER-ENTERED dhw_planner.py:271:n_steps
+NEVER-ENTERED dhw_planner.py:273:dt
+NEVER-ENTERED dhw_planner.py:275:step_hours
+NEVER-ENTERED dhw_planner.py:277:start_time
+NEVER-ENTERED dhw_planner.py:279:outdoor_temps
+NEVER-ENTERED dhw_planner.py:281:wind_speeds
+NEVER-ENTERED dhw_planner.py:283:precipitation
+NEVER-ENTERED dhw_planner.py:285:solar_radiation
+NEVER-ENTERED dhw_planner.py:287:external_heat_kw
+NEVER-ENTERED dhw_planner.py:289:valve_targets
+NEVER-ENTERED dhw_planner.py:291:humidity
+NEVER-ENTERED dhw_planner.py:293:dhw_pins
+NEVER-ENTERED dhw_planner.py:295:step_weekdays
+NEVER-ENTERED dhw_planner.py:297:holiday_flags
+NEVER-ENTERED fd_gradient.py:181:__call__
+NEVER-ENTERED fd_gradient.py:188:__call__
+NEVER-ENTERED inputs.py:109:__repr__
+NEVER-ENTERED learning_freeze.py:136:space_evidence
+NEVER-ENTERED name_match.py:101:unit
+NEVER-ENTERED name_match.py:105:domain
+NEVER-ENTERED name_match.py:85:entity_id
+NEVER-ENTERED name_match.py:89:original_name
+NEVER-ENTERED name_match.py:93:translation_key
+NEVER-ENTERED name_match.py:97:device_class
+NEVER-ENTERED pv.py:141:covered_share
+NEVER-ENTERED pv.py:143:covered_share
+NEVER-ENTERED pv.py:159:paid_price
+NEVER-ENTERED pv.py:161:paid_price
+NEVER-ENTERED room_source.py:492:_read_slot_b
+NEVER-ENTERED zone_flow.py:107:config
+NEVER-ENTERED zone_flow.py:117:finish
+modules with no pinned function: []
+modules holding no function: ['schema_lib.py']
+RESULT modules=160 count
+RESULT modules_without_a_pinning_test=0 count
+RESULT functions=4876 count
+RESULT entered=4831 count
+RESULT pinned=4833 count
+RESULT entered_not_pinned=31 count
+RESULT null_children=736 count
+RESULT null_not_green=1 count
