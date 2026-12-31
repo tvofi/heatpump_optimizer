@@ -502,9 +502,9 @@ reloads the entry: Room Average Temperature, Room Temperature Spread and Room
 Separability (a room thermometer list), Pump Duty Step (Pump duty control not
 Off), Slab Temperature, Upper Floor (floor heating on both floors; the model's
 estimate, disabled by default since no probe reads it), and the Second Heat Source Status sensor with the Second Heat Source and Second
-Heat Source Manual Control switches (a hybrid second heat source). Twenty-one entities (nineteen sensors,
-the wood binary sensor and the finalize-debug button) are disabled by default because the ordinary install
-cannot light them: optional probes and meters, the capacity tariff, PV, the
+Heat Source Manual Control switches (a hybrid second heat source).
+Twenty of the entities below (nineteen sensors and the wood binary sensor) are disabled by default because the ordinary install
+cannot light them. They cover optional probes and meters, the capacity tariff, PV, the
 wood furnace, niche hardware, and the one compatibility duplicate (Upper Floor
 Temperature). They can be enabled from the entity registry,
 and an entity enabled later starts collecting from that moment.
