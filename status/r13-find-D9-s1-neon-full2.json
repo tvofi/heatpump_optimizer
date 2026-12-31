@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D9-s1-neon-full2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T21:39:24Z",
-  "note": "claimed by cloud-3 (slot 1/3)"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D9-s1-neon"
+  ],
+  "updated_at": "2026-12-31T21:43:22Z",
+  "note": "done commit=981802bfa8ef6dc457113c646ecf10c2f8eeeae1 (added model=neon-high in REPORT.json + explicit one-line out-of-scope reasons for C10/C15/C16/C18/C19 in REPORT.json & REPORT.md, all 7 findings D9-s1-71..77 & 34/34 coverage preserved verbatim, schema_errors=0, privacy_hits=0); scripts: check_scopes.py rc=0 last='M2 sse_per_gradient,solves_per_cycle,gil_hold,loop_thread_work,retained_bytes,payload_bytes custom_components/heatpump_optimizer/zone_solver.py'; enumerate.py d9-solves/collections/attributes rc=0 last='custom_components/heatpump_optimizer/switch.py:73 OptimizerEnableSwitch'; Draft-07 validator+preservation+privacy check rc=0 last='VALIDATION OK: schema_errors=0 findings=7 preserved=exact model=neon-high nr_reasoned=5 privacy_hits=0'; git commit+push+ls-remote+cleanup rc=0 last='CLEANUP_OK=true'; main repo git status rc=0 last='STATUS_RC=0'; NOT RUN: already-measured D9-s1 harnesses (continuation rule), C10/C15/C16/C18 (D9-s2 retained_bytes/payload_bytes axes out of D9-s1 scope), C19 (round-12 archive process note, earlier rounds not read per COMMON.md), D9-s3 M2 (out of scope), prepr.sh / CI suites (orphan probe report-only commit)."
 }
