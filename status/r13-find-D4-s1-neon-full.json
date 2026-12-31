@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D4-s1-neon-full",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T21:07:17Z",
-  "note": "claimed by cloud-3 (slot 3/3)"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D4-s1-neon"
+  ],
+  "updated_at": "2026-12-31T21:24:32Z",
+  "note": "done commit=bec3361a8d353d0dc140ff468824dad102173b70 (D4.M1 300/300 incl. 6 real HA 2026.12.4 frontend editor_schema cells across 6 langs / 264 renders, 5 existing findings D4-s1-71..75 preserved verbatim, 0 new findings, C1..C4 examined, C5 not_reached finder wall, 2 new harnesses + 8 screens, PRIVACY_RG_RC=1); scripts: editor_schema_ha_frontend.mjs rc=0 last='WROTE .../editor_ha_out.json'; editor_tab_edges_ha.mjs rc=0 last='RESULT swapins=0 count'; validate_schema.py rc=0 last='RESULT schema_errors=0'; node --check (2 mjs) rc=0 last='NODE_CHECK=OK'; preservation check rc=0 last='PRESERVE_RC=0'; check_scopes.py rc=0 last='NO-READ AXES: 0'; privacy rg scan rc=1 (zero matches); git commit rc=0 last='12 files changed, 1454 insertions(+), 29 deletions(-)'; git push + ls-remote rc=0 last='bec3361a8d353d0dc140ff468824dad102173b70 refs/heads/probe/r13-find-D4-s1-neon'; NOT RUN: d4_m1_sweep.mjs (294 cells already measured on 2aa1d41ec280), 5 existing finding harnesses (D4-s1-71..75 preserved verbatim), tests/card_browser.mjs (165/165 already recorded), tests/run.sh / replay.py / stress.py / prepr.sh (read-only audit continuation)."
 }
