@@ -105,7 +105,7 @@
    "moved": "first read: the baseline, no move"
   },
   "coverage": {
-   "no_read": "`round_metrics.py report --round 12` prints `coverage unread (round 12: 0 finder reports, 19 dimensions in dev/audit/config/rotation.json on origin/main)`: the round's 28 seat reports are on bus refs, and the credit 0018's amendment allows for intake cells is printed by no command",
+   "no_read": "`round_metrics.py report --round 12` prints `coverage unread (round 12: 0 finder reports, 19 dimensions in dev/audit/config/rotation.json on origin/main)`: the round's 28 seat reports are on bus refs",
    "would_read": "the same command, once the round's finder reports are on main as dev/audit/rounds/round12/reports-*.json",
    "builder": "card:E13-FINDER-RECORDS",
    "record_agrees": true,
@@ -348,11 +348,11 @@
   },
   "dev/governance/roles/standing-roster.md": {
    "verdict": "keep",
-   "evidence": "NO-READ: cost (its tokens times the seats that load it) has no ledger row for any seat class (`python3 -I tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12` -> `tokens unread (no token ledger tokens.tsv; ...)`; card E13-TOKEN-LEDGER), and yield per role is read for fix-review clauses only: `python3 -I tools/audit/seat/review_strength.py --repo . --tree <T> --window r12=<W> --roster <R> --by clause` maps a first block to `fix-review.md step N` or prints `(no clause)`/`(untaught)`, never to this contract (card E13-ROLE-CLAUSES). `git show <T>:dev/governance/roles/standing-roster.md | wc -l` -> 7 lines (7 at v11.0.0); `git log --first-parent --oneline v11.0.0..<T> -- dev/governance/roles/standing-roster.md | wc -l` -> 0."
+   "evidence": "NO-READ: cost (its tokens times the seats that load it) has no ledger row for any seat class (`python3 -I tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12` -> `tokens unread (no token ledger tokens.tsv; ...)`; card E13-TOKEN-LEDGER), and yield per role is read for fix-review clauses only: `python3 -I tools/audit/seat/review_strength.py --repo . --tree <T> --window r12=<W> --roster <R> --by clause` maps a first block to `fix-review.md step N` or prints `(no clause)`/`(untaught)`, never to this contract (card E13-ROLE-CLAUSES). `git show <T>:dev/governance/roles/standing-roster.md | wc -l` -> 7 lines (7 at v11.0.0); `git log --first-parent --oneline v11.0.0..<T> -- dev/governance/roles/standing-roster.md | wc -l` -> 0. Retired at 1b174e9b31 (2026-11-11, inside v10.0.0): no seat ran under it in round 11 or 12; kept because a retired seat has no measured yield and four tracked files name it."
   },
   "dev/governance/roles/standing-tick.md": {
    "verdict": "keep",
-   "evidence": "NO-READ: cost (its tokens times the seats that load it) has no ledger row for any seat class (`python3 -I tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12` -> `tokens unread (no token ledger tokens.tsv; ...)`; card E13-TOKEN-LEDGER), and yield per role is read for fix-review clauses only: `python3 -I tools/audit/seat/review_strength.py --repo . --tree <T> --window r12=<W> --roster <R> --by clause` maps a first block to `fix-review.md step N` or prints `(no clause)`/`(untaught)`, never to this contract (card E13-ROLE-CLAUSES). `git show <T>:dev/governance/roles/standing-tick.md | wc -l` -> 6 lines (6 at v11.0.0); `git log --first-parent --oneline v11.0.0..<T> -- dev/governance/roles/standing-tick.md | wc -l` -> 0."
+   "evidence": "NO-READ: cost (its tokens times the seats that load it) has no ledger row for any seat class (`python3 -I tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12` -> `tokens unread (no token ledger tokens.tsv; ...)`; card E13-TOKEN-LEDGER), and yield per role is read for fix-review clauses only: `python3 -I tools/audit/seat/review_strength.py --repo . --tree <T> --window r12=<W> --roster <R> --by clause` maps a first block to `fix-review.md step N` or prints `(no clause)`/`(untaught)`, never to this contract (card E13-ROLE-CLAUSES). `git show <T>:dev/governance/roles/standing-tick.md | wc -l` -> 6 lines (6 at v11.0.0); `git log --first-parent --oneline v11.0.0..<T> -- dev/governance/roles/standing-tick.md | wc -l` -> 0. Retired at 1b174e9b31 (2026-11-11, inside v10.0.0): no seat ran under it in round 11 or 12; kept because a retired seat has no measured yield and four tracked files name it."
   },
   "dev/governance/roles/standing.md": {
    "verdict": "keep",
@@ -1161,12 +1161,12 @@
     "tools/audit/seat/round_metrics.py",
     "dev/audit/rounds/round12/"
    ],
-   "for_the_owner": "Round 12 closed with three of the objective's terms unreadable for one reason: the round's finder reports and judge record never landed on main. They exist, on 29 seat branches and the judge branches, but the three readers look only at main. Two of the three terms were readable after round 11 (unexamined 0.9676, closure slip 1.20 days per day) and are not now; the third, coverage, has never been read. Until they are, nobody can say whether round 12 examined what merged, how late it closed against its forecast (the 0.2 ceiling set on 2026-12-23 is compared with nothing), or how much of each dimension's universe was walked.",
-   "proposal": "(1) Before round 13's baseline is pinned, the orchestrator lands round 12's records on main in the shape the readers take: the 28 seat reports as dev/audit/rounds/round12/reports-*.json (each carries baseline_sha and its coverage rows) and one JUDGE.json (its first commit opens the register that closure_slip dates from). (2) orchestrator.md's closing step gains one line: a round is not stamped while `round_metrics.py report --round <N>` prints `unread` for coverage, unexamined or closure_slip because a record is missing on main. (3) round_metrics.py's coverage read also takes the intake sweep's cells that 0018's amendment credits, or the evaluation keeps the 13 trimmed dimensions NO-READ.",
+   "for_the_owner": "Round 12 closed with three of the objective's terms unreadable: two for one reason, the third for a second: the round's finder reports and judge record never landed on main. They exist, on 29 seat branches and the judge branches, but the three readers look only at main. Two of the three terms were readable after round 11 (unexamined 0.9676, closure slip 1.20 days per day) and are not now; the third, coverage, has never been read. Until they are, nobody can say whether round 12 examined what merged, how late it closed against its forecast (the 0.2 ceiling set on 2026-12-23 is compared with nothing), or how much of each dimension's universe was walked. Landing the records now reads coverage and unexamined for round 12 (a scratch run by the reviewer: unexamined 55 of 69, coverage whole in 1 of 19 dimensions). It does not read closure slip: the reader dates the register from the commit that adds the judge record to main, and a commit made after the stamp is outside the window.",
+   "proposal": "(1) Before round 13's baseline is pinned, the orchestrator lands round 12's records on main in the shape the readers take: the 28 seat reports gathered into dev/audit/rounds/round12/reports-*.json in the reader's shape (`reports` by seat, `missing`), and one JUDGE.json assembled from the judge branches. (2) orchestrator.md's closing step gains one line: a round is not stamped while `round_metrics.py report --round <N>` prints `unread` for coverage, unexamined or closure_slip because a record is missing on main. (3) For round 12's closure_slip, round_metrics.py dates the register from the first commit of dev/audit/rounds/round12/plan/REGISTER-r12.json on main where no JUDGE.json was added inside the window; or the term stays NO-READ for round 12 and is read from round 13 on, which part 2 secures.",
    "term": "coverage, unexamined (layer 1) and closure_slip (layer 2): NO-READ -> read, for round 12 and for every later round. The lead this seat read off the branches: D5 least step 0.000 (D5.M4 7593 of 14999 units), D6 0.455, D11 0.000, D14 0.402, D15 0.000, D13 1.000; 13 dimensions ran no round-12 seat.",
-   "null_control": "`python3 -I tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 11` still prints round 11's unexamined and closure_slip as before; with the records landed, `--round 12` stops printing `unread` for the three and prints nothing new for product_green or lead_time.",
-   "cost": "One record pull request by the orchestrator (a copy of 28 JSON reports and the judge records; size S, no product code, no finder seat). One line of policy in orchestrator.md, which the owner approves. Part (3) is an M instrument group, or nothing if the owner prefers to leave the trimmed dimensions unread.",
-   "recommendation": "Accept parts 1 and 2 and have part 1 land before the baseline: it is the cheapest card here and it returns three terms. Decide part 3 separately; this seat would leave it out of round 13's start, since round 13 runs the full scope and the credit rule dies with the trim.",
+   "null_control": "`python3 -I tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 11` still prints round 11's unexamined and closure_slip as before; with the records landed, `--round 12` stops printing `unread` for coverage and unexamined, and for closure_slip only with part 3 and prints nothing new for product_green or lead_time.",
+   "cost": "One record pull request by the orchestrator (28 reports gathered into the reader's shape and one judge record assembled; size S, no product code, no finder seat). One line of policy in orchestrator.md, which the owner approves. Part 3 is an S change to a code-owned enumerator.",
+   "recommendation": "Accept parts 1 and 2 and have part 1 land before the baseline: it is the cheapest card here and it returns two terms. Part 3 is yours to decide: without it round 12's closure slip is never read.",
    "unowned": null,
    "objective_rank": 1,
    "finder_critical": "no",
@@ -1181,11 +1181,11 @@
     "dev/governance/roles/orchestrator.md"
    ],
    "for_the_owner": "The ledger prints `escapes 0` for round 12, and that zero is wrong in kind: it counts a group as an escape only when it is marked `source: outside`, named HOTFIX, or of kind bug or hotfix, and round 12's 16 owner and outside groups of kind defect or fix carry none of those marks. So the two terms the whole function exists to drive down, escapes and unowned, are unread for a third round, and with them injected and the meaning of first-pass yield. Whether each of the 16 was a defect of a released version, who found it, and which dimension should have found it, is a ruling only you or the orchestrator on your word can make.",
-   "proposal": "(1) Rule each of the 16 groups below: escape or not; if an escape, found_by (owner or outside) and owned_by (a dimension, or `none`). The orchestrator writes the fields on the roster with roster_edit.py. This seat's reading of each brief's opening sentence, a proposal and not a count: escapes, with the dimension whose result they break: R12-OWNER-POWER-SWITCH-ON-STOP (the pump's switch turned back on when Home Assistant stops: D16), R12-OWNER-EMITTER-CONDUCTANCE with its parts P2 and P3 counted once (the emitter heat model: D2), R12-OWNER-SLOW-DEVICE-FALLBACK (a solve killed every time on slow hardware: D9), R12-OUTSIDE-REPORT-LEARN-WHY (an outside user's report, learning paused too long and a missing reason text: D17), R12-OWNER-PLATINUM-STRICT-TYPING (the quality tier to restore: D10). Not escapes, being new behaviour or process work filed as kind defect: R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-NIGHT-MINIMUM, R12-OWNER-ASSISTANT-GUIDE, R12-OWNER-LEARNED-EDITS, R12-OWNER-MERGE-METHODS, R12-OWNER-SPECIAL-CASE-AUDIT. For you to say: R12-OWNER-COMBI-LAYERED and its part P0 (a modelling decision), R12-SEAM-actuation-feedback-P2 (a part of an audit seam marked `source: user`). (2) loop_ledger.py prints `escapes unread (N groups of kind defect or fix from a user carry no found_by)` instead of 0 while any such group is unrecorded.",
+   "proposal": "(1) Rule each of the 17 groups below: escape or not; if an escape, found_by (owner or outside) and owned_by (a dimension, or `none`). The orchestrator writes the fields on the roster with roster_edit.py. This seat's reading of each brief's opening sentence, a proposal and not a count: escapes, with the dimension whose result they break: R12-OWNER-POWER-SWITCH-ON-STOP (the pump's switch turned back on when Home Assistant stops: D16), R12-OWNER-EMITTER-CONDUCTANCE with its parts P2 and P3 counted once (the emitter heat model: D2), R12-OWNER-SLOW-DEVICE-FALLBACK (a solve killed every time on slow hardware: D9), R12-OUTSIDE-REPORT-LEARN-WHY (an outside user's report, learning paused too long and a missing reason text: D17), R12-OWNER-PLATINUM-STRICT-TYPING (the quality tier to restore: D10). Not escapes, being new behaviour or process work filed as kind defect: R12-OWNER-CIRCULATION-PLANNING, R12-OWNER-NIGHT-MINIMUM, R12-OWNER-ASSISTANT-GUIDE, R12-OWNER-LEARNED-EDITS, R12-OWNER-MERGE-METHODS, R12-OWNER-SPECIAL-CASE-AUDIT. For you to say: R12-OWNER-COMBI-LAYERED and its part P0 (a modelling decision), R12-SEAM-actuation-feedback-P2 (a part of an audit seam marked `source: user`), R12-OWNER-DISINFECTION-CYCLE (`source: user`, no kind: a started disinfection that did not finish), and for R12-OWNER-COMBI-LAYERED note issue 4942, a combi plan over its power limit on v11.3.0. (2) loop_ledger.py prints `escapes unread (N groups of kind defect or fix from a user carry no found_by)` instead of 0 while any such group is unrecorded.",
    "term": "escapes and unowned (layer 1): NO-READ -> read. On this seat's reading the read would be 5 escapes, each with an owning dimension, and unowned 0; the count is yours to set. It also unblocks injected and lets first_pass rank.",
    "null_control": "A group of kind feature with `source: user` stays out of the count either way; `loop_ledger.py --self-test` holds; rounds 10 and 11 still print `unread (N of N owing groups unrecorded)`.",
-   "cost": "Your ruling on 16 one-line items (this card lists them so that no file needs opening), one roster edit batch by the orchestrator, and an S instrument change for part 2.",
-   "recommendation": "Accept, and rule the 16 in the same sitting: without it the function's first two terms stay blank whatever else round 13 does. Each escape then owes its dimension brief the step that missed it (0018 section 3), which is where the audit improves.",
+   "cost": "Your ruling on 17 one-line items (this card lists them so that no file needs opening), one roster edit batch by the orchestrator, and an S instrument change for part 2.",
+   "recommendation": "Accept, and rule the 16 in the same sitting: without it the function's first two terms stay blank whatever else round 13 does. Each escape then owes its dimension brief the step that missed it (0018 section 3), which is where the audit improves. Same group as card E13-CAUSE-PER-BUG: R12-OWNER-BUG-CAUSE.",
    "unowned": "NO-READ: every group above ruled an escape with owned_by `none` is an unowned item and takes a card of its own at that ruling; none can be named before it",
    "objective_rank": 2,
    "finder_critical": "no",
@@ -1218,12 +1218,12 @@
     "dev/audit/config/scopes.json"
    ],
    "for_the_owner": "D15, the dimension that debugs from a live diagnostics bundle, examined nothing in round 12: all nine of its steps read 0 of 1 across three seats and it produced no judged finding, because no real bundle was handed to its seats. The intake sweep had the same gap. The same missing input is why the product's most important number, what an install actually paid above the best plan, has only its simulated half (0.0201 over 40 grid cells) and no install-day half.",
-   "proposal": "Before round 13's finders start, you export one diagnostics bundle from your own install (and one from an outside install if a contributor offers it) and hand it to the orchestrator by the private route the dimension brief names; the dispatch names every bundle to D15's seats, and `regret_oracle.py installs --bundle` is run on it. The bundle stays off origin.",
+   "proposal": "Before round 13's finders start, you export one diagnostics bundle from your own install (and one from an outside install if a contributor offers it) and place it on the computer where D15's seats run (your ruling of 2026-12-30: D15 stays local); the dispatch names every bundle to D15's seats, and `regret_oracle.py installs --bundle` is run on it. The bundle stays off origin.",
    "term": "coverage for D15 (9 steps from 0 of 1), regret's install-day half (NO-READ -> read, if the bundle keeps the forecast as issued), and operation's replay evidence.",
    "null_control": "With no bundle, D15's rows stay 0 of 1 and say so; a bundle that lacks the forecast as issued makes `regret_oracle.py installs` refuse, never print a figure.",
    "cost": "A few minutes of yours per round to export the bundle; three D15 seats that then have something to read, which they were dispatched for anyway in round 12 at full cost and zero yield.",
-   "recommendation": "Accept. Three finder seats ran in round 12 and could examine nothing; either they get the bundle or D15 should not be dispatched. If the bundle cannot leave your network, say so and this seat's alternative is to stand D15 down for round 13 by card.",
-   "finder_critical": "yes",
+   "recommendation": "Accept. Three finder seats ran in round 12 and could examine nothing; either they get the bundle or D15 should not be dispatched.",
+   "finder_critical": "yes: its own dimension only",
    "objective_rank": 4,
    "decision": "",
    "ruling": ""
@@ -1239,8 +1239,8 @@
    "term": "operation (layer 1): 4 of 1022 examined -> the cells three seats can drive. No figure is promised; round 11's seats examined none in this format.",
    "null_control": "A ledger row whose own run does not move its write site in the cell's plan state is refused by the reader and adds nothing (the witness rule); the four seed rows keep reading 4.",
    "cost": "No new seat: the D16 seats are dispatched anyway. A paragraph in the brief and the dispatch, and the seats' time writing rows the reader accepts.",
-   "recommendation": "Accept and let it gate D16's finders: a ledger asked for after the seats have run is not written, which is what round 12 shows.",
-   "finder_critical": "yes",
+   "recommendation": "Accept. Put the ledger format into D16's dispatch prompt before D16 is dispatched, as you ruled for E12-D16; the brief change builds beside. Round 12 does not test this: D16 ran no seat.",
+   "finder_critical": "yes: its own dimension only",
    "objective_rank": 5,
    "decision": "",
    "ruling": ""
@@ -1256,8 +1256,8 @@
    "term": "generality (layer 1): 3 of 28671 -> up to 240 levels examined (0.8% of all cells; every level, which is the part a seat can reach).",
    "null_control": "`product_reads.py generality` counts a level only when its own run with that level switched moves the asserting test; a row naming a test that does not move is `reached-only`, as the 3 are today.",
    "cost": "The D12 seats' time, dispatched anyway; no new instrument.",
-   "recommendation": "Accept and let it gate D12's finders, for the same reason as the operation ledger.",
-   "finder_critical": "yes",
+   "recommendation": "Accept, in the same form as the operation ledger: the format in D12's dispatch prompt, levels only; the pairs go to R12-OWNER-SETUP-TESTS.",
+   "finder_critical": "yes: its own dimension only",
    "objective_rank": 6,
    "decision": "",
    "ruling": ""
@@ -1274,7 +1274,7 @@
    "term": "injected (layer 1): NO-READ -> read, first for the 16 in-window bugs. It is the sensor of 0018's assumption that a fix injects less than one bug.",
    "null_control": "A bug whose cause is `original` is in no window; re-running the blame on a group the reviewer already confirmed (7 bugs) must give the reviewer's cause.",
    "cost": "One root-cause seat over 16 bugs (size M), an S instrument change. The roster group R12-OWNER-BUG-CAUSE is still open and can carry it.",
-   "recommendation": "Accept, routed to R12-OWNER-BUG-CAUSE. Do not use the 265 figure for anything until the sample is judged.",
+   "recommendation": "Accept, routed to R12-OWNER-BUG-CAUSE. Do not use the 265 figure for anything until the sample is judged. Same group as card E13-ESCAPE-FIELDS: R12-OWNER-BUG-CAUSE.",
    "objective_rank": 7,
    "finder_critical": "no",
    "decision": "",
@@ -1286,12 +1286,12 @@
     "dev/programme/rosters/wave-r13-groups.json",
     "dev/audit/rounds/round12/plan/REGISTER-r12.json"
    ],
-   "for_the_owner": "Of the 1059 findings a judge let stand in round 12's register, 552 are fixed and merged. 339 sit in groups that were not done at the stamp, almost all of them text findings (317 low, 22 medium; 188 in the tooling-comments group alone), and 168 appear in no group at all (132 low, 31 medium, 5 high; 51 classed as bugs). 0018's convergence argument assumes found bugs are fixed before the next round's baseline; that assumption fails for round 12, by your own rulings that moved the remaining stages to round 13's fix phase. The 168 are the open question: nothing in the tree says whether the plan refused them, merged them into other findings, or lost them.",
+   "for_the_owner": "Of the 1059 findings a judge let stand in round 12's register, 552 are fixed and merged. 339 sit in groups that were not done at the stamp, almost all of them text findings (317 low, 22 medium; 188 in the tooling-comments group alone), and 168 are in no group's list of findings (132 low, 31 medium, 5 high; 51 classed as bugs). 0018's convergence argument assumes found bugs are fixed before the next round's baseline; that assumption fails for round 12, by your own rulings that moved the remaining stages to round 13's fix phase. Of the 168, 160 carry a class that a roster group owns (145 of them a group of round 13's roster, the class-close and text groups) and 1 an issue a group owns; 7 have no link at all. A class in a group does not show that this finding was fixed, so the 161 are to confirm and the 7 to place.",
    "proposal": "(1) The planner states, per finding in no group, its disposition (duplicate of, refused because, or carried to group) in the register, so that the count of findings without a home is 0 or named. (2) Round 13's baseline is pinned with the 339 known open and its finders are told so, so a re-find of an open one is counted as a carry and not as a new find or an escape.",
    "term": "No term reads it (0018 section 4, link 3); it is the sensor `fixes land before the next round`. Open at the baseline: 339 in groups, 168 in none -> 0 unexplained.",
    "null_control": "`dimension_bus_read.py` prints the same 552 removed before and after; only the in-no-group column moves.",
    "cost": "One planner pass over 168 ids (size S to M); no product code.",
-   "recommendation": "Accept part 1 before the baseline for the 5 high and the 51 bug-classed ids at least; part 2 costs a line in the finders' dispatch.",
+   "recommendation": "Accept part 1 before the baseline for the 7 with no link and the 5 high at least; route it to R13-ARCHITECT-PLAN; part 2 costs a line in the finders' dispatch.",
    "objective_rank": 8,
    "finder_critical": "no",
    "decision": "",
@@ -1306,13 +1306,13 @@
     "dev/governance/dimensions/D11.md",
     "dev/governance/dimensions/D14.md"
    ],
-   "for_the_owner": "Four of the six dimensions that ran seats in round 12 stopped short on a step they were handed whole: D5's comment-and-docs step examined 7593 of 14999 units with seven seats, D6's claim step 30493 of 67020 with nine, D11's inventory step 242 of 330 and no seat reported its first step, and D14's two census steps 107 and 78 of 194. Card E12-COVERAGE, accepted to fix the same shortfalls after round 11, closed as done; the figures are of the same order as before.",
-   "proposal": "Size the seats to the universe: scopes.json gives D5 and D6 the seat count that round 12's own examined-per-seat implies for the full universe (about 1085 units per D5 seat and 3388 per D6 seat, so 14 and 20 seats, or the unit cap raised where the reports show seats had room), and gives D14's API-read census to a seat allowed that read. A step no seat reports (D11.M1) is assigned by name.",
-   "term": "coverage (layer 1), once read: D5.M4 0.51 -> 1, D6.M2 0.455 -> 1, D11.M4 0.73 -> 1 and D11.M1 from no row, D14.M3 0.55 and D14.M4 0.40 -> 1.",
+   "for_the_owner": "Four of the six dimensions that ran seats in round 12 stopped short. In D5's comment-and-docs step three seats of seven account for the gap (482 of 4460, 583 of 2567 and 570 of 1931 units; the other four reached 5958 of 6041). In D6's claim step the eight regular seats examined 24294 of 25866 and a catch-up seat 6199 of 41154. In both, seats s1 to s3 left no report. D11's inventory step reached 242 of 330 and no seat reported its first step. D14's two census steps reached 66 of 86 in the regular seats and 41 and 12 of 108 in the catch-up. Card E12-COVERAGE, accepted to fix the same shortfalls after round 11, closed as done; the figures are of the same order as before.",
+   "proposal": "Under your ruling of 2026-12-31 every finder covers the full universe of its dimension; roster group R13-POLICY-full-universe writes it into the finder contract and the dispatch before the baseline. This card adds three things to that group: a step no seat reports (D11.M1) is assigned by name; D14's API-read census goes to a seat allowed that read; and a seat's coverage row states the dimension's enumerator as its universe, so a short seat prints short. How many seats D5 and D6 need follows from what that group decides the full universe is per finder; round 12's seats examined between 476 and 3842 units each.",
+   "term": "coverage (layer 1), once read: D5.M4 0.51 -> 1, D6.M2 0.455 -> 1 (0.94 in the regular seats), D11.M4 0.73 -> 1 and D11.M1 from no row, D14.M3 0.55 and D14.M4 0.40 -> 1.",
    "null_control": "D13, whose three seats reached every step's universe, keeps 3 seats and its 1.000.",
-   "cost": "Finder tokens: roughly double the D5 and D6 seats (from the 7 and 9 that reported to 14 and 20). The token cost per seat is unread (card E13-TOKEN-LEDGER), so the price is in seats.",
-   "recommendation": "Accept for D11 and D14, which cost nothing extra. For D5 and D6 choose: pay the seats, or accept by card that a text dimension is sampled and rotation carries the rest; the second is cheaper and is what round 12 did without saying so.",
-   "finder_critical": "yes",
+   "cost": "Finder tokens for D5 and D6, not yet sized: it depends on R13-POLICY-full-universe. The three additions cost a paragraph.",
+   "recommendation": "Accept the three additions into R13-POLICY-full-universe. Sampling is not offered: your ruling of 2026-12-31 excludes it.",
+   "finder_critical": "no: R13-POLICY-full-universe is the gate",
    "objective_rank": 9,
    "decision": "",
    "ruling": ""
@@ -1359,12 +1359,12 @@
     ".claude/workflows/audit-find.js"
    ],
    "for_the_owner": "Token cost per change, the function's third layer, has never been read, and with it the cost side of every one of the 233 objects graded here: 208 of them are kept only because nothing can score them. The mechanism was built in round 12 (a cloud seat publishes its own usage rows to a `cloud-telemetry` branch at exit), the group closed as done, and no seat ever published a row: the branch does not exist. The orchestrator's and local seats' transcripts are on your machine and were not collected either.",
-   "proposal": "(1) The seat brief of every cloud seat that the wave scripts dispatch ends with the one publish command, and a seat's handoff is refused without its row. (2) At each round close the orchestrator runs the collector over its own and the local transcripts and commits the ledger with the objective record. (3) The same rows carry the instrument refusals and rule loads that session_yield.py already knows how to count.",
+   "proposal": "(1) The seat brief of every cloud seat that the wave scripts dispatch ends with the one publish command, after one probe seat has shown a row landing on the `cloud-telemetry` branch; a failed publish is reported and never costs the seat's handoff. (2) At each round close the orchestrator runs the collector over its own and the local transcripts and commits the ledger with the objective record. (3) The same rows carry the instrument refusals and rule loads that session_yield.py already knows how to count.",
    "term": "tokens_per_change (layer 3): NO-READ -> read; and the unscored share of objects, 208 of 233, down by every object whose cost or yield the rows carry.",
    "null_control": "A seat class with no row keeps the term NO-READ rather than a partial sum (0018 section 2); the ledger's per-seat sum equals the transcript's own usage total for a sampled seat.",
    "cost": "One command per seat exit; an S change to the two wave scripts; the orchestrator's collection at the close, minutes.",
-   "recommendation": "Accept and make the publish line gate a seat's handoff from round 13's first dispatch; a ledger that starts mid-round reads a partial, which counts as no read.",
-   "finder_critical": "yes",
+   "recommendation": "Accept and put the publish line into every dispatch prompt from round 13's first dispatch; a ledger that starts mid-round reads a partial, which counts as no read.",
+   "finder_critical": "yes: one prompt line, no hold",
    "objective_rank": 12,
    "decision": "",
    "ruling": ""
@@ -1426,7 +1426,7 @@
    "for_the_owner": "Lead time improved at the slow end (the slowest tenth of groups took 94 hours against 200 in round 11; the median, 57.5 against 69.4 hours, is inside your 20% band and counts as a tie). But the clock covers only 28 groups: 39 of the 69 production merges name no roster group, mostly joined batches that carry several groups under one pull request, so the fastest route to main is the one the clock does not see.",
    "proposal": "A batch pull request names every roster group it lands (the batch builder knows them) and the reader credits each group with the batch's merge time.",
    "term": "lead_time (layer 2): its denominator from 28 groups to the groups actually merged; the value will move, in a direction not known.",
-   "null_control": "A single-group pull request reads the same hours before and after.",
+   "null_control": "A single-group pull request reads the same hours before and after. The row prints batches and groups per batch beside n, so cutting a batch into more groups shows.",
    "cost": "An S instrument change.",
    "recommendation": "Accept; otherwise the comparison of merge routes you asked for in round 12 cannot be read from the objective.",
    "objective_rank": 16,
