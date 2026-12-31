@@ -15539,7 +15539,6 @@
    "reviewerModel": "opus",
    "after": [
     "R12-NZONE-PHYSICS",
-    "R12-SEAM-solver-tank-credit",
     "R12-SEAM-modes"
    ],
    "files": [
@@ -22725,7 +22724,9 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "after": [],
+   "after": [
+    "R12-STAMP-ROUND-MAJOR"
+   ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
     "custom_components/heatpump_optimizer/ledger.py",
@@ -22743,11 +22744,11 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r12-fix-solver-tank-credit-r2",
-    "commit": null,
+    "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a",
     "last_step": null,
-    "next_step": "dispatch fixer.md now, stacked on #4871",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). The acceptance against v11.2.0 is met on the matching house at 6d1eb7ec38 (probe/pre-t-field-house-final e45d06a310). Left: nothing but the hot-water miss of at most 0.06 K.h over four days at 7 C.",
     "pr": null,
     "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. Contained in batch D (9a52198a; D\u2019s head will move with repairs). Verdict audit 25 December, batch D body source: 39aa1f39, 7bb1af11, 2206bc36, c3c7aabb, dc48c76c, 4766e484 (probe/pre-solver-*): merge unless said. Coordinator 25 December: batch D is split; this group\u2019s part is in D2 (tank credit, #4871, lockstep, eval cost, the zone solver, cycle surface 5f298b3f and cb41cd00, D\u2019s solver repairs), behind D1."
    },
@@ -23010,7 +23011,7 @@
    "resume": {
     "stage": "done",
     "branch": null,
-    "commit": "020edc4029ae8bb5fd55466a0f91c0f597c7ab07",
+    "commit": "0b2e025be743146a3635536c041e980e24cdbdb4",
     "next_step": "after round 12's last merge: one opus study, one adversarial opus verifier, then design and design review",
     "note": "overlap admitted (R12-TEXT-comments-tooling, R12-GOV-inherited-red): Plan deviation: added on the owner order 2026-12-25; it follows every group that merges."
    },
@@ -23201,7 +23202,8 @@
     "R12-NZONE-SOLVER",
     "R12-SIMPLIFY-P08",
     "R12-OWNER-COMBI-LAYERED-P0",
-    "R12-LATE-REPAIRS"
+    "R12-LATE-REPAIRS",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "issues": [],
    "fixes": [
@@ -23220,10 +23222,11 @@
    ],
    "brief": "Owner group (tvofi, 25 December), production, above the cap, design first. Seam: physical model, combi store. Decision: whether a combi store is modelled as two zones, and which combi code is deleted by it. Design at design/r12-owner-combi-layered; design review on opus; the build is a round-12 group after R12-SEAM-solver-tank-credit, which ships first for the mixed node and gets no further combi rules; the small direct-draw group carry and h8 move here. Data and candidate: the designer job design-r12-owner-combi-layered. Solutions simple and general, no rule for one row.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first | set-files files ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/zone_physics.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/coordinator.py']; hot_files [] -> ['optimizer.py', 'thermal_model.py', 'valve_store.py', 'coordinator.py'] (cite origin/plan/r12-simplify@0a305e1fa3)",
     "branch": "handoff/r12-brc-engine-fixes",
-    "next_step": "big batch: checkpoint 2, third review round with two reviewers, whole run, own merge after R12-LATE-REPAIRS"
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). The acceptance against v11.2.0 is met on the matching house at 6d1eb7ec38 (probe/pre-t-field-house-final e45d06a310). Left: carries 1 to 5 and 7, and the weaknesses of 5033.",
+    "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a"
    },
    "carry": [
     "FROM tvofi, 25 December, verbatim: \"It is key that bankaifans install remains at least as good as today, since it is the one known live installation. Under the generality rule it should also work for any combination of a common combi tank setup and other piping and heat pumps.\" So: 1. Acceptance: that setup (coil store, single_tank_valve, smart_write, one probe high up, on_off pump with a high running floor) is not worse than v11.2.0 on a layered plant that matches its CSV. Reviewer 2 (agent ad0b3d92c76b) builds that plant and harness; you use it instead of one of your own. 2. The matrix covers coil, tank-in-tank and fresh-water station, with and without wood or solar heat, floor heating, radiators, one and several circuits, valve or none, one or two probes, modulating and on/off pumps, and a pump without a diverter that charges the whole tank. 3. Existing installs move over without a new question; what cannot be known from one probe is learned, or asked once with a safe default. 4. History: one mixed node since the option was first built (1743a1392fb, 2026-11-08); it is a known limit, no regression.",
@@ -23261,19 +23264,10 @@
    "findings": [],
    "after": [
     "R12-NZONE-SOLVER",
-    "R12-SEAM-solver-tank-credit",
     "R12-OWNER-MERGE-METHODS",
-    "R12-OWNER-COMBI-LAYERED",
-    "R12-OWNER-STATELESS-DOCS",
     "R12-OWNER-ROUND-PLAYBOOK",
-    "R12-SIMPLIFY-P05",
-    "R12-SIMPLIFY-P08",
     "R12-SIMPLIFY-P10",
-    "R12-ONE-ENGINE",
-    "R12-SEAM-actuation-feedback-P2",
     "R12-OWNER-INSTALL-REPLAY",
-    "R12-OWNER-BUG-CAUSE",
-    "R12-OWNER-SETUP-TESTS",
     "R12-LATE-REPAIRS",
     "R12-ONE-ENGINE-P3"
    ],
@@ -23318,7 +23312,9 @@
    "issues": [],
    "fixes": [],
    "findings": [],
-   "after": [],
+   "after": [
+    "R12-STAMP-ROUND-MAJOR"
+   ],
    "files": [
     "dev/",
     "CLAUDE.md",
@@ -23344,9 +23340,10 @@
    "source": "user",
    "brief": "Owner group (tvofi, 25 December), verbatim: \"Any other policy or machinery documents that have gone stale or orphaned and is not stateless?\" and \"Also look for dead documents that should be cleaned up\". First step: audit-r12-stateless-docs, read-only, on opus (Model: opus because it separates a standing rule from a spent one); its table on audit/r12-stateless-docs covers every tracked document, and tvofi sees the list before any cut. Then apply it: cut spent and dead text, move what stands into its one living home, make standing rules stateless (no round number, date, version, issue number or one-time order as a condition), keep files tests or closure read, evidence a bug class or open issue cites, user pages and licence files unless each has its own line of proof. Name the last commit that holds each deleted file. Policy text is read by tvofi before merge. Control: the same brief_lint check as R12-OWNER-ROUND-PLAYBOOK refuses a round, version, date or issue number in the policy text it covers, shown red before and green after. Its time counts in the closing date; it lands before R12-CLOSEOUT-CLEANUP. Correction (tvofi, 25 December, verbatim): \"Archives of past work history should not be classified as dead\". The record of past work is kept and never listed as dead (audit round reports, root-cause records, decision records, delivery rows, finished rosters and state folders, triage, register, dev/archive); for such a file the only questions are whether it poses as current (then marked or moved as archive, text unchanged) and whether a living document still sends readers to it as in force. Dead means only neither history nor in use.\n\nPart 1, may start before the survey: tvofi, verbatim: \"Yes, remove the Cursor copy of the rules\". Job fix-r12-stateless-docs-p1-cursor on sonnet, base the tools batch\u2019s next head; it lands after the tools batch together with R12-LEDGERED-SURVIVORS part 2. Delete .cursor/rules and whatever under .cursor serves only Cursor; rules_sync.mjs writes and checks only .claude/rules; CI steps, closure.py lists, layout, policy budgets (recorded down), policy_lint and every sentence naming .cursor/rules or a rule as .mdc follow; instruments that exist only for Cursor sessions are named for the survey, not deleted.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-tests-readme, R12-TEXT-verify-dev): owner group 25 December: stale and dead documents | set-size L -> S",
-    "commit": "a3524eab85c2df956307d90e275df9ecd1d0ac08"
+    "commit": "a3524eab85c2df956307d90e275df9ecd1d0ac08",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carries 0 (policy homes), 3 (round numbers in policy pages) and the 5031 carry."
    },
    "carry": [
     "Rulings on the survey audit/r12-stateless-docs 23fe5d9eac (2026-12-25, coordinator):\n- Move, not mark: superseded pages go to dev/archive with text unchanged; every reader and test that names a moved path is edited in the same change.\n- Before any move, each still-owed item in the handover and the carry files gets its owner on the roster.\n- Three rules with no home (no git stash, no killing by name pattern, commit author set in the environment) get one home in policy.\n- The six permanent rulings of R3 are promoted; none is cut before its new home has landed.\n- Nothing is deleted: the R7 list waits for the owner's word. Q1 (Antigravity) stands until answered.\n- Parts: moves and labels (sonnet) after the text groups, in plan order; the handover rewrite last.",
@@ -23371,9 +23368,7 @@
     "R12-OWNER-MERGE-METHODS",
     "R12-OWNER-PROPOSAL-TRIAGE",
     "R12-OWNER-PROPOSAL-BUILD",
-    "R12-OWNER-BUG-CAUSE",
-    "R12-OWNER-FINDER-PAIRS",
-    "R12-OWNER-SETUP-TESTS"
+    "R12-OWNER-FINDER-PAIRS"
    ],
    "files": [
     "dev/audit/README.md"
@@ -23398,7 +23393,7 @@
    "resume": {
     "stage": "done",
     "note": "added 2026-12-25; overlap admitted (R12-TEXT-dev-docs): owner group 25 December: stateless round playbook",
-    "commit": "5420958c86d800d4ef5b41aba8d931f875e7c0d2",
+    "commit": "0b2e025be743146a3635536c041e980e24cdbdb4",
     "pr": 4955
    },
    "carry": [
@@ -23720,7 +23715,8 @@
    "reviewerModel": "opus",
    "after": [
     "R12-SEAM-solver-tank-credit",
-    "R12-NZONE-SOLVER"
+    "R12-NZONE-SOLVER",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -23733,11 +23729,11 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff-wip/r12-fix-r12-simplify-p08-comms",
     "commit": null,
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: the walk to the shortfall and the second continuation, see the carry.",
     "pr": null,
     "note": "plan r12 revision 17; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
    },
@@ -23774,7 +23770,6 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-SEAM-solver-tank-credit",
     "R12-NZONE-SOLVER"
    ],
    "files": [
@@ -23784,9 +23779,9 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": null,
+    "commit": "0b2e025be743146a3635536c041e980e24cdbdb4",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
@@ -24420,7 +24415,9 @@
    },
    "fixerModel": "sonnet",
    "reviewerModel": "opus",
-   "after": [],
+   "after": [
+    "R12-STAMP-ROUND-MAJOR"
+   ],
    "files": [
     "custom_components/heatpump_optimizer/store.py",
     "custom_components/heatpump_optimizer/worker_pipe.py",
@@ -24434,7 +24431,7 @@
     "branch": null,
     "commit": "ba7b69f92ef524468937d3bd5febb9bc5264544f",
     "last_step": null,
-    "next_step": null,
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: the stress carry and the damaged-files proof of the brief.",
     "pr": 4951,
     "note": "started on the owner's order of 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R12-TEXT-verify-comments): Plan revision 21 (0a305e1fa3): row added with its edges."
    },
@@ -24825,7 +24822,8 @@
     "R12-SEAM-actuation-feedback",
     "R12-SEAM-structure-counters-F",
     "R12-MOVE-M5-CARD-SPLIT",
-    "R12-SIMPLIFY-P04"
+    "R12-SIMPLIFY-P04",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/pump_arbiter.py",
@@ -24840,7 +24838,7 @@
     "branch": "handoff-wip/r12-design-r12-seam-actuation-feedback-p2-comms",
     "commit": "0a62438dcd9d91bc81b0dd6e1fba6a5999b3b1af",
     "last_step": null,
-    "next_step": "dispatch designer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carry 3 (the matrix; its worse Flow rows wait for the owner), 7, 9, 10.",
     "pr": 4972,
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P03, R12-OWNER-COMBI-LAYERED-P0, R12-SIMPLIFY-P04, R12-SIMPLIFY-P06): Plan revision 21 (0a305e1fa3): row added with its edges. | set-bugs 2 row(s)"
    },
@@ -25062,7 +25060,8 @@
     "R12-OWNER-COMBI-LAYERED",
     "R12-OWNER-CIRCULATION-PLANNING",
     "R12-ONE-ENGINE-P3",
-    "R12-LATE-REPAIRS"
+    "R12-LATE-REPAIRS",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "custom_components/heatpump_optimizer/zone_physics.py",
@@ -25081,11 +25080,11 @@
    "source": "user",
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r12-brc-engine-fixes",
-    "commit": null,
+    "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a",
     "last_step": null,
-    "next_step": "big batch: checkpoint 2, third review round with two reviewers, whole run, own merge after R12-LATE-REPAIRS",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carry 2 (SplitZone.air_c, house_slab_c) and the carries of pull requests 5031 and 5033.",
     "pr": null,
     "note": "plan r12 revision 18; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments, R12-MOVE-M8-LEARNER-STATE, R12-SIMPLIFY-P11, R12-OWNER-EMITTER-P2, R12-SIMPLIFY-P04, R12-SIMPLIFY-P17, R12-ONE-ENGINE-CPU, R12-SEAM-actuation-feedback-P2, R12-OWNER-EMITTER-P3): Plan revision 21 (0a305e1fa3): row added with its edges. | set-size XL -> L"
    },
@@ -25175,9 +25174,7 @@
    "classes": [],
    "rca": [],
    "hot_files": [],
-   "after": [
-    "R12-SIMPLIFY-P08"
-   ],
+   "after": [],
    "files": [
     "custom_components/heatpump_optimizer/zone_physics.py",
     "custom_components/heatpump_optimizer/zone_groups.py",
@@ -25473,7 +25470,9 @@
    "issues": [],
    "fixes": [],
    "findings": [],
-   "after": [],
+   "after": [
+    "R12-STAMP-ROUND-MAJOR"
+   ],
    "files": [
     "tools/audit/seat/loop_ledger.py",
     "tools/audit/seat/roster_edit.py"
@@ -25500,7 +25499,7 @@
     "branch": "handoff/r12-owner-bug-cause",
     "commit": "8eb4a0f4f7608feb81ee015a876dcdebb7dad08f",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). The causes are recorded and loop_ledger.py --require-recorded --round 12 passes at 0b2e025be7. Left: fix-review.md does not ask the reviewer to confirm a cause.",
     "pr": 4961,
     "note": "added 2026-12-26 on the owner's order; may start now"
    },
@@ -25519,9 +25518,7 @@
    "issues": [],
    "fixes": [],
    "findings": [],
-   "after": [
-    "R12-OWNER-BUG-CAUSE"
-   ],
+   "after": [],
    "files": [
     "tools/audit/seat/finder_overlap.py"
    ],
@@ -25564,7 +25561,8 @@
    "fixes": [],
    "findings": [],
    "after": [
-    "R12-SIMPLIFY-P08"
+    "R12-SIMPLIFY-P08",
+    "R12-STAMP-ROUND-MAJOR"
    ],
    "files": [
     "tests/generality_matrix.py",
@@ -25592,7 +25590,7 @@
     "branch": "handoff-wip/r12-design-r12-owner-setup-tests-comms",
     "commit": "3aa34f9a3c34a382e7d6282549916ff4cd053dc8",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: writes and releases are not asserted, no nightly shards, no feature-off arm over the set, carries 1 and 2.",
     "pr": 4967,
     "note": "added 2026-12-26 on the owner's order; design queued now, build after batch D2 lands"
    },
@@ -25762,9 +25760,10 @@
    ],
    "brief": "The second product merge of the round 12 closeout (M2, plan v51): the repairs of what the late reviews of the merged pull requests found (#4951, #4955, #4958, #4967, #4972, #4983, #5016), the safety faults, the standing-loss and frost-hold learning faults, the documentation branch and three higher job time limits. Joined on the first merge (#5030) as handoff/r12-m2-joined; one independent difference review of the join, the whole tests/run.sh, its own pull request as hpo-author. Parts: handoff/r12-late-repairs, handoff/r12-safety-s0, handoff-wip/r12-late-4997-5003, handoff-wip/r12-late-two-notices, handoff-wip/r12-late-m1-delta-2finds, handoff-wip/r12-late-coverage-deadline, handoff/r12-l1-partb.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "handoff-wip/r12-late-repairs",
-    "next_step": "join on e6494df9f1, difference review, whole run.sh, pull request"
+    "next_step": "join on e6494df9f1, difference review, whole run.sh, pull request",
+    "commit": "3e0d92eee2d3e2d8665155770758ea32dad70f1a"
    }
   }
  ]
