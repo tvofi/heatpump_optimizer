@@ -1,3 +1,4 @@
 1798724773 INIT r12-review-r13-ha-deps-pr3
 1798724776 HB alive
 1798724779 HB waits for done-fetch
+1798725113 CKPT diff read; envs and suites started snapshot f2366cec5dea
