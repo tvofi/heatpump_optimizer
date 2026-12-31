@@ -1,12 +1,11 @@
 1798750887 INIT r12-fix
 1798750902 HB alive
 1798751010 CKPT repair and failing-first checks written snapshot eb51a8ebcf2f
-1798751103 INIT r12-fix
-1798751216 HB alive
-1798751232 HB waits for done-mk
-1798751474 CKPT branch made, building typing venvs snapshot 89264a6e60cb
-1798751694 HB waits for done-mk
-1798751822 HB alive
-1798752152 HB waits for done-my-new
-1798752394 HB waits for done-my-new
-1798752428 HB alive
+1798751341 HB waits for done-h2
+1798751508 HB alive
+1798751623 HB waits for done-h2
+1798751905 CKPT review houses nearly done, gate running snapshot ebb0b5e507ac
+1798751911 HB waits for done-h3
+1798752116 HB alive
+1798752192 HB waits for done-gate
+1798752464 HB waits for done-gate
