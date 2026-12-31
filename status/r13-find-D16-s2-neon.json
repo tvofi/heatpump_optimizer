@@ -1,6 +1,67 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T19:36:41Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D16-s2-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2-twin/h_f1_feedback_step.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2-twin/h_f2_dhw_supply_mismatch.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2-twin/h_f3_supply_half_no_retry.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2-twin/h_f4_stale_action_race.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2-twin/h_m3_m4_extra.py",
+      "rc": 0,
+      "last_line": "ALL 11 D16.M3/M4 extra checks PASSED"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2-twin/m3_timing_order.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2-twin/m4_effect_pump.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s2-twin/h_operation_ledger.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "python3 -I tools/audit/product_reads.py operation --ledger dev/audit/rounds/round13/D16/s2-twin/operation.tsv --repo . --jobs 1",
+      "rc": 0,
+      "last_line": "RESULT read=operation universe=1022 examined=91 moved=15 reached=76"
+    }
+  ],
+  "not_run": [
+    "tests/run.sh",
+    "tests/features_actuation.py",
+    "tests/features_cycle.py",
+    "tests/entities.py",
+    "tests/replay.py",
+    "tests/stress.py",
+    "tests/ha_contract.py",
+    "tools/audit/operation_runner.py",
+    "tools/audit/classes/*.py"
+  ],
+  "updated_at": "2026-12-31T19:53:32Z",
+  "note": "Pushed single orphan commit refs/heads/probe/r13-find-D16-s2-neon @ 030d3d1b1d609b49cbde242fb18fd5048c29d92c (MODEL.txt=neon-high + 11 files under dev/audit/rounds/round13/D16/s2-twin/; FINAL_SCHEMA_OK, STAGE_PRIVACY_CLEAN). 4 findings (D16-s2-71..D16-s2-74: 3 high, 1 medium), 12 non-findings; D16.M3 & D16.M4 universe=1022 examined=91 (C1/C2 examined, 73 sites classified)."
 }
