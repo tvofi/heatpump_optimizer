@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""D11-s4: tabulate mutants.py / control.py output.  python3 summary.py MUT.jsonl CONTROL.jsonl [survivors|unreached|bad]"""
+"""D11-s4: tabulate mutants.py / control.py output.  python3 summary.py MUT.jsonl[,MORE.jsonl] CONTROL.jsonl [survivors|unreached|bad]"""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sites import sites
-L = lambda p: [json.loads(l) for l in open(p)]
+L = lambda ps: [json.loads(l) for p in ps.split(",") if os.path.exists(p) for l in open(p)]   # comma-joined files, later rows win
 m, c = L(sys.argv[1]), L(sys.argv[2]); mode = sys.argv[3] if len(sys.argv) > 3 else ""
 b = os.path.basename
-R = {r["cell"]: r for r in m if r["phase"] == "reach"}; M = [r for r in m if r["phase"] == "mutate"]
+R = {r["cell"]: r for r in m if r["phase"] == "reach"}; M = list({(r["cell"], r["n"]): r for r in m if r["phase"] == "mutate"}.values())
 if mode == "survivors":
     for r in sorted(M, key=lambda r: (r["cell"], r["line"])):
         if not r["killed"]: print(f"{'R' if r['n'] in R[r['cell']]['hit'] else 'U'} {b(r['cell'])}:{r['line']} [{r['kind']}] {r['text'][:170]}")
