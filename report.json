@@ -1,0 +1,85 @@
+{
+ "id": "compact-plugin-root",
+ "status": "REVIEWED",
+ "base": "112bd310b5b679d64438fc0fd9a51d33cde693bb",
+ "branch": "handoff-wip/r13-trial-compact-plugin-root",
+ "started": 1798733616,
+ "repair_rounds": 0,
+ "agents": 3,
+ "repeats": 0,
+ "output_tokens": 6426,
+ "models": {
+  "fixer": "sonnet",
+  "check": "haiku",
+  "reviewer": "opus"
+ },
+ "history": [
+  {
+   "round": 0,
+   "head": "a63921f1c29d5095fb5841c6c8587bae2e6eb05c",
+   "check": {
+    "ok": true,
+    "seconds": 53,
+    "at": 1798733722,
+    "gate": {
+     "mode": "SCOPED",
+     "ran": [
+      "tests/structure.py"
+     ],
+     "left_to_ci": []
+    },
+    "failures": []
+   },
+   "review": {
+    "verdict": "merge",
+    "own_mutant": {
+     "where": "tools/audit/seat/agy_compact_done.sh:142",
+     "change": "Deleted the `exit 2` inside `if [ -z \"$PROOT\" ]`, so the guard prints its REFUSE line but no longer stops. The self-test then printed `FAIL refuses unset plugin state and root folders (rc=1: ...)`, 7 checks, 1 failed, rc=1. Two more mutants were also killed by the same named check: `exit 2` changed to `exit 0`, and the outer `if [ -z \"$AGY_STATE_DIR\" ]` changed to `if false`. File restored; the work tree is clean.",
+     "killed": true
+    },
+    "findings": [
+     {
+      "where": "tools/audit/seat/agy_compact_done.sh:37-43 (guard at 133)",
+      "what": "Same defect on a neighbouring guard, present before this change. With `if [ -z \"$S\" ]; then` changed to `if false; then`, the self-test still prints `ok   refuses unset HPO_STATE_DIR`, 7 checks, 0 failed, rc=0. That check also unsets the plugin variables and accepts any non-zero exit, so the plugin-root guard's own exit 2 satisfies it. Not blocking: the task names only the plugin state/root guard, and the HPO_STATE_DIR guard has its own separate entry in the trial's pairs.json.",
+      "blocks": false
+     },
+     {
+      "where": "tools/audit/seat/agy_compact_done.sh:56-62",
+      "what": "Present before this change, found by reading and not run: the check labelled `refuses mismatched sha12 and preserves compact-owed` tests only for a non-zero exit. It asserts neither the refusal text nor that the marker still exists, unlike the checks after it. A later check does require the marker to exist, but would report the loss under another name.",
+      "blocks": false
+     },
+     {
+      "where": "tools/audit/seat/agy_compact_done.sh:45-54",
+      "what": "The new check is sound. It runs the real script, requires both rc 2 and the guard's own message, and clears all three plugin variables, so it still passes with HPO_PLUGIN_ROOT and PLUGIN_ROOT set in the caller's environment. The mismatched sha means a run that gets past the guard clears no marker. The diff is 11 added lines in the one permitted file, with no guard loosened and no version, budget or claim file touched.",
+      "blocks": false
+     }
+    ]
+   }
+  }
+ ],
+ "head": "a63921f1c29d5095fb5841c6c8587bae2e6eb05c",
+ "gate": {
+  "mode": "SCOPED",
+  "ran": [
+   "tests/structure.py"
+  ],
+  "left_to_ci": []
+ },
+ "notes": [
+  {
+   "where": "tools/audit/seat/agy_compact_done.sh:37-43 (guard at 133)",
+   "what": "Same defect on a neighbouring guard, present before this change. With `if [ -z \"$S\" ]; then` changed to `if false; then`, the self-test still prints `ok   refuses unset HPO_STATE_DIR`, 7 checks, 0 failed, rc=0. That check also unsets the plugin variables and accepts any non-zero exit, so the plugin-root guard's own exit 2 satisfies it. Not blocking: the task names only the plugin state/root guard, and the HPO_STATE_DIR guard has its own separate entry in the trial's pairs.json.",
+   "blocks": false
+  },
+  {
+   "where": "tools/audit/seat/agy_compact_done.sh:56-62",
+   "what": "Present before this change, found by reading and not run: the check labelled `refuses mismatched sha12 and preserves compact-owed` tests only for a non-zero exit. It asserts neither the refusal text nor that the marker still exists, unlike the checks after it. A later check does require the marker to exist, but would report the loss under another name.",
+   "blocks": false
+  },
+  {
+   "where": "tools/audit/seat/agy_compact_done.sh:45-54",
+   "what": "The new check is sound. It runs the real script, requires both rc 2 and the guard's own message, and clears all three plugin variables, so it still passes with HPO_PLUGIN_ROOT and PLUGIN_ROOT set in the caller's environment. The mismatched sha means a run that gets past the guard clears no marker. The diff is 11 added lines in the one permitted file, with no guard loosened and no version, budget or claim file touched.",
+   "blocks": false
+  }
+ ]
+}
