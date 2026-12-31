@@ -3691,7 +3691,7 @@
     "commit": "a83ac26029bc30bbccfb6e487260f54efc9e2fa9",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. In batch C, #4919 at 45ac0e07 (merge verdict posted 2026-12-25). | set-bugs 8 row(s)"
+    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. In batch C, #4919 at 45ac0e07 (merge verdict posted 2026-12-25). | set-bugs 8 row(s) | set-bugs 2 row(s)"
    },
    "prework": {
     "4401": "no STATUS line"
@@ -3732,18 +3732,20 @@
     },
     "D16-k2-9": {
      "caused_by": {
-      "cause": "#4224",
-      "confirmed_by": "rca:R12-OWNER-BUG-CAUSE",
-      "note": "Derived by baseline-file-log(20d2f3a9e5) for R12-SEAM-solver-dhw-legs (3 blamed lines, candidates=['#4224', '#4281'])"
+      "cause": "#3869",
+      "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+      "note": "tool --files on commit(s) naming only this id; #4919"
      },
      "found_by": "D16",
      "owned_by": "D16",
      "proposed": {
       "candidates": [
-       "#4224",
-       "#4281"
+       "#3526",
+       "#3869",
+       "#4223"
       ],
-      "cause": "#4224"
+      "cause": "#3869",
+      "lines": 16
      }
     },
     "D17-k1-C2": {
@@ -3812,18 +3814,18 @@
     },
     "D9-s1-02": {
      "caused_by": {
-      "cause": "#4224",
-      "confirmed_by": "rca:R12-OWNER-BUG-CAUSE",
-      "note": "Derived by baseline-file-log(20d2f3a9e5) for R12-SEAM-solver-dhw-legs (3 blamed lines, candidates=['#4224', '#4281'])"
+      "cause": "#3805",
+      "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+      "note": "tool --files on commit(s) naming only this id; #4919"
      },
      "found_by": "D9",
      "owned_by": "D9",
      "proposed": {
       "candidates": [
-       "#4224",
-       "#4281"
+       "#3805"
       ],
-      "cause": "#4224"
+      "cause": "#3805",
+      "lines": 2
      }
     }
    }
@@ -8617,42 +8619,25 @@
     "commit": "9737753e8f9473e53ee740f7aaa7e6ef498736cc",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D10-s1-05, D10-s3-01. | set-bugs 7 row(s)",
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D10-s1-05, D10-s3-01. | set-bugs 7 row(s) | set-bugs 2 row(s)",
     "pr": 4887
    },
    "gates_finders": false,
    "bugs": {
     "D14-k1-7": {
      "caused_by": {
-      "cause": "#2622",
-      "confirmed_by": "rca:R12-OWNER-BUG-CAUSE",
-      "note": "Derived by merge-diff-blame(#4887) for R12-GOV-ci-hazards (57 blamed lines, candidates=['#1829', '#1847', '#2029', '#2061'])"
+      "cause": "#3571",
+      "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+      "note": "tool --files on commit(s) naming only this id; #4887"
      },
      "found_by": "D14",
      "owned_by": "D14",
      "proposed": {
       "candidates": [
-       "#1829",
-       "#1847",
-       "#2029",
-       "#2061",
-       "#2069",
-       "#2524",
-       "#2585",
-       "#2622",
-       "#2668",
-       "#2955",
-       "#3173",
-       "#3317",
-       "#3359",
-       "#3491",
-       "#3515",
-       "#3566",
-       "#3639",
-       "#4061",
-       "#4078"
+       "#3571"
       ],
-      "cause": "#2622"
+      "cause": "#3571",
+      "lines": 1
      }
     },
     "D14-k1-9": {
@@ -8823,34 +8808,18 @@
     "D14-k2-E5": {
      "caused_by": {
       "cause": "#2622",
-      "confirmed_by": "rca:R12-OWNER-BUG-CAUSE",
-      "note": "Derived by merge-diff-blame(#4887) for R12-GOV-ci-hazards (57 blamed lines, candidates=['#1829', '#1847', '#2029', '#2061'])"
+      "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+      "note": "tool --files on commit(s) naming only this id; #4887"
      },
      "found_by": "D14",
      "owned_by": "D14",
      "proposed": {
       "candidates": [
-       "#1829",
-       "#1847",
-       "#2029",
-       "#2061",
-       "#2069",
-       "#2524",
-       "#2585",
        "#2622",
-       "#2668",
-       "#2955",
-       "#3173",
-       "#3317",
-       "#3359",
-       "#3491",
-       "#3515",
-       "#3566",
-       "#3639",
-       "#4061",
-       "#4078"
+       "#2668"
       ],
-      "cause": "#2622"
+      "cause": "#2622",
+      "lines": 11
      }
     }
    }
@@ -8971,7 +8940,7 @@
     "commit": "4fe49cec1b177c99a1ce6b30aefd8552b31e5b49",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019] -> [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tools/audit/seat/flow_metrics.py\u2019, \u2019tools/audit/round4/D11/d11lib.py\u2019] | set-files files [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tools/audit/seat/flow_metrics.py\u2019, \u2019tools/audit/round4/D11/d11lib.py\u2019] -> [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tools/audit/seat/flow_metrics.py\u2019, \u2019tools/audit/round4/D11/d11lib.py\u2019, \u2019dev/audit/harnesses/r12_d14_gh_inputs.py\u2019, \u2019dev/audit/harnesses/r10_rca_flush_dispatch.py\u2019, \u2019tools/audit/seat/topic_grammar.py\u2019] Fix review 2026-12-25: blocked at 4874e2b04eb8 (probe/pre-gov-metrics-4874e2b0-local 02c8aa94): one missing test on the #4508 retry classification; fixer r2 queued. 2026-12-25 Batch: tools batch. | set-bugs 14 row(s)",
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019] -> [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tools/audit/seat/flow_metrics.py\u2019, \u2019tools/audit/round4/D11/d11lib.py\u2019] | set-files files [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tools/audit/seat/flow_metrics.py\u2019, \u2019tools/audit/round4/D11/d11lib.py\u2019] -> [\u2019dev/audit/rounds/round4/D11/dora_keys.py\u2019, \u2019dev/governance/config/cfr_exclusions.json\u2019, \u2019.github/workflows/nightly.yml\u2019, \u2019tools/audit/round4/D11/governance_cost.py\u2019, \u2019.github/workflows/ci.yml\u2019, \u2019tools/audit/seat/bus.sh\u2019, \u2019tools/policy/policy_lint.mjs\u2019, \u2019.github/workflows/governance.yml\u2019, \u2019tools/audit/seat/flow_metrics.py\u2019, \u2019tools/audit/round4/D11/d11lib.py\u2019, \u2019dev/audit/harnesses/r12_d14_gh_inputs.py\u2019, \u2019dev/audit/harnesses/r10_rca_flush_dispatch.py\u2019, \u2019tools/audit/seat/topic_grammar.py\u2019] Fix review 2026-12-25: blocked at 4874e2b04eb8 (probe/pre-gov-metrics-4874e2b0-local 02c8aa94): one missing test on the #4508 retry classification; fixer r2 queued. 2026-12-25 Batch: tools batch. | set-bugs 14 row(s) | set-bugs 1 row(s)",
     "pr": 4924
    },
    "gates_finders": false,
@@ -9198,24 +9167,18 @@
     },
     "D13-s1-01": {
      "caused_by": {
-      "cause": "#4883",
-      "confirmed_by": "rca:R12-OWNER-BUG-CAUSE",
-      "note": "Derived by merge-diff-blame(#4924) for R12-GOV-metrics (82 blamed lines, candidates=['#1433', '#1919', '#2629', '#2673'])"
+      "cause": "#2645",
+      "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+      "note": "tool --files on commit(s) naming only this id; #4924"
      },
      "found_by": "D13",
      "owned_by": "D13",
      "proposed": {
       "candidates": [
-       "#1433",
-       "#1919",
-       "#2629",
-       "#2673",
-       "#2954",
-       "#3285",
-       "#4883",
-       "#900"
+       "#2645"
       ],
-      "cause": "#4883"
+      "cause": "#2645",
+      "lines": 10
      }
     },
     "D13-s3-05": {
@@ -18789,43 +18752,25 @@
     "last_step": null,
     "next_step": "fixer queued as q12 job fix-eval-regret-installs-f, stacked on batch C",
     "pr": 4924,
-    "note": "Merge verdict at 0eccfb37: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). plan source: plan/r12 revision 13; overlap admitted (R12-NZONE-CYCLE-SURFACE): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local). Verdict audit 25 December, batch tools body source: 0eccfb37 probe/pre-eval-regret-installs-f-0eccfb37-local: merge unless said. | set-bugs 1 row(s)"
+    "note": "Merge verdict at 0eccfb37: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). plan source: plan/r12 revision 13; overlap admitted (R12-NZONE-CYCLE-SURFACE): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Card batch merge verdict at eb4b1b79e3d72e3a8eabb55c15faff223f73261f (probe/pre-card-batch-eb4b1b79-local). Verdict audit 25 December, batch tools body source: 0eccfb37 probe/pre-eval-regret-installs-f-0eccfb37-local: merge unless said. | set-bugs 1 row(s) | set-bugs 1 row(s)"
    },
    "prework": {},
    "gates_finders": false,
    "bugs": {
     "D0-s3-04": {
      "caused_by": {
-      "cause": "#2954",
-      "confirmed_by": "rca:R12-OWNER-BUG-CAUSE",
-      "note": "Derived by merge-diff-blame(#4924) for R12-EVAL-REGRET-INSTALLS-F (54 blamed lines, candidates=['#1126', '#1277', '#1482', '#1583'])"
+      "cause": "#3704",
+      "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+      "note": "tool --files on commit(s) naming only this id; #4924"
      },
      "found_by": "D0",
      "owned_by": "D0",
      "proposed": {
       "candidates": [
-       "#1126",
-       "#1277",
-       "#1482",
-       "#1583",
-       "#1808",
-       "#1919",
-       "#2207",
-       "#2209",
-       "#2629",
-       "#2954",
-       "#3175",
-       "#3294",
-       "#3647",
-       "#3683",
-       "#375",
-       "#390",
-       "#3957",
-       "#4053",
-       "#4822",
-       "#611"
+       "#3704"
       ],
-      "cause": "#2954"
+      "cause": "#3704",
+      "lines": 5
      }
     }
    }
@@ -20444,34 +20389,27 @@
     "last_step": null,
     "next_step": "dispatch fixer.md; merge after #4887",
     "pr": 4924,
-    "note": "plan source: plan/r12 plan move 2026-12-23, late finding; overlap admitted (R12-TEXT-comments-tooling): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Merge verdict at 35456b78f33bf9b38ccff489d4f4340f9d4c042f (probe/pre-gov-inherited-red-35456b78-local): joins the tools batch, no pull request of its own; body on handoff-wip/gov-inherited-red-body. Verdict audit 25 December, batch tools body source: 35456b78 probe/pre-gov-inherited-red-35456b78-local: merge unless said. 2026-12-25 Batch: tools batch. | set-bugs 1 row(s)"
+    "note": "plan source: plan/r12 plan move 2026-12-23, late finding; overlap admitted (R12-TEXT-comments-tooling): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Merge verdict at 35456b78f33bf9b38ccff489d4f4340f9d4c042f (probe/pre-gov-inherited-red-35456b78-local): joins the tools batch, no pull request of its own; body on handoff-wip/gov-inherited-red-body. Verdict audit 25 December, batch tools body source: 35456b78 probe/pre-gov-inherited-red-35456b78-local: merge unless said. 2026-12-25 Batch: tools batch. | set-bugs 1 row(s) | set-bugs 1 row(s)"
    },
    "gates_finders": false,
    "prework": {},
    "bugs": {
     "D13-s2-01": {
      "caused_by": {
-      "cause": "#2078",
-      "confirmed_by": "rca:R12-OWNER-BUG-CAUSE",
-      "note": "Derived by merge-diff-blame(#4924) for R12-GOV-inherited-red (39 blamed lines, candidates=['#2078', '#2772', '#3073', '#3223'])"
+      "cause": "#3846",
+      "confirmed_by": "reviewer:probe/pre-t-bug-cause-confirm@9722ce1b9852ba8fab262d4cbdec66a55bd04224",
+      "note": "tool --files on commit(s) naming only this id; #4924"
      },
      "found_by": "D13",
      "owned_by": "D13",
      "proposed": {
       "candidates": [
-       "#2078",
-       "#2772",
-       "#3073",
-       "#3223",
-       "#3290",
-       "#3401",
        "#3476",
        "#3846",
-       "#4027",
-       "#4073",
-       "#4178"
+       "#4027"
       ],
-      "cause": "#2078"
+      "cause": "#3846",
+      "lines": 14
      }
     }
    }
