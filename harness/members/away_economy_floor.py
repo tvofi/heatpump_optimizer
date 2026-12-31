@@ -47,6 +47,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import itertools  # noqa: E402
 
+from datetime import timedelta  # noqa: E402
 from rig import (  # noqa: E402
     FakeState, asyncio, const, coordinator, datetime, freeze, new_entry, new_hass,
     save, solve, tail, timezone,
@@ -90,7 +91,7 @@ def plan(away_temp: float, mode: str, window: bool = False) -> tuple[float, floa
     if window:
         # The open-window detector's output (drift.py CUSUM) in the tripped
         # state: the second seam of the same clamp (OPEN_WINDOW_RELAX_C widening).
-        coord._vent_cusum.tripped = True
+        coord._learned.vent_cusum.tripped = True
     if mode != const.MODE_AUTO:
         asyncio.run(coord.async_set_mode(mode, refresh=False))
     _reason, data = (_LAST.__setitem__(0, coord), solve(coord))[1]

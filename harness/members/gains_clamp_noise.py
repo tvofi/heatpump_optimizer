@@ -63,7 +63,7 @@ def main():
             for on in (True, False):
                 h, l = run(days=DAYS, plant_error=PE, true_gains=0.3, sense_room=fn, swing=10.0, seed=11,
                            gains_learning=on)
-                prof = l._internal_gains_profile
+                prof = l._learned.internal_gains_profile
                 clamp = 0 if prof is None else int(sum(1 for g in prof if g <= 1e-9 or g >= hi - 1e-9))
                 tag = f"{name}_gains_{'on' if on else 'off'}"
                 print(f"RESULT {tag}_gains_err={h['gains_mean'][-1]-0.3:+.3f} kW at_clamp={clamp} hours "
