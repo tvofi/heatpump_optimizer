@@ -3,3 +3,4 @@
 1798750054 HB load 2.64
 1798750140 HB REPLY D7-s1: export differs from baseline 9b11174 in 5 production modules (tank_memory defrost comfort_band silent_mode dhw_draws, one line each) and carries 5 macOS ._*.py files that crash tests/structure.py with UnicodeDecodeError; measuring on a clean git archive of the baseline and disclosing it in the report
 1798750179 INBOX acked through 1
+1798750246 HB REPLY D7-s1: read; this seat owns D7.M1 only (scopes.json), step 8 is another seat's cell, so anything of that kind I meet goes out as a lead
