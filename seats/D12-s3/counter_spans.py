@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Counter-metered pump: closed heat spans that hold an unplanned hot-water charge (D12.M3; known D12-s3-03).
 
-Metric: spans handed to the house heat-loss learner whose heat includes a charge the pump started itself.
+Metric: closed spans holding a charge the pump started itself whose whole heat is read as space heat (truth: half of it),
+and how many of those the house learner's gate let fold.
 Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/counter_spans.py [arm]
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Exact counts. Hooks heat_energy:log_close (every close's evidence).
 Perturbation: the arm "none" (no charge at all) and the arm "duty" (the pump names its duty) read 0.
@@ -52,5 +53,5 @@ def run(rise, probe, duty, hours=8):
 if __name__ == "__main__":
     for n in ([sys.argv[1]] if len(sys.argv) > 1 else ARMS):
         spans, held, folded, rows = run(*ARMS[n])
-        print(n, [(g[2], g[3]) for g in rows]); print(f"RESULT {n.replace(' ', '_')}_spans={spans} count\nRESULT {n.replace(' ', '_')}_charge_spans={held} count\nRESULT {n.replace(' ', '_')}_folded_as_space={folded} count", flush=True)
+        print(n, [(g[2], g[3]) for g in rows]); print(f"RESULT {n.replace(' ', '_')}_spans={spans} count\nRESULT {n.replace(' ', '_')}_charge_spans={held} count\nRESULT {n.replace(' ', '_')}_read_as_space={sum(1 for g in rows if g[3] is not None and g[3] > 4.0)} count\nRESULT {n.replace(' ', '_')}_folded_as_space={folded} count", flush=True)
     p, th = time.process_time(), time.thread_time(); print(f"RESULT thread_factor={p/th:.3f}\nRESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins=0")

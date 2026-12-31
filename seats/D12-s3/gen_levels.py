@@ -108,6 +108,15 @@ def customs():
             src = {f"room_source_{s}_kind": k, f"room_source_{s}_zone": "upper", f"room_source_{s}_rated_kw": 2.0}
             ent = {f"room_source_{s}_surface_entity": f"sensor.matrix_rs_{s}_surface", f"room_source_{s}_power_entity": f"sensor.matrix_rs_{s}_power", f"room_source_{s}_flag_entity": f"binary_sensor.matrix_rs_{s}_flag"}
             out += [{**b, **src, **ent}] + [{**b, **src, **{x: v for x, v in ent.items() if x != y}} for y in ent]
+    for st, er, fo, em in (("timber_slab", "1960_1980", "crawlspace", "radiators"), ("concrete_slab", "1980_2005", "heated_basement", "floor"), ("masonry", "post_2005", "none", "radiators"),
+                           ("timber_crawlspace", "pre_1960", "none", "floor"), ("timber_slab", "low_energy", "none", "floor")):
+        out.append({**b, "building_preset_enabled": True, "building_structure": st, "building_era": er, "building_foundation": fo, "upper_floor_emitter": em, "lower_floor_emitter": em, "heated_area_m2": 150.0})
+    for kind in ("offset", "persistent"):
+        out.append({**b, "heat_curve_displace_entity": "number.matrix_curve", "heat_curve_target_kind": kind})
+    for ct in ("external_station", "internal_coil", "tank_in_tank"):
+        out.append({**b, "mixing_valve_mode": "manual", "buffer_tank_volume": 500.0, "combi_store": "layered", "dhw_combi_tank_type": ct})
+    out += [{**b, "topology_layout": lay} for lay in ("no_valve", "two_tank_4way")] + [{**b, "mixing_valve_mode": "manual", "buffer_tank_volume": 500.0, "topology_layout": "single_tank_valve"}]
+    out += [{**b, "heat_pump_mode_entity": "select.matrix_mode", "heat_pump_switch_entity": "switch.matrix_pump"}, {**b, "vvc_pump_entity": "switch.matrix_vvc"}, b]
     return out
 
 
@@ -142,7 +151,7 @@ def search(shard):
     out = TMP / f"lv{i}.jsonl"
     done = set()
     if out.exists():  # a level no house moved is searched again
-        kept = [l for l in out.read_text().splitlines() if json.loads(l)["house"] is not None]
+        kept = [l for l in out.read_text().splitlines() if json.loads(l)["house"] is not None or json.loads(l)["tried"] >= 15]
         done = {json.loads(l)["level"] for l in kept}
         out.write_text("".join(l + "\n" for l in kept))
     base = {}
@@ -155,7 +164,7 @@ def search(shard):
         for h in list(base) + [j for j in quick if j not in base]:
             cfg, row = H["configs"][h], H["rows"][h]
             sw = switched(cfg, row, a, x, axes, okeys, prof)
-            if sw is None or tried >= 40:
+            if sw is None or tried >= 15:
                 continue
             tried += 1
             if h not in base:
@@ -175,9 +184,34 @@ def search(shard):
         print(name, hit, tried, errs[:1], flush=True)
 
 
+def retry(shard):
+    """The levels no house moved, on every purpose-built house."""
+    i, n = map(int, shard.split("/"))
+    H = load()
+    axes, okeys, prof = observables()
+    base = {}
+    rows = [r for f in sorted(TMP.glob("lv?.jsonl")) for r in map(json.loads, f.read_text().splitlines()) if r["house"] is None]
+    for r in rows[i::n]:
+        a, x = r["level"].removeprefix("level ").split("=", 1)
+        for h in range(H["base"], len(H["rows"])):
+            sw = switched(H["configs"][h], H["rows"][h], a, x, axes, okeys, prof)
+            if sw is None:
+                continue
+            if h not in base:
+                base[h] = publish(H["configs"][h], H["rows"][h])
+            if base[h][0] and publish(*sw)[1] != base[h][1]:
+                r["house"] = h
+                break
+        with (TMP / f"retry{i}.jsonl").open("a") as f:
+            f.write(json.dumps(r) + "\n")
+        print(r["level"], r["house"], flush=True)
+
+
 def emit():
     H = load()
     rows = [json.loads(l) for p in sorted(TMP.glob("lv?.jsonl")) for l in p.read_text().splitlines()]
+    again = {r["level"]: r for p in TMP.glob("retry?.jsonl") for r in map(json.loads, p.read_text().splitlines())}
+    rows = [again.get(r["level"], r) for r in rows]
     used = sorted({r["house"] for r in rows if r["house"] is not None})
     (HERE / "gen_configs.json").write_text(json.dumps({str(h): {"row": H["rows"][h], "config": H["configs"][h]} for h in used}, sort_keys=True, indent=0))
     rel = HERE.relative_to(Path.cwd())
@@ -196,4 +230,4 @@ def check(h):
 
 
 if __name__ == "__main__":
-    search(sys.argv[2]) if sys.argv[1] == "--search" else emit()
+    search(sys.argv[2]) if sys.argv[1] == "--search" else retry(sys.argv[2]) if sys.argv[1] == "--retry" else emit()
