@@ -1,0 +1,4 @@
+RESULT realised_gap[winter_moderate/winter_cold/two-zone/dhw/wood/24h]=0.2048 SEK {'realised_pct': 0.09896092944752147}
+RESULT realised_gap[flat/winter_cold/two-zone/dhw/wood/24h]=0.6302 SEK {'realised_pct': 0.296865916704518}
+RESULT realised_gap[winter_typical/winter_cold/two-zone/dhw/wood/24h]=-807.2927 SEK {'realised_pct': -461.62768412449213}
+RESULT realised_gap[winter_typical/winter_cold/two-zone/dhw/manual-valve-buffer/24h]=0.0869 SEK {'realised_pct': 0.05093287360012054}

@@ -1,0 +1,45 @@
+RESULT V_prod[winter_moderate/winter_cold/two-zone/dhw/valve-storage/48h]=222.9064 SEK
+RESULT V_best[winter_moderate/winter_cold/two-zone/dhw/valve-storage/48h]=221.1783 SEK
+RESULT V_tight[winter_moderate/winter_cold/two-zone/dhw/valve-storage/48h]=221.5797 SEK
+RESULT V_best1[winter_moderate/winter_cold/two-zone/dhw/valve-storage/48h]=221.1783 SEK
+RESULT V_hops1[winter_moderate/winter_cold/two-zone/dhw/valve-storage/48h]=221.1783 SEK
+  hot water cost prod=19.628 best=19.628; differs at []
+  space kWh prod=122.79 best=132.22; L1=29.48 kWh; differs at [(49, 1.3, 0.7, 0.0), (50, 1.3, 1.0, 0.0), (51, 1.3, 1.3, 0.0), (52, 1.3, 1.6, 5.3), (53, 1.3, 2.0, 5.5), (54, 1.3, 2.4, 5.5), (55, 1.3, 2.7, 5.7), (56, 1.3, 3.1, 5.8), (57, 1.3, 3.5, 4.8), (58, 1.3, 3.9, 6.0), (59, 1.3, 4.3, 6.0), (60, 1.3, 4.4, 5.0), (69, 1.85, 0.4, 0.0), (70, 1.85, 0.8, 0.0), (71, 1.85, 1.1, 0.0), (72, 1.85, 1.5, 0.0), (73, 1.85, 1.7, 0.0), (74, 1.85, 1.5, 0.0), (75, 1.85, 0.9, 0.0), (77, 1.85, 2.0, 0.0), (78, 1.85, 1.9, 0.0), (79, 1.85, 1.6, 0.0), (86, 1.3, 5.5, 5.9), (116, 1.3, 0.5, 0.0), (117, 1.3, 0.4, 0.0), (136, 1.3, 0.6, 0.0), (137, 1.3, 0.7, 0.0), (138, 1.3, 0.9, 0.0), (139, 1.3, 1.1, 0.0), (140, 1.3, 1.3, 5.4)]
+RESULT V_prod[winter_extreme/winter_mild/two-zone/dhw/plain/48h]=104.0413 SEK
+RESULT V_best[winter_extreme/winter_mild/two-zone/dhw/plain/48h]=102.6190 SEK
+RESULT V_tight[winter_extreme/winter_mild/two-zone/dhw/plain/48h]=102.6190 SEK
+RESULT V_best1[winter_extreme/winter_mild/two-zone/dhw/plain/48h]=102.6131 SEK
+RESULT V_hops1[winter_extreme/winter_mild/two-zone/dhw/plain/48h]=102.6131 SEK
+  hot water cost prod=26.329 best=26.329; differs at []
+  space kWh prod=53.42 best=61.12; L1=25.80 kWh; differs at [(0, 0.9, 3.8, 4.7), (1, 0.9, 3.8, 5.2), (2, 0.9, 3.7, 5.7), (3, 0.9, 3.6, 1.4), (4, 0.9, 3.5, 0.7), (5, 0.9, 3.5, 0.1), (6, 0.9, 3.3, 0.2), (7, 0.9, 3.2, 6.0), (8, 0.9, 3.1, 0.0), (9, 0.9, 3.0, 5.9), (10, 0.9, 2.9, 5.6), (11, 0.9, 2.9, 5.8), (12, 0.9, 3.3, 0.2), (13, 0.9, 3.7, 4.5), (15, 0.9, 5.3, 4.7), (16, 0.9, 5.8, 4.7), (17, 0.9, 1.4, 4.6), (18, 0.9, 0.6, 4.6), (19, 0.9, 0.6, 2.0), (25, 1.8, 0.3, 0.0), (26, 1.8, 0.3, 0.0), (50, 1.8, 0.3, 0.0), (51, 1.8, 0.3, 0.0), (52, 1.8, 0.3, 0.0), (53, 1.8, 0.3, 0.0), (54, 1.8, 0.3, 0.0), (55, 1.8, 0.3, 0.0), (56, 1.8, 0.3, 0.0), (57, 1.8, 0.3, 0.0), (58, 1.8, 0.3, 0.0)]
+RESULT V_prod[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]=166.8337 SEK
+RESULT V_best[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]=165.8929 SEK
+RESULT V_tight[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]=165.8929 SEK
+RESULT V_best1[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]=165.8929 SEK
+RESULT V_hops1[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]=165.8929 SEK
+  hot water cost prod=11.468 best=11.468; differs at []
+  space kWh prod=59.35 best=62.13; L1=12.12 kWh; differs at [(6, 1.4, 4.5, 5.4), (7, 1.4, 4.6, 6.0), (8, 1.4, 4.4, 6.0), (9, 1.4, 4.2, 6.0), (10, 1.4, 4.0, 5.8), (11, 1.4, 3.7, 4.7), (12, 1.4, 3.5, 5.0), (13, 1.4, 2.9, 4.1), (14, 1.4, 2.9, 3.9), (15, 1.4, 2.6, 3.6), (16, 1.4, 2.3, 3.3), (17, 1.4, 2.0, 2.9), (18, 1.4, 1.4, 2.5), (19, 1.4, 1.4, 1.8), (20, 1.55, 1.0, 0.0), (21, 1.55, 1.0, 0.0), (22, 1.55, 1.1, 0.0), (23, 1.55, 0.9, 0.0), (24, 1.55, 1.1, 0.0), (25, 1.55, 0.5, 0.0), (26, 1.55, 0.6, 0.0), (27, 1.55, 0.7, 0.0), (40, 1.55, 0.5, 0.0), (41, 1.55, 0.4, 0.0), (42, 1.55, 0.4, 0.0), (43, 1.55, 0.4, 0.0), (44, 1.55, 0.4, 0.0), (45, 1.55, 0.4, 0.0), (47, 1.55, 1.0, 1.3), (48, 1.55, 1.2, 1.9)]
+RESULT V_prod[winter_typical/winter_cold/two-zone/dhw/manual-valve-buffer/24h]=92.0272 SEK
+RESULT V_best[winter_typical/winter_cold/two-zone/dhw/manual-valve-buffer/24h]=91.2747 SEK
+RESULT V_tight[winter_typical/winter_cold/two-zone/dhw/manual-valve-buffer/24h]=91.2747 SEK
+RESULT V_best1[winter_typical/winter_cold/two-zone/dhw/manual-valve-buffer/24h]=91.1992 SEK
+RESULT V_hops1[winter_typical/winter_cold/two-zone/dhw/manual-valve-buffer/24h]=91.1992 SEK
+  hot water cost prod=9.180 best=9.180; differs at []
+  space kWh prod=56.84 best=56.88; L1=8.90 kWh; differs at [(0, 0.62, 1.2, 0.9), (4, 0.62, 5.7, 4.9), (5, 0.62, 5.7, 5.2), (13, 0.62, 4.9, 5.2), (20, 0.95, 3.1, 2.0), (21, 0.95, 3.1, 2.2), (22, 0.95, 3.2, 2.2), (23, 0.95, 2.9, 2.1), (24, 0.95, 3.4, 2.4), (25, 0.95, 3.5, 2.5), (26, 0.95, 3.7, 2.5), (27, 0.95, 2.6, 2.2), (44, 1.15, 1.2, 0.7), (45, 1.15, 1.5, 0.9), (46, 1.15, 1.8, 1.1), (47, 1.15, 2.2, 1.4), (48, 1.15, 2.6, 2.1), (49, 1.15, 3.0, 2.5), (50, 1.15, 3.5, 2.8), (51, 1.15, 3.8, 3.2), (52, 1.15, 3.9, 3.6), (55, 1.15, 4.4, 5.0), (56, 1.15, 4.5, 5.3), (57, 1.15, 4.6, 5.5), (58, 1.15, 4.6, 5.8), (59, 1.15, 4.7, 5.9), (60, 1.15, 4.3, 5.0), (63, 1.15, 4.8, 6.0), (80, 1.3, 3.0, 4.3), (81, 1.3, 2.1, 0.8)]
+RESULT V_prod[winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h]=149.8842 SEK
+RESULT V_best[winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h]=149.1786 SEK
+RESULT V_tight[winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h]=149.3462 SEK
+RESULT V_best1[winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h]=149.6227 SEK
+RESULT V_hops1[winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h]=149.3978 SEK
+  hot water cost prod=17.514 best=17.514; differs at []
+  space kWh prod=57.97 best=56.79; L1=7.49 kWh; differs at [(45, 1.8, 0.0, 1.0), (46, 1.8, 0.0, 1.0), (49, 1.8, 5.3, 1.0), (50, 1.8, 4.6, 2.1), (51, 1.8, 0.0, 2.2), (52, 1.8, 3.9, 2.3), (53, 1.8, 3.3, 1.0), (54, 1.8, 2.7, 2.0), (56, 1.8, 1.6, 5.8), (57, 1.8, 3.6, 5.8), (81, 1.8, 0.0, 1.2), (82, 1.8, 4.9, 1.7), (83, 1.8, 4.8, 2.4), (88, 1.2, 5.6, 6.0)]
+RESULT V_prod[winter_extreme/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h]=157.7683 SEK
+RESULT V_best[winter_extreme/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h]=157.3158 SEK
+RESULT V_tight[winter_extreme/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h]=157.3158 SEK
+RESULT V_best1[winter_extreme/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h]=157.3158 SEK
+RESULT V_hops1[winter_extreme/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h]=157.3158 SEK
+  hot water cost prod=0.000 best=0.000; differs at []
+  space kWh prod=92.98 best=93.01; L1=7.92 kWh; differs at [(12, 0.9, 5.1, 5.5), (15, 0.9, 5.5, 5.0), (17, 0.9, 5.7, 6.0), (62, 1.8, 0.3, 0.0), (63, 1.8, 0.7, 0.4), (81, 1.8, 2.6, 2.2), (82, 1.8, 2.4, 2.0), (83, 1.8, 2.2, 3.3), (84, 1.8, 2.0, 1.0), (85, 1.8, 1.7, 0.6), (86, 1.8, 1.4, 0.1), (87, 1.8, 1.0, 0.0), (103, 0.9, 5.4, 6.0), (104, 0.9, 5.5, 5.8), (106, 0.9, 5.5, 4.9), (107, 0.9, 5.2, 6.0), (108, 0.9, 5.1, 5.9), (110, 0.9, 6.0, 5.0), (154, 1.8, 2.4, 2.8), (155, 1.8, 1.7, 3.1), (156, 1.8, 1.9, 3.4), (157, 1.8, 2.3, 3.6), (158, 1.8, 2.7, 3.9), (159, 1.8, 3.0, 4.0), (176, 1.8, 2.4, 0.0), (177, 1.8, 1.8, 0.0), (178, 1.8, 1.2, 0.0), (179, 1.8, 0.5, 0.0), (191, 1.2, 3.2, 6.0)]
+RESULT thread_factor=1.000 ratio
+RESULT load1=6.07 load
+RESULT swapins=0 count

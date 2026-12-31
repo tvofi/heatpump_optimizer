@@ -4,8 +4,9 @@ METRIC, mode `mask` (one re-plan): from a cell's start state execute the first -
   (b) the race's challenger plan on the plant, then let PRODUCTION re-plan from both states over the same horizon length;
   masked_gap = [money(a) + V(a)] - [money(b) + V(b)], SEK, V as race.py. Below 0.05 SEK the gap is masked.
 METRIC, mode `loop`: --days days re-planned every --replan steps by production and by production plus seeds (race.py's
-  structured seeds and the previous challenger plan); realised_gap = J(prod) - J(seeded), J = executed money + V of
-  production's plan from the end state; plus below/above (degree-hours outside the band executed) and starts.
+  structured seeds and the previous challenger plan); realised_gap = J(prod) - J(seeded), J = executed money + objective_value
+  of production's plan from the end state (its hot-water breach, over 1000 SEK per K and step, beside it as togo_breach); plus below/above (degree-hours outside the band executed) and starts.
+  --arm hop seeds with race.py's `hop` (production's plan, two block swaps, the previous challenger plan; ftol 1e-9).
   --arm dhw replaces the seeded arm by production's solve plus dhwmove.py's exchange of hot-water steps at every re-plan.
   The plant is the cell's own model, heat loss x --plant-error. Each executed step carries the plan's own
   `valve_target_schedule` entry (round 11's loop omitted it). From the second solve on, `_prev_shipped_plan` holds the last
@@ -141,7 +142,12 @@ def loop(cell, a):
             else:
                 base = h.solve(st, k, prev)
                 sh = None if last is None else np.r_[last[a.replan:], np.zeros(a.replan)]
-                alt = h.solve(st, k, prev, h.seeds(k, base, sh))
+                if a.arm == "hop":
+                    q = R.plan_of(base)[0]
+                    alt = h.solve(st, k, prev, R.hops(q, h.p[k:k + h.n], h.b["optimizer"].model.params.max_electrical_power, cell)
+                                  + ([] if sh is None else [sh]), 1e-9)
+                else:
+                    alt = h.solve(st, k, prev, h.seeds(k, base, sh))
                 r = min((base, alt), key=R.value)
             s, d = R.plan_of(r)
             m = a.replan
@@ -149,9 +155,10 @@ def loop(cell, a):
             money, lo, hi, prev, last = money + c, lo + b_, hi + u, s, s
             tmin = min(tmin, st.dhw_temperature); short += dhw_short(h, st, k + m)
             S += s[:m].tolist(); D += d[:m].tolist()
-        togo = R.value(h.solve(st, int(a.days * 96), prev))
+        end = h.solve(st, int(a.days * 96), prev)
+        togo, breach = float(end.objective_value), R.value(end) - float(end.objective_value)
         on = (np.array(S) + np.array(D)) > 0.05
-        res[tag] = dict(money=money, togo=togo, J=money + togo, below=lo, above=hi, dhw_short=short, tank_min=float(tmin), tank_end=float(st.dhw_temperature), kwh=float((np.sum(S) + np.sum(D)) * R.DT),
+        res[tag] = dict(money=money, togo=togo, togo_breach=breach, J=money + togo, below=lo, above=hi, dhw_short=short, tank_min=float(tmin), tank_end=float(st.dhw_temperature), kwh=float((np.sum(S) + np.sum(D)) * R.DT),
                         starts=int(np.sum(on[1:] & ~on[:-1]) + on[0]))
     g = res["prod"]["J"] - res["chal"]["J"]
     return dict(cell=cell, mode="loop", arm=a.arm, days=a.days, replan=a.replan, plant_error=a.plant_error, realised_gap=g,
@@ -163,7 +170,7 @@ def main():
     ap.add_argument("--mode", default="mask"); ap.add_argument("--cells", required=True); ap.add_argument("--replan", type=int, default=2)
     ap.add_argument("--days", type=float, default=1); ap.add_argument("--plant-error", type=float, default=1.0)
     ap.add_argument("--shard", default="0/1"); ap.add_argument("--out"); ap.add_argument("--perturb", default="")
-    ap.add_argument("--arm", default="seeds", choices=("seeds", "dhw"))
+    ap.add_argument("--arm", default="seeds", choices=("seeds", "dhw", "hop"))
     a = ap.parse_args()
     t0 = (time.process_time(), time.thread_time())
     cells = open(a.cells[1:]).read().split() if a.cells.startswith("@") else a.cells.split(",")
