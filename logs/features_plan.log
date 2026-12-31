@@ -117,7 +117,7 @@ RuntimeError: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-30T22:51:49.582305+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-31T00:45:57.488606+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
 Error publishing ECL110 direct displace MQTT command: device timeout (injected once)
 Traceback (most recent call last):

@@ -1,0 +1,76 @@
+== hot0: 240 houses, errors []; calls of the rule that differ from the old rule: 18 in houses [188, 109, 111, 131, 214, 226, 228, 182, 174, 42, 44]
+  against 948da55b12: 240 houses, moved [188, 109, 111, 131, 214, 226, 228, 182, 174, 42, 44]
+    188: missed 51.85 > 51.64, cost 125.39 > 125.63, steps x1.00 | two tanks, layered external_station, z1, 36h/30, flat, out 55.0, 80.0 l set 58.0 start 46, pmin 1.0
+    109: missed 60.99 > 60.16, cost 18.72 > 19.26, steps x1.01 | manual, layered external_station, z1, 24h/30, noisy, out 50.0, 150.0 l set 50.0 start 52, pmin 0.5
+    111: missed 4.59 > 0.35, cost 49.31 > 51.07, steps x1.25 | two tanks, tank, z1, 24h/30, noisy, out 50.0, 300.0 l set 50.0 start 38, pmin 1.5
+    131: missed 95.99 > 92.21, cost 29.15 > 31.84, steps x0.99 | direct, layered internal_coil, z2, 36h/30, neg, out 50.0, 150.0 l set 52.0 start 49, pmin 0.5
+    214: missed 91.02 > 74.10, cost 59.93 > 56.99, steps x1.11 | direct, layered internal_coil, z2, 36h/30, neg, out 55.0, 80.0 l set 58.0 start 53, pmin 1.0
+    226: missed 47.52 > 46.50, cost 33.89 > 36.97, steps x0.97 | manual, layered external_station, z2, 36h/30, noisy, out 50.0, 500.0 l set 55.0 start 57, pmin 1.5
+    228: missed 53.85 > 53.34, cost 44.99 > 46.98, steps x1.04 | direct, tank, z2, 36h/30, step, out 50.0, 80.0 l set 58.0 start 42, pmin 1.0
+    182: missed 10.49 > 10.28, cost 13.41 > 13.45, steps x1.01 | two tanks, layered tank_in_tank, z1, 12h/30, step, out 55.0, 80.0 l set 55.0 start 44, pmin 1.0
+    174: missed 57.32 > 37.68, cost 39.21 > 43.14, steps x1.06 | direct, layered internal_coil, z2, 24h/30, noisy, out 55.0, 80.0 l set 52.0 start 39, pmin 1.5
+    42: missed 43.42 > 37.15, cost 12.17 > 14.50, steps x1.00 | manual, layered external_station, z1, 12h/30, step, out 50.0, 200.0 l set 48.0 start 40, pmin 1.5
+    44: missed 21.14 > 20.30, cost 7.27 > 7.90, steps x1.14 | two tanks, layered custom, z1, 12h/30, noisy, out 55.0, 80.0 l set 58.0 start 39, pmin 0.5
+    all: missed 2659.43 > 2604.95, steps x1.0008
+  against v5, own tank: 68 houses (0 not played): missed 1254.35 > 429.75, worst 206.25 > 112.99; equal hot water 29: money 432.26 > 436.16, objective 967.12 > 965.25
+  against v5, layered store, played on the same model: 172 houses (0 not played): missed 12775.67 > 2175.20, worst 269.80 > 297.14; equal hot water 1: money 4.24 > 4.53, objective 12.86 > 13.03
+    MISSES MORE 119: 68.78 > 79.38, cost 8.73 > 11.04, rule differs 0 | manual, layered internal_coil, z1, 24h/30, step, out 50.0, 300.0 l set 48.0 start 50, pmin 1.5
+    MISSES MORE 214: 68.39 > 74.10, cost 84.92 > 56.99, rule differs 2 | direct, layered internal_coil, z2, 36h/30, neg, out 55.0, 80.0 l set 58.0 start 53, pmin 1.0
+    MISSES MORE 94: 236.91 > 297.14, cost 7.84 > 3.66, rule differs 0 | manual, layered external_station, z1, 36h/15, neg, out 50.0, 80.0 l set 52.0 start 50, pmin 0.5
+    MISSES MORE 170: 162.01 > 178.88, cost 29.57 > 24.40, rule differs 0 | manual, layered tank_in_tank, z1, 36h/30, flat, out 50.0, 80.0 l set 55.0 start 42, pmin 1.0
+  against main, own tank: 68 houses (0 not played): missed 1254.35 > 429.75, worst 206.25 > 112.99; equal hot water 29: money 432.41 > 436.16, objective 967.42 > 965.25
+  against main, layered store, played on the same model: 172 houses (0 not played): missed 12765.71 > 2175.20, worst 269.80 > 297.14; equal hot water 1: money 4.24 > 4.53, objective 12.86 > 13.03
+    MISSES MORE 119: 68.78 > 79.38, cost 8.73 > 11.04, rule differs 0 | manual, layered internal_coil, z1, 24h/30, step, out 50.0, 300.0 l set 48.0 start 50, pmin 1.5
+    MISSES MORE 214: 68.39 > 74.10, cost 74.24 > 56.99, rule differs 2 | direct, layered internal_coil, z2, 36h/30, neg, out 55.0, 80.0 l set 58.0 start 53, pmin 1.0
+    MISSES MORE 94: 236.91 > 297.14, cost 7.84 > 3.66, rule differs 0 | manual, layered external_station, z1, 36h/15, neg, out 50.0, 80.0 l set 52.0 start 50, pmin 0.5
+    MISSES MORE 170: 162.01 > 178.88, cost 29.57 > 24.40, rule differs 0 | manual, layered tank_in_tank, z1, 36h/30, flat, out 50.0, 80.0 l set 55.0 start 42, pmin 1.0
+== hot1: 240 houses, errors []; calls of the rule that differ from the old rule: 37 in houses [109, 174, 42, 44, 127, 182, 111, 119, 131, 226, 228, 188, 197, 140, 214, 167, 31]
+  against 948da55b12: 17 houses, moved [109, 174, 42, 44, 127, 182, 111, 119, 131, 226, 228, 188, 197, 140, 214, 167, 31]
+    109: missed 60.99 > 60.16, cost 19.98 > 20.67, steps x0.91 | manual, layered external_station, z1, 24h/30, noisy, out 50.0, 150.0 l set 50.0 start 52, pmin 0.5
+    174: missed 37.93 > 37.73, cost 39.78 > 40.85, steps x1.00 | direct, layered internal_coil, z2, 24h/30, noisy, out 55.0, 80.0 l set 52.0 start 39, pmin 1.5
+    42: missed 45.56 > 37.21, cost 11.30 > 14.22, steps x1.00 | manual, layered external_station, z1, 12h/30, step, out 50.0, 200.0 l set 48.0 start 40, pmin 1.5
+    44: missed 21.14 > 20.30, cost 7.25 > 7.85, steps x2.01 | two tanks, layered custom, z1, 12h/30, noisy, out 55.0, 80.0 l set 58.0 start 39, pmin 0.5
+    127: missed 1.39 > 0.21, cost 1.24 > 1.32, steps x0.86 | manual, layered custom, z1, 12h/30, flat, out 55.0, 300.0 l set 52.0 start 54, pmin 0.5
+    182: missed 11.60 > 10.28, cost 12.31 > 12.51, steps x0.77 | two tanks, layered tank_in_tank, z1, 12h/30, step, out 55.0, 80.0 l set 55.0 start 44, pmin 1.0
+    111: missed 2.04 > 0.28, cost 44.78 > 45.96, steps x1.17 | two tanks, tank, z1, 24h/30, noisy, out 50.0, 300.0 l set 50.0 start 38, pmin 1.5
+    119: missed 59.19 > 55.97, cost 11.44 > 14.96, steps x1.15 | manual, layered internal_coil, z1, 24h/30, step, out 50.0, 300.0 l set 48.0 start 50, pmin 1.5
+    131: missed 104.97 > 95.38, cost 28.09 > 30.79, steps x1.14 | direct, layered internal_coil, z2, 36h/30, neg, out 50.0, 150.0 l set 52.0 start 49, pmin 0.5
+    226: missed 49.13 > 48.10, cost 34.31 > 36.74, steps x1.64 | manual, layered external_station, z2, 36h/30, noisy, out 50.0, 500.0 l set 55.0 start 57, pmin 1.5
+    228: missed 58.50 > 55.28, cost 46.26 > 47.70, steps x1.47 | direct, tank, z2, 36h/30, step, out 50.0, 80.0 l set 58.0 start 42, pmin 1.0
+    188: missed 52.34 > 52.14, cost 112.40 > 112.09, steps x1.07 | two tanks, layered external_station, z1, 36h/30, flat, out 55.0, 80.0 l set 58.0 start 46, pmin 1.0
+    197: missed 21.79 > 7.65, cost 27.52 > 29.55, steps x0.97 | two tanks, tank, z1, 36h/30, step, out 50.0, 200.0 l set 52.0 start 51, pmin 1.0
+    140: missed 0.36 > 0.00, cost 30.27 > 31.57, steps x1.10 | none, tank, z2, 36h/15, step, out 60.0, 300.0 l set 50.0 start 51, pmin 1.0
+    214: missed 84.63 > 70.41, cost 48.74 > 56.08, steps x1.09 | direct, layered internal_coil, z2, 36h/30, neg, out 55.0, 80.0 l set 58.0 start 53, pmin 1.0
+    167: missed 25.09 > 3.62, cost 37.93 > 44.71, steps x0.86 | manual, layered tank_in_tank, z1, 36h/30, step, out 55.0, 300.0 l set 50.0 start 53, pmin 1.5
+    31: missed 2.33 > 0.75, cost 19.23 > 19.21, steps x1.10 | manual, layered external_station, z2, 36h/30, neg, out 60.0, 150.0 l set 58.0 start 58, pmin 0.5
+    all: missed 639.00 > 555.48, steps x1.0993
+  against v5, own tank: 68 houses (0 not played): missed 1128.09 > 418.21, worst 211.27 > 105.32; equal hot water 28: money 362.66 > 367.72, objective 783.32 > 786.35
+  against v5, layered store, played on the same model: 172 houses (0 not played): missed 12402.41 > 2004.22, worst 271.56 > 200.73; equal hot water 1: money 4.08 > 5.07, objective 12.88 > 13.36
+    MISSES MORE 170: 162.01 > 195.16, cost 30.19 > 22.61, rule differs 0 | manual, layered tank_in_tank, z1, 36h/30, flat, out 50.0, 80.0 l set 55.0 start 42, pmin 1.0
+  against main, own tank: 68 houses (0 not played): missed 1128.38 > 418.21, worst 211.27 > 105.32; equal hot water 28: money 370.25 > 367.72, objective 790.20 > 786.35
+  against main, layered store, played on the same model: 172 houses (0 not played): missed 12414.96 > 2004.22, worst 271.56 > 200.73; equal hot water 1: money 4.08 > 5.07, objective 12.88 > 13.36
+    MISSES MORE 170: 162.01 > 195.16, cost 30.19 > 22.61, rule differs 0 | manual, layered tank_in_tank, z1, 36h/30, flat, out 50.0, 80.0 l set 55.0 start 42, pmin 1.0
+== hot2: 240 houses, errors []; calls of the rule that differ from the old rule: 25 in houses [214, 109, 188, 226, 228, 220, 42, 44, 167, 18, 31, 182, 111, 101, 174]
+  against 948da55b12: 15 houses, moved [214, 109, 188, 226, 228, 220, 42, 44, 167, 18, 182, 111, 101, 174]
+    214: missed 100.03 > 81.40, cost 57.96 > 56.11, steps x1.37 | direct, layered internal_coil, z2, 36h/30, neg, out 55.0, 80.0 l set 58.0 start 53, pmin 1.0
+    109: missed 60.99 > 60.16, cost 17.39 > 17.85, steps x1.00 | manual, layered external_station, z1, 24h/30, noisy, out 50.0, 150.0 l set 50.0 start 52, pmin 0.5
+    188: missed 67.55 > 64.98, cost 109.67 > 112.83, steps x0.67 | two tanks, layered external_station, z1, 36h/30, flat, out 55.0, 80.0 l set 58.0 start 46, pmin 1.0
+    226: missed 47.52 > 46.50, cost 33.60 > 36.72, steps x1.06 | manual, layered external_station, z2, 36h/30, noisy, out 50.0, 500.0 l set 55.0 start 57, pmin 1.5
+    228: missed 59.65 > 56.76, cost 46.14 > 48.18, steps x0.95 | direct, tank, z2, 36h/30, step, out 50.0, 80.0 l set 58.0 start 42, pmin 1.0
+    220: missed 86.12 > 83.04, cost 45.98 > 48.06, steps x1.06 | none, tank, z1, 24h/30, neg, out 50.0, 80.0 l set 48.0 start 44, pmin 1.5
+    42: missed 43.42 > 37.15, cost 12.30 > 14.61, steps x1.00 | manual, layered external_station, z1, 12h/30, step, out 50.0, 200.0 l set 48.0 start 40, pmin 1.5
+    44: missed 21.14 > 20.30, cost 7.32 > 7.99, steps x0.64 | two tanks, layered custom, z1, 12h/30, noisy, out 55.0, 80.0 l set 58.0 start 39, pmin 0.5
+    167: missed 3.88 > 3.72, cost 44.28 > 45.75, steps x0.46 | manual, layered tank_in_tank, z1, 36h/30, step, out 55.0, 300.0 l set 50.0 start 53, pmin 1.5
+    18: missed 92.09 > 91.73, cost 7.22 > 9.37, steps x1.10 | direct, layered tank_in_tank, z2, 36h/30, neg, out 50.0, 150.0 l set 48.0 start 41, pmin 0.5
+    182: missed 11.19 > 10.28, cost 9.81 > 10.23, steps x0.87 | two tanks, layered tank_in_tank, z1, 12h/30, step, out 55.0, 80.0 l set 55.0 start 44, pmin 1.0
+    111: missed 8.18 > 0.35, cost 48.01 > 51.77, steps x1.13 | two tanks, tank, z1, 24h/30, noisy, out 50.0, 300.0 l set 50.0 start 38, pmin 1.5
+    101: missed 7.55 > 6.18, cost 14.02 > 16.66, steps x0.91 | two tanks, layered tank_in_tank, z1, 24h/30, neg, out 60.0, 80.0 l set 50.0 start 49, pmin 1.0
+    174: missed 57.34 > 37.68, cost 39.48 > 44.61, steps x0.92 | direct, layered internal_coil, z2, 24h/30, noisy, out 55.0, 80.0 l set 52.0 start 39, pmin 1.5
+    all: missed 666.64 > 600.23, steps x0.9275
+  against v5, own tank: 68 houses (0 not played): missed 1192.64 > 437.35, worst 208.51 > 104.84; equal hot water 33: money 373.93 > 378.28, objective 951.15 > 954.16
+  against v5, layered store, played on the same model: 172 houses (0 not played): missed 12549.61 > 2008.60, worst 262.66 > 200.99; equal hot water 1: money 4.80 > 5.07, objective 13.40 > 13.56
+    MISSES MORE 214: 69.62 > 81.40, cost 72.11 > 56.11, rule differs 2 | direct, layered internal_coil, z2, 36h/30, neg, out 55.0, 80.0 l set 58.0 start 53, pmin 1.0
+    MISSES MORE 128: 38.74 > 45.14, cost 4.48 > 2.93, rule differs 0 | two tanks, layered internal_coil, z1, 12h/30, step, out 50.0, 150.0 l set 58.0 start 38, pmin 1.5
+    MISSES MORE 170: 162.01 > 178.88, cost 31.05 > 24.24, rule differs 0 | manual, layered tank_in_tank, z1, 36h/30, flat, out 50.0, 80.0 l set 55.0 start 42, pmin 1.0
+  against main, own tank: none (0 not played)
+  against main, layered store, played on the same model: none (0 not played)

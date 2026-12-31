@@ -257,10 +257,10 @@ Learned flow_bias starts again: its temperature sensor changed
   ok   on a real coordinator the hybrid rows read the flags and the mapping: manual and a mapped entity with no reading yet freeze the space kinds, a disabled source does not, the ceiling ask is admitted, a draw is refused only while the source owns hot water and is available; with the indoor key absent manual still freezes the space kinds; with the mode unconfigured a set flag changes nothing (D12 null)
   ok   mode unconfigured: the coordinator's freeze facts equal the base's field for field, every hybrid field false (D12 null control)
   ok   on a real coordinator the pump's observed cooling mode reaches the hybrid facts: a source owning hot water, or a mapped entity not yet read, raises its row in heating and nothing in either cooling mode; manual raises the space row in every mode (manual outranks cooling)
-heatpump_optimizer_hy_23_139914789550528_hybrid_source: 2 stored field(s) unreadable, read as absent: ['/enabled', '/manual']
-heatpump_optimizer_hy_23_139914789550528_hybrid_source: 2 stored field(s) unreadable, read as absent: ['/enabled', '/manual']
-heatpump_optimizer_hy_25_139914789550528_hybrid_source: the stored document is a list, not a mapping; read as none
-heatpump_optimizer_hy_25_139914789550528_hybrid_source: the stored document is a list, not a mapping; read as none
+heatpump_optimizer_hy_23_140313424722432_hybrid_source: 2 stored field(s) unreadable, read as absent: ['/enabled', '/manual']
+heatpump_optimizer_hy_23_140313424722432_hybrid_source: 2 stored field(s) unreadable, read as absent: ['/enabled', '/manual']
+heatpump_optimizer_hy_25_140313424722432_hybrid_source: the stored document is a list, not a mapping; read as none
+heatpump_optimizer_hy_25_140313424722432_hybrid_source: the stored document is a list, not a mapping; read as none
   ok   the flags persist across a restart through async_set_hybrid_source; a fresh, predating, unreadable or non-mapping store restores the defaults field by field; an unconfigured mode neither writes nor restores (no file is created); a toggle made while the restore is pending waits for it and is not overwritten by it
   ok   each hybrid switch writes its own flag through async_set_hybrid_source and reads it back; both switches read their own flag at every state, the two where enabled and manual differ included; the switch publishes its state at once without awaiting the refresh, the setter's default refresh runs once
   ok   the two hybrid switches exist only with the mode configured, each under its own translation key and registry key
@@ -519,7 +519,7 @@ Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTT
   ok   ExternalHeatDetector and HeatEnergyMeter keep true 2 h rates across DST
   ok   window_factors matches PeakTracker across autumn fold and spring gap
   ok   optimizer solves crossing autumn fold and spring gap are finite and gap-free
-runtime: 10.23s
+runtime: 5.77s
 
 ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
   ok   physics metamorphic oracles subprocess passed (B3.3)
