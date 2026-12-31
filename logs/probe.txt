@@ -1,0 +1,12 @@
+forgiven               whole rc/failed/killed (0, 0, False) | stop rc/stopped/killed(green base) (1, True, True) own baseline: stop True whole False   <-- DIFFERS
+saved_restored         whole rc/failed/killed (0, 0, False) | stop rc/stopped/killed(green base) (1, True, True) own baseline: stop True whole False   <-- DIFFERS
+forked_child           whole rc/failed/killed (0, 0, False) | stop rc/stopped/killed(green base) (0, False, False) own baseline: stop False whole False 
+child_driver           whole rc/failed/killed (0, 0, False) | stop rc/stopped/killed(green base) (0, False, False) own baseline: stop False whole False 
+other_module_counter   whole rc/failed/killed (0, 0, False) | stop rc/stopped/killed(green base) (0, False, False) own baseline: stop False whole False 
+rebound                whole rc/failed/killed (0, 0, False) | stop rc/stopped/killed(green base) (0, False, False) own baseline: stop False whole False 
+thread                 whole rc/failed/killed (1, 1, True) | stop rc/stopped/killed(green base) (1, True, True) own baseline: stop True whole False   <-- DIFFERS
+crash                  whole rc/failed/killed (1, 1, True) | stop rc/stopped/killed(green base) (1, False, True) own baseline: stop False whole False 
+green                  whole rc/failed/killed (0, 0, False) | stop rc/stopped/killed(green base) (0, False, False) own baseline: stop False whole False 
+red_baseline           whole rc/failed/killed (1, 1, True) | stop rc/stopped/killed(green base) (1, True, True) own baseline: stop True whole False   <-- DIFFERS
+patched_check          whole rc/failed/killed (0, 0, False) | stop rc/stopped/killed(green base) (0, False, False) own baseline: stop False whole False 
+file                   whole rc/failed/killed (0, 0, False) | stop rc/stopped/killed(green base) (1, True, True) own baseline: stop True whole False   <-- DIFFERS

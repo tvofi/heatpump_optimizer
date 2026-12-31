@@ -1,0 +1,10 @@
+whole SIGINT x1: parent ended; drivers started 2, still alive 0
+whole SIGINT x3: parent ended; drivers started 2, still alive 0
+whole SIGTERM x1: parent ended; drivers started 2, still alive 0
+stop  SIGINT x1: parent ended; drivers started 2, still alive 0
+stop  SIGINT x3: parent ended; drivers started 2, still alive 0
+stop  SIGTERM x1: parent ended; drivers started 2, still alive 0
+
+real	0m21.182s
+user	0m2.356s
+sys	0m0.191s

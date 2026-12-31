@@ -1,0 +1,7 @@
+child                    stopped=True rc=1 timed_out=False killed=True 0.5s left=0
+grandchild               stopped=True rc=1 timed_out=False killed=True 2.0s left=0
+own_session_child        stopped=True rc=1 timed_out=False killed=True 0.5s left=0
+orphan                   stopped=True rc=1 timed_out=False killed=True 26.1s left=0
+patched_popen            stopped=True rc=1 timed_out=False killed=True 0.3s left=0
+patched_popen_swallowed  stopped=True rc=1 timed_out=False killed=True 0.4s left=0
+no_ps                    stopped=True rc=1 timed_out=False killed=True 0.3s left=0

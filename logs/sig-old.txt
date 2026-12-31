@@ -1,0 +1,6 @@
+whole SIGINT x1: parent ended; drivers started 2, still alive 0
+whole SIGINT x3: parent ended; drivers started 2, still alive 0
+whole SIGTERM x1: parent ended; drivers started 2, still alive 0
+stop  SIGINT x1: parent still waits after 7s; drivers started 2, still alive 2
+stop  SIGINT x3: parent ended; drivers started 2, still alive 2
+stop  SIGTERM x1: parent ended; drivers started 2, still alive 2
