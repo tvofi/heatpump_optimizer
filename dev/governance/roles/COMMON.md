@@ -79,7 +79,8 @@ not go beyond what the block states (`fixer.md` step 8).
 ## The denominator
 
 Owner's rule (tvofi, 2026-11-13): *"I want future rounds to always check
-everything in their dimension, not only small samples."* A step ranges over
+everything in their dimension, not only small samples."* Ground an earlier
+round covered counts too (2026-12-31). A step ranges over
 everything its **enumerator** prints: the command that, run alone from the
 export root, lists the step's universe one item per line; where your brief
 names none, write and commit one before you measure. Per step you own, your

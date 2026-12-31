@@ -17,20 +17,7 @@
   "D0": {
     "mode": "cells",
     "universe": [
-      "custom_components/heatpump_optimizer/optimizer.py",
-      "custom_components/heatpump_optimizer/thermal_model.py",
-      "custom_components/heatpump_optimizer/coordinator.py",
-      "custom_components/heatpump_optimizer/zone_physics.py",
-      "custom_components/heatpump_optimizer/zone_solver.py",
-      "custom_components/heatpump_optimizer/zone_groups.py",
-      "custom_components/heatpump_optimizer/dhw_charges.py",
-      "custom_components/heatpump_optimizer/dhw_planner.py",
-      "custom_components/heatpump_optimizer/emitters.py",
-      "custom_components/heatpump_optimizer/emitter_learning.py",
-      "custom_components/heatpump_optimizer/valve_store.py",
-      "custom_components/heatpump_optimizer/work.py",
-      "custom_components/heatpump_optimizer/fd_gradient.py",
-      "custom_components/heatpump_optimizer/batchmath.py"
+      "custom_components/heatpump_optimizer/*.py"
     ],
     "steps": [
       "M1",
@@ -302,7 +289,7 @@
     "mode": "cells",
     "universe": [
       "custom_components/heatpump_optimizer/www/**",
-      "custom_components/heatpump_optimizer/{config_flow,quick_setup,prefill_offer,assistant,assistant_flow,setup_check,setup_history,setup_page,zone_answers,zone_flow,repairs}.py",
+      "custom_components/heatpump_optimizer/{config_flow,quick_setup,prefill_offer,assistant,assistant_flow,setup_check,setup_history,setup_page,settings_index,scenario_offer,zone_answers,zone_flow,repairs}.py",
       "custom_components/heatpump_optimizer/{strings,icons}.json",
       "custom_components/heatpump_optimizer/translations/*.json",
       "custom_components/heatpump_optimizer/services.yaml",
@@ -867,7 +854,7 @@
   "D8": {
     "mode": "cells",
     "universe": [
-      "custom_components/heatpump_optimizer/{sensor,binary_sensor,climate,switch,button,entity}.py"
+      "custom_components/heatpump_optimizer/{sensor,binary_sensor,climate,switch,button,datetime,entity}.py"
     ],
     "steps": [
       "M1",
