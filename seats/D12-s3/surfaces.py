@@ -68,6 +68,7 @@ if __name__ == "__main__":
     fault = mock.patch.object(inputs, "temperature_from_c", lambda v, *_a, **_k: v) if "--fault" in sys.argv else None
     if fault: fault.start()
     cells = broken = nowrite = 0
+    only = [a[7:] for a in sys.argv if a.startswith("--kind=")]
     kinds = {"space indoor": ("space_setpoint_entity", (21.0, 10, 30), {"space_setpoint_unit": "indoor"}, ("number", "input_number", "climate")),
              "space flow": ("space_setpoint_entity", (35.0, 20, 60), {"space_setpoint_unit": "flow"}, ("number", "input_number", "climate")),
              "space return": ("space_setpoint_entity", (30.0, 20, 55), {"space_setpoint_unit": "return"}, ("number", "input_number", "climate")),
@@ -75,7 +76,7 @@ if __name__ == "__main__":
              "valve indoor": ("mixing_valve_write_entity", (21.0, 10, 30), {"mixing_valve_mode": "smart_write", "buffer_tank_volume": 300.0, "mixing_valve_write_target_kind": "indoor"}, ("number", "input_number", "climate")),
              "valve flow": ("mixing_valve_write_entity", (30.0, 15, 55), {"mixing_valve_mode": "smart_write", "buffer_tank_volume": 300.0, "mixing_valve_write_target_kind": "flow", "two_zone_mode": "on", **ch.gm.TWO_ZONE_KEYS}, ("number", "input_number", "climate"))}
     for mod in ([a for a in sys.argv[1:] if not a.startswith("-")] or ("modulating", "on_off")):
-        for kind, (key, (v, lo, hi), cfg, doms) in kinds.items():
+        for kind, (key, (v, lo, hi), cfg, doms) in ((k, x) for k, x in kinds.items() if not only or k in only):
             ref = None
             for unit in ("°C", "°F"):
                 for dom in doms:
