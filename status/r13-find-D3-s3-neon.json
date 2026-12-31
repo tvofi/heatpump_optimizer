@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D3-s3-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T19:26:52Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D3-s3-neon"
+  ],
+  "updated_at": "2026-12-31T20:48:43Z",
+  "note": "pushed orphan refs/heads/probe/r13-find-D3-s3-neon@db136948690ed39a225b2d6b7c8ac8e07108c86c (5 findings D3-s3-71..75, 8 non_findings, 3 leads, 7 harnesses, M1 8764/8764, M2-M4 24/5813, M5 8440/8764); d3_s3_const_bug.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; d3_s3_store_version_triage.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; d3_s3_m1_m5_audit.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; d3_s3_duty_legs_stale_triage.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; d3_s3_naked_true.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; d3_s3_m5_closures.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; d3_s3_prescreen.py (4 batches) rc=0 last_line='RESULT swapins=0 count'; kill-line verify (block_duty/features_surface/features_inputs) rc=0 last_line='1 of 386 FEATURE CHECKS (inputs) FAILED'; schema+privacy check rc=0 last_line='PRIVACY=PASS'; NOT RUN: tests/env_drift.py --all (rc=-1 600s cap under shared load), heavy closure scripts on 20 fast-script survivors, quiet-window GATE_SCOPE=full GOLDEN_MODE=drift & stress.py, full kill-overlap matrix, 26/45 un-traced wall timings, C1..C28 outside D3-s3/absent"
 }
