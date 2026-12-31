@@ -3,7 +3,8 @@
 
 Metric: per instrument, refusal sites whose neutering leaves every control command green (SURVIVED).
 Refusal site: `raise`, `return <nonzero int>`, `sys.exit(<nonzero>)`, a call to die/refuse/fail, an
-append to a problem list (python, by AST); `exit N`, `return N`, `die` (shell) -- outside self-test code.
+append to a problem list, `return 1 if ..`, and in a tool with three such or fewer every early
+return of False or a reason (python, by AST); `exit N`, `return N`, `die` (shell) -- outside self-test code.
 Run:  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/refusal_mutants.py OUT.tsv [file ...]
       controls come from controls_map.json beside this file, else `<file> --self-test`.
       --list prints the sites (the enumerator) and runs nothing.
@@ -24,7 +25,7 @@ PROBLEM = re.compile(r"problem|error|fail|bad|refus|fault|issue|reason|violat|mi
 CALLS = {"die", "refuse", "fail", "_die", "_refuse", "_fail", "abort", "usage"}
 
 
-def py_sites(src):
+def py_sites(src, wide=False):
     raw, out = src.encode(), []
     starts = [0]
     for l in raw.splitlines(True):
@@ -39,6 +40,13 @@ def py_sites(src):
             e = e.operand
         return isinstance(e, ast.Constant) and not isinstance(e.value, bool) and bool(e.value)
 
+    def verdict(b):
+        """an early return of False, a reason string, or a tuple led by either: a refusal by value"""
+        v = b.value if isinstance(b, ast.Return) else None
+        v = v.elts[0] if isinstance(v, ast.Tuple) and v.elts else v
+        return isinstance(v, ast.JoinedStr) or isinstance(v, ast.Constant) and \
+            (v.value is False or isinstance(v.value, str) and v.value != "" or type(v.value) is int and v.value)
+
     def walk(n):
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and TESTFN.search(n.name):
             return
@@ -47,6 +55,12 @@ def py_sites(src):
         elif isinstance(n, ast.Return) and isinstance(n.value, ast.Constant) \
                 and type(n.value.value) is int and n.value.value:
             add(n, "return", "return 0")
+        elif isinstance(n, ast.Return) and isinstance(n.value, ast.IfExp) and \
+                any(isinstance(b, ast.Constant) and type(b.value) is int and b.value
+                    for b in (n.value.body, n.value.orelse)):
+            add(n, "status", "return 0")
+        elif isinstance(n, ast.If) and wide and any(verdict(b) for b in n.body):
+            add(n.test, "guard", "(False)")
         elif isinstance(n, ast.Expr) and isinstance(n.value, ast.Call):
             f, a = n.value.func, n.value.args
             nm = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else ""
@@ -82,6 +96,8 @@ def sh_sites(src):
 
 def sites(f):
     src = open(f, encoding="utf-8").read()
+    if f.endswith(".py") and len(py_sites(src)[1]) <= 3:  # refuses by value: read its guards too
+        return py_sites(src, True)
     return py_sites(src) if f.endswith(".py") else sh_sites(src) if f.endswith(".sh") else (src.encode(), [])
 
 
@@ -123,7 +139,9 @@ def main():
     cmap = {}
     if os.path.exists(HERE + "/controls_map.json"):
         cmap = json.load(open(HERE + "/controls_map.json"))
-    done = {tuple(l.split("\t")[:2]) for l in open(out)} if os.path.exists(out) else set()
+    seen = [l.rstrip("\n").split("\t") for l in open(out)] if os.path.exists(out) else []
+    done = {(r[0], r[1]) for r in seen if r[2] != "RED"}
+    timed = {r[0]: float(r[3]) for r in seen if r[1] == "CONTROL" and r[2] == "ok"}  # a red control is taken again
     os.makedirs(ROOT, exist_ok=True)
     jobs = int(os.environ.get("JOBS", "4"))
     pool, lock, fh = queue.Queue(), threading.Lock(), open(out, "a")
@@ -142,6 +160,8 @@ def main():
 
     def control(f):
         cmds = cmap.get(f, [("python3 " if f.endswith(".py") else "bash ") + f + " --self-test"])
+        if f in timed:
+            base[f] = (cmds, [(0, timed[f], "")] * len(cmds)); return
         w = pool.get()
         try:
             rs = [run(w, c, 1500) for c in cmds]
@@ -197,7 +217,7 @@ def main():
     rows = [l.rstrip("\n").split("\t") for l in open(out)]
     for v in ("killed", "SURVIVED"):
         print(f"RESULT {v.lower()}={sum(r[2] == v for r in rows)} sites")
-    print(f"RESULT control_red={sum(r[1] == 'CONTROL' and r[2] == 'RED' for r in rows)} instruments")
+    print(f"RESULT control_red={sum(any(r[0] == f and r[1] == 'CONTROL' for r in rows) and not any(r[0] == f and r[1:3] == ['CONTROL', 'ok'] for r in rows) for f in files)} instruments")
     print("RESULT load1=%.2f" % os.getloadavg()[0]); print("RESULT thread_factor=1.0")
     return 0
 

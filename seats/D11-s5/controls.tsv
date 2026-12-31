@@ -56,3 +56,15 @@ tools/audit/seat/sweep_render.py	0	0.2	sweep_render self-test: 39 checks, 0 fail
 tools/audit/seat/sweep_template.md	NOT-CODE	0.0	
 tools/audit/seat/round_metrics.py	0	94.5	round_metrics self-test: ok (with mutants)
 tools/audit/seat/tmp_paths.py	0	0.5	tmp_paths self-test: 65 checks, 0 failed
+tools/audit/seat/token_ledger.py	0	51.0	token_ledger self-test: 69 passed, 0 failed
+tools/audit/seat/toolchain.py	0	1.7	toolchain self-test: 50 checks, 0 failed
+tools/audit/seat/toolchain_selftest.py	0	0.0	
+tools/audit/seat/topic_grammar.py	0	0.1	topic_grammar self-test: ok
+tools/audit/seat/train.sh	0	37.3	train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's
+tools/audit/seat/unread.py	0	0.0	
+tools/audit/seat/tick_loop.sh	0	130.9	tick_loop self-test: 48 checks, 0 failed
+tools/audit/seat/verdict_audit.py	0	0.1	verdict_audit self-test: 20 checks, 0 failed
+tools/audit/seat/verify_eight.py	2	0.1	no matching inventory sites (pass HEAD then 'LINE KIND' args)
+tools/audit/seat/wt_sync.sh	2	0.0	wt_sync: --self-test needs a value
+tools/audit/seat/pr_args.sh	0	452.8	pr_args self-test: 307 checks, 0 failed
+tools/audit/seat/update_pr.sh	0	422.0	update_pr: scoped-default and --no-ff self-test ok (8 checks)

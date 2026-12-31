@@ -29,3 +29,40 @@ tools/audit/seat/postmerge.py	CONTROL	ok	24.8	python3 tools/audit/seat/postmerge
 tools/audit/seat/ref_privacy.py	CONTROL	ok	19.5	python3 tools/audit/seat/ref_privacy.py --self-test -> 0 ref_privacy self-test: 175 checks, 0 failed
 tools/audit/seat/review_packet.py	CONTROL	ok	8.0	python3 tools/audit/seat/review_packet.py --self-test -> 0 review_packet self-test: 168 checks, 0 failed
 tools/audit/seat/review_carry.py	CONTROL	ok	10.1	python3 tools/audit/seat/review_carry.py --self-test -> 0 review_carry self-test: 49 checks, 0 failed
+tools/audit/seat/roster_lib.py	CONTROL	ok	5.6	python3 tools/audit/seat/roster_lib.py --self-test -> 0 roster_lib self-test: 141 checks, 0 failed
+tools/audit/seat/roster_queue.py	CONTROL	ok	4.4	python3 tools/audit/seat/roster_queue.py --self-test -> 0 roster_queue self-test: 114 checks, 0 failed
+tools/audit/seat/review_strength.py	CONTROL	ok	11.5	python3 tools/audit/seat/review_strength.py --self-test -> 0 review_strength self-test: 148 checks, 0 failed
+tools/audit/seat/roster_sync.py	CONTROL	ok	4.3	python3 tools/audit/seat/roster_sync.py --self-test -> 0 roster_sync self-test: 107 checks, 0 failed | python3 tools/audit/seat/r10_roster_sync_mutants.py --self-test -> 0 r10_roster_sync_mutants self-test: 101 checks, 0 failed
+tools/audit/seat/roster_edit.py	CONTROL	ok	85.1	python3 tools/audit/seat/roster_edit.py --self-test -> 0 roster_edit self-test: 336 checks, 0 failed | python3 tools/audit/seat/r10_roster_ops_mutants.py --self-test -> 0 r10_roster_ops_mutants self-test: 346 checks, 0 failed
+tools/audit/seat/row_position.py	CONTROL	ok	0.2	python3 tools/audit/seat/row_position.py --help -> 0   --limit LIMIT  the newest N pull requests, any state
+tools/audit/seat/run_twins.py	CONTROL	ok	0.1	python3 tools/audit/seat/run_twins.py --self-test -> 0 run_twins self-test: 4 checks, 0 failed
+tools/audit/seat/scorecard.py	CONTROL	ok	8.0	python3 tools/audit/seat/scorecard.py --self-test -> 0 scorecard self-test: ok (with mutants)
+tools/audit/seat/scorecard_selftest.py	CONTROL	ok	6.8	python3 tools/audit/seat/scorecard.py --self-test -> 0 scorecard self-test: ok (with mutants)
+tools/audit/seat/seat_gen.py	CONTROL	RED	12.6	python3 tools/audit/seat/seat_gen.py --self-test -> 1 seat_gen self-test: 63 checks, 1 failed
+tools/audit/seat/seat_gen_selftest.py	CONTROL	RED	13.2	python3 tools/audit/seat/seat_gen.py --self-test -> 1 seat_gen self-test: 63 checks, 1 failed
+tools/audit/seat/seat_venv.sh	CONTROL	ok	1.5	bash tools/audit/seat/seat_venv.sh --self-test -> 0 seat_venv self-test: 32 checks, 0 failed
+tools/audit/seat/selftest_absorb.py	CONTROL	ok	6.5	python3 tools/audit/seat/selftest_absorb.py --self-test -> 0 selftest_absorb self-test: 124 checks, 0 failed
+tools/audit/seat/selftest_mutants.py	CONTROL	ok	1.3	python3 tools/audit/seat/selftest_mutants.py --self-test -> 0 selftest_mutants self-test: 103 checks, 0 failed
+tools/audit/seat/selftest_wiring.py	CONTROL	ok	0.2	python3 tools/audit/seat/selftest_wiring.py --self-test -> 0 selftest_wiring self-test: 51 checks, 0 failed
+tools/audit/seat/session_yield.py	CONTROL	ok	28.4	python3 tools/audit/seat/session_yield.py --self-test -> 0 session_yield self-test: 59 passed, 0 failed
+tools/audit/seat/shell_hazard.py	CONTROL	ok	0.7	python3 tools/audit/seat/shell_hazard.py --self-test -> 0 shell_hazard self-test: ok
+tools/audit/seat/round_metrics.py	CONTROL	ok	153.6	python3 tools/audit/seat/round_metrics.py --self-test -> 0 round_metrics self-test: ok (with mutants)
+tools/audit/seat/survivor_list.py	CONTROL	ok	0.3	python3 tools/audit/seat/survivor_list.py --self-test -> 0 survivor_list self-test: 21 checks, 0 failed
+tools/audit/seat/sweep_driver.py	CONTROL	ok	0.1	python3 tools/audit/seat/sweep_driver.py --self-test -> 0 sweep_driver self-test: 20 checks, 0 failed
+tools/audit/seat/sweep_driver_selftest.py	CONTROL	ok	0.1	python3 tools/audit/seat/sweep_driver.py --self-test -> 0 sweep_driver self-test: 20 checks, 0 failed
+tools/audit/seat/sweep_gantt.py	CONTROL	ok	0.2	python3 tools/audit/seat/sweep_gantt.py --self-test -> 0 sweep_gantt self-test: 25 checks, 0 failed
+tools/audit/seat/sweep_render.py	CONTROL	ok	0.2	python3 tools/audit/seat/sweep_render.py --self-test -> 0 sweep_render self-test: 39 checks, 0 failed
+tools/audit/seat/round_metrics_selftest.py	CONTROL	ok	152.2	python3 tools/audit/seat/round_metrics.py --self-test -> 0 round_metrics self-test: ok (with mutants)
+tools/audit/seat/tmp_paths.py	CONTROL	ok	0.4	python3 tools/audit/seat/tmp_paths.py --self-test -> 0 tmp_paths self-test: 65 checks, 0 failed
+tools/audit/seat/state_docs.py	CONTROL	ok	16.9	python3 tools/audit/seat/state_docs.py --self-test -> 0 state_docs self-test: all checks passed
+tools/audit/seat/toolchain.py	CONTROL	ok	1.1	python3 tools/audit/seat/toolchain.py --self-test -> 0 toolchain self-test: 50 checks, 0 failed
+tools/audit/seat/toolchain_selftest.py	CONTROL	ok	1.3	python3 tools/audit/seat/toolchain.py --self-test -> 0 toolchain self-test: 50 checks, 0 failed
+tools/audit/seat/topic_grammar.py	CONTROL	ok	0.1	python3 tools/audit/seat/topic_grammar.py --self-test -> 0 topic_grammar self-test: ok
+tools/audit/seat/token_ledger.py	CONTROL	ok	28.6	python3 tools/audit/seat/token_ledger.py --self-test -> 0 token_ledger self-test: 69 passed, 0 failed
+tools/audit/seat/unread.py	CONTROL	ok	4.2	python3 tools/audit/seat/review_packet.py --self-test -> 0 review_packet self-test: 168 checks, 0 failed
+tools/audit/seat/train.sh	CONTROL	ok	36.2	bash tools/audit/seat/train.sh --self-test -> 0 train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file sw
+tools/audit/seat/verdict_audit.py	CONTROL	ok	0.1	python3 tools/audit/seat/verdict_audit.py --self-test -> 0 verdict_audit self-test: 20 checks, 0 failed
+tools/audit/seat/verify_eight.py	CONTROL	RED	0.1	python3 tools/audit/seat/verify_eight.py --help -> 2 no matching inventory sites (pass HEAD then 'LINE KIND' args)
+tools/audit/seat/wt_sync.sh	CONTROL	ok	12.1	python3 tools/audit/seat/ref_privacy.py --self-test -> 0 ref_privacy self-test: 175 checks, 0 failed
+tools/audit/seat/tick_loop.sh	CONTROL	ok	115.5	bash tools/audit/seat/tick_loop.sh --self-test -> 0 tick_loop self-test: 48 checks, 0 failed
+tools/audit/seat/pr_args.sh	CONTROL	RED	451.3	bash tools/audit/seat/pr_args.sh --self-test -> 1 pr_args self-test: 307 checks, 9 failed
