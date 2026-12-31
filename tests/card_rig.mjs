@@ -24,6 +24,9 @@ export const SOLAR_ID = "sensor.heat_pump_optimizer_solar_irradiance";
 // The plan sensors use has_entity_name, so a default install prefixes the
 // device name. These are the ids a real Home Assistant actually creates.
 export const DEFAULT_SPACE = "sensor.heat_pump_optimizer_plan_space_heating";
+/** The hot water temperature sensor: it publishes whether the tank is being heated. */
+export const DHW_SENSOR = "sensor.heat_pump_optimizer_dhw_temperature";
+export const dhwHeating = (on) => ({ state: "48", attributes: { dhw_heating_active: on } });
 export const DEFAULT_DHW = "sensor.heat_pump_optimizer_plan_dhw_heating";
 export const HOUR = 3600000;
 
