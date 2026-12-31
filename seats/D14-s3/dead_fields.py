@@ -27,7 +27,7 @@ def dead(u):
     for f in F:
         c = CONST.get(f, "")
         if f in A or f in own or c in N or c in A: continue  # c in A: const.CONF_X
-        if f in S or (c and c.removeprefix("CONF_").lower() in S):  # a table row: is the parameter it fills read?
+        if f in S or f in tabled or (c and c.removeprefix("CONF_").lower() in S):  # a table row: is the parameter it fills read?
             tp = tabled.get(f, f)
             if {f, tp} & A or re.search(rf'"{re.escape(f)}"', "".join(t for n, t in src.items() if n not in ("thermal_model.py", "const.py", "config_flow.py", "entry_config.py"))): continue
         out.append(f)

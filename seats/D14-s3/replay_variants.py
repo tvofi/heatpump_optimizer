@@ -96,6 +96,7 @@ V = {
  "month_end": lambda f: shift(f, days=(datetime(2026,1,31) - datetime(*win(f)[0].timetuple()[:3])).days, hours=18),
  "stale": stale, "stale_price": lambda f: stale(f, {"sensor.price"}), "stale_indoor": lambda f: stale(f, {"sensor.indoor_temp", "sensor.lower_floor_temp"}),
  "unavailable": lambda f: burst(f, "unavailable"), "nan": lambda f: burst(f, "nan"), "huge": lambda f: burst(f, "1e9"),
+ "no_weather": lambda f: (f["states"].update({"weather.weather": []}), f)[1],
  "cold": lambda f: ctl(f, cold_restarts=[mid(f).isoformat()]),
  "reload": lambda f: ctl(f, reloads=[mid(f).isoformat()]),
 }
@@ -116,7 +117,7 @@ def plant(what):
     if what == "power_scale": [const.POWER_UNIT_TO_KW.__setitem__(k, 1.0) for k in const.POWER_UNIT_TO_KW]
     if what == "price_scale": [const.PRICE_ENERGY_TO_KWH.__setitem__(k, 1.0) for k in const.PRICE_ENERGY_TO_KWH]
     if what == "temp_unit":
-        real = inputs.temperature_c; inputs.temperature_c = lambda raw, unit: real(raw, "°C")
+        for k in ("°F", "F", "degF"): const.TEMPERATURE_UNIT_TO_C[k] = (0.0, 1.0)
     if what == "log_flood":
         class Never(dict):
             def setdefault(self, k, d): return d

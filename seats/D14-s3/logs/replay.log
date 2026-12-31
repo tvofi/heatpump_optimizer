@@ -60,32 +60,32 @@
 -- sanitising: the export's rules and nightly_ha's A10 rule
   ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
   ok   a10:no_precise_location  [0 coordinate(s) beyond 2 dp]
-reading the recorder: SQLite database /tmp/tmph28rpfpi/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpnk3uw8mk/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp1g7fu7z6/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpp7u22k16/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmph74wf3tn/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpxs242aav/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmps6ne_lqc/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpll1kkm_b/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp3547nf8c/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpno3mqyqb/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpb8u2vzbf/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpwh8bifyi/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpdj3t7qx2/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp7gcwvl4u/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpcc_m6tb0/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp4muehz1h/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpn4evd8tk/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpwo0ull7t/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpcs84ox6a/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp58ydaiet/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpkg86r61x/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpn2kqzhod/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmp4nbiry8z/home-assistant_v2.db
-reading the recorder: SQLite database /tmp/tmpb6bajnzy/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp0n67ypci/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpztt2y_6b/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpj49pmn9f/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpjhwq5_8p/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpi73u3_zi/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpki3rce40/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmprqbjd1is/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpcdmflb2f/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp3_e2wux9/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmphiml315a/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpklefkv6h/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpzfmfr2l1/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp9ddj0ygs/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp0eojl4th/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp7mi7smtx/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp8229eskb/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp0rnszylw/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpg6ov6urd/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpkw9g75k2/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpkwc2c__0/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp5t34ciit/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp54qdkrvn/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp9me50536/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmpb6ntodfr/home-assistant_v2.db
 left out: entity id(s) under 1 entry key(s) this integration does not read (legacy_probe_entity)
-reading the recorder: SQLite database /tmp/tmp89775lrq/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp79zp452a/home-assistant_v2.db
   ok   sanitised:install-away.json
   ok   a10_location:install-away.json
   ok   away_coverage:install-away.json
@@ -231,63 +231,7 @@ reading the recorder: SQLite database /tmp/tmp89775lrq/home-assistant_v2.db
   ok   pv_forecast:roundtrip_canonical_wh
   ok   pv_forecast:bypath_replay_doc
   ok   pv_forecast:r3c_tuple_entities_redacted
-reading the recorder: SQLite database /tmp/tmpm4vsepfs/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmprrggti19/home-assistant_v2.db
   ok   the synthetic fixture is what synthesize.py + export.py write
 
 -- replay install-away.json
-  ok   install-away.json: the replay ran to the end
-  16 cycles over 85 entities in 2366.2 s; cost {'cpu_ratio': 897.3554, 'peak_kib': 2624.0, 'loop_cpu_ratio': 0.3676, 'timed': 7, 'traced': 8, 'ref_ms': 29.948869000008926, 'loop_ref_ms': 94.72689000000001}
-  record: install-away.json cpu_ratio=1269 peak_kib=3711 loop_cpu_ratio=0.5199
-  doubled arms not run: a real install's solve: 16 cycles, most of the lane's wall time (its own 'cycles over' line), so four would overrun the replay job; the arms run on the synthetic fixture
-
--- replay synthetic-dhw-only.json
-  ok   synthetic-dhw-only.json: the replay ran to the end
-  48 cycles over 84 entities in 25.0 s; cost {'cpu_ratio': 3.2411, 'peak_kib': 2044.8, 'loop_cpu_ratio': 0.2381, 'timed': 23, 'traced': 24, 'ref_ms': 31.00917999999997, 'loop_ref_ms': 94.04971699999898}
-  record: synthetic-dhw-only.json cpu_ratio=4.584 peak_kib=2892 loop_cpu_ratio=0.3367
-  ok   synthetic-dhw-only.json: the replay ran to the end (cpu doubled)
-  cpu doubled: cost {'cpu_ratio': 6.5926, 'peak_kib': 2043.0, 'loop_cpu_ratio': 1.2622, 'injected_ratio': 1.0, 'timed': 23, 'traced': 24, 'ref_ms': 29.461033999997, 'loop_ref_ms': 94.5380119999999}
-  ok   synthetic-dhw-only.json: the replay ran to the end (memory doubled)
-  memory doubled: cost {'cpu_ratio': 3.2495, 'peak_kib': 4082.3, 'loop_cpu_ratio': 0.2268, 'timed': 23, 'traced': 24, 'ref_ms': 29.09983900000057, 'loop_ref_ms': 94.37420500000005}
-  ok   synthetic-dhw-only.json: the replay ran to the end (loop doubled)
-  loop doubled: cost {'cpu_ratio': 3.9074, 'peak_kib': 2044.5, 'loop_cpu_ratio': 0.4607, 'injected_ratio': 1.0001, 'timed': 23, 'traced': 24, 'ref_ms': 29.378749999999787, 'loop_ref_ms': 93.31260200000003}
-  synthetic-dhw-only.json: CPU/loop ceiling spike (cpu_ratio 3.241 over its budget 2.708 | loop_cpu_ratio 0.2373 over its budget 0.1838); confirming with 1x re-measure
-  ok   synthetic-dhw-only.json: the replay ran to the end (confirmation)
-  48 cycles over 84 entities in 12.7 s; cost {'cpu_ratio': 3.1574, 'peak_kib': 2044.3, 'loop_cpu_ratio': 0.2227, 'timed': 23, 'traced': 24, 'ref_ms': 29.469888999999583, 'loop_ref_ms': 93.8983560000004}
-
--- graded install-away.json
-  graded on the job's rulers: ref_ms 29.46 (class None), loop_ref_ms 94.37, loop class lref83
-  ok   install-away.json: at least one cycle and one entity
-  ok   install-away.json: finite
-  ok   install-away.json: unit
-  ok   install-away.json: state_class
-  ok   install-away.json: no_default
-  ok   install-away.json: agreement
-  ok   install-away.json: cycle
-  ok   install-away.json: not_frozen
-  ok   install-away.json: away
-  FAIL install-away.json: cycle_cost  [1 offender(s): loop_cpu_ratio 0.369 over its budget 0.3109]
-
--- graded synthetic-dhw-only.json
-  graded on the job's rulers: ref_ms 29.46 (class ref31), loop_ref_ms 94.37
-  ok   synthetic-dhw-only.json: at least one cycle and one entity
-  ok   synthetic-dhw-only.json: finite
-  ok   synthetic-dhw-only.json: unit
-  ok   synthetic-dhw-only.json: state_class
-  ok   synthetic-dhw-only.json: no_default
-  ok   synthetic-dhw-only.json: agreement
-  ok   synthetic-dhw-only.json: cycle
-  ok   synthetic-dhw-only.json: not_frozen
-  ok   synthetic-dhw-only.json: away
-  FAIL synthetic-dhw-only.json: cycle_cost  [2 offender(s): cpu_ratio 3.157 over its budget 2.708 | loop_cpu_ratio 0.2216 over its budget 0.1838]
-  ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle cpu
-  ok   synthetic-dhw-only.json: the cpu arm doubles the whole span cpu_ratio times
-  ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle memory
-  ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle loop
-  ok   synthetic-dhw-only.json: the loop arm doubles the whole span loop_cpu_ratio times
-  ok   AWAY_COVERED names committed fixtures
-  ok   the doubled-cost arms are skipped on committed fixtures only, never all
-
-replay lane wall time 2492.4 s
-  ok   lane wall time within the pull-request replay job's headroom
-
-2 of 234 replay checks FAILED

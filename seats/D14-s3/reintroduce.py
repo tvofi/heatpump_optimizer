@@ -2,12 +2,12 @@
 Metric: replay_variants.py's count for a variant on the tree as is, and with the class planted in memory.
 Command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/reintroduce.py [jobs]
 Expected: every `asis` 0 (fahrenheit: rounding-only series), every `planted` above it.
-Hooks: heatpump_optimizer.const:POWER_UNIT_TO_KW / PRICE_ENERGY_TO_KWH, inputs:temperature_c, log_latch:log_held through tests/replay.py:run_fixture.
+Hooks: heatpump_optimizer.const:POWER_UNIT_TO_KW / PRICE_ENERGY_TO_KWH, const:TEMPERATURE_UNIT_TO_C, log_latch:log_held through tests/replay.py:run_fixture.
 Perturbation: the plant itself (RV_PLANT). Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86_64; counts only."""
 import os, sys, pathlib, pickle, subprocess, tempfile
 from concurrent.futures import ThreadPoolExecutor
 H = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(H)); import replay_variants as rv
-ARMS = [("N-missing-unit-scale", "syn:watts", "power_scale"), ("P8", "syn:sekmwh", "price_scale"), ("N-missing-unit-scale", "syn:fahrenheit", "temp_unit"), ("N-log-flood", "ins:stale", "log_flood")]
+ARMS = [("N-missing-unit-scale", "syn:watts", "power_scale"), ("P8", "syn:sekmwh", "price_scale"), ("N-missing-unit-scale", "syn:fahrenheit", "temp_unit"), ("N-log-flood", "ins:no_weather", "log_flood")]
 T = pathlib.Path(tempfile.mkdtemp())
 def go(a):
     d = T / a[2]; d.mkdir()

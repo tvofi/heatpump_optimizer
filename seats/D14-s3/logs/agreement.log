@@ -3,12 +3,12 @@
   pair finder-report-form: 2 readers, 284 items, 0 divergent
   pair entity-names: 2 readers, 191 items, 0 divergent
   discovery: 993 governance code files, 3645 distinct grammars, 54 shared by two or more files
-  REFUSED       merge-subject-pr: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
-  REFUSED       dead-member-liveness: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
-  REFUSED       governance-workflow-jobs: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
-  REFUSED       budget-raise: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
-  REFUSED       attribution: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
-  REFUSED       raise-justification: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
-  REFUSED       stored-figure-block: no --py-json FILE: run `python3 -I tools/policy/agreement_py.py --run`
-RESULT divergent=0 unregistered=0 dead=0 refused=7 seconds=21.9
+  REFUSED       merge-subject-pr: Unexpected token 'p', "  pair rule-"... is not valid JSON
+  REFUSED       dead-member-liveness: Unexpected token 'p', "  pair rule-"... is not valid JSON
+  REFUSED       governance-workflow-jobs: Unexpected token 'p', "  pair rule-"... is not valid JSON
+  REFUSED       budget-raise: Unexpected token 'p', "  pair rule-"... is not valid JSON
+  REFUSED       attribution: Unexpected token 'p', "  pair rule-"... is not valid JSON
+  REFUSED       raise-justification: Unexpected token 'p', "  pair rule-"... is not valid JSON
+  REFUSED       stored-figure-block: Unexpected token 'p', "  pair rule-"... is not valid JSON
+RESULT divergent=0 unregistered=0 dead=0 refused=7 seconds=16.1
 AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
