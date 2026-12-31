@@ -1,6 +1,91 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "d339dddc1d1db866a3ea55ee58bd74536b11645e",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D1-s3-neon"
+  ],
+  "coverage": {
+    "D1.M5": {
+      "universe": 288,
+      "examined": 172,
+      "not_reached": 116,
+      "findings": [
+        "D1-s3-77",
+        "D1-s3-78",
+        "D1-s3-79",
+        "D1-s3-80",
+        "D1-s3-81",
+        "D1-s3-82",
+        "D1-s3-83",
+        "D1-s3-84"
+      ]
+    },
+    "D1.M6": {
+      "universe": 42,
+      "examined": 42,
+      "not_reached": 0,
+      "findings": [
+        "D1-s3-71",
+        "D1-s3-72",
+        "D1-s3-73",
+        "D1-s3-74",
+        "D1-s3-75",
+        "D1-s3-76"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "cmd": "m6_parsers.py (base & --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m6_tibber_shape.py / m6_tibber_token.py / m6_assistant_inf.py / m6_debugger_nan.py / m6_pv_unbounded.py / m6_emitter_bool.py (base & --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m5_excepts_sweep.py (base & --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m5_redispatched.py (base & --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m5_overflow_guards.py / m5_ecl110_sub.py / m5_open_meteo_fence.py / m5_shutdown_pool.py / m5_solar_latch.py / m5_sim_stale_rl.py / m5_diagnosis_when.py / m5_lockstep_wait.py (base & --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "dev/audit/harnesses/silent_peer_waits.py --scan custom_components/heatpump_optimizer",
+      "rc": 0,
+      "last_line": "RESULT unbounded_sites=8"
+    },
+    {
+      "cmd": "dev/audit/harnesses/silent_peer_waits.py --drive --cap 6 --silent 30 --reply-timeout 2 (--answer)",
+      "rc": 0,
+      "last_line": "RESULT reply_released_after_stop=1"
+    },
+    {
+      "cmd": "/tmp/validate_report.py dev/audit/rounds/round13/D1/s3-twin/REPORT.json",
+      "rc": 0,
+      "last_line": "SCHEMA VALIDATION OK: dev/audit/rounds/round13/D1/s3-twin/REPORT.json (14 findings, 2 coverage rows)"
+    }
+  ],
+  "not_run": [
+    "tests/entities.py",
+    "tests/features.py",
+    "tests/finite_boundary.py",
+    "tests/dst_checks.py",
+    "tools/audit/classes/*.py",
+    "pytest / tests/run.sh"
+  ],
+  "note": "D1-s3-twin complete: D1.M6 42/42 (0 not_reached), D1.M5 172/288 (all 32 redispatched C1..C32 examined, 116 not_reached listed verbatim), 14 harness-verified findings (D1-s3-71..84), 17 harnesses, schema-validated orphan commit d339dddc1d pushed to refs/heads/probe/r13-find-D1-s3-neon.",
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T19:27:49Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T19:51:30Z"
 }
