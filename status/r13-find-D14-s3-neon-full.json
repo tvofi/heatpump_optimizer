@@ -1,6 +1,85 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "15b2439fb3545b4b665eb69caa87181d3ef41db9",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D14-s3-neon"
+  ],
+  "note": "final: M1-M5 88/88 classes; 8 findings (D14-s3-71..75 kept, new 76-78); C1..C151 redispatched entries partly not_reached (mapping table absent in stripped export); 7 unfinished obstacles in REPORT.json",
+  "checks": [
+    {
+      "cmd": "h_replay_agreement_gap.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_replay_monetary_unit_gap.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_replay_dropped_tasks.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h_replay_axis_audit.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "tests/replay.py --one install-away.json",
+      "rc": 0,
+      "last_line": "RC=0 cycles=16 entities=85 ..."
+    },
+    {
+      "cmd": "tests/class_ratchet.py",
+      "rc": 0,
+      "last_line": "RESULT classes=27 controls_run=25 void=1 failed=0"
+    },
+    {
+      "cmd": "tests/doc_claims.py",
+      "rc": 0,
+      "last_line": "ALL 493 checks PASSED"
+    },
+    {
+      "cmd": "tests/finite_boundary.py",
+      "rc": 0,
+      "last_line": "ALL 167 FINITE BOUNDARY CHECKS PASSED"
+    },
+    {
+      "cmd": "policy_lint.mjs --self-test",
+      "rc": 1,
+      "last_line": "FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes ... (2 live errors in seat output)"
+    },
+    {
+      "cmd": "agreement.mjs",
+      "rc": 1,
+      "last_line": "AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered"
+    },
+    {
+      "cmd": "agreement_py.py --run",
+      "rc": 1,
+      "last_line": "subprocess.CalledProcessError: ... git describe --match v6.5.0 ... exit status 128"
+    },
+    {
+      "cmd": "validate_report.py",
+      "rc": 0,
+      "last_line": "VALIDATION OK: coverage=5 findings=8 non_findings=32 harnesses=8 leads=9 unfinished=7"
+    },
+    {
+      "cmd": "git push --force",
+      "rc": 0,
+      "last_line": "ls-remote 15b2439f"
+    }
+  ],
+  "not_run": [
+    "field_coverage --only hooks/census/ruleset",
+    "p2_fact_twice --controls",
+    "optimality.py",
+    "card_browser.mjs",
+    "full features/entities/run.sh/stress/replay",
+    "r12_d14_gh_inputs.py"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T21:08:23Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T22:46:11Z"
 }
