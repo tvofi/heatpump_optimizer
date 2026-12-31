@@ -25721,9 +25721,9 @@
    "source": "programme",
    "brief": "The closing stamp of round 12, v12.0.0 (dev/governance/roles/orchestrator.md): tools/release/stamp.py --round-close 12 on the last commit of main, once its FULL run is green as a whole. Groups after this one are round 13's.",
    "resume": {
-    "stage": "not-started",
+    "stage": "done",
     "note": null,
-    "commit": null,
+    "commit": "d04c3bef186f3f4df0bc8d4eead12773a32b869c",
     "next_step": "after the round 12 closeout: the v12.0.0 stamp on a whole green FULL run of main, by the lead; tools/release/stamp.py --round-close 12"
    },
    "carry": []
