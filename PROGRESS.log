@@ -36,3 +36,5 @@
 1798718647 HB waits for done-gate
 1798718753 HB waits for done-gate
 1798718759 CKPT gate passed snapshot 2d09aa0c1c5f
+1798719001 HB alive
+1798719002 HB waits for nofile-selftests
