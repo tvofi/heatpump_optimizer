@@ -1,0 +1,1 @@
+policy(r13): finders cover every universe each round, and no finder report is dropped
