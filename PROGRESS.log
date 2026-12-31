@@ -1,3 +1,4 @@
 1798749832 INIT r13-finder-D7-s1
 1798750054 HB alive
 1798750054 HB load 2.64
+1798750140 HB REPLY D7-s1: export differs from baseline 9b11174 in 5 production modules (tank_memory defrost comfort_band silent_mode dhw_draws, one line each) and carries 5 macOS ._*.py files that crash tests/structure.py with UnicodeDecodeError; measuring on a clean git archive of the baseline and disclosing it in the report
