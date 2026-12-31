@@ -1,5 +1,3 @@
-INCOMPLETE
-
 Fix review: blocked 852f19fa4fd2cd1b9739bf3db48c7a2776de4b3b evidence-loss: a short report is thrown away when its automatic re-run returns nothing
 
 # review-r13-finder-scope-3
@@ -76,7 +74,7 @@ Use "about 45 slices of 309 per finder, box time unknown". Time one slice of kil
 
 `git merge-tree` with `handoff-wip/r12-m4-ready` (db46806189b7c9aee82072e62ba317e05d62affb): rc 0, no conflict; with `origin/main` rc 0 too. At the joined tree:
 
-@@CHECKS@@
+`entities.py` (ALL 3498 ENTITY CHECKS PASSED), `rules_sync --check`, `policy_lint`, `policy_lint --budgets`, `fragments_sync`, `brief_lint`, `check-wave-script` (348 passed, 0 failed), `machinery_ratchet --self-test`, `check_scopes` and its self-test, `enumerate --self-test`, `tests/structure.py`: all rc 0. I did not repeat them at the base, since nothing is red.
 
 ## Notes, none of them blocking
 
