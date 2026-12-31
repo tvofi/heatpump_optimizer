@@ -128,7 +128,7 @@
 {"unit": "custom_components/heatpump_optimizer/binary_sensor.py#2c1c60133f", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/binary_sensor.py#4a02bf4c4f", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/binary_sensor.py#7a0b634706", "state": "held", "msg": ""}
-{"unit": "custom_components/heatpump_optimizer/binary_sensor.py#b55d0d16e8", "state": "held", "msg": ""}
+{"unit": "custom_components/heatpump_optimizer/binary_sensor.py#b55d0d16e8", "state": "failed", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/binary_sensor.py#8ffb4cff40", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/binary_sensor.py#6987cbfc13", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/cycle_draw.py#4a009e0fbd", "state": "held", "msg": ""}

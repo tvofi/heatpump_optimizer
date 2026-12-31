@@ -1,5 +1,5 @@
 {
- "blind": "Blind second reading pending.",
+ "blind": "Two blind second readings of a random 200 of the units first rowed true found 4 more false ones (now rowed false), 2.0 %: about 75 of the other rows marked true may still be wrong.",
  "exposure": "The brief's list of known open D5 findings; the earlier audit ids that code comments cite. No register, issue, pull request or earlier report was read. For C2, mech.py resolves names over the whole export, so a file name under dev/audit/rounds could vouch for a comment.",
  "method": "Every unit of both enumerators was read beside its code by a helper reader (41 shards), who wrote one Python expression per claim that is True when the claim holds. The expressions run on the code with comments and docstrings removed (ns.py), so no comment vouches for another. The seat ran every expression again, read each contradiction beside the code it cites, and overturned those in adjudicate.json. The mechanical criteria (absent files and names, sentence length, restatement, history) ran over all units in mech.py and c3c4.py.",
  "non_findings": [
@@ -42,7 +42,7 @@
  "unfinished": [
   {
    "step": "D5.M4",
-   "what": "C1: a true row says its one to three anchors hold, not that every sentence of a long unit was executed; many anchors are patterns over the code, not runs of it. Blind second reading pending."
+   "what": "C1: a true row says its one to three anchors hold, not that every sentence of a long unit was executed; many anchors are patterns over the code, not runs of it. Two blind second readings of a random 200 of the units first rowed true found 4 more false ones (now rowed false), 2.0 %: about 75 of the other rows marked true may still be wrong."
   },
   {
    "step": "D5.M4",
@@ -83,6 +83,12 @@
    "file": "custom_components/heatpump_optimizer/comfort_learning.py",
    "symbol": "record_quiet_period",
    "what": "Two quiet weeks subtract 0.35 a day (4.9), more than one 3 K override adds (3.0), though the comment says they cannot outweigh a clear complaint; a flat span below the no-opportunity fraction counts as evidence, the reverse of its comment."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/coordinator.py",
+   "symbol": "weather_stale_hours",
+   "what": "The docstring says card, sensors and diagnostics disclose a stale forecast; the value is published as weather_forecast_stale_hours, but no card or sensor code reads it, only diagnostics and the debugger. A user is not told that a plan runs on an old forecast except by the log."
   },
   {
    "owner_seat": "D1-s1",

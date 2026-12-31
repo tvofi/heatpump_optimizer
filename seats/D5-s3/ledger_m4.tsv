@@ -424,7 +424,7 @@ custom_components/heatpump_optimizer/config_flow.py#7277ca3c13	938	claim	dev/aud
 custom_components/heatpump_optimizer/config_flow.py#c9e1628531	955	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s04	held	true	
 custom_components/heatpump_optimizer/config_flow.py#3f75d1301a	1064	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s04	held	true	
 custom_components/heatpump_optimizer/config_flow.py#8289194948	1145	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s04	held	true	
-custom_components/heatpump_optimizer/config_flow.py#62f11873f0	1200	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s04	held	true	
+custom_components/heatpump_optimizer/config_flow.py#62f11873f0	1200	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s04	failed	false	'would be rejected by the model': ThermalParameters.from_config ignores the unknown key (thermal_model.py:1105); nothing on this path rejects it
 custom_components/heatpump_optimizer/config_flow.py#3954b80b16	1310	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s04	held	true	
 custom_components/heatpump_optimizer/config_flow.py#3a6e1e45fc	1366	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s04	failed	false	Says 'every option page is a query over them' and 'No page hand-lists its markers, defaults or clearable keys'; factory_reset is in _OPTION_PAGES yet shows _FACTORY_RESET_SCHEMA, which hand-lists vol.Required('scope', default=...) and vol.Required('confirm', default=False) (config_flow.py ~2753); quick_setup likewise builds _quick_setup_schema by hand.
 custom_components/heatpump_optimizer/config_flow.py#92e600352a	1389	no-claim			-	
@@ -920,7 +920,7 @@ custom_components/heatpump_optimizer/coordinator.py#9e85da3e0f	1744	claim	dev/au
 custom_components/heatpump_optimizer/coordinator.py#7dcdbdec9b	1764	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s07	held	true	
 custom_components/heatpump_optimizer/coordinator.py#6cf3a74f28	1774	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s07	held	true	
 custom_components/heatpump_optimizer/coordinator.py#576d9015c9	1787	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s07	held	true	
-custom_components/heatpump_optimizer/coordinator.py#f8c191a1d7	1801	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s07	held	true	
+custom_components/heatpump_optimizer/coordinator.py#f8c191a1d7	1801	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s07	failed	false	'the tank record, immutable ... never by an edit': TankMemory is mutated in place (tank_memory.py:203-204 self.records[tank]=..., self.read.add)
 custom_components/heatpump_optimizer/coordinator.py#41b83f15ea	1830	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s07	failed	false	'so diagnostics.py names no private member': diagnostics.py:444 reads c._learned.emitter_diagnostics() on the coordinator.
 custom_components/heatpump_optimizer/coordinator.py#b9b435a168	1892	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s07	held	true	
 custom_components/heatpump_optimizer/coordinator.py#6650893891	1903	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s07	held	true	
@@ -1053,7 +1053,7 @@ custom_components/heatpump_optimizer/coordinator.py#30a4e4a8cc	4526	claim	dev/au
 custom_components/heatpump_optimizer/coordinator.py#fc1d25bb2b	4547	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s08	held	true	
 custom_components/heatpump_optimizer/coordinator.py#179ab5f375	4626	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s08	held	true	
 custom_components/heatpump_optimizer/coordinator.py#0155809866	4638	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s08	held	true	
-custom_components/heatpump_optimizer/coordinator.py#3757fb9915	4648	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s08	held	true	
+custom_components/heatpump_optimizer/coordinator.py#3757fb9915	4648	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s08	failed	false	'card, sensors' can disclose it: weather_forecast_stale_hours is published (coordinator.py:5662) but neither www/heatpump-optimizer-card.js nor sensor.py reads it; only diagnostics.py:384 and debugger.py:184
 custom_components/heatpump_optimizer/coordinator.py#a8d0bf9650	4660	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s08	held	true	
 custom_components/heatpump_optimizer/coordinator.py#a3706b56b4	4664	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s08	held	true	
 custom_components/heatpump_optimizer/coordinator.py#005067c569	4688	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s08	held	true	
@@ -4214,7 +4214,7 @@ custom_components/heatpump_optimizer/binary_sensor.py#3f32f647d2	162	claim	dev/a
 custom_components/heatpump_optimizer/binary_sensor.py#2c1c60133f	167	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s32	held	true	
 custom_components/heatpump_optimizer/binary_sensor.py#4a02bf4c4f	195	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s32	held	true	
 custom_components/heatpump_optimizer/binary_sensor.py#7a0b634706	38	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s32	held	true	
-custom_components/heatpump_optimizer/binary_sensor.py#b55d0d16e8	178	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s32	held	true	
+custom_components/heatpump_optimizer/binary_sensor.py#b55d0d16e8	178	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s32	failed	false	'without one the payload carries ThermalState's 21.0 C constructor seed' is wrong: without a live reading coordinator.house_level (coordinator.py:1762-1770) gives the plan trajectory's value, else rooms.house_c, else the previously held room_temperature (coordinator.py:4255-4257); 21.0 only before anything was ever read
 custom_components/heatpump_optimizer/binary_sensor.py#8ffb4cff40	208	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s32	held	true	
 custom_components/heatpump_optimizer/binary_sensor.py#6987cbfc13	298	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s32	held	true	
 custom_components/heatpump_optimizer/cycle_draw.py#4a009e0fbd	1	claim	dev/audit/rounds/round13/D5/s3/run_checks.py s32	held	true	

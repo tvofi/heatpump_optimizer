@@ -21,7 +21,7 @@ D5.M2: The enumerator prints no line: the cells hold no heading and no link. C38
 
 D5.M3: ledger_m3.tsv: 916 true, 31 false, 6 unverifiable, 362 no-claim; text_ledger.py check --dim D6 --plant: unrowed 0, orphan 0, malformed 0, plant_refused 1. C4, C6, C7, C8 and C385 are examined inside these cells: every docstring is a row of ledger_m4.tsv with its own check. A redispatched item marked not_reached names files or documents in another seat's cells, or no file at all.
 
-D5.M4: ledger_m4.tsv: 3825 true, 319 false, 7 unverifiable, 215 no-claim; text_ledger.py check --dim D5 --plant: unrowed 0, orphan 0, malformed 0, plant_refused 1. Known open D5-s3-03 met: 292 units over 40 words. Blind second reading pending. A redispatched item marked not_reached names files or documents in another seat's cells, or no file at all.
+D5.M4: ledger_m4.tsv: 3821 true, 323 false, 7 unverifiable, 215 no-claim; text_ledger.py check --dim D5 --plant: unrowed 0, orphan 0, malformed 0, plant_refused 1. Known open D5-s3-03 met: 292 units over 40 words. Two blind second readings of a random 200 of the units first rowed true found 4 more false ones (now rowed false), 2.0 %: about 75 of the other rows marked true may still be wrong. A redispatched item marked not_reached names files or documents in another seat's cells, or no file at all.
 
 ## Findings (70)
 
@@ -145,11 +145,11 @@ low, hygiene, D5.M4. In battery.py, 2 of 25 comment units state something the co
 
 Value 2 units: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c1_false.py --file /battery.py`; perturbed: 0.
 
-### D5-s3-21 binary_sensor.py: 1 of 15 comment units contradicts the code (C1)
+### D5-s3-21 binary_sensor.py: 2 of 15 comment units contradict the code (C1)
 
-low, hygiene, D5.M4. In binary_sensor.py, 1 of 15 comment units states something the code does not do; first: line 108: Says 'while it is tripped every learner freezes (reason "ventilation")'. learning_freeze.reason refuses only _ROOM_AIR_KINDS for ventilation (ROOM_AIR, OCCUPANCY, COMFORT, SPACE_HEAT, CEILING); PLANT, STORE, TANK_DRAW, METERED_SPACE_HEAT and DELIVERED_RATIO sa
+low, hygiene, D5.M4. In binary_sensor.py, 2 of 15 comment units state something the code does not do; first: line 108: Says 'while it is tripped every learner freezes (reason "ventilation")'. learning_freeze.reason refuses only _ROOM_AIR_KINDS for ventilation (ROOM_AIR, OCCUPANCY, COMFORT, SPACE_HEAT, CEILING); PLANT, STORE, TANK_DRAW, METERED_SPACE_HEAT and DELIVERED_RATIO sa
 
-Value 1 units: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c1_false.py --file /binary_sensor.py`; perturbed: 0.
+Value 2 units: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c1_false.py --file /binary_sensor.py`; perturbed: 0.
 
 ### D5-s3-22 boost.py: 4 of 111 comment units contradict the code (C1)
 
@@ -193,11 +193,11 @@ low, hygiene, D5.M4. In comfort_learning.py, 5 of 29 comment units state somethi
 
 Value 5 units: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c1_false.py --file /comfort_learning.py`; perturbed: 0.
 
-### D5-s3-29 config_flow.py: 29 of 293 comment units contradict the code (C1)
+### D5-s3-29 config_flow.py: 30 of 293 comment units contradict the code (C1)
 
-low, hygiene, D5.M4. In config_flow.py, 29 of 293 comment units state something the code does not do; first: line 1117: Says 'Every saving page in the options flow carries the same last field'. The set-up check confirm page saves options (setup_page.py:197 async_update_entry) with _CONFIRM_SCHEMA holding only 'confirm' (setup_page.py:23), no after_save.
+low, hygiene, D5.M4. In config_flow.py, 30 of 293 comment units state something the code does not do; first: line 1117: Says 'Every saving page in the options flow carries the same last field'. The set-up check confirm page saves options (setup_page.py:197 async_update_entry) with _CONFIRM_SCHEMA holding only 'confirm' (setup_page.py:23), no after_save.
 
-Value 29 units: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c1_false.py --file /config_flow.py`; perturbed: 0.
+Value 30 units: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c1_false.py --file /config_flow.py`; perturbed: 0.
 
 ### D5-s3-30 const.py: 18 of 312 comment units contradict the code (C1)
 
@@ -205,11 +205,11 @@ low, hygiene, D5.M4. In const.py, 18 of 312 comment units state something the co
 
 Value 18 units: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c1_false.py --file /const.py`; perturbed: 0.
 
-### D5-s3-31 coordinator.py: 50 of 742 comment units contradict the code (C1)
+### D5-s3-31 coordinator.py: 52 of 742 comment units contradict the code (C1)
 
-low, hygiene, D5.M4. In coordinator.py, 50 of 742 comment units state something the code does not do; first: line 500: 'One fence, one call site' (coordinator.py:512): the fence has many call sites, e.g. coordinator.py:537, 3849, 3854, 3884, 5208-5213, 5267. The rest (first cause WARNING, repeats DEBUG, None on raise) holds.
+low, hygiene, D5.M4. In coordinator.py, 52 of 742 comment units state something the code does not do; first: line 500: 'One fence, one call site' (coordinator.py:512): the fence has many call sites, e.g. coordinator.py:537, 3849, 3854, 3884, 5208-5213, 5267. The rest (first cause WARNING, repeats DEBUG, None on raise) holds.
 
-Value 50 units: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c1_false.py --file /coordinator.py`; perturbed: 0.
+Value 52 units: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c1_false.py --file /coordinator.py`; perturbed: 0.
 
 ### D5-s3-32 curve_learning.py: 2 of 18 comment units contradict the code (C1)
 
@@ -462,11 +462,12 @@ Value 1 units: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s3/c
 - D2-s1: custom_components/heatpump_optimizer/draw_range.py `solve_approach`: The solve calls it with banded parameters while the learned approach is keyed on the configured ones, so the objective gets approach=None whenever the band differs, yet solve_band and received_schedule still report the approach energy.
 - D2-s1: custom_components/heatpump_optimizer/approach.py `Approach.observe`: Samples only the first quiet interval after a run, so only bin 0 of the ramp-down profile ever fills.
 - D2-s1: custom_components/heatpump_optimizer/comfort_learning.py `record_quiet_period`: Two quiet weeks subtract 0.35 a day (4.9), more than one 3 K override adds (3.0), though the comment says they cannot outweigh a clear complaint; a flat span below the no-opportunity fraction counts as evidence, the reverse of its comment.
+- unknown: custom_components/heatpump_optimizer/coordinator.py `weather_stale_hours`: The docstring says card, sensors and diagnostics disclose a stale forecast; the value is published as weather_forecast_stale_hours, but no card or sensor code reads it, only diagnostics and the debugger. A user is not told that a plan runs on an old forecast except by the log.
 - D1-s1: custom_components/heatpump_optimizer/duty_switch.py `DutySwitchLearner.edge`: Books an off time unclamped; one over 86400 s is stored, and from_record then refuses the whole record at the next load. Whether a real pump reaches it was not shown.
 
 ## Unfinished
 
-- D5.M4: C1: a true row says its one to three anchors hold, not that every sentence of a long unit was executed; many anchors are patterns over the code, not runs of it. Blind second reading pending.
+- D5.M4: C1: a true row says its one to three anchors hold, not that every sentence of a long unit was executed; many anchors are patterns over the code, not runs of it. Two blind second readings of a random 200 of the units first rowed true found 4 more false ones (now rowed false), 2.0 %: about 75 of the other rows marked true may still be wrong.
 - D5.M4: C5's undefined-term half has no executed check; readers marked it unevenly. Issue and pull-request numbers were not resolved, as the seat reads no GitHub. 7 units are unverifiable: history, or facts about Home Assistant.
 - D5.M3: 6 strings are unverifiable: external tariff facts, or who changed a value outside the integration. The labels of tests/features_inputs.py were checked against the code; the suite was not run.
 

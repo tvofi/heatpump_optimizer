@@ -43,5 +43,25 @@
   "was": "false",
   "verdict": "true",
   "why": "the label counts the three readers its test drives"
+ },
+ "custom_components/heatpump_optimizer/binary_sensor.py#b55d0d16e8": {
+  "was": "true",
+  "verdict": "false",
+  "why": "'without one the payload carries ThermalState's 21.0 C constructor seed' is wrong: without a live reading coordinator.house_level (coordinator.py:1762-1770) gives the plan trajectory's value, else rooms.house_c, else the previously held room_temperature (coordinator.py:4255-4257); 21.0 only before anything was ever read"
+ },
+ "custom_components/heatpump_optimizer/config_flow.py#62f11873f0": {
+  "was": "true",
+  "verdict": "false",
+  "why": "'would be rejected by the model': ThermalParameters.from_config ignores the unknown key (thermal_model.py:1105); nothing on this path rejects it"
+ },
+ "custom_components/heatpump_optimizer/coordinator.py#3757fb9915": {
+  "was": "true",
+  "verdict": "false",
+  "why": "'card, sensors' can disclose it: weather_forecast_stale_hours is published (coordinator.py:5662) but neither www/heatpump-optimizer-card.js nor sensor.py reads it; only diagnostics.py:384 and debugger.py:184"
+ },
+ "custom_components/heatpump_optimizer/coordinator.py#f8c191a1d7": {
+  "was": "true",
+  "verdict": "false",
+  "why": "'the tank record, immutable ... never by an edit': TankMemory is mutated in place (tank_memory.py:203-204 self.records[tank]=..., self.read.add)"
  }
 }

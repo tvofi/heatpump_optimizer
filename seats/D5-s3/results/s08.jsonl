@@ -77,7 +77,7 @@
 {"unit": "custom_components/heatpump_optimizer/coordinator.py#fc1d25bb2b", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/coordinator.py#179ab5f375", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/coordinator.py#0155809866", "state": "held", "msg": ""}
-{"unit": "custom_components/heatpump_optimizer/coordinator.py#3757fb9915", "state": "held", "msg": ""}
+{"unit": "custom_components/heatpump_optimizer/coordinator.py#3757fb9915", "state": "failed", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/coordinator.py#a8d0bf9650", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/coordinator.py#a3706b56b4", "state": "held", "msg": ""}
 {"unit": "custom_components/heatpump_optimizer/coordinator.py#005067c569", "state": "held", "msg": ""}
