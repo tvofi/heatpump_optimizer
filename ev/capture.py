@@ -7,7 +7,9 @@ from heatpump_optimizer import thermal_model as TM
 hid, out = sys.argv[1:3]
 house = next(h for h in so.load_curated_fixtures()["houses"] if h["id"] == hid)
 if len(sys.argv) > 3:
-    house["config"].update(json.loads(sys.argv[3]))
+    # the setup a v11.3.5 user had there (its fixture file), as the entry migration translates it
+    old = next(h for h in json.load(open(sys.argv[3]))["houses"] if h["id"] == hid)
+    house["config"] = TM.store_as_two_tanks(old["config"])
 got = {}
 real = so.check_plant_and_dhw_floor
 def spy(cfg, p, climate, result, **k):

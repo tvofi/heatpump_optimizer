@@ -1,0 +1,12 @@
+new-edge_stv_combi_external_station            litres 200+500 start 69.9/48.1 | plan's own tap under 45: 0.00 h, coldest 45.2 C | plant seed 1: 0.00 h, seeds 1-20: 0 miss, worst 0.00 h | space 92 dhw 5.1 kWh
+mig-edge_stv_combi_external_station            litres 250+250 start 70.1/43.0 | plan's own tap under 45: 0.00 h, coldest 45.5 C | plant seed 1: 0.00 h, seeds 1-20: 0 miss, worst 0.00 h | space 95 dhw 4.1 kWh
+v1135-edge_stv_combi_external_station          litres 250+250 start 69.2/69.2 | plan's own tap under 45: 2.50 h, coldest 32.0 C | plant seed 1: 0.28 h, seeds 1-20: 11 miss, worst 0.52 h | space 153 dhw 3.1 kWh
+new-stv_store_combi_hybrid                     litres 200+500 start 70.0/51.3 | plan's own tap under 45: 0.00 h, coldest 45.0 C | plant seed 1: 0.00 h, seeds 1-20: 0 miss, worst 0.00 h | space 99 dhw 3.7 kWh
+mig-stv_store_combi_hybrid                     litres 265+265 start 70.0/40.7 | plan's own tap under 45: 0.00 h, coldest 45.1 C | plant seed 1: 0.00 h, seeds 1-20: 0 miss, worst 0.00 h | space 95 dhw 2.4 kWh
+v1135-stv_store_combi_hybrid                   litres 265+265 start 69.2/69.2 | plan's own tap under 45: 1.50 h, coldest 33.5 C | plant seed 1: 0.00 h, seeds 1-20: 0 miss, worst 0.00 h | space 138 dhw 0.3 kWh
+new-stv_store_combi_internal_coil              litres 200+500 start 70.0/47.8 | plan's own tap under 45: 0.00 h, coldest 45.0 C | plant seed 1: 0.00 h, seeds 1-20: 0 miss, worst 0.00 h | space 92 dhw 3.7 kWh
+mig-stv_store_combi_internal_coil              litres 265+265 start 70.0/44.1 | plan's own tap under 45: 0.00 h, coldest 45.1 C | plant seed 1: 0.00 h, seeds 1-20: 0 miss, worst 0.00 h | space 94 dhw 2.4 kWh
+v1135-stv_store_combi_internal_coil            litres 265+265 start 69.2/69.2 | plan's own tap under 45: 1.50 h, coldest 40.4 C | plant seed 1: 0.05 h, seeds 1-20: 4 miss, worst 0.10 h | space 154 dhw 0.3 kWh
+new-stv_store_combi_tank_in_tank               litres 200+500 start 70.0/47.8 | plan's own tap under 45: 0.00 h, coldest 45.0 C | plant seed 1: 0.00 h, seeds 1-20: 0 miss, worst 0.00 h | space 92 dhw 2.8 kWh
+mig-stv_store_combi_tank_in_tank               litres 325+325 start 70.1/47.7 | plan's own tap under 45: 0.00 h, coldest 45.0 C | plant seed 1: 0.00 h, seeds 1-20: 0 miss, worst 0.00 h | space 93 dhw 0.6 kWh
+v1135-stv_store_combi_tank_in_tank             litres 325+325 start 69.2/69.2 | plan's own tap under 45: 0.50 h, coldest 36.9 C | plant seed 1: 0.00 h, seeds 1-20: 0 miss, worst 0.00 h | space 133 dhw 0.6 kWh

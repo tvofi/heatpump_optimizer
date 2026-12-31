@@ -1,0 +1,32 @@
+edge_stv_combi_external_station.pkl plan charges [(35, 36, 0.83), (39, 40, 0.15), (44, 56, 2.49), (57, 60, 0.45), (71, 72, 0.89), (78, 79, 0.16), (85, 86, 0.15)]
+  left out none    plant missed  0.00 h, warmest  81.0 C | product's walk  0.00 h, coldest tap  45.1 C
+  left out 35-36   plant missed  0.00 h, warmest  76.7 C | product's walk  5.75 h, coldest tap  42.3 C
+  left out 39-40   plant missed  0.00 h, warmest  80.2 C | product's walk  0.25 h, coldest tap  44.9 C
+  left out 44-56   plant missed  2.25 h, warmest  69.9 C | product's walk  5.00 h, coldest tap  33.9 C
+  left out 57-60   plant missed  0.00 h, warmest  77.8 C | product's walk  1.50 h, coldest tap  43.3 C
+  left out 71-72   plant missed  0.00 h, warmest  74.6 C | product's walk  1.00 h, coldest tap  41.3 C
+  left out 78-79   plant missed  0.00 h, warmest  80.3 C | product's walk  0.25 h, coldest tap  44.5 C
+  left out 85-86   plant missed  0.00 h, warmest  80.7 C | product's walk  0.25 h, coldest tap  44.5 C
+  left out all     plant missed  5.20 h, warmest  69.9 C | product's walk  6.00 h, coldest tap  26.8 C
+stv_store_combi_hybrid.pkl plan charges [(45, 56, 2.15), (57, 60, 0.45), (71, 72, 0.76), (83, 84, 0.22), (91, 92, 0.15)]
+  left out none    plant missed  0.00 h, warmest  72.6 C | product's walk  0.00 h, coldest tap  45.0 C
+  left out 45-56   plant missed  2.93 h, warmest  70.0 C | product's walk  4.75 h, coldest tap  32.9 C
+  left out 57-60   plant missed  0.00 h, warmest  70.0 C | product's walk  1.50 h, coldest tap  42.9 C
+  left out 71-72   plant missed  0.00 h, warmest  70.0 C | product's walk  1.00 h, coldest tap  41.4 C
+  left out 83-84   plant missed  0.00 h, warmest  71.6 C | product's walk  0.25 h, coldest tap  44.3 C
+  left out 91-92   plant missed  0.00 h, warmest  72.3 C | product's walk  0.25 h, coldest tap  44.6 C
+  left out all     plant missed  3.93 h, warmest  70.0 C | product's walk  4.75 h, coldest tap  28.0 C
+stv_store_combi_internal_coil.pkl plan charges [(45, 56, 2.15), (57, 60, 0.45), (71, 72, 0.76), (83, 84, 0.22), (91, 92, 0.15)]
+  left out none    plant missed  0.00 h, warmest  72.6 C | product's walk  0.00 h, coldest tap  45.0 C
+  left out 45-56   plant missed  2.93 h, warmest  70.0 C | product's walk  4.75 h, coldest tap  32.9 C
+  left out 57-60   plant missed  0.00 h, warmest  70.0 C | product's walk  1.50 h, coldest tap  42.9 C
+  left out 71-72   plant missed  0.00 h, warmest  70.0 C | product's walk  1.00 h, coldest tap  41.4 C
+  left out 83-84   plant missed  0.00 h, warmest  71.6 C | product's walk  0.25 h, coldest tap  44.3 C
+  left out 91-92   plant missed  0.00 h, warmest  72.3 C | product's walk  0.25 h, coldest tap  44.6 C
+  left out all     plant missed  3.93 h, warmest  70.0 C | product's walk  4.75 h, coldest tap  28.0 C
+stv_store_combi_tank_in_tank.pkl plan charges [(48, 56, 1.44), (57, 60, 0.45), (71, 72, 0.96)]
+  left out none    plant missed  0.00 h, warmest  70.0 C | product's walk  0.00 h, coldest tap  45.0 C
+  left out 48-56   plant missed  2.07 h, warmest  70.0 C | product's walk  4.00 h, coldest tap  35.0 C
+  left out 57-60   plant missed  0.00 h, warmest  70.0 C | product's walk  1.50 h, coldest tap  42.7 C
+  left out 71-72   plant missed  0.00 h, warmest  70.0 C | product's walk  1.00 h, coldest tap  39.7 C
+  left out all     plant missed  3.07 h, warmest  70.0 C | product's walk  4.00 h, coldest tap  29.3 C

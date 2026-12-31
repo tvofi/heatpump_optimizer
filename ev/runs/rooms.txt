@@ -1,0 +1,28 @@
+new-edge_stv_combi_external_station        min 18.67 last 18.92 hours under 20: 22.50 under 19:  8.75 | space  91.6 dhw  5.1 source   0.0 kWh | steps 96 full power 5.0 h idle 10.8 h | buffer max 48.1 start room 20.12
+   every 2 h 19.9 19.4 19.2 19.2 19.4 19.4 19.1 18.9 18.7 18.7 18.9 18.9
+new-stv_store_combi_hybrid                 min 20.00 last 20.69 hours under 20:  0.00 under 19:  0.00 | space  98.8 dhw  3.7 source  46.5 kWh | steps 96 full power 3.2 h idle 7.0 h | buffer max 53.7 start room 20.12
+   every 2 h 20.0 20.1 20.2 20.4 20.6 20.7 20.8 20.8 20.8 20.8 20.7 20.7
+new-stv_store_combi_internal_coil          min 18.67 last 18.93 hours under 20: 22.75 under 19:  8.75 | space  91.7 dhw  3.7 source   0.0 kWh | steps 96 full power 5.0 h idle 10.8 h | buffer max 47.8 start room 20.12
+   every 2 h 19.9 19.4 19.1 19.2 19.4 19.4 19.2 18.9 18.7 18.7 18.9 18.9
+new-stv_store_combi_tank_in_tank           min 18.68 last 18.93 hours under 20: 22.75 under 19:  8.25 | space  91.7 dhw  2.8 source   0.0 kWh | steps 96 full power 5.0 h idle 10.8 h | buffer max 47.8 start room 20.12
+   every 2 h 19.9 19.4 19.1 19.2 19.4 19.4 19.2 18.9 18.7 18.8 18.9 18.9
+mig-edge_stv_combi_external_station        min 18.68 last 18.92 hours under 20: 23.00 under 19:  8.75 | space  94.6 dhw  4.1 source   0.0 kWh | steps 96 full power 4.8 h idle 9.8 h | buffer max 43.0 start room 20.12
+   every 2 h 19.8 19.2 19.0 19.1 19.4 19.3 19.1 18.8 18.7 18.8 19.0 18.9
+mig-stv_store_combi_hybrid                 min 19.97 last 20.67 hours under 20:  0.00 under 19:  0.00 | space  94.8 dhw  2.4 source  57.9 kWh | steps 96 full power 1.5 h idle 7.0 h | buffer max 54.2 start room 20.12
+   every 2 h 20.0 20.0 20.2 20.3 20.5 20.7 20.8 20.8 20.8 20.7 20.7 20.7
+mig-stv_store_combi_internal_coil          min 18.68 last 18.92 hours under 20: 23.00 under 19:  8.75 | space  94.3 dhw  2.4 source   0.0 kWh | steps 96 full power 5.0 h idle 9.5 h | buffer max 44.1 start room 20.12
+   every 2 h 19.8 19.2 19.0 19.1 19.4 19.3 19.1 18.8 18.7 18.8 19.0 18.9
+mig-stv_store_combi_tank_in_tank           min 18.65 last 18.91 hours under 20: 22.75 under 19:  9.00 | space  92.8 dhw  0.6 source   0.0 kWh | steps 96 full power 4.5 h idle 10.8 h | buffer max 47.7 start room 20.12
+   every 2 h 19.8 19.2 19.0 19.1 19.4 19.3 19.1 18.8 18.7 18.8 18.9 18.9
+v1135-edge_stv_combi_external_station      min 20.00 last 20.68 hours under 20:  0.00 under 19:  0.00 | space 153.0 dhw  3.1 source   0.0 kWh | steps 96 full power 4.5 h idle 0.2 h | buffer max 69.2 start room 20.12
+   every 2 h 20.0 20.1 20.2 20.4 20.6 20.7 20.8 20.8 20.8 20.8 20.7 20.7
+v1135-stv_store_combi_hybrid               min 20.00 last 20.68 hours under 20:  0.00 under 19:  0.00 | space 137.9 dhw  0.3 source  11.8 kWh | steps 96 full power 10.8 h idle 2.2 h | buffer max 69.2 start room 20.12
+   every 2 h 20.0 20.1 20.2 20.4 20.6 20.7 20.8 20.8 20.8 20.8 20.7 20.7
+v1135-stv_store_combi_internal_coil        min 20.00 last 20.68 hours under 20:  0.00 under 19:  0.00 | space 153.8 dhw  0.3 source   0.0 kWh | steps 96 full power 5.5 h idle 0.5 h | buffer max 69.2 start room 20.12
+   every 2 h 20.0 20.1 20.2 20.4 20.6 20.7 20.8 20.8 20.8 20.8 20.7 20.7
+v1135-stv_store_combi_tank_in_tank         min 19.81 last 20.50 hours under 20:  4.50 under 19:  0.00 | space 132.9 dhw  0.6 source   0.0 kWh | steps 96 full power 8.5 h idle 2.8 h | buffer max 69.2 start room 20.12
+   every 2 h 20.0 19.9 19.8 19.9 20.2 20.3 20.5 20.6 20.6 20.5 20.5 20.5
+sep-new                                    min 18.67 last 18.92 hours under 20: 21.75 under 19:  8.50 | space  84.2 dhw  4.6 source   0.0 kWh | steps 96 full power 4.0 h idle 11.2 h | buffer max 68.8 start room 20.12
+   every 2 h 20.0 19.7 19.4 19.4 19.6 19.5 19.2 18.9 18.7 18.7 18.9 18.9
+sep-v1135                                  min 18.66 last 18.92 hours under 20: 21.50 under 19:  8.50 | space  84.2 dhw  4.5 source   0.0 kWh | steps 96 full power 4.2 h idle 11.0 h | buffer max 68.8 start room 20.12
+   every 2 h 20.0 19.7 19.4 19.4 19.6 19.5 19.2 18.9 18.7 18.7 18.9 18.9
