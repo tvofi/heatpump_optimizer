@@ -4,8 +4,9 @@ the golden scenarios leave at their defaults (part-load derate, outlet ceiling, 
 Metric: parity = count of (case, track, step) where a chain of simulate_step / the coupled walk differs from
 simulate_trajectory_batch in any bit. cap = max K a tank opened above buffer_max_temp departs from its physical
 cooling (state clamp would delete heat), and max K a tank opened below ends above it.
+made = least change of the heat both legs make, kW, for +0.25 kW of hot water under a part-load derate.
 fuzz = first-law residual kWh and most negative change of all stores' heat, kWh, after +0.25 kW.
-Run (export root): PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/synthetic_identities.py [--perturb parity|cap|exact] [--part parity|cap|fuzz]
+Run (export root): PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/synthetic_identities.py [--perturb parity|cap|exact] [--part parity|cap|fuzz|made]
 Expected: cap 0; parity_two_zone 0; parity_one_zone > 0 (finding D2-s1-01), and 0 under --perturb exact, which returns a
 one-zone house's temperature as it is, not (c*T)/c. --perturb parity / cap drives its own number up.
 Key: delivered temperatures, never an input. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86-64, 4 vCPU.
@@ -205,6 +206,19 @@ def fuzz(rng):
     print(f"RESULT fuzz_steps={count} count\nRESULT fuzz_energy_residual_max={e_worst:.3e} kWh  ({ewhere})\nRESULT fuzz_monotone_total_worst={m_worst:.3e} kWh  ({where})\nRESULT fuzz_monotone_total_worst_partload={lev_worst:.3e} kWh")
 
 
+def made(rng):
+    """Heat both legs make, kW, against +0.25 kW of hot water at one compressor level with a part-load derate."""
+    least, n = 0.0, 0
+    for case in (dict(dhw=True), dict(dhw=True, valve="manual"), dict(two=True, dhw=True, valve="manual")):
+        p = params_of(**case, p_cop_partload_derate=0.2); m = TM.ThermalModel(p)
+        for _ in range(4000):
+            out, tank, buf, sp, dw = rng.uniform(-18, 12), rng.uniform(15, p.dhw_hard_max_temp), rng.uniform(22, 60), rng.uniform(0, 4), rng.uniform(0, 2)
+            cop = m.marginal_cop(out, "buffer", buf if case.get("valve") else None)
+            heat = lambda w: TM.dhw_charge_kw(m, tank, w, out, None, sp + w) + float(TM.delivered_heat_kw(p, cop, sp, sp + w))
+            least, n = min(least, heat(dw + 0.25) - heat(dw)), n + 1
+    print(f"RESULT made_heat_least_change={least:.3e} kW\nRESULT made_heat_samples={n} count")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--perturb"); ap.add_argument("--part")
     a = ap.parse_args()
@@ -221,7 +235,7 @@ if __name__ == "__main__":
         real_c = VS.tank_charge_rate
         ZP.tank_charge_rate = lambda p, r, kw, t, c, h, x=None: (np.minimum(r, (p.buffer_max_temp - t) / h), np.zeros_like(t))
     c0, t0 = time.process_time(), time.thread_time()
-    for part in ((a.part,) if a.part else ("parity", "cap", "fuzz")):
-        {"parity": parity, "cap": cap, "fuzz": fuzz}[part](np.random.default_rng(13))
+    for part in ((a.part,) if a.part else ("parity", "cap", "fuzz", "made")):
+        {"parity": parity, "cap": cap, "fuzz": fuzz, "made": made}[part](np.random.default_rng(13))
     print(f"RESULT thread_factor={(time.process_time() - c0) / max(time.thread_time() - t0, 1e-9):.3f}")
     print(f"RESULT load1={os.getloadavg()[0]:.2f}\nRESULT swapins={resource.getrusage(resource.RUSAGE_SELF).ru_nswap}")
