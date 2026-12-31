@@ -1,0 +1,4 @@
+ts=2026-12-31T22:32:52Z load1=7.13 current=fork:finite_boundary.py
+killed_unique=767/5813 survived_any_unique=6
+top_scripts={'tests/debug_collect.py': 236, 'tests/block_duty.py': 121, 'tests/typing_ruler.py': 108, 'tests/manual_plan.py': 92, 'tests/open_meteo.py': 65, 'tests/features_cycle.py': 44, 'tests/boost_duration.py': 27, 'tests/finite_boundary.py': 23, 'tests/frontend.py': 15, 'tests/assistant.py': 13, 'tests/solar_alignment.py': 10, 'tests/plan_view.py': 10}
+stages_done=3 last=['fork:block_duty.py:rc=0:300s', 'fork:assistant.py:rc=2:4s', 'fork:manual_plan.py:rc=0:194s']
