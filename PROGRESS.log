@@ -1,2 +1,3 @@
 1798747443 INIT r12-fix-r12-owner-disinfection-cycle-r7
 1798747447 HB alive
+1798747665 CKPT STALE JOB, nothing changed: r7 was already claimed and archived, r8 and r9 followed, the product is in main via d1edc0c7ddf82033ed18390735b85ee1192c1fc0 and shipped in v11.3.3. CAUSE: dispatch/q12-opus commit 61f2f1b5a2 (31 Dec 20:01 +0100) put back all 861 job files that c56cfae756 had removed at 19:56, whose claims are now archive tags, so claim.sh hands finished jobs out as free. REPAIR for the orchestrator: remove those 861 files from dispatch/q12-opus again. Until then keep refs/heads/claim/q12/fix-r12-owner-disinfection-cycle-r7. snapshot c9218fbf262d
