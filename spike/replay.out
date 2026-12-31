@@ -1,0 +1,28 @@
+4967 | dark | own 20+0 bot, writer unknown 20 (local 14) | writers | {} | reviewers | {} | 
+4962 | dark | own 143+5 bot, writer unknown 143 (local 62) | writers | {} | reviewers | {} | 
+4958 | dark | own 16+0 bot, writer unknown 16 (local 14) | writers | {} | reviewers | {} | 
+5017 | dark | own 25+0 bot, writer unknown 25 (local 15) | writers | {} | reviewers | {} | 
+5019 | dark | own 21+0 bot, writer unknown 21 (local 13) | writers | {} | reviewers | {} | 
+5016 | dark | own 111+0 bot, writer unknown 111 (local 64) | writers | {} | reviewers | {} | 
+5021 | dark | own 32+0 bot, writer unknown 32 (local 32) | writers | {} | reviewers | {} | 
+5058 | partly | own 5+0 bot, writer unknown 1 (local 0) | writers | {'8f1553ceaf69': 'fix-r13-plant-build-speed'} | reviewers | {'4e578cdbe276': 'review-r13-plant-build-speed'} | 
+5054 | bots | own 0+1 bot, writer unknown 0 (local 0) | writers | {} | reviewers | {} | 
+5053 | partly | own 5+0 bot, writer unknown 1 (local 1) | writers | {'bc4855c1c5b5': 'build-r13-ci-time-2'} | reviewers | {'ba49f611d288': 'review-r13-ci-time-closures', '6640745fe3e6': '1007-review-r13-ci-time-closures-delta'} | 
+5046 | bots | own 0+1 bot, writer unknown 0 (local 0) | writers | {} | reviewers | {} | 
+5055 | bots | own 0+2 bot, writer unknown 0 (local 0) | writers | {} | reviewers | {} | 
+5043 | partly | own 4+0 bot, writer unknown 2 (local 0) | writers | {'3722979b3607': 'fix-r13-ci-time-1b'} | reviewers | {'03a11dd538ef': 'review-r13-ci-time-1', 'd64e52d69c90': 'review-r13-ci-time-1b'} | 
+5040 | partly | own 2+0 bot, writer unknown 1 (local 0) | writers | {'7bbf4eb0c754': 'open-ready-gate-1a'} | reviewers | {'1790b1d42915': 'review-r13-gate-1a'} | 
+5051 | clear | own 1+0 bot, writer unknown 0 (local 0) | writers | {'d9f25d1da3a6': 'fix-r13-headers-machine-speed'} | reviewers | {'3f8ee37fed18': 'review-r13-headers-machine-speed'} | 
+5045 | dark | own 10+0 bot, writer unknown 10 (local 2) | writers | {} | reviewers | {'cd2a3ab39d59': 'review-r13-step-speed', '69986a8926b3': 'review-r13-step-speed-2', '4e578cdbe276': 'review-r13-plant-build-speed'} | 
+5048 | partly | own 24+0 bot, writer unknown 1 (local 1) | writers | {'bb595b4e69e5': 'fix-r13-ha-selftest-step', 'e711d57e3789': 'build-r13-ha-deps-pr3', '59fa118800e5': 'open-ready-ha-deps-2', '3a6f2aa664b0': 'fix-r13-ha-deps-3', 'b6e46f696010': 'fix-r13-ha-deps'} | reviewers | {'0a36cc65baf3': 'review-r13-ha-deps', 'c70843c939bf': 'review-r13-ha-deps-pr3', 'a0ade90aaf5f': 'review-r13-ha-deps-pr3b', 'ea7d446eea61': '1005-review-r13-ha-deps-pr3-delta'} | 
+5050 | dark | own 3+0 bot, writer unknown 3 (local 2) | writers | {} | reviewers | {} | 
+5044 | partly | own 10+0 bot, writer unknown 8 (local 0) | writers | {'e2e9e32ff369': 'open-ready-evaluation-r13'} | reviewers | {'73022316d593': 'review-r13-evaluation-pr'} | 
+5037 | partly | own 8+0 bot, writer unknown 3 (local 0) | writers | {'7b8513423f41': 'fix-r13-finder-scope-5', '0909d39d3c0e': 'fix-r13-finder-scope-4', '5c2c8f128461': 'fix-finder-scope-2'} | reviewers | {'d17f020f3daa': 'review-r13-finder-scope-6', '05d592603147': 'review-r13-finder-scope-7', '9dfd0179ae9e': 'review-r13-wave-check-bridge'} | 
+5041 | partly | own 5+0 bot, writer unknown 1 (local 1) | writers | {'4f093cff99cb': 'open-ready-ha-deps-1', 'b6e46f696010': 'fix-r13-ha-deps'} | reviewers | {'0a36cc65baf3': 'review-r13-ha-deps', '71a69155c6c5': 'review-r13-ha-deps-3'} | 
+5039 | clear | own 2+0 bot, writer unknown 0 (local 0) | writers | {'bc4855c1c5b5': 'build-r13-ci-time-2', '06f82478b369': 'fix-r13-wave-check-bridge'} | reviewers | {'9dfd0179ae9e': 'review-r13-wave-check-bridge', 'dc2368335810': 'review-r13-wave-check-bridge-2'} | 
+5036 | dark | own 2+0 bot, writer unknown 2 (local 2) | writers | {} | reviewers | {'b7129927ca59': 'review-5036-rosters'} | 
+5035 | partly | own 45+0 bot, writer unknown 24 (local 11) | writers | {'ea23e2839360': 'build-r13-derived-done-4', '31b9ff2032b4': 'records-dress', 'fc3015e02af6': 'records-repair-2', '6872d1a592aa': 'm4-one-branch'} | reviewers | {'b7f52fd33eb0': 'review-records-v12', '1032e05df651': 'review-records-v12-2', '4a8ca225f82b': 'review-records-v12-3', '8bce8c12f0c6': 'review-records-v12-4'} | 
+5032 | bots | own 0+2 bot, writer unknown 0 (local 0) | writers | {} | reviewers | {} | 
+5034 | clear | own 8+0 bot, writer unknown 0 (local 0) | writers | {'0e753d79e451': 'build-r13-derived-done-3', 'fc3015e02af6': 'records-repair-2', '5d55ff671605': 'records-last-pr', 'ad09bee9fd12': 'build-r13-derived-done-2', '040c83af0f28': 'last-hold-speed'} | reviewers | {'d97ffa653647': 'review-last-repairs', '1032e05df651': 'review-records-v12-2'} | 
+5033 | partly | own 250+1 bot, writer unknown 237 (local 187) | writers | {'586a7ee71d37': 'brc-fin-d', '0140fe54b944': 'brc-last-five', 'd56f3c87c5f4': 'brc-on-m2-final'} | reviewers | {'0e69ee9777bc': 'review-brc-join-engine', '52e026b82dcd': 'review-brc-join-tests', '966c21073f53': 'review-brc4-engine-948da55b', '433f22ad476e': 'review-brc4-rest-948da55b', '7c36f9222890': 'review-m2-live-read', 'c7df2e6f57c3': 'review-m2-live-read-2'} | 
+last 20: {'bots': 4, 'same': 0, 'clear': 3, 'partly': 10, 'dark': 3}
