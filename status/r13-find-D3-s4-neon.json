@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D3-s4-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T19:26:37Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D3-s4-neon"
+  ],
+  "updated_at": "2026-12-31T20:05:28Z",
+  "note": "pushed orphan refs/heads/probe/r13-find-D3-s4-neon@55cde103d3e296432f6941e51244fbb2a1d0bcea (4 findings D3-s4-71..74, 2 leads, 5 harnesses); d3_s4_ledger_audit.py rc=0 last_line='RESULT swapins=0 count'; d3_s4_ledger_audit.py --perturb-clear-reasons rc=0 last_line='RESULT swapins=0 count'; d3_s4_setup_check_moves.py rc=0 last_line='RESULT swapins=0 count'; d3_s4_setup_check_moves.py --perturb mutant rc=0 last_line='RESULT swapins=0 count'; d3_s4_valve_store_wood_dt.py rc=0 last_line='RESULT swapins=0 count'; d3_s4_valve_store_wood_dt.py --perturb mutant rc=0 last_line='RESULT swapins=0 count'; d3_s4_runs_zero_price.py rc=0 last_line='RESULT swapins=0 count'; d3_s4_runs_zero_price.py --perturb mutant rc=0 last_line='RESULT swapins=0 count'; d3_s4_false_equiv_triage.py rc=0 last_line='RESULT swapins=0 count'; d3_s4_false_equiv_triage.py --perturb restore rc=0 last_line='RESULT swapins=0 count'; py_compile rc=0 last_line='py_compile_rc=0'; gen_report.py rc=0 last_line='Generated REPORT.json and REPORT.md (7 executed, 4 findings)'; validate_schema.py rc=0 last_line='SCHEMA_AND_DENOMINATOR_OK'; privacy_scan rc=0 last_line='privacy_scan_rc=0'; NOT RUN: cold tests/env_drift.py --all (exceeded 600s shell limit at shared load1~5.7), tests/finite_boundary.py on price_tiles.py:431 (rc=124 timeout 300s), tests/features_plan.py on runs.py:186 (rc=124 timeout 180s), quiet-window GATE_SCOPE=full GOLDEN_MODE=drift & stress.py/edge.py/backtest.py confirmation, remaining 2944/2951 sites, C1..C23 (outside D3-s4 or absent from export)"
 }
