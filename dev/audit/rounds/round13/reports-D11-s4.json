@@ -1,0 +1,762 @@
+{
+  "box": "D11-s4",
+  "missing": [],
+  "reports": {
+    "D11-s4": {
+      "dimension": "D11",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D11/s4/REPORT.md",
+      "exposure": "none beyond the brief: the two known-open entries it lists. No GitHub record was read; two git log lines (a1_dispatch_arms.sh, codeql-triage-poll.sh) and one diffstat of main against the baseline were.",
+      "coverage": [
+        {
+          "step": "D11.M4",
+          "enumerator": "python3 tools/audit/check_scopes.py --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D11-s4",
+          "universe": 75,
+          "examined": 75,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "not_reached"
+            },
+            {
+              "item": "C2",
+              "state": "not_reached"
+            },
+            {
+              "item": "C3",
+              "state": "not_reached"
+            },
+            {
+              "item": "C4",
+              "state": "not_reached"
+            },
+            {
+              "item": "C5",
+              "state": "not_reached"
+            },
+            {
+              "item": "C6",
+              "state": "examined"
+            },
+            {
+              "item": "C7",
+              "state": "examined"
+            },
+            {
+              "item": "C8",
+              "state": "examined"
+            },
+            {
+              "item": "C9",
+              "state": "examined"
+            },
+            {
+              "item": "C10",
+              "state": "examined"
+            },
+            {
+              "item": "C11",
+              "state": "not_reached"
+            },
+            {
+              "item": "C12",
+              "state": "examined"
+            },
+            {
+              "item": "C13",
+              "state": "examined"
+            },
+            {
+              "item": "C14",
+              "state": "not_reached"
+            },
+            {
+              "item": "C15",
+              "state": "not_reached"
+            },
+            {
+              "item": "C16",
+              "state": "not_reached"
+            },
+            {
+              "item": "C17",
+              "state": "not_reached"
+            },
+            {
+              "item": "C18",
+              "state": "not_reached"
+            },
+            {
+              "item": "C19",
+              "state": "not_reached"
+            },
+            {
+              "item": "C20",
+              "state": "not_reached"
+            },
+            {
+              "item": "C21",
+              "state": "not_reached"
+            },
+            {
+              "item": "C22",
+              "state": "not_reached"
+            },
+            {
+              "item": "C23",
+              "state": "not_reached"
+            },
+            {
+              "item": "C24",
+              "state": "not_reached"
+            },
+            {
+              "item": "C25",
+              "state": "not_reached"
+            },
+            {
+              "item": "C26",
+              "state": "not_reached"
+            },
+            {
+              "item": "C27",
+              "state": "not_reached"
+            },
+            {
+              "item": "C28",
+              "state": "not_reached"
+            },
+            {
+              "item": "C29",
+              "state": "not_reached"
+            },
+            {
+              "item": "C30",
+              "state": "not_reached"
+            },
+            {
+              "item": "C31",
+              "state": "not_reached"
+            },
+            {
+              "item": "C32",
+              "state": "not_reached"
+            },
+            {
+              "item": "C33",
+              "state": "not_reached"
+            },
+            {
+              "item": "C34",
+              "state": "not_reached"
+            },
+            {
+              "item": "C35",
+              "state": "not_reached"
+            },
+            {
+              "item": "C36",
+              "state": "not_reached"
+            },
+            {
+              "item": "C37",
+              "state": "not_reached"
+            },
+            {
+              "item": "C38",
+              "state": "not_reached"
+            },
+            {
+              "item": "C39",
+              "state": "not_reached"
+            },
+            {
+              "item": "C40",
+              "state": "not_reached"
+            },
+            {
+              "item": "C41",
+              "state": "not_reached"
+            },
+            {
+              "item": "C42",
+              "state": "not_reached"
+            },
+            {
+              "item": "C43",
+              "state": "not_reached"
+            },
+            {
+              "item": "C44",
+              "state": "not_reached"
+            },
+            {
+              "item": "C45",
+              "state": "not_reached"
+            },
+            {
+              "item": "C46",
+              "state": "not_reached"
+            },
+            {
+              "item": "C47",
+              "state": "not_reached"
+            },
+            {
+              "item": "C48",
+              "state": "not_reached"
+            },
+            {
+              "item": "C49",
+              "state": "not_reached"
+            },
+            {
+              "item": "C50",
+              "state": "not_reached"
+            },
+            {
+              "item": "C51",
+              "state": "not_reached"
+            },
+            {
+              "item": "C52",
+              "state": "not_reached"
+            },
+            {
+              "item": "C53",
+              "state": "not_reached"
+            },
+            {
+              "item": "C54",
+              "state": "not_reached"
+            },
+            {
+              "item": "C55",
+              "state": "not_reached"
+            },
+            {
+              "item": "C56",
+              "state": "not_reached"
+            },
+            {
+              "item": "C57",
+              "state": "not_reached"
+            },
+            {
+              "item": "C58",
+              "state": "not_reached"
+            },
+            {
+              "item": "C59",
+              "state": "not_reached"
+            },
+            {
+              "item": "C60",
+              "state": "not_reached"
+            },
+            {
+              "item": "C61",
+              "state": "not_reached"
+            },
+            {
+              "item": "C62",
+              "state": "not_reached"
+            },
+            {
+              "item": "C63",
+              "state": "not_reached"
+            },
+            {
+              "item": "C64",
+              "state": "not_reached"
+            },
+            {
+              "item": "C65",
+              "state": "not_reached"
+            },
+            {
+              "item": "C66",
+              "state": "not_reached"
+            },
+            {
+              "item": "C67",
+              "state": "not_reached"
+            },
+            {
+              "item": "C68",
+              "state": "not_reached"
+            },
+            {
+              "item": "C69",
+              "state": "not_reached"
+            },
+            {
+              "item": "C70",
+              "state": "not_reached"
+            },
+            {
+              "item": "C71",
+              "state": "not_reached"
+            },
+            {
+              "item": "C72",
+              "state": "not_reached"
+            },
+            {
+              "item": "C73",
+              "state": "not_reached"
+            },
+            {
+              "item": "C74",
+              "state": "not_reached"
+            },
+            {
+              "item": "C75",
+              "state": "not_reached"
+            },
+            {
+              "item": "C76",
+              "state": "not_reached"
+            },
+            {
+              "item": "C77",
+              "state": "not_reached"
+            },
+            {
+              "item": "C78",
+              "state": "not_reached"
+            },
+            {
+              "item": "C79",
+              "state": "not_reached"
+            },
+            {
+              "item": "C80",
+              "state": "not_reached"
+            },
+            {
+              "item": "C81",
+              "state": "not_reached"
+            },
+            {
+              "item": "C82",
+              "state": "not_reached"
+            },
+            {
+              "item": "C83",
+              "state": "not_reached"
+            },
+            {
+              "item": "C84",
+              "state": "not_reached"
+            },
+            {
+              "item": "C85",
+              "state": "not_reached"
+            },
+            {
+              "item": "C86",
+              "state": "not_reached"
+            },
+            {
+              "item": "C87",
+              "state": "not_reached"
+            },
+            {
+              "item": "C88",
+              "state": "not_reached"
+            },
+            {
+              "item": "C89",
+              "state": "not_reached"
+            },
+            {
+              "item": "C90",
+              "state": "not_reached"
+            },
+            {
+              "item": "C91",
+              "state": "not_reached"
+            }
+          ],
+          "evidence": "Below the 75 cells the unit is the refusal site: `python3 dev/audit/rounds/round13/D11/s4/sites.py` prints 918. 9 sit in the five instruments without a self-test (each refusal driven by hand, and it fires); of the other 909, 528 are held by the self-test, 178 were neutralised with it green and 203 are never executed by it (reach log; of 128 unreached sites also driven, 0 turned it red). 0 sites undriven. The 7 .py cells with no site had each top-level function emptied: 90 mutants, 13 green, 7 of those `main`. The 5 *_selftest.py cells are the controls of their parents and were perturbed through them; beatd.jobs.json by an unknown key. C11's file was removed before the baseline (e5f88abab7). C1-C5, C14-C88 and C90 lie in other D11 seats' cells; of C89 and C91 this seat's share is examined, the rest is theirs."
+        },
+        {
+          "step": "D11.M5",
+          "enumerator": "python3 tools/audit/check_scopes.py --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D11-s4",
+          "universe": 75,
+          "examined": 75,
+          "not_reached": [],
+          "redispatched": [],
+          "evidence": "`dev/audit/rounds/round13/D11/s4/wired.py`: 59 of 75 cells are named by code outside their self-test, 16 are run by hand, 4 of those named by no page (one, open_driver_selftest.py, is imported by its parent). The mechanisation proposals are in REPORT.md."
+        }
+      ],
+      "unfinished": [],
+      "findings": [
+        {
+          "id": "D11-s4-01",
+          "scope": "D11-s4",
+          "step": "D11.M4",
+          "title": "agy_cloud_admin_merge.py exits 0 saying 'restored' when it left main's ruleset disabled",
+          "severity": "high",
+          "claim": "When the PUT that re-enables ruleset main-protect-checks fails, or answers 0 without taking, agy_cloud_admin_merge.py prints `MERGED ... restored to active` and exits 0 with enforcement still `disabled`.",
+          "mechanism": "run_admin_merge's finally block prints CRITICAL to stderr on rc_res != 0 or a failed read-back, and nothing after it reads either result; the ledger line, the MERGED line and `return 0` follow. The PUT is tried once. A SIGTERM during the merge call skips the finally block and also leaves `disabled`.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/ruleset_restore.py",
+            "harness_path": "dev/audit/rounds/round13/D11/s4/ruleset_restore.py",
+            "value": 2,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4-core x86_64 cloud box, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other runs of this seat going; the value is a count of exit statuses",
+            "tolerance": "exact",
+            "load1": 5.0,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tools/audit/seat/agy_cloud_admin_merge.py:run_admin_merge",
+          "perturbation": {
+            "change": "raise SystemExit after the finally block when the restore PUT or its read-back fails (a copy, in the harness)",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "failing-restore arms (2) that end exit 0, stdout 'restored to active', stubbed enforcement not active",
+          "phenomenon_property": "A step that lifts a protection reports success only after it has read the protection back in place.",
+          "seam_rule": "grep -rnE '\"disabled\"|enforcement' tools --include=*.sh --include=*.py --include=*.mjs",
+          "stop_rule_class": "bug",
+          "class_guess": "N-swallowed-failure",
+          "files": [
+            "tools/audit/seat/agy_cloud_admin_merge.py"
+          ],
+          "proposed_fix_scope": "Retry the restore, exit non-zero naming the ruleset when the read-back is not the original enforcement, convert SIGTERM so the finally block runs, and add both arms to the self-test (its only restore case is a failed merge with a working restore).",
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/ruleset_restore.py"
+          ],
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/ruleset_restore.py",
+            "value": 0,
+            "note": "the restore works: exit 0, enforcement active, RESULT null=0"
+          }
+        },
+        {
+          "id": "D11-s4-02",
+          "scope": "D11-s4",
+          "step": "D11.M4",
+          "title": "a1_dispatch_arms.sh extracts the wrong workflow step by index and derives no case, exit 0",
+          "severity": "medium",
+          "claim": "At the baseline a1_dispatch_arms.sh prints `<none derived>` for all 3 arms its header expects as skip, scoped and full, and exits 0.",
+          "mechanism": "It takes `jobs[\"closure-scope\"][\"steps\"][2]`; steps[2] is now `laneskip`, and the `decide` step it is written for is at index 10 of 11. The missing case is printed as text and no status is set.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/a1_step_index.py",
+            "harness_path": "dev/audit/rounds/round13/D11/s4/a1_step_index.py",
+            "value": 0,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4-core x86_64 cloud box, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other runs of this seat going; the value is a count of exit statuses",
+            "tolerance": "exact",
+            "load1": 5.0,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tools/audit/seat/a1_dispatch_arms.sh:extract",
+          "perturbation": {
+            "change": "pick the step whose id is `decide` instead of steps[2]",
+            "expected_direction": "up",
+            "observed_value": 3
+          },
+          "metric_definition": "arms (of 3) whose printed closure-scope case equals the script's own EXPECTED RESULT line",
+          "phenomenon_property": "An instrument that reads one step of a workflow finds it by its id, and fails when the step or its answer is missing.",
+          "seam_rule": "grep -rnE '\\[\"?steps\"?\\]\\[[0-9]+\\]' tools tests dev/audit/harnesses",
+          "stop_rule_class": "bug",
+          "class_guess": "N-instrument-locator",
+          "files": [
+            "tools/audit/seat/a1_dispatch_arms.sh",
+            ".github/workflows/tests.yml"
+          ],
+          "proposed_fix_scope": "Select by id, exit non-zero on an underived case, compare with the expected cases as a `--self-test`; or delete it, since nothing calls it and no page names it.",
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/a1_step_index.py"
+          ]
+        },
+        {
+          "id": "D11-s4-03",
+          "scope": "D11-s4",
+          "step": "D11.M4",
+          "title": "beatd.py --self-test checks out origin/main in the checkout it is run from",
+          "severity": "medium",
+          "claim": "Run from a clean checkout that is behind origin/main on a seat path and holds no commit of its own, beatd.py --self-test moves that checkout's HEAD to origin/main and fails its own SIGTERM case.",
+          "mechanism": "case2's `_case2_term` starts the shipped beatd.py without --once, so after its job's PASS `fresh` runs against parents[3], the real checkout, and does `git checkout --detach origin/main` (`-B <branch>` on a branch). A tree pinned to a baseline or a review SHA is silently measured at another commit from then on; it happened to four of this seat's clones.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/beat_checkout.py",
+            "harness_path": "dev/audit/rounds/round13/D11/s4/beat_checkout.py",
+            "value": 1,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4-core x86_64 cloud box, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other runs of this seat going; the value is a count of exit statuses",
+            "tolerance": "exact",
+            "load1": 5.0,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tools/audit/seat/beatd.py:fresh",
+          "perturbation": {
+            "change": "`fresh` returns at once in the beatd.py the self-test starts",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "runs (of 1) of beatd.self_test(['2'], False) after which HEAD of the holding checkout differs",
+          "phenomenon_property": "A self-test changes nothing outside its own temporary directory, the checkout it runs from included.",
+          "seam_rule": "grep -nE '_beat\\(prog|str\\(prog\\)' tools/audit/seat/beatd.py",
+          "stop_rule_class": "bug",
+          "class_guess": "new",
+          "files": [
+            "tools/audit/seat/beatd.py"
+          ],
+          "proposed_fix_scope": "Run the self-test's beats from a copy of the program in a throwaway repository, or refuse `fresh` under a self-test environment switch.",
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/beat_checkout.py"
+          ],
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/beat_checkout.py",
+            "value": 0,
+            "note": "origin/main equal to HEAD: HEAD unmoved, 0 failed checks; a dirty tree: unmoved"
+          }
+        },
+        {
+          "id": "D11-s4-04",
+          "scope": "D11-s4",
+          "step": "D11.M4",
+          "title": "Five seat instruments have no self-test, and selftest_wiring.py --check passes them",
+          "severity": "medium",
+          "claim": "5 of the 69 executable instruments in this seat's cells carry no self-test although dev/audit/README.md says each does, and selftest_wiring.py --check exits 0 on them and on a newly planted one.",
+          "mechanism": "selftest_wiring.py enumerates files that mention a self-test and asks whether CI runs it; a file with none is outside its universe, for wiring and for the INSTRUMENTS.md index alike. Three of the five (a1_dispatch_arms.sh, ancestry_calls.sh, ci_predict_replay.sh) have no caller and no page either. D11-s4-02 is what that costs.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/no_control.py",
+            "harness_path": "dev/audit/rounds/round13/D11/s4/no_control.py",
+            "value": 5,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4-core x86_64 cloud box, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other runs of this seat going; the value is a count of exit statuses",
+            "tolerance": "exact",
+            "load1": 5.0,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tools/audit/seat/selftest_wiring.py:--check",
+          "perturbation": {
+            "change": "add a self-test to one of the five",
+            "expected_direction": "down",
+            "observed_value": 4
+          },
+          "metric_definition": "non-selftest .sh/.py cells of D11-s4 whose text holds no self-test key",
+          "phenomenon_property": "Every tracked seat instrument has a control CI runs, or stands on a named exemption list.",
+          "seam_rule": "for f in $(git ls-files 'tools/audit/seat/*.sh' 'tools/audit/seat/*.py'); do grep -qE 'self[-_]?test' $f || echo $f; done",
+          "stop_rule_class": "hygiene",
+          "class_guess": "new",
+          "files": [
+            "tools/audit/seat/a1_dispatch_arms.sh",
+            "tools/audit/seat/ancestry_calls.sh",
+            "tools/audit/seat/autofix_statuses.sh",
+            "tools/audit/seat/ci_predict_replay.sh",
+            "tools/audit/seat/nightly_ha_local.sh",
+            "tools/audit/seat/selftest_wiring.py"
+          ],
+          "proposed_fix_scope": "Make --check refuse an instrument without a self-test unless listed with a reason; delete the uncalled ones and give autofix_statuses.sh and nightly_ha_local.sh a stubbed one.",
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/no_control.py"
+          ],
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/no_control.py",
+            "value": 1,
+            "note": "a planted self-testing, unwired instrument is refused (exit 1); the planted one with no self-test is not (exit 0)"
+          }
+        },
+        {
+          "id": "D11-s4-05",
+          "scope": "D11-s4",
+          "step": "D11.M4",
+          "title": "381 of 909 refusal sites can be turned into success with the tool's self-test still green",
+          "severity": "medium",
+          "claim": "Of 909 refusal sites (nonzero exit or return, raise, die) in the seat's self-tested instruments, 381 can be neutralised and `--self-test` still exits 0; the six named in survivor_check.py include handoff_push.sh's `code head is not under handoff` and `MERGE CONFLICT`.",
+          "mechanism": "348 of them are never executed by the self-test, 33 are executed and nothing is asserted. Most are `could not read` arms: the case a fail-closed tool exists for. 528 sites are held.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/survivor_check.py",
+            "harness_path": "dev/audit/rounds/round13/D11/s4/survivor_check.py",
+            "value": 6,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4-core x86_64 cloud box, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other runs of this seat going; the value is a count of exit statuses",
+            "tolerance": "exact",
+            "load1": 5.0,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tools/audit/seat/handoff_push.sh:handoff_push_self_test",
+          "perturbation": {
+            "change": "add `main(['--bogus']) == 2` to gh_calls.py's self-test",
+            "expected_direction": "down",
+            "observed_value": 5
+          },
+          "metric_definition": "of 6 refusal sites named in survivor_check.py, neutralised one at a time, those after which `--self-test` exits 0",
+          "phenomenon_property": "Neutralising any refusal of an instrument turns its self-test red.",
+          "seam_rule": "python3 dev/audit/rounds/round13/D11/s4/sites.py",
+          "stop_rule_class": "bug",
+          "class_guess": "new",
+          "files": [
+            "tools/audit/seat/handoff_push.sh",
+            "tools/audit/seat/gh_calls.py",
+            "tools/audit/seat/ledger.py",
+            "tools/audit/seat/outside_intake.py",
+            "tools/audit/seat/offline_spy.py"
+          ],
+          "proposed_fix_scope": "One instrument (M5): run sites.py's enumeration over a changed tool in instrument-self-tests, log which sites the self-test reaches, and hold the unreached count per tool in a budget that only goes down.",
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/survivor_check.py"
+          ],
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/survivor_check.py",
+            "value": 0,
+            "note": "handoff_push.sh's case-twin REFUSE, neutralised the same way, turns its self-test red; a comment-only edit of bus.sh leaves its self-test green"
+          }
+        },
+        {
+          "id": "D11-s4-06",
+          "scope": "D11-s4",
+          "step": "D11.M4",
+          "title": "ci_predict_replay.sh reports 0 replay failures when the pull request's commits cannot be read",
+          "severity": "low",
+          "claim": "With the API failing on the pull read, the merged read or the commit listing, ci_predict_replay.sh prints `replay failures (API or worktree): 0` and exits 0, against its header's `counted and printed, never swallowed`.",
+          "mechanism": "The listing sits in `for sha in $(gh api ...)`, whose status is discarded: no commit is replayed and nothing is counted. The two pull reads send stderr to /dev/null and leave the base at origin/main, so the replay judges a merged pull request against the wrong base.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/swallow.py",
+            "harness_path": "dev/audit/rounds/round13/D11/s4/swallow.py",
+            "value": 3,
+            "unit": "count",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "4-core x86_64 cloud box, 15 GB, Linux 6.18",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other runs of this seat going; the value is a count of exit statuses",
+            "tolerance": "exact",
+            "load1": 5.0,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tools/audit/seat/ci_predict_replay.sh:for sha in $(gh api .../commits)",
+          "perturbation": {
+            "change": "route the commit listing through the failure counter",
+            "expected_direction": "down",
+            "observed_value": 2
+          },
+          "metric_definition": "kinds of API call (of 4) whose failure leaves the printed failure count at 0 and the exit status 0",
+          "phenomenon_property": "Every API read of an instrument that prints a failure count is in that count.",
+          "seam_rule": "grep -nE 'gh api' tools/audit/seat/ci_predict_replay.sh",
+          "stop_rule_class": "bug",
+          "class_guess": "N-swallowed-failure",
+          "files": [
+            "tools/audit/seat/ci_predict_replay.sh"
+          ],
+          "proposed_fix_scope": "Count all three reads, or delete the script with D11-s4-04.",
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/swallow.py"
+          ],
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/swallow.py",
+            "value": 0,
+            "note": "no call fails: count 0; a failing check-runs read is counted, 1"
+          }
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "Every cell that owns a self-test passes it unperturbed at the baseline (beatd.py once its checkout is not behind origin/main; bus.sh was red in 2 of its first 4 unmodified runs, on the loaded box, the failing check not captured)",
+          "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/control.py CLONES OUT.jsonl 4",
+          "value": "exit 0 for each; 6 further cells own no --self-test of their own"
+        },
+        {
+          "claim": "A sound share of refusals is held by the self-tests",
+          "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/mutants.py mutate CLONES OUT.jsonl 4",
+          "value": "528 of 909 neutralised sites turn the self-test red"
+        },
+        {
+          "claim": "The reach log is trustworthy: no site it calls unreached can turn the self-test red",
+          "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/mutants.py mutate CLONES OUT.jsonl 4",
+          "value": "0 of 128 driven"
+        },
+        {
+          "claim": "bus.sh's self-test reddens on behaviour, not on the file having been edited",
+          "command": "comment-only edit of bus.sh, then bash tools/audit/seat/bus.sh --self-test",
+          "value": "exit 0"
+        },
+        {
+          "claim": "merge_pr.sh, churn_guard.py, batch_build.py, mutant_router.py, open_driver.py, owed_watch.py and cloud-setup.sh hold every refusal their self-test reaches",
+          "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/mutants.py mutate CLONES OUT.jsonl 4",
+          "value": "0 reached survivors"
+        },
+        {
+          "claim": "A job table beatd.py would refuse does not pass CI: hooks_setup.py's self-test goes red on it (beatd, beat_jobs, carry_fold and selftest_wiring stay green)",
+          "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/job_table.py",
+          "value": "controls_red=1, null 0"
+        },
+        {
+          "claim": "A self-testing instrument that no workflow runs is refused",
+          "command": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s4/no_control.py",
+          "value": "selftest_wiring.py --check exit 1"
+        },
+        {
+          "claim": "The refusals of the five instruments without a self-test fire when driven by hand",
+          "command": "see REPORT.md, `The five without a self-test`",
+          "value": "8 of 9 sites exit non-zero; the ninth (a failed cd in repo_root) has no input that reaches it"
+        },
+        {
+          "claim": "autofix_statuses.sh reports a total API outage as failures beside its zero counts",
+          "command": "gh stubbed to fail; bash tools/audit/seat/autofix_statuses.sh OUT 1",
+          "value": "page failures: 1, exit 0"
+        },
+        {
+          "claim": "M5: no further mechanisation is proposed for the 59 cells code already runs",
+          "command": "python3 dev/audit/rounds/round13/D11/s4/wired.py",
+          "value": "59 of 75 named by code"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D11/s4/control.py",
+        "dev/audit/rounds/round13/D11/s4/sites.py",
+        "dev/audit/rounds/round13/D11/s4/mutants.py",
+        "dev/audit/rounds/round13/D11/s4/summary.py",
+        "dev/audit/rounds/round13/D11/s4/empties.py",
+        "dev/audit/rounds/round13/D11/s4/survivor_check.py",
+        "dev/audit/rounds/round13/D11/s4/ruleset_restore.py",
+        "dev/audit/rounds/round13/D11/s4/a1_step_index.py",
+        "dev/audit/rounds/round13/D11/s4/beat_checkout.py",
+        "dev/audit/rounds/round13/D11/s4/no_control.py",
+        "dev/audit/rounds/round13/D11/s4/swallow.py",
+        "dev/audit/rounds/round13/D11/s4/job_table.py",
+        "dev/audit/rounds/round13/D11/s4/wired.py"
+      ],
+      "leads": [
+        {
+          "owner_seat": "unknown",
+          "file": ".github/workflows/governance.yml",
+          "symbol": "instrument-self-tests step outside-intake (line 516)",
+          "what": "runs outside_intake.py --self-test on exit status alone, without the `N checks, 0 failed` grep its neighbours carry; a self-test emptied to return 0 would pass"
+        },
+        {
+          "owner_seat": "unknown",
+          "file": "tools/audit/seat/selftest_wiring.py",
+          "symbol": "--check",
+          "what": "the seam rule of D11-s4-04 over the p-z instruments: count those with no self-test"
+        },
+        {
+          "owner_seat": "unknown",
+          "file": "tools/audit/seat",
+          "symbol": "instruments p-z",
+          "what": "the refusal-site census of D11-s4-05 (sites.py, mutants.py) applies unchanged to them"
+        }
+      ]
+    }
+  }
+}
