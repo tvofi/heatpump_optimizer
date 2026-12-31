@@ -1,6 +1,130 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "00e80eccd7eccb1639aa953863a5c8a6dd53fd54",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D9-s1-neon"
+  ],
+  "note": "Completed D9-s1-twin (neon-high): D9.M1 30/34 examined (4 static-only), 6 findings (D9-s1-71..76), orphan commit pushed & verified.",
+  "checks": [
+    {
+      "cmd": "sse_per_gradient.py (9 golden + 11 extra)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "sse_per_gradient.py (batch A, 21 golden)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "sse_per_gradient.py (batch B, 20 golden)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "sse_per_gradient.py --perturb disable_batch",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "sse_per_gradient.py --perturb horizon_48h",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "sse_per_gradient.py --perturb maxiter1",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "solves_per_cycle.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "loop_thread_work.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "open_meteo_scan.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "open_meteo_scan.py --perturb scale_10x",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "open_meteo_scan.py --perturb horizon_48h",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "open_meteo_scan.py --perturb null_empty",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "name_match_loop.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "name_match_loop.py --perturb entities_300",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "name_match_loop.py --perturb null_humidity",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "gil_hold.py --repeats 2 --only 6 cases",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "wood_valved_cost.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "wood_valved_cost.py --perturb null_direct",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "wood_valved_cost.py --perturb horizon_6h",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "wood_valved_cost.py --perturb wood_share_fast_r1",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "REPORT.json schema + hygiene validation",
+      "rc": 0,
+      "last_line": "VALIDATION_OK findings= 6 universe= 34 examined= 30 not_reached= 4"
+    },
+    {
+      "cmd": "git ls-remote origin refs/heads/probe/r13-find-D9-s1-neon",
+      "rc": 0,
+      "last_line": "00e80eccd7eccb1639aa953863a5c8a6dd53fd54\trefs/heads/probe/r13-find-D9-s1-neon"
+    }
+  ],
+  "not_run": [
+    "solves_per_cycle.py --perturb disable_steady",
+    "solves_per_cycle.py --perturb no_price_tiles",
+    "gil_hold.py full 11-scenario matrix across all 5 yield arms (6 representative cases run)",
+    "D9-s2 scripts (retained.py, payload.py, ru_maxrss subprocess)",
+    "D9-s3 scripts (M2 stress gate 2x injection)",
+    "jsonschema CLI (not installed in venv-ci; custom Python Draft-07 validator used)"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T19:48:27Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T20:38:22Z"
 }
