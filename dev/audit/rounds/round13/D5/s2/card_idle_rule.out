@@ -1,0 +1,11 @@
+ heatpump-optimizer-card  v12.0.0 
+draw=0 plan_heating=false card_explains_idle=true
+draw=0.04 plan_heating=false card_explains_idle=true
+draw=0.06 plan_heating=false card_explains_idle=false
+draw=0.09 plan_heating=false card_explains_idle=false
+draw=0.12 plan_heating=true card_explains_idle=false
+draw=1 plan_heating=true card_explains_idle=false
+RESULT card_idle_mismatch=2 draws of 6
+RESULT thread_factor=1.00
+RESULT load1=0.12
+RESULT swapins=0
