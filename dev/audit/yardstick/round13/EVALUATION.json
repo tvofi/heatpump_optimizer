@@ -1083,6 +1083,14 @@
    "verdict": "keep",
    "evidence": "NO-READ: cost (runner seconds per merge) and yield (reds a product fault caused): `python3 -I tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12` -> `runner_s unread (1102 of 2025 CI runs have no job listing at their latest attempt)`, and `python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r12-roster --runs <produced>` -> `gate_reds unread (...; cause unread 715 ...)`: a red carries no cause (card E13-GATE-RED-CAUSE). What the record holds (a tally over the window's 726 red runs, never the yield): a `governance / ...` job failed or timed out in 48 of them. 2556 lines (2417 at v11.0.0), 9 window commits."
   },
+  ".github/workflows/ha-beta.yml": {
+   "verdict": "keep",
+   "evidence": "NO-READ: cost (runner seconds per merge) and yield (reds a product fault caused): `python3 -I tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12` -> `runner_s unread (1102 of 2025 CI runs have no job listing at their latest attempt)`, and `python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r12-roster --runs <produced>` -> `gate_reds unread (...; cause unread 715 ...)`: a red carries no cause (card E13-GATE-RED-CAUSE). It is not `CI`'s called workflow, so the produced run listing (ci.yml runs only) holds none of its runs. Not on main in the graded window: `git cat-file -e <T>:.github/workflows/ha-beta.yml` and the same at v11.0.0 both fail, so it has no run to read and no round of measured yield; read at refs/heads/handoff-wip/r13-ha-deps-pr3 (ad52e4eac46d552367e43d6f1be98c066fa14075), which joins main before the baseline. Started by `schedule` (cron `23 3 1-7,24-31 * *`, 14 or 15 firings in a 31-day month) and `workflow_dispatch`; no pull request, push or merge starts it, and `grep -l workflows/ha-beta.yml .github/workflows/*.yml` prints nothing. Cost as written, a cap and not a read: one job, `timeout-minutes: 45`, `contents: read`, no secret, no environment. Term: none of layer 1 is read through it; its header states it is outside REQUIRED_LANES and no required context, so `product_green` does not move with it; its reds would be the gate class's yield (a product fault against Home Assistant's `beta` image before that release is stable, which is where `escapes` would fall), unread until a red carries its cause. 28 lines (absent at v11.0.0 and at <T>), 0 window commits."
+  },
+  ".github/workflows/ha-typing-bump.yml": {
+   "verdict": "keep",
+   "evidence": "NO-READ: cost (runner seconds per merge) and yield (reds a product fault caused): `python3 -I tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12` -> `runner_s unread (1102 of 2025 CI runs have no job listing at their latest attempt)`, and `python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r12-roster --runs <produced>` -> `gate_reds unread (...; cause unread 715 ...)`: a red carries no cause (card E13-GATE-RED-CAUSE). It is not `CI`'s called workflow, so the produced run listing (ci.yml runs only) holds none of its runs. Not on main in the graded window: `git cat-file -e <T>:.github/workflows/ha-typing-bump.yml` and the same at v11.0.0 both fail, so it has no run to read and no round of measured yield; read at refs/heads/handoff-wip/r13-ha-deps-pr3 (ad52e4eac46d552367e43d6f1be98c066fa14075), which joins main before the baseline. Started by `schedule` (cron `17 2,14 * * *`, two firings a day) and `workflow_dispatch` (inputs target_version, dry_run); no pull request, push or merge starts it, and `grep -l workflows/ha-typing-bump.yml .github/workflows/*.yml` prints nothing. Cost as written, a cap and not a read: four jobs with `timeout-minutes` 5 (withdraw), 25 (prepare), 25 (check) and 15 (publish), 70 runner minutes a firing at most; check and publish start only when prepare's `check-release` prints `status=ready`, so a firing with the lock current is withdraw and prepare alone. Beside the runner cost, each lock commit it pushes to chore/ha-typing-bump is a pull request whose `gate` runs, and each one it merges is a push to main's `CI`, so it adds to both sides of `product_green`'s count without being a `gate` check itself (its header: not a GATE_FILE, never in REQUIRED_LANES). Term: none of layer 1 is read through it; what it would remove is the lead time of a hand-made bump of tests/requirements-typing.txt, which no tracked command reads per workflow. 506 lines (absent at v11.0.0 and at <T>), 0 window commits."
+  },
   ".github/workflows/hassfest.yml": {
    "verdict": "keep",
    "evidence": "NO-READ: cost (runner seconds per merge) and yield (reds a product fault caused): `python3 -I tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12` -> `runner_s unread (1102 of 2025 CI runs have no job listing at their latest attempt)`, and `python3 -I tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r12-roster --runs <produced>` -> `gate_reds unread (...; cause unread 715 ...)`: a red carries no cause (card E13-GATE-RED-CAUSE). It is not `CI`'s called workflow, so the produced run listing (ci.yml runs only) holds none of its runs. 88 lines (88 at v11.0.0), 0 window commits."
@@ -1536,19 +1544,19 @@
     "change": 3
    },
    "gate": {
-    "keep": 24,
-    "objects": 26,
-    "NO-READ": 24,
+    "keep": 26,
+    "objects": 28,
+    "NO-READ": 26,
     "change": 2
    }
   },
   "total": {
-   "keep": 220,
-   "objects": 233,
-   "NO-READ": 208,
+   "keep": 222,
+   "objects": 235,
+   "NO-READ": 210,
    "change": 13
   },
-  "unscored_share": "208/233 (0.89); round 12's evaluation: 212/232 (0.91); 0018 section 3's direction is down",
+  "unscored_share": "210/235 (0.89); round 12's evaluation: 212/232 (0.91); 0018 section 3's direction is down",
   "terms": "13: read 6, NO-READ 7 (round 12's evaluation: read 6, NO-READ 7)",
   "cards": 18,
   "removes": "none: no object has a measured yield of zero in two consecutive rounds, every yield but the dimensions' and the rules' lifetime counts being NO-READ"
@@ -1556,7 +1564,7 @@
  "not_followed": [
   {
    "clause": "evaluator.md step 2: every object scored with the command behind it",
-   "why": "208 of the 220 keeps rest on a NO-READ of yield or cost; the command quoted is the one that refuses or prints unread, and the cost lines are what is read"
+   "why": "210 of the 222 keeps rest on a NO-READ of yield or cost; the command quoted is the one that refuses or prints unread, and the cost lines are what is read"
   },
   {
    "clause": "0018 section 6: an enumerator is a command on a tracked script",
