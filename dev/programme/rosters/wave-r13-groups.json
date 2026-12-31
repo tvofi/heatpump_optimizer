@@ -4682,7 +4682,9 @@
    "architect_note": "",
    "gates_finders": false,
    "brief": "F6: done is read from main, never typed.",
-   "carry": [],
+   "carry": [
+    "Lost between rounds, from R10-ROSTER-OPS of round 10: a group can be absorbed while the groups it must wait for are left behind. At main 3080188d92 `_absorb_into` in tools/audit/seat/roster_edit.py (line 263) checks only that the host is live. The approved design asks that every after-edge of the absorbed group stands on the host or in its closure, else the stage stays open and the missing edge is named. The other two parts of the carry are built. Control: an absorbed group missing one edge is refused. Re-measure at your merge base."
+   ],
    "resume": {
     "stage": "in-progress",
     "branch": "",
