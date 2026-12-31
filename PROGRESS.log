@@ -17,3 +17,4 @@
 1798677560 CKPT batch done: 8 of 9 rc=0; entities rc=1 with 2 real failures, 73 FAIL lines; extracting snapshot 9e63bd9d0ba2
 1798677571 HB waits for done-rerun-entities
 1798677651 CKPT entities failures being classified; reruns of entities at head and main running detached snapshot c5c7d7b19859
+1798677659 HB waits for done-rerun-entities
