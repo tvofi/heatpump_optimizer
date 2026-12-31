@@ -13,10 +13,11 @@ Hooks: optimizer:_multi_start_minimize, HeatPumpOptimizer.optimize;
 coordinator:HeatPumpOptimizerCoordinator._async_update_data,
 _maybe_run_fuse_advisor, _maybe_refresh_price_tile, async_simulate,
 async_diagnose_interval; diagnosis:diagnose_record; tests/replay.py:run_fixture drives.
-Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic|owner [--heat] [--features [--fuse 20]] [--asks] [--profile] [--cycles N]
+Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic|owner [--heat] [--features [--fuse 20]] [--asks] [--profile] [--set key=json ...] [--cycles N]
 ``--features`` turns on price tiles, the fuse guard and advisor, the peak guard and tariff,
 both circulation pumps, Open-Meteo irradiance and every learner; ``--asks`` adds one user what-if and one diagnosis after each cycle.
-Perturbation: --features (tiles, advisor) moves solves per cycle up; --double-loop spins the
+Perturbation: --set price_tiles_enabled=false takes the tile's solve out of the owner house's cycle;
+--features (tiles, advisor) moves solves per cycle up; --double-loop spins the
 loop thread again for the same time and doubles metric B; --maxiter 5 cuts solver CPU.
 Expected: counts exact; CPU numbers provisional, +-20 %.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; 4-core cloud x86-64 container.
@@ -55,6 +56,9 @@ def fixture():
             data["states"][pump] = [[data["window"]["start"], "off", {}, None]]
     if "--heat" in ARGS:  # the recorded mode serves hot water alone; without the entity both channels are planned
         data["entry"]["data"].pop("heat_pump_mode_entity", None)
+    for pair in [ARGS[i + 1] for i, a in enumerate(ARGS) if a == "--set"]:  # --set key=json: any option of the house
+        key, value = pair.split("=", 1)
+        data["entry"]["options"][key] = json.loads(value)
     if "--cycles" in ARGS:
         step = int(data["entry"]["options"].get("optimization_interval") or data["entry"]["data"].get("optimization_interval") or 30)
         end = datetime.fromisoformat(data["window"]["start"]) + timedelta(minutes=step * int(opt("--cycles", "4")))
@@ -72,13 +76,13 @@ def main():
     tracemalloc.get_traced_memory = lambda: (0, 0)
     import replay
     import harness
-    from heatpump_optimizer import coordinator as cm, diagnosis, optimizer as om, whatif
+    from heatpump_optimizer import coordinator as cm, diagnosis, optimizer as om, whatif, zone_physics as zp
     sites = _rig.SiteHits()
     sites.start([om, whatif, cm])
     sys.setprofile_real, sys.setprofile = sys.setprofile, lambda f: None  # and profiles the first
 
     path_now, cycles, cur = ["between"], [], {}
-    fresh = lambda: {"solves": {}, "ms": {}, "solve_cpu": 0.0, "refs": 0, "diag": 0, "exec": 0.0}
+    fresh = lambda: {"solves": {}, "ms": {}, "solve_cpu": 0.0, "by": {}, "grads": {}, "n_sub": 0, "diag": 0, "exec": 0.0}
     cur.update(fresh())
     C = cm.HeatPumpOptimizerCoordinator
 
@@ -107,6 +111,7 @@ def main():
             return optimize(self, *a, **k)
         finally:
             cur["solve_cpu"] += time.thread_time() - t
+            cur["by"][label] = round(cur["by"].get(label, 0.0) + time.thread_time() - t, 2)
     om.HeatPumpOptimizer.optimize = h_optimize
 
     def h_ms(*a, **k):
@@ -115,6 +120,22 @@ def main():
             k["maxiter"] = int(opt("--maxiter", "5"))
         return ms(*a, **k)
     om._multi_start_minimize = h_ms
+
+    fused, substeps = om._fused_value_and_gradient, zp.nzone_substeps
+
+    def h_fused(*a):
+        fun = fused(*a)
+
+        def one(x, *b):
+            cur["grads"][path_now[0]] = cur["grads"].get(path_now[0], 0) + 1
+            return fun(x, *b)
+        return one
+
+    def h_sub(*a, **k):
+        n = substeps(*a, **k)
+        cur["n_sub"] = max(cur["n_sub"], n)
+        return n
+    om._fused_value_and_gradient, zp.nzone_substeps = h_fused, h_sub
 
     diagnose = diagnosis.diagnose_record
 
@@ -169,6 +190,7 @@ def main():
             loop = time.thread_time() - t - cur["exec"]
         cur["loop"] = loop
         cycles.append(dict(cur))
+        print(f"LIVE {len(cycles) - 1} optimize={cur['solves']} cpu_s={cur['by']} gradients={cur['grads']} n_sub={cur['n_sub']} solver_cpu={cur['solve_cpu']:.1f}s loop={loop * 1e3:.1f}ms", flush=True)
         if "--asks" in ARGS:
             self.data = data
             for label, ask in (("whatif_user", lambda: self.async_simulate({"target_temperature": 20.0 + len(cycles) % 3}, steady=True)),
@@ -220,6 +242,11 @@ def main():
     _rig.result("optimize_per_cycle_max", max(n), "count")
     _rig.result("optimize_per_cycle_mean", statistics.mean(n), "count")
     _rig.result("multi_start_per_cycle_max", max(sum(c["ms"].values()) for c in cycles), "count")
+    over = [c for c in cycles if 5 * c["solve_cpu"] > 60]
+    _rig.result("cycles_over_B1", len(over), f"of_{len(cycles)}")
+    solo = [c for c in cycles if set(c["by"]) == {"main"}]
+    if solo:
+        _rig.result("main_alone_pi_s_at_F5_max", 5 * max(c["solve_cpu"] for c in solo), "s")
     _rig.result("solver_cpu_per_cycle_max_ref", max(c["solve_cpu"] for c in cycles) / ref, "reference_solves")
     _rig.result("solver_cpu_per_cycle_max_pi_s_at_F5", 5 * max(c["solve_cpu"] for c in cycles), "s")
     for name, per in (("loop_update", [c["loop"] for c in warm]), ("loop_entities", [c.get("entities", 0.0) for c in warm]),

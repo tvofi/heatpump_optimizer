@@ -21,7 +21,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-TANK = [("l60", 60.0), ("l100", 100.0), ("l200", 200.0), ("l300", 300.0), ("l500", 500.0), ("l750", 750.0)]
+TANK = [("l35", 35.0), ("l60", 60.0), ("l100", 100.0), ("l200", 200.0), ("l300", 300.0), ("l500", 500.0), ("l750", 750.0)]
 COIL = [(f"{h}_{p}", (h, p)) for h in ("wood_coil", "winter_two_zone_dhw", "winter_single_dhw") for p in ("priced_none", "start", "start_stop", "clamp", "clamp_stop")]
 
 
@@ -69,11 +69,11 @@ def child(group, name):
                           precipitation=built["rain"], solar_radiation=built["solar"], start_time=golden.START)
     reference_solve()
     ref = [reference_solve()[1] for _ in range(5)]
-    t = time.process_time()
+    t, own = time.process_time(), time.thread_time()
     result = built["optimizer"].optimize(inputs=inputs)
-    cpu = (time.process_time() - t) * 1e3
+    cpu, own = (time.process_time() - t) * 1e3, (time.thread_time() - own) * 1e3
     ref = statistics.median(ref + [reference_solve()[1] for _ in range(5)])
-    print("CHILD " + json.dumps({"name": name, "cpu": cpu, "ref": ref, "status": str(result.status), "spent": result.work_spent, **counts}))
+    print("CHILD " + json.dumps({"name": name, "cpu": cpu, "ref": ref, "status": str(result.status), "spent": result.work_spent, "thread": cpu / own, **counts}))
 
 
 def main():
@@ -102,6 +102,7 @@ def main():
         _rig.result(n + ".ms_per_gradient", r["cpu"] / max(r["grads"], 1), "ms")
         print("STATUS", n, r["status"], "work units", round(r["spent"]))
     good = [r for r in rows if "error" not in r]
+    _rig.result("solve_thread_factor_max", max(r["thread"] for r in good), "1")
     _rig.result(f"{group}.cases_over_B1", sum(5 * r["cpu"] / 1e3 > 60 for r in good), f"of_{len(good)}")
     _rig.footer()
 
