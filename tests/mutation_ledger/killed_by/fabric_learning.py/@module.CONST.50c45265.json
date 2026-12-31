@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:<module> CONST 50c45265",
-  "killed_by": "tests/features_model.py",
-  "old": "JOINT_GAINS_MIN_SAMPLES = 192.0",
-  "reason": "CONST (`JOINT_GAINS_MIN_SAMPLES = 384.0`) already killed by the existing 191/192-sample check in tests/features_model.py (verified in isolated copy: rc=0 -> rc=1)."
-}

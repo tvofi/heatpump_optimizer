@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:heating_level_kw CMP_BOUND fdebb6dd",
-  "killed_by": "tests/block_duty.py",
-  "old": "    w = finite_float(dhw[i]) if i < len(dhw) else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`w = finite_float(dhw[i]) if i <= len(dhw) else None`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
-}

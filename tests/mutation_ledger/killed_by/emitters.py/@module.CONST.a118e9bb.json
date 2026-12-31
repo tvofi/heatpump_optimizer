@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:<module> CONST a118e9bb",
-  "killed_by": "tests/guard_pins.py",
-  "old": "REFERENCE_EXCESS_K = 30.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`REFERENCE_EXCESS_K = 60.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
-}

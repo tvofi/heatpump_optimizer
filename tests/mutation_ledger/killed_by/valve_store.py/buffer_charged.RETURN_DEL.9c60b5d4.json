@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:buffer_charged RETURN_DEL 9c60b5d4",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return buffer_c + rate * dt_hours, refused",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

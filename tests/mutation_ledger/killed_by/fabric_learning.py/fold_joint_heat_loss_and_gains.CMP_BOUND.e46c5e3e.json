@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains CMP_BOUND e46c5e3e",
-  "killed_by": "tests/entities.py",
-  "old": "    if base_u <= 1e-6 or capacity <= 1e-6:",
-  "reason": "Recorded by `mutation_table.py --drain`: CMP_BOUND (`if base_u < 1e-6 or capacity <= 1e-6:`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=4. Each of the 2 sites under this anchor was killed."
-}

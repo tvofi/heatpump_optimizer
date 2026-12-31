@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:loop_stopped RETURN_DEL 6a03b9c3",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return bool(flow.ok and val is not None and val < LOOP_MIN_FLOW_KG_S)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

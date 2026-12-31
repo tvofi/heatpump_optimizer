@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_bent_curve CLAMP_DROP bcb7f5bc",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        scale = max(slope_upper * rise_lower + slope_lower * rise_upper, 1e-9)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`scale = (slope_upper * rise_lower + slope_lower * rise_upper)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

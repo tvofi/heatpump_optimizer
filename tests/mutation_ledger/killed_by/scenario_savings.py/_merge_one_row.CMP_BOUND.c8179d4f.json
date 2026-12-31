@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_merge_one_row CMP_BOUND c8179d4f",
-  "killed_by": "tests/features_surface.py",
-  "old": "        \"scenario_estimated\": bool(row.get(\"estimated\")) or cov < 1.0,",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`\"scenario_estimated\": bool(row.get(\"estimated\")) or cov <= 1.0,`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

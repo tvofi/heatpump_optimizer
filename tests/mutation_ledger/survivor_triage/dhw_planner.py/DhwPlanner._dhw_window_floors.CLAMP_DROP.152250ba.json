@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_window_floors CLAMP_DROP 152250ba",
-  "old": "            window_hours = max((end_idx - start_idx) * dt, dt)",
-  "reason": "Equivalent (CLAMP_DROP): `start_idx` comes from `np.where(in_window & ~prev_in_window)[0]`, so `in_window[start_idx]` is True and `end_idx >= start_idx + 1`; hence `(end_idx - start_idx) * dt >= dt` for every non-negative `dt`.",
-  "verdict": "equivalent"
-}

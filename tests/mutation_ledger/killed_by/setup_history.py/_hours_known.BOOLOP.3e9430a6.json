@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_history.py:_hours_known BOOLOP 3e9430a6",
-  "killed_by": "tests/setup_check.py",
-  "old": "    learned = params.dhw_schedule_enabled and not params.dhw_windows",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`learned = params.dhw_schedule_enabled or not params.dhw_windows`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=2."
-}

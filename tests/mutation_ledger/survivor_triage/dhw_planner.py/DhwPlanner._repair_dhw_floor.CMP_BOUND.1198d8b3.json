@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND 1198d8b3",
-  "old": "            if decay > 1e-6:",
-  "reason": "Equivalent in IEEE-754 float64 (CMP_BOUND, `>` -> `>=`): `ctx.tank_decay` returns `float(np.clip(1.0 - ua * dt / c_dhw, 0.0, 1.0))`. By Sterbenz's Lemma, for any float64 `x` in `[0.5, 1.0]`, `1.0 - x` is exact and thus an integer multiple of `2^-53`. Since `1e-6 * 2^53 = 9007199254.740992` is non-integer (neighbours `9.999999999177334e-07` and `1.0000000000287557e-06`), `decay == 1e-6` cannot occur.",
-  "verdict": "equivalent"
-}

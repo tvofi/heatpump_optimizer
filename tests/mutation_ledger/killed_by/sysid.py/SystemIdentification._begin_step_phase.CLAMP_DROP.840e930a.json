@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._begin_step_phase CLAMP_DROP 840e930a",
-  "killed_by": "tests/features_model.py",
-  "old": "            unadoptable = self._unadoptable(house.delivered_heat(max(cop, 0.1), sized), outdoor_temp)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`unadoptable = self._unadoptable(house.delivered_heat((cop), sized), outdoor_temp)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

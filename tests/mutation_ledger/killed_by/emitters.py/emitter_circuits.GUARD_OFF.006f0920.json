@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:emitter_circuits GUARD_OFF 006f0920",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if p.still_fans or p.zone_water_moves:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

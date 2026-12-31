@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._async_learn_house GUARD_OFF b1fde3c3",
-  "killed_by": "tests/features.py",
-  "old": "        if self.house_heat_loss_samples % 10 == 0:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
-}

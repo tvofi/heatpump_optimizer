@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:modelled_slabs RETURN_DEL 25ed4973",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return [field for field in slab_fields(p) if unsensed or field not in read_fields(p)]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

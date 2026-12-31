@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning.async_wait_for_keys GUARD_OFF 12df6d96",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if THERMAL_LEARNER_KEYS & set(keys): await self.store.async_wait_for_read()",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False: await self.store.async_wait_for_read()`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

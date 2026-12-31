@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:house_tracks CMP_BOUND 69302410",
-  "old": "    end_only = run.slab.shape[2] == 1 and run.air.shape[2] > 1",
-  "reason": "Equivalent (CMP_BOUND). The only difference between run.air.shape[2] > 1 and >= 1 is when run.air.shape[2] equals 1, in which case run.air[:, :, -1:] equals run.air verbatim.",
-  "verdict": "equivalent"
-}

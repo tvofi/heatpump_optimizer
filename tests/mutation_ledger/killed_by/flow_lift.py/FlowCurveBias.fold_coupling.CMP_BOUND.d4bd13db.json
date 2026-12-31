@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.fold_coupling CMP_BOUND d4bd13db",
-  "killed_by": "tests/features_model.py",
-  "old": "        if rate is None or dhw_share > share_limit or power_kw is None or heat_kw is None or detector.heating():",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if rate is None or dhw_share >= share_limit or power_kw is None or heat_kw is None or detector.heating():`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

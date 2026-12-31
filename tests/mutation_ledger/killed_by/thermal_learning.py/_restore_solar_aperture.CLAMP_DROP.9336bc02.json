@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:_restore_solar_aperture CLAMP_DROP 9336bc02",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    learner.solar_aperture[\"scale\"] = float(np.clip(learner.solar_aperture[\"scale\"], SOLAR_APERTURE_MIN, SOLAR_APERTURE_MAX))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`learner.solar_aperture[\"scale\"] = float((learner.solar_aperture[\"scale\"]))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

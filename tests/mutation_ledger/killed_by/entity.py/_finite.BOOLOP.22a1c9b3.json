@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/entity.py:_finite BOOLOP 22a1c9b3",
-  "killed_by": "tests/plan_view.py",
-  "old": "        return {key: item if (leaf := type(item)) in _FINITE_LEAVES or leaf is float and math.isfinite(item) else _finite(item) for key, item in value.items()}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return {key: item if (leaf := type(item)) in _FINITE_LEAVES or leaf is float or math.isfinite(item) else _finite(item) for key, item in value.items()}`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
-}

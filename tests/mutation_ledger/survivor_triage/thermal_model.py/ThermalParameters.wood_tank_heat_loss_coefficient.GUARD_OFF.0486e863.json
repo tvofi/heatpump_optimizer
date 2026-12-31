@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.wood_tank_heat_loss_coefficient GUARD_OFF 0486e863",
-  "old": "        if cached is not None and cached[0] == key:",
-  "reason": "Equivalent (GUARD_OFF): pure memoization hit check; `key` is `self.wood_tank_volume`, and `wood_tank_thermal_mass` is a property returning `self.wood_tank_volume * WATER_SPECIFIC_HEAT`, so both `rate` and `value` depend solely on `wood_tank_volume` and constants. Skipping the hit recomputes the identical coefficient.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:reanchor_zone_losses CMP_BOUND 691615ae",
-  "killed_by": "tests/features_surface.py",
-  "old": "        new = tuple((1.0 - b) + b * kw / (loss * level) if loss > 0 else r",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`new = tuple((1.0 - b) + b * kw / (loss * level) if loss >= 0 else r`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Run with only the leading batch sections of that script."
-}

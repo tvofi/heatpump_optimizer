@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:measured RETURN_DEL eef8c5b5",
-  "killed_by": "tests/setup_check.py",
-  "old": "    return f\"{round(verdict.value, digits) + 0.0:.{digits}f}{_UNITS.get(verdict.rule, ' \u00b0C')}\"",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=3."
-}

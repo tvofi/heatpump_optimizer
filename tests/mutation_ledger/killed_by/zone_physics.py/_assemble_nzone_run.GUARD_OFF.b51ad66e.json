@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_assemble_nzone_run GUARD_OFF b51ad66e",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if not full_tracks:",
-  "reason": "Recorded by mutation_table.py --pin-killed at 888fc080abaf (zero prod diff to 1ef376fac9): GUARD_OFF killed by tests/features_surface.py."
-}

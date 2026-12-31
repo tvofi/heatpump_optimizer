@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.restore_state GUARD_OFF a53c46c8",
-  "killed_by": "tests/features_model.py",
-  "old": "        if (kind := raw.get(\"kind\")) in (KIND_FIT, KIND_PROBE, KIND_SWEEP): self.kind = kind",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False: self.kind = kind`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

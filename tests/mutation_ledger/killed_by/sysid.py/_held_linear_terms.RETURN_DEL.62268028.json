@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_held_linear_terms RETURN_DEL 62268028",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return base_bal, np.array(every, dtype=np.float64), np.array([e - b for e, b in zip(every, beside)], dtype=np.float64)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

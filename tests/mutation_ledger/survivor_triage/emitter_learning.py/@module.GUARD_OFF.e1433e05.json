@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:<module> GUARD_OFF e1433e05",
-  "old": "if TYPE_CHECKING:",
-  "reason": "Verified by code inspection: if TYPE_CHECKING is False at runtime and guards only a type-annotation-only import; mutating it to True has no observable runtime effect.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over CMP_BOUND b0012fc0",
-  "old": "            if seconds <= 0:",
-  "reason": "Equivalent (CMP_BOUND, `seconds <= 0` -> `< 0`): `_parse_block` only admits finite values in `[0, max_value]`. When `seconds == 0.0`, `total += v * 0.0` and `total_weight += 0.0` leave both accumulators unchanged (`0.0 + (-0.0) == 0.0` in IEEE 754) for every finite sample value.",
-  "verdict": "equivalent"
-}

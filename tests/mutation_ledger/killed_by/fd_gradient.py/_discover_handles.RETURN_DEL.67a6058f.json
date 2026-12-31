@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fd_gradient.py:_discover_handles RETURN_DEL 67a6058f",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return tuple(handles)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=6."
-}

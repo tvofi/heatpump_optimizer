@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/replay_doc.py:_pv_rows_from_spelling BOOLOP bb586949",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "        if raw_end is not None and (e is None or e <= s):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if raw_end is not None or (e is None or e <= s):`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
-}

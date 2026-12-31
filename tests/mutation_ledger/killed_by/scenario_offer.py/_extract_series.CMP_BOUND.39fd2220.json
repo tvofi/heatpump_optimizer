@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:_extract_series CMP_BOUND 39fd2220",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if v is None or not math.isfinite(v) or (lim is not None and not lim[0] <= v <= lim[1]):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if v is None or not math.isfinite(v) or (lim is not None and not lim[0] < v <= lim[1]):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

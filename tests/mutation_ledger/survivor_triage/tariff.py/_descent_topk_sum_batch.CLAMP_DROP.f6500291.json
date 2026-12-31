@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:_descent_topk_sum_batch CLAMP_DROP f6500291",
-  "old": "    out[pos] = peak + scale * np.log(row_sums(np.exp(np.clip((px - peak[:, None]) / scale[:, None], -60.0, 0.0))))",
-  "reason": "Equivalent (CLAMP_DROP on `np.clip((px - peak) / scale, -60.0, 0.0)`): since `peak = np.max(px, axis=1)`, every entry is already `<= 0.0`, and for entries `< -60.0`, `exp(-60) = 8.7e-27 << float64 eps` relative to `exp(0) = 1.0`, so `1.0 + exp(x) == 1.0` bit-identically in IEEE-754 float64.",
-  "verdict": "equivalent"
-}

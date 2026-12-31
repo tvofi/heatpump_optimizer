@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/work.py:refusal CLAMP_DROP 5e8d964f",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    level = max(float(params.min_electrical_power), runs.LEAST_HOT_WATER_KW)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`level = (float(params.min_electrical_power))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._prefill_refused RETURN_DEL 983a308c",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "        return self._prefill_form(self._prefill_phase_one({**current, **posted}), notes, {\"base\": error})",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

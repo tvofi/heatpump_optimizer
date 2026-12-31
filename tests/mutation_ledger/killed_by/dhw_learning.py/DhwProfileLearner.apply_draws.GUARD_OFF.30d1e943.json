@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.apply_draws GUARD_OFF 30d1e943",
-  "killed_by": "tests/finite_boundary.py",
-  "old": "        if not _other_tank(draws, self._tank_entity):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=5."
-}

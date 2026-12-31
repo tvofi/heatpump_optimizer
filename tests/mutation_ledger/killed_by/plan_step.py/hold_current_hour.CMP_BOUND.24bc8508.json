@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/plan_step.py:hold_current_hour CMP_BOUND 24bc8508",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        else (v + delta * math.exp(-(starts[i].timestamp() - first) / tau_s) if i < len(starts) else v)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`else (v + delta * math.exp(-(starts[i].timestamp() - first) / tau_s) if i <= len(starts) else v)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

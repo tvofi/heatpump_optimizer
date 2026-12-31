@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:house_temperatures CLAMP_DROP 7e8b5c88",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        _weighted_sum_last(air, zones.area_share), air[..., 0], air[..., min(1, air.shape[-1] - 1)],",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`_weighted_sum_last(air, zones.area_share), air[..., 0], air[..., (1)],`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=20."
-}

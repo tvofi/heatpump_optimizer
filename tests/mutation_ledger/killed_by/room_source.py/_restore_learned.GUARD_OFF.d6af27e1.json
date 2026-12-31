@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:_restore_learned GUARD_OFF d6af27e1",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if (tau := _bounded_float(rec.get(\"decay_hours\"), *TAU_RANGE_H)) is not None:",
-  "reason": "Recorded by a drive of every unpinned site of the module (#4700) with `mutation_table.py`'s own kill rule: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
-}

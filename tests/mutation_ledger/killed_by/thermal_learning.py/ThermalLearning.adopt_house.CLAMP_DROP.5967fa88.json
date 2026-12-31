@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning.adopt_house CLAMP_DROP 5967fa88",
-  "killed_by": "tests/features.py",
-  "old": "        self.house_heat_loss_samples = max(self.house_heat_loss_samples, int(20 * weight))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.house_heat_loss_samples = (self.house_heat_loss_samples)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=5."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CMP_BOUND 9ffc3787",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if hz < max(1.0, float(hz_min)) or hz > float(hz_max) * 1.05:",
-  "reason": "Both CMP_BOUND variants (`hz <= max(1.0, float(hz_min))` and `hz >= float(hz_max) * 1.05`) killed by tests/guard_pins.py via mutant_run.py --copy-tree (SURVIVED NULL, KILLED freq_control_9ffc3787_CMP_BOUND_lo and freq_control_9ffc3787_CMP_BOUND_hi): exact hz_min (20.0) and hz_max * 1.05 (63.0) observations are accepted."
-}

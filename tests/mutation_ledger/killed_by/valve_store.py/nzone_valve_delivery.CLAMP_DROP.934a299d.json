@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_valve_delivery CLAMP_DROP 934a299d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    mixed = np.minimum(supply, flow_set)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`mixed = (supply)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_check.py:snap CLAMP_DROP 50a7d9c1",
-  "killed_by": "tests/setup_check.py",
-  "old": "    return float(min(high, max(low, round(round(value / step) * step, 6))))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return float((high))`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=21. Each of the 2 sites under this anchor was killed."
-}

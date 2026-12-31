@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.power_ratio CMP_BOUND 98302b98",
-  "killed_by": "tests/features_model.py",
-  "old": "        usable = pred > 0.05",
-  "reason": "Measured on origin/main df1b732a1b: CMP_BOUND (`usable = pred >= 0.05`) fails the new R12-SURV-b3-accuracy check `power_ratio excludes predicted_power_kw == 0.05 and scores above it` (returns 10.0 instead of None)."
-}

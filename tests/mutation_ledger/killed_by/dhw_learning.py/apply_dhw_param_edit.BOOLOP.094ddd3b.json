@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:apply_dhw_param_edit BOOLOP 094ddd3b",
-  "killed_by": "tests/features_model.py",
-  "old": "    if \"dhw_tank_volume\" in params and new_volume != prior_volume:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if \"dhw_tank_volume\" in params or new_volume != prior_volume:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

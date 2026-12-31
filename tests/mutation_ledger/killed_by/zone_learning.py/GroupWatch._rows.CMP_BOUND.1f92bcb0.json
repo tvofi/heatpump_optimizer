@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_learning.py:GroupWatch._rows CMP_BOUND 1f92bcb0",
-  "killed_by": "tests/features_surface.py",
-  "old": "        rows = [c for i, c in enumerate(self.cycles) if i >= opened and (i <= opened or c.at < end)]",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`rows = [c for i, c in enumerate(self.cycles) if i > opened and (i <= opened or c.at < end)]`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3. Each of the 3 sites under this anchor was killed. Run with only the leading batch sections of that script."
-}

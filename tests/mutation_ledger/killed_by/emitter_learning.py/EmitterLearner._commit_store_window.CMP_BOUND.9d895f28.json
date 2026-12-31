@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner._commit_store_window CMP_BOUND 9d895f28",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if np.any(np.abs(self.scales - prev_scales) > 0.15 * prev_scales):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if np.any(np.abs(self.scales - prev_scales) >= 0.15 * prev_scales):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

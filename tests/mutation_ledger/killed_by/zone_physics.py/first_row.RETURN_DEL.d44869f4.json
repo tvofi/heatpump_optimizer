@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:first_row RETURN_DEL d44869f4",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "    return tuple(None if tracks[name] is None else tracks[name][0] for name in names)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:read_zone_emitters CMP_BOUND 106556a1",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            size = size if size is not None and size > 0.0 else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`size = size if size is not None and size >= 0.0 else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

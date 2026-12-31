@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._ctx_temps RETURN_DEL 5eab3076",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        return self._dhw_plan_temps(plan, initial_temp, ctx.outdoor_temps, draw_rates, ctx.dt, ctx.humidity)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=23."
-}

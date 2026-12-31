@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:<module> CONST c5b8ba94",
-  "killed_by": "tests/features_inputs.py",
-  "old": "COEFF_WINDOW_SAMPLES = 96",
-  "reason": "Recorded by a drive of every unpinned site of the module (#4700) with `mutation_table.py`'s own kill rule: CONST (`COEFF_WINDOW_SAMPLES = 192`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.observe CLAMP_DROP 28fb2254",
-  "killed_by": "tests/guard_pins.py",
-  "old": "                self.shift_k = float(max(VALVE_SHIFT_MIN_K, lb))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.shift_k = float((VALVE_SHIFT_MIN_K))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

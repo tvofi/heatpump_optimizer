@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:buffer_loss_kw RETURN_DEL 8ba5c781",
-  "killed_by": "tests/features_model.py",
-  "old": "    return p.buffer_tank_heat_loss_coefficient * (tank_temp - p.buffer_room_temp)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}

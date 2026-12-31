@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/solve_gate.py:what_if_time CMP_BOUND ac602b2f",
-  "killed_by": "tests/features_plan.py",
-  "old": "    gate.slow = TURN_SOLVES * gate.plan_s >= gate.limit_s or any(_took_interval(gate, name) for name in gate.took)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`gate.slow = TURN_SOLVES * gate.plan_s > gate.limit_s or any(_took_interval(gate, name) for name in gate.took)`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
-}

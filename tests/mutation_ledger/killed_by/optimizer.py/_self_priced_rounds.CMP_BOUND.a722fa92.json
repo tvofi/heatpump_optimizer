@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_self_priced_rounds CMP_BOUND a722fa92",
-  "killed_by": "tests/features_plan.py",
-  "old": "        space, status, score = space_of(dhw, space) if step < _DESCENDED_PRICING_ROUNDS else (space, status, None)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`space, status, score = space_of(dhw, space) if step <= _DESCENDED_PRICING_ROUNDS else (space, status, None)`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
-}

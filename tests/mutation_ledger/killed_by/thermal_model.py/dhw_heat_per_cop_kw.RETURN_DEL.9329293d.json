@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_heat_per_cop_kw RETURN_DEL 9329293d",
-  "killed_by": "tests/features_surface.py",
-  "old": "    return (1.0 - params.dhw_charge_below) * (per_cop if cap is None else np.minimum(per_cop, cap))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}

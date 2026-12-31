@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_history.py:_temperature RETURN_DEL f2ee69f8",
-  "killed_by": "tests/setup_check.py",
-  "old": "    return value if value is not None and plausible_c(key, value, unit) else np.nan",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=9."
-}

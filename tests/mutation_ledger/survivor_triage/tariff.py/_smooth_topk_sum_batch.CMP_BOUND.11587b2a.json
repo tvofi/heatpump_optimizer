@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND 11587b2a",
-  "old": "            done = done | (np.abs(count) < 1e-6)",
-  "reason": "Equivalent (CMP_BOUND `np.abs(count) < 1e-6` -> `<=`): differs only at exact `abs(count) == 1e-6`, where one further halving changes `mid` by `< 1e-12`.",
-  "verdict": "equivalent"
-}

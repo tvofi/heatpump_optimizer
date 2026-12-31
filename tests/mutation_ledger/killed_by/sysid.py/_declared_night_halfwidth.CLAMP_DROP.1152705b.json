@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:_declared_night_halfwidth CLAMP_DROP 1152705b",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    hold = max(q_hold, 0.0)",
-  "reason": "CLAMP_DROP (`hold = (q_hold)`) killed by tests/guard_pins.py via mutant_run.py --copy-tree (SURVIVED NULL, KILLED sysid_1152705b_CLAMP_DROP): on a warm throttling buffer house (q_hold < 0), unclamped negative hold draws negative electrical power via power_for_heat_kw and shifts the declared-night half-width from 0.6033 to 0.6176."
-}

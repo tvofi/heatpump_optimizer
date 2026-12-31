@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/setup_page.py:apply_step.step BOOLOP 606bd8f5",
-  "killed_by": "tests/setup_check.py",
-  "old": "            item = next((s for s in suggestions if s.key == key and not s.why_refused), None)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`item = next((s for s in suggestions if s.key == key or not s.why_refused), None)`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=2."
-}

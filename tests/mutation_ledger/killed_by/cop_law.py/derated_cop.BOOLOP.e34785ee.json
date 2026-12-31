@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/cop_law.py:derated_cop BOOLOP e34785ee",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if type(cop) in (int, float) and type(factor) in (int, float):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if type(cop) in (int, float) or type(factor) in (int, float):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

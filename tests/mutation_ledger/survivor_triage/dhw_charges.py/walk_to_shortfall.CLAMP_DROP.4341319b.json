@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:walk_to_shortfall CLAMP_DROP 4341319b",
-  "old": "        end = min(start + WALK_STEPS, plan.size)",
-  "reason": "Equivalent (CLAMP_DROP `min(start + WALK_STEPS, plan.size)` -> `start + WALK_STEPS`): Python/numpy slicing `plan[:end]`, `requirement[start:end]`, and `temps[start + 1 : end + 1]` all clamp `end` to `plan.size`, and `start = end >= plan.size` exits `while start < plan.size:` identically.",
-  "verdict": "equivalent"
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:_zone_weights CLAMP_DROP eebc19f1",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        upper = max(0.0, min(1.0, float(getattr(params, \"upper_floor_area_ratio\", 0.5))))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`upper = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

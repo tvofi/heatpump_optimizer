@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:step_price_field RETURN_DEL eae6d65f",
-  "killed_by": "tests/features_model.py",
-  "old": "    return {\"heat_source_price\": p} if p is not None else {}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

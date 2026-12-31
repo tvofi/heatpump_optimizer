@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:emitter_circuits BOOLOP c0c0de47",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        water_map.get(ids[zone], True) and (one.kind != EMITTER_FAN_CONVECTORS or ids[zone] not in p.still_fans)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`water_map.get(ids[zone], True) or (one.kind != EMITTER_FAN_CONVECTORS or ids[zone] not in p.still_fans)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

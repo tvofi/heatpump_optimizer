@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/__init__.py:async_migrate_entry CMP_BOUND ee81b46c",
-  "old": "        if minor < 4:",
-  "reason": "Equivalent (CMP_BOUND). CONFIG_ENTRY_MINOR_VERSION is 4, so async_migrate_entry returns early for minor >= 4 before line 219; only minor < 4 reaches this branch, making minor < 4 and minor <= 4 identical.",
-  "verdict": "equivalent"
-}

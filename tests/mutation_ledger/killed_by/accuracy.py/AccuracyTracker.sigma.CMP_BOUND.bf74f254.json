@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.sigma CMP_BOUND bf74f254",
-  "killed_by": "tests/features_model.py",
-  "old": "                or (abs(distance - best[0]) <= 1e-12 and lead > best[2])",
-  "reason": "Measured on origin/main df1b732a1b: CMP_BOUND (`abs(distance - best[0]) < 1e-12`) fails the new R12-SURV-b3-accuracy check `sigma keeps the longer bucket at distance == best - 1e-12 and switches to the longer bucket at abs(delta) == 1e-12` (returns 1.0 instead of 2.0). The sibling `lead >= best[2]` mutant on the same line is equivalent because `self.lead_sigma` is a dict with unique keys, so `lead != best[2]` on every comparison."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_quick_setup_schema BOOLOP 98bf8f3a",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    questions = dict.fromkeys(f for f in quick_setup.FIELD_QUESTIONS if not (suggest_stored and zone_flow.superseded(f, current)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`questions = dict.fromkeys(f for f in quick_setup.FIELD_QUESTIONS if not (suggest_stored or zone_flow.superseded(f, current)))`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=5."
-}

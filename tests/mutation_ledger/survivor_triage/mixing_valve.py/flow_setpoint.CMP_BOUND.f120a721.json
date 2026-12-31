@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/mixing_valve.py:flow_setpoint CMP_BOUND f120a721",
-  "old": "    q_hold = heat_loss_coefficient * (dt if dt > 0.0 else 0.0) - free_heat_kw",
-  "reason": "Equivalent (CMP_BOUND on `dt if dt > 0.0 else 0.0`). At the boundary `dt == 0.0`, both branches evaluate to `0.0`, so `>` and `>=` produce bit-identical results for every float.",
-  "verdict": "equivalent"
-}

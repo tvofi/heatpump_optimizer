@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tank_memory.py:store_probes RETURN_DEL c9438d94",
-  "killed_by": "tests/features_dhw.py",
-  "old": "    return StoreProbes(single, False, (single,), (single,), (\"buffer\",) if read_lower else (single,))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=4."
-}

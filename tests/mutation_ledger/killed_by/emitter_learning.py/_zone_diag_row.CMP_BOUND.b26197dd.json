@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_zone_diag_row CMP_BOUND b26197dd",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            else (\"calling_unknown\" if k < len(lr._last_calling_known) and not lr._last_calling_known[k] else None)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`else (\"calling_unknown\" if k <= len(lr._last_calling_known) and not lr._last_calling_known[k] else None)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

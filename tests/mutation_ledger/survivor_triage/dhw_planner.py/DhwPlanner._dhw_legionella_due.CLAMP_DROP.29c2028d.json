@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CLAMP_DROP 29c2028d",
-  "old": "                    limit = max(first + 1, min(deadline_step + 1, n_steps))",
-  "reason": "Equivalent residual after pinning live clamp: `limit = (first + 1)` is killed by the R12-SURVIVORS-B1 check in tests/features_dhw.py (isolated probe with MUT_PKG __file__ guard and null control surviving: exited rc=1). The second variant `min(deadline_step + 1, n_steps)` -> `(deadline_step + 1)` is equivalent because `_place_legionella_step` only slices `prices[first:limit]` and `off[first:limit]`, which Python/NumPy clamp to `len(prices) == n_steps`.",
-  "verdict": "equivalent"
-}

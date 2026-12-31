@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/topology.py:_zone_emitters RETURN_DEL b727fafa",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return {\"upper_zone\": answer(\"house\", CONF_LOWER_EMITTER), \"lower_zone\": None}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

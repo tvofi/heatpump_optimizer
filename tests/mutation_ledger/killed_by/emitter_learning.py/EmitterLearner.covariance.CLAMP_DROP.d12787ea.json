@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner.covariance CLAMP_DROP d12787ea",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            return np.diag(1.0 / np.maximum(np.diag(self.A), 1e-12))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return np.diag(1.0 / (np.diag(self.A)))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
