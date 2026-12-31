@@ -1,6 +1,32 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T20:49:49Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D16-s1-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py --write-tsv dev/audit/rounds/round13/D16/s1-twin/full_cells.tsv",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count",
+      "note": "universe=1022 prior_examined_skipped=56 continuation_examined=966 total_examined=1022 hold_sites_hit=63 new_findings=1 unexpected_failures=0"
+    },
+    {
+      "cmd": "schema + partition + privacy + MODEL.txt validation",
+      "rc": 0,
+      "last_line": "FINDINGS: ['D16-s1-71', 'D16-s1-72', 'D16-s1-73', 'D16-s1-74', 'D16-s1-75', 'D16-s1-76', 'D16-s1-77', 'D16-s1-78', 'D16-s1-79']"
+    }
+  ],
+  "not_run": [
+    "d16_s1_twin_findings.py (preserved from 961ef5e34507, not re-run per continuation rule 2)",
+    "d16_s1_twin_ledger.py (preserved from 961ef5e34507, not re-run per continuation rule 2)",
+    "d16_s1_twin_enum.py (preserved from 961ef5e34507, not re-run per continuation rule 2)",
+    "tools/audit/product_reads.py operation (already witnessed 56 cells at 961ef5e34507)",
+    "tests/run.sh",
+    "tests/replay.py",
+    "tests/stress.py",
+    "tools/pr/prepr.sh"
+  ],
+  "updated_at": "2026-12-31T21:04:45Z",
+  "note": "Pushed single orphan commit refs/heads/probe/r13-find-D16-s1-neon @ 4f3eb6ab05fe132a6eb5978538b9f14be85be632 (MODEL.txt=neon-high + 10 files under dev/audit/rounds/round13/D16/s1-twin/; SCHEMA VALIDATION OK, PRIVACY SCAN OK). 100% coverage closed: D16.M1 1022/1022, D16.M2 1022/1022, not_reached=[], unfinished=[]. Preserved D16-s1-71..78 (8) + new finding D16-s1-79 (9 total), genuine v11.3.5 store reload verified."
 }
