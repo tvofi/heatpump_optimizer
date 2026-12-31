@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_two_zone_x0 RETURN_DEL 6ccc5d34",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return at_nodes, np.array([state.upper_floor_temperature, state.lower_floor_temperature, *(at_nodes[s.zone] for s in held)])",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

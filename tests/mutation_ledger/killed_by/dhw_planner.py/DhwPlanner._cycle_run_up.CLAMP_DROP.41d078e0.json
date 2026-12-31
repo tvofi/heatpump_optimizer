@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._cycle_run_up CLAMP_DROP 41d078e0",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            need = (need + drawn - gain - rise) / max(decay, 1e-6)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`need = (need + drawn - gain - rise) / (decay)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

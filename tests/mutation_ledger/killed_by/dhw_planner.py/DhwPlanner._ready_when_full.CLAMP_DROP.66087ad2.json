@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._ready_when_full CLAMP_DROP 66087ad2",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        capped: np.ndarray = np.minimum(ready, max(full, float(np.max(floors))))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`capped: np.ndarray = (ready)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
-}

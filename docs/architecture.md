@@ -144,7 +144,7 @@ custom_components/heatpump_optimizer/
 │                         #   a relaxed plan ship, and the shortest run and pause
 ├── solve_pipeline.py     # One solve from horizon to action, and the buffer that alone writes what it leaves
 ├── solve_record.py       # What one solve plans with, and the settings turned into its fields
-├── fuse_advisor.py       # The monthly fuse what-if: its verdict and when it was reached
+├── fuse_advisor.py       # The monthly fuse what-if: its verdict and when it is due again
 ├── published_plan.py     # The solved half of the payload: the plan's horizon, slots and totals
 ├── plan_rows.py          # The horizon's steps as the row lists the plan sensors publish
 ├── plan_slots.py         # A channel's step schedule as the heating slots a plan publishes
@@ -387,9 +387,9 @@ custom_components/heatpump_optimizer/
 These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
-and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `cycle_draw`, `debugger`, `defrost`,
+and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
 `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
-`store`, `supply_hold`, `tank_memory`, `thermal_learning`, `zone_flow`. No module outside that set touches it: `inputs` takes
+`store`, `supply_hold`, `tank_memory`, `thermal_learning`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 
 Every other module is deliberately free of it, so each can be driven
@@ -510,12 +510,12 @@ Each bullet names the module that owns one rule, and what the rule is.
 - **The thermal parameters have one writer.** `_publish_params` in `coordinator.py` builds a new parameter set, which re-runs the divisor floor, and rebinds the coordinator context and the live model to it. A solve or a learner in the middle of an await keeps the set it read. The coordinator context is a frozen dataclass, replaced whole.
 - **A long computation works on a snapshot of the live state.** In `coordinator.py` a solve takes its own deep copy of the configuration, the parameters and the thermal state. The away recovery job and the diagnosis each take a copy of the thermal state.
 - **One owner per duplicated shape.** `inputs.py` owns the power conversion: `normalize_power_kw` converts by the entity's declared unit and refuses an unknown one, and `state_power_kw` refuses a reading that is not finite before or after conversion. `finite_float` in `const.py` gives a value as a finite float, or a default. Two functions own what the end of the day reads as: `quiet_windows.wall_clock` folds it to 00:00, and `dhw_schedule.format_clock` keeps a window label's 24:00.
-- **One payload read on the entity base.** `entity.py` owns the finite scrub, the payload-number rule, the zone set-point attributes and the combi store's `dhw_split` attribute. The hot-water cost and energy sensors and the climate entity all publish `dhw_split` from one function. A mixin in `sensor.py` reads the number at one path of the payload.
+- **One payload read on the entity base.** `entity.py` owns the finite scrub, the payload-number rule and the zone set-point attributes. A mixin in `sensor.py` reads the number at one path of the payload.
 - **A delivered-heat counter.** `heat_energy.py` owns the span a delivered-heat kWh counter measured and the time the pump spent in each duty. It also owns the one rule splitting an interval between space heating and hot water: the observed shares, else the plan's split. It imports nothing from Home Assistant; the coordinator reads the entities and calls in.
 - **An honest COP state.** `accuracy.cop_observability` owns the state: no electric meter, then an electric meter with no measured heat, which reads "not measurable", then estimated inputs or a heat meter.
 - **One rule for scores.** `compose_scores` in `coordinator.py` puts the grades on one scale; no evidence is no grade with one reason code, never zero. The insight payload takes the restart advice once and hands the same advice to the scores, and `house_loss_converged` is the convergence rule that both the envelope grade and the learning view's "learned" flag read.
 - **Learner progress in the payload.** `learner_progress.py` gives each thermal learner's phase, its progress and what it waits for. A house of zone groups has one more row for every group whose heat loss is learned on its own.
-- **One reading of the zone groups in the card.** `withZoneGroups` in the card file joins the groups the setup layout names to their published rows, by id. The chart, the setup drawing, the process view and the Health page all take the joined list. `tests/zone_rows.py` holds the shape the card is tested with, and `tests/features_surface.py` fails when the integration declares another one.
+- **One reading of the zone groups in the card.** `withZoneGroups` in the card file joins the groups the setup layout names to any published rows by id (no zone rows are published yet, so the card reads the setup layout alone). The chart, the setup drawing, the process view and the Health page all take the joined list. `tests/zone_rows.py` holds the shape the card is tested with, and `tests/features_surface.py` fails when the integration declares another one.
 - **One options page template.** `config_flow.py` builds the options pages that edit stored fields from one field registry. The setup overview, the factory reset, quick setup and the pre-fill preview build their own forms.
 
 ## Where to start reading

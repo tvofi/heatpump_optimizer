@@ -82,6 +82,8 @@ def guard_for(params, config, action, plan_start, plan_tank):
 
 FREE={"dhw_free_disinfection_enabled":True}
 SW={"dhw_disinfection_switch_entity":"switch.prog","dhw_disinfection_mode":"control"}
+# 300 L of store and the 30 L potable default, as the two tanks of one combi store.
+COMBI={"combi_store":"unasked","buffer_tank_volume":165.0,"dhw_tank_volume":165.0,"buffer_cooling_rate":0.1873907182787921,"dhw_cooling_rate":0.1873907182787921}
 ROWS=[ # name, extra config, plant: top K/h, loss K/h, outdoor, cadence min, due
  ("tank alone, slow top, cold, 28",FREE,(15,1.0,-12,28,1)),
  ("tank alone, slow top, cold, 28, instant credit",{},(15,1.0,-12,28,1)),
@@ -97,7 +99,7 @@ ROWS=[ # name, extra config, plant: top K/h, loss K/h, outdoor, cadence min, due
  ("week: tops out at 57, taps",FREE,(15,1.0,-12,28,1,"cap57 taps")),
  ("week: tops out at 57, taps, house with room to spare",FREE,(15,1.0,0,28,1,"cap57 taps")),
  ("week: max outlet 57, disinfection on",{**FREE,"heat_pump_max_outlet_temp":57.0},(15,1.0,-12,28,1,"cap57 taps")),
- ("combi store, max outlet 57",{**FREE,"dhw_combi_tank_enabled":True,"buffer_tank_volume":300.0,"mixing_valve_mode":"manual","heat_pump_max_outlet_temp":57.0},(15,1.0,-12,28,1,"cap57")),
+ ("combi store, max outlet 57",{**FREE,**COMBI,"mixing_valve_mode":"manual","heat_pump_max_outlet_temp":57.0},(15,1.0,-12,28,1,"cap57")),
  ("wood coil in tank, max outlet 57",{**FREE,"dhw_wood_coil_enabled":True,"wood_furnace_enabled":True,"wood_tank_top_entity":"sensor.wood","mixing_valve_mode":"manual","two_zone_mode":"on","heat_pump_max_outlet_temp":57.0},(15,1.0,-12,28,1,"cap57")),
  ("immersion heater, max outlet 57",{**FREE,"heat_pump_dhw_booster_entity":"binary_sensor.boost","immersion_feedback_enabled":True,"heat_pump_max_outlet_temp":57.0},(25,1.0,-12,28,1,"cap57")),
  ("own programme, control, max outlet 57",{**FREE,**SW,"heat_pump_max_outlet_temp":57.0},(15,1.0,-12,28,1,"cap57")),
@@ -105,8 +107,8 @@ ROWS=[ # name, extra config, plant: top K/h, loss K/h, outdoor, cadence min, due
  ("week, disinfection off: taps, house with room to spare",{**FREE,"dhw_legionella_enabled":False},(15,1.0,0,28,1,"cap57 taps")),
  ("NULL full rate, mild",FREE,(40,.2,8,28,1)),
  ("NULL cycle not due",FREE,(15,1.0,-12,28,0)),
- ("combi store",{**FREE,"dhw_combi_tank_enabled":True,"buffer_tank_volume":300.0,"mixing_valve_mode":"manual"},(15,1.0,-12,28,1)),
- ("tank_in_tank combi store",{**FREE,"dhw_combi_tank_enabled":True,"dhw_combi_tank_type":"tank_in_tank","buffer_tank_volume":300.0,"mixing_valve_mode":"manual"},(15,1.0,-12,28,1)),
+ ("combi store",{**FREE,**COMBI,"mixing_valve_mode":"manual"},(15,1.0,-12,28,1)),
+ ("tank_in_tank combi store",{**FREE,**COMBI,"combi_store":"tank_in_tank","mixing_valve_mode":"manual"},(15,1.0,-12,28,1)),
  ("wood coil in tank",{**FREE,"dhw_wood_coil_enabled":True,"wood_furnace_enabled":True,"wood_tank_top_entity":"sensor.wood","mixing_valve_mode":"manual","two_zone_mode":"on"},(15,1.0,-12,28,1)),
  ("two_tank_4way",{**FREE,"topology_layout":"two_tank_4way","wood_furnace_enabled":True,"wood_tank_top_entity":"sensor.wood","mixing_valve_mode":"manual","two_zone_mode":"on"},(15,1.0,-12,28,1)),
  ("smart_read mixing",{**FREE,"mixing_valve_mode":"smart_read","two_zone_mode":"on","buffer_tank_volume":300.0},(15,1.0,-12,28,1)),
@@ -170,7 +172,7 @@ def run(row, H):
     import hashlib
     pp=co._ctx._thermal_params
     iss=[i[2].get("translation_key") for i in getattr(hass,"issues",[]) if i[1] in ("dhw_legionella_unreachable","dhw_legionella_unverified")]
-    return name,dict(on="".join(c for c,x in (("C",pp.combi_tank_active),("W",pp.dhw_coil_active)) if x),first=first,credited=cred,attempts=attempts,notice=iss[-1] if iss else None,hot_min=hotm,space_min=spm,peak=round(peak,1),water_short=round(short,2),missed_in=round(miss_in,2),missed_out=round(miss_out,2),**({"water_short_days":[round(days[k],1) for k in sorted(days)]} if H>24 else {}),room_under=round(under,2),room_min=round(rmin,2),room_avg=round(rsum/(H*60),2),plan=hashlib.sha1(json.dumps(acts).encode()).hexdigest()[:8],s=round(time.time()-t0))
+    return name,dict(on="".join(c for c,x in (("C",pp.one_store),("W",pp.dhw_coil_active)) if x),first=first,credited=cred,attempts=attempts,notice=iss[-1] if iss else None,hot_min=hotm,space_min=spm,peak=round(peak,1),water_short=round(short,2),missed_in=round(miss_in,2),missed_out=round(miss_out,2),**({"water_short_days":[round(days[k],1) for k in sorted(days)]} if H>24 else {}),room_under=round(under,2),room_min=round(rmin,2),room_avg=round(rsum/(H*60),2),plan=hashlib.sha1(json.dumps(acts).encode()).hexdigest()[:8],s=round(time.time()-t0))
 
 
 def restart(kind):

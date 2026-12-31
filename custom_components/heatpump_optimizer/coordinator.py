@@ -23,7 +23,6 @@ import pickle
 import subprocess
 import sys
 import threading
-import time
 from bisect import bisect_right
 from dataclasses import dataclass, field, replace
 from operator import attrgetter
@@ -236,6 +235,7 @@ from .accuracy import (
     heat_loss_refit,
     utc_elapsed_seconds,
 )
+from .arbiter_record import LIVE_KEYS, live_state
 from .comfort_learning import ComfortLearner, OverrideEvent
 from .defrost import DefrostDerate, DefrostWindow, in_frost_band
 from . import worker_pipe
@@ -332,7 +332,7 @@ from .thermal_model import (
     ThermalModel,
     ThermalParameters,
     ThermalState,
-    dhw_mixed_litres,
+    dhw_mixed_litres, dhw_probe_isolated,
     ROOMS_PARTIAL_FREEZE,
     learner_room_unread,
     learner_unmetered,
@@ -896,8 +896,7 @@ def _accuracy_freeze_allows_sample(reason: str | None, unplanned: bool = False) 
 def _planned_split(pending: dict[str, Any]) -> tuple[float, float]:
     """An interval's planned (space, dhw) kW, the duty split; an absent channel planned 0.
 
-    The diagnosis record apportions the meter by it; the energy settlement's
-    hot-water line recounts it by use on a combi store (``heat_energy.recount_dhw``).
+    The diagnosis record apportions the meter by it.
     """
     return (
         float(pending.get("space_power") or 0.0),
@@ -1648,10 +1647,10 @@ async def _await_optimize(
         # says "Resolved" on the first solve it carries again (R10 N-log-flood).
         log_held(hass, f"process_worker_timeout:{entry_id}", True,
                  "%s; keeping the last plan, a fresh worker starts next cycle", err)
-        _raise_update_failed(
-            "process_worker_timeout", f"{err}; the last plan stays in effect", err,
-            minutes=f"{PROCESS_REPLY_TIMEOUT_S / 60:.0f}",
-        )
+        killed = isinstance(err, worker_pipe.ProcessWorkerKilled)
+        _raise_update_failed("process_worker_killed" if killed else "process_worker_timeout",
+                             f"{err}; the last plan stays in effect", err,
+                             **({} if killed else {"minutes": f"{PROCESS_REPLY_TIMEOUT_S / 60:.0f}"}))
     except ProcessWorkerUnavailable as err:
         if solve_gate.worker_stopping(hass):
             raise  # the stop killed the worker: no notice, no in-process rerun
@@ -2081,9 +2080,10 @@ def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any], entry_id:
             translation_placeholders={"entity": str(entity_id), "unit": str(unit)},
         )
     # #1657: the feed denominates every money figure, and the sensors say so
-    # (``unit_of_measurement`` and the ``currency`` attribute), but the money
-    # fields in the options dialog are labelled in the instance currency.
-    # Name the disagreement.
+    # (``unit_of_measurement`` and the ``currency`` attribute), and the money
+    # fields in the options dialog are labelled in the feed's currency too
+    # (config_flow._money); Home Assistant's own currency differs. Name the
+    # disagreement.
     declared = feed_currency(hass, price_feed(cfg))
     if declared is None or declared == resolve_currency(hass):
         issues.clear_issue(hass, "price_currency", entry_id)
@@ -3228,27 +3228,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ``_plan_is_stale`` owns (``ArbiterInputs`` says why the plan rides along).
         """
         ctx = _ctx_of(self)
+        st = ctx._current_state
+        if st is not None:
+            tp, seen = ctx._thermal_params, [self.hass.states.get(eid) if isinstance(eid := ctx._config.get(key), str) else None for key in LIVE_KEYS]
+            st = pump_arbiter.state_for(self).live.at((dt_util.utcnow().replace(second=0, microsecond=0), dict(vars(st)), tp.one_store, tp.combi_read_lower_probe, seen), lambda: live_state(st, _live_reader(self), tp.one_store, tp.combi_read_lower_probe))
         return pump_arbiter.ArbiterInputs(
-            hass=self.hass,
-            entry=self.entry,
-            config=ctx._config,
-            mode=self._mode,
-            plan=self._optimization_result,
-            plan_stale=self._plan_is_stale(),
-            entry_released=self._entry_released,
-            state=ctx._current_state,
-            thermal=self._thermal_model,
-            params=ctx._thermal_params,
-            action=self._current_action,
-            measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config),
-            defrosting=self._pump_signals.defrosting,
-            opt_config=ctx._opt_config,
-            draw=self._accuracy.draw,
-            **self._legionella.arbiter_view(),
-            outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
-            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY)
-            or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None,
-        )
+            hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=self._optimization_result, plan_stale=self._plan_is_stale(),
+            entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
+            measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
+            draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
+            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None)
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
         """What diagnostics may read about this instance, as one view (#1739)."""
@@ -3465,7 +3454,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
-        if not params.dhw_enabled or not self._prices:
+        if not params.dhw_enabled or params.one_store or not self._prices:
             return {}
         return setpoint_sweep(self._thermal_model, params, float(ctx._current_state.outdoor_temperature),
                               _sweep_price(kwh_price, self._prices), self._dhw_learner.draw_stats.quantile)
@@ -3709,8 +3698,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             outlet_temp=reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY).ok_value,
             wood_top=reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value,
             wood_bottom=reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value,
-            hp_tank_temp=tank_levels(ctx._thermal_params.combi_tank_active, dhw, buffer, self._optimization_result
-                                     if ctx._thermal_params.two_tank_modelled else None, now)[1],
+            hp_tank_temp=tank_levels(ctx._thermal_params.one_store, dhw, buffer, self._optimization_result
+                                     if ctx._thermal_params.two_tank_modelled else None, now, read_lower=ctx._thermal_params.combi_read_lower_probe)[1],
             space_demand_kw=self._space_demand_kw(), plant=ctx._thermal_params,
             pump_heat_kw=pump_heat_now_kw(self._thermal_model, self._learned.measured_heat_kw(),
                                           ctx._current_state.outdoor_temperature, self._measured_power),
@@ -4332,9 +4321,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         buffer_reading = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY)
         if dhw.ok:
             self._dhw_temperature = dhw.value
-        combi = _ctx_of(self)._thermal_params.combi_tank_active
-        kept = await _ctx_of(self).tanks.async_fallback(ctx._config, _ctx_of(self)._thermal_params, dhw, buffer_reading)
-        _ctx_of(self).tanks.adopt(state, tank_levels(combi, dhw, buffer_reading, self._optimization_result, dt_util.now(), kept))
+        params = _ctx_of(self)._thermal_params
+        kept = await _ctx_of(self).tanks.async_fallback(ctx._config, params, dhw, buffer_reading)
+        _ctx_of(self).tanks.adopt(state, tank_levels(params.one_store, dhw, buffer_reading, self._optimization_result, dt_util.now(), kept, read_lower=params.combi_read_lower_probe))
         read_start_hysteresis(state, self.hass, self.effective_config)
 
         # Wood tank temperature (issue #40): re-read from the physical tank
@@ -4399,6 +4388,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         setpoint_check.evaluate(
             self, gated=lambda pump: pump_arbiter.dhw_gated(self, pump)
         )
+        issues.sync_combi_store_issue(self.hass, getattr(self, "entry", None), _ctx_of(self)._thermal_params.one_store, _ctx_of(self)._config.combi_store)
         # Flag level once per cycle; the listener only sees transitions.
         self._defrost_window.observe(dt_util.now(), self._pump_signals.defrosting)
 
@@ -4407,15 +4397,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # The defrost derate's humidity bucket is resolved from this, so it has
         # to be current before anything calls compute_cop.
+        circulation.observe_flow(self, self.hass, ctx._config, _ctx_of(self)._thermal_params)
         _publish_params(self, ambient_humidity=self._current_humidity(), still_fans=emitters.still_fans(reader, _ctx_of(self)._thermal_params),
-                        valve_curve_shift_k=self._learned.observe_valve_shift(reader, self._thermal_model, _ctx_of(self)._current_state, dt_util.now().timestamp() / 3600.0))
+                        valve_curve_shift_k=self._learned.observe_valve_shift(reader, self._thermal_model, _ctx_of(self)._current_state, dt_util.now().timestamp() / 3600.0, loop_still=circulation.flow_of(self) is not None))
 
         # External heat runs before health/arm so its slots join both (#4494).
         self._update_external_heat_detection(reader)
         # Complete the health snapshot before any learner consults it.
         self._input_health = reader.health
         self._input_returns.arm(reader.health)
-        circulation.observe_flow(self, self.hass, ctx._config, _ctx_of(self)._thermal_params)
         self._learner_freezes = FreezeRecord()
 
         # #2 (gated): the curve learner's daily comfort evidence. Moved here,
@@ -4424,8 +4414,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._learned.async_save()
 
         tank = dhw.value if dhw.ok else None
-        # A combi store's probe (#3225) also moves with the space side's draw.
-        if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):
+        if tank is not None and dhw_probe_isolated(_ctx_of(self)._thermal_params) and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):
             self._learner_freezes.note_freeze("dhw", frozen)
         hours = await self._legionella.async_observe(tank, reader)
         _ctx_of(self).publish(self, dhw_hours_since_legionella=hours)
@@ -4433,8 +4422,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if buffer_reading.ok and (buffer_value := buffer_reading.value) is not None:
             await self._learned.async_learn_buffer(buffer_value)
 
-        slab_sensed = slab_seed.judge(self._config_notices, self.hass, floor_return,
-                                      _ctx_of(self)._current_state.room_temperature, self._pump_signals, *loop)
+        slab_sensed = slab_seed.judge(floor_return, _ctx_of(self)._current_state.room_temperature,
+                                      self._pump_signals, *loop)
         # Seed Cycle 0 before ThermalLearning.async_learn snapshots its baseline (#4239, R11-D12-TWOZONE-LEARNER-P2).
         if self.slab_keep.noted is None:
             first_seed = await self.slab_keep.async_first_seed(
@@ -4897,9 +4886,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     ) -> list[float]:
         """Overlay Open-Meteo irradiance, aligned by wall-clock time.
 
-        The weather-entity path above aligns by *position*, which assumes its
-        first forecast entry is the current hour — not guaranteed. An
-        irradiance series carries its own timestamps, so match on those.
+        The weather-entity path above also matches by timestamp, and falls
+        back to position when no entry carries one. An irradiance series
+        carries its own timestamps, so match on those.
         """
         if self._open_meteo is None or not self._open_meteo.available:
             return solar
@@ -7127,7 +7116,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "mode": self._current_action.get("mode"),  # routes draw_range.fold
             "space_power": float(self._current_action.get("power", 0.0)),
             "dhw_power": float(self._current_action.get("dhw_power", 0.0)),
-            "combi_dhw_fraction": self._current_action.get("combi_dhw_fraction"),
             # T6: why the plan wanted this interval's draw, captured at
             # prediction time — the plan that commanded the draw, not
             # whatever plan exists when the interval settles.
@@ -7273,8 +7261,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         One meter, two circuits: the duty split is the time the mode entity
         shows in each duty where observed, else what the plan asked each
-        circuit to draw (``heat_energy.attribution``). On a combi store the
-        hot-water line recounts it by use (``heat_energy.recount_dhw``). The
+        circuit to draw (``heat_energy.attribution``). The
         sensor attributes state it rather than present it as measured.
 
         The resistive carve-out stays METER-DRIVEN, deliberately: #1067's
@@ -7296,7 +7283,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # The interval ``pending`` governed, read at this cycle's close: an
             # unplanned charge books as hot water (the whole-unit rule).
             dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)
-            dhw_energy = energy * heat_energy.recount_dhw(dhw_share, pending.get("combi_dhw_fraction"))
+            dhw_energy = energy * dhw_share
             self._energy_totals["space_energy_kwh"] += energy - dhw_energy
             self._energy_totals["dhw_energy_kwh"] += dhw_energy
             self._energy_totals["total_energy_kwh"] += energy
@@ -8041,7 +8028,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         async with solve_gate.user_slot(solve_gate.gate_for(self), limited) as admitted:
             if not admitted:  # D9-s1-03: a newer ask overtook this one while it waited
                 return {**held.answer, "rate_limited": True}
-            ctx = getattr(self, "_ctx", self)
             part = solve_gate.turn_for(solve_gate.gate_for(self), base)
             if base is not None:
                 await part.announce(functools.partial(_publish_uncycled, self))

@@ -111,7 +111,7 @@ def curve_supply_temp(
     against one curve and spent against another.
 
     It is ``ThermalModel.flow_target_for_indoor``, reused rather than
-    re-derived: that is already the conversion ``_simulate_step_two_zone``
+    re-derived: that is already the conversion ``simulate_step``
     bounds a dumb valve's delivery with, and it follows the learned heat-loss
     scale, so the curve tracks the house the model has learned rather than the
     one it was configured with. On the nameplate emitters: the evidence moves neither the pump's fallback nor its bias.
@@ -158,15 +158,14 @@ def _stored_window(data: Any, high: float) -> list[float]:
 
 def charge_offset_priors(supply: bool, p: ThermalParameters) -> tuple[float, float]:
     """``(space, hot water)`` charging offsets, K, before any sample, for an
-    install with (``supply``) or without a supply probe. The ACTIVE combi store
-    takes the store's own prior; a combi switch the plant cannot use does not.
+    install with (``supply``) or without a supply probe.
 
     Both 0 with no supply probe, but a configured pump ceiling opts the hot
     water into the taper at its documented default."""
     space = CHARGE_OFFSET_SPACE_PRIOR_K if supply else 0.0
     if not supply and p.pump_max_outlet_c is None:
         return space, 0.0
-    return space, CHARGE_OFFSET_SPACE_PRIOR_K if p.combi_tank_active else CHARGE_OFFSET_COIL_PRIOR_K
+    return space, CHARGE_OFFSET_SPACE_PRIOR_K if p.one_store else CHARGE_OFFSET_COIL_PRIOR_K  # no coil between the pump and one store
 
 
 @dataclass

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:store_as_two_tanks GUARD_OFF ed133870",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if kind == const.COMBI_STORE_TANK_IN_TANK:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

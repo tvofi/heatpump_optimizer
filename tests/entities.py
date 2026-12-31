@@ -1239,6 +1239,8 @@ def _arch_toplevel(body):
             for handler in node.handlers:
                 yield from _arch_toplevel(handler.body)
         elif isinstance(node, ast.If):
+            if isinstance(node.test, ast.Name) and node.test.id == "TYPE_CHECKING":
+                continue
             yield from _arch_toplevel(node.body)
             yield from _arch_toplevel(node.orelse)
 
@@ -1311,11 +1313,13 @@ R.check(
 # The documented function-level touchers: one named module, or none (since
 # ADR-002 part 2 took `inputs` off Home Assistant's clock).
 _arch_touch = _re.search(
-    r"One module outside that set touches it at all:\s+`([a-z_]+)`", _arch
+    r"(?:One module outside that set touches it at all:\s+`([a-z_]+)`"
+    r"|No module outside that set imports it on load;\s+`([a-z_]+)` names its `HomeAssistant` type for type checking only)",
+    _arch,
 )
 _arch_documented = (
-    [_arch_touch.group(1)] if _arch_touch
-    else [] if _re.search(r"No module outside that set touches it", _arch)
+    [_arch_touch.group(1) or _arch_touch.group(2)] if _arch_touch
+    else [] if _re.search(r"No module outside that set (?:touches it|imports it on load)", _arch)
     else None
 )
 _arch_touchers = sorted(set(_arch_anywhere) - set(_arch_modlevel))
@@ -2281,7 +2285,7 @@ for name in (
 R.check(
     "the DHW/space split is described rather than implied",
     "apportioned" in (_split_m := by_name["Lifetime Space Heating Energy"].extra_state_attributes["split_method"])
-    and "mode entity" in _split_m and "combi store hot water is counted by use" in _split_m,
+    and "mode entity" in _split_m and "combi store" not in _split_m,
     "one meter cannot separate two circuits, and pretending otherwise is worse",
 )
 R.check(
@@ -4292,6 +4296,8 @@ def _p2_registry(sources):
                      "a repair flow's result, not an entry write",
                  "repairs.py::ScenarioExternalOfferRepairFlow.async_step_confirm":
                      "a repair flow's result, not an entry write",
+                 "repairs.py::CombiStoreRepairFlow.async_step_confirm":
+                     "a repair flow's result, not an entry write",
              }),
         dict(fact="peak_tie_rule", finding="D7-s3-8x-tariff",
              match=_p2_match_node(
@@ -4444,9 +4450,6 @@ def _p2_registry(sources):
                  "room_source.py::_is_releasing":
                      "room-source release floor (50 W) gating freeze and occupancy "
                      "evidence of room-side heaters, not a heat-pump channel draw",
-                 "thermal_learning.py::ThermalLearning._async_learn_emitters":
-                     "the emitter learner's own pump-running floor (50 W) on metered "
-                     "or commanded electrical draw, not a plan channel draw",
              }),
         # D7-s2-01 (R10-FREQ-DEFROST): a defrost interval is not the
         # compressor's own evidence -- the meter reads the cycle the pump runs
@@ -4788,8 +4791,6 @@ _P2_CENSUSES = {
     # sides exchange their flux, and only tap-stated limits pass through eps.
     "combi_store_view": (
         "tests/features.py", "combi_store_view census: outside thermal_model.py nothing reads"),
-    "combi_flux_live": (
-        "tests/features.py", "combi_flux_live census: every DHW walk the planner runs"),
     "combi_tap_limit": (
         "tests/features.py", "combi_tap_limit census: every tap-stated minimum the planner"),
     # R10-COMBI-TANK PR B (#3225, design §L and §T.4).
@@ -5781,6 +5782,9 @@ _EC_DISPOSITIONS[("pump_schedule.py", "tank_between", "CONF_BUFFER_TANK_VOLUME")
     "asks whether the entry stores the volume; EntryConfig gives the default where it does not")
 _EC_DISPOSITIONS[("entry_config.py", "two_zone_from_config", "CONF_TWO_ZONE_MODE")] = (
     "the answer to whether the model runs two zones, which rests on keys being absent; no parsed field says that")
+for _ec_key in ("CONF_DHW_TEMP_ENTITY", "CONF_BUFFER_TANK_TEMP_ENTITY"):
+    _EC_DISPOSITIONS[("pump_arbiter.py", "_effective", _ec_key)] = (
+        "store_probes asks which probes the install wires, off the mapping ArbiterInputs.config carries")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
@@ -7061,64 +7065,15 @@ R.check(
     "just TotalCostSensor",
 )
 
-# R10-SAV-VALUATION-RESIDUE Carry 10: on a combi store the pump's hot-water
-# mode also buys the space heat drawn from the store (the flux exchange), so
-# the three hot-water figures and the climate attribute carrying the first
-# say they count by use (R11-SEAM-combi-split), through ``entity.dhw_split_attributes`` reading
-# the model's own ``combi_tank_active``. Static documentation, unrecorded like
-# ``split_method``. The null: the same store with combi off states nothing,
-# and a space figure on the combi store states nothing either.
-from heatpump_optimizer.thermal_model import ThermalParameters as _c10_TP  # noqa: E402
-
-
-def _c10_attrs(combi: bool) -> dict[str, object]:
-    params = _c10_TP(
-        dhw_combi_tank_enabled=combi, buffer_tank_volume=504.0,
-        mixing_valve_mode="smart_write", dhw_enabled=True,
-        dhw_tank_volume=200.0, combi_potable_volume_l=40.0,
-    )
-    coord = FakeCoordinator(DATA, _thermal_params=params,
-                            _month_totals={"dhw": (41.5, 62.25), "space": (120.0, 180.0)})
-    return {
-        "precondition": params.combi_tank_active,
-        **{
-            # Home Assistant's Entity answers None where a class defines no
-            # attributes; tests/hastub's has no such default, hence getattr.
-            cls.__name__: getattr(cls(coord, ENTRY), "extra_state_attributes", None)
+# R12-OWNER-COMBI-LAYERED: two ordinary tanks replace the one-node store, so
+# dhw_split and COMBI_DHW_SPLIT are removed from entity, climate and sensors.
+R.check(
+    "dhw_split and COMBI_DHW_SPLIT are removed across entity, climate and sensors",
+    not hasattr(_entity_base, "COMBI_DHW_SPLIT")
+    and not hasattr(_entity_base, "dhw_split_attributes")
+    and all("dhw_split" not in getattr(cls, "_unrecorded_attributes", frozenset())
             for cls in (sensor.DHWHeatingCostSensor, sensor.DHWEnergySensor,
-                        sensor.DHWCostSensor, sensor.SpaceEnergySensor,
-                        _climate_platform.HeatPumpOptimizerClimate)
-        },
-    }
-
-
-_c10_on, _c10_off = _c10_attrs(True), _c10_attrs(False)
-# getattr, so a tree without the sentence reads red here rather than raising.
-_c10_split = getattr(_entity_base, "COMBI_DHW_SPLIT", None)
-_c10_dhw = ("DHWHeatingCostSensor", "DHWEnergySensor", "DHWCostSensor",
-            "HeatPumpOptimizerClimate")
-R.check(
-    "on a combi store each hot-water figure says it is counted by use, space heat "
-    "drawn from the store booked as space (Carry 10, R11-SEAM-combi-split)",
-    _c10_on["precondition"]
-    and isinstance(_c10_split, str)
-    and all((_c10_on[n] or {}).get("dhw_split") == _c10_split for n in _c10_dhw)
-    and "counted by use" in _c10_split and "space heat drawn from the store" in _c10_split
-    and "dhw_split" not in _c10_on["SpaceEnergySensor"],
-    repr({n: (_c10_on[n] or {}).get("dhw_split") for n in _c10_dhw}),
-)
-R.check(
-    "and off a combi store none states it (Carry 10 null)",
-    not _c10_off["precondition"]
-    and _c10_off["DHWHeatingCostSensor"] is None
-    and not any("dhw_split" in (_c10_off[n] or {}) for n in _c10_dhw),
-    repr({n: _c10_off[n] for n in ("DHWHeatingCostSensor",)}),
-)
-R.check(
-    "the split statement is shown but never recorded (Carry 10, #1462's rule)",
-    all("dhw_split" in getattr(cls, "_unrecorded_attributes", frozenset())
-        for cls in (sensor.DHWHeatingCostSensor, sensor.DHWEnergySensor,
-                    sensor.DHWCostSensor, _climate_platform.HeatPumpOptimizerClimate)),
+                        sensor.DHWCostSensor, _climate_platform.HeatPumpOptimizerClimate)),
 )
 
 # --- R9-UX-7 (#1795): model status and the next-interval prediction ---------
@@ -11908,6 +11863,197 @@ for name, data in files.items():
     )
 
 
+def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str, object]]) -> tuple[list[str], list[str], list[str]]:
+    """Return ``(key_count, unresolved_sites, missing_entries)`` across every raisable repair issue."""
+    from heatpump_optimizer import plan_breach, pump_mode, setup_check, supply_hold
+
+    consts: dict[tuple[str, str], str] = {}
+    trees: dict[str, ast.Module] = {}
+    for py_path in sorted(pkg.glob("*.py")):
+        tree = ast.parse(py_path.read_text(encoding="utf-8"), str(py_path))
+        trees[py_path.name] = tree
+        for stmt in tree.body:
+            if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1:
+                tgt = stmt.targets[0]
+                if isinstance(tgt, ast.Name) and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
+                    consts[(py_path.name, tgt.id)] = stmt.value.value
+                elif isinstance(tgt, ast.Tuple) and isinstance(stmt.value, ast.Tuple) and len(tgt.elts) == len(stmt.value.elts):
+                    for n_el, v_el in zip(tgt.elts, stmt.value.elts):
+                        if isinstance(n_el, ast.Name) and isinstance(v_el, ast.Constant) and isinstance(v_el.value, str):
+                            consts[(py_path.name, n_el.id)] = v_el.value
+            elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
+                if isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
+                    consts[(py_path.name, stmt.target.id)] = stmt.value.value
+
+    def _resolve_static(fname: str, node: ast.AST) -> set[str] | None:
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return {node.value}
+        for owner in (fname, "const.py"):  # a name of its own, or one imported from const
+            if isinstance(node, ast.Name) and (owner, node.id) in consts:
+                return {consts[(owner, node.id)]}
+        if isinstance(node, ast.IfExp):
+            a = _resolve_static(fname, node.body)
+            b = _resolve_static(fname, node.orelse)
+            if a is not None and b is not None:
+                return a | b
+        return None
+
+    def _dynamic_keys(fname: str, call: ast.Call, key_expr: ast.AST) -> set[str] | None:
+        src = ast.unparse(key_expr)
+        if fname == "coordinator.py" and "pump_mode_unreadable_" in src:
+            return {f"pump_mode_unreadable_{c.text_key}" for c in (*pump_mode.MODES.values(), pump_mode.FULL_CAPABILITY)}
+        if fname == "coordinator.py" and "comfort_band.variant_key" in src:
+            variants = {
+                n.args[1].value
+                for n in ast.walk(trees["comfort_band.py"])
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "BandViolation"
+                and len(n.args) >= 2 and isinstance(n.args[1], ast.Constant) and isinstance(n.args[1].value, str)
+            }
+            expanded = set()
+            for v in variants:
+                expanded |= {"day_outside_band", "night_outside_band"} if v == "comfort_outside_band" else {v}
+            return {"comfort_band_contradiction"} | {f"comfort_band_contradiction_{v}" for v in expanded}
+        if fname == "issues.py" and src == "key":
+            first_arg = ast.unparse(call.args[1]) if len(call.args) >= 2 else ""
+            if "issue" in first_arg:
+                causes = {plan_breach.CAUSE_QUIET_OFF, plan_breach.REASON_IDLE_FUSE, plan_breach.REASON_PUMP_MODE,
+                          "idle_capacity", "idle_silent_mode"}
+                return set(plan_breach.ISSUES.values()) | {
+                    f"{iss}_{c}" for iss in plan_breach.ISSUES.values() for c in causes
+                }
+            if "price_feed_stale" in first_arg:
+                suffixes = {
+                    n.args[1].id if isinstance(n.args[1], ast.Name) else n.args[1].value
+                    for p_tree in trees.values()
+                    for n in ast.walk(p_tree)
+                    if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "PriceFailure"
+                    and len(n.args) >= 2 and isinstance(n.args[1], (ast.Name, ast.Constant))
+                }
+                out = {"price_feed_stale"}
+                for s in suffixes:
+                    val = consts.get(("price_model.py", s), s)
+                    if isinstance(val, str) and val and val not in ("raw", "auth"):
+                        out.add(f"price_feed_stale_{val}")
+                return out
+        if fname == "legionella.py" and src == "translation_key":
+            out = set()
+            for n in ast.walk(trees["legionella.py"]):
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "_interval_notice":
+                    if n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str):
+                        out.add(n.args[0].value)
+                    if len(n.args) >= 5:
+                        for sub in ast.walk(n.args[4]):
+                            if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+                                out.add(sub.value)
+            return out or None
+        if fname == "legionella_notices.py" and "dhw_legionella_unreachable" in src:
+            causes = {
+                n.value.value
+                for n in ast.walk(trees["legionella_notices.py"])
+                if isinstance(n, ast.Return) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)
+            }
+            return {"dhw_legionella_unreachable"} | {f"dhw_legionella_unreachable_{c}" for c in causes if c and c != "unshown"}
+        if fname == "setup_history.py" and "verdict.rule" in src:
+            return {f"setup_check_{fn.__name__}" for fn in setup_check.RULES}
+        if fname == "store.py" and src == "key":
+            return {
+                n.args[0].value
+                for n in ast.walk(trees["store.py"])
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "_surface_version"
+                and n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str)
+            }
+        if fname == "supply_hold.py" and ("ISSUE_COOLING" in src or "ISSUE_RETURN" in src):
+            pref = supply_hold.ISSUE_COOLING if "ISSUE_COOLING" in src else supply_hold.ISSUE_RETURN
+            return {f"{pref}_{c.text_key}" for c in pump_mode.MODES.values() if c.cooling}
+        return None
+
+    raised: dict[str, set[str]] = {}
+    unresolved: list[str] = []
+    for fname, tree in trees.items():
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            fn = node.func
+            name = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else "")
+            is_notice_report = name == "report" and isinstance(fn, ast.Attribute) and "notice" in ast.unparse(fn.value).lower()
+            if name not in ("set_issue", "create_issue", "_create_issue", "async_create_issue") and not is_notice_report:
+                continue
+            if fname == "issues.py" and name in ("create_issue", "async_create_issue"):
+                continue
+            if fname == "setpoint_check.py" and name == "set_issue" and len(node.args) >= 2 and isinstance(node.args[1], ast.Name) and node.args[1].id == "issue_id":
+                continue
+            if name == "set_issue" and len(node.args) >= 3 and isinstance(node.args[2], ast.Constant) and node.args[2].value is False:
+                continue
+            if is_notice_report and len(node.args) >= 3 and isinstance(node.args[2], ast.Constant) and node.args[2].value is None:
+                continue
+            kw = {k.arg: k.value for k in node.keywords if k.arg}
+            if "translation_key" in kw:
+                key_expr = kw["translation_key"]
+            elif is_notice_report and len(node.args) >= 5:
+                key_expr = node.args[4]
+            elif name in ("create_issue", "_create_issue", "async_create_issue") and len(node.args) >= 3:
+                key_expr = node.args[2]
+            elif len(node.args) >= 2:
+                key_expr = node.args[1]
+            else:
+                unresolved.append(f"{fname}:{node.lineno}: {ast.unparse(node)}")
+                continue
+            keys = _resolve_static(fname, key_expr)
+            if keys is None:
+                keys = _dynamic_keys(fname, node, key_expr)
+            if not keys:
+                unresolved.append(f"{fname}:{node.lineno}: {ast.unparse(key_expr)}")
+                continue
+            for k in keys:
+                raised.setdefault(k, set()).add(f"{fname}:{node.lineno}")
+
+    def _has_text(entry: object) -> bool:
+        if not isinstance(entry, dict):
+            return False
+        title = entry.get("title")
+        if not isinstance(title, str) or not title.strip():
+            return False
+        desc = entry.get("description")
+        if isinstance(desc, str) and desc.strip():
+            return True
+        confirm = (((entry.get("fix_flow") or {}).get("step") or {}).get("confirm") or {})
+        cdesc = confirm.get("description") if isinstance(confirm, dict) else None
+        return isinstance(cdesc, str) and bool(cdesc.strip())
+
+    missing: list[str] = []
+    for lang, issues_map in sorted(lang_docs.items()):
+        for key in sorted(raised):
+            if key not in issues_map or not _has_text(issues_map[key]):
+                missing.append(f"{lang}:{key} ({','.join(sorted(raised[key]))})")
+    return sorted(raised), unresolved, missing
+
+
+_ri_lang_docs = {
+    "strings.json": strings.get("issues", {}),
+    **{f"translations/{name}.json": data.get("issues", {}) for name, data in files.items()},
+}
+_ri_keys, _ri_unresolved, _ri_missing = _r12_check_raised_issues_translated(ROOT, _ri_lang_docs)
+R.check(
+    "class pin: every repair-issue raising call site resolves cleanly",
+    not _ri_unresolved and len(_ri_keys) >= 80,
+    f"count={len(_ri_keys)} unresolved={_ri_unresolved}",
+)
+R.check(
+    "class pin: every raisable repair issue has title and description in strings.json and every translation",
+    not _ri_missing and len(_ri_lang_docs) == 7,
+    f"langs={len(_ri_lang_docs)} missing={_ri_missing[:20]} (total {len(_ri_missing)})",
+)
+# Null control: dropping one key or blanking one language's description must be caught.
+_ri_sample_key = _ri_keys[0]
+_ri_mut_drop = {**{k: dict(v) for k, v in _ri_lang_docs.items()}, "translations/sv.json": {k: v for k, v in _ri_lang_docs["translations/sv.json"].items() if k != _ri_sample_key}}
+_ri_mut_blank = {**{k: dict(v) for k, v in _ri_lang_docs.items()}, "translations/de.json": {**_ri_lang_docs["translations/de.json"], _ri_sample_key: {"title": "t", "description": "  "}}}
+R.check(
+    "class pin null control: missing key or blank description in one language is caught",
+    any(f"translations/sv.json:{_ri_sample_key}" in m for m in _r12_check_raised_issues_translated(ROOT, _ri_mut_drop)[2])
+    and any(f"translations/de.json:{_ri_sample_key}" in m for m in _r12_check_raised_issues_translated(ROOT, _ri_mut_blank)[2]),
+)
+
+
 def leaf_values(data, prefix=""):
     """``{dotted path: leaf}`` for every non-dict leaf."""
     out = {}
@@ -12210,10 +12356,10 @@ for _lang, _texts in (("strings", strings), *files.items()):
             "options.step.comfort.sections.band.data_description.max_temperature",
         )
         if _R12_EQUAL_PRICE_BAD.search(_aw_leaf(_texts, _p))
-        or not re.search(r"0[.,]18\s*K", _aw_leaf(_texts, _p))
+        or re.search(r"0[.,]18\s*K", _aw_leaf(_texts, _p))
     ]
     R.check(
-        f"{_lang}: max_temperature states asymmetric pricing and 0.18 K (#4450)",
+        f"{_lang}: max_temperature states asymmetric pricing without ungrounded 0.18 K bound (#4450)",
         not _r12_max_bad,
         ", ".join(_r12_max_bad),
     )
@@ -30508,57 +30654,30 @@ _rc4183_moved = {"lower_temp_trajectory": [19.155867, 19.057739, 18.581656],
 
 
 def _rc4183_unclaimed(name, moved):
-    """Unclaimed drifts judge_drift counts for one fixture, this tree's may-drift."""
+    """Unclaimed drifts judge_drift counts for one fixture, code-declared may-drift."""
     import contextlib
     import io
     with contextlib.redirect_stdout(io.StringIO()):
         return _env_drift.judge_drift(
             {name: moved}, {name: _rc4183_base}, {},
-            _env_drift._may_drift("."), "ref")[0]
+            _env_drift._may_drift(tempfile.gettempdir()), "ref")[0]
 
 
 R.check(
     "may-drift carries the #4183 code-declared mover, with no claim-file line",
     set(_env_drift.RUNNER_CONDITIONAL_4183) == {"confidence_margins"}
-    and "confidence_margins" in _env_drift._may_drift(".")
     and "confidence_margins" in _env_drift._may_drift(tempfile.gettempdir())
-    and "confidence_margins" not in Path(_env_drift.CLAIM_FILE).read_text()
     and "confidence_margins" not in Path(_env_drift.CARD_CLAIM_FILE).read_text()
     and _rc4183_unclaimed("confidence_margins", _rc4183_moved) == 0
     and _rc4183_unclaimed("coord_minimal", _rc4183_moved) == 1
     and _rc4183_unclaimed(
         "confidence_margins", dict(_rc4183_moved, prices=[0.2])) == 1
     and (_env_drift.may_drift_error(
-        _env_drift._may_drift("."), {"confidence_margins": ["r"]}) or "")
+        _env_drift._may_drift(tempfile.gettempdir()), {"confidence_margins": ["r"]}) or "")
     .startswith("CLAIMED AND MAY-DRIFT"),
     "a second name in the constant is an unruled widening; the red job's "
     "plan leaves pass only on the named fixture, a judged key still fails, "
     "and a claim naming it is refused",
-)
-R.check(
-    "may-drift carries the #5030 code-declared mover, with no claim-file line",
-    set(_env_drift.RUNNER_CONDITIONAL_5030) == {"valve_storage_low_target"}
-    and "valve_storage_low_target" in _env_drift._may_drift(".")
-    and "valve_storage_low_target" in _env_drift._may_drift(tempfile.gettempdir())
-    and "valve_storage_low_target" not in _env_drift._claimed(".")[1]
-    and not any(
-        "may-drift:" in ln and "valve_storage_low_target" in ln
-        for ln in Path(_env_drift.CLAIM_FILE).read_text().splitlines()
-    )
-    and "valve_storage_low_target" not in Path(_env_drift.CARD_CLAIM_FILE).read_text()
-    and _rc4183_unclaimed("valve_storage_low_target", _rc4183_moved) == 0
-    and _rc4183_unclaimed(
-        "valve_storage_low_target", dict(_rc4183_moved, prices=[0.2])) == 1
-    and _rc4183_unclaimed(
-        "valve_storage_low_target", dict(_rc4183_moved, baseline_cost=999.0)) == 1
-    and (_env_drift.may_drift_error(
-        _env_drift._may_drift("."), {"valve_storage_low_target": ["r"]}) or "")
-    .startswith("CLAIMED AND MAY-DRIFT")
-    and "valve_storage_low_target" in (
-        _env_drift.may_drift_error({"away_setback": "r"}, {}) or ""),
-    "a second name in the constant is an unruled widening; plan leaves pass "
-    "only on the named fixture, judged keys (prices, baseline_cost) still "
-    "fail, and a claim naming it is refused",
 )
 R.check(
     "and refuses every fixture whose floats DO travel",
@@ -53317,7 +53436,6 @@ _R11_CL_REGISTRY = {
     ('dhw_learning.py', 'DhwProfileLearner.async_save_profile.save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('dhw_learning.py', 'StandbyCooling.async_learn'): ('guarded', ('dhw_temp', 'DHW_COOLING_MIN_SAMPLE_HOURS'), 'features.py', 'StandbyCooling'),
     ('dhw_learning.py', 'UnflaggedCharge.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
-    ('dhw_planner.py', 'DhwPlanner._baseline_dhw_economics'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('diagnosis.py', 'attribute'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('disinfection.py', 'DisinfectionSwitch.__init__'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('disinfection.py', 'DisinfectionSwitch.observe'): ('non_parameter', 'legionella cycle state tracker; learns no model parameter'),
@@ -53392,14 +53510,12 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'attribution'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'close_after_h'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'close_span'): ('routed', (('heat_energy.py', 'span_heat'),), "closes the span through span_heat's hot-water refusal"),
-    ('heat_energy.py', 'combi_dhw_fraction'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'cop_duty'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'dhw_share'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'log_close'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'meter_of'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'observed_duty'): ('non_parameter', 'cycle duty derivation; learns no model parameter'),
     ('heat_energy.py', 'ran_hot_water'): ('non_parameter', _R11_CL_WHY["split"]),
-    ('heat_energy.py', 'recount_dhw'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'replay_gate'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'resolution_refusal'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'space_heat_kw'): ('non_parameter', _R11_CL_WHY["split"]),
@@ -53418,12 +53534,7 @@ _R11_CL_REGISTRY = {
     ('legionella.py', 'LegionellaGuard.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('off_restore.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._settle_horizon'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer.optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer.optimize._solve'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'optimize_in_process'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('price_model.py', 'PriceShapeLearner.fold'): ('non_parameter', 'exogenous spot-price learner; no thermal/DHW covariate'),
     ('price_model.py', 'PriceShapeModel.observe_day'): ('non_parameter', 'exogenous spot-price model; no thermal/DHW covariate'),
     ('price_model.py', 'PriceShapeModel.observe_day_quarters'): ('non_parameter', 'exogenous 15-min price model; no thermal/DHW covariate'),
@@ -53536,8 +53647,6 @@ _R11_CL_REGISTRY = {
     ('thermal_model.py', 'learner_unmetered'): ('non_parameter', 'unmetered install capability predicate'),
     ('tank_memory.py', 'TankMemory.async_note'): ('non_parameter', 'the last real tank reading; learns no physical parameter'),
     ('running_cycle.py', 'SensorStep.observe'): ('non_parameter', "whether the tank sensor shows whole degrees; learns no physical parameter"),
-    ('whatif.py', '_price_reference'): ('non_parameter', "prices a what-if's thermostat; learns no parameter"),
-    ('whatif.py', 'reference_cost'): ('non_parameter', "prices a what-if's thermostat; learns no parameter"),
     ('wear.py', 'StartCounter.fold'): ('non_parameter', 'compressor starts counter; learns no physical parameter'),
 }
 def _r11_cl_gut(src, qualname):

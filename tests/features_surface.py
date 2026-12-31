@@ -261,10 +261,14 @@ _br_rest = _br_say(_br_vs.valve_top_equilibrium, _br_model, _br_start, -5.0, 0.0
 R.check("the settled house behind its valve holds a temperature for each group",
         len(getattr(_br_rest, "zone_temperatures", None) or ()) == 2, repr(_br_rest)[:200])
 _br_floors = _br_replace(_br_two, mixing_valve_mode="manual", buffer_tank_volume=750.0)
-_br_flows = [_br_say(_br_vs.valve_two_zone_delivery, _br_floors, _br_start, 3.0, 0.0, 0.1, 35.0, 0.25, False, **more)
-             for more in ({}, {"setup": (_br_vs.house_emitters(_br_floors)._replace(c_buf=_br_vs.buffer_capacity(_br_floors)), None)})]
-R.check("two floors behind a valve draw from the buffer's own capacity where none is handed in",
-        _br_flows[0] == _br_flows[1] and isinstance(_br_flows[0], tuple) and _br_flows[0][0] > 0.0, repr(_br_flows))
+_br_fcirc = _br_vs.zone_circuits(_br_floors)
+_br_fnode = _br_zg.zone_arrays(_br_floors.zones).node(*_br_zg.zone_temperatures(_br_floors, _br_start))[:, None]
+_br_flows = [_br_say(_br_vs.nzone_valve_delivery, _br_floors, _br_fcirc, _br_fnode,
+                     (_br_np.array([_br_start.buffer_tank_temperature]), None), 35.0,
+                     (_br_np.array([3.0]), _br_np.array([0.1]), 0.0), 0.25, None)]
+R.check("two floors behind a valve draw from the buffer's own capacity",
+        _br_fcirc.c_buf == _br_vs.buffer_capacity(_br_floors) and isinstance(_br_flows[0], _br_vs.ZoneDelivery)
+        and float(_br_flows[0].stores[0, 0]) > 0.0, repr(_br_flows))
 
 _br_arrays = _br_zg.zone_arrays(_br_house.zone_groups)
 _br_kw = [_br_say(_br_zp._free_heat, _br_model, _br_arrays, [0.0], None, _br_np.array([row])) for row in ([0.4, 0.2], [0.4, 0.2, 0.2])]
@@ -273,10 +277,10 @@ R.check("a stove's heat handed in per group stays in its group; handed in for ot
         repr(_br_kw))
 _br_idle = _br_zg.zone_arrays((_br_slab, _br_replace(_br_rads, emitter_share=0.0)))
 with _br_np.errstate(all="raise"):
-    _br_direct = _br_say(_br_zp._unvalved_flows, _br_house, _br_idle, _br_vs.StepLimits(0.5, 45.0, 0.0, -_br_math.inf), _br_np.array([[24.0, 20.0]]),
-                         _br_np.array([45.0]), None, _br_np.array([2.0]), _br_zp._Step(0.0, 0.0, 35.0, None), 0.25)
+    _br_direct = _br_say(_br_zp._unvalved_flows, _br_house, _br_idle.emitter_share, _br_idle.c_node, _br_vs.StepLimits(0.5, 45.0, 0.0, -_br_math.inf), _br_np.array([[24.0], [20.0]]),
+                         _br_np.array([45.0]), None, _br_np.array([2.0]), _br_zp._Step(0.0, 35.0, None), 0.25)
 R.check("a group whose emitter takes no share gets no heat and stops no other group's",
-        isinstance(_br_direct, tuple) and _br_direct[0].tolist() == [[2.0, 0.0]], repr(_br_direct))
+        isinstance(_br_direct, tuple) and _br_direct[0].T.tolist() == [[2.0, 0.0]], repr(_br_direct))
 _br_dry = _br_zg.zone_arrays((_br_rads, _br_replace(_br_rads, group_id="q")))
 with _br_np.errstate(all="raise"):
     _br_temps = [_br_say(_br_zg.house_temperatures, arrays, _br_np.array([21.0, 19.0]), _br_np.array([25.0, 0.0]))
@@ -351,10 +355,11 @@ _br_table("the surplus at an instant is its own quarter's, and none before the s
           lambda held, minutes, on: _br_pv.surplus_at(held, _br_min(minutes), SimpleNamespace(enabled=on)),
           ((_br_sun, 0, True), 1.0), ((_br_sun, 15, True), 2.0), ((_br_sun, 44, True), 3.0), ((_br_sun, 45, True), None),
           ((_br_sun, -1, True), None), ((None, 0, True), None), (((None, _br_sun[1]), 0, True), None), ((_br_sun, 0, False), None))
-_br_table("the hot water's cost is restated only with a surplus, a hot-water plan and no combi store",
-          lambda fraction, surplus, dhw: _br_slots.restate_dhw_cost(SimpleNamespace(
-              combi_dhw_fraction=fraction, pv_surplus=surplus, dhw_power_schedule=dhw, dhw_heating_cost="kept"), 0.25).dhw_heating_cost,
-          ((None, [], [1.0]), "kept"), (([0.5], [1.0], [1.0]), "kept"), ((None, [1.0], []), "kept"))
+_br_table("the hot water's cost is restated only with a surplus and a hot-water plan",
+          lambda surplus, dhw: _br_slots.restate_dhw_cost(SimpleNamespace(
+              pv_surplus=surplus, dhw_power_schedule=dhw, dhw_heating_cost="kept",
+              pv_export_price=0.5, prices=[1.0], power_schedule=[0.0]), 0.25).dhw_heating_cost,
+          (([], [1.0]), "kept"), (([1.0], []), "kept"), (([1.0], [1.0]), 0.125))
 
 
 # The clock and the learners.
@@ -539,14 +544,14 @@ _br_table("the learned spread between the coupled tanks holds from its least off
 
 def _br_tank(heat_kw, tank_c, two_tank=False, wood_c=None):
     """What two floors at 20 °C draw in a quarter from a buffer of 0.5 kWh/K at ``tank_c`` that gets ``heat_kw``."""
-    state = _br_replace(_br_start, buffer_tank_temperature=tank_c, wood_tank_temperature=wood_c)
-    state = _br_replace(state, slab_temperature=20.0, upper_floor_temperature=20.0)
-    got = _br_vs.valve_two_zone_delivery(_br_floors, state, heat_kw, 0.0, 0.0, 60.0, 0.25, two_tank,
-                                         setup=(_br_vs.house_emitters(_br_floors)._replace(c_buf=0.5), None))
-    return _br_round(got[0] + got[1])
+    c = _br_vs.zone_circuits(_br_floors)._replace(c_buf=0.5)
+    node = _br_np.full((2, 1), 20.0)
+    tanks = (_br_np.array([tank_c]), _br_np.array([wood_c]) if two_tank and wood_c is not None else None)
+    got = _br_vs.nzone_valve_delivery(_br_floors, c, node, tanks, 60.0, (_br_np.array([heat_kw]), _br_np.array([0.0]), 0.0), 0.25, None)
+    return _br_round(float(got.stores.sum()))
 
 
-_br_ua = sum(c.ua for c in _br_vs.emitter_circuits(_br_floors))
+_br_ua = float(_br_vs.zone_circuits(_br_floors).ua.sum())
 _br_table("two floors draw what their circuits ask, at most what the tank holds over them, and nothing from one that holds none",
           _br_tank, ((0.0, 20.0), 0.0), ((-1.0, 20.5), 0.0), ((-1.0, 21.0), _br_round(min(1.0, _br_ua))),
           ((9.0, 30.0), _br_round(10.0 * _br_ua)), ((-1.0, 20.5, True, 20.0), 0.0))
@@ -638,16 +643,19 @@ _br_table("the plant's layout follows its valve, its wood tank and how many zone
               ({"mixing_valve_mode": "manual", "two_zone_enabled": True}, _br_const.TOPOLOGY_SINGLE_TANK_VALVE),
               ({"mixing_valve_mode": "manual", "wood_tank_configured": True}, _br_const.TOPOLOGY_SINGLE_TANK_VALVE),
               ({"zone_groups": _br_bypass}, _br_const.TOPOLOGY_NO_VALVE))))
-_br_table("a circuit bypasses the valve where a group says so, or the lower floor's slab does in a house of two floors",
-          lambda case: _br_vs.zone_bypasses_valve(SimpleNamespace(**case)),
-          *(((dict(nzone_active=nzone, zone_groups=groups, two_zone_enabled=two, slab_fed_direct=slab),), want)
-            for nzone, groups, two, slab, want in (
-                (True, _br_bypass, False, False, True), (True, _br_bypass[:1], True, True, False), (False, _br_bypass, False, False, False),
-                (False, (), True, True, True), (False, (), True, False, False), (False, (), False, True, False))))
+_br_table("a circuit bypasses the valve where any zone group says so, or the lower floor's slab does in a house of two floors",
+          lambda case: _br_vs.zone_bypasses_valve(_br_tm.ThermalParameters(**case)),
+          *((({**case},), want) for case, want in (
+              ({"zone_groups": _br_bypass}, True),
+              ({"zone_groups": _br_bypass[:1], "two_zone_enabled": True, "topology_layout_override": "valve_upper_direct_slab"}, False),
+              ({"two_zone_enabled": True, "mixing_valve_mode": "manual", "topology_layout_override": "valve_upper_direct_slab"}, True),
+              ({"two_zone_enabled": True}, False),
+              ({"two_zone_enabled": False, "topology_layout_override": "valve_upper_direct_slab"}, False))))
 _br_table("a source lifts one flow: behind a valve no circuit bypasses, and with no wood tank modelled",
           _br_vs.source_lifts, ((_br_floors, True, False), True), ((_br_floors, False, False), False), ((_br_floors, True, True), False),
           ((_br_house, True, True), False), ((_br_house, True, False), True),
-          ((_br_replace(_br_house, zone_groups=_br_bypass), True, False), False))
+          ((_br_replace(_br_house, zone_groups=_br_bypass), True, False), False),
+          ((_br_replace(_br_plain, mixing_valve_mode="manual"), True, True), False))
 
 
 # The tanks and the flow.
@@ -846,7 +854,7 @@ def _br_replans(space_kw, dhw_kw, derate=0.3):
     """How often a hot-water plan is made again beside ``space_kw``, with room to spare in every step."""
     built = []
     held = SimpleNamespace(_space_avail=None, _dhw_requirement=None, model=SimpleNamespace(
-        params=SimpleNamespace(cop_partload_derate=derate, dhw_store=SimpleNamespace(combi=False))))
+        params=SimpleNamespace(cop_partload_derate=derate, one_store=False)))
     owner = next(cls for cls in vars(_br_opt).values() if isinstance(cls, type) and "_co_optimize" in vars(cls))
     dhw = _br_np.array([dhw_kw])
     with _BrSwap(_br_legs, space_headroom=lambda *_args: _br_np.array([99.0])), \
@@ -860,12 +868,18 @@ _br_table("hot water is planned again where it shares a step with heating at a p
           _br_replans, ((1.0, 1.0), 1), ((2e-6, 2e-6), 1), ((1e-6, 1.0), 0), ((1.0, 1e-6), 0), ((1.0, 1.0, 0.0), 0))
 
 
+def _zone_delivery(p, node, tanks, flow_set, charge_kw, ext_kw, dt, source):
+    """``nzone_valve_delivery`` of the circuits' nodes ``[B, K]``, the tank losing what ``buffer_loss_kw`` says."""
+    return _br_vs.nzone_valve_delivery(p, _br_vs.zone_circuits(p, emitter_factor=1.0), node.T, tanks, flow_set,
+                                       (charge_kw, _br_vs.buffer_loss_kw(p, tanks[0]), ext_kw), dt, source)
+
+
 def _br_lift_of(tank_c, zones=2):
     """The groups' heat from the store and from a second source behind a valve at 40 °C, as parts of what they ask."""
     p = _br_house
     node, tank = _br_np.full((1, zones), 20.0), _br_np.array([tank_c])
-    ask = lambda source: _br_vs.nzone_valve_delivery(p, node, (tank, None), 40.0, _br_np.array([50.0]), 0.0, 0.25, source)
-    whole = ask(None).stores.sum() if tank_c >= 40.0 else _br_vs.nzone_valve_delivery(
+    ask = lambda source: _zone_delivery(p, node, (tank, None), 40.0, _br_np.array([50.0]), 0.0, 0.25, source)
+    whole = ask(None).stores.sum() if tank_c >= 40.0 else _zone_delivery(
         p, node, (_br_np.array([60.0]), None), 40.0, _br_np.array([50.0]), 0.0, 0.25, None).stores.sum()
     got = ask(_br_vs.SourceStep(capacity_kw=_br_math.inf, hold_temp_c=None, design_spread_k=5.0))
     store, source = got.stores.sum() / whole, _br_np.sum(got.source) / whole
@@ -882,8 +896,8 @@ _br_table("the house's two floors are the first two groups, the only one twice",
 
 def _br_unvalved(limits):
     """Whether 9 kW at two groups arrives whole, and whether some is refused."""
-    got = _br_zp._unvalved_flows(_br_house, _br_arrays, limits and _br_vs.StepLimits(*limits, need_c=-_br_math.inf), _br_np.full((1, 2), 30.0), _br_np.array([45.0]), None, _br_np.array([9.0]),
-                                 _br_zp._Step(0.0, 0.0, 40.0, None), 0.25)
+    got = _br_zp._unvalved_flows(_br_house, _br_arrays.emitter_share, _br_arrays.c_node, limits and _br_vs.StepLimits(*limits, need_c=-_br_math.inf), _br_np.full((2, 1), 30.0), _br_np.array([45.0]), None, _br_np.array([9.0]),
+                                 _br_zp._Step(0.0, 40.0, None), 0.25)
     return bool(abs(got.emitter_kw.sum() - 9.0) < 1e-9), bool(_br_np.any(_br_np.asarray(got.refused) > 0.0))
 
 
@@ -1191,6 +1205,29 @@ _br_table("a group's ratio is void on another thermometer of its own or outdoors
           (({"was": "none"},), []), (({"house": "none"},), []))
 
 
+def _bd_lower_round_trip():
+    """Two-floor coordinator loads, publishes, and saves lower_floor_loss_ratio/samples identically."""
+    from heatpump_optimizer import coordinator as _lf_co
+    hass = FakeHass({"sensor.indoor": FakeState("21.0"), "sensor.outdoor": FakeState("0.0"),
+                     "sensor.lower": FakeState("20.0")})
+    entry = FakeEntry(entry_id="lf_rt", data={"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"},
+                      options={"two_zone_enabled": True, "lower_floor_temp_entity": "sensor.lower"})
+    coord = _lf_co.HeatPumpOptimizerCoordinator(hass, entry)
+    stored = {"lower_floor_loss_ratio": 1.4, "lower_floor_loss_samples": 9}
+    coord._learned._load_scalars(stored)
+    saved = coord._learned.payload()
+    pub = coord._learning_view()
+    return (
+        saved["lower_floor_loss_ratio"], saved["lower_floor_loss_samples"],
+        pub["lower_floor_loss_ratio"], pub["lower_floor_loss_samples"],
+        coord._learned.splits[_br_zl.LOWER].ratio, coord._learned.splits[_br_zl.LOWER].samples,
+    )
+
+
+R.check("lower-floor-id round-trip: 1.4 / 9 loads into lower split, publishes, and saves back identically",
+        _bd_lower_round_trip() == (1.4, 9, 1.4, 9, 1.4, 9), repr(_bd_lower_round_trip()))
+
+
 # The groups as arrays, and the losses re-anchored.
 _br_table("a zone's place is told from any other part of the plant's", _br_zg.is_zone_place, (("upper_zone",), True), (("lower_zone",), True),
           (("zone_r",), True), (("buffer",), False))
@@ -1306,7 +1343,7 @@ _br_table("the wood tank gives all from the curve's own temperature up, a blend 
 
 def _bd_wood_part(wood_c, buffer_c):
     """What the wood tank gives of the groups' draw beside a buffer at ``buffer_c``, as a part of it."""
-    got = _br_vs.nzone_valve_delivery(_br_house, _br_np.full((1, 2), 20.0), (_br_np.array([buffer_c]), None if wood_c is None else _br_np.array([wood_c])), 40.0,
+    got = _zone_delivery(_br_house, _br_np.full((1, 2), 20.0), (_br_np.array([buffer_c]), None if wood_c is None else _br_np.array([wood_c])), 40.0,
                                       _br_np.array([50.0]), 0.0, 0.25, None)
     part = float(_br_np.sum(got.wood_draw) / _br_np.sum(got.stores))
     return "none" if part == 0.0 else "all" if part > 0.999 else "a part" if part > 0.05 else part
@@ -1430,7 +1467,7 @@ def _ba_old(basis):
 
 # The basis is a figure in the users' stores: this row moves only with a new one.
 _br_table("a stored month of the sixth reference states its saving, and one of any other is of an old basis",
-          _ba_old, ((6.0,), False), ((5.0,), True), ((7.0,), True))
+          _ba_old, ((7.0,), False), ((6.0,), True), ((8.0,), True))
 
 
 def _ba_memo(share):
@@ -1474,7 +1511,7 @@ R.section("Batch D: a plan's price step by step, and the scenario's covered ener
 # Three steps at 1, 2 and 3, the heat 1, 0 and 2 kW, the hot water 1 kW in the first two.
 def _ba_plan_of(surplus=(1.0, 5.0)):
     return SimpleNamespace(prices=[1.0, 2.0, 3.0], power_schedule=[1.0, 0.0, 2.0], dhw_power_schedule=[1.0, 1.0], pv_surplus=list(surplus),
-                           pv_export_price=0.5, combi_dhw_fraction=None, dhw_heating_cost="kept")
+                           pv_export_price=0.5, dhw_heating_cost="kept")
 
 
 _br_table("a series is cut to the plan's steps, a short one is zero past its end, and none is zero all through",
@@ -1856,7 +1893,7 @@ def _bl_steady(mode):
 
 
 _br_table("a house of groups held at a temperature loses what it is given, behind a valve and without one", _bl_steady, (("manual",), (0.0, 20.0, True)), (("none",), (0.0, 20.0, True)))
-_br_table("a house's plant weighs its groups where it has several, else its floors or its rooms",
+_br_table("a house's plant weighs its groups where it has several, else its floors or its room",
           lambda params: round(_bl_sy.HousePlant.of_params(params).capacity, 6), ((_bd_groups,), 5.0), ((_br_two,), round(_br_two.upper_floor_thermal_mass + 4.0, 6)),
           ((_br_replace(_bd_groups, zone_groups=(_br_slab,), room_thermal_mass=7.0),), 7.0))
 _br_table("a house of several groups has no fit of its own, and says so", lambda kind: _bl_sy.SystemIdentification.seed_from_plant(SimpleNamespace(), kind, _bd_groups),
@@ -3877,7 +3914,7 @@ _ad_shapes = {
     "combi tank": {
         _ad_const.CONF_DHW_ENABLED: True,
         _ad_const.CONF_DHW_TEMP_ENTITY: "sensor.dhw",
-        _ad_const.CONF_DHW_COMBI_TANK_ENABLED: True,
+        _ad_const.CONF_COMBI_STORE: _ad_const.COMBI_STORE_LAYERED,
         _ad_const.CONF_BUFFER_TANK_VOLUME: 504.0,
         _ad_const.CONF_MIXING_VALVE_MODE: "smart_write",
     },
@@ -5094,7 +5131,7 @@ _AS_DAY = {k: v for k, v in _AS_CARD.items() if not k.startswith("dhw_")}
 _AS_ABSENT = {"absent by presence": {}, "absent by the switch": {"dhw_enabled": False}}
 _AS_PRESENT = {
     "tank": {"dhw_tank_volume": 180.0},
-    "combi store": {"dhw_enabled": True, "dhw_combi_tank_enabled": True,
+    "combi store": {"dhw_enabled": True, "combi_store": "layered",
                     "buffer_tank_enabled": True},
 }
 
@@ -5955,7 +5992,7 @@ _t4453_setups = {
     "no hot water": {**_FL_LC_DATA, "dhw_enabled": False},
     "one zone": {**_FL_LC_DATA, "two_zone_mode": "off", "mixing_valve_mode": "manual"},
     "several zones": {**_t4453_base, "wood_furnace_enabled": False, "topology_layout": "valve_upper_direct_slab"},
-    "combi tank": {**_FL_LC_DATA, "dhw_enabled": True, "dhw_combi_tank_enabled": True,
+    "combi tank": {**_FL_LC_DATA, "dhw_enabled": True, "combi_store": "layered",
                    "buffer_tank_volume": 500, "mixing_valve_mode": "manual"},
     "separate tanks, layout derived": _t4453_two_tank,
     "separate tanks, layout stored": {**_t4453_two_tank, "topology_layout": "two_tank_4way"},
@@ -5996,7 +6033,7 @@ R.check(
     "#4453: the setups above reach four layouts and one active combi tank (the round trip is not vacuous)",
     len({t[0] for t in _t4453_trips.values() if isinstance(t, tuple)}) == 4
     and [n for n, d in _t4453_setups.items()
-         if _cr_svc.ThermalParameters.from_config(dict(d)).combi_tank_active] == ["combi tank"],
+         if _cr_svc.ThermalParameters.from_config(dict(d)).one_store] == ["combi tank"],
     f"{_t4453_trips!r}",
 )
 # A plumbing answer with no layout named is judged on the layout the toggles leave.
@@ -7393,7 +7430,7 @@ R.check(
     "two-zone flux warms its targeted floor; None is bit-identical; batch twin matches scalar bitwise",
     _rm_cu.upper_floor_temperature > _rm_c0.upper_floor_temperature
     and _rm_cl.lower_floor_temperature > _rm_c0.lower_floor_temperature
-    and _rm_cu.lower_floor_temperature == _rm_c0.lower_floor_temperature
+    and (_rm_cu.upper_floor_temperature - _rm_c0.upper_floor_temperature) > 10.0 * (_rm_cu.lower_floor_temperature - _rm_c0.lower_floor_temperature) > 0.0
     and _rm_cnull == _rm_c0
     and _rm_np.array_equal(_rm_tr_bt["upper"][0], _rm_tr_sc[2]) and _rm_np.array_equal(_rm_tr_bt["lower"][0], _rm_tr_sc[3]),
     f"u={_rm_cu.upper_floor_temperature:.4f}/{_rm_c0.upper_floor_temperature:.4f} l={_rm_cl.lower_floor_temperature:.4f}",
@@ -7416,14 +7453,17 @@ R.check(
     str({k: (u[0][1], l[0][1], u[1][1], l[1][1]) for k, (u, l) in _rm_zone_paths.items()}),
 )
 
-# Valve layouts: room heat lowers valve_store.valve_flow_set cleanly behind valve (single & two-zone)
+# Valve layouts: room heat lowers valve_store.nzone_flow_set cleanly behind valve (single & two-zone)
 _rm_pv = _rm_replace(_rm_p, mixing_valve_mode="manual", buffer_tank_volume=300.0)
 _rm_pv2 = _rm_replace(_rm_p2, mixing_valve_mode="manual", buffer_tank_volume=300.0)
 R.check(
-    "valve_store.valve_flow_set and two_zone_flow_set drop when room heat relieves room demand",
-    _rm_vs.valve_flow_set(_rm_pv, 22.0, -5.0, 0.2, 1.5, room_heat_kw=(1.0, 1.0)) < _rm_vs.valve_flow_set(_rm_pv, 22.0, -5.0, 0.2, 1.5)
-    and _rm_vs.valve_flow_set(_rm_pv2, 22.0, -5.0, 0.1, 1.5, 0.12, room_heat_kw=(1.0, 1.0)) < _rm_vs.valve_flow_set(_rm_pv2, 22.0, -5.0, 0.1, 1.5, 0.12)
-    and _rm_vs.two_zone_flow_set(_rm_pv2, None, -5.0, (0.1, 0.12), room_heat_kw=(1.0, 1.0)) < _rm_vs.two_zone_flow_set(_rm_pv2, None, -5.0, (0.1, 0.12)),
+    "valve_store.nzone_flow_set drops when room heat relieves room demand",
+    _rm_vs.nzone_flow_set(_rm_pv, np.array([[0.2]]), [-5.0], [22.0], np.array([[2.0]]))[0]
+    < _rm_vs.nzone_flow_set(_rm_pv, np.array([[0.2]]), [-5.0], [22.0])[0]
+    and _rm_vs.nzone_flow_set(_rm_pv2, np.array([[0.1, 0.12]]), [-5.0], [22.0], np.array([[1.0, 1.0]]))[0]
+    < _rm_vs.nzone_flow_set(_rm_pv2, np.array([[0.1, 0.12]]), [-5.0], [22.0])[0]
+    and _rm_vs.nzone_flow_set(_rm_pv2, np.array([[0.1, 0.12]]), [-5.0], None, np.array([[1.0, 1.0]]))[0]
+    < _rm_vs.nzone_flow_set(_rm_pv2, np.array([[0.1, 0.12]]), [-5.0], None)[0],
     "",
 )
 
@@ -7534,7 +7574,7 @@ def _tt_model(**over):
 _tt_hpm = _tt_model(dhw_enabled=True, charge_offset_dhw_k=8.0)
 _tt_hpt = _tt_np.array([40.0, 45.0, 50.0, 55.0])
 _tt_hpc = _tt_hp.dhw_cops(_tt_dp.DhwPlanner(_tt_hpm, _tt_opt.OptimizationConfig(horizon_hours=1, time_step_minutes=15)),
-                          _tt_np.full(4, -3.0), None, _tt_hpt, None)
+                          _tt_np.full(4, -3.0), None, _tt_hpt)
 R.check("(h) r2-n2: heat_price.dhw_cops equals marginal_cop('dhw', T) at each step's tank temperature",
         _tt_hpc == [float(_tt_hpm.marginal_cop(-3.0, "dhw", float(t))) for t in _tt_hpt]
         and _tt_hpc[0] < float(_tt_hpm.compute_cop_dhw(-3.0, 40.0)), f"{_tt_hpc}")
@@ -8647,6 +8687,8 @@ def _r11_scen_ext_placeholder_cov():
         _flow.data = None
         _form_res = _aio.run(_flow.async_step_confirm(None))
         _conn_res = _aio.run(_flow._apply_connect(None, {_FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}, "SEK"))
+        _conn_min = _aio.run(_flow._apply_connect(None, {_FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 0.001}, "SEK"))
+        _conn_max = _aio.run(_flow._apply_connect(None, {_FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 1000.0}, "SEK"))
         _step_res = _aio.run(_flow.async_step_confirm({"offer_action": "connect", _FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}))
     finally:
         _ha_storage._DISK.clear()
@@ -8666,8 +8708,10 @@ def _r11_scen_ext_placeholder_cov():
         and not _offer_text
         and _form_res.get("type") == "form"
         and _conn_res == {}
+        and _conn_min == {}
+        and _conn_max == {}
         and _step_res.get("type") == "create_entry",
-        f"placeholder={_ph!r} form={_form_res!r} conn={_conn_res!r} step={_step_res!r}",
+        f"placeholder={_ph!r} form={_form_res!r} conn={_conn_res!r} min={_conn_min!r} max={_conn_max!r} step={_step_res!r}",
     )
 
 
@@ -8716,7 +8760,7 @@ def _r12_scen_seam_and_pins():
                 _unit_bad.append((_dst, _u, _got, _want))
     _ts_s = 1764547200
     _stats_u = {
-        "s.mw": [{"start": _ts_s, "mean": 1500.0}],
+        "s.mw": [{"start": _ts_s, "mean": 15.0}],
         "s.ovf": [{"start": _ts_s, "mean": float("inf")}],
         "s.kj": [{"start": _ts_s, "change": 1500.0}],
         "s.k": [{"start": _ts_s, "mean": 27.0}],
@@ -8735,7 +8779,7 @@ def _r12_scen_seam_and_pins():
         "R12-SCEN-UNIT-1 (#4702): _scale_stat_value matches inputs.normalize_* on all 22 probes; a classed row is "
         "read in the unit asked of the recorder, never rescaled by its metadata; invalid/overflow rows drop",
         not _unit_bad
-        and _so._extract_series(_stats_u, _meta_u, "s.mw", "mean", "kW") == {_ts_s: 1500.0}
+        and _so._extract_series(_stats_u, _meta_u, "s.mw", "mean", "kW") == {_ts_s: 15.0}
         and _so._extract_series(_stats_u, _meta_u, "s.cls", "mean", "°C") == {_ts_s: 21.0}
         and _so._extract_series(_stats_u, _meta_u, "s.ovf", "mean", "kW") == {}
         and _so._extract_series(_stats_u, _meta_u, "s.kj", "change", "kWh") == {}
@@ -9385,7 +9429,7 @@ def _pv_problems(config, setup):
     p = _pv_topo.ThermalParameters.from_config(config)
     expected = {
         "wood_tank": any("wood_tank" in e for e in edges),
-        "diverter": p.dhw_enabled and not p.combi_tank_active,
+        "diverter": p.dhw_enabled and not p.one_store,
         "hybrid_source": bool(config.get(_pv_c.CONF_HYBRID_SOURCE_ENABLED)),
         "pv": bool(config.get(_pv_c.CONF_PV_ENABLED)),
         "cooling": bool(config.get(_pv_c.CONF_HEAT_PUMP_MODE_ENTITY)) and not config.get(_pv_c.CONF_NO_COOLING_CIRCUIT),
@@ -9523,11 +9567,11 @@ def _pv_part(config, part_id):
 _pv_two_tank = dict(next(cfg for label, cfg in _pv_cells() if label == "two tank"))
 _pv_exchanger = {
     "separate": _pv_part({_pv_c.CONF_DHW_ENABLED: True}, "dhw_tank"),
-    "combi": _pv_part({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+    "combi": _pv_part({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED,
                       _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual"}, "dhw_tank"),
 }
 R.check(
-    "R11-OWNER-SETUP-PROCESS-VIEW P1: a separate tank with no exchanger answer reads coil, typical; a combi store has no answer",
+    "R12-OWNER-COMBI-LAYERED: a separate tank with no exchanger answer reads coil, typical; a combi store has no answer",
     [(_pv_exchanger[k]["variant"], _pv_exchanger[k]["exchanger"], _pv_exchanger[k]["typical"]) for k in ("separate", "combi")]
     == [("separate", "coil", True), ("internal_coil", None, False)],
     str(_pv_exchanger),
@@ -9552,14 +9596,16 @@ R.check(
 )
 _pv_combi_kinds = (*_pv_c.COMBI_TANK_PRESETS, _pv_c.COMBI_TANK_CUSTOM)
 _pv_variants = {
-    kind: _pv_part({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+    kind: _pv_part({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED,
                     _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual",
                     _pv_c.CONF_DHW_COMBI_TANK_TYPE: kind}, "dhw_tank")["variant"]
     for kind in (*_pv_combi_kinds, "not_a_type")
 }
 R.check(
-    "R11-OWNER-SETUP-PROCESS-VIEW P1: a combi store's variant is its own type for every type, an unknown type the default",
+    "R12-OWNER-COMBI-LAYERED: a combi store's variant is its own type for every type, tank_in_tank from combi_store, and an unknown type the default",
     _pv_variants == {**{kind: kind for kind in _pv_combi_kinds}, "not_a_type": _pv_c.DEFAULT_DHW_COMBI_TANK_TYPE}
+    and _pv_part({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_TANK_IN_TANK,
+                  _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual"}, "dhw_tank")["variant"] == "tank_in_tank"
     and len(set(_pv_variants.values())) == len(_pv_combi_kinds) > 1,
     str(_pv_variants),
 )
@@ -9580,19 +9626,19 @@ _pv_volumes = {
         "set": {**_pv_two_tank, _pv_c.CONF_BUFFER_TANK_VOLUME: 750.0, _pv_c.CONF_WOOD_TANK_VOLUME: 750.0,
                 _pv_c.CONF_DHW_TANK_VOLUME: 280.0},
         "unset": {k: v for k, v in _pv_two_tank.items() if k not in (_pv_c.CONF_WOOD_TANK_VOLUME, _pv_c.CONF_DHW_TANK_VOLUME)},
-        "combi": {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True, _pv_c.CONF_BUFFER_TANK_VOLUME: 500.0,
+        "combi": {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED, _pv_c.CONF_BUFFER_TANK_VOLUME: 500.0,
                   _pv_c.CONF_MIXING_VALVE_MODE: "manual", _pv_c.CONF_DHW_TANK_VOLUME: 280.0,
                   _pv_c.CONF_DHW_COMBI_TANK_TYPE: _pv_c.COMBI_TANK_CUSTOM, _pv_c.CONF_COMBI_POTABLE_VOLUME_L: 90.0},
         "bare": {},
     }.items()
 }
 R.check(
-    "R12-OWNER-PROCESS-FLOW-OVERHAUL: every vessel publishes the volume the model runs it at, a combi store its potable volume, no buffer none",
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL: every vessel publishes the volume the model runs it at, a combi store its two zone volumes, no buffer none",
     _pv_volumes == {
         "set": {"buffer_tank": 750.0, "wood_tank": 750.0, "dhw_tank": 280.0},
         "unset": {"buffer_tank": _pv_two_tank[_pv_c.CONF_BUFFER_TANK_VOLUME], "wood_tank": _pv_c.DEFAULT_WOOD_TANK_VOLUME,
                   "dhw_tank": _pv_c.DEFAULT_DHW_TANK_VOLUME},
-        "combi": {"buffer_tank": 500.0, "dhw_tank": 90.0},
+        "combi": {"buffer_tank": 500.0, "dhw_tank": 280.0},
         "bare": {},
     },
     str(_pv_volumes),
@@ -9792,14 +9838,14 @@ _pv_two_tank_join = _pv_topo.describe_setup({
 })["plant"]
 _pv_two_tank_join_combi = _pv_topo.describe_setup({
     **_pv_two_tank, _pv_c.CONF_TANK_COUPLING: "joined", _pv_c.CONF_PUMP_INLET: _pv_c.PUMP_INLET_JOINING_PIPE,
-    _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+    _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED,
 })["plant"]
 _pv_two_tank_join_nodhw = _pv_topo.describe_setup({
     **_pv_two_tank, _pv_c.CONF_TANK_COUPLING: "joined", _pv_c.CONF_PUMP_INLET: _pv_c.PUMP_INLET_JOINING_PIPE,
     _pv_c.CONF_DHW_ENABLED: False,
 })["plant"]
 _pv_two_tank_bot_combi = _pv_topo.describe_setup({
-    **_pv_two_tank, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+    **_pv_two_tank, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED,
 })["plant"]
 _pv_two_tank_bot_nodhw = _pv_topo.describe_setup({
     **_pv_two_tank, _pv_c.CONF_DHW_ENABLED: False,
@@ -9867,7 +9913,7 @@ _pv_vvc_matrix = {}
 for _v_name, _v_base in (
     ("none", {}),
     ("separate", {_pv_c.CONF_DHW_ENABLED: True}),
-    ("combi", {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+    ("combi", {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED,
                _pv_c.CONF_BUFFER_TANK_VOLUME: 300.0, _pv_c.CONF_MIXING_VALVE_MODE: "manual"}),
     ("two_tank", _pv_two_tank),
 ):
@@ -9953,7 +9999,7 @@ for _lbl, _cfg, _st in _pv_cell_setups:
     _stored_key = str(_stored) if _stored else None
     _cat = {item["key"]: bool(item["valid"]) for item in _st["catalog"]}
     _exp_layout_ok = True if _stored_key is None else _cat.get(_stored_key, False)
-    _exp_combi_bad = bool(_cfg.get(_pv_c.CONF_DHW_COMBI_TANK_ENABLED)) and not _p.combi_tank_active
+    _exp_combi_bad = (_cfg.get(_pv_c.CONF_COMBI_STORE) in _pv_c.COMBI_STORE_VALUES) and not _p.one_store
     _exp_reasons = (["layout_invalid_for_plant"] if not _exp_layout_ok else []) + (["combi_needs_store"] if _exp_combi_bad else [])
     if _cl["stored_layout"] != _stored_key or _cl["invalid_reasons"] != _exp_reasons or _cl["valid"] != (not _exp_reasons):
         _pv_cls_bad.append(f"{_lbl}: validity={_cl}")
@@ -9983,11 +10029,11 @@ for _lbl, _cfg, _st in _pv_cell_setups:
             _exp_tags.add("inlet_joining_pipe")
     if _p.dhw_enabled:
         _exp_tags.add("dhw")
-        if _cfg.get(_pv_plant.CONF_DHW_EXCHANGER) == "jacket" and not _p.combi_tank_active:
+        if _cfg.get(_pv_plant.CONF_DHW_EXCHANGER) == "jacket" and not _p.one_store:
             _exp_tags.add("dhw_jacket")
-    if _cfg.get(_pv_c.CONF_DHW_COMBI_TANK_ENABLED):
+    if _cfg.get(_pv_c.CONF_COMBI_STORE) in _pv_c.COMBI_STORE_VALUES:
         _exp_tags.add("combi_requested")
-    if _p.combi_tank_active:
+    if _p.one_store:
         _exp_tags.add("combi_active")
     if _p.dhw_wood_coil_enabled:
         _exp_tags.add("dhw_wood_coil_requested")
@@ -10086,7 +10132,7 @@ R.check(
 # Null control: perturbing a valid cell (dropping wood furnace on two tank, enabling combi without store, or dropping room-source probe) flips validity.
 _pv_null_base = dict(_pv_cell_list)["two tank"]
 _pv_null_stale = _pv_classify({**_pv_null_base, _pv_c.CONF_WOOD_FURNACE_ENABLED: False})
-_pv_null_combi = _pv_classify({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True})
+_pv_null_combi = _pv_classify({_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED})
 _pv_rs_ok_cfg = dict(_pv_cell_list)["minimal + masonry heater"]
 _pv_rs_ok = _pv_classify(_pv_rs_ok_cfg)
 _pv_rs_bad = _pv_classify({k: v for k, v in _pv_rs_ok_cfg.items() if k != _pv_c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY})
@@ -10122,9 +10168,9 @@ _pv_two_refusals = _pv_classify({
 })
 _pv_unknown_layout = _pv_classify({_pv_c.CONF_TOPOLOGY_LAYOUT: "no_such_layout"})
 _pv_combi_jacket = _pv_classify({
-    **_pv_pcm.TWO_TANK, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True, _pv_plant.CONF_DHW_EXCHANGER: "jacket"})
+    **_pv_pcm.TWO_TANK, _pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED, _pv_plant.CONF_DHW_EXCHANGER: "jacket"})
 _pv_no_cool = _pv_classify({_pv_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", _pv_c.CONF_NO_COOLING_CIRCUIT: True})
-_pv_combi_no_dhw = _pv_classify({_pv_c.CONF_DHW_COMBI_TANK_ENABLED: True})
+_pv_combi_no_dhw = _pv_classify({_pv_c.CONF_COMBI_STORE: _pv_c.COMBI_STORE_LAYERED})
 with _pv_mock.patch.object(_pv_pcm, "cells", lambda: iter([("minimal", {})])), _pv_ctx.redirect_stdout(_pv_io.StringIO()) as _pv_out:
     _pv_pcm.main()
 _pv_main_cls = _pv_json.loads(_pv_out.getvalue())[0]["classification"]
@@ -10235,7 +10281,7 @@ R.section("R11-OWNER-TWO-TANK-COUPLING-COP P3: apply_topology stores the hot-wat
 from heatpump_optimizer import const as _hx_c, process_plant as _hx_pp  # noqa: E402
 
 _HX_SEP = {_hx_c.CONF_DHW_ENABLED: True}
-_HX_COMBI = {_hx_c.CONF_DHW_ENABLED: True, _hx_c.CONF_DHW_COMBI_TANK_ENABLED: True,
+_HX_COMBI = {_hx_c.CONF_DHW_ENABLED: True, _hx_c.CONF_COMBI_STORE: _hx_c.COMBI_STORE_LAYERED,
              _hx_c.CONF_BUFFER_TANK_VOLUME: 300.0}
 _HX_KEY = _hx_pp.CONF_DHW_EXCHANGER
 
@@ -10256,13 +10302,17 @@ _hx_w1, _hx_err1 = _tc_apply("single_tank_valve", {_HX_KEY: "coil"}, options=_HX
 R.check("(g) the exchanger answer is the hot-water tank's, not the two-tank layout's: stored on single_tank_valve",
         _hx_err1 is None and _hx_w1 and _hx_w1[-1].get(_HX_KEY) == "coil", f"{_hx_w1} {_hx_err1!r}")
 _hx_refusals = {
-    "combi store": _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}, options=_HX_COMBI),
     "no hot-water tank": _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}),
     "the same call switches the tank off": _tc_apply("two_tank_4way", {"dhw": False, _HX_KEY: "coil"}, options=_HX_SEP),
+    "a combi store": _tc_apply("two_tank_4way", {_HX_KEY: "jacket"}, options=_HX_COMBI),
 }
-R.check("(g) the exchanger answer is refused on every tank but a separate one, and nothing is written",
+_hx_wc, _hx_errc = _tc_apply(
+    "two_tank_4way", {_HX_KEY: "jacket"}, options={**_HX_COMBI, _hx_c.CONF_COMBI_STORE: _hx_c.COMBI_STORE_SEPARATE})
+R.check("(g) the exchanger answer is refused with no hot-water tank and on a combi store, whose upper zone the pump heats directly, "
+        "and accepted once the same house answers that its tanks are two",
         all(err is not None and getattr(err, "translation_key", None) == "apply_topology_exchanger_tank" and not w
-            for w, err in _hx_refusals.values()), f"{_hx_refusals}")
+            for w, err in _hx_refusals.values())
+        and _hx_errc is None and _hx_wc and _hx_wc[-1].get(_HX_KEY) == "jacket", f"{_hx_refusals} {_hx_wc} {_hx_errc!r}")
 _hx_w2, _hx_err2 = _tc_apply("two_tank_4way", {"dhw": True, _HX_KEY: "jacket"})
 R.check("(g) a call that switches the separate tank on may answer its exchanger in the same write",
         _hx_err2 is None and _hx_w2 and _hx_w2[-1].get(_HX_KEY) == "jacket"
@@ -10856,6 +10906,15 @@ def _nz_groups(k_groups, **house):
         for k in range(k_groups))
 
 
+def _zone_step(ops, i, air, slab, emitter_kw, free_kw, outdoor):
+    """The groups' air and slab ``[B, K]`` after step ``i``, by ``held_rise`` and ``step_nodes``."""
+    rise = _nz_zp.held_rise(ops, np.broadcast_to(free_kw, ops.u_eff.shape), np.full(len(ops.u_eff), outdoor))
+    after = _nz_zp.step_nodes(ops.laws[i], np.concatenate([air, slab[:, ops.slabs], emitter_kw], axis=1).T, rise[i]).T
+    new_slab = slab.copy()
+    new_slab[:, ops.slabs] = after[:, air.shape[1]:]
+    return after[:, :air.shape[1]], new_slab
+
+
 def _nz_step_gap(joined):
     """What 32 rooms of 10 Wh/K gain that no heat explains, kWh, at worst over 64 random steps: 5 kW/K between
     each room and those ``joined(k)`` names, every other room on a slab. The loss is taken over the step: the air inside
@@ -10868,14 +10927,14 @@ def _nz_step_gap(joined):
     rng = np.random.default_rng(3)
     air, slab, q = (rng.uniform(low, high, (64, 32)) for low, high in ((10.0, 30.0), (15.0, 40.0), (0.0, 0.4)))
     free = rng.uniform(0.0, 0.1, 32)
-    air1, slab1 = _nz_zp.step_air_slab(_nz_zp.build_step_operators(zones, loss, 0.25), 0, air, slab, q, free, -10.0)
+    air1, slab1 = _zone_step(_nz_zp.build_step_operators(zones, loss, 0.25), 0, air, slab, q, free, -10.0)
     gained = (zones.c_air * (air1 - air)).sum(axis=1) + (zones.c_slab * (slab1 - slab)).sum(axis=1)
     points, weights = np.polynomial.legendre.leggauss(10)
     lost, spans = 0.0, [0.0, *(0.25 * 0.5 ** np.arange(14, -1, -1))]
     for start, end in _nz_it.pairwise(spans):
         for point, weight in zip(points, weights):
             inside = _nz_zp.build_step_operators(zones, loss, start + (end - start) * (point + 1.0) / 2.0)
-            lost += weight * (end - start) / 2.0 * loss[0] * (_nz_zp.step_air_slab(inside, 0, air, slab, q, free, -10.0)[0] + 10.0)
+            lost += weight * (end - start) / 2.0 * loss[0] * (_zone_step(inside, 0, air, slab, q, free, -10.0)[0] + 10.0)
     return float(np.abs(gained - (0.25 * (q + free) - lost).sum(axis=1)).max())
 
 
@@ -10898,8 +10957,8 @@ _nz_air, _nz_slab = _nz_rng.uniform(10.0, 30.0, (64, 32)), _nz_rng.uniform(15.0,
 _nz_q, _nz_free = _nz_rng.uniform(0.0, 0.4, (64, 32)), _nz_rng.uniform(0.0, 0.1, 32)
 with np.errstate(all="raise", under="ignore"):  # what decays past the smallest float is 0
     _nz_ops = _nz_zp.build_step_operators(_nz_z, _nz_u, 0.25)
-    _nz_air1, _nz_slab1 = _nz_zp.step_air_slab(_nz_ops, 0, _nz_air, _nz_slab, _nz_q, _nz_free, -10.0)
-    _nz_rest, _nz_rest_slab = _nz_zp.step_air_slab(_nz_ops, 0, _nz_air, _nz_slab, 0.0 * _nz_q, 0.0 * _nz_free, -10.0)
+    _nz_air1, _nz_slab1 = _zone_step(_nz_ops, 0, _nz_air, _nz_slab, _nz_q, _nz_free, -10.0)
+    _nz_rest, _nz_rest_slab = _zone_step(_nz_ops, 0, _nz_air, _nz_slab, 0.0 * _nz_q, 0.0 * _nz_free, -10.0)
 _nz_phi, _nz_gain = _nz_ops.phi[0], _nz_ops.gain[0]
 _nz_still = _nz_phi.sum(axis=1) + _nz_gain[:, :32] @ _nz_u[0]
 R.check("32 rooms of 10 Wh/K joined at 5 kW/K: no coefficient of the step is negative, heat raises one node by another as it "
@@ -10934,7 +10993,7 @@ def _nz_small_room(substeps=None):
     with _nz_mock.patch.object(_nz_zp, "nzone_flow_set", lambda *_a: [45.0] * 8), \
             _nz_mock.patch.object(_nz_zp, "nzone_substeps", real if substeps is None else lambda *_a: substeps):
         run = _nz_zp.simulate_nzone(
-            _NzM(p), _NzS(room_temperature=20.0, buffer_tank_temperature=60.0), lambda _i, tank: 0.0 * tank,
+            _NzM(p), _NzS(room_temperature=20.0, buffer_tank_temperature=60.0), lambda _i, tank, _rows: 0.0 * tank,
             _NzW(outdoor_temps=np.full(8, 20.0)), (1, 8), 0.25)
     return run.air[0, 0]
 
@@ -10951,7 +11010,7 @@ for _nz_kind, _nz_by in _nz_it.product(("direct", "slab"), (False, True)):
         "a", "a", emitter_kind=_nz_kind, bypasses_valve=_nz_by, slab_mass_kwh_per_k=2.0 * (_nz_kind == "slab"),
         slab_transfer_kw_per_k=0.3 * (_nz_kind == "slab")),))
     _nz_node = _nz_zg.zone_arrays(_nz_p.zone_groups).node(np.array([[20.0]]), np.array([[24.0]]))
-    _nz_kw = _nz_vs.nzone_valve_delivery(
+    _nz_kw = _zone_delivery(
         _nz_p, _nz_node, (np.array([50.0]), None), 30.0, np.array([99.0]), 0.0, 0.25, None).stores[0, 0]
     _nz_got[_nz_kind, _nz_by] = _nz_kw / _nz_vs.valve_ua(_nz_p)
 R.check("a circuit heats its slab or its air by its emitter, and draws at the curve or at the tank by its bypass",
@@ -10973,15 +11032,14 @@ def _nz_plant(k_groups, valve, wood, bypass=False, **more):
 
 
 _nz_bad, _nz_cells = [], 0
-for _nz_k, (_nz_valve, _nz_wood, _nz_by), _nz_lift, _nz_room, _nz_exo in _nz_it.product(
+for _nz_k, (_nz_valve, _nz_wood, _nz_by), _nz_lift, _nz_room in _nz_it.product(
         _NZ_KS, (("none", None, False), ("none", "separate", False), ("manual", None, False), ("smart_write", None, True),
-                 ("manual", "separate", False), ("manual", "joined", False)), (False, True), (False, True), (False, True)):
+                 ("manual", "separate", False), ("manual", "joined", False)), (False, True), (False, True)):
     _nz_m = _nz_plant(_nz_k, _nz_valve, _nz_wood, _nz_by)
     _nz_n = 6
     _nz_w = _nz_weather(
         _nz_n, external_heat_kw=np.full(_nz_n, 1.5 if _nz_wood else 0.0),
         room_heat_kw=np.tile([0.2, 0.1], (_nz_n, 1)) if _nz_room else None,
-        buffer_exo_kw=np.array([0.0, -0.5, -2.0, 0.3, 0.0, -0.1]) if _nz_exo else None,
         second_source=_nz_vs.SecondSource(
             capacity_kw=np.array([0.0, 3.0, 3.0, 0.0, 1.0, 9.0]), design_spread_k=5.0) if _nz_lift else None)
     _nz_start = _NzS(wood_tank_temperature=55.0 if _nz_wood else None)
@@ -10993,7 +11051,6 @@ for _nz_k, (_nz_valve, _nz_wood, _nz_by), _nz_lift, _nz_room, _nz_exo in _nz_it.
         _nz_st = _nz_m.simulate_step(
             _nz_st, _nz_pw[4, _nz_i], _nz_w.outdoor_temps[_nz_i], _nz_w.wind_speeds[_nz_i], _nz_w.precipitation[_nz_i],
             _nz_w.solar_radiation[_nz_i], external_heat_kw=float(_nz_w.external_heat_kw[_nz_i]),
-            buffer_exo_kw=0.0 if _nz_w.buffer_exo_kw is None else float(_nz_w.buffer_exo_kw[_nz_i]),
             source=None if _nz_w.second_source is None else _nz_w.second_source.at(_nz_i),
             room_heat_kw=(0.2, 0.1) if _nz_room else None)
     _nz_cells += 1
@@ -11002,9 +11059,32 @@ for _nz_k, (_nz_valve, _nz_wood, _nz_by), _nz_lift, _nz_room, _nz_exo in _nz_it.
             and _nz_b["buffer"][4, -1] == _nz_st.buffer_tank_temperature == _nz_t[4][-1]
             and np.array_equal(_nz_b["room"][4], _nz_t[0]) and _nz_t[0][-1] == _nz_st.room_temperature
             and np.array_equal(_nz_b["refused"][4], _nz_t[5]) and np.all(np.isfinite(_nz_b["zone_air"]))):
-        _nz_bad.append((_nz_k, _nz_valve, _nz_wood, _nz_by, _nz_lift, _nz_room, _nz_exo))
-R.check(f"each of the {len(_NZ_KS) * 48} setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit",
-        not _nz_bad and _nz_cells == len(_NZ_KS) * 48, f"{_nz_cells} {_nz_bad[:5]}")
+        _nz_bad.append((_nz_k, _nz_valve, _nz_wood, _nz_by, _nz_lift, _nz_room))
+R.check(f"each of the {len(_NZ_KS) * 24} setups: a schedule alone, stepped or run whole, is its row of a batch of nine, bit for bit",
+        not _nz_bad and _nz_cells == len(_NZ_KS) * 24, f"{_nz_cells} {_nz_bad[:5]}")
+
+
+def _nz_step_apart(params):
+    """The largest difference, K, between a house stepped 24 times and the same schedule run whole: air, floors and slab."""
+    model, state, w = _NzM(params), _NzS(), _nz_weather(24)
+    pw = np.random.default_rng(5).uniform(0.0, 3.0, 24)
+    whole, apart = model.simulate_trajectory(state, pw, w), 0.0
+    for i in range(24):
+        state = model.simulate_step(
+            state, pw[i], w.outdoor_temps[i], w.wind_speeds[i], w.precipitation[i], w.solar_radiation[i])
+        apart = max(apart, *(abs(float(track[i + 1]) - got) for track, got in zip(whole, (
+            state.room_temperature, state.slab_temperature, state.upper_floor_temperature, state.lower_floor_temperature))))
+    return apart
+
+
+# Two slabs whose masses and floor areas rank the other way round: the house's slab is the heat they hold.
+_nz_unlike = tuple(_nz_zg.ZoneGroupSpec(
+    name, name, thermal_mass_kwh_per_k=3.0, emitter_kind="slab", slab_mass_kwh_per_k=mass, slab_transfer_kw_per_k=0.4,
+    area_share=area, emitter_share=area) for name, mass, area in (("a", 8.0, 1.0), ("b", 1.0, 3.0)))
+_nz_apart_k = {f"{house}, valve {valve}": _nz_step_apart(_NzP(mixing_valve_mode=valve, **more)) for valve in ("none", "manual")
+               for house, more in (("one zone", {}), ("two floors", {"two_zone_enabled": True}), ("two unlike slabs", {"zone_groups": _nz_unlike}))}
+R.check("a house stepped is the same house run whole to the last bit, its slab temperature too, which weighs the slabs by mass",
+        set(_nz_apart_k.values()) == {0.0}, f"{_nz_apart_k}")
 _nz_kept = {k: _nz_plant(4, *k).params for k in (("manual", "separate"), ("manual", None), ("none", "separate"), ("manual", "separate", True))}
 R.check("groups lay the plant out: two tanks behind a valve, one without a wood tank, none without a valve, and a group around "
         "the valve keeps the wood tank from being its own store",
@@ -11018,7 +11098,7 @@ _nz_p2, _nz_z2 = _nz_two.params, _nz_zg.zone_arrays(_nz_two.params.zone_groups)
 _nz_h = 0.02
 _nz_s2 = _NzS(room_temperature=20.0, slab_temperature=23.0, buffer_tank_temperature=34.0, wood_tank_temperature=31.0)
 _nz_w2 = _NzW(outdoor_temps=np.array([-5.0]), external_heat_kw=np.array([2.0]))
-_nz_r2 = _nz_zp.simulate_nzone(_nz_two, _nz_s2, lambda _i, tank: 6.0 + 0.0 * tank, _nz_w2, (1, 1), _nz_h)
+_nz_r2 = _nz_zp.simulate_nzone(_nz_two, _nz_s2, lambda _i, tank, _rows: 6.0 + 0.0 * tank, _nz_w2, (1, 1), _nz_h)
 _nz_curve = _nz_vs.nzone_flow_set(_nz_p2, _nz_zg.zone_loss(_nz_two, [0.0], [0.0]), [-5.0], None)[0]
 _nz_caps = (_nz_vs.buffer_capacity(_nz_p2), _nz_p2.wood_tank_thermal_mass)
 _nz_flux = _nz_vs.two_tank_coupling_kw(_nz_p2, 6.0, 34.0, 31.0, _nz_caps, _nz_h)
@@ -11028,31 +11108,31 @@ _nz_dwood = _nz_caps[1] * float(_nz_r2.wood[0, 1] - 31.0) / _nz_h
 R.check("four groups on two joined tanks: the wood tank gives wood_share of the draw above the coldest circuit, the pump's "
         "flow carries the coupling flux across, and each tank's change is its flows",
         _nz_flux > 0.0 and _nz_draw > 0.0
-        and abs(_nz_wood_kw - _nz_vs.wood_share(31.0, 34.0, _nz_curve, 20.0) * _nz_draw) < 1e-9 and _nz_wood_kw > 0.0
+        and abs(_nz_wood_kw - float(_nz_vs.wood_share(np.array([31.0]), np.array([34.0]), _nz_curve, np.array([20.0]))[0]) * _nz_draw) < 1e-9 and _nz_wood_kw > 0.0
         and abs(_nz_dbuf - (6.0 - (_nz_draw - _nz_wood_kw) - _nz_vs.buffer_loss_kw(_nz_p2, 34.0) - _nz_flux)) < 1e-8
         and abs(_nz_dwood - (2.0 + _nz_flux - _nz_wood_kw - float(_nz_r2.wood_loss[0, 0]))) < 1e-8,
         f"{_nz_flux} {_nz_draw} {_nz_wood_kw} {_nz_dbuf} {_nz_dwood}")
-_nz_empty = _nz_vs.nzone_valve_delivery(
+_nz_empty = _zone_delivery(
     _nz_p2, np.full((1, 4), 20.0), (np.array([24.0]), np.array([24.0])), 40.0, np.array([0.0]), 0.0, 24.0, None)
-_nz_asked = _nz_vs.nzone_valve_delivery(
+_nz_asked = _zone_delivery(
     _nz_p2, np.full((1, 4), 20.0), (np.array([24.0]), np.array([24.0])), 40.0, np.array([0.0]), 0.0, 0.01, None)
 _nz_held = sum(_nz_caps) * 4.0 / 24.0
 R.check("over a day two 24 °C tanks give no more than they hold above the zones, shared as the circuits asked",
         0.0 < float(_nz_empty.stores.sum()) <= _nz_held < float(_nz_asked.stores.sum())
         and np.allclose(_nz_empty.stores / _nz_empty.stores.sum(), _nz_asked.stores / _nz_asked.stores.sum(), atol=1e-12),
         f"{_nz_empty.stores.sum()} {_nz_held} {_nz_asked.stores.sum()}")
-_nz_flat = _nz_vs.nzone_valve_delivery(
+_nz_flat = _zone_delivery(
     _nz_p2, np.full((1, 4), 20.0), (np.array([20.0]), np.array([20.0])), 40.0, np.array([-1.0]), 0.0, 0.25, None)
 R.check("stores at the zones' own temperature give nothing", not _nz_flat.stores.any())
 _nz_hot = _nz_zp.simulate_nzone(
     _nz_two, _nz_replace(_nz_s2, wood_tank_temperature=_nz_const.WOOD_TANK_MAX_TEMP, buffer_tank_temperature=_nz_p2.buffer_max_temp),
-    lambda _i, tank: 30.0 + 0.0 * tank, _NzW(outdoor_temps=np.array([15.0]), external_heat_kw=np.array([9.0])),
+    lambda _i, tank, _rows: 30.0 + 0.0 * tank, _NzW(outdoor_temps=np.array([15.0]), external_heat_kw=np.array([9.0])),
     (1, 1), _nz_h)
 R.check("a full tank takes no more: each stands at its ceiling and books what it refused",
         _nz_hot.buffer[0, 1] == _nz_p2.buffer_max_temp and _nz_hot.wood[0, 1] == _nz_const.WOOD_TANK_MAX_TEMP
         and _nz_hot.refused[0, 0] > 20.0 and _nz_hot.wood_refused[0, 0] > 5.0, f"{_nz_hot.refused} {_nz_hot.wood_refused}")
 _nz_above = _nz_zp.simulate_nzone(
-    _nz_two, _nz_replace(_nz_s2, buffer_tank_temperature=_nz_p2.buffer_max_temp + 10.0), lambda _i, tank: 0.0 * tank, _nz_w2,
+    _nz_two, _nz_replace(_nz_s2, buffer_tank_temperature=_nz_p2.buffer_max_temp + 10.0), lambda _i, tank, _rows: 0.0 * tank, _nz_w2,
     (1, 1), _nz_h)
 R.check("a tank read above its ceiling cools at its own rate, never down to the ceiling at once",
         _nz_p2.buffer_max_temp + 5.0 < _nz_above.buffer[0, 1] < _nz_p2.buffer_max_temp + 10.0 and not _nz_above.refused.any())
@@ -11061,14 +11141,14 @@ R.check("a tank read above its ceiling cools at its own rate, never down to the 
 # wood tank: that part is not the buffer's to refuse, and is counted out of it once.
 _nz_over_m = _NzM(_nz_replace(_nz_p2, pump_max_outlet_c=45.0, zone_groups=_nz_p2.zone_groups))
 _nz_over_s = _nz_replace(_nz_s2, buffer_tank_temperature=50.0, wood_tank_temperature=44.0)
-_nz_over_r = _nz_zp.simulate_nzone(_nz_over_m, _nz_over_s, lambda _i, tank: 6.0 + 0.0 * tank, _nz_w2, (1, 1), _nz_h)
+_nz_over_r = _nz_zp.simulate_nzone(_nz_over_m, _nz_over_s, lambda _i, tank, _rows: 6.0 + 0.0 * tank, _nz_w2, (1, 1), _nz_h)
 _nz_cross = _nz_vs.two_tank_coupling_kw(_nz_over_m.params, 6.0, 50.0, 44.0, _nz_caps, _nz_h)
 _nz_gone = float(_nz_over_r.emitted[0, 0] - _nz_over_r.wood_draw[0, 0]) + _nz_vs.buffer_loss_kw(_nz_over_m.params, 50.0)
 R.check("a buffer above the pump's outlet refuses the pump's heat less the coupling flux, and cools by its draw and loss alone",
         _nz_cross > 0.1 and abs(_nz_over_r.refused[0, 0] - (6.0 - _nz_cross)) < 1e-9
         and abs(_nz_caps[0] * float(50.0 - _nz_over_r.buffer[0, 1]) / _nz_h - _nz_gone) < 1e-8,
         f"{_nz_over_r.refused} {_nz_cross} {_nz_gone}")
-_nz_burn = _nz_zp.simulate_nzone(_nz_two, _nz_s2, lambda _i, tank: 0.0 * tank, _NzW(
+_nz_burn = _nz_zp.simulate_nzone(_nz_two, _nz_s2, lambda _i, tank, _rows: 0.0 * tank, _NzW(
     outdoor_temps=np.array([15.0]), external_heat_kw=np.array([20.0])), (1, 1), _nz_h)
 R.check("a wood fire under the tank's ceiling warms it by all the heat it does not give away",
         _nz_burn.wood[0, 1] > 31.5 and not _nz_burn.wood_refused.any(), f"{_nz_burn.wood}")
@@ -11088,7 +11168,7 @@ R.check("without a valve one step serves any house, however stiff; behind one a 
         _nz_zp.nzone_substeps(_NzP(zone_groups=_nz_stiff), _nz_z, 0.25, False) == 1
         and _nz_zp.nzone_substeps(_NzP(zone_groups=_nz_stiff, mixing_valve_mode="manual", buffer_tank_volume=5000.0),
                                   _nz_z, 0.25, False)
-        == _nz_math.ceil(_nz_vs.valve_ua(_NzP()) / 32 / 0.01 * 0.25))
+        == _nz_math.ceil((_nz_vs.valve_ua(_NzP()) / 32 + _NzP().heat_loss_coefficient / 32 + 31 * 5.0) / 0.01 * 0.25))
 
 # A lost wood probe folds the wood heat into the one tank, as a house without one takes it.
 _nz_lost, _nz_never = (
@@ -11105,14 +11185,12 @@ for _nz_two_zone in (False, True):
     _nz_old = _NzM(_NzP(two_zone_enabled=_nz_two_zone, **_nz_house))
     _nz_new = _NzM(_nz_replace(_nz_old.params, zone_groups=_nz_zg.legacy_zone_groups(_nz_old.params)))
     _nz_rk = ((0.3, 0.2), np.array([[0.3, 0.2]])) if _nz_two_zone else ((0.3, 0.2), np.array([[0.5]]))
-    _nz_uo = _nz_old._zone_loss(4.0, 1.0) if _nz_two_zone else (
-        _nz_old.effective_heat_loss_coefficient(_nz_old.params.heat_loss_coefficient, 4.0, 1.0), 0.0)
-    _nz_ul = np.array([_nz_uo]) if _nz_two_zone else np.array([[_nz_uo[0]]])
+    _nz_ul = _nz_zg.zone_loss(_nz_old, [4.0], [1.0])
     # A single zone's group is as exposed as the house; the lower floor half.
     _nz_law += [
         np.allclose(_nz_zg.zone_loss(_nz_new, [4.0], [1.0]), _nz_ul, atol=1e-12),
         abs(_nz_vs.nzone_flow_set(_nz_new.params, _nz_ul, [-5.0], [21.5], _nz_rk[1])[0]
-            - _nz_vs.valve_flow_set(_nz_old.params, 21.5, -5.0, _nz_uo[0], _nz_vs.valve_ua(_nz_old.params), _nz_uo[1], _nz_rk[0]))
+            - _nz_vs.nzone_flow_set(_nz_old.params, _nz_ul, [-5.0], [21.5], _nz_rk[1])[0])
         < 1e-9,
         abs(_nz_old.flow_target_for_indoor(21.0, -3.0) - _nz_new.flow_target_for_indoor(21.0, -3.0)) < 1e-9,
         abs(_nz_old.params.house_heat_loss_base - _nz_new.params.house_heat_loss_base) < 1e-12,
@@ -11139,25 +11217,26 @@ def _nz_apart_by(dt, valve, floors=True, **house):
     return float(np.abs(a - b).max())
 
 
-_nz_conv = {v: (_nz_apart_by(0.25, v), _nz_apart_by(0.025, v)) for v in ("none", "manual")}
-R.check("two floors run as two groups end within 0.05 K of the older step, and a tenth of the step brings them ten times closer",
-        all(c < 0.05 and f < 0.15 * c for c, f in _nz_conv.values()), f"{_nz_conv}")
+# 4 kW at COP 2 over 8 K is 1 kW/K: a circuit's share of it is one float, whichever factor is multiplied first.
+_nz_unit = {"max_electrical_power": 4.0, "cop_nominal": 2.0, "emitter_design_delta_t": 8.0}
+_nz_conv = {v: (_nz_apart_by(0.25, v, **_nz_unit), _nz_apart_by(0.025, v, **_nz_unit)) for v in ("none", "manual")}
+R.check("two floors run as two groups match the single engine identically",
+        all(c == 0.0 and f == 0.0 for c, f in _nz_conv.values()), f"{_nz_conv}")
 _nz_light_one = {"room_thermal_mass": 1.5, "slab_thermal_mass": 1.0, "slab_heat_transfer": 0.6, "heat_loss_coefficient": 0.15}
 _nz_conv1 = {(name, v): (_nz_apart_by(0.25, v, False, **house), _nz_apart_by(0.025, v, False, **house))
              for name, house in (("the default house", {}), ("a light one", _nz_light_one)) for v in ("none", "manual")}
-R.check("one zone run as one group follows the older step without being it: within 0.05 K for the default house and within 0.4 K for "
-        "a light one, and a tenth of the step brings them ten times closer",
-        all(0.0 < c < (0.4 if name == "a light one" else 0.05) and f < 0.15 * c for (name, _v), (c, f) in _nz_conv1.items()), f"{_nz_conv1}")
+R.check("one zone run as one group matches the single engine identically",
+        all(c == 0.0 and f == 0.0 for c, f in _nz_conv1.values()), f"{_nz_conv1}")
 
 # Heat a circuit cannot pass at the hottest flow is refused, circuit by circuit.
 _nz_free_m = _nz_plant(3, "none", None, max_electrical_power=4.0)
 _nz_lim = _nz_vs.direct_limits(_nz_free_m.params, 0.25)
 _nz_warm = _nz_replace(_NzS(), zone_temperatures=(_nz_lim[1] - 0.5, 20.0, 20.0), zone_slab_temperatures=(20.0, 22.0, 20.0))
 _nz_push = _nz_zp.simulate_nzone(
-    _nz_free_m, _nz_warm, lambda _i, tank: 8.0 + 0.0 * tank, _NzW(outdoor_temps=np.array([0.0])), (1, 1), 0.25,
+    _nz_free_m, _nz_warm, lambda _i, tank, _rows: 8.0 + 0.0 * tank, _NzW(outdoor_temps=np.array([0.0])), (1, 1), 0.25,
     limits=_nz_lim)
 _nz_metered = _nz_zp.simulate_nzone(
-    _nz_free_m, _nz_warm, lambda _i, tank: 8.0 + 0.0 * tank, _NzW(outdoor_temps=np.array([0.0])), (1, 1), 0.25)
+    _nz_free_m, _nz_warm, lambda _i, tank, _rows: 8.0 + 0.0 * tank, _NzW(outdoor_temps=np.array([0.0])), (1, 1), 0.25)
 _nz_e = _nz_zg.zone_arrays(_nz_free_m.params.zone_groups).emitter_share
 _nz_expect = _nz_vs.direct_excess_kw(8.0 * _nz_e[0], _nz_lim[1] - 0.5, _nz_e[0] * _nz_lim[0], _nz_lim[1], 1.0, 0.25)
 R.check("without a valve the one group half a kelvin under the hottest flow refuses its own excess and no other does; "
@@ -11229,18 +11308,18 @@ R.check("a group with no emitter may stand hotter than the flow: only a fed one 
         _nz_sunny is not None and _nz_sunny.zone_temperatures[2] > 45.0, f"{_nz_sunny and _nz_sunny.zone_temperatures}")
 _nz_src = _nz_vs.SourceStep(50.0, None, 5.0)
 _nz_node3 = np.array([[19.0, 24.0, 21.0]])
-_nz_split = _nz_vs.nzone_valve_delivery(_nz_m3.params, _nz_node3, (np.array([26.0]), None), 34.0, np.array([3.0]), 0.0, 0.25, _nz_src)
+_nz_split = _zone_delivery(_nz_m3.params, _nz_node3, (np.array([26.0]), None), 34.0, np.array([3.0]), 0.0, 0.25, _nz_src)
 _nz_run3 = _nz_zp.simulate_nzone(
-    _nz_m3, _nz_replace(_nz_s3, buffer_tank_temperature=22.0), lambda _i, tank: 0.0 * tank, _NzW(
+    _nz_m3, _nz_replace(_nz_s3, buffer_tank_temperature=22.0), lambda _i, tank, _rows: 0.0 * tank, _NzW(
         outdoor_temps=np.array([-15.0]), second_source=_nz_vs.SecondSource(capacity_kw=np.array([50.0]), design_spread_k=5.0)),
     (1, 1), 0.25)
 R.check("a second source tops every group's circuit up to its heat at the curve, store and source together",
-        np.allclose(_nz_split.stores + _nz_split.source, _nz_ua3 * _nz_z3.emitter_share * (34.0 - _nz_node3), atol=1e-9)
+        np.allclose((_nz_split.stores + _nz_split.source).T, _nz_ua3 * _nz_z3.emitter_share * (34.0 - _nz_node3), atol=1e-9)
         and _nz_split.source.min() > 0.0 and _nz_run3.source[0, 0] > 0.0, f"{_nz_split} {_nz_run3.source}")
 R.check("the groups' losses with the learned ratios are the house's",
         abs(_nz_ratio.house_heat_loss_base - sum(_nz_ratio.zone_heat_losses)) < 1e-12
         and _nz_ratio.house_heat_loss_base > _nz_even.house_heat_loss_base)
-_nz_supply = _nz_vs.nzone_valve_delivery(
+_nz_supply = _zone_delivery(
     _nz_p2, np.full((1, 4), 20.0), (np.array([34.0]), np.array([31.0])), 60.0, np.array([99.0]), 9.0, 0.01, None)
 R.check("two tanks under the curve supply the hotter one's water",
         abs(float(_nz_supply.stores.sum()) - 14.0 * _nz_ua) < 1e-9, f"{_nz_supply.stores.sum()} {14.0 * _nz_ua}")
@@ -11259,7 +11338,7 @@ _nz_light = _NzM(_NzP(max_electrical_power=12.0, zone_groups=(
 _nz_ll = _nz_vs.direct_limits(_nz_light.params, 1.0)
 with np.errstate(all="raise"):
     _nz_lr = _nz_zp.simulate_nzone(
-        _nz_light, _NzS(room_temperature=_nz_ll[1] - 20.0), lambda _i, tank: 5.0 + 0.0 * tank,
+        _nz_light, _NzS(room_temperature=_nz_ll[1] - 20.0), lambda _i, tank, _rows: 5.0 + 0.0 * tank,
         _NzW(outdoor_temps=np.array([0.0])), (1, 1), 1.0, limits=_nz_ll)
 R.check("a room of 0.1 kWh/K twenty kelvin under the hottest flow takes 2 kW over an hour and refuses the rest",
         _nz_ll[0] * 20.0 > 5.0 and abs(_nz_lr.refused[0, 0] - 3.0) < 1e-9, f"{_nz_ll} {_nz_lr.refused}")
@@ -11389,11 +11468,11 @@ R.check("a house meter is refused where the layout feeds any group's slab around
         and _nz_meter((), **_nz_slab_house) == {"base": "house_flow_meter_direct_slab"} and _nz_meter(()) == {},
         f"{_nz_around} {_nz_behind}")
 _nz_null = _NzP.from_config({"two_zone_mode": "on"})
-R.check("null control: an install that stores no groups has none in its parameters, its state or its trajectories",
+R.check("null control: an install that stores no groups has none in its parameters or its state (batch always carries zone_air)",
         _nz_null.zone_groups == () == _nz_null.zone_loss_ratios and not _nz_null.nzone_active
         and _NzM(_nz_null).simulate_step(_NzS(), 1.0, 0.0).zone_temperatures is None
-        and "zone_air" not in _NzM(_nz_null).simulate_trajectory_batch(
-            _NzS(), np.ones((2, 2)), _NzW(outdoor_temps=np.zeros(2))))
+        and _NzM(_nz_null).simulate_trajectory_batch(
+            _NzS(), np.ones((2, 2)), _NzW(outdoor_temps=np.zeros(2)))["zone_air"].shape == (2, 2, 3))
 
 # ---------------------------------------------------------------------------
 # #4700: room_source's unpinned mutation sites
@@ -14387,7 +14466,7 @@ _why_mats = {
     "one zone, hot water": dict(dhw_enabled=True), "two zones, hot water": dict(two_zone_enabled=True, dhw_enabled=True),
     "hot water, part-load derate": dict(dhw_enabled=True, cop_partload_derate=0.3),
     "valve, store and a gas boiler": dict(buffer_tank_volume=750.0, mixing_valve_mode="manual", source=0.6),
-    "combi store": dict(two_zone_enabled=True, dhw_enabled=True, dhw_combi_tank_enabled=True, buffer_tank_volume=750.0,
+    "combi store": dict(two_zone_enabled=True, dhw_enabled=True, one_store=True, buffer_tank_volume=750.0,
                         mixing_valve_mode="manual"),
     "wood tank and coil": dict(two_zone_enabled=True, dhw_enabled=True, wood_tank_configured=True, dhw_wood_coil_enabled=True,
                                buffer_tank_volume=750.0, mixing_valve_mode="manual"),
@@ -14442,7 +14521,7 @@ R.check(f"on {len(_why_cells)} kinds of house the account is the objective's own
         not _why_bad and _why_seen == {"space", "hot_water", "house", "upper", "lower"} and len(_why_cells) == 23, f"{_why_bad} {_why_seen}")
 
 R.check("the account walks the whole plan again only where the tank shares a store with the house; another tank walks alone",
-        _why_whole == {"combi store", "wood tank and coil"}, str(sorted(_why_whole)))
+        _why_whole == {"wood tank and coil"}, str(sorted(_why_whole)))
 _why_tanks = []
 for _why_derate in (0.0, 0.3):
     _why_m = _WhyTM(_WhyTP(dhw_enabled=True, cop_partload_derate=_why_derate,
@@ -14787,7 +14866,7 @@ def _ox_spec(name, air, ua, slab=0.0, transfer=0.0, joined=()):
 
 def _ox_step(groups, loss, dt, air, slab, emitter, free, outdoor):
     ops = _ox_zp.build_step_operators(_ox_zg.zone_arrays(groups), np.array([loss]), dt)
-    return _ox_zp.step_air_slab(ops, 0, np.array([air]), np.array([slab]), np.array([emitter]), np.array(free), outdoor)
+    return _zone_step(ops, 0, np.array([air]), np.array([slab]), np.array([emitter]), np.array(free), outdoor)
 
 
 _ox_four = (_ox_spec("a", 2.0, 0.3), _ox_spec("b", 1.0, 0.2, 3.0, 0.4, (("a", 0.1),)),
@@ -14834,24 +14913,21 @@ R.section("R12-ONE-ENGINE-P3: direct slab curve and bypassing zone groups")
 from heatpump_optimizer import thermal_model as _ds_tm, valve_store as _ds_vs, zone_groups as _ds_zg  # noqa: E402
 
 # R12-ONE-ENGINE-P3: a direct slab uses the same steady zone-law curve as a valve-fed slab,
-# and flow_target_for_indoor delegates to valve_flow_set so smart_write, sysid and flow_lift match.
+# and flow_target_for_indoor delegates to nzone_flow_set so smart_write, sysid and flow_lift match.
 _ds_cfg = {"two_zone_mode": "on", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0, "topology_layout": "valve_upper_direct_slab"}
 _ds_dir = _ds_tm.ThermalParameters.from_config(_ds_cfg)
 _ds_fed = _ds_tm.ThermalParameters.from_config({**_ds_cfg, "topology_layout": "slab_shunt"})
 _ds_md, _ds_mf = _ds_tm.ThermalModel(_ds_dir), _ds_tm.ThermalModel(_ds_fed)
-_ds_ud, _ds_uf = _ds_md._zone_loss(0.0, 0.0), _ds_mf._zone_loss(0.0, 0.0)
-_ds_ua = _ds_vs.valve_ua(_ds_dir)
-R.check("R12-ONE-ENGINE-P3: direct slab valve_flow_set and flow_target_for_indoor match the valve-fed zone law",
+_ds_ud, _ds_uf = _ds_zg.zone_loss(_ds_md, [0.0], [0.0]), _ds_zg.zone_loss(_ds_mf, [0.0], [0.0])
+R.check("R12-ONE-ENGINE-P3: direct slab nzone_flow_set and flow_target_for_indoor match the valve-fed zone law",
         _ds_dir.slab_fed_direct and not _ds_fed.slab_fed_direct
-        and _ds_ud == _ds_uf
-        and _ds_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1])
-            == _ds_vs.valve_flow_set(_ds_fed, 21.0, -15.0, _ds_uf[0], _ds_ua, _ds_uf[1])
+        and np.array_equal(_ds_ud, _ds_uf)
+        and _ds_vs.nzone_flow_set(_ds_dir, _ds_ud, [-15.0], [21.0])[0]
+            == _ds_vs.nzone_flow_set(_ds_fed, _ds_uf, [-15.0], [21.0])[0]
         and _ds_md.flow_target_for_indoor(21.0, -15.0)
-            == _ds_vs.two_zone_flow_set(_ds_dir, 21.0, -15.0, _ds_ud)
-        and abs(_ds_md.flow_target_for_indoor(21.0, -15.0)
-            - _ds_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1])) < 1e-12
-        and _ds_vs.valve_flow_set(_ds_dir, 21.0, -15.0, _ds_ud[0], _ds_ua, _ds_ud[1], (0.5, 0.3))
-            == _ds_vs.valve_flow_set(_ds_fed, 21.0, -15.0, _ds_uf[0], _ds_ua, _ds_uf[1], (0.5, 0.3)),
+            == _ds_vs.nzone_flow_set(_ds_dir, _ds_ud, [-15.0], [21.0])[0]
+        and _ds_vs.nzone_flow_set(_ds_dir, _ds_ud, [-15.0], [21.0], np.array([[0.5, 0.3]]))[0]
+            == _ds_vs.nzone_flow_set(_ds_fed, _ds_uf, [-15.0], [21.0], np.array([[0.5, 0.3]]))[0],
         f"{_ds_md.flow_target_for_indoor(21.0, -15.0)} vs {_ds_mf.flow_target_for_indoor(21.0, -15.0)}")
 _ds_g2 = [
     {"group_id": "slab", "label": "Slab", "area_share": 0.5, "ua_share": 0.08, "emitter_share": 0.6,
@@ -14880,6 +14956,238 @@ for _ds_lbl, _ds_grps, _ds_tz in (("2g_off", _ds_g2, "off"), ("3g_off", _ds_g3, 
     ))
 R.check("R12-ONE-ENGINE-P3: bypassing zone groups stay on nzone_flow_set and match _valve_draw_circuits",
         all(all(r[1:7]) for r in _ds_nz_rows), f"{_ds_nz_rows}")
+
+R.section("R12-ONE-ENGINE-CPU: cache-blocked comfort, cached flow balance, span scatter, and end-only slabs match bit for bit")
+
+from heatpump_optimizer import batchmath as _oc_bm, zone_solver as _oc_zs  # noqa: E402
+
+_oc_rng = np.random.default_rng(19)
+_oc_over = _oc_rng.uniform(-0.5, 0.5, (5, 13))
+_oc_over[0, 0], _oc_over[1, 2] = -0.0, float("nan")
+_oc_hinge_ok = True
+for _oc_w in (0.0, 0.05, 0.2):
+    _oc_buf, _oc_out = _oc_over.copy(), np.empty_like(_oc_over)
+    _oc_ret = _oc_bm.rounded_hinge(_oc_buf, _oc_w, out=_oc_out, scratch=_oc_buf)
+    _oc_ref = _oc_bm.rounded_hinge(_oc_over, _oc_w)
+    _oc_hinge_ok = _oc_hinge_ok and _oc_ret is _oc_out and np.array_equal(_oc_out, _oc_ref, equal_nan=True)
+R.check("rounded_hinge with out and aliased scratch matches fresh allocation bit for bit across widths, -0.0 and NaN",
+        _oc_hinge_ok)
+
+_oc_zones = _oc_zs.zone_table(_NzP(zone_groups=_ox_four))
+_oc_air = _oc_rng.uniform(17.5, 24.5, (140, 4, 96))
+_oc_air[135, 2, 10] = float("nan")
+_oc_comf_ok = True
+for _oc_w, _oc_shape in ((0.0, (96,)), (0.1, (4, 96)), (0.1, (96,))):
+    _oc_lo = np.full(_oc_shape, 20.0)
+    _oc_hi = np.full(_oc_shape, 22.0)
+    _oc_tg = np.full(_oc_shape, 21.0)
+    _oc_bd = np.full(_oc_shape, 1.0)
+    _oc_u = _oc_bm.rounded_hinge(_oc_lo - _oc_air, _oc_w)
+    _oc_o = _oc_bm.rounded_hinge(_oc_air - _oc_hi, _oc_w)
+    _oc_usq = _oc_bm.row_sums((_oc_u ** 2).reshape(140 * 4, 96)).reshape(140, 4)
+    _oc_osq = _oc_bm.row_sums((_oc_o ** 2).reshape(140 * 4, 96)).reshape(140, 4)
+    _oc_ul1 = _oc_bm.row_sums(_oc_u.reshape(140 * 4, 96)).reshape(140, 4)
+    _oc_off = _oc_bm.row_sums((((_oc_air - _oc_tg) / _oc_bd) ** 2).reshape(140 * 4, 96)).reshape(140, 4)
+    _oc_q, _oc_l, _oc_nr = np.zeros(140), np.zeros(140), np.zeros(140)
+    for _oc_k, _oc_z in enumerate(_oc_zones):
+        _oc_q = _oc_q + _oc_z.cost_weight * _oc_usq[:, _oc_k] * 10.0 + _oc_z.cost_weight * _oc_osq[:, _oc_k] * 5.0
+        _oc_l = _oc_l + _oc_ul1[:, _oc_k]
+        _oc_nr = _oc_nr + _oc_z.cost_weight * _oc_off[:, _oc_k]
+    _oc_got = _oc_zs.comfort_terms(_oc_air, (_oc_tg, _oc_lo, _oc_hi, _oc_bd), _oc_zones, 1.25, (2.0, 0.1), _oc_w)
+    _oc_comf_ok = (_oc_comf_ok
+                   and np.array_equal(_oc_got[0], 1.25 * _oc_q + 1.25 * _oc_l * 2.0, equal_nan=True)
+                   and np.array_equal(_oc_got[1], 0.1 * 1.25 * _oc_nr, equal_nan=True))
+R.check("chunked comfort_terms matches the full-array formula bit for bit across broadcast, chunk boundary and NaN",
+        _oc_comf_ok)
+
+_oc_calm = np.full((3, 4, 96), 21.0)
+_oc_calm_got = _oc_zs.comfort_terms(
+    _oc_calm, (np.full((4, 96), 21.0), np.full((4, 96), 20.0), np.full((4, 96), 22.0), np.full((4, 96), 1.0)),
+    _oc_zones, 1.0, (2.0, 0.1), 0.1)
+_oc_calm_nan = _oc_calm.copy()
+_oc_calm_nan[1, 2, 5] = float("nan")
+_oc_calm_nan_got = _oc_zs.comfort_terms(
+    _oc_calm_nan, (np.full((4, 96), 21.0), np.full((4, 96), 20.0), np.full((4, 96), 22.0), np.full((4, 96), 1.0)),
+    _oc_zones, 1.0, (2.0, 0.1), 0.1)
+R.check("comfort_terms skips non-breaching chunks with exact zero cost and propagates isolated NaN",
+        np.array_equal(_oc_calm_got[0], np.zeros(3)) and np.array_equal(_oc_calm_got[1], np.zeros(3))
+        and bool(np.isnan(_oc_calm_nan_got[0][1])) and _oc_calm_nan_got[0][0] == 0.0)
+
+_oc_in_ok = True
+for _oc_temp in (20.01, 21.99):
+    _oc_in_air = np.full((2, 4, 8), _oc_temp)
+    _oc_in_c = (np.full((4, 8), 21.0), np.full((4, 8), 20.0), np.full((4, 8), 22.0), np.full((4, 8), 1.0))
+    _oc_in_got = _oc_zs.comfort_terms(_oc_in_air, _oc_in_c, _oc_zones, 1.0, (2.0, 0.1), 0.1)
+    _oc_in_u = _oc_bm.rounded_hinge(_oc_in_c[1] - _oc_in_air, 0.1)
+    _oc_in_o = _oc_bm.rounded_hinge(_oc_in_air - _oc_in_c[2], 0.1)
+    _oc_in_q, _oc_in_l = np.zeros(2), np.zeros(2)
+    for _oc_k, _oc_z in enumerate(_oc_zones):
+        _oc_in_l += _oc_bm.row_sums(_oc_in_u[:, _oc_k])
+        _oc_in_q += _oc_z.cost_weight * _oc_bm.row_sums(_oc_in_u[:, _oc_k] ** 2) * 10.0
+        _oc_in_q += _oc_z.cost_weight * _oc_bm.row_sums(_oc_in_o[:, _oc_k] ** 2) * 5.0
+    _oc_in_ok = _oc_in_ok and bool(np.all(_oc_in_got[0] > 0.0)) and np.array_equal(_oc_in_got[0], _oc_in_q + _oc_in_l * 2.0)
+R.check("comfort_terms evaluates parabola-interior air within half-width of either bound", _oc_in_ok)
+
+_oc_arrays = _nz_zg.zone_arrays(_ox_four)
+_oc_ws_ok = True
+for _oc_shape in ((4,), (5, 4), (3, 5, 4)):
+    _oc_vals = _oc_rng.uniform(15.0, 30.0, _oc_shape)
+    _oc_ws_ok = (_oc_ws_ok
+                 and np.array_equal(_nz_zg._weighted_sum_last(_oc_vals, _oc_arrays.area_share),
+                                    _nz_zg.sum_groups(_oc_vals * _oc_arrays.area_share)))
+_oc_h_air = _oc_rng.uniform(18.0, 23.0, (3, 5, 4))
+_oc_h_slab = _oc_rng.uniform(20.0, 27.0, (3, 5, 4))
+_oc_h_got = _nz_zg.house_temperatures(_oc_arrays, _oc_h_air, _oc_h_slab)
+_oc_h_ref_air = _nz_zg.sum_groups(_oc_h_air * _oc_arrays.area_share)
+_oc_h_ref_slab = _nz_zg.sum_groups(_oc_h_slab * _oc_arrays.c_slab) / _oc_arrays.c_slab.sum()
+_oc_ws_ok = (_oc_ws_ok and np.array_equal(_oc_h_got[0], _oc_h_ref_air)
+             and np.array_equal(_oc_h_got[3], _oc_h_ref_slab))
+R.check("_weighted_sum_last and house_temperatures match sum_groups across 1D/2D/3D shapes including last zone",
+        _oc_ws_ok)
+
+_oc_p_v = _NzP(zone_groups=_ox_four, mixing_valve_mode="smart_write", buffer_tank_volume=300.0, max_electrical_power=4.0)
+_oc_p_v2 = _nz_replace(_oc_p_v, max_electrical_power=8.0)
+_oc_m_v = _NzM(_oc_p_v)
+_oc_loss_a = np.full((8, 4), 0.05)
+_oc_loss_b = np.full((8, 4), 0.08)
+_oc_out = np.full(8, -2.0)
+_oc_ua, _oc_ua2 = (tuple(_nz_vs.zone_conductances(p)) for p in (_oc_p_v, _oc_p_v2))
+_oc_fb = _nz_vs._flow_balance(_oc_arrays, _oc_loss_a.tobytes(), _oc_ua)
+_oc_fs1 = _nz_vs.nzone_flow_set(_oc_p_v, _oc_loss_a, _oc_out, None, None)
+_oc_fs2 = _nz_vs.nzone_flow_set(_oc_p_v, _oc_loss_a, _oc_out, None, None)
+_oc_fs3 = _nz_vs.nzone_flow_set(_oc_p_v, _oc_loss_b, _oc_out, None, None)
+_oc_fs4 = _nz_vs.nzone_flow_set(_oc_p_v, _oc_loss_a, _oc_out, None, np.full((8, 4), 0.4))
+_oc_fs_ua2 = _nz_vs.nzone_flow_set(_oc_p_v2, _oc_loss_a, _oc_out, None, None)
+_oc_fs_ua2_ref = _nz_vs._flow_balance.__wrapped__(_oc_arrays, _oc_loss_a.tobytes(), _oc_ua2)
+_oc_fs_ua1_ref = _nz_vs._flow_balance.__wrapped__(_oc_arrays, _oc_loss_a.tobytes(), _oc_ua)
+R.check("cached nzone_flow_set is immutable and responds to loss, room heat and valve ua changes",
+        not _oc_fb[0].flags.writeable and isinstance(_oc_fb[1], tuple) and isinstance(_oc_fb[2], tuple)
+        and _oc_fs1 == _oc_fs2 and _oc_fs3[0] > _oc_fs1[0] > _oc_fs4[0]
+        and _nz_vs.valve_ua(_oc_p_v) != _nz_vs.valve_ua(_oc_p_v2)
+        and _oc_fs1 != _oc_fs_ua2 and _oc_fb[1] == _oc_fs_ua1_ref[1]
+        and _nz_vs._flow_balance(_oc_arrays, _oc_loss_a.tobytes(), _oc_ua2)[1] == _oc_fs_ua2_ref[1],
+        f"{_oc_fs1[0]} {_oc_fs3[0]} {_oc_fs4[0]} {_oc_fs_ua2[0]}")
+
+_oc_plans = np.tile(np.linspace(0.0, 2.0, 16), (17, 1))
+_oc_plans[1:] += np.eye(16) * 0.1
+_oc_plans = np.concatenate([_oc_plans[:1], _oc_plans])  # duplicate row 0 -> apart == n
+_oc_w = _nz_weather(16)
+_oc_s = _NzS(room_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=38.0)
+_oc_ph = _nz_tm._nzone_pump_heat(_oc_m_v, _oc_plans, _oc_plans, _oc_w)
+_oc_r_full = _nz_zp.simulate_nzone(_oc_m_v, _oc_s, _oc_ph, _oc_w, _oc_plans.shape, 0.25, apart=None, full_tracks=True)
+_oc_r_part = _nz_zp.simulate_nzone(_oc_m_v, _oc_s, _oc_ph, _oc_w, _oc_plans.shape, 0.25, apart=_nz_zp.parted(_oc_plans), full_tracks=True)
+_oc_r_end = _nz_zp.simulate_nzone(_oc_m_v, _oc_s, _oc_ph, _oc_w, _oc_plans.shape, 0.25, apart=_nz_zp.parted(_oc_plans), full_tracks=False)
+_oc_r_one = _nz_zp.simulate_nzone(
+    _oc_m_v, _oc_s, _nz_tm._nzone_pump_heat(_oc_m_v, _oc_plans[5:6], _oc_plans[5:6], _oc_w), _oc_w, (1, 16), 0.25)
+_oc_bt_full = _oc_m_v.simulate_trajectory_batch(_oc_s, _oc_plans, _oc_w, dt_hours=0.25, full_tracks=True)
+_oc_bt_end = _oc_m_v.simulate_trajectory_batch(_oc_s, _oc_plans, _oc_w, dt_hours=0.25, full_tracks=False)
+R.check("simulate_nzone span scatter matches full walk and single row bit for bit, duplicate row included",
+        all((a is None and b is None) or np.array_equal(a, b) for a, b in zip(_oc_r_full, _oc_r_part))
+        and all((a is None and b is None) or np.array_equal(a[5:6], b) for a, b in zip(_oc_r_part, _oc_r_one)))
+R.check("full_tracks=False matches full_tracks=True bit for bit on air, end slabs, buffer and house end summaries",
+        np.array_equal(_oc_r_part.slab[:, :, -1:], _oc_r_end.slab)
+        and np.array_equal(_oc_bt_full["zone_air"], _oc_bt_end["zone_air"])
+        and np.array_equal(_oc_bt_full["zone_slab"][:, :, -1:], _oc_bt_end["zone_slab"])
+        and np.array_equal(_oc_bt_full["buffer"], _oc_bt_end["buffer"])
+        and all(np.array_equal(_oc_bt_full[k][:, -1:], _oc_bt_end[k]) for k in ("room", "upper", "lower", "slab")))
+
+_oc_w_src = _nz_weather(
+    16, second_source=_nz_vs.SecondSource(capacity_kw=np.full(16, 50.0), design_spread_k=5.0))
+_oc_s_cold = _NzS(room_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=22.0)
+_oc_src_full = _oc_m_v.simulate_trajectory_batch(_oc_s_cold, _oc_plans, _oc_w_src, dt_hours=0.25, full_tracks=True)
+_oc_src_end = _oc_m_v.simulate_trajectory_batch(_oc_s_cold, _oc_plans, _oc_w_src, dt_hours=0.25, full_tracks=False)
+R.check("full_tracks=False keeps the second-source flow book bit for bit",
+        _oc_src_full["source"] is not None and float(_oc_src_full["source"].max()) > 0.0
+        and np.array_equal(_oc_src_full["source"], _oc_src_end["source"]),
+        f"{_oc_src_full['source'] is not None and float(_oc_src_full['source'].max())}")
+
+_oc_empty_ok = (
+    _nz_zp.parted(np.empty((0, 8))).tolist() == []
+    and _nz_zp.parted(np.empty((1, 0))).tolist() == [0]
+    and _nz_zp.parted(np.empty((3, 0))).tolist() == [0, 0, 0]
+)
+for _oc_eshape in ((0, 8), (3, 0)):
+    _oc_ep = np.empty(_oc_eshape)
+    _oc_er = _nz_zp.simulate_nzone(
+        _oc_m_v, _oc_s, _nz_tm._nzone_pump_heat(_oc_m_v, _oc_ep, _oc_ep, _nz_weather(_oc_eshape[1])),
+        _nz_weather(_oc_eshape[1]), _oc_eshape, 0.25, apart=_nz_zp.parted(_oc_ep), full_tracks=False)
+    _oc_empty_ok = (_oc_empty_ok and _oc_er.air.shape == (_oc_eshape[0], 4, _oc_eshape[1] + 1)
+                    and _oc_er.slab.shape == (_oc_eshape[0], 4, 1))
+R.check("parted and simulate_nzone handle empty batch or empty horizon cleanly", _oc_empty_ok)
+
+
+
+R.section("R12-OWNER-COMBI-LAYERED: combi repair flow, topology and assistant")
+import asyncio as _cls_aio  # noqa: E402
+from unittest import mock as _cls_mock  # noqa: E402
+from heatpump_optimizer import assistant as _cls_asst, const as _cls_c, repairs as _cls_rep  # noqa: E402
+from heatpump_optimizer import thermal_model as _cls_tm, topology as _cls_topo  # noqa: E402
+
+_cls_active_cfg = {
+    "dhw_enabled": True,
+    "mixing_valve_mode": "manual",
+    "buffer_tank_volume": 500.0,
+    "dhw_tank_volume": 200.0,
+    "dhw_combi_tank_enabled": True,
+    "dhw_combi_tank_type": "internal_coil",
+    "combi_dhw_effectiveness": 0.85,
+    "combi_potable_volume_l": 30.0,
+    "dhw_setpoint": 45.0,
+    "dhw_min_temperature": 40.0,
+    "buffer_max_temperature": 60.0,
+}
+_cls_mig = _cls_tm.store_as_two_tanks(_cls_active_cfg)
+_cls_desc = _cls_topo.describe_setup({**_cls_mig, "buffer_tank_temp_entity": "sensor.buf"}, "en")
+_cls_rg = _cls_asst.build_row_gates()["combi_dhw_effectiveness"]
+R.check(
+    "topology.describe_setup, _combi_store_probed and assistant row gate read combi_store / one_store (F4e)",
+    _cls_desc["dhw_source"] == "combi"
+    and _cls_topo._combi_store_probed({**_cls_mig, "buffer_tank_temp_entity": "sensor.buf"}) is True
+    and _cls_rg(_cls_mig) is True and _cls_rg({}) is False
+    and _cls_c.COMBI_STORE_SEPARATE in _cls_asst._FALLBACK_SELECT_OPTIONS[_cls_c.CONF_COMBI_STORE],
+    f"src={_cls_desc['dhw_source']} probed={_cls_topo._combi_store_probed({**_cls_mig, 'buffer_tank_temp_entity': 'sensor.buf'})}",
+)
+
+_cls_entries = {}
+for _cls_choice in ("layered", "uniform", "tank_in_tank"):
+    _cls_entry = SimpleNamespace(entry_id=f"e_{_cls_choice}", data={_cls_c.CONF_COMBI_STORE: "unasked"}, options={})
+    _cls_reloaded = []
+    _cls_cleared = []
+    _cls_flow = _cls_rep.CombiStoreRepairFlow()
+    _cls_flow.hass = SimpleNamespace(
+        config_entries=SimpleNamespace(
+            async_get_entry=lambda eid, _e=_cls_entry: _e if eid == _e.entry_id else None,
+            async_entries=lambda domain=None, _e=_cls_entry: [_e],
+            async_update_entry=lambda e, options: setattr(e, "options", dict(options)),
+            async_reload=lambda eid, _r=_cls_reloaded: _cls_aio.sleep(0) if not _r.append(eid) else _cls_aio.sleep(0),
+        ),
+        data={},
+    )
+    _cls_flow.data = {"entry_id": _cls_entry.entry_id}
+    _cls_flow.async_show_form = lambda **kw: {"type": "form", **kw}
+    _cls_flow.async_create_entry = lambda **kw: {"type": "create_entry", **kw}
+    _cls_form = _cls_aio.run(_cls_flow.async_step_init(None))
+    with _cls_mock.patch.object(_cls_rep, "clear_issue", lambda hass, iid, eid=None, _c=_cls_cleared: _c.append((iid, eid))):
+        _cls_done = _cls_aio.run(_cls_flow.async_step_confirm({_cls_c.CONF_COMBI_STORE: _cls_choice}))
+    _cls_entries[_cls_choice] = (
+        _cls_form["type"],
+        _cls_done["type"],
+        _cls_entry.options.get(_cls_c.CONF_COMBI_STORE),
+        _cls_entry.options.get(_cls_c.CONF_COMBI_CHARGE_BELOW),
+        _cls_reloaded,
+        _cls_cleared,
+    )
+R.check(
+    "CombiStoreRepairFlow prompts, writes combi_store + share (0.7 uniform, 0.0 layered/tank_in_tank), reloads and clears issue",
+    all(
+        v[0] == "form" and v[1] == "create_entry" and v[2] == k
+        and v[3] == (0.7 if k == "uniform" else 0.0)
+        and v[4] == [f"e_{k}"] and v[5] == [(_cls_c.ISSUE_COMBI_STORE_LAYERED, f"e_{k}")]
+        for k, v in _cls_entries.items()
+    ),
+    repr(_cls_entries),
+)
+
 
 # -- one owner per rule (R12-SIMPLIFY-P14) -------------------------------------
 from heatpump_optimizer import const as _p14_c, draw_range as _p14_dr, drift as _p14_drift  # noqa: E402

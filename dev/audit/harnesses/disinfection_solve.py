@@ -66,7 +66,7 @@ def problem(w):
     params = TM.ThermalParameters.from_config(c)
     cfg = dataclasses.replace(O.OptimizationConfig.from_mapping(c), horizon_hours=24, time_step_minutes=15)
     ot, wi, ra, so = (np.asarray(x, dtype=float)[:96] for x in weather(w["climate"], START))
-    combi = bool(getattr(params, "combi_tank_active", False))
+    combi = params.one_store
     state = TM.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(ot[0]), dhw_temperature=50.0,
                             dhw_hours_since_legionella=w["add"]["hours"], upper_floor_temperature=21.0, lower_floor_temperature=21.0,
                             buffer_tank_temperature=50.0 if combi else 40.0, wood_tank_temperature=45.0 if params.wood_tank_configured else None)
@@ -106,7 +106,7 @@ def solve(params, cfg, state, px, ot, wi, ra, so, start):
     target_s = np.asarray(SCORED[0].comfort_targets, dtype=float)
     ceil_s = np.asarray(SCORED[0].temp_max_bounds, dtype=float)
     return {"status": str(r.status)[:60], "reasons": list(r.dhw_reasons or ["idle"]), "pump": float(params.max_electrical_power),
-            "combi": bool(getattr(params, "combi_tank_active", False)), "space": keep(r.power_schedule),
+            "combi": params.one_store, "space": keep(r.power_schedule),
             "hot": keep(r.dhw_power_schedule) if len(r.dhw_power_schedule or ()) else [0.0] * n, "heat": keep(heat), "floor": keep(floor), "target": keep(target_s), "ceil": keep(ceil_s), "max": cfg.max_temp,
             "need": keep(o._dhw_requirement), "room": keep(r.room_temp_trajectory), "upper": keep(r.upper_temp_trajectory) if two else [],
             "lower": keep(r.lower_temp_trajectory) if two else [], "slab": keep(r.slab_temp_trajectory), "buffer": keep(r.buffer_temp_trajectory),

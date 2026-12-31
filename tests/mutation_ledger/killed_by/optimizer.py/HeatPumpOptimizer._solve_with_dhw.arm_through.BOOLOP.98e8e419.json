@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._solve_with_dhw.arm_through BOOLOP 98e8e419",
-  "killed_by": "tests/features_model.py",
-  "old": "            heat, full = _heat_price(self, h) if arm != _OFF and self.model.params.dhw_store.limited else None, shortfall_price(prices)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`heat, full = _heat_price(self, h) if arm != _OFF or self.model.params.dhw_store.limited else None, shortfall_price(prices)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_settled_two_zone.heats CLAMP_DROP 1fcb71e6",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            bent(c.ua * max(0.0, min(level, c.top_c) - nd), max(min(level, c.top_c) - nd, BENT_MIN_K), c.bend)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`bent(c.ua * max(0.0, min(level, c.top_c) - nd), (min(level, c.top_c) - nd), c.bend)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

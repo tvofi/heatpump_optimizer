@@ -37,6 +37,11 @@ os.environ["PYTHONPATH"] = os.pathsep.join(_env_pp)
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from heatpump_optimizer.thermal_model import ThermalParameters
+
+# What a house with a separate tank answers where the arbiter reads the parameters bare. It is taken from the real object.
+# A stand-in that names its own few fields adds these with `**SEPARATE_TANK`, so a field the arbiter starts to read is added here once.
+SEPARATE_TANK = {name: getattr(ThermalParameters(), name) for name in ("combi_heat_stop_c", "one_store", "combi_read_lower_probe")}
 
 UTC = timezone.utc
 

@@ -30,6 +30,8 @@ import time
 
 from heatpump_optimizer import thermal_model as tm
 from heatpump_optimizer import valve_store
+from heatpump_optimizer import zone_groups
+from heatpump_optimizer import zone_physics
 
 DT = 0.25
 
@@ -44,7 +46,7 @@ def model(vol: float):
 
 def run(vol: float, f: float, cap: int):
     m, s = model(vol)
-    n = m._substeps_and_loss(0.0, 0.0, DT)[0]
+    n = zone_physics.nzone_substeps(m.params, zone_groups.zone_arrays(m.params.zones), DT, valve_store.two_tank_active(m.params, s))
     m.simulate_step(s, 1.0, 0.0)
     house = m._step_emitter_kwh / DT * f
     saved = valve_store.METERED_CORRECTIONS

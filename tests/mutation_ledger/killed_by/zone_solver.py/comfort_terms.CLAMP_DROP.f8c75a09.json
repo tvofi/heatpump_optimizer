@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:comfort_terms CLAMP_DROP f8c75a09",
-  "killed_by": "tests/features_surface.py",
-  "old": "        off_target = np.where([[zone.heated] for zone in zones], off_target, np.minimum(off_target, 0.0))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`off_target = np.where([[zone.heated] for zone in zones], off_target, (off_target))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

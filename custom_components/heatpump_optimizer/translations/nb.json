@@ -82,9 +82,9 @@
           "target_temperature": "Husets referansetemperatur: termostat-entiteten (climate) viser og setter den. Selve planen sikter mot komforttemperaturene for dag og natt nedenfor, og avviker fra dem bare for å unngå dyre timer. Den må ligge mellom kaldeste og varmeste akseptable temperatur.",
           "min_temperature": "Det kaldeste planen tar huset ned til på dagtid; om natten er grensen lavere med det tillatte nattfallet (0,5 K med mindre annet er valgt). Optimaliseringsmodusen Økonomi senker den med ytterligere 1,5 K, og et registrert åpent vindu med 1 K når Dempe varmen mens et vindu er åpent er på, aldri under 15 °C. En sterkt prissatt grense snarere enn en absolutt begrensning — en absolutt ville gitt en kald morgen som varmepumpen ikke klarer å varme opp, uten noen plan i det hele tatt — men et brudd koster langt mer enn strømmen som spares, ved priser et par størrelsesordener over reelle, så planen holder seg over den. Et større gap til komforttemperaturene betyr mer rom for å spare.",
           "night_min_offset": "Hvor mye kaldere enn den kaldeste akseptable temperaturen huset kan bli om natten. Nattens komforttemperatur er det planen sikter mot; dette er hvor langt den kan falle. 0 beholder minimum også om natten.",
-          "max_temperature": "Det varmeste planen forvarmer huset til i billige timer. Prissatt mindre fast enn minimum: planen kan gå litt over den når den varmen er mer verdt senere (målt opptil 0,18 K ved standard komfortvekt). En grense, aldri et mål: planen sikter mot komforttemperaturene for dag og natt, og kommer bare i nærheten av denne når billige timer gjør det verdt å lagre varme. Den kan ikke holde tilbake varme huset får gratis, så et solfylt rom om sommeren kan fortsatt drive over den.",
+          "max_temperature": "Det varmeste planen forvarmer huset til i billige timer. Prissatt mindre fast enn minimum: planen kan gå litt over den når den varmen er mer verdt senere. En grense, aldri et mål: planen sikter mot komforttemperaturene for dag og natt, og kommer bare i nærheten av denne når billige timer gjør det verdt å lagre varme. Den kan ikke holde tilbake varme huset får gratis, så et solfylt rom om sommeren kan fortsatt drive over den.",
           "comfort_temp_day": "Foretrukket temperatur mens du er våken.",
-          "comfort_temp_night": "Foretrukket temperatur om natten. Setter du denne en grad eller to lavere, sparer du penger, og det bedrer som regel søvnen.",
+          "comfort_temp_night": "Foretrukket temperatur om natten. Setter du denne en grad eller to lavere, sparer du penger, og det bedrer som regel søvnen. For å nå den ved nattens start kan planen begynne å gli ned i løpet av de siste kveldstimene, særlig med treg gulvvarme.",
           "day_start_hour": "Timen om morgenen når dagtemperaturen tar over.",
           "day_end_hour": "Timen om kvelden når nattetemperaturen tar over."
         }
@@ -215,7 +215,7 @@
           "dhw_windows": "Tidene varmtvann må være tilgjengelig, f.eks. 06:00-08:30, 17:00-22:00. Ulike dager kan få ulike tider med en dagvelger: \"weekdays 06:00-08:30, weekend 08:00-09:30\", eller bestemte dager: \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Uten dagvelger gjelder tidene hver dag.",
           "dhw_min_temperature": "Temperaturen planen sikter mot å nå i tanken i periodene ovenfor. Rundt 45 °C er nok til en vanlig dusj.",
           "dhw_idle_min_temperature": "Hvor kald tanken får bli utenfor disse periodene. Lavere sparer mer. Standarden er omtrent romtemperatur, altså at det ikke brukes energi i det hele tatt.",
-          "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen. I en kombitank viker grensen også når oppvarmingen, eller Varmtvannstemperatur du trenger, krever en varmere tank.",
+          "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen. I en kombitank er dette grensen for varmtvannsdelen, og den viker når Varmtvannstemperatur du trenger krever en varmere tank; varmedelen kan lades til Maksimal temperatur i buffertanken.",
           "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer.",
           "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
           "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer. Endrer du verdien, starter innlæringen på nytt fra den nye verdien.",
@@ -367,8 +367,8 @@
           "two_zone": "På for et hus med to etasjer som varmes opp hver for seg, av for ett. Med to soner kan optimalisereren balansere nedre etasje med platevarme mot øvre etasje.",
           "buffer_tank": "En tank mellom varmepumpen og varmekretsene, stor nok til å lagre varme. På registrerer et volum som passer for et lager (500 liter; standardverdien på 35 liter modellerer en liten hydraulisk skillemodul, som ikke kan lagre en natts varme). Optimalisereren planlegger bare rundt den som et lager når en strupende shuntventil også er satt opp, i Alternativer; uten en slik ventil bestemmer dette bare størrelsen på tanken i modellen.",
           "dhw_tank": "En tank varmepumpen holder full av varmtvann. La den stå på hvis varmepumpen lager varmtvann.",
-          "wood_furnace": "En vedkjel som varmer samme vannkrets. På registrerer kjelen og vedinnstillingene. Optimalisereren planlegger rundt varmen fra ilden og setter pumpen på vent mens det brenner så snart Registrer vedkjel eller annen varmekilde og følerne er satt opp i Alternativer (en strupende shuntventil er ikke nødvendig).",
-          "wood_buffer_tank": "En ekstra tank som vedkjelen varmer, atskilt fra varmepumpens buffer. Temperaturføler velges nedenfor. Optimalisereren planlegger bare med totankmodellen når en føler er tildelt, en strupende shuntventil er satt opp i Alternativer, og to eller flere soner er aktivert; uten en slik ventil registrerer dette bare tanken.",
+          "wood_furnace": "En vedkjel som varmer samme vannkrets. På registrerer kjelen og vedinnstillingene. Når Registrer vedkjel eller annen varmekilde er på i Alternativer, holdes varmtvannslading som tanken klarer seg uten tilbake mens det registreres ild. Med sensorene øverst på vedtanken, på varmepumpens tank og etter shuntventilen regner planen også med varmen fra ilden. En strupende shuntventil er ikke nødvendig.",
+          "wood_buffer_tank": "En ekstra tank som vedkjelen varmer, atskilt fra varmepumpens buffer. Temperaturføler velges nedenfor. Optimalisereren planlegger bare med totankmodellen når sensoren øverst på vedtanken er tildelt, en strupende shuntventil er satt opp i Alternativer og to eller flere soner er aktivert, med mindre et enkelt-tank-oppsett er valgt; ellers registrerer dette bare tanken.",
           "wood_tank_top_entity": "Sammen med sensoren nederst gir denne varmen som er igjen i vedtanken: gjennomsnittet av de to målingene, regnet bare over buffertankens temperatur pluss 2 °C. Med bare denne sensoren øverst regnes gjennomsnittet som 5 °C under den.",
           "wood_tank_bottom_entity": "Se sensoren øverst. Sensoren øverst alene er nok til anslaget over gjenværende energi, lest forsiktig; sensoren nederst alene gir ikke noe anslag.",
           "building_structure": "Tunge materialer innenfor isolasjonen lagrer varme, og det er det som lar optimalisereren kjøpe den billig og bruke den senere.",
@@ -728,6 +728,9 @@
     "process_worker_timeout": {
       "message": "Optimaliseringsarbeideren ga ikke svar innen {minutes} minutter og ble startet på nytt; den siste planen gjelder fortsatt"
     },
+    "process_worker_killed": {
+      "message": "Optimaliseringsarbeideren ble stoppet av operativsystemet, sannsynligvis på grunn av lite minne, og starter på nytt neste syklus; den siste planen gjelder fortsatt"
+    },
     "process_worker_unusable": {
       "message": "Optimaliseringsarbeideren feilet i {cycles} sykluser på rad; den siste planen gjelder fortsatt"
     },
@@ -968,7 +971,7 @@
               "frost_hold": "På som standard; virker bare der en strømbryter for varmepumpen er konfigurert. I et ledig trinn under terskelen nedenfor, eller mens utemålingen er foreldet eller mangler (uten utesensor: værprognosen), blir strømbryteren stående på, og slås på igjen hvis den viser av, slik at pumpen kan avrime og beskytte seg selv; den slås av igjen når målingen er 1 K over terskelen. Med Styring av pumpedrift satt til Styr holdes romsettpunktet på pumpens eget minimum; ellers går pumpen på sin egen kurve mens den holdes, noe som kan bruke energi planen ikke priser, og læringen settes på pause for disse kjøringene (for hele holdingen uten effektsensor). Slå den av for å fortsette å slå pumpen av i ledige trinn. Advarsel: med den av kan pumpen stå av i timevis i frostvær, og varmepumpen og vannfylte rør kan fryse.",
               "frost_hold_below_c": "Utetemperaturen under hvilken et ledig trinn holder pumpen på. +2 °C som standard.",
               "space_setpoint_power_feedback": "På som standard. Virker bare med Styring av pumpedrift satt til Styr, en enhet for Turtemperatur eller Returtemperatur og en effektsensor for varmepumpen; ellers endres ingenting. Under drift holdes vannsettpunktet på den regulerte temperaturen (retur på Retur, tur på Tur; ulest turtemperatur slår løkken av) pluss en sensorforskyvning i minnet (innenfor ±1,5 K) pluss 1 K per kW det målte forbruket ligger under det planlagte nivået (nedre grense 10 % over minste effekt, summert med varmtvann på et delt tobeint trinn), begrenset til 0,3 K under denne temperaturen og av tak- og regulatorgrensene. En stoppet pumpe ber om startløftet i 5 minutter før den faller tilbake til den åpne verdien. Når det er av, følger settpunktet bare den planlagte effekten: tilløpet pluss løftet ved laveste effekt, stigende til taket for varmeturledningen ved full effekt. Krav til regulatoren: dens oppvarmingshysterese høyst løftet (for eksempel 0,5 K på en Luxtronik), ellers startes ikke en stoppet kompressor; dens minste returmål under returen i fyringssesongen; at integrasjonen leser den minst hvert 10. minutt, og gjenoppretter oppvarmingsmodusen etter en omstart av regulatoren, siden en regulator kan miste det som ble satt når den ikke leses (en Luxtronik Smart Home Interface, for eksempel, mister alle satte verdier etter 600 s uten tilgang); og ingen annen tjeneste som skriver de samme registrene (en Luxtronik, for eksempel, forkaster da skrivingene uten varsel).",
-              "space_setpoint_low_limit_entity": "Valgfritt. En temperatursensor som melder den laveste verdien regulatoren godtar for settpunkt-entiteten ovenfor (for eksempel en Luxtronik gjennom ha-luxtronik-shi: \"Temperature: return target minimum\", input 10104). Med den holder Følg planlagt effekt etter målt forbruk seg på eller over den under drift og hever start-hold-løftet i stopp til den uten å gå over den åpne verdien, i stedet for å finne grensen når regulatoren avviser en skriving. Brukes også av Frostvern (hever det holdte romsettpunktet til denne minstegrensen).",
+              "space_setpoint_low_limit_entity": "Valgfritt. En temperatursensor som melder den laveste verdien regulatoren godtar for settpunkt-entiteten ovenfor (for eksempel en Luxtronik gjennom ha-luxtronik-shi: \"Temperature: return target minimum\", input 10104). Med den holder Følg planlagt effekt etter målt forbruk seg på eller over den under drift og hever start-hold-løftet i stopp til den uten å gå over den åpne verdien, i stedet for å finne grensen når regulatoren kapper en skriving. Brukes også av Frostvern (hever det holdte romsettpunktet til denne minstegrensen).",
               "space_setpoint_high_limit_entity": "Valgfritt. En temperatursensor som melder den høyeste verdien regulatoren godtar for settpunkt-entiteten ovenfor (for eksempel en Luxtronik gjennom ha-luxtronik-shi: \"Temperature: return limit\", input 10103). Ingen vannsettpunkt for romoppvarming over den skrives: Følg planlagt effekt etter målt forbruk, en boost og hvert oppvarmingstrinn holder seg under den, i stedet for å finne grensen når regulatoren avviser en skriving. Er et høyeste settpunkt også skrevet inn nedenfor, gjelder den laveste av de to; står den tom, endres ingenting.",
               "space_setpoint_high_limit_c": "Valgfritt. Den høyeste verdien pumpen godtar for settpunkt-entiteten ovenfor, der den er lavere enn entitetens eget maksimum. Ingen vannsettpunkt for romoppvarming over den skrives, heller ikke fra en boost. Er en sensor for høyeste settpunkt også satt, gjelder den laveste av de to. Står den tom, gjelder entitetens eget maksimum."
             }
@@ -1022,7 +1025,7 @@
               "target_temperature": "Ønsket innetemperatur"
             },
             "data_description": {
-              "max_temperature": "Det varmeste planen forvarmer huset til i billige timer. Prissatt mindre fast enn minimum: planen kan gå litt over den når den varmen er mer verdt senere (målt opptil 0,18 K ved standard komfortvekt). En grense, aldri et mål: planen sikter mot komforttemperaturene for dag og natt, og kommer bare i nærheten av denne når billige timer gjør det verdt å lagre varme. Den kan ikke holde tilbake varme huset får gratis, så et solfylt rom om sommeren kan fortsatt drive over den.",
+              "max_temperature": "Det varmeste planen forvarmer huset til i billige timer. Prissatt mindre fast enn minimum: planen kan gå litt over den når den varmen er mer verdt senere. En grense, aldri et mål: planen sikter mot komforttemperaturene for dag og natt, og kommer bare i nærheten av denne når billige timer gjør det verdt å lagre varme. Den kan ikke holde tilbake varme huset får gratis, så et solfylt rom om sommeren kan fortsatt drive over den.",
               "min_temperature": "Det kaldeste planen tar huset ned til på dagtid; om natten er grensen lavere med det tillatte nattfallet (0,5 K med mindre annet er valgt). Optimaliseringsmodusen Økonomi senker den med ytterligere 1,5 K, og et registrert åpent vindu med 1 K når Dempe varmen mens et vindu er åpent er på, aldri under 15 °C. En sterkt prissatt grense snarere enn en absolutt begrensning — en absolutt ville gitt en kald morgen som varmepumpen ikke klarer å varme opp, uten noen plan i det hele tatt — men et brudd koster langt mer enn strømmen som spares, ved priser et par størrelsesordener over reelle, så planen holder seg over den. Et større gap til komforttemperaturene betyr mer rom for å spare.",
               "night_min_offset": "Hvor mye kaldere enn den kaldeste akseptable temperaturen huset kan bli om natten. Nattens komforttemperatur er det planen sikter mot; dette er hvor langt den kan falle. 0 beholder minimum også om natten.",
               "target_temperature": "Husets referansetemperatur: termostat-entiteten (climate) viser og setter den. Selve planen sikter mot komforttemperaturene for dag og natt nedenfor, og avviker fra dem bare for å unngå dyre timer. Den må ligge mellom kaldeste og varmeste akseptable temperatur."
@@ -1092,7 +1095,7 @@
       },
       "hot_water": {
         "title": "Varmtvann",
-        "description": "Fortell optimalisereren når du faktisk trenger varmtvann. Den sikter da mot å ha en brukbar tanktemperatur klar i de periodene, og varmer vannet i de billigste timene i forveien. Utenfor disse periodene kan tanken kjøles ned, så det brukes ikke penger på å holde vann varmt som ingen bruker.",
+        "description": "Fortell optimalisereren når du faktisk trenger varmtvann. Den sikter da mot å ha en brukbar tanktemperatur klar i de periodene, og varmer vannet i de billigste timene i forveien. Utenfor disse periodene kan tanken kjøles ned, så det brukes ikke penger på å holde vann varmt som ingen bruker.\n\n{combi_note}",
         "data": {
           "after_save": "Etter lagring"
         },
@@ -1147,7 +1150,7 @@
             "data_description": {
               "dhw_idle_min_temperature": "Hvor kald tanken får bli utenfor disse periodene. Lavere sparer mer. Standarden er omtrent romtemperatur, altså at det ikke brukes energi i det hele tatt.",
               "dhw_min_temperature": "Temperaturen planen sikter mot å nå i tanken i periodene ovenfor. Rundt 45 °C er nok til en vanlig dusj.",
-              "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen. I en kombitank viker grensen også når oppvarmingen, eller Varmtvannstemperatur du trenger, krever en varmere tank.",
+              "dhw_setpoint": "En øvre grense for lading, ikke et mål. Før hver varmtvannsperiode bringes tanken til temperaturen det forventede varmtvannsforbruket krever, mellom Varmtvannstemperatur du trenger og denne grensen; den fylles høyere enn det bare når det lønner seg å lagre ekstra billig varme. Antilegionella-syklusen er unntaket og kan ta tanken over denne grensen. I en kombitank er dette grensen for varmtvannsdelen, og den viker når Varmtvannstemperatur du trenger krever en varmere tank; varmedelen kan lades til Maksimal temperatur i buffertanken.",
               "dhw_setpoint_entity": "Valgfritt. Tallet, hjelperen, climate- eller water_heater-entiteten som er pumpens eget settpunkt for varmtvann. Når den ligger under desinfeksjonstemperaturen eller varmtvannsminimumet du har konfigurert her, tilbyr et reparasjonskort å heve den til den verdien."
             }
           },
@@ -1168,7 +1171,7 @@
       },
       "building": {
         "title": "Varmesystem og varmelager",
-        "description": "Alt mellom varmekildene og varmeavgiverne: shuntventilen, buffertanken som lager, og vedkjeltanken med sine følere. La ventilen stå på \"Ingen shuntventil\" hvis du ikke har noen — modellen er allerede riktig for det tilfellet. Ventilinnstillingene fungerer med modellen for én sone og for to soner; bare det å skrive en Turtemperatur til ventilens styringsentitet krever tosonemodellen.",
+        "description": "Alt mellom varmekildene og varmeavgiverne: shuntventilen, buffertanken som lager, og vedkjeltanken med sine følere. La ventilen stå på \"Ingen shuntventil\" hvis du ikke har noen — modellen er allerede riktig for det tilfellet. Ventilinnstillingene fungerer med modellen for én sone og for to soner; bare det å skrive en Turtemperatur til ventilens styringsentitet krever tosonemodellen.\n\n{combi_note}",
         "data": {
           "after_save": "Etter lagring"
         },
@@ -1205,7 +1208,7 @@
             },
             "data_description": {
               "buffer_max_temperature": "Tanken lades aldri over denne, uansett hvor billig strømmen er.",
-              "buffer_tank_volume": "Liter. Tanken mellom varmepumpen og varmekretsene. Optimalisereren planlegger rundt den som et lager av billig varme først når en strupende shuntventil er satt opp i Alternativer og tanken rommer minst 100 liter; ellers bestemmer volumet bare størrelsen på tanken i modellen."
+              "buffer_tank_volume": "Liter. Tanken mellom varmepumpen og varmekretsene. Optimalisereren planlegger rundt den som et lager av billig varme først når en strupende shuntventil er satt opp i Alternativer og tanken rommer minst 100 liter; ellers bestemmer volumet bare størrelsen på tanken i modellen. På en kombitank er dette og Størrelse på varmtvannsbereder (på siden for varmtvannstanken) til sammen hele tanken: legg inn halvparten i hver hvis du ikke vet. Ikke legg inn hele tanken her."
             }
           },
           "plant_room": {
@@ -1222,18 +1225,18 @@
           "combi": {
             "name": "Kombitank (varmtvann fra bufferen)",
             "data": {
-              "dhw_combi_tank_enabled": "Varmtvann lages fra buffertanken",
               "dhw_combi_tank_type": "Hvordan tanken lager varmtvann",
               "combi_dhw_effectiveness": "Virkningsgrad for veksleren",
               "combi_potable_volume_l": "Drikkevann i tanken",
-              "dhw_combi_legionella_force": "Kjør legionella-syklusen uansett"
+              "dhw_combi_legionella_force": "Kjør legionella-syklusen uansett",
+              "combi_store": "Kombitank (felles tank for varme og varmtvann)"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Slå på når én tank med varmtvann forsyner både oppvarmingen og varmtvannet, uten egen varmtvannsbereder: en multifunksjons- eller hygienetank, en tank-i-tank eller en ferskvannsstasjon på bufferen. Trenger en strupende shuntventil, en buffer på minst 100 L, varmtvann på og ingen vedspiral. Oppgi tankens volum med varmtvann som buffervolum. For bufferens nedkjølingsrate, bruk helst ErP-stillstandstapet S i watt ved 65 °C fra databladet: tapet per kelvin er S / 45 K (med et rom på 20 °C forutsatt). Pek bufferens temperatursensor mot tankens midtre brønn: én føler leses som gjennomsnittet for hele tanken. Dette valget er for en blandet kombitank, der toppen ikke er tydelig varmere enn bunnen. En delt kombitank, der toppen er tydelig varmere enn bunnen (vanligvis mer enn 10 grader), eller en med en bufferdel under en varmtvannsdel, settes heller opp som to tanker med dette slått av: den øvre delen som varmtvannsbereder og den nedre som buffertank, hver med eget volum og egen temperatursensor.",
               "dhw_combi_tank_type": "Valg av type fyller ut de to tallene nedenfor; rediger dem etterpå, eller velg Egendefinert for å oppgi dine egne. Eksempel: en multifunksjonstank med en spiral på 40 L er Intern spiral med 40 L.",
               "combi_dhw_effectiveness": "Hvor nær tappevannet kommer tanktemperaturen ved din vanlige tappestrøm, fra 0,1 til 1: (tappevann − kaldt tilløp) / (tank − kaldt tilløp). Omtrent 0,85 for en spiral, 0,95 for en tank-i-tank og 0,75 for en ferskvannsstasjon. En stasjons virkningsgrad faller når strømmen øker, så les tabellen ved din typiske strøm; produsentene anbefaler høyst 60 °C på primærsiden mot kalkavsetning. Slik måler du din: la varmtvannet renne for fullt i noen minutter med et termometer i strålen mens du leser samme tanksensor som optimalisereren bruker, gjør det med en fulladet tank, siden en tank som er varmere øverst enn ved sensoren gir en høyere måling; gjør så det samme med kaldtvannskranen, og oppgi kaldverdien under Varmtvannsbereder og tilløp → Temperatur på kaldtvannstilløpet.",
               "combi_potable_volume_l": "Liter drikkevann som står i tanken: innholdet i spiralen, eller den indre tanken (omtrent 100–250 L). 0 for en ferskvannsstasjon.",
-              "dhw_combi_legionella_force": "Med 3 L eller mindre drikkevann i tanken er det ikke noe stående vann å desinfisere, så legionella-syklusen er av som standard; slå dette på for å kjøre den uansett. Om en så liten tank trenger syklusen avhenger av lokale retningslinjer; spør installatøren."
+              "dhw_combi_legionella_force": "Med 3 L eller mindre drikkevann i tanken er det ikke noe stående vann å desinfisere, så legionella-syklusen er av som standard; slå dette på for å kjøre den uansett. Om en så liten tank trenger syklusen avhenger av lokale retningslinjer; spør installatøren.",
+              "combi_store": "For én tank som forsyner både oppvarming og varmtvann. Er vannet øverst tydelig varmere enn nederst, vanligvis mer enn 10 grader? Ja: varmtvann planlegges øverst og varmevann nederst. Ingen tydelig forskjell: en varmtvannslading varmer også den nedre delen. Tank-i-tank: en mindre varmtvannstank inni den større. To separate tanker: dette er ingen kombitank. En kombitank trenger en strupende shuntventil, minst 100 L i de to delene til sammen, varmtvann slått på og ingen vedspiral som varmer varmtvannet."
             }
           },
           "wood": {
@@ -1533,7 +1536,7 @@
       },
       "thermal_model": {
         "title": "Termisk modell (ekspert)",
-        "description": "De rå tallene bak den termiske modellen, ellers bare spurt om under oppsettet. Et tall som står tomt beholder sin nåværende verdi og lagres aldri, så et hus med én sone forblir ett med én sone. Verdiene for to soner ligger på siden Tosonemodell: med Tosonemodell satt til Automatisk slår lagring av en soneverdi på tosonemodellen, og På eller Av tvinger den den ene eller andre veien.\n\n{preset_warning}\n\n{learned_note}",
+        "description": "De rå tallene bak den termiske modellen, ellers bare spurt om under oppsettet. Et tall som står tomt beholder sin nåværende verdi og lagres aldri, så et hus med én sone forblir ett med én sone. Verdiene for to soner ligger på siden Tosonemodell: med Tosonemodell satt til Automatisk slår lagring av en soneverdi på tosonemodellen, og På eller Av tvinger den den ene eller andre veien.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "house_thermal_mass": "Husets termiske masse (kWh/°C)",
           "house_heat_loss_coefficient": "Varmetapskoeffisient (kW/°C)",
@@ -1660,8 +1663,8 @@
           "two_zone": "På for et hus med to etasjer som varmes opp hver for seg, av for ett. Med to soner kan optimalisereren balansere nedre etasje med platevarme mot øvre etasje.",
           "buffer_tank": "En tank mellom varmepumpen og varmekretsene, stor nok til å lagre varme. På registrerer et volum som passer for et lager (500 liter; standardverdien på 35 liter modellerer en liten hydraulisk skillemodul, som ikke kan lagre en natts varme). Optimalisereren planlegger bare rundt den som et lager når en strupende shuntventil også er satt opp, i Alternativer; uten en slik ventil bestemmer dette bare størrelsen på tanken i modellen.",
           "dhw_tank": "En tank varmepumpen holder full av varmtvann. La den stå på hvis varmepumpen lager varmtvann.",
-          "wood_furnace": "En vedkjel som varmer samme vannkrets. På registrerer kjelen og vedinnstillingene. Optimalisereren planlegger rundt varmen fra ilden og setter pumpen på vent mens det brenner så snart Registrer vedkjel eller annen varmekilde og følerne er satt opp i Alternativer (en strupende shuntventil er ikke nødvendig).",
-          "wood_buffer_tank": "En ekstra tank som vedkjelen varmer, atskilt fra varmepumpens buffer. Temperaturføler velges nedenfor. Optimalisereren planlegger bare med totankmodellen når en føler er tildelt, en strupende shuntventil er satt opp i Alternativer, og to eller flere soner er aktivert; uten en slik ventil registrerer dette bare tanken.",
+          "wood_furnace": "En vedkjel som varmer samme vannkrets. På registrerer kjelen og vedinnstillingene. Når Registrer vedkjel eller annen varmekilde er på i Alternativer, holdes varmtvannslading som tanken klarer seg uten tilbake mens det registreres ild. Med sensorene øverst på vedtanken, på varmepumpens tank og etter shuntventilen regner planen også med varmen fra ilden. En strupende shuntventil er ikke nødvendig.",
+          "wood_buffer_tank": "En ekstra tank som vedkjelen varmer, atskilt fra varmepumpens buffer. Temperaturføler velges nedenfor. Optimalisereren planlegger bare med totankmodellen når sensoren øverst på vedtanken er tildelt, en strupende shuntventil er satt opp i Alternativer og to eller flere soner er aktivert, med mindre et enkelt-tank-oppsett er valgt; ellers registrerer dette bare tanken.",
           "wood_tank_top_entity": "Sammen med sensoren nederst gir denne varmen som er igjen i vedtanken: gjennomsnittet av de to målingene, regnet bare over buffertankens temperatur pluss 2 °C. Med bare denne sensoren øverst regnes gjennomsnittet som 5 °C under den.",
           "wood_tank_bottom_entity": "Se sensoren øverst. Sensoren øverst alene er nok til anslaget over gjenværende energi, lest forsiktig; sensoren nederst alene gir ikke noe anslag.",
           "building_structure": "Tunge materialer innenfor isolasjonen lagrer varme, og det er det som lar optimalisereren kjøpe den billig og bruke den senere.",
@@ -1823,7 +1826,7 @@
         "data_description": {
           "heat_pump_mode_entity": "Valgfritt. Pumpens egen modusvelger - kjøling, oppvarming, varmtvann eller en kombinasjon av to. Bare lesing, med mindre Styring av pumpedrift er satt til Styr eller Ingen kjølekrets er på. En pumpe i en modus med bare kjøling eller bare varmtvann kan ikke varme huset, og en i en modus med bare oppvarming kan ikke lage varmtvann, så uten dette kan planen love varme pumpen for øyeblikket ikke kan levere. Hvis feltet står tomt, antar optimalisereren at pumpen kan alt.",
           "no_cooling_circuit": "Av som standard. Slå på bare hvis denne installasjonen ikke har noen kjølekrets, slik at en kjølemodus aldri er ment. Mens driftsmodusen ovenfor viser Kjøling eller Kjøling + varmtvann, skriver optimalisereren Oppvarming (eller Oppvarming + varmtvann) til den, høyst én gang hvert 5. minutt, slik at varmen planen eller en boost ber om leveres uten en hånd på pumpen etter et strømbrudd. Ingenting skrives mens Optimalisering aktiv er av eller feilholdingen holder, eller til en modusentitet som er en sensor. Av lar en kjølemodus være i fred og gir en reparasjon.",
-          "pump_duty_mode": "Av (standard) skriver aldri pumpens settpunkter, og skriver driftsmodusen bare for å sette en kjølemodus tilbake til oppvarming mens Ingen kjølekrets er på. Observer skriver ikke mer enn Av og fører en 24-timers logg, i diagnostikken, over driften hvert plantrinn ba om mot det pumpen gjorde (fra effektentiteten, modusen og tanktemperaturen). Med alle tre styres av/på-bryteren for varmepumpen, hvis du har satt en, fortsatt av planen. Styr skriver driftsmodusen ovenfor (bare varmtvann på trinn med bare varmtvann, bare oppvarming på trinn med bare romoppvarming, uendret på ledige trinn (unntatt når bare romoppvarming er blokkert og varmtvannstank er aktivert, da skrives varmtvannsmodusen); på et trinn som planlegger begge, bare varmtvann for varmtvannsandelen av trinnet og deretter oppvarming, der en andel under 5 minutter går til den andre driften; de korteste etappene nedenfor forlenger eller slår sammen etapper, og pumpen forlater verken en varmtvannsetappe, eller en oppvarmingsetappe mellom to varmtvannsetapper, tidligere eller går inn i en planen holder i kortere tid; Oppvarming + varmtvann mens en boost eller en antilegionella-syklus krever begge, og når planen ikke styrer), settpunkt-entiteten for varmtvann (varmtvannssettpunktet konfigurert på siden Varmtvann, eller antilegionella-temperaturen under en syklus) og settpunkt-entiteten for rom (for et turvannssettpunkt, et mål som følger planlagt effekt — turvannet (55 °C, eller Tak for turvann ved oppvarming) ved full effekt, mot 5 °C (eller Minste løft over tilløpsvannet) over den første ferske avlesningen av varmepumpens retur, buffertank, gulvretur eller ventilutløp (35 °C når ingen er konfigurert) ved modulasjonsgulvet — på trinn som varmer huset, 25 °C på trinn som ikke gjør det (20 °C for et settpunkt for Returtemperatur, eller entitetens eget minimum hvis det er høyere), og 35 °C eller værkurven, den som er høyest, når planen ikke styrer; for et innesettpunkt, den planlagte romtemperaturen). Der modusen ikke har noe alternativ for én enkelt drift, som på GCHV Modbus-pakken, senkes den andre driftens settpunkt i stedet: varmtvannssettpunktet til 30 °C, et turvannssettpunkt til de samme 25 °C (20 °C for Returtemperatur), et innesettpunkt til 5 °C, hver aldri under entitetens eget minimum. En strekning med bare varmtvann begrenses til 90 minutter (30 under −10 °C ute), med mindre rommet allerede har sin planlagte temperatur. Der Kapasitetsbegrenset (nattmodus) er en bryter og stille tidsrom er planlagt, holder Styr også denne bryteren på inne i et stille tidsrom og av utenfor. Mens Optimalisering aktiv er på, skrives enhver endring i disse entitetene som optimalisereren ikke gjorde tilbake med en gang; slå Optimalisering aktiv av for å endre pumpen for hånd. En verdi pumpen ikke beholder gir en advarsel og sendes på nytt hvert 5. minutt.",
+          "pump_duty_mode": "Av (standard) skriver aldri pumpens settpunkter, og skriver driftsmodusen bare for å sette en kjølemodus tilbake til oppvarming mens Ingen kjølekrets er på. Observer skriver ikke mer enn Av og fører en 24-timers logg, i diagnostikken, over driften hvert plantrinn ba om mot det pumpen gjorde (fra effektentiteten, modusen og tanktemperaturen). Med alle tre styres av/på-bryteren for varmepumpen, hvis du har satt en, fortsatt av planen. Styr skriver driftsmodusen ovenfor (bare varmtvann på trinn med bare varmtvann, bare oppvarming på trinn med bare romoppvarming, uendret på ledige trinn (unntatt når bare romoppvarming er blokkert og varmtvannstank er aktivert, da skrives varmtvannsmodusen, eller mens Frostvern holder pumpen på, da skrives oppvarming); på et trinn som planlegger begge, bare varmtvann for varmtvannsandelen av trinnet og deretter oppvarming, der en andel under 5 minutter går til den andre driften; de korteste etappene nedenfor forlenger eller slår sammen etapper, og pumpen forlater verken en varmtvannsetappe, eller en oppvarmingsetappe mellom to varmtvannsetapper, tidligere eller går inn i en planen holder i kortere tid; Oppvarming + varmtvann mens en boost eller en antilegionella-syklus krever begge, og når planen ikke styrer), settpunkt-entiteten for varmtvann (varmtvannssettpunktet konfigurert på siden Varmtvann, eller antilegionella-temperaturen under en syklus) og settpunkt-entiteten for rom (for et turvannssettpunkt, et mål som følger planlagt effekt — turvannet (55 °C, eller Tak for turvann ved oppvarming) ved full effekt, mot 5 °C (eller Minste løft over tilløpsvannet) over den første ferske avlesningen av varmepumpens retur, buffertank, gulvretur eller ventilutløp (35 °C når ingen er konfigurert) ved modulasjonsgulvet — på trinn som varmer huset, 25 °C på trinn som ikke gjør det (20 °C for et settpunkt for Returtemperatur, eller entitetens eget minimum hvis det er høyere), og 35 °C eller værkurven, den som er høyest, når planen ikke styrer; for et innesettpunkt, den planlagte romtemperaturen). Der modusen ikke har noe alternativ for én enkelt drift, som på GCHV Modbus-pakken, senkes den andre driftens settpunkt i stedet: varmtvannssettpunktet til 30 °C, eller til tanktemperaturen plus pumpens starthysterese hvis det er lavere, et turvannssettpunkt til de samme 25 °C (20 °C for Returtemperatur), et innesettpunkt til 5 °C, hver aldri under entitetens eget minimum. En strekning med bare varmtvann begrenses til 90 minutter (30 under −10 °C ute), med mindre rommet allerede har sin planlagte temperatur. Der Kapasitetsbegrenset (nattmodus) er en bryter og stille tidsrom er planlagt, holder Styr også denne bryteren på inne i et stille tidsrom og av utenfor. Mens Optimalisering aktiv er på, skrives enhver endring i disse entitetene som optimalisereren ikke gjorde tilbake med en gang; slå Optimalisering aktiv av for å endre pumpen for hånd. En verdi pumpen ikke beholder gir en advarsel og sendes på nytt hvert 5. minutt.",
           "mode_leg_heat_min_minutes": "Pumpen blir i oppvarming minst så lenge mellom to varmtvannskjøringer; en kortere oppvarmingsperiode leveres som varmtvann i stedet. Hver omkobling til varmtvann kan utløse pumpens egen beskyttelse i noen installasjoner. 0 slår dette av.",
           "mode_leg_dhw_min_minutes": "En varmtvannskjøring er minst så lang; en kortere forlenges. 0 slår dette av.",
           "space_hysteresis_entity": "Valgfritt. En sensor eller et tall som holder pumpens egen starthysterese for oppvarming som en temperaturforskjell i K (°C leses likt, °F skaleres; 0 til 20 K): regulatoren starter oppvarming først når målet ligger så langt over vannet. På et tur- eller returvannssettpunkt er løftet skrevet over det målte vannet ved det laveste planlagte nivået da aldri mindre enn den, slik at et planlagt oppvarmingstrinn er ett pumpen starter. En regulator som bare publiserer selve startterskelen (for eksempel en Luxtroniks Demand border, input 10107) trenger en malsensor av returmålet minus den terskelen. Står den tom eller uleselig, gjelder det konfigurerte løftet.",
@@ -1845,7 +1848,7 @@
       },
       "hot_water_tank": {
         "title": "Varmtvannsbereder og tilløp",
-        "description": "Tankstørrelse, kaldtvannstilløp og avansert læring for varmtvann.\n\n{learned_note}",
+        "description": "Tankstørrelse, kaldtvannstilløp og avansert læring for varmtvann.\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "after_save": "Etter lagring"
         },
@@ -1864,7 +1867,7 @@
             "data_description": {
               "dhw_cooling_rate": "Hvor raskt tanken kjøles ned når ingen bruker varmtvann, målt ved 45 °C i et rom på 20 °C. Dette er bare et utgangspunkt: integrasjonen måler tankens faktiske nedkjøling og finjusterer verdien automatisk. En tank som holder godt på varmen kan lades lenger i forveien, slik at mer av oppvarmingen havner i billige timer. Endrer du verdien, starter innlæringen på nytt fra den nye verdien.",
               "dhw_daily_consumption": "Omtrent hvor mange liter varmtvann husstanden bruker per dag. Brukes til å regne ut hvor mye som skal lagres før hver periode.",
-              "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer. Å endre den starter det innlærte varmetapet for tanken på nytt fra den innstilte verdien.",
+              "dhw_tank_volume": "Liter. En større tank lagrer mer billig strøm og kan hoppe over flere dyre timer. Å endre den starter det innlærte varmetapet for tanken på nytt fra den innstilte verdien. På en kombitank er dette og Størrelse på buffertank (på siden for varmesystemet) til sammen hele tanken: legg inn halvparten i hver hvis du ikke vet. Ikke legg inn hele tanken her.",
               "shower_flow_lpm": "Strømningen i dusjhodet ditt. Brukes bare til å oversette tankens innhold til dusjminutter på sensoren Varmtvann: blandet."
             }
           },
@@ -2136,7 +2139,7 @@
         "data_description": {
           "prefill_device": "Velg varmepumpens egen enhet for å lese entitetene dens i stedet for en Modbus-pakke. La stå tomt for å bruke prefikset nedenfor. Forslagene kommer fra integrasjonens publiserte definisjoner, eller fra entitetenes navn der ingenting er publisert - ikke fra en avlesning av din enhet - så kontroller dem.",
           "modbus_prefill_prefix": "Starten på pakkens entitets-id-er: \"hp\" for sensor.hp_outdoor_air_temperature. Den lagres bare når pakken ble funnet under det.",
-          "dhw_setpoint": "Leses fra pumpens register for normalt settpunkt for varmtvann (0194H), ganger 0,1.",
+          "dhw_setpoint": "Leses fra pumpens register for normalt varmtvannssettpunkt (0194H) ganget med 0,1, eller fra den valgte enhetens tilsvarende entitet (som Tuya).",
           "dhw_min_temperature": "Leses fra pumpens register for økonomisk settpunkt for varmtvann (0196H), ganger 0,1.",
           "dhw_windows": "Leses fra pumpens start- og stoppregistre for varmtvannsplanen (02C8H, 02C9H), hver time ganger 256 pluss minutt, bare mens planen har en dag satt. Å lagre et varmtvannstidsrom her slår på varmtvannsplanlegging, slik det også gjør på Varmtvann-siden.",
           "dhw_legionella_temperature": "Leses fra pumpens register for settpunkt for antilegionella (0195H), ganger 0,1.",
@@ -2160,7 +2163,7 @@
       },
       "factory_reset": {
         "title": "Tilbakestill til fabrikkinnstillinger",
-        "description": "Sett innstillingene, de lærte verdiene eller begge tilbake til dem i en ny installasjon. Spareregnskapet, de fakturerte toppene og driftsmodusen beholdes uansett hva du velger. Velg hva som skal tilbakestilles:\n\n- **Innstillinger**: hver innstilling på disse sidene (komfort, varmtvann, priser og avgifter, den termiske modellen, moduser og funksjoner) går tilbake til standard. Sensorene dine og andre tildelte entiteter, sonene og varmeavgiverne, varmtvannsberederen (inkl. kombitanktype og buffervolum), ventil-, spiral-, tankkoblings-, pumpeinnløps-, veksler- og kjeloppsettet, anleggslayout og diagramplasseringer, romkildetyper og soner, ventilens og varmekurvens måltyper, settpunktenheten, Modbus-forhåndsutfyllingsprefikset, priskilden, solprognosekilden, varmekurvens MQTT-innstillinger og hovedsikringen beholdes, slik at optimalisereren forblir koblet til huset ditt.\n- **Lærte verdier**: det optimalisereren har lært om huset ditt, glemmes (varmetap, nedre etasjes andel, komfortvekten, COP, nedkjøling og bruk av varmtvann, avriming, varmekurven, en romvarmekilde og historikken for prediksjonsnøyaktighet), og læringen starter på nytt fra innstillingene.\n- **Begge**.\n\nFør noe endres, tas et øyeblikksbilde. Frem til neste ukentlige øyeblikksbilde, omtrent en uke, angrer handlingen Gjenopprett lært øyeblikksbilde tilbakestillingen: innstillingene og de lærte verdiene kommer tilbake som de var, med sensorene dine slik de er nå. Integrasjonen laster deretter på nytt og planlegger igjen med en gang.",
+        "description": "Sett innstillingene, de lærte verdiene eller begge tilbake til dem i en ny installasjon. Spareregnskapet, de fakturerte toppene og driftsmodusen beholdes uansett hva du velger. Velg hva som skal tilbakestilles:\n\n- **Innstillinger**: hver innstilling på disse sidene (komfort, varmtvann, priser og avgifter, den termiske modellen, moduser og funksjoner) går tilbake til standard. Sensorene dine og andre tildelte entiteter, sonene og varmeavgiverne, varmtvannsberederens tilstedeværelse og type samt buffervolumet (ikke volumene for varmtvanns- eller vedtank), ventil-, spiral-, tankkoblings-, pumpeinnløps-, veksler- og kjeloppsettet, anleggslayout og diagramplasseringer, romkildetyper og soner, ventilens og varmekurvens måltyper, settpunktenheten, Modbus-forhåndsutfyllingsprefikset, priskilden, solprognosekilden, varmekurvens MQTT-innstillinger og hovedsikringen beholdes, slik at optimalisereren forblir koblet til huset ditt.\n- **Lærte verdier**: det optimalisereren har lært om huset ditt, glemmes (varmetap, nedre etasjes andel, komfortvekten, COP, nedkjøling og bruk av varmtvann, avriming, varmekurven, en romvarmekilde og historikken for prediksjonsnøyaktighet), og læringen starter på nytt fra innstillingene.\n- **Begge**.\n\nFør noe endres, tas et øyeblikksbilde. Frem til neste ukentlige øyeblikksbilde, omtrent en uke, angrer handlingen Gjenopprett lært øyeblikksbilde tilbakestillingen: innstillingene og de lærte verdiene kommer tilbake som de var, med sensorene dine slik de er nå. Integrasjonen laster deretter på nytt og planlegger igjen med en gang.",
         "data": {
           "scope": "Hva som skal tilbakestilles",
           "confirm": "Ja, tilbakestill"
@@ -2378,7 +2381,7 @@
       "night_below_limit": "Nattetemperaturen er under det huset kan falle til om natten.",
       "day_window_empty": "Dagen ville ende ved eller før den starter, og etterlate ingen dagperiode i det hele tatt.",
       "comfort_outside_band": "Komforttemperaturen for dagen må ligge innenfor komfortbåndet, og den for natten kan ikke ligge over det",
-      "partload_derate_above_limit": "Dette COP-tapet er for bratt for effektbåndet: levert varme ville falle når effekten stiger mot maksimum. Hold det under bånd / (bånd + maksimal effekt), der bånd er maksimal minus minste effekt: under 0,44 for en 1-5 kW-pumpe, under 0,16 for en 4-5 kW-pumpe.",
+      "partload_derate_above_limit": "Dette COP-tapet er for bratt for effektbåndet: levert varme ville falle når effekten stiger mot maksimum. Hold det under bånd / (bånd + maksimal effekt), der bånd er maksimal minus minste effekt: høyst 0,44 for en 1-5 kW-pumpe, høyst 0,16 for en 4-5 kW-pumpe.",
       "min_power_above_max": "Varmepumpens minimumseffekt er over maksimumseffekten.",
       "stored_value_out_of_range": "Utenfor området som vanligvis godtas: {refused_fields}. Området ble utvidet slik at siden fortsatt kan lagres — sjekk verdien, og rett den hvis den ser feil ut.",
       "flow_target_needs_two_zone": "\"Turtemperatur\" utledes fra tosonebygningsmodellens egen turkurve, som denne oppføringen ikke har konfigurert. Konfigurer tosonemodellen først, eller la dette stå på \"Innetemperatur\".",
@@ -2386,7 +2389,7 @@
       "prefill_device_unreadable": "Den enheten kunne ikke leses. Integrasjonen har ingen tilordning her ennå, eller ingen av entitetene har en verdi. La enheten stå tom for å hoppe over forhåndsutfyllingen og fortsette oppsettet; Modbus-pakkeprefikset finnes på alternativsiden, under Forhåndsutfyll fra en varmepumpeenhet.",
       "prefill_nothing_suggested": "Det er ingenting å foreslå fra den kilden: ingen entitet den tilordner har en verdi, eller alle verdier er allerede satt her. Sjekk prefikset, eller velg varmepumpeenheten.",
       "dhw_windows_day_selector": "Dette feltet navngir allerede dagen sin, så oppgi bare vanlige klokkeslett, f.eks. 06:00-08:30. Dagvelgere som \"weekdays 06:00-08:30\" hører hjemme i feltet for de vanlige tidsrommene ovenfor.",
-      "combi_needs_store": "En kombitank er selve bufferlageret: den trenger en strupende shuntventil, en buffertank på minst 100 L, varmtvann slått på og ingen vedspiral som varmer varmtvannet. Endre disse eller slå av kombitanken.",
+      "combi_needs_store": "En kombitank trenger en strupende shuntventil, minst 100 L i de to delene til sammen, varmtvann slått på og ingen vedspiral som varmer varmtvannet. Endre disse, eller velg To separate tanker under Kombitank.",
       "heat_curve_not_offset": "Den entitetens eget område inkluderer ikke 0, så den er ikke en forskyvning: den ser ut som et absolutt kurvepunkt. Velg regulatorens entitet for forskyvning.",
       "heat_curve_unreadable": "Den entiteten har ingen avlesning nå, så verdien den ville blitt satt tilbake til ved av er ukjent. Velg en entitet som melder en verdi, eller lagre på nytt når den gjør det.",
       "heat_curve_out_of_range": "Den entiteten leser en verdi utenfor sitt eget deklarerte område, så den kan ikke forskyves trygt. Sjekk entiteten i integrasjonen sin først.",
@@ -2425,7 +2428,8 @@
       "zone_groups_refused": "Sonene kan ikke lagres sammen. Kontroller rom, gulvareal og mål for hver sone.",
       "zone_night_above_day": "Sett nattmålet høyst like høyt som dagmålet.",
       "emitter_kinds_against_answer": "Gulvvarme må stå både i denne listen og i svaret for etasjen over, eller i ingen av dem: svaret avgjør hvor mye varme gulvet lagrer.",
-      "emitter_size_without_kind": "Denne størrelsen hører ikke til noen varmeavgiver. Velg slaget i listen for samme etasje, eller tøm størrelsen."
+      "emitter_size_without_kind": "Denne størrelsen hører ikke til noen varmeavgiver. Velg slaget i listen for samme etasje, eller tøm størrelsen.",
+      "combi_store_max_below_dhw": "Med disse varmtvannsinnstillingene må kombitanken nå {store_needed} °C, men Maksimal temperatur i buffertanken stopper den ved {store_max} °C. Hev den grensen til minst {store_needed} °C, eller senk varmtvannstemperaturene."
     },
     "abort": {
       "already_configured": "En annen oppføring bruker allerede denne priskilden med disse entitetene, så ingenting ble lagret. Endre den oppføringen, eller velg andre entiteter her.",
@@ -2715,6 +2719,21 @@
         "same_water": "Sløyfens og pumpens vann atskilt",
         "tank_level": "Varmtvannets temperatur"
       }
+    },
+    "combi_store": {
+      "options": {
+        "separate": "To separate tanker (ikke en kombitank)",
+        "layered": "Ja, varmtvann øverst og varmevann nederst",
+        "uniform": "Ingen tydelig forskjell",
+        "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvannstank inni den større"
+      }
+    },
+    "combi_store_answer": {
+      "options": {
+        "layered": "Ja, varmtvann øverst og varmevann nederst",
+        "uniform": "Ingen tydelig forskjell",
+        "tank_in_tank": "Det er en tank-i-tank: en mindre varmtvannstank inni den større"
+      }
     }
   },
   "issues": {
@@ -2862,6 +2881,10 @@
       "title": "Varmepumpens maksimale turtemperatur er under desinfeksjonstemperaturen",
       "description": "Antilegionella-syklusen kjørte og tanken nådde {reached} °C av {target} °C, mens varmepumpens innstilling for maksimal turtemperatur er {max_outlet} °C, så ingen desinfeksjon ble bekreftet. Hev innstillingen for maksimal turtemperatur hvis pumpen klarer mer, bruk pumpens eget desinfeksjonsprogram eller en elkolbe for de siste gradene, eller senk desinfeksjonstemperaturen til noe pumpen når. Syklusen prøves igjen etter et helt intervall, siden én dag til ikke ville endre det. Varselet forsvinner når en syklus er bekreftet."
     },
+    "dhw_legionella_unreachable_store_max": {
+      "title": "Maksimal temperatur i buffertanken er under desinfeksjonstemperaturen",
+      "description": "Antilegionella-syklusen kjørte og tanken nådde {reached} °C av {target} °C, mens innstillingen for maksimal temperatur i buffertanken er {store_max} °C, så ingen desinfeksjon ble bekreftet. Hev innstillingen for maksimal temperatur i buffertanken hvis tanken trygt tåler høyere temperaturer, eller senk desinfeksjonstemperaturen til noe tanken tillater. Syklusen prøves igjen etter et helt intervall, siden én dag til ikke ville endre det. Varselet forsvinner når en syklus er bekreftet."
+    },
     "dhw_legionella_off_step": {
       "title": "Desinfeksjonstemperaturen ligger mellom trinnene til varmtvannssettpunktet",
       "description": "Antilegionella-syklusen er satt til {legionella_temp} °C, men varmtvannssettpunktet tar bare trinn på {step}, og syklusen skriver aldri over temperaturen du valgte, så den skriver {written} °C. Det er for langt under {legionella_temp} °C til at syklusen teller som en desinfeksjon: den kjører fortsatt, ingenting godskrives, og den prøves på nytt omtrent en dag senere, eller først etter et helt antilegionella-intervall hvis ingen temperatursensor for tanken er angitt. Ingenting er galt med varmepumpen eller tanken, og ingen elkolbe trengs. Sett desinfeksjonstemperaturen til en verdi på settpunktets trinn: {above} °C for å fortsette å desinfisere minst så varmt som du valgte, eller {below} °C hvis det er varmt nok for deg. Dette varselet fjernes av seg selv når innstillingen ligger på trinnet."
@@ -2894,13 +2917,9 @@
       "title": "Temperaturen i underetasjen er modellert, ikke målt",
       "description": "Planlegging med to soner er på og ingen termometer for nedre etasje er konfigurert, så nedre sone starter fra hovedromssensoren og føres videre av den termiske modellen — sporet \"Nedre etasje (modellert)\" i plandiagrammet. Det er slik sonen må planlegges uten en sensor, og det er ikke noe gulvreturføleren kan levere: returvann ligger 3–9 K over rommet det varmer, så det styrer platenestimatet, som er det det egentlig er en stedfortreder for. Det en modellert sone ikke kan, er å korrigere seg selv, så over en lang kuldeperiode kan den drive bort fra den virkelige underetasjen. Å tildele \"Temperatursensor for nedre etasje\" under \"Sensorer og entiteter\" lukker den løkken; dette varselet fjernes når du gjør det."
     },
-    "combi_store_direct_slab": {
-      "title": "Varmtvannet kan ta slutt: gulvet er koblet rett til tanken",
-      "description": "Den samme tanken lager varmtvannet og mater en gulvkrets uten shuntventil imellom. Vann som er varmt nok for kranen, går da også ut i gulvet, så med denne rørkoblingen kan planen sjelden gi både varmtvannstemperaturen du trenger og rom under sin høyeste temperatur. Den holder igjen for rommenes skyld, og varmtvannet kan bli kaldere enn du har bedt om. Løsningen er en shuntventil i gulvkretsen. Når den er montert, velger du et oppsett der ventilen også mater gulvet, og da forsvinner dette varselet."
-    },
     "valve_target_above_comfort": {
       "title": "Ventilmålet er over komfort",
-      "description": "Målet for shuntventilen er {target} °C, som er over de {ceiling} °C som er toppen av komfortbåndet ditt. Den verdien leses som innetemperaturen shuntkretsen holder, ikke som en vanntemperatur, så en turtemperatur skrevet der får planen til å varme huset mot den, og med en kombitank kan den bruke opp varmtvannet på det. Ingenting endres for deg: et mål over komfort kan være bevisst, for eksempel ved lading av platen. Hvis det ikke er det, sett det til romtemperaturen din eller til 0 (toppen av komfortbåndet); dette varselet fjernes ved neste syklus."
+      "description": "Målet for shuntventilen er {target} °C, som er over de {ceiling} °C som er toppen av komfortbåndet ditt. Den verdien leses som innetemperaturen shuntkretsen holder, ikke som en vanntemperatur, så en turtemperatur skrevet der får planen til å varme huset mot den. Ingenting endres for deg: et mål over komfort kan være bevisst, for eksempel ved lading av platen. Hvis det ikke er det, sett det til romtemperaturen din eller til 0 (toppen av komfortbåndet); dette varselet fjernes ved neste syklus."
     },
     "comfort_band_contradiction": {
       "title": "Komforttemperaturene dine motsier hverandre",
@@ -3111,6 +3130,27 @@
     "emitter_kind_unknown": {
       "title": "Et slag varmeavgiver er ukjent",
       "description": "Innstillingene oppgir et slag varmeavgiver som denne versjonen ikke kjenner: {kinds}. Det behandles som radiatorer, uten størrelsen. Åpne siden Bygningstype og varmeavgivere, velg riktig slag og lagre, eller oppdater integrasjonen."
+    },
+    "combi_store_layered": {
+      "title": "Fortell oss hvordan kombitanken din oppfører seg",
+      "fix_flow": {
+        "flow_title": "Lagdeling i kombitank",
+        "step": {
+          "confirm": {
+            "title": "Er vannet øverst i tanken tydelig varmere enn nederst, vanligvis mer enn 10 grader?",
+            "description": "Kombitanker planlegges nå som varmtvann øverst og varmevann nederst. Inntil du svarer, planlegges tanken din slik. Svar én gang på hvordan tanken oppfører seg; lagring laster integrasjonen på nytt og fjerner varselet.",
+            "data": {
+              "combi_store": "Hvordan oppfører kombitanken din seg?"
+            },
+            "data_description": {
+              "combi_store": "Velg ‘Ja, varmtvann øverst og varmevann nederst’ hvis toppen er tydelig varmere, ‘Ingen tydelig forskjell’ hvis hele tanken er omtrent like varm, eller tank-i-tank hvis en mindre varmtvannstank sitter inni den større."
+            }
+          }
+        },
+        "error": {
+          "combi_store_invalid": "Velg en av de tre tanktypene."
+        }
+      }
     }
   },
   "device": {
@@ -3878,7 +3918,7 @@
         },
         "tank_coupling": {
           "name": "Tankforbindelse",
-          "description": "Hvordan de to tankene er koblet: separate, eller koblet med et topp- og et bunnrør. Utelat for å la den være som den er."
+          "description": "Hvordan de to tankene i two_tank_4way-oppsettet er koblet: separate, eller koblet med et topp- og et bunnrør. Utelat for å la den være som den er."
         },
         "pump_inlet": {
           "name": "Varmepumpens innløp",

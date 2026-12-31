@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_thermostat_held_state CMP_BOUND 56612475",
+  "old": "    if thermostat_demand_kw(model, held_zones(model, held, weather0, target), target, weather0, dt) <= 0.0:",
+  "reason": "Equivalent (CMP_BOUND). At exact demand 0.0, settled_floors only raises floor temperatures to meet positive demand, so returning held directly matches settled_floors.",
+  "verdict": "equivalent"
+}

@@ -2427,14 +2427,19 @@ const editable = () => {
       JSON.stringify(after));
   }
   // A drag on a shared target moves the member whose ink is nearest the press.
+  // One plan step, not an hour: a move that reaches the next run merges the
+  // two, and how far the next run is depends on the plan of the day.
   drag.manual.reset();
   drag._render();
   const was = drag.manual.draft().dhw.map((r) => ({ ...r }));
+  const step = HOUR / 4;
+  check("the dragged member has room to move one step",
+    !was[j + 1] || was[j].end + step < was[j + 1].start, JSON.stringify([was[j], was[j + 1]]));
   fire(svgOf(drag), "pointerdown", evAt(was[j].start + 60000, pair));
-  fire(svgOf(drag), "pointermove", evAt(was[j].start + 60000 + HOUR, pair));
+  fire(svgOf(drag), "pointermove", evAt(was[j].start + 60000 + step, pair));
   const moved = drag.manual.draft().dhw;
   check("dragging a shared target moves the member under the press, not its first",
-    moved.some((r) => r.start === was[j].start + HOUR && r.end === was[j].end + HOUR) &&
+    moved.some((r) => r.start === was[j].start + step && r.end === was[j].end + step) &&
       moved.some((r) => r.start === was[i].start && r.end === was[i].end),
     JSON.stringify(moved.map((r) => [r.start, r.end])));
   fire(svgOf(drag), "pointerup", {});
@@ -4268,8 +4273,14 @@ check("the hand-scheduled reason has a label",
   // match its fragments rather than the whole sentence.
   check("the wood box admits the single-tank abstraction",
     /modelled as wood heat into the/.test(setupPage) &&
-    /buffer \(with a valve\) or slab/.test(setupPage) &&
+    /buffer \(with a valve\)/.test(setupPage) &&
+    /heating circuits/.test(setupPage) &&
     /\(without one\)/.test(setupPage));
+  {
+    const svText = fn("STRINGS").sv["setup.wood_caption"];
+    check("the Swedish single-tank wood caption names heating circuits, not slab",
+      /värmekretsarna/.test(svText) && !/plattan/.test(svText), svText);
+  }
   {
     // Issue #40, stage 5: with the two-tank model active the drawing is of
     // the real plumbing, not of the abstraction. One physical 4-way valve
@@ -4320,7 +4331,7 @@ check("the hand-scheduled reason has a label",
       !/Wood mixing valve/.test(ttPage),
       "with two modelled stores 'buffer tank' no longer says which one");
     check("and drops the single-tank caption, which is no longer true",
-      !/modelled as heat into the/.test(ttPage),
+      !/modelled as wood heat into the/.test(ttPage),
       "the box is the physics now, so the abstraction note would lie");
     // Each box is its own <g>, so ask which box the row landed in rather
     // than whether the page mentions it anywhere.
@@ -14790,10 +14801,48 @@ check("without an indoor reading the corner now label is absent",
           await tick();
           const wantUrl = `${useHassUrl ? "https://ha.local" : ""}/api/diagnostics/config_entry/${ENTRY_ID}?authSig=tok`;
           check(`UX-HEALTH G: Download diagnostics signs path and opens signed URL (hassUrl=${useHassUrl})`,
-            signCalls[0] === `/api/diagnostics/config_entry/${ENTRY_ID}` && fetched.length === 0
+            fetched[0] === `/api/diagnostics/config_entry/${ENTRY_ID}`
+            && signCalls[0] === `/api/diagnostics/config_entry/${ENTRY_ID}`
             && went.length === 1 && went[0][0] === wantUrl && /\.json$/.test(went[0][1] || ""),
             JSON.stringify({ signCalls, fetched, went }));
         }
+        // Non-admin user: auth/sign_path still signs for any user, but /api/diagnostics returns 401;
+        // card must open the integration page instead of handing a signed 401 URL to the browser (#4992 F1).
+        went.length = 0;
+        const naSigned = [], naFetched = [];
+        const dgNa = mkHealth(healthStates());
+        dgNa.c.hass = { ...dgNa.c.hass,
+          user: { is_admin: false },
+          callWS: async (msg) => {
+            if (msg.type === "auth/sign_path") { naSigned.push(msg.path); return { path: `${msg.path}?authSig=tok` }; }
+            return callWS(msg);
+          },
+          hassUrl: (p) => `https://ha.local${p}`,
+          fetchWithAuth: async (path) => { naFetched.push(path); return { ok: false, status: 401, blob: async () => "" }; } };
+        await pressAct(dgNa, "diagnostics");
+        await tick();
+        check("UX-HEALTH G: non-admin diagnostics click opens entry page even when auth/sign_path would sign (401)",
+          naSigned.length === 0 && naFetched.length === 0
+          && went.length === 1 && went[0][0] === fn("haLink")("options", ENTRY_ID) && !went[0][1],
+          JSON.stringify({ naSigned, naFetched, went }));
+        // Admin user whose entry has no diagnostics (404): card checks endpoint before signing and opens entry page.
+        went.length = 0;
+        const a404Signed = [], a404Fetched = [];
+        const dg404 = mkHealth(healthStates());
+        dg404.c.hass = { ...dg404.c.hass,
+          user: { is_admin: true },
+          callWS: async (msg) => {
+            if (msg.type === "auth/sign_path") { a404Signed.push(msg.path); return { path: `${msg.path}?authSig=tok` }; }
+            return callWS(msg);
+          },
+          hassUrl: (p) => `https://ha.local${p}`,
+          fetchWithAuth: async (path) => { a404Fetched.push(path); return { ok: false, status: 404, blob: async () => "" }; } };
+        await pressAct(dg404, "diagnostics");
+        await tick();
+        check("UX-HEALTH G: admin diagnostics click opens entry page when endpoint returns 404",
+          a404Fetched[0] === `/api/diagnostics/config_entry/${ENTRY_ID}` && a404Signed.length === 0
+          && went.length === 1 && went[0][0] === fn("haLink")("options", ENTRY_ID) && !went[0][1],
+          JSON.stringify({ a404Fetched, a404Signed, went }));
         // Fallback when auth/sign_path throws or returns no path: fetchWithAuth -> blob:.
         for (const [status, ok, signMode] of [[200, true, "none"], [200, true, "throw"], [403, false, "none"]]) {
           went.length = 0;
@@ -18224,7 +18273,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       return [pvGeom(plant, pvNet(plant)).boxes.dhw_tank.w, /pv-litres/.test(part), /NaN/.test(svg)].join();
     };
     check("process view vessels: an exchanger with no volume of its own draws at the smallest size without litres, and an unknown volume never breaks the drawing",
-      at(0) === "72,false,false" && at(30) === "72,true,false" && at(undefined).endsWith("false") && at("x").endsWith("false"), [at(0), at(30), at("x")].join(" | "));
+      at(0) === "72,false,false" && at(30) === "72,true,false" && at(undefined).endsWith("false") && at("x").endsWith("false")
+        && /<rect class="pv-eq" [^>]*width="8"/.test(pvView(station, {}, {})), [at(0), at(30), at("x")].join(" | "));
     check("process view vessels: each tank carries its litres", litres === "300 L,750 L,750 L", litres);
   }
   // The house circulation pump (tvofi's v11.0.3 review): with nothing watching it, it is taken as running; a watched one keeps its reading.
@@ -18320,7 +18370,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     + "from heatpump_optimizer.topology import describe_setup, layout_edges;from heatpump_optimizer.thermal_model import ThermalParameters;"
     + "from heatpump_optimizer.process_plant import describe_plant;"
     + "c={'topology_layout':'single_tank_valve','two_zone_mode':'on','mixing_valve_mode':'manual','buffer_tank_volume':300.0,'dhw_enabled':True};"
-    + "t=describe_setup(c);e=layout_edges('slab_shunt',two_zone=True,wood=False,dhw=True,combi=False);"
+    + "t=describe_setup(c);e=layout_edges('slab_shunt',two_zone=True,wood=False,dhw=True);"
     + "t['layout']='slab_shunt';t['edges']=[list(x) for x in e];"
     + "t['plant']=describe_plant(c,replace(ThermalParameters.from_config(c),topology_layout_override='slab_shunt'),e,{'upper_zone':'radiators','lower_zone':'floor'});"
     + "print(json.dumps(t))"], { cwd: path.join(testsDir, ".."), encoding: "utf8" }));

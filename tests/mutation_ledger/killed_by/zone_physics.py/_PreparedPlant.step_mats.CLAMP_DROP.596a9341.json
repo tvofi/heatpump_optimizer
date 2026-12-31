@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_PreparedPlant.step_mats CLAMP_DROP 596a9341",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        gain = np.maximum((mode * (-np.expm1(-decay) / decay * dt)) @ back / self.root_prod, 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`gain = ((mode * (-np.expm1(-decay) / decay * dt)) @ back / self.root_prod)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

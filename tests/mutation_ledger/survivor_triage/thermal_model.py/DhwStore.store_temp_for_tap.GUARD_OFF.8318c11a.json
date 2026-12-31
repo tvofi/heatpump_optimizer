@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:DhwStore.store_temp_for_tap GUARD_OFF 8318c11a",
+  "old": "        if self.effectiveness == 1.0:",
+  "reason": "Equivalent (GUARD_OFF). Short-circuit for effectiveness equal to 1.0; the fallback evaluates inlet_c + (tap_c - inlet_c) / 1.0, which equals tap_c.",
+  "verdict": "equivalent"
+}

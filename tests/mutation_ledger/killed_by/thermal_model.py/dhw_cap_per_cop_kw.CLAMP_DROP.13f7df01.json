@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_cap_per_cop_kw CLAMP_DROP 13f7df01",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return np.minimum(room, taper / (1.0 + dhw_heat_cap_kw(full, outlet - 1.0, params.charge_offset_dhw_k, outlet) * k_per_cop))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (room)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

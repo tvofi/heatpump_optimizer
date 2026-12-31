@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:step_legacy_two_zone CMP_BOUND b2b9215f",
-  "old": "        over = None if any((metered, limits is not None and pump_heat_kw <= limits.sure * (limits.ceiling_c - max(heated)))) else step_two_zone_excess(p, limits, False, pump_heat_kw, heated, dt_hours, house)",
-  "reason": "Fast skip `pump_heat_kw <= limits.sure * (limits.ceiling_c - max(heated))` before step_two_zone_excess; at exact equality step_two_zone_excess returns None identically.",
-  "verdict": "equivalent"
-}

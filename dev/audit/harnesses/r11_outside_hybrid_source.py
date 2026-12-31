@@ -9,7 +9,7 @@ capped at 70 C, -5 C outdoor, calm, dark, pump at 1.5 kW for 96 quarter-hour
 steps from a 20 C house and a 30 C tank, unless a row says otherwise.
 
   share   the store's share of the emitter heat against the tank temperature
-          at the curve the valve holds (``valve_flow_set``). Here ``kernel`` is
+          at the curve the valve holds (``nzone_flow_set``). Here ``kernel`` is
           ``valve_store.series_lift``'s store kW over the emitter kW. Next,
           ``water`` is the water-side balance written out here from the mass
           flow. That formula uses capacity rate = design output / design spread,
@@ -43,7 +43,7 @@ import math
 
 import numpy as np
 
-from heatpump_optimizer import valve_store as vs
+from heatpump_optimizer import valve_store as vs, zone_groups as zg
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.thermal_model import (
     ThermalModel, ThermalParameters, ThermalState, WeatherSeries)
@@ -82,8 +82,7 @@ def kernel_share(flow, zone, tank, spread, design_dt, hold=None):
 p1 = params(False)
 assert p1.mixing_valve_mode == "manual" and not p1.two_zone_enabled
 m1 = ThermalModel(p1)
-flow = vs.valve_flow_set(p1, None, OUT, m1.effective_heat_loss_coefficient(
-    p1.heat_loss_coefficient, 0.0, 0.0), vs.valve_ua(p1))
+flow = vs.nzone_flow_set(p1, zg.zone_loss(m1, [0.0], [0.0]), [OUT], None)[0]
 slab, dd = 22.0, p1.emitter_design_delta_t_floored
 print(f"curve {flow:.3f} C, slab {slab:.1f} C, design flow-to-zone {dd:.1f} K")
 for tank in np.arange(22.0, 44.0, 2.0):

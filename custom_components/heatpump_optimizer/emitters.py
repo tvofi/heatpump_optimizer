@@ -18,12 +18,13 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any, Literal, NamedTuple
+from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple
 
 import numpy as np
 
 from . import mixing_valve
 from .const import (
+    CONF_HOUSE_FLOW_METER_ENTITY, CONF_SPACE_PUMP_ENTITY,
     CONF_LOWER_EMITTER, CONF_LOWER_FAN_ENTITY, CONF_MIXING_VALVE_MODE, CONF_UPPER_EMITTER,
     CONF_UPPER_FAN_ENTITY, CONF_ZONE_EMITTERS, EMITTER_FAN_CONVECTORS, EMITTER_FLOOR as EMITTER_FLOOR, EMITTER_RADIATORS as EMITTER_RADIATORS, finite_float,
 )
@@ -72,13 +73,6 @@ LAWS: dict[str, Law] = {
     EMITTER_FLOOR: Law(FLOOR_DESIGN_DELTA_T_K, 0.0, SLAB_TRANSFER_PER_M2, "m²"),
     EMITTER_FAN_CONVECTORS: Law(FAN_DESIGN_DELTA_T_K, 0.0, FAN_AT_30_K / REFERENCE_EXCESS_K, "kW"),
 }
-#: Repetitions that solve a steady state on a bent output. Each leaves about a quarter of
-#: the error or less, so eight leave under a hundred-thousandth of a kelvin.
-BENT_REPEATS = 8
-#: The curve on a bent output is found when a Newton step moves it by less than this, K.
-CURVE_STEP_K = 1e-6
-#: Under this excess, K, a bent circuit counts as straight where a conductance is divided by.
-BENT_MIN_K = 0.1
 #: The least mass a store may have, kWh/K: the steps divide by it.
 THERMAL_MASS_FLOOR: float = 0.1
 
@@ -357,13 +351,6 @@ def modelled_slabs(p: ThermalParameters, unsensed: bool) -> list[str]:
     return [field for field in slab_fields(p) if unsensed or field not in read_fields(p)]
 
 
-def kept_slabs(floors: Floors, nodes: tuple[Any, Any], held: Any) -> tuple[Any, Any]:
-    """The two floors' slabs of what their circuits heat, as the state and the tracks keep them, ``(slab, upper_slab)``:
-    the first is the lower floor's, or the upper's where only that exists, and ``held`` where there is none."""
-    upper, lower = nodes
-    if floors[0] is None:
-        return held if floors[1] is None else lower, None
-    return upper if floors[1] is None else lower, upper
 
 
 def heat_shares(p: ThermalParameters) -> tuple[float, ...]:
@@ -413,7 +400,7 @@ class House(NamedTuple):
     """The zones' slabs and the circuits, and what follows from them alone: a trajectory reads it once for all its steps.
 
     By circuit: ``places``, where what it heats stands among the zones' air and then their nodes
-    (:func:`heated_by`); ``direct``, whether it drinks raw tank water, around the valve; ``masses`` it heats, kWh/K.
+    (:func:`circuit_nodes`); ``direct``, whether it drinks raw tank water, around the valve; ``masses`` it heats, kWh/K.
     ``alone`` where each zone has one circuit, so its heat is the zone's. ``bend`` is the largest of theirs.
 
     ``ua`` is every circuit's conductance behind a valve, kW/K, and ``curve_ua`` the one the trajectory's curve
@@ -447,7 +434,7 @@ def evidence_stay(p: ThermalParameters) -> str | None:
     return next((why for why, stays in (
         ("no_valve", not mixing_valve.is_throttling(p.mixing_valve_mode)),
         ("zone_groups", p.nzone_active),
-        ("combi", p.dhw_combi_tank_enabled),
+        ("combi", p.one_store),
         ("second_source", p.second_source),
         ("emitters_unanswered", p.two_zone_enabled and bool(unanswered)),
         ("several_kinds", any(len(zone) > 1 for zone in zone_entries(p))),
@@ -592,7 +579,7 @@ def house_emitters(p: ThermalParameters) -> House:
         p.upper_floor_thermal_mass, p.lower_floor_thermal_mass, p.upper_floor_area_ratio, p.heated_area_m2,
         p.upper_slab_fit, p.upper_floor_heat_loss, p.lower_floor_heat_loss, p.heat_loss_coefficient,
         p.buffer_tank_thermal_mass, p.buffer_max_temp, p.max_electrical_power, p.cop_nominal_floored,
-        p.emitter_design_delta_t_floored, p.radiator_power_fraction, p.dhw_combi_tank_enabled, p.second_source,
+        p.emitter_design_delta_t_floored, p.radiator_power_fraction, p.one_store, p.second_source,
         p.emitter_open_part, p.zone_water_moves, p.zone_open_parts,
     )
     if (hit := _HOUSE_CACHE.get(key)) is not None:
@@ -636,10 +623,6 @@ def opened_house(p: ThermalParameters, state: ThermalState) -> tuple[House, Ther
     return house, with_upper_slab(fl, state)
 
 
-def heated_by(house: House, air: tuple[Any, ...], nodes: tuple[Any, ...]) -> list[Any]:
-    """The temperature each circuit heats: its zone's air, or its slab in ``nodes`` (:func:`circuit_nodes`)."""
-    temps = air + nodes
-    return [temps[k] for k in house.places]
 
 
 def zone_heat(house: House, heats: Any) -> tuple[list[Any], list[Any]]:
@@ -656,9 +639,6 @@ def zone_heat(house: House, heats: Any) -> tuple[list[Any], list[Any]]:
     return every, beside
 
 
-def split_heat(house: House, heats: list[Any]) -> tuple[list[Any], list[Any] | None]:
-    """:func:`zone_heat` for a step: None where no circuit heats the air beside a slab."""
-    return (heats, None) if house.alone else zone_heat(house, heats)
 
 
 def zone_conductances(p: ThermalParameters) -> list[float]:
@@ -669,7 +649,7 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
     if p.nzone_active:
         weights = [group.emitter_share for group in p.zone_groups]
         total_w = sum(weights)
-        learned = dict(p.emitter_output) if mixing_valve.is_throttling(p.mixing_valve_mode) and not p.dhw_combi_tank_enabled and not p.second_source else {}
+        learned = dict(p.emitter_output) if mixing_valve.is_throttling(p.mixing_valve_mode) and not p.one_store and not p.second_source else {}
         moves = dict(p.zone_water_moves)
         open_parts = dict(p.zone_open_parts)
         if not learned and total_w <= 0.0:
@@ -725,3 +705,29 @@ def emitter_setup(config: Mapping[str, Any], parsed: EntryConfig, two_zone: bool
         and parsed.mixing_valve_write_target_kind == mixing_valve.WRITE_TARGET_FLOW
         and not mixing_valve.flow_needs_two_zone(parsed.mixing_valve_write_target_kind, two_zone),
     }
+
+
+#: Minimum house-loop flow counted as moving water, kg/s (matches ``flow_meter.MIN_RUN_FLOW_KG_S``).
+LOOP_MIN_FLOW_KG_S: Final = 0.02
+
+
+def loop_stopped(reader: Any) -> bool:
+    """Whether the space loop reads stopped now (#4239, note 2; #5016).
+
+    True when the space circulation pump reads off or the house circuit flow
+    meter reads below :data:`LOOP_MIN_FLOW_KG_S`; unreadable entities say nothing.
+    """
+    read_bool = getattr(reader, "read_bool", None)
+    if read_bool is not None:
+        pump = read_bool(CONF_SPACE_PUMP_ENTITY)
+        if pump.ok and pump.flag is False:
+            return True
+    read_flow = getattr(reader, "read_flow_kg_s", None) or getattr(reader, "read", None)
+    if read_flow is None:
+        return False
+    try:
+        flow = read_flow(CONF_HOUSE_FLOW_METER_ENTITY)
+    except KeyError:
+        return False
+    val = getattr(flow, "ok_value", getattr(flow, "value", None))
+    return bool(flow.ok and val is not None and val < LOOP_MIN_FLOW_KG_S)

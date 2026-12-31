@@ -11,21 +11,30 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 from collections.abc import Awaitable, Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 from weakref import WeakKeyDictionary
 
 from homeassistant.util import dt as dt_util
 
 from . import draw_range, duty_ledger, flow_anchor, issues, pump_mode
-from .const import DOMAIN
+from .const import (
+    CONF_BUFFER_TANK_TEMP_ENTITY,
+    CONF_DHW_TEMP_ENTITY,
+    CONF_INDOOR_TEMP_ENTITY,
+    CONF_OUTDOOR_TEMP_ENTITY,
+    DOMAIN,
+)
 from .drift import stored_instant
 from .plan_step import PLAN_STEP_MINUTES
 from .store import QuarantiningStore, load_mapping, save_held
+from .tank_memory import probe_readings
 
 if TYPE_CHECKING:
+    from .inputs import InputReader
     from .pump_arbiter import SupplyWiring
+    from .thermal_model import ThermalState
 
 
 #: The v6.6.12 stand-down repair, cleared wherever a record from then loads.
@@ -38,6 +47,36 @@ _STORE_MINOR_VERSION = 2
 def log_steps() -> int:
     """One day of plan steps, the decision log's length (width owned by plan_step)."""
     return 24 * 60 // PLAN_STEP_MINUTES
+
+
+#: The sensors :func:`live_state` lays over the cycle's state.
+LIVE_KEYS = (CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)
+
+
+def live_state(state: "ThermalState", reader: "InputReader", one_store: bool, read_lower: bool) -> "ThermalState":
+    """``state`` with each of :data:`LIVE_KEYS` that reads well now, the tanks by the cycle's own rule (:func:`tank_memory.probe_readings`)."""
+    buffer, dhw, room, outdoor = [reader.read(key) for key in LIVE_KEYS]
+    dhw, buffer = probe_readings(one_store, dhw, buffer, read_lower)
+    live: dict[str, Any] = {"buffer_tank_temperature": buffer.ok_value, "dhw_temperature": dhw.ok_value, "room_temperature": room.ok_value, "outdoor_temperature": outdoor.ok_value}
+    return replace(state, **{name: value for name, value in live.items() if value is not None})
+
+
+@dataclass
+class LiveRead:
+    """The last :func:`live_state`, kept while its ``key`` (minute, the cycle state's values, the probe rule, sensor states) stays equal.
+
+    One cycle asks for the arbiter's inputs some two dozen times. A sensor's change is a new state object and
+    a reading's age is judged by the minute, so nothing kept here is older than the watchdog's own step.
+    """
+
+    key: Any = None
+    state: Any = None
+
+    def at(self, key: Any, build: "Callable[[], ThermalState]") -> "ThermalState":
+        """The kept state, built anew when ``key`` moved."""
+        if key != self.key:
+            self.key, self.state = key, build()
+        return cast("ThermalState", self.state)
 
 
 @dataclass
@@ -136,6 +175,7 @@ class ArbiterState:
     #: The duty last served, the swap it read (:func:`flow_anchor.note`), the passes it settled; never persisted.
     served: flow_anchor.Served | None = None
     swaps: flow_anchor.SwapLog = field(default_factory=flow_anchor.SwapLog)
+    live: LiveRead = field(default_factory=LiveRead)
     #: The step the action was last cut or refused for, and whether its tail
     #: still owes a write (:meth:`run_tail`).
     step_cut: datetime | None = None

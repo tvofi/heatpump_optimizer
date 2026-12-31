@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_combi_net_kw RETURN_DEL 3a145135",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return float(combi_net_floored_kw(store, temp, charge_kw - draw, dt_hours))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_step_target_c CMP_BOUND 2c05e6d6",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if params.dhw_everyday_max_c <= params.dhw_max_temp:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if params.dhw_everyday_max_c < params.dhw_max_temp:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=5."
-}

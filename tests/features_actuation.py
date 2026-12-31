@@ -26,7 +26,7 @@ from types import SimpleNamespace
 
 from homeassistant.util import dt as _ca_dt
 
-from harness import LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC
+from harness import SEPARATE_TANK, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC
 from plants import _run_supply  # noqa: E402
 from plants import (  # the shared fixture plants, not local copies
     _cp_begin,
@@ -1462,8 +1462,8 @@ class _SwCoord:
             "heat_pump_mode_entity": "select.sw_mode", "dhw_setpoint_entity": "number.sw_dhw",
         })
         self._current_action = {"mode": "eco", "power": 2.0}
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=1.0,
-                                     max_electrical_power=4.0)
+        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=1.0,
+                                     max_electrical_power=4.0, **SEPARATE_TANK)
         self._optimization_result = _PaNS(
             timestamps=[_SW_T0 + timedelta(minutes=15 * i) for i in range(48)], power_schedule=[2.0] * 48,
             dhw_power_schedule=[0.0] * 48, optimal_setpoints=[21.0] * 48)
@@ -2720,8 +2720,8 @@ def _nh_tank_demand(tank, **house):
     return seen
 
 
-_nh_tank = [_nh_tank_demand(t, dhw_combi_tank_enabled=c) for c, t in ((True, 50.5), (True, 51.5), (False, 49.5), (False, 50.5))]
-R.check("a hot-water write is demand while the tank reads under the target written: 51.2 C in a combi store with a limit of 50 C; null: a tank of its own is judged by its limit",
+_nh_tank = [_nh_tank_demand(t, one_store=c, dhw_effectiveness=0.85 if c else 1.0) for c, t in ((True, 55.0), (True, 56.5), (False, 49.5), (False, 50.5))]
+R.check("a hot-water write is demand while the tank reads under the target written: 55.9 C in a combi store (effectiveness 0.85) with a limit of 50 C; null: a tank of its own is judged by its limit",
         _nh_tank == [[True], [False], [True], [False]], repr(_nh_tank))
 
 _nh_demands = {
@@ -5455,7 +5455,7 @@ def _as_cold(temp, combi):
     params = SimpleNamespace(
         dhw_enabled=True, dhw_min_temp=45.0, dhw_demand_windows=_as_windows("00:00-23:59"), dhw_schedule_enabled=True,
         dhw_store=_AsStore(volume_l=200.0, ua_kw_per_c=0.002, capacity_kwh_per_c=0.23, charge_max_temp=60.0,
-                           rating_max_temp=60.0, effectiveness=0.8, inlet_c=10.0, combi=combi))
+                           rating_max_temp=60.0, effectiveness=0.8 if combi else 1.0, inlet_c=10.0))
     snap = SimpleNamespace(disinfecting=False, params=params, state=SimpleNamespace(dhw_temperature=temp), plan=None)
     host = SimpleNamespace(_outage_dhw_until=_R11AR_T0 + timedelta(hours=1), _thermal_params=params, _current_state=snap.state)
     return (_as_sh.tank_reason(snap) is not None, _ca_boost._dhw_floor(SimpleNamespace(), snap, _R11AR_T0) is not None,
@@ -7177,13 +7177,13 @@ def _zr_flow(coord):
     held, past = {}, []
     learned = coord._learned
     with _zr_mock.patch.object(_zr_cm, "log_held", lambda _c, key, on, *_a: held.setdefault(key, on) or True), \
-            _zr_mock.patch.object(_zr_cm, "_space_let_go", lambda _c: False), \
-            _zr_mock.patch.object(learned, "_store_admitted", lambda *_a: False), _zr_mock.patch.object(learned, "space_evidence", lambda *_a, **_k: None), \
-            _zr_mock.patch.object(learned, "_meter", SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))), \
+            _zr_mock.patch.object(_zr_cm, "_space_let_go", lambda _c: False), _zr_mock.patch.object(_zr_cm, "_cop_fold_blocked", lambda _c: False), \
+            _zr_mock.patch.object(coord._learned, "_store_admitted", lambda *_a: False), _zr_mock.patch.object(coord._learned, "space_evidence", lambda *_a, **_k: None), \
+            _zr_mock.patch.object(_zr_cm.heat_energy, "meter_of", lambda _c: SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))), \
             _zr_mock.patch.object(coord, "_learning_frozen", lambda *_a, **_k: past.append(True) or "held"):
         _asyncio.run(coord._command_valve_target())
-        learned.flow_bias.last_supply_c = 35.0
-        learned.fold_flow_lift((2.0, 0.0))
+        coord._learned.flow_bias.last_supply_c = 35.0
+        coord._learned.fold_flow_lift((2.0, 0.0))
     return held.get("valve_flow_needs_two_zone"), past == [True]
 
 
@@ -7215,6 +7215,32 @@ _zr_modes = [{**d, **o}.get("two_zone_mode") for d, o in (_asyncio.run(_zr_reset
 R.check("a factory reset of a house of groups keeps its two floors, from which the groups' losses are taken",
         _zr_modes == ["off", "off", "on", "on"], str(_zr_modes))
 _ca_dt.freeze(None)
+
+
+async def _zr_solved(_hass, _optimizer, inputs):
+    """A plan that heats from its first step, in place of the solve."""
+    return _r11ar_plan("ssssssss", inputs.start_time)
+
+
+async def _zr_calls(groups):
+    """Every entity a call reached through a cycle, a cut, a reload's unload and the end of its grace; the groups that ran."""
+    with _zr_mock.patch.object(_zr_cm, "_await_optimize", _zr_solved):
+        hass, entry, coord, _landed = await _lc_setup(zone_groups=_zr_zg.serialize_zone_groups(groups))
+        await coord._async_update_data()
+    await _rb_or.async_arm(hass, entry, coord.effective_config, _ca_pa.ROW)
+    await _lc_cut(hass, entry, coord)
+    await _lc_unload(hass, entry, final=False)
+    await _rb_or.async_expire(hass, entry)
+    named = [(call[2] or {}).get("entity_id") for call in hass.services.calls]
+    return {e for one in named for e in (one if isinstance(one, list) else [one])}, coord._ctx._thermal_params.zone_groups
+
+
+_zr_slots = tuple(_zr_replace(g, actuation_slot=_zr_zg.ZoneActuationSlot((f"climate.{g.group_id}",), (f"valve.{g.group_id}",), "climate"))
+                  for g in _ZR_THREE)
+(_zr_reached, _zr_stored), (_zr_plain, _) = _lc_run(_zr_calls(_zr_slots)), _lc_run(_zr_calls(_ZR_THREE))
+R.check("a house whose groups store thermostats and valves writes to the heat pump alone, through a cycle, a cut, an unload and its grace",
+        _zr_stored == _zr_slots and "switch.hp" in _zr_reached and not {e for e in _zr_reached if e and e.startswith(("climate.", "valve."))}
+        and _zr_reached == _zr_plain, str(_zr_reached))
 
 
 R.section("R12-SEAM-actuation-release-F: what a let-go writes, and what it does not")
@@ -8629,10 +8655,30 @@ for _al_is in (True, False):
     _al_c, _al_r = _al_dhw(tank=None, mode=_BOTH_AL, buffer_tank_temp_entity="sensor.al_buffer")
     _al_c.hass.states.set("sensor.al_buffer", FakeState("45.0", unit="°C"))
     if _al_is:
-        _al_c._thermal_params.combi_tank_active = True
+        _al_c._thermal_params.one_store = True
     _al_combi.append((_al_step(_al_c, 1), _al_r.charge))
 R.check("a combi tank with no hot-water probe is judged on its buffer probe; null control: another plant's buffer is no tank reading",
         _al_combi == [(0.0, False), (2.0, True)], f"{_al_combi}")
+_al_combi_rl = []
+for _al_one, _al_rl, _al_has_top in (
+    (True, False, False),   # uniform / tank_in_tank, buffer only -> sole probe stands for store
+    (True, True, False),    # layered, buffer only -> sole probe stands for store
+    (True, False, True),    # uniform / tank_in_tank, both probes, top unavailable -> lower probe refused
+    (True, True, True),     # layered, both probes, top unavailable (null control) -> falls back to lower
+    (False, True, False),   # separate, buffer only (null control) -> buffer is no DHW reading
+):
+    _al_extra = {"buffer_tank_temp_entity": "sensor.al_buffer"}
+    if _al_has_top:
+        _al_extra["dhw_temp_entity"] = _AL_TANK
+    _al_c, _al_r = _al_dhw(tank=None, mode=_BOTH_AL, **_al_extra)
+    if _al_has_top:
+        _al_c.hass.states.set(_AL_TANK, FakeState("unavailable"))
+    _al_c.hass.states.set("sensor.al_buffer", FakeState("45.0", unit="°C"))
+    _al_c._thermal_params.one_store = _al_one
+    _al_c._thermal_params.combi_read_lower_probe = _al_rl
+    _al_combi_rl.append((_al_step(_al_c, 1), _al_r.charge))
+R.check("a combi store's note_charge asks the probe owner: sole buffer probe is read for every combi kind, lower probe is refused when read_lower=False and a top probe is configured, and separate tanks never cross",
+        _al_combi_rl == [(0.0, False), (0.0, False), (2.0, True), (0.0, False), (2.0, True)], f"{_al_combi_rl}")
 
 
 _al_lc, _al_lr = _al_dhw(tank=45.0, dhw=(0.0, 0.5, 0.5, 0.0))
@@ -9368,7 +9414,7 @@ R.check("a clock set back leaves the age unknowable: no wait is counted from it"
 
 _ts_p = _TS_Params(mixing_valve_mode="manual", buffer_tank_volume=500.0)
 _ts_entered = {"buffer_tank_volume": 500.0}
-_ts_combi = _ts_replace(_ts_p, dhw_combi_tank_enabled=True, dhw_enabled=True)
+_ts_combi = _ts_replace(_ts_p, one_store=True, dhw_enabled=True)
 _ts_tank = {
     "valve and tank": _ts_ps.tank_between(_ts_p, _ts_entered), "volume not entered": _ts_ps.tank_between(_ts_p, {}),
     "no valve": _ts_ps.tank_between(_ts_replace(_ts_p, mixing_valve_mode="none"), _ts_entered),
@@ -9378,7 +9424,7 @@ _ts_tank = {
     "wood tank in the plan": _ts_ps.tank_between(_ts_replace(_ts_p, two_zone_enabled=True, wood_tank_configured=True), _ts_entered),
     "wood tank the plan lacks": _ts_ps.tank_between(_ts_replace(_ts_p, wood_tank_configured=True), _ts_entered)}
 R.check("a tank is proven by a throttling valve and an entered volume of 100 L or more, never a combi store, zone groups or a wood tank the plan does not model",
-        _ts_combi.combi_tank_active and _ts_tank == {k: k in ("valve and tank", "100 L", "wood tank in the plan") for k in _ts_tank}, f"{_ts_tank}")
+        _ts_combi.one_store and _ts_tank == {k: k in ("valve and tank", "100 L", "wood tank in the plan") for k in _ts_tank}, f"{_ts_tank}")
 
 
 def _ts_health(**read):
@@ -9479,7 +9525,7 @@ def _ts_fault(coord):
 
 _TS_SAME = {
     "volume not entered": dict(buffer_tank_volume=None), "no throttling valve": dict(mixing_valve_mode="none"), "95 L": dict(buffer_tank_volume=95.0),
-    "combi store": dict(dhw_combi_tank_enabled=True, dhw_enabled=True),
+    "combi store": dict(combi_store='layered', dhw_enabled=True),
     "a wood tank the plan lacks": dict(wood_furnace_enabled=True, wood_tank_top_entity="sensor.w", states={"sensor.w": FakeState("60", unit="°C")}),
     "0.1 K under the top": dict(states={"sensor.indoor": FakeState("23.9", unit="°C")}),
     "freezing": dict(states={"sensor.outdoor": FakeState("-1.0", unit="°C")}), "outdoor lost": dict(states={"sensor.outdoor": FakeState("unavailable")}),
@@ -9649,7 +9695,7 @@ R.check("the learners hear nothing while the pump ran all through, still where i
         _ts_told == ["mixed", None, "mixed", "still", "mixed", "mixed", None, "mixed", "mixed", "mixed", "mixed", None], f"{_ts_told}")
 _ts_asis = {k: _ts_flows(f"flows_{i}", _TS_READS, **v) for i, (k, v) in enumerate({
     "no pump entity": dict(space_circulation_pump_entity=None), "no throttling valve": dict(mixing_valve_mode="none"), "volume not entered": dict(buffer_tank_volume=None),
-    "95 L": dict(buffer_tank_volume=95.0), "combi store": dict(dhw_combi_tank_enabled=True, dhw_enabled=True)}.items())}
+    "95 L": dict(buffer_tank_volume=95.0), "combi store": dict(combi_store='layered', dhw_enabled=True)}.items())}
 R.check("null control: in every row that stays as today they hear nothing, whatever the pump does",
         set(map(str, _ts_asis.values())) == {str([None] * len(_TS_READS))} and _ts_circ.flow_of(_ts_coord) is None, f"{_ts_asis}")
 
@@ -9968,8 +10014,9 @@ def _af_coord(*, unit="flow", water=47.0, sup_water=None, flow_heat_c=45.0, high
         solve_band={"planned_min_kw": floor_kw, "planned_max_kw": p_max},
     )
     params = SimpleNamespace(
-        dhw_setpoint=45.0, dhw_max_temp=55.0, dhw_everyday_max_c=55.0, dhw_cycle_temp=None,
+        dhw_setpoint=45.0, dhw_tank_setpoint=45.0, dhw_max_temp=55.0, dhw_everyday_max_c=55.0, dhw_cycle_temp=None,
         min_electrical_power=floor_kw, max_electrical_power=p_max, dhw_enabled=True,
+        **SEPARATE_TANK,
     )
     hass = FakeHass(states)
     entry = FakeEntry(entry_id=f"af{next(_af_ids)}")
@@ -10502,6 +10549,106 @@ R.check(
     "carry audit (#6/#8): disinfection clears closed latch; stale or ahead open dhw_run clears on _effective early return and MODE_OFF drops run",
     _af_ds == (True, None, True, True, None, None, True, None, (None, None, None)),
     f"{_af_ds!r}",
+)
+
+# 14. R12-SEAM-actuation-feedback-P2 carries [7] & [10]: no-mode-select 4 kW HW draw from 44 C and 2.0 K hysteresis cells pin == 1 HW start.
+def _af_chk_no_mode_and_hyst2():
+    class _NmCoord:
+        def __init__(self, **kw):
+            self.__dict__.update(kw)
+
+        def arbiter_inputs(self):
+            return self._inp
+
+    def _run_cell(hyst_k, draw_kw, tank0):
+        tank = tank0
+        hw_running = False
+        hw_starts = 0
+        states = {
+            "number.nm_space_set": FakeState("32.0", attributes={"min": 15.0, "max": 60.0, "step": 0.5}),
+            "sensor.nm_ret": FakeState("30.0", unit="°C"),
+            "sensor.nm_sup": FakeState("34.0", unit="°C"),
+            "sensor.nm_pow": FakeState("0.0", unit="kW"),
+            "sensor.nm_tank": FakeState(f"{tank:.2f}", unit="°C"),
+            "number.nm_dhw_set": FakeState("45.0", attributes={"min": 30.0, "max": 60.0, "step": 1.0}),
+        }
+        cfg = _AlConfig.from_mapping({
+            "pump_duty_mode": "control",
+            "space_setpoint_entity": "number.nm_space_set",
+            "space_setpoint_unit": "flow",
+            "heat_pump_return_temp_entity": "sensor.nm_ret",
+            "heat_pump_supply_temp_entity": "sensor.nm_sup",
+            "heat_pump_power_entity": "sensor.nm_pow",
+            "dhw_setpoint_entity": "number.nm_dhw_set",
+            "dhw_temp_entity": "sensor.nm_tank",
+            "space_setpoint_power_feedback": True,
+            "dhw_start_hysteresis_k": hyst_k,
+        })
+        plan = SimpleNamespace(
+            timestamps=[_AF_T0 + timedelta(minutes=15 * i) for i in range(8)],
+            power_schedule=[0.0] * 4 + [1.5] * 4,
+            dhw_power_schedule=[2.0] * 4 + [0.0] * 4,
+            optimal_setpoints=[21.0] * 8,
+            room_temp_trajectory=[21.0] * 8,
+            duty_floor_kw=0.5,
+            solve_band={"planned_min_kw": 0.5, "planned_max_kw": 6.0},
+        )
+        params = SimpleNamespace(
+            dhw_setpoint=50.0, dhw_tank_setpoint=55.0, dhw_max_temp=55.0, dhw_cycle_temp=None,
+            min_electrical_power=0.5, max_electrical_power=6.0, dhw_enabled=True, combi_heat_stop_c=None, one_store=False, combi_read_lower_probe=True,
+        )
+        hass = FakeHass(states)
+        orig_call = hass.services.async_call
+
+        async def _call(domain, service, data, **kw):
+            await orig_call(domain, service, data, **kw)
+            if domain == "number" and service == "set_value":
+                eid = data["entity_id"]
+                cur = hass.states.get(eid)
+                hass.states.set(eid, FakeState(str(data["value"]), attributes=dict(cur.attributes) if cur else {}))
+
+        hass.services.async_call = _call
+        coord = _NmCoord(hass=hass, entry=FakeEntry(entry_id=f"nm_{hyst_k}_{draw_kw}_{tank0}"),
+                         config=cfg, params=params, plan=plan)
+        held = _ca_pa.state_for(coord)
+        _al_ds.record_for(coord).loaded = True
+        for m in range(120):
+            now = _AF_T0 + timedelta(minutes=m)
+            hass.states.set("sensor.nm_tank", FakeState(f"{tank:.2f}", unit="°C"))
+            st = SimpleNamespace(
+                outdoor_temperature=2.0, room_temperature=21.0, dhw_temperature=tank,
+                dhw_start_hysteresis_k=hyst_k, space_start_hysteresis_k=None,
+            )
+            inp = _ca_pa.ArbiterInputs(
+                hass=hass, config=cfg, mode=_PA_AUTO, plan=plan, plan_stale=False,
+                entry_released=False, state=st,
+                thermal=SimpleNamespace(params=params, curve_flow_temp=lambda _o: 34.0),
+                params=params, action={"mode": "eco", "power": 0.0},
+                measured_power_kw=2.5 if hw_running else 0.0, disinfecting=False, draw=None,
+            )
+            coord._inp = inp
+            _asyncio.run(_ca_pa._arbitrate(coord, held, inp, _ca_pa.DUTY_CONTROL, now))
+            dhw_sp = float(hass.states.get("number.nm_dhw_set").state)
+            if not hw_running and tank <= dhw_sp - hyst_k:
+                hw_running = True
+                hw_starts += 1
+            elif hw_running and tank >= dhw_sp:
+                hw_running = False
+            tank += ((6.0 if hw_running else 0.0) - (draw_kw if m < 60 else 0.0)) * (1.0 / 60.0) / 0.232
+        return hw_starts, round(tank, 1)
+
+    c_5k_4kw = _run_cell(5.0, 4.0, 44.0)
+    c_2k_4kw = _run_cell(2.0, 4.0, 44.0)
+    c_2k_44 = _run_cell(2.0, 0.0, 44.0)
+    c_2k_47 = _run_cell(2.0, 0.0, 47.0)
+    return c_5k_4kw, c_2k_4kw, c_2k_44, c_2k_47
+
+
+_af_nm = _af_try(_af_chk_no_mode_and_hyst2)
+R.check(
+    "actuation-feedback P2 (#7/#10): no-mode-select 4 kW HW draw from 44 C and 2.0 K hysteresis cells pin exactly 1 HW start",
+    isinstance(_af_nm, tuple) and all(s == 1 and t >= 50.0 for s, t in _af_nm),
+    f"{_af_nm!r}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

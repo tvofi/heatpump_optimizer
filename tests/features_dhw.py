@@ -28,7 +28,6 @@ from heatpump_optimizer import away as _dh_away
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import disinfection as _dh_dis
 from heatpump_optimizer import dhw_planner as _lim_pl
-from heatpump_optimizer.dhw_charges import off_for_a_cycle
 from heatpump_optimizer import inputs as _lim_in
 from heatpump_optimizer import legionella as _dh_leg_mod
 from heatpump_optimizer import mixing_valve as _dn_mv
@@ -589,6 +588,29 @@ R.check(
     f"(extends, slot checks, raised)={_sc_warm}",
 )
 
+_ed_weak = _sc_planner()
+_ed_weak_plan, _ed_stale = np.zeros(_SC_N), []
+_ed_weak_plan[4::8] = 0.05
+_ed_asked, _ed_fits = _ed_weak_plan.copy(), _ed_weak._dhw_raise_fits
+
+
+def _ed_fits_spy(candidate, base, ceiling, slot, plan, *args, **kwargs):
+    held = plan.copy()
+    held[slot] = _ed_asked[slot]
+    walk = _ed_weak._dhw_plan_temps(held, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25)
+    _ed_stale.append(float(np.max(np.abs(walk - base))))
+    return _ed_fits(candidate, base, ceiling, slot, plan, *args, **kwargs)
+
+
+_ed_weak._dhw_raise_fits = _ed_fits_spy
+_ed_weak._apply_dhw_min_run(_ed_weak_plan, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25, 3.0, 0.5,
+                            np.full(_SC_N, 55.0))
+R.check(
+    "a refused raise is walked back out of the reference track before the next slot is judged",
+    len(_ed_stale) == 12 and max(_ed_stale) <= 1e-9,
+    f"worst {max(_ed_stale, default=0.0):.6f} K",
+)
+
 # --- #4437: a set-back solve plans no hot-water draws -----------------------
 _aw_away = _dh_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0, dhw_min_temperature=20.0)
 _aw_floors = {"dhw_min_temp", "dhw_idle_min_temp"}
@@ -617,8 +639,8 @@ _aw_valve = {"mixing_valve_mode": "smart_write", "cop_flow_carnot": True}  # as 
 _aw_setups = {
     "separate tank, one zone": {},
     "separate tank, two zones": {"two_zone_enabled": True},
-    "combi store": {**_aw_valve, "dhw_combi_tank_enabled": True, "combi_potable_volume_l": 40.0,
-                    "buffer_tank_volume": 500.0},
+    "combi store": {**_aw_valve, "one_store": True, "dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
+                    "buffer_tank_volume": 270.0, "dhw_tank_volume": 270.0},
     "wood tank with coil": {**_aw_valve, "two_zone_enabled": True, "wood_tank_configured": True,
                             "dhw_wood_coil_enabled": True, "buffer_tank_volume": 200.0, "wood_tank_volume": 500.0},
 }
@@ -634,14 +656,14 @@ def _aw_plan(setup, state, tank=40.0, hours_since=48.0):
 
 def _aw_solve(setup, state, tank=40.0, hours_since=48.0):
     cfg = OptimizationConfig()
-    params = ThermalParameters(**_aw_base, **_aw_setups[setup])
+    params = ThermalParameters(**{**_aw_base, **_aw_setups[setup]})
     cfg_bands, dhw_bands = _dh_away.solve_bands(cfg, params, state)
     params, cfg = _dh_replace(params, **dhw_bands), _dh_replace(cfg, **cfg_bands)
     wood = {"wood_tank_temperature": 20.0} if params.wood_tank_configured else {}
     result = HeatPumpOptimizer(ThermalModel(params), cfg).optimize(inputs=SolveInputs(
         state=ThermalState(
             room_temperature=21.0, slab_temperature=23.0, dhw_temperature=tank,
-            buffer_tank_temperature=tank if params.combi_tank_active else 35.0,
+            buffer_tank_temperature=tank if params.one_store else 35.0,
             outdoor_temperature=18.0, dhw_hours_since_legionella=hours_since, **wood),
         forecast=ForecastSeries(
             prices=np.full(96, 1.0), outdoor_temps=np.full(96, 18.0), wind_speeds=np.zeros(96),
@@ -659,7 +681,7 @@ for _aw_name in _aw_setups:
     )
     R.check(
         f"#4437 null control ({_aw_name}): the same house at home plans hot water",
-        _aw_home > 0.5 and _aw_hp.combi_tank_active == (_aw_name == "combi store")
+        _aw_home > 0.5 and _aw_hp.one_store == (_aw_name == "combi store")
         and _aw_hp.dhw_coil_active == (_aw_name == "wood tank with coil"),
         f"home {_aw_home:.3f} kWh",
     )
@@ -668,652 +690,22 @@ for _aw_name in _aw_setups:
         f"#4437 ({_aw_name}): away, a tank under the away minimum is still charged to it",
         _aw_cold > 0.0 and _aw_top >= 20.0, f"{_aw_cold:.3f} kWh to {_aw_top:.1f} C",
     )
-    # Judged by the rule that credits a cycle: a combi store gives the house heat while it charges, so its published
-    # peak stands a little under the temperature. The heat bought is both circuits', one of which may fill the store.
-    _aw_days = [_aw_solve(_aw_name, state, hours_since=1000.0)[2] for state in (_aw_away, None)]
-    _aw_top = float(max(_aw_days[0].dhw_temp_trajectory))
-    _aw_sum = [float(np.sum(r.power_schedule) + np.sum(r.dhw_power_schedule)) / 4.0 for r in _aw_days]
+    # R12-CLASS-CLOSE-PRODUCT 8: away with no return or a return in 60 h still reaches the disinfection
+    # temperature directly without disabling any tank limit, combi store included.
+    _, _aw_leg, _aw_top = _aw_plan(_aw_name, _aw_away, hours_since=1000.0)
+    _, _aw_home_leg, _aw_home_top = _aw_plan(_aw_name, None, hours_since=1000.0)
+    _aw_ret60 = _dh_away.AwayState(active=True, dhw_min_temperature=20.0, return_time=datetime(2026, 1, 17, 18, 0, tzinfo=UTC))
+    _, _aw_leg60, _aw_top60 = _aw_plan(_aw_name, _aw_ret60, hours_since=1000.0)
     R.check(
-        f"#4437 ({_aw_name}): away, a due legionella cycle reaches a temperature that credits it, on less energy than at home",
-        _aw_top >= _aw_hp.dhw_legionella_temp - _dh_leg_mod.CREDIT_INSTANT_MARGIN_K and 0.0 < _aw_sum[0] < _aw_sum[1],
-        f"{_aw_sum[0]:.3f} kWh to {_aw_top:.2f} C, at home {_aw_sum[1]:.3f} kWh",
+        f"#4437 ({_aw_name}): away (no return and return in 60 h), a due legionella cycle reaches disinfection temperature without switching off limits, on less energy than at home",
+        _aw_leg > 0.0 and _aw_top >= _aw_hp.dhw_legionella_temp - 0.1
+        and _aw_leg60 > 0.0 and _aw_top60 >= _aw_hp.dhw_legionella_temp - 0.1
+        and _aw_top >= _aw_home_top - 0.1 and _aw_leg < _aw_home_leg,
+        f"no_ret={_aw_leg:.3f} kWh to {_aw_top:.2f} C, home {_aw_home_leg:.3f} kWh, ret60={_aw_leg60:.3f} kWh to {_aw_top60:.2f} C, home={_aw_home_top:.2f} C",
     )
 
-# The user's "Highest tank temperature to charge to" on a combi store: the pump's heat stops there from the space side
-# too, and only the disinfection cycle's own hot-water charge goes above it.
-_, _, _lim_r = _aw_solve("combi store", None, hours_since=1000.0)
-_lim_t, _lim_d = np.asarray(_lim_r.dhw_temp_trajectory), np.asarray(_lim_r.dhw_power_schedule)
-_lim_up = [(k, round(float(_lim_t[k + 1]), 2)) for k in np.flatnonzero(_lim_d <= 1e-9)
-           if _lim_t[k + 1] > max(55.0, _lim_t[k]) + 0.01]
-R.check(
-    "a combi store after its disinfection cycle: no step without a hot-water charge warms it over the user's 55 C limit",
-    float(max(_lim_t)) > 59.0 and _lim_up == [], f"warmed over the limit {_lim_up}, top {max(_lim_t):.2f} C",
-)
 
-
-def _lim_rate(pump_kw, other_kw, tank, flow=30.0, **over):
-    """The clamp's (K/h, refused kW) for a tank of 1 kWh/K over one hour, the pump's space heat beside other heat, where
-    the emitters need water at ``flow``."""
-    p = ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], **over})
-    return tuple(round(float(x), 9) for x in tank_charge_rate(p, pump_kw + other_kw, pump_kw, tank, 1.0, 1.0, flow))
-
-
-R.check(
-    "the pump's space heat stops a combi store at the user's limit, or at the pump's outlet or the buffer's maximum where "
-    "that is lower; other heat passes the limit up to the buffer's maximum; a store already above it cools as it would",
-    _lim_rate(10.0, 0.0, 50.0) == (5.0, 5.0) and _lim_rate(10.0, 0.0, 50.0, pump_max_outlet_c=52.0) == (2.0, 8.0)
-    and _lim_rate(10.0, 0.0, 50.0, buffer_max_temp=53.0) == (3.0, 7.0)
-    and _lim_rate(0.0, 10.0, 54.0) == (10.0, 0.0) and _lim_rate(4.0, 10.0, 54.0) == (10.0, 4.0)
-    and _lim_rate(0.0, 30.0, 54.0) == (16.0, 14.0) and _lim_rate(0.0, -2.0, 58.0) == (-2.0, 0.0),
-    "",
-)
-R.check(
-    "null control: a separate hot-water tank leaves the buffer its own maximum",
-    _lim_rate(30.0, 0.0, 50.0, dhw_combi_tank_enabled=False) == (20.0, 10.0)
-    and ThermalParameters(**_aw_base, mixing_valve_mode="smart_write", buffer_tank_volume=500.0).buffer_store_max_c == 70.0
-    and ThermalParameters(**{**_aw_base, **_aw_setups["combi store"]}).buffer_store_max_c == 55.0
-    and ThermalParameters(**{**_aw_base, **_aw_setups["combi store"]}, pump_max_outlet_c=50.0).buffer_store_max_c == 50.0,
-    "",
-)
-
-
-def _dn_said(setup, **over):
-    """Whether the straight-piped floor's repair stands for a house: what ``audit_target`` reports under its id."""
-    said = {}
-    _dn_mv.audit_target(SimpleNamespace(report=lambda hass, key, wrong, *a: said.update({key: wrong})), None,
-                        ThermalParameters(**{**_aw_base, **_aw_setups[setup], **over}))
-    return said["combi_store_direct_slab"]
-
-
-_dn_floor = {"two_zone_enabled": True, "topology_layout_override": "valve_upper_direct_slab"}
-_dn_ways = [tuple(ZoneGroupSpec(group_id=g, label=g, bypasses_valve=by and g == "b") for g in ("a", "b")) for by in (True, False)]
-R.check(
-    "a floor circuit piped straight to a store that also makes the hot water is told so, as the lower floor or as a zone group",
-    _dn_said("combi store", **_dn_floor) is True and _dn_said("combi store", zone_groups=_dn_ways[0]) is True,
-    "",
-)
-R.check(
-    "null control: with a valve before the floor, a hot-water tank of its own, one zone or no hot water nothing is said",
-    [_dn_said("combi store", two_zone_enabled=True), _dn_said("combi store", zone_groups=_dn_ways[1]),
-     _dn_said("combi store", **_dn_floor, dhw_combi_tank_enabled=False), _dn_said("combi store", topology_layout_override="valve_upper_direct_slab"),
-     _dn_said("combi store", **_dn_floor, dhw_enabled=False)] == [None] * 5,
-    "",
-)
-R.check(
-    "where the emitters need water over the user's limit the pump's space heat goes to that and no further, never over "
-    "the pump's outlet or the buffer's maximum; a need under the limit moves nothing",
-    _lim_rate(20.0, 0.0, 50.0, flow=58.0) == (8.0, 12.0) and _lim_rate(20.0, 0.0, 50.0, flow=58.0, pump_max_outlet_c=56.0) == (6.0, 14.0)
-    and _lim_rate(30.0, 0.0, 50.0, flow=80.0) == (20.0, 10.0) and _lim_rate(20.0, 0.0, 50.0, flow=54.0) == (5.0, 15.0),
-    "",
-)
-
-
-def _lim_cold(limit, **house):
-    """A cold day with a cheap night on a combi store at ``limit``: the kelvin-hours a day under the minimum room
-    temperature, the hottest store and the hottest water the emitters ask for."""
-    return _lim_cold_full(limit, **house)[:3]
-
-
-def _lim_cold_full(limit, **house):
-    params = ThermalParameters(
-        dhw_enabled=True, dhw_tank_volume=200.0, dhw_min_temp=33.0, dhw_setpoint=limit, dhw_windows=[(6.0, 9.0), (17.0, 22.0)],
-        dhw_daily_consumption=150.0, max_electrical_power=6.0, heat_loss_coefficient=0.2, **_aw_setups["combi store"], **house)
-    model, cfg = ThermalModel(params), OptimizationConfig()
-    state = ThermalState(room_temperature=21.0, slab_temperature=26.0, dhw_temperature=40.0, buffer_tank_temperature=40.0, outdoor_temperature=-15.0,
-                         dhw_hours_since_legionella=48.0)
-    r = HeatPumpOptimizer(model, cfg).optimize(inputs=SolveInputs(
-        state=state, forecast=ForecastSeries(
-            prices=np.where(np.arange(96) < 32, 0.4, 2.2), outdoor_temps=np.full(96, -15.0), wind_speeds=np.zeros(96),
-            precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
-        start_time=datetime(2026, 1, 15, 6, 0)))
-    short = float(np.sum(np.maximum(0.0, cfg.min_temp - np.asarray(r.room_temp_trajectory[1:])))) * cfg.dt_hours
-    need = _lim_vs._valve_draw_circuits(model, state, -15.0, 0.0, 0.0)[0][1]
-    return round(short, 3), round(max(r.buffer_temp_trajectory), 2), round(need, 2), round(r.objective_value, 3), round(r.dhw_breach_cost, 1)
-
-
-_lim_small_full = {limit: _lim_cold_full(limit, emitter_design_delta_t=45.0) for limit in (40.0, 45.0, 50.0)}
-_lim_small = {limit: vals[:3] for limit, vals in _lim_small_full.items()}
-with _lim_mock.patch.object(ThermalParameters, "combi_store_limited", False):
-    _lim_free_full = {limit: _lim_cold_full(limit, emitter_design_delta_t=45.0) for limit in _lim_small}
-_lim_free = {limit: vals[0] for limit, vals in _lim_free_full.items()}
-_lim_floor = _lim_cold(45.0)
-# On lim=45.0, patching combi_store_limited=False skips store_short homotopy and lands in a worse basin
-# (obj 121.587 vs 116.066, breach 9806.3 vs 2541.3, cost +7.52 SEK), so compare warmth to it unless limited beats both.
-R.check(
-    "small radiators that need 47.8 C water keep the rooms as warm under a hot-water limit of 40, 45 or 50 C as without one, "
-    "to 0.1 kelvin-hours a day under 0.64, 0.69 and 0.75 (and under the unlimited solve unless limited beats both objective and hot-water breach), "
-    "and the store goes no higher than they need or the limit",
-    all(short < bound + 0.1 and (short < _lim_free[limit] + 0.1 or (obj < _lim_free_full[limit][3] and breach < _lim_free_full[limit][4]))
-        and top <= max(limit, need) + 0.05 and need > 45.0
-        for (limit, (short, top, need, obj, breach)), bound in zip(_lim_small_full.items(), (0.64, 0.69, 0.75))),
-    repr((_lim_small_full, _lim_free_full)),
-)
-R.check(
-    "emitters that need cooler water than the limit leave the store at the limit through the cheap night",
-    _lim_floor[1] <= 45.05 and _lim_floor[2] < 45.0 and _lim_floor[0] == 0.0, repr(_lim_floor),
-)
-
-R.check(
-    "at a step whose hot water asks for a disinfection cycle's 60 C the pump's space heat goes to that and no further, never over the pump's "
-    "outlet; null: a need of 50 C, or none, leaves the user's limit",
-    [tuple(round(float(x), 9) for x in tank_charge_rate(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "pump_max_outlet_c": top}), 20.0, 20.0, 50.0,
-                                                        1.0, 1.0, 30.0, limits=_lim_vs.StepLimits(1.0, 60.0, 0.0, need)))
-     for top, need in ((None, 60.0), (57.0, 60.0), (None, 50.0), (None, -np.inf))] == [(10.0, 10.0), (7.0, 13.0), (5.0, 15.0), (5.0, 15.0)], "",
-)
-
-_lim_groups = tuple(ZoneGroupSpec(group_id=g, label=g) for g in ("a", "b"))
-_lim_cycle = dict(dhw_legionella_enabled=True, dhw_legionella_temp=60.0, dhw_combi_legionella_force=True)
-
-
-def _lim_need_walks(two_zone, zones):
-    """The hottest store on each of three walks of one plan of space heat, a combi store asked for 60 C at steps 12 to 15 alone: scalar, batch and
-    with the hot water. Then the steps the store ends over the 55 C limit without the request."""
-    model = ThermalModel(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "two_zone_enabled": two_zone, "max_electrical_power": 6.0, **zones}))
-    state = ThermalState(room_temperature=21.0, slab_temperature=26.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, buffer_tank_temperature=54.0,
-                         dhw_temperature=54.0, outdoor_temperature=8.0)
-    power, need = np.full(24, 6.0), np.where((np.arange(24) >= 12) & (np.arange(24) < 16), 60.0, 0.0)
-    got = []
-    for asked in (need, None):
-        sky = _lim_om.WeatherSeries(outdoor_temps=np.full(24, 8.0), store_need_c=asked)
-        got.append([np.asarray(t) for t in (
-            model.simulate_trajectory(state, power, sky, dt_hours=0.25)[4], model.simulate_trajectory_batch(state, power[None], sky, dt_hours=0.25)["buffer"][0],
-            model.simulate_trajectory_with_dhw(state, power, 0.0 * power, sky, dt_hours=0.25, dhw_draw_rates=0.0 * power)[4])])
-    return got
-
-
-_lim_walks = [_lim_need_walks(*a) for a in ((False, {}), (True, {}), (True, {"zone_groups": _lim_groups}))]
-R.check(
-    "the scalar, the batched and the joint walk of a plan let the pump's space heat take a combi store over the limit of 55 C at the steps a cycle asks for "
-    "it, and at no other step; null: without the request none does",
-    all(np.array_equal(need[0], need[1]) and np.allclose(need[0], need[2], atol=1e-9) and need[0][:13].max() < 55.01 and need[0][13:17].max() > 57.0
-        and np.all(np.diff(need[0][16:]) < 1e-9) and max(t.max() for t in none) < 55.01 for need, none in _lim_walks), repr(_lim_walks),
-)
-
-
-def _lim_frost(outdoor=-8.0, prices=np.where(np.arange(96) < 32, 0.8, 1.6), off=None, limits=None, start=45.0, **house):
-    """A day with a cycle due in a combi store at ``start``: the store's walk, the hot water missed as a price and the pump's two efficiencies at 57 C. Then the plan
-    and the steps where the hot water asks for more than the user's limit."""
-    model, n = ThermalModel(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], **_lim_cycle, "max_electrical_power": 6.0, "heat_loss_coefficient": 0.2, **house})), 96
-    opt = HeatPumpOptimizer(model, OptimizationConfig())
-    r = opt.optimize(inputs=SolveInputs(
-        state=ThermalState(room_temperature=21.0, slab_temperature=26.0, dhw_temperature=start, buffer_tank_temperature=start, outdoor_temperature=outdoor, dhw_hours_since_legionella=160.0),
-        forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(n, outdoor), wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n)),
-        limits=SolveLimits(off_steps=off, **(limits or {})), start_time=datetime(2026, 1, 15, 0, 0)))
-    return (np.asarray(r.buffer_temp_trajectory)[1:], r.dhw_breach_cost, [model.marginal_cop(-8.0, side, 57.0, None) for side in ("dhw", "buffer")], r,
-            np.flatnonzero(np.asarray(opt._dhw_requirement)[:n] > 55.0 + 1e-6))
-
-
-# The completion rests on the hot-water side's efficiency at 57 C, 1.55, the lower one: behind a configured valve both sides have it
-# (``cop_flow_carnot``, which ``from_config`` sets). A house built by hand without that switch prices the space side at 2.19; none can be installed.
-_lim_f = _lim_frost()
-_lim_f_kw = np.asarray(_lim_f[3].dhw_power_schedule)
-R.check(
-    "at -8 C, where the radiators take nearly all the pump makes, a due disinfection cycle in a combi store with a limit of 55 C reaches 60 C and holds it on "
-    "no more than the pump's 6 kW, missing no hot water, with one efficiency for heating and hot water; the published hour is the shipped cycle's",
-    max(map(len, "".join("x" if t >= 59.5 else " " for t in _lim_f[0]).split()), default=0) >= 3 and _lim_f[0].max() < 60.05 and _lim_f[1] < 1.0
-    and abs(_lim_f[2][0] - _lim_f[2][1]) < 1e-9 and (np.asarray(_lim_f[3].power_schedule) + _lim_f_kw).max() <= 6.001
-    and _lim_f[3].predictive_info["dhw_legionella_step_hour"] == round(float(np.argmax(np.asarray(_lim_f[0]) >= 59.95)) / 4, 2),
-    f"{np.round(_lim_f[0], 1).tolist()} miss {_lim_f[1]:.1f}, COP {_lim_f[2]}, hour {_lim_f[3].predictive_info['dhw_legionella_step_hour']}")
-R.check(
-    "every step that asks the store for more than the limit is hot water with the cycle's reason, which writes 60 C to the pump, and no other step has it",
-    _lim_f[4].size > 3 and all(_lim_f[3].power_schedule[k] == 0.0 and _lim_f_kw[k] > 1.0 for k in _lim_f[4])
-    and [k for k, why in enumerate(_lim_f[3].dhw_reasons) if why == _DH_LEG] == _lim_f[4].tolist(), f"asked {_lim_f[4].tolist()}, {_lim_f[3].dhw_reasons}")
-# Two dear and two cheap spells a day: the cycle waits for the second cheap one, long after the first step a charge flat out from now could reach.
-for _lim_w_from in (50.0, 45.0):
-    _lim_w = _lim_frost(prices=1.0 + 0.8 * np.sin(4 * np.pi * np.arange(96) / 96), start=_lim_w_from)
-    R.check(
-        f"a cycle that waits for a cheap spell on a day at -8 C starts its run-up in time: from {_lim_w_from:.0f} C the store meets what every step of it asks, reaches 60 C and holds it",
-        _lim_w[1] < 1.0 and _lim_w[4].size > 6 and max(map(len, "".join("x" if t >= 59.5 else " " for t in _lim_w[0]).split()), default=0) >= 3,
-        f"miss {_lim_w[1]:.0f}, asked at {_lim_w[4].tolist()}, {np.round(_lim_w[0], 1).tolist()}")
-# The cheapest steps, 40 and 41, open on an Off hour: a cycle placed on its own step alone starts there and cannot hold.
-_lim_day = np.arange(96)
-_lim_gap, _lim_shut = (_lim_day >= 42) & (_lim_day < 46), _lim_day % 3 == 2
-_lim_gapped = _lim_frost(5.0, np.where((_lim_day == 40) | (_lim_day == 41), 0.1, 1.0), _lim_gap)
-_lim_none = _lim_frost(5.0, np.ones(96), _lim_shut)
-R.check(
-    "a plan whose cheapest steps open on an Off hour runs its due disinfection cycle where the whole hold fits: 60 C for three steps, asked of the store at no "
-    "Off step, and the pump rests through the Off hour",
-    max(map(len, "".join("x" if t >= 59.5 else " " for t in _lim_gapped[0]).split()), default=0) >= 3 and _lim_gapped[4].size >= 3 and not _lim_gap[_lim_gapped[4]].any()
-    and float(np.sum(np.asarray(_lim_gapped[3].power_schedule)[_lim_gap] + np.asarray(_lim_gapped[3].dhw_power_schedule)[_lim_gap])) == 0.0
-    and _lim_gapped[3].predictive_info["dhw_legionella_due"] is True, f"{np.round(_lim_gapped[0], 1).tolist()} asked at {_lim_gapped[4].tolist()}")
-
-
-def _lim_broken(limits, off=None, outdoor=-8.0, **house):
-    """What a combi store's day with a cycle due breaks, of what every published plan keeps. No hot water runs at a step where the mode, a pin or an off window allows
-    none, no step is over the pump's 6 kW. No store is lifted over the limit at a step the cycle may not run at, and no such step is called the cycle's. Then whether it is due
-    in the plan, the hot water, kWh, the hottest store, and the steps of the pin the plan says it released, which are then free."""
-    walk, _miss, _cop, r, _asked = _lim_frost(outdoor=outdoor, off=off, limits=dict(limits), **house)
-    hot, space, before = np.asarray(r.dhw_power_schedule), np.asarray(r.power_schedule), np.append(45.0, walk[:-1])
-    freed = np.isin(np.arange(96), r.manual_released_dhw)
-    none = np.full(96, bool(limits.get("dhw_blocked"))) | ((np.nan_to_num(limits.get("dhw_pins", np.ones(96)), nan=1.0) < 0.5) & ~freed) | (np.zeros(96) if off is None else off).astype(bool)
-    cycle = np.asarray(r.dhw_reasons) == _DH_LEG
-    shut = none | ((np.nan_to_num(limits.get("space_pins", np.zeros(96))) >= 0.5) & ~cycle)
-    broken = {"hot water where none may run": none & (hot > 1e-9), "over the pump": space + hot > 6.001, "store lifted over the limit": shut & (walk > np.maximum(55.0, before) + 0.02),
-              "called the cycle": none & cycle}
-    return {k: np.flatnonzero(v).tolist() for k, v in broken.items() if v.any()}, r.predictive_info["dhw_legionella_due"], round(float(hot.sum()) / 4, 1), round(float(walk.max()), 1), r.manual_released_dhw
-
-
-def _lim_pinned(value, first, last):
-    pins = np.full(96, np.nan)
-    pins[first:last] = value
-    return pins
-
-
-# Unpinned, this day's cycle runs from step 16 to 29.
-_lim_kept = {
-    "a mode that makes no hot water": _lim_broken({"dhw_blocked": True}),
-    "that mode, and pinned off as well": _lim_broken({"dhw_blocked": True, "dhw_pins": _lim_pinned(0.0, 0, 96)}),
-    "off windows all day but two hours": _lim_broken({}, off=_lim_day >= 8),
-    "pinned off, time beside it": _lim_broken({"dhw_pins": _lim_pinned(0.0, 14, 32)}, two_zone_enabled=True),
-    "pinned off, no time beside it": _lim_broken({"dhw_pins": _lim_pinned(0.0, 14, 28)}),
-    "pinned off all day": _lim_broken({"dhw_pins": _lim_pinned(0.0, 0, 96)}),
-    "heating pinned on, time beside it": _lim_broken({"space_pins": _lim_pinned(1.0, 14, 32)}, two_zone_enabled=True),
-    "heating pinned on, no time beside it": _lim_broken({"space_pins": _lim_pinned(1.0, 14, 32)}),
-    "an off window over it, two zones": _lim_broken({}, off=(_lim_day >= 8) & (_lim_day < 24), two_zone_enabled=True),
-    "a pin and an off window, a least draw": _lim_broken({"dhw_pins": _lim_pinned(0.0, 30, 40)}, off=(_lim_day >= 16) & (_lim_day < 22), outdoor=2.0, min_electrical_power=2.0),
-}
-R.check(
-    "with a disinfection cycle due, every plan of a combi store keeps to the mode, the user's pins, the off windows and the pump's 6 kW, and lifts the store over the limit at no step the cycle "
-    "may not run at",
-    all(got[0] == {} for got in _lim_kept.values()), repr(_lim_kept))
-R.check(
-    "a mode without hot water plans no cycle and claims none, pinned or not, and releases nothing; nor does an Off window release a step",
-    all(_lim_kept[k][1] is False and _lim_kept[k][2] == 0.0 and _lim_kept[k][4] == [] for k in ("a mode that makes no hot water", "that mode, and pinned off as well"))
-    and _lim_kept["off windows all day but two hours"][4] == [], repr(_lim_kept))
-R.check(
-    "a manual plan holds a cycle's time only: beside the held slots where a stretch before its deadline fits, releasing none; else it takes the fewest of them, says so in released_dhw and reaches 60 C",
-    all(_lim_kept[k][1] is True and _lim_kept[k][3] > 59.9 for k in ("pinned off, time beside it", "pinned off, no time beside it", "pinned off all day"))
-    and _lim_kept["pinned off, time beside it"][4] == [] and _lim_kept["pinned off, no time beside it"][4] == list(range(_lim_kept["pinned off, no time beside it"][4][0], 28))
-    and len(_lim_kept["pinned off, no time beside it"][4]) < 10 and 0 < len(_lim_kept["pinned off all day"][4]) < 36, repr(_lim_kept))
-R.check(
-    "nor does heating pinned on hold a cycle back past its deadline, and beside it the cycle takes other steps", all(
-        _lim_kept[k][1] is True and _lim_kept[k][3] > 59.9 for k in ("heating pinned on, time beside it", "heating pinned on, no time beside it")), repr(_lim_kept))
-
-
-def _lim_sum(prices, off=None, pins=None, **house):
-    """The most power a combi store's plan asks of a 6 kW pump in one step at -8 C with no cycle due, kW, and the hot water it moves, kWh."""
-    model, n = ThermalModel(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "dhw_legionella_enabled": False, "max_electrical_power": 6.0,
-                                                 "heat_loss_coefficient": 0.2, **house})), 96
-    r = HeatPumpOptimizer(model, OptimizationConfig()).optimize(inputs=SolveInputs(
-        state=ThermalState(room_temperature=21.0, slab_temperature=26.0, dhw_temperature=45.0, buffer_tank_temperature=45.0, outdoor_temperature=-8.0, dhw_hours_since_legionella=48.0),
-        forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(n, -8.0), wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n)),
-        limits=SolveLimits(off_steps=off, space_pins=pins, dhw_pins=pins), start_time=datetime(2026, 1, 15, 0, 0)))
-    space, dhw = np.asarray(r.power_schedule), np.asarray(r.dhw_power_schedule)
-    return round(float((space + dhw).max()), 3), round(float(dhw.sum()) / 4, 1)
-
-
-_lim_sums = {"flat price": _lim_sum(np.ones(96)), "both pinned on": _lim_sum(np.where(_lim_day < 32, 0.8, 1.6), pins=np.where((_lim_day >= 50) & (_lim_day < 56), 1.0, np.nan)),
-             "a pump that cannot modulate": _lim_sum(np.where(_lim_day < 32, 0.8, 1.6), min_electrical_power=2.5),
-             "a due cycle": (round(max(float((np.asarray(f[3].power_schedule) + np.asarray(f[3].dhw_power_schedule)).max()) for f in (_lim_gapped, _lim_none)), 3), 1.0)}
-R.check("no step of a combi store's plan asks a 6 kW pump for more than 6 kW, heating and hot water together: at one price, pinned on for both, with a least draw, and through a disinfection cycle",
-        all(top <= 6.001 and hot > 0.0 for top, hot in _lim_sums.values()), repr(_lim_sums))
-
-
-def _lim_most(litres, outdoor, prices, ceiling):
-    """The most a plan of #4938's two houses asks of a 5 kW pump in one step, heating and hot water together, kW."""
-    params = ThermalParameters.from_config({
-        "mixing_valve_mode": "manual", "dhw_enabled": True, "dhw_combi_tank_enabled": True, "buffer_tank_volume": litres, "buffer_max_temperature": 70.0,
-        "house_heat_loss_coefficient": 0.2, "heat_pump_max_outlet_temp": 55.0})
-    r = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=ceiling)).optimize(
-        inputs=SolveInputs(state=ThermalState(room_temperature=21.0, slab_temperature=24.0, buffer_tank_temperature=50.0, dhw_temperature=50.0, outdoor_temperature=0.0),
-                           forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(96, outdoor), wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
-                           start_time=datetime(2026, 1, 15)))
-    return params.max_electrical_power, round(float(np.max(np.asarray(r.power_schedule) + np.asarray(r.dhw_power_schedule))), 3)
-
-
-_lim_half = _lim_day / 4 % 12
-_lim_mosts = [_lim_most(300.0, 0.0, np.where(_lim_day < 16, 0.1, 6.0), 21.5), _lim_most(500.0, 5.0, np.where((_lim_half > 2) & (_lim_half < 5), 0.4, 1.4), 21.2)]
-R.check("nor a 5 kW pump for more than 5 kW over 300 l with one cheap night or 500 l with two cheap periods a day, where v11.2.0 asked for 7.27 and 8.41 kW (#4938)",
-        all(top == 5.0 and most <= top + 1e-3 for top, most in _lim_mosts), repr(_lim_mosts))
-R.check(
-    "where every third step is Off no stretch holds a cycle: none is planned, none is claimed, and nothing goes over the user's limit; the timer still runs, so it stays due",
-    _lim_none[3].predictive_info["dhw_legionella_due"] is False and _lim_none[4].size == 0 and _lim_none[0].max() < 55.1, f"top {_lim_none[0].max():.2f}, asked at {_lim_none[4].tolist()}")
-
-_lim_off = np.isin(np.arange(8), (3, 7))
-R.check(
-    "a cycle is placed where the pump may run for its whole hold: with steps 3 and 7 Off a hold of two more steps starts at 0 or 4 alone; a tank already hot may "
-    "finish its hold at step 0; no such stretch, no start; null: a tank of its own, or no Off window, is asked as before",
-    [None if got is None else np.flatnonzero(~got).tolist() for got in (
-        off_for_a_cycle(_lim_off, 2, False), off_for_a_cycle(np.isin(np.arange(8), (1, 3, 5, 7)), 2, False), off_for_a_cycle(np.isin(np.arange(8), (1, 3, 5, 7)), 2, True),
-        off_for_a_cycle(_lim_off, 0, False), off_for_a_cycle(None, 2, False))] == [[0, 4], [], [0], [0, 1, 2, 4, 5, 6], None], "",
-)
-
-
-def _lim_twins(kind, spread, outdoor, limit):
-    """A combi store under eight steps at full power from a kelvin below ``limit``: its walk by the scalar step and by the batch."""
-    model = ThermalModel(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "dhw_setpoint": limit, "dhw_min_temp": 30.0},
-                                           two_zone_enabled=kind == "two zones", emitter_design_delta_t=spread, max_electrical_power=6.0,
-                                           zone_groups=_lim_groups if kind == "two groups" else (),
-                                           heat_loss_coefficient=0.2))
-    state = ThermalState(room_temperature=21.0, slab_temperature=26.0, dhw_temperature=limit - 1.0,
-                         buffer_tank_temperature=limit - 1.0, outdoor_temperature=outdoor)
-    plan, weather = np.full(8, 6.0), _lim_om.WeatherSeries(outdoor_temps=np.full(8, outdoor))
-    walk = model.simulate_trajectory(state, plan, weather, dt_hours=0.25)[4]
-    return walk.tolist(), model.simulate_trajectory_batch(state, np.stack([plan, 0.0 * plan]), weather, dt_hours=0.25)["buffer"][0].tolist()
-
-
-_lim_tw = {k: _lim_twins(*k) for kind, limit in (("one zone", 42.0), ("two zones", 36.0), ("two groups", 36.0))
-           for k in ((kind, 45.0, -15.0, limit), (kind, 15.0, 0.0, limit))}
-R.check(
-    "the batch walks a combi store to the same limit as the scalar step, one zone, two and zone groups: over the user's only for small radiators in the cold",
-    all(np.allclose(a, b, rtol=0.0, atol=1e-9) for a, b in _lim_tw.values())
-    and [max(a) > k[3] + 1e-9 for k, (a, _) in _lim_tw.items()] == [True, False] * 3,
-    repr({k: (round(max(a), 3), round(max(b), 3)) for k, (a, b) in _lim_tw.items()}),
-)
-
-
-def _lim_cut_case(p_min, p_max, dhw0, trim, space_blocked=False, power_caps=None, space_pins=None):
-    from types import SimpleNamespace
-    from heatpump_optimizer.dhw_charges import PlanLimits as _PL, cut_combi_dhw as _cut
-    from heatpump_optimizer.thermal_model import project_planned_levels as _ppl, project_space_against as _psa
-    n = len(dhw0)
-    opt = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(
-        min_electrical_power=p_min, dhw_store=SimpleNamespace(charge_max_temp=55.0))))
-    h = SimpleNamespace(space_pins=space_pins, space_blocked=space_blocked, power_caps=power_caps)
-    limits = _PL(np.zeros(n, bool), np.zeros(n, bool), np.zeros(n, bool), np.full(n, p_max))
-    def walk(_o, _h, _dr, _ht, dw, _tr):
-        bt = np.full(n + 1, 54.0)
-        bt[1:] = 54.0 + np.where(dw > 3.5, 2.0, 0.0)
-        return (None, None, None, None, bt)
-    def pfor(_o, _h, _k, _dt, _st, d, _ht):
-        return trim
-    def wi(_o, sp, dw, pm):
-        tank = _ppl(dw, p_min, pm)
-        return _psa(sp, tank, p_min, pm), tank, sp
-    sp, dw, _ = _cut(opt, h, limits, None, (np.zeros(n), np.array(dhw0, float), np.zeros(n)),
-                     p_max, np.ones(n, bool), None, (walk, pfor, wi))
-    return sp.tolist(), dw.tolist()
-
-
-_lim_cuts = {
-    "mod_partial_blocked": _lim_cut_case(3.0, 6.0, [4.5, 0.0], -1.5, space_blocked=True),
-    "mod_drop_blocked": _lim_cut_case(3.0, 6.0, [4.5, 0.0], -2.0, space_blocked=True),
-    "mod_cap_zero": _lim_cut_case(3.0, 6.0, [4.5, 0.0], -1.5, power_caps=np.zeros(2)),
-    "mod_cap_partial": _lim_cut_case(3.0, 6.0, [4.5, 0.0], -1.5, power_caps=np.array([1.0, 0.0])),
-    "mod_allowed_null": _lim_cut_case(3.0, 6.0, [4.5, 0.0], -1.5, space_blocked=False),
-    "mod_short_cap": _lim_cut_case(3.0, 6.0, [0.0, 4.5], -1.5, power_caps=np.array([0.0])),
-    "fix_blocked": _lim_cut_case(4.0, 4.0, [4.0, 0.0], -1.5, space_blocked=True),
-    "fix_cap_zero": _lim_cut_case(4.0, 4.0, [4.0, 0.0], -1.5, power_caps=np.zeros(2)),
-    "fix_allowed_null": _lim_cut_case(4.0, 4.0, [4.0, 0.0], -1.5, space_blocked=False),
-}
-R.check(
-    "cut_combi_dhw keeps power_schedule at 0.0 when space_blocked or power_caps <= 0 and clamps freed power to power_caps for modulating 3..6 kW and fixed-speed 4 kW pumps",
-    _lim_cuts["mod_partial_blocked"] == ([0.0, 0.0], [3.0, 0.0])
-    and _lim_cuts["mod_drop_blocked"] == ([0.0, 0.0], [0.0, 0.0])
-    and _lim_cuts["mod_cap_zero"] == ([0.0, 0.0], [3.0, 0.0])
-    and _lim_cuts["mod_cap_partial"] == ([1.0, 0.0], [3.0, 0.0])
-    and _lim_cuts["mod_allowed_null"] == ([1.5, 0.0], [3.0, 0.0])
-    and _lim_cuts["mod_short_cap"] == ([0.0, 1.5], [0.0, 3.0])
-    and _lim_cuts["fix_blocked"] == ([0.0, 0.0], [0.0, 0.0])
-    and _lim_cuts["fix_cap_zero"] == ([0.0, 0.0], [0.0, 0.0])
-    and _lim_cuts["fix_allowed_null"] == ([4.0, 0.0], [0.0, 0.0]),
-    repr(_lim_cuts),
-)
-
-
-
-def _lim_refused(prices, limit=55.0, tap=40.0, **over):
-    """A combi store at ``limit``, no cycle due: the heat the published plan pays for and the store refuses, kWh, read
-    off its own walk, the hottest store and the steps walked. Then the kelvin-hours a day the store is short of ``tap`` in a window and the readings in a row at 59.5 C or more."""
-    params = ThermalParameters(
-        dhw_enabled=True, dhw_tank_volume=200.0, dhw_min_temp=tap, dhw_setpoint=limit, dhw_windows=[(6.0, 9.0), (17.0, 22.0)],
-        dhw_daily_consumption=150.0, max_electrical_power=6.0, heat_loss_coefficient=0.2, **_aw_setups["combi store"], **over)
-    model, walks, refused = ThermalModel(params), [], []
-    walk, clamp = model.simulate_trajectory_with_dhw, _lim_vs.tank_charge_rate
-    model.simulate_trajectory_with_dhw = lambda **k: (walks.append(k), walk(**k))[1]
-    since = 160.0 if over else 48.0
-    r = HeatPumpOptimizer(model, OptimizationConfig()).optimize(inputs=SolveInputs(
-        state=ThermalState(room_temperature=21.0, slab_temperature=26.0, dhw_temperature=45.0, buffer_tank_temperature=45.0, outdoor_temperature=0.0,
-                           dhw_hours_since_legionella=since),
-        forecast=ForecastSeries(
-            prices=prices, outdoor_temps=np.zeros(96), wind_speeds=np.zeros(96),
-            precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
-        start_time=datetime(2026, 1, 15, 6, 0)))
-    shipped = next(k for k in reversed(walks) if np.array_equal(np.round(k["space_power_schedule"], 6), np.round(r.power_schedule, 6))
-                   and np.array_equal(np.round(k["dhw_power_schedule"], 6), np.round(r.dhw_power_schedule, 6)))
-    _lim_vs.tank_charge_rate = lambda *a, **k: (lambda got: (refused.append(float(got[1]) * a[5]), got)[1])(clamp(*a, **k))
-    try:
-        walk(**{k: v for k, v in shipped.items() if k != "trail"})
-    finally:
-        _lim_vs.tank_charge_rate = clamp
-    hour = (6.0 + np.arange(1, 97) / 4) % 24
-    asked = ((hour > 6.0) & (hour <= 9.0)) | ((hour > 17.0) & (hour <= 22.0))
-    asked[:12] = False  # the window the day begins in: the store starts it at 45 C
-    short = float(np.sum(np.maximum(0.0, params.dhw_store.store_temp_for_tap(tap) - np.asarray(r.buffer_temp_trajectory[1:]))[asked])) / 4
-    held = max(map(len, "".join("x" if t >= 59.5 else " " for t in r.buffer_temp_trajectory[1:]).split()), default=0)
-    return sum(refused), max(r.buffer_temp_trajectory), len(r.buffer_temp_trajectory) - 1, short, held
-
-
-# A tap of 48 C needs the store near its limit, so the day fills it; for 40 C the plan stops at 53.7 C.
-_lim_kwh, _lim_top, _lim_n = _lim_refused(np.where(np.arange(96) < 32, 0.4, 2.2), tap=48.0)[:3]
-_lim_flat = _lim_refused(np.ones(96), tap=48.0)
-R.check(
-    "a combi store's plan that fills the store to its limit pays for no heat the full store refuses",
-    _lim_n == 96 and _lim_top > 54.0 and _lim_kwh < 0.05, f"{_lim_kwh:.3f} kWh refused in {_lim_n} steps, store to {_lim_top:.2f} C",
-)
-R.check(
-    "with no disinfection cycle due neither side of the pump charges a combi store over the user's limit, hot water that "
-    "would coast through an idle step before a window included",
-    54.0 < _lim_top <= 55.05 and 54.0 < _lim_flat[1] <= 55.05, f"cheap night {_lim_top:.2f} C, one price {_lim_flat[1]:.2f} C",
-)
-
-
-class _LimStop(Exception):
-    """Ends a solve where its first arm, the all-off one, would be published: no descent runs."""
-
-
-def _lim_asked(limits=None, since=24.0, outdoor=5.0, start=30.0, **house):
-    """What a combi store's day puts every plan through: ``(optimizer, horizon, limits, draws, what is asked of the store)``."""
-    model = ThermalModel(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "max_electrical_power": 6.0, "min_electrical_power": 1.0, "heat_loss_coefficient": 0.15, **house}))
-    opt, got = HeatPumpOptimizer(model, OptimizationConfig(min_temp=19.5, max_temp=23.0, target_temp=21.0)), []
-
-    def stop(o, h, limits, draws, *_plan):
-        got.extend([o, h, limits, draws, o._dhw_requirement])
-        raise _LimStop
-    with _lim_mock.patch.object(_lim_om, "_within_limits", stop):
-        try:
-            opt.optimize(inputs=SolveInputs(
-                state=ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, dhw_temperature=start,
-                                   buffer_tank_temperature=start, outdoor_temperature=outdoor, dhw_hours_since_legionella=since),
-                forecast=ForecastSeries(prices=np.where(np.arange(96) < 24, 0.6, 1.4), outdoor_temps=np.full(96, outdoor), wind_speeds=np.zeros(96), precipitation=np.zeros(96),
-                                        solar_radiation=np.zeros(96)),
-                limits=SolveLimits(**(limits or {})), start_time=datetime(2026, 1, 15)))
-        except _LimStop:
-            pass
-    return got
-
-
-def _lim_pins(value, first, last):
-    return np.where((np.arange(96) >= first) & (np.arange(96) < last), value, np.nan)
-
-
-def _lim_resumed(**house):
-    """How far a day's walks taken up where each of thirty changes to its plans begins stand from the same walks made whole, and the share of steps walked."""
-    opt, h, rec, draws, need = _lim_asked(**house)
-    rng, trail, off, walked = np.random.default_rng(1), _lim_tm.WalkTrail(), 0.0, []
-    plans, taken_up = rng.uniform(0.0, 3.0, (2, 96)), trail.taken_up
-    trail.taken_up = lambda *a: (lambda first: (walked.append(96 - first), first)[1])(taken_up(*a))
-    for k in range(30):
-        got, whole = _lim_om._joint_walk(opt, h, draws, *plans, trail), _lim_om._joint_walk(opt, h, draws, *plans)
-        off = max(off, *(float(np.max(np.abs(np.asarray(a, dtype=float) - np.asarray(b, dtype=float)))) for a, b in zip(got, whole)))
-        plans = plans.copy()
-        plans[k % 2, rng.integers(96)] = rng.uniform(0.0, 3.0)
-    return off, sum(walked) / (30 * 96)
-
-
-_lim_steps = {k: _lim_resumed(**house) for k, house in {"one zone": {}, "two zones": {"two_zone_enabled": True}, "two groups": {"two_zone_enabled": True, "zone_groups": _lim_groups},
-                                                       "a cycle due": {"since": 160.0, **_lim_cycle}, "derated": {"cop_partload_derate": 0.2}}.items()}
-R.check(
-    "a walk taken up at the first step its plans change equals the whole walk to the bit, in one zone, two, two groups, with a cycle due and with the pump derated, for well under all the steps",
-    all(off == 0.0 and share < 0.8 for off, share in _lim_steps.values()), repr(_lim_steps))
-
-
-def _lim_pass(space, hot, limits=None, **house):
-    """Run a combi store plan through _within_limits, re-check idempotence, joint walk, cycle steps, curtailed heating, and buffer cap tightening with and without DHW flux."""
-    opt, h, rec, draws, need = _lim_asked(limits, **house)
-    space, hot = np.full(96, space) * np.ones(96), np.full(96, hot) * np.ones(96)
-    got = _lim_om._within_limits(opt, h, rec, draws, space, hot, 6.0)
-    again = _lim_om._within_limits(opt, h, rec, draws, got[0], got[1], 6.0)
-    walks = _lim_om._joint_walk(opt, h, draws, got[2], got[1])
-    walk = walks[4]
-    flux = _lim_om.combi_dhw_net_series(opt.model, walks[5], got[1], draws, h.outdoor_temps, h.humidity, dt_hours=h.dt, level_kw=got[2] + got[1])
-    lowers = [opt._tighten_buffer_caps(
-        _lim_om.WeatherSeries.from_horizon(h), h.initial_state, SimpleNamespace(power_schedule=got[2], dhw_power_schedule=list(got[1]), store_flux=beside), np.full(96, 6.0), h.dt,
-        valve_targets=h.valve_targets, step_hours=h.step_hours) for beside in (flux, None)]
-    return (got[0], got[1], float(np.max(got[0] + got[1] - space - hot)), max(float(np.max(np.abs(a - b))) for a, b in zip(again[:2], got[:2])), walk,
-            need[:96] > opt.model.params.dhw_store.charge_max_temp + 1e-6, space - got[0] > 1e-6, lowers)
-
-
-_lim_some = np.random.default_rng(2).uniform(1.0, 5.0, (2, 96))
-_lim_passed = {k: _lim_pass(*plans, limits, **house) for k, (plans, limits, house) in {
-    "flat out": ((6.0, 6.0), {}, {}), "heating flat out": ((6.0, 0.0), {}, {}), "drawn by lot": (_lim_some, {}, {}), "hot water held off": ((0.0, 4.0), {"dhw_pins": _lim_pins(0.0, 12, 20)}, {}),
-    "a mode without hot water": ((2.0, 4.0), {"dhw_blocked": True}, {}), "a cycle due": ((3.0, 3.0), {}, {"since": 160.0, **_lim_cycle}), "two zones": (_lim_some, {}, {"two_zone_enabled": True})}.items()}
-R.check(
-    "what every plan of a combi store ships through only takes heat away, and a second time changes nothing",
-    all(got[2] <= 1e-9 and got[3] < 1e-6 for got in _lim_passed.values()), repr({k: got[2:4] for k, got in _lim_passed.items()}))
-R.check(
-    "after it no step asks the pump for more than its 6 kW, no hot water runs where a pin or the mode allows none, no charge lifts the store over the limit but for a cycle, and none runs under the least draw",
-    all((s + w).max() <= 6.0 + 1e-6 and np.all((w < 1e-9) | (t[1:] < 55.03) | (np.cumsum(c[::-1])[::-1] > 0)) and np.all((w < 1e-9) | (w >= 1.0 - 1e-9))
-        for s, w, _a, _b, t, c, _f, _l in _lim_passed.values())
-    and _lim_passed["hot water held off"][1][12:20].max() == 0.0 and _lim_passed["hot water held off"][1][20:].max() > 0.0 and _lim_passed["a mode without hot water"][1].max() == 0.0,
-    repr({k: (round(float((g[0] + g[1]).max()), 3), round(float(g[4].max()), 2)) for k, g in _lim_passed.items()}))
-R.check(
-    "the cap repair reads a combi store beside its hot water, so after that pass it finds nothing refused; null: without the draws the same plan reads as overfull",
-    not any(g[7][0] for g in _lim_passed.values()) and all(_lim_passed[k][7][1] for k in ("heating flat out", "a mode without hot water")),
-    repr({k: g[7] for k, g in _lim_passed.items()}))
-_lim_booked = _lim_passed["a cycle due"]
-R.check(
-    "at the steps a cycle asks a combi store over the limit heating is booked as hot water, since only a hot-water step is written the cycle's temperature; null: beside them heating stays heating",
-    _lim_booked[5].sum() >= 3 and _lim_booked[0][_lim_booked[5]].max() == 0.0 and _lim_booked[1][_lim_booked[5]].min() > 3.0 and _lim_booked[0][~_lim_booked[5]].max() > 1.0,
-    repr(np.flatnonzero(_lim_booked[5]).tolist()))
-_lim_full = _lim_passed["heating flat out"]
-R.check("the heat a full combi store refuses comes off the heating plan, at the steps it refuses it",
-        _lim_full[6].any() and np.all(_lim_full[0][_lim_full[6]] < 6.0) and _lim_full[0].sum() < 0.8 * 6.0 * 96, repr((np.flatnonzero(_lim_full[6]).tolist(), np.round(_lim_full[0], 2).tolist())))
-
-
-def _lim_climb(start, shut=(), pinned=(), exo=None):
-    """How many of the ``pinned`` steps a cycle at each step takes, in a store at ``start``."""
-    opt, h, _rec, draws, _need = _lim_asked(start=start, **_lim_cycle)
-    at = [np.isin(np.arange(96), list(s)) for s in (shut, pinned)]
-    p = opt.model.params
-    return _lim_pl.DhwPlanner(opt.model, opt.config)._pinned_by_a_cycle(h, p, 4.0, draws, exo, *at).astype(int).tolist()
-
-
-_lim_cold_at, _lim_hot_at, _lim_gap_at = _lim_climb(45.0, (), (6,)), _lim_climb(59.0, (), (2,)), _lim_climb(45.0, (6, 7, 8), (4,))
-R.check(
-    "a cycle over the user's pins is counted by the pins its climb really takes: those it must charge through, its own step and its hold; a store still hot from the start takes none of a pin "
-    "that lies between, and an Off window in the climb reaches back over a pin before it",
-    _lim_cold_at[3] == 0 and _lim_cold_at[6] == 1 and _lim_cold_at[8] == 1 and _lim_cold_at[60] == 0 and _lim_hot_at[2] == 1 and _lim_hot_at[4] == 0
-    and _lim_gap_at[10] == 1 and _lim_climb(45.0, (), (4,))[10] == 0, repr((_lim_cold_at[:20], _lim_hot_at[:12], _lim_gap_at[:20])))
-R.check("a store its heating drains faster than the pump can charge takes only the pins of the cycle's own steps: no climb is asked for that cannot arrive",
-        _lim_climb(45.0, (), range(40, 44), np.full(96, -40.0))[60] == 0, "")
-
-
-def _lim_piped(layout):
-    """A combi store behind ``layout``: whether the user's limit binds it, its maximum, and the price of a kelvin at its bottom over one at its top at the day's end."""
-    p = ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "two_zone_enabled": True, "topology_layout_override": layout, "dhw_setpoint": 50.0})
-    opt = HeatPumpOptimizer(ThermalModel(p), OptimizationConfig())
-    end = opt._terminal_cost(np.ones(96), np.zeros(96))[0]
-    warm = np.full(2, 30.0)
-    at = [end(warm, warm, warm, warm, np.full(2, top)) for top in (20.0, 21.0, 40.0, 41.0)]
-    return p.dhw_store.limited, p.buffer_store_max_c, round((at[0] - at[1]) / (at[2] - at[3]), 6)
-
-
-_lim_direct, _lim_mixed = _lim_piped("valve_upper_direct_slab"), _lim_piped(None)
-R.check(
-    "a slab piped straight to a combi store drinks its water: the user's limit does not bind that store; null: behind the valve it does. "
-    "In both a kelvin at the top costs more than one at the bottom, at one ratio",
-    _lim_direct[0] is False and _lim_direct[1] > 60.0 and _lim_mixed[0] is True and _lim_mixed[1] < 55.0 and _lim_mixed[2] == _lim_direct[2] < 0.99,
-    repr((_lim_direct, _lim_mixed)))
-
-_lim_tap = _lim_refused(np.where(np.arange(96) < 32, 0.4, 2.2), 50.0, 45.0)
-R.check(
-    "a combi store whose limit of 50 C lies under the 51.2 C that 45 C at the tap takes is charged to that and no further, and serves every window",
-    51.1 < _lim_tap[1] <= 51.23 and _lim_tap[3] < 0.05, f"store to {_lim_tap[1]:.2f} C, {_lim_tap[3]:.2f} K*h a day short",
-)
-
-
-def _lim_everyday(limit, tap, **over):
-    """The store's everyday limit and rating, the pump's stop from the space side and in store, and the set-point written on an ordinary step and a cycle's."""
-    p = ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "dhw_setpoint": limit, "dhw_min_temp": tap, "dhw_legionella_enabled": False, **over})
-    target = [dhw_step_target_c(p, cycle) for cycle in (False, True)]
-    return tuple(round(float(x), 2) for x in (p.dhw_store.charge_max_temp, p.dhw_store.rating_max_temp, p.pump_heat_stop_c(30.0) or 0.0, p.buffer_store_max_c, *target))
-
-
-_lim_days = [_lim_everyday(*a, **k) for a, k in (
-    ((50.0, 45.0), {}), ((50.0, 45.0), _lim_cycle), ((55.0, 45.0), {}), ((50.0, 45.0), {"pump_max_outlet_c": 50.5}),
-    ((50.0, 60.0), {"combi_dhw_effectiveness": 0.6}), ((50.0, 45.0), {"dhw_combi_tank_enabled": False}))]
-R.check(
-    "without a cycle a combi store stops, and the pump is asked to stop, at the user's limit or at what the tap minimum takes of the store where that is "
-    "higher, never above 70 C or the pump's outlet; a cycle keeps its own temperature; null: a separate tank keeps the user's limit",
-    _lim_days == [(51.18, 51.18, 51.18, 51.18, 51.18, 51.18), (51.18, 60.0, 51.18, 51.18, 51.18, 60.0), (55.0,) * 6,
-                  (51.18, 51.18, 50.5, 50.5, 51.18, 51.18), (70.0,) * 6, (50.0, 50.0, 0.0, 70.0, 50.0, 50.0)], repr(_lim_days),
-)
-
-_lim_ripe = _lim_refused(np.ones(96), 50.0, 45.0, dhw_legionella_enabled=True, dhw_legionella_temp=60.0, dhw_combi_legionella_force=True)
-R.check(
-    "a disinfection cycle that comes due takes a combi store with a limit of 50 C to 60 C and holds it there for the 20 minutes that credit it, while the heating draws on it",
-    59.9 < _lim_ripe[1] < 60.05 and _lim_ripe[4] >= 3 and _lim_tap[4] == 0, f"store to {_lim_ripe[1]:.2f} C, {_lim_ripe[4]} readings in a row at 59.5 C",
-)
-
-_lim_ripe55 = _lim_refused(np.ones(96), 55.0, 45.0, dhw_legionella_enabled=True, dhw_legionella_temp=60.0, dhw_combi_legionella_force=True)
-R.check(
-    "so does one that comes due in a combi store with a limit of 55 C, where the readiness before a window is capped under that limit",
-    59.9 < _lim_ripe55[1] < 60.05 and _lim_ripe55[4] >= 3 and _lim_flat[4] == 0, f"store to {_lim_ripe55[1]:.2f} C, {_lim_ripe55[4]} readings in a row at 59.5 C",
-)
-
-
-def _lim_written(limit, tap, disinfection=None, step=1.0, high=None, **over):
-    """What an entity of ``step`` degrees is written on an ordinary step and on a cycle's."""
-    p = ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "dhw_setpoint": limit, "dhw_min_temp": tap, "dhw_combi_legionella_force": True,
-                             "dhw_legionella_enabled": disinfection is not None, "dhw_legionella_temp": disinfection or 60.0, **over})
-    grid = _lim_in.SetpointGrid("°C", step, None, high)
-    return tuple(dhw_step_target_c(p, cycle, grid) for cycle in (False, True))
-
-
-_lim_wrote = {
-    "the tap takes 51.2": [_lim_written(50.0, 45.0, step=s) for s in (0.5, 1.0, 5.0)],
-    "the entity ends at 52": [_lim_written(50.0, 45.0, step=s, high=52.0) for s in (1.0, 5.0)],
-    "the limit is higher": [_lim_written(57.0, 45.0, step=s) for s in (0.5, 5.0)],
-    "a cycle under the tap's need": [_lim_written(50.0, 50.0, 55.0, step=s) for s in (1.0, 5.0)],
-    "a cycle over it": [_lim_written(50.0, 45.0, 60.0), _lim_written(50.0, 45.0, 58.0, step=5.0)],
-    "a tank of its own": [_lim_written(52.0, 45.0, step=5.0, dhw_combi_tank_enabled=False)],
-}
-R.check(
-    "where the tap takes more of a combi store than the user's limit the written set-point is that need rounded up onto the entity's step, inside its range, "
-    "and a cycle never writes less than an ordinary step; null: the user's own limit is rounded down",
-    _lim_wrote == {"the tap takes 51.2": [(51.5, 51.5), (52.0, 52.0), (55.0, 55.0)], "the entity ends at 52": [(52.0, 52.0), (50.0, 50.0)],
-                   "the limit is higher": [(57.0, 57.0), (55.0, 55.0)], "a cycle under the tap's need": [(58.0, 58.0), (60.0, 60.0)],
-                   "a cycle over it": [(52.0, 60.0), (55.0, 55.0)], "a tank of its own": [(50.0, 50.0)]}, repr(_lim_wrote),
-)
-
-
-def _lim_charged(start, power, steps, **over):
-    """A combi store at ``start`` under ``steps`` steps of hot-water charge and no space heat, the emitters drawing on it: its walk, and the space side's flux
-    read back beside the hot-water series of the walk."""
-    model = ThermalModel(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "heat_loss_coefficient": 0.2, "max_electrical_power": 6.0, **over}))
-    outdoor, draws, plan = np.full(steps, 0.0), np.zeros(steps), np.full(steps, power)
-    walk = model.simulate_trajectory_with_dhw(
-        ThermalState(room_temperature=21.0, slab_temperature=28.0, dhw_temperature=start, buffer_tank_temperature=start, outdoor_temperature=0.0),
-        np.zeros(steps), plan, _lim_om.WeatherSeries(outdoor_temps=outdoor), dt_hours=0.25, dhw_draw_rates=draws)[4]
-    store = model.params.dhw_store
-    return walk, _lim_tm.combi_space_net_kw(store, walk, _lim_tm.combi_dhw_net_series(model, walk, plan, draws, outdoor, dt_hours=0.25, level_kw=plan), 0.25)
-
-
-_lim_at60, _lim_drawn = _lim_charged(57.0, 6.0, 6, **_lim_cycle)
-_lim_at55, _lim_drawn55 = _lim_charged(54.0, 6.0, 6, dhw_legionella_enabled=False)
-R.check(
-    "a hot-water charge holds a combi store at the cycle's 60 C beside the heating's own draw, neither under it nor over; "
-    "null: with no cycle the everyday limit refuses as before, short of 55 C by the heating's draw",
-    np.all(np.abs(_lim_at60[2:] - 60.0) < 0.05) and np.all(_lim_drawn < -4.0)
-    and abs(_lim_at55[-1] - 55.0 - _lim_drawn55[-1] * 0.25 / ThermalParameters(**{**_aw_base, **_aw_setups["combi store"]}).dhw_store.capacity_kwh_per_c) < 0.02,
-    repr((np.round(_lim_at60, 3).tolist(), np.round(_lim_drawn, 2).tolist(), np.round(_lim_at55, 3).tolist(), np.round(_lim_drawn55, 2).tolist())),
-)
-_lim_drawn_tank = ThermalModel(ThermalParameters(**{**_aw_base, "dhw_legionella_temp": 60.0})).simulate_dhw_step(
-    dhw_temp=59.5, dhw_power_thermal=12.0, hour_of_day=7.0, dt_hours=0.25, draw_power=4.0)
-R.check("a separate tank's charge reaches the cycle's 60 C beside a draw of 4 kW in the same step", abs(_lim_drawn_tank - 60.0) < 1e-9, repr(_lim_drawn_tank))
-
-
+# The same away values on the coordinator's own solve copy, over what it has learned.
 _aw_coord = _dh_coord(dhw_windows="06:00-09:00", dhw_quantile_targets_enabled=True)
 _aw_coord._dhw_learner.draw_stats.reservoirs["06:00-09:00"] = [3.0] * 10
 _aw_coord._immersion_dhw_margin = lambda now: 3.0
@@ -1340,29 +732,6 @@ R.check(
     str(_aw_at_home),
 )
 
-_ed_weak = _sc_planner()
-_ed_weak_plan, _ed_stale = np.zeros(_SC_N), []
-_ed_weak_plan[4::8] = 0.05
-_ed_asked, _ed_fits = _ed_weak_plan.copy(), _ed_weak._dhw_raise_fits
-
-
-def _ed_fits_spy(candidate, base, ceiling, slot, plan, *args, **kwargs):
-    held = plan.copy()
-    held[slot] = _ed_asked[slot]
-    walk = _ed_weak._dhw_plan_temps(held, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25)
-    _ed_stale.append(float(np.max(np.abs(walk - base))))
-    return _ed_fits(candidate, base, ceiling, slot, plan, *args, **kwargs)
-
-
-_ed_weak._dhw_raise_fits = _ed_fits_spy
-_ed_weak._apply_dhw_min_run(_ed_weak_plan, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25, 3.0, 0.5,
-                            np.full(_SC_N, 55.0))
-R.check(
-    "a refused raise is walked back out of the reference track before the next slot is judged",
-    len(_ed_stale) == 12 and max(_ed_stale) <= 1e-9,
-    f"worst {max(_ed_stale, default=0.0):.6f} K",
-)
-
 _ed_hubs = None
 try:
     _ed_hubs = _aw_coord._solve_hubs(96, banded=False)[1]
@@ -1374,59 +743,72 @@ R.check(
 )
 
 
-def _rdy_day(limit=55.0, combi=True, tap_l=200.0, least=1.0):
-    """A warm day's hot-water plan alone, no room heat beside it: ``(result, what is asked before the evening window)``."""
-    opt = HeatPumpOptimizer(ThermalModel(ThermalParameters(
-        dhw_enabled=True, dhw_combi_tank_enabled=combi, combi_potable_volume_l=140.0, buffer_tank_volume=300.0, dhw_tank_volume=300.0, mixing_valve_mode="manual",
-        dhw_setpoint=limit, dhw_min_temp=45.0, dhw_windows=[(6.0, 8.5), (17.0, 22.0)], dhw_daily_consumption=tap_l,
-        min_electrical_power=least, max_electrical_power=6.0)), OptimizationConfig(horizon_hours=24, time_step_minutes=15))
-    zero = np.zeros(96)
+def _lim_cold_full(limit, **house):
+    """A cold day with a cheap night on a layered combi store at ``limit``: kelvin-hours under min room temp,
+    hottest space layer, hottest DHW layer, DHW tank setpoint, and hottest water the emitters ask for."""
+    params = ThermalParameters(**{
+        "dhw_enabled": True, "dhw_min_temp": 33.0, "dhw_setpoint": limit, "dhw_windows": [(6.0, 9.0), (17.0, 22.0)],
+        "dhw_daily_consumption": 150.0, "max_electrical_power": 6.0, "heat_loss_coefficient": 0.2,
+        **_aw_setups["combi store"], **house,
+    })
+    model, cfg = ThermalModel(params), OptimizationConfig()
+    state = ThermalState(room_temperature=21.0, slab_temperature=26.0, dhw_temperature=40.0, buffer_tank_temperature=40.0,
+                         outdoor_temperature=-15.0, dhw_hours_since_legionella=48.0)
+    r = HeatPumpOptimizer(model, cfg).optimize(inputs=SolveInputs(
+        state=state, forecast=ForecastSeries(
+            prices=np.where(np.arange(96) < 32, 0.4, 2.2), outdoor_temps=np.full(96, -15.0), wind_speeds=np.zeros(96),
+            precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
+        start_time=datetime(2026, 1, 15, 6, 0)))
+    short = float(np.sum(np.maximum(0.0, cfg.min_temp - np.asarray(r.room_temp_trajectory[1:])))) * cfg.dt_hours
+    need = _lim_vs._valve_draw_circuits(model, state, -15.0, 0.0, 0.0)[0][1]
+    return round(short, 3), round(max(r.buffer_temp_trajectory), 2), round(max(r.dhw_temp_trajectory), 2), round(params.dhw_tank_setpoint, 2), round(need, 2)
 
-    def no_heat(self, dhw, warm, h, p_max, init, reference, objective, *rest, **more):
-        self._space_avail = None
-        return zero, "optimal", float(objective(zero, dhw))
 
-    with _lim_mock.patch.object(HeatPumpOptimizer, "_solve_space", no_heat):
-        res = opt.optimize(inputs=solve_inputs(
-            initial_state=ThermalState(room_temperature=22.0, slab_temperature=22.0, dhw_temperature=50.0, buffer_tank_temperature=50.0, outdoor_temperature=20.0,
-                                       dhw_hours_since_legionella=20.0),
-            prices=np.repeat([0.95, 1.3, 1.75, 1.3, 1.85, 1.3], [24, 8, 8, 24, 16, 16]), outdoor_temps=np.full(96, 20.0), wind_speeds=zero, precipitation=zero,
-            solar_radiation=zero, start_time=datetime(2026, 7, 15)))
-    return res, float(opt._dhw_requirement[67])
-
-
-_rdy_full = _rdy_day()
+# Restored from main (removed in 7b86f1bdf1 when R12-OWNER-COMBI-LAYERED replaced combi_store_limited).
+# On a layered combi store the space layer heats above dhw_setpoint for 47.8 C radiators while DHW stays capped; null control uses one_store=False.
+_lim_small_full = {limit: _lim_cold_full(limit, emitter_design_delta_t=45.0) for limit in (40.0, 45.0, 50.0)}
+_lim_free_full = {limit: _lim_cold_full(limit, one_store=False, emitter_design_delta_t=45.0) for limit in _lim_small_full}
 R.check(
-    "a combi store filled to its limit in cheap hours and cooled a little before the window is ready: nothing is missed, "
-    "with no room heat to hold it hot",
-    _rdy_full[0].dhw_breach_cost == 0.0 and 51.2 < _rdy_full[1] < 55.0, repr((_rdy_full[0].dhw_breach_cost, *_rdy_full[1:])),
+    "small radiators that need 47.8 C water keep the rooms as warm on a layered combi store under a hot-water limit of 40, 45 or 50 C "
+    "as on separate tanks, to 0.1 kelvin-hours a day under 0.66, 0.66 and 0.68, with the space layer charging above 45 C and no higher than "
+    "they need or the limit while the hot-water layer stays within its setpoint",
+    all(short < bound + 0.1 and short < _lim_free_full[limit][0] + 0.1 and 45.0 < buf_top <= max(limit, need) + 0.05
+        and dhw_top <= dhw_sp + 0.05 and need > 45.0
+        for (limit, (short, buf_top, dhw_top, dhw_sp, need)), bound in zip(_lim_small_full.items(), (0.66, 0.66, 0.68))),
+    repr((_lim_small_full, _lim_free_full)),
 )
 
-
-def _rdy_asked(ready, combi=True, least=0.6, limit=55.0):
-    """``_ready_when_full`` on one step that asks for ``ready``, its window's floor 51 C: what is asked then."""
-    model = ThermalModel(ThermalParameters(dhw_enabled=True, dhw_combi_tank_enabled=combi, buffer_tank_volume=300.0, dhw_tank_volume=300.0,
-                                           mixing_valve_mode="manual", dhw_setpoint=limit))
-    h = SimpleNamespace(outdoor_temps=np.full(2, 20.0), humidity=None, dt=0.25)
-    store = model.params.dhw_store
-    got = _lim_om.DhwPlanner(model, OptimizationConfig(), None, None)._ready_when_full(store, np.array([0.0, ready]), np.array([20.0, 51.0]), h, least)
-    return float(got[1]), store.charge_max_temp - least * model.marginal_cop(20.0, "dhw", store.charge_max_temp, None) * 0.25 / store.capacity_kwh_per_c
+_lim_drawn_tank = ThermalModel(ThermalParameters(**{**_aw_base, "dhw_legionella_temp": 60.0})).simulate_dhw_step(
+    dhw_temp=59.5, dhw_power_thermal=12.0, hour_of_day=7.0, dt_hours=0.25, draw_power=4.0)
+R.check("a separate tank's charge reaches the cycle's 60 C beside a draw of 4 kW in the same step", abs(_lim_drawn_tank - 60.0) < 1e-9, repr(_lim_drawn_tank))
 
 
-_rdy_top, _rdy_at = _rdy_asked(55.0)
-_rdy_prices = np.ones(2)
+def _lim_resumed(**house):
+    """How far a combi store's walks taken up where each of thirty changes to its plans begins stand from the same walks made whole,
+    the walks that took up a trail, and the share of steps they walked."""
+    model = ThermalModel(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "dhw_charge_below": 0.7, "combi_read_lower_probe": False,
+                                             "max_electrical_power": 6.0, "heat_loss_coefficient": 0.15, **house}))
+    start = ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                         dhw_temperature=40.0, buffer_tank_temperature=40.0, outdoor_temperature=5.0)
+    weather = _lim_om.WeatherSeries(outdoor_temps=np.full(96, 5.0))
+    rng, trail, off, walked = np.random.default_rng(1), _lim_tm.WalkTrail(), 0.0, []
+    plans, taken_up = rng.uniform(0.0, 3.0, (2, 96)), trail.taken_up
+    trail.taken_up = lambda *a: (lambda first: (walked.append(96 - first), first)[1])(taken_up(*a))
+    for k in range(30):
+        got, whole = model.simulate_trajectory_with_dhw(start, *plans, weather, trail=trail), model.simulate_trajectory_with_dhw(start, *plans, weather)
+        off = max(off, *(float(np.max(np.abs(np.asarray(a, dtype=float) - np.asarray(b, dtype=float)))) for a, b in zip(got, whole) if b is not None))
+        plans = plans.copy()
+        plans[k % 2, rng.integers(96)] = rng.uniform(0.0, 3.0)
+    return off, len(walked), sum(walked) / (30 * 96)
+
+
+_lim_groups = tuple(ZoneGroupSpec(group_id=g, label=g) for g in ("a", "b"))
+_lim_steps = {k: _lim_resumed(**house) for k, house in {
+    "one zone": {}, "two zones": {"two_zone_enabled": True}, "two groups": {"two_zone_enabled": True, "zone_groups": _lim_groups},
+    "a cycle due": {"dhw_legionella_temp": 60.0, "dhw_combi_legionella_force": True}, "derated": {"cop_partload_derate": 0.2}}.items()}
 R.check(
-    "a combi store is asked before a window for no more than a full one keeps, its limit less what the pump's smallest charge adds; a readiness "
-    "under that stands and 0.27 K short of it is priced, a window's floor stands, and a pump that can charge by any amount is asked for the limit",
-    51.5 < _rdy_at < 54.5 and _rdy_top == _rdy_at and _rdy_asked(_rdy_at - 0.4)[0] == _rdy_at - 0.4 and _rdy_asked(55.0, least=6.0)[0] == 51.0
-    and _rdy_asked(55.0, least=0.0)[0] == 55.0
-    and _lim_om.hot_water_breach_cost(np.array([0.0, _rdy_top]), np.array([50.0, 50.0, _rdy_top - 0.27]), _rdy_prices) > 500.0,
-    repr((_rdy_top, _rdy_at, _rdy_asked(55.0, least=6.0))),
-)
-_rdy_low = _rdy_day(limit=50.0)
-R.check("a combi store whose limit lies under what the tap takes of it is asked before a window for that need, never for the limit",
-        51.1 < _rdy_low[1] < 51.25, repr(_rdy_low[1]))
-R.check("null: a tank of its own is asked for its limit as before", _rdy_asked(55.0, combi=False)[0] == 55.0, repr(_rdy_asked(55.0, combi=False)))
+    "a walk taken up at the first step its plans change equals the whole walk to the bit, in one zone, two, two groups, with a cycle due and with the pump derated, for well under all the steps",
+    all(off == 0.0 and walks == 30 and share < 0.8 for off, walks, share in _lim_steps.values()), repr(_lim_steps))
 
 
 R.section("Ledgered survivors, dhw seam: the window grammar's edges, a stored draw of zero and the wood advice")
@@ -2459,7 +1841,7 @@ def _r12_max_outlet_combo(kind):
     elif kind == "immersion_booster":
         extra.update({"heat_pump_dhw_booster_entity": "binary_sensor.boost", "immersion_feedback_enabled": True})
     elif kind == "combi_store":
-        extra.update({"dhw_combi_tank_enabled": True, "buffer_tank_volume": 300.0})
+        extra.update({"combi_store": "layered", "buffer_tank_volume": 300.0})
     rig, guard = _r12_guard(dhw_free_disinfection_enabled=True, **extra)
     rig.params = _dh_replace(rig.params, pump_max_outlet_c=57.0)
     guard.counted_from = _R12_T0 - timedelta(days=8)
@@ -2560,19 +1942,21 @@ _r12_table("R12: a restore keeps each whole record and skips what is not one", _
            (({"dhw": 5, "buffer": _R12_LEVEL},), {"buffer": 40.0}), (({"dhw": _R12_LEVEL},), {"dhw": 40.0}))
 
 
-def _r12_levels(combi, dhw, buffer, plan_c=None, offset_m=15):
+def _r12_levels(combi, dhw, buffer, plan_c=None, offset_m=15, read_lower=True):
     plan = None if plan_c is None else SimpleNamespace(
         timestamps=[_R12_T0 + timedelta(minutes=offset_m)], dhw_temp_trajectory=[plan_c], buffer_temp_trajectory=[plan_c])
-    readings = [SimpleNamespace(ok=v is not None, value=v) for v in (dhw, buffer)]
-    return tuple(_r12_mem.tank_levels(combi, *readings, plan, _R12_T0))
+    readings = [SimpleNamespace(key=k, entity_id=e, ok=v is not None, value=v)
+                for k, e, v in (("dhw", "sensor.dhw", dhw), ("buffer", "sensor.buffer", buffer))]
+    return tuple(_r12_mem.tank_levels(combi, *readings, plan, _R12_T0, read_lower=read_lower))
 
 
-_r12_table("R12: a tank reads its probe, else a plan starting within one step; a combi store has one level",
+_r12_table("R12: a tank reads its probe, else a plan starting within one step; a combi store respects read_lower",
            _r12_levels,
            ((False, 50.0, 40.0), (50.0, 40.0, "read", "read")),
            ((False, None, None, 44.0), (44.0, 44.0, "plan", "plan")),
            ((False, None, None, 44.0, 0), (44.0, 44.0, "plan", "plan")),
-           ((True, 50.0, 40.0), (40.0, 40.0, "read", "read")))
+           ((True, 50.0, 40.0), (50.0, 40.0, "read", "read")),
+           ((True, 50.0, 40.0, None, 15, False), (50.0, None, "read", None)))
 
 
 def _r12_stand(tank, params=None, at=0, **fields):
@@ -2609,14 +1993,129 @@ _r12_table(
 def _r12_combi_stand():
     memory = _r12_mem.TankMemory(FakeHass(), "r12_combi")
     memory.records["buffer"] = _r12_mem._Kept(50.0, _R12_T0, "sensor.buffer")
-    made = ThermalParameters(dhw_enabled=True, dhw_combi_tank_enabled=True, buffer_tank_volume=300.0,
+    made = ThermalParameters(dhw_enabled=True, one_store=True, buffer_tank_volume=300.0,
                              mixing_valve_mode="manual")
     config = SimpleNamespace(dhw_temp_entity="sensor.dhw", buffer_tank_temp_entity="sensor.buffer")
-    return made.combi_tank_active, memory.stand_in(made, config, _R12_T0)("dhw")
+    return made.one_store, memory.stand_in(made, config, _R12_T0)("dhw")
 
 
 _r12_table("R12: a combi store's hot water stands in from the buffer's record", _r12_combi_stand,
            ((), (True, (50.0, "kept"))))
+
+
+def _r12_no_lower_leak(two_zone, dhw_ok, read_lower):
+    """Option 1B read_lower=False: with result=None, buffer=31.0 never leaks into kept or dhw; null control: True still reads it."""
+    memory = _r12_mem.TankMemory(FakeHass(), f"r12_noleak_{two_zone}_{dhw_ok}_{read_lower}")
+    made = ThermalParameters(
+        dhw_enabled=True, one_store=True, combi_read_lower_probe=read_lower,
+        buffer_tank_volume=300.0, mixing_valve_mode="manual", two_zone_enabled=two_zone,
+    )
+    config = SimpleNamespace(dhw_temp_entity="sensor.dhw", buffer_tank_temp_entity="sensor.buffer")
+    dhw_r = SimpleNamespace(key="dhw", entity_id="sensor.dhw", ok=dhw_ok, value=50.0 if dhw_ok else None)
+    buf_r = SimpleNamespace(key="buffer", entity_id="sensor.buffer", ok=True, value=31.0)
+    fb = _asyncio.run(memory.async_fallback(config, made, dhw_r, buf_r))
+    got = _r12_mem.tank_levels(made.one_store, dhw_r, buf_r, None, _R12_T0, fb, read_lower=read_lower)
+    memory.records["buffer"] = _r12_mem._Kept(31.0, _R12_T0, "sensor.buffer")
+    stand_buf = memory.stand_in(made, config, _R12_T0)("buffer")
+    got_disk = _r12_mem.tank_levels(
+        made.one_store, dhw_r, buf_r, None, _R12_T0, memory.stand_in(made, config, _R12_T0), read_lower=read_lower,
+    )
+    return (
+        "buffer" in memory.read,
+        (got.dhw, got.dhw_source), (got.buffer, got.buffer_source),
+        (got_disk.dhw, got_disk.dhw_source), (got_disk.buffer, got_disk.buffer_source),
+        stand_buf,
+    )
+
+
+_r12_table(
+    "R12: tank_in_tank (read_lower=False) with no plan never records or leaks the lower probe; null control: read_lower=True still reads it",
+    _r12_no_lower_leak,
+    ((False, True, False), (False, (50.0, "read"), (50.0, "kept"), (50.0, "read"), (50.0, "kept"), (50.0, "kept"))),
+    ((False, False, False), (False, (45.0, "assumed"), (20.0, "assumed"), (45.0, "assumed"), (20.0, "assumed"), (20.0, "assumed"))),
+    ((True, True, False), (False, (50.0, "read"), (50.0, "kept"), (50.0, "read"), (50.0, "kept"), (50.0, "kept"))),
+    ((True, False, False), (False, (45.0, "assumed"), (20.0, "assumed"), (45.0, "assumed"), (20.0, "assumed"), (20.0, "assumed"))),
+    ((False, True, True), (True, (50.0, "read"), (31.0, "read"), (50.0, "read"), (31.0, "read"), (31.0, "kept"))),
+    ((False, False, True), (True, (31.0, "kept"), (31.0, "read"), (31.0, "kept"), (31.0, "read"), (31.0, "kept"))),
+)
+
+
+def _r12_probe_matrix(kind, probes):
+    """Cycle A (live readings, no plan) and restart B (2 h later, unavailable, no plan) for one store kind and probe shape."""
+    one_store, read_lower, charge_below = {
+        "uniform": (True, False, 0.7),
+        "tank_in_tank": (True, False, 0.0),
+        "layered": (True, True, 0.0),
+        "separate": (False, True, 0.0),
+    }[kind]
+    dhw_id = "sensor.dhw" if probes in ("dhw_only", "both") else None
+    buf_id = "sensor.buffer" if probes in ("buffer_only", "both") else None
+    made = ThermalParameters(
+        dhw_enabled=True, one_store=one_store, combi_read_lower_probe=read_lower,
+        dhw_charge_below=charge_below, buffer_tank_volume=300.0, mixing_valve_mode="manual",
+    )
+    cfg = SimpleNamespace(dhw_temp_entity=dhw_id, buffer_tank_temp_entity=buf_id)
+    top, low = 50.0, 50.0 if probes == "buffer_only" else 40.0
+    dhw_a = SimpleNamespace(key="dhw", entity_id=dhw_id, ok=dhw_id is not None, value=top if dhw_id else None)
+    buf_a = SimpleNamespace(key="buffer", entity_id=buf_id, ok=buf_id is not None, value=low if buf_id else None)
+    mem_a = _r12_mem.TankMemory(FakeHass(), f"r12_pm_a_{kind}_{probes}")
+    fb_a = _asyncio.run(mem_a.async_fallback(cfg, made, dhw_a, buf_a))
+    lv_a = _r12_mem.tank_levels(made.one_store, dhw_a, buf_a, None, _R12_T0, fb_a, read_lower=read_lower)
+    mem_b = _r12_mem.TankMemory(FakeHass(), f"r12_pm_b_{kind}_{probes}")
+    mem_b.records = dict(mem_a.records)
+    later = _r12_h(2)
+    dhw_b = SimpleNamespace(key="dhw", entity_id=dhw_id, ok=False, value=None)
+    buf_b = SimpleNamespace(key="buffer", entity_id=buf_id, ok=False, value=None)
+    fb_b = mem_b.stand_in(made, cfg, later)
+    lv_b = _r12_mem.tank_levels(made.one_store, dhw_b, buf_b, None, later, fb_b, read_lower=read_lower)
+    def _tag(val, src):
+        if src == "assumed":
+            return src
+        return f"{src}:{round(val)}"
+    return (_tag(lv_a.dhw, lv_a.dhw_source), _tag(lv_a.buffer, lv_a.buffer_source),
+            _tag(lv_b.dhw, lv_b.dhw_source), _tag(lv_b.buffer, lv_b.buffer_source),
+            "buffer" in mem_a.read)
+
+
+_r12_table(
+    "R12: store_probes aligns tank_levels, async_fallback and stand_in across combi kinds and probe shapes; layered and separate null controls",
+    _r12_probe_matrix,
+    (("uniform", "dhw_only"), ("read:50", "kept:50", "kept:49", "kept:50", False)),
+    (("uniform", "buffer_only"), ("read:50", "kept:50", "kept:49", "kept:50", True)),
+    (("uniform", "both"), ("read:50", "kept:50", "kept:49", "kept:50", False)),
+    (("tank_in_tank", "dhw_only"), ("read:50", "kept:50", "kept:49", "kept:50", False)),
+    (("tank_in_tank", "buffer_only"), ("read:50", "kept:50", "kept:49", "kept:50", True)),
+    (("tank_in_tank", "both"), ("read:50", "kept:50", "kept:49", "kept:50", False)),
+    (("layered", "dhw_only"), ("read:50", "assumed", "kept:49", "assumed", False)),
+    (("layered", "buffer_only"), ("read:50", "kept:50", "kept:49", "kept:50", True)),
+    (("layered", "both"), ("read:50", "read:40", "kept:49", "kept:40", True)),
+    (("separate", "dhw_only"), ("read:50", "assumed", "kept:49", "assumed", False)),
+    (("separate", "buffer_only"), ("assumed", "read:50", "assumed", "kept:50", True)),
+    (("separate", "both"), ("read:50", "read:40", "kept:49", "kept:40", True)),
+)
+
+
+def _r12_store_probes(one_store, read_lower, dhw_id, buf_id):
+    got = _r12_mem.store_probes(one_store, dhw_id, buf_id, read_lower=read_lower)
+    return (got.direct_dhw, got.read_lower, got.record, got.dhw, got.buffer)
+
+
+_r12_table(
+    "R12: store_probes returns direct_dhw, read_lower, record and fallback order for all 5 probe shapes",
+    _r12_store_probes,
+    ((False, True, "sensor.top", "sensor.low"), ("dhw", True, ("dhw", "buffer"), ("dhw",), ("buffer",))),
+    ((False, True, None, "sensor.low"), ("dhw", True, ("dhw", "buffer"), ("dhw",), ("buffer",))),
+    ((True, True, "sensor.top", "sensor.low"), ("dhw", True, ("dhw", "buffer"), ("dhw", "buffer"), ("buffer",))),
+    ((True, True, "sensor.top", None), ("dhw", False, ("dhw",), ("dhw",), ("buffer",))),
+    ((True, True, None, "sensor.low"), ("buffer", False, ("buffer",), ("buffer",), ("buffer",))),
+    ((True, True, "sensor.mid", "sensor.mid"), ("dhw", False, ("dhw",), ("dhw",), ("buffer",))),
+    ((True, True, None, None), ("dhw", False, (), (), ())),
+    ((True, False, "sensor.top", "sensor.low"), ("dhw", False, ("dhw",), ("dhw",), ("dhw",))),
+    ((True, False, "sensor.top", None), ("dhw", False, ("dhw",), ("dhw",), ("dhw",))),
+    ((True, False, None, "sensor.low"), ("buffer", False, ("buffer",), ("buffer",), ("buffer",))),
+    ((True, False, "sensor.mid", "sensor.mid"), ("dhw", False, ("dhw",), ("dhw",), ("dhw",))),
+    ((True, False, None, None), ("dhw", False, (), (), ())),
+)
 
 
 def _r12_published(source):
@@ -2755,11 +2254,11 @@ _r12_table("R12: a buffer level is adopted, and a reading is shown over an unpub
            ((), (33.0, 47.0, None)))
 
 
-_R12_PIPED = dict(dhw_combi_tank_enabled=True, buffer_tank_volume=300.0, mixing_valve_mode="manual",
+_R12_PIPED = dict(one_store=True, buffer_tank_volume=300.0, mixing_valve_mode="manual",
                   two_zone_enabled=True, topology_layout_override="valve_upper_direct_slab")
 _R12_PLANTS = {
     "combi, other layout": {**_R12_PIPED, "topology_layout_override": "single_tank_valve"},
-    "layout, no combi": {**_R12_PIPED, "dhw_combi_tank_enabled": False},
+    "layout, no combi": {**_R12_PIPED, "one_store": False},
 }
 
 
@@ -3843,6 +3342,170 @@ R.check(
     "a non-configured owned switch that stays unavailable ages out and is recorded as lost",
     _r12d_waiting and _r12d_sw.owned == [] and _r12d_sw.lost == ["switch.old"],
     f"waiting={_r12d_waiting} owned={_r12d_sw.owned} lost={_r12d_sw.lost}",
+)
+
+
+# R12-SEAM-solver-tank-credit 0 & R12-OWNER-COMBI-LAYERED 2: 23 C ceiling cell (0.5/1.5 vs 0.1/6.0)
+# and winter hot water with a small direct group on a layered combi store.
+_r12c_base = {
+    "house_heat_loss_coefficient": 0.15, "house_thermal_mass": 8.0, "slab_thermal_mass": 5.0,
+    "heat_pump_max_power": 5.0, "dhw_enabled": True, "dhw_setpoint": 50.0, "dhw_min_temperature": 45.0,
+    "dhw_daily_consumption": 150.0, "dhw_windows": "06:00-08:30, 17:00-22:00",
+    "mixing_valve_mode": "smart_write", "dhw_legionella_enabled": False,
+}
+from heatpump_optimizer import thermal_model as _r12c_tm  # noqa: E402
+_r12c_p = ThermalParameters.from_config(_r12c_tm.store_as_two_tanks({
+    **_r12c_base, "dhw_combi_tank_enabled": True, "dhw_combi_tank_type": "internal_coil",
+    "buffer_tank_volume": 500.0, "combi_potable_volume_l": 20.0,
+}))
+_r12c_sep = ThermalParameters.from_config({**_r12c_base, "dhw_tank_volume": 200.0, "buffer_tank_volume": 300.0})
+_r12c_cfg = OptimizationConfig(target_temp=21.0, min_temp=20.0, max_temp=23.0, horizon_hours=24, time_step_minutes=30)
+_r12c_noceil = OptimizationConfig(target_temp=21.0, min_temp=20.0, max_temp=30.0, horizon_hours=24, time_step_minutes=30)
+_r12c_served = {}
+for _r12c_lbl, _r12c_prm, _r12c_oc, _r12c_lo, _r12c_hi in (
+    ("combi_0.5/1.5", _r12c_p, _r12c_cfg, 0.5, 1.5),
+    ("combi_0.1/6.0", _r12c_p, _r12c_cfg, 0.1, 6.0),
+    ("sep_0.5/1.5", _r12c_sep, _r12c_cfg, 0.5, 1.5),
+    ("combi_noceil", _r12c_p, _r12c_noceil, 0.5, 1.5),
+):
+    _r12c_px = np.array([_r12c_lo if (i // 2) < 6 or (i // 2) >= 22 else _r12c_hi for i in range(48)], dtype=float)
+    _r12c_res = HeatPumpOptimizer(ThermalModel(_r12c_prm), _r12c_oc).optimize(inputs=SolveInputs(
+        state=ThermalState(room_temperature=21.0, slab_temperature=22.0, dhw_temperature=_r12c_prm.dhw_tank_setpoint,
+                           buffer_tank_temperature=35.0, outdoor_temperature=-2.0),
+        forecast=ForecastSeries(prices=_r12c_px, outdoor_temps=np.full(48, -2.0),
+                                wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48)),
+        start_time=datetime(2026, 1, 15, 0, 0)))
+    _r12c_tk = np.asarray(_r12c_res.dhw_temp_trajectory, dtype=float)
+    # The tap through both windows (06:00-08:30, 17:00-22:00), at the end of each of their steps.
+    _r12c_tap = min(float(_r12c_prm.dhw_store.tap_temp_for_store(float(_r12c_tk[i + 1]))) for i in (*range(12, 17), *range(34, 44)))
+    # A window opens on a full tank, less at most what one step at the pump's least draw adds (at a COP of 1, the least it can be):
+    # nearer full than that no run fits under the set-point.
+    _r12c_gap = max(_r12c_prm.dhw_tank_setpoint - float(_r12c_tk[i]) for i in (12, 34))
+    _r12c_run = _r12c_prm.min_electrical_power * 0.5 / _r12c_prm.dhw_tank_thermal_mass
+    _r12c_served[_r12c_lbl] = (round(_r12c_tap, 3), round(_r12c_gap, 3), round(_r12c_run, 3))
+R.check(
+    "R12-SEAM-solver-tank-credit 0: under a 23 C room ceiling a combi store gives 45 C at the tap through both windows and opens each on a tank full to "
+    "within one least run, at 0.5/1.5 and at 0.1/6.0 prices; null: a separate tank, and no ceiling, do the same",
+    all(tap >= 45.0 - 1e-6 and gap <= run for tap, gap, run in _r12c_served.values()),
+    str(_r12c_served),
+)
+
+def _r12d_grp(gid, share, **kw):
+    return {"group_id": gid, "label": gid, "thermal_mass_kwh_per_k": 13.0 * share, "ua_share": share,
+            "emitter_share": share, "solar_share": share, "area_share": share, **kw}
+
+_r12d_grps = [_r12d_grp("a", 0.45), _r12d_grp("b", 0.45),
+              _r12d_grp("direct", 0.10, thermal_mass_kwh_per_k=0.8, emitter_kind="slab", slab_mass_kwh_per_k=0.5, slab_transfer_kw_per_k=0.1)]
+_r12d_p = ThermalParameters.from_config(_r12c_tm.store_as_two_tanks({
+    **_r12c_base, "dhw_combi_tank_enabled": True, "dhw_combi_tank_type": "internal_coil",
+    "buffer_tank_volume": 500.0, "combi_potable_volume_l": 20.0,
+    "topology_layout": "valve_upper_direct_slab", "zone_groups": _r12d_grps,
+}))
+_r12d_ref_p = ThermalParameters.from_config(_r12c_tm.store_as_two_tanks({
+    **_r12c_base, "dhw_combi_tank_enabled": True, "dhw_combi_tank_type": "internal_coil",
+    "buffer_tank_volume": 500.0, "combi_potable_volume_l": 20.0,
+    "zone_groups": [_r12d_grp("a", 0.5), _r12d_grp("b", 0.5)],
+}))
+_r12d_px = np.array([0.6 if h < 6 else 2.0 if h < 10 else 0.8 if h < 15 else 1.8 if h < 21 else 1.2 for h in np.arange(48) * 0.5])
+_r12d_st = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                        slab_temperature=22.0, dhw_temperature=48.0, buffer_tank_temperature=35.0, outdoor_temperature=-10.0)
+_r12d_fc = ForecastSeries(prices=_r12d_px, outdoor_temps=np.full(48, -10.0),
+                          wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48))
+_r12d_res = HeatPumpOptimizer(ThermalModel(_r12d_p), _r12c_cfg).optimize(inputs=SolveInputs(state=_r12d_st, forecast=_r12d_fc, start_time=datetime(2026, 1, 15, 0, 0)))
+_r12d_ref = HeatPumpOptimizer(ThermalModel(_r12d_ref_p), _r12c_cfg).optimize(inputs=SolveInputs(state=_r12d_st, forecast=_r12d_fc, start_time=datetime(2026, 1, 15, 0, 0)))
+_r12d_tap_miss = sum(max(0.0, 45.0 - _r12d_p.dhw_store.tap_temp_for_store(float(t))) * 0.5 for t in _r12d_res.dhw_temp_trajectory[1:])
+_r12d_ref_miss = sum(max(0.0, 45.0 - _r12d_ref_p.dhw_store.tap_temp_for_store(float(t))) * 0.5 for t in _r12d_ref.dhw_temp_trajectory[1:])
+_r12d_z_max = max(max(v) for v in (_r12d_res.zone_temps or {}).values())
+_r12d_z_min = min(min(v) for v in (_r12d_res.zone_temps or {}).values())
+R.check(
+    "R12-OWNER-COMBI-LAYERED 2: winter combi store with a small direct group serves hot water as well as without it while no room overheats",
+    _r12d_z_max <= 23.0 and _r12d_z_min >= 18.5 and _r12d_tap_miss <= _r12d_ref_miss + 2.0 and _r12d_tap_miss < 35.0,
+    f"z={_r12d_z_min:.2f}..{_r12d_z_max:.2f} tap_miss={_r12d_tap_miss:.2f} ref_miss={_r12d_ref_miss:.2f}",
+)
+
+
+# R12-OWNER-COMBI-LAYERED B1: due disinfection on a combi store is held to buffer_max_temp & pump_max_outlet_c
+# (same shared limit rule as dhw_tank_setpoint), and running_cycle.judge warns when target is not reached.
+from heatpump_optimizer import running_cycle as _b1_rc  # noqa: E402
+_b1_base = {
+    "dhw_enabled": True, "combi_store": "layered", "buffer_tank_volume": 500.0, "dhw_tank_volume": 250.0,
+    "mixing_valve_mode": "manual", "dhw_legionella_enabled": True, "dhw_legionella_temp": 60.0,
+    "dhw_setpoint": 45.0, "dhw_min_temperature": 40.0, "combi_dhw_effectiveness": 0.85,
+}
+_b1_p50 = ThermalParameters.from_config({**_b1_base, "buffer_max_temperature": 50.0})
+_b1_p55 = ThermalParameters.from_config({**_b1_base, "buffer_max_temperature": 55.0})
+_b1_pout = ThermalParameters.from_config({**_b1_base, "buffer_max_temperature": 70.0, "heat_pump_max_outlet_temp": 55.0})
+_b1_p70 = ThermalParameters.from_config({**_b1_base, "buffer_max_temperature": 70.0})
+_b1_psep = ThermalParameters.from_config({**{k: v for k, v in _b1_base.items() if k != "combi_store"}, "buffer_max_temperature": 55.0})
+_b1_res55 = HeatPumpOptimizer(ThermalModel(_b1_p55), OptimizationConfig()).optimize(inputs=SolveInputs(
+    state=ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=45.0, buffer_tank_temperature=35.0,
+                       outdoor_temperature=0.0, dhw_hours_since_legionella=1000.0),
+    forecast=ForecastSeries(prices=np.full(96, 1.0), outdoor_temps=np.zeros(96), wind_speeds=np.zeros(96),
+                            precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
+    start_time=datetime(2026, 1, 15, 0, 0)))
+_b1_peak55 = max(_b1_res55.dhw_temp_trajectory)
+_b1_v_buf = _b1_rc.judge(peak=_b1_peak55, target=60.0, why="ended", cause=None, unhonoured=False, probe=True, pending=False, attempt_peak=None, margin_k=2.0)
+_b1_v_out = _b1_rc.judge(peak=55.0, target=60.0, why="ended", cause=None, unhonoured=False, probe=True, pending=False, attempt_peak=None, margin_k=2.0, limits_c=(55.0, None))
+R.check(
+    "R12-OWNER-COMBI-LAYERED B1: combi disinfection respects buffer_max_temp & pump_max_outlet_c, null controls reach 60 C, and running_cycle warns when short",
+    _b1_p50.dhw_cycle_temp == 50.0 and _b1_p55.dhw_cycle_temp == 55.0 and _b1_pout.dhw_cycle_temp == 55.0
+    and _b1_p70.dhw_cycle_temp == 60.0 and _b1_psep.dhw_cycle_temp == 60.0
+    and _b1_peak55 <= 55.05 and _b1_v_buf.stamp and _b1_v_buf.log is not None and _b1_v_out.notice == "max_outlet",
+    f"c50={_b1_p50.dhw_cycle_temp} c55={_b1_p55.dhw_cycle_temp} cout={_b1_pout.dhw_cycle_temp} c70={_b1_p70.dhw_cycle_temp} csep={_b1_psep.dhw_cycle_temp} peak55={_b1_peak55:.2f}",
+)
+
+# A pump mode without hot water runs no disinfection cycle, so the plan names none, on a combi store as on a tank of its own.
+_nohw_base = {**_r12c_base, "dhw_legionella_enabled": True, "dhw_legionella_temp": 60.0, "heat_pump_max_power": 6.0}
+_nohw = {}
+for _nohw_lbl, _nohw_cfg in (
+    ("combi", _r12c_tm.store_as_two_tanks({**_nohw_base, "dhw_combi_tank_enabled": True, "buffer_tank_volume": 500.0, "combi_potable_volume_l": 40.0})),
+    ("separate", {**_nohw_base, "dhw_tank_volume": 270.0, "buffer_tank_volume": 270.0}),
+):
+    for _nohw_mode in (True, False):
+        _nohw_r = HeatPumpOptimizer(ThermalModel(ThermalParameters.from_config(_nohw_cfg)), OptimizationConfig()).optimize(inputs=SolveInputs(
+            state=ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=45.0, buffer_tank_temperature=35.0,
+                               outdoor_temperature=-8.0, dhw_hours_since_legionella=1000.0),
+            forecast=ForecastSeries(prices=np.where(np.arange(96) < 32, 0.8, 1.6), outdoor_temps=np.full(96, -8.0), wind_speeds=np.zeros(96),
+                                    precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
+            start_time=datetime(2026, 1, 15, 0, 0), limits=SolveLimits(dhw_blocked=_nohw_mode)))
+        _nohw[_nohw_lbl, _nohw_mode] = (_nohw_r.predictive_info["dhw_legionella_due"], _nohw_r.predictive_info["dhw_legionella_step_hour"],
+                                        round(float(np.sum(_nohw_r.dhw_power_schedule)) / 4, 2), round(float(max(_nohw_r.dhw_temp_trajectory)), 1))
+R.check(
+    "a pump mode without hot water plans no disinfection cycle and names none, on a combi store and on a tank of its own; null: with hot water the same due cycle is named, and reaches 60 C",
+    all(_nohw[t, True][:3] == (False, None, 0.0) and _nohw[t, False][0] is True and _nohw[t, False][1] is not None and _nohw[t, False][3] >= 59.9
+        for t in ("combi", "separate")),
+    str(_nohw),
+)
+
+# R3 F3: combi store maximum below disinfection temp raises store_max notice, not max_outlet.
+def _r3f3_notice(buffer_max_c, outlet_c=None):
+    extra = {"combi_store": "layered", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0,
+             "buffer_max_temperature": buffer_max_c, "dhw_enabled": True, "dhw_legionella_enabled": True, "dhw_legionella_temp": 60.0}
+    if outlet_c is not None:
+        extra["heat_pump_max_outlet_temp"] = outlet_c
+    rig, guard = _r12_guard(dhw_free_disinfection_enabled=True, **extra)
+    rig.params = ThermalParameters.from_config({**rig.config, **extra})
+    rig.shown = False
+    guard.counted_from = _R12_T0 - timedelta(days=8)
+    rig.start(53.0)
+    rig.at(0.5, 53.0)
+    found = [i[2] for i in getattr(rig.hass, "issues", []) if i[1] == "dhw_legionella_unreachable"]
+    ph = found[-1]["translation_placeholders"] if found else {}
+    return guard.attempt_stalled, rig.notice(), ph.get("store_max"), ph.get("max_outlet")
+
+
+_r3f3_store_only = _r3f3_notice(55.0, None)
+_r3f3_outlet_lower = _r3f3_notice(55.0, 50.0)
+_r3f3_store_lower = _r3f3_notice(50.0, 55.0)
+_r3f3_null = _r3f3_notice(65.0, None)
+R.check(
+    "R3 F3: combi store max below disinfection temp raises store_max (not max_outlet); lower of the two wins; null control 65 C raises neither",
+    _r3f3_store_only == (True, _R12_KEY + "store_max", "55", None)
+    and _r3f3_outlet_lower == (True, _R12_KEY + "max_outlet", None, "50")
+    and _r3f3_store_lower == (True, _R12_KEY + "store_max", "50", None)
+    and _r3f3_null[1] not in (_R12_KEY + "store_max", _R12_KEY + "max_outlet")
+    and _r3f3_null[2] is None and _r3f3_null[3] is None,
+    f"store_only={_r3f3_store_only} outlet_lower={_r3f3_outlet_lower} store_lower={_r3f3_store_lower} null={_r3f3_null}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

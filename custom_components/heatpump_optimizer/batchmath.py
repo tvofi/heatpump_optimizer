@@ -68,17 +68,24 @@ def row_sums(rows: np.ndarray) -> np.ndarray:
     return result
 
 
-def rounded_hinge(over: np.ndarray, width: float) -> np.ndarray:
-    """``max(0, over)``, its corner a parabola of ``width`` where one is given; elementwise."""
+def rounded_hinge(
+    over: np.ndarray, width: float, out: np.ndarray | None = None, scratch: np.ndarray | None = None,
+) -> np.ndarray:
+    """``max(0, over)``, its corner a parabola of ``width`` where one is given; elementwise.
+
+    When ``out`` is given, writes into it in place and reuses ``scratch``; ``over`` may alias ``scratch``, never ``out``.
+    """
+    target = np.empty_like(over, dtype=float) if out is None else out
     if width <= 0.0:
-        return np.asarray(np.maximum(0, over))
-    bend = np.array(over, dtype=float)
-    bend += 0.5 * width
-    np.clip(bend, 0.0, width, out=bend)
-    np.multiply(bend, bend, out=bend)
-    bend /= 2.0 * width
-    tail = np.array(over, dtype=float)
-    tail -= 0.5 * width
-    np.maximum(0.0, tail, out=tail)
-    bend += tail
-    return bend
+        np.maximum(0.0, over, out=target)
+        return target
+    work = np.empty_like(target) if scratch is None else scratch
+    half = 0.5 * width
+    np.add(over, half, out=target)
+    np.clip(target, 0.0, width, out=target)
+    np.multiply(target, target, out=target)
+    np.divide(target, 2.0 * width, out=target)
+    np.subtract(over, half, out=work)
+    np.maximum(0.0, work, out=work)
+    np.add(target, work, out=target)
+    return target

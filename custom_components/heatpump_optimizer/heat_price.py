@@ -68,7 +68,7 @@ def tank_refill_per_cop(
     its curve read once for every plan a solve scores."""
     at = _per_cop_curve(cop_at, 0.0, cap_c)
     full = at(cap_c)
-    return lambda deficit: kwh_per_k * (full - at(cap_c - deficit / kwh_per_k)) if deficit else 0.0
+    return lambda deficit: kwh_per_k * (full - at(cap_c - deficit / kwh_per_k)) if max(deficit, 0.0) else 0.0
 
 
 def _finite(values: Sequence[Any], default: float) -> np.ndarray:
@@ -90,8 +90,8 @@ def space_cops(
 
     Behind a throttling valve the tank is the flow, so the law reads the
     planned tank temperature at the step's start (``buffer_temps[i]``), as
-    ``_simulate_step_single`` and ``_simulate_step_two_zone`` do; where
-    ``_substeps_and_loss`` splits a step, this is its first sub-step's COP.
+    :func:`zone_physics.simulate_nzone` does; where
+    :func:`zone_physics.nzone_substeps` splits a step, this is its first sub-step's COP.
     ``marginal_cop`` reads the tank at its charging outlet, as both steps do.
     A throttled plan without a tank trajectory to read returns ``[]``.
     """
@@ -112,17 +112,15 @@ def dhw_cops(
     outdoor_temps: np.ndarray,
     humidity: np.ndarray | None,
     dhw_temps: np.ndarray | None,
-    combi_dhw_fraction: float | None,
 ) -> list[float]:
     """Per step, the hot-water COP the planner prices the published tank trajectory at.
 
     ``DhwPlanner._dhw_cop_profile`` at the trajectory's start-of-step
-    temperatures, the profile its refine settles on. ``[]`` on a combi store,
-    whose hot water is drawn from the space store and priced there, or
+    temperatures, the profile its refine settles on. ``[]``
     without a trajectory.
     """
     n = len(outdoor_temps)
-    if combi_dhw_fraction is not None or dhw_temps is None or len(dhw_temps) < n:
+    if dhw_temps is None or len(dhw_temps) < n:
         return []
     return [float(c) for c in planner._dhw_cop_profile(outdoor_temps, dhw_temps[:n], humidity)]
 

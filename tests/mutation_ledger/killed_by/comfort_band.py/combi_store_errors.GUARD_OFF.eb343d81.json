@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_band.py:combi_store_errors GUARD_OFF eb343d81",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    if step == \"hot_water\" and combi_store_needs(after := ThermalParameters.from_config(merged)) == after.dhw_setpoint:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

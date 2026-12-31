@@ -82,9 +82,9 @@
           "target_temperature": "The house's reference temperature: the thermostat (climate) entity shows and sets it. The plan itself aims for the daytime and night-time comfort temperatures below and only drifts away from them to avoid expensive hours. It has to sit between the coldest and warmest acceptable temperatures.",
           "min_temperature": "The coldest the plan will take the house in the daytime; at night the limit is lower by the allowed night-time drop (0.5 K unless changed). The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C. A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
           "night_min_offset": "How much colder than the coldest acceptable temperature the house may get at night. The night-time comfort temperature is what the plan aims for; this is how far it may fall. 0 keeps the minimum at night too.",
-          "max_temperature": "The warmest the plan will pre-heat the house to during cheap hours. Priced less firmly than the minimum: the plan may go slightly over it when that heat is worth more later (measured up to 0.18 K at the default comfort weight). A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it. It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.",
+          "max_temperature": "The warmest the plan will pre-heat the house to during cheap hours. Priced less firmly than the minimum: the plan may go slightly over it when that heat is worth more later. A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it. It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.",
           "comfort_temp_day": "Preferred temperature during waking hours.",
-          "comfort_temp_night": "Preferred temperature overnight. Setting this a degree or two lower saves money and usually improves sleep.",
+          "comfort_temp_night": "Preferred temperature overnight. Setting this a degree or two lower saves money and usually improves sleep. To reach it by the start of night, the plan may begin coasting down during the final evening hours, especially with slow underfloor heating.",
           "day_start_hour": "Hour of the morning when the daytime temperature takes over.",
           "day_end_hour": "Hour of the evening when the night-time temperature takes over."
         }
@@ -215,7 +215,7 @@
           "dhw_windows": "Times hot water must be available, e.g. 06:00-08:30, 17:00-22:00. Different days can get different times with a day selector: \"weekdays 06:00-08:30, weekend 08:00-09:30\", or specific days: \"Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30\". Without a selector the times apply every day.",
           "dhw_min_temperature": "The temperature the plan aims to reach in the tank during the periods above. Around 45 °C is enough for a normal shower.",
           "dhw_idle_min_temperature": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
-          "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. In a combi tank the limit also gives way where the heating, or the Hot water temperature you need, takes a hotter tank.",
+          "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. On a combi store this is the limit of the hot-water part, and it gives way where Hot water temperature you need takes a hotter tank; the heating part may be charged to Maximum buffer tank temperature.",
           "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours.",
           "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
           "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
@@ -367,8 +367,8 @@
           "two_zone": "On for a house with two separately heated floors, off for one. A two-zone house lets the optimizer balance the slab-heated lower floor against the upper floor.",
           "buffer_tank": "A tank between the heat pump and the heating circuits, large enough to store heat. On records a store-sized volume (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat). The optimizer only plans around it as a store once a throttling mixing valve is set up too, in Options; without one this only sizes the tank in the model.",
           "dhw_tank": "A tank the heat pump keeps full of domestic hot water. Leave on if your heat pump makes hot water.",
-          "wood_furnace": "A wood furnace that heats the same water loop. On records the furnace and its wood settings. The optimizer plans around the fire's heat and stands the pump down while the fire is lit once Detect a wood furnace or other heat source and its probes are configured in Options (no throttling mixing valve is required).",
-          "wood_buffer_tank": "A second tank the wood furnace heats, separate from the heat pump's buffer. Its temperature probes are picked below. The optimizer only plans with the two-tank model once a probe is assigned, a throttling mixing valve is set up in Options, and two or more zones are enabled; without one this only records the tank.",
+          "wood_furnace": "A wood furnace that heats the same water loop. On records the furnace and its wood settings. Once Detect a wood furnace or other heat source is on in Options, hot-water charging the tank can do without is held back while a fire is detected. With the wood tank top, pump-side tank and after-valve sensors the plan also counts the fire's heat. No throttling mixing valve is required.",
+          "wood_buffer_tank": "A second tank the wood furnace heats, separate from the heat pump's buffer. Its temperature probes are picked below. The optimizer only plans with the two-tank model once the wood tank top sensor is assigned, a throttling mixing valve is set up in Options and two or more zones are enabled, unless a single-tank layout is chosen; otherwise this only records the tank.",
           "wood_tank_top_entity": "Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 °C. With this top sensor alone the average is taken as 5 °C below it.",
           "wood_tank_bottom_entity": "See the top sensor. The top sensor alone is enough for the remaining-energy estimate, read conservatively; the bottom sensor alone gives no estimate.",
           "building_structure": "Heavy materials inside the insulation store heat, which is what lets the optimizer buy it cheaply and use it later.",
@@ -728,6 +728,9 @@
     "process_worker_timeout": {
       "message": "The optimization worker gave no answer within {minutes} minutes and was restarted; the last plan stays in effect"
     },
+    "process_worker_killed": {
+      "message": "The optimization worker was stopped by the operating system, likely out of memory, and will restart next cycle; the last plan stays in effect"
+    },
     "process_worker_unusable": {
       "message": "The optimization worker failed for {cycles} consecutive cycles; the last plan stays in effect"
     },
@@ -1022,7 +1025,7 @@
               "target_temperature": "Target indoor temperature"
             },
             "data_description": {
-              "max_temperature": "The warmest the plan will pre-heat the house to during cheap hours. Priced less firmly than the minimum: the plan may go slightly over it when that heat is worth more later (measured up to 0.18 K at the default comfort weight). A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it. It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.",
+              "max_temperature": "The warmest the plan will pre-heat the house to during cheap hours. Priced less firmly than the minimum: the plan may go slightly over it when that heat is worth more later. A limit, never a target: the plan aims for the daytime and night-time comfort temperatures and only comes near this when cheap hours make storing heat worth it. It cannot hold back heat the house gets for free, so a sunny summer room may still drift above it.",
               "min_temperature": "The coldest the plan will take the house in the daytime; at night the limit is lower by the allowed night-time drop (0.5 K unless changed). The Economy optimization mode lowers it by a further 1.5 K, and a detected open window by 1 K when Ease heating while a window is open is on, never below 15 °C. A strongly priced bound rather than a hard constraint — a hard one would leave a cold morning the pump cannot heat through with no plan at all — but breaching it costs far more than the electricity saved, at prices a couple of orders of magnitude beyond real ones, so the plan holds above it. A wider gap to the comfort temperatures means more room to save.",
               "night_min_offset": "How much colder than the coldest acceptable temperature the house may get at night. The night-time comfort temperature is what the plan aims for; this is how far it may fall. 0 keeps the minimum at night too.",
               "target_temperature": "The house's reference temperature: the thermostat (climate) entity shows and sets it. The plan itself aims for the daytime and night-time comfort temperatures below and only drifts away from them to avoid expensive hours. It has to sit between the coldest and warmest acceptable temperatures."
@@ -1092,7 +1095,7 @@
       },
       "hot_water": {
         "title": "Hot water",
-        "description": "Tell the optimizer when you actually need hot water. It then aims to have a usable tank temperature ready during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.",
+        "description": "Tell the optimizer when you actually need hot water. It then aims to have a usable tank temperature ready during those periods and heats the water in the cheapest hours beforehand. Outside those periods the tank may cool, so nothing is spent keeping water hot that nobody uses.\n\n{combi_note}",
         "data": {
           "after_save": "After saving"
         },
@@ -1147,7 +1150,7 @@
             "data_description": {
               "dhw_idle_min_temperature": "How cold the tank is allowed to get outside those periods. Lower saves more. The default is roughly room temperature, meaning no energy is spent at all.",
               "dhw_min_temperature": "The temperature the plan aims to reach in the tank during the periods above. Around 45 °C is enough for a normal shower.",
-              "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. In a combi tank the limit also gives way where the heating, or the Hot water temperature you need, takes a hotter tank.",
+              "dhw_setpoint": "An upper limit on charging, not a target. Before each hot water period the tank is brought to the temperature the expected hot water use needs, between Hot water temperature you need and this limit; it is filled higher than that only when storing extra cheap heat pays off. The anti-legionella cycle is the exception and can take the tank above this limit. On a combi store this is the limit of the hot-water part, and it gives way where Hot water temperature you need takes a hotter tank; the heating part may be charged to Maximum buffer tank temperature.",
               "dhw_setpoint_entity": "Optional. The number, helper, climate or water_heater entity that is the pump's own hot-water set-point. When it sits below the disinfection temperature or the hot-water minimum you configured here, a repair card offers to raise it to that figure."
             }
           },
@@ -1168,7 +1171,7 @@
       },
       "building": {
         "title": "Heating system and heat storage",
-        "description": "Everything between the heat sources and the emitters: the mixing valve, the buffer tank as a store, and the wood furnace tank with its probes. Leave the valve at \"No mixing valve\" if you do not have one — the model is already correct for that case. The valve settings work with the single-zone and the two-zone model; only writing a Flow temperature to the valve control entity needs the two-zone model.",
+        "description": "Everything between the heat sources and the emitters: the mixing valve, the buffer tank as a store, and the wood furnace tank with its probes. Leave the valve at \"No mixing valve\" if you do not have one — the model is already correct for that case. The valve settings work with the single-zone and the two-zone model; only writing a Flow temperature to the valve control entity needs the two-zone model.\n\n{combi_note}",
         "data": {
           "after_save": "After saving"
         },
@@ -1205,7 +1208,7 @@
             },
             "data_description": {
               "buffer_max_temperature": "The tank is never charged above this, however cheap electricity is.",
-              "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model."
+              "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model. On a combi store, this and Hot water tank size (on the hot water tank page) are together the whole tank: enter half in each if you do not know. Do not enter the whole tank here."
             }
           },
           "plant_room": {
@@ -1222,18 +1225,18 @@
           "combi": {
             "name": "Combi tank (hot water from the buffer)",
             "data": {
-              "dhw_combi_tank_enabled": "Hot water is made from the buffer tank",
               "dhw_combi_tank_type": "How the tank makes hot water",
               "combi_dhw_effectiveness": "Exchanger effectiveness",
               "combi_potable_volume_l": "Drinking water held inside the tank",
-              "dhw_combi_legionella_force": "Run the legionella cycle anyway"
+              "dhw_combi_legionella_force": "Run the legionella cycle anyway",
+              "combi_store": "Combi store (shared tank for heating and hot water)"
             },
             "data_description": {
-              "dhw_combi_tank_enabled": "Turn on when one tank of heating water serves both the heating and hot water, with no separate hot water tank: a multifunction or hygiene store, a tank-in-tank, or a fresh-water station on the buffer. Needs a throttling mixing valve, a buffer of at least 100 L, hot water on and no wood coil. Enter the tank's heating-water volume as the buffer size. For the buffer cooling rate, prefer the datasheet's ErP standing loss S in watts at 65 °C: the loss per kelvin is S / 45 K (a 20 °C room assumed). Point the buffer temperature sensor at the tank's middle well: one probe is read as the whole tank's mean. This option is for a mixed combi tank, whose top is not clearly warmer than its bottom. Set up a separated combi tank, whose top is clearly warmer than its bottom (usually by more than 10 degrees), or one with a buffer section under a hot water section, as two tanks instead, and leave this off: the upper part as the hot water tank and the lower part as the buffer tank, each with its own volume and temperature sensor.",
               "dhw_combi_tank_type": "Choosing a type fills in the two numbers below; edit them afterwards, or choose Custom to enter your own. Example: a multifunction store with a 40 L coil is Internal coil with 40 L.",
               "combi_dhw_effectiveness": "How close the tap water gets to the tank temperature at your usual draw flow, from 0.1 to 1: (tap − cold inlet) / (tank − cold inlet). About 0.85 for a coil, 0.95 for a tank-in-tank and 0.75 for a fresh-water station. A station's effectiveness falls as the flow rises, so read its table at your typical flow; manufacturers recommend at most 60 °C on the primary side against scaling. To measure yours: let hot water run at full flow for a few minutes with a thermometer in the stream while you read the same tank sensor the optimizer uses, do it with a fully charged tank, since a tank that is warmer at the top than at the sensor reads higher; then do the same with the cold tap, and enter the cold value under Hot water tank and inlet → Cold water inlet temperature.",
               "combi_potable_volume_l": "Litres of drinking water standing inside the tank: the coil's content, or the inner tank (about 100–250 L). 0 for a fresh-water station.",
-              "dhw_combi_legionella_force": "With 3 L or less of drinking water in the tank there is none standing to disinfect, so the legionella cycle is off by default; turn this on to run it anyway. Whether a tank this small needs the cycle follows local guidance; ask your installer."
+              "dhw_combi_legionella_force": "With 3 L or less of drinking water in the tank there is none standing to disinfect, so the legionella cycle is off by default; turn this on to run it anyway. Whether a tank this small needs the cycle follows local guidance; ask your installer.",
+              "combi_store": "For one tank that serves both heating and hot water. Is the water at the top clearly warmer than at the bottom, usually by more than 10 degrees? Yes: hot water is planned on top and heating water below. No clear difference: a hot water charge also warms the lower part. Tank in tank: a smaller hot-water tank inside the larger one. Two separate tanks: this is no combi store. A combi store needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water."
             }
           },
           "wood": {
@@ -1533,7 +1536,7 @@
       },
       "thermal_model": {
         "title": "Thermal model (expert)",
-        "description": "The raw numbers behind the thermal model, otherwise only asked during setup. A number left empty keeps its current value and is never saved, so a single-zone house stays single-zone. The two-zone values are on the Two-zone model page: with Two-zone model set to Automatic, saving a zone value turns the two-zone model on, and On or Off forces it either way.\n\n{preset_warning}\n\n{learned_note}",
+        "description": "The raw numbers behind the thermal model, otherwise only asked during setup. A number left empty keeps its current value and is never saved, so a single-zone house stays single-zone. The two-zone values are on the Two-zone model page: with Two-zone model set to Automatic, saving a zone value turns the two-zone model on, and On or Off forces it either way.\n\n{preset_warning}\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "house_thermal_mass": "House thermal mass (kWh/°C)",
           "house_heat_loss_coefficient": "Heat loss coefficient (kW/°C)",
@@ -1660,8 +1663,8 @@
           "two_zone": "On for a house with two separately heated floors, off for one. A two-zone house lets the optimizer balance the slab-heated lower floor against the upper floor.",
           "buffer_tank": "A tank between the heat pump and the heating circuits, large enough to store heat. On records a store-sized volume (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat). The optimizer only plans around it as a store once a throttling mixing valve is set up too, in Options; without one this only sizes the tank in the model.",
           "dhw_tank": "A tank the heat pump keeps full of domestic hot water. Leave on if your heat pump makes hot water.",
-          "wood_furnace": "A wood furnace that heats the same water loop. On records the furnace and its wood settings. The optimizer plans around the fire's heat and stands the pump down while the fire is lit once Detect a wood furnace or other heat source and its probes are configured in Options (no throttling mixing valve is required).",
-          "wood_buffer_tank": "A second tank the wood furnace heats, separate from the heat pump's buffer. Its temperature probes are picked below. The optimizer only plans with the two-tank model once a probe is assigned, a throttling mixing valve is set up in Options, and two or more zones are enabled; without one this only records the tank.",
+          "wood_furnace": "A wood furnace that heats the same water loop. On records the furnace and its wood settings. Once Detect a wood furnace or other heat source is on in Options, hot-water charging the tank can do without is held back while a fire is detected. With the wood tank top, pump-side tank and after-valve sensors the plan also counts the fire's heat. No throttling mixing valve is required.",
+          "wood_buffer_tank": "A second tank the wood furnace heats, separate from the heat pump's buffer. Its temperature probes are picked below. The optimizer only plans with the two-tank model once the wood tank top sensor is assigned, a throttling mixing valve is set up in Options and two or more zones are enabled, unless a single-tank layout is chosen; otherwise this only records the tank.",
           "wood_tank_top_entity": "Together with the bottom sensor this gives the heat left in the wood tank: the average of the two readings, counted only above the buffer tank temperature plus 2 °C. With this top sensor alone the average is taken as 5 °C below it.",
           "wood_tank_bottom_entity": "See the top sensor. The top sensor alone is enough for the remaining-energy estimate, read conservatively; the bottom sensor alone gives no estimate.",
           "building_structure": "Heavy materials inside the insulation store heat, which is what lets the optimizer buy it cheaply and use it later.",
@@ -1823,7 +1826,7 @@
         "data_description": {
           "heat_pump_mode_entity": "Optional. The pump's own mode selector - cooling, heating, hot water, or a combination of two. Read only, unless Pump duty control is set to Control or No cooling circuit is on. A pump in a cooling or hot-water-only mode cannot heat the house, and one in a heating-only mode cannot make hot water, so without this the plan can promise heat the pump is not currently able to deliver. Left empty, the optimizer assumes the pump can do everything.",
           "no_cooling_circuit": "Off by default. Turn on only if this install has no cooling circuit, so a cooling mode is never meant. While the operating mode above reads Cooling or Cooling + DHW, the optimizer then writes Heating (or Heating + DHW) to it, at most once every 5 minutes, so the heat the plan or a boost asks for is delivered without a hand on the pump after a power cut. Nothing is written while Optimizer active is off or the fault hold holds, or to a mode entity that is a sensor. Off, a cooling mode is left alone and raises a repair.",
-          "pump_duty_mode": "Off (the default) never writes the pump's set-points, and writes its operating mode only to return a cooling mode to heating while No cooling circuit is on. Observe writes no more than Off and keeps a 24-hour ledger, in the diagnostics, of the duty each plan step asked for against what the pump did (from the power entity, the mode and the tank temperature). With any of the three, the heat pump on/off switch, if you have set one, is still switched by the plan. Control writes the operating mode above (hot water only on hot-water-only steps, heating only on space-heating-only steps, unchanged on idle steps (except when space heating alone is blocked and a hot-water tank is enabled, which writes the hot-water mode); on a step that plans both, hot water only for the hot-water share of the step and then heating, a share under 5 minutes going to the other duty; the shortest legs below lengthen or merge legs, and the pump neither leaves a hot-water leg, or a heating leg between two hot-water legs, sooner nor enters one the plan keeps for less; Heating + DHW while a boost or an anti-legionella cycle calls for both, and whenever the plan is not in charge), the hot water set-point entity (the hot water set-point configured on the hot water page, or the anti-legionella temperature during a cycle) and the space set-point entity (for a flow set-point, a target that follows the planned power — the heating flow (55 °C, or the Heating flow ceiling) at full power, toward 5 °C (or the Minimum lift above the inlet water) above the first fresh reading of the heat-pump return, buffer tank, floor return or valve outlet (35 °C when none is configured) at the modulation floor — on steps that heat the house, 25 °C on steps that do not (20 °C for a Return temperature set-point, or the entity's own minimum if that is higher), and 35 °C or the weather curve, whichever is higher, when the plan is not in charge; for an indoor one, the planned room temperature). Where the mode offers no single-duty option, as on the GCHV Modbus package, the other duty's set-point is lowered instead: the hot water one to 30 °C, a flow set-point to the same 25 °C (20 °C for Return temperature), an indoor one to 5 °C, each never below the entity's own minimum. A hot-water-only stretch is capped at 90 minutes (30 below -10 °C outdoors), unless the room is already at its planned temperature. Where Capacity limited (night mode) is a switch and silent windows are scheduled, Control also holds that switch on inside a silent window and off outside one. While Optimizer active is on, any change to those entities the optimizer did not make is written back at once; turn Optimizer active off to change the pump by hand. A value the pump does not hold raises a warning and is sent again every 5 minutes.",
+          "pump_duty_mode": "Off (the default) never writes the pump's set-points, and writes its operating mode only to return a cooling mode to heating while No cooling circuit is on. Observe writes no more than Off and keeps a 24-hour ledger, in the diagnostics, of the duty each plan step asked for against what the pump did (from the power entity, the mode and the tank temperature). With any of the three, the heat pump on/off switch, if you have set one, is still switched by the plan. Control writes the operating mode above (hot water only on hot-water-only steps, heating only on space-heating-only steps, unchanged on idle steps (except when space heating alone is blocked and a hot-water tank is enabled, which writes the hot-water mode, or while Frost hold keeps the pump on, which writes heating); on a step that plans both, hot water only for the hot-water share of the step and then heating, a share under 5 minutes going to the other duty; the shortest legs below lengthen or merge legs, and the pump neither leaves a hot-water leg, or a heating leg between two hot-water legs, sooner nor enters one the plan keeps for less; Heating + DHW while a boost or an anti-legionella cycle calls for both, and whenever the plan is not in charge), the hot water set-point entity (the hot water set-point configured on the hot water page, or the anti-legionella temperature during a cycle) and the space set-point entity (for a flow set-point, a target that follows the planned power — the heating flow (55 °C, or the Heating flow ceiling) at full power, toward 5 °C (or the Minimum lift above the inlet water) above the first fresh reading of the heat-pump return, buffer tank, floor return or valve outlet (35 °C when none is configured) at the modulation floor — on steps that heat the house, 25 °C on steps that do not (20 °C for a Return temperature set-point, or the entity's own minimum if that is higher), and 35 °C or the weather curve, whichever is higher, when the plan is not in charge; for an indoor one, the planned room temperature). Where the mode offers no single-duty option, as on the GCHV Modbus package, the other duty's set-point is lowered instead: the hot water one to 30 °C, or to the tank temperature plus the pump's start hysteresis if that is lower, a flow set-point to the same 25 °C (20 °C for Return temperature), an indoor one to 5 °C, each never below the entity's own minimum. A hot-water-only stretch is capped at 90 minutes (30 below -10 °C outdoors), unless the room is already at its planned temperature. Where Capacity limited (night mode) is a switch and silent windows are scheduled, Control also holds that switch on inside a silent window and off outside one. While Optimizer active is on, any change to those entities the optimizer did not make is written back at once; turn Optimizer active off to change the pump by hand. A value the pump does not hold raises a warning and is sent again every 5 minutes.",
           "mode_leg_heat_min_minutes": "The pump stays in heating at least this long between two hot-water runs; a shorter heating stretch is served as hot water instead. Each switch into hot water can trip the pump's own protection on some installs. 0 turns this off.",
           "mode_leg_dhw_min_minutes": "A hot-water run is at least this long; a shorter one is lengthened. 0 turns this off.",
           "space_hysteresis_entity": "Optional. A sensor or number holding the pump's own heating start hysteresis as a temperature difference in K (°C reads the same, °F is scaled; 0 to 20 K): its controller starts heating only once the target sits that far above the water. On a flow or return set-point the lift written above the measured water at the lowest planned level is then never smaller than it, so a planned heating step is one the pump starts. A controller that publishes only the start threshold itself (a Luxtronik's Demand border, input 10107, for example) needs a template sensor of the return target minus that threshold. Left empty or unreadable, the configured lift stands.",
@@ -1845,7 +1848,7 @@
       },
       "hot_water_tank": {
         "title": "Hot water tank and inlet",
-        "description": "Tank size, cold-water inlet and advanced DHW learning.\n\n{learned_note}",
+        "description": "Tank size, cold-water inlet and advanced DHW learning.\n\n{learned_note}\n\n{combi_note}",
         "data": {
           "after_save": "After saving"
         },
@@ -1864,7 +1867,7 @@
             "data_description": {
               "dhw_cooling_rate": "How fast the tank cools when nobody uses hot water, measured at 45 °C in a 20 °C room. This is only a starting point: the integration measures your tank's actual cooling and refines it automatically. A tank that holds heat well can be charged further ahead of time, so more of the heating lands in cheap hours. Changing it restarts the learning from the new value.",
               "dhw_daily_consumption": "Roughly how many litres of hot water your household uses per day. Used to work out how much to store before each period.",
-              "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours. Changing it restarts the learned tank heat loss from the configured rate.",
+              "dhw_tank_volume": "Litres. A larger tank stores more cheap electricity and can skip more expensive hours. Changing it restarts the learned tank heat loss from the configured rate. On a combi store, this and Buffer tank size (on the heating system page) are together the whole tank: enter half in each if you do not know. Do not enter the whole tank here.",
               "shower_flow_lpm": "Your shower head's flow. Only used to translate the tank's content into shower minutes on the DHW Mixed Water sensor."
             }
           },
@@ -2136,7 +2139,7 @@
         "data_description": {
           "prefill_device": "Pick the heat pump's own device to read its entities instead of a Modbus package. Leave it empty to use the prefix below. The suggestions come from that integration's published definitions, or from the entities' names where nothing is published - not from a reading of your unit - so check them.",
           "modbus_prefill_prefix": "The start of the package's entity ids: \"hp\" for sensor.hp_outdoor_air_temperature. It is saved only when the package was found under it.",
-          "dhw_setpoint": "Read from the pump's DHW normal setpoint register (0194H), times 0.1.",
+          "dhw_setpoint": "Read from the pump's DHW normal setpoint register (0194H), times 0.1, or from the chosen device's matching entity (such as Tuya).",
           "dhw_min_temperature": "Read from the pump's DHW economic setpoint register (0196H), times 0.1.",
           "dhw_windows": "Read from the pump's DHW schedule start and stop registers (02C8H, 02C9H), each hour times 256 plus minute, only while that schedule has a day set. Saving a hot water time frame here turns hot water planning on, as it does on the Hot water page.",
           "dhw_legionella_temperature": "Read from the pump's DHW anti-legionella setpoint register (0195H), times 0.1.",
@@ -2160,7 +2163,7 @@
       },
       "factory_reset": {
         "title": "Reset to factory defaults",
-        "description": "Return the settings, the learned values or both to those of a fresh installation. The savings ledger, the billed peaks and the operating mode are kept whichever you choose. Choose what to reset:\n\n- **Settings**: every setting on these pages (comfort, hot water, prices and fees, the thermal model, modes and features) goes back to its default. Your sensors and other assigned entities, the zones and emitters, the hot water tank (including combi tank type and buffer volume), valve, coil, tank-coupling, pump-inlet, exchanger and furnace layout, the plant layout and diagram positions, the room source kinds and zones, the valve write-target and heat-curve target kinds, the set-point unit, the Modbus pre-fill prefix, the price source, the solar forecast source, the heat-curve MQTT settings and the main fuse are kept, so the optimizer stays connected to your house.\n- **Learned values**: what the optimizer has learned about your house is forgotten (heat loss, the lower floor's share, the comfort weight, COP, hot water cooling and use, defrost, the heat curve, a room heat source and the prediction accuracy history), and learning starts again from the settings.\n- **Both**.\n\nBefore anything changes, a snapshot is taken. Until the next weekly snapshot, about a week, the Restore learned snapshot action undoes the reset: the settings and learned values come back as they were, with your sensors as they are now. The integration then reloads and plans again straight away.",
+        "description": "Return the settings, the learned values or both to those of a fresh installation. The savings ledger, the billed peaks and the operating mode are kept whichever you choose. Choose what to reset:\n\n- **Settings**: every setting on these pages (comfort, hot water, prices and fees, the thermal model, modes and features) goes back to its default. Your sensors and other assigned entities, the zones and emitters, the hot water tank's presence and type and the buffer volume (not the hot water or wood tank volumes), valve, coil, tank-coupling, pump-inlet, exchanger and furnace layout, the plant layout and diagram positions, the room source kinds and zones, the valve write-target and heat-curve target kinds, the set-point unit, the Modbus pre-fill prefix, the price source, the solar forecast source, the heat-curve MQTT settings and the main fuse are kept, so the optimizer stays connected to your house.\n- **Learned values**: what the optimizer has learned about your house is forgotten (heat loss, the lower floor's share, the comfort weight, COP, hot water cooling and use, defrost, the heat curve, a room heat source and the prediction accuracy history), and learning starts again from the settings.\n- **Both**.\n\nBefore anything changes, a snapshot is taken. Until the next weekly snapshot, about a week, the Restore learned snapshot action undoes the reset: the settings and learned values come back as they were, with your sensors as they are now. The integration then reloads and plans again straight away.",
         "data": {
           "scope": "What to reset",
           "confirm": "Yes, reset"
@@ -2378,7 +2381,7 @@
       "night_below_limit": "The night temperature is below what the house may fall to at night.",
       "day_window_empty": "The day would end at or before it starts, leaving no daytime period at all.",
       "comfort_outside_band": "The day comfort temperature must sit inside the comfort band, and the night one must not be above it",
-      "partload_derate_above_limit": "This COP loss is too steep for the power band: delivered heat would fall as power rises towards maximum. Keep it below band / (band + maximum power), where band is maximum minus minimum power: below 0.44 for a 1-5 kW pump, below 0.16 for a 4-5 kW one.",
+      "partload_derate_above_limit": "This COP loss is too steep for the power band: delivered heat would fall as power rises towards maximum. Keep it below band / (band + maximum power), where band is maximum minus minimum power: at most 0.44 for a 1-5 kW pump, at most 0.16 for a 4-5 kW one.",
       "min_power_above_max": "The heat pump's minimum power is above its maximum power.",
       "stored_value_out_of_range": "Outside the range this normally accepts: {refused_fields}. The range was widened so the page can still be saved — check the value, and correct it if it looks wrong.",
       "flow_target_needs_two_zone": "\"Flow temperature\" derives from the two-zone building model's own flow curve, which this entry does not have configured. Configure the two-zone model first, or leave this at \"Indoor temperature\".",
@@ -2386,7 +2389,7 @@
       "prefill_device_unreadable": "That device could not be read. Its integration has no mapping here yet, or none of its entities holds a value. Leave the device empty to skip the pre-fill and continue setup; the Modbus package prefix route is on the options page, under Pre-fill from a heat pump device.",
       "prefill_nothing_suggested": "There is nothing to suggest from that source: no entity it maps holds a value, or every value is already set here. Check the prefix, or pick the heat pump device.",
       "dhw_windows_day_selector": "This field already names its day, so enter plain times only, e.g. 06:00-08:30. Day selectors like \"weekdays 06:00-08:30\" belong in the ordinary windows field above.",
-      "combi_needs_store": "A combi tank is the buffer store itself: it needs a throttling mixing valve, a buffer tank of at least 100 L, hot water turned on and no wood coil heating the hot water. Change those or turn the combi tank off.",
+      "combi_needs_store": "A combi store needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water. Change those, or set Combi store to Two separate tanks.",
       "heat_curve_not_offset": "That entity's own range does not include 0, so it is not an offset: it looks like an absolute curve point. Choose the controller's offset entity.",
       "heat_curve_unreadable": "That entity holds no reading now, so the value it would be returned to on off is unknown. Choose an entity that reports a value, or save again once it does.",
       "heat_curve_out_of_range": "That entity reads a value outside its own declared range, so it cannot be displaced safely. Check the entity in its integration first.",
@@ -2425,7 +2428,8 @@
       "zone_groups_refused": "These zones cannot be saved together. Check each zone's rooms, floor area and targets.",
       "zone_night_above_day": "Set the night target no higher than the day target.",
       "emitter_kinds_against_answer": "Floor heating must be in both this list and this floor's answer above, or in neither: the answer sets how much heat the floor stores.",
-      "emitter_size_without_kind": "This size has no emitter to belong to. Pick its kind in the list for the same floor, or clear the size."
+      "emitter_size_without_kind": "This size has no emitter to belong to. Pick its kind in the list for the same floor, or clear the size.",
+      "combi_store_max_below_dhw": "With these hot water settings the combi store has to reach {store_needed} °C, but Maximum buffer tank temperature stops it at {store_max} °C. Raise that maximum to {store_needed} °C or more, or lower the hot water temperatures."
     },
     "abort": {
       "already_configured": "Another entry already uses this price source with these entities, so nothing was saved. Change that entry, or choose other entities here.",
@@ -2715,6 +2719,21 @@
         "same_water": "Loop and pump water apart",
         "tank_level": "Hot water temperature"
       }
+    },
+    "combi_store": {
+      "options": {
+        "separate": "Two separate tanks (not a combi store)",
+        "layered": "Yes, hot water on top and heating water below",
+        "uniform": "No clear difference",
+        "tank_in_tank": "It is a tank in tank: a smaller hot-water tank inside the larger one"
+      }
+    },
+    "combi_store_answer": {
+      "options": {
+        "layered": "Yes, hot water on top and heating water below",
+        "uniform": "No clear difference",
+        "tank_in_tank": "It is a tank in tank: a smaller hot-water tank inside the larger one"
+      }
     }
   },
   "issues": {
@@ -2862,6 +2881,10 @@
       "title": "The heat pump's maximum outlet temperature is below the disinfection temperature",
       "description": "The anti-legionella cycle ran and the tank reached {reached} °C of {target} °C, while the heat pump's maximum outlet temperature setting is {max_outlet} °C, so no disinfection was confirmed. Raise the maximum outlet temperature setting if the pump can reach higher, use the pump's own disinfection program or an immersion heater for the last degrees, or lower the disinfection temperature to something the pump can reach. The cycle is tried again after a whole interval, since another day would not change this. This notice clears when a cycle is confirmed."
     },
+    "dhw_legionella_unreachable_store_max": {
+      "title": "The buffer tank maximum temperature is below the disinfection temperature",
+      "description": "The anti-legionella cycle ran and the tank reached {reached} °C of {target} °C, while the maximum buffer tank temperature setting is {store_max} °C, so no disinfection was confirmed. Raise the maximum buffer tank temperature setting if the store can safely hold higher temperatures, or lower the disinfection temperature to something the store allows. The cycle is tried again after a whole interval, since another day would not change this. This notice clears when a cycle is confirmed."
+    },
     "dhw_legionella_off_step": {
       "title": "The disinfection temperature is between the hot water set-point's steps",
       "description": "The anti-legionella cycle is set to {legionella_temp} °C, but the hot water set-point only takes steps of {step}, and the cycle never writes above the temperature you chose, so it writes {written} °C. That is too far below {legionella_temp} °C for the cycle to count as a disinfection: it still runs, nothing is credited, and it is retried about a day later, or only after a whole anti-legionella interval if no tank temperature sensor is set. Nothing is wrong with the heat pump or the tank, and no immersion heater is needed. Set the disinfection temperature to a value on the set-point's step: {above} °C to keep disinfecting at least as hot as you chose, or {below} °C if that is hot enough for you. This notice clears itself once the setting is on the step."
@@ -2894,13 +2917,9 @@
       "title": "The downstairs temperature is modelled, not measured",
       "description": "Two-zone planning is on and no lower-floor thermometer is configured, so the lower zone starts from the main room sensor and is carried forward by the thermal model — the \"Lower floor (modelled)\" trace on the plan chart. That is how the zone has to be planned without a sensor, and it is not something the floor-return sensor can supply: return water runs 3–9 K above the room it heats, so it drives the slab estimate, which is what it is genuinely a proxy for. What a modelled zone cannot do is correct itself, so over a long cold spell it can drift from the real downstairs. Assigning \"Lower floor temperature sensor\" under \"Sensors and entities\" closes that loop; this notice clears when you do."
     },
-    "combi_store_direct_slab": {
-      "title": "Hot water can run short: the floor is piped straight to the tank",
-      "description": "One tank makes the hot water and also feeds a floor circuit with no mixing valve between. Water hot enough for the tap then goes into the floor as well, so with this piping the plan can seldom give both the hot water temperature you need and rooms under their maximum. It holds the rooms back, and the hot water can be colder than you asked for. The remedy is a mixing valve in the floor circuit. When it is installed, choose a layout where the valve also feeds the floor, and this notice clears."
-    },
     "valve_target_above_comfort": {
       "title": "Valve target above comfort",
-      "description": "The mixing-valve target is {target} °C, which is above the {ceiling} °C top of your comfort band. That value is read as the indoor temperature the mixing circuit holds, not as a water temperature, so a flow temperature typed there makes the plan heat the house toward it, and with a combi tank it can spend the hot water on doing so. Nothing is changed for you: a target above comfort can be deliberate, for example slab charging. If it is not, set it to your room temperature or to 0 (the top of your comfort band); this notice clears on the next cycle."
+      "description": "The mixing-valve target is {target} °C, which is above the {ceiling} °C top of your comfort band. That value is read as the indoor temperature the mixing circuit holds, not as a water temperature, so a flow temperature typed there makes the plan heat the house toward it. Nothing is changed for you: a target above comfort can be deliberate, for example slab charging. If it is not, set it to your room temperature or to 0 (the top of your comfort band); this notice clears on the next cycle."
     },
     "comfort_band_contradiction": {
       "title": "Your comfort temperatures contradict each other",
@@ -3111,6 +3130,27 @@
     "emitter_kind_unknown": {
       "title": "An emitter kind is not known",
       "description": "The settings name a kind of emitter this version does not know: {kinds}. It is treated as radiators, without its size. Open the Building type and emitters page, pick the right kind and save, or update the integration."
+    },
+    "combi_store_layered": {
+      "title": "Tell us how your combi store behaves",
+      "fix_flow": {
+        "flow_title": "Combi store stratification",
+        "step": {
+          "confirm": {
+            "title": "Is the water at the top of the tank clearly warmer than at the bottom, usually by more than 10 degrees?",
+            "description": "Combi tanks are now planned as hot water on top and heating water below. Until you answer, your store is planned that way. Answer once how your tank behaves; saving reloads the integration and clears this notice.",
+            "data": {
+              "combi_store": "How does your combi store behave?"
+            },
+            "data_description": {
+              "combi_store": "Choose ‘Yes, hot water on top and heating water below’ if the top is clearly warmer, ‘No clear difference’ if the whole tank is about equally warm, or tank in tank if a smaller hot-water tank sits inside the larger one."
+            }
+          }
+        },
+        "error": {
+          "combi_store_invalid": "Choose one of the three tank types."
+        }
+      }
     }
   },
   "device": {

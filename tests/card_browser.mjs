@@ -1113,7 +1113,7 @@ async function processMatrix({ browser, check, plan, out }) {
     + "  if cfg is None:\n"
     + "    c0={'topology_layout':'single_tank_valve','two_zone_mode':'on','mixing_valve_mode':'manual','buffer_tank_volume':300.0,'dhw_enabled':True};"
     + "    t=describe_setup(c0);p=replace(ThermalParameters.from_config(c0),topology_layout_override='slab_shunt');"
-    + "    edges=layout_edges('slab_shunt',two_zone=True,wood=False,dhw=True,combi=False);"
+    + "    edges=layout_edges('slab_shunt',two_zone=True,wood=False,dhw=True);"
     + "    t['layout']='slab_shunt';t['edges']=[list(e) for e in edges];"
     + "    t['plant']=describe_plant(c0,p,edges,{'upper_zone':'radiators','lower_zone':'floor'});out[k]=t\n"
     + "  else: out[k]=describe_setup(cfg)\n"
@@ -1126,16 +1126,16 @@ async function processMatrix({ browser, check, plan, out }) {
     ["M01", { topology_layout: "no_valve" }, ["S1", "S3"]],
     ["M02", { topology_layout: "no_valve", buffer_tank_volume: 50.0, dhw_enabled: true }, ["S1", "S2"]],
     ["M03", { topology_layout: "no_valve", two_zone_mode: "on", wood_furnace_enabled: true, buffer_tank_volume: 300.0, dhw_enabled: true, dhw_wood_coil_enabled: true }, ["S1", "S4"]],
-    ["M04", { topology_layout: "no_valve", buffer_tank_volume: 500.0, dhw_enabled: true, dhw_combi_tank_enabled: true }, ["S1"]],
+    ["M04", { topology_layout: "no_valve", buffer_tank_volume: 500.0, dhw_enabled: true, combi_store: "layered" }, ["S1"]],
     ["M05", { topology_layout: "single_tank_valve", mixing_valve_mode: "manual", buffer_tank_volume: 300.0 }, ["S1", "S3"]],
     ["M06", { topology_layout: "single_tank_valve", mixing_valve_mode: "smart_read" }, ["S1", "S3"]],
     ["M07", { topology_layout: "single_tank_valve", mixing_valve_mode: "smart_write", wood_furnace_enabled: true, buffer_tank_volume: 300.0, dhw_enabled: true }, ["S1", "S4"]],
     ["M08", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true }, ["S1", "S2", "S4", "S5"]],
     ["M09", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_exchanger: "jacket" }, ["S1", "S2", "S4"]],
-    ["M10", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", wood_furnace_enabled: true, buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true }, ["S1", "S4"]],
-    ["M11a", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "tank_in_tank" }, ["S1"]],
-    ["M11b", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "external_station", combi_potable_volume_l: 0.0 }, ["S1"]],
-    ["M11c", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "custom" }, ["S1"]],
+    ["M10", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", wood_furnace_enabled: true, buffer_tank_volume: 300.0, dhw_enabled: true, combi_store: "layered" }, ["S1", "S4"]],
+    ["M11a", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, combi_store: "tank_in_tank", dhw_combi_tank_type: "tank_in_tank" }, ["S1"]],
+    ["M11b", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, combi_store: "layered", dhw_combi_tank_type: "external_station", combi_potable_volume_l: 0.0 }, ["S1"]],
+    ["M11c", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, combi_store: "layered", dhw_combi_tank_type: "custom" }, ["S1"]],
     ["M12", { ...B2T }, ["S1", "S3"]],
     ["M13", { ...B2T, tank_coupling: "separate", pump_inlet: "joining_pipe" }, ["S1", "S2"]],
     ["M14", { ...B2T, tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_wood_coil_enabled: true }, ["S1", "S2", "S3", "S4", "S5", "S6", "S6b", "S7", "S8"]],
@@ -1150,7 +1150,7 @@ async function processMatrix({ browser, check, plan, out }) {
     ["M22b", { ...B2T, upper_floor_emitter: "floor", lower_floor_emitter: "radiators" }, ["S1"]],
     ["M22c", { ...B2T, upper_floor_emitter: "floor", lower_floor_emitter: "floor" }, ["S1"]],
     ["M22d", { ...B2T, upper_floor_emitter: "radiators", lower_floor_emitter: "radiators" }, ["S1"]],
-    ["M23", { ...B2T, tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_combi_tank_enabled: true }, ["S1", "S4"]],
+    ["M23", { ...B2T, tank_coupling: "joined", pump_inlet: "joining_pipe", combi_store: "layered" }, ["S1", "S4"]],
     ["M24", { topology_layout: "no_valve", hybrid_source_enabled: true }, ["S1", "S3"]],
     ["M25", { ...B2T, tank_coupling: "separate", pump_inlet: "buffer_bottom", buffer_tank_volume: 750.0, wood_tank_volume: 750.0, dhw_tank_volume: 300.0 }, ["S1", "S9"]],
     // The visual review's states: cooling, the same readings heating, switched off, silent sensors, defrost with a signed meter.

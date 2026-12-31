@@ -38,11 +38,11 @@ LIVES = ("8 on 48 cold;28 on 60 cold;28 on 60 413;8 on 48 853;8 on 48 413;8 on 4
 
 
 def heat_held(params, state):
-    """kWh in the house's masses and stores above 0 degrees; a combi store is counted once."""
+    """kWh in the house's masses and stores above 0 degrees."""
     rooms = ((params.upper_floor_thermal_mass * state.upper_floor_temperature + params.lower_floor_thermal_mass * state.lower_floor_temperature)
              if params.two_zone_enabled else params.room_thermal_mass * state.room_temperature)
     held = rooms + params.slab_thermal_mass * state.slab_temperature + params.dhw_store.capacity_kwh_per_c * state.dhw_temperature
-    return held if getattr(params, "combi_tank_active", False) else held + params.buffer_tank_thermal_mass * state.buffer_tank_temperature
+    return held + params.buffer_tank_thermal_mass * state.buffer_tank_temperature
 
 
 def live(w, due_in, off, hours, seed=0, max_outlet=None, free=False):
@@ -109,27 +109,21 @@ def live(w, due_in, off, hours, seed=0, max_outlet=None, free=False):
         from heatpump_optimizer import thermal_model as TM
         step_refused = []
         real_step = TM.store_step
-        real_flux = TM._combi_flux_beside
         real_dhw = model.simulate_dhw_step
         def _spy_step(store, temp, heat_in_kw, draw_nominal_kw, ambient_temp, dt_hours):
             res = real_step(store, temp, heat_in_kw, draw_nominal_kw, ambient_temp, dt_hours)
             if step_refused:
                 step_refused[-1] = float(res[1])
             return res
-        def _spy_flux(*a, **kw):
-            step_refused.append(0.0)
-            return real_flux(*a, **kw)
         def _spy_dhw(*a, **kw):
             step_refused.append(0.0)
             return real_dhw(*a, **kw)
         TM.store_step = _spy_step
-        TM._combi_flux_beside = _spy_flux
         model.simulate_dhw_step = _spy_dhw
         try:
             got = model.simulate_trajectory_with_dhw(**{**call, "space_power_schedule": sp, "dhw_power_schedule": hot})
         finally:
             TM.store_step = real_step
-            TM._combi_flux_beside = real_flux
             model.simulate_dhw_step = real_dhw
         hot_used = float(hot[k])
         if held and hot_used > 0.0:

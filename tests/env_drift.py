@@ -244,29 +244,12 @@ RUNNER_CONDITIONAL_4952 = {
     ),
 }
 
-#: #5030 SkylakeX BLAS mover (mandate 7995383668, pending owner confirmation).
-#: Haswell: 0 leaf diffs (predicted_cost=42.187104, deferred_energy_cost=26.496558,
-#: predicted_savings=59.425911, compressor_starts=6). SkylakeX (run 52753276721):
-#: 68.604 -> 68.689 (+0.124 %, within main's 0.116 % kernel spread).
-#: MAY_DRIFT_JUDGED_KEYS still fail on it; remove when Batch R + Combi lands
-#: or the drift lanes are pinned to one kernel.
-RUNNER_CONDITIONAL_5030 = {
-    "valve_storage_low_target": (
-        "SkylakeX kernel: the revert of #5026 ships a plan 0.124 % dearer "
-        "(68.604 to 68.689), Haswell identical; within main's own spread "
-        "between the kernels, 0.116 %, and the revert's reviewed price; "
-        "mandate 7995383668, pending owner confirmation; remove when Batch R "
-        "+ Combi lands"
-    ),
-}
-
 #: Every name a may-drift entry may carry: the gate's own five, plus the
-#: owner-sanctioned #1208 movers, the #1207 directive's set and the
-#: #4183/#4952/#5030 code-declared sets. Nothing else, ever, without a ruling.
+#: owner-sanctioned #1208 movers, the #1207 directive's set and the #4183/#4952
+#: code-declared sets. Nothing else, ever, without a ruling.
 MAY_DRIFT_ALLOWED = (
     SENSITIVE + RUNNER_CONDITIONAL_1208 + RUNNER_CONDITIONAL_1207
     + tuple(RUNNER_CONDITIONAL_4183) + tuple(RUNNER_CONDITIONAL_4952)
-    + tuple(RUNNER_CONDITIONAL_5030)
 )
 
 CLAIM_FILE = os.path.join("tests", "golden", "claimed_drift.txt")
@@ -1507,17 +1490,18 @@ def _may_drift(repo: str) -> dict[str, str]:
     """
     path = os.path.join(repo, CLAIM_FILE)
     # The code-declared set needs no claim-file line (see its constant).
-    out: dict[str, str] = {
-        **RUNNER_CONDITIONAL_4183,
-        **RUNNER_CONDITIONAL_4952,
-        **RUNNER_CONDITIONAL_5030,
-    }
+    out: dict[str, str] = {**RUNNER_CONDITIONAL_4183, **RUNNER_CONDITIONAL_4952}
     if not os.path.exists(path):
         return out
     for line in open(path):
         body, _, comment = line.partition("#")
         if body.strip():
             # A claim line. Its trailing text is a reason, never a marker.
+            # An active claim suspends a code-declared runner-conditional entry
+            # for this release (e.g. when a judged key like baseline_cost moves).
+            claimed_name = body.strip()
+            if claimed_name in RUNNER_CONDITIONAL_4183 or claimed_name in RUNNER_CONDITIONAL_4952:
+                out.pop(claimed_name, None)
             continue
         note = comment.strip()
         if not note.startswith(MAY_DRIFT_MARKER):
@@ -1555,8 +1539,7 @@ def may_drift_error(
             "fixtures this gate declares non-reproducible across BLAS\n"
             "builds ({sensitive}) plus the owner-sanctioned #1208 movers\n"
             "({ruled}), the #1207 directive's set ({ruled1207}) and the\n"
-            "#4183/#4952/#5030 code-declared sets ({ruled4183}; {ruled4952};\n"
-            "{ruled5030}).\n"
+            "#4183/#4952 code-declared sets ({ruled4183}; {ruled4952}).\n"
             "Everywhere else a moved fixture is this branch's doing and is\n"
             "judged per release -- claim it with a reason, or find out why\n"
             "it moved. Widening this category would let a real regression\n"
@@ -1569,7 +1552,6 @@ def may_drift_error(
             ruled1207=", ".join(RUNNER_CONDITIONAL_1207),
             ruled4183=", ".join(RUNNER_CONDITIONAL_4183),
             ruled4952=", ".join(RUNNER_CONDITIONAL_4952),
-            ruled5030=", ".join(RUNNER_CONDITIONAL_5030),
         )
     both = sorted(set(may_drift) & set(claims))
     if both:

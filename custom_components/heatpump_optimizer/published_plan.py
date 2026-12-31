@@ -201,7 +201,7 @@ def dhw_plan_info(
         "dhw_peak_usage_hours": (hours[high_usage][:24].astype(int) % 24).tolist(),
         "dhw_preheat_lead_hours": round(plan.max_lead_hours, 2),
         "dhw_min_temperature": float(params.dhw_min_temp),
-        "dhw_target_temperature": float(params.dhw_setpoint),
+        "dhw_target_temperature": float(params.dhw_tank_setpoint),
         "dhw_usage_intensity_now": float(usage[0]) if len(usage) else 1.0,
         "dhw_windows": plan.windows_text,
         **_resolved_windows(params),

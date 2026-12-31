@@ -1,8 +1,8 @@
 """Per-zone emitter strength learner driven by the store's heat balance and daily zone use.
 
-One dimensionless strength factor per zone (0.1 to 5.0 times its first value),
-for any number of zones and any mix of emitter kinds within a zone. Inside a
-mixed zone the entered proportions between kinds stay as configured.
+One dimensionless strength factor per zone (0.1 to 5.0 times its first value)
+for any number of single-kind zones; a zone with mixed emitter kinds stays at
+its nameplate.
 
 Source 1 (the store's energy balance) pins the house's total draw without
 reading room slopes, so 0.5 K room sensors suffice and other learners' room
@@ -27,12 +27,13 @@ import numpy as np
 from . import mixing_valve, slab_seed
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY,
-    CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_SPACE_PUMP_ENTITY,
+    CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_TANK_TOP_ENTITY,
 )
 from .emitters import (
     EMITTER_FLOOR, EMITTER_RADIATORS, LAWS, buffer_capacity,
-    emitter_ends, floor_slabs, heat_shares, nzone_first_ua, steepening, zone_entries, zone_ids,
+    emitter_ends, evidence_stay, floor_slabs, heat_shares, nzone_first_ua, steepening,
+    zone_conductances, zone_entries, zone_ids,
 )
 from .external_heat import wood_surplus_k
 from .valve_store import buffer_loss_kw
@@ -143,6 +144,7 @@ class CycleFlags(NamedTuple):
     room_frozen: bool = False
     fire: bool = False
     cooling: bool = False
+    store_frozen: bool = False
 
 
 @dataclass
@@ -393,9 +395,7 @@ def _read_zone_vectors(
     else:
         rooms = (state.room_temperature if reader.read(CONF_INDOOR_TEMP_ENTITY).ok else None,)
         calls, moves = (None,), ("house" not in params.still_fans,)
-    pump_read = reader.read_bool(CONF_SPACE_PUMP_ENTITY) if cfg.space_circulation_pump_entity else None
-    stopped = slab_seed.loop_stopped(reader) or (pump_read is not None and pump_read.ok and pump_read.flag is False)
-    return rooms, calls, tuple(False for _ in moves) if stopped else moves
+    return rooms, calls, tuple(False for _ in moves) if slab_seed.loop_stopped(reader) else moves
 
 
 def _read_outlet(reader: Any) -> tuple[Any, bool]:
@@ -405,10 +405,10 @@ def _read_outlet(reader: Any) -> tuple[Any, bool]:
     return outlet, outlet.problem != "not_configured" and outlet.ok_value is not None
 
 
-def _cycle_stop_and_refused(params: ThermalParameters, has_outlet: bool, served: Any, immersion: bool, defrost: bool, wood: bool, fire: bool = False, cooling: bool = False) -> tuple[str | None, bool]:
+def _cycle_stop_and_refused(params: ThermalParameters, has_outlet: bool, served: Any, immersion: bool, defrost: bool, wood: bool, fire: bool = False, cooling: bool = False, store_frozen: bool = False) -> tuple[str | None, bool]:
     stop_reason = "no_valve" if not mixing_valve.is_throttling(params.mixing_valve_mode) else ("no_outlet" if not has_outlet else None)
-    mixed = (served.dhw > 0.0 and params.dhw_combi_tank_enabled) or (served.space > 0.0 and served.dhw > 0.0)
-    return stop_reason, bool(immersion or defrost or params.second_source or mixed or wood or fire or cooling)
+    mixed = (served.dhw > 0.0 and params.one_store) or (served.space > 0.0 and served.dhw > 0.0)
+    return stop_reason, bool(immersion or defrost or params.second_source or mixed or wood or fire or cooling or store_frozen)
 
 
 def build_cycle_sample(
@@ -422,7 +422,7 @@ def build_cycle_sample(
     heat_kw = 0.0 if (meter.heat_kw is not None and meter.served.space <= 0.0 < meter.served.dhw) else meter.heat_kw
     wood = (wood_surplus_k(reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value, reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value, tank_c) or 0.0) > 0.0
     stop_reason, refused = _cycle_stop_and_refused(
-        params, has_outlet, meter.served, flags.immersion, flags.defrost, wood, flags.fire, flags.cooling,
+        params, has_outlet, meter.served, flags.immersion, flags.defrost, wood, flags.fire, flags.cooling, flags.store_frozen,
     )
     rooms_c, calls, water_moves = _read_zone_vectors(params, state, reader, cfg, watch)
     return make_sample(
@@ -483,6 +483,18 @@ def _step_units(specs: tuple[ZoneSpec, ...], s: Sample, nodes: list[float], open
     return unit, rad_xw, rad_kw
 
 
+def _skip_unmetered_store(lr: EmitterLearner, s: Sample) -> bool:
+    """Drop the open store window when pump heat is unmetered or pump-off is unconfirmed."""
+    if s.has_heat_meter or (not s.pump_on and s.pump_heat_kw is not None):
+        return False
+    lr._store_win = None
+    if not s.pump_on:
+        lr.reason = "no_pump_heat"
+    elif lr.count == 0 and not any(lr.zone_counts) and not lr.states_disagree and lr.reason != "no_pump_heat":
+        lr.reason = "collecting"
+    return True
+
+
 def _void_learner(lr: EmitterLearner, why: str) -> bool:
     lr._store_win = lr._day_win = None
     lr.reason = "states_disagree" if lr.states_disagree else why
@@ -539,7 +551,7 @@ def _learner_as_dict(lr: EmitterLearner) -> dict[str, Any]:
         "states_disagree": bool(lr.states_disagree),
         "on_residuals": [round(float(x), 4) for x in lr.on_residuals[-50:]],
         "off_residuals": [round(float(x), 4) for x in lr.off_residuals[-50:]],
-        "seeded_from_evidence": bool(lr.seeded_from_evidence),
+        "seeded_from_evidence": bool(lr.seeded_from_evidence), "pump_off_confirmed": True,
     }
 
 
@@ -583,21 +595,22 @@ def _parse_zone_payload(zones: dict[str, Any], ids: tuple[str, ...]) -> tuple[di
     return fps, counts
 
 
-def _load_learner(lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_evidence: Any = None) -> None:
+def _load_learner(lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_evidence: Any = None, *, metered: bool = False) -> None:
     specs = zone_specs(p)
     if not isinstance(raw, dict) or not raw.get("zones"):
         lr._sync_specs(specs)
         lr.seed_from_evidence(raw_evidence, p)
         return
     ids, zones = tuple(s.zone_id for s in specs), raw.get("zones")
-    if not isinstance(zones, dict) or set(zones) != set(ids):
+    confirmed = raw.get("pump_off_confirmed", False)
+    if not (isinstance(zones, dict) and set(zones) == set(ids) and isinstance(confirmed, bool) and (confirmed or metered)):
         lr._sync_specs(specs)
         return
     try:
         a_mat, b_vec, prior = _parse_matrices(raw, len(ids))
         fps, z_counts = _parse_zone_payload(zones, ids)
         cnt, sd_flag, seed_flag = raw.get("count", 0), raw.get("states_disagree", False), raw.get("seeded_from_evidence", False)
-        if isinstance(cnt, bool) or not isinstance(cnt, int) or not isinstance(sd_flag, bool) or not isinstance(seed_flag, bool):
+        if type(cnt) is not int or not all(isinstance(f, bool) for f in (sd_flag, seed_flag)):
             raise ValueError("header")
         esum, ewt, emax = _finite_real(raw.get("excess_sum", 0.0)), _finite_real(raw.get("excess_weight", 0.0)), _finite_real(raw.get("excess_max", 0.0))
         on_r = [_finite_real(x) for x in raw.get("on_residuals", ())][-50:]
@@ -615,13 +628,41 @@ def _load_learner(lr: EmitterLearner, raw: Any, p: ThermalParameters, raw_eviden
         lr._sync_specs(specs)
 
 
-def _zone_diag_row(lr: EmitterLearner, k: int, spec: ZoneSpec, sd: float) -> dict[str, Any]:
+def _plan_stay_reason(p: ThermalParameters) -> str | None:
+    """Why the plan keeps the nameplate conductance instead of learned emitter strength, or None."""
+    stay = evidence_stay(p)
+    if stay != "zone_groups":
+        return stay
+    if p.one_store:
+        return "combi"
+    return "second_source" if p.second_source else None
+
+
+def _stay_diag_row(
+    lr: EmitterLearner, k: int, spec: ZoneSpec, sd: float, stay: str, plan_ua: float | None,
+) -> dict[str, Any]:
+    val = spec.first_total if plan_ua is None else plan_ua
+    return {
+        "zone_id": spec.zone_id, "scale": 1.0, "value": round(float(val), 4),
+        "first_value": round(float(spec.first_total), 4), "uncertainty": round(float(sd), 4),
+        "source": "nameplate", "count": int(lr.count), "zone_count": int(lr.zone_counts[k]),
+        "reason": stay, "help": None,
+        "learned_up_to_c": round(PUBLISH_ROOM_C + lr.excess_max, 1) if lr.excess_max > 0.0 else None,
+    }
+
+
+def _zone_diag_row(
+    lr: EmitterLearner, k: int, spec: ZoneSpec, sd: float,
+    stay: str | None = None, plan_ua: float | None = None,
+) -> dict[str, Any]:
+    if stay is not None:
+        return _stay_diag_row(lr, k, spec, sd, stay, plan_ua)
     has_learned = lr.count > 0 or lr.zone_counts[k] > 0
     help_hint: str | None = None
     if lr.states_disagree:
         why: str | None = "states_disagree"
-    elif lr.reason == "no_outlet":
-        why = "no_outlet"
+    elif lr.reason in ("no_outlet", "no_pump_heat"):
+        why = lr.reason
     elif sd > TOTAL_ONLY_SD and has_learned:
         why = "total_only"
         help_hint = (
@@ -642,14 +683,20 @@ def _zone_diag_row(lr: EmitterLearner, k: int, spec: ZoneSpec, sd: float) -> dic
 
 def _diagnostics_view(lr: EmitterLearner, p: ThermalParameters) -> dict[str, Any]:
     lr.ensure_specs(p)
-    rows = [_zone_diag_row(lr, k, sp, sd) for k, (sp, sd) in enumerate(zip(lr._specs, lr.rel_uncertainties()))]
-    outputs = {f"{int(w)}c": {"kw": round(kw, 4), "rel_sd": round(sd, 4)} for w in PUBLISH_WATER_C for kw, sd in (lr.output_at(w),)}
+    stay = _plan_stay_reason(p)
+    plan_uas = zone_conductances(p) if stay is not None else ()
+    rows = [
+        _zone_diag_row(lr, k, sp, sd, stay, plan_uas[k] if k < len(plan_uas) else None)
+        for k, (sp, sd) in enumerate(zip(lr._specs, lr.rel_uncertainties()))
+    ]
+    stay_sc = np.array([u / sp.first_total for u, sp in zip(plan_uas, lr._specs)], dtype=float) if stay is not None else None
+    outputs = {f"{int(w)}c": {"kw": round(kw, 4), "rel_sd": round(sd, 4)} for w in PUBLISH_WATER_C for kw, sd in (lr.output_at(w, scales=stay_sc),)}
     disagree = (
         {"on_mean": round(sum(lr.on_residuals) / len(lr.on_residuals), 4), "off_mean": round(sum(lr.off_residuals) / len(lr.off_residuals), 4)}
         if lr.states_disagree and lr.on_residuals and lr.off_residuals else None
     )
     return {
-        "zones": rows, "stands_still": lr.reason, "windows": int(lr.count),
+        "zones": rows, "stands_still": stay or lr.reason, "windows": int(lr.count),
         "excess_avg_k": round(lr.excess_avg_k, 2), "excess_max_k": round(lr.excess_max, 2),
         "learned_up_to_c": round(PUBLISH_ROOM_C + lr.excess_max, 1) if lr.excess_max > 0.0 else None,
         "outputs_at_c": outputs, "states_disagree": disagree,
@@ -748,15 +795,20 @@ class EmitterLearner:
     def _commit_store_window(self, s: Sample, w: _StoreWindow, el: float, drawn: float) -> bool:
         assert s.tank_c is not None
         self._store_win = _StoreWindow(s.hour, s.tank_c, np.zeros(len(w.unit_kwh), dtype=float))
-        self._record_state_residual(w, drawn)
         if self.states_disagree:
+            self._record_state_residual(w, drawn)
             return False
+        prev_scales = self.scales.copy()
         self._fade(s.hour)
         h_vec = w.unit_kwh
         var = STORE_CORR_FACTOR * ((STORE_ERR_BASE_KWH + STORE_ERR_DRAW_FRAC * drawn) ** 2)
         self.A = self.A + np.outer(h_vec, h_vec) / var
         self.B = self.B + h_vec * drawn / var
         self.scales = solve_bounded(self.A, self.B)
+        if np.any(np.abs(self.scales - prev_scales) > 0.15 * prev_scales):
+            self.on_residuals.clear()
+            self.off_residuals.clear()
+        self._record_state_residual(w, drawn)
         self.count += 1
         self._draw_kw = drawn / el
         self.excess_sum += w.rad_excess_num
@@ -848,10 +900,7 @@ class EmitterLearner:
         nodes = _carry_slabs(self, specs, s, dt_h, open_parts)
         unit_kw, rad_xw, rad_kw = _step_units(specs, s, nodes, open_parts)
         closed = self._step_day(specs, s, dt_h, unit_kw, nodes) if not s.room_frozen else self._drop_day()
-        if (s.pump_on and not s.has_heat_meter) or (s.pump_heat_kw is None and s.pump_on):
-            self._store_win = None
-            if self.count == 0 and not any(self.zone_counts):
-                self.reason = "collecting"
+        if _skip_unmetered_store(self, s):
             return closed
         closed |= self._step_store(s, dt_h, unit_kw, rad_xw, rad_kw)
         self._update_reason()
@@ -885,13 +934,14 @@ class EmitterLearner:
     def excess_avg_k(self) -> float:
         return self.excess_sum / self.excess_weight if self.excess_weight > 0.0 else 0.0
 
-    def output_at(self, water_c: float, room_c: float = PUBLISH_ROOM_C) -> tuple[float, float]:
+    def output_at(self, water_c: float, room_c: float = PUBLISH_ROOM_C, scales: np.ndarray | None = None) -> tuple[float, float]:
         if not self._specs:
             return 0.0, 0.0
+        sc = self.scales if scales is None else scales
         draws = [_zone_unit_draw(sp, water_c, room_c, room_c + 2.0 if sp.has_slab else None, 1.0) for sp in self._specs]
         h_vec = np.array([d[0] for d in draws], dtype=float)
-        q_rad = sum(float(self.scales[k]) * draws[k][2] for k in range(len(self._specs)))
-        total = float(h_vec @ self.scales)
+        q_rad = sum(float(sc[k]) * draws[k][2] for k in range(len(self._specs)))
+        total = float(h_vec @ sc)
         if total <= 1e-9:
             return 0.0, 0.0
         var = max(0.0, float(h_vec @ self.covariance() @ h_vec))
@@ -903,8 +953,8 @@ class EmitterLearner:
     def as_dict(self) -> dict[str, Any]:
         return _learner_as_dict(self)
 
-    def load(self, raw: Any, p: ThermalParameters, raw_evidence: Any = None) -> None:
-        _load_learner(self, raw, p, raw_evidence)
+    def load(self, raw: Any, p: ThermalParameters, raw_evidence: Any = None, *, metered: bool = False) -> None:
+        _load_learner(self, raw, p, raw_evidence, metered=metered)
 
     def diagnostics_view(self, p: ThermalParameters) -> dict[str, Any]:
         return _diagnostics_view(self, p)

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:charge_offset_priors RETURN_DEL c2c2b6b8",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return space, CHARGE_OFFSET_SPACE_PRIOR_K if p.one_store else CHARGE_OFFSET_COIL_PRIOR_K  # no coil between the pump and one store",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

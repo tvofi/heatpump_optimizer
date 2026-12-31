@@ -4643,10 +4643,10 @@ SURFACE_EXEMPT = {
     ("option", "building_preset[emitters]"): "a block built at render time from the kinds there are; each of its "
     "fields has a row of its own under Building type and emitters",
     ("repair", "dhw_legionella_unreachable"): "the base text of a notice now raised per cause, shown only by one "
-    "already open; its home is the README lines of the five causes: The heat pump stopped before the disinfection "
+    "already open; its home is the README lines of the six causes: The heat pump stopped before the disinfection "
     "temperature, The disinfection cycle ended early, The disinfection cycle ran out of time, The pump's own "
     "disinfection program switched off, The heat pump's maximum outlet temperature is below the disinfection "
-    "temperature",
+    "temperature, The buffer tank maximum temperature is below the disinfection temperature",
 }
 _NONE = "<none>"
 _COMPUTED = "<computed>"
@@ -5439,48 +5439,45 @@ def check_stateless() -> None:
 
 
 
-# R10-SAV-VALUATION-RESIDUE Carry 10: on a combi tank the three hot-water
-# figures publish ``dhw_split`` (entity.dhw_split_attributes). The README rows
-# naming them and configuration.md's combi option must name that attribute and
-# say what the code's own sentence says, so the docs cannot drift from it. The
-# null is a space figure's row, which must not carry the note.
+# R12-OWNER-COMBI-LAYERED: the one-node combi store and its dhw_split attribute
+# are gone; confirm neither entity nor the docs re-introduce them, and
+# configuration.md documents the two-zone combi_store setting.
 def check_combi_dhw_split() -> None:
     from heatpump_optimizer import entity
 
-    claim = "counted by use"
-    rows = {
-        name: next((ln for ln in README.splitlines() if ln.startswith(f"| {name} |")), "")
-        for name in ("DHW Heating Cost (next 24 h)", "DHW Energy (lifetime)",
-                     "DHW Cost (lifetime)", "Lifetime Space Heating Energy")
-    }
-    R.check(
-        "the code's combi split sentence carries the claim the docs repeat (anchor)",
-        claim in entity.COMBI_DHW_SPLIT
-        and "space heat drawn from the" in entity.COMBI_DHW_SPLIT,
-        entity.COMBI_DHW_SPLIT,
-    )
-    missing = [n for n, ln in rows.items()
-               if n != "Lifetime Space Heating Energy"
-               and not ("`dhw_split`" in ln and claim in ln and "space heat drawn from the" in ln)]
-    R.check(
-        "README's three hot-water rows say which split they show on a combi tank (Carry 10)",
-        not missing and all(rows.values()),
-        f"rows without the note: {missing}",
-    )
-    R.check(
-        "and a space figure's row does not (Carry 10 null)",
-        "`dhw_split`" not in rows["Lifetime Space Heating Energy"],
-        rows["Lifetime Space Heating Energy"],
-    )
     combi = next((ln for ln in DOCS["configuration.md"].splitlines()
-                  if ln.startswith("| Hot water is made from the buffer tank (combi tank) |")), "")
+                  if ln.startswith("| Combi store (shared tank for heating and hot water) |")), "")
     R.check(
-        "configuration.md's combi option names the three figures and their dhw_split (Carry 10)",
-        all(n in combi for n in ("DHW Heating Cost (next 24 h)", "DHW Energy (lifetime)",
-                                 "DHW Cost (lifetime)"))
-        and "`dhw_split`" in combi and claim in combi,
-        combi[-400:],
+        "entity and docs no longer expose the deleted one-node dhw_split attribute",
+        not hasattr(entity, "COMBI_DHW_SPLIT")
+        and "`dhw_split`" not in README + "".join(DOCS.values())
+        and "layered" in combi
+        and "unasked" in combi,
+        combi[-200:],
     )
+    # The figures the docs give for a combi store, from the model: what the tap takes, what the plan holds,
+    # what the heating part may be charged to, and the share of a charge that warms it.
+    from heatpump_optimizer import const
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    store = {const.CONF_DHW_ENABLED: True, const.CONF_COMBI_STORE: const.COMBI_STORE_LAYERED, const.CONF_MIXING_VALVE_MODE: "manual",
+             const.CONF_BUFFER_TANK_VOLUME: 265.0, const.CONF_DHW_TANK_VOLUME: 265.0, const.CONF_DHW_SETPOINT: 50.0, const.CONF_DHW_MIN_TEMP: 45.0}
+    params = ThermalParameters.from_config(store)
+    limits = {name: next((ln for ln in DOCS["configuration.md"].splitlines() if ln.startswith(f"| {name} |") and "combi store" in ln), "")
+              for name in ("Highest tank temperature to charge to", "Maximum buffer tank temperature")}
+    takes, holds = params.dhw_store.store_temp_for_tap(45.0), params.dhw_tank_setpoint
+    R.check(
+        "the docs' combi store figures are the model's (45 °C at the tap, and the heating part's own limit)",
+        params.one_store and params.buffer_charge_max_c == params.buffer_max_temp > params.dhw_setpoint
+        and f"about {takes:.0f} °C in the tank" in limits["Highest tank temperature to charge to"]
+        and f"up to {holds:.0f} °C" in limits["Highest tank temperature to charge to"]
+        and "The heating part may be charged to those two" in limits["Highest tank temperature to charge to"]
+        and "holds for both parts" in limits["Maximum buffer tank temperature"]
+        and f"{const.COMBI_CHARGE_BELOW_UNIFORM:.0%} of a hot-water charge".replace("%", " %") in combi,
+        f"takes={takes:.1f} holds={holds:.1f} {limits}",
+    )
+    null = ThermalParameters.from_config({**store, const.CONF_COMBI_STORE: None})
+    R.check("null control: two separate tanks hold the set-point itself", null.dhw_tank_setpoint == 50.0 and not null.one_store, str(null.dhw_tank_setpoint))
 
 
 # R10-CONFIG-FLOW-TEXT-VERIFY: the flow help text that quotes a number the
@@ -5934,7 +5931,7 @@ MECHANISM_DEFAULTS: tuple[tuple[str, str, str, str], ...] = (
     ("docs/configuration.md", r"It goes no lower than ([\d.]+) K below the controlled temperature", "mod:pump_arbiter.FEEDBACK_DOWN_K", "feedback floor"),
     ("docs/configuration.md", r"within\s+±([\d.]+) K\)", "mod:pump_arbiter.FEEDBACK_OFFSET_K", "feedback offset bound"),
     ("docs/configuration.md", r"minimum \(never below (\d+) °C\) on hot-water-only steps", "mod:pump_arbiter.FLOW_GATE_C", "GCHV space gate"),
-    ("docs/configuration.md", r"to its minimum \(never below (\d+) °C\)\s+on space-only steps", "mod:pump_arbiter.DHW_GATE_C", "GCHV DHW gate"),
+    ("docs/configuration.md", r"to its minimum \(never below (\d+) °C, or the tank temperature plus the pump's start hysteresis if that is lower\)\s+on space-only steps", "mod:pump_arbiter.DHW_GATE_C", "GCHV DHW gate"),
     ("docs/configuration.md", r"a stop within (\d+) minutes of a counted switch", "s2m:duty_switch.STOP_WINDOW_S", "duty switch stop window"),
     ("docs/configuration.md", r"weighted (\d+) or more switches", "mod:duty_switch.N_ON", "duty switch count"),
     ("docs/configuration.md", r"\(a switch weighs half after (\d+) days\)", "mod:duty_switch.HALF_LIFE_DAYS", "duty switch half-life"),

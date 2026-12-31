@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:single_valve_rates GUARD_OFF bac79c1b",
-  "old": "            if len(heats) == 1:",
-  "reason": "Single-circuit shortcut `if len(heats) == 1: heats = [q_store]` (previously triaged at 7258b1af); when len(heats) == 1, drawn == heats[0], so the elif branch scales heats[0] by q_store / heats[0] == q_store identically.",
-  "verdict": "equivalent"
-}

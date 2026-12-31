@@ -48,10 +48,8 @@ the planner writes is raised to the floor when it ships. Per cell: hot-water
 steps under the floor as planned and as shipped, starts of the combined
 draw, energy and the worst gap under the requirement.
 
-``combi``: the exchange on the combi fixture with a start priced, an install
-that cannot duty-cycle, and neither (the null): rounds, committed builds,
-whether the committed build shipped, steps under the floor and the worst
-gap under the requirement.
+``combi``: refused with exit 2; it measured the combi flux exchange, which was
+removed. ``tail`` still solves its combi fixture (two tanks of one store).
 
 ``seconds``: CPU seconds (``time.process_time``) of the two fixtures' solves,
 the least of five, as the tree solves them and with the planner handed no
@@ -66,7 +64,6 @@ import sys
 import time
 from dataclasses import replace
 from datetime import datetime
-from types import SimpleNamespace
 
 import numpy as np
 
@@ -365,7 +362,7 @@ def tail() -> int:
                        opt, res, watch, runs.floor_kw(p_min))
     for tails in (False, True):
         watch = Watch(tails=tails)
-        opt, res, _calls = _combi_solve(0.0, True, watch)
+        opt, res = _combi_solve(0.0, True, watch)
         _tail_line(f"combi fixture (clamped True) tail {'allowed' if tails else 'refused'}", opt, res, watch, 1.0)
     return 0
 
@@ -376,52 +373,19 @@ def _combi_solve(cost: float, clamp: bool, watch: Watch | None = None):
 
     opt = ct.opt_for(ct.params())
     opt.config = replace(opt.config, cycling_cost=cost, clamp_planned_levels=clamp)
-    real, build, calls = om._combi_flux_exchange, dp.DhwPlanner._build_dhw_requirements, []
-
-    def exchange(o, h, planner, *rest):
-        builds = []
-
-        def counted(self, *a, **k):
-            got = build(self, *a, **k)
-            builds.append((getattr(self, "charge_runs", None) is not None, np.array(got[0].schedule)))
-            return got
-
-        dp.DhwPlanner._build_dhw_requirements = counted
-        try:
-            out = real(o, h, planner, *rest)
-        finally:
-            dp.DhwPlanner._build_dhw_requirements = build
-        calls.append(SimpleNamespace(builds=builds, out=np.array(out)))
-        return out
-
-    om._combi_flux_exchange = exchange
     prices = np.where((np.arange(96) // 4) % 24 < 6, 0.5, 2.0)
-    try:
-        with watch or Watch():
-            res = opt.optimize(inputs=solve_inputs(
-                initial_state=ct.state(50.0), prices=prices, outdoor_temps=np.full(96, 0.0),
-                wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=np.zeros(96),
-                start_time=datetime(2026, 1, 15)))
-    finally:
-        om._combi_flux_exchange = real
-    return opt, res, calls
+    with watch or Watch():
+        res = opt.optimize(inputs=solve_inputs(
+            initial_state=ct.state(50.0), prices=prices, outdoor_temps=np.full(96, 0.0),
+            wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=np.zeros(96),
+            start_time=datetime(2026, 1, 15)))
+    return opt, res
 
 
 def combi() -> int:
-    for label, cost, clamp in (("a start priced", 0.5, False), ("cannot duty-cycle", 0.0, True), ("null, unengaged", 0.0, False)):
-        opt, res, calls = _combi_solve(cost, clamp)
-        last = calls[-1]
-        rounds = [s for c, s in last.builds if not c]
-        commits = [s for c, s in last.builds if c]
-        if not HAS_STAGE:  # every build is the one planner's, and none commits
-            rounds, commits = [s for _c, s in last.builds], []
-        dhw, space = np.asarray(res.dhw_power_schedule, float), np.asarray(res.power_schedule, float)
-        gap = float(np.max(np.asarray(opt._dhw_requirement) - np.asarray(res.dhw_temp_trajectory, float)[1:]))
-        print(f"combi, {label}: rounds {len(rounds)}, committed builds {len(commits)},"
-              f" committed build shipped {bool(commits) and np.array_equal(commits[-1], last.out)},"
-              f" hot-water steps under the floor {low(dhw, 1.0)[0]} (not a charge's last {low(dhw, 1.0)[1]}),"
-              f" combined {low(space + dhw, 1.0)[0]}, worst gap {gap:.3f} K, dhw_kwh {float(dhw.sum()) * 0.25:.2f}")
-    return 0
+    print("refused: combi measured the combi flux exchange (optimizer._combi_flux_exchange), which was removed",
+          file=sys.stderr)
+    return 2
 
 
 def seconds() -> int:

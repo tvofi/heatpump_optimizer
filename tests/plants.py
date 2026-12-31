@@ -6,7 +6,7 @@ Nothing here runs a check, reads `R`, or patches a production module at import.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from harness import learners_of, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows, _LC_DATA
+from harness import SEPARATE_TANK, learners_of, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, minutes_ago, with_config, with_rows, _LC_DATA
 import numpy as np
 from heatpump_optimizer.entry_config import EntryConfig
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
@@ -134,7 +134,7 @@ def _ct_params(combi=True, eps=0.85, potable=40.0, **kw):
                 valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0, buffer_cooling_rate=_CT_RATE)
     base.update(kw)
     try:
-        return ThermalParameters(dhw_combi_tank_enabled=combi, combi_dhw_effectiveness=eps,
+        return ThermalParameters(one_store=combi, dhw_effectiveness=eps if combi else 1.0,
                                  combi_potable_volume_l=potable, **base)
     except TypeError:
         return None
@@ -249,7 +249,7 @@ class _PaCoord:
             params=_PaNS(min_electrical_power=0.4), curve_flow_temp=lambda _o: 34.2
         )
         # No disinfection cycle: the arbiter reads the cycle's temperature only on a cycle step.
-        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None, min_electrical_power=0.4, max_electrical_power=None)
+        self._thermal_params = _PaNS(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None, min_electrical_power=0.4, max_electrical_power=None, **SEPARATE_TANK)
         self._current_state = _PaNS(outdoor_temperature=2.0)
         # One store key per coordinator: the storage stub outlives FakeHass.
         # A FakeEntry, weak-referenceable as a real entry is: off_restore
@@ -398,7 +398,7 @@ def _sh_inputs(minute, *, dhw=False, cold=False, disinfecting=False, state="off"
         hass=hass, config={"heat_pump_switch_entity": "switch.hp"}, mode="auto", plan=plan,
         plan_stale=False, entry_released=False,
         state=SimpleNamespace(dhw_temperature=40.0 if cold == "edge" else 35.0 if cold else 50.0),
-        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0, min_electrical_power=None, max_electrical_power=None) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0, min_electrical_power=None, max_electrical_power=None),
+        thermal=None, params=SimpleNamespace(dhw_min_temp=40.0, min_electrical_power=None, max_electrical_power=None, **SEPARATE_TANK) if nodhw else SimpleNamespace(dhw_enabled=True, dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0, min_electrical_power=None, max_electrical_power=None, **SEPARATE_TANK),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=disinfecting)
 
 
@@ -570,7 +570,8 @@ class _FbCoord:
         self._thermal_model = _PaNS(
             params=_PaNS(min_electrical_power=0.53), curve_flow_temp=lambda _o: 34.0)
         self._thermal_params = _PaNS(
-            dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, min_electrical_power=0.53, max_electrical_power=2.2)
+            dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=48.0, min_electrical_power=0.53, max_electrical_power=2.2,
+            **SEPARATE_TANK)
         self._current_state = _PaNS(outdoor_temperature=4.0, room_temperature=21.0)
         # Weak-referenceable, as a real entry is: a space write arms off_restore.
         self.entry = _pa_entry(entry_id=f"fb{next(_FB_IDS)}")
@@ -675,7 +676,7 @@ _mr_now = _MR_T0 + timedelta(hours=1)
 
 def _dhw_ctx(*, prices, outdoor, n, dt, c_dhw, p_dhw_max, params,
              min_run_power=0.1, max_lead_steps=24, humidity=None,
-             import_prices=None, tank_exo_kw=None):
+             import_prices=None):
     """The DHW planners' shared record for direct calls (#1776). The floor
     repair ranks at ``import_prices``, defaulting to the same series. The
     store is ``params``' own (its UA and limits) at capacity ``c_dhw``."""
@@ -685,7 +686,7 @@ def _dhw_ctx(*, prices, outdoor, n, dt, c_dhw, p_dhw_max, params,
         outdoor_temps=outdoor, humidity=humidity,
         n_steps=n, dt=dt, store=_dhw_store_with(params.dhw_store, capacity_kwh_per_c=c_dhw),
         p_dhw_max=p_dhw_max, min_run_power=min_run_power,
-        max_lead_steps=max_lead_steps, tank_exo_kw=tank_exo_kw)
+        max_lead_steps=max_lead_steps)
 
 
 def _pa_unload(coord, final=True):
@@ -990,24 +991,29 @@ def _hp_solve(params=None, profile="winter_typical", price_known=None, humidity=
     return model, res, (out, wind, rain, sun)
 
 
+from heatpump_optimizer.thermal_model import charging_outlet_c as _hp_outlet  # noqa: E402
+
+
 def _hp_sim_cops(model, res, weather, i, humidity=None):
     """The COPs ``simulate_step`` prices step ``i``'s heat at, from the plan's own start-of-step state.
 
-    Those are the calls whose flow is that state's tank behind a valve, or no flow without one.
+    Those are the calls whose flow is the outlet charging that state's tank behind a valve, or no flow without one.
     Other calls, such as a capacity bound's, price no step heat."""
     out, wind, rain, sun = weather
     buf = res.buffer_temp_trajectory[i] if res.buffer_temp_trajectory else 40.0
     state = _HpState(room_temperature=res.room_temp_trajectory[i], slab_temperature=res.slab_temp_trajectory[i],
                      outdoor_temperature=float(out[i]), buffer_tank_temperature=buf)
     seen = []
-    law = model.compute_cop
+    law, p = model.compute_cop, model.params
 
-    flow = buf if (res.buffer_temp_trajectory and _mv.is_throttling(model.params.mixing_valve_mode)) else None
+    flow = None
+    if res.buffer_temp_trajectory and _mv.is_throttling(p.mixing_valve_mode):
+        flow = float(_hp_outlet(buf, p.charge_offset_space_k, p.pump_max_outlet_c))
 
-    def spy(*a, **k):
-        cop = law(*a, **k)
-        if (k.get("flow_temp") is None) == (flow is None):
-            seen.append((k.get("flow_temp"), cop))
+    def spy(outdoor_c, humidity=None, flow_temp=None):
+        cop = law(outdoor_c, humidity, flow_temp=flow_temp)
+        if (flow_temp is None) == (flow is None):
+            seen.append((None if flow_temp is None else float(flow_temp), float(cop)))
         return cop
 
     model.compute_cop = spy
@@ -1450,3 +1456,46 @@ def _bb_later(value):
     async def answer(*_args, **_kw):
         return value
     return answer
+
+
+def nzone_substeps_of(params, dt_hours: float, held: bool = False) -> int:
+    """Sub-step count for ``params.zones`` at ``dt_hours``."""
+    from heatpump_optimizer.zone_groups import zone_arrays
+    from heatpump_optimizer.zone_physics import nzone_substeps
+    return int(nzone_substeps(params, zone_arrays(params.zones), dt_hours, held))
+
+
+def nzone_flow_curve(model, wind, rain, outdoor, hold=None):
+    """Flow-setpoint curve for ``model`` at the given weather."""
+    from heatpump_optimizer.valve_store import nzone_flow_set
+    from heatpump_optimizer.zone_groups import zone_loss
+    return nzone_flow_set(model.params, zone_loss(model, wind, rain), outdoor, hold)
+
+
+def zone_arrays_of(params):
+    """Compiled zone arrays for ``params.zones``."""
+    from heatpump_optimizer.zone_groups import zone_arrays
+    return zone_arrays(params.zones)
+
+
+def patch_direct_excess(fn):
+    """Patch direct_excess_kw on both zone_physics and valve_store."""
+    from contextlib import ExitStack, contextmanager
+    from unittest import mock
+    from heatpump_optimizer import valve_store, zone_physics
+    @contextmanager
+    def _cm():
+        with ExitStack() as stack:
+            for mod in (zone_physics, valve_store):
+                stack.enter_context(mock.patch.object(mod, "direct_excess_kw", fn))
+            yield
+    return _cm()
+
+
+def valve_monotone_dt(params) -> float:
+    """Maximum monotone explicit-Euler step for ``params``."""
+    from heatpump_optimizer import valve_store, zone_physics
+    z = zone_arrays_of(params)
+    ua = valve_store.valve_ua(params)
+    worst = max(ua / valve_store.buffer_capacity(params), float((ua * z.emitter_share / z.c_node).max()))
+    return float(zone_physics.EULER_MONOTONE_MAX_RATIO / worst)

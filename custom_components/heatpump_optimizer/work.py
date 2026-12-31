@@ -240,7 +240,7 @@ def refusal(params: Any, config: Any, inputs: Any, minutes: float) -> str:
     Off window before a power cap, where both close a step), then what the day is.
     """
     limits, prices = inputs.limits, np.asarray(inputs.forecast.prices, dtype=float)
-    if params.combi_tank_active or params.dhw_wood_coil_enabled:
+    if params.one_store or params.dhw_wood_coil_enabled:
         return "store_makes_hot_water"
     if params.topology_layout == "two_tank_4way":
         return "four_way_valve"

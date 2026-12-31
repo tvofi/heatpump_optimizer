@@ -72,21 +72,12 @@ PARAMS_OVER_10_LEFT = {
     "optimizer.HeatPumpOptimizer._build_result":
         "keyword-only already, and every optional is one published result "
         "field; the OptimizationResult it assembles IS the record",
-    "thermal_model.ThermalModel._simulate_step_single":
-        "the per-step hot path takes scalars; a frozen per-step record "
-        "allocated one object per simulated step, and the sysid rollout was "
-        "already priced out of its harness budget once by per-sub-step work",
-    "thermal_model.ThermalModel._simulate_step_two_zone":
-        "the two-zone step twin; same per-step path, same disposition",
     "thermal_model.ThermalModel.simulate_step":
         "the public per-step entry, 12 production and 27 test call sites; "
-        "its step conditions travel as scalars into the two models above",
+        "its step conditions travel as scalars into step_implicit_nzone",
     "emitter_learning.make_sample":
         "the cycle emitter-sample builder; every argument is an observed "
         "channel reading unpacked from the coordinator cycle",
-    "optimizer._thermostat_demand_single":
-        "the per-step single-zone baseline demand kernel; scalars avoid "
-        "per-step allocation inside the optimizer rollout",
     "thermal_model.ThermalModel.simulate_trajectory_with_dhw":
         "the public coupled space+DHW rollout entry; carries optional "
         "horizon series alongside the base trajectory signature",
@@ -94,30 +85,6 @@ PARAMS_OVER_10_LEFT = {
         "a keyword-only scenario probe for the diagnostics estimate, every "
         "parameter an independent knob with a published default; a record "
         "would move those defaults into a second home",
-    "valve_store.valve_two_zone_batch":
-        "the per-step vectorized two-zone throttled store kernel; unpacked "
-        "array arguments keep the hot batch solve allocation-free",
-    "zone_physics.step_legacy_two_zone":
-        "the per-step legacy two-zone scalar rollout helper; unpacked step "
-        "arguments avoid per-sub-step record allocation",
-    "valve_store.single_valve_rates":
-        "the single-zone mixing-valve step law; existing positional callers "
-        "fix its ten leading arguments while room_heat_kw extends free heat",
-    "emitter_learning.make_sample":
-        "keyword-only cycle/test sample constructor; every optional is one "
-        "field of the Sample NamedTuple it assembles",
-    "optimizer._thermostat_demand_single":
-        "per-step single-zone thermostat demand kernel taking pre-extracted "
-        "scalars in the inner loop without allocating a per-step record",
-    "thermal_model.ThermalModel.simulate_trajectory_with_dhw":
-        "public trajectory simulator taking initial state, schedules, weather "
-        "and optional physical overrides; splitting would duplicate defaults",
-    "valve_store.valve_two_zone_batch":
-        "vectorized two-zone store step kernel taking pre-extracted arrays in "
-        "the hot solver loop where per-step record allocation regresses CPU",
-    "zone_physics.step_legacy_two_zone":
-        "per-step two-zone physics kernel taking scalars and grouped tuples; "
-        "same hot-path disposition as _simulate_step_two_zone",
 }
 
 #: The seven planted parameters the control appends to hold_demand_kw's

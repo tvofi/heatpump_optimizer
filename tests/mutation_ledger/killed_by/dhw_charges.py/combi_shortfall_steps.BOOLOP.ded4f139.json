@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:combi_shortfall_steps BOOLOP ded4f139",
-  "killed_by": "tests/guard_pins.py",
-  "old": "            if not np.allclose(dw_t, dhw) and short(ht_t, dw_t):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not np.allclose(dw_t, dhw) or short(ht_t, dw_t):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

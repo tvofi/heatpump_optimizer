@@ -22,9 +22,10 @@ from .drift import stored_instant, utc_elapsed_seconds
 from .plan_step import PLAN_STEP_MINUTES, covering_index
 from .store import EntryRecord, QuarantiningStore, save_held
 
+from .inputs import InputReading
+
 if TYPE_CHECKING:
     from .entry_config import EntryConfig
-    from .inputs import InputReading
     from .optimizer import OptimizationResult
     from .thermal_model import ThermalParameters, ThermalState
 
@@ -98,6 +99,44 @@ def _tank_seed(
     return (None, None) if fallback is None else fallback(tank)
 
 
+class StoreProbes(NamedTuple):
+    """Probes and fallback order for a plant's hot-water and buffer slots."""
+
+    direct_dhw: str
+    read_lower: bool
+    record: tuple[str, ...]
+    dhw: tuple[str, ...]
+    buffer: tuple[str, ...]
+
+
+def store_probes(
+    one_store: bool,
+    dhw_entity: str | None,
+    buffer_entity: str | None,
+    *,
+    read_lower: bool = True,
+) -> StoreProbes:
+    """Single owner mapping store settings and probe IDs to read/record/fallback roles."""
+    dhw_id, buf_id = dhw_entity or None, buffer_entity or None
+    if not one_store:
+        return StoreProbes("dhw", True, _TANKS, ("dhw",), ("buffer",))
+    if read_lower and dhw_id is not None and buf_id is not None and dhw_id != buf_id:
+        return StoreProbes("dhw", True, _TANKS, _TANKS, ("buffer",))
+    if dhw_id is None and buf_id is None:
+        return StoreProbes("dhw", False, (), (), ())
+    single = "dhw" if dhw_id is not None else "buffer"
+    return StoreProbes(single, False, (single,), (single,), ("buffer",) if read_lower else (single,))
+
+
+def probe_readings(
+    one_store: bool, dhw: InputReading, buffer: InputReading, read_lower: bool,
+) -> tuple[InputReading, InputReading]:
+    """The (hot water, buffer) readings a store's two levels take, for the cycle and the arbiter's live read alike."""
+    probes = store_probes(one_store, dhw.entity_id, buffer.entity_id, read_lower=read_lower)
+    direct = buffer if probes.direct_dhw == "buffer" else dhw
+    return direct, buffer if probes.read_lower else InputReading(buffer.key, None)
+
+
 def tank_levels(
     combi: bool,
     dhw: InputReading,
@@ -105,17 +144,18 @@ def tank_levels(
     result: OptimizationResult | None,
     now: datetime,
     fallback: Fallback | None = None,
+    *,
+    read_lower: bool = True,
 ) -> TankLevels:
     """This cycle's (hot water, buffer) levels and their sources.
 
-    A combi store is one node, so both carry its one level: the buffer probe,
-    else the hot water probe (the same water), else the plan's buffer
-    trajectory, else the hot water rule of ``fallback``. Otherwise each tank
-    seeds alone. Without ``fallback`` an unknown tank stays ``None``.
+    Each tank seeds from its own probe. A combi store asks :func:`store_probes`:
+    it reads the lower probe only when ``read_lower`` is set (layered and unasked
+    under Option 1B) and two distinct probes are configured. Otherwise the single
+    probe (top before buffer) seeds hot water, and the buffer follows the previous
+    plan or ``fallback``. Without ``fallback`` an unknown tank stays ``None``.
     """
-    if combi:
-        level, source = _tank_seed(buffer if buffer.ok else dhw, result, "buffer_temp_trajectory", now, fallback, "dhw")
-        return TankLevels(level, level, source, source)
+    dhw, buffer = probe_readings(combi, dhw, buffer, read_lower)
     level, source = _tank_seed(dhw, result, "dhw_temp_trajectory", now, fallback, "dhw")
     buffer_level, buffer_source = _tank_seed(buffer, result, "buffer_temp_trajectory", now, fallback, "buffer")
     return TankLevels(level, buffer_level, source, buffer_source)
@@ -179,23 +219,26 @@ class TankMemory(EntryRecord):
         tap, or the buffer's room temperature.
         """
         entities = {"dhw": config.dhw_temp_entity, "buffer": config.buffer_tank_temp_entity}
+        probes = store_probes(
+            params.one_store, config.dhw_temp_entity, config.buffer_tank_temp_entity,
+            read_lower=params.combi_read_lower_probe,
+        )
 
         def level(tank: str) -> tuple[float | None, str | None]:
-            names: tuple[str, ...] = (tank,)
             if tank == "dhw":
                 store = params.dhw_store
                 if not params.dhw_enabled or store.capacity_kwh_per_c <= 0.0:
                     return None, None
                 rate = store.ua_kw_per_c / store.capacity_kwh_per_c
                 room, assumed = store.ambient_c, store.store_temp_for_tap(params.dhw_min_temp)
-                if params.combi_tank_active:
-                    names = _TANKS
+                names = probes.dhw
             else:
                 if (not mixing_valve.buffer_modelled(params.two_zone_enabled, params.mixing_valve_mode)
                         or params.buffer_tank_thermal_mass <= 0.0):
                     return None, None
                 rate = params.buffer_tank_heat_loss_coefficient / params.buffer_tank_thermal_mass
                 room = assumed = params.buffer_room_temp
+                names = probes.buffer
             usable = [kept for name in names
                       if (kept := self.records.get(name)) is not None and kept.entity_id == entities[name]
                       and utc_elapsed_seconds(now, kept.at) >= 0.0]
@@ -215,7 +258,14 @@ class TankMemory(EntryRecord):
         """
         now = dt_util.now()
         await self.store().async_wait_for_read()
-        await self.async_note(now, ((dhw, config.dhw_temp_entity), (buffer, config.buffer_tank_temp_entity)))
+        probes = store_probes(
+            params.one_store, config.dhw_temp_entity, config.buffer_tank_temp_entity,
+            read_lower=params.combi_read_lower_probe,
+        )
+        await self.async_note(now, (
+            (dhw, config.dhw_temp_entity if "dhw" in probes.record else None),
+            (buffer, config.buffer_tank_temp_entity if "buffer" in probes.record else None),
+        ))
         return self.stand_in(params, config, now)
 
     def adopt(self, state: ThermalState, levels: TankLevels) -> None:

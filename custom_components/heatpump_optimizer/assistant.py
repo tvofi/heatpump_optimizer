@@ -14,14 +14,15 @@ from typing import Any, Final, NamedTuple
 
 from . import presets, quick_setup, zone_answers
 from .const import (
+    COMBI_STORE_SEPARATE, COMBI_STORE_VALUES,
     COMBI_TANK_CUSTOM,
     COMBI_TANK_PRESETS,
     COMPRESSOR_MODULATIONS,
     CONF_BUILDING_ERA,
     CONF_BUILDING_FOUNDATION,
     CONF_BUILDING_STRUCTURE,
+    CONF_COMBI_STORE,
     CONF_COMPRESSOR_MODULATION,
-    CONF_DHW_COMBI_TANK_ENABLED,
     CONF_DHW_COMBI_TANK_TYPE,
     CONF_HEATED_AREA,
     CONF_LOWER_EMITTER,
@@ -31,7 +32,6 @@ from .const import (
     CONF_TWO_ZONE_MODE,
     CONF_UPPER_EMITTER,
     CONF_ZONE_GROUPS,
-    DEFAULT_DHW_COMBI_TANK_ENABLED,
     DEFAULT_HEATED_AREA,
     DEFAULT_PV_ENABLED,
     TWO_ZONE_MODES,
@@ -67,6 +67,7 @@ _FALLBACK_SELECT_OPTIONS: Final[dict[str, tuple[str, ...]]] = {
     CONF_MIXING_VALVE_MODE: (),
     CONF_TWO_ZONE_MODE: tuple(TWO_ZONE_MODES),
     CONF_COMPRESSOR_MODULATION: tuple(COMPRESSOR_MODULATIONS),
+    CONF_COMBI_STORE: (COMBI_STORE_SEPARATE, *COMBI_STORE_VALUES),
     CONF_DHW_COMBI_TANK_TYPE: (*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM),
 }
 _CONTEXT_ENUM_KEYS: Final = tuple(_FALLBACK_SELECT_OPTIONS)
@@ -145,7 +146,6 @@ _BRIEF_PATH_TABLE: Final[tuple[_BriefEntry, ...]] = (
     _BriefEntry("dhw_on", "shape_bool", ("dhw_on",), "boolean"),
     _BriefEntry("two_zones", "shape_bool", ("two_zones",), "boolean"),
     _BriefEntry("buffer_is_store", "shape_bool", ("buffer_is_store",), "boolean"),
-    _BriefEntry("combi_tank_active", "shape_bool", ("combi_tank_active",), "boolean"),
     _BriefEntry("wood_on", "shape_bool", ("wood_on",), "boolean"),
     # Plant shape context enums from stored config, validated by registry options.
     *(_BriefEntry(k, "shape_enum", (k,), "enum") for k in _CONTEXT_ENUM_KEYS),
@@ -269,9 +269,7 @@ def build_page_gates(
 def build_row_gates() -> dict[str, Callable[[Mapping[str, Any]], bool]]:
     """Key-level stored gates for conditionally suggestible fields."""
     return {
-        "combi_dhw_effectiveness": lambda cfg: bool(
-            cfg.get(CONF_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_ENABLED)
-        ),
+        "combi_dhw_effectiveness": lambda cfg: cfg.get(CONF_COMBI_STORE) in COMBI_STORE_VALUES,
     }
 
 
@@ -458,7 +456,7 @@ _KIND_VALIDATORS: Final[dict[str, Callable[[_CatalogItem, Any], tuple[bool, str,
 
 
 def _check_shape_guard(
-    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool, bool]],
+    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool]],
     stored: Mapping[str, Any],
     items: Sequence[AcceptedSuggestion],
 ) -> tuple[tuple[AcceptedSuggestion, ...], tuple[RefusedSuggestion, ...]]:
@@ -467,7 +465,7 @@ def _check_shape_guard(
     Zone groups are left out on both sides: proposing them is not a shape change.
     """
 
-    def shape(config: Mapping[str, Any]) -> tuple[bool, bool, bool, bool, bool]:
+    def shape(config: Mapping[str, Any]) -> tuple[bool, bool, bool, bool]:
         return shape_fn({k: v for k, v in config.items() if k != CONF_ZONE_GROUPS})
 
     baseline = shape(stored)
@@ -573,7 +571,7 @@ def parse_tuning_answer(
     raw_text: str,
     catalog: CatalogSnapshot,
     stored: Mapping[str, Any],
-    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool, bool]],
+    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool]],
 ) -> _ParsedSuggestions:
     """Parse and deterministically validate one tuning assistant response."""
     raw_items, envelope_err = _parse_json_envelope(raw_text)
@@ -748,7 +746,7 @@ def _apply_brief_row(
 def build_tuning_brief(
     catalog: CatalogSnapshot,
     stored: Mapping[str, Any],
-    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool, bool]],
+    shape_fn: Callable[[Mapping[str, Any]], tuple[bool, bool, bool, bool]],
     optional_entity_keys: Iterable[str],
     sections: Mapping[str, Any],
     *,
@@ -756,12 +754,11 @@ def build_tuning_brief(
     path_table: Sequence[_BriefEntry] = _BRIEF_PATH_TABLE,
 ) -> dict[str, Any]:
     """Build the tuning brief strictly from ``path_table`` and enforce 8 kB cap."""
-    dhw_on, two_zones, buffer_is_store, combi_active, wood_on = shape_fn(stored)
+    dhw_on, two_zones, buffer_is_store, wood_on = shape_fn(stored)
     shape_map = {
         "dhw_on": dhw_on,
         "two_zones": two_zones,
         "buffer_is_store": buffer_is_store,
-        "combi_tank_active": combi_active,
         "wood_on": wood_on,
     }
     enum_choices = _enum_choices(registry_rows)
@@ -901,7 +898,7 @@ def parse_setup_answer(raw_text: str) -> _ParsedSuggestions:
         all_option_keys=_SETUP_ALL_KEYS,
         owning_pages={key: "quick_setup" for key in _SETUP_CATALOG},
     )
-    return parse_tuning_answer(raw_text, setup_catalog, {}, lambda _cfg: (False, False, False, False, False))
+    return parse_tuning_answer(raw_text, setup_catalog, {}, lambda _cfg: (False, False, False, False))
 
 
 AI_TASK_FIELD: Final = "ai_task_entity"

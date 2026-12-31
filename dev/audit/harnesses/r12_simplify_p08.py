@@ -39,7 +39,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 VALVE = {"buffer_tank_volume": 500.0, "mixing_valve_mode": "smart_read"}
-COMBI = {"two_zone": True, "buffer_tank_volume": 500.0, "mixing_valve_mode": "manual", "dhw_combi_tank_enabled": True,
+COMBI = {"two_zone": True, "mixing_valve_mode": "manual",
+         "combi_store": "unasked", "buffer_tank_volume": 270.0, "dhw_tank_volume": 270.0, "buffer_cooling_rate": 0.15902111804332358, "dhw_cooling_rate": 0.15902111804332358,
          "combi_potable_volume_l": 40.0, "dhw_setpoint": 50.0, "dhw_min_temperature": 40.0}
 #: name: (price profile, weather profile or outdoor C, zones, hot water, plant figures)
 ROWS = {
@@ -151,7 +152,9 @@ def matrix():
     def sized(plant):
         return {**plant, **{k: v for k, v in floors.items() if k in plant}}
 
-    for i, (_name, plant, since) in enumerate(gm.combi_rows()):
+    for i, (_name, plant, since, *_) in enumerate(gm.combi_rows()):
+        if (single := const.CONF_DHW_COMBI_TANK_ENABLED) in plant:  # the matrix still states the removed single store
+            plant = {**{k: v for k, v in plant.items() if k != single}, const.CONF_COMBI_STORE: const.COMBI_STORE_UNASKED}
         if built(array[0], plant).several_zones:
             rows[f"d12c_{i:02d}"] = (array[0], sized(plant), since)
     slab = {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON,
@@ -166,7 +169,7 @@ def matrix():
     for name, (row, _plant, since) in covering.items():
         params = built(row, grouped)
         assert params.nzone_active, name
-        kind = (params.mixing_valve_mode, params.topology_layout, params.buffer_is_store, params.dhw_store.combi, params.dhw_enabled)
+        kind = (params.mixing_valve_mode, params.topology_layout, params.buffer_is_store, params.one_store, params.dhw_enabled)
         if kind not in kinds:
             kinds.add(kind)
             rows[f"d12g_{name[4:]}"] = (row, grouped, since)
@@ -414,11 +417,7 @@ def followed(name: str, seed: int, loss: float, every: int, learn: int) -> tuple
     missed, water_kwh = 0.0, 0.0
     if hot:
         missed = hot_water_breach_cost(np.array(need), np.array(tank), day.prices) * config.price_weight
-        if own.dhw_store.combi:
-            held += (own.dhw_store.capacity_kwh_per_c - own.buffer_is_store * own.buffer_tank_thermal_mass
-                     ) * state.buffer_tank_temperature
-        else:
-            water_kwh = own.dhw_tank_thermal_mass * state.dhw_temperature / plant.compute_cop_dhw(out, own.dhw_setpoint)
+        water_kwh = own.dhw_tank_thermal_mass * state.dhw_temperature / plant.compute_cop_dhw(out, own.dhw_setpoint)
     return (float(0.25 * day.prices @ np.array(power) + breach[0] + pull[0] + missed
                   - (held / plant.compute_cop(out) + water_kwh) * om._refill_price(day.prices)),
             missed, believed.house_heat_loss_scale)

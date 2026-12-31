@@ -57,40 +57,25 @@ from heatpump_optimizer import optimizer as O, thermal_model as TM, zone_physics
 from heatpump_optimizer.zone_groups import ZoneGroupSpec, serialize_zone_groups, with_zone_temperatures  # noqa: E402
 
 START, N, CUT = datetime(2026, 1, 15), 96, 30
-NEW = ZP.build_step_operators, ZP.step_air_slab
+NEW = ZP.build_step_operators
 
 
-@dataclasses.dataclass(frozen=True)
-class _Euler:
-    s_inv: np.ndarray
-    alpha: np.ndarray
-    k_eff: np.ndarray
-    beta: np.ndarray
-    zones: object
-    u_eff: np.ndarray
-    dt: float
-
-
-def _euler_build(zones, u_eff, dt):
-    held = np.where(zones.is_slab, zones.c_slab + dt * zones.k_slab, 1.0)
-    k_eff = zones.k_slab * zones.c_slab / held
-    diagonal = zones.c_air + dt * (u_eff + zones.conductance.sum(axis=1) + k_eff)
-    s_inv = np.linalg.inv(diagonal[..., None] * np.eye(len(zones.c_air)) - dt * zones.conductance)
-    return _Euler(s_inv, dt * zones.k_slab / held, k_eff, np.where(zones.is_slab, dt / held, 0.0), zones, u_eff, dt)
-
-
-def _euler_step(ops, i, air, slab, emitter_kw, free_kw, outdoor):
-    held = ops.zones.c_air * air + ops.dt * (
-        ops.u_eff[i] * outdoor + ops.k_eff * slab + np.where(ops.zones.is_slab, ops.alpha, 1.0) * emitter_kw + free_kw)
-    new_air = np.einsum("bk,kj->bj", held, ops.s_inv[i])
-    return new_air, (1.0 - ops.alpha) * slab + ops.alpha * new_air + ops.beta * emitter_kw
-
-
-OLD = _euler_build, _euler_step
+def OLD(zones, u_eff, dt):
+    """The backward-Euler step as the operators the engine now takes: ``C x' / dt + G x' = C x / dt + q``."""
+    k, slabs = len(zones.c_air), np.flatnonzero(zones.is_slab)
+    air, node = np.arange(k), k + np.arange(len(slabs))
+    held = np.concatenate([zones.c_air, zones.c_slab[slabs]]) / dt
+    g = np.zeros((len(u_eff), len(held), len(held)))
+    g[:, :k, :k] = -zones.conductance
+    g[:, air, air] += u_eff + zones.conductance.sum(axis=1) + zones.k_slab
+    g[:, slabs, node] = g[:, node, slabs] = -zones.k_slab[slabs]
+    g[:, node, node] = zones.k_slab[slabs]
+    gain = np.linalg.inv(g + np.diag(held))
+    return ZP.StepOperators.of(gain * held, gain, u_eff, zones)
 
 
 def use(law):
-    ZP.build_step_operators, ZP.step_air_slab = law
+    ZP.build_step_operators = law
 
 
 class Fine(TM.ThermalModel):
@@ -108,7 +93,7 @@ class Fine(TM.ThermalModel):
         kw = {**kw, "dt_hours": kw.get("dt_hours", 0.25) / CUT,
               **{key: cut(kw[key]) for key in ("valve_targets", "step_hours") if kw.get(key) is not None}}
         out = super().simulate_trajectory_batch(initial_state, np.repeat(a, CUT, axis=1), w, **kw)
-        return {k: None if v is None else v[..., ::CUT] if v.shape[-1] == n * CUT + 1
+        return {k: None if v is None else v if v.shape[-1] == 1 else v[..., ::CUT] if v.shape[-1] == n * CUT + 1
                 else v.reshape(*v.shape[:-1], n, CUT).mean(axis=-1) for k, v in out.items()}
 
 
@@ -162,13 +147,13 @@ def settled(params, cfg, w):
     model = TM.ThermalModel(params)
     state = TM.ThermalState(
         room_temperature=21.0, slab_temperature=23.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=float(w[0][0]),
-        dhw_temperature=50.0, buffer_tank_temperature=50.0 if params.combi_tank_active else 38.0, dhw_hours_since_legionella=20.0,
+        dhw_temperature=50.0, buffer_tank_temperature=50.0 if params.one_store else 38.0, dhw_hours_since_legionella=20.0,
         wood_tank_temperature=45.0 if params.wood_tank_configured else None)
     for i in range(5 * N):
         x = i % N
         kw = float(np.clip(1.0 + 2.0 * (cfg.target_temp - state.room_temperature), 0.0, params.max_electrical_power))
         state = model.simulate_step(state, kw, float(w[0][x]), wind_speed=float(w[1][x]), precipitation=float(w[2][x]), solar_radiation=float(w[3][x]))
-    tanks = {} if params.combi_tank_active else {"dhw_temperature": 50.0}
+    tanks = {} if params.one_store else {"dhw_temperature": 50.0}
     return dataclasses.replace(state, dhw_hours_since_legionella=20.0, **tanks,
                                wood_tank_temperature=45.0 if params.wood_tank_configured else None)
 
@@ -226,7 +211,7 @@ def run(out, part, rows, variants=5):
             try:
                 problem, d["unread"] = problem_of(*how)
                 p = problem[0]
-                d |= {"valve": p.mixing_valve_mode, "dhw": p.dhw_enabled, "combi": bool(p.combi_tank_active), "wood": p.wood_tank_configured, "k": len(p.zone_groups)}
+                d |= {"valve": p.mixing_valve_mode, "dhw": p.dhw_enabled, "combi": bool(p.one_store), "wood": p.wood_tank_configured, "k": len(p.zone_groups)}
                 h = None
                 for v in range(int(variants)):
                     for name, law in (("old", OLD), ("new", NEW)):

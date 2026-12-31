@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.simulate_trajectory_batch GUARD_OFF 7b757c89",
-  "old": "            if all((house.alone, wood is None, source is None)):",
-  "reason": "Fast path dispatching unvalved alone batches to batch_direct; disabling the guard falls through to the general loop which produces bitwise-identical trajectories (verified by all 17 parity checks in tests/features.py).",
-  "verdict": "equivalent"
-}

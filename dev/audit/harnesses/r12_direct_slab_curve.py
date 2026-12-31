@@ -16,8 +16,8 @@ A stored key that changes neither the solver's parameters nor its settings refus
 """
 import os
 
-for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
-    os.environ.setdefault(_k, "1")
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "1")
 
 import dataclasses
 import json
@@ -28,31 +28,46 @@ import warnings
 from datetime import timedelta
 from types import SimpleNamespace
 
-import r12_exact_zone_step as base  # first: it pins the threads and the paths
+import r12_exact_zone_step as base  # first: it sets the paths
 import numpy as np
 import plant_cells
 
-from heatpump_optimizer import mixing_valve, optimizer as O, thermal_model as TM, valve_store as VS, zone_groups as ZG
+from heatpump_optimizer import mixing_valve, optimizer as O, thermal_model as TM, valve_store as VS, zone_groups as ZG, zone_physics as ZP
 
 N, LOSSES, EVERY = base.N, (0.9, 1.0, 1.1), 8
-NEW = VS.valve_flow_set
+NEW = VS.nzone_flow_set
 
 
-def summed(p, valve_target, outdoor_temp, heat_loss_coefficient, emitter_ua, lower_heat_loss_coefficient=0.0, room_heat_kw=None):
+def summed(p, zone_loss_kw_k, outdoor, valve_targets, room_heat_kw=None):
     """The curve before: for a direct slab the two losses added up, over the emitters alone."""
-    if not (p.two_zone_enabled and p.slab_fed_direct):
-        return NEW(p, valve_target, outdoor_temp, heat_loss_coefficient, emitter_ua, lower_heat_loss_coefficient, room_heat_kw)
-    return mixing_valve.flow_setpoint(
-        target_temp=(p.mixing_valve_target or p.comfort_ceiling) if valve_target is None else float(valve_target), outdoor_temp=outdoor_temp,
-        heat_loss_coefficient=heat_loss_coefficient + lower_heat_loss_coefficient, emitter_ua=emitter_ua,
-        free_heat_kw=0.0 if room_heat_kw is None else room_heat_kw[0] + room_heat_kw[1])
+    if not (p.two_zone_enabled and p.slab_fed_direct and not p.nzone_active):
+        return NEW(p, zone_loss_kw_k, outdoor, valve_targets, room_heat_kw)
+    default = p.mixing_valve_target or p.comfort_ceiling
+    losses = np.asarray(zone_loss_kw_k, dtype=np.float64)
+    ua = VS.valve_ua(p)
+    targets = [None] * len(outdoor) if valve_targets is None else valve_targets
+    free = (
+        [0.0] * len(outdoor)
+        if room_heat_kw is None
+        else (np.asarray(room_heat_kw, dtype=np.float64)[:, 0] + np.asarray(room_heat_kw, dtype=np.float64)[:, 1]).tolist()
+    )
+    return [
+        mixing_valve.flow_setpoint(
+            target_temp=default if target is None else float(target),
+            outdoor_temp=out,
+            heat_loss_coefficient=float(loss[0] + loss[1]),
+            emitter_ua=ua,
+            free_heat_kw=float(fk),
+        )
+        for target, out, loss, fk in zip(targets, outdoor, losses, free)
+    ]
 
 
 CURVES = {"old": summed, "new": NEW}
 
 
 def hold(curve):
-    VS.valve_flow_set = TM.valve_flow_set = CURVES[curve]
+    VS.nzone_flow_set = TM.nzone_flow_set = ZP.nzone_flow_set = CURVES[curve]
 
 
 def active(config):
@@ -123,16 +138,14 @@ def about(d, problem, unread):
     for name in CURVES:
         hold(name)
         curve[name] = round(
-            VS.nzone_flow_set(p, ZG.zone_loss(m, [0.0], [0.0]), [-15.0], None)[0]
-            if p.nzone_active
-            else VS.valve_flow_set(p, None, -15.0, p.upper_floor_heat_loss, VS.valve_ua(p), p.lower_floor_heat_loss),
+            VS.nzone_flow_set(p, ZG.zone_loss(m, [0.0], [0.0]), [-15.0], None)[0],
             2,
         )
-    return d | {"unread": unread, "valve": p.mixing_valve_mode, "dhw": bool(p.dhw_enabled), "combi": bool(p.combi_tank_active), "curve": curve}
+    return d | {"unread": unread, "valve": p.mixing_valve_mode, "dhw": bool(p.dhw_enabled), "combi": bool(p.one_store), "curve": curve}
 
 
 def parity(part="0/1", only=""):
-    """Verify flow_target_for_indoor matches the plant curve (nzone_flow_set or valve_flow_set) and _valve_draw_circuits."""
+    """Verify flow_target_for_indoor matches the plant curve (nzone_flow_set) and _valve_draw_circuits."""
     hold("new")
     bad, nzone_seen, legacy_seen = [], 0, 0
     for j, (label, config, _climate, _price) in selected(part, only):
@@ -157,12 +170,11 @@ def parity(part="0/1", only=""):
                     bad.append((j, label, out, "circuit", round(got_def - want_circ, 6)))
         else:
             legacy_seen += 1
-            u, u_lower = m._zone_loss(0.0, 0.0)
-            ua = VS.valve_ua(p)
+            loss = ZG.zone_loss(m, [0.0], [0.0])
             for out in (-15.0, -5.0, 5.0):
                 for target in (21.0, 23.0, default):
                     got = m.flow_target_for_indoor(target, out)
-                    want = VS.valve_flow_set(p, target, out, u, ua, u_lower)
+                    want = VS.nzone_flow_set(p, loss, [out], [target])[0]
                     if got != want:
                         bad.append((j, label, out, target, round(got - want, 6)))
                 got_def = m.flow_target_for_indoor(default, out)
@@ -226,6 +238,7 @@ def follow(out, part, variants=3, only=""):
         except Exception as err:  # noqa: BLE001 - a row that cannot run is a row of the report
             d["error"] = f"{type(err).__name__}: {err}"[:300]
         write(out, d)
+    print(f"RESULT thread_factor={time.process_time() / max(time.thread_time(), 1e-9):.2f}")
 
 
 def live(problem, arm, plant, loss, variant, h):
@@ -246,9 +259,16 @@ def live(problem, arm, plant, loss, variant, h):
         hold(plant)
         got = fine.simulate_trajectory_batch(state, space[None, cut], TM.WeatherSeries(outdoor_temps=w[0][cut], wind_speeds=w[1][cut], precipitation=w[2][cut],
                                                                                       solar_radiation=w[3][cut]), dt_hours=0.25, valve_targets=targets)
-        end = {name: float(got[key][0, -1]) for name, key in (("room_temperature", "room"), ("slab_temperature", "slab"), ("upper_floor_temperature", "upper"),
-                                                              ("lower_floor_temperature", "lower"), ("buffer_tank_temperature", "buffer"))}
-        state = dataclasses.replace(state, **end, outdoor_temperature=float(w[0][(at + EVERY) % N]))
+        if lossy.nzone_active:
+            state = dataclasses.replace(
+                ZG.with_zone_temperatures(lossy, state, got["zone_air"][0, :, -1], got["zone_slab"][0, :, -1]),
+                buffer_tank_temperature=float(got["buffer"][0, -1]),
+                outdoor_temperature=float(w[0][(at + EVERY) % N]),
+            )
+        else:
+            end = {name: float(got[key][0, -1]) for name, key in (("room_temperature", "room"), ("slab_temperature", "slab"), ("upper_floor_temperature", "upper"),
+                                                                  ("lower_floor_temperature", "lower"), ("buffer_tank_temperature", "buffer"))}
+            state = dataclasses.replace(state, **end, outdoor_temperature=float(w[0][(at + EVERY) % N]))
     return SimpleNamespace(power_schedule=space, dhw_power_schedule=(), dhw_temp_trajectory=None, room_temp_trajectory=np.zeros(N),
                            valve_target_schedule=() if np.isnan(valve).any() else valve), h, (lossy, cfg, problem[2], px, w), cpu
 
@@ -288,10 +308,6 @@ def read(*paths):
     for plant, got in sums.items():
         print(f"{plant}: sum old {sum(x[0] for x in got):.2f}, new - old {sum(x[1] for x in got):+.3f}, cold K.h {sum(x[2] for x in got):.3f} / {sum(x[3] for x in got):.3f}")
     print("keys that change nothing the solver reads (entities, defaults):", sorted({key for d in joined.values() for key in d.get("unread", ())}))
-
-
-def _emit_thread_factor() -> None:
-    print("RESULT thread_factor=1.0 ratio")
 
 
 if __name__ == "__main__":

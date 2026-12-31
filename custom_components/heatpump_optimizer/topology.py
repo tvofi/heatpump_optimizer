@@ -132,6 +132,7 @@ _SV: dict[str, str] = {
     "System water temperature": "Systemvattnets temperatur",
     "Mixing valve": "Blandningsventil",
     "Hot water tank": "Varmvattentank",
+    "Combi store (hot water exchanger)": "Kombitank (varmvattenväxlare)",
     "Wood furnace tank": "Vedpannans tank",
     "Also assigned": "Också tilldelat",
     "Outside": "Ute",
@@ -142,8 +143,8 @@ _SV: dict[str, str] = {
     "(refilled through a coil in the wood tank)":
         "(fylls på via en slinga i vedtanken)",
     "modelled as its own store": "modelleras som ett eget lager",
-    "(modelled as heat into the heat-pump tank)":
-        "(modelleras som värme in i värmepumpstanken)",
+    "(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))":
+        "(modelleras som vedvärme in i bufferten (med ventil) eller värmekretsarna (utan))",
     "No mixing valve": "Ingen blandningsventil",
     "One tank behind a valve": "En tank bakom en ventil",
     "Two tanks, one 4-way valve": "Två tankar, en 4-vägsventil",
@@ -151,9 +152,9 @@ _SV: dict[str, str] = {
         "Ventil på elementen, plattan matas direkt",
     "Separate slab shunt": "Separat plattshunt",
     "Everything the pump makes reaches the emitters; the tank is a "
-    "pass-through with a standing loss.":
+    "pass-through, with a standing loss modelled for two zones only.":
         "Allt pumpen producerar når värmeavgivarna; tanken är en "
-        "genomströmning med stilleståndsförlust.",
+        "genomströmning, med stilleståndsförlust modellerad endast för två zoner.",
     "The valve regulates one shared flow to every circuit; wood "
     "heat, if any, is folded into the heat-pump tank.":
         "Ventilen reglerar ett gemensamt flöde till alla kretsar; "
@@ -174,8 +175,8 @@ _SV: dict[str, str] = {
     "no throttling mixing valve configured":
         "ingen strypande blandningsventil konfigurerad",
     "a throttling mixing valve": "en strypande blandningsventil",
-    "a throttling valve, two zones and a wood-tank top probe":
-        "en strypande ventil, två zoner och en givare i vedtankens topp",
+    "a throttling valve, two zones and a wood-tank probe (top or bottom)":
+        "en strypande ventil, två zoner och en givare i vedtanken (topp eller botten)",
     "a throttling valve, two zones, and no wood-tank probe (no "
     "model exists for two tanks with a direct-fed slab)":
         "en strypande ventil, två zoner och ingen vedtanksgivare (modell "
@@ -284,6 +285,8 @@ _DE: dict[str, str] = {
         "Mischventil",
     "Hot water tank":
         "Warmwasserspeicher",
+    "Combi store (hot water exchanger)":
+        "Kombispeicher (Warmwasserwärmetauscher)",
     "Wood furnace tank":
         "Holzkesselspeicher",
     "Also assigned": "Außerdem zugewiesen",
@@ -301,8 +304,8 @@ _DE: dict[str, str] = {
         "(wird über eine Rohrwendel im Holzspeicher nachgeladen)",
     "modelled as its own store":
         "als eigener Speicher modelliert",
-    "(modelled as heat into the heat-pump tank)":
-        "(als Wärme in den Wärmepumpenspeicher modelliert)",
+    "(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))":
+        "(modelliert als Holzwärme in den Puffer (mit Ventil) oder die Heizkreise (ohne))",
     "No mixing valve":
         "Kein Mischventil",
     "One tank behind a valve":
@@ -313,8 +316,8 @@ _DE: dict[str, str] = {
         "Ventil am Heizkörperkreis, Estrich direkt versorgt",
     "Separate slab shunt":
         "Separate Estrich-Beimischung",
-    "Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss.":
-        "Alles, was die Pumpe erzeugt, erreicht die Heizflächen; der Speicher ist nur ein Durchlauf mit Standverlust.",
+    "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.":
+        "Alles, was die Pumpe erzeugt, erreicht die Heizflächen; der Speicher ist nur ein Durchlauf, mit Standverlust nur für zwei Zonen modelliert.",
     "The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank.":
         "Das Ventil regelt einen gemeinsamen Vorlauf für alle Kreise; Holzwärme wird, falls vorhanden, im Wärmepumpenspeicher mitgerechnet.",
     "A wood tank beside the heat-pump tank; the valve draws wood-first while usable and feeds both floors in parallel.":
@@ -327,8 +330,8 @@ _DE: dict[str, str] = {
         "kein drosselndes Mischventil konfiguriert",
     "a throttling mixing valve":
         "ein drosselndes Mischventil",
-    "a throttling valve, two zones and a wood-tank top probe":
-        "ein drosselndes Ventil, zwei Zonen und ein Fühler oben am Holzspeicher",
+    "a throttling valve, two zones and a wood-tank probe (top or bottom)":
+        "ein drosselndes Ventil, zwei Zonen und ein Fühler am Holzspeicher (oben oder unten)",
     "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed slab)":
         "ein drosselndes Ventil, zwei Zonen und kein Holzspeicher-Fühler (es gibt kein Modell für zwei Speicher mit direkt versorgtem Estrich)",
     "not selectable: no model variant exists yet":
@@ -396,6 +399,7 @@ _FI: dict[str, str] = {
     "Buffer tank": "Puskurivaraaja",
     "Mixing valve": "Sekoitusventtiili",
     "Hot water tank": "Käyttövesivaraaja",
+    "Combi store (hot water exchanger)": "Yhdistelmävaraaja (käyttövesivaihdin)",
     "Wood furnace tank": "Puukattilan varaaja",
     "Also assigned": "Lisäksi määritetty",
     "Outside": "Ulkona",
@@ -405,14 +409,15 @@ _FI: dict[str, str] = {
     "none (delivery is not throttled)": "ei mitään (luovutusta ei kuristeta)",
     "(refilled through a coil in the wood tank)": "(täyttyy puukattilan varaajan kierukan kautta)",
     "modelled as its own store": "mallinnetaan omana varastonaan",
-    "(modelled as heat into the heat-pump tank)": "(mallinnetaan lämpönä lämpöpumpun varaajaan)",
+    "(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))":
+        "(mallinnetaan puulämpönä puskuriin (venttiilillä) tai lämmityspiireihin (ilman))",
     "No mixing valve": "Ei sekoitusventtiiliä",
     "One tank behind a valve": "Yksi varaaja venttiilin takana",
     "Two tanks, one 4-way valve": "Kaksi varaajaa, yksi 4-tieventtiili",
     "Valve on the radiators, slab fed direct": "Venttiili pattereilla, laatta syötetään suoraan",
     "Separate slab shunt": "Erillinen laatan shuntti",
-    "Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss.":
-        "Kaikki, mitä pumppu tuottaa, päätyy lämmönluovuttimiin; varaaja on läpivirtaus, jolla on pysyvä lämpöhäviö.",
+    "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.":
+        "Kaikki, mitä pumppu tuottaa, päätyy lämmönluovuttimiin; varaaja on läpivirtaus, ja lämpöhäviö mallinnetaan vain kahdella vyöhykkeellä.",
     "The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank.":
         "Venttiili säätää yhtä yhteistä virtausta kaikkiin piireihin; mahdollinen puulämpö lasketaan mukaan lämpöpumpun varaajaan.",
     "A wood tank beside the heat-pump tank; the valve draws wood-first while usable and feeds both floors in parallel.":
@@ -423,8 +428,8 @@ _FI: dict[str, str] = {
         "Toinen shuntti laattapiirissä. Tallennettu tunnettuna kytkentänä; ei valittavissa, ennen kuin sille on fysiikkaa.",
     "no throttling mixing valve configured": "ei kuristavaa sekoitusventtiiliä määritetty",
     "a throttling mixing valve": "kuristava sekoitusventtiili",
-    "a throttling valve, two zones and a wood-tank top probe":
-        "kuristava venttiili, kaksi vyöhykettä ja anturi puukattilan varaajan yläosassa",
+    "a throttling valve, two zones and a wood-tank probe (top or bottom)":
+        "kuristava venttiili, kaksi vyöhykettä ja anturi puukattilan varaajassa (ylä- tai alaosa)",
     "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed slab)":
         "kuristava venttiili, kaksi vyöhykettä eikä puukattilan varaajan anturia (kahdelle varaajalle ja suoraan syötetylle laatalle ei ole mallia)",
     "not selectable: no model variant exists yet": "ei valittavissa: mallivarianttia ei ole vielä",
@@ -493,6 +498,7 @@ _NB: dict[str, str] = {
     "Buffer tank": "Buffertank",
     "Mixing valve": "Shuntventil",
     "Hot water tank": "Varmtvannsbereder",
+    "Combi store (hot water exchanger)": "Kombitank (varmtvannsveksler)",
     "Wood furnace tank": "Vedkjeltank",
     "Also assigned": "Også tildelt",
     "Outside": "Ute",
@@ -502,14 +508,15 @@ _NB: dict[str, str] = {
     "none (delivery is not throttled)": "ingen (leveransen strupes ikke)",
     "(refilled through a coil in the wood tank)": "(fylles på via en spiral i vedkjeltanken)",
     "modelled as its own store": "modelleres som et eget lager",
-    "(modelled as heat into the heat-pump tank)": "(modelleres som varme inn i varmepumpetanken)",
+    "(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))":
+        "(modellert som vedvarme inn i bufferen (med ventil) eller varmekretsene (uten))",
     "No mixing valve": "Ingen shuntventil",
     "One tank behind a valve": "Én tank bak en ventil",
     "Two tanks, one 4-way valve": "To tanker, én 4-veisventil",
     "Valve on the radiators, slab fed direct": "Ventil på radiatorene, platen mates direkte",
     "Separate slab shunt": "Separat platesjunt",
-    "Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss.":
-        "Alt pumpen produserer når varmeavgiverne; tanken er en gjennomstrømning med stillstandstap.",
+    "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.":
+        "Alt pumpen produserer når varmeavgiverne; tanken er en gjennomstrømning, med stillstandstap modellert bare for to soner.",
     "The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank.":
         "Ventilen regulerer én felles strøm til alle kretser; eventuell vedvarme regnes inn i varmepumpetanken.",
     "A wood tank beside the heat-pump tank; the valve draws wood-first while usable and feeds both floors in parallel.":
@@ -520,8 +527,8 @@ _NB: dict[str, str] = {
         "En ekstra shunt på platekretsen. Registrert som et kjent oppsett; kan ikke velges før fysikken for det finnes.",
     "no throttling mixing valve configured": "ingen strupende shuntventil konfigurert",
     "a throttling mixing valve": "en strupende shuntventil",
-    "a throttling valve, two zones and a wood-tank top probe":
-        "en strupende ventil, to soner og en føler i toppen av vedkjeltanken",
+    "a throttling valve, two zones and a wood-tank probe (top or bottom)":
+        "en strupende ventil, to soner og en føler i vedkjeltanken (topp eller bunn)",
     "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed slab)":
         "en strupende ventil, to soner og ingen vedkjeltankføler (det finnes ingen modell for to tanker med direktematet plate)",
     "not selectable: no model variant exists yet":
@@ -591,6 +598,7 @@ _DA: dict[str, str] = {
     "Buffer tank": "Buffertank",
     "Mixing valve": "Blandeventil",
     "Hot water tank": "Varmtvandsbeholder",
+    "Combi store (hot water exchanger)": "Kombitank (varmtvandsveksler)",
     "Wood furnace tank": "Brændekedeltank",
     "Also assigned": "Også tildelt",
     "Outside": "Ude",
@@ -600,14 +608,15 @@ _DA: dict[str, str] = {
     "none (delivery is not throttled)": "ingen (leveringen drosles ikke)",
     "(refilled through a coil in the wood tank)": "(genopfyldes via en spiral i brændekedeltanken)",
     "modelled as its own store": "modelleres som et eget lager",
-    "(modelled as heat into the heat-pump tank)": "(modelleres som varme ind i varmepumpetanken)",
+    "(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))":
+        "(modelleret som brændevarme ind i bufferen (med ventil) eller varmekredsene (uden))",
     "No mixing valve": "Ingen blandeventil",
     "One tank behind a valve": "Én tank bag en ventil",
     "Two tanks, one 4-way valve": "To tanke, én 4-vejsventil",
     "Valve on the radiators, slab fed direct": "Ventil på radiatorerne, pladen fødes direkte",
     "Separate slab shunt": "Separat pladeshunt",
-    "Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss.":
-        "Alt, hvad pumpen producerer, når varmeafgiverne; tanken er en gennemstrømning med stilstandstab.",
+    "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.":
+        "Alt, hvad pumpen producerer, når varmeafgiverne; tanken er en gennemstrømning, med stilstandstab kun modelleret for to zoner.",
     "The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank.":
         "Ventilen regulerer én fælles strøm til alle kredse; eventuel brændevarme regnes med i varmepumpetanken.",
     "A wood tank beside the heat-pump tank; the valve draws wood-first while usable and feeds both floors in parallel.":
@@ -618,8 +627,8 @@ _DA: dict[str, str] = {
         "En ekstra shunt på pladekredsen. Registreret som et kendt layout; kan ikke vælges, før fysikken til det findes.",
     "no throttling mixing valve configured": "ingen drosslende blandeventil konfigureret",
     "a throttling mixing valve": "en drosslende blandeventil",
-    "a throttling valve, two zones and a wood-tank top probe":
-        "en drosslende ventil, to zoner og en føler i toppen af brændekedeltanken",
+    "a throttling valve, two zones and a wood-tank probe (top or bottom)":
+        "en drosslende ventil, to zoner og en føler i brændekedeltanken (top eller bund)",
     "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed slab)":
         "en drosslende ventil, to zoner og ingen føler i brændekedeltanken (der findes ingen model for to tanke med direkte fodret plade)",
     "not selectable: no model variant exists yet":
@@ -788,7 +797,7 @@ LAYOUTS: dict[str, Layout] = {
             TOPOLOGY_NO_VALVE,
             "No mixing valve",
             "Everything the pump makes reaches the emitters; the tank is a "
-            "pass-through with a standing loss.",
+            "pass-through, with a standing loss modelled for two zones only.",
             "no throttling mixing valve configured",
         ),
         Layout(
@@ -803,7 +812,7 @@ LAYOUTS: dict[str, Layout] = {
             "Two tanks, one 4-way valve",
             "A wood tank beside the heat-pump tank; the valve draws "
             "wood-first while usable and feeds both floors in parallel.",
-            "a throttling valve, two zones and a wood-tank top probe",
+            "a throttling valve, two zones and a wood-tank probe (top or bottom)",
         ),
         Layout(
             TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
@@ -966,8 +975,8 @@ def layout_edges(
     # pipe entirely, leaving the tank floating unconnected (#40 feedback,
     # item 2) — with a coil, the only pipe shown was the wood one, which
     # implied the tank had no electric heat source at all.
-    # A combi store (#3225) makes hot water from the buffer's own water, so the
-    # hot water edge leaves the buffer, not the pump.
+    # A combi store (#3225) makes hot water from the same store, so its hot-water
+    # edge leaves the buffer rather than a separate diverter off the heat pump.
     if dhw:
         edges.append(("buffer_tank" if combi else "heat_pump", "dhw_tank"))
     return edges
@@ -1076,7 +1085,7 @@ def describe_setup(
         wood=wood,
         dhw_coil=p.dhw_coil_active,
         dhw=p.dhw_enabled,
-        combi=p.combi_tank_active,
+        combi=p.one_store,
         zone_groups=p.zone_groups,
         kinds=_floors_kinds(p),
     )
@@ -1109,9 +1118,8 @@ def describe_setup(
         "language": language,
         "two_zone": p.two_zone_enabled,
         "dhw": p.dhw_enabled,
-        # Where hot water is made (#3225): "combi" is the buffer store through
-        # its exchanger, "tank" the separate hot water tank.
-        "dhw_source": "combi" if p.combi_tank_active else "tank",
+        # Whether the two tanks are one combi store's zones (#3225).
+        "dhw_source": "combi" if p.one_store else "tank",
         "valve_mode": p.mixing_valve_mode,
         # Additive (issue #40): the layout key the model resolved to, and
         # whether it runs the two-tank physics. Both renderers key off these
@@ -1134,7 +1142,7 @@ def describe_setup(
         # wood furnace (``ThermalParameters.from_config`` clears it there).
         "dhw_wood_coil_configured": p.dhw_wood_coil_enabled,
         "buffer": {
-            "volume_l": p.buffer_tank_volume,
+            "volume_l": p.buffer_tank_volume + p.dhw_tank_volume if p.one_store else p.buffer_tank_volume,
             "is_store": p.buffer_is_store,
             "max_temp": p.buffer_max_temp,
         },
@@ -1209,6 +1217,9 @@ def _undrawn_section(undrawn: Iterable[tuple[str, str | list[str]]], t: Any) -> 
     return ["\n".join([t("Also assigned"), *rows])] if rows else []
 
 
+_DHW_HEADING = {False: "Hot water tank", True: "Combi store (hot water exchanger)"}
+
+
 def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str | list[str]]] = ()) -> str:
     """The read-only overview for the config flow, as monospaced markdown.
 
@@ -1265,7 +1276,7 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str 
     parts.append("\n".join(tank))
 
     if setup["dhw"]:
-        dhw = [t("Hot water tank")]
+        dhw = [t(_DHW_HEADING[setup.get("dhw_source") == "combi"])]
         # Absent on descriptions captured before v3.15.1, and absent is the
         # right rendering for those: no coil, so nothing to say. Placed like
         # the wood tank's caption, immediately under the heading it qualifies.
@@ -1284,7 +1295,7 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str 
             + (f", {t('modelled as its own store')}" if two_tank else "")
         ]
         if not two_tank:
-            wood.append("  " + t("(modelled as wood heat into the buffer (with a valve) or slab (without one))"))
+            wood.append("  " + t("(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))"))
         # The valve-outlet probe's slot lives on the wood tank here (or on
         # the 4-way valve in the two-tank layout, rendered above) — there is
         # no separate wood-valve section since v4.0.0.
@@ -1355,14 +1366,10 @@ def dhw_coast_miss_sek(extra_kwh: float, price: float) -> float:
 
 
 def _combi_store_probed(config: Mapping[str, Any]) -> bool:
-    """A combi store's buffer probe already reads the hot water's store (#3225).
-
-    One node: the seed takes the buffer probe for both levels, so a DHW probe
-    adds no information and its miss prices nothing.
+    """A combi store's buffer probe alone already seeds the hot water (#3225),
+    so a DHW probe's miss prices nothing.
     """
-    return bool(config.get(CONF_BUFFER_TANK_TEMP_ENTITY)) and (
-        ThermalParameters.from_config(config).combi_tank_active
-    )
+    return bool(config.get(CONF_BUFFER_TANK_TEMP_ENTITY)) and ThermalParameters.from_config(config).one_store
 
 
 def rank_sensor_gaps(

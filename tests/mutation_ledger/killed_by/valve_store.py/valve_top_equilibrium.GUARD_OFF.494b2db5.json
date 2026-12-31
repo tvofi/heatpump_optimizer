@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_top_equilibrium GUARD_OFF 494b2db5",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if any(node >= t for circuit, node, t in zip(circuits, heated(settled), top) if circuit.ua > 0.0):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
