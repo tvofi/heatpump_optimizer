@@ -83,6 +83,7 @@ class Rig:
                     "number.flow": ("35", {"min": 20, "max": 55, "step": 1})}
         self.hass, self.ents, self.since = None, {}, {}
         self.errors = []
+        self.sunny = False
         dt_util.freeze(t0)
 
     # -- environment
@@ -129,7 +130,11 @@ class Rig:
             h = dt_util.now().replace(minute=0, second=0, microsecond=0)
             c._weather_forecast = [
                 {"datetime": (h + timedelta(hours=k)).isoformat(), "temperature": self.t_out,
-                 "wind_speed": 2.0, "precipitation": 0.0, "humidity": 80.0} for k in range(48)]
+                 "wind_speed": 8.0 if self.sunny else 2.0, "precipitation": 3.0 if self.sunny else 0.0,
+                 "humidity": 80.0} for k in range(48)]
+            if self.sunny:
+                c._solar_radiation_forecast = [
+                    max(0.0, 400.0 * (1 - abs(12 - ((h.hour + k) % 24)) / 6.0)) for k in range(48)]
         async def none():
             return None
         c._fetch_tibber_prices, c._fetch_weather_forecast, c._fetch_solar_forecast = prices, weather, none
