@@ -41,6 +41,7 @@ import heatpump_optimizer as integration
 from heatpump_optimizer import const, coordinator as cm, open_meteo
 
 logging.disable(logging.CRITICAL)
+REAL_AWAIT_OPTIMIZE = cm._await_optimize
 BASELINE = "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894"
 FIXTURES = {"synthetic": "tests/replay/synthetic-dhw-only.json",
             "owner": "tests/replay/install-away.json",
@@ -149,7 +150,8 @@ class LoopHass(FakeHass):
 
 class Rig:
     def __init__(self, arm: str, step_minutes: int | None = None, real_days: int = 1, overrides: dict | None = None,
-                 cache: str | None = None):
+                 cache: str | None = None, worker: bool = False,
+                 stress: bool = False):
         fx = json.loads(Path(FIXTURES[arm]).read_text())
         self.arm, self.fx = arm, fx
         self.rec = replay.Recording(fx["states"])
@@ -165,6 +167,8 @@ class Rig:
         self.real_days = real_days
         self.n = 0
         self.errors: list[str] = []
+        self.stress = stress
+        self.events = 0
         self.solves = 0
         self.cache_path = cache
         self.solved: dict = {}
@@ -195,7 +199,7 @@ class Rig:
             async def forecasts(call):
                 return self._forecast(wid)
             self.hass.services.async_register("weather", "get_forecasts", forecasts)
-        cm._await_optimize = self._await_optimize
+        cm._await_optimize = REAL_AWAIT_OPTIMIZE if worker else self._await_optimize
         open_meteo.OpenMeteoSolar._get_json = _open_meteo_json
         open_meteo.async_get_clientsession = lambda hass: None
         if not self.config.get("price_entity"):
@@ -259,6 +263,8 @@ class Rig:
         return recorded
 
     async def _await_optimize(self, hass, optimizer, inputs):
+        if self.stress and self.n % 17 == 16:
+            raise RuntimeError(f"solve failed at cycle {self.n}")
         ft, d = self.fold(self.t)
         key = ft.isoformat()
         if key not in self.solved or self.t - self.start >= self.real_days * DAY and key not in self.solved:
@@ -286,6 +292,35 @@ class Rig:
             for eid, (v, a) in synth_states(self.t, self.n).items():
                 self.hass.states.set(eid, FakeState(str(v), last_updated=self.t, attributes=a))
 
+    async def shake(self):
+        """--stress: every 5th cycle one input drops out in turn, the mode entity is re-reported, and the
+        power meters report ten times; each state change reaches the listeners registered for it."""
+        ids = sorted(self.hass.states.keys())
+        writes = []
+        if self.n % 5 == 4:
+            eid = ids[(self.n // 5) % len(ids)]
+            writes.append((eid, FakeState(("unavailable", "unknown", "nan")[self.n % 3], last_updated=self.t)))
+        for eid in ids:
+            old = self.hass.states.get(eid)
+            if "power" in eid or eid == "sensor.pv":
+                base = replay._num(old.state) or 0.0
+                writes += [(eid, FakeState(str(round(base + 0.37 * ((self.n + k) % 11), 3)), last_updated=self.t
+                                           + timedelta(seconds=30 * k), attributes=old.attributes)) for k in range(10)]
+            elif eid.split(".")[0] in ("select", "switch", "binary_sensor"):
+                writes.append((eid, FakeState(old.state, last_updated=self.t, attributes=old.attributes)))
+        for eid, new in writes:
+            old = self.hass.states.get(eid)
+            self.hass.states.set(eid, new)
+            dt_util.freeze(max(self.t, new.last_updated))
+            for ids_, action in list(getattr(self.hass, "state_listeners", None) or []):
+                if eid in ids_:
+                    self.events += 1
+                    x = action(types.SimpleNamespace(data={"entity_id": eid, "old_state": old, "new_state": new},
+                                                     time_fired=self.t, context=None))
+                    if asyncio.iscoroutine(x):
+                        await x
+        await self.hass.settle()
+
     async def setup(self):
         self.feed()
         assert await ha_setup_entry(integration, self.hass, self.entry)
@@ -311,6 +346,8 @@ class Rig:
                 r = timer[1](self.t)
                 if asyncio.iscoroutine(r):
                     await r
+        if self.stress:
+            await self.shake()
         c = self.coord
         await c.async_refresh()
         if not c.last_update_success:

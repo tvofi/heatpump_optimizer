@@ -24,6 +24,8 @@ ap.add_argument("--arm", choices=sorted(rig.FIXTURES), default="synthetic")
 ap.add_argument("--days", type=float, default=2)
 ap.add_argument("--interval", type=int, default=10)
 ap.add_argument("--record-all", action="store_true")
+ap.add_argument("--extra", default="{}", help="JSON options on top, e.g. the two roles only an option creates")
+ap.add_argument("--age-months", type=int, default=0, help="one simulated day a month before the count, so monthly attributes are full")
 ap.add_argument("--flat", action="store_true", help="null control: inputs held at one instant's values")
 ap.add_argument("--top", type=int, default=12)
 a = ap.parse_args()
@@ -32,7 +34,7 @@ js = lambda o: json.dumps(o, separators=(",", ":"), default=str)
 
 async def main():
     p0, th0 = time.process_time(), time.thread_time()
-    r = rig.Rig(a.arm, overrides={"optimization_interval": a.interval})
+    r = rig.Rig(a.arm, overrides={"optimization_interval": a.interval, **json.loads(a.extra)})
     fan = [0]
     mx, mxall, texts, written, last = defaultdict(int), defaultdict(int), {}, defaultdict(int), {}
     keyb = defaultdict(int)
@@ -75,6 +77,10 @@ async def main():
         r.row = lambda eid, t: (lambda x: x and (t, x[1], x[2], t))(live(eid, t0))
     per_day = int(rig.DAY / r.step)
     dd = []
+    for _ in range(a.age_months):
+        for _ in range(per_day):
+            await r.cycle()
+        r.t += 29 * rig.DAY
     for n in range(int(per_day * (a.days + 0.25))):
         if n == per_day // 4:  # the start's transient is left out
             day[0], fan[0] = True, 0
