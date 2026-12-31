@@ -1,0 +1,161 @@
+{
+ "_rule": "Round 12's objective record, decision 0018 section 6: per term of dev/audit/config/objective.json either a `value` with the `enumerator`, a command on a tracked script, that printed it, or `no_read` with `would_read` and `builder`. A `by_hand` or `beside` block is no value. Written before the round's closeout stamp, so the window is open at its upper end.",
+ "round": 12,
+ "window": {
+  "from": "v11.0.0",
+  "from_sha": "8178ae9f363ace2c6a66a59ee2322d0c08012cb7",
+  "from_time": "2026-12-21T15:14:23Z",
+  "until": "the measured tree",
+  "until_sha": "b0e2612e2af30d10962f216ec100ce16753864aa",
+  "until_time": "2026-12-31T07:35:18Z",
+  "why": "0018 section 2: from the last closeout stamp to this round's own; 179 first-parent merges (69 production, 92 machinery, 18 record). round_metrics.py reads its lines off origin/main, at b0e2612e2af30d10962f216ec100ce16753864aa"
+ },
+ "roster": {
+  "ref": "1f1cea284f6da9b63180ee40b4bf7448e00127cf:dev/programme/rosters/wave-r12-groups.json",
+  "groups": 234
+ },
+ "tree": "b0e2612e2af30d10962f216ec100ce16753864aa",
+ "terms": {
+  "regret": {
+   "value": 0.0201,
+   "enumerator": "python3 tools/audit/regret_oracle.py grid --repo . --jobs 2",
+   "counts": "RESULT read=regret universe=40 examined=40 value=0.0201; MEAN regret=0.0201 2se=0.0226 floor=0.0000 2se=0.0000 gap=0.0000 2se=0.0000 over 40 cells, plant-error 1.0, 1 day(s)",
+   "note": "default plane, --plant-error 1.0 --days 1, as round 11's read. Each cell's band is undecided: thresholds.band_model_gap is null. No install-day read: no bundle is in the tree."
+  },
+  "operation": {
+   "value": {
+    "share": 0.0039,
+    "examined": 4,
+    "universe": 1022,
+    "moved": 4,
+    "reached": 2
+   },
+   "enumerator": "python3 tools/audit/product_reads.py operation --ledger dev/audit/rounds/round12/product-reads/operation.tsv --repo . --jobs 1",
+   "counts": "RESULT read=operation universe=1022 examined=4 moved=4 reached=2",
+   "note": "the ledger is round 11's seed rows at this tree's lines (this folder's operation.tsv). The share says how little is examined, not that the other cells are wrong."
+  },
+  "generality": {
+   "value": {
+    "share": 0.000105,
+    "examined": 3,
+    "universe": 28671,
+    "levels": 3,
+    "pairs": 0,
+    "reached_only": 3
+   },
+   "enumerator": "python3 tools/audit/product_reads.py generality --ledger dev/audit/rounds/round11/product-reads/generality.tsv --repo . --jobs 1",
+   "counts": "RESULT read=generality universe=28671 examined=3 levels=3 pairs=0 reached-only=3",
+   "beside": {
+    "denominator": {
+     "levels": 240,
+     "pairs": 28425
+    },
+    "command": "python3 tools/audit/check_scopes.py --repo . --ref b0e2612e2af30d10962f216ec100ce16753864aa --population"
+   },
+   "note": "round 11's seed ledger; no round 12 ledger exists. The defects an owner's install could not have shown are not counted by any command."
+  },
+  "unowned": {
+   "no_read": "reads off `escapes`' owned_by, and escapes is not read; the printed 0 is an empty set, not a set with owners",
+   "would_read": "python3 tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r12-roster, once each group under `beside.unclassified` carries `source: outside` with found_by and owned_by, or is ruled no escape",
+   "builder": "card:E13-ESCAPE-FIELDS"
+  },
+  "escapes": {
+   "no_read": "the ledger prints `escapes 0 by found_by {} by owned_by {}`, and that is no count of the reports: it takes a group for an escape only by `source: outside`, a HOTFIX name or kind bug/hotfix, and 14 product groups of kind defect or fix carry `source: user` with no found_by and no owned_by. Whether each is a defect of a released version is a ruling per group, which nobody has recorded",
+   "would_read": "python3 tools/audit/seat/loop_ledger.py --repo . --roster-ref origin/handoff/audit-r12-roster, once each group under `beside.unclassified` carries `source: outside` with found_by and owned_by, or is ruled no escape",
+   "builder": "card:E13-ESCAPE-FIELDS",
+   "beside": {
+    "ledger_prints": "escapes 0 by found_by {} by owned_by {}",
+    "unclassified": [
+     "R12-OWNER-POWER-SWITCH-ON-STOP",
+     "R12-OWNER-EMITTER-CONDUCTANCE",
+     "R12-OWNER-SLOW-DEVICE-FALLBACK",
+     "R12-OWNER-CIRCULATION-PLANNING",
+     "R12-OUTSIDE-REPORT-LEARN-WHY",
+     "R12-OWNER-COMBI-LAYERED",
+     "R12-OWNER-NIGHT-MINIMUM",
+     "R12-OWNER-ASSISTANT-GUIDE",
+     "R12-OWNER-LEARNED-EDITS",
+     "R12-OWNER-EMITTER-P2",
+     "R12-OWNER-COMBI-LAYERED-P0",
+     "R12-SEAM-actuation-feedback-P2",
+     "R12-OWNER-EMITTER-P3",
+     "R12-OWNER-PLATINUM-STRICT-TYPING"
+    ]
+   }
+  },
+  "injected": {
+   "no_read": "the escapes it reads off are not read; for the finders' bugs the ledger prints `bugs injected 7 of 370 (confirmed 7, proposed-unconfirmed 0; original 0, external 0, unread 363)`",
+   "would_read": "a cause per bug, from the root-cause seat, and the merge time of that cause against this window and the last",
+   "builder": "card:E13-CAUSE-PER-BUG",
+   "by_hand": {
+    "bugs_by_when_their_cause_merged": {
+     "last window": 167,
+     "before the last window": 178,
+     "this window": 16,
+     "no pull request named": 9
+    },
+    "per_100_production_merges": 265.2,
+    "groups_with_more_than_one_bug": 57,
+    "of_them_with_one_cause_for_all": 54,
+    "why_no_value": "the causes were blamed per group from files, not judged per bug"
+   }
+  },
+  "product_green": {
+   "value": 0.6207,
+   "enumerator": "python3 tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12",
+   "counts": "product_green 18/29 = 62% (concluded main CI push runs; cancelled 185; gate checks 17 at the window's start, 17 at its end)",
+   "note": "after `round_metrics.py produce --dir <produced> --repo . --gh-repo tvofi/heatpump_optimizer --roster-ref 1f1cea284f6da9b63180ee40b4bf7448e00127cf`, its listing cut to main's push runs and its job listings to the concluded ones. thresholds.product_green_floor is 0.9. restore median 4.5 h over 3 red spells closed in the window (longest 6.0 h; open red spell since 2026-12-29T02:39Z)"
+  },
+  "coverage": {
+   "no_read": "coverage unread (round 12: 0 finder reports, 19 dimensions in dev/audit/config/rotation.json on origin/main); the test-coverage floors of tests/coverage_budgets.json are another measure and not this term",
+   "would_read": "python3 tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12, once the round's finder reports are on main as dev/audit/rounds/round12/reports-*.json",
+   "builder": "card:E13-FINDER-RECORDS"
+  },
+  "unexamined": {
+   "no_read": "unexamined unread (no finder baseline recorded under dev/audit/rounds/round12/ on origin/main)",
+   "would_read": "python3 tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12, once the finder reports, which carry baseline_sha, are on main",
+   "builder": "card:E13-FINDER-RECORDS",
+   "beside": {
+    "production_merges_in_window": 69,
+    "machinery_merges_in_window": 92,
+    "record_merges_in_window": 18,
+    "command": "python3 tools/audit/machinery_ratchet.py --measure --repo . --head b0e2612e2af30d10962f216ec100ce16753864aa --window 179"
+   }
+  },
+  "first_pass": {
+   "value": {
+    "flow_metrics": 0.878,
+    "review_strength": 0.8705
+   },
+   "enumerator": "python3 tools/audit/seat/flow_metrics.py --repo . --tree b0e2612e2af30d10962f216ec100ce16753864aa --window 2026-12-21T15:14:23Z..2026-12-31T07:35:18Z --roster 1f1cea284f6da9b63180ee40b4bf7448e00127cf:dev/programme/rosters/wave-r12-groups.json --prefix R12-",
+   "second_enumerator": "python3 tools/audit/seat/review_strength.py --repo . --tree b0e2612e2af30d10962f216ec100ce16753864aa --window r12=2026-12-21T15:14:23Z..2026-12-31T07:35:18Z --roster 1f1cea284f6da9b63180ee40b4bf7448e00127cf:dev/programme/rosters/wave-r12-groups.json",
+   "counts": {
+    "flow_metrics": "first-pass yield 108/123 (0.88); merged with no bus verdict 38",
+    "review_strength": "all r12 PRs 139 verdicts 195 real 13 (0.09/PR) book 10 (0.07/PR) incidence 11/139 (0.08) first-pass 121/139"
+   },
+   "note": "the two scripts count different pull requests; both are carried and neither is chosen"
+  },
+  "lead_time": {
+   "value": {
+    "p50_h": 57.5,
+    "p90_h": 93.9
+   },
+   "enumerator": "python3 tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12",
+   "counts": "lead_time production p50 57.5 h p90 93.9 h (n=28 groups; 39 production merges name no roster group; 0 groups entered after their merge)",
+   "note": "after `round_metrics.py produce --dir <produced> --repo . --gh-repo tvofi/heatpump_optimizer --roster-ref 1f1cea284f6da9b63180ee40b4bf7448e00127cf`, its listing cut to main's push runs and its job listings to the concluded ones",
+   "beside": {
+    "machinery": "lead_time machinery p50 54.5 h p90 71.6 h (n=36 groups; 52 machinery merges name no roster group; 2 groups entered after their merge)"
+   }
+  },
+  "closure_slip": {
+   "no_read": "closure_slip unread (round 12: no register: dev/audit/rounds/round12/JUDGE.json is not on main)",
+   "would_read": "python3 tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12, once dev/audit/rounds/round12/JUDGE.json, whose first commit opens the register, is on main",
+   "builder": "card:E13-FINDER-RECORDS"
+  },
+  "tokens_per_change": {
+   "no_read": "tokens unread (seat classes with no ledger row: orchestrator, local, cloud; production merges 69); the collector here prints `token_ledger: 0 rows from 0 transcripts into <out>/sc/tokens.tsv, cloud-telemetry=absent`",
+   "would_read": "token_ledger.py collect over the transcripts of the orchestrator, the local seats and the cloud seats, into <produced>/tokens.tsv; then python3 tools/audit/seat/round_metrics.py report --dir <produced> --repo . --round 12",
+   "builder": "card:E13-TOKEN-LEDGER"
+  }
+ }
+}

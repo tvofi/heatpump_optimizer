@@ -79,7 +79,8 @@ not go beyond what the block states (`fixer.md` step 8).
 ## The denominator
 
 Owner's rule (tvofi, 2026-11-13): *"I want future rounds to always check
-everything in their dimension, not only small samples."* A step ranges over
+everything in their dimension, not only small samples."* Examine again what
+an earlier round covered: its coverage is not yours (tvofi, 2026-12-31). A step ranges over
 everything its **enumerator** prints: the command that, run alone from the
 export root, lists the step's universe one item per line; where your brief
 names none, write and commit one before you measure. Per step you own, your
@@ -97,7 +98,7 @@ clock: what time cut is `not_reached`.
 ## What a non-finding is
 
 Everything you checked that held, each with the command and the number that
-showed it; a later round is called dry on them. Disproved leads that turned
+showed it; a later round is called dry on them, never excused from them. Disproved leads that turned
 out to be harness gaps go here with the gap named.
 
 ## Output

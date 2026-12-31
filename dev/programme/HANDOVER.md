@@ -1,6 +1,6 @@
 # Handover — the open-issues programme
 
-updated-for: df1b732a1bc45d6b2878ac481414872bb517ddec
+updated-for: b0e2612e2af30d10962f216ec100ce16753864aa
 
 This file is ruled by `dev/governance/rules/writing-for-agents.md` (generated
 into `.claude/rules/`, which the harness loads on this path). It holds durable
@@ -471,6 +471,28 @@ Graduated, one line each:
   assertion in `tests/entities.py`.
 - **A new option key derives into `config_flow._ABSENT_FALLBACKS`**, or every
   options-page visit writes it (#1107): `tests/config_flow_steps.py`.
+
+## Round 13 Prework Index
+
+Owner directive (2026-12-30, for Claude Code Desktop resuming Round 13):
+
+- **The 11 `origin` branches that hold Round 13's product work** (`git ls-remote origin '*r13*'` lists more: claims, comms and tooling; owner waived the `<= 4` branch cap for R13 branches):
+  - `design/r13-per-room` (`13d3703a2a52`)
+  - `design/r13-per-room-r5` (`50a19362678f`)
+  - `design/r13-help-page-v2` (`d0a5958696e0`)
+  - `design-verdict/r13-per-room` (`6cd951234694`)
+  - `handoff/r13-nzone-proto-p1-p3` (`40ece60994b5`)
+  - `handoff-body/r13-nzone-proto-p1-p3` (`53b638dcd56c`)
+  - `handoff/r13-nzone-p4-v1` (`ca9d9ea6bd0a`)
+  - `handoff/r13-nzone-p5-v1` (`36bf3bc12fc8`)
+  - `handoff/r13-nzone-p6a-v1` (`c76fd1e50d35`)
+  - `handoff/r13-nzone-p6b-v1` (`35bc9f82a6a7`)
+  - `handoff/r13-nzone-integrated-v1` (`bffa124db3a6`)
+- **Updated Round 13 audit scopes**: `dev/audit/config/scopes.json` (covers all R12 new modules; re-verify via `python3 -I tools/audit/check_scopes.py --repo . --round 13`, which fails until round 13's start evaluation is in the tree).
+- **Finder seat routing for round 13** is not recorded yet; it goes on #3394 before the first finder is dispatched.
+- **Post-`v12.0.0` dependency auto-merge**: `handoff-wip/r13-ha-deps-pr1` (`b1b9164b9228`) has its merge verdict (`probe/pre-t-review-r13-ha-deps-3`) and may be opened after the stamp. `handoff-wip/r13-ha-deps-pr2` was blocked at `0774e1613628` and needs a merge verdict at its present head first.
+- **Held Round 13 card visual design mockups**: `r13_card_design_concepts.md` and `r13_card_design_concepts.html` are held by the owner; they are not in the tree.
+- **Mandatory 6-Check Stand-In Floor** (lesson from `v11.3.4 -> v11.3.5` before any PR push/merge): (1) `node --check` on `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`, (2) `plan_view.py` + `card.mjs` + `setup_qa_render.mjs` + `card_drift.mjs`, (3) `dev/audit/rounds/round6/D11/fix/codeowners_gap.py --check`, (4) `policy_lint.mjs --budgets`, (5) `class_ratchet.py`, (6) GitHub `tests / typing`.
 
 ## Owed
 
