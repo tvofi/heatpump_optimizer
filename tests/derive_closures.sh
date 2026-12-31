@@ -12,6 +12,8 @@
 #     ./tests/derive_closures.sh --scripts-from F --record-only --out-dir D
 #                                                # record the scripts listed in F
 #                                                # across lanes, merge nothing
+#     ./tests/derive_closures.sh [--scripts-from F] --shard K/N --record-only --out-dir D
+#                                                # record only shard K of N and sign it
 #
 # This runs the whole suite once, under instrumentation (see tests/closure.py):
 # the closures are what the runs actually opened and imported, not what
@@ -31,6 +33,10 @@
 # a script changes WHEN it runs, never WHAT it opens (R9-F10.15). The lane
 # count is bounded by the owner's standing rule, three on CI and four on a
 # seat box, overridable downward with $DERIVE_LANES.
+#
+# --shard splits either arm over CI jobs (tests.yml's `closures-shard`).
+# `closure.py shard-plan` assigns the scripts, and the last thing written to D
+# is the receipt that `closure.py shard-join` checks before it joins the shards.
 #
 # The full arm plans through the same lane planner (round-9 C1). With no
 # --single and no --scripts-from it derives its recording set from the tree
@@ -68,6 +74,7 @@ OUTDIR=""
 MERGE=1
 SINGLE=""
 SCRIPTS_FROM=""
+SHARD=""
 CASES=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -79,6 +86,7 @@ while [ $# -gt 0 ]; do
     --record-only) MERGE=0; shift ;;
     --single) SINGLE="$2"; shift 2 ;;
     --scripts-from) SCRIPTS_FROM="$2"; shift 2 ;;
+    --shard) SHARD="$2"; shift 2 ;;
     # R11-CI-CASE-SELECT: record per-span closures into tests/case_closures.json
     # (tests/case_select.py) instead of the script-level table. With --single
     # it REPLACES that one script's entry, without it every case script's; an
@@ -91,6 +99,15 @@ while [ $# -gt 0 ]; do
 done
 if [ -n "$SINGLE" ] && [ -n "$SCRIPTS_FROM" ]; then
   echo "--single and --scripts-from are two different runs" >&2
+  exit 2
+fi
+if [ -n "$SHARD" ] && { [ "$MERGE" -eq 1 ] || [ -z "$OUTDIR" ] || [ -n "$SINGLE" ] || [ "$CASES" -eq 1 ]; }; then
+  echo "--shard records part of a list: it needs --record-only and --out-dir, and takes no --single or --cases" >&2
+  exit 2
+fi
+# A recording left by another run would be signed as this one's.
+if [ -n "$SHARD" ] && compgen -G "$OUTDIR/*.json" > /dev/null; then
+  echo "--shard: $OUTDIR already holds recordings" >&2
   exit 2
 fi
 # The FULL arm: no --single, no --scripts-from. `--all-scripts` derives the
@@ -115,6 +132,15 @@ if [ "$CASES" -eq 0 ] && [ -z "$SINGLE" ] && [ -z "$SCRIPTS_FROM" ]; then
   $PYTHON tests/closure.py lane-plan --all-scripts --out-dir "$FULL_DIR" || {
     rm -rf "$FULL_DIR"; exit 2; }
   SCRIPTS_FROM="$FULL_DIR/scripts.txt"
+fi
+# From here SCRIPTS_FROM is this shard's own list; ROSTER stays the whole one.
+ROSTER="$SCRIPTS_FROM"
+SHARD_LIST=""
+if [ -n "$SHARD" ]; then
+  SHARD_LIST=$(mktemp "${TMPDIR:-/tmp}/hpo-shard-XXXXXX")
+  $PYTHON tests/closure.py shard-plan --scripts-from "$ROSTER" --shard "$SHARD" > "$SHARD_LIST" || {
+    rm -rf "$SHARD_LIST" "$FULL_DIR"; exit 2; }
+  SCRIPTS_FROM="$SHARD_LIST"
 fi
 OUTDIR_MADE=0
 if [ -z "$OUTDIR" ]; then
@@ -142,6 +168,7 @@ else
   echo "  heavy slot: WARN $MSG -- running with the cap unenforced" >&2
 fi
 derive_cleanup() {
+  [ -z "$SHARD_LIST" ] || rm -f "$SHARD_LIST"
   [ "$OUTDIR_MADE" = 0 ] || rm -rf "$OUTDIR"
   [ -z "$DERIVE_SLOT" ] || $PYTHON tests/gate_lock.py slot-release --label "$DERIVE_SLOT" >/dev/null 2>&1 || true
 }
@@ -179,7 +206,7 @@ rec_special() {
     # The calibration builds every planted tree and measures none of them.
     tests/arch_score.py) rec "$1" --smoke ;;
     tests/env_drift.py) rec "$1" --cache-key "$GOLDEN_REF" --all ;;
-    # Its lane's environment, below: the scoped `closures` job re-derives it
+    # Its lane's environment, below: the scoped `closures-shard` job re-derives it
     # beside features.py, its driver (R9-F10.9).
     tests/dst_checks.py) HASTUB_TZ=Europe/Stockholm rec "$1" ;;
     *) rec "$1" ;;
@@ -205,7 +232,7 @@ if [ -n "$SINGLE" ]; then
   echo
   # --record-only applies here too. Merging first would overwrite the
   # committed closure with what this run measured, comparing the file against
-  # itself. In CI, the scoped `closures` job runs one --scripts-from lane
+  # itself. In CI, a scoped `closures-shard` job runs one --scripts-from lane
   # run instead of --single per script (tests.yml).
   if [ "$MERGE" -eq 1 ]; then
     $PYTHON tests/closure.py merge --in-dir "$OUTDIR" --partial
@@ -267,6 +294,10 @@ if [ -n "$SCRIPTS_FROM" ]; then
   if [ "$MERGE" -eq 1 ]; then
     $PYTHON tests/closure.py merge --in-dir "$OUTDIR" $PARTIAL_ARG
     exit $?
+  fi
+  if [ -n "$SHARD" ]; then
+    $PYTHON tests/closure.py shard-receipt --scripts-from "$ROSTER" --shard "$SHARD" --out-dir "$OUTDIR" || {
+      [ -z "$FULL_DIR" ] || rm -rf "$FULL_DIR"; exit 1; }
   fi
   [ -z "$FULL_DIR" ] || rm -rf "$FULL_DIR"
   echo "recorded into $OUTDIR; tests/closures.json left untouched (--record-only)"

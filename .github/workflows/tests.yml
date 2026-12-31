@@ -58,8 +58,9 @@ name: Tests
 # * closures — push to main, and on any pull request that can
 #   move a closure. Re-records closures by running the suite under
 #   instrumentation and fails if tests/closures.json misses anything a
-#   real run touched. It runs beside `fast`, so it costs a runner and no
-#   wall clock. This is what stops the closures rotting the way a
+#   real run touched. `closures-shard` records, split over as many jobs as
+#   shorten it (tests/closure.py shard_plan), and `closures` joins and checks.
+#   They run beside `fast`. This is what stops the closures rotting the way a
 #   hand-written dependency table would.
 #
 #   On a push it re-records EVERYTHING, but a light push (#3885), whose
@@ -2030,6 +2031,7 @@ jobs:
       nightly_ha: ${{ steps.decide.outputs.nightly_ha }}
       replay: ${{ steps.decide.outputs.replay }}
       setup_outcomes: ${{ steps.decide.outputs.setup_outcomes }}
+      closure_shards: ${{ steps.decide.outputs.closure_shards }}
       # R9-CI-SKIP: the heavy lanes' skip decisions and the state a green
       # run of each would record. Empty on every event the skip arm does not
       # cover (push above all), which every lane's `if:` reads as RUN.
@@ -2244,6 +2246,13 @@ jobs:
           python tests/closure.py affected \
             --files-from "$RUNNER_TEMP/changed.txt" \
             --workdir "$RUNNER_TEMP/affected"
+          # `closures-shard`'s matrix: the shards of what that case records.
+          case "$(cat "$RUNNER_TEMP/affected/affected.case")" in
+            skip) ;;
+            scoped) python tests/closure.py shard-plan \
+                      --scripts-from "$RUNNER_TEMP/affected/affected.scripts" >> "$GITHUB_OUTPUT" ;;
+            *) python tests/closure.py shard-plan --all-scripts >> "$GITHUB_OUTPUT" ;;
+          esac
           {
             echo "case=$(cat "$RUNNER_TEMP/affected/affected.case")"
             echo "scripts<<CLOSURE_SCRIPTS_EOF"
@@ -2251,11 +2260,224 @@ jobs:
             echo "CLOSURE_SCRIPTS_EOF"
           } >> "$GITHUB_OUTPUT"
 
-  closures:
-    # No `coverage` need (R10-CI-LAYOUT PR 1, W1): the round-9 C1 composition
-    # it carried is gone at its source, so every in-scope script records bare
-    # here and this job starts when `closure-scope` ends.
+  # One job per shard of the closure recording (tests/closure.py shard_plan):
+  # each records the scripts the plan gives it and signs a receipt; `closures`
+  # joins them. Not a required context: `closures` fails when one of these does.
+  closures-shard:
     needs: [closure-scope]
+    # The arms in which `closures` records nothing: the docs-only `skip`, the
+    # product-only pull request (prelude.machinery) and the light push
+    # (prelude.stand_down). `!cancelled()` for the reason `closures` gives.
+    if: >-
+      !cancelled()
+      && needs.closure-scope.outputs.case != 'skip'
+      && !(github.event_name == 'pull_request' && inputs.machinery == 'false')
+      && !contains(format(' {0} ', inputs.stand_down), ' closures ')
+    strategy:
+      fail-fast: false
+      matrix:
+        # The literal is every shard there can be (closure.SHARD_CAP): on a push
+        # `closure-scope` does not run, so each job draws the plan itself and one
+        # past its count stands idle. The join never takes this list's word.
+        shard: ${{ fromJSON(needs.closure-scope.outputs.closure_shards || '[1, 2, 3, 4]') }}
+    runs-on: ubuntu-latest
+    # A full re-record in one job took up to 99.0 min (job 157209464706), and on
+    # a slower runner (probe 38.0 s, run 52753276721 job 163277695484) passed
+    # 138.1 min. A shard is shorter, but no shard is shorter than its longest
+    # script, and one shard may still be the whole plan.
+    timeout-minutes: 210
+    # actions: read for the C2 consume step's artifact lookup below (the
+    # batch proof's recordings are found BY NAME through the API); contents
+    # stays at the workflow floor.
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Single-version deliberately, unlike `fast` (#514). tests/closures.json
+      # is ONE committed artifact, and the join refuses a script recorded twice,
+      # as a second interpreter would record each of them. The closure
+      # table records which files a script reads, which is a property of the
+      # code, not of the interpreter running it.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tests/requirements-*.txt
+
+      - name: Draw the plan and take this job's shard of it
+        env:
+          SCOPE_CASE: ${{ needs.closure-scope.outputs.case }}
+          SCOPE_SCRIPTS: ${{ needs.closure-scope.outputs.scripts }}
+          K: ${{ matrix.shard }}
+        run: |
+          if [ "$SCOPE_CASE" = "scoped" ]; then
+            printf '%s\n' "$SCOPE_SCRIPTS" > "$RUNNER_TEMP/roster.txt"
+            N=$(python tests/closure.py shard-plan --scripts-from "$RUNNER_TEMP/roster.txt" --count)
+          else
+            N=$(python tests/closure.py shard-plan --all-scripts --count)
+          fi
+          echo "SHARD=$K/$N" >> "$GITHUB_ENV"
+          if [ "$K" -gt "$N" ]; then
+            echo "SHARD_IDLE=true" >> "$GITHUB_ENV"
+            echo "the plan has $N shard(s); shard $K has nothing to record"
+          fi
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: env.SHARD_IDLE != 'true'
+        with:
+          node-version: "22"
+
+      - name: Install pinned test dependencies
+        if: env.SHARD_IDLE != 'true'
+        run: >-
+          pip install --require-hashes
+          --build-constraint tests/requirements-build.txt
+          -r tests/requirements-ci.txt
+
+      # The runner's speed probe: see the `fast` job's.
+      - name: Probe the runner's speed (python 3.13)
+        if: env.SHARD_IDLE != 'true'
+        run: python3 tests/host_probe.py
+
+      - name: Install strace
+        # node has no audit hook, so tests/card.mjs is recorded by tracing
+        # its opens instead.
+        if: env.SHARD_IDLE != 'true'
+        run: sudo apt-get update && sudo apt-get install -y strace
+
+      # C2 (round-9 heavy-script consolidation): a batch's proof run -- the
+      # workflow_dispatch this workflow's merge train fires on the batch
+      # branch -- re-records every closure on tree P_n and, since this
+      # branch's change, uploads those recordings under a name carrying that
+      # tree hash. The batch's LAST merge produces this push run on a
+      # byte-identical tree, so this step can consume them instead of paying
+      # the ~28-55 min re-record again. Every refusal here is a fallback to
+      # the full arm below: no artifact for this tree, a failed download, a
+      # manifest naming another tree, an empty or unhealthy recording --
+      # `closure.py proof-consume` is the authority and it fails closed.
+      # `closures`' under-approximation check still runs, on the consumed
+      # recordings, unchanged. The fast and coverage arms of this push run
+      # are never skipped: they are the first verdict/line-set grades of
+      # this tree and the coverage base's producer.
+      - name: Consume the batch proof's recordings when the tree is byte-identical
+        id: proof_consume
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/heads/main'
+          && env.SHARD_IDLE != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          TREE=$(git rev-parse 'HEAD^{tree}')
+          echo "this push run's tree: $TREE"
+          echo "PROOF_CONSUMED=false" >> "$GITHUB_ENV"
+          PROOF=$(mktemp -d)
+          # Found BY NAME, not by run: the name carries the tree hash, so a
+          # recording set made on any other tree cannot be selected here.
+          ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=closure-recordings-tree-$TREE" \
+                 --jq '[.artifacts[] | select(.expired == false)]
+                       | sort_by(.created_at) | .[-1].id // empty' || true)
+          if [ -z "$ID" ]; then
+            echo "no proof recordings for tree $TREE; re-recording fresh (fail closed)"
+            exit 0
+          fi
+          echo "found proof recordings artifact $ID for tree $TREE"
+          if ! gh api "repos/${{ github.repository }}/actions/artifacts/$ID/zip" > "$PROOF/proof.zip" \
+             || ! unzip -oq "$PROOF/proof.zip" -d "$PROOF/rec"; then
+            echo "could not download or unpack the artifact; re-recording fresh (fail closed)"
+            exit 0
+          fi
+          # upload-artifact zips the directory's contents; tolerate a single
+          # wrapping directory rather than assume it.
+          if [ ! -f "$PROOF/rec/tree.txt" ] && [ -f "$PROOF/rec/closures/tree.txt" ]; then
+            mv "$PROOF/rec/closures"/* "$PROOF/rec/"
+          fi
+          if python tests/closure.py proof-consume --expect-tree "$TREE" --in-dir "$PROOF/rec"; then
+            # This shard's own recordings alone, signed as a derive signs them,
+            # so the join does not ask where they came from.
+            if python tests/closure.py shard-receipt --all-scripts --shard "$SHARD" \
+                 --from "$PROOF/rec" --out-dir "$RUNNER_TEMP/closures"; then
+              echo "PROOF_CONSUMED=true" >> "$GITHUB_ENV"
+            else
+              rm -rf "$RUNNER_TEMP/closures"
+              echo "the proof lacks one of this shard's recordings; re-recording fresh (fail closed)"
+            fi
+          else
+            echo "proof-consume refused; re-recording fresh (fail closed)"
+          fi
+
+      - name: Re-record the closures
+        # Unless a consumed proof (C2) already put the recordings on disk.
+        if: >-
+          env.SHARD_IDLE != 'true' && env.PROOF_CONSUMED != 'true'
+        env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          # Through the environment, not string-interpolated into the script:
+          # the value is a job output, and `${{ }}` inside `run:` is textual
+          # substitution.
+          SCOPE_CASE: ${{ needs.closure-scope.outputs.case }}
+          SCOPE_SCRIPTS: ${{ needs.closure-scope.outputs.scripts }}
+          # CI-cost metrics (tests/ci_ratchet.py): derive_closures.sh appends
+          # one line per script it records, classed by the same case
+          # closure-scope derived.
+          HPO_CI_METRICS: ${{ runner.temp }}/closures/ci-metrics-closures.tsv
+          HPO_CI_SCOPE: ${{ needs.closure-scope.outputs.case == 'scoped' && 'scoped' || 'full' }}
+        run: |
+          # Never replace Linux recordings with partial non-Linux (e.g. Darwin) traces.
+          if [ "$(uname -s)" != "Linux" ]; then
+            echo "::error::closures recording requires Linux strace; refusing $(uname -s)"
+            exit 1
+          fi
+          REF=$(git rev-parse --verify --quiet 'HEAD^1^{commit}') || REF=HEAD
+          # --record-only, on both paths: merging here would overwrite the
+          # committed tests/closures.json with what this run just measured, and
+          # `closures`' check would then compare the file against itself.
+          if [ "$SCOPE_CASE" = "scoped" ]; then
+            if [ -z "${SCOPE_SCRIPTS//[[:space:]]/}" ]; then
+              echo "::error::closure-scope reported 'scoped' with no scripts; refusing vacuous derivation"
+              exit 1
+            fi
+            printf '%s\n' "$SCOPE_SCRIPTS" > "$RUNNER_TEMP/rederive.txt"
+            echo "Scoped re-derive; every other closure is left as committed:"
+            cat "$RUNNER_TEMP/rederive.txt"
+            # One --scripts-from lane run, not a --single per script: a
+            # serial loop pays the SUM of the selected recordings (51m18s
+            # over 24 scripts on #2071's job) where a lane-balanced run pays
+            # the MAX of its lanes. The runner lanes the shard itself
+            # (closure.py lane-plan: the producer/consumer and driver/child
+            # orderings kept inside one lane) and bounds itself to three
+            # lanes on this runner, so nothing is passed in here. The
+            # recordings are the same recordings the loop took (R9-F10.15).
+            GOLDEN_REF="$REF" ./tests/derive_closures.sh \
+              --scripts-from "$RUNNER_TEMP/rederive.txt" --shard "$SHARD" \
+              --out-dir "$RUNNER_TEMP/closures" --record-only
+          else
+            GOLDEN_REF="$REF" ./tests/derive_closures.sh --shard "$SHARD" \
+              --out-dir "$RUNNER_TEMP/closures" --record-only
+          fi
+
+      # Whatever was recorded: without a receipt the join refuses it, and its
+      # logs say why. `overwrite` lets a re-run of this shard alone replace it.
+      - name: Upload this shard's recordings
+        if: always() && env.SHARD_IDLE != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: closures-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/closures
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 3
+
+  closures:
+    # Joins what `closures-shard` recorded and checks it: one table, one check,
+    # one `closure-recordings` artifact, whatever the number of shards.
+    needs: [closure-scope, closures-shard]
     # `!cancelled()` is load-bearing, not decoration. `closure-scope` only runs
     # on a pull request, so on a push to main it is SKIPPED -- and a job whose
     # `needs` was skipped is skipped too, whatever its own `if` says. Without
@@ -2286,16 +2508,7 @@ jobs:
     # re-derived case says, and its derivation fails closed to `full`.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    # A full re-record finishes in up to 99.0 min (job 157209464706), and on a
-    # slower runner (probe 38.0 s, run 52753276721 job 163277695484) passed
-    # 138.1 min (>92% of 150); 210 leaves headroom without dropping any script.
-    timeout-minutes: 210
-    # actions: read for the C2 consume step's artifact lookup below (the
-    # batch proof's recordings are found BY NAME through the API); contents
-    # stays at the workflow floor.
-    permissions:
-      contents: read
-      actions: read
+    timeout-minutes: 20
     # 'true' exactly when this run's diff the gate's own closure scoping
     # derives as touching nothing measured. That is `closure-scope`'s output,
     # computed by `tests/closure.py affected` -- the same rule
@@ -2321,47 +2534,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Single-version deliberately, unlike `fast` (#514). tests/closures.json
-      # is ONE committed artifact and this job uploads ONE `closure-recordings`
-      # for `closures-autofix` to merge; a second interpreter would upload a
-      # second artifact under the same name and hand autofix two recordings of
-      # the same script with no rule for choosing between them. The closure
-      # table records which files a script reads, which is a property of the
-      # code, not of the interpreter running it.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-          cache: pip
-          cache-dependency-path: tests/requirements-*.txt
-
-      # Everything from here to the under-approximation check is the full arm
-      # and is gated off the docs-only fast lane: the fast arm derives its
-      # answer with stdlib-only `tests/closure.py` calls and needs neither
-      # node, the pinned dependencies, nor strace. On any diff the gate can
-      # scope -- full or scoped -- every one of these steps runs exactly as it
-      # did before the fast lane existed.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: env.DOCS_ONLY_FAST != 'true' && env.MACHINERY_IDLE != 'true'
-        with:
-          node-version: "22"
-
-      - name: Install pinned test dependencies
-        if: env.DOCS_ONLY_FAST != 'true' && env.MACHINERY_IDLE != 'true'
-        run: >-
-          pip install --require-hashes
-          --build-constraint tests/requirements-build.txt
-          -r tests/requirements-ci.txt
-
-      # The runner's speed probe: see the `fast` job's.
-      - name: Probe the runner's speed (python 3.13)
-        if: env.DOCS_ONLY_FAST != 'true' && env.MACHINERY_IDLE != 'true'
-        run: python3 tests/host_probe.py
-
-      - name: Install strace
-        # node has no audit hook, so tests/card.mjs is recorded by tracing
-        # its opens instead.
-        if: env.DOCS_ONLY_FAST != 'true' && env.MACHINERY_IDLE != 'true'
-        run: sudo apt-get update && sudo apt-get install -y strace
 
       # THE FAST ARM. `closure-scope` already derived `skip` for this diff;
       # this step re-derives it HERE, from the same table and the same
@@ -2413,117 +2588,44 @@ jobs:
             exit 1
           fi
 
-      # C2 (round-9 heavy-script consolidation): a batch's proof run -- the
-      # workflow_dispatch this workflow's merge train fires on the batch
-      # branch -- re-records every closure on tree P_n and, since this
-      # branch's change, uploads those recordings under a name carrying that
-      # tree hash. The batch's LAST merge produces this push run on a
-      # byte-identical tree, so this step can consume them instead of paying
-      # the ~28-55 min re-record again. Every refusal here is a fallback to
-      # the full arm below: no artifact for this tree, a failed download, a
-      # manifest naming another tree, an empty or unhealthy recording --
-      # `closure.py proof-consume` is the authority and it fails closed.
-      # The under-approximation check still runs, on the consumed
-      # recordings, unchanged. The fast and coverage arms of this push run
-      # are never skipped: they are the first verdict/line-set grades of
-      # this tree and the coverage base's producer.
-      - name: Consume the batch proof's recordings when the tree is byte-identical
-        id: proof_consume
-        if: >-
-          github.event_name == 'push' && github.ref == 'refs/heads/main'
-          && env.DOCS_ONLY_FAST != 'true' && env.MACHINERY_IDLE != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -uo pipefail
-          TREE=$(git rev-parse 'HEAD^{tree}')
-          echo "this push run's tree: $TREE"
-          echo "PROOF_CONSUMED=false" >> "$GITHUB_ENV"
-          PROOF=$(mktemp -d)
-          # Found BY NAME, not by run: the name carries the tree hash, so a
-          # recording set made on any other tree cannot be selected here.
-          ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=closure-recordings-tree-$TREE" \
-                 --jq '[.artifacts[] | select(.expired == false)]
-                       | sort_by(.created_at) | .[-1].id // empty' || true)
-          if [ -z "$ID" ]; then
-            echo "no proof recordings for tree $TREE; re-recording fresh (fail closed)"
-            exit 0
-          fi
-          echo "found proof recordings artifact $ID for tree $TREE"
-          if ! gh api "repos/${{ github.repository }}/actions/artifacts/$ID/zip" > "$PROOF/proof.zip" \
-             || ! unzip -oq "$PROOF/proof.zip" -d "$PROOF/rec"; then
-            echo "could not download or unpack the artifact; re-recording fresh (fail closed)"
-            exit 0
-          fi
-          # upload-artifact zips the directory's contents; tolerate a single
-          # wrapping directory rather than assume it.
-          if [ ! -f "$PROOF/rec/tree.txt" ] && [ -f "$PROOF/rec/closures/tree.txt" ]; then
-            mv "$PROOF/rec/closures"/* "$PROOF/rec/"
-          fi
-          if python tests/closure.py proof-consume --expect-tree "$TREE" --in-dir "$PROOF/rec"; then
-            mkdir -p "$RUNNER_TEMP/closures"
-            cp "$PROOF"/rec/*.json "$RUNNER_TEMP/closures/"
-            echo "PROOF_CONSUMED=true" >> "$GITHUB_ENV"
-          else
-            echo "proof-consume refused; re-recording fresh (fail closed)"
-          fi
+      # The shards' artifacts, then the join. It draws the plan again from this
+      # tree and refuses, one reason a line, any shard that is missing, doubled,
+      # partial or of another tree (tests/closure.py shard_faults).
+      - name: Download the shards' recordings
+        if: env.DOCS_ONLY_FAST != 'true' && env.MACHINERY_IDLE != 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: closures-shard-*
+          path: ${{ runner.temp }}/closures-shards
 
-      - name: Re-record the closures
-        # Full arm only: the fast arm has no recording to make. Unchanged
-        # from before the fast lane on every diff that reaches it, except
-        # that a consumed proof (C2) already put the recordings on disk.
-        if: >-
-          env.DOCS_ONLY_FAST != 'true' && env.MACHINERY_IDLE != 'true' && env.PROOF_CONSUMED != 'true'
+      - name: Join the shards' recordings
+        if: env.DOCS_ONLY_FAST != 'true' && env.MACHINERY_IDLE != 'true'
         env:
-          OMP_NUM_THREADS: "1"
-          OPENBLAS_NUM_THREADS: "1"
-          MKL_NUM_THREADS: "1"
-          # Through the environment, not string-interpolated into the script:
-          # the value is a job output, and `${{ }}` inside `run:` is textual
-          # substitution.
           SCOPE_CASE: ${{ needs.closure-scope.outputs.case }}
           SCOPE_SCRIPTS: ${{ needs.closure-scope.outputs.scripts }}
-          # CI-cost metrics (tests/ci_ratchet.py): derive_closures.sh appends
-          # one line per script it records, classed by the same case
-          # closure-scope derived.
-          HPO_CI_METRICS: ${{ runner.temp }}/ci-metrics-closures.tsv
-          HPO_CI_SCOPE: ${{ needs.closure-scope.outputs.case == 'scoped' && 'scoped' || 'full' }}
+          MATRIX: ${{ needs.closure-scope.outputs.closure_shards }}
+          SHARDS_RESULT: ${{ needs.closures-shard.result }}
         run: |
-          # Never replace Linux recordings with partial non-Linux (e.g. Darwin) traces.
-          if [ "$(uname -s)" != "Linux" ]; then
-            echo "::error::closures recording requires Linux strace; refusing $(uname -s)"
+          # The metrics first: a red shard's rows are a cost paid all the same.
+          find "$RUNNER_TEMP/closures-shards" -name ci-metrics-closures.tsv \
+            -exec cat {} + > "$RUNNER_TEMP/ci-metrics-closures.tsv" || true
+          [ -s "$RUNNER_TEMP/ci-metrics-closures.tsv" ] || rm -f "$RUNNER_TEMP/ci-metrics-closures.tsv"
+          if [ "$SHARDS_RESULT" != "success" ]; then
+            echo "::error::closures-shard concluded '$SHARDS_RESULT'; its recordings are not a table"
             exit 1
           fi
-          REF=$(git rev-parse --verify --quiet 'HEAD^1^{commit}') || REF=HEAD
-          # --record-only, on both paths: merging here would overwrite the
-          # committed tests/closures.json with what this run just measured, and
-          # the check below would then compare the file against itself.
           if [ "$SCOPE_CASE" = "scoped" ]; then
-            if [ -z "${SCOPE_SCRIPTS//[[:space:]]/}" ]; then
-              echo "::error::closure-scope reported 'scoped' with no scripts; refusing vacuous derivation"
-              exit 1
-            fi
             printf '%s\n' "$SCOPE_SCRIPTS" > "$RUNNER_TEMP/rederive.txt"
-            echo "Scoped re-derive; every other closure is left as committed:"
-            cat "$RUNNER_TEMP/rederive.txt"
-            # One --scripts-from lane run, not a --single per script: a
-            # serial loop pays the SUM of the selected recordings (51m18s
-            # over 24 scripts on #2071's job) where a lane-balanced run pays
-            # the MAX of its lanes. The runner shards the list itself
-            # (closure.py lane-plan: the producer/consumer and driver/child
-            # orderings kept inside one lane) and bounds itself to three
-            # lanes on this runner, so nothing is passed in here. The
-            # recordings are the same recordings the loop took (R9-F10.15).
-            GOLDEN_REF="$REF" ./tests/derive_closures.sh \
-              --scripts-from "$RUNNER_TEMP/rederive.txt" \
-              --out-dir "$RUNNER_TEMP/closures" --record-only
+            ROSTER=(--scripts-from "$RUNNER_TEMP/rederive.txt")
           else
-            GOLDEN_REF="$REF" ./tests/derive_closures.sh \
-              --out-dir "$RUNNER_TEMP/closures" --record-only
+            ROSTER=(--all-scripts)
           fi
+          python tests/closure.py shard-join "${ROSTER[@]}" --matrix "$MATRIX" \
+            --tree "$(git rev-parse 'HEAD^{tree}')" \
+            --in-dir "$RUNNER_TEMP/closures-shards" --out-dir "$RUNNER_TEMP/closures"
 
       - name: Fail if tests/closures.json under-approximates
-        # Full arm only, with the recordings the re-record step above made.
+        # Full arm only, over the recordings the join step above laid out.
         if: env.DOCS_ONLY_FAST != 'true' && env.MACHINERY_IDLE != 'true'
         env:
           PYTHONPATH: tests/hastub
@@ -2585,6 +2687,7 @@ jobs:
           name: ${{ github.event_name == 'pull_request' && 'closure-recordings' || format('closure-recordings-tree-{0}', env.CLOSURES_TREE) }}
           path: ${{ runner.temp }}/closures
           if-no-files-found: ignore
+          overwrite: true
           retention-days: 3
 
       - name: Upload the closures lane's CI metrics
@@ -2594,6 +2697,7 @@ jobs:
           name: ci-metrics-closures
           path: ${{ runner.temp }}/ci-metrics-closures.tsv
           if-no-files-found: ignore
+          overwrite: true
           retention-days: 7
 
   # THE CI RATCHET (round-9, tvofi's request). One-way budgets over CI cost
@@ -2685,7 +2789,7 @@ jobs:
           --runs-json "$RUNNER_TEMP/runs.json"
 
 
-  # Same-repo PR only: the closures job already re-recorded under strace.
+  # Same-repo PR only: the closures-shard jobs already re-recorded under strace.
   # If check printed UNDER-SCOPED or INERT READS UNDER-APPROXIMATED, merge
   # those recordings and push (R9-CI-1: the second is the same merge). Not a
   # coding agent -- Linux CI already paid the derive. Does not push on
