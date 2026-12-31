@@ -298,5 +298,35 @@
   "proof": "Notices per installation in the first two weeks of simulated setups fall by half, and most can be solved without leaving the dialog.",
   "ai": "No. ",
   "rank": 20
+ },
+ {
+  "title": "Ask the house by voice",
+  "today": "Home Assistant can be spoken to, but the integration has no answers of its own to give there.",
+  "instead": "'Why is the heating off?' 'Power is expensive until two. It is 20.8 degrees and will not go under 19.5.' And: 'Extra hot water by seven', 'I am cold'.",
+  "who": "Families with a voice assistant or who type to it, some times a week.",
+  "worth": "Convenience, and help for those who do not like screens.",
+  "evidence": "No voice sentences or answers were found in the integration, while the sentences about the plan already exist in six languages.",
+  "installations": "Those who use Home Assistant's assistant; nothing changes for others.",
+  "size": "M",
+  "touches": "A handful of fixed sentences in six languages and the existing explanations. Best after ideas 1, 7 and 14.",
+  "risk": "Upkeep of sentences in six languages. Start with four questions.",
+  "proof": "The four questions are understood in all six languages in an automatic test.",
+  "ai": "No. Fixed sentences are enough. Those who have an AI assistant could use the same answers.",
+  "rank": 21
+ },
+ {
+  "title": "Two heat pumps that know of each other",
+  "today": "Two pumps mean two separate installations that do not know about one another. Both may choose the same cheap hour and create a power peak that a peak tariff charges for the whole month.",
+  "instead": "The second one asks: 'Do they share an electricity meter? A house?' With a shared meter they agree on who runs first, and the card shows one sum for both.",
+  "who": "The few with two pumps, or a pump each for house and guest house; daily in winter.",
+  "worth": "Money where peaks are charged: one extra peak can cost more than a week's saving. And no blown main fuse.",
+  "evidence": "An outside user in #3616 has two heat pumps. The documentation says a second pump gets a second installation; no link between them was found in the code.",
+  "installations": "Only those with two or more. A single one is untouched.",
+  "size": "L",
+  "touches": "The power limit in the plan, and an order between the installations. The first step can be small: the second plan counts the first one's planned power as used.",
+  "risk": "The two waiting for each other, or a cold house because the other had priority. The comfort limit always goes first.",
+  "proof": "In a simulated pair the shared peak falls and neither house gets colder than alone.",
+  "ai": "No. ",
+  "rank": 22
  }
 ]

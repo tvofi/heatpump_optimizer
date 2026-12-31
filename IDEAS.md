@@ -28,6 +28,8 @@ The common thread: the product explains its plan in money and in its own terms. 
 | 18 | A small card for the rest of the family | S |
 | 19 | Everyday words on the front | S |
 | 20 | Fewer notices, each with a button | M |
+| 21 | Ask the house by voice | M |
+| 22 | Two heat pumps that know of each other | L |
 
 ## If only three could be built
 
@@ -315,6 +317,34 @@ Number 4, prices, is next: it decides who can start at all. If reaching more peo
 - **Touches:** The notices and their texts, and small repair dialogs. It goes well with the planned help page, which can hold the long explanations.
 - **Main risk:** Hiding something that matters. Safety, frost and disinfection are never held back.
 - **What would show it worked:** Notices per installation in the first two weeks of simulated setups fall by half, and most can be solved without leaving the dialog.
+- **Needs AI:** No. 
+
+## 21. Ask the house by voice
+
+- **Today:** Home Assistant can be spoken to, but the integration has no answers of its own to give there.
+- **Instead:** 'Why is the heating off?' 'Power is expensive until two. It is 20.8 degrees and will not go under 19.5.' And: 'Extra hot water by seven', 'I am cold'.
+- **Who gains, how often:** Families with a voice assistant or who type to it, some times a week.
+- **Worth:** Convenience, and help for those who do not like screens.
+- **What shows the need:** No voice sentences or answers were found in the integration, while the sentences about the plan already exist in six languages.
+- **Which installations:** Those who use Home Assistant's assistant; nothing changes for others.
+- **Size:** M
+- **Touches:** A handful of fixed sentences in six languages and the existing explanations. Best after ideas 1, 7 and 14.
+- **Main risk:** Upkeep of sentences in six languages. Start with four questions.
+- **What would show it worked:** The four questions are understood in all six languages in an automatic test.
+- **Needs AI:** No. Fixed sentences are enough. Those who have an AI assistant could use the same answers.
+
+## 22. Two heat pumps that know of each other
+
+- **Today:** Two pumps mean two separate installations that do not know about one another. Both may choose the same cheap hour and create a power peak that a peak tariff charges for the whole month.
+- **Instead:** The second one asks: 'Do they share an electricity meter? A house?' With a shared meter they agree on who runs first, and the card shows one sum for both.
+- **Who gains, how often:** The few with two pumps, or a pump each for house and guest house; daily in winter.
+- **Worth:** Money where peaks are charged: one extra peak can cost more than a week's saving. And no blown main fuse.
+- **What shows the need:** An outside user in #3616 has two heat pumps. The documentation says a second pump gets a second installation; no link between them was found in the code.
+- **Which installations:** Only those with two or more. A single one is untouched.
+- **Size:** L
+- **Touches:** The power limit in the plan, and an order between the installations. The first step can be small: the second plan counts the first one's planned power as used.
+- **Main risk:** The two waiting for each other, or a cold house because the other had priority. The comfort limit always goes first.
+- **What would show it worked:** In a simulated pair the shared peak falls and neither house gets colder than alone.
 - **Needs AI:** No. 
 
 ## Defects seen on the way
