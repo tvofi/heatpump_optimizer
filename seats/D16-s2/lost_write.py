@@ -47,14 +47,7 @@ def measure(entity, arm, way, every, duty):
     if arm == "away":
         r.outage = lambda e, m: e == entity and 44 <= m < 47
     elif arm == "refused":
-        real_call, failed = r.hass.services.async_call, []
-
-        async def call(domain, service, data=None, **k):
-            if (data or {}).get("entity_id") == entity and r.now >= T0 + 45 * MIN and not failed:
-                failed.append(r.now)
-                raise RuntimeError("cloud time-out")
-            return await real_call(domain, service, data, **k)
-        r.hass.services.async_call = call
+        once(r, (entity,), 45)
     r.run(120)
     bad = 0
     for m, s in r.log:

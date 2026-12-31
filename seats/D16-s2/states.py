@@ -65,20 +65,23 @@ for unit in ("flow", "indoor"):
         bad = misses(r, seq, unit, 0, 45)
         R.check(f"{unit}/{state}: steps k and k+1 hold the plan's row from their first settled minute", not bad, f"{bad[:3]} {sent(r)}")
         r = new(seq, unit)
-        real_call, first = r.hass.services.async_call, {}
-
-        async def call(domain, service, data=None, _real=real_call, _first=first, _r=r, **k):
-            e = (data or {}).get("entity_id")
-            if _r.now >= T0 + 15 * MIN and e in (MODE, SPACE, DHW) and e not in _first:
-                _first[e] = _r.now
-                raise RuntimeError("cloud time-out")
-            return await _real(domain, service, data, **k)
-        r.hass.services.async_call = call
+        once(r, (MODE, SPACE, DHW), 15)
         r.run(30)
         late = [b for b in misses(r, seq, unit, 17, 30)]
         if state == "idle":
             continue  # nothing is owed to a stopped pump, so nothing is refused
         R.check(f"{unit}/{state}: a refused slot write lands within two minutes", not late, f"{late[:3]} {sent(r)}")
+        if unit == "flow":
+            # Entered from a step that runs the other duty: the mode is then the pass's own write, first refused once.
+            seq = ["idle", "partial" if state in ("dhw-only", "both") else "dhw-only", state, state]
+            for refuse in (True, False):
+                r = new(seq, unit)
+                if refuse:
+                    once(r, (MODE, SPACE), 30)
+                r.run(60)
+                bad = misses(r, seq, unit, 32 if refuse else 30, 60)
+                R.check(f"{unit}/{state}: entered from a running step, " + ("one write refused, the row lands within two minutes"
+                        if refuse else "the row holds from the first minute"), not bad, f"{bad[:3]} {sent(r)}")
     # past the last step: both circuits allowed, the configured tank set-point
     r = new(["idle", "partial"], unit).run(40)
     end = r.log[-1][1]

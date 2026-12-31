@@ -83,6 +83,7 @@ class Rig:
         self.set_plan(plan(states, now, setpoints))
         self._services()
         self.outage = lambda entity, t: False
+        self.refuse = lambda entity: False
 
     def set_plan(self, p):
         self.coord._optimization_result, self.coord._last_optimization = p, self.now
@@ -93,6 +94,8 @@ class Rig:
             s = self.hass.states.get(e)
             val = {"turn_on": "on", "turn_off": "off"}.get(call.service, d.get("option", d.get("value", d.get("temperature"))))
             down = s is None or s.state == "unavailable"
+            if self.refuse(e):  # the service raises: a cloud time-out
+                raise RuntimeError("cloud time-out")
             self.sent.append((self.now, e, val, "lost" if down else "ok"))
             if not down:
                 self.put(e, val)
@@ -159,6 +162,17 @@ class Rig:
         finally:
             dt_util.freeze(None)
         return self
+
+
+def once(rig, entities, start):
+    """Refuse the first call to each of ``entities`` from minute ``start`` on."""
+    seen = set()
+
+    def refuse(e):
+        hit = e in entities and rig.now >= T0 + start * MIN and e not in seen
+        seen.update({e} if hit else ())
+        return hit
+    rig.refuse = refuse
 
 
 def tail_results(c0, t0):
