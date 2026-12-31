@@ -99,6 +99,9 @@ def make_tree(dst):
 
 def control(tree, cmd, tmpdir, limit=90):
     env = dict(os.environ, PYTHONPATH="tests/hastub", TMPDIR=tmpdir, HPO_PLANDATA=tmpdir + "/plandata", GIT_OPTIONAL_LOCKS="0")
+    if not os.environ.get("NOCACHE"):   # NOCACHE=1 re-takes a row without the grep cache
+        cache = pathlib.Path(tree).parent / "grepcache"; cache.mkdir(exist_ok=True)
+        env.update(GREPCACHE=str(cache), GREPCACHE_ROOT=os.path.realpath(tree), GREPCACHE_PATH=env["PATH"], PATH=f"{HERE}/gitshim:{env['PATH']}")
     t = time.time()
     # A mutant that loops for ever hangs the CI job, which is a noticed failure: rc 124.
     p = subprocess.Popen(cmd, cwd=tree, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL, errors="replace", start_new_session=True)
