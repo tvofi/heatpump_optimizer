@@ -12,3 +12,4 @@
 1798757728 HB load 12.22; controls running 30m lines=200 last=.claude/hooks/always-fails.sh 2 0.0 ; gnull running 22m lines=0 last=; refusals running 1m lines=263 last=killed tools/audit/seat/agy_cloud_admin_merge.py 90 raise rc != 0
 1798757805 HB REPLY RUN-LOST after: stopped on purpose, replaced by after2
 1798758034 HB load 18.19; after LOST lines=0 last=; after2 running 4m lines=0 last=; controls running 35m lines=206 last=tests/run.sh 124 600.1 DIRTY; gall running 3m lines=12 last=  neutered ruleset_cutover 9; gnull running 27m lines=0 last=; hand running 1m lines=3 last=tests/setup_outcomes.py run_self_test: CI rc before=[2] planted=[2]; by hand rc=; refusals running 6m lines=529 last=killed tools/audit/seat/open_driver.py 405 return len(argv) not in (2, 3); verd running 2m lines=4 last==== Stress and economics ===
+1798758335 HB alive
