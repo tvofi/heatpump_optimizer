@@ -3,3 +3,4 @@
 1798733617 CKPT plant LIVE, entities running, workflow about to start snapshot 6732b7515020
 1798733641 HB waits for done-ent
 1798733951 CKPT workflow ended REVIEWED; commit checked; entities still running snapshot dbb09dec984f
+1798733960 HB waits for done-ent
