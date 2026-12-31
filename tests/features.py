@@ -4907,9 +4907,9 @@ def _tk_floor(hours, tank_c, return_h=True):
 _tk_house = ThermalState(room_temperature=24.0, outdoor_temperature=22.0, dhw_temperature=22.0)
 _tk_hours = away_mode.tank_recovery_hours(_tk_model, _tk_house)
 _tk_heat = _tk_params.dhw_store.capacity_kwh_per_c * 23.0
-_tk_given = _tk_hours * 1.5 * _tk_model.compute_cop_dhw(22.0, 45.0)
+_tk_given = _tk_hours * 1.2 * _tk_model.compute_cop_dhw(22.0, 45.0)
 R.check(
-    "the tank's reheat is the heat it lacks at full power",
+    "the tank's reheat is the heat it lacks at the plan's 1.2 kW",
     1.0 < _tk_hours < 4.0 and abs(_tk_given - _tk_heat) < 0.2 * _tk_heat,
     f"{_tk_hours:.2f} h, {_tk_given:.2f} kWh against {_tk_heat:.2f}",
 )
