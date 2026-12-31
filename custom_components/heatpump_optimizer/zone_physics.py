@@ -20,6 +20,7 @@ import copy
 import math
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import suppress
 from dataclasses import dataclass, fields, replace
 from functools import lru_cache
 from operator import attrgetter
@@ -729,11 +730,10 @@ def _stamp(p: ThermalParameters) -> object:
 
 def _editable(value: Any) -> bool:
     """Whether ``value`` can change without being replaced."""
-    try:
+    with suppress(TypeError):
         hash(value)
-    except TypeError:
-        return True
-    return False
+        return False
+    return True
 
 
 class _PreparedPlant:
