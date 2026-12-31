@@ -8,7 +8,8 @@ METRIC  per store: mutants whose cycle raised / last_update_success False (fail1
 COMMAND PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s2/h1_store_fuzz.py [--n 200] [--jobs 4] [--stores a,b] [--show]
 EXPECT  RESULT total_mutants=5000, exact; the counts are seeded and exact
 HOOKS   store.QuarantiningStore.async_load, coordinator._async_update_data (via async_refresh)
-PERTURB --no-scrub swaps store._sanitize for the identity: non-finite text then reaches the loaders and counts rise
+PERTURB --no-log disables store._LOGGER: silent rises from 0. (--no-scrub, store._sanitize the identity, moves nothing on
+        thermal_learning: the loaders guard their own fields a second time)
 KEYED   on the delivered payload and log records, never on the mutated input
 BASELINE 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; 4-core Linux x86_64 container, Python 3.14.7
 The solve is the production one, memoised on a digest of its inputs: a mutant that moves them is solved again.
@@ -23,6 +24,15 @@ from heatpump_optimizer.entry_config import EntryConfig
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEEDS = json.load(open(HERE + "/seeds.json"))
 NAMES = {k: (k.split("test_entry_")[-1] if "test_entry_" in k else "scenario_offer") for k in SEEDS}
+VERS = {k: 2 if k.endswith("_ledger") else 1 for k in SEEDS}
+# the two store upgrade lines with an earlier version: that version's record, loaded by this release
+UPGRADE = os.environ.get("H1_UPGRADE", "")
+if UPGRADE:
+    _k = next(k for k in SEEDS if k.endswith("_ledger" if UPGRADE == "ledger_v1" else "_accuracy")); NAMES = {_k: UPGRADE}
+    if UPGRADE == "ledger_v1":
+        VERS[_k] = 1
+        for _m in SEEDS[_k]["ledger"]["months"].values(): _m["meta"] = {a: b for a, b in _m["meta"].items() if "basis" not in a}
+    else: SEEDS[_k]["defrost"]["version"] = 1
 NOW = datetime(2026, 1, 15, 12, 15, tzinfo=ZoneInfo("Europe/Stockholm"))
 CFG = {"ecl110_displace_set_topic": "ecl/set", "sysid_enabled": True,
        const.CONF_ROOM_SOURCE_A_KIND: "masonry", const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.masonry_surf",
@@ -118,7 +128,7 @@ def seed_disk(key, payload):
     storage._reset_store_disk()
     for d in (S._UNREAD, S._NEWER_ON_DISK, S._READS): d.clear()
     for k, v in SEEDS.items():
-        storage._DISK[k] = json.dumps(payload if k == key else v); storage._VERSIONS[k] = 2 if k.endswith("_ledger") else 1
+        storage._DISK[k] = json.dumps(payload if k == key else v); storage._VERSIONS[k] = VERS[k]
 
 async def run_one(key, payload):
     seed_disk(key, payload); r = {"boot": "", "ok": [], "nf": [], "bad": [], "why": [], "logged": False}; LOG.rows.clear()
@@ -142,14 +152,22 @@ async def run_one(key, payload):
 
 async def shard(names, n, show):
     out = {}
+    group = {"pump_duty": "arbiter", "room_history": "rooms"}.get(names[0])
+    if group:  # these two load only under their own feature: h1's plain config never reads them
+        import wiring as W
+        CFG.clear(); CFG.update({k: v for k, v in W.GROUPS[group].items()}); EXTRA.clear()
+        global states; _st = states
+        states = lambda now, extra=None: _st(now, W.states_for(group, now))
     base = await run_one("", None)
     assert all(base["ok"]) and not base["boot"], base
-    out["_control"] = {"never_loaded": sorted(NAMES[k] for k in SEEDS if k not in LOADED), "skips": base["why"], "ok": base["ok"], "nf": base["nf"], "bad": [sorted(b) for b in base["bad"]]}
+    assert not names or all(any(NAMES[k] == n for k in LOADED if k in NAMES) for n in names), ("a named store was never loaded", names)
+    out["_control"] = {"never_loaded": sorted(NAMES.get(k, k) for k in SEEDS if k not in LOADED), "skips": base["why"], "ok": base["ok"], "nf": base["nf"], "bad": [sorted(b) for b in base["bad"]]}
     for key, name in NAMES.items():
         if name not in names: continue
         rng = random.Random(zlib.crc32(name.encode())); t = {k: 0 for k in ("n", "boot", "fail1", "fail2", "fail3", "nonfinite", "err1", "err2", "err3", "silent")}; ex = {}
         while t["n"] < n:
             m, label = mutate(SEEDS[key], rng)
+            if UPGRADE == "defrost_v1" and not (label and any("defrost" in x for x in label)): continue
             if not label or json.dumps(m) == json.dumps(SEEDS[key]): continue
             t["n"] += 1; r = await run_one(key, m)
             hits = {"boot": bool(r["boot"]), "nonfinite": any(r["nf"]), "silent": not r["logged"] and corrupt(key, m)}
@@ -166,16 +184,18 @@ async def shard(names, n, show):
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--n", type=int, default=200); a.add_argument("--jobs", type=int, default=4)
-    a.add_argument("--stores", default=""); a.add_argument("--shard", action="store_true"); a.add_argument("--show", action="store_true"); a.add_argument("--no-scrub", action="store_true")
+    a.add_argument("--stores", default=""); a.add_argument("--shard", action="store_true"); a.add_argument("--show", action="store_true"); a.add_argument("--no-scrub", action="store_true"); a.add_argument("--no-log", action="store_true")
     o = a.parse_args(); names = o.stores.split(",") if o.stores else sorted(NAMES.values())
+    if UPGRADE: names = [UPGRADE]
     dt_util.DEFAULT_TIME_ZONE = ZoneInfo("Europe/Stockholm")
     if o.no_scrub: S._sanitize = lambda v: v
+    if o.no_log: S._LOGGER.disabled = True
     if o.shard: print("SHARD " + json.dumps(asyncio.run(shard(names, o.n, o.show)))); return
     # one process per store, jobs at a time: module state cannot cross stores
     pend, live, res = list(names), {}, {}
     while pend or live:
         while pend and len(live) < o.jobs:
-            s = pend.pop(0); live[s] = subprocess.Popen([sys.executable, __file__, "--shard", "--stores", s, "--n", str(o.n)] + (["--no-scrub"] if o.no_scrub else []), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            s = pend.pop(0); live[s] = subprocess.Popen([sys.executable, __file__, "--shard", "--stores", s, "--n", str(o.n)] + (["--no-scrub"] if o.no_scrub else []) + (["--no-log"] if o.no_log else []), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         for s, p in list(live.items()):
             try: so, se = p.communicate(timeout=0.2)
             except subprocess.TimeoutExpired: continue
@@ -187,6 +207,7 @@ def main():
                 for k, e in d[s]["ex"].items():
                     for msg, lab in list(e.items())[:8]: print("     ", k, "|", msg[:260], "|", lab)
     tot = {k: sum(d[s]["t"][k] for s, d in res.items()) for k in ("n", "boot", "fail1", "fail2", "fail3", "nonfinite", "err1", "err2", "err3", "silent")}
+    print("RESULT never_loaded=0 count (asserted per shard)")
     if res: print("CONTROL", json.dumps(next(iter(res.values()))["_control"])[:1500])
     for k, v in tot.items(): print(f"RESULT {'total_mutants' if k == 'n' else k}={v} count")
     print("RESULT thread_factor=1.0 ratio (counts only; BLAS pinned)"); print(f"RESULT load1={os.getloadavg()[0]:.2f} load"); print("RESULT swapins=0 count")

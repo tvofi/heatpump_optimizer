@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """D1-s2-01 harness: no forecast row covers now while the weather entity still reports a live temperature.
 
-METRIC  |published outdoor_temperature - the weather entity's own live temperature|, degC, after 4 cycles
+METRIC  |published outdoor_temperature - the weather entity's own live temperature|, degC, after 6 cycles
         (15 min apart, so the forecast fetched by one cycle is read by the next), no outdoor sensor;
         and the planned electrical kWh over the first 12 h.
 COMMAND PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s2/h2_weather_fallback.py [--perturb]
-EXPECT  empty_first=20.0, none_first=20.0, ended_raise=20.0, ended_empty=20.0; controls raise_first=0.0, healthy=0.0; exact
+EXPECT  empty_first=20.0, none_first=20.0, ended_raise=16.0, ended_empty=16.0; controls raise_first=0.0, healthy=0.0; exact
 HOOKS   coordinator:HeatPumpOptimizerCoordinator._fetch_weather_forecast (real), driven by async_refresh
 PERTURB --perturb: after the real fetch, a forecast with no row covering now is replaced by production's own
         _fabricated_forecast(state): all four errors go to 0.0
@@ -36,16 +36,16 @@ async def arm(first, later, live0, live1):
             self._weather_forecast = C._fabricated_forecast(self.hass.states.get("weather.home"))
     coord._fetch_weather_forecast = types.MethodType(fetch, coord)
     live = live0
-    for k in range(4):
+    for k in range(6):  # three settled cycles, then three after the change
         t = now + timedelta(minutes=15 * k)
-        if later is not None and k: box["r"], live, t = later[0], live1, now + timedelta(hours=30, minutes=15 * k)
+        if later is not None and k > 2: box["r"], live, t = later[0], live1, now + timedelta(hours=30, minutes=15 * k)
         dt_util.freeze(t); world(hass, t, live); await coord.async_refresh(); await settle(hass)
     d, res = coord.data, coord._optimization_result
     out = {"out": d["outdoor_temperature"], "err": abs(d["outdoor_temperature"] - live), "stale_h": d["weather_forecast_stale_hours"], "ok": coord.last_update_success,
            "problem": bool(d.get("input_problems")), "kwh12": round(sum(res.power_schedule[:48]) * .25, 2) if res else None, "timestamps": len(res.power_schedule) if res else 0}
     await close(hass, coord); return out
 ARMS = {"healthy": (rows(START, -15.0, 72), None, -15.0, 0), "raise_first": ("raise", None, -15.0, 0), "empty_first": ([], None, -15.0, 0), "none_first": (None, None, -15.0, 0),
-        "ended_raise": (rows(START, -15.0, 24), ("raise",), -15.0, 5.0), "ended_empty": (rows(START, -15.0, 24), ([],), -15.0, 5.0), "ended_healthy": (rows(START, -15.0, 24), (rows(START, 5.0, 72),), -15.0, 5.0)}
+        "ended_raise": (rows(START, -15.0, 24), ("raise",), -15.0, 1.0), "ended_empty": (rows(START, -15.0, 24), ([],), -15.0, 1.0), "ended_healthy": (rows(START, -15.0, 24), (rows(START, 1.0, 72),), -15.0, 1.0)}
 async def main():
     for k, a in ARMS.items():
         r = await arm(*a); print(k, r); print(f"RESULT {k}={r['err']:.1f} degC"); print(f"RESULT {k}_plan12h={r['kwh12']} kWh")

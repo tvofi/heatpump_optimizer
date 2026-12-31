@@ -8,7 +8,15 @@ input is wired and read; some are wired in several.
 from heatpump_optimizer import const as K
 
 INPUTS: dict = {}
-NOT_READ_IN_CYCLE: dict = {}
+NOT_READ_IN_CYCLE: dict = {
+    "CONF_WEATHER_ENTITY": "coordinator.py:4586,4614 (both states.get calls sit in _fetch_weather_forecast, which "
+                           "rig.py:46-47 replaces with a no-op; unstubbed, 4586 needs a get_forecasts reply and "
+                           "4614 a raising call, and the stub service returns None)",
+    "CONF_AWAY_RETURN_ENTITY": "away.py:602 (read only by the one-off helper migration, run from the away store "
+                               "restore at construction, away.py:583-585)",
+    "CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES": "fault_log.py:312,319 (read by async_setup and a state listener, set up "
+                                          "from __init__.py:345; no coordinator cycle reads it)",
+}
 
 def _in(name, entity, state, unit=None, group="main", **attributes):
     INPUTS[name] = {"entity": entity, "state": state, "unit": unit,
@@ -43,7 +51,7 @@ _in("CONF_HEAT_CURVE_DISPLACE_ENTITY", "number.curve_displace", "0", "°C", min=
 _in("CONF_LOWER_FAN_ENTITY", "fan.lower", "off")
 _in("CONF_UPPER_FAN_ENTITY", "fan.upper", "off")
 _in("CONF_SPACE_PUMP_ENTITY", "switch.space_pump", "on")
-_in("CONF_VVC_PUMP_ENTITY", "switch.vvc_pump", "off")
+_in("CONF_VVC_PUMP_ENTITY", "switch.vvc_pump", "off", group="rooms")
 _in("CONF_HOUSE_FLOW_METER_ENTITY", "sensor.house_flow", "10.0", "L/min")
 _in("CONF_HOUSE_SUPPLY_TEMP_ENTITY", "sensor.house_supply", "32.0", "°C")
 _in("CONF_HOUSE_RETURN_TEMP_ENTITY", "sensor.house_return", "27.0", "°C")
@@ -127,7 +135,8 @@ _WIRED = {
                 "CONF_HEAT_PUMP_RETURN_TEMP_ENTITY", *_ARBITER_ONLY],
     "rooms": ["CONF_INDOOR_TEMP_ENTITY", "CONF_OUTDOOR_TEMP_ENTITY", "CONF_WEATHER_ENTITY",
               "CONF_ROOM_TEMPERATURE_ENTITIES", "CONF_FLOW_METER_ENTITY",
-              "CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY", "CONF_HEAT_PUMP_RETURN_TEMP_ENTITY"],
+              "CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY", "CONF_HEAT_PUMP_RETURN_TEMP_ENTITY",
+              "CONF_VVC_PUMP_ENTITY"],
 }
 
 GROUPS: dict = {
@@ -135,7 +144,7 @@ GROUPS: dict = {
         CONF_PRICE_SOURCE="entity", CONF_TWO_ZONE_MODE="on", CONF_PV_ENABLED=True, CONF_AWAY_ENABLED=True,
         CONF_GRID_FEE_MODE="entity", CONF_WOOD_FURNACE_ENABLED=True, CONF_EXTERNAL_HEAT_ENABLED=True,
         CONF_ROOM_SOURCE_A_KIND="masonry", CONF_ROOM_SOURCE_B_KIND="air-to-air",
-        CONF_MIXING_VALVE_MODE="smart_write", CONF_SOLAR_FORECAST_SOURCE="open_meteo",
+        CONF_MIXING_VALVE_MODE="smart_write",
         CONF_SCENARIO_SAVINGS_ENABLED=True, CONF_SCENARIO_TEMPLATE="price_entity",
         CONF_ZONE_EMITTERS={"upper": [{"kind": "fan_convectors"}], "lower": [{"kind": "fan_convectors"}]}),
     "hybrid": _wire(_WIRED["hybrid"],
