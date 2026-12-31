@@ -1,3 +1,4 @@
 1798715082 INIT r12-open-ready-ha-deps-2
 1798715089 HB alive
 1798715123 CKPT read brief and review; full history fetched snapshot 2e1d80c6d934
+1798715173 HB waits for done-run1
