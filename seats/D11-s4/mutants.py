@@ -6,7 +6,8 @@ its control exit status; split into REACHED-SURVIVED (the self-test executed the
 asserted nothing on it) and UNREACHED (it never executed the site).
 Neutralised: raise -> pass, return N -> return 0, exit -> exit 0, die/refuse -> `:`.
 Phase `reach` logs which sites one unperturbed self-test executes; phase `mutate` runs
-one mutant per reached site.  An unreached site cannot change the self-test and is counted.
+one mutant per reached site, and per unreached one too where a run takes under 25 s.
+Slower tools' unreached sites cannot change the self-test and are counted from the log.
 Run from the repository root (PYTHONPATH=tests/hastub):
   python3 dev/audit/rounds/round13/D11/s4/mutants.py reach|mutate CLONES OUT.jsonl JOBS [basename,...]
 Perturbation of this harness: assert on a survivor in the tool's self-test -> survivors go down by 1.
@@ -62,8 +63,11 @@ def main():
         if not S: continue
         if phase == "reach":
             if (phase, f, None) not in done: q.put((f, None, None))
-        elif f in reach and reach[f]["ok"]:
-            for n in reach[f]["hit"]:
+        elif f in reach and reach[f]["control"] == 0:
+            # sites the reach log missed are driven too where a run is short (that checks the log),
+            # and every site is where the logging itself disturbed the self-test
+            full = not reach[f]["ok"] or reach[f]["seconds"] < 25
+            for n in (range(len(S)) if full else reach[f]["hit"]):
                 if (phase, f, n) not in done: q.put((f, n, S[n]))
     quiet = {r["cell"]: r["quiet"] for r in rows if r["phase"] == "quiet"}; qlock = {f: threading.Lock() for f in cells()}
     def early(f, c):            # a slow tool whose control prints no FAIL line may stop at the first one

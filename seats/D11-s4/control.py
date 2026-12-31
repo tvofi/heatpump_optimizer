@@ -22,6 +22,7 @@ def cells():
 
 def command(f):
     if f.endswith(".json"): return None
+    if f.endswith("/gh_read.py"): f = f.replace("gh_read.py", "record_row.py")   # its self_test() runs inside this one's
     base = [("bash" if f.endswith(".sh") else sys.executable), f]
     return base if f.endswith("_selftest.py") else base + ["--self-test"]
 

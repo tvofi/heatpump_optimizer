@@ -9,7 +9,7 @@ b = os.path.basename
 R = {r["cell"]: r for r in m if r["phase"] == "reach"}; M = [r for r in m if r["phase"] == "mutate"]
 if mode == "survivors":
     for r in sorted(M, key=lambda r: (r["cell"], r["line"])):
-        if not r["killed"]: print(f"{b(r['cell'])}:{r['line']} [{r['kind']}] {r['text'][:170]}")
+        if not r["killed"]: print(f"{'R' if r['n'] in R[r['cell']]['hit'] else 'U'} {b(r['cell'])}:{r['line']} [{r['kind']}] {r['text'][:170]}")
 elif mode == "unreached":
     for f, r in sorted(R.items()):
         S = sites(f); T = open(f).read().split("\n")
