@@ -17,6 +17,7 @@ import d8common as d
 import asyncio, collections, time
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta
+from heatpump_optimizer.optimizer import HeatPumpOptimizer
 
 HOURS = (6, 25, 48, 120)
 MONEY = ("plan_predicted_savings", "plan_savings_percentage", "cost_predicted", "cost_baseline", "dhw_heating_cost", "plan_narrative")
@@ -27,6 +28,7 @@ STALE_KEYS = ("space_plan", "dhw_plan", "predicted_savings", "savings_percentage
 def one(job):
     topo, arm = job
     hass, entry, coord = d.build(topo, "dhw")
+    real = HeatPumpOptimizer.optimize
     d._forecasts(coord, 0)
     out = []
 
@@ -46,7 +48,7 @@ def one(job):
         if arm == "failing":
             def boom(*_a, **_k):
                 raise RuntimeError("solver down")
-            coord._optimizer.optimize = boom
+            HeatPumpOptimizer.optimize = boom
         elif arm != "auto":
             asyncio.run(coord.async_set_mode(arm, refresh=False))
         for h in HOURS:
@@ -66,12 +68,13 @@ def one(job):
                 out.append((topo, arm, h, k, bool(r["available"] and r["state"] is not None and age > 24), str(r["state"]), f"age {age:.0f} h", stale))
         return solved is not None, out
     finally:
+        HeatPumpOptimizer.optimize = real
         d.dt_util.freeze(None)
 
 
 def main():
     jobs = [(t, a) for t in d.golden.coordinator_scenarios() for a in ("auto", "off", "boost", "comfort", "failing")]
-    with ProcessPoolExecutor(4) as ex:
+    with ProcessPoolExecutor(2) as ex:
         res = list(ex.map(one, jobs))
     rows = [r for ok, rs in res for r in rs if ok]
     hit = collections.Counter(r[1] for r in rows if r[4])
