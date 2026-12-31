@@ -1,0 +1,87 @@
+# Data of build_report.py (exec'd there): the seat's judgements beside the numbers its harnesses printed.
+DIFF5 = "comfort_band.py, defrost.py, dhw_draws.py, silent_mode.py and tank_memory.py"
+EXPOSURE = ("The export is not identical to the pinned commit: `git hash-object` differs for " + DIFF5 + ", and each has a stray `._` file beside it. "
+            "Found while explaining four red checks of tests/features.py, which D7-s3-06 rests on; the seat then read the diff of defrost.py and of no other file. "
+            "Every number is the export's. Also read: round 11's D7/s3 m5_train.py, m5_mutants.json and m5_c2_mutants.json, which item C1 names (no report, no finding).")
+METHOD = ("Traces and mutants ran in a copy of the export without the `._` files, because tests that glob `*.py` raise UnicodeDecodeError on them; tests/entities.py ran in a second copy "
+          "with a local git repository, which it needs. The box is shared and its clock read 2026-12-31. Every number is a count or a ratio; no timing is claimed.")
+CARD, OPT = P + "www/heatpump-optimizer-card.js", P + "config_flow.py"
+FINDINGS = [
+ finding(1, "M8", "The card limits the comfort what-if to 24 °C where the options allow 26 °C", "medium",
+  "The card's what-if slider and its 'try a degree cooler' button stop at 24 °C, while the options page and the simulate_plan service accept a day comfort temperature up to 26 °C, so for targets of 25.5 and 26 °C the button seeds another temperature than the tile it belongs to priced.",
+  "The slider's markup and the try_degree click each write 16 and 24 themselves; config_flow's COMFORT_TEMP_DAY_SELECTOR (16 to 26), which services.py reads through option_range, owns the range.",
+  "m8_card.mjs", "", ("m8_card", "degree_targets_missent"), "comfort targets whose tile temperature is not the one seeded", CARD + ":try_degree click handler",
+  "the click clamps to 26 (--perturb)", "to_zero", v("m8_card_p", "degree_targets_missent"), "comfort targets 17..26 by 0.5 for which draft().comfort after the click differs from the tile's own target",
+  "a setting's range has one owner, and every surface that edits or prices it accepts that range", "PYTHONPATH=tests/hastub python3 " + R + "m8_ranges.py", "bug", "N-duplicated-rule", [CARD, OPT, P + "const.py"],
+  "Publish the day comfort range on the plan sensor (as dhw_min_temperature_max is) and read it in both places."),
+ finding(2, "M8", "Turning comfort learning on replaces a configured weight below 1 with 1", "medium",
+  "With comfort learning on and no evidence recorded, a coordinator plans with weight 1.0 for every configured comfort weight below 1.0, although the options page offers 0.1 to 20; at the other end the learned weight reaches 40, twice the documented maximum.",
+  "comfort_learning clips to COMFORT_WEIGHT_MIN 1.0 and COMFORT_WEIGHT_MAX 40.0; the options table offers 0.1 to 20 and its text calls 20 the maximum. A weight of 0.1 is planned ten times as strict from the moment the switch is on.",
+  "m8_rules.py", " --no-plans", ("m8_rules", "weights_changed_by_learning_on"), "configured weights not planned with", "coordinator:HeatPumpOptimizerCoordinator._comfort_weight",
+  "COMFORT_WEIGHT_MIN is 0.1 (--perturb)", "to_zero", v("m8_rules_p", "weights_changed_by_learning_on"), "of 11 weights the options offer, those for which _comfort_weight() with learning on and zero evidence differs from the configured one",
+  "a learner without evidence returns the configured value, and learns only inside the range the setting has", "grep -n 'COMFORT_WEIGHT_M\\|CONF_COMFORT_WEIGHT' " + P + "*.py", "bug", "N-duplicated-rule",
+  [P + "comfort_learning.py", OPT, P + "store_schema.py"], "Take both bounds from option_range('comfort_weight'), in the learner and in the store's domain.",
+  null={"command": PYC + "m8_rules.py --no-plans", "value": "0 of 11 with learning off", "note": "the learning-off arm of the same coordinators plans with the configured weight in every case"}),
+ finding(3, "M8", "The card calls a plan step running from 0.05 kW, the integration from 0.1 kW", "low",
+  "A step planned between 0.05 and 0.1 kW is drawn and named as a run by the card, while the integration's own rule says the pump is off in it; golden plans hold such steps (%s in the plans driven)." % v("m8_rules", "plan_steps_card_only_running"),
+  "The card's RUNNING_KW is 0.05; Python's MIN_RUNNING_DRAW_KW is 0.1 and planned_draw_runs is documented as the plan's one running rule. The run editor, the 'next run' line and the shared-step note all use the card's.",
+  "m8_card.mjs", "", ("m8_card", "running_powers_disagreeing"), "step powers judged differently", CARD + ":SlotModel.runsFrom", "RUNNING_KW is 0.1 (--perturb)", "to_zero", v("m8_card_p", "running_powers_disagreeing"),
+  "of 10 step powers from 0.03 to 0.5 kW, those for which runsFrom and thermal_model.planned_draw_runs disagree", "whether a planned step runs is decided by planned_draw_runs, on every surface",
+  "grep -n 'RUNNING_KW' " + CARD, "bug", "N-duplicated-rule", [CARD, P + "thermal_model.py", P + "const.py"], "Read the published heat_pump_on per step, or publish the threshold."),
+ finding(4, "M8", "Two rules decide whether a metered draw is the compressor running", "low",
+  "The start counter and the arbiter's ledger (meter_on_kw) and the heat bookkeeping (running_kw) disagree on the same reading in 38 of 200 combinations of configured minimum, learned idle draw and reading: heat is booked for a pump the counter calls stopped, and the reverse.",
+  "meter_on_kw starts from half the configured minimum power, floored at 0.1 kW; running_kw starts from a fixed 0.25 kW and does not read the minimum. With a 1.0 kW minimum a 0.4 kW reading is booked as heat and counted as off.",
+  "m8_rules.py", " --no-plans", ("m8_rules", "metered_disagreeing"), "readings judged differently", "draw_range:running_kw", "meter_on_kw starts from running_kw's own floor (--perturb)", "down", v("m8_rules_p", "metered_disagreeing"),
+  "of 200 (minimum, idle, reading) probes, those for which kw >= meter_on_kw(...) and running_kw(...) > 0 differ", "one function decides whether a metered draw is the compressor running",
+  "grep -n 'meter_on_kw(\\|running_kw(\\|RUNNING_FLOOR_KW' " + P + "*.py", "bug", "N-duplicated-rule", [P + "draw_range.py", P + "thermal_model.py"], "Give running_kw the parameters and let it ask meter_on_kw; keep the standby margin in one place."),
+ finding(5, "M8", "After a reload the card calls a plan stale that the integration does not", "low",
+  "With a 60-minute interval the card reports a plan of 100 to 170 minutes as stale once a reload has moved the next-optimization sensor's last_changed, while the integration's limit is 180 minutes.",
+  "planAge infers the interval as the sensor's state minus its last_changed, which holds only when the last change was a solve; coordinator.plan_stale_limit_minutes reads the configured interval. The user sees it when solves fail after a reload.",
+  "m8_card.mjs", "", ("m8_card", "stale_verdicts_disagreeing"), "staleness verdicts that differ", CARD + ":planAge", "planAge is given the configured interval (--perturb)", "to_zero", v("m8_card_p", "stale_verdicts_disagreeing"),
+  "of 20 (reload time, plan age) probes at a 60-minute interval, those for which planAge's verdict differs from the 3 x interval, 90-minute-floor rule", "the integration alone decides that its plan is stale",
+  "grep -n 'PLAN_STALE' " + CARD + " " + P + "coordinator.py", "bug", "N-duplicated-rule", [CARD, P + "coordinator.py"], "Publish the limit or the verdict (plan_stale already exists in the payload) and drop the inference."),
+ finding(6, "M5", "A learned defrost derate reads as none where the three nearest corners are unlearned", "high",
+  "On the export, DefrostDerate.factor() returns 1.0 for weather whose warm, humid corner alone has a learned derate: after 61 observations of 0.75 at 2 °C and 85 % it answers 1.0000 instead of 0.9053, so the plan overstates the COP in frost weather and four checks of tests/features.py are red.",
+  "_factor_uncached's short cut for uniform surroundings compares f00, f10 and f01 and not f11. " + EXPORT % "defrost.py" + " The commit's line already compares all four corners, so this holds for the export and not for 9b111749.",
+  "m5_defrost.py", "", ("m5_defrost", "points_lost"), "weather points answered wrongly", "defrost:DefrostDerate.factor", "the short cut compares all four corners (--perturb)", "to_zero", v("m5_defrost_p", "points_lost"),
+  "of 420 weather points for each of 12 single-bucket learners, those where factor() differs from the four-corner bilinear blend", "a learned bucket changes every answer it is a corner of",
+  "PYTHONPATH=tests/hastub python3 tests/features.py | grep FAIL", "bug", "new", [P + "defrost.py"], "Compare all four corners, as the pinned commit does; first settle why the export differs."),
+ finding(7, "M6", "Production writes state that only tests read", "low",
+  "Twelve of the 19 watched attributes are never read by package code: the thermal model alone writes seven per-step figures, 134,939 times in seven golden captures, and nothing in the package reads one.",
+  "ThermalModel._step_*_refused, _step_dhw_floor_injected, _step_dhw_draw_kw, _last_store_below_refused and _step_house, and SystemIdentification._slab_fit_used, exist for assertions in tests. EmitterLearning._last_separable is read by neither. Four CONF_ names of const.py are likewise read by tests only. The ratchet counts none of these: it has no write-only-attribute metric.",
+  "m6_sentinel.py", "", ("m6_sentinel", "never_read_by_the_package"), "attributes never read by the package", "thermal_model:ThermalModel.__setattr__", "a package-named frame reads the thermal model's names after each solve (--perturb)", "down", v("m6_sentinel_p", "never_read_by_the_package"),
+  "watched attributes with no read from a package frame while seven golden captures run", "an attribute production writes is read by production", "PYTHONPATH=tests/hastub python3 " + R + "m6_dead.py --list", "hygiene", "N-structure-blind",
+  [P + "thermal_model.py", P + "valve_store.py", P + "zone_physics.py", P + "sysid.py", P + "emitter_learning.py", P + "const.py"], "Return the figures from the step (StepLedger or the like) where a test needs them, delete the rest, and add the count to tests/structure.py."),
+ finding(8, "M6", "Five functions take a parameter they never read", "low",
+  "Five functions give the same answer when a parameter is an object that raises on any use, and seven call sites compute and pass one; three of them hand simulate_step a prepared house to reuse, which it ignores.",
+  "simulate_step(house), direct_limits(house), _integrate_flag_stored(now), _median(e) and _configured(cap). The house passed at optimizer.py:5893 and sysid.py:341 and :345 reads as a saved computation and saves none.",
+  "m6_params.py", "", ("m6_params", "parameters_ignored"), "parameters ignored", "thermal_model:ThermalModel.simulate_step", "each function touches the parameter (--perturb)", "to_zero", v("m6_params_p", "parameters_ignored"),
+  "of five functions, those whose answer is unchanged when the named parameter is an object that raises on any use", "a parameter a function takes changes its answer, or a protocol requires it",
+  "PYTHONPATH=tests/hastub python3 " + R + "m6_dead.py --list | grep '^param'", "hygiene", "N-dead-input", [P + "thermal_model.py", P + "valve_store.py", P + "room_source.py", P + "setup_check.py", P + "optimizer.py", P + "sysid.py"],
+  "Use the house in simulate_step or drop it with its callers' arguments; drop the other four."),
+ finding(9, "M9", "Three special cases have neither a general reason nor a gain", "low",
+  "recommend_target's narrow-band and flat-price branches return the same target as the code after them (one distinct target over 75 probes, three sentences), and the two branches of _anticipatory_weights are worth %s of objective over the %s golden plans they shape, %s without the best one." % (v("m9_worth", "warm_objective_gain"), v("m9_worth", "warm_scenarios_shaped"), v("m9_worth", "warm_gain_drop_best")),
+  "The valve's branches choose a sentence, not a target. The warm-start weights (0.5 kW, 1.1, 0.3, 0.6, 1.5, 8 h) only seed a descent that ends at the same plan in four of six cases.",
+  "m9_worth.py", "", ("m9_worth", "valve_distinct_targets"), "distinct targets relative to the comfort ceiling", "mixing_valve:recommend_target", "the narrow-band branch returns the band's floor (--perturb)", "up", v("m9_worth_p", "valve_distinct_targets"),
+  "distinct (target - comfort_max) over 3 floors, 5 bands and 5 price ratios, which take every branch", "a special case has a general reason and an objective gain, or it is removed", "python3 " + R + "m9_ledger.py | grep -v CELL", "hygiene", "new",
+  [P + "mixing_valve.py", P + "optimizer.py"], "Return one target with the sentence chosen beside it; remove the two warm-start branches if stress.py's evaluation counts do not rise.",
+  null={"command": PYC + "m9_worth.py", "value": "%s plans changed" % v("m9_worth", "null_changed"), "note": "the same comparison with the method wrapped and unchanged"}),
+]
+NF = lambda claim, cmd, val: {"claim": claim, "command": cmd, "value": val}
+NON = [
+ NF("every package module has a paragraph or table row in docs/ or the README, and a docstring", "python3 " + R + "m5_owner.py", "0 of 160 without a paragraph, 0 without a docstring; without docs/architecture.md 140 lack one"),
+ NF("a public name in two modules is a module-level verb (attach, restore, view), not a second owner of a rule", "python3 " + R + "m5_owner.py", "61 names, each read"),
+ NF("no branch on a constant and no statement after a jump", "PYTHONPATH=tests/hastub python3 " + R + "m6_dead.py", "0 and 0"),
+ NF("the widened night floor is one rule in two spellings that agree", PYC + "m8_rules.py --no-plans", v("m8_rules", "night_floor_disagreeing")),
+ NF("the overdue notice never precedes the countdown's due time with no attempt pending", PYC + "m8_rules.py --no-plans", v("m8_rules", "legionella_overdue_before_due")),
+ NF("evidence learned under a weight below 1 survives a restart, though the store's domain starts at 1", PYC + "m8_rules.py --no-plans", v("m8_rules", "weights_losing_evidence_at_restart")),
+ NF("services.yaml, the service schemas and the options table agree on every numeric field but four: set_boost's two lengths and the wood price, which their handlers judge, and buffer_cooling_rate, whose schema takes 0.01 to 50 where the form offers 0.5 to 30", PYC + "m8_ranges.py", "%s of %s fields differ" % (v("m8_ranges", "fields_disagreeing"), v("m8_ranges", "numeric_fields"))),
+ NF("the predictive-insight word contradicts the plan it describes in one golden plan (shoulder_two_zone), too little for a finding", PYC + "m9_insight.py 0/3 (and 1/3, 2/3)", "1 of 50 plans, 5 with an insight"),
+ NF("155 of the 158 special-cased branches have a general reason", "python3 " + R + "m9_ledger.py", v("m9_ledger", "without_reason_or_gain") + " without"),
+ NF("the batch-size, pin and rain branches earn their place or change nothing", "PYTHONPATH=tests/hastub python3 " + R + "m9_ablate.py ablate ...", "batchmath.py:52 +1504.4 objective when forced off, optimizer.py:2370 +0.0172, thermal_model.py:3033 is physics"),
+]
+exec(open(H + "/report_m5.py", encoding="utf-8").read())
+LEADS = [
+ {"owner_seat": "unknown", "file": P + "comfort_band.py", "symbol": "module", "what": "the export differs from commit 9b111749 in " + DIFF5 + "; whoever prepared it should say which is meant before a judge re-measures"},
+ {"owner_seat": "unknown", "file": P + "services.py", "symbol": "SERVICE_SCHEMA_SET_THERMAL_PARAMS", "what": "buffer_cooling_rate is accepted to 50 °C/h; the form and const.BUFFER_COOLING_RATE_MAX say 30"},
+]

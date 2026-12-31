@@ -4,7 +4,7 @@
 //          (stale) plan ages the card calls stale and coordinator._plan_is_stale's limit does not.
 // COMMAND  node dev/audit/rounds/round13/D7/s3/m8_card.mjs [--perturb]     (from the tree root; needs python3 on PATH or $PY)
 // HOOKS    www/heatpump-optimizer-card.js: the try_degree click, SlotModel.runsFrom, planAge
-// PERTURB  --perturb: the card source with clampNum(to, 16, 26) and RUNNING_KW = 0.1: degree and running go to zero.
+// PERTURB  --perturb: the card source with clampNum(to, 16, 26), RUNNING_KW = 0.1 and planAge given the configured interval: all go to zero.
 // EXPECTED REPORT.md, table M8.   BASELINE 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
 import fs from "fs"; import os from "os"; import vm from "vm"; import path from "path"; import { pathToFileURL } from "url";
 import { execFileSync } from "child_process";
@@ -12,7 +12,8 @@ const rig = await import(pathToFileURL(path.resolve("tests/card_rig.mjs")).href)
 let src = fs.readFileSync(rig.CARD_PATH, "utf8");
 if (process.argv.includes("--perturb")) {
   const n = src.length;
-  src = src.replace("clampNum(to, 16, 24)", "clampNum(to, 16, 26)").replace("const RUNNING_KW = 0.05;", "const RUNNING_KW = 0.1;");
+  src = src.replace("clampNum(to, 16, 24)", "clampNum(to, 16, 26)").replace("const RUNNING_KW = 0.05;", "const RUNNING_KW = 0.1;")
+    .replace("? est : DEFAULT_SOLVE_INTERVAL_MIN;", "? 60 : 60;"); // the interval as configured, not inferred
   if (src.length === n + 1 || src.length === n) console.log("perturbed");
 }
 const env = rig.makeCardContext(); const Card = rig.loadCard(env.ctx, src);

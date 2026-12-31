@@ -39,5 +39,5 @@ RESULT degree_targets_missent=2 of 19
 RESULT running_powers_disagreeing=5 of 10
 RESULT stale_verdicts_disagreeing=7 of 20
 RESULT thread_factor=1.000 ratio
-RESULT load1=5.71 load
+RESULT load1=4.71 load
 RESULT swapins=0 count
