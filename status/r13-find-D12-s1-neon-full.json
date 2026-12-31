@@ -1,6 +1,111 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T21:07:58Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D12-s1-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "tools/audit/check_scopes.py --ref 9b111749 --seat D12-s1",
+      "rc": 0,
+      "last_line": "M1+M6\t-\tcustom_components/heatpump_optimizer/zone_solver.py"
+    },
+    {
+      "cmd": "m1_all_pairs_solve.py --jobs 2 --limit 20 (smoke)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m1_all_pairs_solve.py --jobs 2 (all 28425 pairs)",
+      "rc": null,
+      "last_line": "RESULT swapins=0 count",
+      "note": "wrapper timed out at ~600s (rc -1); child ran to completion done=28425/28425 failed=0; child exit code not captured"
+    },
+    {
+      "cmd": "m1_all_pairs_solve.py --only-axis combi_tank --fix-combi",
+      "rc": 1,
+      "last_line": "RESULT swapins=0 count",
+      "note": "expected: 2 plant_without_a_combi_store hits"
+    },
+    {
+      "cmd": "h74_ha2026_mqtt_import.py (venv-ci)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h74_ha2026_mqtt_import.py --real (HA 2026.12.4)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "h74_ha2026_mqtt_import.py --real (HA 2025.6.0)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "tests/ha_floor.py verify-inside (2025.6.0, pycares 5.2.1)",
+      "rc": 1,
+      "last_line": "AttributeError: module 'pycares' has no attribute 'ares_query_a_result'"
+    },
+    {
+      "cmd": "tests/ha_floor.py verify-inside (2025.6.0, pycares 4.11.0)",
+      "rc": 0,
+      "last_line": "VERIFY tag=2025.6.0 asked=225 wrong=0"
+    },
+    {
+      "cmd": "tests/ha_contract.py (HA 2025.6.0, no flag)",
+      "rc": 1,
+      "last_line": "  ok   walker refuses description={advanced: True}",
+      "note": "refuses real HA without --contracts-only"
+    },
+    {
+      "cmd": "tests/ha_contract.py (HA 2026.12.4, no flag)",
+      "rc": 1,
+      "last_line": "  ok   walker refuses description={advanced: True}",
+      "note": "same refusal"
+    },
+    {
+      "cmd": "tests/ha_contract.py --contracts-only (2025.6.0)",
+      "rc": 0,
+      "last_line": "ALL 4 convention checks PASSED"
+    },
+    {
+      "cmd": "tests/ha_contract.py --contracts-only (2026.12.4, no paho)",
+      "rc": 0,
+      "last_line": "ALL 4 convention checks PASSED"
+    },
+    {
+      "cmd": "tests/ha_contract.py --contracts-only (2026.12.4, paho)",
+      "rc": 0,
+      "last_line": "ALL 4 convention checks PASSED"
+    },
+    {
+      "cmd": "enumerate.py d12-cells --pairs set-equality",
+      "rc": 0,
+      "last_line": "SET_EQUALITY=EXACT_MATCH"
+    },
+    {
+      "cmd": "validate_report.py (schema+closure+privacy)",
+      "rc": 0,
+      "last_line": "VALIDATION PASSED: schema + denominator closure + privacy scan (0 errors)"
+    }
+  ],
+  "not_run": [
+    "d12_ledger_checks.py",
+    "d12_ledger_s0..s8.py",
+    "product_reads.py generality",
+    "h71_dhw_off_legionella.py",
+    "h72_generality_matrix_combi.py",
+    "h73_objective_inventory.py",
+    "m1_all_pairs.py",
+    "m1_surfaces_and_levels.py",
+    "m6_shrink_perturbation.py",
+    "tests/generality_matrix.py CLI",
+    "tests/ha_floor.py check",
+    "tests/card_rig.mjs",
+    "tests/plan_view.py",
+    "tests/plant_cells.py"
+  ],
+  "updated_at": "2026-12-31T22:08:47Z",
+  "note": "D12-s1 full continuation: D12.M1 28671/28671, D12.M6 11/11, not_reached=[]; 4 findings (new D12-s1-74 high); final orphan commit 0549a846, schema-valid."
 }
