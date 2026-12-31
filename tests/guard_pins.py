@@ -18576,7 +18576,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     st_tiny_lvl, q_tiny_lvl = vs._settled_groups(m_vs2, st_vs2, (20.0, 0.0, 0.0, 0.0), circs_vs2, 20.04)
     vs_626_640 = (
         q_cold_lvl == 0.0 and abs(st_cold_lvl.upper_floor_temperature - 20.0) < 1e-9
-        and 0.0 < q_tiny_lvl < 0.01 and 20.0 < st_tiny_lvl.slab_temperature < 20.04
+        and abs(q_tiny_lvl - 0.0035635133) < 1e-6 and 20.0 < st_tiny_lvl.slab_temperature < 20.04
     )
     # L673 CLAMP_DROP & L680 CMP_BOUND*2: valve_top_equilibrium
     p_vte = ThermalParameters(
