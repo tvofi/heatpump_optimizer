@@ -17187,8 +17187,7 @@ def _brc_store_model_sysid() -> dict[str, bool]:
     plain._batch_cop = lambda *_a: np.asarray(1.0)  # type: ignore[method-assign]
     direct = warmed()
 
-    # Two rooms on radiators and a third whose slab passes nothing on and whose water stands: the third takes no part in the heating,
-    # so the others settle, and hold, as they do beside a third with radiators whose water stands.
+    # The third room's water stands: as a slab that passes nothing on it is no different from a shut radiator.
     def rooms(kind: str) -> tm.ThermalModel:
         third = {"emitter_kind": "slab", "slab_mass_kwh_per_k": 3.0} if kind == "slab" else {}
         groups = tuple(zg.ZoneGroupSpec(
