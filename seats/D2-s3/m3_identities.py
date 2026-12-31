@@ -3,7 +3,8 @@
 Metrics (one line each):
   cost_residual  = |predicted_cost - sum((price*P - (price-export)*min(P,surplus))*dt)| over the PUBLISHED schedules
   weight_residual= max |term(price_weight=2) - 2*term(1)| over energy/grid/end_heat, and |term(2)-term(1)| over comfort terms
-  grad_relerr    = |g_solver - g_central| / |g_central| (2-norm) at random points and at the plan
+  grad_relerr    = |g_solver - g_central| / |g_central| (2-norm) at three random points, expected <= 1e-5
+  plan bracket   = at the plan, g_solver outside the slopes measured either side of a corner (currency/kW), expected <= 1e-6
 Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3/m3_identities.py [--shard i/n] [--perturb]
 Expected at 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (linux x86-64): cost_residual <= 1e-9, weight_residual <= 1e-9.
 Key: delivered values (published schedules, scored terms). --perturb drops price_weight from the
@@ -99,14 +100,16 @@ for name in names:
         gc = (fv[:free.size] - fv[free.size:]) / (2 * hs)
         d = g[free] - gc
         i = int(np.argmax(np.abs(d)))
-        if k == 0:  # the plan sits on corners (floor, cap, threshold): the same side at a tenth of the step
-            one = np.repeat(x[None], free.size + 1, 0)
-            sg = np.where(x[free] + hs > head[free], -1.0, 1.0)
-            one[1 + np.arange(free.size), free] += sg * hs / 10
-            fo = np.asarray(fb(one, *args))
-            go = (fo[1:] - fo[0]) / (sg * hs / 10)
-            corner = np.abs(d) > 1e-2 * np.abs(gc).max()
-            plan_side.append((float(np.abs(g[free] - go).max()), name, int(corner.sum()), int((np.abs(g[free] - go)[corner] > 1e-2).sum())))
+        if k == 0:  # the plan sits on corners (floor, cap, threshold): g must lie between the slopes either side
+            m = free.size
+            pr = np.repeat(x[None], 4 * m, 0)
+            for q, off in enumerate((3, 2, -2, -3)):
+                pr[q * m + np.arange(m), free] += off * hs
+            fo = np.asarray(fb(pr, *args)).reshape(4, m)
+            rt, lf = (fo[0] - fo[1]) / hs, (fo[2] - fo[3]) / hs
+            corner = np.abs(d) > 1e-3
+            out = np.maximum(np.minimum(rt, lf) - g[free], g[free] - np.maximum(rt, lf))
+            plan_side.append((float(np.max(out)), name, int(corner.sum()), int((out[corner] > 1e-3).sum())))
             continue
         errs.append((float(np.linalg.norm(d) / max(np.linalg.norm(gc), 1e-12)), "plan" if k == 0 else f"rnd{k}", int(free[i]), float(d[i]), float(gc[i])))
     ew = max(errs) if errs else (0.0, "none", -1, 0.0, 0.0)
@@ -119,7 +122,7 @@ for k, v in worst.items():
     print(f"RESULT max_{k}_residual={v:.3e} currency_or_rel")
 print(f"RESULT max_grad_relerr={max(grads)[0]:.3e} ratio ({max(grads)[1]})")
 ps = max(plan_side) if plan_side else (0.0, "none", 0, 0)
-print(f"RESULT plan_one_sided_grad_abs_err_max={ps[0]:.3e} currency/kW ({ps[1]})")
-print(f"RESULT plan_corner_steps={sum(x[2] for x in plan_side)} steps, unexplained_by_corner={sum(x[3] for x in plan_side)}")
+print(f"RESULT plan_grad_outside_corner_bracket_max={ps[0]:.3e} currency/kW ({ps[1]})")
+print(f"RESULT plan_corner_steps={sum(x[2] for x in plan_side)} steps, outside_bracket={sum(x[3] for x in plan_side)}")
 print(f"RESULT cells={len(names)} scenarios")
 footer()
