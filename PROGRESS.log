@@ -1,3 +1,4 @@
 1798712653 INIT r12-review-r13-finder-scope-5
 1798712664 HB alive
 1798713172 CKPT probes, joins and counts done; writing the verdict snapshot d0926ffb6a11
+1798713188 HB waits for done-mut
