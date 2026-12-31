@@ -6,7 +6,8 @@ Refusal site: `raise`, `return <nonzero int>`, `sys.exit(<nonzero>)`, a call to 
 append to a problem list, `return 1 if ..`, and in a tool with three such or fewer every early
 return of False or a reason (python, by AST); `exit N`, `return N`, `die` (shell) -- outside self-test code.
 Run:  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/refusal_mutants.py OUT.tsv [file ...]
-      controls come from controls_map.json beside this file, else `<file> --self-test`.
+      controls come from controls_map.json beside this file, else `<file> --self-test`; CMAP=cross_map.json
+      drives the callers' controls over the survivors instead.
       --list prints the sites (the enumerator) and runs nothing.
 Perturbation: the edit is the perturbation; the CONTROL row is the same command on the unedited file.
 Isolation: a private clone per worker; each run has no network, no credentials, its own PID space,
@@ -19,7 +20,7 @@ for v in ("OMP", "OPENBLAS", "MKL", "NUMEXPR", "VECLIB"):
     os.environ.setdefault(v + ("_MAXIMUM_THREADS" if v == "VECLIB" else "_NUM_THREADS"), "1")
 SHA = "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894"
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(os.path.expanduser("~"), "work", "mut")
+ROOT = os.environ.get("MUTROOT") or os.path.join(os.path.expanduser("~"), "work", "mut")
 TESTFN = re.compile(r"self_?test|^_?test|fixture|mutant", re.I)
 PROBLEM = re.compile(r"problem|error|fail|bad|refus|fault|issue|reason|violat|miss|stale|warn", re.I)
 CALLS = {"die", "refuse", "fail", "_die", "_refuse", "_fail", "abort", "usage"}
@@ -123,7 +124,8 @@ def run(w, cmd, limit):
     except subprocess.TimeoutExpired:
         p.kill(); o, _ = p.communicate(); rc = "TIMEOUT"
     lines = [x for x in o.decode(errors="replace").splitlines() if x.strip()]
-    return rc, time.time() - t, (lines or [""])[-1][:160].replace("\t", " ")
+    bad = [x.strip()[:110] for x in lines if re.search(r"\bFAIL|Traceback|Error\b", x)][:9] if rc else []
+    return rc, time.time() - t, " // ".join([(lines or [""])[-1][:160]] + bad).replace("\t", " ")
 
 
 def main():
@@ -137,8 +139,10 @@ def main():
                 print(f"{f}:{s[0]}:{s[1]}")
         return 0
     cmap = {}
-    if os.path.exists(HERE + "/controls_map.json"):
-        cmap = json.load(open(HERE + "/controls_map.json"))
+    mapping = HERE + "/" + os.environ.get("CMAP", "controls_map.json")
+    if os.path.exists(mapping):
+        cmap = json.load(open(mapping))
+    only = {tuple(x) for x in cmap.pop("ONLY", [])}  # [file, line] pairs: a second control over first-pass survivors
     seen = [l.rstrip("\n").split("\t") for l in open(out)] if os.path.exists(out) else []
     done = {(r[0], r[1]) for r in seen if r[2] != "RED"}
     timed = {r[0]: float(r[3]) for r in seen if r[1] == "CONTROL" and r[2] == "ok"}  # a red control is taken again
@@ -211,7 +215,7 @@ def main():
     for f, raw, ss in sorted(todo, key=lambda x: sum(r[1] for r in base[x[0]][1]) if x[0] in base else 0):
         if f in base and all(r[0] == 0 for r in base[f][1]):
             for s in ss:
-                if (f, f"{s[0]}:{s[1]}:{s[2]}") not in done:
+                if (f, f"{s[0]}:{s[1]}:{s[2]}") not in done and (not only or (f, s[0]) in only):
                     tasks.put((mutant, (f, raw, s)))
     drain()
     rows = [l.rstrip("\n").split("\t") for l in open(out)]
