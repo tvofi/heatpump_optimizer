@@ -25,8 +25,6 @@ import logging
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, Final, NamedTuple
 
-import voluptuous as vol
-
 from homeassistant.config_entries import OptionsFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import selector
@@ -36,6 +34,7 @@ from .const import (
     CONF_AFTER_SAVE, CONF_SOLAR_APERTURE_LEARNING_ENABLED,
     DEFAULT_SOLAR_APERTURE_LEARNING_ENABLED, DOMAIN, SOLAR_APERTURE_MIN_SAMPLES, finite_float,
 )
+from .schema_lib import vol
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
