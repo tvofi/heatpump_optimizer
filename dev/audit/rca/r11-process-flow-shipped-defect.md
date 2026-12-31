@@ -1,7 +1,6 @@
 # Root-cause analysis: R11 Process Flow shipped defects (`v11.0.0`)
 
 Triggered under `dev/governance/rules/defect-root-cause.md` (first trigger: defect reached released version `v11.0.0`, `8178ae9f363ace2c6a66a59ee2322d0c08012cb7`).
-
 **Producing group:** `R11-OWNER-SETUP-PROCESS-VIEW` (Part 1 PR `#4331` / `d04a1285ea`, Part 2 PR `#4359` / `7cb371d3e1`; historical bus/design refs quoted in PR `#4331`/`#4359` bodies and now pruned from `origin`: design `f60a68b943`, design verdict `62e1ec565f`, `verdict/4331` `6c32610cd8`, `verdict/4359` `547adbd131`).
 **Companion PRs and planned remediation:** PR `#4798` (`fix/r12-policy-ui-screenshot-review`, head `a39da34c30`, policy PR pending owner approval per `CLAUDE.md`), PR `#4799` (`fix/r12-process-flow-beta-badge`, head `34bc452711`, BETA notice), and proposed Round 12 overhaul `R12-OWNER-PROCESS-FLOW-OVERHAUL` / `ADR-R12-037` (not yet created in the repository or GitHub issues/PRs). `dev/audit/config/bugclasses.json` currently holds no `rca` entry for UI/SVG layout regressions, and no standalone GitHub defect issue carries a `Root cause` section yet (`defect-root-cause.md:122-126`).
 

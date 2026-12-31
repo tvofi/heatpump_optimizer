@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/work.py:refusal GUARD_OFF bb9d92c8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if params.topology_layout == \"two_tank_4way\":",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -6,7 +6,7 @@ price with the plant equal to the model. The PR #2411 reviewer wrote this probe
 (round 1, 2026-10-18) to show that residual is not one term. It replays the
 harness's null loop exactly and prices a steady thermostat both at the comfort
 target and at the room the plan delivered, through the production
-``_floor_demand_at_target`` and ``compute_cop``. It is kept here, as the
+``demand_terms`` (``_floor_demand_at_target``) and ``compute_cop``. It is kept here, as the
 reviewer wrote it, so the carry's owner (R10-ADVISOR) re-takes the terms
 at its own head. Three terms:
 
@@ -29,7 +29,7 @@ sys.path.insert(0, "dev/audit/harnesses")
 from datetime import timedelta
 import numpy as np
 import r10_sav_baseline as h
-from heatpump_optimizer.optimizer import _floor_demand_at_target
+from r10_sav_wood_reference import _floor_demand_at_target
 from heatpump_optimizer.thermal_model import WeatherSeries
 from profiles import DT, prices, solve_inputs, weather
 

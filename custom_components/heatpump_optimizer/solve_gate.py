@@ -62,13 +62,15 @@ import logging
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from weakref import WeakKeyDictionary
 
+from . import work
 from .const import DOMAIN, SOLVING_MODES
 from .payload import Payload
+from .worker_pipe import SolveDeadline
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -191,6 +193,25 @@ class SolveGate:
     entry_id: Any = None
     #: Consecutive solves the worker did not carry (#783).
     worker_fallbacks: int = 0
+    #: What this entry's solves took, and how many were killed (``work``).
+    pace: work.Pace = work.Pace()
+    #: The pace this entry's store holds (``boost.keep_pace``).
+    pace_saved: work.Pace = work.Pace()
+    #: Why the shortened solve now due is withheld, or "" (``work.refusal``).
+    refused: str = ""
+    #: A plan landed after the last main solve that failed.
+    recovered: bool = False
+    #: Shortened plans in a row.
+    shortened: int = 0
+    #: An immediate retry was requested after a killed first solve.
+    rerun: bool = False
+    #: The record of the main solve in flight, as it was sent, and the minutes between two of them.
+    record: Any = None
+    minutes: float = 0.0
+    #: The last finished main solve's work figures (``work_budget``, ``work_spent``, ``work_dropped``).
+    work_budget: float | None = None
+    work_spent: float = 0.0
+    work_dropped: dict[str, int] = field(default_factory=dict)
 
 
 _GATES: WeakKeyDictionary[Any, SolveGate] = WeakKeyDictionary()
@@ -221,6 +242,14 @@ def keep_first_solve_marker(published: Mapping[str, Any], payload: Payload) -> P
         return payload
     return {**payload, "first_solve_pending_since": published["first_solve_pending_since"],
             "first_solve_pending_bound_s": published["first_solve_pending_bound_s"]}
+
+
+def peek(owner: Any) -> SolveGate | None:
+    """``owner``'s gate where one exists, else ``None`` (never allocates or raises on unweakrefable doubles)."""
+    try:
+        return _GATES.get(owner)
+    except TypeError:
+        return None
 
 
 def gate_for(owner: Any) -> SolveGate:
@@ -271,11 +300,58 @@ def worker_stopping(hass: Any) -> bool:
 
 
 def end_solve(gate: SolveGate, mode: str) -> None:
-    """End the main solve; a request made during it is dropped where a fixed ``mode`` superseded it (D1-s1-02)."""
-    gate.solving = False
+    """End the main solve; clear a trailing request if a fixed mode superseded it."""
+    gate.solving, gate.record = False, None
     gate.plan_s = time.monotonic() - gate.solve_began
     if mode_superseded(gate, mode):
         gate.trailing = False
+
+
+def take_rerun(gate: SolveGate) -> bool:
+    """Consume and return whether an immediate retry was recorded during the solve."""
+    rerun, gate.rerun = gate.rerun, False
+    return rerun
+
+
+def paced(gate: SolveGate, record: Any, minutes: float) -> Any:
+    """The main solve's ``record`` under the budget its entry's pace asks for, a cycle every ``minutes``.
+
+    ``record`` itself where none is due or the house is refused. The refusal is judged only where one is due.
+    """
+    due = work.budget(gate.pace, minutes, "")
+    gate.minutes = minutes
+    gate.refused = "" if due is None else _refusal(gate, record)
+    gate.record = record if due is None or gate.refused else replace(record, inputs=work.shortened(record.params, record.inputs, due, minutes))
+    return gate.record
+
+
+def _refusal(gate: SolveGate, record: Any) -> str:
+    """Why ``record``'s house gets no shortened plan (``work.refusal``), at the interval this gate solves at."""
+    return work.refusal(record.params, record.config, record.inputs, gate.minutes)
+
+
+def solve_finished(gate: SolveGate, result: Any) -> None:
+    """The main solve ended with ``result``: what it spent sets the pace of the next."""
+    gate.pace = work.after_solve(gate.pace, result.work_budget, result.work_spent, result.solve_time_ms / 1000.0)
+    gate.shortened, gate.recovered = gate.shortened + 1 if result.work_dropped else 0, True
+    gate.work_budget = result.work_budget
+    gate.work_spent = float(result.work_spent or 0.0)
+    gate.work_dropped = dict(result.work_dropped or {})
+
+
+def solve_failed(gate: SolveGate, error: BaseException, plan: Any) -> None:
+    """The main solve raised ``error``. Only the worker's own deadline counts as a kill.
+
+    With no ``plan`` to stand on, the shortened solve is due at once and not at the next cycle: once, as a
+    killed shortened one waits its turn, and in no house that is refused.
+    """
+    gate.recovered = False
+    if gate.record is None or not isinstance(error.__cause__, SolveDeadline):
+        return
+    was = gate.record.inputs.limits.work_budget
+    gate.pace = work.after_timeout(gate.pace, was)
+    if plan is None and was is None and not _refusal(gate, gate.record):
+        gate.rerun = True
 
 
 async def async_publish_solved(

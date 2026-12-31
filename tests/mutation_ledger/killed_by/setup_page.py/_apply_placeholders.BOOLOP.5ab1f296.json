@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_page.py:_apply_placeholders BOOLOP 5ab1f296",
+  "killed_by": "tests/setup_check.py",
+  "old": "    disarm = notes.get(\"preset_disarm_note\", \"\") if item.key == const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT and preset_on else \"\"",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`disarm = notes.get(\"preset_disarm_note\", \"\") if item.key == const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT or preset_on else \"\"`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=2."
+}

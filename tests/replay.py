@@ -4219,7 +4219,8 @@ def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
         real_resolve = away_mode.resolve
 
         def resolve(config, **kw):
-            kw["comfort_temp"] = kw["comfort_temp"] + 2.0
+            orig = kw["comfort_at"]
+            kw["comfort_at"] = lambda t: orig(t) + 2.0
             return real_resolve(config, **kw)
 
         away_mode.resolve = resolve

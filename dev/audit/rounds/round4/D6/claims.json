@@ -47,18 +47,18 @@
  {
   "id": "C6",
   "source": "README.md:Entities",
-  "claim": "Twenty-one entities are disabled by default, and these are they (#1335, #4366)",
+  "claim": "Twenty entities are disabled by default, and these are they (#1335, #4366)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Learning Finalize Debug Collection', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor'] measured=['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Learning Finalize Debug Collection', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor']",
+  "result": "documented=['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor'] measured=['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor']",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C7",
   "source": "README.md:Entities",
-  "claim": "exactly twenty-one entities are disabled by default (#1335, #4366)",
+  "claim": "exactly twenty entities are disabled by default (#1335, #4366)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=21 measured=21",
+  "result": "documented=20 measured=20",
   "verdict": "true",
   "truth": ""
  },
@@ -227,18 +227,18 @@
  {
   "id": "C26",
   "source": "README.md",
-  "claim": "a menu of 29 pages",
+  "claim": "a menu of 31 pages",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=29 measured=29",
+  "result": "documented=31 measured=31",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C27",
   "source": "docs/configuration.md",
-  "claim": "There are 29 pages",
+  "claim": "There are 31 pages",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=29 measured=29",
+  "result": "documented=31 measured=31",
   "verdict": "true",
   "truth": ""
  },
@@ -254,9 +254,9 @@
  {
   "id": "C29",
   "source": "docs/architecture.md:module map",
-  "claim": "config_flow.py -- Setup flow plus 29 option pages in a three-level menu",
+  "claim": "config_flow.py -- Setup flow plus 31 option pages in a three-level menu",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=29 measured=29",
+  "result": "documented=31 measured=31",
   "verdict": "true",
   "truth": ""
  },
@@ -272,9 +272,9 @@
  {
   "id": "C31",
   "source": "docs/configuration.md",
-  "claim": "every documented Range (112 rows) is the NumberSelector min/max the rendered options page actually carries",
+  "claim": "every documented Range (115 rows) is the NumberSelector min/max the rendered options page actually carries",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "112 compared, mismatches=[]",
+  "result": "115 compared, mismatches=[]",
   "verdict": "true",
   "truth": ""
  },
@@ -310,7 +310,7 @@
   "source": "docs/architecture.md:The Home Assistant boundary",
   "claim": "the named modules are the complete set of module-level importers",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "named=['__init__.py', 'accuracy.py', 'arbiter_record.py', 'assistant_flow.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'currency.py', 'cycle_draw.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'fault_hold.py', 'fault_log.py', 'frontend.py', 'frost_hold.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'legionella_notices.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'pump_slots.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'scenario_offer.py', 'sensor.py', 'services.py', 'settings_index.py', 'slab_keep.py', 'store.py', 'supply_hold.py', 'switch.py', 'tank_memory.py', 'thermal_learning.py'], measured=['__init__.py', 'accuracy.py', 'arbiter_record.py', 'assistant_flow.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'currency.py', 'cycle_draw.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'fault_hold.py', 'fault_log.py', 'frontend.py', 'frost_hold.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'legionella_notices.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'pump_slots.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'scenario_offer.py', 'sensor.py', 'services.py', 'settings_index.py', 'slab_keep.py', 'store.py', 'supply_hold.py', 'switch.py', 'tank_memory.py', 'thermal_learning.py'], unnamed=[]",
+  "result": "named=['__init__.py', 'accuracy.py', 'arbiter_record.py', 'assistant_flow.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'cycle_draw.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'fault_hold.py', 'fault_log.py', 'frontend.py', 'frost_hold.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'legionella_notices.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'pump_slots.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'scenario_offer.py', 'sensor.py', 'services.py', 'settings_index.py', 'setup_history.py', 'setup_page.py', 'slab_keep.py', 'store.py', 'supply_hold.py', 'switch.py', 'tank_memory.py', 'thermal_learning.py', 'zone_flow.py'], measured=['__init__.py', 'accuracy.py', 'arbiter_record.py', 'assistant_flow.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'cycle_draw.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'fault_hold.py', 'fault_log.py', 'frontend.py', 'frost_hold.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'legionella_notices.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'pump_slots.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'scenario_offer.py', 'sensor.py', 'services.py', 'settings_index.py', 'setup_history.py', 'setup_page.py', 'slab_keep.py', 'store.py', 'supply_hold.py', 'switch.py', 'tank_memory.py', 'thermal_learning.py', 'zone_flow.py'], unnamed=[]",
   "verdict": "true",
   "truth": "unnamed module-level importers: "
  },
@@ -373,7 +373,7 @@
   "source": "manifest.json",
   "claim": "manifest version equals VERSION",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented='11.3.3' measured='11.3.3'",
+  "result": "documented='12.0.0' measured='12.0.0'",
   "verdict": "true",
   "truth": ""
  },
@@ -731,18 +731,18 @@
  {
   "id": "C82",
   "source": "README.md:Removal",
-  "claim": "the integration keeps its learners and ledgers in 23 files under .storage/, named",
+  "claim": "the integration keeps its learners and ledgers in 24 files under .storage/, named",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=(['accuracy', 'away', 'boost', 'debug', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'duty_switch', 'energy', 'fault_log', 'hybrid_source', 'ledger', 'manual_plan', 'notifier', 'off_restore', 'price_model', 'pump_duty', 'room_history', 'room_source', 'slab_state', 'snapshots', 'tank_memory', 'thermal_learning'], True) measured=(['accuracy', 'away', 'boost', 'debug', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'duty_switch', 'energy', 'fault_log', 'hybrid_source', 'ledger', 'manual_plan', 'notifier', 'off_restore', 'price_model', 'pump_duty', 'room_history', 'room_source', 'slab_state', 'snapshots', 'tank_memory', 'thermal_learning'], True)",
+  "result": "documented=(['accuracy', 'away', 'boost', 'debug', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'duty_switch', 'energy', 'fault_log', 'hybrid_source', 'ledger', 'manual_plan', 'notifier', 'off_restore', 'price_model', 'pump_duty', 'room_history', 'room_source', 'slab_state', 'snapshots', 'solve_pace', 'tank_memory', 'thermal_learning'], True) measured=(['accuracy', 'away', 'boost', 'debug', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'duty_switch', 'energy', 'fault_log', 'hybrid_source', 'ledger', 'manual_plan', 'notifier', 'off_restore', 'price_model', 'pump_duty', 'room_history', 'room_source', 'slab_state', 'snapshots', 'solve_pace', 'tank_memory', 'thermal_learning'], True)",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C83",
   "source": "README.md:Removal",
-  "claim": "the count in that sentence is 23",
+  "claim": "the count in that sentence is 24",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=23 measured=23",
+  "result": "documented=24 measured=24",
   "verdict": "true",
   "truth": ""
  },
@@ -1030,7 +1030,7 @@
   "source": "README.md",
   "claim": "the Swedish translation actually differs from the English entity names",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "0 of 97 entity names identical in sv and en",
+  "result": "0 of 98 entity names identical in sv and en",
   "verdict": "true",
   "truth": ""
  },
@@ -1118,9 +1118,9 @@
  {
   "id": "C125",
   "source": "strings.json:selector",
-  "claim": "every SelectSelector option on every options page has a translated label (55 selects)",
+  "claim": "every SelectSelector option on every options page has a translated label (60 selects)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "55 selects, untranslated=[]",
+  "result": "60 selects, untranslated=[]",
   "verdict": "true",
   "truth": ""
  }

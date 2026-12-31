@@ -37,6 +37,11 @@ os.environ["PYTHONPATH"] = os.pathsep.join(_env_pp)
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from heatpump_optimizer.thermal_model import ThermalParameters
+
+# What a house with a separate tank answers where the arbiter reads the parameters bare. It is taken from the real object.
+# A stand-in that names its own few fields adds these with `**SEPARATE_TANK`, so a field the arbiter starts to read is added here once.
+SEPARATE_TANK = {name: getattr(ThermalParameters(), name) for name in ("combi_heat_stop_c", "one_store", "combi_read_lower_probe")}
 
 UTC = timezone.utc
 
@@ -632,6 +637,8 @@ class FakeEntry:
         # handlers act only on LOADED entries, so a test that calls one must
         # have gone through that path rather than ``async_setup_entry`` alone.
         self.state = ConfigEntryState.NOT_LOADED
+        # Upstream's ``modified_at``: when the entry was last written, here long ago.
+        self.modified_at = datetime(2020, 1, 1, tzinfo=timezone.utc)
         # Upstream's ``disabled_by``: None on an enabled entry.
         self.disabled_by = None
         self._on_unload = []
@@ -923,6 +930,27 @@ class SleepyOptimizer:
         return ("slept", os.getpid(), inputs)
 
 
+class TooSlowOptimizer:
+    """Sleeps past the reply deadline on any job over ``units`` of counted work, and solves the rest.
+
+    Stands in for a computer on which a full solve never finishes: a job without a budget is over any limit.
+    """
+
+    def __init__(self, inner, units: float, seconds: float) -> None:
+        self.inner, self.units, self.seconds = inner, units, seconds
+
+    def optimize(self, *, inputs):
+        import time
+
+        budget = inputs.limits.work_budget
+        if budget is None or budget > self.units:
+            time.sleep(self.seconds)
+        return self.inner.optimize(inputs=inputs)
+
+    def get_current_action(self, *args):
+        return self.inner.get_current_action(*args)
+
+
 def split_reply(pause_s: float, finish: bool = True) -> None:
     """Write a reply frame in two halves ``pause_s`` apart, then end the child.
 
@@ -995,7 +1023,7 @@ _buffer_cooling_rate _buffer_cooling_samples _last_buffer_temp_sample=_last_buff
 _last_buffer_sample_time=_last_buffer_sample_time _buffer_heating_since_sample=_buffer_heating_since_sample
 _house_heat_loss_scale _house_heat_loss_samples _last_house_sample_time=_last_house_sample_time
 _last_house_sample=_last_house_sample _splits _cop_baseline _cop_health_cusum _cop_scale _cop_samples _measured_cop
-_vent_cusum _capacity_envelope _solar_aperture _internal_gains_profile _curve_learner _freq_map _flow_bias
+_vent_cusum _capacity_envelope _solar_aperture _internal_gains_profile _curve_learner _freq_map _flow_bias _emitter_learner
 _thermal_learning_store=store""", """
 _async_load_thermal_learning=async_load _async_save_thermal_learning=async_save _thermal_learning_payload=payload
 _async_learn_interval=async_learn _async_learn_buffer_cooling=async_learn_buffer _track_curve_comfort=track_comfort

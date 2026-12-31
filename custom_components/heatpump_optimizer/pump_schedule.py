@@ -11,11 +11,11 @@ Two pumps, two very different risk profiles:
 * **The space circulation pump** moves heat from the buffer/pump to the
   emitters. A wrong OFF here can cool the house or, in winter, freeze a
   pipe. It is therefore guarded by hard rails. It is forced ON whenever the
-  plan wants heat now or next step, whenever the heat curve is being
-  driven, whenever any zone sits close to its comfort floor, and whenever
-  it is freezing outside. It switches off only in slots that are provably
-  idle AND warm; when in doubt, it runs. The pump is a loss-trimming
-  follower of the plan, never something the optimizer reasons about.
+  heat curve is driven, a zone nears its comfort floor, or it freezes
+  outside. It also runs when the plan wants heat without a proven buffer
+  tank that lets the loop stand. It switches off only in idle warm slots or
+  behind a proven tank while rooms sit above the floor; when in doubt, it
+  runs.
 
 Both decisions are pure functions; the coordinator actuates only on
 transitions, and only for entities the user explicitly configured.
@@ -163,7 +163,7 @@ def tank_between(params: ThermalParameters, config: Mapping[str, Any]) -> bool:
     have targets of their own, which one house band does not answer for. A wood
     tank the plan does not model holds heat that the plan spends as if it were not there."""
     return bool(params.buffer_is_store and CONF_BUFFER_TANK_VOLUME in config
-                and not params.combi_tank_active and not params.nzone_active
+                and not params.one_store and not params.nzone_active
                 and (params.two_tank_modelled or not params.wood_tank_configured))
 
 

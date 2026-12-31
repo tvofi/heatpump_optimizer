@@ -7,8 +7,7 @@ releases), so each runs in a thread of its own; the threads are
 coroutines, not parallelism: one runs at a time, in a fixed order, and the
 batches are evaluated in the caller's thread. No result depends on timing.
 
-It also ranks a multi-start's candidates, and counts what the starts would
-evaluate one after the other.
+It also ranks a multi-start's candidates.
 """
 from __future__ import annotations
 
@@ -138,7 +137,7 @@ def _evaluate(lanes: Sequence[_Lane]) -> None:
         _evaluate_chunk(chunk)
 
 
-def _drive(lanes: list[_Lane]) -> None:
+def _step_drive(lanes: list[_Lane]) -> None:
     """Let every started lane run to its end, a round of batches at a time."""
     running, left = lanes, len(lanes)
     while running:
@@ -178,7 +177,7 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
         for index, work in enumerate(works):
             lanes.append(_Lane(partial(work, shares(index))))
             lanes[index].thread.start()
-        _drive(lanes)
+        _step_drive(lanes)
     finally:  # an interrupted caller leaves no thread behind
         for lane in lanes:
             lane.stop()

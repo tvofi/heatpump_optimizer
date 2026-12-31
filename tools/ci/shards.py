@@ -92,7 +92,6 @@ READERS = {
     "tests/ci_ratchet.py": "generic",
     "tests/doc_claims.py": "fixture",
     "tests/entities.py": "fixture",
-    "tests/features.py": "prose",
     "tests/host_probe.py": "prose",
     "tests/run.sh": "prose",
     "tests/stress.py": "prose",

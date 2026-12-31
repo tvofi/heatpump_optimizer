@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:settled_floors CLAMP_DROP 01b0b413",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    low, high = (outdoor, max(min(c.top_c, p.buffer_charge_max_c) for c in circuits)) if valved else (0.0, rated_kw)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`low, high = (outdoor, max((c.top_c) for c in circuits)) if valved else (0.0, rated_kw)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

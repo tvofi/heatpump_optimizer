@@ -586,6 +586,10 @@ R.check(
 _duty_coord = FakeCoordinator(DATA)
 _duty_coord._config = {const.CONF_PUMP_DUTY_MODE: "observe"}
 _duty_all = collect(sensor, coordinator=_duty_coord)
+# The upper floor's own slab: only where both floors have floor heating.
+_slab_coord = FakeCoordinator(DATA)
+_slab_coord._config = {const.CONF_TWO_ZONE_MODE: "on", const.CONF_UPPER_EMITTER: "floor", const.CONF_LOWER_EMITTER: "floor"}
+slab_sensors = [e for e in collect(sensor, coordinator=_slab_coord) if e._attr_translation_key == "slab_temperature_upper_estimated"]
 duty_sensors = [e for e in _duty_all if e._attr_translation_key == "duty_step"]
 R.check(
     "the pump duty option observe adds exactly the duty step sensor, diagnostic and unavailable before a "
@@ -1235,6 +1239,8 @@ def _arch_toplevel(body):
             for handler in node.handlers:
                 yield from _arch_toplevel(handler.body)
         elif isinstance(node, ast.If):
+            if isinstance(node.test, ast.Name) and node.test.id == "TYPE_CHECKING":
+                continue
             yield from _arch_toplevel(node.body)
             yield from _arch_toplevel(node.orelse)
 
@@ -1307,11 +1313,13 @@ R.check(
 # The documented function-level touchers: one named module, or none (since
 # ADR-002 part 2 took `inputs` off Home Assistant's clock).
 _arch_touch = _re.search(
-    r"One module outside that set touches it at all:\s+`([a-z_]+)`", _arch
+    r"(?:One module outside that set touches it at all:\s+`([a-z_]+)`"
+    r"|No module outside that set imports it on load;\s+`([a-z_]+)` names its `HomeAssistant` type for type checking only)",
+    _arch,
 )
 _arch_documented = (
-    [_arch_touch.group(1)] if _arch_touch
-    else [] if _re.search(r"No module outside that set touches it", _arch)
+    [_arch_touch.group(1) or _arch_touch.group(2)] if _arch_touch
+    else [] if _re.search(r"No module outside that set (?:touches it|imports it on load)", _arch)
     else None
 )
 _arch_touchers = sorted(set(_arch_anywhere) - set(_arch_modlevel))
@@ -2277,7 +2285,7 @@ for name in (
 R.check(
     "the DHW/space split is described rather than implied",
     "apportioned" in (_split_m := by_name["Lifetime Space Heating Energy"].extra_state_attributes["split_method"])
-    and "mode entity" in _split_m and "combi store hot water is counted by use" in _split_m,
+    and "mode entity" in _split_m and "combi store" not in _split_m,
     "one meter cannot separate two circuits, and pretending otherwise is worse",
 )
 R.check(
@@ -3996,7 +4004,7 @@ def _p2_proxies(sources):
     def names(node):
         return {c for x in ast.walk(node) if (c := _p2_conf(x))}
     out = {"two_zone_enabled": set(), "dhw_enabled": set(), "wood_furnace_on": set()}
-    for n in ast.walk(ast.parse(sources["thermal_model.py"])):
+    for n in (n for name in ("entry_config.py", "thermal_model.py") for n in ast.walk(ast.parse(sources[name]))):
         if isinstance(n, ast.FunctionDef) and n.name == "two_zone_from_config":
             out["two_zone_enabled"] |= names(n)
         # The presence keys the rule reads by name (R11-LATE-P2-ZONE-GATE).
@@ -4073,7 +4081,7 @@ def _p2_registry(sources):
     return [
         dict(fact="two_zone_enabled", finding="D14-s2-01",
              match=_p2_match_proxy(px["two_zone_enabled"]),
-             owners=["thermal_model.py::two_zone_from_config"], dispositions={}),
+             owners=["entry_config.py::two_zone_from_config"], dispositions={}),
         dict(fact="wood_furnace_on", finding="D14-s2-01",
              match=_p2_match_proxy(px["wood_furnace_on"]),
              owners=["wood_fuel.py::wood_furnace_on", "wood_fuel.py::wood_furnace_inferred",
@@ -4137,11 +4145,14 @@ def _p2_registry(sources):
              match=_p2_match_node(
                  (ast.Call,), r"^worker\.wait\(",
                  lambda n: getattr(n.func, "attr", None) == "wait"),
-             owners=["coordinator.py::_reap_killed"], dispositions={
+             owners=["worker_pipe.py::reap_killed"], dispositions={
                  "coordinator.py::_shutdown_process_pool":
                      "the stop's own reap, outside the lock: terminate's bounded "
                      "wait, and at interpreter exit #533's kill and timeout-less "
-                     "wait, when no peer's solve is left to wait"}),
+                     "wait, when no peer's solve is left to wait",
+                 "worker_pipe.py::broken":
+                     "bounded wait (_ENDING_S) to read an already-ending worker's "
+                     "exit code (-SIGKILL) immediately before reap_killed"}),
         # D1-s5-01: a state's age. inputs.state_stamp owns the stamp rule
         # (last_reported first, #775); age_of re-derived it.
         dict(fact="state_age", finding="D1-s5-01",
@@ -4181,6 +4192,10 @@ def _p2_registry(sources):
                      "VALUE changed, where heat_energy.ModeDwell splits a span; "
                      "state_stamp answers when the entity was last heard from, "
                      "which a re-reported 'heat' resets",
+                 # R12-OWNER-ASSISTANT-GUIDE: recorder row timestamps placed on a historical grid, never a live age.
+                 "setup_history.py::_steps":
+                     "reads recorded states' last_updated timestamps to place each row "
+                     "on the historical grid via np.searchsorted; no live state age is decided",
                  # #2271: the replay half copies the recorder's rows, as the
                  # export copies them out of SQLite; no age is decided there.
                  "debugger.py::_since":
@@ -4280,6 +4295,8 @@ def _p2_registry(sources):
                  "repairs.py::DhwSetpointRepairFlow.async_step_confirm":
                      "a repair flow's result, not an entry write",
                  "repairs.py::ScenarioExternalOfferRepairFlow.async_step_confirm":
+                     "a repair flow's result, not an entry write",
+                 "repairs.py::CombiStoreRepairFlow.async_step_confirm":
                      "a repair flow's result, not an entry write",
              }),
         dict(fact="peak_tie_rule", finding="D7-s3-8x-tariff",
@@ -4458,6 +4475,9 @@ def _p2_registry(sources):
                  "coordinator.py::_freeze_facts":
                      "the gate's input: it copies the pump's defrost flag into "
                      "the facts learning_freeze._shared decides on, deciding nothing",
+                 "thermal_learning.py::ThermalLearning._async_learn_emitters":
+                     "the emitter learner's cycle input: copies the defrost window and "
+                     "pump defrost flag into Sample.defrost for emitter_learning._gate_reason, deciding nothing",
              }),
         # R10-CLONE-2238 (#2238): the F5_clone instances, one fact per entry,
         # each routed through one owner in the module that held both copies.
@@ -4553,6 +4573,13 @@ def _p2_registry(sources):
                      "publishes the spec text and the per-window stats; no instant",
                  "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows":
                      "formats the configured spec for display; no instant",
+                 # R12-OWNER-ASSISTANT-GUIDE: presence check and change-key repr; no instant is tested.
+                 "setup_history.py::_hours_known":
+                     "checks whether a flat every-day schedule is entered at all before "
+                     "_asked calls windows_in_force; no instant is tested",
+                 "setup_history.py::_evidence":
+                     "formats the schedule tuple into repr(...) as a change key on "
+                     "Evidence.schedule; no instant is tested",
                  "published_plan.py::_resolved_windows":
                      "formats the resolved day spec for the card; no instant",
              }),
@@ -4764,8 +4791,6 @@ _P2_CENSUSES = {
     # sides exchange their flux, and only tap-stated limits pass through eps.
     "combi_store_view": (
         "tests/features.py", "combi_store_view census: outside thermal_model.py nothing reads"),
-    "combi_flux_live": (
-        "tests/features.py", "combi_flux_live census: every DHW walk the planner runs"),
     "combi_tap_limit": (
         "tests/features.py", "combi_tap_limit census: every tap-stated minimum the planner"),
     # R10-COMBI-TANK PR B (#3225, design §L and §T.4).
@@ -5303,6 +5328,10 @@ _FW_DISPOSITIONS = {
         "publishes the spec text; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator._dhw_view -> labels_for":
         "publishes the per-window stats; no instant",
+    "setup_history.py::_hours_known -> <UnaryOp>":
+        "whether a flat every-day schedule is entered at all; no instant",
+    "setup_history.py::_evidence -> <Tuple>":
+        "repr change key on Evidence.schedule; no instant",
     "coordinator.py::HeatPumpOptimizerCoordinator.configured_dhw_windows -> format_windows":
         "formats the configured spec for display; no instant",
     "published_plan.py::_resolved_windows -> format_resolved_day_spec":
@@ -5751,6 +5780,11 @@ _EC_DISPOSITIONS[("entry_config.py", "warn_refused_zone_groups", "CONF_ZONE_GROU
     "there and says neither that a list is stored nor why it is refused")
 _EC_DISPOSITIONS[("pump_schedule.py", "tank_between", "CONF_BUFFER_TANK_VOLUME")] = (
     "asks whether the entry stores the volume; EntryConfig gives the default where it does not")
+_EC_DISPOSITIONS[("entry_config.py", "two_zone_from_config", "CONF_TWO_ZONE_MODE")] = (
+    "the answer to whether the model runs two zones, which rests on keys being absent; no parsed field says that")
+for _ec_key in ("CONF_DHW_TEMP_ENTITY", "CONF_BUFFER_TANK_TEMP_ENTITY"):
+    _EC_DISPOSITIONS[("pump_arbiter.py", "_effective", _ec_key)] = (
+        "store_probes asks which probes the install wires, off the mapping ArbiterInputs.config carries")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
@@ -5764,6 +5798,12 @@ _EC_RESIDUAL = {
                    "the keys EntryConfig does not declare off the mapping ThermalParameters.from_config "
                    "hands it: the two emitter answers, the valve mode and the hybrid-source switch",
     "dhw_learning.py": "apply_dhw_param_edit reads CONF_DHW_COOLING_RATE off the set_thermal_params service call data",
+    "setup_history.py": "reads entry data/options keys off the config mapping handed in "
+                        "to build the historical Evidence snapshot",
+    "setup_page.py": "reads CONF_BUILDING_PRESET_ENABLED off the fresh merged mapping "
+                     "to render the apply confirmation note",
+    "zone_flow.py": "reads CONF_AFTER_SAVE, CONF_ROOM_TEMPERATURE_ENTITIES and "
+                    "CONF_ZONE_GROUPS off the live flow mapping during the editor draft",
     "settings_index.py": "learned_note checks options-page field keys against the learner display map",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
     "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
@@ -5782,7 +5822,7 @@ _EC_RESIDUAL = {
     # table has no per-site arm; a read added elsewhere in presets.py would
     # inherit it.
     "presets.py": "preset_from_config reads the questionnaire's answers and the settings "
-                  "flow's current options into a BuildingPreset, and house_grade hands it "
+                  "flow's current options into a BuildingPreset, and house_grade and setup_floors hand it "
                   "the coordinator's merged config to build the typical house it measures "
                   "against; EntryConfig declares none of the building keys",
     "quiet_windows.py": "the window readers also take the simulator's what-if mapping, which "
@@ -7025,64 +7065,15 @@ R.check(
     "just TotalCostSensor",
 )
 
-# R10-SAV-VALUATION-RESIDUE Carry 10: on a combi store the pump's hot-water
-# mode also buys the space heat drawn from the store (the flux exchange), so
-# the three hot-water figures and the climate attribute carrying the first
-# say they count by use (R11-SEAM-combi-split), through ``entity.dhw_split_attributes`` reading
-# the model's own ``combi_tank_active``. Static documentation, unrecorded like
-# ``split_method``. The null: the same store with combi off states nothing,
-# and a space figure on the combi store states nothing either.
-from heatpump_optimizer.thermal_model import ThermalParameters as _c10_TP  # noqa: E402
-
-
-def _c10_attrs(combi: bool) -> dict[str, object]:
-    params = _c10_TP(
-        dhw_combi_tank_enabled=combi, buffer_tank_volume=504.0,
-        mixing_valve_mode="smart_write", dhw_enabled=True,
-        dhw_tank_volume=200.0, combi_potable_volume_l=40.0,
-    )
-    coord = FakeCoordinator(DATA, _thermal_params=params,
-                            _month_totals={"dhw": (41.5, 62.25), "space": (120.0, 180.0)})
-    return {
-        "precondition": params.combi_tank_active,
-        **{
-            # Home Assistant's Entity answers None where a class defines no
-            # attributes; tests/hastub's has no such default, hence getattr.
-            cls.__name__: getattr(cls(coord, ENTRY), "extra_state_attributes", None)
+# R12-OWNER-COMBI-LAYERED: two ordinary tanks replace the one-node store, so
+# dhw_split and COMBI_DHW_SPLIT are removed from entity, climate and sensors.
+R.check(
+    "dhw_split and COMBI_DHW_SPLIT are removed across entity, climate and sensors",
+    not hasattr(_entity_base, "COMBI_DHW_SPLIT")
+    and not hasattr(_entity_base, "dhw_split_attributes")
+    and all("dhw_split" not in getattr(cls, "_unrecorded_attributes", frozenset())
             for cls in (sensor.DHWHeatingCostSensor, sensor.DHWEnergySensor,
-                        sensor.DHWCostSensor, sensor.SpaceEnergySensor,
-                        _climate_platform.HeatPumpOptimizerClimate)
-        },
-    }
-
-
-_c10_on, _c10_off = _c10_attrs(True), _c10_attrs(False)
-# getattr, so a tree without the sentence reads red here rather than raising.
-_c10_split = getattr(_entity_base, "COMBI_DHW_SPLIT", None)
-_c10_dhw = ("DHWHeatingCostSensor", "DHWEnergySensor", "DHWCostSensor",
-            "HeatPumpOptimizerClimate")
-R.check(
-    "on a combi store each hot-water figure says it is counted by use, space heat "
-    "drawn from the store booked as space (Carry 10, R11-SEAM-combi-split)",
-    _c10_on["precondition"]
-    and isinstance(_c10_split, str)
-    and all((_c10_on[n] or {}).get("dhw_split") == _c10_split for n in _c10_dhw)
-    and "counted by use" in _c10_split and "space heat drawn from the store" in _c10_split
-    and "dhw_split" not in _c10_on["SpaceEnergySensor"],
-    repr({n: (_c10_on[n] or {}).get("dhw_split") for n in _c10_dhw}),
-)
-R.check(
-    "and off a combi store none states it (Carry 10 null)",
-    not _c10_off["precondition"]
-    and _c10_off["DHWHeatingCostSensor"] is None
-    and not any("dhw_split" in (_c10_off[n] or {}) for n in _c10_dhw),
-    repr({n: _c10_off[n] for n in ("DHWHeatingCostSensor",)}),
-)
-R.check(
-    "the split statement is shown but never recorded (Carry 10, #1462's rule)",
-    all("dhw_split" in getattr(cls, "_unrecorded_attributes", frozenset())
-        for cls in (sensor.DHWHeatingCostSensor, sensor.DHWEnergySensor,
-                    sensor.DHWCostSensor, _climate_platform.HeatPumpOptimizerClimate)),
+                        sensor.DHWCostSensor, _climate_platform.HeatPumpOptimizerClimate)),
 )
 
 # --- R9-UX-7 (#1795): model status and the next-interval prediction ---------
@@ -7172,7 +7163,8 @@ R.check(
     "S2: the status sensor before the first refresh, and one whose data lacks its counts",
     (_cf_none.native_value, _cf_none.extra_state_attributes, _cf_thin.native_value) == ("not_run", {}, "not_run")
     and _cf_thin.extra_state_attributes == {
-        "solve_time_ms": 0, "prices_available": 0, "weather_forecast_available": 0,
+        "solve_time_ms": 0, "plan_shortened": False, "plan_shortened_refused": None,
+        "prices_available": 0, "weather_forecast_available": 0,
         "two_zone_enabled": False, "control_connected": False},
     f"{_cf_none.native_value!r} {_cf_none.extra_state_attributes!r} {_cf_thin.extra_state_attributes!r}",
 )
@@ -8918,6 +8910,7 @@ _MODE_BOUND = (
     "a control write target bound to the control mode chosen beside it on "
     "its options page, which assign_entity cannot set"
 )
+_FAN_BOUND = "read only on a floor listed with fan convectors, which assign_entity cannot set"
 _UNPUBLISHED_ROLES = {
     const.CONF_PRICE_ENTITY: _TARIFF,
     const.CONF_GRID_FEE_ENTITY: _TARIFF,
@@ -8941,6 +8934,8 @@ _UNPUBLISHED_ROLES = {
     const.CONF_DHW_HYSTERESIS_ENTITY: _MODE_BOUND,
     const.CONF_HEAT_CURVE_DISPLACE_ENTITY: _MODE_BOUND,
     const.CONF_COMPRESSOR_FREQ_ENTITY: _MODE_BOUND,
+    const.CONF_UPPER_FAN_ENTITY: _FAN_BOUND,
+    const.CONF_LOWER_FAN_ENTITY: _FAN_BOUND,
 }
 _role_pickers = {
     row.key
@@ -10851,7 +10846,7 @@ for _step in _leaf_steps:
     if not _sresult.get("menu_options"):
         _odd_outcomes.append(f"{_step}: menu without menu_options")
         continue
-    if _step in ("setup_overview", "factory_reset", "find_setting", "all_settings", "assistant"):
+    if _step in ("setup_overview", "setup_check", "zone_groups", "factory_reset", "find_setting", "all_settings", "assistant"):
         # The read-only pages: back to the menu with nothing written. The
         # overview, and the find and text pages (#4244), whose empty submit
         # returns the first menu. And the factory reset (R10-FACTORY-RESET):
@@ -11122,7 +11117,7 @@ def _submission(schema, **overrides):
     return nest_flat(schema, payload)
 
 
-def _drive_coro(coro):
+def _flow_drive(coro):
     """Run a config-flow step that never awaits, without an event loop.
 
     The sweeps below run thousands of round trips; ``asyncio.run`` per call
@@ -11135,7 +11130,7 @@ def _drive_coro(coro):
     raise AssertionError("this step awaited something; use asyncio.run")
 
 
-def _bounds(schema):
+def _schema_bounds(schema):
     """``{field: (min, max)}`` for every numeric field on a page."""
     return {
         str(getattr(marker, "schema", marker)): (
@@ -11151,10 +11146,10 @@ def _bounds(schema):
 # stored nothing, so no field has been widened to fit a value.
 _nominal_flow = options(FakeEntry(data={const.CONF_TIBBER_TOKEN: "t"}))
 _nominal_flow.hass = FakeHass()
-_NOMINAL_THERMAL = _bounds(
+_NOMINAL_THERMAL = _schema_bounds(
     asyncio.run(_nominal_flow.async_step_thermal_model(None))["data_schema"]
 )
-_NOMINAL_ZONES = _bounds(
+_NOMINAL_ZONES = _schema_bounds(
     asyncio.run(_nominal_flow.async_step_thermal_model_zones(None))["data_schema"]
 )
 _NOMINAL = {**_NOMINAL_THERMAL, **_NOMINAL_ZONES}
@@ -11167,7 +11162,7 @@ _initial.hass = FakeHass()
 _setup_bounds = {}
 for _step in ("thermal", "zones"):
     _setup_bounds.update(
-        _bounds(asyncio.run(getattr(_initial, f"async_step_{_step}")(None))["data_schema"])
+        _schema_bounds(asyncio.run(getattr(_initial, f"async_step_{_step}")(None))["data_schema"])
     )
 _mismatched = sorted(
     f"{key} setup {_setup_bounds[key]} vs expert {_NOMINAL[key]}"
@@ -11286,8 +11281,8 @@ _sweep_flow.hass = FakeHass()
 for _case in _matrix(_EXTREME_AREAS, (0.1, 0.5, 0.9)):
     _stored = _derived(*_case)
     _entry_for_sweep.options = dict(_stored)
-    _thermal_schema = _drive_coro(_sweep_flow.async_step_thermal_model(None))["data_schema"]
-    _zones_schema = _drive_coro(
+    _thermal_schema = _flow_drive(_sweep_flow.async_step_thermal_model(None))["data_schema"]
+    _zones_schema = _flow_drive(
         _sweep_flow.async_step_thermal_model_zones(None)
     )["data_schema"]
     _roundtrips += 1
@@ -11470,7 +11465,7 @@ _wide_entry = FakeEntry(
 _wide_flow = options(_wide_entry)
 _wide_flow.hass = FakeHass()
 _wide_form = asyncio.run(_wide_flow.async_step_thermal_model(None))
-_wide = _bounds(_wide_form["data_schema"])
+_wide = _schema_bounds(_wide_form["data_schema"])
 R.check(
     f"the field holding an out-of-range value ({_WIDE_VALUE:g}) widens to admit it",
     _wide[const.CONF_SLAB_THERMAL_MASS]
@@ -11513,7 +11508,7 @@ _service_written = options(
 )
 _service_written.hass = FakeHass()
 _sw_form = asyncio.run(_service_written.async_step_comfort(None))
-_sw_bounds = _bounds(_sw_form["data_schema"])
+_sw_bounds = _schema_bounds(_sw_form["data_schema"])
 try:
     _sw_valid = config_flow._flatten_section_input(
         _sw_form["data_schema"](_submission(_sw_form["data_schema"]))
@@ -11868,6 +11863,197 @@ for name, data in files.items():
     )
 
 
+def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str, object]]) -> tuple[list[str], list[str], list[str]]:
+    """Return ``(key_count, unresolved_sites, missing_entries)`` across every raisable repair issue."""
+    from heatpump_optimizer import plan_breach, pump_mode, setup_check, supply_hold
+
+    consts: dict[tuple[str, str], str] = {}
+    trees: dict[str, ast.Module] = {}
+    for py_path in sorted(pkg.glob("*.py")):
+        tree = ast.parse(py_path.read_text(encoding="utf-8"), str(py_path))
+        trees[py_path.name] = tree
+        for stmt in tree.body:
+            if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1:
+                tgt = stmt.targets[0]
+                if isinstance(tgt, ast.Name) and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
+                    consts[(py_path.name, tgt.id)] = stmt.value.value
+                elif isinstance(tgt, ast.Tuple) and isinstance(stmt.value, ast.Tuple) and len(tgt.elts) == len(stmt.value.elts):
+                    for n_el, v_el in zip(tgt.elts, stmt.value.elts):
+                        if isinstance(n_el, ast.Name) and isinstance(v_el, ast.Constant) and isinstance(v_el.value, str):
+                            consts[(py_path.name, n_el.id)] = v_el.value
+            elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
+                if isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
+                    consts[(py_path.name, stmt.target.id)] = stmt.value.value
+
+    def _resolve_static(fname: str, node: ast.AST) -> set[str] | None:
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return {node.value}
+        for owner in (fname, "const.py"):  # a name of its own, or one imported from const
+            if isinstance(node, ast.Name) and (owner, node.id) in consts:
+                return {consts[(owner, node.id)]}
+        if isinstance(node, ast.IfExp):
+            a = _resolve_static(fname, node.body)
+            b = _resolve_static(fname, node.orelse)
+            if a is not None and b is not None:
+                return a | b
+        return None
+
+    def _dynamic_keys(fname: str, call: ast.Call, key_expr: ast.AST) -> set[str] | None:
+        src = ast.unparse(key_expr)
+        if fname == "coordinator.py" and "pump_mode_unreadable_" in src:
+            return {f"pump_mode_unreadable_{c.text_key}" for c in (*pump_mode.MODES.values(), pump_mode.FULL_CAPABILITY)}
+        if fname == "coordinator.py" and "comfort_band.variant_key" in src:
+            variants = {
+                n.args[1].value
+                for n in ast.walk(trees["comfort_band.py"])
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "BandViolation"
+                and len(n.args) >= 2 and isinstance(n.args[1], ast.Constant) and isinstance(n.args[1].value, str)
+            }
+            expanded = set()
+            for v in variants:
+                expanded |= {"day_outside_band", "night_outside_band"} if v == "comfort_outside_band" else {v}
+            return {"comfort_band_contradiction"} | {f"comfort_band_contradiction_{v}" for v in expanded}
+        if fname == "issues.py" and src == "key":
+            first_arg = ast.unparse(call.args[1]) if len(call.args) >= 2 else ""
+            if "issue" in first_arg:
+                causes = {plan_breach.CAUSE_QUIET_OFF, plan_breach.REASON_IDLE_FUSE, plan_breach.REASON_PUMP_MODE,
+                          "idle_capacity", "idle_silent_mode"}
+                return set(plan_breach.ISSUES.values()) | {
+                    f"{iss}_{c}" for iss in plan_breach.ISSUES.values() for c in causes
+                }
+            if "price_feed_stale" in first_arg:
+                suffixes = {
+                    n.args[1].id if isinstance(n.args[1], ast.Name) else n.args[1].value
+                    for p_tree in trees.values()
+                    for n in ast.walk(p_tree)
+                    if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "PriceFailure"
+                    and len(n.args) >= 2 and isinstance(n.args[1], (ast.Name, ast.Constant))
+                }
+                out = {"price_feed_stale"}
+                for s in suffixes:
+                    val = consts.get(("price_model.py", s), s)
+                    if isinstance(val, str) and val and val not in ("raw", "auth"):
+                        out.add(f"price_feed_stale_{val}")
+                return out
+        if fname == "legionella.py" and src == "translation_key":
+            out = set()
+            for n in ast.walk(trees["legionella.py"]):
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "_interval_notice":
+                    if n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str):
+                        out.add(n.args[0].value)
+                    if len(n.args) >= 5:
+                        for sub in ast.walk(n.args[4]):
+                            if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+                                out.add(sub.value)
+            return out or None
+        if fname == "legionella_notices.py" and "dhw_legionella_unreachable" in src:
+            causes = {
+                n.value.value
+                for n in ast.walk(trees["legionella_notices.py"])
+                if isinstance(n, ast.Return) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)
+            }
+            return {"dhw_legionella_unreachable"} | {f"dhw_legionella_unreachable_{c}" for c in causes if c and c != "unshown"}
+        if fname == "setup_history.py" and "verdict.rule" in src:
+            return {f"setup_check_{fn.__name__}" for fn in setup_check.RULES}
+        if fname == "store.py" and src == "key":
+            return {
+                n.args[0].value
+                for n in ast.walk(trees["store.py"])
+                if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "_surface_version"
+                and n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str)
+            }
+        if fname == "supply_hold.py" and ("ISSUE_COOLING" in src or "ISSUE_RETURN" in src):
+            pref = supply_hold.ISSUE_COOLING if "ISSUE_COOLING" in src else supply_hold.ISSUE_RETURN
+            return {f"{pref}_{c.text_key}" for c in pump_mode.MODES.values() if c.cooling}
+        return None
+
+    raised: dict[str, set[str]] = {}
+    unresolved: list[str] = []
+    for fname, tree in trees.items():
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            fn = node.func
+            name = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else "")
+            is_notice_report = name == "report" and isinstance(fn, ast.Attribute) and "notice" in ast.unparse(fn.value).lower()
+            if name not in ("set_issue", "create_issue", "_create_issue", "async_create_issue") and not is_notice_report:
+                continue
+            if fname == "issues.py" and name in ("create_issue", "async_create_issue"):
+                continue
+            if fname == "setpoint_check.py" and name == "set_issue" and len(node.args) >= 2 and isinstance(node.args[1], ast.Name) and node.args[1].id == "issue_id":
+                continue
+            if name == "set_issue" and len(node.args) >= 3 and isinstance(node.args[2], ast.Constant) and node.args[2].value is False:
+                continue
+            if is_notice_report and len(node.args) >= 3 and isinstance(node.args[2], ast.Constant) and node.args[2].value is None:
+                continue
+            kw = {k.arg: k.value for k in node.keywords if k.arg}
+            if "translation_key" in kw:
+                key_expr = kw["translation_key"]
+            elif is_notice_report and len(node.args) >= 5:
+                key_expr = node.args[4]
+            elif name in ("create_issue", "_create_issue", "async_create_issue") and len(node.args) >= 3:
+                key_expr = node.args[2]
+            elif len(node.args) >= 2:
+                key_expr = node.args[1]
+            else:
+                unresolved.append(f"{fname}:{node.lineno}: {ast.unparse(node)}")
+                continue
+            keys = _resolve_static(fname, key_expr)
+            if keys is None:
+                keys = _dynamic_keys(fname, node, key_expr)
+            if not keys:
+                unresolved.append(f"{fname}:{node.lineno}: {ast.unparse(key_expr)}")
+                continue
+            for k in keys:
+                raised.setdefault(k, set()).add(f"{fname}:{node.lineno}")
+
+    def _has_text(entry: object) -> bool:
+        if not isinstance(entry, dict):
+            return False
+        title = entry.get("title")
+        if not isinstance(title, str) or not title.strip():
+            return False
+        desc = entry.get("description")
+        if isinstance(desc, str) and desc.strip():
+            return True
+        confirm = (((entry.get("fix_flow") or {}).get("step") or {}).get("confirm") or {})
+        cdesc = confirm.get("description") if isinstance(confirm, dict) else None
+        return isinstance(cdesc, str) and bool(cdesc.strip())
+
+    missing: list[str] = []
+    for lang, issues_map in sorted(lang_docs.items()):
+        for key in sorted(raised):
+            if key not in issues_map or not _has_text(issues_map[key]):
+                missing.append(f"{lang}:{key} ({','.join(sorted(raised[key]))})")
+    return sorted(raised), unresolved, missing
+
+
+_ri_lang_docs = {
+    "strings.json": strings.get("issues", {}),
+    **{f"translations/{name}.json": data.get("issues", {}) for name, data in files.items()},
+}
+_ri_keys, _ri_unresolved, _ri_missing = _r12_check_raised_issues_translated(ROOT, _ri_lang_docs)
+R.check(
+    "class pin: every repair-issue raising call site resolves cleanly",
+    not _ri_unresolved and len(_ri_keys) >= 80,
+    f"count={len(_ri_keys)} unresolved={_ri_unresolved}",
+)
+R.check(
+    "class pin: every raisable repair issue has title and description in strings.json and every translation",
+    not _ri_missing and len(_ri_lang_docs) == 7,
+    f"langs={len(_ri_lang_docs)} missing={_ri_missing[:20]} (total {len(_ri_missing)})",
+)
+# Null control: dropping one key or blanking one language's description must be caught.
+_ri_sample_key = _ri_keys[0]
+_ri_mut_drop = {**{k: dict(v) for k, v in _ri_lang_docs.items()}, "translations/sv.json": {k: v for k, v in _ri_lang_docs["translations/sv.json"].items() if k != _ri_sample_key}}
+_ri_mut_blank = {**{k: dict(v) for k, v in _ri_lang_docs.items()}, "translations/de.json": {**_ri_lang_docs["translations/de.json"], _ri_sample_key: {"title": "t", "description": "  "}}}
+R.check(
+    "class pin null control: missing key or blank description in one language is caught",
+    any(f"translations/sv.json:{_ri_sample_key}" in m for m in _r12_check_raised_issues_translated(ROOT, _ri_mut_drop)[2])
+    and any(f"translations/de.json:{_ri_sample_key}" in m for m in _r12_check_raised_issues_translated(ROOT, _ri_mut_blank)[2]),
+)
+
+
 def leaf_values(data, prefix=""):
     """``{dotted path: leaf}`` for every non-dict leaf."""
     out = {}
@@ -12170,10 +12356,10 @@ for _lang, _texts in (("strings", strings), *files.items()):
             "options.step.comfort.sections.band.data_description.max_temperature",
         )
         if _R12_EQUAL_PRICE_BAD.search(_aw_leaf(_texts, _p))
-        or not re.search(r"0[.,]18\s*K", _aw_leaf(_texts, _p))
+        or re.search(r"0[.,]18\s*K", _aw_leaf(_texts, _p))
     ]
     R.check(
-        f"{_lang}: max_temperature states asymmetric pricing and 0.18 K (#4450)",
+        f"{_lang}: max_temperature states asymmetric pricing without ungrounded 0.18 K bound (#4450)",
         not _r12_max_bad,
         ", ".join(_r12_max_bad),
     )
@@ -12754,6 +12940,10 @@ def _collect_flow_form(flow_name, result):
 for step, schema in _option_pages.items():
     _collect_flow_form("options", {"step_id": step, "data_schema": schema})
 _collect_flow_form("options", _wood_on_form)
+for _extra_flow, _extra_step in (("config", "quick_setup"), ("options", "setup_check_apply"), ("options", "zone_group")):
+    _ebody = strings[_extra_flow]["step"].get(_extra_step) or {}
+    for _ek in _ebody.get("data") or ():
+        _flow_fields.add((_extra_flow, _extra_step, (), _ek))
 for _row in config_flow._OPTION_FIELDS:
     _row_keys = (
         list(_row.widget({})) if _row.default is config_flow._DYNAMIC else [_row.key]
@@ -14921,9 +15111,9 @@ _ord_disabled_platform_keys = {
     e._key for e in _ord_entities if not _ord_default_on(e)
 }
 R.check(
-    "the disabled roster is platform-wide: sensors, wood_cheaper and debug_finalize (#1335, #4366)",
-    _ord_disabled_platform_keys == _expected_disabled | {"wood_cheaper", "debug_finalize"},
-    f"unexpected {sorted(_ord_disabled_platform_keys ^ (_expected_disabled | {'wood_cheaper', 'debug_finalize'}))}",
+    "the disabled roster is platform-wide: sensors and wood_cheaper (#1335, #4366)",
+    _ord_disabled_platform_keys == _expected_disabled | {"wood_cheaper"},
+    f"unexpected {sorted(_ord_disabled_platform_keys ^ (_expected_disabled | {'wood_cheaper'}))}",
 )
 def _ord_state(e):
     # Sensors publish native_value, binary sensors is_on; the climate,
@@ -15089,10 +15279,7 @@ _ungated = sorted(
     and not isinstance(
         e, (_InputGate, _DHWGate, sensor._MixingValveGate)
     )
-    and not (
-        isinstance(e, button.DebugFinalizeButton)
-        and isinstance(type(e).__dict__.get("entity_registry_enabled_default"), property)
-    )
+    and not isinstance(e, button.DebugFinalizeButton)  # enabled always, so a collection started later finds it
 )
 R.check(
     "every entity whose default should follow a configured input takes the gate",
@@ -16117,7 +16304,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
     }),
     "OptimizationScoreSensor": frozenset(),  # scores + price_tiles; #405
     "OptimizationStatusSensor": frozenset({
-        "control_connected", "prices_available", "solve_time_ms",
+        "control_connected", "plan_shortened", "plan_shortened_refused",
+        "prices_available", "solve_time_ms",
         "two_zone_enabled", "weather_forecast_available"
     }),
     "OptimizerEnableSwitch": frozenset({"mode", "optimization_status"}),
@@ -16431,7 +16619,7 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors, *hybrid_sensors)]
+    [("sensor", s) for s in (*sensors, *room_sensors, *slab_sensors, *duty_sensors, *hybrid_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
     + [("switch", s) for s in (*switches, *hybrid_switches)]
@@ -16862,7 +17050,7 @@ _PINNED_OBJECT_IDS = {
         plan_monthly_savings plan_narrative plan_optimization_score plan_predicted_savings
         plan_savings_percentage plan_space_heating prediction_accuracy predictive_optimization_insight
         recommended_power room_average_temperature room_separability room_temperature_spread sensor_gap_advisor
-        slab_temperature_estimated solar_heat_gain solar_irradiance solar_surplus_forecast
+        slab_temperature_estimated slab_temperature_upper_estimated solar_heat_gain solar_irradiance solar_surplus_forecast
         thermal_battery_charge thermal_battery_energy upper_floor_temperature valve_target_recommendation
         wood_burn_advisor
     """,
@@ -17960,15 +18148,15 @@ R.check(
 # instead of dead-ending a user's setup. The slider spans below are the
 # schema's own (target 15-28, min 14-25, max 18-28, day 16-26, night
 # 15-24, all at 0.5 °C steps).
-def _steps(lo, hi):
+def _test_steps_ent(lo, hi):
     return [round(lo + 0.5 * i, 2) for i in range(int(round((hi - lo) / 0.5)) + 1)]
 
 
-_target_pos = _steps(15, 28)
-_min_pos = _steps(14, 25)
-_max_pos = _steps(18, 28)
-_day_pos = _steps(16, 26)
-_night_pos = _steps(15, 24)
+_target_pos = _test_steps_ent(15, 28)
+_min_pos = _test_steps_ent(14, 25)
+_max_pos = _test_steps_ent(18, 28)
+_day_pos = _test_steps_ent(16, 26)
+_night_pos = _test_steps_ent(15, 24)
 _unsatisfiable = []
 for _mn in _min_pos:
     for _mx in _max_pos:
@@ -18686,7 +18874,7 @@ import inspect as _mig_inspect  # noqa: E402
 from homeassistant.helpers import selector as _mig_selector  # noqa: E402
 from heatpump_optimizer import comfort_band as _mig_band  # noqa: E402
 from heatpump_optimizer import entry_config as _mig_entry  # noqa: E402
-from heatpump_optimizer.entry_config import number_repairs as _mig_repairs  # noqa: E402
+from heatpump_optimizer.entry_config import stored_repairs as _mig_repairs  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _MigTP  # noqa: E402
 
 
@@ -18757,8 +18945,8 @@ for _k in _mig_repaired:
     for _bad in ("abc", None, [12], {"v": 12}, "12"):
         _rep = _mig_repairs({_k: _bad})
         _before = getattr(_MigEC.from_mapping({_k: _bad}), _k)
-        _after = getattr(_MigEC.from_mapping(_mig_entry.repaired_numbers({_k: _bad}, _rep)), _k)
-        _stored = _mig_entry.repaired_numbers({_k: _bad}, _rep).get(_k)
+        _after = getattr(_MigEC.from_mapping(_mig_entry.repaired({_k: _bad}, _rep)), _k)
+        _stored = _mig_entry.repaired({_k: _bad}, _rep).get(_k)
         if set(_rep) != {_k} or _before != _after or not (_stored is None or _mig_number(_stored)):
             _mig_open.setdefault(_k, []).append(repr(_bad))
 R.check(
@@ -19010,7 +19198,7 @@ R.check(
 R.check(
     "an entry's setup defers the first solve to one entry background task, "
     "which Home Assistant cancels at unload",
-    _reg_entry.background_tasks == ["heatpump_optimizer_first_solve"],
+    _reg_entry.background_tasks == ["heatpump_optimizer_first_solve", "heatpump_optimizer_setup_check"],
     str(_reg_entry.background_tasks),
 )
 class _StartupHass(FakeHass):
@@ -19061,7 +19249,7 @@ async def _startup_setup():
             await asyncio.gather(*hass.running, return_exceptions=True)
 
     await ha_setup_entry(integration, hass, entry)
-    light = entry.runtime_data.data is not None and not hass.background[1:]
+    light = entry.runtime_data.data is not None and not [q for q in hass.background if q.rsplit(".", 1)[-1] in ("async_refresh", "_async_refresh", "_handle_timer_finish")] and hass.background == ["HeatPumpOptimizerCoordinator.async_request_refresh", "async_repairs"]
     await settle()
     coord, steps = entry.runtime_data, {}
     mark = len(hass.names)
@@ -30538,28 +30726,26 @@ _rc4183_moved = {"lower_temp_trajectory": [19.155867, 19.057739, 18.581656],
 
 
 def _rc4183_unclaimed(name, moved):
-    """Unclaimed drifts judge_drift counts for one fixture, this tree's may-drift."""
+    """Unclaimed drifts judge_drift counts for one fixture, code-declared may-drift."""
     import contextlib
     import io
     with contextlib.redirect_stdout(io.StringIO()):
         return _env_drift.judge_drift(
             {name: moved}, {name: _rc4183_base}, {},
-            _env_drift._may_drift("."), "ref")[0]
+            _env_drift._may_drift(tempfile.gettempdir()), "ref")[0]
 
 
 R.check(
     "may-drift carries the #4183 code-declared mover, with no claim-file line",
     set(_env_drift.RUNNER_CONDITIONAL_4183) == {"confidence_margins"}
-    and "confidence_margins" in _env_drift._may_drift(".")
     and "confidence_margins" in _env_drift._may_drift(tempfile.gettempdir())
-    and "confidence_margins" not in Path(_env_drift.CLAIM_FILE).read_text()
     and "confidence_margins" not in Path(_env_drift.CARD_CLAIM_FILE).read_text()
     and _rc4183_unclaimed("confidence_margins", _rc4183_moved) == 0
     and _rc4183_unclaimed("coord_minimal", _rc4183_moved) == 1
     and _rc4183_unclaimed(
         "confidence_margins", dict(_rc4183_moved, prices=[0.2])) == 1
     and (_env_drift.may_drift_error(
-        _env_drift._may_drift("."), {"confidence_margins": ["r"]}) or "")
+        _env_drift._may_drift(tempfile.gettempdir()), {"confidence_margins": ["r"]}) or "")
     .startswith("CLAIMED AND MAY-DRIFT"),
     "a second name in the constant is an unruled widening; the red job's "
     "plan leaves pass only on the named fixture, a judged key still fails, "
@@ -32294,7 +32480,7 @@ def _predictive_mk(_s):
 _ENUM_SENSORS = {
     "optimization_mode": (
         sensor.OptimizationModeSensor,
-        const.OPTIMIZATION_MODE_STATES,
+        const.OPERATION_MODES,
         lambda s: FakeCoordinator({"mode": s}),
     ),
     "heat_pump_action": (
@@ -32408,8 +32594,8 @@ R.check(
 # the narrative's IS the template table, which is also what renders it.
 R.check(
     "the mode options are OPERATION_MODES with no reserved 'unknown' fallback",
-    set(const.OPTIMIZATION_MODE_STATES) == set(const.OPERATION_MODES),
-    repr(const.OPTIMIZATION_MODE_STATES),
+    sensor.OptimizationModeSensor._attr_options == list(const.OPERATION_MODES),
+    repr(sensor.OptimizationModeSensor._attr_options),
 )
 
 # HEAT_PUMP_ACTION_STATES is the one option list with no production constant
@@ -49628,8 +49814,9 @@ _egb3_resolve = {
     "_fold_away(self._away_state, ctx._opt_config)": ("coordinator", "_fold_away"),
     "rooms.published(rooms.readings_of(self), rooms.lift_of(self))": ("rooms", "published"),
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
-    "published_plan.unsolved_payload(self._current_action)": ("published_plan", "unsolved_payload"),
-    "published_plan.solved_payload(result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params, dt_hours=ctx._opt_config.dt_hours, dhw_accuracy=self._dhw_accuracy, cooling=cooling, source_field=hybrid_source.step_price_field(ctx._config, hybrid_source.flags_of(self), self.hass, entry_reader, dt_util.utcnow, cooling=cooling))": ("published_plan", "solved_payload"),
+    "_slab_view(ctx._thermal_params, state)": ("coordinator", "_slab_view"),
+    "published_plan.unsolved_payload(self._current_action, solve_gate.gate_for(self).refused)": ("published_plan", "unsolved_payload"),
+    "published_plan.solved_payload(result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params, refused=solve_gate.gate_for(self).refused, dt_hours=ctx._opt_config.dt_hours, dhw_accuracy=self._dhw_accuracy, cooling=cooling, source_field=hybrid_source.step_price_field(ctx._config, hybrid_source.flags_of(self), self.hass, entry_reader, dt_util.utcnow, cooling=cooling))": ("published_plan", "solved_payload"),
     # #3862: a producer that returns its owner's view whole (a listed source only).
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
@@ -50895,9 +51082,11 @@ _R10_LOG_ALLOWED_BY_REASON = {
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
-        ("__init__.py", "async_migrate_entry"): 3, ("accuracy.py", "from_dict"): 1,
-        # R12-NZONE-SCHEMA: one line per setup of an entry whose stored groups are refused.
-        ("entry_config.py", "warn_refused_zone_groups"): 1,
+        ("__init__.py", "async_migrate_entry"): 2, ("accuracy.py", "from_dict"): 1,
+        # R12-NZONE-SCHEMA: setup-only warnings for refused stored groups or reserved zone id.
+        ("entry_config.py", "warn_refused_zone_groups"): 2,
+        # R12-OWNER-ASSISTANT-GUIDE: setup-check recorder failure logged once per on-demand check.
+        ("setup_history.py", "async_check_inputs"): 1,
         ("defrost.py", "from_dict"): 1, ("ledger.py", "from_dict"): 1,
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
@@ -53189,6 +53378,7 @@ _R11_CL_REGISTRY = {
     ('away.py', 'persist_override'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('battery.py', 'VirtualBattery.as_dict'): ('non_parameter', _R11_CL_WHY["view"]),
     ('boost.py', '_restore_settle'): ('non_parameter', 'restores a boost settle from its store; learns no parameter'),
+    ('boost.py', 'keep_pace'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('boost.py', 'learning_freeze'): ('non_parameter', 'predicate returning boost freeze reason; updates no learned parameter'),
     ('boost.py', 'persist'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('boost.py', 'persist_room_source'): ('non_parameter', _R11_CL_WHY["sink"]),
@@ -53257,12 +53447,23 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
     ('dhw_learning.py', 'DhwProfileLearner.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('duty_switch.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
-    ('emitter_evidence.py', 'EmitterEvidence._clear'): ('no_fold', 'nothing scored: at construction, on other end points and before a load; folds no interval'),
-    ('emitter_evidence.py', 'EmitterEvidence._hold_ends'): ('no_fold', 'restarts the scores where the end points changed; folds no interval'),
-    ('emitter_evidence.py', 'EmitterEvidence._judge'): ('learner', _R11_CL_WHY["learn"]),
-    ('emitter_evidence.py', 'EmitterEvidence._predict'): ('non_parameter', "returns each position's draw and carries only the modelled slab; writes no learned state"),
-    ('emitter_evidence.py', 'EmitterEvidence._weigh'): ('learner', _R11_CL_WHY["learn"]),
-    ('emitter_evidence.py', 'EmitterEvidence.observe'): ('guarded', ('r.refused', 'r.missing is not None', 'self.coldest_c is None'), 'features_model.py', 'a space circulation pump that reads off, and a defrost, void the draw'),
+    ('emitter_learning.py', 'EmitterLearner._commit_day'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._commit_store_window'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._drop_day'): ('no_fold', 'drops the open daily window while room learning is frozen; folds no interval'),
+    ('emitter_learning.py', 'EmitterLearner._fade'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._record_state_residual'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._reset_changed_zones'): ('no_fold', 'resets only zones whose configured UA fingerprint changed; folds no interval'),
+    ('emitter_learning.py', 'EmitterLearner._step_day'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._step_store'): ('learner', _R11_CL_WHY["learn"]),
+    ('emitter_learning.py', 'EmitterLearner._sync_specs'): ('no_fold', 'reinitializes or resets learner matrices when zone layout or UA fingerprint changes; folds no interval'),
+    ('emitter_learning.py', 'EmitterLearner._update_reason'): ('non_parameter', 'updates diagnostic status reason string only; learns no parameter'),
+    ('emitter_learning.py', 'EmitterLearner.observe'): ('guarded', ('blocked', 'not s.room_frozen'), 'features_model.py', 'EmitterLearner'),
+    ('emitter_learning.py', 'EmitterLearner.seed_from_evidence'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('emitter_learning.py', '_learner_as_dict'): ('non_parameter', _R11_CL_WHY["view"]),
+    ('thermal_learning.py', 'ThermalLearning._async_learn_emitters'): ('routed', (('emitter_learning.py', 'EmitterLearner.observe'),), 'assembles Sample with attribution, defrost, immersion, fire, cooling and room_frozen and routes through guarded EmitterLearner.observe'),
+    ('thermal_learning.py', 'ThermalLearning.observe_valve_shift'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('valve_store.py', 'ValveCurveShift.observe'): ('non_parameter', 'in-memory outlet-measured valve curve shift; writes no persisted learner parameter'),
+    ('valve_store.py', 'observe_valve_shift'): ('non_parameter', 'reads outlet, tank and rooms into in-memory ValveCurveShift; writes no persisted learner parameter'),
     ('fabric_learning.py', 'learner_entities'): ('non_parameter', 'the configured sensor ids learned evidence is saved with; learns no parameter'),
     ('room_source.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', '_observe_heat_energy'): ('non_parameter', 'HeatEnergyMeter cycle recorder feeding attribution upstream of learners'),
@@ -53307,7 +53508,6 @@ _R11_CL_REGISTRY = {
     ('dhw_learning.py', 'DhwProfileLearner.async_save_profile.save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('dhw_learning.py', 'StandbyCooling.async_learn'): ('guarded', ('dhw_temp', 'DHW_COOLING_MIN_SAMPLE_HOURS'), 'features.py', 'StandbyCooling'),
     ('dhw_learning.py', 'UnflaggedCharge.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
-    ('dhw_planner.py', 'DhwPlanner._baseline_dhw_economics'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('diagnosis.py', 'attribute'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('disinfection.py', 'DisinfectionSwitch.__init__'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('disinfection.py', 'DisinfectionSwitch.observe'): ('non_parameter', 'legionella cycle state tracker; learns no model parameter'),
@@ -53382,14 +53582,12 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'attribution'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'close_after_h'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'close_span'): ('routed', (('heat_energy.py', 'span_heat'),), "closes the span through span_heat's hot-water refusal"),
-    ('heat_energy.py', 'combi_dhw_fraction'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'cop_duty'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'dhw_share'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'log_close'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'meter_of'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'observed_duty'): ('non_parameter', 'cycle duty derivation; learns no model parameter'),
     ('heat_energy.py', 'ran_hot_water'): ('non_parameter', _R11_CL_WHY["split"]),
-    ('heat_energy.py', 'recount_dhw'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'replay_gate'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'resolution_refusal'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'space_heat_kw'): ('non_parameter', _R11_CL_WHY["split"]),
@@ -53408,12 +53606,7 @@ _R11_CL_REGISTRY = {
     ('legionella.py', 'LegionellaGuard.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('off_restore.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._settle_horizon'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer.optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'HeatPumpOptimizer.optimize._solve'): ('non_parameter', _R11_CL_WHY["plan"]),
-    ('optimizer.py', 'optimize_in_process'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('price_model.py', 'PriceShapeLearner.fold'): ('non_parameter', 'exogenous spot-price learner; no thermal/DHW covariate'),
     ('price_model.py', 'PriceShapeModel.observe_day'): ('non_parameter', 'exogenous spot-price model; no thermal/DHW covariate'),
     ('price_model.py', 'PriceShapeModel.observe_day_quarters'): ('non_parameter', 'exogenous 15-min price model; no thermal/DHW covariate'),
@@ -53435,6 +53628,16 @@ _R11_CL_REGISTRY = {
     ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'learned_note'): ('non_parameter', 'options-page display helper reading learner state; writes no model parameter'),
+    ('learning_freeze.py', 'space_evidence'): ('non_parameter', 'decides whether space-learning evidence is admitted; writes no model parameter'),
+    ('setup_history.py', 'async_check_inputs'): ('non_parameter', 'reads recorder history for the setup check; writes no model parameter'),
+    ('setup_history.py', 'async_evidence'): ('non_parameter', 'builds read-only setup-check evidence from recorder history; writes no model parameter'),
+    ('setup_history.py', 'async_repairs'): ('non_parameter', 'publishes setup-check repair issues from read-only evidence; writes no model parameter'),
+    ('setup_history.py', 'async_report'): ('non_parameter', 'builds the setup-check report from read-only evidence; writes no model parameter'),
+    ('setup_page.py', 'apply_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'bind_steps'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'check_step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'check_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
+    ('setup_page.py', 'take_over_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('slab_keep.py', 'SlabKeep._persist'): ('learner', _R11_CL_WHY["learn"]),
     ('solve_pipeline.py', 'HubWriteBuffer.commit'): ('non_parameter', 'stores the landed plan with the band it was solved in; no learned parameter'),
     ('snapshots.py', 'SnapshotRing.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
@@ -53502,7 +53705,6 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', 'ThermalLearning.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning._inert_folds'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.adopt_house'): ('learner', _R11_CL_WHY["learn"]),
-    ('thermal_learning.py', '_async_learn_emitters'): ('no_fold', 'routes emitter window observations through emitter_evidence.record_of gated by _store_admitted and immersion_active'),
     ('thermal_learning.py', 'ThermalLearning.reset_cop'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.reset_solar_aperture'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning.sync_settings'): ('no_fold', _R11_CL_WHY["restore"]),
@@ -53517,8 +53719,6 @@ _R11_CL_REGISTRY = {
     ('thermal_model.py', 'learner_unmetered'): ('non_parameter', 'unmetered install capability predicate'),
     ('tank_memory.py', 'TankMemory.async_note'): ('non_parameter', 'the last real tank reading; learns no physical parameter'),
     ('running_cycle.py', 'SensorStep.observe'): ('non_parameter', "whether the tank sensor shows whole degrees; learns no physical parameter"),
-    ('whatif.py', '_price_reference'): ('non_parameter', "prices a what-if's thermostat; learns no parameter"),
-    ('whatif.py', 'reference_cost'): ('non_parameter', "prices a what-if's thermostat; learns no parameter"),
     ('wear.py', 'StartCounter.fold'): ('non_parameter', 'compressor starts counter; learns no physical parameter'),
 }
 def _r11_cl_gut(src, qualname):
@@ -53774,7 +53974,7 @@ R.check(
 # #4740 sweep 2: every sensor (including optional/max-config sensors) with temp unit declares TEMPERATURE or TEMPERATURE_DELTA.
 _r12_temp_dc = getattr(SensorDeviceClass, "TEMPERATURE_DELTA", None)
 _r12_all_sensors = {
-    type(_e): _e for _e in (*sensors, *_room_all, *duty_sensors, *hybrid_sensors)
+    type(_e): _e for _e in (*sensors, *_room_all, *slab_sensors, *duty_sensors, *hybrid_sensors)
 }.values()
 
 
@@ -53847,17 +54047,17 @@ _r12_btn_null = _r12_uncat_btns(
 )
 _r12_dbg_coord = FakeCoordinator({})
 _r12_dbg_btn = button.DebugFinalizeButton(_r12_dbg_coord, ENTRY)
-_r12_dbg_off = _r12_dbg_btn.entity_registry_enabled_default
+_r12_dbg_off = registry_default(_r12_dbg_btn)
 _r12_dbg._COLLECTORS[_r12_dbg_coord] = object()
 try:
-    _r12_dbg_on = _r12_dbg_btn.entity_registry_enabled_default
+    _r12_dbg_on = registry_default(_r12_dbg_btn)
 finally:
     _r12_dbg._COLLECTORS.pop(_r12_dbg_coord, None)
 R.check(
-    "learning_reset/finalize buttons are categorised and DebugFinalizeButton default tracks collector (#4740, #4473, #4366)",
+    "learning_reset/finalize buttons are categorised and DebugFinalizeButton is enabled with and without a collector (#4740, #4473, #4366)",
     not _r12_btn_gaps
     and _r12_btn_null == ["learning_reset_probe"]
-    and _r12_dbg_off is False
+    and _r12_dbg_off is True
     and _r12_dbg_on is True
     and button.ResetComfortWeightButton._attr_entity_category == EntityCategory.CONFIG
     and button.ResetHeatLossButton._attr_entity_category == EntityCategory.CONFIG

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_step_series_lift RETURN_DEL 261f3e2b",
+  "old": "        return [circuit_total([q + zero] * n_sub) / n_sub for q, _ in circuits], [zero for _ in circuits]",
+  "reason": "Equivalent fast-path shortcut (RETURN_DEL): removing the shortcut return falls through to the n_sub-substep loop, which returns bit-for-bit identical (qs, lifts) (0/600 differ, max 0.0e+00 on parity.py and traj_parity.py).",
+  "verdict": "equivalent"
+}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_step_series_lift CMP_BOUND 0d9ed5ef",
-  "killed_by": "tests/features_model.py",
-  "old": "    g_tot = _circuit_total([np.where(pos := (sp := lift_c - (flow_c - np.maximum(0.0, flow_c - z) * spread)) > 0.0, q / np.where(pos, sp, 1.0), 0.0) for q, z in circuits])",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`g_tot = _circuit_total([np.where(pos := (sp := lift_c - (flow_c - np.maximum(0.0, flow_c - z) * spread)) >= 0.0, q / np.where(pos, sp, 1.0), 0.0) for q, z in circuits])`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

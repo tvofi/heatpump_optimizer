@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_load_learner GUARD_OFF 2c9c5fea",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not isinstance(raw, dict) or not raw.get(\"zones\"):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

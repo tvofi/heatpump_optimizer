@@ -230,9 +230,6 @@ class CurrentAction(TypedDict, total=False):
     steady_cop: float
     dhw_power: float
     dhw_heating_active: bool
-    # Hot water's share of a combi store's outflow (``heat_energy.combi_dhw_fraction``);
-    # absent off a combi store. The settlement recounts hot water by it.
-    combi_dhw_fraction: float
     dhw_temperature: float
     dhw_target_temperature: float | None
     solar_reduction_factor: float
@@ -916,6 +913,8 @@ class ThermalView(PlanSettingsView, total=False):
     indoor_temperature: float
     outdoor_temperature: float
     slab_temperature: float
+    #: The heated upper floor's own slab, only where the lower floor has one too.
+    upper_slab_temperature: float | None
     upper_floor_temperature: float
     lower_floor_temperature: float
     buffer_tank_temperature: float | None
@@ -1190,6 +1189,10 @@ class SolvedSlice(TypedDict, total=False):
     deferred_energy_cost: float | None
     optimization_status: str
     solve_time_ms: float
+    #: The solve ran under a budget that made it drop part of its search (``work``).
+    plan_shortened: bool
+    #: Why no shortened plan enters this house though one was due (``work.refusal``).
+    plan_shortened_refused: str | None
     dhw_heating_cost: float
     dhw_heating_active: bool
     predictive_info: dict[str, object]

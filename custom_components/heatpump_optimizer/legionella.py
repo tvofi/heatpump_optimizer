@@ -281,6 +281,14 @@ async def _close_disabled(guard: LegionellaGuard) -> None:
         await guard.async_save()
 
 
+def _cycle_limits_c(params: ThermalParameters, switch: DisinfectionSwitch) -> tuple[float | None, float | None]:
+    """Disinfection ceilings: (pump outlet limit, combi store maximum)."""
+    return (
+        None if switch.controlling and switch.memo is True else params.pump_max_outlet_c,
+        float(params.buffer_max_temp) if params.one_store else None,
+    )
+
+
 class LegionellaGuard:
     """The disinfection cycle's state, its ceilings and its repair notices."""
 
@@ -566,7 +574,8 @@ class LegionellaGuard:
             unhonoured=self.disinfect.controlling and self.disinfect.memo is not True and cause != "programme_off",
             probe=self._has_probe(),
             pending=pending is not None and utc_elapsed_seconds(now, pending) < self._retry_hours() * 3600.0,
-            attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config), outlet_limit_c=None if self.disinfect.controlling and self.disinfect.memo is True else params.pump_max_outlet_c,
+            attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config),
+            limits_c=_cycle_limits_c(params, self.disinfect),
         )
 
     def _may_open(self, commanded: bool, now: datetime) -> bool:
@@ -783,9 +792,11 @@ class LegionellaGuard:
         self, peak: float, target: float, cause: str = "stopped", started: datetime | None = None
     ) -> None:
         """Say the cycle is not reaching temperature, unless ``off_step`` speaks for it."""
+        outlet_c, store_c = _cycle_limits_c(self._params(), self.disinfect)
         legionella_notices.mark_unreachable(
             self.hass, self.entry_id, self.off_step.signature is None,
-            peak, target, cause, self.disinfect.entity_id, started, max_outlet_c=self._params().pump_max_outlet_c)
+            peak, target, cause, self.disinfect.entity_id, started,
+            max_outlet_c=outlet_c, store_max_c=store_c)
 
     def clear_unreachable_issue(self) -> None:
         """Take the notice down once a cycle actually reaches temperature."""

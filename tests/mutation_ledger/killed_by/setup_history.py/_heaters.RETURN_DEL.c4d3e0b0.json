@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_history.py:_heaters RETURN_DEL c4d3e0b0",
+  "killed_by": "tests/setup_check.py",
+  "old": "    return np.any(lit, axis=0) if lit else None, len(lit) < len(slots)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/setup_check.py from rc=0 failed=0 to rc=1 failed=13."
+}

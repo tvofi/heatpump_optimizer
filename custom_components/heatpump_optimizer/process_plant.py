@@ -16,16 +16,18 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import Any, NamedTuple
 
 from . import hybrid_source, pump_mode, room_source
 from .const import (
     CONF_DHW_EXCHANGER,
     TANK_COUPLING_SEPARATE,
     BUFFER_STORE_MIN_VOLUME,
+    COMBI_STORE_TANK_IN_TANK,
     COMBI_TANK_CUSTOM,
     COMBI_TANK_PRESETS,
     CONF_BUFFER_TANK_TEMP_ENTITY,
+    CONF_COMBI_STORE,
     CONF_DHW_COMBI_TANK_TYPE,
     CONF_DHW_ENABLED,
     CONF_EXTERNAL_HEAT_ENABLED,
@@ -43,6 +45,7 @@ from .const import (
     WATER_KG_PER_L,
 )
 from .entry_config import EntryConfig
+from .mixing_valve import is_throttling
 from .thermal_model import ThermalParameters
 from .zone_groups import is_zone_place, zone_place
 
@@ -53,6 +56,24 @@ BUFFER_PASS_THROUGH = "pass_through"
 BUFFER_STORE = "store"
 
 _VALVES = ("mixing_valve", "slab_shunt")
+
+
+class Apart(NamedTuple):
+    """Whether the entries prove two waters between the pump's pair and the house's; False: one water, or not known."""
+
+    supply: bool
+    ret: bool
+
+
+def waters_apart(config: Mapping[str, Any], p: ThermalParameters) -> Apart:
+    """Which of the pump's two pipes holds other water than the house's (the pre-fill's and the setup check's one answer).
+
+    A probed tank stands between both. A valve blends the supply of every circuit behind it and none beside it
+    (``valve_upper_direct_slab``), and what it sends back is the loops' own return water. A volume says that a tank
+    exists, not which pipe it sits in.
+    """
+    tank = bool(config.get(CONF_BUFFER_TANK_TEMP_ENTITY))
+    return Apart(tank or (is_throttling(p.mixing_valve_mode) and not p.slab_fed_direct), tank)
 
 
 def buffer_presence(config: Mapping[str, Any], p: ThermalParameters) -> str:
@@ -69,12 +90,6 @@ def buffer_presence(config: Mapping[str, Any], p: ThermalParameters) -> str:
     if p.buffer_tank_volume < BUFFER_STORE_MIN_VOLUME:
         return BUFFER_SMALL
     return BUFFER_STORE if p.buffer_is_store else BUFFER_PASS_THROUGH
-
-
-def _combi_type(config: Mapping[str, Any]) -> str:
-    """The combi store's exchanger type; an unknown answer is the default."""
-    value = config.get(CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE)
-    return value if value in COMBI_TANK_PRESETS or value == COMBI_TANK_CUSTOM else DEFAULT_DHW_COMBI_TANK_TYPE
 
 
 class _Builder:
@@ -186,12 +201,20 @@ def dhw_answers_refused(answers: Mapping[str, Any], config: Mapping[str, Any], d
     if not DHW_ANSWERS.keys() & answers.keys():
         return False
     p = ThermalParameters.from_config(config if dhw is None else {**config, CONF_DHW_ENABLED: dhw})
-    return not p.dhw_enabled or p.combi_tank_active
+    return not p.dhw_enabled or p.one_store
+
+
+def _combi_type(config: Mapping[str, Any]) -> str:
+    """The combi store's exchanger type; tank_in_tank from combi_store, else the stored type or default."""
+    if config.get(CONF_COMBI_STORE) == COMBI_STORE_TANK_IN_TANK:
+        return COMBI_STORE_TANK_IN_TANK
+    value = config.get(CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE)
+    return value if value in COMBI_TANK_PRESETS or value == COMBI_TANK_CUSTOM else DEFAULT_DHW_COMBI_TANK_TYPE
 
 
 def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> None:
     """The hot water tank, and the diverter a separate one is charged through."""
-    separate = not p.combi_tank_active
+    separate = not p.one_store
     answered = separate and config.get(CONF_DHW_EXCHANGER) in DHW_EXCHANGERS
     has_vvc = bool(config.get(CONF_VVC_PUMP_ENTITY))
     recirc = ("recirc_in",) if has_vvc else ()
@@ -204,7 +227,7 @@ def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> No
         exchanger=(config[CONF_DHW_EXCHANGER] if answered else DHW_EXCHANGERS[0]) if separate else None,
         typical=separate and not answered,
         wood_coil=p.dhw_coil_active,
-        volume_l=p.dhw_tank_volume if separate else p.combi_potable_volume_l,
+        volume_l=p.dhw_tank_volume,
     )
     if has_vvc:
         b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")

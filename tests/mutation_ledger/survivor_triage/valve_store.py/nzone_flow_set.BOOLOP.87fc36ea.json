@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:nzone_flow_set BOOLOP 87fc36ea",
+  "old": "    if not p.nzone_active and any(b for _, b, _ in circs):",
+  "reason": "Equivalent (BOOLOP) to rounding. With `or` a house of straight circuits takes `_bent_flows`, whose Newton step is exact on a linear balance and so finds the straight law's own flow; stored groups' circuits always carry a bend of 0. Compared over 150 random plants (one, two or up to four groups, with and without a valve, some circuits shut): every room, slab and tank track, step, held state and valve curve differed by at most 2.9e-14, never by a decision. Only where every circuit is shut are the two curves different numbers, both far above any tank, and nothing draws at them.",
+  "verdict": "equivalent"
+}

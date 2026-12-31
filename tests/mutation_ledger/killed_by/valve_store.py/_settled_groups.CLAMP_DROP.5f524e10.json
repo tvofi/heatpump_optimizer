@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_settled_groups CLAMP_DROP 5f524e10",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        open_ua = np.where(water > node, [bent(u, max(w - n, 0.1), c.bend) for u, w, n, c in zip(ua, water, node, circuits)], 0.0)",
+  "reason": "`max(w - n, 0.1)` -> `(w - n)` turns `batch-e-36 valve_store L409 dt=0, L626/640 settled, L673/680 top_eq` red: the draw just above the steady room is 0.0035635 kW only with the clamp."
+}

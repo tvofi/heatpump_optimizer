@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner._step_day RETURN_DEL 38fdb476",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return self._commit_day(specs, s, w, nodes)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

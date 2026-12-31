@@ -46,10 +46,8 @@ engineering here is about learning it safely.
 
 Every optimization interval (30 minutes by default), the coordinator gathers
 inputs, builds a 24-hour horizon on a 15-minute grid, solves it, and publishes
-the result. It writes the first step immediately, and when the optimization
-interval is longer than 15 minutes it also advances through the following
-15-minute steps of that plan until the next solve replaces it against fresher
-data. That is what makes an imperfect forecast
+the result. It writes the first step immediately, and moves to the plan's next step at each
+quarter-hour until the next solve replaces it against fresher data. That is what makes an imperfect forecast
 survivable — a wrong guess about hour 20 is corrected forty times before hour
 20 arrives.
 
@@ -110,12 +108,11 @@ no standalone script in the tree reproduces it).
 
 **Several starting points, not one.** A single gradient run can stop at a
 locally optimal schedule that a different starting guess beats — that is what
-the two-zone model showed. Each one-zone space solve scores five candidate profiles cheaply. These are a
-warm start or naive guess, two price-ranked profiles at different energies, the
-reference thermostat schedule, and the all-off plan. A two-zone solve adds
-low-energy and continuation starts in `optimizer.py`. That yields six starts
-from `_space_only_starts` plus one half-price continuation start, and seven
-from `_dhw_space_starts`. Each is refined with L-BFGS-B, and the best score
+the two-zone model showed. A one-zone space-only solve scores five candidate profiles cheaply, six beside hot water
+(a warm start or naive guess, price-ranked profiles at different energies, the
+reference thermostat schedule, and the all-off plan). A two-zone solve has six
+starts from `_space_only_starts`, seven from `_dhw_space_starts`, plus the two
+best continuation starts in `optimizer.py`. Each is refined with L-BFGS-B, and the best score
 ships. Beside a hot-water plan the all-off plan is not
 a candidate but a whole plan of its own: it is never refined, goes through the
 same hot-water re-plans, and ships only where its published simulation scores
@@ -164,7 +161,7 @@ nothing and the electricity saved is worth real money. The linear term gives
 the penalty a non-zero slope at the boundary and pins the trajectory to the
 floor instead.
 
-**The pull toward the target is deliberately weak.** Twice the strength was tested on the winter scenario in `tests/stress.py`
+**The pull toward the target is deliberately weak.** Twice the strength was tested on the winter scenario in `tests/golden.py`
 (`winter_single_no_dhw`). The plan spent 28.55 SEK instead of 23.28 — 18% of
 the bill — for 0.32 K of extra warmth while never nearing the floor. That
 earlier comparison is recorded in
@@ -274,11 +271,10 @@ judged at the supply the pump actually ran at.
   overheated as the reference.
 - **Slab** is capped at the temperature that sustains the target in steady
   state — it has to run above the room to push heat into it. In two-zone mode
-  that demand is sized **from the lower zone alone**, because the slab feeds
-  only the lower zone (the upper zone is radiator-fed) and it uses the lower
-  zone's share of internal gains. Sizing it from the whole house would inflate
-  the cap by the upper zone's demand and over-value hot-slab end states by
-  exactly that much.
+  each floor with floor heating has a slab and a cap of its own, sized **from
+  that floor alone**: its loss and its share of internal gains. Sizing it from
+  the whole house would inflate the cap by the other floor's demand and
+  over-value hot-slab end states by exactly that much.
 - **Buffer** gets a much higher cap, because that reasoning does not transfer
   to a tank: a tank only gets hot because the pump deliberately heated it, so
   every degree in it will be used. The slab's cap would make the tank
@@ -399,7 +395,9 @@ T_slab = 0.7 × (T_return + 1 °C) + 0.3 × T_slab_model
 
 A floor circuit's return temperature is a good proxy for average slab
 temperature; the 70/30 merge keeps sensor noise out of a state variable the
-whole plan rests on.
+whole plan rests on. With floor heating on both floors the sensor reads the
+lower floor's slab, and the model alone moves the upper one; with floor heating
+only above, it reads that slab.
 
 ### Knowing the lower floor rather than guessing it
 
@@ -745,8 +743,8 @@ Everything here is inert until configured or until evidence exists:
   the average. The blend ramps with evidence, so a fresh install answers with
   the average and one early outlier cannot yank the target. It needs *configured*
   frames: with learned-profile frames there is no stable frame to attach
-  statistics to. Watch **DHW Heavy Day Demand** (disabled by default; it needs
-  weeks of data).
+  statistics to. Watch **DHW Heavy Day Demand** (disabled by default; available after one draw occurrence; needs
+  weeks of data to settle).
 - **The tank in shower terms**: **DHW Mixed Water** translates tank temperature
   into litres of 40 °C water and minutes of shower, and the **DHW Setpoint
   Advisor** reports the cheapest setpoint that still covers your learned heavy
@@ -887,7 +885,7 @@ Four things matter:
   month has a 9 kW peak recorded, an 8 kW hour is free — the bill is already
   set. Treating this as "keep power low" would give away savings for nothing.
   Until the month has recorded some peaks there is no reference at all, so the
-  charge stays switched off rather than treating every kW as new, and
+  charge stays switched off rather than treating every kW as new, and, with no main fuse set and in a billed hour,
   **Cost Power Headroom** reads `0.0 kW` (`limit_source`: `capacity tariff with
   no peak reference yet`).
 - **The cost is the top-k excess, not the single largest.** A capacity tariff is
@@ -1179,10 +1177,12 @@ mode, defrosting, online status, fault alarm, backup heater, hot-water booster,
 capacity limited, duty under way, supply and return temperatures), plus space
 and DHW start hysteresis and fault code text. Four of them — operating mode,
 defrosting, online status and
-fault alarm — are the core health/mode signals here; three of
-them freeze the learners, and they freeze on a *value* rather than on a missing
+fault alarm — are the core health/mode signals here; all four
+freeze the learners, and they freeze on a *value* rather than on a missing
 reading, which is a different shape from everything above:
 
+* **Defrosting** — reversing to melt frost off the outdoor coil draws electricity
+  without heating the house.
 * **Offline** — the pump reports it is not reachable. This closes a gap
   nothing else can see. Some cloud integrations, when the vendor API answers
   successfully but the device's data is stale, mark the device offline and
@@ -1282,7 +1282,7 @@ curve, bounded to [0.5, 1.6] so a mis-scaled power entity cannot destroy the
 model. A sample only counts if the pump is genuinely running: the draw and the
 plan's ask must both reach 80 % of the configured minimum power (with no minimum
 configured, 30 % of the maximum), and never less than 0.2 kW, because below that
-the reading is mostly auxiliaries. When enough metered running draws have been
+the reading is mostly auxiliaries. With a minimum power configured and enough metered running draws
 recorded under the same configured range, `power_floor_kw` (`draw_range.py`) caps
 that floor down to the low end of those draws (never below `on_threshold_kw`,
 half the configured minimum or 0.1 kW). Samples are skipped while the immersion

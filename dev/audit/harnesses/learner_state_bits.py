@@ -77,7 +77,7 @@ def one(root: str, name: str, N: int, fault: bool) -> None:
      "twovalve": {**FLAGS, **TWO, "mixing_valve_mode": "manual", "lower_floor_temp_entity": "sensor.lower", "buffer_tank_temp_entity": "sensor.buffer"},
      "write": {**FLAGS, "mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve", "buffer_tank_temp_entity": "sensor.buffer"},
      "wood": {**FLAGS, "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.buffer", "wood_tank_volume": 750, "dhw_enabled": True, "dhw_temp_entity": "sensor.dhw", "heat_pump_thermal_power_entity": "sensor.heat"},
-     "combi": {**FLAGS, "dhw_enabled": True, "dhw_combi_tank_enabled": True, "mixing_valve_mode": "smart_read", "buffer_tank_temp_entity": "sensor.buffer"},
+     "combi": {**FLAGS, "dhw_enabled": True, "combi_store": "unasked", "mixing_valve_mode": "smart_read", "buffer_tank_temp_entity": "sensor.buffer"},
      "curve": {**FLAGS, "heat_curve_displace_entity": "number.curve", "heat_pump_supply_temp_entity": "sensor.supply"},
      "freq": {**FLAGS, "compressor_freq_entity": "number.freq", "freq_control_mode": "control", "compressor_freq_min_hz": 20, "compressor_freq_max_hz": 90},
      "extheat": {**FLAGS, "external_heat_detection_enabled": True, "external_heat_entity": "binary_sensor.stove"},

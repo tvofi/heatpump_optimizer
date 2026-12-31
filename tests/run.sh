@@ -506,7 +506,7 @@ skip() {
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py) continue ;;  # shared plumbing, not tests
+    harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|zone_rows.py) continue ;;  # shared plumbing, not tests
     # The throwaway-repository helper (R9-RCA-stamp-race): a library; its
     # --check and --self-test run in governance's instrument-self-tests.
     throwaway_git.py) continue ;;
@@ -627,6 +627,8 @@ lane_units() {
   # legionella cycle, the disinfection switch and the planner's block.
   run "$PYTHON" tests/features_dhw.py
   run "$PYTHON" tests/entities.py
+  # R12-OWNER-ASSISTANT-GUIDE: the set-up check and the first set-up's answers, without a solve.
+  run "$PYTHON" tests/setup_check.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired
   # at the start, and never-ran at the accounting.
@@ -900,7 +902,7 @@ done
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py|generality_matrix.py|house_plant.py|setup_outcomes.py) continue ;;
+    harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|zone_rows.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py|generality_matrix.py|house_plant.py|setup_outcomes.py) continue ;;
   esac
   # The arch part owes the pair and nothing else; `fast` owes the rest, the
   # pair as its two named skips.

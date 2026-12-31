@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:seed_scales_from_evidence CLAMP_DROP c4dade3f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    pos = min(1.0, pos)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`pos = (1.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

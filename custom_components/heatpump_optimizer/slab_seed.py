@@ -14,12 +14,16 @@ from __future__ import annotations
 
 import math
 from datetime import datetime
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
 from . import presets
-from .const import CONF_SPACE_PUMP_ENTITY, finite_float
+from .const import finite_float
 from .drift import stored_instant, utc_elapsed_seconds
+from .emitters import Slab, loop_stopped as loop_stopped, slabs
 from .freq_control import defrost_interval
+
+if TYPE_CHECKING:
+    from .thermal_model import ThermalParameters
 
 #: The warmest a floor-loop return may read above the room air it heats, K.
 #: Floor-loop water runs 3-9 K above that air (the repository's working band,
@@ -29,9 +33,6 @@ from .freq_control import defrost_interval
 #: for a sensor on the manifold and a peripheral zone. A buffer or heat-pump
 #: return, which runs at the heating curve's flow temperature, clears it.
 SLAB_SEED_MAX_ABOVE_ROOM_K: Final = 12.0
-
-#: The issue raised while a reading is refused for its level, naming the sensor.
-ISSUE_FLOOR_RETURN_IMPLAUSIBLE: Final = "floor_return_implausible"
 
 #: The oldest kept estimate restored (#4239), in slab time constants. While
 #: Home Assistant is down the pump's own controller still heats, unmodelled.
@@ -57,8 +58,8 @@ def above_room_limit(config: Any, params: Any) -> float:
     does where the model sends the pump's heat past that store, with zone groups
     or radiators alone on two floors: a reading there would add heat to nothing.
     """
-    fed = not params.zone_groups and not (params.two_zone_enabled and params.radiator_power_fraction >= 1.0)
     house = presets.preset_from_config(config, config)
+    fed = not params.zone_groups and not (params.two_zone_enabled and (params.radiator_power_fraction >= 1.0 or house.upper_emitter in (presets.EMITTER_RADIATORS,)))
     radiators = (fed and house.lower_emitter == presets.EMITTER_RADIATORS
                  and params.slab_thermal_mass <= presets.radiator_loop_mass(house))
     return math.inf if radiators else SLAB_SEED_MAX_ABOVE_ROOM_K
@@ -82,18 +83,6 @@ def hot_water_run(signals: Any) -> bool:
     """
     mode = signals.mode
     return bool(signals.mode_observed and mode.dhw and not mode.space_heat)
-
-
-def loop_stopped(reader: Any) -> bool:
-    """Whether the space circulation pump reads off now (#4239, note 2).
-
-    Behind a hydraulic separator that pump stops while the heat pump idles,
-    and the return probe then reads standing pipe water. Only a usable ``off``
-    counts: no pump mapped, or no usable state, says nothing.
-    """
-    pump = reader.read_bool(CONF_SPACE_PUMP_ENTITY)
-    return bool(pump.ok and pump.flag is False)
-
 
 def set_aside(signals: Any, stopped: bool = False) -> str | None:
     """Why no reading taken now is the loop's own, or ``None`` when it is."""
@@ -128,62 +117,53 @@ def seed(model: Any, state: Any, return_c: float | None, signals: Any, stopped: 
         model.update_slab_from_return_temp(state, return_c)
 
 
-def judge(notices: Any, hass: Any, reading: Any, room_c: float, signals: Any, stopped: bool = False,
+def judge(reading: Any, room_c: float, signals: Any, stopped: bool = False,
           limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> bool:
     """Whether this cycle's floor-return ``reading`` seeds the slab.
 
-    A refused reading leaves the slab to the model, as no sensor does. The
-    repair naming the sensor is raised while its level is refused and cleared
-    otherwise. A reading :func:`set_aside` for the cycle is not the loop's, so
-    it says nothing about the sensor's place: it neither raises nor clears.
+    A refused reading leaves the slab to the model, as no sensor does.
     """
     value = reading.value if reading.ok else None
-    high = value is not None and above_room(value, room_c, limit_k)
-    if value is None or set_aside(signals, stopped) is None:
-        notices.report(
-            hass, ISSUE_FLOOR_RETURN_IMPLAUSIBLE, reading.entity_id if high else None,
-            {
-                "entity": str(reading.entity_id),
-                "reading": f"{value:.1f}",
-                "room": f"{room_c:.1f}",
-                "bound": f"{limit_k:g}",
-            } if high else None,
-        )
     return value is not None and refusal(value, room_c, signals, stopped, limit_k) is None
 
 
-def _slab_circuit(state: Any, params: Any) -> tuple[float, float, float]:
-    """The house's slab as one store: its mass, its transfer and the temperature
-    of the zone it heats. With zone groups, all their slabs and the mean of
-    those groups' air; without a slab among them, the house's own."""
-    slabs = [k for k, group in enumerate(params.zone_groups) if group.emitter_kind == "slab"]
-    if slabs and state.zone_temperatures is not None:
+def recorded(params: ThermalParameters) -> tuple[tuple[str, Slab], ...]:
+    """Each slab of the house with its key in the record. ``slab_c`` is the lower floor's, or the only one's,
+    as it was before a house could have two."""
+    held = slabs(params)
+    return tuple(zip(("upper_slab_c", "slab_c")[-len(held):], held))
+
+
+def _slab_circuit(state: Any, params: Any, slab: Slab) -> tuple[float, float, float]:
+    """``slab`` as one store: its mass, its transfer and the temperature of the zone it heats.
+    With zone groups, all their slabs and the mean of those groups' air; without a slab among them, ``slab``."""
+    held = [k for k, group in enumerate(params.zone_groups) if group.emitter_kind == "slab"]
+    if held and state.zone_temperatures is not None:
         return (
-            sum(params.zone_groups[k].slab_mass_kwh_per_k for k in slabs),
-            sum(params.zone_groups[k].slab_transfer_kw_per_k for k in slabs),
-            sum(state.zone_temperatures[k] for k in slabs) / len(slabs),
+            sum(params.zone_groups[k].slab_mass_kwh_per_k for k in held),
+            sum(params.zone_groups[k].slab_transfer_kw_per_k for k in held),
+            sum(state.zone_temperatures[k] for k in held) / len(held),
         )
     floors = params.two_zone_enabled and not params.nzone_active
-    return (params.slab_thermal_mass, params.slab_heat_transfer_floored,
-            state.lower_floor_temperature if floors else state.room_temperature)
+    air = (state.upper_floor_temperature, state.lower_floor_temperature)[slab.zone] if floors else state.room_temperature
+    return slab.mass, slab.transfer, air
 
 
-def kept(saved: Any, ahead: bool, now: datetime, state: Any, params: Any) -> float | None:
-    """The slab estimate ``saved`` (``slab_keep``) advanced to ``now``, or None where it may not seed.
+def kept(saved: Any, key: str, slab: Slab, ahead: bool, now: datetime, state: Any, params: Any) -> float | None:
+    """``slab``'s estimate in ``saved`` (``slab_keep``) under ``key``, advanced to ``now``, or None where it may not seed.
 
     The offline interval is priced by the model's own slab balance with no heat
-    delivered: the slab relaxes toward the zone it heats, the lower floor on a
-    two-zone model and the room otherwise, with ``tau = slab_thermal_mass /
-    slab_heat_transfer``. Refused past :data:`KEPT_MAX_AGE_TAU` time constants
+    delivered. The slab relaxes toward the zone it heats, its floor on a
+    two-zone model and the room otherwise. ``tau`` is its mass over its transfer. Refused past :data:`KEPT_MAX_AGE_TAU` time constants
     and for a stamp ahead of the clock, raw or bounded by the store
     (``ahead``): its age is unknowable, never 0 (#775).
     """
-    if ahead or not isinstance(saved, dict) or (slab_c := finite_float(saved.get("slab_c"))) is None:
+    if ahead or not isinstance(saved, dict) or (slab_c := finite_float(saved.get(key))) is None:
         return None
     raw_at = saved.get("at")
     if not isinstance(raw_at, str) or (at := stored_instant(raw_at)) is None:
         return None
-    slab_mass, slab_transfer, zone_c = _slab_circuit(state, params)
+    slab_mass, slab_transfer, zone_c = _slab_circuit(state, params, slab)
     tau_h = slab_mass / slab_transfer
     age_h = utc_elapsed_seconds(now, at) / 3600.0
     if not (math.isfinite(tau_h) and tau_h > 0.0 and 0.0 <= age_h <= KEPT_MAX_AGE_TAU * tau_h):

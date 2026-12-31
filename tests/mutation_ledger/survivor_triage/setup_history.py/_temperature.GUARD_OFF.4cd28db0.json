@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setup_history.py:_temperature GUARD_OFF 4cd28db0",
+  "old": "    if state is None:",
+  "reason": "Equivalent (GUARD_OFF). When state is None and the guard is skipped, state_unit(None) returns None; str(None).strip() is None, which is not in TEMPERATURE_UNIT_TO_C, so line 68 returns the exact same np.nan.",
+  "verdict": "equivalent"
+}

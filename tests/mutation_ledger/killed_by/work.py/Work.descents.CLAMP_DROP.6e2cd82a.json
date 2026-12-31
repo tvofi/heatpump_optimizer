@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/work.py:Work.descents CLAMP_DROP 6e2cd82a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        kept = min(wanted, max(1, int(evaluations // EVALUATIONS_PER_START)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`kept = (wanted)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

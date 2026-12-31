@@ -880,7 +880,7 @@ jobs:
     runs-on: ubuntu-latest
     # Outer ceiling for slow EPYC 7763 runners (~40-45s host probe); the
     # active Measure the tree step enforces a tighter wall-clock deadline
-    # scaled by tests/host_probe.py from PROBE_REFERENCE_S (60m base .. 130m cap).
+    # scaled by tests/host_probe.py from PROBE_REFERENCE_S (80m base .. 130m cap).
     timeout-minutes: 135
     # A light diff that reaches no script, the tracer or its tools (#3885,
     # tools/ci/prelude.py) measures nothing: a push carries its range base's
@@ -1085,7 +1085,7 @@ jobs:
           else
             echo "No per-script coverage for ${{ steps.covkey.outputs.base }}: measuring every script."
           fi
-          COV_DEADLINE_MIN=$(python3 tests/host_probe.py --deadline-minutes --base 60 --ceiling 130 --fallback 90 --py 3.13)
+          COV_DEADLINE_MIN=$(python3 tests/host_probe.py --deadline-minutes --base 80 --ceiling 130 --fallback 90 --py 3.13)
           echo "coverage active step deadline: ${COV_DEADLINE_MIN}m (HPO_PROBE_S=${HPO_PROBE_S:-unset})"
           cov_rc=0
           timeout --kill-after=30s "${COV_DEADLINE_MIN}m" tools/coverage/coverage_tree.sh fast || cov_rc=$?
@@ -2276,10 +2276,10 @@ jobs:
     # re-derived case says, and its derivation fails closed to `full`.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    # A full re-record finishes in up to 99.0 min (job 157209464706), and six
-    # were cut at 100 on 2026-12-22/23, 5 to 11 min short by their unrecorded
-    # scripts: 111 min projected, and 39 min over it for a slower runner.
-    timeout-minutes: 150
+    # A full re-record finishes in up to 99.0 min (job 157209464706), and on a
+    # slower runner (probe 38.0 s, run 52753276721 job 163277695484) passed
+    # 138.1 min (>92% of 150); 210 leaves headroom without dropping any script.
+    timeout-minutes: 210
     # actions: read for the C2 consume step's artifact lookup below (the
     # batch proof's recordings are found BY NAME through the API); contents
     # stays at the workflow floor.

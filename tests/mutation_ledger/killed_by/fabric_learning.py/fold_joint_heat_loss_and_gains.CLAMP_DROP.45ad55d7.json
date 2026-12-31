@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains CLAMP_DROP 45ad55d7",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    target_scale = float(np.clip(ua_hat / base_u, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX))",
+  "reason": "CLAMP_DROP (`target_scale = float((ua_hat / base_u))`) killed by tests/guard_pins.py via mutant_run.py --copy-tree (SURVIVED NULL, KILLED fabric_learning_45ad55d7_CLAMP_DROP): fitted UA = 4x base_u clips to HOUSE_HEAT_LOSS_SCALE_MAX instead of stepping toward 4.0."
+}

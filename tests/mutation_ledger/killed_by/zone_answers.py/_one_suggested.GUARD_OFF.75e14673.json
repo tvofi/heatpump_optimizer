@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_answers.py:_one_suggested GUARD_OFF 75e14673",
+  "killed_by": "tests/assistant.py",
+  "old": "    if not isinstance(item, Mapping) or not set(item) <= _SUGGESTED_KEYS or \"area_m2\" not in item:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=2."
+}

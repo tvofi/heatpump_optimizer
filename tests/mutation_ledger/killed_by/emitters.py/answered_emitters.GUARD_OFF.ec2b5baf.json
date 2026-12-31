@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:answered_emitters GUARD_OFF ec2b5baf",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if errors := {field: why for refused, _ in floors.values() for field, why in refused.items() if asked}:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 29 options pages in a three-level menu
+- [Changing settings later](#changing-settings-later) — the 31 options pages in a three-level menu
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -27,10 +27,10 @@ how far to go now, and after the temperatures a second branch chooses how the
 thermal model gets its starting values. The whole flow is drawn once, under the
 [README's Quick start](../README.md#quick-start--the-first-30-minutes).
 
-The menu's **Quick setup (recommended)** answers five house toggles plus the
-same building questionnaire as *Continue setup* below, then offers to read the
-heat pump's own entities off a detected device (see [setup.md](setup.md)), and
-returns to this same menu; **Finish setup now** moves straight to the review
+The menu's **Quick setup (recommended)** first offers to read
+the heat pump's own entities off a detected device (see [setup.md](setup.md)),
+then asks five house toggles plus the same building questionnaire as *Continue
+setup* below, and returns to this same menu; **Finish setup now** moves straight to the review
 with shipped defaults for everything past the opening screens;
 **Continue setup** walks the numbered screens below. (The same pre-fill page
 can also appear right after the optional-sensors screen, before this menu,
@@ -106,7 +106,7 @@ Every picker on this second screen is optional; skip any you do not have. Withou
 | Lower floor temperature sensor | none | Two-zone houses only. Without it the lower zone is modelled from the main room sensor and labelled as modelled on the plan chart; a repair notice says so. |
 | Hot water tank temperature sensor | none | Recommended. Lets a manual hot-water boost reset the anti-legionella timer, and unlocks the learned draw quantiles. Without one, a disinfection cycle the plan commands resets the countdown but is recorded as an *attempt* rather than a verified cycle, and a note in Repairs says the cycle cannot be verified. |
 | Buffer tank temperature sensor | none | When set, the tank's cooling rate is learned instead of assumed. |
-| Heat pump operating mode | none | The pump's own mode selector — cooling, heating, hot water, or a combination of two. Read only unless **Pump duty control** is set to Control. Left empty, the optimizer assumes the pump can do everything. A mode `select` built in ESPHome or a template: see [A mode select you built yourself](#a-mode-select-you-built-yourself). |
+| Heat pump operating mode | none | The pump's own mode selector — cooling, heating, hot water, or a combination of two. Read only, unless **Pump duty control** is set to Control or **No cooling circuit** is on. Left empty, the optimizer assumes the pump can do everything. A mode `select` built in ESPHome or a template: see [A mode select you built yourself](#a-mode-select-you-built-yourself). |
 | Defrosting | none | On while the pump reverses to melt frost off the outdoor coil. A sample of defrost activity, not a stopwatch — many pumps are only polled every few minutes. |
 | Pump online | none | Strongly recommended for a cloud-connected pump. On while the pump is actually reachable, which a stale cloud republish cannot tell you on its own. |
 | Fault alarm | none | On while the pump is reporting a fault. The optimizer pauses its learning while it is on, and discards a duty-switch measurement with a fault in it. Without a Fault text entity (options, Heat pump telemetry), each fault's start and end are kept for Download diagnostics, with a numeric reading's code in hex. With *Fault hold* on (the default), a fault on for 10 minutes suspends actuation (see [A pump that reports a fault](#a-pump-that-reports-a-fault)). |
@@ -266,14 +266,14 @@ declaration, and asks the model's own numbers:
 | House thermal mass | 10.0 kWh/°C | 0.5–80 | Heat stored per degree by the room air, furnishings and light fabric — roughly 0.02 kWh/°C per m² of heated area for timber, 0.05 or more for stone. Where the house is derived from its description, a heated slab's heavy floor is counted under the slab mass below, so this is not the whole building; with radiators on a one-zone house the heavy floor is counted here. |
 | Heat loss coefficient | 0.15 kW/°C | 0.01–1.0 | Heat lost per degree of indoor-outdoor difference. 0.25 kW/°C across a 20-degree gap means about 5 kW of demand. |
 | Slab floor thermal mass | 5.0 kWh/°C | 0.1–60 | Heat stored per degree by whatever the heat is delivered through: the slab of a floor-heated house — the buffer that lets it be switched off through a price peak — or, with radiators, the water and steel of the radiator circuit, which is far smaller (about 0.2 kWh/°C for 100 m²). |
-| Slab-to-room heat transfer | 0.8 kW/°C | 0.02–5.0 | How fast that store gives its heat to the room. Lower means a sluggish floor that must be charged further in advance; radiators sit far higher. |
+| Slab-to-room heat transfer | 0.8 kW/°C | 0.02–5.0 | How fast that store gives its heat to the room. Lower means a sluggish floor that must be charged further in advance; radiators sit lower, but their small store still responds fast. |
 | Heat pump nominal COP | 3.5 | 1.5–6.0 | As above. |
 | Heat pump max power | 5.0 kW | 1–20 | As above. |
 | Heat pump min power | 1.0 kW | 0–10 | As above. |
 | Buffer tank size | 35 L | 10–1500 | The tank between the pump and the heating circuits. Below 100 L it is modelled but not planned around as a store. |
 | Recalculate every | 30 min | 10–120, 5 steps | How often the plan is re-solved against fresh prices and weather. The learners take one sample per interval at every setting; a measurement experiment recalculates at least every 30 minutes while it runs. |
 | How hard to chase low prices | 1.0 | 0.1–10 | Higher moves more heating into cheap hours, at the cost of more temperature swing. |
-| How strictly to hold the temperature | 5.0 | 0.1–20 | The counterweight. Around 5 lets the house drift freely inside your allowed range; 10 keeps it noticeably closer to target; 20 or more behaves like an ordinary thermostat. |
+| How strictly to hold the temperature | 5.0 | 0.1–20 | The counterweight. Around 5 lets the house drift freely inside your allowed range; 10 keeps it noticeably closer to target; 20 (the maximum) holds it closest. |
 
 #### Two-zone & solar configuration
 
@@ -282,6 +282,7 @@ The direct path continues on the two-zone and solar screen:
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | The house has two zones (two floors heated separately) | unticked | on/off | On: the two-zone model runs and the zone fields below apply. Off: the house is modelled as one zone whatever the fields say. An untouched screen answers no. |
+| Set up more than two zones | unticked | on/off | Opens the zone editor after this screen. |
 | Upper floor thermal mass | 3.0 kWh/°C | 0.25–60 | Heat stored in the upper zone. Usually much lower than a heated slab, so the zone reacts faster. |
 | Lower floor thermal mass | 8.0 kWh/°C | 0.25–60 | Heat stored in the lower zone. |
 | Upper floor heat loss | 0.08 kW/°C | 0.001–1.0 | The upper zone's own loss coefficient. |
@@ -296,6 +297,29 @@ The direct path continues on the two-zone and solar screen:
 The tick box at the top decides the two-zone model; the zone fields only apply
 while it is on. The questionnaire path skips this screen, so a fresh install
 is single-zone until you turn two-zone on.
+
+#### Zone groups
+
+The zone editor's list, opened by **Set up more than two zones**. It works as
+*Zone groups* under Configure does.
+
+| Setting | Default | Range | What it means |
+|---|---|---|---|
+| Room thermometers | none | up to 32 | The thermometers you can then place in zones. |
+| What next? | Save the zones | a zone, add, save or remove all | Pick a zone to change it. Nothing is stored until you save the zones. |
+
+#### One zone
+
+| Setting | Default | Range | What it means |
+|---|---|---|---|
+| Name | none | up to 40 characters | Your own name for the zone. |
+| Room thermometers in this zone | none | from the list's thermometers | A thermometer can be in one zone only. |
+| What heats it | Radiators or fan coils | radiators or fan coils, underfloor heating, no emitter | Choose **No emitter** for a room that only gets warmth from the rooms around it. |
+| Floor area | 20 m² | 1–1000 m² | Only the proportions between the zones count. |
+| Heat loss compared with the rest of the house | 1.0 | 0.1–5 | Per square metre. |
+| Target by day | empty | 5–28 °C | Empty follows the house. A zone with no emitter needs it. |
+| Target at night | empty | 5–28 °C | Empty keeps the day target. No higher than the day target. |
+| Remove this zone | unticked | on/off | Shown when you change a zone. |
 
 ### 6 · Hot water — Domestic hot water (DHW) configuration
 
@@ -329,7 +353,7 @@ single field takes the same grammar, including day selectors such as
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Wind sensitivity | 0.03 | 0.0–0.5 | Extra heat loss per m/s of wind — 0.03 means 3 % more loss per m/s. Raise it if the house noticeably cools on windy days. |
-| Rain sensitivity | 1.15 | 1.0–1.5 | Loss multiplier while it is raining. 1.0 means rain makes no difference. |
+| Rain sensitivity | 1.15 | 1.0–1.5 | Loss multiplier from 2 mm/h of rain; lighter rain takes a proportional part (0.1 mm/h or less applies none). 1.0 means rain makes no difference. |
 
 Saving this page moves to the review screen.
 
@@ -357,16 +381,16 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **29 pages** in a three-level menu whose first level has seven
+There are **31 pages** in a three-level menu whose first level has seven
 entries: six groups and *Find a setting*. A group opens a menu of its pages,
 and three groups hold a further group, so a page can sit two levels down; every
-menu below the first ends with a *Back* entry. Three of the pages save
-nothing — *Your system, as configured* and *All settings as text* are
+menu below the first ends with a *Back* entry. Four of the pages save
+nothing — *Your system, as configured*, *Set-up check* and *All settings as text* are
 read-only, and *Find a setting* only opens another page — and one more,
 *Reset to factory defaults*, is an action behind a confirmation rather than
 settings. Each page saves on its own, so changing one setting never touches
-another page's values. Every page also ends with one shared navigation
-control, described once here rather than twenty-five times below:
+another page's values. Every page that saves settings also ends with one shared navigation
+control, described once here:
 
 | Setting | Default | Choices | What it means |
 |---|---|---|---|
@@ -377,6 +401,7 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 | System overview & setup | What lives there |
 |---|---|
 | Your system, as configured | A read-only picture of your setup, drawn from the same description the card's setup tab uses |
+| Set-up check | What ten days of your sensors' history say about what is entered: what does not fit, what fits, and what cannot be judged and why |
 | Quick setup | The one-page house questions from [initial setup](#initial-setup), pre-filled with this entry's own answers: change one and submit to re-derive the thermal model; untouched, nothing is written |
 | Pre-fill from a heat pump device | Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved |
 | AI setup assistant | Copy a redacted brief to an external assistant, or ask an AI Task entity directly, and review the `hpo-suggest/1` suggestions before saving |
@@ -411,6 +436,7 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 | Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
 | Thermal model (expert) | Under **Thermal model & zones (expert)**. The raw single-zone masses, losses, COP and power limits |
 | Two-zone model | Under **Thermal model & zones (expert)**. The two-zone switch and the per-floor numbers |
+| Zone groups | Under **Thermal model & zones (expert)**. More than two zones, each with its own rooms, emitter, floor area and optional target |
 
 | Sensors & heat pump | What lives there |
 |---|---|
@@ -431,6 +457,36 @@ the tanks, the valve, and every sensor slot with what is assigned to it. Empty
 slots are shown as empty on purpose — the point is to reveal what is missing.
 An entity assigned to a setting the picture has no slot for is listed after it,
 under *Also assigned*.
+
+### Set-up check
+
+No fields on the first screen, and nothing is changed unless you confirm a
+suggested figure. It compares what is entered with the last ten days of your
+sensors' history, on your own computer. **Questions** names what does not fit,
+**Fits** and **Not judged, and why** list the rest, and **Suggested figures**
+lists up to four settings whose measured value differs clearly from what is
+entered: highest heat pump power (upward only; a lower mild-weather ceiling is
+shown as status only), lowest heat pump power (upward only), highest outlet
+temperature, and whole-house heat loss (single-zone only, once 200 samples
+have been learned with measured heat or a COP sensor). *Submit* opens the pages
+a question is about plus one action for each actionable suggestion. Each action
+opens a confirmation screen with **Yes, save this value** (off by default);
+submitting it unticked saves nothing, and accepting a heat-loss suggestion
+turns off deriving from the building answers. The same check runs after each
+start and once a week, and raises one repair notice per sensor it asks about. A
+notice goes once the entry is changed or the readings fit; an ignored one stays
+ignored until then.
+
+It needs Home Assistant's recorder. It asks about: one sensor chosen for two
+different waters; two sensors that look swapped; a sensor that does not react to
+hot water as its place should; a loop return that never parts from the pump's
+own return behind a tank; hot water runs that end under the set-point at the same
+water temperature, with a higher or no highest water temperature entered; a floor loop warmer than floor heating gets; a hot
+water sensor far under your minimum in the hours you ask for hot water; a learned
+heat loss the building answers cannot give; and a power draw over the entered
+highest power. Where the entries do not say enough it stays silent and says why.
+The hot water hours are counted since the last change of any setting, a changed
+thermostat included.
 
 ### Find a setting
 
@@ -462,7 +518,7 @@ from text: each page validates and saves its own fields.
 
 ### Comfort and temperatures
 
-The seven weekday fields are the same ones asked on the
+The eight weekday fields are the same ones asked on the
 [Temperature settings](#4--temperature-settings) setup screen, with the same
 defaults, ranges and cross-checks. The weekend and holiday schedules live here
 too, and each of their fields starts as a copy of the weekday value it mirrors;
@@ -474,9 +530,9 @@ weekday plan.
 | Target indoor temperature | 21.0 °C | 15–28, 0.5 steps | The temperature the thermostat entity shows and sets; it must lie between the coldest and warmest acceptable temperatures. The plan aims at the daytime and night-time comfort temperatures below, and only drifts from them to avoid expensive hours. |
 | Coldest acceptable temperature | 19.0 °C | 14–25 | The coldest the plan will take the house in the daytime; the night limit is below it by the next setting. Priced, not fenced (see [how it works](how-it-works.md#the-objective-term-by-term)), but firm at any real price. |
 | Allowed drop below the minimum at night | 0.5 K | 0–3 K, 0.1 steps | How much colder than the coldest acceptable temperature the house may get at night. The night-time comfort temperature is what the plan aims for; this is how far it may fall. 0 keeps the minimum at night too. Economy, an open window, away and a holiday move the night limit as they did, never below 15 °C where that floor applies. |
-| Warmest acceptable temperature | 23.0 °C | 18–28 | A limit on pre-heating during cheap hours, never a target. Priced the same way; free solar gain can still carry a room past it. |
+| Warmest acceptable temperature | 23.0 °C | 18–28 | A limit on pre-heating during cheap hours, never a target. Priced less firmly than the coldest limit; free solar gain can still carry a room past it. |
 | Daytime comfort temperature | 21.0 °C | 16–26 | Preferred temperature during waking hours. |
-| Night-time comfort temperature | 19.5 °C | 15–24 | Preferred temperature overnight. A degree or two lower saves money and usually sleeps better. |
+| Night-time comfort temperature | 19.5 °C | 15–24 | Preferred temperature overnight. A degree or two lower saves money and usually sleeps better. To reach a lower night target on time, the plan may begin coasting down during the final evening hours, especially with slow underfloor heating. |
 | Day starts at | 07 | 00–23 | Hour the daytime temperature takes over. |
 | Day ends at | 22 | 01–24 | Hour the night temperature takes over. Must be after the start; 24 keeps the daytime temperature until midnight. |
 | Weekend daytime comfort | weekday daytime value | 16–26, 0.5 steps | Preferred temperature during weekend waking hours. |
@@ -562,7 +618,7 @@ The temperatures the schedule holds the tank to:
 |---|---|---|---|
 | Hot water temperature you need | 45 °C | 35–55 | What the plan aims to reach inside the time frames. Must be at least 5 °C below the charge limit, or the plan sits in permanent slight violation. |
 | Let the tank cool to | 20 °C | 10–55 | How cold the tank may get between periods. The default is roughly room temperature — nothing is spent at all. |
-| Highest tank temperature to charge to | 55 °C | 40–65 | An upper limit on charging, not a target. The tank is only filled this high when storing extra cheap heat pays. A disinfection cycle goes above it while the cycle runs. With a combi tank, the plan stops the heat pump's space heating at this limit too, unless your radiators or floors need warmer water in cold weather, or *Hot water temperature you need* takes a hotter tank (45 °C at the tap takes about 51 °C in the tank): then it goes to that temperature and no higher. Other heat, such as a wood fire, can go above the limit. |
+| Highest tank temperature to charge to | 55 °C | 40–65 | An upper limit on charging, not a target. The tank is only filled this high when storing extra cheap heat pays. A disinfection cycle goes above it while the cycle runs. On a combi store it is the limit of the hot-water part only, and it gives way where *Hot water temperature you need* takes a hotter tank: with an internal coil, 45 °C at the tap takes about 51 °C in the tank, and the plan holds up to 56 °C, never above *Maximum buffer tank temperature* or the pump's maximum outlet temperature. The heating part may be charged to those two. |
 | Heat pump DHW set-point entity | none | `number` / `input_number` / `climate` / `water_heater` | Optional. The pump's own DHW set-point, used to notice when it cannot be read and, with **Pump duty control** at Control, written with the hot water set-point above. A `climate` is read and written for its set-point only ([A mode select you built yourself](#a-mode-select-you-built-yourself)). |
 | Run an anti-legionella cycle | on | on/off | Because the tank spends long stretches cool, it is periodically heated to the anti-legionella temperature. Whether to run this cycle follows local guidance; ask your installer. |
 | Anti-legionella temperature | 60 °C | 55–70 | The temperature each cycle heats the tank to; 60 °C is the default, not a recommendation. Take the value from local guidance or your installer. |
@@ -580,10 +636,10 @@ warmth.
 | How hard to chase low prices | 1.0 | 0.1–10 | Higher moves more heating into cheap hours and allows more swing. |
 | How strictly to hold the temperature | 5.0 | 0.1–20 | The most effective knob you have. It is weighed against the range you allow, so widening that range makes the optimizer bolder. |
 | Recalculate every | 30 min | 10–120, 5 steps | More often reacts quicker and does more work. Above 72 minutes, a silence counts as a power outage only after one and a quarter intervals. |
-| Cost of one compressor start | 0.0 | 0–10, scaled up for a small-unit currency | In the same currency as your prices. Discourages plans that switch on and off repeatedly: above 0, the plan runs the pump in whole runs at or above its minimum power instead of averaging a lower level within a step. At 0 on an install that cannot run below its minimum power (it cannot duty-cycle), the plan prices each start at 0.1 instead, so committing the plan to whole runs does not add starts; any value above 0 is used as set. The **Compressor Starts** sensor counts *realised* starts and needs a power meter; the plan's own projected start count is not published on any entity. |
+| Cost of one compressor start | 0.0 | 0–10, scaled up for a small-unit currency | In the same currency as your prices. Discourages plans that switch on and off repeatedly: above 0, the plan runs the pump in whole runs at or above its minimum power instead of averaging a lower level within a step. At 0 on an install that cannot run below its minimum power (it cannot duty-cycle), the plan prices each start at 0.1 instead, so committing the plan to whole runs does not add starts; any value above 0 is used as set, unless *Let realised wear tune the cycling cost* raises it. The **Compressor Starts** sensor counts *realised* starts and needs a power meter; the plan's own projected start count is not published on any entity. |
 | Caution with guessed prices | 0.0 | 0.0–2.0 | Beyond the published horizon prices come from your learned daily shape. This adds a premium proportional to how wrong those guesses have tended to be. 0 trusts them at face value. |
 | Hold a safety margin where the model is unsure | off | on/off | Raises the comfort floor by the model's own expected error at that horizon, capped at 0.8 °C and shrinking as accuracy improves. |
-| Compressor replacement cost | 0 | 0–100 000 | What a compressor swap costs including labour, in your price currency. Divided by the rated starts below it prices each realised start. 0 keeps the start counter pure observation. |
+| Compressor replacement cost | 0 | 0–100 000, scaled up for a small-unit currency | What a compressor swap costs including labour, in your price currency. Divided by the rated starts below it prices each realised start. 0 keeps the start counter pure observation. |
 | Compressor rated starts | 100 000 | 1 000–1 000 000 | What the manufacturer rates the compressor for. |
 | Let realised wear tune the cycling cost | off | on/off | Makes the wear price a floor under the cycling cost above. The only insight feature that changes plans. |
 | Refresh price tiles after each solve | off | on/off | Prices one what-if tile after each scheduled optimization — the comfort schedule one degree lower, one higher, power capped at 75 %, in rotation, each averaged over 30 days. Off by default because each tile costs extra solves: one for a degree tile, up to three for the power-cap tile. |
@@ -740,7 +796,7 @@ the compressor's frequency.
 | Solar radiation sensor | the setup value | an irradiance `sensor`, `number` or `input_number` | As on [Optional sensors](#2--optional-sensors). |
 | Solar irradiance source | Weather entity | Weather entity / Open-Meteo | As on Optional sensors. |
 | Solar irradiance location | your Home Assistant home location | a coordinate | As on Optional sensors. Only used with Open-Meteo. |
-| Heat pump power meter | none | a `power` `sensor` or `number`, or an `input_number` | Actual electrical draw. A figure the pump estimates for itself trains the learners the same way as a meter, so prefer a real one ([why](how-it-works.md#the-house-heat-loss-coefficient)); it never makes a measured COP (the next row). With it, predicted cost gets a real counterpart, predicted cost gets a real counterpart, and a wood fire is detected reliably. Several sensors stay unavailable without it. |
+| Heat pump power meter | none | a `power` `sensor` or `number`, or an `input_number` | Actual electrical draw. A figure the pump estimates for itself trains the learners the same way as a meter, so prefer a real one ([why](how-it-works.md#the-house-heat-loss-coefficient)); it never makes a measured COP (the next row). With it, predicted cost gets a real counterpart, and a wood fire is detected reliably. Several sensors stay unavailable without it. |
 | Heat pump thermal power meter | none | a `power` sensor in W or kW | The heat the pump delivers, from a heat meter. Published as `measured_heat_output_kw` on the Recommended Power sensor. With the power meter, COP is measured (heat over electricity) rather than inferred from the commanded draw, and the efficiency scale is judged at the supply temperature the pump actually ran at when a supply sensor is mapped, so it stops absorbing weather-driven lift as wear. The house heat-loss and lower-floor learners replay the measured heat for a space-heating interval, and the capacity curve takes it at every load as a floor (it may raise a bucket; only near-nameplate intervals count towards capping). When set it replaces the water flow sensor's estimate, also in a cycle where its own reading is unusable, and an unusable reading pauses the learners that read it. |
 | Heat pump power meter: meter or estimate (`heat_pump_power_source`) | auto | auto, meter or estimate | Whether the power meter measures or is the pump's own estimate (an "Estimated Power Draw" sensor). Auto reads an entity whose id contains `estimat` as an estimate. An estimate trains every learner as a meter does, but heat over estimated power is the vendor model's COP, so no COP is shown as measured and the heat pump is not graded. |
 | Heat pump thermal power meter: meter or estimate (`heat_pump_thermal_power_source`) | auto | auto, meter or estimate | The same answer for the thermal power meter (an "Estimated Heating Output" sensor is an estimate). |
@@ -765,11 +821,11 @@ the compressor's frequency.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Heat pump operating mode | from setup | the pump's mode entity | Read only unless **Pump duty control** is set to Control. Left empty, the optimizer assumes the pump can do everything. A mode `select` built in ESPHome or a template: see [A mode select you built yourself](#a-mode-select-you-built-yourself). |
-| No cooling circuit (`no_cooling_circuit`) | Off | on / off | Shown once an operating mode entity is set. Turn it on only if the install has no cooling circuit, so a cooling mode is never meant, as when a pump comes back from a power cut in *Cooling*. While the mode entity reads *Cooling* or *Cooling + DHW*, the optimizer writes *Heating* (*Heating + DHW* for *Cooling + DHW*, or the other heating mode where the entity offers only one) to it, under every *Pump duty control* setting — including *Off* and *Observe* — on each optimization cycle, and every 5 minutes while the plan holds the power switch on. After a pump is switched off by hand, it returns after its minimum pause (10 minutes) at the next planning cycle asking for it, or earlier where the plan goes from off to on. Nothing is written while the optimizer is off, while the [fault hold](#a-pump-that-reports-a-fault) holds, while the mode entity is unavailable, or to a mode entity that is a `sensor`. If the mode still reads cooling 20 seconds after a write, the repair *The heat pump stays in cooling after the optimizer wrote a heating mode* is raised, and it clears when the mode leaves cooling. Off (the default), a cooling mode is left alone (see [Pump duty control](#pump-duty-control)). |
+| Heat pump operating mode | from setup | the pump's mode entity | Read only, unless **Pump duty control** is set to Control or **No cooling circuit** is on. Left empty, the optimizer assumes the pump can do everything. A mode `select` built in ESPHome or a template: see [A mode select you built yourself](#a-mode-select-you-built-yourself). |
+| No cooling circuit (`no_cooling_circuit`) | Off | on / off | Shown once an operating mode entity is set. Turn it on only if the install has no cooling circuit, so a cooling mode is never meant, as when a pump comes back from a power cut in *Cooling*. While the mode entity reads *Cooling* or *Cooling + DHW*, the optimizer writes *Heating* (*Heating + DHW* for *Cooling + DHW*, or the other heating mode where the entity offers only one) to it, under every *Pump duty control* setting — including *Off* and *Observe* — on an optimization cycle and by retries, at most once every 5 minutes. After a pump is switched off by hand, it returns after its minimum pause (10 minutes) at the next planning cycle asking for it, or earlier where the plan goes from off to on. Nothing is written while the optimizer is off, while the [fault hold](#a-pump-that-reports-a-fault) holds, while the mode entity is unavailable, or to a mode entity that is a `sensor`. If the mode still reads cooling 20 seconds after a write, the repair *The heat pump stays in cooling after the optimizer wrote a heating mode* is raised, and it clears when the mode leaves cooling. Off (the default), a cooling mode is left alone (see [Pump duty control](#pump-duty-control)). |
 | Pump duty control | Off | Off / Observe / Control | Whether the optimizer tells the pump which duty to serve on each plan step. See [Pump duty control](#pump-duty-control) below. |
 | Shortest heating leg between hot-water legs (`mode_leg_heat_min_minutes`) | 10 min | 0–15 | With **Pump duty control** at Control, the pump stays in heating at least this long between two hot-water legs; a shorter heating stretch is served as hot water. 0 turns it off. See [Pump duty control](#pump-duty-control) below. |
-| Shortest hot-water leg (`mode_leg_dhw_min_minutes`) | 10 min | 0–15 | With **Pump duty control** at Control, a hot-water leg is at least this long; a shorter one is lengthened. 0 turns it off. |
+| Shortest hot-water leg (`mode_leg_dhw_min_minutes`) | 10 min | 0–15 | With **Pump duty control** at Control, a hot-water leg is at least this long; one of 5 minutes or more is lengthened, and a shorter share is served as heating. 0 turns it off. |
 | Heating start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own heating start hysteresis, a temperature difference; the heating floor's lift is never below it. |
 | Hot water start hysteresis | none | `sensor` / `number` / `input_number`, K | Optional. The pump's own hot water start hysteresis, a temperature difference; the plan places no charge on a tank at or above the hot water target less this. |
 | Defrosting | from setup | a binary sensor | On while the pump reverses to melt frost off the outdoor coil. |
@@ -778,10 +834,11 @@ the compressor's frequency.
 | Fault text | none | 1 to 4 `sensor` / `text` / `input_text` entities | The pump's fault description: `OK`, or a comma list of codes such as `E5, P3`. Each fault's codes, start and end are kept for the last 200 faults, across restarts, and appear under `fault_log` in Download diagnostics; a fault that clears inside a minute is still recorded. A state of `OK`, `normal`, `none`, `no fault`, empty, or an off or idle word is no fault; **any other text is recorded as a code**, whatever the entity is, a status sensor or your own `input_text` included, so pick a fault description. On the Tuya integration this is the *Fault Description* sensor (pre-filled). On the GCHV Modbus package pick its four *HP Alarm bitmap 1–4* sensors: each reads `OK` or the names of its set bits, ending in the code, such as `IPM protection (P6)`. |
 | Fault hold (`fault_hold`) | On | on / off | Once the fault alarm has been on for 10 minutes, the optimizer stops changing the pump's mode, set-points, compressor frequency and heat-curve offset and never switches it off, until the alarm clears. A fault entity that also reports non-blocking warnings holds too: turn this off to keep writing through them. |
 | Space backup heater | none | a flag entity | On while the pump's own electric backup heater runs in the space heating circuit. Those kilowatts are not the compressor, so the optimizer stops reading the meter as an efficiency measurement while it is on — but the heat still counts, because it is real heat into the house. Worth filling in mainly on a pump that publishes no power meter, where there is otherwise no way to notice the element at all. |
+| Electric heater on the power meter | not answered | Yes / No | Is an electric heater without a signal of its own on this meter? The set-up check compares the meter with the highest power you entered only when no such heater can be on it. It changes no plan. |
 | Hot water tank booster | none | a flag entity | On while the electric heater in the hot water tank runs. Treated like the backup heater above, and each switch-on is also recorded as a hot water rescue: if those recur and you have turned on immersion feedback, the plan starts heating the tank a little earlier. |
 | Capacity limited (night mode) | none | a flag entity | On while the pump runs at a reduced compressor speed — night or silent mode on most units. Efficiency and capacity are not learned from those intervals, because what the machine shows then is the cap's. Cost and heat accounting still use the measured power: a speed-capped compressor draws exactly what the meter says. |
 | Duty under way | none | a `sensor` / `select` / `input_select` | The pump's operating-state sensor: the duty it serves this minute — heating, hot water (`hot_water`), defrost or idle (`no_request`). With **Pump duty control** at Control and hot water planned, a hot-water charge the pump started on its own (after a restart, say) is kept for the shortest hot-water leg instead of being cut by the next heating write, and is let go as soon as the sensor leaves hot water. It also decides what the duty ledger counts as a hot-water run (see *A mode select that shows its own write*). Left empty, the optimizer judges the duty from the mode it wrote. |
-| Supply (flow) water temperature | none | a `temperature` sensor | The water the pump is sending out to the heating system. The optimizer learns how far your system's supply runs from the model's own weather curve (an installer offset, or a curve set steeper or flatter than the model's). Even with *Price the supply temperature lift* off, assigning this sensor changes planned hot-water efficiency and cost through its charging offset priors (and then the learned offset). For space heating, that offset changes plans and costs only when *Price the supply temperature lift* on **Heating system and heat storage** is on; otherwise the learned COP scale still absorbs the extra lift of hotter water. Most useful on a system with no buffer tank, where the pump feeds the radiators or floor loops directly. |
+| Supply (flow) water temperature | none | a `temperature` sensor | The water the pump is sending out to the heating system. The optimizer learns how far your system's supply runs from the model's own weather curve (an installer offset, or a curve set steeper or flatter than the model's). Even with *Price the supply temperature lift* off, assigning this sensor changes planned hot-water efficiency and cost through its charging offset priors (and then the learned offset). For space heating, that offset changes plans and costs only when *Price the supply temperature lift* on **Heating system and heat storage** is on; otherwise the learned COP scale still absorbs the extra lift of hotter water. With a throttling valve and a buffer, the charging offset also changes what filling the buffer costs. Most useful on a system with no buffer tank, where the pump feeds the radiators or floor loops directly. |
 | Return water temperature | none | a `temperature` sensor | The water coming back to the pump. **Check which pipe this is.** See the note below. |
 
 **The return slot is the pump loop's return, not necessarily the floor's.**
@@ -972,7 +1029,7 @@ writes, at every 15-minute plan step:
   other duty's set-point is the gate: the space set-point (for example *HP
   Occupied heating water setpoint*, register 401) is lowered to the entity's
   minimum (never below 25 °C) on hot-water-only steps, and the DHW set-point
-  (*HP DHW normal setpoint*, register 404) to its minimum (never below 30 °C)
+  (*HP DHW normal setpoint*, register 404) to its minimum (never below 30 °C, or the tank temperature plus the pump's start hysteresis if that is lower)
   on space-only steps.
 - **A step the plan gives both duties is split**, so the optimizer rather
   than the pump's two thermostats decides which runs: hot water for the
@@ -1007,8 +1064,7 @@ writes, at every 15-minute plan step:
   counted. From the first counted stop the plan charges that switch a share of
   the **Cost of one compressor start**: the stops over the counted switches
   plus 5, so three stops in three switches are charged 3/8 of a start, and
-  tries to place hot water where no such switch follows it (not on a combi
-  store). Once a direction has
+  tries to place hot water where no such switch follows it. Once a direction has
   stopped the compressor on at least half of a weighted 5 or more switches,
   seen on at least two calendar days (a switch weighs half after 14 days), the
   share is the stops over the switches, and it is learned: only then does it
@@ -1273,7 +1329,7 @@ active** off first.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Room thermometers | none | up to 32 `climate` entities or `temperature` sensors | Optional, one per room. A room thermostat's own room temperature (its `current_temperature`) is read, not its HVAC mode; a temperature sensor's state is read as it is. Three sensors appear once the list is saved: **Room Average Temperature**, the mean over the rooms that read, **Room Temperature Spread**, the warmest room less the coldest, in K, and **Room Separability**, the number of rooms whose own history shows how their calling for heat warms them, apart from every other room. That history keeps each room's temperature, target and share of time calling for heat, every half hour for 14 days, beside the outdoor and floor-return temperatures and the measured power; the sensor's `rooms` attribute gives each room's verdict (`separable` with its heat-loss rate `a_per_h` and calling gain `b_k_per_h`, or why not: `no_action` for a sensor with no calling state, `short_history` under three days, `never_calling` or `always_calling`, `collinear` with the room named in `with`, `no_response`), and `house` whether the power reading follows how many rooms call. Nothing in the plan reads it yet. The history is saved every six hours and when the integration stops, and a factory reset keeps it. A room that is unavailable, older than six hours (times the staleness scale) or outside -30 to 60 °C is left out and listed under the average's `dropped` attribute; it never raises an input problem. With fewer than half the rooms readable both sensors read unknown. The indoor temperature sensor on **Sensors and entities** is still the one the model runs on, and the plan uses the rooms only with the setting below. Clearing the list removes it; a factory reset keeps it, as it keeps every sensor. |
+| Room thermometers | none | up to 32 `climate` entities or `temperature` sensors | Optional, one per room. A room thermostat's own room temperature (its `current_temperature`) is read, not its HVAC mode; a temperature sensor's state is read as it is. Three sensors appear once the list is saved: **Room Average Temperature**, the mean over the rooms that read, **Room Temperature Spread**, the warmest room less the coldest, in K, and **Room Separability**, the number of rooms whose own history shows how their calling for heat warms them, apart from every other room. That history keeps each room's temperature, target and share of time calling for heat, every half hour for 14 days, beside the outdoor and floor-return temperatures and the measured power; the sensor's `rooms` attribute gives each room's verdict (`separable` with its heat-loss rate `a_per_h` and calling gain `b_k_per_h`, or why not: `no_action` for a sensor with no calling state, `short_history` under three days, `never_calling` or `always_calling`, `collinear` with the room named in `with`, `no_response`), and `house` whether the power reading follows how many rooms call. Nothing in the plan reads it yet. The history is saved every six hours and when the integration stops, and a factory reset keeps it. A room that is unavailable, older than six hours (times the staleness scale) or outside -30 to 60 °C is left out and listed under the average's `dropped` attribute; it never raises an input problem. With fewer than half the rooms readable, Room Average Temperature and Room Temperature Spread read unknown. The indoor temperature sensor on **Sensors and entities** is still the one the model runs on, and the plan uses the rooms only with the setting below. Clearing the list removes it; a factory reset keeps it, as it keeps every sensor. |
 | Let a cold room raise the planned minimum | off | on / off | Off, a room list changes nothing in the plan. On, a room thermostat that reads further below its own target than the house reads below yours raises the minimum temperature the plan holds. Only a `climate` in `heat` or `auto` mode counts: a room switched off or cooling, a plain temperature sensor (it has no target) and a dropped room do not. The raise is the coldest such room's shortfall less the house's own, at most 1 °C, and it never lifts the minimum above your comfort target for that hour — so the plan holds the house at its target while a room is short; raise the target for more. The minimum is not held back below the target, so the plan may store heat above the target, and its warmest planned temperature can be higher than it would be with the setting off. It rises from where the house is now by 0.25 °C an hour, moves only when the rooms ask for 0.2 °C more or less, and drops at once when it yields: in Economy mode, while a window is detected open, while away, on a holiday, while a heating slot is planned by hand, and in two-zone mode (the list does not say which floor a room is on). Heating that only the raise holds is named as such: the plan narrative and the plan's slot reasons say *lifting the floor for a room below its target*, apart from *holding the minimum temperature*. **Room Temperature Spread**'s `lift` attribute shows the size asked for, the room that set it and, when it yielded, to what. |
 
 ### Heating system and heat storage
@@ -1295,15 +1351,15 @@ catalog below keys off.
 | Price the supply temperature lift (no mixing valve) | off | on/off | For a plant with **no** mixing valve, where the pump feeds the emitters directly. When on, every plan and cost accounts for the pump working harder to make hotter water: the supply temperature is the model's own weather curve plus the offset learned from the *Supply (flow) water temperature* sensor, if you set one. With that sensor the efficiency health watch also judges the pump at a common water temperature, so a hotter supply is not reported as a failing compressor, and it skips any interval where the sensor has no fresh reading — **so while that sensor is dead the watch does not judge space heating at all**. Readings judged this way keep their own baseline, so switching the option or the sensor on or off starts that baseline afresh rather than comparing unlike numbers. **The learned offset lowers the supply at most 15 K below the modelled curve and raises it at most to a 75 °C supply**; a reading above 75 °C is not learned from. The lift is only charged above a 35 °C supply. Refused together with a throttling valve, whose tank temperature already sets the price. |
 | Temperature after the mixing valve (optional) | none | a `sensor`, `number` or `input_number` | Shown behind a throttling valve without a wood furnace (with one, the field is under the wood settings). The water leaving the valve towards the emitters: with the tank sensor and the heat pump's heat or power it shows how much heat the radiators or floor loops really take, so the plan can keep the tank warm enough when a floor is cold. A house with two floors also answers both emitter questions under **Building type and emitters**; without them nothing changes. |
 | Buffer tank size | 35 L | 10–1500 | The tank between pump and circuits. It is only planned around as a store when a throttling valve exists and the volume is at least 100 L; below that it holds less than one optimizer step of heat. |
-| Maximum buffer tank temperature | 70 °C | 40–90 | A hard ceiling. The tank is never charged above this, however cheap electricity is. With a combi tank, the plan stores cheap heat only up to *Highest tank temperature to charge to* if that is lower. |
+| Maximum buffer tank temperature | 70 °C | 40–90 | A hard ceiling. The tank is never charged above this, however cheap electricity is. On a combi store it holds for both parts, and it has to allow the temperature your hot water takes: see *Combi store* below. |
 | Tank room temperature | 20 °C | −10–35 | The average air temperature around the storage tanks: the hot-water tank, the buffer, the wood tank and a combi store alike lose their standing heat to it. Keep 20 °C for tanks indoors. For tanks in an unheated cellar, garage or outbuilding, enter that room's yearly average: a 55 °C tank in a 10 °C cellar loses heat across 45 °C, not the 35 °C an indoor tank does. A learned cooling rate is kept as it is when you change this. |
-| Buffer room temperature sensor | — | — | Optional. A temperature sensor in the air around the buffer tank, for a buffer outdoors or in an unheated space where a yearly average misprices its standing loss in every season. When set, its live reading takes the place of the tank room temperature for the buffer, and for a combi store, which is the buffer; the hot-water and wood tanks keep the number. While the sensor is unavailable, stale (no report for 6 hours) or reads outside −70–70 °C, the number is used. |
-| Hot water is made from the buffer tank (combi tank) | off | on/off | For one tank of heating water that serves both heating and hot water with no separate hot water tank: a multifunction or hygiene store with an internal coil, a tank-in-tank, or a fresh-water station on the buffer. The buffer and the hot water are then planned as **one** store, so its heat is counted once. Refused unless the buffer is a store (a throttling valve and at least 100 L), hot water is on and no wood coil heats the hot water. Enter the tank's heating-water volume as the buffer size. For the buffer cooling rate, prefer the datasheet's ErP standing loss S in watts at 65 °C: the loss per kelvin is S / 45 K, assuming a 20 °C room. Example: 111 W over 504 L is 2.47 W/K, about 0.106 °C/h at the 25 K reference. This option is for a **mixed combi tank**, whose top is not clearly warmer than its bottom: one probe is read as the whole tank's mean, so point the buffer sensor at the middle well (with a hot water sensor only, that one is used). A **separated combi tank**, whose top is clearly warmer than its bottom (usually by more than 10 degrees), is set up as two tanks instead, with this left off: the upper part as the hot water tank and the lower part as the buffer tank, each with its own volume and temperature sensor. With this option on, the rooms of such a house can get too cold. A store that is less separated than that keeps this option: set up as two tanks it gives a little less hot water. Two tanks in one shell, a buffer section under a hot water section, are set up the same way. While it is on, DHW Heating Cost (next 24 h), DHW Energy (lifetime) and DHW Cost (lifetime) are counted by use. The heat pump's hot-water mode also buys the space heat drawn from the tank, and no meter can split one store by use, so each counts the tap's share of the heat the plan draws from the tank over its day, and the space heat drawn from the tank counts as space heating. Each says so in its `dhw_split` attribute, and so does the climate entity. |
+| Buffer room temperature sensor | — | — | Optional. A temperature sensor in the air around the buffer tank, for a buffer outdoors or in an unheated space where a yearly average misprices its standing loss in every season. When set, its live reading takes the place of the tank room temperature for the buffer, and for both parts of a combi store; a separate hot-water tank and the wood tank keep the number. While the sensor is unavailable, stale (no report for 6 hours) or reads outside −70–70 °C, the number is used. |
+| Combi store (shared tank for heating and hot water) | Two separate tanks | select | For one tank of heating water that serves both heating and hot water: a multifunction or hygiene store, a tank-in-tank, or a fresh-water station on the buffer. It is planned as two parts, hot water on top and heating water below. *Buffer tank size* and *Hot water tank size* are together the whole tank: enter half in each if you do not know. Choose whether the water at the top is clearly warmer than at the bottom, usually by more than 10 degrees. **Yes** (`layered`): a hot-water charge warms the upper part only. **No clear difference** (`uniform`): 70 % of a hot-water charge warms the lower part. **Tank in tank** (`tank_in_tank`): a smaller hot-water tank inside the larger one, charged like the first. A combi tank set up before this question existed is stored as `unasked` and planned as `layered` until you answer the notice under Repairs. The page refuses a combi store that cannot work: it needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water. It also refuses a save that leaves *Maximum buffer tank temperature* further below what the hot water takes, which is *Highest tank temperature to charge to*, or more where *Hot water temperature you need* does, and the message names that temperature. The hot-water pages and the pre-fill apply the same rule. A store that already stands so can still save its other settings. If the store is held too cool for the tap, by that maximum or by *Heat pump maximum outlet temperature*, the pages say so and name both temperatures. |
 | How the tank makes hot water | Internal coil | Internal coil / Tank-in-tank / Fresh-water station / Custom | Changing it fills in the two numbers below (coil 0.85 and 30 L, tank-in-tank 0.95 and 150 L, station 0.75 and 0 L); edit them afterwards, or choose Custom. A multifunction store with a 40 L coil is Internal coil with 40 L. |
 | Exchanger effectiveness | 0.85 | 0.1–1 | (tap − cold inlet) / (tank − cold inlet) at your usual draw flow. It moves the tank temperature a tap minimum needs (45 °C at the tap from a 10 °C inlet needs 51.2 °C in the tank at 0.85); the legionella target stays a tank temperature. A station's effectiveness falls with flow (one table: 0.88 at 16 L/min, 0.58 at 38 L/min), so read it at your typical flow; manufacturers recommend at most 60 °C on the primary side. **To measure yours:** charge the tank, then let hot water run at full flow for a few minutes with a thermometer in the stream, until the tap temperature stops changing; read the tank sensor the optimizer uses at the same moment (the ratio belongs to that sensor, wherever it sits in the tank); then let the cold tap run until it settles and enter that reading as *Cold water inlet temperature* (Hot water tank and inlet), or fit a sensor on the cold pipe and set *Cold water inlet sensor*. Divide as above. Do this with a fully charged tank: when the tank is warmer at the top than at the sensor, as after a few showers, the same install read 1.10–1.15 against 0.96 when full. Read the tap value in the stream, not on the pipe, and a hot tank (50 °C and up) gives a larger difference to divide by and so a steadier result than a cool one. |
 | Drinking water held inside the tank | 30 L | 0–500 | The coil's content or the inner tank (about 100–250 L); 0 for a station. It adds to the store's heat capacity. |
 | Run the legionella cycle anyway | off | on/off | With 3 L or less of drinking water in the tank there is none standing to disinfect, so the cycle defaults off there; this forces it on. Whether a tank this small needs the cycle follows local guidance; ask your installer. |
-| Wood furnace | off, unless a wood tank, coil or flue sensor is already set | on/off | Off hides the wood probes, tank volume, wood coil toggle, external-heat detection and the four fuel-price fields below; stored values are kept. A lone 500 L tank volume does not turn this on. |
+| Wood furnace | off, unless a wood tank, coil or flue sensor or external-heat detection is already set | on/off | Off hides the wood probes, tank volume, wood coil toggle, external-heat detection and the four fuel-price fields below; stored values are kept. A lone 500 L tank volume does not turn this on. |
 | Temperature after the mixing valve (optional) | none | a `sensor`, `number` or `input_number` | With the tank sensors, this says how much of the heating a fire is covering right now, so electric heat can stand down by that much instead of all-or-nothing. |
 | Wood tank top sensor | none | a `sensor`, `number` or `input_number` | Either wood tank sensor, top or bottom, switches the two-tank model on behind a throttling valve with two zones. Together with the bottom sensor it says how much a fire has left: a hot top over a cold bottom means the charge is nearly spent. |
 | Wood tank bottom sensor | none | a `sensor`, `number` or `input_number` | With the top sensor the two are averaged for the remaining-energy estimate; the top alone is read as 5 °C colder than it shows, and the bottom alone gives no estimate. |
@@ -1311,14 +1367,16 @@ catalog below keys off.
 | Hot water refilled through the wood tank | off | on/off | The hot water tank's cold inlet passes through a coil in the wood tank, so refill water arrives preheated. Only takes effect when the wood tank is modelled as its own store. |
 | Detect a wood furnace or other heat source | off | on/off | Watches the hot-water and buffer tanks for warming the heat pump cannot explain: rising while the heat pump power meter or the compressor-frequency sensor shows the compressor off, or faster than the pump could deliver. With neither sensor, only the second counts, because the heat pump may be running on its own. While a source is believed active, planned electric hot water is held back — paying to heat water already being heated for free is the most expensive mistake available. Two consecutive confirming samples are needed before it acts. |
 | Stove or flue sensor (optional) | none | a `sensor`, `binary_sensor`, `switch` or `input_boolean` | A flue thermostat or stove switch you already have. Trusted over the automatic detection in both directions — it can say a fire is lit, and it can say one is not. A switch stays trusted until you change it; a temperature probe is trusted for an hour after its last report, so one stuck reading hot on a flat battery cannot hold heating back forever. A number is read by its unit: a temperature means a fire above 30 °C; a power sensor (W or kW) means one above 100 W, so a boiler's standby draw reads off; a number with no unit reads 1 as on and is otherwise taken as a flue temperature, so a power sensor must carry its unit. |
-| Temperature rise that counts as evidence | 1.5 °C/h | 0.5–10 | The tank-warming rate above which something is judged to be heating the tank. Below it, sensor quantisation and thermosiphon drift dominate. Raise it if normal operation triggers detection. |
+| Temperature rise that counts as evidence | 1.5 °C/h | 0.5–10 | The tank-warming rate above which something is judged to be heating the tank, with the compressor off or faster than the pump could deliver. Below it, sensor quantisation and thermosiphon drift dominate. Raise it if normal operation triggers detection. |
 | How long to keep assuming it after it stops | 90 min | 15–360, 15 steps | After the evidence fades, the assumption decays over this window rather than clearing — re-planning a full charge the instant a fire burns down is the wrong move. A sensed wood tank can shorten the window, never extend it. |
 | Wood type | Mixed | Birch · Pine · Mixed | The billed species. Used with packing and the price below to get a SEK/kWh figure for the cheaper-than-pump sensor. |
 | Packing | Packed (stacked) | Packed (stacked) · Loose (dumped) | Packed is stacked (travad); loose is dumped (stjälpt) and billed at 0.60 of packed. |
-| Price per cubic metre | none | 0–10 000 | What you pay per billed cubic metre. **Empty keeps the cheaper-than-pump sensor unavailable — there is no silent default.** |
+| Price per cubic metre | none | 0–10 000, scaled up for a small-unit currency | What you pay per billed cubic metre. **Empty keeps the cheaper-than-pump sensor unavailable — there is no silent default.** |
 | Furnace efficiency | 75 % | 10–95 | Share of the wood's energy that reaches the tank. |
 | Light the furnace this long before a cheaper window | 60 min | 0–240, 15 steps | How far ahead of today's first cheaper window the recommended lighting window opens: a batch boiler spends roughly half an hour to an hour going from kindling to a full burn with its water hot enough for the load valve to charge the tank. The window closes as the cheaper window opens, and never opens before now. |
 | Heating circulation pump switch | none | `switch` / `input_boolean` | Paused in slots that are provably idle and warm. Behind a mixing valve with a buffer tank of 100 litres or more, whose volume you have entered and which does not also make your hot water, it is also paused while the rooms are warm, even when heat is planned: from the top of your comfort band until any room is back at the day's highest target, so the heat stays in the tank. A tank that a fire or another outside source heats ends that pause within 3 °C of its maximum (above 67 °C by default). It always runs when it is freezing outside, or when any room is within 0.3 °C of the floor the plan currently holds (your minimum, or a lower away or holiday setback while one applies). With zone groups, or with a wood tank in any layout but two tanks with a 4-way valve, it is only paused in idle slots. Use a relay that switches on again after a power cut. |
+| Upper floor fan convectors: running | none | on/off entity | Shown once that floor lists fan convectors. While it reads off, the heat of those emitters is not used for learning; the plan still counts on the fans, since many start only on warm water. Unread or not picked, the fans count as running. |
+| Lower floor fan convectors: running | none | on/off entity | As above, for the lower floor and a one-zone house. |
 
 The wood probes, tank volume, wood coil toggle, external-heat detection group
 and four fuel-price fields render only while **Wood furnace** is on. The
@@ -1394,6 +1452,14 @@ turning the preset on.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
+| Upper floor: what gives off the heat | none | Radiators · Floor heating · Fan convectors, any number | For a floor with more than one kind of emitter, or with fan convectors. With none picked, the floor's one answer applies. Floor heating is in both this list and that answer, or in neither. With one kind picked, the per-zone emitter learner adapts the floor's strength from the store balance and daily zone use; a floor with several kinds stays at its nameplate. |
+| Lower floor: what gives off the heat | none | Radiators · Floor heating · Fan convectors, any number | The same for the lower floor, and for a one-zone house. |
+| Upper floor radiators: total output at 75/65/20 °C | none | 0–1000 kW | The sum of the radiators' rated output. Their heat grows faster than the water's temperature (the power 1.3), which the plan counts on once the house's own tank has shown how strong the emitters are. Empty: worked out from the heat loss. |
+| Lower floor radiators: total output at 75/65/20 °C | none | 0–1000 kW | As above, for the lower floor. |
+| Upper floor: heated floor area | none | 0–1000 m² | The area with heating pipes in it, counted at 0.010 kW/K per m². Empty: worked out from the heat loss. |
+| Lower floor: heated floor area | none | 0–1000 m² | As above, for the lower floor. |
+| Upper floor fan convectors: total output at 75/65/20 °C | none | 0–1000 kW | The sum of the fan convectors' rated output. A fan that stands still is read as running unless its entity is picked under *Heating system and heat storage*. |
+| Lower floor fan convectors: total output at 75/65/20 °C | none | 0–1000 kW | As above, for the lower floor. |
 | Derive thermal values from the building type | off | on/off | While this is on, **every save of this page** recalculates the ten derived values on *Thermal model (expert)* from your answers below and overwrites whatever is there. It never runs at any other time. Changing one of those values to a different number on *Thermal model (expert)* switches this back off, so your own number stays; re-saving *Thermal model (expert)* unchanged does not. |
 | The six questionnaire fields | as setup | see setup step 5 | Identical questions and choices; one field list serves both flows. |
 | Window area facing the sun | 10 m² | 0.01–50 | Glazing that gets direct sun. Not derived by the preset. When solar aperture learning is on, changing it restarts the learned solar factor. |
@@ -1421,7 +1487,7 @@ the per-floor numbers live on **Two-zone model**.
 | Heat pump min power | the setup value | 0–10 kW | The lowest input the pump can hold without cycling. |
 | Heat pump maximum outlet temperature | empty | 40–85 °C | The hottest water the pump delivers. Leave it empty if you do not know it. When set, a hot-water charge slows as the tank nears this temperature and stops there, in the plan and in every refresh, and the pump charges a buffer tank behind a mixing valve no hotter. |
 | Compressor runs below min power | Automatic | Automatic, No: on/off, Yes: modulating | **No: on/off** plans every step at 0 or between min and max power, hot water and space heating together. **Yes: modulating** plans a level below min power as an average the pump reaches by running part of the step. **Automatic** counts a power switch plus a setpoint with no frequency entity as on/off, anything else as modulating. |
-| Heat pump COP loss at max power | zero (no loss) | 0–0.5 | The share of efficiency lost running at max power rather than at min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers, so the compressor's COP falls with its power; the model prices that as a linear fall across the modulation band, on the space-heating and the hot-water schedules alike. 0 leaves power out of the COP entirely, which is the default because no install without a heat meter can measure the slope; typical air-to-water units lose 0.05 to 0.15. The value must stay below band / (band + max power), band being max minus min power (0.44 for a 1–5 kW pump, 0.17 for a 4–5 kW one): at or above it more power would deliver less heat at the top of the band, so this page refuses it and a stored one is read as 0. |
+| Heat pump COP loss at max power | zero (no loss) | 0–0.5 | The share of efficiency lost running at max power rather than at min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers, so the compressor's COP falls with its power; the model prices that as a linear fall across the modulation band, on the space-heating and the hot-water schedules alike. 0 leaves power out of the COP entirely, which is the default because no install without a heat meter can measure the slope; typical air-to-water units lose 0.05 to 0.15. The value must stay below band / (band + max power), band being max minus min power (0.44 for a 1–5 kW pump, about 0.167 for a 4–5 kW one): at or above it more power would deliver less heat at the top of the band, so this page refuses it and a stored one is read as 0. |
 | Heat pump performance map (COP) | empty (off) | 2–16 outdoor × 2–16 supply points | Your heat pump's own COP figures, which replace the nominal COP curve. See [Performance map](#performance-map) below. |
 | The map's values include defrost | on | on/off | On when the figures already carry defrost losses; then the learned defrost loss is not applied on top of the map. |
 | Learn the COP correction from measurements | on | on/off | Off: nothing is learned, and the plan prices the map, or the nominal COP, at the configured COP scale. Turning it back on starts the correction again from the configured value. |
@@ -1535,6 +1601,47 @@ energy meter beside it, which the page checks.
 | Share of heat going to radiators | see setup | 0–1 | Share of heat delivered through radiators rather than the slab. |
 | Upper floor area ratio | see setup | 0.1–0.9 | Splits the solar gain between the floors. |
 | Solar orientation factor | the setup value | 0.0–1.0 | How well the glazing faces the sun over a day. When solar aperture learning is on, changing it restarts the learned solar factor. |
+
+### Zone groups
+
+*Heating system & building → Thermal model & zones (expert) → Zone groups.* For a
+house that one zone or two floors describe badly: a warm bathroom, an annex, a
+store room. The full setup wizard opens the same editor when you tick **Set up
+more than two zones** on its zone page.
+
+Choose **Add a zone**, describe it, and repeat. Nothing is stored until you
+choose **Save the zones**.
+
+| Zone field | Range | What it means |
+|---|---|---|
+| Name | up to 40 characters | Your own name for the zone. |
+| Room thermometers in this zone | from *Room thermometers* | A thermometer can be in one zone only. |
+| What heats it | radiators or fan coils, underfloor heating, no emitter | Choose **No emitter** for a room that only gets warmth from the rooms around it. |
+| Floor area | 1–1000 m² | Only the proportions between the zones count. |
+| Heat loss compared with the rest of the house | 0.1–5, default 1 | Per square metre. 1.5 suits a corner room with large windows. |
+| Target by day, target at night | 5–28 °C, or empty | Empty by day follows the house; empty at night keeps the day target. The night target can be no higher than the day target. |
+
+A zone with no emitter must have its own day target. The only way to warm such a
+room is to overheat the rooms around it, so holding it at the house's target
+would do exactly that.
+Give it the temperature it needs at least: it may get as warm as your house's own
+highest temperature, and nothing is spent on cooling it.
+
+A zone stores only what you answer here. Everything else follows the house and
+needs no new save: a changed comfort band, heat storage, slab, heat exchange
+between zones, layout, mixing valve or wood tank reaches the stored zones at once.
+The heat storage and slab are divided by floor area. A zone with its own target may
+move as far below and above it as your house may below its night target and above
+its day target.
+
+While zones are stored they replace the one-zone or two-zone choice, which is
+then hidden on *Two-zone model*. **Remove all zones** brings it back, with its
+earlier settings.
+
+The AI setup assistant in the options can propose zones once room thermometers
+are configured. The prompt gives it your rooms and zones as numbers, never their
+names or entity ids, so tell it yourself which room is which. You approve or
+refuse the proposed zones as a whole on the review page.
 
 ### Hot water tank and inlet
 
@@ -1656,10 +1763,10 @@ reads SEK, that is a label, not a constraint.
 |---|---|---|---|
 | Swedish DSO tariff | None | Ellevio — villa effekt (to 2026-05-31) / Göteborg Energi — villa elnätsavgift (2026) | Writes transfer-fee rules, sets the grid transfer fee to Time-of-use rules, switches the peak tariff on and fills its fields. You can still edit them: the values are written when you choose the product, and a later save keeps your edits. They stay in place after the product's end date. To take a newer row of the same product, choose *None*, save, and choose the product again. Dated Sweden-only table — verify against your bill. |
 | Grid transfer fee | None | None / Time-of-use rules / Live sensor | The fee your grid company adds per kWh. Spot prices do not include it, so with it configured the plan finally sees the whole marginal price. |
-| Fixed transfer fee | 0.0 per kWh | 0–5 | A flat fee added in every hour, on top of the rules or the live sensor. Ignored while the grid transfer fee is None. |
+| Fixed transfer fee | 0.0 per kWh | 0–5, scaled up for a small-unit currency | A flat fee added in every hour, on top of the rules or the live sensor. Ignored while the grid transfer fee is None. |
 | Time-of-use fee rules | empty | one rule per line | For example `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`. Month, weekday and time parts are each optional; overlapping rules add together. A rate must be zero or above and at most 10 per kWh — a negative rate or one that size is refused when the page is saved, since the first is a sign slip and the second is öre typed where whole units were meant. |
 | Live fee sensor | none | a sensor | For grids with dynamic fees. Its value is added to every planned hour. A newly chosen sensor with no readable value is refused. |
-| Fixed contract price to compare | 0.0 per kWh | 0–10 | If you could have a fixed-price contract, its price per kWh. The Cost Contract Comparison sensor then shows what this month would have cost on it. 0 leaves that column out. |
+| Fixed contract price to compare | 0.0 per kWh | 0–10, scaled up for a small-unit currency | If you could have a fixed-price contract, its price per kWh. The Cost Contract Comparison sensor then shows what this month would have cost on it. 0 leaves that column out. |
 
 ### Scenario savings
 
@@ -1673,9 +1780,9 @@ savings ledgers, and store files unchanged.
 | Enable scenario savings | off | on/off | Turns counterfactual scenario booking, D1 analytical/LTS backfill, and the optional card column on or off. |
 | Scenario source | Template | Template / External integration (`ha-nuclear-whatif`) | Selects a built-in price template or a separate counterfactual price integration (`nuclear_whatif`). |
 | Template mode | Flat price | Flat price / Scaled spot price / Price sensor | Selects how the Template source derives the counterfactual energy price before grid transfer fees. |
-| Flat price | 1.0 per kWh | 0–10 | Constant counterfactual energy price in feed currency before grid fees when Template mode is Flat price. |
+| Flat price | 1.0 per kWh | 0–10, scaled up for a small-unit currency | Constant counterfactual energy price in feed currency before grid fees when Template mode is Flat price. |
 | Price scale factor | 1.0 | 0–10 | Multiplier applied to the spot price when Template mode is Scaled spot price. |
-| Price offset | 0.0 per kWh | -10–10 | Fixed adder in feed currency per kWh added after scaling when Template mode is Scaled spot price. |
+| Price offset | 0.0 per kWh | -10–10, scaled up for a small-unit currency | Fixed adder in feed currency per kWh added after scaling when Template mode is Scaled spot price. |
 | Scenario price entity | none | sensor entity | Price sensor providing counterfactual prices for the Price sensor template or the External integration source. A newly chosen sensor that publishes no price series is refused. |
 | Currency conversion factor | 1.0 | 0.001–1000 | Multiplier converting the scenario entity's currency into the feed currency when they differ. |
 
@@ -1703,7 +1810,7 @@ nothing over MQTT never touches these topics. See
 | Heat-curve offset entity | *(empty)* | a `number` or `input_number` | The same offset written to an entity instead of, or as well as, MQTT. Kind offset: a whole-curve offset, 0 neutral, that the controller forgets on a restart; turning the optimizer off, or unloading it, writes 0; refused when its own range excludes 0. Kind persistent: a curve setting the controller stores; off and unload write back the value it held before the first write; refused when it reads no value or one outside its own range. Refused when it is an entity the optimizer already writes. |
 | What the entity is | Offset | Offset, Persistent | Offset: a temperature difference, not stored by the controller; prefer it where the controller has one. Persistent: a stored curve setting, displaced from its own value with a daily write cap; see [heat-curve.md](heat-curve.md#kind-persistent-a-stored-curve-parameter). |
 | Largest offset written to the entity | 3 K | 0.5–5 | The entity's offset stays within this many kelvin either way, whatever the MQTT range allows. 3 K is an estimate; see [heat-curve.md](heat-curve.md#without-mqtt-a-number-entity). |
-| Largest displacement of a stored parameter | 3 K | 0.5–5 | Kind persistent only: the stored setting stays within this many kelvin of its value before the first write. 3 K is an estimate. |
+| Largest displacement of a stored parameter | 3 K | 0.5–5 | Kind persistent only: the stored setting stays within this many kelvin of its value before the first write, or of your own later edit. 3 K is an estimate. |
 | Most writes a day to a stored parameter | 12 | 0–48 | Kind persistent only: writes in one local day, the write back on off included, one always kept for it; 0 or 1 writes nothing. 12 rests partly on forum figures and estimates; see [heat-curve.md](heat-curve.md#kind-persistent-a-stored-curve-parameter). |
 | Least time between writes to a stored parameter | 60 min | 15–360, 15 steps | Kind persistent only: after a write, the next waits at least this long. 60 min is an estimate of three radiator response times. |
 

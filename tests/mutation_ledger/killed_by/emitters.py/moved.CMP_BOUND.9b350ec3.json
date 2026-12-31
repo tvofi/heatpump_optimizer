@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:moved CMP_BOUND 9b350ec3",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        (bool(p.emitter_output) or p.emitter_evidence > 0.0) and evidence_stay(p) is None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`(bool(p.emitter_output) or p.emitter_evidence >= 0.0) and evidence_stay(p) is None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

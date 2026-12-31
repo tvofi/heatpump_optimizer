@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_solver.py:comfort_terms CMP_BOUND 10b1d25d",
+  "old": "            if not np.all(b <= -half):",
+  "reason": "Equivalent (CMP_BOUND). Fast-path skip around rounded_hinge(b, width). At the boundary b equals -half, rounded_hinge evaluates to exact 0.0, identical to skipping.",
+  "verdict": "equivalent"
+}

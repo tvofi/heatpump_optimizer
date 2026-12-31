@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:in_house GUARD_OFF 7f3dd506",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if not all(group.from_house for group in groups):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=11."
+}
