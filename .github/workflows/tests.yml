@@ -2562,6 +2562,7 @@ jobs:
             # fail-closed diff against origin/main closure-scope derives,
             # restated here so this arm's success is its own measurement
             # exactly as it is on a pull request.
+            HEAD=$(git rev-parse HEAD)  # `set -u`: only the other arm sets it
             git fetch --quiet origin main || true
             MAIN_TIP=$(git rev-parse --verify --quiet refs/remotes/origin/main) || MAIN_TIP=""
             if [ -n "$MAIN_TIP" ] && MB=$(git merge-base "$MAIN_TIP" HEAD); then

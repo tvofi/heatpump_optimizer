@@ -5460,6 +5460,8 @@ def _selftest_shard_join(pin) -> None:
     tree = "a" * 40
     plan = shard_plan(roster, recorded_table(), 2)
 
+    after: dict[str, bytes] = {}
+
     def drive(plant=None, **kw) -> tuple[int, str, list[str]]:
         with tempfile.TemporaryDirectory() as tds:
             td = Path(tds)
@@ -5480,6 +5482,8 @@ def _selftest_shard_join(pin) -> None:
                 rc = shard_join(kw.pop("roster", roster), tree, td / "in", td / "out",
                                 kw.pop("of", 2), **kw)
             left = sorted(p.name for p in (td / "out").glob("*")) if (td / "out").is_dir() else []
+            after.clear()
+            after.update({n: (td / "out" / n).read_bytes() for n in left})
             return rc, out.getvalue() + err.getvalue(), left
 
     def receipt(d: Path, edit) -> None:
@@ -5552,6 +5556,11 @@ def _selftest_shard_join(pin) -> None:
         rc, log, left = drive(**kw)
         pin(f"the join refuses {what}", rc == 1 and want in log and not left,
             f"rc={rc} left={left} {log}")
+    rc, log, left = drive(lambda a, b: ((a.parents[1] / "out").mkdir(),
+                                        (a.parents[1] / "out" / first).write_text("old\n")))
+    pin("the join refuses an output folder that already holds a recording",
+        rc == 1 and "already holds recordings" in log and after == {first: b"old\n"},
+        f"rc={rc} left={left} {log}")
 
 
 def _selftest_shard_runner(pin) -> None:
