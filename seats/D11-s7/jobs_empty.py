@@ -32,11 +32,12 @@ def empty(src, node, job_node, jl):
     """Edit by node marks, so every other byte of the workflow stays as it was."""
     L, edits = src.splitlines(keepends=True), []
     steps = next((v for k, v in job_node.value if k.value == "steps"), None)
-    if steps is None:
-        ind = " " * job_node.start_mark.column
-        return "".join(L[:job_node.start_mark.line]) + f"{ind}if: false\n" + "".join(
-            l for i, l in enumerate(L[job_node.start_mark.line:job_node.end_mark.line])
-            if not re.match(rf"{ind}if:", l)) + "".join(L[job_node.end_mark.line:])
+    runs = [1 for x in (steps.value if steps else []) for k, _ in x.value if k.value == "run"]
+    if not runs:                                    # a reusable caller, or `uses:` steps alone: never runs
+        drop = next(((k.start_mark.line, v.end_mark.line + (v.end_mark.column > 0)) for k, v in job_node.value if k.value == "if"), (0, 0))
+        at = job_node.start_mark.line
+        body = [l for i, l in enumerate(L) if i >= at and not drop[0] <= i < drop[1]]
+        return "".join(L[:at]) + " " * job_node.start_mark.column + "if: false\n" + "".join(body)
     for s in steps.value:
         for k, v in s.value:
             if k.value == "run":

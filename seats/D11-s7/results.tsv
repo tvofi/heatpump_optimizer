@@ -226,3 +226,29 @@ tools/pr/ci_predict.py:1577:8	verdict	hung	120.2	return f"timed out after {timeo
 tools/pr/ci_predict.py:610:4	verdict	hung	120.5	return False	
 tools/pr/ci_predict.py:1545:8	raise	hung	120.4	raise RuntimeError(f"cannot load {cand}")	
 tools/ci/selftest_scope.py:285:8	verdict	killed	0.3	return (f"its steps differ from the workflow's: missing {sorted(set(by_id) - have)}, "	rc=1 KeyError: 'b'
+tools/ci/selftest_scope.py:381:8	verdict	killed	17.9	return f"MODE: FULL -- every step runs ({plan['why']})"	rc=1 selftest_scope self-test: 188 checks, 2 failed
+tools/ci/selftest_scope.py:619:8	raise	killed	17.7	raise ValueError(item)	rc=1 selftest_scope self-test: 188 checks, 1 failed
+tools/ci/selftest_scope.py:720:4	verdict	killed	0.3	return f"UNDER-SCOPED step {sid}: {kind} misses {miss[:8]}{more}"	rc=1 AttributeError: 'NoneType' object has no attribute 'endswith'
+tools/ci/selftest_scope.py:382:4	verdict	killed	18.2	return f"MODE: SCOPED -- {len(plan['ids'])} step(s) run"	rc=1 selftest_scope self-test: 188 checks, 4 failed
+tools/ci/selftest_scope.py:735:12	collect	killed	18.0	refuse.append(f"UNMEASURED step {sid}: this run left no trace of it")	rc=1 selftest_scope self-test: 188 checks, 3 failed
+tools/ci/selftest_scope.py:742:12	collect	killed	18.0	refuse.append(f"STALE step {sid}: its run text changed since the record")	rc=1 selftest_scope self-test: 188 checks, 3 failed
+tools/ci/selftest_scope.py:739:12	collect	killed	18.1	refuse.append(f"UNRECORDED step {sid}: the table has no entry")	rc=1 selftest_scope self-test: 188 checks, 1 failed
+tools/ci/selftest_scope.py:808:8	return	survived	19.2	return 1	rc=0 selftest_scope self-test: 188 checks, 0 failed
+tools/ci/selftest_scope.py:763:8	collect	killed	19.4	refuse.append(f"EXTRA entry {sid}: no gated step has that id")	rc=1 selftest_scope self-test: 188 checks, 2 failed
+tools/ci/selftest_scope.py:761:16	collect	killed	19.8	refuse.append(f"UNDER-SCOPED step {sid}: it read the {k}, the table says not")	rc=1 selftest_scope self-test: 188 checks, 2 failed
+tools/ci/selftest_scope.py:952:8	return	killed	2.8	return 2	rc=1 FileNotFoundError: [Errno 2] No such file or directory: 'git'
+tools/ci/selftest_scope.py:941:16	collect	killed	19.3	failed.append(s.id)	rc=1 selftest_scope self-test: 188 checks, 2 failed
+tools/ci/selftest_scope.py:823:4	return	survived	19.5	return 1	rc=0 selftest_scope self-test: 188 checks, 0 failed
+tools/ci/selftest_scope.py:957:8	return	killed	18.4	return 1	rc=1 selftest_scope self-test: 188 checks, 1 failed
+tools/ci/selftest_scope.py:1059:8	return	killed	7.7	return 2	rc=1 TypeError: 'NoneType' object is not iterable
+tools/ci/selftest_scope.py:962:8	return	killed	20.6	return 2	rc=1 selftest_scope self-test: 188 checks, 1 failed
+tools/ci/selftest_scope.py:1095:8	verdict	survived	19.5	return False	rc=0 selftest_scope self-test: 188 checks, 0 failed
+tools/ci/selftest_scope.py:1206:4	verdict	killed	18.5	return f"{len(added)} read(s), {len({a.split(':')[0] for a in added})} step(s)"	rc=1 selftest_scope self-test: 188 checks, 2 failed
+tools/ci/selftest_scope.py:1220:8	return	killed	18.5	return 1	rc=1 TypeError: 'NoneType' object is not subscriptable
+tools/ci/selftest_scope.py:1257:8	return	survived	20.4	return 2	rc=0 selftest_scope self-test: 188 checks, 0 failed
+tools/ci/selftest_scope.py:1311:8	collect	killed	20.3	problems.append(f"UNREADABLE {TABLE}")	rc=1 selftest_scope self-test: 188 checks, 1 failed
+tools/ci/selftest_scope.py:2821:12	return	killed	7.6	return 1	rc=1 TypeError: 'NoneType' object is not subscriptable
+tools/ci/selftest_scope.py:1315:12	collect	killed	20.9	problems.append(f"STALE {TABLE}: {why} -- re-record the changed step(s) with "	rc=1 selftest_scope self-test: 188 checks, 1 failed
+tools/ci/selftest_scope.py:2825:12	return	killed	21.0	return 1	rc=1 selftest_scope self-test: 188 checks, 1 failed
+tools/ci/selftest_scope.py:2833:4	return	killed	21.4	return 2	rc=1 selftest_scope self-test: 188 checks, 1 failed
+tools/pr/app_approve.sh:118:53	exit	killed	97.2	die() { printf 'app_approve: REFUSE: %s\n' "$*" >&2; exit 1; }	rc=1 app_approve self-test: 367 checks, 58 failed
