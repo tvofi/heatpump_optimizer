@@ -19,3 +19,4 @@
 1798677906 HB waits for done-rerun
 1798677910 HB waits for done-rerun
 1798677916 HB waits for done-rerun
+1798677951 DONE brc-fin-c RED: arch_score_head fails at head only; card red at head; debug_collect FAIL lines under PASSED summary; result pushed to probe ref
