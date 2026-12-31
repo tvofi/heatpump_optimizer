@@ -45,12 +45,12 @@ EVENTS = [("binary_sensor.presence", "off"), ("sensor.dhw", "49.0"), ("sensor.ho
 
 async def cell(h, e, moment, action, offset, k):
     t0 = datetime(2026, 3, 10, 1, 0, 5, tzinfo=timezone.utc) + timedelta(hours=k)
-    dt_util.freeze(t0); refresh_states(h, {"select.pump_mode": "DHW+Heating", "switch.pump": "on"})
+    dt_util.freeze(t0); refresh_states(h, {"select.pump_mode": "Heating+DHW", "switch.pump": "on"})
     h.escaped.clear(); h.jobs.clear()
     ok_setup = await H.ha_setup_entry(integration, h, e)
     c = e.runtime_data
     r = weakref.ref(c)
-    first = await settle(h) and c.last_update_success and (c._mode == "off" or c._optimization_result is not None)
+    first = await settle(h) and c.last_update_success and (c._mode in ("off", "comfort") or c._optimization_result is not None)
     if c._mode != "auto":
         await c.async_set_mode("auto"); await settle(h)
     dt_util.freeze(t0 + timedelta(minutes=30)); refresh_states(h)

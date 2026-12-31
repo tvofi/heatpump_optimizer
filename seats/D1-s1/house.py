@@ -10,11 +10,11 @@ FULL = {**BASE, "pump_duty_mode": "control", "heat_pump_mode_entity": "select.pu
         "room_temperature_entities": ["sensor.r1", "sensor.r2"], "debug_collect_enabled": True, "scenario_savings_enabled": True,
         "hybrid_source_enabled": True, "mixing_valve_mode": "none", "hybrid_source_capacity_kw": 6.0, "hybrid_source_hold_temp": 45.0,
         "system_identification_enabled": True, "dhw_disinfection_switch_entity": "switch.disinf"}
-FULL_STATES = {"select.pump_mode": "DHW+Heating", "number.dhw_set": "50", "number.water_set": "35", "binary_sensor.booster": "off",
+FULL_STATES = {"select.pump_mode": "Heating+DHW", "number.dhw_set": "50", "number.water_set": "35", "binary_sensor.booster": "off",
                "binary_sensor.defrost": "off", "sensor.house_power": "2.0", "sensor.p": "1.0", "binary_sensor.presence": "on",
                "calendar.holidays": "off", "switch.circ": "on", "sensor.fault": "none", "sensor.r1": "21.0", "sensor.r2": "20.5",
                "switch.disinf": "off"}
-ATTRS = {"select.pump_mode": {"options": ["Heating", "DHW", "DHW+Heating", "Cooling"]}, "number.dhw_set": {"min": 20, "max": 65, "step": 1},
+ATTRS = {"select.pump_mode": {"options": ["Heating", "DHW", "Heating+DHW", "Cooling"]}, "number.dhw_set": {"min": 20, "max": 65, "step": 1},
          "number.water_set": {"min": 20, "max": 60, "step": 1, "unit_of_measurement": "°C"}, "sensor.house_power": {"unit_of_measurement": "kW"},
          "sensor.p": {"unit_of_measurement": "kW"}, "binary_sensor.presence": {"device_class": "presence"}}
 CONFIG = {k: v for k, v in FULL.items()}

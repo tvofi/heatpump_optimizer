@@ -22,6 +22,9 @@ if PERTURB:
     SG.end_solve = _keep
 
 
+WINDOW_MS = {}
+
+
 async def cell(window, mode):
     """Arm an experiment, run cycles to the one that steps it, write `mode` in `window`; (stale, wrong supply, minutes)."""
     t0 = datetime(2026, 3, 10, 1, 0, 5, tzinfo=timezone.utc)
@@ -42,12 +45,15 @@ async def cell(window, mode):
     off_loop, main, hits = C._await_off_loop, C._await_optimize, []
 
     async def write_during(job):
-        task = h.loop.create_task(job)
-        await asyncio.sleep(0)          # the job is on the executor
-        await c.async_set_mode(mode)    # the user's press lands and returns here
-        assert not task.done(), "the window closed before the press"
+        """The press lands inside the await under test: the job is handed over while its press is being served."""
+        press = h.loop.create_task(c.async_set_mode(mode))
+        assert await until(lambda: c._mode == mode, 5), "the press set no mode"
         hits.append(window)
-        return await task
+        t = time.monotonic()
+        out = await job
+        WINDOW_MS.setdefault(window, []).append(1000 * (time.monotonic() - t))
+        await press                     # the press returns to its caller before the cycle goes on
+        return out
 
     async def spy_off(hass, fn, *a):
         job = off_loop(hass, fn, *a)
@@ -93,6 +99,7 @@ async def main():
     print(f"RESULT stale_main={sum(out['main', m][0] for m in ('comfort', 'boost'))} cells")
     print(f"RESULT stale_step={sum(out['step', m][0] for m in ('comfort', 'boost'))} cells")
     print(f"RESULT wrong_supply={sum(out['step', m][1] for m in ('comfort', 'boost'))} cells")
+    print(f"RESULT step_window_ms={max(WINDOW_MS['step']):.0f} ms (provisional; main solve {max(WINDOW_MS['main']):.0f})")
     print(f"RESULT healed_only_by_next_interval={sum(out['step', m][0] and out['step', m][2] for m in ('comfort', 'boost'))} cells")
 
 

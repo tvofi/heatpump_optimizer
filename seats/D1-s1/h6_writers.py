@@ -85,7 +85,7 @@ async def _cell(job, writer):
     storage._reset_store_disk(); dt_util.freeze(T0)
     h = House(); e = Entry(data={}, options=dict({"step_detached": STEP, "_hybrid_replay": HYBRID}[job]) if job in ("step_detached", "_hybrid_replay") else {k: v for k, v in CONFIG.items() if k not in ("scenario_savings_enabled", "debug_collect_enabled")})
     def clock(k):
-        dt_util.freeze(T0 + timedelta(minutes=30 * k)); refresh_states(h, {"select.pump_mode": "DHW+Heating", "switch.pump": "on"})
+        dt_util.freeze(T0 + timedelta(minutes=30 * k)); refresh_states(h, {"select.pump_mode": "Heating+DHW", "switch.pump": "on"})
     clock(0)
     await H.ha_setup_entry(integration, h, e); c = e.runtime_data; await settle(h)
     assert await C.async_arm_sysid(c) is None
