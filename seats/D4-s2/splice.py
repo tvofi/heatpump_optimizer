@@ -4,8 +4,8 @@ METRIC: (page, placeholder, language) cells whose spliced value holds a sentence
   English one while Home Assistant's language is another; the page around it is translated.
 COMMAND: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D4/s2/splice.py
 EXPECTED: the RESULT lines in REPORT.md, exact. BASELINE 9b111749abb5. MACHINE: cloud box B6, 4 cores.
-INSTRUMENTED: config_flow:HeatPumpOptimizerOptionsFlow.async_show_form, comfort_band:combi_store_text
-PERTURBATION: --perturb adds a German COMBI_STORE_NOTE in memory -> the German cells drop out.
+INSTRUMENTED: assistant_flow:OptionsAssistantMixin._render_assistant_export/_render_assistant_review through async_show_form
+PERTURBATION: --perturb gives the German assistant page a German stage_banner in memory -> english_cells drops by two.
 """
 import pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -32,7 +32,13 @@ REPLY = json.dumps({"format": "hpo-suggest/1", "items": [
 #: the text meant for the AI model, not the reader: left out of the count
 PROMPT = {("assistant", "summary"), ("config.assistant_setup", "summary")}
 if "--perturb" in sys.argv:
-    comfort_band.COMBI_STORE_NOTE["de"] = "Ein Kombispeicher zählt als zwei Teile in einem Tank."
+    _show = cf.HeatPumpOptimizerOptionsFlow.async_show_form
+    def _german(self, **kw):
+        ph = kw.get("description_placeholders")
+        if ph and "stage_banner" in ph and self.hass.config.language == "de":
+            kw["description_placeholders"] = {**ph, "stage_banner": "Prüfe jeden Vorschlag, bevor du speicherst."}
+        return _show(self, **kw)
+    cf.HeatPumpOptimizerOptionsFlow.async_show_form = _german
 COMBI = {**rig.BASE, "mixing_valve_mode": "smart_write", "dhw_enabled": True, "dhw_tank_volume": 200, "dhw_windows": "06:00-08:00",
          "buffer_tank_volume": 300, "combi_store": "layered", "combi_charge_below": 0.0, "dhw_temp_entity": "sensor.t",
          "buffer_tank_temp_entity": "sensor.b", "building_preset_enabled": True}

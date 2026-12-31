@@ -84,6 +84,10 @@ for (part, step), fs in sorted(forms.items()):
             is_req = type(marker).__name__ == "Required"
             has = callable(getattr(marker, "default", None)) or type(widget).__name__ == "EntitySelector"
             if part == "config" and is_req and not has: fails["required_without_default"].append((step, key))
+for part in ("config", "options"):
+    for code in rig.STRINGS[part]["error"]:
+        for lang in LANGS:
+            if not T[lang][part]["error"].get(code): fails["error_missing"].append((part, code, lang))
 for name, items in fails.items():
     uniq = sorted(set(items), key=str)
     print(f"RESULT {name}={len(uniq)} count")
