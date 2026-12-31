@@ -12,3 +12,4 @@
 1798727163 CKPT two NOW rows patched and pushed; suites on the final head snapshot 5ebda9b3d72f
 1798727235 HB waits for done-gate
 1798727546 HB alive
+1798727550 HB waits for done-gate
