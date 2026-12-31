@@ -23205,7 +23205,9 @@
     "R12-LATE-REPAIRS",
     "R12-STAMP-ROUND-MAJOR"
    ],
-   "issues": [],
+   "issues": [
+    4932
+   ],
    "fixes": [
     4932
    ],
