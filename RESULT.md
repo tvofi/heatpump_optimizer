@@ -1,4 +1,3 @@
-INCOMPLETE
 Fix review: blocked 576d005f44761506c870a913f1441db02cae9c73
 
 **One of the two repairs may merge now.**
@@ -6,9 +5,9 @@ Fix review: blocked 576d005f44761506c870a913f1441db02cae9c73
 | Commit | What | Verdict |
 |---|---|---|
 | `ab997709dd1fe8b33223c3092734f4e1debccb07` | row 2: Off, resuming late, overwrites a newer choice | **merge**, alone, without the other |
-| `576d005f44761506c870a913f1441db02cae9c73` | row 1: a plan made after the forecast has ended | **blocked** (harness: class-open: wind) |
+| `576d005f44761506c870a913f1441db02cae9c73` | row 1: a plan made after the forecast has ended | **blocked**, two points |
 
-Row 1 repairs the temperature, but in the same step it sets the wind to 0. Every house with wind then gets too little heat planned, and a house without an outdoor thermometer gets nothing in return. That breaks the rule "never worse for any kind of set-up". The likely repair is small: keep the last row's wind.
+Row 1 repairs the temperature, but in the same step it sets the wind to 0. The heat a house loses to wind is then missing from every such plan, and a house without an outdoor thermometer gets no better temperature in return. That breaks the rule "never worse for any kind of set-up". The likely repair is small: keep the last row's wind.
 
 Measured with my own harness, `harness/`, at the base `9fdad610b6` and at the head. The results are in `results/`.
 
@@ -43,7 +42,7 @@ It is not a matter of one unlucky case. I drew 400 made-up weather runs per line
 | usual, 4 m/s | no | 17.0 % | 17.4 % | +0.7 % | -11.0 % | 16.7 %, -0.1 % |
 | windy, 7 m/s | no | 13.8 % | 18.8 % | +0.7 % | -17.6 % | 13.6 %, -0.0 % |
 
-Before the commit the plan was wrong in both directions about equally. With it, the plan is too low on average everywhere. The last column takes this commit's temperature with the last row's wind and no rain: the lean is gone, and the error is about as small as before or smaller, except at sites with a big daily swing (point 3).
+"Lean" is the average error with its sign: minus means too little heat. Before the commit the plan was wrong in both directions about equally. With it, the plan is too low on average everywhere. The last column takes this commit's temperature with the last row's wind and no rain: the lean is gone, and the error is about as small as before or smaller, except at sites with a big daily swing (point 3).
 
 What the repair needs: keep the last row's wind past the end, and add a check that a house without a thermometer does not get less heat planned than before.
 
@@ -93,8 +92,8 @@ Carry: dismissed: no open point
 ## The join
 
 - `git merge-tree`: no conflict with main `3080188d92`, #5045 (`0ba91f5919`) or `prework-r13-learner-and-scope` (`65651c194e`). All three are joined in one tree for the checks below.
-- **Row 2 alone on main:** `tests/structure.py` passes, architecture score dS +0.0000, no golden, claim or version file touched, my harness gives the same result. R2T_PLACEHOLDER
-- **All joined:** `tests/structure.py` passes. SUITE_PLACEHOLDER
+- **Row 2 alone on main:** `tests/structure.py` passes, architecture score dS +0.0000, no golden, claim or version file touched, my harness gives the same result. `features_actuation.py` (742 checks) and `features_cycle.py` (105) pass there.
+- **All joined:** `tests/structure.py` passes. All 38 scripts I ran of the 40 the scoped gate names are green, `entities.py` (3,498 checks, closures included), `golden.py`, `env_drift.py` and `typing_ruler.py` among them. No budget has to be raised.
 - Not run: `stress.py` and `harness_headers.py`, which measure the machine. No CI has run on this branch.
 
 Carry: dismissed: nothing found
