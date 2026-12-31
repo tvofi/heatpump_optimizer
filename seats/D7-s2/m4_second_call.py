@@ -5,7 +5,9 @@ METRIC: golden scenarios whose recorded solve (every published float) differs wh
 COMMAND (export root):
   PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2/m4_second_call.py run --shard 0/3 --out FILE
   ... m4_second_call.py summary FILE...   |   ... m4_second_call.py list   (universe: scenario x arm)
-EXPECT: 0 differing in every arm but 'planted', the harness's own positive control (> 0).
+  ... m4_second_call.py ulp --shard 0/3   (the reorder arm's size: terminal-cost gap and bill gap on the scenarios it moves)
+EXPECT: 0 differing in the second-call arms; 'planted', the positive control, > 0; 'reorder' moves plans of storage
+  scenarios through a terminal-cost gap of one rounding unit (<= 1e-15 relative).
 BASELINE 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86_64, 4 vCPU.
 HOOKS: optimizer:HeatPumpOptimizer.{_solve_objectives,_terminal_cost}, thermal_model:ThermalModel.{simulate_trajectory,simulate_trajectory_batch,simulate_step}
 PERTURBATION: arm 'planted' makes the objective remember its last call; the count must go up from 0.
@@ -123,6 +125,22 @@ def run(name, arm):
     return {k: v for k, v in flat(json.loads(json.dumps(out, default=str))) if "time_ms" not in k and "solve_time" not in k}
 
 
+def ulp(names):
+    """The two store orders side by side: the terminal cost's gap at 300 random ends, and the settled bill of each plan."""
+    for name in names:
+        gap = [0.0]
+        def both(self, *a, **k):
+            one, two = TC(self, *a, **k), tc_reordered(self, *a, **k); rng = np.random.default_rng(0)
+            for _ in range(300):
+                t = [rng.uniform(lo, hi, 1) for lo, hi in ((17, 22), (18, 26), (17, 22), (17, 22), (25, 55))]
+                x, y = one[0](*t), two[0](*t); gap[0] = max(gap[0], abs(x - y) / max(abs(x), 1e-9))
+            return one
+        with mock.patch.object(H, "_terminal_cost", both): a = golden.capture(name, golden.SCENARIOS[name])
+        with mock.patch.object(H, "_terminal_cost", tc_reordered): b = golden.capture(name, golden.SCENARIOS[name])
+        net = [x["predicted_cost"] + x["deferred_energy_cost"] for x in (a, b)]
+        print(f"RESULT {name}_terminal_gap={gap[0]:.3g} ratio"); print(f"RESULT {name}_settled_bill_gap={(net[1] / net[0] - 1) * 100:+.4f} %", flush=True)
+
+
 def main():
     a = argparse.ArgumentParser(); a.add_argument("cmd"); a.add_argument("files", nargs="*")
     a.add_argument("--shard", default="0/1"); a.add_argument("--out"); a.add_argument("--only", default="")
@@ -137,6 +155,8 @@ def main():
             for x in r:
                 if x["n"] and arm != "planted": print("  ", x["scenario"], x["n"], x["rel"], x["first"])
         return
+    if o.cmd == "ulp":
+        i, n = map(int, o.shard.split("/")); ulp(["valve_storage", "valve_storage_low_target", "valve_storage_flat_prices", "valve_storage_smart_write", "wood_two_tank", "wood_two_tank_smart_write", "wood_coil", "valve_upper_direct_slab"][i::n]); return
     i, n = map(int, o.shard.split("/")); done = set()
     if o.out and os.path.exists(o.out): done = {(x["scenario"], x["arm"]) for x in map(json.loads, open(o.out))}
     f = open(o.out, "a") if o.out else sys.stdout; t0, c0 = time.process_time(), time.thread_time()

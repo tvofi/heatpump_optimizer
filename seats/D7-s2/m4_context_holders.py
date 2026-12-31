@@ -85,6 +85,15 @@ async def cell(cfg, key):
     return {"key": key, "value": val, "old_moved": moved, "stale": sorted(stale), "vs_reload": diff}
 
 
+async def target_cell(cfg):
+    """The other runtime writer, publish_config: a new target after the startup loads ran."""
+    co, _ = await make(cfg); old = co._ctx; rec = old._opt_config; before = snap(rec)
+    C.CoordinatorContext.publish_config(C._ctx_of(co), co, target_temp=19.5)
+    held = {o for o in owners(rec, {id(old), id(old.__dict__)}) if "coroutine" not in o}
+    out = snap(rec) == before and co._ctx._opt_config.target_temp == 19.5, sorted(held)
+    await co.async_shutdown(); return out
+
+
 def main():
     if "list" in sys.argv:
         print("\n".join(f"holder:{n}:{k}" for n in golden.coordinator_scenarios() for k in KEYS)); return
@@ -106,6 +115,8 @@ def main():
     for s, k in stale.items(): print("  stale", s, len(k), "keys")
     print(f"RESULT keys_live_unlike_reload={len({k for k, _ in diff})} count")
     for (k, d), names in diff.items(): print("  differs", k, names, d)
+    for name, cfg in golden.coordinator_scenarios().items():
+        ok, held = asyncio.run(target_cell(cfg)); print(f"RESULT target_write_{name}_old_record_kept={int(ok)} bool"); print("   still held by", held)
     print(f"RESULT thread_factor={(time.process_time()-t0)/max(time.thread_time()-c0,1e-9):.3f}"); print(f"RESULT load1={os.getloadavg()[0]:.2f}")
     print("RESULT swapins=%s" % next((l.split()[1] for l in open("/proc/vmstat") if l.startswith("pswpin")), "?"))
 

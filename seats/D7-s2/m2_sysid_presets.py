@@ -111,7 +111,7 @@ def main():
             print(n)
         return
     if o.cmd == "summary":
-        rows = [json.loads(l) for f in o.files for l in open(f)]
+        rows = list({(r["arm"], r["preset"]): r for f in o.files for r in map(json.loads, open(f))}.values())
         for arm in ARMS:
             R = [r for r in rows if r["arm"] == arm]
             if not R:
