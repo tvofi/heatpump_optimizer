@@ -4,3 +4,4 @@
 1798737102 CKPT calibrate and vector started detached snapshot b022f3ea9c15
 1798737109 CKPT calibrate failed: shallow clone, pinned commit missing; unshallowing snapshot fd7065d54392
 1798737130 HB waits for done-unshallow
+1798737232 CKPT unshallowed; calibrate and vector rerun detached snapshot 2b9a5a608ac1
