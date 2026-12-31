@@ -131,7 +131,7 @@ async def one(k, c, drop):
             from custom_components.heatpump_optimizer import config_flow as cfl
             fl = cfl.HeatPumpOptimizerConfigFlow
             entry = ConfigEntry(domain="heatpump_optimizer", title="Heat Pump Optimizer", data=cfg, options={}, version=fl.VERSION, minor_version=getattr(fl,"MINOR_VERSION",1),
-                                source="user", unique_id=None, discovery_keys=MappingProxyType({}), subentries_data=None)
+                                source="user", unique_id=None, discovery_keys=MappingProxyType({}), **({"subentries_data": None} if "subentries_data" in ConfigEntry.__init__.__code__.co_varnames else {}))
             await hass.config_entries.async_add(entry); await hass.async_block_till_done()
             out["state"] = entry.state.value; out["reason"] = str(entry.reason)
             if entry.state is ConfigEntryState.LOADED:

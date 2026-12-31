@@ -4,6 +4,8 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Linux x86_64, 4 vCPU, Pytho
 
 ## Method
 
+Two sessions of this seat; part 2 went on with the levels part 1 left open and re-ran none of its measurements but the ledger read.
+
 A whole house is built from any subset of the axes (`plantlib.py`): every sensor has a state in the declared unit, Tibber and Open-Meteo answer on a scripted HTTP session, and the install goes through the real `async_setup_entry`, one solving refresh and every platform's entities.
 
 - `cells.py` draws a seeded pairwise array from the enumerator's own cells and asserts each install.
@@ -13,64 +15,56 @@ A whole house is built from any subset of the axes (`plantlib.py`): every sensor
 
 ## Coverage
 
-`python3 -I tools/audit/enumerate.py d12-cells --pairs`: 28671 lines; 28624 examined; not reached: 46 levels and 1 pair.
+`python3 -I tools/audit/enumerate.py d12-cells --pairs`: 28671 lines; 28628 examined; not reached: 42 levels and 1 pair.
 
-Ledger read: `RESULT read=generality universe=28671 examined=2345 levels=194 pairs=2151 reached-only=0`
+Ledger read: `RESULT read=generality universe=28671 examined=2349 levels=198 pairs=2151 reached-only=0`
 
-Levels without a counted witness:
-
-`CONF_PV_FORECAST_ENTITIES=absent`, `CONF_SPACE_HYSTERESIS_ENTITY=absent`, `CONF_SPACE_HYSTERESIS_ENTITY=present`, `energy_unit=MWh`, `energy_unit=Wh`, `energy_unit=kWh`, `flow_unit=L/h`, `flow_unit=L/min`, `flow_unit=L/s`, `flow_unit=kg/h`, `flow_unit=kg/min`, `flow_unit=kg/s`, `flow_unit=m³/h`, `flow_unit=m³/s`, `ha_version_floor=2025.6.0`, `ha_version_typed=2026.12.4`, `house_size=default`, `house_size=max`, `house_size=min`, `language=da`, `language=de`, `language=en`, `language=fi`, `language=nb`, `language=sv`, `layout=no_valve`, `layout=two_tank_4way`, `operation_mode=auto`, `operation_mode=boost`, `operation_mode=comfort`, `operation_mode=economy`, `operation_mode=off`, `power_unit=MW`, `power_unit=W`, `power_unit=kW`, `power_unit=mW`, `tank_volume=default`, `tank_volume=max`, `tank_volume=min`, `temperature_unit=C`, `temperature_unit=F`, `temperature_unit=K`, `temperature_unit=degC`, `temperature_unit=degF`, `temperature_unit=°C`, `temperature_unit=°F`
-
-Every pair but one ran inside a whole install (cells.py: 70 installs drawn by a seeded pairwise generator, 27948 pairs; realha.py: the pairs with a Home Assistant version, in real 2025.6.0 and 2026.12.4). The remaining pair names two Home Assistant versions, which one install cannot run. Levels are counted only by product_reads.py generality on generality.tsv: RESULT read=generality universe=28671 examined=2345 levels=194 pairs=2151 reached-only=0. Every level not counted was still run and asserted in cells.py and levels.py; the read prints no witness for it (no observable: operation mode, units, language, tank, house size, versions) or no install tried made it matter. The building and combi levels are witnessed through production's own save-time derivation, which the options form runs. Tried for the last ones: the heating-start hysteresis input in 96 pairs of installs (inert_probe.py: flow, return and indoor target, two room temperatures, one and three cycles, two weather shapes, with and without power feedback; the low-limit sensor moves the output in the same grid); PV forecast sensors, where the read switches a list option to a bare string; layouts no_valve and two_tank_4way, whose next level production folds back to the same layout.
+Every pair but one ran inside a whole install (cells.py: 70 installs drawn by a seeded pairwise generator, 27948 pairs; realha.py: the pairs with a Home Assistant version, in real 2025.6.0 and 2026.12.4). The remaining pair names two Home Assistant versions, which one install cannot run. Levels are counted only by product_reads.py generality on generality.tsv: RESULT read=generality universe=28671 examined=2349 levels=198 pairs=2151 reached-only=0. Every level not counted was still run and asserted in cells.py and levels.py; the read prints no witness for it (no observable: operation mode, units, language, tank, house size, versions). The building and combi levels are witnessed through production's own save-time derivation, which the options form runs. C6 and C7 name versions the baseline no longer declares; both were run in real Home Assistant all the same: 2026.11.1 loaded 16 of 16 installs with 0 error records, 2025.2.0 (below the declared floor 2025.6.0) loaded 0 of 16, refused in setup because async_register_admin_service there takes no supports_response. The declared 2025.6.0 and 2026.12.4: 32 of 32 loaded, planned and unloaded. Surfaces: card.mjs and blueprints.py on those installs' entities. Part 2: the ledger read now counts 198 levels (RESULT read=generality universe=28671 examined=2349 levels=198 pairs=2151 reached-only=0). Added: both levels of the heating-start hysteresis (witness_start_lift*.py: a warm hot-water tank and 18.9 degC indoors put the pump on a heating step below full power, where the sensor raises the written set-point from 36 to 39 degC; part 1's 96-pair probe charged hot water at that hour and was blind), and layouts no_valve and two_tank_4way (witness_stale_*.py: the layout stored before the valve or the wood probe changed, which production folds back to a derived one).
 
 | not reached | obstacle |
 |---|---|
-| `level CONF_PV_FORECAST_ENTITIES=absent` | tried on a PV house: the read adds the sensor as a bare string where the option is a list of sensors, so production reads no sensor and nothing moves |
-| `level CONF_SPACE_HYSTERESIS_ENTITY=absent` | tried: 96 pairs of installs with the sensor mapped and left out (inert_probe.py), none differs in any delivered output |
-| `level CONF_SPACE_HYSTERESIS_ENTITY=present` | tried: 96 pairs of installs with the sensor mapped and left out (inert_probe.py), none differs in any delivered output |
-| `level energy_unit=MWh` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level energy_unit=Wh` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level energy_unit=kWh` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level flow_unit=L/h` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level flow_unit=L/min` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level flow_unit=L/s` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level flow_unit=kg/h` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level flow_unit=kg/min` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level flow_unit=kg/s` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level flow_unit=m³/h` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level flow_unit=m³/s` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level ha_version_floor=2025.6.0` | tried: 16 real installs of this version, all loaded and planned; product_reads.py has no observable for a version, so no ledger row can count |
-| `level ha_version_typed=2026.12.4` | tried: 16 real installs of this version, all loaded and planned; product_reads.py has no observable for a version, so no ledger row can count |
-| `level house_size=default` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level house_size=max` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level house_size=min` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level language=da` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level language=de` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level language=en` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level language=fi` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level language=nb` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level language=sv` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level layout=no_valve` | tried in the witness installs: the read's next level is a layout this plant cannot have, and production folds it back to the same one, so nothing moves |
-| `level layout=two_tank_4way` | tried in the witness installs: the read's next level is a layout this plant cannot have, and production folds it back to the same one, so nothing moves |
-| `level operation_mode=auto` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level operation_mode=boost` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level operation_mode=comfort` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level operation_mode=economy` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level operation_mode=off` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level power_unit=MW` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level power_unit=W` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level power_unit=kW` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level power_unit=mW` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level tank_volume=default` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level tank_volume=max` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level tank_volume=min` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level temperature_unit=C` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level temperature_unit=F` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level temperature_unit=K` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level temperature_unit=degC` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level temperature_unit=degF` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level temperature_unit=°C` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
-| `level temperature_unit=°F` | tried: run and asserted in cells.py and levels.py; product_reads.py's observables() has no key for this axis, so it prints 'no observable in the stub' whatever a script does |
+| `level CONF_PV_FORECAST_ENTITIES=absent` | tried on a PV house: the read writes the sensor as a bare string, which production parses to an empty list (ledger_reach.py: inert_list_levels=1, 0 when written as a list), so the switched run equals the unswitched one; finding D12-s2-05 |
+| `level energy_unit=MWh` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level energy_unit=Wh` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level energy_unit=kWh` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level flow_unit=L/h` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level flow_unit=L/min` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level flow_unit=L/s` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level flow_unit=kg/h` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level flow_unit=kg/min` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level flow_unit=kg/s` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level flow_unit=m³/h` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level flow_unit=m³/s` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level ha_version_floor=2025.6.0` | tried: 16 real installs of this version, all loaded and planned; the read has no observable for a version (ledger_reach.py), finding D12-s2-05 |
+| `level ha_version_typed=2026.12.4` | tried: 16 real installs of this version, all loaded and planned; the read has no observable for a version (ledger_reach.py), finding D12-s2-05 |
+| `level house_size=default` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level house_size=max` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level house_size=min` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level language=da` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level language=de` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level language=en` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level language=fi` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level language=nb` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level language=sv` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level operation_mode=auto` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level operation_mode=boost` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level operation_mode=comfort` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level operation_mode=economy` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level operation_mode=off` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level power_unit=MW` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level power_unit=W` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level power_unit=kW` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level power_unit=mW` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level tank_volume=default` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level tank_volume=max` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level tank_volume=min` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level temperature_unit=C` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level temperature_unit=F` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level temperature_unit=K` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level temperature_unit=degC` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level temperature_unit=degF` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level temperature_unit=°C` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
+| `level temperature_unit=°F` | tried: run and asserted in cells.py and levels.py; the read has no observable for this axis (ledger_reach.py: 41 of 240 levels), so no script can make it count, finding D12-s2-05 |
 | `pair ha_version_floor=2025.6.0 & ha_version_typed=2026.12.4` | one install runs one Home Assistant version; every other pair of each version was run in real Home Assistant |
 
 ## Findings
@@ -123,6 +117,18 @@ A two-zone house with any mixing valve mode on, where at least one floor lists t
 - Seams: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/emitters_multi.py  (every two-kind cell with planned=0; RESULT two_kinds_<valve>_unplanned)`
 - Fix scope: Fold circuits to zones in valve_store's steady-state balance by the circuit's own zone, and add a two-kind, two-zone, valve install to the solve tests.
 
+### D12-s2-05 (low): The generality ledger can never count 42 of its 240 levels, whatever a seat runs
+
+product_reads.py generality has no observable for 41 of the 240 declared levels (operation mode, four unit axes, language, tank volume, house size, both version axes), and it switches the PV forecast list in as a bare string, which production reads as no sensor; so its count stops at 198 although every one of those levels was run.
+
+- Mechanism: observables() knows only OPTION_KEYS, PROFILE_AXES and CONF_ presence axes and answers "no witness" for the rest; switch_of writes UNHELD_ENTITY as a string for every presence axis, and entry_config._entities returns an empty tuple for a string.
+- Number: {"command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/ledger_reach.py", "harness_path": "dev/audit/rounds/round13/D12/s2/ledger_reach.py", "value": 41, "unit": "count", "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894", "machine": "Linux x86_64, 4 vCPU, Python 3.14.7", "cpu_or_wall": "count", "contention_note": "a count, no timing: unobservable; inert_list_levels=1 beside it", "tolerance": "exact", "load1": 2.02, "thread_factor": 1.0}
+- Perturbation: in memory, OPTION_KEYS gains a key for operation_mode (41 -> 36); the switched-in PV forecast sensor written as a list instead of a string (inert_list_levels 1 -> 0) -> 36
+- Control: 4 of 5 (distinct delivered outputs over the five operation modes on one house: the axis the read calls unobservable does show in the stub)
+- Property: Every level of the ledger's universe has a switch that can change a run, or is not in the universe the ledger is measured against; a switched-in value has the type its slot is read as.
+- Seams: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/ledger_reach.py  (the axes it prints, and the list under inert_list_levels)`
+- Fix scope: Give the option-like axes (operation mode, language, sizes) their keys and the unit axes a state switch in product_reads.py, run the version axes elsewhere or take them out of this ledger's universe, and switch list slots in as lists.
+
 ## Non-findings
 
 - Setup, plan, payload, entities, readings and writes hold on every install of the pairwise array, apart from finding 02 (emitter lists are not an axis of the enumerator; finding 04 came from the ledger's directed installs): 70 installs, 15 failing, all of them the undisclosed fee of D12-s2-02; pairs 27948. Perturbed read (--break): 10 of 10 fail (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/cells.py --cells <pairs> --out <jsonl>`)
@@ -134,6 +140,9 @@ A two-zone house with any mixing valve mode on, where at least one floor lists t
 - The five blueprints validate and their default entities exist in both versions: 0 of 5 failing, 0 default entities absent, in 2025.6.0 and 2026.12.4; with an input renamed 5 of 5 fail (`<venv>/bin/python dev/audit/rounds/round13/D12/s2/blueprints.py --states <states>`)
 - Identical inputs give the identical plan (a lead disproved: two plans for one install came from the stub's Store, which outlives an install under a shared entry id): 1 distinct plan of 12, and 1 of 8 serially (`CELLS=<cells> PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/repeat.py bare 12 4`)
 - An entity-priced install without its price entity is refused by name: ConfigEntryNotReady: Price entity is empty (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/cells.py --cells <pairs> --out <jsonl>`)
+- The heating-start hysteresis sensor works: it raises the written flow set-point on a heating step (part 1 reported no effect; that was a harness gap, its grid charged hot water at the traced hour): an 8 K sensor against none: 39 against 36 degC in the second cycle, 45 against 43.5 in the third; both levels witnessed (`python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round13/D12/s2/generality.tsv --repo . --jobs 1  (rows witness_start_lift.py, witness_start_lift_empty.py)`)
+- A layout stored before the valve or the wood probe changed is folded back to one the plant allows and still gives a working plan: 2 of 2 installs pass every check; both levels witnessed by the ledger read (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/witness_stale_no_valve.py ; the same with witness_stale_two_tank.py`)
+- The package loads and plans in Home Assistant 2026.11.1, and does not load in 2025.2.0, so the declared floor 2025.6.0 rightly shuts it out: 2026.11.1: 16 of 16 loaded, 0 with error records; 2025.2.0: 0 of 16 loaded (async_register_admin_service has no supports_response there) (`<venv of that version>/bin/python dev/audit/rounds/round13/D12/s2/realha.py --cells <pairs> --out <jsonl>`)
 
 ## Leads
 
@@ -141,11 +150,10 @@ A two-zone house with any mixing valve mode on, where at least one floor lists t
 - unknown: `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` `diagnose`: With both plan sensors removed from the state machine (as when a user disables them), the card names the missing entity on 16 of 32 real installs and shows no notice on the other 16 (card.mjs --drop-plan; e.g. 2025.6.0 install 1, da). Cause not looked into. For the card seat.
 - unknown: `custom_components/heatpump_optimizer/optimizer.py` `HeatPumpOptimizer.optimize`: One install of the array (two-zone, smart_write valve, on/off compressor, wood coil, 1.0 kW/K house, capacity tariff and fuse guard on) needed 586 696 work units and 153 s for a single solve on this 4-vCPU box (provisional); a Raspberry-Pi-class host takes a multiple. For the CPU seat.
 - unknown: `custom_components/heatpump_optimizer/optimizer.py` `HeatPumpOptimizer.optimize`: A 1e-7 K change of the outdoor reading (F rounding) moved a bare house to a different plan, up to 0.9 kW in a step at 0.16 % higher cost. For the price-optimality seat.
-- unknown: `tools/audit/product_reads.py` `observables`: 41 of the 240 declared levels (operation mode, four unit axes, language, tank, house size, two versions) have no observable, so a generality ledger can never count them, whatever a seat runs.
 
 ## Not finished
 
-Both steps: the 47 cells tabled under Coverage, each with its obstacle.
+Both steps: the 43 cells tabled under Coverage, each with its obstacle.
 
 ## Exposure
 
@@ -161,6 +169,7 @@ dev/audit/config/bugclasses.json was printed to choose class_guess; it lists ear
 - `dev/audit/rounds/round13/D12/s2/fee_entity.py`
 - `dev/audit/rounds/round13/D12/s2/inert_probe.py`
 - `dev/audit/rounds/round13/D12/s2/known_installs.py`
+- `dev/audit/rounds/round13/D12/s2/ledger_reach.py`
 - `dev/audit/rounds/round13/D12/s2/levels.py`
 - `dev/audit/rounds/round13/D12/s2/plantlib.py`
 - `dev/audit/rounds/round13/D12/s2/realha.py`
@@ -168,6 +177,7 @@ dev/audit/config/bugclasses.json was printed to choose class_guess; it lists ear
 - `dev/audit/rounds/round13/D12/s2/saturated.py`
 - `dev/audit/rounds/round13/D12/s2/sources.py`
 - `dev/audit/rounds/round13/D12/s2/switches.py`
+- `dev/audit/rounds/round13/D12/s2/witness_auto_zone.py`
 - `dev/audit/rounds/round13/D12/s2/witness_bare_100.py`
 - `dev/audit/rounds/round13/D12/s2/witness_bare_108.py`
 - `dev/audit/rounds/round13/D12/s2/witness_bare_110.py`
@@ -181,6 +191,7 @@ dev/audit/config/bugclasses.json was printed to choose class_guess; it lists ear
 - `dev/audit/rounds/round13/D12/s2/witness_bare_148.py`
 - `dev/audit/rounds/round13/D12/s2/witness_blind.py`
 - `dev/audit/rounds/round13/D12/s2/witness_curve_offset.py`
+- `dev/audit/rounds/round13/D12/s2/witness_curve_persistent.py`
 - `dev/audit/rounds/round13/D12/s2/witness_direct_slab.py`
 - `dev/audit/rounds/round13/D12/s2/witness_displace_offset.py`
 - `dev/audit/rounds/round13/D12/s2/witness_displace_persistent.py`
@@ -193,8 +204,16 @@ dev/audit/config/bugclasses.json was printed to choose class_guess; it lists ear
 - `dev/audit/rounds/round13/D12/s2/witness_holiday_only.py`
 - `dev/audit/rounds/round13/D12/s2/witness_hybrid_empty.py`
 - `dev/audit/rounds/round13/D12/s2/witness_limits.py`
+- `dev/audit/rounds/round13/D12/s2/witness_mapped_100.py`
+- `dev/audit/rounds/round13/D12/s2/witness_mapped_114.py`
+- `dev/audit/rounds/round13/D12/s2/witness_mapped_121.py`
+- `dev/audit/rounds/round13/D12/s2/witness_mapped_129.py`
+- `dev/audit/rounds/round13/D12/s2/witness_mapped_130.py`
+- `dev/audit/rounds/round13/D12/s2/witness_mapped_133.py`
 - `dev/audit/rounds/round13/D12/s2/witness_mapped_135.py`
+- `dev/audit/rounds/round13/D12/s2/witness_mapped_136.py`
 - `dev/audit/rounds/round13/D12/s2/witness_mapped_140.py`
+- `dev/audit/rounds/round13/D12/s2/witness_mapped_147.py`
 - `dev/audit/rounds/round13/D12/s2/witness_price_empty.py`
 - `dev/audit/rounds/round13/D12/s2/witness_rooms_empty.py`
 - `dev/audit/rounds/round13/D12/s2/witness_rooms_flags.py`
@@ -205,9 +224,14 @@ dev/audit/config/bugclasses.json was printed to choose class_guess; it lists ear
 - `dev/audit/rounds/round13/D12/s2/witness_saved_2.py`
 - `dev/audit/rounds/round13/D12/s2/witness_saved_3.py`
 - `dev/audit/rounds/round13/D12/s2/witness_saved_4.py`
+- `dev/audit/rounds/round13/D12/s2/witness_stale_no_valve.py`
+- `dev/audit/rounds/round13/D12/s2/witness_stale_two_tank.py`
+- `dev/audit/rounds/round13/D12/s2/witness_start_lift.py`
+- `dev/audit/rounds/round13/D12/s2/witness_start_lift_empty.py`
 - `dev/audit/rounds/round13/D12/s2/witness_switch_only.py`
 - `dev/audit/rounds/round13/D12/s2/witness_two_masses.py`
 - `dev/audit/rounds/round13/D12/s2/witness_water_flow.py`
+- `dev/audit/rounds/round13/D12/s2/witness_water_flow_control.py`
 - `dev/audit/rounds/round13/D12/s2/witness_water_limits.py`
 - `dev/audit/rounds/round13/D12/s2/witness_water_limits_empty.py`
 - `dev/audit/rounds/round13/D12/s2/witness_water_return.py`

@@ -88,11 +88,20 @@ _W = CORE+["CONF_POWER_ENTITY","CONF_SPACE_SETPOINT_ENTITY","CONF_HEAT_PUMP_SUPP
 for _n, _add in (("water_limits", ["CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY"]), ("water_limits_empty", [])):
     DIRECTED[_n] = (dict(DUTY, two_zone_mode="off", mixing_valve_mode="none", space_setpoint_unit="flow", price_shape="flat", climate="winter_mild", compressor_modulation="modulating"), _W+_add, {"space_setpoint_power_feedback":True},
                     {"CONF_INDOOR_TEMP_ENTITY":20.0,"CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY":45.0,"CONF_SPACE_HYSTERESIS_ENTITY":8.0,"CONF_SPACE_SETPOINT_ENTITY":35.0,"CONF_HEAT_PUMP_RETURN_TEMP_ENTITY":28.0,"CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY":32.0})
+# part 2: a layout stored before the house changed. Production folds a layout the plant no longer allows back to a derived one, so its level shows only here.
+DIRECTED.update({
+ "stale_no_valve": ({"layout":"no_valve","two_zone_mode":"on","mixing_valve_mode":"smart_write"}, CORE+["CONF_LOWER_FLOOR_TEMP_ENTITY","CONF_MIXING_VALVE_WRITE_ENTITY","CONF_WOOD_TANK_TOP_ENTITY","CONF_BUFFER_TANK_TEMP_ENTITY"], {"wood_furnace_enabled":True}),
+ "stale_two_tank": ({"layout":"two_tank_4way","two_zone_mode":"on","mixing_valve_mode":"smart_write"}, CORE+["CONF_LOWER_FLOOR_TEMP_ENTITY","CONF_MIXING_VALVE_WRITE_ENTITY","CONF_BUFFER_TANK_TEMP_ENTITY"], {"wood_furnace_enabled":False}),
+})
+# the heating-start hysteresis acts only on a heating step below full power: a warm hot-water tank and a house just under its minimum give one
+for _n, _add in (("start_lift", ["CONF_SPACE_HYSTERESIS_ENTITY"]), ("start_lift_empty", [])):
+    DIRECTED[_n] = (dict(DUTY, two_zone_mode="off", mixing_valve_mode="none", space_setpoint_unit="flow", price_shape="flat", climate="shoulder", compressor_modulation="modulating"), _W+["CONF_DHW_TEMP_ENTITY"]+_add, {"space_setpoint_power_feedback":False},
+                    {"CONF_INDOOR_TEMP_ENTITY":18.9,"CONF_DHW_TEMP_ENTITY":58.0,"CONF_SPACE_HYSTERESIS_ENTITY":8.0,"CONF_SPACE_SETPOINT_ENTITY":35.0,"CONF_HEAT_PUMP_RETURN_TEMP_ENTITY":28.0,"CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY":32.0})
 def main_directed(name):
     over, names, extra, values, on_entry = (DIRECTED[name] + ({}, None))[:5] if len(DIRECTED[name]) < 5 else DIRECTED[name]; inst = install(135, False)
     inst["cell"].update({n: "present" if n in names else "absent" for n in p.E}); inst["cell"].update({"price_source":"tibber","grid_fee_mode":"none",**over})
     said = {**SPECIAL, **values}; p.HOLD_VALUES = said; p.dt_util.freeze(p.START + p.timedelta(hours=6))  # states carry the house's clock, not the host's
-    return check(f"directed {name}", inst, extra, {p.eid(n): p.state_for(n, {}, "winter_typical", value=v) for n, v in said.items() if n in names}, on_entry, 3 if name.startswith("water_limits") else 0)
+    return check(f"directed {name}", inst, extra, {p.eid(n): p.state_for(n, {}, "winter_typical", value=v) for n, v in said.items() if n in names}, on_entry, 3 if name.startswith("water_limits") else 2 if name.startswith("start_lift") else 0)
 def main(k, mapped): return check(f"install {k} mapped={mapped}", install(k, mapped))
 def check(title, inst, extra=None, states=None, on_entry=None, steps=0):
     R = Results(f"D12-s2 witness {title}"); cfg, names, kw = cells.to_install(inst); cfg.update(extra or {})

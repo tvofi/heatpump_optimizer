@@ -192,3 +192,7 @@ level wood_packing=packed	simulation	dev/audit/rounds/round13/D12/s2/witness_bar
 level wood_type=birch	simulation	dev/audit/rounds/round13/D12/s2/witness_bare_136.py::install delivers a working plan
 level wood_type=mixed	simulation	dev/audit/rounds/round13/D12/s2/witness_bare_135.py::install delivers a working plan
 level wood_type=pine	simulation	dev/audit/rounds/round13/D12/s2/witness_bare_114.py::install delivers a working plan
+level layout=no_valve	simulation	dev/audit/rounds/round13/D12/s2/witness_stale_no_valve.py::install delivers a working plan
+level layout=two_tank_4way	simulation	dev/audit/rounds/round13/D12/s2/witness_stale_two_tank.py::install delivers a working plan
+level CONF_SPACE_HYSTERESIS_ENTITY=present	simulation	dev/audit/rounds/round13/D12/s2/witness_start_lift.py::install delivers a working plan
+level CONF_SPACE_HYSTERESIS_ENTITY=absent	simulation	dev/audit/rounds/round13/D12/s2/witness_start_lift_empty.py::install delivers a working plan
