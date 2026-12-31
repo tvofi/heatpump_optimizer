@@ -1,0 +1,11 @@
+null-features_inputs rc=0 0 FAIL; ALL 388 FEATURE CHECKS (inputs) PASSED
+w1-old-condition rc=1 1 FAIL; 1 of 388 FEATURE CHECKS (inputs) FAILED
+null-features_actuation rc=0 0 FAIL; ALL 742 FEATURE CHECKS (ACTUATION SEAM) PASSED
+w2-judged-at-midnight rc=0 0 FAIL; ALL 388 FEATURE CHECKS (inputs) PASSED
+m1-old-order rc=1 1 FAIL; 1 of 742 FEATURE CHECKS (ACTUATION SEAM) FAILED
+w3-judged-at-the-last-step rc=1 1 FAIL; 1 of 388 FEATURE CHECKS (inputs) FAILED
+m2-restore-told-the-new-mode rc=1 2 FAIL; 2 of 742 FEATURE CHECKS (ACTUATION SEAM) FAILED
+w4-outdoor-default-not-the-measured rc=1 1 FAIL; 1 of 388 FEATURE CHECKS (inputs) FAILED
+m3-set-again-after-the-wait rc=1 1 FAIL; 1 of 742 FEATURE CHECKS (ACTUATION SEAM) FAILED
+w5-storm-instead-of-calm rc=0 0 FAIL; ALL 388 FEATURE CHECKS (inputs) PASSED
+m4-off-saved-late-from-the-argument rc=1 1 FAIL; 1 of 742 FEATURE CHECKS (ACTUATION SEAM) FAILED
