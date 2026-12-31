@@ -1,6 +1,6 @@
-INCOMPLETE
+Fix review: merge e8abc421c1b92c34d0c03020c4e1b03354bd2833
 
-Findings are complete up to e8abc421c1b92c34d0c03020c4e1b03354bd2833, with no block. The final line waits for the final head to be named.
+This is the head named as final. The branch stands there, it merges with main (dfbf802919) without a conflict, and `VERSION`, the manifest and the release notes are untouched. Production code; first verdict of this reviewer on this work.
 
 ## Blocks
 
@@ -10,7 +10,7 @@ None.
 
 - 948da55b12, production code: the engine review 6f79c7c950, which had one block.
 - The late repairs to e1c44daaab: f72a15060f. 36ae0e8c42: 4bdeefb8f5 (probe/pre-t-review-m2-live-read), which had one block. Its cure 91c379088d was read here.
-- `git diff 948da55b12 a924c3d201`, production code, and f9ac98bb04 on top: this review. Tests were read only where they pin that code.
+- `git diff 948da55b12 e8abc421c1`, production code: this review. Tests were read only where they pin that code.
 
 ## The engine block is cured (9fd6e21e80)
 
@@ -106,7 +106,9 @@ Six test commits: new checks in guard_pins.py and ledger rows. The reasons of th
 
 Whole test files, the mutation table, claims, structure and archscore: other boxes, read at a924c3d201.
 - brc-fin-a: seven scripts, all green, among them features.py, guard_pins.py and structure.py.
-- brc-fin-c: red. `arch_score_head` on the parameters of `running_cycle.judge`; 3f286166e3 answers that, its rerun is not seen here. Its red card check is explained above.
+- brc-fin-c: red. `arch_score_head` on the parameters of `running_cycle.judge`; 3f286166e3 answers that. Its red card check is explained above.
 - brc-fin-d: stress.py red in five coverage checks, because the batch plans 54 of 55 scenarios anew; no cost check is red. main is red too, on another check.
-- brc-fin-b: no result yet.
+- brc-fin-b: no result was published when this was written, so its scripts are unread.
+- Reported with the final head, not run here: tmp_paths, `mutation_table.py --max 0` and arch_score_head green at e8abc421c1.
+- The pull request's own checks and the body: not seen here.
  Harnesses are the earlier reviews' (`solves.py`, `settled2.py`, `buffer_rate.py`) or this review's (`live_probe.py`, `join_pins.py`).
