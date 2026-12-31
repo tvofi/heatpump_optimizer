@@ -1,0 +1,72 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/supply_hold.py",
+  "op": "CMP_BOUND",
+  "old": "wait = (age < MIN_PAUSE or _ends_soon(inp, boosts, now)) if value else age < MIN_RUN",
+  "new": "wait = (age < MIN_PAUSE or _ends_soon(inp, boosts, now)) if value else age <= MIN_RUN",
+  "failed": 6
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/fault_hold.py",
+  "op": "BOOLOP",
+  "old": "if not any(other.holding and other.hass is hass for other in list(_STATES.values())):",
+  "new": "if not any(other.holding or other.hass is hass for other in list(_STATES.values())):",
+  "failed": 5
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/flow_lift.py",
+  "op": "CMP_BOUND",
+  "old": "if measured_supply > FLOW_SUPPLY_MAX_C:",
+  "new": "if measured_supply >= FLOW_SUPPLY_MAX_C:",
+  "failed": 4
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/accuracy.py",
+  "op": "CMP_BOUND",
+  "old": "self.lead_counts.get(lead, 0) > 0 for lead in self.lead_sigma",
+  "new": "self.lead_counts.get(lead, 0) >= 0 for lead in self.lead_sigma",
+  "failed": 2
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "op": "BOOLOP",
+  "old": "if self._outage_recovery_active(now) and not np.isfinite(threshold):",
+  "new": "if self._outage_recovery_active(now) or not np.isfinite(threshold):",
+  "failed": 2
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/room_record.py",
+  "op": "CMP_BOUND",
+  "old": "if rec.unsaved >= SAVE_EVERY_ROWS:",
+  "new": "if rec.unsaved > SAVE_EVERY_ROWS:",
+  "failed": 2
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/draw_range.py",
+  "op": "CLAMP_DROP",
+  "old": "self.kwh += self.open_kw * max(at - self.last_s, 0.0) / 3600.0",
+  "new": "self.kwh += self.open_kw * (at - self.last_s) / 3600.0",
+  "failed": 2
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/dhw_learning.py",
+  "op": "CMP_BOUND",
+  "old": "if before != after or energy_kwh > 1e-4 or taken_kwh > 1e-4:",
+  "new": "if before != after or energy_kwh >= 1e-4 or taken_kwh > 1e-4:",
+  "failed": 2
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/duty_legs.py",
+  "op": "CLAMP_DROP",
+  "old": "a, b = (max(v, 0.0) if math.isfinite(v) and v <= upper else 0.0 for v in pair)",
+  "new": "a, b = ((v) if math.isfinite(v) and v <= upper else 0.0 for v in pair)",
+  "failed": 2
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "op": "CLAMP_DROP",
+  "old": "plans = [np.where(m & heats, np.clip(space, np.maximum(lo, floor), hi), idle) for m in masks]",
+  "new": "plans = [np.where(m & heats, (space), idle) for m in masks]",
+  "failed": 5
+ }
+]

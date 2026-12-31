@@ -1,0 +1,39 @@
+== _d102_records: whole run, then its lane
+whole (10, "heatpump_optimizer_test_entry_slab_state: 1 stored field(s) off their declared domain: ['']")
+whole (10, 'No house heat loss sample this cycle: no space interval (hot water, heater or power unread) (the open counter span is spoiled)')
+== _cconn_records: whole run, then its lane
+whole (10, 'Error fetching Tibber prices: connection refused')
+whole (30, 'Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (30, 'Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (30, 'Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (10, 'Tibber still failing (Error fetching Tibber prices: connection refused)')
+whole (10, 'Still: Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (10, 'Still: Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (10, 'Still: Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (10, 'Tibber still failing (Error fetching Tibber prices: connection refused)')
+whole (10, 'Still: Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (10, 'Still: Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (10, 'Still: Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (10, 'Tibber still failing (Error fetching Tibber prices: connection refused)')
+whole (10, 'Still: Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (10, 'Still: Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (10, 'Still: Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (10, 'Tibber still failing (Error fetching Tibber prices: connection refused)')
+whole (10, 'Still: Restore of switch.space_pump to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (10, 'Still: Restore of switch.vvc to 0.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+whole (10, 'Still: Restore of number.freq to 45.0 on mode_off failed: the entity is unavailable, so Home Assistant would drop the call')
+lane  (10, 'Error fetching Tibber prices: connection refused')
+lane  (10, "heatpump_optimizer_test_entry_off_restore: 1 stored field(s) off their declared domain: ['']")
+lane  (10, 'Tibber still failing (Error fetching Tibber prices: connection refused)')
+lane  (10, 'Tibber still failing (Error fetching Tibber prices: connection refused)')
+lane  (10, 'Tibber still failing (Error fetching Tibber prices: connection refused)')
+lane  (10, 'Tibber still failing (Error fetching Tibber prices: connection refused)')
+== _r11ar_st: whole run, then its lane
+whole {'switch.hp': 'off', 'number.freq': '45', 'number.valve': '18', 'switch.vvc': 'off'}
+whole True
+whole [([('mqtt', 'publish', {'topic': 'ecl110/displace/set', 'payload': '0', 'qos': 1, 'retain': False}), ('mqtt', 'publish', {'topic': 'ecl110/command', 'payload': '{"source": "heatpump_optimizer", "reason": "off_restore", "timestamp": "2026-01-10T07:01:00+00:00", "command": {"type": "ecl110_control", "heat_pump_on": true, "displace": 0}, "context": {"price": null, "mode": "off", "pre_heat_urgency": n
+whole {'armed': ['circulation_dhw', 'heat_curve', 'pump_arbiter_row', 'pump_arbiter_space'], 'restores': 4, 'last_restore': 'plan_stale'}
+lane  {'switch.hp': 'off', 'number.freq': '45', 'number.valve': '18', 'switch.vvc': 'off'}
+lane  True
+lane  [([('number', 'set_value', {'entity_id': 'number.offset', 'value': 0}), ('mqtt', 'publish', {'topic': 'ecl110/displace/set', 'payload': '0', 'qos': 1, 'retain': False}), ('mqtt', 'publish', {'topic': 'ecl110/command', 'payload': '{"source": "heatpump_optimizer", "reason": "off_restore", "timestamp": "2026-01-10T07:01:00+00:00", "command": {"type": "ecl110_control", "heat_pump_on": true, "displace"
+lane  {'armed': ['circulation_dhw', 'pump_arbiter_row', 'pump_arbiter_space'], 'restores': 5, 'last_restore': 'plan_stale'}

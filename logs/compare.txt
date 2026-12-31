@@ -1,0 +1,36 @@
+features fault lanes rc [1, 1, 1, 1] seconds [292, 277, 305, 308] blocks [1, 71, 92, 89] touched blocks 0 input differences [0, 0, 0, 0]
+  checks whole 6597 lanes 6597 only whole [] only lanes []
+  red whole 27 red lanes 27 only whole [] only lanes [] red per lane [1, 7, 2, 17]
+features cov lanes rc [0, 0, 0, 0] seconds [332, 325, 269, 303] blocks [1, 84, 71, 97] touched blocks 0 input differences [0, 2, 12, 30]
+  lines whole 47267 in 159 files; joined 47267 ; files that differ 0
+  join:
+    44
+    refusals
+    lane 2: line 66205: other inputs than the whole run: _pa_saves
+    lane 2: line 66208: other inputs than the whole run: _pa_saves
+    lane 3: line 9572: other inputs than the whole run: _d102_records
+    lane 3: line 27732: other inputs than the whole run: _wr_base
+    lane 3: line 27739: other inputs than the whole run: _wr_base
+    lane 3: line 27760: other inputs than the whole run: _fl_base
+    lane 3: line 66520: other inputs than the whole run: _r11ar_st
+    lane 3: line 66525: other inputs than the whole run: _r11ar_st
+    lane 3: line 66533: other inputs than the whole run: _r11ar_st
+    lane 3: line 66541: other inputs than the whole run: _r11ar_st
+    lane 3: line 66546: other inputs than the whole run: _r11ar_st
+    lane 3: line 66948: other inputs than the whole run: _r11ar_saves
+features_plan fault lanes rc [1, 1, 1, 1] seconds [257, 214, 234, 239] blocks [1, 14, 26, 25] touched blocks 0 input differences [0, 0, 0, 0]
+  checks whole 690 lanes 690 only whole [] only lanes []
+  red whole 15 red lanes 15 only whole [] only lanes [] red per lane [1, 1, 8, 5]
+features_plan cov lanes rc [0, 0, 0, 0] seconds [490, 423, 418, 463] blocks [1, 14, 26, 25] touched blocks 0 input differences [0, 0, 0, 1]
+  lines whole 35695 in 159 files; joined 35828 ; files that differ 4
+    custom_components/heatpump_optimizer/coordinator.py only whole [] only joined [1354, 4761]
+    custom_components/heatpump_optimizer/emitters.py only whole [264] only joined []
+    custom_components/heatpump_optimizer/process_worker.py only whole [] only joined [1, 7, 9, 10, 11, 12, 15, 20, 21, 22, 23, 24]
+    custom_components/heatpump_optimizer/topology.py only whole [] only joined [710, 711, 856, 857, 858, 860, 861, 862, 1003, 1009, 1011, 1012]
+  join:
+    1
+    refusals
+    lane 4: line 4296: other inputs than the whole run: _uf_plan
+features_plan edit lanes rc [0, 0, 0, 0] seconds [259, 652, 356, 481] blocks [1, 27, 10, 28] touched blocks 17 input differences [0, 0, 0, 0]
+  checks whole 702 lanes 702 only whole [] only lanes []
+  red whole 0 red lanes 0 only whole [] only lanes [] red per lane [0, 0, 0, 0]

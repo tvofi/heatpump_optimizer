@@ -1,0 +1,72 @@
+[
+ {
+  "file": "custom_components/heatpump_optimizer/dhw_approach.py",
+  "op": "CONST",
+  "old": "_MINUTES_MAX = 1440.0",
+  "new": "_MINUTES_MAX = 2880.0",
+  "failed": 1
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/approach.py",
+  "op": "CONST",
+  "old": "BINS = 24",
+  "new": "BINS = 48",
+  "failed": 1
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/early_cutoff.py",
+  "op": "BOOLOP",
+  "old": "if defrost.ok and defrost.flag:",
+  "new": "if defrost.ok or defrost.flag:",
+  "failed": 1
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/heat_price.py",
+  "op": "CMP_BOUND",
+  "old": "if buffer_temps is None or len(buffer_temps) < n:",
+  "new": "if buffer_temps is None or len(buffer_temps) <= n:",
+  "failed": 1
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/duty_switch.py",
+  "op": "BOOLOP",
+  "old": "released = rec.leg_observed and duty not in (current, \"defrost\", None)",
+  "new": "released = rec.leg_observed or duty not in (current, \"defrost\", None)",
+  "failed": 1
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/draw_range.py",
+  "op": "BOOLOP",
+  "old": "if entry.size == 0 and ramp.size == 0:",
+  "new": "if entry.size == 0 or ramp.size == 0:",
+  "failed": 1
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/runs.py",
+  "op": "CMP_BOUND",
+  "old": "on = bool(shipped[k] > MIN_RUNNING_DRAW_KW)",
+  "new": "on = bool(shipped[k] >= MIN_RUNNING_DRAW_KW)",
+  "failed": 1
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/valve_store.py",
+  "op": "CMP_BOUND",
+  "old": "if not np.any(capacity > 0.0):",
+  "new": "if not np.any(capacity >= 0.0):",
+  "failed": 2
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/solve_gate.py",
+  "op": "CONST",
+  "old": "TURN_SOLVES = 3",
+  "new": "TURN_SOLVES = 6",
+  "failed": 2
+ },
+ {
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "op": "CMP_BOUND",
+  "old": "if (np.allclose(walked[1], prior[1], atol=1e-4) or step >= _DESCENDED_PRICING_ROUNDS) and np.allclose(",
+  "new": "if (np.allclose(walked[1], prior[1], atol=1e-4) or step > _DESCENDED_PRICING_ROUNDS) and np.allclose(",
+  "failed": 2
+ }
+]

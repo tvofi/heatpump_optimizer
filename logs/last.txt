@@ -1,0 +1,8 @@
+record rc 0
+lane 2 rc 0
+lane 3 rc 0
+lane 4 rc 0
+lane 1 rc 0
+join rc 0
+BLOCKS: 4 lanes are the whole of tests/features_plan.py
+BLOCKS: recorded 66 blocks, 690 checks, rc 0, no end [], not compared ['_uf_plan', '_pub_size']

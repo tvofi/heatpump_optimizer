@@ -1,0 +1,30 @@
+no scratch-name rule: red: a scratch name a statement binds before it reads it is no link [(0, {1
+recorded writers ignored: red: a change only the recording sees [(0, set())]; three lanes in another order are the whole run [['lane 3: line 21: oth
+writers by text ignored: red: a change only the text shows [(0, set())]
+forward pair ignored: red: a patch brings what puts it back [(0, set())]; a block between the two ran under the patch [(0, {1})]; a change a call made stands until a call undoes it [(0, {
+pair tied one way: red: a call that puts back brings the call that changed [(0, {2})]
+no patch window: red: a value read under a patch brings the patch and its end [(0, {2})]
+no block mates: red: an import needs the statement that lengthened sys.path
+never put back not everywhere: red: a variable that is never taken back is run by all [(0, set())]; an undoing with a new object comes along [(0, set())]; both halves of an undoing with a new obje
+no standing change: red: a change a call made stands until a call undoes it [(0, set())]
+edited statement not linked on: red: an edited statement is linked to the later readers of what it can reac
+only direct needs: red: a name is linked to the statement that bound it, and on from there [(0; a call that puts back brings the call that changed [(0, {2})]; a value read under a patc
+inputs not compared: red: a lost link is refused although every check passes [[]]; a name listed in HISTORY passes and is reported
+a varying input still compared: red: a settled input is not compared [['lane 3: line 21: other inputs than 
+settle drops everything: red: only an input that varies between whole runs is settled
+settle drops nothing: red: only an input that varies between whole runs is settled; a settled input is not compared [['lane 3: line 21: other inputs than 
+process table compared in full: red: a finished read and none are one input, a read in flight is another [(
+process table never compared: red: a finished read and none are one input, a read in flight is another [(
+join: lanes not counted: red: a lane that is missing is refused
+join: other text: red: a lane of another text is refused
+join: rc: red: a red lane is refused
+join: inputs: red: a lost link is refused although every check passes [[]]
+join: end: red: a block without its end is refused
+join: lost line: red: a lost check line is refused by name
+join: owners: red: a block that ran in no lane is refused; a lane that ran twice is refused
+rc of a raise lost: red: a script that raises is red
+rc of exit lost: red: a fault in an edited block is red in its lane alone [[0, 0, 0]]
+a listed name still refused: red: a name listed in HISTORY passes and is reported
+a listed name not reported: red: a name listed in HISTORY passes and is reported
+titles not numbered: red: the whole run records every block, check and end [[{'name': '1#1', 'li; two sections of one title are two blocks [['1#1', '2#1', '3#1', '4#1',
+29 mutants, 29 red

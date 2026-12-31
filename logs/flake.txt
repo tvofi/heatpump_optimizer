@@ -1,0 +1,2 @@
+one block of #524 alone, 12 times:
+{'all ok': 12}

@@ -1,0 +1,767 @@
+From 04df1263b4b5746b61b44213d92dd0d501ffe9e4 Mon Sep 17 00:00:00 2001
+From: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 13:13:46 +0000
+Subject: [PATCH 2/2] Measure the coverage job's scripts over coverage-shard
+ jobs
+
+coverage-plan restores and trusts the base once, draws the plan and hands both
+on as an artifact, because a base entry can land between two jobs' restores.
+coverage-shard measures and signs; coverage keeps its name, condition, outputs,
+artifacts and cache save, refuses a lost shard and joins the rest. The probe,
+stand-down and SLOW_RUNNER pins move with the steps.
+
+The staged cache entry is now this commit's per/ alone. The restore used to
+leave coverage-base in the job that staged, so `cp -R per coverage-base` put the
+new data in coverage-base/per and marked the old data as this commit's.
+---
+ .github/workflows/tests.yml | 338 +++++++++++++++++++++++++++++-------
+ tests/entities.py           | 141 ++++++++++++++-
+ tools/ci/prelude.py         |   1 +
+ tools/ci/sweep.py           |  22 +--
+ tools/ci/sweep_selftest.py  |  24 ++-
+ 5 files changed, 443 insertions(+), 83 deletions(-)
+
+diff --git a/.github/workflows/tests.yml b/.github/workflows/tests.yml
+index 53fdfd71e6..7d92bea934 100644
+--- a/.github/workflows/tests.yml
++++ b/.github/workflows/tests.yml
+@@ -866,12 +866,13 @@ jobs:
+   # Neither is matrixed. Coverage of a statement does not depend on the
+   # interpreter that ran it, and a second leg would pay a whole instrumented
+   # suite to print the same floor.
+-  coverage:
++  #
++  # THE PLAN OF THE COVERAGE LANE, decided once. The base's cache entry can land
++  # between two jobs' restores (main's push run saves it while a pull request
++  # waits for its runners), so a job per restore would draw a plan of its own.
++  # This one restores, trusts and draws, and every later job reads its artifact.
++  coverage-plan:
+     needs: [closure-scope]
+-    # R9-CI-SKIP, both levels as for `fast`: this lane measures the same
+-    # `closure.py select` plan under a tracer, so the closures table proves
+-    # its inputs unmoved exactly as it proves fast's. Not a required context,
+-    # so a skip here buys runner minutes and one queue slot, not a verdict.
+     if: >-
+       !cancelled() && (
+         github.event_name == 'push'
+@@ -879,20 +880,21 @@ jobs:
+         || github.event_name == 'workflow_dispatch'
+       ) && needs.closure-scope.outputs.coverage_skip != 'skip'
+     runs-on: ubuntu-latest
+-    # Outer ceiling for slow EPYC 7763 runners (~40-45s host probe); the
+-    # active Measure the tree step enforces a tighter wall-clock deadline
+-    # scaled by tests/host_probe.py from PROBE_REFERENCE_S (80m base .. 130m cap).
+-    timeout-minutes: 135
+-    # A light diff that reaches no script, the tracer or its tools (#3885,
+-    # tools/ci/prelude.py) measures nothing: a push carries its range base's
+-    # trusted entry forward under this commit's key instead, so the next
+-    # push still reuses. A miss carries nothing, and the next push measures.
++    timeout-minutes: 10
+     env:
+       STAND_DOWN: ${{ contains(format(' {0} ', inputs.stand_down), ' coverage ') }}
++    outputs:
++      # `[]` where the base covers every script, empty on a stand-down.
++      shards: ${{ steps.draw.outputs.shards }}
++      trusted: ${{ steps.covtrust.outputs.trusted }}
++      key: ${{ steps.covkey.outputs.key }}
++      # In the shards' artifact names: a re-run of every job draws again, and
++      # must not join the shards of the plan before it.
++      attempt: ${{ steps.draw.outputs.attempt }}
+     steps:
+       - name: Say whether this lane stands down
+         run: |
+-          echo "coverage stand-down: $STAND_DOWN (prelude: '${{ inputs.stand_down }}')"
++          echo "coverage-plan stand-down: $STAND_DOWN (prelude: '${{ inputs.stand_down }}')"
+ 
+       # Full history: the scope below diffs against the merge base and reads
+       # that base's tests/closures.json, as `fast`'s does.
+@@ -903,8 +905,6 @@ jobs:
+       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+         with:
+           python-version: "3.13"
+-          cache: pip
+-          cache-dependency-path: tests/requirements-*.txt
+ 
+       # Per-script coverage is reused from the push run at the diff's base
+       # (R9-F10.9b, #1812) -- and, since the V1 lever, the push arm reuses
+@@ -976,8 +976,89 @@ jobs:
+             rm -rf "$RUNNER_TEMP/coverage-base"
+           fi
+ 
+-      - name: Install pinned test dependencies
++      # The gate's own scope for this diff decides which scripts can reuse the
++      # base's data: a script the plan skips has no changed file in its measured
++      # closure. The diff is against the restored base -- the merge base on a
++      # pull request, the range base on a push (V1: the push arm reuses under
++      # the same rule and the same FULL plan on a diff no closure mentions).
++      # Only on a hit the marker check trusted; a miss or a discarded entry
++      # measures everything.
++      - name: Draw the plan
++        id: draw
+         if: env.STAND_DOWN != 'true'
++        run: |
++          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
++          export W5P_WORK
++          W5P_WORK=$(mktemp -d)
++          if [ "${{ steps.covtrust.outputs.trusted }}" = "true" ]; then
++            PYTHONPATH=tests/hastub python tests/closure.py select \
++              --diff "${{ steps.covkey.outputs.restore_base }}" \
++              --workdir "$RUNNER_TEMP/coverage-plan"
++            export W5P_SCOPE="$RUNNER_TEMP/coverage-plan/scope.json"
++            export W5P_REUSE="$RUNNER_TEMP/coverage-base"
++          else
++            echo "No per-script coverage for ${{ steps.covkey.outputs.base }}: measuring every script."
++          fi
++          SHARDS=$(W5P_SHARD=plan tools/coverage/coverage_tree.sh fast)
++          echo "$SHARDS" | tee -a "$GITHUB_OUTPUT"
++
++      - name: Lay out what every later job reads
++        env:
++          TRUSTED: ${{ steps.covtrust.outputs.trusted }}
++        run: |
++          mkdir -p "$RUNNER_TEMP/coverage-plan"
++          echo "trusted base: ${TRUSTED:-false}" > "$RUNNER_TEMP/coverage-plan/plan.txt"
++          [ "$TRUSTED" != "true" ] || mv "$RUNNER_TEMP/coverage-base" "$RUNNER_TEMP/coverage-plan/base"
++
++      # Hidden files: a script's data is `.coverage.<name>`.
++      - name: Upload the plan
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        with:
++          name: coverage-plan
++          path: ${{ runner.temp }}/coverage-plan
++          include-hidden-files: true
++          if-no-files-found: error
++          overwrite: true
++          retention-days: 7
++
++  # One job per shard of the plan: each measures its own scripts and signs a
++  # receipt (tests/closure.py coverage_shard_receipt); `coverage` joins them.
++  # Not a required context: `coverage` fails when one of these does.
++  coverage-shard:
++    needs: [coverage-plan]
++    if: >-
++      !cancelled() && needs.coverage-plan.result == 'success'
++      && needs.coverage-plan.outputs.shards != ''
++      && needs.coverage-plan.outputs.shards != '[]'
++    strategy:
++      fail-fast: false
++      matrix:
++        shard: ${{ fromJSON(needs.coverage-plan.outputs.shards) }}
++    runs-on: ubuntu-latest
++    # Outer ceiling for slow EPYC 7763 runners (~40-45s host probe); the
++    # active Measure this shard step enforces a tighter wall-clock deadline
++    # scaled by tests/host_probe.py from PROBE_REFERENCE_S (80m base .. 130m cap).
++    # One shard may still be the whole plan.
++    timeout-minutes: 135
++    steps:
++      # Full history: the suite's scripts read it, as `fast`'s do.
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          fetch-depth: 0
++
++      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
++        with:
++          python-version: "3.13"
++          cache: pip
++          cache-dependency-path: tests/requirements-*.txt
++
++      - name: Download the plan
++        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
++        with:
++          name: coverage-plan
++          path: ${{ runner.temp }}/coverage-plan
++
++      - name: Install pinned test dependencies
+         run: >-
+           pip install --require-hashes
+           --build-constraint tests/requirements-build.txt
+@@ -985,7 +1066,7 @@ jobs:
+ 
+       # The runner's speed probe: see the `fast` job's (attempt-1 PR/dispatch runs probe once in SLOW_RUNNER below).
+       - name: Probe the runner's speed (python 3.13)
+-        if: env.STAND_DOWN != 'true' && !(github.run_attempt == 1 && github.event_name != 'push' && github.event_name != 'merge_group')
++        if: github.run_attempt != 1 || github.event_name == 'push' || github.event_name == 'merge_group'
+         run: python3 tests/host_probe.py
+ 
+       # Deliberately NOT added to tests/requirements-ci.txt. env_drift's cache
+@@ -996,48 +1077,34 @@ jobs:
+       # pattern is what decides whether an exempted line leaves the
+       # denominator, and tests/coverage_ratchet.py counts against that pattern.
+       - name: Install the tracer
+-        if: env.STAND_DOWN != 'true'
+         run: >-
+           pip install --require-hashes
+           --build-constraint tests/requirements-build.txt
+           -r tests/requirements-coverage.txt
+ 
+-      # Writes nothing inside the worktree: W5P_OUT defaults under W5P_WORK, so
+-      # the measurement leaves no untracked evidence tree behind.
+-      #
+-      # The exit status of the stage is NOT this job's verdict and is not read
+-      # here. tests/features.py fails its #525 heartbeat pair under any tracer
+-      # -- both arms read zero ticks, the null control included, because the
+-      # tracer removes the stall the check exists to see -- and that pair is
+-      # `fast`'s to judge, on an uninstrumented run, where it is honest. What
+-      # this job judges is the JSON.
+       # Capped slow-runner fast-fail guard (R12-OWNER-MERGE-METHODS): on
+       # attempt 1 of a full 31-script PR/dispatch coverage run, measure
+       # host_probe.py's own perf_counter() duration and fail this named step
+-      # when > 35.0s. tools/ci/sweep.py (gate-sweep.yml, workflow_run:
+-      # completed) detects this step failure on run_attempt == 1 and re-runs
+-      # failed jobs once; attempt >= 2 skips this step and runs to completion.
++      # when > 35.0s: each shard for its own runner. tools/ci/sweep.py
++      # (gate-sweep.yml, workflow_run: completed) detects this step failure on
++      # run_attempt == 1 and re-runs failed jobs once; attempt >= 2 skips this step and runs to completion.
+       - name: "SLOW_RUNNER: fail fast for single retry"
+         if: >-
+-          env.STAND_DOWN != 'true'
+-          && github.run_attempt == 1
++          github.run_attempt == 1
+           && github.event_name != 'push'
+           && github.event_name != 'merge_group'
+         run: |
+           probe_out=$(python3 tests/host_probe.py)
+           printf '%s\n' "$probe_out"
+           FULL_RUN=0
+-          if [ "${{ steps.covtrust.outputs.trusted }}" != "true" ]; then
++          if [ "${{ needs.coverage-plan.outputs.trusted }}" != "true" ]; then
+             FULL_RUN=1
+           else
+-            PYTHONPATH=tests/hastub python tests/closure.py select \
+-              --diff "${{ steps.covkey.outputs.restore_base }}" \
+-              --workdir "$RUNNER_TEMP/coverage-scope"
+-            if [ -s "$RUNNER_TEMP/coverage-scope/scope.json" ] && python3 -I -c '
++            if [ -s "$RUNNER_TEMP/coverage-plan/scope.json" ] && python3 -I -c '
+           import json, sys
+           d = json.load(open(sys.argv[1]))
+           sys.exit(0 if d.get("mode") == "full" or len(d.get("run") or []) >= 31 else 1)
+-          ' "$RUNNER_TEMP/coverage-scope/scope.json"; then
++          ' "$RUNNER_TEMP/coverage-plan/scope.json"; then
+               FULL_RUN=1
+             fi
+           fi
+@@ -1054,46 +1121,182 @@ jobs:
+             fi
+           fi
+ 
+-      - name: Measure the tree
+-        if: env.STAND_DOWN != 'true'
++      # Writes nothing inside the worktree: the measurement stays under W5P_WORK.
++      #
++      # A script's exit status is NOT this job's verdict and is not read here.
++      # tests/features.py fails its #525 heartbeat pair under any tracer
++      # -- both arms read zero ticks, the null control included, because the
++      # tracer removes the stall the check exists to see -- and that pair is
++      # `fast`'s to judge, on an uninstrumented run, where it is honest. The
++      # instrument's own exit is: nonzero, it signed no receipt.
++      - name: Measure this shard
+         env:
++          K: ${{ matrix.shard }}
++          SHARDS: ${{ needs.coverage-plan.outputs.shards }}
++        run: |
++          export W5P_SHARD
++          W5P_SHARD="$K/$(printf '%s' "$SHARDS" | python3 -I -c 'import json, sys; print(len(json.load(sys.stdin)))')"
++          # EXPORTED, not merely set: coverage_tree.sh reads W5P_WORK from the
++          # environment and refuses without it.
++          export W5P_WORK
++          W5P_WORK=$(mktemp -d)
++          echo "W5P_WORK=$W5P_WORK" >> "$GITHUB_ENV"
+           # CI-cost metrics (tests/ci_ratchet.py): coverage_tree.sh appends
+           # one line per instrumented script execution here.
++          export HPO_CI_METRICS="$W5P_WORK/out/ci-metrics-coverage.tsv"
++          if [ "${{ needs.coverage-plan.outputs.trusted }}" = "true" ]; then
++            export W5P_SCOPE="$RUNNER_TEMP/coverage-plan/scope.json"
++            export W5P_REUSE="$RUNNER_TEMP/coverage-plan/base"
++          fi
++          COV_DEADLINE_MIN=$(python3 tests/host_probe.py --deadline-minutes --base 80 --ceiling 130 --fallback 90 --py 3.13)
++          echo "coverage active step deadline: ${COV_DEADLINE_MIN}m (HPO_PROBE_S=${HPO_PROBE_S:-unset})"
++          cov_rc=0
++          timeout --kill-after=30s "${COV_DEADLINE_MIN}m" tools/coverage/coverage_tree.sh fast || cov_rc=$?
++          if [ "$cov_rc" -eq 124 ] || [ "$cov_rc" -eq 137 ]; then
++            echo "This shard hit its ${COV_DEADLINE_MIN}m runner-calibrated deadline (HPO_PROBE_S=${HPO_PROBE_S:-unset})."
++          fi
++          [ "$cov_rc" -eq 0 ] || exit "$cov_rc"
++
++      # Whatever was measured: without a receipt the join refuses it, and its
++      # logs say why. `overwrite` lets a re-run of this shard alone replace it.
++      - name: Upload this shard's measurement
++        if: always()
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        with:
++          name: coverage-shard-${{ needs.coverage-plan.outputs.attempt }}-${{ matrix.shard }}
++          path: ${{ env.W5P_WORK }}/out
++          include-hidden-files: true
++          if-no-files-found: ignore
++          overwrite: true
++          retention-days: 7
++
++  coverage:
++    # Joins what `coverage-shard` measured into one coverage.json and one cache
++    # entry, whatever the number of shards.
++    needs: [closure-scope, coverage-plan, coverage-shard]
++    # R9-CI-SKIP, both levels as for `fast`: this lane measures the same
++    # `closure.py select` plan under a tracer, so the closures table proves
++    # its inputs unmoved exactly as it proves fast's. Not a required context,
++    # so a skip here buys runner minutes and one queue slot, not a verdict.
++    if: >-
++      !cancelled() && (
++        github.event_name == 'push'
++        || github.event_name == 'pull_request'
++        || github.event_name == 'workflow_dispatch'
++      ) && needs.closure-scope.outputs.coverage_skip != 'skip'
++    runs-on: ubuntu-latest
++    # The join takes minutes, but its floor re-validation may measure every
++    # reused script here, so it keeps the measuring job's ceiling and deadline.
++    timeout-minutes: 135
++    # A light diff that reaches no script, the tracer or its tools (#3885,
++    # tools/ci/prelude.py) measures nothing: a push carries its range base's
++    # trusted entry forward under this commit's key instead, so the next
++    # push still reuses. A miss carries nothing, and the next push measures.
++    env:
++      STAND_DOWN: ${{ contains(format(' {0} ', inputs.stand_down), ' coverage ') }}
++    steps:
++      - name: Say whether this lane stands down
++        run: |
++          echo "coverage stand-down: $STAND_DOWN (prelude: '${{ inputs.stand_down }}')"
++
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          fetch-depth: 0
++
++      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
++        with:
++          python-version: "3.13"
++          cache: pip
++          cache-dependency-path: tests/requirements-*.txt
++
++      - name: Download the shards' measurements
++        if: env.STAND_DOWN != 'true'
++        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
++        with:
++          pattern: coverage-shard-${{ needs.coverage-plan.outputs.attempt }}-*
++          path: ${{ runner.temp }}/coverage-shards
++
++      # Before anything is installed, and whatever the receipts say: a lost,
++      # cancelled or red shard is no measurement, on a stand-down nor is a red plan.
++      - name: Refuse a plan or a shard that did not finish
++        env:
++          PLAN_RESULT: ${{ needs.coverage-plan.result }}
++          SHARDS: ${{ needs.coverage-plan.outputs.shards }}
++          SHARDS_RESULT: ${{ needs.coverage-shard.result }}
++        run: |
++          # The metrics first: a red shard's rows are a cost paid all the same.
++          find "$RUNNER_TEMP/coverage-shards" -name ci-metrics-coverage.tsv \
++            -exec cat {} + > "$RUNNER_TEMP/ci-metrics-coverage.tsv" 2>/dev/null || true
++          [ -s "$RUNNER_TEMP/ci-metrics-coverage.tsv" ] || rm -f "$RUNNER_TEMP/ci-metrics-coverage.tsv"
++          if [ "$PLAN_RESULT" != "success" ]; then
++            echo "::error::coverage-plan concluded '$PLAN_RESULT'; there is no plan to join"
++            exit 1
++          fi
++          [ "$STAND_DOWN" != "true" ] || exit 0
++          # `[]`: the base covers every script, so no shard ran.
++          WANT=success
++          [ "$SHARDS" != "[]" ] || WANT=skipped
++          if [ -z "$SHARDS" ] || [ "$SHARDS_RESULT" != "$WANT" ]; then
++            echo "::error::coverage-shard concluded '$SHARDS_RESULT' for the shards '$SHARDS'; what is left is not a measurement"
++            exit 1
++          fi
++
++      - name: Download the plan
++        if: env.STAND_DOWN != 'true' || needs.coverage-plan.outputs.trusted == 'true'
++        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
++        with:
++          name: coverage-plan
++          path: ${{ runner.temp }}/coverage-plan
++
++      - name: Install pinned test dependencies
++        if: env.STAND_DOWN != 'true'
++        run: >-
++          pip install --require-hashes
++          --build-constraint tests/requirements-build.txt
++          -r tests/requirements-ci.txt
++
++      # The runner's speed probe: see the `fast` job's. It scales the deadline below.
++      - name: Probe the runner's speed (python 3.13)
++        if: env.STAND_DOWN != 'true'
++        run: python3 tests/host_probe.py
++
++      # See `coverage-shard`'s step of this name.
++      - name: Install the tracer
++        if: env.STAND_DOWN != 'true'
++        run: >-
++          pip install --require-hashes
++          --build-constraint tests/requirements-build.txt
++          -r tests/requirements-coverage.txt
++
++      # The join draws the plan again from the plan job's scope and base and
++      # refuses, one reason a line, any shard that is missing, doubled, partial,
++      # of another tree or of another plan (tests/closure.py _join_faults).
++      # What this job judges after that is the JSON.
++      - name: Join the shards and finish the measurement
++        if: env.STAND_DOWN != 'true'
++        env:
++          W5P_SHARD: join
++          W5P_SHARDS_DIR: ${{ runner.temp }}/coverage-shards
++          # The scripts the join copies or re-measures are rows too.
+           HPO_CI_METRICS: ${{ runner.temp }}/ci-metrics-coverage.tsv
+         run: |
+           # EXPORTED, not merely set: coverage_tree.sh reads W5P_WORK from the
+-          # environment and refuses without it, and the refusal is a one-line
+-          # message the non-timeout `|| cov_rc=$?` capture below would otherwise
+-          # swallow into an empty `out/` and a confusing "produced no coverage.json".
++          # environment and refuses without it.
+           export W5P_WORK
+           W5P_WORK=$(mktemp -d)
+           echo "W5P_WORK=$W5P_WORK" >> "$GITHUB_ENV"
+-          # The gate's own scope for this diff decides which scripts can
+-          # reuse the base's data: a script the plan skips has no changed file
+-          # in its measured closure. The diff is against the restored base --
+-          # the merge base on a pull request, HEAD^1 on a push (V1: the push
+-          # arm reuses under the same rule and the same FULL plan on a diff
+-          # no closure mentions). Only on a hit the marker check trusted; a
+-          # miss or a discarded entry measures everything.
+-          if [ "${{ steps.covtrust.outputs.trusted }}" = "true" ]; then
+-            if [ ! -s "$RUNNER_TEMP/coverage-scope/scope.json" ]; then
+-              PYTHONPATH=tests/hastub python tests/closure.py select \
+-                --diff "${{ steps.covkey.outputs.restore_base }}" \
+-                --workdir "$RUNNER_TEMP/coverage-scope"
+-            fi
+-            export W5P_SCOPE="$RUNNER_TEMP/coverage-scope/scope.json"
+-            export W5P_REUSE="$RUNNER_TEMP/coverage-base"
+-          else
+-            echo "No per-script coverage for ${{ steps.covkey.outputs.base }}: measuring every script."
++          if [ "${{ needs.coverage-plan.outputs.trusted }}" = "true" ]; then
++            export W5P_SCOPE="$RUNNER_TEMP/coverage-plan/scope.json"
++            export W5P_REUSE="$RUNNER_TEMP/coverage-plan/base"
+           fi
+           COV_DEADLINE_MIN=$(python3 tests/host_probe.py --deadline-minutes --base 80 --ceiling 130 --fallback 90 --py 3.13)
+           echo "coverage active step deadline: ${COV_DEADLINE_MIN}m (HPO_PROBE_S=${HPO_PROBE_S:-unset})"
+           cov_rc=0
+           timeout --kill-after=30s "${COV_DEADLINE_MIN}m" tools/coverage/coverage_tree.sh fast || cov_rc=$?
+           if [ "$cov_rc" -eq 124 ] || [ "$cov_rc" -eq 137 ]; then
+-            echo "Coverage measurement hit its ${COV_DEADLINE_MIN}m runner-calibrated deadline (HPO_PROBE_S=${HPO_PROBE_S:-unset})."
+-            exit "$cov_rc"
++            echo "The join hit its ${COV_DEADLINE_MIN}m runner-calibrated deadline (HPO_PROBE_S=${HPO_PROBE_S:-unset})."
+           fi
++          [ "$cov_rc" -eq 0 ] || exit "$cov_rc"
+           test -s "$W5P_WORK/out/coverage.json" || {
+             echo "The instrument produced no coverage.json. That is this job"
+             echo "failing, not the ratchet: there is no measurement to judge."
+@@ -1122,6 +1325,7 @@ jobs:
+           name: coverage-json
+           path: ${{ env.W5P_WORK }}/out/coverage.json
+           if-no-files-found: ignore
++          overwrite: true
+ 
+       - name: Upload the coverage lane's CI metrics
+         if: always() && env.STAND_DOWN != 'true'
+@@ -1130,6 +1334,7 @@ jobs:
+           name: ci-metrics-coverage
+           path: ${{ runner.temp }}/ci-metrics-coverage.tsv
+           if-no-files-found: ignore
++          overwrite: true
+           retention-days: 7
+ 
+       # The next runs' base: this commit's per/ directory, every script in it
+@@ -1149,19 +1354,20 @@ jobs:
+       - name: Carry the range base's per-script coverage forward
+         if: >-
+           github.event_name == 'push' && github.ref == 'refs/heads/main'
+-          && env.STAND_DOWN == 'true' && steps.covtrust.outputs.trusted == 'true'
++          && env.STAND_DOWN == 'true' && needs.coverage-plan.outputs.trusted == 'true'
+         run: |
++          cp -R "$RUNNER_TEMP/coverage-plan/base" "$RUNNER_TEMP/coverage-base"
+           printf '%s %s %s\n' "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$(git rev-parse HEAD)" \
+             > "$RUNNER_TEMP/coverage-base/.measured-by"
+ 
+       - name: Save this commit's per-script coverage
+         if: >-
+           github.event_name == 'push' && github.ref == 'refs/heads/main'
+-          && (env.STAND_DOWN != 'true' || steps.covtrust.outputs.trusted == 'true')
++          && (env.STAND_DOWN != 'true' || needs.coverage-plan.outputs.trusted == 'true')
+         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+         with:
+           path: ${{ runner.temp }}/coverage-base
+-          key: ${{ steps.covkey.outputs.key }}
++          key: ${{ needs.coverage-plan.outputs.key }}
+ 
+   # The coverage ratchet, in a job of its own (decision 0013, amended).
+   # `coverage` above runs the pull request's suite, so nothing after that in
+diff --git a/tests/entities.py b/tests/entities.py
+index ee5a12d1ad..26aa92789f 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -27559,6 +27559,139 @@ R.check(
+     not _SHARD_UNSEEN,
+     f"unseen: {_SHARD_UNSEEN}",
+ )
++
++
++# The coverage lane's wiring, as the closures one's above: one plan, every later
++# job on that plan's artifact, and a lost shard red whatever the percentages say.
++def _cov_refuse_rc(run: str, plan: str, shards: str, result: str, down: str = "false") -> int:
++    """The refusal step's exit status."""
++    with tempfile.TemporaryDirectory() as d:
++        return _subprocess.run([*_GHA_RUN, run], cwd=d, capture_output=True, text=True, timeout=30,
++                               env=_stub_path_env(d, RUNNER_TEMP=d, PLAN_RESULT=plan, SHARDS=shards,
++                                                  SHARDS_RESULT=result, STAND_DOWN=down)).returncode
++
++
++def _cov_shard_rc(run: str, rc: int, wrote: bool) -> int:
++    """A measuring or joining step's exit status, the instrument exiting `rc`."""
++    with tempfile.TemporaryDirectory() as d:
++        tool = Path(d, "tools/coverage/coverage_tree.sh")
++        tool.parent.mkdir(parents=True)
++        tool.write_text('#!/bin/sh\nmkdir -p "$W5P_WORK/out"\n'
++                        + ('echo "{}" > "$W5P_WORK/out/coverage.json"\n' if wrote else "") + f"exit {rc}\n")
++        tool.chmod(0o755)
++        Path(d, "tests").mkdir()
++        Path(d, "tests/host_probe.py").write_text("print(1)\n")
++        Path(d, "timeout").write_text('#!/bin/sh\nshift 2\nexec "$@"\n')
++        Path(d, "timeout").chmod(0o755)
++        run = re.sub(r"\$\{\{[^}]*\}\}", "false", run)
++        return _subprocess.run([*_GHA_RUN, run], cwd=d, capture_output=True, text=True, timeout=30,
++                               env=_stub_path_env(d, RUNNER_TEMP=d, GITHUB_ENV=str(Path(d, "env")), TMPDIR=d,
++                                                  K="1", SHARDS="[1, 2]")).returncode
++
++
++def _covshard_defects(text: str) -> "list[str]":
++    """Every way tests.yml's coverage-plan, -shard and coverage jobs depart from their wiring."""
++    out = []
++    jobs = _yaml.safe_load(text)["jobs"]
++    plan, shard, join = (jobs[n] for n in ("coverage-plan", "coverage-shard", "coverage"))
++    needs = [j.get("needs") for j in (plan, shard, join)]
++    if needs != [["closure-scope"], ["coverage-plan"], ["closure-scope", "coverage-plan", "coverage-shard"]]:
++        out.append(f"needs: {needs}")
++    if plan.get("if") != join.get("if") or "!cancelled()" not in str(join.get("if")):
++        out.append("coverage-plan and coverage do not run on one condition that outlives a red need")
++    if shard["strategy"] != {"fail-fast": False, "matrix": {
++            "shard": "${{ fromJSON(needs.coverage-plan.outputs.shards) }}"}}:
++        out.append(f"strategy: {shard['strategy']}")
++    for res in ("success", "failure"):
++        for sh in ("", "[]", "[1, 2]"):
++            ctx = {"needs.coverage-plan.result": res, "needs.coverage-plan.outputs.shards": sh}
++            if _ghx(" ".join(str(shard["if"]).split()), ctx) is not (res == "success" and sh == "[1, 2]"):
++                out.append(f"coverage-shard's if: on {ctx}")
++
++    def steps(job, action):
++        return [s for s in job["steps"] if f"{action}@" in str(s.get("uses"))]
++
++    restores = [n for n, j in jobs.items() if n.startswith("coverage") and steps(j, "actions/cache/restore")]
++    if restores != ["coverage-plan"]:
++        out.append(f"the base is restored by {restores}, want one draw by coverage-plan")
++    ups = steps(plan, "upload-artifact") + steps(shard, "upload-artifact")
++    if len(ups) != 2 or any(u["with"].get("include-hidden-files") is not True
++                            or u["with"].get("overwrite") is not True for u in ups):
++        out.append(f"uploads: {ups}, want both to carry .coverage.* files and to replace a former attempt's")
++        return out
++    if any(s["with"].get("overwrite") is not True for s in steps(join, "upload-artifact")):
++        out.append("a re-run of the join cannot replace its artifacts")
++    name = str(ups[1]["with"]["name"])
++    if name.count("${{ matrix.shard }}") != 1 or "needs.coverage-plan.outputs.attempt" not in name \
++            or not str(ups[1].get("if")).startswith("always()"):
++        out.append(f"the shard's artifact: {ups[1]}")
++    downs = {str((s["with"].get("name") or s["with"].get("pattern"))): s
++             for j in (shard, join) for s in steps(j, "download-artifact")}
++    if len(steps(shard, "download-artifact") + steps(join, "download-artifact")) != 3 \
++            or set(downs) != {"coverage-plan", name.replace("${{ matrix.shard }}", "*")} \
++            or any(s.get("continue-on-error") for s in downs.values()):
++        out.append(f"downloads: {sorted(downs)}")
++    names = [str(s.get("name")) for s in join["steps"]]
++    order = ["Download the shards' measurements", "Refuse a plan or a shard that did not finish",
++             "Join the shards and finish the measurement", "Stage this commit's per-script coverage"]
++    if [n for n in names if n in order] != order:
++        out.append(f"coverage's steps: {names}")
++        return out
++    refuse, fold = (join["steps"][names.index(n)] for n in order[1:3])
++    if refuse.get("if") or any(s.get("continue-on-error") for s in (refuse, fold)) or refuse.get("env") != {
++            "PLAN_RESULT": "${{ needs.coverage-plan.result }}", "SHARDS": "${{ needs.coverage-plan.outputs.shards }}",
++            "SHARDS_RESULT": "${{ needs.coverage-shard.result }}"}:
++        out.append(f"the refusal: {refuse.get('if')!r} {refuse.get('env')}")
++    want = {("success", "[1, 2]", "success", "false"): 0, ("success", "[]", "skipped", "false"): 0,
++            ("success", "", "skipped", "true"): 0}
++    cases = [*want, *((p, s, r, d) for p, s, r, d in (
++        ("success", "[1, 2]", "failure", "false"), ("success", "[1, 2]", "cancelled", "false"),
++        ("success", "[1, 2]", "skipped", "false"), ("success", "", "skipped", "false"),
++        ("success", "[]", "success", "false"), ("failure", "", "skipped", "false"),
++        ("cancelled", "", "skipped", "true"), ("", "[1, 2]", "success", "false")))]
++    got = {c: _cov_refuse_rc(str(refuse["run"]), *c) for c in cases}
++    if {c for c, rc in got.items() if rc == 0} != set(want):
++        out.append(f"the refusal passes {[c for c, rc in got.items() if rc == 0]}")
++    if (fold.get("env") or {}).get("W5P_SHARD") != "join":
++        out.append("the join step does not join")
++    for step in (next(s for s in shard["steps"] if s.get("name") == "Measure this shard"), fold):
++        rcs = [_cov_shard_rc(str(step["run"]), rc, True) != 0 for rc in (0, 1, 124)]
++        if rcs != [False, True, True]:
++            out.append(f"{step['name']} fails on the instrument's exits 0, 1 and 124: {rcs}")
++    if not _cov_shard_rc(str(fold["run"]), 0, False):
++        out.append("the join step passes with no coverage.json")
++    return out
++
++
++_COVSHARD_BAD = _covshard_defects(_TESTS_YML)
++R.check(
++    "coverage joins every shard of the one plan coverage-plan drew, and is red when a shard is lost",
++    _COVSHARD_BAD == [],
++    f"{_COVSHARD_BAD[:4]}",
++)
++_COVSHARD_PLANTS = {
++    "the shards unneeded": ("needs: [closure-scope, coverage-plan, coverage-shard]", "needs: [closure-scope, coverage-plan]"),
++    "shards that stop at the first red": (
++        "fail-fast: false\n      matrix:\n        shard: ${{ fromJSON(needs.coverage-plan",
++        "fail-fast: true\n      matrix:\n        shard: ${{ fromJSON(needs.coverage-plan"),
++    "a shard run on a red plan": ("needs.coverage-plan.result == 'success'\n", "needs.coverage-plan.result != 'x'\n"),
++    "hidden files left behind": ("          include-hidden-files: true\n", ""),
++    "one artifact name for every shard": ("attempt }}-${{ matrix.shard }}", "attempt }}-1"),
++    "a pattern that takes any attempt's shards": ("pattern: coverage-shard-${{ needs.coverage-plan.outputs.attempt }}-*",
++                                                  "pattern: coverage-shard-*"),
++    "a red shard joined": ('[ "$SHARDS_RESULT" != "$WANT" ]', '[ "$SHARDS_RESULT" = "none" ]'),
++    "a red plan joined": ('if [ "$PLAN_RESULT" != "success" ]', 'if [ "$PLAN_RESULT" = "none" ]'),
++    "an instrument's refusal passed": ('          [ "$cov_rc" -eq 0 ] || exit "$cov_rc"\n', ""),
++    "a join that measures": ("          W5P_SHARD: join\n", "          W5P_SHARD: ''\n"),
++    "a second restore": ("actions/cache/save@", "actions/cache/restore@"),
++}
++_COVSHARD_UNSEEN = [k for k, (a, b) in _COVSHARD_PLANTS.items()
++                    if a not in _TESTS_YML or not _covshard_defects(_TESTS_YML.replace(a, b))]
++R.check(
++    "and each of those coverage links cut alone is refused (null control)",
++    not _COVSHARD_UNSEEN,
++    f"unseen: {_COVSHARD_UNSEEN}",
++)
+ # Round-9 C1: the FULL arm plans through the same planner, over a recording
+ # set derived from the tree (`lane-plan --all-scripts`), not a hard-coded
+ # lane layout. A `rec tests/...` line in derive_closures.sh is the layout
+@@ -38815,8 +38948,10 @@ R.check(
+ # that marker at the key's base. Both steps' own `run:` are executed here, the
+ # staging one's marker fed to the check, so the two cannot drift apart.
+ def _cov_steps():
+-    _job = ((_RC_DOCS.get("tests.yml") or {}).get("jobs") or {}).get("coverage") or {}
+-    _by = {str(_st.get("id") or _st.get("name")): _st for _st in _job.get("steps") or []}
++    # `coverage-plan` restores and checks, `coverage` stages and saves.
++    _jobs = (_RC_DOCS.get("tests.yml") or {}).get("jobs") or {}
++    _job = {"steps": [_st for _n in ("coverage-plan", "coverage") for _st in (_jobs.get(_n) or {}).get("steps") or []]}
++    _by = {str(_st.get("id") or _st.get("name")): _st for _st in _job["steps"]}
+     return _job, _by.get("covtrust"), _by.get("Stage this commit's per-script coverage")
+ 
+ 
+@@ -45701,7 +45836,7 @@ R.check(
+     f"got {_hp.work(1)}: a changed probe is a changed unit -- re-derive "
+     "PROBE_REFERENCE_S and re-record critical_path_minutes with it",
+ )
+-_HP_JOBS = ("fast", "arch-instrument", "coverage", "closures-shard")
++_HP_JOBS = ("fast", "arch-instrument", "coverage", "coverage-shard", "closures-shard")
+ _hp_bad = []
+ for _job in _HP_JOBS:
+     _txt = _workflow_job(_TESTS_YML, _job)
+diff --git a/tools/ci/prelude.py b/tools/ci/prelude.py
+index 5ae1aae26e..6c2cbd6888 100644
+--- a/tools/ci/prelude.py
++++ b/tools/ci/prelude.py
+@@ -420,6 +420,7 @@ def machinery(changed: "list[str] | None", closures_json: Path = CLOSURES_JSON,
+ LIGHT_GATE = {("tests.yml", "browser"): "browser", ("tests.yml", "typing"): "typing",
+               ("tests.yml", "closures"): "closures", ("tests.yml", "closures-shard"): "closures", ("governance.yml", "env-matrix"): "env-matrix",
+               ("hassfest.yml", "hassfest"): "hassfest", ("validate.yml", "validate-hacs"): "validate",
++              ("tests.yml", "coverage-plan"): "coverage",   # coverage-shard runs only the shards it plans
+               ("tests.yml", "coverage"): "coverage", ("tests.yml", "coverage-ratchet"): "coverage"}
+ 
+ 
+diff --git a/tools/ci/sweep.py b/tools/ci/sweep.py
+index 6a637f7dcc..5d802c58b9 100644
+--- a/tools/ci/sweep.py
++++ b/tools/ci/sweep.py
+@@ -121,10 +121,10 @@ PINNED_PROGRAMS = "tools/ci/"                             # Its pathspec 'tools/
+ SWEEP_ACTOR = "github-actions[bot]"   # gate-sweep.yml's github.token; ci.yml's refresh posts as it too.
+ SELF_JOB = "sweep-self"               # The ci.yml job sweeping its own run from inside it (module doc).
+ DEFER_STEP = "Defer: sources still running"   # The ci.yml prelude step a deferring run fails on (module doc).
+-SLOW_RUNNER_JOB = "tests / coverage"
++SLOW_RUNNER_JOB = "tests / coverage-shard ("       # Its shard number follows; `coverage` joins them.
+ SLOW_RUNNER_STEP = "SLOW_RUNNER: fail fast for single retry"
+ SLOW_RUNNER_DOWNSTREAM = frozenset({
+-    SLOW_RUNNER_JOB, "gate", "pr-contract / pr-contract", "tests / coverage-ratchet", SELF_JOB,
++    "tests / coverage", "gate", "pr-contract / pr-contract", "tests / coverage-ratchet", SELF_JOB,
+ })
+ SLOW_RUNNER_CLEAN_CONCL = frozenset({None, "success", "skipped", "neutral", "cancelled"})
+ 
+@@ -175,14 +175,14 @@ def deferred(jobs):
+ 
+ 
+ def slow_runner(jobs):
+-    """Whether a run's latest listing shows `tests / coverage` failed on SLOW_RUNNER_STEP
+-    with no unrelated code job failing (R12-OWNER-MERGE-METHODS single-retry guard)."""
+-    cov = next((j for j in jobs if j.get("name") == SLOW_RUNNER_JOB), None)
+-    if not (cov and cov.get("conclusion") == "failure" and any(
+-            st.get("name") == SLOW_RUNNER_STEP and st.get("conclusion") == "failure"
+-            for st in cov.get("steps") or ())):
+-        return False
+-    return not any(j.get("name") not in SLOW_RUNNER_DOWNSTREAM and j.get("conclusion") not in SLOW_RUNNER_CLEAN_CONCL for j in jobs)
++    """Whether a run's latest listing shows a `tests / coverage-shard (K)` failed on SLOW_RUNNER_STEP
++    with no unrelated code job failing, another shard on another step included
++    (R12-OWNER-MERGE-METHODS single-retry guard)."""
++    slow = [j for j in jobs if str(j.get("name")).startswith(SLOW_RUNNER_JOB) and j.get("conclusion") == "failure"
++            and any(st.get("name") == SLOW_RUNNER_STEP and st.get("conclusion") == "failure"
++                    for st in j.get("steps") or ())]
++    return bool(slow) and not any(j not in slow and j.get("name") not in SLOW_RUNNER_DOWNSTREAM
++                                  and j.get("conclusion") not in SLOW_RUNNER_CLEAN_CONCL for j in jobs)
+ 
+ 
+ def latest_gate(jobs):
+@@ -425,7 +425,7 @@ class Sweep:
+                      "no source at the head is busy")
+ 
+     def retry_slow_runner(self, v):
+-        """Re-run failed jobs ONCE when an attempt-1 completed run failed tests / coverage on
++        """Re-run failed jobs ONCE when an attempt-1 completed run failed a coverage shard on
+         SLOW_RUNNER_STEP with no unrelated job failures. Hard-capped at run_attempt == 1."""
+         if (v.get("status") != "completed" or int(v.get("run_attempt") or 1) != 1
+                 or v["id"] == self.caller or v["id"] in self.rerun_ids or v["id"] in self.deferred_ids):
+diff --git a/tools/ci/sweep_selftest.py b/tools/ci/sweep_selftest.py
+index fc6c6f0d7f..7410d5b869 100644
+--- a/tools/ci/sweep_selftest.py
++++ b/tools/ci/sweep_selftest.py
+@@ -971,12 +971,20 @@ def run_checks():
+     def slow_run(rid, attempt=1, step_name=sweep.SLOW_RUNNER_STEP, extra_jobs=()):
+         r = run(rid, "1", g="failure", started="5", attempt=attempt)
+         r["units"] = [{
+-            "id": rid * 100 + 7, "name": sweep.SLOW_RUNNER_JOB, "status": "completed",
++            "id": rid * 100 + 7, "name": "tests / coverage-shard (2)", "status": "completed",
+             "conclusion": "failure", "started_at": "2", "completed_at": "3",
+             "steps": [{"name": step_name, "conclusion": "failure"}],
++        }, {    # what a red shard makes red: the join and the ratchet
++            "id": rid * 100 + 5, "name": "tests / coverage", "status": "completed", "conclusion": "failure",
++            "started_at": "3", "completed_at": "4",
++            "steps": [{"name": "Refuse a plan or a shard that did not finish", "conclusion": "failure"}],
+         }, *extra_jobs]
+         return r
+ 
++    def shard(rid, concl, step):
++        return {"id": rid * 100 + 8, "name": "tests / coverage-shard (1)", "status": "completed", "conclusion": concl,
++                "started_at": "2", "completed_at": "4", "steps": [{"name": step, "conclusion": concl}]}
++
+     w = World([slow_run(11, attempt=1)], 11)
+     rc, out = w.sweep()
+     ok("SLOW_RUNNER: attempt-1 coverage slow-runner failure re-runs failed jobs once",
+@@ -986,9 +994,19 @@ def run_checks():
+     rc, out = w.sweep()
+     ok("SLOW_RUNNER livelock cap (null): attempt-2 slow-runner failure does NOT rerun-failed-jobs",
+        w.posts == [] and "SLOW_RUNNER" not in out)
+-    w = World([slow_run(13, attempt=1, step_name="Measure the tree")], 13)
++    w = World([slow_run(13, attempt=1, step_name="Measure this shard")], 13)
++    rc, out = w.sweep()
++    ok("SLOW_RUNNER null: coverage failure on another step (Measure this shard) is NOT retried as SLOW_RUNNER",
++       w.posts == [] and "SLOW_RUNNER" not in out)
++    w = World([slow_run(21, extra_jobs=[shard(21, "success", "Measure this shard")])], 21)
++    w.sweep()
++    ok("SLOW_RUNNER: one slow shard beside a green one is retried", w.posts == ["repos/o/r/actions/runs/21/rerun-failed-jobs"])
++    w = World([slow_run(22, extra_jobs=[shard(22, "failure", sweep.SLOW_RUNNER_STEP)])], 22)
++    w.sweep()
++    ok("SLOW_RUNNER: two slow shards are retried once", w.posts == ["repos/o/r/actions/runs/22/rerun-failed-jobs"])
++    w = World([slow_run(23, extra_jobs=[shard(23, "failure", "Measure this shard")])], 23)
+     rc, out = w.sweep()
+-    ok("SLOW_RUNNER null: coverage failure on another step (Measure the tree) is NOT retried as SLOW_RUNNER",
++    ok("SLOW_RUNNER null: a slow shard beside one that failed its measurement is NOT retried",
+        w.posts == [] and "SLOW_RUNNER" not in out)
+     w = World([slow_run(14, attempt=1, extra_jobs=[{
+         "id": 1409, "name": "tests / fast (3.14)", "status": "completed",
+-- 
+2.43.0
+
