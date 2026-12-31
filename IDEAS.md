@@ -59,7 +59,7 @@ Number 4, prices, is next: it decides who can start at all. If reaching more peo
 - **Instead:** One line at the top: 'Next 24 hours: 19.2 to 21.1 °C, coolest at 06:30. Hot water ready at 06:00 and 17:00.' The house gets its own temperature scale, with your comfort range as a shaded band.
 - **Who gains, how often:** Everyone who looks at the card, daily. Most of all a new user deciding whether to let it run.
 - **Worth:** Trust and comfort: the first question is 'will we be cold?', and today the card answers with money.
-- **What shows the need:** Screenshots shots/plan-tab-wide.png and shots/phone-card-and-tabs.png: in the demo plan the house cools through the whole day and the line looks level. No entity states the lowest expected temperature. In simulated cold weather with the shipped limits the daytime average was 20.0 with 21 asked for, and nothing on the card would say so.
+- **What shows the need:** Screenshots shots/plan-tab-wide.png and shots/phone-card-and-tabs.png: in the demo plan the house cools from 20.9 to 16.9 degrees over the day and the line looks nearly level. No entity states the lowest expected temperature. In simulated cold weather with the shipped limits the daytime average was 20.0 with 21 asked for, and nothing on the card would say so.
 - **Which installations:** All. One line per zone where there are several, or only the coolest one. The hot water part appears only with a tank.
 - **Size:** S
 - **Touches:** The card's top part and chart. The figures are already in the plan.
@@ -311,7 +311,7 @@ Number 4, prices, is next: it decides who can start at all. If reaching more peo
 - **Instead:** Notices are gathered: one for a sensor that is wrong, one for hot water, one for a plan that cannot keep you warm. Each says what it means for the house ('you may get lukewarm water tomorrow'), how urgent it is, and has a button that opens the right choice or puts it right. Things that fix themselves within a day go only into the log.
 - **Who gains, how often:** Users with trouble, most often in the first two weeks.
 - **Worth:** Time and calm.
-- **What shows the need:** Counted from the texts: 91 entries, 15 of them about disinfection alone. The README needs more than 60 lines to explain them.
+- **What shows the need:** Counted from the texts: 91 entries, 17 of them about disinfection alone. The README needs more than 60 lines to explain them.
 - **Which installations:** All.
 - **Size:** M
 - **Touches:** The notices and their texts, and small repair dialogs. It goes well with the planned help page, which can hold the long explanations.
