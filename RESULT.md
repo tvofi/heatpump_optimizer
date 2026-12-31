@@ -1,8 +1,8 @@
-INCOMPLETE
+Prework: 1 now, 3 plan, 5 low
 
 # prework-r13-learner-and-scope: #4750 and #4749
 
-Base: main 5f85c2f1. Patch: `refs/heads/handoff-wip/prework-r13-learner-and-scope`, one commit, 287545022f.
+Base: main 9fdad610b6. Patch: `refs/heads/handoff-wip/prework-r13-learner-and-scope`, one commit, 65651c194e.
 Six of the seven member issues are repaired on main; #4662 is repaired in part (row 4). The walk found one live fault to repair now and three for the plan.
 
 | # | Sort | Fault | Seam | What a user sees | Set-ups, how often | Measured (null control) |
@@ -19,13 +19,13 @@ Six of the seven member issues are repaired on main; #4662 is repaired in part (
 
 ## Row 1, NOW: merge now
 
-- **Repair.** `tank_recovery_hours` works out the tank's reheat at full power; `with_tank_recovery` starts the hot water that long, plus the existing hour of margin, before the return. The rooms' rule is untouched. 33 lines in two production files.
+- **Repair.** `tank_recovery_hours` works out the tank's reheat at full power; `with_tank_recovery` starts the hot water that long, plus the existing hour of margin, before the return. The rooms' rule is untouched. About 30 lines in `away.py`, one changed line in the coordinator, no budget raised.
 - **After it.** 2 kW and 200 l: 54.3 C at the return; 1.5 kW and 300 l: 48.9 C. The winter case is the same before and after.
 - **Mutation proof.** Eight mutants, among them the wiring in the coordinator taken out. Each fails at least one check. The guard for a tank already hot survived at first; a check was added and it now fails.
 - **Other set-ups.** Reheat estimated for one and two zones, combi stores of 270 and 1000 l, a wood tank with coil, no hot water and a pump of 0 kW: 0 to 9 h, capped at 24 h. Only separate-tank houses ran in the closed loop.
 - **Seam and rework.** The patch sits in `away.py` and one call in `coordinator._resolve_away`. R12-SIMPLIFY-P11 lists `away.py`, R12-LEDGERED-SURVIVORS owes mutation sites there, and R12-OWNER-COMBI-LAYERED may change how a combi store's reheat is worked out. The objective function work does not touch it: the patch changes when the hot-water minimum applies, not what it costs. My estimate is at most 10 to 15 lines moved or rewritten; the checks and the reproducer survive.
 - **Second attack.** A planner could fold the rule into a general "reach this by then" for rooms and tank (row 2). That would absorb these lines, not reverse the behaviour.
-- GATE_LINE
+- **Tests.** The scoped gate names 34 scripts for this patch. Each passed on the final commit, run one by one, `env_drift.py --all origin/main` among them. The patch merges cleanly into main 112bd310b5; the scripts were not run there.
 
 ## Row 2, PLAN: the rooms at the return
 
