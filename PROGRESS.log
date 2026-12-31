@@ -4,3 +4,4 @@
 1798756491 HB load 0.99; null1 running 0m lines=0 last=
 1798756794 HB alive
 1798756794 HB load 10.20; entbase running 3m lines=0 last=; null1 ended rc=143 lines=16 last=16/203 tests/md_tables.mjs green 0.3s; null2 ended rc=1 lines=15 last=FileNotFoundError: [Errno 2] No such file or directory: '/root/audit-r13-D11-s3/; null3 running 1m lines=0 last=
+1798757101 HB load 8.02; entbase running 9m lines=0 last=; null1 ended rc=143 lines=16 last=16/203 tests/md_tables.mjs green 0.3s; null2 ended rc=1 lines=15 last=FileNotFoundError: [Errno 2] No such file or directory: '/root/audit-r13-D11-s3/; null3 ended rc=143 lines=1 last=1/190 tests/case_select.py green 57.6s; null4 running 3m lines=11 last=11/186 tools/audit/product_reads.py green 18.6s
