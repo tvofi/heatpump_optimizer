@@ -4,3 +4,69 @@ mark-carry R12-OWNER-COMBI-LAYERED --match 'Evidence from the publis' implemente
 mark-carry R12-OWNER-COMBI-LAYERED --match 'First measurement (one s' implemented d04c3bef18
 mark-carry R12-OWNER-COMBI-LAYERED --match 'Measured on a live insta' implemented d04c3bef18
 mark-carry R12-OWNER-COMBI-LAYERED --match 'From handoff of the spec' implemented 3e0d92eee2
+mark-carry R12-SEAM-solver-objective --match 'From the fix review of #' implemented 9021428bab
+mark-carry R12-SEAM-solver-objective --match 'Ruling (orchestrator, 20' implemented 386216eff3
+append-carry R13-HOT-WATER-STEP @texts/2.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/3.txt
+mark-carry R12-SEAM-solver-objective --match 'Finding ids this group h' moved R13-HOT-WATER-STEP
+append-carry R13-HOT-WATER-STEP @texts/4.txt
+mark-carry R12-SEAM-solver-objective --match 'From tank credit (aa6518' moved R13-HOT-WATER-STEP
+append-carry R13-HOT-WATER-STEP @texts/5.txt
+mark-carry R12-SEAM-solver-objective --match 'Part 2 of this group (ha' moved R13-HOT-WATER-STEP
+mark-carry R12-SEAM-solver-objective --match 'D2 is rebuilt to one rec' dismissed a rule for the rebuild of batch D2, which is over: D2 landed at 9021428bab
+append-carry R13-INTAKE-R12-RESIDUE @texts/6.txt
+mark-carry R12-SEAM-solver-objective --match 'Carry for #4451 (the des' moved R13-INTAKE-R12-RESIDUE
+append-carry R13-INTAKE-R12-RESIDUE @texts/7.txt
+mark-carry R12-SEAM-solver-objective --match 'Carry for #4590 (the res' moved R13-INTAKE-R12-RESIDUE
+append-carry R13-INTAKE-R12-RESIDUE @texts/8.txt
+mark-carry R12-SEAM-solver-objective --match 'Carry for #4658 (the des' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-SEAM-solver-tank-credit --match 'Release condition (tvofi' implemented d04c3bef18
+append-carry R13-INTAKE-R12-RESIDUE @texts/9.txt
+mark-carry R12-SEAM-actuation-feedback-P2 --match 'Routed from R12-SEAM-actuation-feedback (merged in #4935): Owner order,' moved R13-INTAKE-R12-RESIDUE
+append-carry R13-INTAKE-R12-RESIDUE @texts/10.txt
+mark-carry R12-SEAM-actuation-feedback-P2 --match 'Routed from R12-SEAM-actuation-feedback (merged in #4935): Extra' moved R13-INTAKE-R12-RESIDUE
+append-carry R13-INTAKE-R12-RESIDUE @texts/11.txt
+mark-carry R12-SEAM-actuation-feedback-P2 --match 'Routed from R12-SEAM-actuation-feedback (merged in #4935): Faili' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-SEAM-actuation-feedback-P2 --match 'Routed from R12-SEAM-actuation-feedback (merged in #4935): Three' implemented 0a62438dcd
+mark-carry R12-SIMPLIFY-P05 --match 'From M7' implemented d04c3bef18
+append-carry R13-HOT-WATER-STEP @texts/12.txt
+mark-carry R12-SIMPLIFY-P08 --match 'Read at e8abc421c1 (pull' moved R13-HOT-WATER-STEP
+append-carry R13-HOT-WATER-STEP @texts/13.txt
+mark-carry R12-SIMPLIFY-P09 --match 'Audit (partial, Plan v47' moved R13-HOT-WATER-STEP
+mark-carry R12-SIMPLIFY-P11 --match 'Fix review: merge 6dab17' implemented 0cb9e028e7
+append-carry R13-NZONE-FULL-MODEL @texts/14.txt
+mark-carry R12-SIMPLIFY-P17 --match 'Coordinator 25 December:' moved R13-NZONE-FULL-MODEL
+mark-carry R12-SIMPLIFY-P17 --match 'P17 is DONE at a0da6e411' implemented ba7b69f92e
+mark-carry R12-SIMPLIFY-P17 --match 'From P17' implemented b65df290b4
+append-carry R13-NZONE-FULL-MODEL @texts/15.txt
+mark-carry R12-ONE-ENGINE --match 'Design review 5de7b8d89d, item u' moved R13-NZONE-FULL-MODEL
+append-carry R13-NZONE-FULL-MODEL @texts/16.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/17.txt
+mark-carry R12-ONE-ENGINE --match 'From pull request 5031,' moved R13-NZONE-FULL-MODEL
+append-carry R13-NZONE-FULL-MODEL @texts/18.txt
+mark-carry R12-ONE-ENGINE --match 'From pull request 5033:' moved R13-NZONE-FULL-MODEL
+append-carry R13-NZONE-FULL-MODEL @texts/19.txt
+mark-carry R12-ONE-ENGINE --match 'No test sees what the so' moved R13-NZONE-FULL-MODEL
+append-carry R13-NZONE-FULL-MODEL @texts/20.txt
+mark-carry R12-ONE-ENGINE --match 'The planning round of th' moved R13-NZONE-FULL-MODEL
+append-carry R13-NZONE-FULL-MODEL @texts/21.txt
+mark-carry R12-ONE-ENGINE --match 'Where the rest of the ho' moved R13-NZONE-FULL-MODEL
+append-carry R13-NZONE-FULL-MODEL @texts/22.txt
+mark-carry R12-ONE-ENGINE-CPU --match 'Design review 5de7b8d89d, item o' moved R13-NZONE-FULL-MODEL
+mark-carry R12-ONE-ENGINE-CPU --match 'Design review 5de7b8d89d, item s' implemented 3e0d92eee2
+append-carry R13-HOT-WATER-STEP @texts/23.txt
+mark-carry R12-ONE-ENGINE-CPU --match 'Coordinator' moved R13-HOT-WATER-STEP
+mark-carry R12-ONE-ENGINE-CPU --match '#3794, moved from R12-MO' implemented 0fc6dd3e20
+append-carry R13-HOT-WATER-STEP @texts/24.txt
+mark-carry R12-OWNER-DISINFECTION-CYCLE --match 'NOTE 2: a combi store wh' moved R13-HOT-WATER-STEP
+mark-carry R12-OWNER-DISINFECTION-CYCLE --match 'Release line (25 Decembe' dismissed a rule for a stage that is over: v11.3.3 went out with this group one stamp before batch D2, and v11.3.4 and later hold both
+append-carry R13-HOT-WATER-STEP @texts/25.txt
+mark-carry R12-OWNER-DISINFECTION-CYCLE --match 'Round 6 DONE 2c4d51f60e0' moved R13-HOT-WATER-STEP
+mark-carry R12-OWNER-DISINFECTION-CYCLE --match 'Coordinator' moved R13-HOT-WATER-STEP
+append-carry R13-INTAKE-R12-RESIDUE @texts/26.txt
+mark-carry R12-OWNER-SETUP-TESTS --match 'Design review line 1:' moved R13-INTAKE-R12-RESIDUE
+append-carry R13-INTAKE-R12-RESIDUE @texts/27.txt
+mark-carry R12-OWNER-SETUP-TESTS --match 'From the combi root caus' moved R13-INTAKE-R12-RESIDUE
+append-carry R13-OWNER-CI-TIME @texts/28.txt
+mark-carry R12-OWNER-BUG-CAUSE --match 'Fix review: blocked 0445' implemented 8eb4a0f4f7
+append-carry R13-POLICY-standin @texts/29.txt

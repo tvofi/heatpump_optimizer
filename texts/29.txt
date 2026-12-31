@@ -1,0 +1,1 @@
+Moved from R12-OWNER-BUG-CAUSE (built, on main at 8eb4a0f4f7): From the group's brief: the fix reviewer confirms or corrects the cause proposed for a bug, never the fixer. Read at 3080188d92 (v12.0.0): dev/governance/roles/fix-review.md does not ask for it. This group holds the policy texts of the round; the file is not in its list yet.

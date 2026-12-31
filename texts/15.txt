@@ -1,0 +1,1 @@
+Moved from R12-ONE-ENGINE (built, on main at 3e0d92eee2): Design review 5de7b8d89d, item unassigned-rows: D1-335 (SplitZone.air_c) and D1-383 (house_slab_c) belong with part 4. Read at 3080188d92 (v12.0.0): both are still there: zone_learning.py 68 (read by the learner's splits) and 269 (called at thermal_learning.py 1500).
