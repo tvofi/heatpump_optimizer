@@ -1,0 +1,505 @@
+{
+  "dimension": "D10",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "exposure": "Read dev/audit/config/rotation.json D10 round-10/11 metadata prefix (truncated before findings) and the 4 known-open baseline items supplied in the dispatch prompt (D10-s1-03, D10-s1-05, D10-s2-01, D10-s3-01). Did not read dev/audit/rounds/round13/D10/s1/, any probe/r13-find-* or handoff/audit-r13-* ref, earlier round reports, issues, or PRs, and did not run gh.",
+  "coverage": [
+    {
+      "step": "D10.M1",
+      "enumerator": "grep -E '^  [a-z0-9-]+:' custom_components/heatpump_optimizer/quality_scale.yaml",
+      "universe": 54,
+      "examined": 30,
+      "not_reached": [
+        "devices (Gold; owned by D10-s2)",
+        "diagnostics (Gold; owned by D10-s2)",
+        "discovery (Gold; owned by D10-s2)",
+        "discovery-update-info (Gold; owned by D10-s2)",
+        "docs-data-update (Gold; owned by D10-s2)",
+        "docs-examples (Gold; owned by D10-s2)",
+        "docs-known-limitations (Gold; owned by D10-s2)",
+        "docs-supported-devices (Gold; owned by D10-s2)",
+        "docs-supported-functions (Gold; owned by D10-s2)",
+        "docs-troubleshooting (Gold; owned by D10-s2)",
+        "docs-use-cases (Gold; owned by D10-s2)",
+        "dynamic-devices (Gold; owned by D10-s2)",
+        "entity-category (Gold; owned by D10-s2)",
+        "entity-device-class (Gold; owned by D10-s2)",
+        "entity-disabled-by-default (Gold; owned by D10-s2)",
+        "entity-translations (Gold; owned by D10-s2)",
+        "exception-translations (Gold; owned by D10-s2)",
+        "icon-translations (Gold; owned by D10-s2)",
+        "reconfiguration-flow (Gold; owned by D10-s2)",
+        "repair-issues (Gold; owned by D10-s2)",
+        "stale-devices (Gold; owned by D10-s2)",
+        "async-dependency (Platinum; owned by D10-s3)",
+        "inject-websession (Platinum; owned by D10-s3)",
+        "strict-typing (Platinum; owned by D10-s3)"
+      ],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "not_reached"
+        },
+        {
+          "item": "C2",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Fetched Dec 19, 2026 HA quality-scale rules/ index (54 rules: 20 Bronze, 10 Silver, 21 Gold, 3 Platinum), 26/30 individual Bronze/Silver rule pages from contributors.home-assistant.io/core/quality-scale/, plus for the 4 remaining Bronze rules (common-modules, docs-triggers, docs-conditions, docs-high-level-description; whose individual slug pages returned unbrowsable unless surfaced in search results) read the authoritative rules/ index, integrations/file-structure/, and HA architecture discussions #1098, #1155, #1413, and executed dev/audit/rounds/round13/D10/s1-twin/bronze_4pages_check.py (rc=0; data_update_coordinator_outside_coordinator_py=0, base_entity_outside_entity_py=0, trigger_sites=0, condition_sites=0, readme_missing_service_mentions=0). Also executed dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py (baseline rc=0 and 8 orthogonal --perturb runs, all rc=0). Known-open checks: D10-s1-03 (non_connection_settings_in_data=0), D10-s1-05 (flow_error_triples=104, unrecovered_flow_error_triples=0 via tests/config_flow_steps.py), D10-s2-01 (d10_s2_01_reconfigure_lost_edit=0). All 30/30 Bronze+Silver rules owned by D10-s1 are examined; the 24 not_reached rows are Gold/Platinum owned by D10-s2/D10-s3. C1 bundles Gold rules owned by D10-s2; C2 asks for round 12 archive not present in stripped export."
+    },
+    {
+      "step": "D10.M2",
+      "enumerator": "grep -E '^  [a-z0-9-]+:' custom_components/heatpump_optimizer/quality_scale.yaml",
+      "universe": 54,
+      "examined": 30,
+      "not_reached": [
+        "devices (Gold; owned by D10-s2)",
+        "diagnostics (Gold; owned by D10-s2)",
+        "discovery (Gold; owned by D10-s2)",
+        "discovery-update-info (Gold; owned by D10-s2)",
+        "docs-data-update (Gold; owned by D10-s2)",
+        "docs-examples (Gold; owned by D10-s2)",
+        "docs-known-limitations (Gold; owned by D10-s2)",
+        "docs-supported-devices (Gold; owned by D10-s2)",
+        "docs-supported-functions (Gold; owned by D10-s2)",
+        "docs-troubleshooting (Gold; owned by D10-s2)",
+        "docs-use-cases (Gold; owned by D10-s2)",
+        "dynamic-devices (Gold; owned by D10-s2)",
+        "entity-category (Gold; owned by D10-s2)",
+        "entity-device-class (Gold; owned by D10-s2)",
+        "entity-disabled-by-default (Gold; owned by D10-s2)",
+        "entity-translations (Gold; owned by D10-s2)",
+        "exception-translations (Gold; owned by D10-s2)",
+        "icon-translations (Gold; owned by D10-s2)",
+        "reconfiguration-flow (Gold; owned by D10-s2)",
+        "repair-issues (Gold; owned by D10-s2)",
+        "stale-devices (Gold; owned by D10-s2)",
+        "async-dependency (Platinum; owned by D10-s3)",
+        "inject-websession (Platinum; owned by D10-s3)",
+        "strict-typing (Platinum; owned by D10-s3)"
+      ],
+      "redispatched": [
+        {
+          "item": "C3",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Wrote tier table in REPORT.md and draft dev/audit/rounds/round13/D10/s1-twin/quality_scale.yaml (54 rules: 44 done, 6 todo, 4 exempt; Bronze/Silver: 24 done including 2 vacuous, 0 exempt, 6 todo). Updated test-coverage row with the full 37-script coverage_tree.sh union (99.73%, 43618/43734, config_flow.py 100.00%, min fd_gradient.py 95.32%, ratchet PASSED rc=0) and updated the 4 Bronze rule comments. Checked hacs.json floor 2025.6.0 against every todo rule (all pre-2025.6.0 or manifest-only) and noted HA Core 2026.12 UpdateFailedUnreachable under log-when-unavailable. C3 asks for round 12 archive not present in stripped export."
+    },
+    {
+      "step": "D10.M3",
+      "enumerator": "ls custom_components/heatpump_optimizer/*.py",
+      "universe": 160,
+      "examined": 160,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C4",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Measured FULL 37/37 default-gate tools/coverage/coverage_tree.sh script union via coverage==7.18.0 (30 rc=0, 7 rc=1 due to stripped-export missing .git/HANDOVER.md, cross-BLAS golden fixtures, coverage tracemalloc overhead on stress, and 1 class_ratchet enumerator check; all 37 produced .coverage.<name>, 34 non-empty combined cleanly): 43618/43734 statements covered = 99.73% (116 missed, 313 excluded, 160/160 modules present, 125/160 at 100.0%). config_flow.py = 1148/1148 (100.00%, 0 missed, 17 excluded). Lowest module = fd_gradient.py (163/171 = 95.32%, 8 missed, 8 excluded; 0 modules below 95.0%). tests/coverage_ratchet.py --coverage passed (rc=0; pragmas 8 <= 8, package 99.73% >= 96.0%, config_flow.py 100.00% >= 100.0%, 0 modules below 95.0%). Re-ran git-requiring deployment_shape.py (rc=0, 0 line rows) and doc_claims.py (492/493 passed, 1 comment_ratchet no-base failure, 159/160 modules) in a sibling git-initialized archive of baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894: combined union remained identical (43618/43734 = 99.7348%). Also measured the 3 run_always scripts in the sibling git archive: closure.py selftest (rc=0, 0 line rows), layout.py (rc=0, 0 line rows), harness_headers.py (rc=1, 13/120 failed on sysid_estimator_frontier.py hitting 480 CPU-s bound under tracing; 156/160 modules touched, union with 37 remained identical 43618/43734 = 99.7348%). Verified via AST that arch_score.py and arch_score_head.py have 0 package imports. Excluded symmetrically by coverage_tree.sh: env_drift.py (drift alternative to golden.py) and rolling.py (SLOW=1 only). Known-open D10-s3-01 no longer reproduces (threadpoolctl_in_manifest=0). Strict typing (mypy 2.4.1, homeassistant 2026.12.4): clean stub-free venv passed tests/typing_ruler.py (rc=0, 15/15 source checks; --mypy 10/10, 0 errors); MYPYPATH=tests/hastub gave 798 error lines (691 custom_components, 107 tests); shadowed typing venv with homeassistant-stubs 2026.9.3 gave 29 false errors while check_pins passed (D10-s1-78). C4 asks for round 12 archive not present in stripped export."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D10.M1",
+      "what": "24 Gold/Platinum rules belong to D10-s2/D10-s3 (all 30/30 Bronze+Silver rules owned by D10-s1 examined; note individual slug pages for common-modules, docs-triggers, docs-conditions, docs-high-level-description were unbrowsable directly and were verified via the Dec 19, 2026 rules/ index, file-structure/, HA discussions #1098/#1155/#1413, and bronze_4pages_check.py); C1 (Gold rules owned by D10-s2) and C2 (round 12 archive absent in stripped export) remain not_reached."
+    },
+    {
+      "step": "D10.M2",
+      "what": "24 Gold/Platinum rules belong to D10-s2/D10-s3 and were carried untouched in draft quality_scale.yaml; C3 (round 12 archive absent in stripped export) remains not_reached."
+    },
+    {
+      "step": "D10.M3",
+      "what": "All 37/37 default-gate coverage_tree.sh scripts and all 3 run_always scripts are measured; concrete exclusions/obstacles remaining: env_drift.py (symmetric drift alternative to golden.py), rolling.py (SLOW=1 only, not default gate), arch_score.py & arch_score_head.py (AST-only, 0 package imports), and C4 (round 12 archive absent in stripped export). Note: stripped export lacks .git/HANDOVER.md, causing git-based sub-checks in deployment_shape.py, doc_claims.py, entities.py, features.py, and stress.py (plus 1 comment_ratchet no-base failure in the single-commit git archive doc_claims run); golden.py ran strict with 56/57 cross-BLAS/Python 3.14 fixture diffs; class_ratchet.py failed 1 enumerator check (N-instrument-locator)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D10-s1-71",
+      "scope": "D10-s1",
+      "step": "D10.M1",
+      "title": "appropriate-polling reads done while UI flows expose optimization_interval driving update_interval",
+      "severity": "medium",
+      "claim": "quality_scale.yaml marks appropriate-polling done, yet both config flow (thermal) and options flow (tuning) expose optimization_interval and bind it directly to coordinator.update_interval.",
+      "mechanism": "config_flow.py:3234 includes CONF_OPTIMIZATION_INTERVAL in the thermal setup step and config_flow.py:1865 registers it in _OPTION_FIELDS under tuning. coordinator.py:2748 passes config.optimization_interval into DataUpdateCoordinator(..., update_interval=timedelta(minutes=...)) and coordinator.py:1914 resets coord.update_interval from _interval_in_force(coord). HA's Oct 12, 2026 appropriate-polling rule forbids user-configurable polling intervals in config/options flows.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+        "tolerance": "exact",
+        "load1": 8.62,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.config_flow:HeatPumpOptimizerConfigFlow.async_step_thermal",
+      "perturbation": {
+        "change": "--perturb appropriate-polling removes CONF_OPTIMIZATION_INTERVAL from _OPTION_FIELDS and thermal _wizard_fields",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of config/options flow screens exposing CONF_OPTIMIZATION_INTERVAL (thermal + tuning) while coordinator.update_interval follows it (confirmed=1).",
+      "phenomenon_property": "Neither the config flow nor the options flow exposes a user-editable polling interval that sets DataUpdateCoordinator.update_interval.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "files": [
+        "custom_components/heatpump_optimizer/config_flow.py",
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/quality_scale.yaml"
+      ],
+      "proposed_fix_scope": "Remove CONF_OPTIMIZATION_INTERVAL from UI config/options flows and fix the polling cadence in code (or mark appropriate-polling todo in quality_scale.yaml).",
+      "stop_rule_class": "bug",
+      "class_guess": "I5"
+    },
+    {
+      "id": "D10-s1-72",
+      "scope": "D10-s1",
+      "step": "D10.M1",
+      "title": "config-flow user step prompts for CONF_NAME contrary to HA config-flow rule",
+      "severity": "low",
+      "claim": "quality_scale.yaml marks config-flow done, yet _user_credentials_fields prompts for required CONF_NAME ('Name for this integration') on the initial user step.",
+      "mechanism": "config_flow.py:1259 defines vol.Required(CONF_NAME, default=DEFAULT_DEVICE_NAME): str in _user_credentials_fields(). HA's Dec 19, 2026 config-flow rule disallows asking for a generic integration name field (home-assistant-config-flow-name-field). Nuance: this integration has no hardware device name and uses the value as the entry title for multi-entry setups.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+        "tolerance": "exact",
+        "load1": 8.62,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.config_flow:_user_credentials_fields",
+      "perturbation": {
+        "change": "--perturb config-flow-name strips CONF_NAME from _user_credentials_fields",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Whether CONF_NAME is present in the schema returned by HeatPumpOptimizerConfigFlow.async_step_user().",
+      "phenomenon_property": "The initial config-flow user step does not ask for a generic CONF_NAME field; entry titles come from a fixed default or domain identifier.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "files": [
+        "custom_components/heatpump_optimizer/config_flow.py",
+        "custom_components/heatpump_optimizer/quality_scale.yaml"
+      ],
+      "proposed_fix_scope": "Remove CONF_NAME from _user_credentials_fields and derive the config entry title automatically (or record config-flow todo/deviation).",
+      "stop_rule_class": "hygiene",
+      "class_guess": "I5"
+    },
+    {
+      "id": "D10-s1-73",
+      "scope": "D10-s1",
+      "step": "D10.M1",
+      "title": "Required connection setting price_entity is stored in entry.options instead of entry.data",
+      "severity": "low",
+      "claim": "On price_source='entity' setups, required connection setting CONF_PRICE_ENTITY is placed into entry.options instead of entry.data because entry_config.DATA_ONLY omits it.",
+      "mechanism": "entry_config.py:629-634 defines DATA_ONLY with only {'name', CONF_PRICE_SOURCE, CONF_TIBBER_TOKEN, CONF_WEATHER_ENTITY}. config_flow.py:2842-2869 collects CONF_PRICE_ENTITY as a required price-source connection field, yet placed() routes it into entry.options while tibber_token goes into entry.data.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+        "tolerance": "exact",
+        "load1": 8.62,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.entry_config:DATA_ONLY",
+      "perturbation": {
+        "change": "--perturb price-entity-data adds CONF_PRICE_ENTITY to entry_config.DATA_ONLY",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "1 when a completed price_source='entity' config flow writes CONF_PRICE_ENTITY to entry.options and omits it from entry.data; 0 otherwise.",
+      "phenomenon_property": "Every required connection/source field collected on the initial price-source screen is persisted in ConfigEntry.data, symmetric across price sources.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "files": [
+        "custom_components/heatpump_optimizer/entry_config.py",
+        "custom_components/heatpump_optimizer/config_flow.py"
+      ],
+      "proposed_fix_scope": "Add CONF_PRICE_ENTITY to entry_config.DATA_ONLY (with entry migration if needed) or confirm options-flow ownership.",
+      "stop_rule_class": "bug",
+      "class_guess": "N-entry-data-placement"
+    },
+    {
+      "id": "D10-s1-74",
+      "scope": "D10-s1",
+      "step": "D10.M1",
+      "title": "Reauthentication accepts a different Tibber account and rewrites unique_id; context fallback picks entries[0]",
+      "severity": "medium",
+      "claim": "async_step_reauth_confirm accepts a token from a different Tibber account, rewrites entry.unique_id, and returns reauth_successful without calling _abort_if_unique_id_mismatch.",
+      "mechanism": "validate_tibber_token (config_flow.py:429) queries only { viewer { name } } without fetching a stable account/user ID, and entry_identity hashes the token itself. async_step_reauth_confirm (config_flow.py:3412-3433) never calls _abort_if_unique_id_mismatch(reason='wrong_account') and instead spreads identity_update(...) into async_update_entry, silently overwriting entry.unique_id. Separately, _entry_from_context (config_flow.py:3410) returns entries[0] when entry_id is absent or unmatched on multi-entry installs (verified: reauth_context_fallback_wrong_entry=1).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+        "tolerance": "exact",
+        "load1": 8.62,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.config_flow:HeatPumpOptimizerConfigFlow.async_step_reauth_confirm",
+      "perturbation": {
+        "change": "--perturb reauth-mismatch patches identity_update to abort with wrong_account whenever unique_id would change",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "1 when submitting a different account token ('tok-account-B') to async_step_reauth_confirm returns reauth_successful and mutates entry.unique_id; 0 if aborted.",
+      "phenomenon_property": "Reauthentication verifies the new token belongs to the entry's original account via _abort_if_unique_id_mismatch and never falls back to an unrelated entry when entry_id is missing.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "files": [
+        "custom_components/heatpump_optimizer/config_flow.py",
+        "custom_components/heatpump_optimizer/quality_scale.yaml"
+      ],
+      "proposed_fix_scope": "Query stable Tibber userId for account check (or abort on mismatch via _abort_if_unique_id_mismatch(reason='wrong_account')) and make _entry_from_context fail closed when entry_id is missing/unmatched with multiple entries.",
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    },
+    {
+      "id": "D10-s1-75",
+      "scope": "D10-s1",
+      "step": "D10.M1",
+      "title": "action-setup uses async def/plain async_register_services instead of @callback async_setup_services",
+      "severity": "low",
+      "claim": "quality_scale.yaml marks action-setup done, yet services.py defines plain async_register_services without @callback or the name async_setup_services, awaited via coroutine _async_register_services.",
+      "mechanism": "services.py:1594 defines `def async_register_services(hass)` without `@callback` and without the required `async_setup_services` name; __init__.py:270,382 awaits `_async_register_services(hass)` via `_async_lazy`. Registration does correctly happen in async_setup rather than async_setup_entry, but fails HA's Nov 9, 2026 action-setup shape check (home-assistant-invalid-setup-services).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "value": 3,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+        "tolerance": "exact",
+        "load1": 8.62,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.services:async_register_services",
+      "perturbation": {
+        "change": "--perturb action-setup-shape exposes @callback async_setup_services and synchronous _async_register_services",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Sum of 3 shape violations: missing services.async_setup_services, missing _hass_callback marker, and coroutine __init__._async_register_services.",
+      "phenomenon_property": "Service registration is defined as @callback def async_setup_services(hass) in services.py and called synchronously from async_setup.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "files": [
+        "custom_components/heatpump_optimizer/services.py",
+        "custom_components/heatpump_optimizer/__init__.py",
+        "custom_components/heatpump_optimizer/quality_scale.yaml"
+      ],
+      "proposed_fix_scope": "Rename async_register_services to @callback def async_setup_services(hass) (keeping compatibility wrapper only if needed) and align async_setup call shape.",
+      "stop_rule_class": "hygiene",
+      "class_guess": "I5"
+    },
+    {
+      "id": "D10-s1-76",
+      "scope": "D10-s1",
+      "step": "D10.M1",
+      "title": "dependency-transparency reads done while manifest.json uses >= ranges instead of exact == pins",
+      "severity": "low",
+      "claim": "quality_scale.yaml marks dependency-transparency done, yet manifest.json declares numpy>=1.24.0 and scipy>=1.10.0 rather than exact == pins.",
+      "mechanism": "HA's Oct 12, 2026 dependency-transparency rule requires exact pinned requirements (`==`) enforced by hassfest for core integrations. Custom integrations face a real trade-off because exact-pinning numpy/scipy can conflict with HA's own bundled pins, so either mark the deviation or pin where compatible.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+        "tolerance": "exact",
+        "load1": 8.62,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/manifest.json:requirements",
+      "perturbation": {
+        "change": "--perturb manifest-exact-pins replaces manifest requirements with exact == pins",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of entries in manifest.json requirements lacking an exact '==' pin.",
+      "phenomenon_property": "Every requirement in manifest.json uses an exact '==' version pin, or quality_scale.yaml documents the custom-integration compatibility deviation rather than bare done.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "files": [
+        "custom_components/heatpump_optimizer/manifest.json",
+        "custom_components/heatpump_optimizer/quality_scale.yaml"
+      ],
+      "proposed_fix_scope": "Document the custom-integration exception/deviation in quality_scale.yaml (or pin exact versions aligned with HA's constraints).",
+      "stop_rule_class": "hygiene",
+      "class_guess": "I5"
+    },
+    {
+      "id": "D10-s1-77",
+      "scope": "D10-s1",
+      "step": "D10.M1",
+      "title": "Two entity unique_ids repeat their platform name (climate, optimizer_switch)",
+      "severity": "low",
+      "claim": "quality_scale.yaml marks entity-unique-id done, yet climate.py sets unique_id '<entry_id>_climate' and switch.py sets '<entry_id>_optimizer_switch', repeating platform names.",
+      "mechanism": "climate.py:124 calls self._pin_identity(entry, 'climate', object_id='heat_pump_optimizer') and switch.py:85 calls self._pin_identity(entry, 'optimizer_switch'). HA's Oct 12, 2026 entity-unique-id rule forbids redundant platform names (home-assistant-entity-unique-id-redundant-platform). Of 87 instantiated entities, 2 match (sensor_gap_advisor is a feature noun phrase, not a redundant platform suffix). Changing existing unique_ids requires entity-registry migration.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "harness_path": "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.62)",
+        "tolerance": "exact",
+        "load1": 8.62,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.entity:HeatPumpOptimizerEntity._pin_identity",
+      "perturbation": {
+        "change": "--perturb unique-id-strip strips redundant platform tokens inside _pin_identity",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of instantiated entities (out of 87) whose unique_id suffix equals the platform name, ends with '_<platform>', or contains the integration domain.",
+      "phenomenon_property": "Entity unique_id suffixes omit redundant platform and domain tokens (with registry migration for existing installs).",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "files": [
+        "custom_components/heatpump_optimizer/climate.py",
+        "custom_components/heatpump_optimizer/switch.py",
+        "custom_components/heatpump_optimizer/quality_scale.yaml"
+      ],
+      "proposed_fix_scope": "Rename the two keys with an entity-registry migration helper (or document legacy stability exception in quality_scale.yaml).",
+      "stop_rule_class": "hygiene",
+      "class_guess": "I5"
+    },
+    {
+      "id": "D10-s1-78",
+      "scope": "D10-s1",
+      "step": "D10.M3",
+      "title": "typing_ruler.py accepts *-stubs packages shadowing py.typed distributions in the live typing env",
+      "severity": "low",
+      "claim": "tests/typing_ruler.py claims a stub-free ruler, yet check_pins() and find_suppression_surfaces() accept homeassistant-stubs 2026.9.3 installed beside homeassistant 2026.12.4, producing 29 false mypy errors on a clean 0-error codebase.",
+      "mechanism": "typing_ruler.py:976 checks only requirement_lines(budget) (a static list) for homeassistant-stubs, and find_suppression_surfaces() (lines 360-390) prunes virtualenvs whole. check_pins() (lines 563-609) verifies versions of python, mypy, homeassistant, and third_party, returning ok=True even when homeassistant-stubs 2026.9.3 shadows homeassistant 2026.12.4's py.typed metadata (probatio.Schema vs voluptuous.Schema). Removing homeassistant-stubs in a symlinked clean venv flips typing_ruler.py --mypy from 29 errors (rc=1) to 0 errors (10/10 passed, rc=0). CI installs from tests/requirements-typing.txt (no stubs), so impact is local/unclean typing environments.",
+      "evidence": {
+        "command": "<typing-python> dev/audit/rounds/round13/D10/s1-twin/typing_ruler_stubs_check.py",
+        "harness_path": "dev/audit/rounds/round13/D10/s1-twin/typing_ruler_stubs_check.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 container (4 vCPU, Python 3.14.7)",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU container with sibling round 13 finders (load1=8.82)",
+        "tolerance": "exact",
+        "load1": 8.82,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tests.typing_ruler:check_pins",
+      "perturbation": {
+        "change": "--perturb drop-shadow-stubs excludes shadowing *-stubs from active view (1 -> 0); --perturb reject-shadow-stubs makes check_pins fail on shadowing *-stubs (check_pins_ok 1 -> 0, check_pins_accepts_shadowed_env 1 -> 0)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "1 when check_pins() returns ok=True in an environment where a *-stubs distribution shadows a py.typed package listed in typing_budgets.json third_party; 0 otherwise.",
+      "phenomenon_property": "typing_ruler.py:check_pins() inspects importlib.metadata.distributions() and refuses any installed *-stubs package whose base distribution is in third_party and ships py.typed.",
+      "seam_rule": "<typing-python> dev/audit/rounds/round13/D10/s1-twin/typing_ruler_stubs_check.py",
+      "files": [
+        "tests/typing_ruler.py"
+      ],
+      "proposed_fix_scope": "Add a live-environment shadowing-stubs check to tests/typing_ruler.py:check_pins() and cover it in selftest().",
+      "stop_rule_class": "bug",
+      "class_guess": "I3"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "known open D10-s1-03 no longer reproduces: fresh Tibber setup stores only 4 DATA_ONLY keys in entry.data and 27 settings in entry.options",
+      "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "value": "non_connection_settings_in_data=0, setup_options_keys_stored=27"
+    },
+    {
+      "claim": "known open D10-s1-05 no longer reproduces: every rendered flow error triple is recovered on the flow that rendered it",
+      "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 tests/config_flow_steps.py",
+      "value": "flow_error_triples=104, unrecovered_flow_error_triples=0 (rc=0, ALL 1445 checks PASSED)"
+    },
+    {
+      "claim": "known open D10-s2-01 no longer reproduces: reconfigure updates options-saved indoor_temp_entity",
+      "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "value": "d10_s2_01_reconfigure_lost_edit=0"
+    },
+    {
+      "claim": "known open D10-s3-01 no longer reproduces: threadpoolctl removed from manifest.json requirements",
+      "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "value": "threadpoolctl_in_manifest=0"
+    },
+    {
+      "claim": "climate._async_publish_displace_from_current_action catches Exception and logs WARNING inside publish_then_refresh background task (entity.py:454-488), off the synchronous action return path; services.py handles all synchronous action errors via ServiceValidationError/HomeAssistantError",
+      "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "value": "swallowed_climate_displace_exceptions=1 (0 under --perturb climate-raise); documented background-task design rather than synchronous action-exceptions bug"
+    },
+    {
+      "claim": "quality_scale.yaml lists all 54 HA quality-scale rules matching Dec 19, 2026 rules/ index (20 Bronze, 10 Silver, 21 Gold, 3 Platinum)",
+      "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "value": "qs_bronze_rules=20, qs_silver_rules=10, qs_total_rules=54"
+    },
+    {
+      "claim": "runtime-data entry points, parallel-updates, brands, strings data_description, docs-actions, triggers/conditions, has-entity-name, and entity unique_id presence all hold at baseline",
+      "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "value": "entry_points_typed_config_entry=12, entry_points_bare_config_entry=0, platforms_missing_parallel_updates=0, brand_png_assets=8, strings_missing_data_description=0, services_total=18, services_undocumented=0, service_fields_undocumented=0, trigger_or_condition_files=0, entities_instantiated=87, entities_missing_has_entity_name=0, entities_missing_unique_id=0"
+    },
+    {
+      "claim": "docs-installation-parameters and docs-configuration-parameters cover all underlying concepts (4 config and 16 options entries lack exact literal UI label/key substring due to unit/optional suffixes \u2014 minor label drift, not missing docs)",
+      "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+      "value": "config_fields_missing_exact_label_or_key_in_docs=4, options_fields_missing_exact_label_or_key_in_docs=16"
+    },
+    {
+      "claim": "coverage_ratchet.py source-only pragma budget holds",
+      "command": "PYTHONPATH=tests/hastub python3 tests/coverage_ratchet.py",
+      "value": "pragmas 8 <= 8 (rc=0)"
+    },
+    {
+      "claim": "Clean stub-free typing_ruler.py --mypy passes with 0 errors on mypy 2.4.1 and homeassistant 2026.12.4",
+      "command": "<clean-stub-free-typing-python> tests/typing_ruler.py --mypy",
+      "value": "ALL 10 typing-ruler checks PASSED (rc=0, 0 errors)"
+    },
+    {
+      "claim": "4 remaining Bronze rules hold at baseline: common-modules (coordinator in coordinator.py, base entity in entity.py), docs-triggers (0 trigger files/registrations), docs-conditions (0 condition files/registrations), and docs-high-level-description (README describes integration purpose and external services with links)",
+      "command": "PYTHONPATH=tests/hastub OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 dev/audit/rounds/round13/D10/s1-twin/bronze_4pages_check.py",
+      "value": "data_update_coordinator_in_coordinator_py=1, data_update_coordinator_outside_coordinator_py=0, base_entity_in_entity_py=1, base_entity_outside_entity_py=0, trigger_sites=0, condition_sites=0, readme_missing_service_mentions=0 (rc=0)"
+    },
+    {
+      "claim": "Full 37-script default-gate statement coverage clears Silver test-coverage (>95% every module) and all standing coverage_budgets.json floors/ceilings",
+      "command": "PYTHON=<cov-py> W5P_WORK=<work> bash tools/coverage/coverage_tree.sh all && PYTHONPATH=tests:tests/hastub <cov-py> tests/coverage_ratchet.py --coverage <work>/out/coverage.json",
+      "value": "43618/43734 = 99.73% (116 missed, 313 excluded), config_flow.py 1148/1148 = 100.00%, min module fd_gradient.py 163/171 = 95.32%, 125/160 modules at 100%, pragmas 8 <= 8, COVERAGE RATCHET PASSED (rc=0)"
+    },
+    {
+      "claim": "Sibling git-archive re-runs of deployment_shape.py and doc_claims.py and run_always scripts (closure.py selftest, layout.py, harness_headers.py) confirm zero uncovered statements added beyond the 37-script union; arch_score.py and arch_score_head.py have 0 package imports",
+      "command": "coverage combine over per_37_git and per_40 (coverage_37_git.json, coverage_40.json); AST import scan of tests/arch_score{,_head}.py",
+      "value": "coverage_37_git.json=43618/43734 (99.7348%), coverage_40.json=43618/43734 (99.7348%), deployment_shape_git rc=0 (0 line rows), closure_selftest rc=0 (0 line rows), layout rc=0 (0 line rows), harness_headers rc=1 (156/160 mods, 0 new lines), arch_score/arch_score_head package_imports=[]"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D10/s1-twin/bronze_silver_checks.py",
+    "dev/audit/rounds/round13/D10/s1-twin/typing_ruler_stubs_check.py",
+    "dev/audit/rounds/round13/D10/s1-twin/bronze_4pages_check.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D10-s2",
+      "file": "custom_components/heatpump_optimizer/coordinator.py",
+      "symbol": "_raise_update_failed",
+      "what": "HA Core 2026.12 added UpdateFailedUnreachable (info-level unreachable logging for log-when-unavailable), newer than hacs.json floor 2025.6.0; worth verifying version-guarded adoption or documentation."
+    }
+  ]
+}
