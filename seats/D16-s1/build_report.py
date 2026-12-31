@@ -129,9 +129,10 @@ NF.append(dict(claim="owed perturbations: P1 (selection one step late) and P2 (h
 NF.append(dict(claim="harness gap, not a defect: at 0 C outdoors with the switch off a frost hold switches the pump on in an idle step; writers.py uses 8 C", command=f"PYTHONPATH=tests/hastub python3 {H}writers.py", value="0 violations at 8 C"))
 ENUM = "python3 -I tools/audit/enumerate.py d16-writes --cells"
 base = (f"product_reads.py operation printed examined={X} moved={MV} reached={RC} (operation_read.txt). Only those cells are counted, by the round's ruling. "
-        "The rest: 282 no run can witness (D16-s1-04), 42 the recorder is blind to (D16-s1-05), and sites that run outside pump_arbiter.apply. ")
+        "The rest: 282 no run can witness (D16-s1-04), 42 the recorder is blind to (D16-s1-05), and sites that run outside pump_arbiter.apply; the first two overlap. "
+        "survey.py asked 14 suite scripts for more witnesses and got one cell: tests/features.py and tests/features_plan.py passed the read's own 900 s limit and tests/setup_outcomes.py recorded no check, so those three are unsurveyed. ")
 COV = [dict(step=s, enumerator=ENUM, universe=U, examined=X, not_reached=NOT, redispatched=[dict(item=c, state="not_reached")], evidence=base + e) for s, c, e in (
-    ("D16.M1", "C1", "Every site is classed in REPORT.md, holds that gate no write included. No unlisted writer appeared."),
+    ("D16.M1", "C1", "Every site is classed in REPORT.md, holds that gate no write included. The read names one unlisted call, coordinator.py:4574: weather.get_forecasts, a read the enumerator leaves out by READ_ONLY_DOMAINS, so no writer is missing."),
     ("D16.M2", "C2", "Beyond the ledger, value_matrix.py, lifecycle.py, writers.py, units_grid.py, slow_writers.py and boost_top.py drove all 14 states and graded the values; those cells stay not_reached. Met: D16-s1-02 and D16-s1-03 of the known list; D16-s1-04 of it is a release (M5/M6) and was not driven."))]
 UNF = [dict(step=s, what=f"{U - X} of {U} cells have no witness product_reads.py accepts; listed by site in not_reached") for s in ("D16.M1", "D16.M2")]
 UNF.append(dict(step="D16.M2", what="Not driven for value: whether a disinfection cycle is recorded complete only at its target, the hot-water circulation pump, climate set-points in Fahrenheit and water_heater ones"))

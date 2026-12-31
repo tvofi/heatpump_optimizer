@@ -541,7 +541,7 @@ hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | min-col
 hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | observe	not run
 hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | off	not run
 hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | partial	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other partial	reached
-hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | restart	not run
+hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | restart	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other restart	reached
 hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | unavailable	not run
 hold custom_components/heatpump_optimizer/off_restore.py:330 _armed_of | upgrade	not run
 hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::flow/modbus baseline	reached
@@ -555,7 +555,7 @@ hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | min-col
 hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | observe	not run
 hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | off	not run
 hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | partial	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus partial	reached
-hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | restart	not run
+hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | restart	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other restart	reached
 hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | unavailable	not run
 hold custom_components/heatpump_optimizer/off_restore.py:516 _captured | upgrade	not run
 hold custom_components/heatpump_optimizer/off_restore.py:563 _land | baseline	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other baseline	reached
@@ -569,7 +569,7 @@ hold custom_components/heatpump_optimizer/off_restore.py:563 _land | min-cold-ta
 hold custom_components/heatpump_optimizer/off_restore.py:563 _land | observe	not run
 hold custom_components/heatpump_optimizer/off_restore.py:563 _land | off	not run
 hold custom_components/heatpump_optimizer/off_restore.py:563 _land | partial	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other partial	reached
-hold custom_components/heatpump_optimizer/off_restore.py:563 _land | restart	not run
+hold custom_components/heatpump_optimizer/off_restore.py:563 _land | restart	dev/audit/rounds/round13/D16/s1/ledger.py::store-armed-other restart	reached
 hold custom_components/heatpump_optimizer/off_restore.py:563 _land | unavailable	not run
 hold custom_components/heatpump_optimizer/off_restore.py:563 _land | upgrade	not run
 hold custom_components/heatpump_optimizer/off_restore.py:704 _restore_key | baseline	not run
@@ -818,7 +818,7 @@ hold custom_components/heatpump_optimizer/store.py:303 save_held | disinfection	
 hold custom_components/heatpump_optimizer/store.py:303 save_held | full	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus full	reached
 hold custom_components/heatpump_optimizer/store.py:303 save_held | idle	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus idle	reached
 hold custom_components/heatpump_optimizer/store.py:303 save_held | min-cold-tank	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus min-cold-tank	reached
-hold custom_components/heatpump_optimizer/store.py:303 save_held | observe	not run
+hold custom_components/heatpump_optimizer/store.py:303 save_held | observe	tests/features_actuation.py::the ledger plans a lapsed hot-water step as the baseline; under Observe no lease runs; letting go of the pump ends the hot-water-only stretch	reached
 hold custom_components/heatpump_optimizer/store.py:303 save_held | off	not run
 hold custom_components/heatpump_optimizer/store.py:303 save_held | partial	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus partial	reached
 hold custom_components/heatpump_optimizer/store.py:303 save_held | restart	dev/audit/rounds/round13/D16/s1/ledger.py::indoor/modbus restart	reached
@@ -1021,30 +1021,63 @@ write custom_components/heatpump_optimizer/pump_mode.py:384 write_mode domain=? 
 write custom_components/heatpump_optimizer/pump_mode.py:384 write_mode domain=? | unavailable	not run
 write custom_components/heatpump_optimizer/pump_mode.py:384 write_mode domain=? | upgrade	not run
 script dev/audit/rounds/round13/D16/s1/ledger.py	checks=100	writes outside every pass=0
+script tests/features_actuation.py	checks=740	writes outside every pass=4272
 script tests/guard_pins.py	checks=1198	writes outside every pass=46
-outside every pass custom_components/heatpump_optimizer/circulation.py:93	34 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/coordinator.py:1513	7 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/circulation.py:93	222 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/coordinator.py:1513	84 (never witnessable: no plan)
 outside every pass custom_components/heatpump_optimizer/coordinator.py:1648	1 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/coordinator.py:1669	10 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/coordinator.py:4743	2 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/coordinator.py:4759	2 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/coordinator.py:4801	2 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/coordinator.py:5235	1 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/coordinator.py:5247	1 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/coordinator.py:548	8 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/disinfection.py:242	1 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/inputs.py:856	3 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/off_restore.py:330	42 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/off_restore.py:516	5 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/off_restore.py:563	3 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/price_model.py:805	14 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:1497	3 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:1503	4 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:1899	1 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:521	105 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:537	3 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/store.py:301	22 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/store.py:303	255 (never witnessable: no plan)
-outside every pass custom_components/heatpump_optimizer/store.py:401	352 (never witnessable: no plan)
-unlisted writer custom_components/heatpump_optimizer/coordinator.py:4574	4
-RESULT read=operation universe=1022 examined=128 moved=16 reached=112
+outside every pass custom_components/heatpump_optimizer/coordinator.py:1669	19 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/coordinator.py:4155	11 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/coordinator.py:4743	20 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/coordinator.py:4759	20 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/coordinator.py:4801	20 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/coordinator.py:5235	615 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/coordinator.py:5247	352 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/coordinator.py:548	10 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/coordinator.py:7755	2 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/coordinator.py:7760	8 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/coordinator.py:7762	291 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/disinfection.py:242	2 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/disinfection.py:303	9 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/disinfection.py:308	6 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/disinfection.py:315	8 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:287	63 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:300	7 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:303	535 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:310	3 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:323	9 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:326	444 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:453	496 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:454	496 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:461	496 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:469	465 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:496	2 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:498	360 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:603	10 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:630	10 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/heat_curve.py:653	12 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/inputs.py:856	204 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/off_restore.py:330	221 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/off_restore.py:516	1235 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/off_restore.py:563	657 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/off_restore.py:707	44 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/off_restore.py:796	1 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/off_restore.py:801	2 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/price_model.py:805	389 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:1497	54 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:1501	8 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:1503	222 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:1899	18 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:1913	625 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:1917	52 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:521	3948 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:537	2090 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/pump_arbiter.py:547	24 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/pump_mode.py:384	21 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/pump_mode.py:387	8 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/pump_mode.py:389	22 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/store.py:301	23 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/store.py:303	5611 (never witnessable: no plan)
+outside every pass custom_components/heatpump_optimizer/store.py:401	4216 (never witnessable: no plan)
+unlisted writer custom_components/heatpump_optimizer/coordinator.py:4574	7
+RESULT read=operation universe=1022 examined=132 moved=16 reached=116
