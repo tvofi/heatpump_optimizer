@@ -1,3 +1,4 @@
 1798738716 INIT r12-trace-r11-carries
 1798738722 HB alive
 1798738760 HB waits for done-fetch
+1798739213 CKPT round 11 traced; round 10: 457 to read, ten readers snapshot 3df2cf247a75
