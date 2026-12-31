@@ -1,3 +1,4 @@
 1798759266 INIT r13-finder-D5-s4
 1798759458 HB load 1.80
 1798759458 HB alive
+1798759612 HB REPLY D5-s4: export differs from baseline 9b111749 in 2 of 93 cells: silent_mode.py line 84 (start_time.weekday() vs step.weekday()) and tank_memory.py line 233 (params.dhw_min_temp vs store.store_temp_for_tap(...)). I measure every cell against the baseline SHA and report these two as export deviations unless you say otherwise.
