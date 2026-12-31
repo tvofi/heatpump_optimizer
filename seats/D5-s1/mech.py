@@ -8,7 +8,7 @@ Perturbation: --perturb adds one broken link, one repeated paragraph and one 41-
 """
 import os
 for k in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS","VECLIB_MAXIMUM_THREADS"): os.environ.setdefault(k,"1")
-import sys,re,hashlib,subprocess,collections,ast,io,tokenize,time
+import sys,re,hashlib,subprocess,collections,time
 sys.path.insert(0,'tools/audit')
 import text_ledger as T
 from pathlib import Path
@@ -60,28 +60,7 @@ dup=[v for v in par.values() if len(v)>1]
 orph=[f for f in docs if f!='README.md' and not linked[f]]
 # M4: full comment units as the enumerator joins them, re-read from the source (its text column is cut at 200)
 def blocks(f):
-    s=Path(f).read_text(); out=[]
-    if f.endswith('.py'):
-        cur=[]
-        for t in tokenize.generate_tokens(io.StringIO(s).readline):
-            if t.type==tokenize.COMMENT:
-                if cur and t.start[0]!=cur[-1][0]+1: out.append(cur);cur=[]
-                cur.append((t.start[0],t.string.lstrip('#').strip()))
-        if cur: out.append(cur)
-        r=[(c[0][0],'\n'.join(x for _,x in c)) for c in out]
-        for n in ast.walk(ast.parse(s)):
-            if isinstance(n,(ast.Module,ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):
-                d=ast.get_docstring(n)
-                if d: r.append((n.body[0].lineno,d))
-        return r
-    pat=r'^\s*#(?!!)\s?(.*)$' if f.endswith('.sh') else r'^\s*(?://+|/\*+|\*)\s?(.*)$'
-    cur=[]
-    for i,l in enumerate(s.split('\n'),1):
-        m=re.match(pat,l)
-        if m: cur.append((i,m[1]))
-        elif cur: out.append(cur);cur=[]
-    if cur: out.append(cur)
-    return [(c[0][0],'\n'.join(x for _,x in c)) for c in out]
+    return [(ln, '\n'.join(re.sub(r'^\s*(?:#+!?|//+|/\*+|\*/?)\s?','',x) for x in t.split('\n'))) for _,ln,_,t in T.units_of(f,T.read('.',f),'D5')]
 def long_(t):
     n=0
     for p in re.split(r'\n\s*\n|\n\s*[-*] |\n(?=\s{2,}\S+\s{3,})',t):
