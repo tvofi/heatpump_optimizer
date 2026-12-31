@@ -1,6 +1,72 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "6b5cd5535d31b2af18c6113206f0d3946d52295b",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D1-s2-neon"
+  ],
+  "coverage": {
+    "D1.M2": {
+      "universe": 57,
+      "examined": 57,
+      "not_reached": 0,
+      "findings": [
+        "D1-s2-71",
+        "D1-s2-72"
+      ]
+    },
+    "D1.M3": {
+      "universe": 71,
+      "examined": 71,
+      "not_reached": 0,
+      "findings": [
+        "D1-s2-73",
+        "D1-s2-74",
+        "D1-s2-75"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m2_store_fuzz.py --out-json /tmp/m2_out2.json",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m2_races.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub venv-ci/bin/python3 dev/audit/rounds/round13/D1/s2-twin/h_m3_staleness.py",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "venv-ci/bin/python3 /tmp/validate_report.py dev/audit/rounds/round13/D1/s2-twin/REPORT.json",
+      "rc": 0,
+      "last_line": "SCHEMA VALIDATION OK: dev/audit/rounds/round13/D1/s2-twin/REPORT.json (5 findings, 2 coverage rows)"
+    },
+    {
+      "cmd": "python3 tools/audit/check_scopes.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D1-s2",
+      "rc": 0,
+      "last_line": "M2+M3\t-\tcustom_components/heatpump_optimizer/zone_solver.py"
+    }
+  ],
+  "not_run": [
+    "tests/finite_boundary.py",
+    "tests/dst_checks.py",
+    "tests/entities.py",
+    "tests/features.py",
+    "tests/golden.py",
+    "tests/run.sh",
+    "tests/structure.py",
+    "tests/class_ratchet.py",
+    "tools/audit/check_scopes.py --round",
+    "h_m2_store_fuzz.py --perturb strip_sanitize / --perturb no_wait_fix (focused race perturbations run via h_m2_races.py)",
+    "enumerate.py d1-lifecycle / d1-solve-state / d1-excepts / d1-parsers (outside D1-s2 scope)"
+  ],
+  "note": "D1-s2-twin complete: 100% coverage (D1.M2 57/57, D1.M3 71/71, 0 not_reached), 5 harness-verified findings (D1-s2-71..75), schema-validated orphan commit 6b5cd5535d pushed to refs/heads/probe/r13-find-D1-s2-neon.",
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T19:27:45Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T19:48:01Z"
 }
