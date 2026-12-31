@@ -19,3 +19,4 @@
 1798740692 CKPT code pushed to handoff-wip, prepr run, scoped gate still running snapshot 47b682890b63
 1798740728 HB waits for done-dhw
 1798740906 CKPT stale pin and mutation sites answered, remaining gate scripts running snapshot c5f92ef9a815
+1798740935 HB waits for done-prepr
