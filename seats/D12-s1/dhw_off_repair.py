@@ -6,7 +6,7 @@ repair dhw_setpoint_below_disinfection up; fix_writes = of those, how many a pre
 Run (repository root):  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s1/dhw_off_repair.py
   whole population:     python3 tests/generality_matrix.py --emit-houses H, then the same command with --houses H
 Expected: raised=8 of 8, fix_writes=8, perturbed_raised=0, null_high_raised=0, null_unmapped_raised=0, control_on_raised=8 (tolerance 0);
-with --houses: 26 accepted houses, all raised and all written by Fix, 0 perturbed.
+with --houses: population_raised=26 of 26 at 35 degC (--at 52: 0, above those houses' floor), 0 perturbed.
 Hooks: heatpump_optimizer.setpoint_check:_dhw, through HeatPumpOptimizerCoordinator._async_update_data; repairs:DhwSetpointRepairFlow.async_step_confirm.
 Keyed on the repair standing in the issue registry and on the service call sent, not on an input.
 Perturbation (in memory): _dhw is given no set-point entity where params.dhw_enabled is false (its siblings _dhw_start and _dhw_maximum have that guard).
@@ -22,7 +22,6 @@ import generality_matrix as g
 import slot_sweep as ss
 from dhw_off_writes import BASE, MODES, ROWS, SP, SPACE
 from heatpump_optimizer import coordinator as cmod, repairs, setpoint_check
-from heatpump_optimizer.entry_config import EntryConfig
 
 REAL = setpoint_check._dhw
 KEY = "dhw_setpoint_entity"
@@ -38,23 +37,23 @@ def standing(cfg, row, at=45.0):
         o = pc.drive(cfg, {**row, "operation_mode": "auto"}, cycles=1, keep=True)
     faults = [f for f in o["faults"] if not f.startswith("refused:solve_failed")]
     if "coord" not in o:
-        return None, [], faults
-    hass = o["coord"].hass
+        return None, [], faults, None
+    hass, dhw = o["coord"].hass, o["plant"]["dhw"]
     up = [kw for _d, i, kw in (getattr(hass, "issues", None) or ()) if i == setpoint_check.ISSUE_DHW]
     if not up:
-        return False, [], faults
+        return False, [], faults, dhw
     n = len(hass.services.calls)
     flow = repairs.DhwSetpointRepairFlow()
     flow.hass, flow.data = hass, up[0].get("data")
     asyncio.run(flow.async_step_confirm({}))
-    return True, [(s, x.get("value", x.get("temperature"))) for _d, s, x in hass.services.calls[n:]], faults
+    return True, [(s, x.get("value", x.get("temperature"))) for _d, s, x in hass.services.calls[n:]], faults, dhw
 
 
 def grid(label, extra=None, at=45.0, drop=()):
     n = up = wr = 0
     for (m, mc), (s, sc), (r, row) in itertools.product(MODES.items(), SPACE.items(), ROWS.items()):
         cfg = {k: v for k, v in {**BASE, **mc, **sc, "pump_duty_mode": "observe", **(extra or {})}.items() if k not in drop}
-        raised, writes, faults = standing(cfg, row, at)
+        raised, writes, faults, _on = standing(cfg, row, at)
         assert not faults, faults
         n, up, wr = n + 1, up + bool(raised), wr + bool(writes)
         print(f"cell {label} | {m} | {s} | {r}: raised={raised} fix={writes}", flush=True)
@@ -63,17 +62,17 @@ def grid(label, extra=None, at=45.0, drop=()):
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("--houses")
+    a.add_argument("--houses"), a.add_argument("--at", type=float, default=35.0)
     a = a.parse_args()
     c0, t0 = time.process_time(), time.thread_time()
     cmod._await_optimize = ss.stopped
     if a.houses:
         _axes, _t, spec = g.load_population()
         cfgs = [(g.gate_switches_by_forms(g.house_config(r, spec))[0], r) for r in json.load(open(a.houses))["houses"]]
-        cfgs = [(c, r) for c, r in cfgs if c.get(KEY) and not EntryConfig.from_mapping(c).dhw_enabled]
+        cfgs = [(c, r) for c, r in cfgs if c.get(KEY)]
         for label, patch in (("", REAL), ("perturbed_", guarded)):
             with mock.patch.object(setpoint_check, "_dhw", patch):
-                got = [standing(c, r) for c, r in cfgs]
+                got = [x for x in (standing(c, r, a.at) for c, r in cfgs) if not x[3]]
             print(f"RESULT {label}population_houses={len(got)} count\nRESULT {label}population_raised={sum(bool(x[0]) for x in got)} houses\n"
                   f"RESULT {label}population_fix_writes={sum(bool(x[1]) for x in got)} houses\nRESULT {label}population_faults={sum(bool(x[2]) for x in got)} houses", flush=True)
         return
