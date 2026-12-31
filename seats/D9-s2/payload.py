@@ -45,7 +45,7 @@ async def main():
                 seen_classes.add(k.__name__)
             if not e.available:
                 continue
-            at = e.extra_state_attributes or {}
+            at = getattr(e, "extra_state_attributes", None) or {}
             un = frozenset() if a.record_all else getattr(e, "_unrecorded_attributes", frozenset())
             rec = {k: v for k, v in at.items() if k not in un}
             name = type(e).__name__ + ":" + str(getattr(e, "_attr_translation_key", "") or getattr(e, "translation_key", ""))

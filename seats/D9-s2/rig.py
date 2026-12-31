@@ -156,8 +156,7 @@ class Rig:
         data, options = dict(fx["entry"]["data"]), dict(fx["entry"]["options"])
         if arm == "features":
             data.update(FEATURES)
-        data.update(overrides or {})
-        options = {k: v for k, v in options.items() if k not in (overrides or {})}
+        options.update(overrides or {})  # an options save, the way an owner changes a setting
         self.config = {**data, **options}
         self.step = timedelta(minutes=step_minutes or int(self.config.get("optimization_interval", 30)))
         self.end = dt_util.as_utc(replay._ts(fx["window"]["end"]))

@@ -28,6 +28,7 @@ ap.add_argument("--cycles", type=int, default=3000)
 ap.add_argument("--warm", type=int, default=200)
 ap.add_argument("--leak", type=int, default=0)
 ap.add_argument("--history", type=int, default=0)
+ap.add_argument("--interval", type=int, default=0, help="optimization_interval, minutes (0: the fixture's own)")
 ap.add_argument("--rss", action="store_true")
 ap.add_argument("--top", type=int, default=14)
 a = ap.parse_args()
@@ -39,13 +40,14 @@ def slope(xs, ys):
 
 async def main():
     p0, th0 = time.process_time(), time.thread_time()
-    r = rig.Rig(a.arm)
+    r = rig.Rig(a.arm, overrides={"optimization_interval": a.interval} if a.interval else None)
     c = await r.setup()
     if a.history:
         from collections import deque
         c._accuracy.samples = deque(c._accuracy.samples, maxlen=a.history)
     per_day = int(rig.DAY / r.step)
-    held, xs, cen, trc, rss, acc, tables, snap = [], [], [], [], [], [], [], None
+    held, xs, cen, trc, rss, acc, keys, snap = [], [], [], [], [], [], {}, None
+    tab = np.zeros((a.cycles // per_day + 1, 600))  # allocated once: the harness's own log must not read as growth
     flt = [tracemalloc.Filter(True, "*/heatpump_optimizer/*")]
     for n in range(1, a.cycles + 1):
         await r.cycle()
@@ -56,13 +58,17 @@ async def main():
             tracemalloc.start()
         if n % per_day == 0 and n > per_day:
             t = rig.census(r)
-            xs.append(n); cen.append(sum(t.values())); acc.append(len(c._accuracy.samples)); tables.append(t)
+            xs.append(n); cen.append(sum(t.values())); acc.append(len(c._accuracy.samples))
+            for k, v in t.items():
+                tab[len(xs) - 1, keys.setdefault(k, len(keys))] = v
+            del t
             trc.append(tracemalloc.get_traced_memory()[0] if tracemalloc.is_tracing() else 0)
             rss.append(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024)
             if snap is None and n >= a.warm and not a.rss:
                 snap = tracemalloc.take_snapshot().filter_traces(flt)
             print(f"# n={n} census={cen[-1]} traced={trc[-1]} rss={rss[-1]} acc={acc[-1]} errors={len(r.errors)}", flush=True)
     w = next(i for i, x in enumerate(xs) if x >= a.warm)
+    tables = [{k: int(tab[i, j]) for k, j in keys.items()} for i in range(len(xs))]
     half = max(w, len(xs) // 2)
     P = f"RESULT {a.arm}_"
     print(P + f"cycles={r.n} count"); print(P + f"errors={len(r.errors)} count"); print(r.errors[:2])
