@@ -1,3 +1,4 @@
 1798757904 INIT r12-derived-done-ci
 1798757909 HB alive
 1798758118 CKPT planted faults run; recording started snapshot e620313726bc
+1798758452 HB waits for done-ci_predict
