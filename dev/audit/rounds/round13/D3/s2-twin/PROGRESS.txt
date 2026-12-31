@@ -1,0 +1,7 @@
+updated_utc=2026-12-31T21:52:53Z
+baseline_sha=9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
+step_D3_M1=1383/1383 (preserved from 9b82971)
+step_D3_M2_killed_by_verified=106/1335 (survived=0, errors=0)
+step_D3_M2_equiv_verified=35/35 (m2_equiv_verify.py: counterexamples=0, perturb=1)
+step_D3_M2_debt_initial=13/13 (4 killed, 9 survived fast subset; slower closures queued)
+step_D3_M5_timed_new=2/28 (14 previously measured; features.py/entities.py/golden.py active)
