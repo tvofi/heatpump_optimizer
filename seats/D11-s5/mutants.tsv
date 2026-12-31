@@ -670,3 +670,33 @@ tools/audit/seat/token_ledger.py	350:raise:16530	killed	67.8	1 token_ledger self
 tools/audit/seat/token_ledger.py	367:raise:17420	killed	1.0	1 IndexError: list index out of range // Traceback (most recent call last): // IndexError: list index out of range
 tools/audit/seat/token_ledger.py	352:raise:16643	killed	68.1	1 token_ledger self-test: 67 passed, 2 failed // FAIL validate_cloud_tsv accepts valid row and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
 tools/audit/seat/token_ledger.py	354:raise:16760	killed	67.0	1 token_ledger self-test: 67 passed, 2 failed // FAIL validate_cloud_tsv accepts valid row and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/token_ledger.py	357:raise:16962	SURVIVED	53.4	
+tools/audit/seat/token_ledger.py	420:raise:20004	killed	1.3	1 UnboundLocalError: cannot access local variable 'commit' where it is not associated with a value // Traceback (most recent call last): // UnboundLocalError: cannot access local variable 'commit' where it is not associated with a value
+tools/audit/seat/token_ledger.py	369:raise:17531	SURVIVED	54.8	
+tools/audit/seat/token_ledger.py	397:raise:18888	SURVIVED	49.5	
+tools/audit/seat/token_ledger.py	415:raise:19786	killed	51.3	1 token_ledger self-test: 62 passed, 7 failed // FAIL publish_cloud refuses a label or ref name carrying the raw session id and pushes nothing // FAIL the push refuses a row holding a home path, on the content read alone too, and lands a clean one // FAIL collect --cloud-repo fetches cloud rows so round_metrics reads tokens_per_change and leaves host_wt refs  // FAIL tampered cloud-telemetry entries are skipped without corrupting valid rows // FAIL a remote entry filed under a raw session id is not read, a hashed one is // FAIL CLI publish-cloud and collect --cloud-repo work end to end // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/token_ledger.py	432:raise:20503	SURVIVED	64.8	
+tools/audit/seat/token_ledger.py	436:raise:20761	SURVIVED	65.3	
+tools/audit/seat/token_ledger.py	1247:raise:75160	SURVIVED	71.3	
+tools/audit/seat/token_ledger.py	1260:raise:75922	SURVIVED	73.3	
+tools/audit/seat/train.sh	58:exit:3716	SURVIVED	40.0	
+tools/audit/seat/token_ledger.py	1269:return:76486	SURVIVED	53.7	
+tools/audit/seat/train.sh	76:die:4839	SURVIVED	40.6	
+tools/audit/seat/train.sh	78:die:5091	killed	40.5	2 mandate: none (owner reviews only)
+tools/audit/seat/train.sh	85:die:5329	SURVIVED	40.4	
+tools/audit/seat/train.sh	91:die:5610	SURVIVED	40.6	
+tools/audit/seat/train.sh	100:die:6178	killed	38.1	2 train.sh: REFUSE: self-test: add left rc 0, pidfile absent, --queue rc 0
+tools/audit/seat/train.sh	110:die:6626	SURVIVED	39.1	
+tools/audit/seat/train.sh	111:die:6704	SURVIVED	38.3	
+tools/audit/seat/train.sh	56:exit:3670	killed	138.7	TIMEOUT 
+tools/audit/seat/train.sh	112:die:6785	SURVIVED	36.5	
+tools/audit/seat/train.sh	113:die:6871	SURVIVED	36.6	
+tools/audit/seat/train.sh	114:die:6959	SURVIVED	36.6	
+tools/audit/seat/train.sh	115:die:7045	SURVIVED	36.6	
+tools/audit/seat/train.sh	116:die:7133	SURVIVED	37.1	
+tools/audit/seat/train.sh	122:die:7538	SURVIVED	37.2	
+tools/audit/seat/train.sh	146:die:8385	killed	3.4	2 train.sh: REFUSE: self-test: a malformed mandate file did not refuse
+tools/audit/seat/train.sh	135:die:7953	SURVIVED	37.6	
+tools/audit/seat/train.sh	167:die:9779	SURVIVED	39.1	
+tools/audit/seat/train.sh	178:die:10431	SURVIVED	39.4	
+tools/audit/seat/train.sh	186:die:10705	SURVIVED	39.1	

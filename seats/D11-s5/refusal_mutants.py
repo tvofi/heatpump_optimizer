@@ -114,9 +114,13 @@ cd "$W"; exec env -i PATH="$PATH" HOME=/tmp TMPDIR=/tmp LANG=C.UTF-8 PYTHONPATH=
 """
 
 
+# NOPID=1 for pr_args.sh and update_pr.sh: their reap rows read real process trees and go red in a PID namespace
+PIDNS = [] if os.environ.get("NOPID") else ["-p", "--fork", "--kill-child", "--mount-proc"]
+
+
 def run(w, cmd, limit):
     t = time.time()
-    p = subprocess.Popen(["unshare", "-n", "-m", "-p", "--fork", "--kill-child", "--mount-proc", "bash", "-c", BOX],
+    p = subprocess.Popen(["unshare", "-n", "-m", *PIDNS, "bash", "-c", BOX],
                          env={"PATH": os.path.dirname(sys.executable) + ":" + os.environ["PATH"], "W": w, "CMD": cmd},
                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     try:
