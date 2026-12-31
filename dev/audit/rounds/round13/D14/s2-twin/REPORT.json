@@ -1,0 +1,1048 @@
+{
+  "dimension": "D14",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D14/s2-twin/REPORT.md",
+  "exposure": "Authorized D14 ledger exception: read dev/audit/config/bugclasses.json (all 88 class entries), dev/audit/config/class_ratchet.json (measured_at=0607c41b14), dev/audit/rca/R11-N-objective-as-money.md, dev/audit/rca/R11-N-orphan-doc.md, pre-fix git commits from the local repo (957f4a1ed7^1, 003f89cf9c^1, 1386441425, c8780ea33d, 9c988fc58^1, 21b1ed140, d7b171229, 7215e39df, 234087a510), and the 7-row GitHub snapshot written by dev/audit/harnesses/r12_d14_gh_inputs.py over 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z (base_sha=0875fa9d26dcabd0adacbb5033cac146ce5ca599, errors=[]). Did not read dev/audit/rounds/round13/D14/s2/, any probe/r13-find-* or handoff/audit-r13-* ref, or call gh directly.",
+  "coverage": [
+    {
+      "step": "D14.M1",
+      "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+      "universe": 88,
+      "examined": 88,
+      "not_reached": [],
+      "redispatched": [],
+      "evidence": "Read all 88 entries of dev/audit/config/bugclasses.json (53 barriered, 6 detector, 28 open, 1 prototype-only) and cross-checked against dev/audit/config/class_ratchet.json (measured_at=0607c41b14, 27 classes + void P4). Zero missing file paths; N-instrument-locator/N-name-sort/N-reap-lock/P10/P8 carry barrier_refusal; emitted D14-s2-74 (drift=8, 2 open_but_ratcheted + 6 stale_count, plus stale N-registry-leak residual text and 13 slack slots across 7 classes). Checked D14-s2-05 (nightly.yml:752 runs --self-test), D14-s2-06 (stress.py skipped on PRs), D14-issue-4730 (I5 class summary)."
+    },
+    {
+      "step": "D14.M2",
+      "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+      "universe": 88,
+      "examined": 50,
+      "not_reached": [
+        "N-approval-rebuy (open, owned by D14-s1)",
+        "N-comment-style (open, owned by D14-s1)",
+        "N-copy-style (open, owned by D14-s1)",
+        "N-dead-input (open, owned by D14-s1)",
+        "N-duplicated-rule (open, owned by D14-s1)",
+        "N-entity-metadata (open, owned by D14-s1)",
+        "N-entry-data-placement (open, owned by D14-s1)",
+        "N-event-misattribution (open, owned by D14-s1)",
+        "N-future-clamp (open, owned by D14-s1)",
+        "N-gate-yield (open, owned by D14-s1)",
+        "N-instrument-locator (open, owned by D14-s1)",
+        "N-inverted-aggregate (open, owned by D14-s1)",
+        "N-name-sort (open, owned by D14-s1)",
+        "N-objective-as-money (open, owned by D14-s1)",
+        "N-orphan-doc (open, owned by D14-s1)",
+        "N-orphaned-handoff (prototype-only, owned by D14-s1)",
+        "N-p2b-assembly-reader (open, owned by D14-s1)",
+        "N-partial-payload-parse (open, owned by D14-s1)",
+        "N-partial-window-extrapolation (open, owned by D14-s1)",
+        "N-period-rollover (open, owned by D14-s1)",
+        "N-postreview-merge-red (open, owned by D14-s1)",
+        "N-reap-lock (open, owned by D14-s1)",
+        "N-stamp-claim-conflict (open, owned by D14-s1)",
+        "N-table-value (open, owned by D14-s1)",
+        "N-unbounded-retention (open, owned by D14-s1)",
+        "N-unordered-tiebreak (open, owned by D14-s1)",
+        "N-wrong-law (open, owned by D14-s1)",
+        "P10 (open, owned by D14-s1)",
+        "P8 (open, owned by D14-s1)",
+        "I1 (mutation_table.py --scope changed needs origin/main diff and mutation drive budget; only --help checked)",
+        "I5 (tests/doc_claims.py timed out at 300s RC=124 after passing I5 D5-s2-01 and R11-DOCS-SUPPORTED-INSTALLS blocks)",
+        "N-restart (tests/features.py timed out at 480s RC=124 before RC2 block at line 51753)",
+        "N-shared-config (tests/arch_score_head.py timed out at 240s RC=124; tests/features.py timed out before R9-EG-B1)",
+        "N-untranslated-splice (Python half tests/features_surface.py passed 1474 checks incl R11-SEAM-product-text; JS half node tests/card.mjs timed out at 300s RC=124)",
+        "P4 (tests/optimality.py timed out at 240s RC=124 after passing space starved-budget and DHW no-batch sections; class_ratchet.json lists P4 under void)",
+        "P5 (tests/features.py timed out at 480s RC=124 before R9-P5 block at line 74212)",
+        "P9 (node tests/card_browser.mjs failed at line 2941: Playwright wants chromium_headless_shell-1260 while environment ships 1255)",
+        "R11-SELFTEST-LIVE-CAP-RACE (tools/audit/check_scopes.py --self-test timed out at 600s)"
+      ],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "not_reached"
+        },
+        {
+          "item": "C2",
+          "state": "not_reached"
+        },
+        {
+          "item": "C3",
+          "state": "not_reached"
+        },
+        {
+          "item": "C4",
+          "state": "not_reached"
+        },
+        {
+          "item": "C5",
+          "state": "not_reached"
+        },
+        {
+          "item": "C6",
+          "state": "not_reached"
+        },
+        {
+          "item": "C7",
+          "state": "examined"
+        },
+        {
+          "item": "C8",
+          "state": "not_reached"
+        },
+        {
+          "item": "C9",
+          "state": "not_reached"
+        },
+        {
+          "item": "C10",
+          "state": "not_reached"
+        },
+        {
+          "item": "C11",
+          "state": "not_reached"
+        },
+        {
+          "item": "C12",
+          "state": "not_reached"
+        },
+        {
+          "item": "C13",
+          "state": "not_reached"
+        },
+        {
+          "item": "C14",
+          "state": "not_reached"
+        },
+        {
+          "item": "C15",
+          "state": "not_reached"
+        },
+        {
+          "item": "C16",
+          "state": "examined"
+        },
+        {
+          "item": "C17",
+          "state": "not_reached"
+        },
+        {
+          "item": "C18",
+          "state": "not_reached"
+        },
+        {
+          "item": "C19",
+          "state": "not_reached"
+        },
+        {
+          "item": "C20",
+          "state": "not_reached"
+        },
+        {
+          "item": "C21",
+          "state": "not_reached"
+        },
+        {
+          "item": "C22",
+          "state": "not_reached"
+        },
+        {
+          "item": "C23",
+          "state": "not_reached"
+        },
+        {
+          "item": "C24",
+          "state": "not_reached"
+        },
+        {
+          "item": "C25",
+          "state": "examined"
+        },
+        {
+          "item": "C146",
+          "state": "not_reached"
+        },
+        {
+          "item": "C149",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Scope D14-s2 owns the 59 detector+barriered classes for M2-M4 (29 open/prototype-only belong to D14-s1). Ran tests/class_ratchet.py (27 classes, 24 s2-barriered, RC=0, controls_run=25, failed=0), r12_d14_gh_inputs.py (window 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z, base_sha=0875fa9d26dcabd0adacbb5033cac146ce5ca599, errors=[], not_reached=[] on all 7 rows), offline detector/barrier self-tests (relay_handoff_lag, pulse, r10_rca_sav_estimate, r10_rca_flush_dispatch, livehead_cancels, shell_hazard, topic_grammar, budget_raise_gate, selftest_absorb, record_row, merge_train, selftest_scope_mutants, roster_sync, roster_edit, agreement.mjs, field_coverage.mjs --self-test, body_push.sh --self-test, moved_paths.py --self-test), features_inputs.py (386), dst_checks.py (162), features_cycle.py (105), structure.py, ha_contract.py (131+4), finite_boundary.py (167), and entities.py barrier sections/slices (P2, P6, P11, N-unload-return, N-no-expiry, N-log-flood, N-confounded-learner 368 seams). Partial runs noted in unfinished: I3 --only census (timed out 240s), I5 doc_claims.py (passed D5-s2-01/supported-installs, timed out 300s), N-untranslated-splice (features_surface.py 1474 passed, card.mjs timed out 300s), N-solve-recompute (stress.py unrun on shared host), I2 (closure.py check needs strace dir). Met known-open IDs D14-issue-3744, 3748, 3757, 3758, 3764, 3800, 4730, 4735, 4746, 4750, 4751, 4759, 4761, 4767, D14-s1-82, D14-s1-83, D14-s1-84, D14-s2-05, D14-s2-06, D14-s2-81."
+    },
+    {
+      "step": "D14.M3",
+      "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+      "universe": 88,
+      "examined": 49,
+      "not_reached": [
+        "N-approval-rebuy (open, owned by D14-s1)",
+        "N-comment-style (open, owned by D14-s1)",
+        "N-copy-style (open, owned by D14-s1)",
+        "N-dead-input (open, owned by D14-s1)",
+        "N-duplicated-rule (open, owned by D14-s1)",
+        "N-entity-metadata (open, owned by D14-s1)",
+        "N-entry-data-placement (open, owned by D14-s1)",
+        "N-event-misattribution (open, owned by D14-s1)",
+        "N-future-clamp (open, owned by D14-s1)",
+        "N-gate-yield (open, owned by D14-s1)",
+        "N-instrument-locator (open, owned by D14-s1)",
+        "N-inverted-aggregate (open, owned by D14-s1)",
+        "N-name-sort (open, owned by D14-s1)",
+        "N-objective-as-money (open, owned by D14-s1)",
+        "N-orphan-doc (open, owned by D14-s1)",
+        "N-orphaned-handoff (prototype-only, owned by D14-s1)",
+        "N-p2b-assembly-reader (open, owned by D14-s1)",
+        "N-partial-payload-parse (open, owned by D14-s1)",
+        "N-partial-window-extrapolation (open, owned by D14-s1)",
+        "N-period-rollover (open, owned by D14-s1)",
+        "N-postreview-merge-red (open, owned by D14-s1)",
+        "N-reap-lock (open, owned by D14-s1)",
+        "N-stamp-claim-conflict (open, owned by D14-s1)",
+        "N-table-value (open, owned by D14-s1)",
+        "N-unbounded-retention (open, owned by D14-s1)",
+        "N-unordered-tiebreak (open, owned by D14-s1)",
+        "N-wrong-law (open, owned by D14-s1)",
+        "P10 (open, owned by D14-s1)",
+        "P8 (open, owned by D14-s1)",
+        "I1 (mutation_table.py --scope changed needs origin/main diff and mutation drive budget; only --help checked)",
+        "I5 (tests/doc_claims.py timed out at 300s RC=124 after passing I5 D5-s2-01 and R11-DOCS-SUPPORTED-INSTALLS blocks)",
+        "N-restart (tests/features.py timed out at 480s RC=124 before RC2 block at line 51753)",
+        "N-shared-config (tests/arch_score_head.py timed out at 240s RC=124; tests/features.py timed out before R9-EG-B1)",
+        "N-untranslated-splice (Python half tests/features_surface.py passed 1474 checks incl R11-SEAM-product-text; JS half node tests/card.mjs timed out at 300s RC=124)",
+        "P2 (tests/class_ratchet.py count 32/33 and tests/entities.py P2: passed; tests/class_ratchet.py --self-test P2 timed out at 600s)",
+        "P4 (tests/optimality.py timed out at 240s RC=124 after passing space starved-budget and DHW no-batch sections; class_ratchet.json lists P4 under void)",
+        "P5 (tests/features.py timed out at 480s RC=124 before R9-P5 block at line 74212)",
+        "P9 (node tests/card_browser.mjs failed at line 2941: Playwright wants chromium_headless_shell-1260 while environment ships 1255)",
+        "R11-SELFTEST-LIVE-CAP-RACE (tools/audit/check_scopes.py --self-test timed out at 600s)"
+      ],
+      "redispatched": [
+        {
+          "item": "C26",
+          "state": "not_reached"
+        },
+        {
+          "item": "C27",
+          "state": "not_reached"
+        },
+        {
+          "item": "C28",
+          "state": "not_reached"
+        },
+        {
+          "item": "C29",
+          "state": "not_reached"
+        },
+        {
+          "item": "C30",
+          "state": "not_reached"
+        },
+        {
+          "item": "C31",
+          "state": "examined"
+        },
+        {
+          "item": "C32",
+          "state": "examined"
+        },
+        {
+          "item": "C33",
+          "state": "examined"
+        },
+        {
+          "item": "C34",
+          "state": "examined"
+        },
+        {
+          "item": "C35",
+          "state": "examined"
+        },
+        {
+          "item": "C36",
+          "state": "examined"
+        },
+        {
+          "item": "C37",
+          "state": "not_reached"
+        },
+        {
+          "item": "C38",
+          "state": "not_reached"
+        },
+        {
+          "item": "C39",
+          "state": "examined"
+        },
+        {
+          "item": "C40",
+          "state": "examined"
+        },
+        {
+          "item": "C41",
+          "state": "not_reached"
+        },
+        {
+          "item": "C42",
+          "state": "not_reached"
+        },
+        {
+          "item": "C43",
+          "state": "examined"
+        },
+        {
+          "item": "C44",
+          "state": "not_reached"
+        },
+        {
+          "item": "C45",
+          "state": "not_reached"
+        },
+        {
+          "item": "C46",
+          "state": "not_reached"
+        },
+        {
+          "item": "C47",
+          "state": "not_reached"
+        },
+        {
+          "item": "C48",
+          "state": "not_reached"
+        },
+        {
+          "item": "C49",
+          "state": "not_reached"
+        },
+        {
+          "item": "C50",
+          "state": "not_reached"
+        },
+        {
+          "item": "C51",
+          "state": "not_reached"
+        },
+        {
+          "item": "C52",
+          "state": "examined"
+        },
+        {
+          "item": "C53",
+          "state": "not_reached"
+        },
+        {
+          "item": "C54",
+          "state": "not_reached"
+        },
+        {
+          "item": "C55",
+          "state": "not_reached"
+        },
+        {
+          "item": "C56",
+          "state": "not_reached"
+        },
+        {
+          "item": "C57",
+          "state": "not_reached"
+        },
+        {
+          "item": "C58",
+          "state": "not_reached"
+        },
+        {
+          "item": "C59",
+          "state": "not_reached"
+        },
+        {
+          "item": "C60",
+          "state": "not_reached"
+        },
+        {
+          "item": "C61",
+          "state": "examined"
+        },
+        {
+          "item": "C62",
+          "state": "not_reached"
+        },
+        {
+          "item": "C63",
+          "state": "not_reached"
+        },
+        {
+          "item": "C64",
+          "state": "not_reached"
+        },
+        {
+          "item": "C65",
+          "state": "not_reached"
+        },
+        {
+          "item": "C66",
+          "state": "not_reached"
+        },
+        {
+          "item": "C67",
+          "state": "not_reached"
+        },
+        {
+          "item": "C68",
+          "state": "not_reached"
+        },
+        {
+          "item": "C69",
+          "state": "not_reached"
+        },
+        {
+          "item": "C70",
+          "state": "examined"
+        },
+        {
+          "item": "C71",
+          "state": "not_reached"
+        },
+        {
+          "item": "C72",
+          "state": "not_reached"
+        },
+        {
+          "item": "C73",
+          "state": "not_reached"
+        },
+        {
+          "item": "C74",
+          "state": "not_reached"
+        },
+        {
+          "item": "C75",
+          "state": "not_reached"
+        },
+        {
+          "item": "C76",
+          "state": "not_reached"
+        },
+        {
+          "item": "C77",
+          "state": "not_reached"
+        },
+        {
+          "item": "C78",
+          "state": "not_reached"
+        },
+        {
+          "item": "C79",
+          "state": "not_reached"
+        },
+        {
+          "item": "C80",
+          "state": "not_reached"
+        },
+        {
+          "item": "C81",
+          "state": "not_reached"
+        },
+        {
+          "item": "C143",
+          "state": "not_reached"
+        },
+        {
+          "item": "C144",
+          "state": "not_reached"
+        },
+        {
+          "item": "C147",
+          "state": "not_reached"
+        },
+        {
+          "item": "C150",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Verified planted/null/refusal controls for 23/24 s2-barriered ratchet classes (22 via class_ratchet.py + N-leaf-imports-solver --controls; P2 --self-test timed out at 600s), 5/6 detectors, and 21 non-ratchet barriered classes. Verified pre-fix re-finds in git for N-host-platform-unrun (003f89cf9c^1, 1386441425, c8780ea33d), N-finally-return (957f4a1ed7^1), N-staleness (9c988fc58^1), and N-vocabulary-drift (21b1ed140). Built standalone harnesses for D14-s2-71 (registry_leak_solve_gate.py: 5->0/0), D14-s2-72 (order_coupling_co_optimize.py: 3->0/0), and D14-s2-73 (livehead_cancel_snapshot.py: 25/260.3m->0/0). Known-open D14-s2-81 (n_staleness.py) no longer reproduces; D14-s1-84 still reproduces."
+    },
+    {
+      "step": "D14.M4",
+      "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+      "universe": 88,
+      "examined": 49,
+      "not_reached": [
+        "N-approval-rebuy (open, owned by D14-s1)",
+        "N-comment-style (open, owned by D14-s1)",
+        "N-copy-style (open, owned by D14-s1)",
+        "N-dead-input (open, owned by D14-s1)",
+        "N-duplicated-rule (open, owned by D14-s1)",
+        "N-entity-metadata (open, owned by D14-s1)",
+        "N-entry-data-placement (open, owned by D14-s1)",
+        "N-event-misattribution (open, owned by D14-s1)",
+        "N-future-clamp (open, owned by D14-s1)",
+        "N-gate-yield (open, owned by D14-s1)",
+        "N-instrument-locator (open, owned by D14-s1)",
+        "N-inverted-aggregate (open, owned by D14-s1)",
+        "N-name-sort (open, owned by D14-s1)",
+        "N-objective-as-money (open, owned by D14-s1)",
+        "N-orphan-doc (open, owned by D14-s1)",
+        "N-orphaned-handoff (prototype-only, owned by D14-s1)",
+        "N-p2b-assembly-reader (open, owned by D14-s1)",
+        "N-partial-payload-parse (open, owned by D14-s1)",
+        "N-partial-window-extrapolation (open, owned by D14-s1)",
+        "N-period-rollover (open, owned by D14-s1)",
+        "N-postreview-merge-red (open, owned by D14-s1)",
+        "N-reap-lock (open, owned by D14-s1)",
+        "N-stamp-claim-conflict (open, owned by D14-s1)",
+        "N-table-value (open, owned by D14-s1)",
+        "N-unbounded-retention (open, owned by D14-s1)",
+        "N-unordered-tiebreak (open, owned by D14-s1)",
+        "N-wrong-law (open, owned by D14-s1)",
+        "P10 (open, owned by D14-s1)",
+        "P8 (open, owned by D14-s1)",
+        "I1 (mutation_table.py --scope changed needs origin/main diff and mutation drive budget; only --help checked)",
+        "I5 (tests/doc_claims.py not swept; timed out at 300s RC=124 after passing I5 D5-s2-01 and R11-DOCS-SUPPORTED-INSTALLS blocks)",
+        "N-restart (tests/features.py not swept; timed out at 480s RC=124 before RC2 block at line 51753)",
+        "N-shared-config (tests/arch_score_head.py not swept; timed out at 240s RC=124; tests/features.py not swept; timed out before R9-EG-B1)",
+        "N-untranslated-splice (Python half tests/features_surface.py passed 1474 checks incl R11-SEAM-product-text; JS half node tests/card.mjs not swept; timed out at 300s RC=124)",
+        "P2 (tests/class_ratchet.py count 32/33 and tests/entities.py P2: passed; tests/class_ratchet.py --self-test P2 not swept; timed out at 600s)",
+        "P4 (tests/optimality.py not swept; timed out at 240s RC=124 after passing space starved-budget and DHW no-batch sections; class_ratchet.json lists P4 under void)",
+        "P5 (tests/features.py not swept; timed out at 480s RC=124 before R9-P5 block at line 74212)",
+        "P9 (node tests/card_browser.mjs failed at line 2941: Playwright wants chromium_headless_shell-1260 while environment ships 1255)",
+        "R11-SELFTEST-LIVE-CAP-RACE (tools/audit/check_scopes.py --self-test not swept; timed out at 600s)"
+      ],
+      "redispatched": [
+        {
+          "item": "C82",
+          "state": "not_reached"
+        },
+        {
+          "item": "C83",
+          "state": "not_reached"
+        },
+        {
+          "item": "C84",
+          "state": "not_reached"
+        },
+        {
+          "item": "C85",
+          "state": "not_reached"
+        },
+        {
+          "item": "C86",
+          "state": "not_reached"
+        },
+        {
+          "item": "C87",
+          "state": "examined"
+        },
+        {
+          "item": "C88",
+          "state": "examined"
+        },
+        {
+          "item": "C89",
+          "state": "examined"
+        },
+        {
+          "item": "C90",
+          "state": "examined"
+        },
+        {
+          "item": "C91",
+          "state": "examined"
+        },
+        {
+          "item": "C92",
+          "state": "examined"
+        },
+        {
+          "item": "C93",
+          "state": "not_reached"
+        },
+        {
+          "item": "C94",
+          "state": "not_reached"
+        },
+        {
+          "item": "C95",
+          "state": "examined"
+        },
+        {
+          "item": "C96",
+          "state": "examined"
+        },
+        {
+          "item": "C97",
+          "state": "not_reached"
+        },
+        {
+          "item": "C98",
+          "state": "not_reached"
+        },
+        {
+          "item": "C99",
+          "state": "examined"
+        },
+        {
+          "item": "C100",
+          "state": "not_reached"
+        },
+        {
+          "item": "C101",
+          "state": "not_reached"
+        },
+        {
+          "item": "C102",
+          "state": "not_reached"
+        },
+        {
+          "item": "C103",
+          "state": "not_reached"
+        },
+        {
+          "item": "C104",
+          "state": "not_reached"
+        },
+        {
+          "item": "C105",
+          "state": "not_reached"
+        },
+        {
+          "item": "C106",
+          "state": "not_reached"
+        },
+        {
+          "item": "C107",
+          "state": "examined"
+        },
+        {
+          "item": "C108",
+          "state": "examined"
+        },
+        {
+          "item": "C109",
+          "state": "not_reached"
+        },
+        {
+          "item": "C110",
+          "state": "not_reached"
+        },
+        {
+          "item": "C111",
+          "state": "not_reached"
+        },
+        {
+          "item": "C112",
+          "state": "examined"
+        },
+        {
+          "item": "C113",
+          "state": "not_reached"
+        },
+        {
+          "item": "C114",
+          "state": "not_reached"
+        },
+        {
+          "item": "C115",
+          "state": "not_reached"
+        },
+        {
+          "item": "C116",
+          "state": "not_reached"
+        },
+        {
+          "item": "C117",
+          "state": "examined"
+        },
+        {
+          "item": "C118",
+          "state": "not_reached"
+        },
+        {
+          "item": "C119",
+          "state": "not_reached"
+        },
+        {
+          "item": "C120",
+          "state": "not_reached"
+        },
+        {
+          "item": "C121",
+          "state": "not_reached"
+        },
+        {
+          "item": "C122",
+          "state": "not_reached"
+        },
+        {
+          "item": "C123",
+          "state": "examined"
+        },
+        {
+          "item": "C124",
+          "state": "not_reached"
+        },
+        {
+          "item": "C125",
+          "state": "not_reached"
+        },
+        {
+          "item": "C126",
+          "state": "not_reached"
+        },
+        {
+          "item": "C127",
+          "state": "not_reached"
+        },
+        {
+          "item": "C128",
+          "state": "not_reached"
+        },
+        {
+          "item": "C129",
+          "state": "not_reached"
+        },
+        {
+          "item": "C130",
+          "state": "not_reached"
+        },
+        {
+          "item": "C131",
+          "state": "not_reached"
+        },
+        {
+          "item": "C132",
+          "state": "examined"
+        },
+        {
+          "item": "C133",
+          "state": "not_reached"
+        },
+        {
+          "item": "C134",
+          "state": "not_reached"
+        },
+        {
+          "item": "C135",
+          "state": "not_reached"
+        },
+        {
+          "item": "C136",
+          "state": "not_reached"
+        },
+        {
+          "item": "C137",
+          "state": "not_reached"
+        },
+        {
+          "item": "C138",
+          "state": "not_reached"
+        },
+        {
+          "item": "C139",
+          "state": "not_reached"
+        },
+        {
+          "item": "C140",
+          "state": "not_reached"
+        },
+        {
+          "item": "C141",
+          "state": "not_reached"
+        },
+        {
+          "item": "C142",
+          "state": "not_reached"
+        },
+        {
+          "item": "C145",
+          "state": "not_reached"
+        },
+        {
+          "item": "C148",
+          "state": "not_reached"
+        },
+        {
+          "item": "C151",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "One finding per newly evidenced class seam across the 49 examined s2 classes: D14-s2-71 (N-registry-leak, solve_gate._GATES 5/5), D14-s2-72 (N-order-coupling, _co_optimize 3 leaks including uncounted :4079 early return), D14-s2-73 (N-livehead-operator-cancel, 25 live-head non-bot cancels / 260.3 min with no barrier), plus D14-s2-74 (I5, M1 ledger-vs-ratchet drift=8). Verified 0 class_ratchet rises across all 27 registered classes; noted residual seams N-unbudgeted-background (coordinator.py:7590 async_diagnose_interval, 1/1), N-record-before-send (coordinator.py:5178 intentional clear), N-untracked-task (entry_tasks.py:53,109 centralized tracker). Known-open IDs D14-s1-83, D14-s1-84, D14-s2-05, D14-s2-06, D14-s2-81 cited where met; no duplicate findings emitted."
+    },
+    {
+      "step": "D14.M5",
+      "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+      "universe": 88,
+      "examined": 88,
+      "not_reached": [],
+      "redispatched": [],
+      "evidence": "Mapped permanent homes and workflow job timeout-minutes ceilings for all 88 classes (53 barriered, 6 detector, 28 open, 1 prototype-only) across .github/workflows/{ci,tests,governance,nightly,pr-contract,selftest-absorb,arch-score,budget-raise-gate}.yml, tests/run.sh, and dev/audit/config/class_ratchet.json (noting nightly.yml:752 runs class_ratchet.py --self-test; 2 classes retain gate_self_test=false). tests/ci_budgets.json records critical_path_minutes, script_runs_per_push=78, script_runs_full_case_pr=88, and archscore metrics rather than per-script gate seconds; wall seconds on this shared host are not reported as final."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D14.M2",
+      "what": "I1 (mutation_table.py --scope changed needs origin/main diff and mutation drive budget), I3 (--only census timed out at 240s; --self-test passed), I5 (doc_claims.py timed out at 300s after D5-s2-01 and supported-installs checks passed), I2 (closure.py check needs strace recording dir), N-restart and P5 (features.py timed out at 480s before lines 51753/74212), N-shared-config (arch_score_head.py timed out at 240s), N-solve-recompute (stress.py not run on shared contended host), N-untranslated-splice JS half (card.mjs timed out at 300s; features_surface.py passed), P4 (optimality.py timed out at 240s), P9 (card_browser.mjs needs chromium_headless_shell-1260; VM has 1255), R11-SELFTEST-LIVE-CAP-RACE (check_scopes.py --self-test timed out at 600s)."
+    },
+    {
+      "step": "D14.M3",
+      "what": "Same 10 s2 classes listed in D14.M3 not_reached (incl. P2 --self-test timing out at 600s); N-log-flood shipped-planted slice helper needed throwaway_git_init (live R10/R12 barrier checks passed); remaining historical pre-fix re-finds beyond N-host-platform-unrun, N-finally-return, N-staleness, and N-vocabulary-drift were not re-checked from git."
+    },
+    {
+      "step": "D14.M4",
+      "what": "Full seam sweep across the 10 unreached s2 classes awaits completion of M2/M3; quiet-window wall/CPU/RSS gate timings for M5 were not measured on this shared contended box."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D14-s2-71",
+      "scope": "D14-s2",
+      "step": "D14.M3",
+      "title": "solve_gate._GATES WeakKeyDictionary retains torn-down coordinators via gate.extras after async_shutdown",
+      "severity": "medium",
+      "claim": "Calling HeatPumpOptimizerCoordinator.async_shutdown between _solve_tail and solve_gate.async_publish_solved leaves 5 of 5 coordinator instances strongly reachable in solve_gate._GATES across two gc.collect() passes.",
+      "mechanism": "HeatPumpOptimizerCoordinator._solve_tail (custom_components/heatpump_optimizer/coordinator.py:4164-4165) stores functools.partial(self._maybe_run_fuse_advisor, record) and functools.partial(self._maybe_refresh_price_tile, record) in solve_gate.gate_for(self).extras. Because _GATES (solve_gate.py:217) is a module-level WeakKeyDictionary keyed by coordinator, any strong reference from the value (gate.extras, or gate.unplanned closing over hass at issues.py:146) back to the key keeps the coordinator strongly reachable from module globals, defeating weak-key eviction and cyclic GC. async_publish_solved (solve_gate.py:367-370) clears gate.extras and gate.unplanned, but async_shutdown (coordinator.py:4222-4231) never clears them (it only releases pump_arbiter.release(self)). tools/audit/classes/n_registry_leak.py already flags this exact seam (1/1), whereas bugclasses.json's residual prose is stale and still names arbiter_record.py STATES.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/registry_leak_solve_gate.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s2-twin/registry_leak_solve_gate.py",
+        "value": 5,
+        "unit": "coordinators retained of 5",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64 4 vCPU, 6.18.65, python 3.14.7, node v22.23.5",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU box; count is contention-immune (thread_factor=1.000, swapins=0)",
+        "tolerance": "exact",
+        "load1": 3.15,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._solve_tail",
+      "perturbation": {
+        "change": "Clear gate.extras = () and gate.unplanned = None during coordinator shutdown (--perturb)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/registry_leak_solve_gate.py --null",
+        "value": 0,
+        "note": "Running solve_gate.async_publish_solved before async_shutdown clears gate.extras and gate.unplanned, leaving 0 of 5 coordinators alive and 0 gates remaining."
+      },
+      "metric_definition": "Count of 5 torn-down HeatPumpOptimizerCoordinator instances whose weakref remains non-None after two gc.collect() passes.",
+      "phenomenon_property": "After HeatPumpOptimizerCoordinator.async_shutdown completes and external references are dropped, solve_gate._GATES retains zero strong paths back to the coordinator or its hass/record closures.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/registry_leak_solve_gate.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/registry_leak_solve_gate.py (reads torn_alive=5, gates_remaining=5).",
+        "Run with --null (reads torn_alive=0, gates_remaining=0) and --perturb (reads torn_alive=0, gates_remaining=0).",
+        "Compare with PYTHONPATH=tests/hastub python3 tools/audit/classes/n_registry_leak.py (flags solve_gate.py:217 _GATES, seams=1)."
+      ],
+      "proposed_fix_scope": "Clear gate.extras = () and drop gate.unplanned (or pop the coordinator entry from solve_gate._GATES via a helper) in HeatPumpOptimizerCoordinator.async_shutdown / _release_registrations, and refresh bugclasses.json N-registry-leak residual text.",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/solve_gate.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-registry-leak"
+    },
+    {
+      "id": "D14-s2-72",
+      "scope": "D14-s2",
+      "step": "D14.M3",
+      "title": "HeatPumpOptimizer._co_optimize leaks _dhw_requirement and _space_avail on rejected early return and exception",
+      "severity": "medium",
+      "claim": "When HeatPumpOptimizer._co_optimize rejects a replan via the np.allclose early return or an exception in solve_space, 3 attribute leaks persist on self (1 on early return, 2 on exception).",
+      "mechanism": "At custom_components/heatpump_optimizer/optimizer.py:4071-4088, _co_optimize saves kept_avail, kept_requirement = self._space_avail, self._dhw_requirement and overwrites self._dhw_requirement directly from _dhw_build(...). If np.allclose(replanned, dhw_power, atol=1e-4) triggers at line 4079, it returns the incumbent schedule without restoring self._dhw_requirement. If solve_space raises (caught at line 4087), execution falls through to return the incumbent without restoring either self._space_avail or self._dhw_requirement. Callers subsequently read both attributes for scoring and DHW breach accounting (optimizer.py:5555, 5569). tools/audit/classes/n_order_coupling.py catches the 2 except-path leaks (seams=2) but misses the early-return leak at line 4079.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/order_coupling_co_optimize.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s2-twin/order_coupling_co_optimize.py",
+        "value": 3,
+        "unit": "leaked attribute assignments across 2 rejected branches",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64 4 vCPU, 6.18.65, python 3.14.7, node v22.23.5",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU box; count is contention-immune (thread_factor=1.000, swapins=0)",
+        "tolerance": "exact",
+        "load1": 3.06,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._co_optimize",
+      "perturbation": {
+        "change": "Restore kept_avail and kept_requirement whenever the returned dhw schedule is the incumbent (--perturb)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/order_coupling_co_optimize.py --null",
+        "value": 0,
+        "note": "When the replan is adopted (_hot_water_better returns True), self._dhw_requirement matches the adopted replan (leaked_attrs=0)."
+      },
+      "metric_definition": "Sum of self._dhw_requirement and self._space_avail mismatches against kept pre-call objects after early-return and exception rejections.",
+      "phenomenon_property": "On every exit path where HeatPumpOptimizer._co_optimize returns the incumbent schedule rather than adopting a candidate, self._space_avail and self._dhw_requirement equal their entry values.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/order_coupling_co_optimize.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/order_coupling_co_optimize.py (reads leaked_early_return=1, leaked_exception=2, leaked_attrs=3).",
+        "Run with --null (reads leaked_attrs=0) and --perturb (reads leaked_attrs=0).",
+        "Compare with PYTHONPATH=tests/hastub python3 tools/audit/classes/n_order_coupling.py (reports 2 except-path seams at optimizer.py:4086, missing the :4079 early return)."
+      ],
+      "proposed_fix_scope": "Assign the _dhw_build result to a local variable and only write self._dhw_requirement on adoption (or restore kept_avail and kept_requirement in a try/finally unless adopted); extend n_order_coupling.py to flag unrestored early returns before the restore line.",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py",
+        "tools/audit/classes/n_order_coupling.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-order-coupling"
+    },
+    {
+      "id": "D14-s2-73",
+      "scope": "D14-s2",
+      "step": "D14.M3",
+      "title": "25 live-head non-bot ci.yml cancellations lost 260.3 runner-minutes in the 43h window with no barrier",
+      "severity": "medium",
+      "claim": "Over 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z, r12_d14_gh_inputs.py and livehead_cancels.py classify 25 of 36 cancelled pull_request ci.yml attempts as live-head non-bot cancellations totaling 260.3 runner-minutes, while bugclasses.json keeps N-livehead-operator-cancel at total=0, status=detector, barrier=null.",
+      "mechanism": "Using the committed snapshot exported from r12_d14_gh_inputs.py (window 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z, base_sha 0875fa9d26dcabd0adacbb5033cac146ce5ca599, errors=[]), 243 ci.yml runs yielded 36 cancelled pull_request attempts: 25 live-head non-bot cancellations (14 code, 8 label, 3 edit; largest attempts: 52876219373/2 78.5 min, 52661960580/1 34.8 min, 52717672289/1 21.2 min, 52898259586/2 16.2 min, 52648716974/1 14.6 min), 4 bot-superseded non-live, 2 non-live non-bot, 2 unattributed live, 2 concurrency non-live, and 1 timeout live (52781482073/1, 122.0 min). Distinct from known-open D14-s1-83 (ledger lost-minutes) and D14-s1-84 (umbrella check names).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/livehead_cancel_snapshot.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s2-twin/livehead_cancel_snapshot.py",
+        "value": 25,
+        "unit": "live-head non-bot cancelled ci.yml attempts (260.3 runner-minutes)",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64 4 vCPU, 6.18.65, python 3.14.7, node v22.23.5",
+        "cpu_or_wall": "count",
+        "contention_note": "snapshot replay of r12_d14_gh_inputs.py output (thread_factor=1.000, swapins=0); window 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z",
+        "tolerance": "exact",
+        "load1": 3.06,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "dev/audit/harnesses/livehead_cancels.py:BOT",
+      "perturbation": {
+        "change": "Re-attribute @<login> cancellations to @github-actions[bot] (--perturb)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/livehead_cancel_snapshot.py --null-head",
+        "value": 0,
+        "note": "Marking every attempt non-live (superseded) yields class_count=0, class_minutes_lost=0.0, unattributed_live=0; r12_d14_gh_inputs.py also reports null_control_bot_class=0 and null_control_head_class=0."
+      },
+      "metric_definition": "Count of cancelled pull_request ci.yml attempts with live=True and canceller @<login> != @github-actions[bot] over the 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z window.",
+      "phenomenon_property": "Live-head pull_request ci.yml runs are not cancelled by non-bot credentials outside documented concurrency rules, or each occurrence is tracked and bounded by a recorded gate/policy counter.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/livehead_cancel_snapshot.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/livehead_cancel_snapshot.py (reads class_count=25, class_minutes_lost=260.3, unattributed_live=2).",
+        "Run with --null-head (reads 0) and --perturb (reads 0).",
+        "Run python3 dev/audit/harnesses/livehead_cancels.py --self-test (reads planted=1 null=0)."
+      ],
+      "proposed_fix_scope": "Document or gate live-head ci.yml cancellations (e.g. distinguish intentional workflow cancel causes in concurrency/event handling, keep N-livehead-operator-cancel detector fed by scheduled audit snapshots, and record live window counts in bugclasses.json).",
+      "files": [
+        "dev/audit/harnesses/livehead_cancels.py",
+        "dev/audit/config/bugclasses.json",
+        ".github/workflows/ci.yml"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-livehead-operator-cancel"
+    },
+    {
+      "id": "D14-s2-74",
+      "scope": "D14-s2",
+      "step": "D14.M1",
+      "title": "bugclasses.json drifts from class_ratchet.json across 8 non-refused entries with no cross-check",
+      "severity": "low",
+      "claim": "dev/audit/config/bugclasses.json disagrees with dev/audit/config/class_ratchet.json on 8 non-refused entries (2 open_but_ratcheted, 6 stale_count), and tools/audit/fold_ledger.py never reads class_ratchet.json.",
+      "mechanism": "Comparing bugclasses.json against class_ratchet.json (measured_at=0607c41b14): (1) 2 classes without a barrier_refusal are marked status='open', detector=null, barrier=null in bugclasses.json despite being ratcheted at count=0 with gate_self_test=true in class_ratchet.json (N-objective-as-money, N-orphan-doc); (2) 6 barriered classes carry stale seam counts in residual/barrier prose relative to class_ratchet.json (N-finally-return 1/0 vs 0, N-staleness 18 vs 14, N-step-grid 1 vs 0, N-swallowed-failure 54 vs 53, N-untracked-task 9 vs 2, P1 80 vs 70). Additionally, N-registry-leak's residual still names arbiter_record.py STATES instead of solve_gate.py:217 _GATES, and class_ratchet.json holds 13 slack slots across 7 classes because tests/class_ratchet.py prints ok on drops without forcing re-record (N-order-coupling 2/5, N-record-before-send 1/3, N-solve-recompute 28/29, N-stale-step-actuation 25/26, P1 66/70, P2 32/33, P7 30/31). Resembles class summary D14-issue-4730 (I5), naming this concrete ledger-vs-ratchet cross-check seam.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/ledger_ratchet_drift.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s2-twin/ledger_ratchet_drift.py",
+        "value": 8,
+        "unit": "drifted class entries (2 open_but_ratcheted + 6 stale_count)",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64 4 vCPU, 6.18.65, python 3.14.7, node v22.23.5",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-vCPU box; count is contention-immune (thread_factor=1.000, swapins=0)",
+        "tolerance": "exact",
+        "load1": 6.01,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tools/audit/fold_ledger.py:classes",
+      "perturbation": {
+        "change": "Sync status, barrier/detector stubs, and recorded seam counts in a temporary copy of bugclasses.json against class_ratchet.json (--perturb)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of non-refused entries in class_ratchet.json whose bugclasses.json status != 'barriered' or whose residual/barrier seam count differs from class_ratchet.json count.",
+      "phenomenon_property": "Every non-refused class in class_ratchet.json is recorded as barriered in bugclasses.json with residual/barrier seam counts matching class_ratchet.json, enforced by fold_ledger.py or governance checks.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/ledger_ratchet_drift.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2-twin/ledger_ratchet_drift.py (reads fold_ledger_checks_class_ratchet=0, open_but_ratcheted=2, stale_count=6, drift=8).",
+        "Run with --perturb (reads drift=0)."
+      ],
+      "proposed_fix_scope": "Sync the 8 drifted entries (plus N-registry-leak's stale residual prose) in dev/audit/config/bugclasses.json, and add a cross-check between bugclasses.json and class_ratchet.json in tools/audit/fold_ledger.py or governance checks.",
+      "files": [
+        "dev/audit/config/bugclasses.json",
+        "dev/audit/config/class_ratchet.json",
+        "tools/audit/fold_ledger.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "I5"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "known open D14-s2-05 no longer describes CI: nightly.yml:752 invokes python3 tests/class_ratchet.py --self-test and only 2 classes (N-leaf-imports-solver, P2) remain gate_self_test=false",
+      "command": "rg -n 'class_ratchet.py --self-test' .github/workflows/nightly.yml && python3 -c \"import json; cr=json.load(open('dev/audit/config/class_ratchet.json')); print(sorted(k for k,v in cr['classes'].items() if not v.get('gate_self_test')))\"",
+      "value": "nightly.yml:752; gate_self_test=false: ['N-leaf-imports-solver', 'P2']"
+    },
+    {
+      "claim": "known open D14-s2-81 no longer reproduces: tools/audit/classes/n_staleness.py runs without import error",
+      "command": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_staleness.py",
+      "value": "RC=0; RESULT seams=46 flagged=14"
+    },
+    {
+      "claim": "known open D14-s1-84 still reproduces in r12_d14_gh_inputs.py (umbrella check names mismatch)",
+      "command": "python3 -I dev/audit/harnesses/r12_d14_gh_inputs.py --out <tmp> --since 2026-12-30T00:00:00Z --until 2026-12-31T19:15:35Z",
+      "value": "N-p2b-assembly-reader: universe=16 examined=16 name_mismatch_count=22"
+    },
+    {
+      "claim": "N-dispatch-overreach reports zero lost ledger minutes over the 43h GitHub window and self-test passes",
+      "command": "python3 -I dev/audit/harnesses/r10_rca_flush_dispatch.py --self-test",
+      "value": "RC=0; planted=1 null=0; gh window: universe=70 examined=70 lost_ledger_min=0.0 total_runner_min=617.7"
+    },
+    {
+      "claim": "tests/class_ratchet.py passes all 27 registered classes and 25 executed self-test controls with 0 failures",
+      "command": "PYTHONPATH=tests/hastub python3 tests/class_ratchet.py",
+      "value": "RC=0; RESULT classes=27 controls_run=25 void=1 failed=0 (13 slack slots across 7 classes)"
+    },
+    {
+      "claim": "N-leaf-imports-solver standalone controls pass (skipped in default gate_self_test=false run)",
+      "command": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_leaf_imports_solver.py --controls",
+      "value": "RC=0; null=0, perturb=1, refuse rc=1, failed=0"
+    },
+    {
+      "claim": "coordinator.py:5178 N-record-before-send seam is an intentional fail-safe clear of self._ecl110_last_payload before heat_curve.publish so failed/partial sends retry",
+      "command": "nl -ba custom_components/heatpump_optimizer/coordinator.py | sed -n '5175,5185p'",
+      "value": "intentional fail-safe clear; class_ratchet N-record-before-send=1/3"
+    },
+    {
+      "claim": "entry_tasks.py:53,109 N-untracked-task seams are the centralized EntryTasks tracker itself",
+      "command": "PYTHONPATH=tests/hastub python3 tests/class_ratchet.py N-untracked-task",
+      "value": "RC=0; seams=2 at recorded 2"
+    },
+    {
+      "claim": "6 barriered classes show trigger.barriered_any=False solely because fold_ledger.py:207 defines barriered_any as (status == 'barriered' and total >= 1)",
+      "command": "nl -ba tools/audit/fold_ledger.py | sed -n '204,210p'",
+      "value": "total==0 barriered classes read False by definition"
+    },
+    {
+      "claim": "tests/closure.py selftest 2-of-137 failures and tests/entities.py line 2938 (closure.py check --partial) are prepare_baseline.sh --strip artifacts caused by deleted dev/audit/rounds/* files",
+      "command": "python3 tests/closure.py check --partial --in-dir <tmp>",
+      "value": "stripped_wt prints PHANTOM on dev/audit/rounds/round10/D0/leads/...; unstripped repo selftest returns expected skip-merge-failed/changed"
+    },
+    {
+      "claim": "All remaining executed barrier/detector scripts and slices passed cleanly with 0 failures",
+      "command": "relay_handoff_lag.py, pulse.py, r10_rca_sav_estimate.py, shell_hazard.py, topic_grammar.py, budget_raise_gate.py, selftest_absorb.py, record_row.py, merge_train.py, selftest_scope_mutants.sh, roster_sync.py, roster_edit.py, agreement.mjs, field_coverage.mjs --self-test, body_push.sh --self-test, moved_paths.py --self-test, features_inputs.py, dst_checks.py, features_cycle.py, features_surface.py, structure.py, ha_contract.py, finite_boundary.py, entities.py slices (P2, P6, P11, N-unload-return, N-no-expiry, N-log-flood, N-confounded-learner)",
+      "value": "all RC=0 (or ok on every barrier assertion inside the entities.py slices); 0 missing paths in bugclasses.json"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D14/s2-twin/registry_leak_solve_gate.py",
+    "dev/audit/rounds/round13/D14/s2-twin/order_coupling_co_optimize.py",
+    "dev/audit/rounds/round13/D14/s2-twin/livehead_cancel_snapshot.py",
+    "dev/audit/rounds/round13/D14/s2-twin/livehead_snapshot.json",
+    "dev/audit/rounds/round13/D14/s2-twin/ledger_ratchet_drift.py"
+  ],
+  "leads": []
+}
