@@ -1817,7 +1817,7 @@ await block('the verification pass', async () => {
     const agent = async (prompt, opts) => {
       const label = opts?.label ?? '?'
       calls.push({ label, prompt })
-      if (label === 'read') return { findings, corroborations: [{ id: 'D1-9', issue: '#12' }] }
+      if (label === 'read') return { findings }
       if (isVerifier(label)) {
         if (nullDims.some((d) => prompt.includes(`dimension ${d} `))) return null
         const ids = findings.filter((f) => prompt.includes(`"${f.id}"`)).map((f) => f.id)
@@ -1828,7 +1828,7 @@ await block('the verification pass', async () => {
     }
     const pipeline = (items, fn) => Promise.all(items.map(fn))
     const fn = new Function('agent', 'log', 'phase', 'pipeline', 'args', `return (async () => { ${vbody} })()`)
-    calls.out = await fn(agent, () => {}, () => {}, pipeline, { round: 8, repo: '/repo', ...(from ? { from } : {}) })
+    await fn(agent, () => {}, () => {}, pipeline, { round: 8, repo: '/repo', ...(from ? { from } : {}) })
     return calls
   }
   const verifiers = (cs) => cs.filter((c) => isVerifier(c.label))
@@ -1850,10 +1850,7 @@ await block('the verification pass', async () => {
     if (missing.length) gaps.push(`the judge never sees ${missing.map((f) => f.id).join(', ')}`)
     return gaps
   }
-  const first = await drive()
-  t('a corroboration of an open issue is listed apart with its number, not dropped',
-    J(first.out?.corroborations) === J([{ id: 'D1-9', issue: '#12' }]) && /list each apart under corroborations/.test(first[0]?.prompt ?? ''), J(first.out?.corroborations))
-  const real = shapeGaps(first)
+  const real = shapeGaps(await drive())
   t('one verifier per dimension (9 findings in one, 1 in another) and one judge shown every finding, all refuted',
     real.length === 0, real.join('; '))
   // The old shape: two panels for D1's nine findings, three seats each, and a
@@ -1951,7 +1948,7 @@ if (PANEL_DRIVER) await block('the panel verification pass', async () => {
     const agent = async (prompt, o) => {
       const label = o?.label ?? '?'
       calls.push({ label, prompt })
-      if (label === 'read') return { findings: readText ? readText(J([...d1, ...d2])) : [...d1, ...d2] }
+      if (label === 'read') return { corroborations: [{ id: 'D1-s1-09', issue: '#12' }], findings: readText ? readText(J([...d1, ...d2])) : [...d1, ...d2] }
       const m = verifierLabelRe('v([123])|verify').exec(label)
       if (m && isVerifier(label)) {
         if (label === nullLabel) return null
@@ -1981,6 +1978,9 @@ if (PANEL_DRIVER) await block('the panel verification pass', async () => {
     const out = await fn(agent, () => {}, () => {}, parallel, pipeline, { round: 9, repo: '/repo', ...args })
     return { out, calls, judged }
   }
+  const apart = await drive({})
+  t('a corroboration of an open issue is listed apart with its number, not dropped',
+    J(apart.out?.corroborations) === J([{ id: 'D1-s1-09', issue: '#12' }]) && /list each apart under corroborations/.test(apart.calls.find((c) => c.label === 'read')?.prompt ?? ''), J(apart.out?.corroborations ?? apart.error))
   const r = await drive({})
   const vs = r.calls.filter((c) => isVerifier(c.label))
   const dedupPrompt = r.calls.find((c) => c.label === 'judge/dedup')?.prompt ?? ''
