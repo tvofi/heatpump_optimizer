@@ -4,3 +4,4 @@
 1798696785 CKPT read; capacity recomputed; join clean snapshot 41d4cfc08079
 1798697136 HB waits for done-join
 1798697170 HB alive
+1798697421 CKPT partial result published, waits for entities at the joined tree snapshot feae4c5d5e1d
