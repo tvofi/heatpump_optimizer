@@ -1,13 +1,13 @@
 {
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T23:07:38Z",
+  "updated_at": "2026-12-31T23:16:57Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 2,
   "active_jobs": [
     "r13-find-D3-s4-neon-full"
   ],
-  "load_avg": "3.48",
-  "mem_free_mb": 13442,
+  "load_avg": "3.63",
+  "mem_free_mb": 13476,
   "note": "1 active finder"
 }
