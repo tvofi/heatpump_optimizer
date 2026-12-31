@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D2-s1-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T20:22:05Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D2-s1-neon"
+  ],
+  "updated_at": "2026-12-31T20:46:31Z",
+  "note": "pushed orphan refs/heads/probe/r13-find-D2-s1-neon@ea04cf7d6b04cfef0f6286745f28ff591a022198 (6 findings D2-s1-71..76, 7 non_findings, 1 lead, 8 harnesses, 227/227 D2.M1 coverage); h71_series_lift.py rc=0 last_line='RESULT swapins=0 count'; h72_combi_store_below.py rc=0 last_line='RESULT swapins=0 count'; h73_switchback_slab.py rc=0 last_line='RESULT swapins=0 count'; h74_undated_switchback.py rc=0 last_line='RESULT swapins=0 count'; h75_zero_plan_unplanned_charge.py rc=0 last_line='RESULT swapins=0 count'; h76_coupled_two_tank.py rc=0 last_line='RESULT swapins=0 count'; h_m1_coverage.py rc=0 last_line='RESULT swapins=0 count'; h_m1_store_bounds.py rc=0 last_line='RESULT swapins=0 count'; validate_report.py rc=0 last_line='VALIDATION PASSED: findings=6 non_findings=7 harnesses=8 leads=1 coverage=227/227'; NOT RUN: none for D2.M1 (227/227 executed; jsonschema package absent in venv-ci so validated via standalone Draft-07 Python validator)"
 }
