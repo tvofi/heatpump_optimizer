@@ -22,8 +22,8 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
-from harness import LEARNERS_CODE, FakeEntry, FakeHass, FakeState, Results, UTC, learners_of, minutes_ago
-from plants import _ct_params, _t2_coord
+from harness import SEPARATE_TANK, LEARNERS_CODE, FakeEntry, FakeHass, FakeState, Results, UTC, learners_of, minutes_ago
+from plants import _t2_coord
 from profiles import solve_inputs
 
 from heatpump_optimizer import config_flow as _br_cf
@@ -45,13 +45,8 @@ from homeassistant.util import dt as _br_dt
 from heatpump_optimizer import pump_mode
 from heatpump_optimizer.external_heat import ExternalHeatConfig, ExternalHeatDetector, ExternalHeatObservation
 from heatpump_optimizer.pump_signals import PumpElectricHeat, PumpSignals
-from heatpump_optimizer import optimizer as _cr_om
-from heatpump_optimizer.accuracy import AccuracySample
 from heatpump_optimizer.dhw_planner import DhwPlanner
-from heatpump_optimizer.heat_energy import Segment
 from heatpump_optimizer.inputs import InputReader as _InReader
-from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
-from heatpump_optimizer.thermal_model import ThermalModel, ThermalState
 
 R = Results("Feature modules: the inputs seam")
 
@@ -68,271 +63,6 @@ _og_cases = [((0.0, 1.3, 2.0, 0.5), 1.5), ((0.0, 1.3, 1.3, 0.5), 1.3), ((None, 1
              ((0.0, 1.3, 2.0, 0.0), 1.3), ((0.0, 1.3, 2.0, -0.5), 1.3), ((0.0, 1.3, 2.0, "any"), 1.3)]
 _og_wrong = [(case, got, want) for case, want in _og_cases if (got := _og_put(*case)) != want]
 R.check("a figure off its field's grid is moved to it; one that is the declared value, or has no grid, stays", not _og_wrong, repr(_og_wrong))
-
-
-R.section("R11-SEAM-combi-split: hot water counted by use on a combi store, the fraction and the forecast")
-# The owner is heat_energy (combi_dhw_fraction, recount_dhw); the forecast
-# reads it in DhwPlanner._baseline_dhw_economics, the solve carries it on
-# OptimizationResult and the current action. The install is the issue's MFS
-# 600 S (tests/plants.py's _ct_params) on the flux exchange's two-tier day.
-R.check(
-    "combi recount: the fraction is the tap's kWh over the tap's plus the space heat "
-    "drawn from the store (draw 1, space drawn 3, a charging step 2: 0.25; a half kWh "
-    "tap alone: 1.0)",
-    heat_energy.combi_dhw_fraction([1.0, 0.0, 0.0], [0.0, -3.0, 2.0], 1.0) == 0.25
-    and heat_energy.combi_dhw_fraction([2.0, 2.0], [-6.0, -6.0], 0.5) == 0.25
-    and heat_energy.combi_dhw_fraction([0.5], [0.0], 1.0) == 1.0,
-    "heat_energy.combi_dhw_fraction",
-)
-R.check(
-    "and no series, or no outflow at all, is no fraction (never 0 or 1)",
-    heat_energy.combi_dhw_fraction([1.0], None, 1.0) is None
-    and heat_energy.combi_dhw_fraction(None, [-1.0], 1.0) is None
-    and heat_energy.combi_dhw_fraction([0.0, 0.0], [0.0, 3.0], 1.0) is None,
-    "a separate tank carries no series",
-)
-
-_CR_P = _ct_params()
-_CR_CFG = dict(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0)
-#: A space plan where (space + dhw) - dhw is not space in floats, priced so
-#: the 3e-17 residue survives the sum: the no-fraction branch is told apart
-#: from a recount by 1.0 bitwise.
-_CR_SPACE, _CR_DHW, _CR_PRICE = np.array([0.1, 2.0]), np.array([0.2, 0.5]), np.array([1.0, 0.0])
-
-
-def _cr_economics(fraction):
-    """The forecast's split on a fixed two-step plan, priced linearly."""
-    o = HeatPumpOptimizer(ThermalModel(_CR_P), OptimizationConfig(**_CR_CFG))
-    planner = DhwPlanner(o.model, o.config, o._pv_surplus, o._price_known)
-    return planner._baseline_dhw_economics(
-        np.zeros(2), 2, 55.0, lambda kw: float(np.sum(kw * _CR_PRICE)), np.ones(2),
-        _CR_SPACE, _CR_DHW, None, combi_fraction=fraction)
-
-
-_cr_off, _cr_on = _cr_economics(None), _cr_economics(0.25)
-R.check(
-    "combi recount (forecast): with a fraction the hot-water cost is the fraction of the "
-    "duty's, and the baseline and predicted costs, which savings reads, do not move",
-    abs(_cr_off[3] - 0.2) < 1e-12 and abs(_cr_on[3] - 0.25 * 0.2) < 1e-12
-    and _cr_on[1] == _cr_off[1] and _cr_on[2] == _cr_off[2] and list(_cr_on[0]) == list(_cr_off[0]),
-    f"{_cr_off} {_cr_on}",
-)
-R.check(
-    "combi recount null control (forecast): with no fraction the hot-water cost is bitwise "
-    "the marginal-cost rule's, predicted minus the space plan priced alone",
-    _cr_off[3] == _cr_off[2] - float(np.sum(_CR_SPACE * _CR_PRICE))
-    and float(np.sum((_CR_SPACE + _CR_DHW - _CR_DHW) * _CR_PRICE)) != float(np.sum(_CR_SPACE * _CR_PRICE)),
-    f"{_cr_off}",
-)
-
-_CR_PRICES = np.full(96, 1.5)
-_CR_PRICES[:20] = 0.8
-_CR_PRICES[64:80] = 4.0
-
-
-def _cr_solve(rounds=None, combi=True, opt=None):
-    """The flux exchange's day, solved with ``rounds`` exchange rounds (None: the shipped cap)."""
-    opt = opt or HeatPumpOptimizer(ThermalModel(_ct_params(combi=combi)), OptimizationConfig(**_CR_CFG))
-    saved = _cr_om._COMBI_EXCHANGE_ROUNDS
-    if rounds is not None:
-        _cr_om._COMBI_EXCHANGE_ROUNDS = rounds
-    try:
-        return opt, opt.optimize(inputs=solve_inputs(
-            initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0,
-                                       buffer_tank_temperature=50.0, dhw_temperature=50.0,
-                                       outdoor_temperature=0.0),
-            prices=_CR_PRICES, outdoor_temps=np.full(96, 0.0), wind_speeds=np.zeros(96),
-            precipitation=np.zeros(96), solar_radiation=np.zeros(96),
-            start_time=datetime(2026, 1, 15)))
-    finally:
-        _cr_om._COMBI_EXCHANGE_ROUNDS = saved
-
-
-_cr_opt, _cr_x = _cr_solve()
-_, _cr_0 = _cr_solve(combi=False)
-R.check(
-    "combi recount (forecast, solve): the exchange's solve carries a fraction in (0, 1) and "
-    "its hot-water cost is under the share of the predicted cost twice that fraction allows; "
-    "a separate tank's carries none",
-    isinstance(_cr_x.combi_dhw_fraction, float) and 0.0 < _cr_x.combi_dhw_fraction < 1.0
-    and _cr_0.combi_dhw_fraction is None
-    and _cr_x.dhw_heating_cost < _cr_x.predicted_cost * _cr_x.combi_dhw_fraction * 2.0,
-    f"{_cr_x.combi_dhw_fraction} {_cr_x.dhw_heating_cost} {_cr_x.predicted_cost}",
-)
-_cr_act = _cr_opt.get_current_action(_cr_x, _cr_x.timestamps[0])
-_cr_act_0 = _cr_opt.get_current_action(_cr_0, _cr_0.timestamps[0])
-R.check(
-    "combi recount: the current action carries the solve's fraction to the settlement; "
-    "with none (a separate tank) the key is absent",
-    _cr_act.get("combi_dhw_fraction") == _cr_x.combi_dhw_fraction
-    and "combi_dhw_fraction" not in _cr_act_0 and "dhw_power" in _cr_act_0,
-    f"{_cr_act.get('combi_dhw_fraction')} {sorted(_cr_act_0)[:4]}",
-)
-_cr_bare = _cr_opt.get_current_action(
-    replace(_cr_x, predictive_info={"dhw_target_temperature": 55.0}), _cr_x.timestamps[0])
-R.check(
-    "the current action's predictive factors: absent from the solve's insight they read "
-    "1.0, 1.0 and 0.0, and the exchange day's action carries all three",
-    (_cr_bare.get("solar_reduction_factor"), _cr_bare.get("wind_anticipation_factor"),
-     _cr_bare.get("pre_heat_urgency")) == (1.0, 1.0, 0.0)
-    and {"solar_reduction_factor", "wind_anticipation_factor", "pre_heat_urgency"} <= set(_cr_act),
-    f"{[_cr_bare.get(k) for k in ('solar_reduction_factor', 'wind_anticipation_factor', 'pre_heat_urgency')]}",
-)
-_cr_after, _cr_new = _cr_solve(rounds=0, opt=_cr_opt)[1], _cr_solve(rounds=0)[1]
-R.check(
-    "combi recount: an optimizer's next solve carries no fraction from its last one: with no exchange round it publishes "
-    "what a new optimizer does, which is not the last one's",
-    _cr_after.combi_dhw_fraction == _cr_new.combi_dhw_fraction != _cr_x.combi_dhw_fraction,
-    f"{_cr_after.combi_dhw_fraction} {_cr_new.combi_dhw_fraction} {_cr_x.combi_dhw_fraction}",
-)
-def _cr_traced(fail_at=None):
-    """The exchange's day with every hot-water build's space flux captured, and the shipped plan's own;
-    ``fail_at``: the build count at which ``_dhw_build`` raises."""
-    seen = {"nets": [], "draws": None, "dt": None, "own": None}
-    arms = []
-    build, exchange, ships = _cr_om._dhw_build, _cr_om._combi_flux_exchange, _cr_om._lowest_arm
-
-    def traced_ships(opt, *a):
-        arm = ships(opt, *a)
-        arms.append((np.array(arm.walk[4]), _cr_om.combi_space_net_kw(opt.model.params.dhw_store, arm.walk[5], arm.flux, 0.25)))
-        return arm
-
-    def traced_build(by, h, p_max, **kw):
-        if kw.get("tank_exo_kw") is not None:
-            seen["nets"].append(np.array(kw["tank_exo_kw"], dtype=float))
-            seen["dt"] = h.dt
-            if fail_at is not None and len(seen["nets"]) >= fail_at:
-                raise RuntimeError("injected build failure")
-        return build(by, h, p_max, **kw)
-
-    def traced_exchange(opt, h, planner, space_power, dhw_power, draw_rates, p_max):
-        seen["draws"] = np.array(draw_rates, dtype=float)
-        return exchange(opt, h, planner, space_power, dhw_power, draw_rates, p_max)
-
-    _cr_om._dhw_build, _cr_om._combi_flux_exchange, _cr_om._lowest_arm = traced_build, traced_exchange, traced_ships
-    try:
-        res = _cr_solve()[1]
-        seen["own"] = next(net for tank, net in arms if np.array_equal(tank, res.dhw_temp_trajectory))
-        return res, seen
-    finally:
-        _cr_om._dhw_build, _cr_om._combi_flux_exchange, _cr_om._lowest_arm = build, exchange, ships
-
-
-_cr_tr, _cr_seen = _cr_traced()
-_cr_own = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_seen["own"], _cr_seen["dt"])
-_cr_first = heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_seen["nets"][0], _cr_seen["dt"])
-_cr_flipped = heat_energy.combi_dhw_fraction(_cr_seen["draws"], -_cr_seen["own"], _cr_seen["dt"])
-R.check(
-    "combi recount (solve): the published fraction is heat_energy's rule over the space flux "
-    "the shipped plan leaves in its own store walk, bitwise -- and that day's first "
-    "round and its sign-flipped flux each give another fraction, so the pin tells them apart",
-    len(_cr_seen["nets"]) >= 2
-    and _cr_tr.combi_dhw_fraction == _cr_own
-    and _cr_first != _cr_own and _cr_flipped != _cr_own,
-    f"builds={len(_cr_seen['nets'])} published={_cr_tr.combi_dhw_fraction} "
-    f"own={_cr_own} first={_cr_first} flipped={_cr_flipped}",
-)
-_cr_fail, _cr_fail_seen = _cr_traced(fail_at=2)
-R.check(
-    "combi recount: where the exchange raises after a build, the fraction published is that of the plan that ships all the "
-    "same, not the raising round's",
-    len(_cr_fail_seen["nets"]) >= 2
-    and _cr_fail.combi_dhw_fraction == heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_fail_seen["own"], _cr_seen["dt"])
-    != heat_energy.combi_dhw_fraction(_cr_seen["draws"], _cr_fail_seen["nets"][-1], _cr_seen["dt"]),
-    f"builds={len(_cr_fail_seen['nets'])} fraction={_cr_fail.combi_dhw_fraction}",
-)
-_, _cr_sep_0 = _cr_solve(rounds=0, combi=False)
-_, _cr_sep_x = _cr_solve(combi=False)
-R.check(
-    "combi recount null control: a separate tank carries no fraction and its published "
-    "figures are bitwise one with exchange rounds and without",
-    _cr_sep_0.combi_dhw_fraction is None and _cr_sep_x.combi_dhw_fraction is None
-    and _cr_sep_0.dhw_heating_cost == _cr_sep_x.dhw_heating_cost
-    and _cr_sep_0.predicted_savings == _cr_sep_x.predicted_savings
-    and _cr_sep_0.predicted_cost == _cr_sep_x.predicted_cost,
-    f"{_cr_sep_0.dhw_heating_cost} {_cr_sep_x.dhw_heating_cost}",
-)
-
-
-R.section("R11-SEAM-combi-split: the settlement counts hot water by use, the reasons by duty")
-# The settlement's hot-water line is the duty share recounted by use
-# (heat_energy.recount_dhw), on the planned, the observed-dwell and the
-# unplanned-charge share alike. The T6 reason lines keep the duty share,
-# which is why the plan ran the channel. The pending snapshot carries the
-# action's fraction there.
-_CR_T = datetime(2026, 3, 28, 12, 0, tzinfo=UTC)
-_CR_PENDING = {"price": 2.5, "spot_price": 2.0, "grid_fee": 0.5, "when": _CR_T,
-               "space_reason": "cheap_price", "dhw_reason": "dhw_preheat"}
-
-
-def _cr_book(fraction, *, space=1.5, dhw=0.5, dwell=False, rise=False):
-    """One 2 kWh interval booked on a fresh coordinator: totals, the month's lines, the duty share."""
-    c = _t2_coord()
-    m = heat_energy.meter_of(c)
-    if dwell:
-        m.cycle = (_CR_T - timedelta(hours=1), _CR_T)
-        m.dwell.segments = [Segment(_CR_T - timedelta(hours=2), "space"),
-                            Segment(_CR_T - timedelta(minutes=30), "dhw")]
-    if rise:
-        m.tank_c = (45.0, 50.0)
-    pending = dict(_CR_PENDING, space_power=space, dhw_power=dhw)
-    if fraction is not None:
-        pending["combi_dhw_fraction"] = fraction
-    c._accumulate_energy(AccuracySample(when=_CR_T, actual_power_kw=2.0), 1.0, pending)
-    return dict(c._energy_totals), c._ledger.month_summary("2026-03"), m.booked_dhw_share((space, dhw))
-
-
-_CR_CASES = {"planned": ({}, 0.25), "dwell": ({"dwell": True}, 0.5),
-             "unplanned": ({"space": 2.0, "dhw": 0.0, "rise": True}, 1.0)}
-_cr_b_on = {k: _cr_book(0.25, **kw) for k, (kw, _) in _CR_CASES.items()}
-_cr_b_off = {k: _cr_book(None, **kw) for k, (kw, _) in _CR_CASES.items()}
-R.check(
-    "combi recount (settled): hot water books the duty share times the fraction -- planned "
-    "0.25, observed dwell 0.5, unplanned charge 1.0 -- and the duty share itself is unchanged",
-    all(abs(_cr_b_on[k][0]["dhw_energy_kwh"] - 2.0 * share * 0.25) < 1e-12
-        and abs(_cr_b_on[k][0]["space_energy_kwh"] - 2.0 * (1.0 - share * 0.25)) < 1e-12
-        and abs(_cr_b_on[k][1]["dhw"]["kwh"] - 2.0 * share * 0.25) < 1e-12
-        and _cr_b_on[k][2] == share
-        for k, (_, share) in _CR_CASES.items()),
-    repr({k: (v[0]["dhw_energy_kwh"], v[2]) for k, v in _cr_b_on.items()}),
-)
-R.check(
-    "and the totals and the spot line do not move, and the reason lines keep the duty share",
-    all(_cr_b_on[k][0]["total_energy_kwh"] == _cr_b_off[k][0]["total_energy_kwh"]
-        and _cr_b_on[k][0]["total_cost"] == _cr_b_off[k][0]["total_cost"]
-        and _cr_b_on[k][1]["spot"] == _cr_b_off[k][1]["spot"]
-        and {n: v for n, v in _cr_b_on[k][1].items() if n.startswith("reason:")}
-        == {n: v for n, v in _cr_b_off[k][1].items() if n.startswith("reason:")}
-        for k in _CR_CASES),
-    repr({k: sorted(v[1]) for k, v in _cr_b_on.items()}),
-)
-R.check(
-    "combi recount null control (settled): with no fraction every total and ledger line is "
-    "bitwise the duty split's (a separate tank, a zero-round solve)",
-    all(_cr_b_off[k][0]["dhw_energy_kwh"] == 2.0 * share
-        and _cr_b_off[k][0]["space_energy_kwh"] == 2.0 - 2.0 * share
-        and _cr_b_off[k][1]["dhw"]["kwh"] == 2.0 * share
-        and _cr_b_off[k][1]["space"]["kwh"] == 2.0 - 2.0 * share
-        for k, (_, share) in _CR_CASES.items()),
-    repr({k: (v[0]["dhw_energy_kwh"], v[1]["space"]) for k, v in _cr_b_off.items()}),
-)
-
-
-def _cr_pending(action):
-    """The pending snapshot a cycle takes from ``action``."""
-    c = _t2_coord()
-    c._current_action = action
-    c._record_accuracy()
-    return c._pending_prediction
-
-
-_cr_p_on = _cr_pending({"power": 1.0, "dhw_power": 0.5, "combi_dhw_fraction": 0.25})
-_cr_p_off = _cr_pending({"power": 1.0, "dhw_power": 0.5})
-R.check(
-    "combi recount: the pending snapshot carries the action's fraction, and none off a combi store",
-    _cr_p_on.get("combi_dhw_fraction") == 0.25 and _cr_p_off.get("combi_dhw_fraction", 0.0) is None,
-    f"{_cr_p_on.get('combi_dhw_fraction', 'absent')} {_cr_p_off.get('combi_dhw_fraction', 'absent')}",
-)
 
 
 R.section("the buffer-room sensor at the edge: options field, entry slot, live read (R11-D12-tank-ambient-entity)")
@@ -2467,8 +2197,8 @@ def _ep_row(duty_state, dhw_enabled, options=_EP_OPTS, config_key=True, served="
     """``desired``'s (mode, hot-water set-point, space set-point) for a ``served`` pass, the role reading
     ``duty_state``; ``mode_entity`` False configures no mode select, ``flow`` a flow-unit space set-point."""
     now = _ep_dt.utcnow()
-    params = SimpleNamespace(dhw_setpoint=48.0, dhw_max_temp=48.0, dhw_everyday_max_c=48.0, dhw_cycle_temp=None, min_electrical_power=1.0,
-                             max_electrical_power=5.0)
+    params = SimpleNamespace(dhw_setpoint=48.0, dhw_tank_setpoint=48.0, dhw_max_temp=60.0, dhw_cycle_temp=None, min_electrical_power=1.0,
+                             max_electrical_power=5.0, **SEPARATE_TANK)
     if dhw_enabled is not None:  # None: a params object that does not say
         params.dhw_enabled = dhw_enabled
     states = {"number.dhw": FakeState("50", attributes={"min": 20, "max": 60, "step": 1}),
@@ -2662,7 +2392,7 @@ R.check(
 
 # The modulation floor's set-point (pump_arbiter._floor_on_c, which inlines the former _or_hold):
 # the floor where modulation_floor_flow_c names one, the rated hold as the entity's target on no inlet read.
-_ep_fp = SimpleNamespace(min_electrical_power=1.0, max_electrical_power=5.0)
+_ep_fp = SimpleNamespace(min_electrical_power=1.0, max_electrical_power=5.0, **SEPARATE_TANK)
 _ep_fcfg = {"pump_duty_mode": "control", "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
 _ep_finp = _ep_pa.ArbiterInputs(
     hass=FakeHass({"number.flow": FakeState("35", attributes={"min": 20, "max": 55, "step": 1})}), config=_ep_fcfg,
@@ -3048,7 +2778,7 @@ def _rs_ticking():
 
 
 _rs_real_tl, _rs_real_now = _rs_co.tank_levels, _wp_dt.now
-_rs_co.tank_levels = lambda *a: _rs_tl.append(a[-1]) or _rs_real_tl(*a)
+_rs_co.tank_levels = lambda *a, **kw: _rs_tl.append(a[-1]) or _rs_real_tl(*a, **kw)
 _wp_dt.now = _rs_ticking
 try:
     _rs_k._update_external_heat_detection(_rs_co._live_reader(_rs_k))
@@ -4848,7 +4578,7 @@ _SM_SETUPS = {
     "no DHW, one zone": {},
     "separate tanks, one zone": {**_SM_DHW, _in_const.CONF_BUFFER_TANK_VOLUME: 300.0},
     "separate tanks, two zones": {**_SM_DHW, _in_const.CONF_BUFFER_TANK_VOLUME: 300.0, _in_const.CONF_TWO_ZONE_MODE: "on"},
-    "combi tank": {**_SM_DHW, _in_const.CONF_DHW_COMBI_TANK_ENABLED: True},
+    "combi tank": {**_SM_DHW, _in_const.CONF_COMBI_STORE: _in_const.COMBI_STORE_LAYERED},
     "hybrid": {**_SM_DHW, _in_const.CONF_HYBRID_SOURCE_ENABLED: True, _in_const.CONF_HYBRID_SOURCE_COST: 0.9},
     "several rooms": {_in_const.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1", "sensor.r2"]},
 }
@@ -5035,9 +4765,9 @@ R.check(
 )
 # Coordinator slab split reads the live store capacity even without observe_cycle having run.
 _u4647_c = _t2_coord(
-    dhw_enabled=True, dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw",
+    dhw_enabled=True, dhw_tank_volume=1500.0, dhw_temp_entity="sensor.dhw",
     mixing_valve_mode="manual", buffer_tank_volume=1500.0, buffer_max_temperature=70.0,
-    dhw_combi_tank_enabled=True, dhw_combi_tank_type="external_station",
+    combi_store="layered", dhw_combi_tank_type="external_station",
     topology_layout="valve_upper_direct_slab",
 )
 _u4647_c._current_action = {"power": 1.0, "dhw_power": 0.0}
@@ -5434,7 +5164,7 @@ def _reset_topology_moved() -> dict:
             c.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.stove"}
     one = {c.CONF_TWO_ZONE_MODE: c.TWO_ZONE_MODE_OFF, c.CONF_DHW_ENABLED: True}
     two = {**one, c.CONF_TWO_ZONE_MODE: c.TWO_ZONE_MODE_ON}
-    combi = {c.CONF_DHW_COMBI_TANK_ENABLED: True, c.CONF_DHW_COMBI_TANK_TYPE: "internal_coil",
+    combi = {c.CONF_COMBI_STORE: c.COMBI_STORE_LAYERED, c.CONF_DHW_COMBI_TANK_TYPE: "internal_coil",
              c.CONF_BUFFER_TANK_VOLUME: 300.0, c.CONF_MIXING_VALVE_MODE: sorted(mv.THROTTLING_MODES)[0]}
     setups = {
         "no DHW": {**one, c.CONF_DHW_ENABLED: False},
@@ -5451,7 +5181,7 @@ def _reset_topology_moved() -> dict:
     }
     def shape(cfg):
         p = TP.from_config(cfg)
-        return (p.two_zone_enabled, p.dhw_enabled, p.dhw_combi_tank_enabled, p.combi_tank_active,
+        return (p.two_zone_enabled, p.dhw_enabled, cfg.get(c.CONF_COMBI_STORE), p.one_store,
                 p.buffer_tank_volume, rs.read_entity_keys(cfg), cfg.get(c.CONF_ROOM_SOURCE_A_ZONE),
                 cfg.get(c.CONF_DHW_COMBI_TANK_TYPE), cfg.get(c.CONF_TANK_COUPLING), cfg.get(c.CONF_PUMP_INLET),
                 [part.get("exchanger") for part in pp.describe_plant(cfg, p, (("heat_pump", "dhw_tank"),), {})["parts"] if part["id"] == "dhw_tank"])
@@ -6297,7 +6027,7 @@ R.check(
 _FF_SETUPS = {
     "no hot water, one zone": {"dhw_enabled": False}, "separate tanks, one zone": {"dhw_enabled": True, "buffer_tank_volume": 300.0},
     "separate tanks, two zones": {"dhw_enabled": True, "buffer_tank_volume": 300.0, "two_zone_mode": "on"},
-    "combi tank": {"dhw_enabled": True, "buffer_tank_volume": 300.0, "dhw_combi_tank_enabled": True,
+    "combi tank": {"dhw_enabled": True, "buffer_tank_volume": 300.0, "combi_store": "layered",
                    "dhw_combi_tank_type": "internal_coil", "mixing_valve_mode": "smart_read"},
     "hybrid": {"dhw_enabled": True, "hybrid_source_enabled": True}, "several rooms": {"room_temperature_entities": ["sensor.a", "sensor.b"]},
 }
@@ -7012,7 +6742,7 @@ R.check("a probe's close says why: unread, at temperature within 1 K of the targ
 
 
 
-R.section("one sensor as the pump return and the floor loop return: warned where the two waters differ")
+R.section("one sensor as the pump return and the floor loop return: owned by setup_check, silent in setpoint_check")
 from heatpump_optimizer import setpoint_check as _rs  # noqa: E402
 from heatpump_optimizer import const as _rsc  # noqa: E402
 from heatpump_optimizer import mixing_valve as _rsmv  # noqa: E402
@@ -7027,24 +6757,20 @@ def _rs_run(pump="sensor.ret", floor="sensor.ret", **plant):
         "thermal_params": _RsParams(**plant), "entry": FakeEntry(data={}),
     })()
     _rs.evaluate(coord)
-    return any(i[:2] == (_rsc.DOMAIN, _rs.ISSUE_RETURN_SHARED) for i in getattr(hass, "issues", []))
+    return any(i[:2] == (_rsc.DOMAIN, "return_sensor_shared") for i in getattr(hass, "issues", []))
 
 
-# The default plant is a direct floor: a 35 L tank, no throttling valve, no hot water.
+# setup_check.same_sensor is the sole owner of shared pump/loop return (tests/setup_check.py);
+# setpoint_check.evaluate must never raise the retired return_sensor_shared notice.
 _RS_STORE, _RS_VALVE, _RS_DHW = {"buffer_tank_volume": 200.0}, {"mixing_valve_mode": sorted(_rsmv.THROTTLING_MODES)[0]}, {"dhw_enabled": True}
-for _rs_name, _rs_got, _rs_want in (
-    ("a direct floor plant may share one sensor", _rs_run(), False),
-    ("a direct two-zone floor plant may share one sensor", _rs_run(two_zone_enabled=True), False),
-    ("a buffer store", _rs_run(**_RS_STORE), True),
-    ("a buffer store of exactly the smallest volume that counts", _rs_run(buffer_tank_volume=_rsc.BUFFER_STORE_MIN_VOLUME), True),
-    ("a mixing valve", _rs_run(**_RS_VALVE), True),
-    ("a direct floor plant with hot water: the tank takes the pump's water in turns", _rs_run(**_RS_DHW), False),
-    ("a buffer store with hot water", _rs_run(**_RS_STORE, **_RS_DHW), True),
-    ("null control: two sensors on a plant with all three", _rs_run(floor="sensor.floor", **_RS_STORE, **_RS_VALVE, **_RS_DHW), False),
-    ("null control: no floor loop return", _rs_run(floor=None, **_RS_STORE), False),
-    ("null control: neither return configured", _rs_run(pump=None, floor=None, **_RS_STORE), False),
+for _rs_name, _rs_got in (
+    ("a direct floor plant", _rs_run()),
+    ("a buffer store", _rs_run(**_RS_STORE)),
+    ("a mixing valve", _rs_run(**_RS_VALVE)),
+    ("a buffer store with hot water", _rs_run(**_RS_STORE, **_RS_DHW)),
+    ("two sensors", _rs_run(floor="sensor.floor", **_RS_STORE, **_RS_VALVE, **_RS_DHW)),
 ):
-    R.check(f"shared return sensor: {_rs_name} -> {'warned' if _rs_want else 'silent'}", _rs_got == _rs_want, f"{_rs_got}")
+    R.check(f"retired return_sensor_shared silent in setpoint_check: {_rs_name}", _rs_got is False, f"{_rs_got}")
 
 
 R.section("R12-MOVE-M8-LEARNER-STATE: the learners fold on plain ports, with no coordinator")
@@ -7494,6 +7220,25 @@ R.check(
     "_value_in_model_units logs debug for an unknown unit and stays silent for a power unit",
     not _ib3_w_msgs and len(_ib3_bogus_msgs) == 1 and "bogus" in _ib3_bogus_msgs[0],
     f"w={_ib3_w_msgs!r} bogus={_ib3_bogus_msgs!r}",
+)
+
+
+from heatpump_optimizer.heat_energy import HeatEnergyMeter as _brc_HEM  # noqa: E402
+_brc_hm = _brc_HEM()
+_brc_sh_planned = _brc_hm.booked_dhw_share((1.0, 1.0))
+_brc_hm_unp = _brc_HEM()
+_brc_hm_unp.tank_c = (45.0, 50.0)
+_brc_sh_unp = _brc_hm_unp.booked_dhw_share((2.0, 0.0))
+_brc_hm_dw = _brc_HEM()
+_brc_t0, _brc_t1 = datetime(2026, 3, 1, 12, 0, tzinfo=UTC), datetime(2026, 3, 1, 12, 15, tzinfo=UTC)
+_brc_hm_dw.dwell.observe(_brc_t0, "dhw", _brc_t0)
+_brc_hm_dw.dwell.observe(_brc_t1, "dhw", _brc_t0)
+_brc_hm_dw.cycle = (_brc_t0, _brc_t1)
+_brc_sh_dwell = _brc_hm_dw.booked_dhw_share((1.0, 0.0))
+R.check(
+    "HeatEnergyMeter.booked_dhw_share returns planned fraction, 1.0 on unplanned tank rise, and dwell share",
+    _brc_sh_planned == 0.5 and _brc_sh_unp == 1.0 and _brc_sh_dwell == 1.0,
+    f"planned={_brc_sh_planned} dwell={_brc_sh_dwell} unp={_brc_sh_unp}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

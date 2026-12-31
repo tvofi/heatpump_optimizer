@@ -78,10 +78,9 @@ def spend(powers: Sequence[float], prices: Sequence[float], dt_hours: float) -> 
 def restate_dhw_cost(result: OptimizationResult, dt_hours: float) -> OptimizationResult:
     """``result`` with its hot-water cost as the hot-water plan states it (#4707).
 
-    Surplus is shared pro rata, as the views share it. A combi store keeps the
-    planner's figure: it counts hot water by use, not by the channel's power.
+    Surplus is shared pro rata, as the views share it.
     """
-    if result.combi_dhw_fraction is None and result.pv_surplus and result.dhw_power_schedule:
+    if result.pv_surplus and result.dhw_power_schedule:
         result.dhw_heating_cost = spend(result.dhw_power_schedule, paid_prices(result), dt_hours)
     return result
 

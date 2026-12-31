@@ -49,13 +49,15 @@ import heatpump_optimizer.optimizer as om
 from profiles import solve_inputs
 
 _MOD = {"min_electrical_power": 0.53, "max_electrical_power": 3.0}
-_COMBI = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
-          "mixing_valve_mode": "smart_write", "dhw_enabled": True, "dhw_tank_volume": 200.0}
+#: 504 l of store and 40 l potable, as the two tanks of one combi store (tests/features_plan.py's ``_SA_ROWS``).
+_COMBI = {"one_store": True, "dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0, "buffer_tank_volume": 272.0,
+          "mixing_valve_mode": "smart_write", "valve_write_configured": True, "dhw_enabled": True, "dhw_tank_volume": 272.0}
 #: name, plant, outdoor degC: the D12 rows the arm ranking reaches (a hot-water solve), and the space-only null.
 ROWS = (
-    ("combi store, 504 l buffer", {**_COMBI, "buffer_tank_volume": 504.0}, 0.0),
-    ("combi store, 504 l buffer, mild", {**_COMBI, "buffer_tank_volume": 504.0}, 9.0),
-    ("combi enabled, no buffer", {**_COMBI, "buffer_tank_volume": 0.0}, 0.0),
+    ("combi store, 504 l buffer", _COMBI, 0.0),
+    ("combi store, 504 l buffer, mild", _COMBI, 9.0),
+    ("combi enabled, no buffer", {"mixing_valve_mode": "smart_write", "dhw_enabled": True, "dhw_tank_volume": 200.0,
+                                  "buffer_tank_volume": 0.0}, 0.0),
     ("separate store, no buffer", {"dhw_enabled": True, "dhw_tank_volume": 200.0}, 0.0),
     ("separate store, 750 l buffer behind a valve",
      {"dhw_enabled": True, "dhw_tank_volume": 200.0, "buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}, 0.0),
@@ -199,7 +201,7 @@ HOLD_ROWS = (
     ("separate store, small 120 l tank, 750 l buffer, smart_write", {**_SW_STORE, "dhw_tank_volume": 120.0}),
     ("separate store, weak 1.5 kW pump, 750 l buffer, smart_write",
      {**_SW_STORE, "max_electrical_power": 1.5, "min_electrical_power": 0.4}),
-    ("combi store, 504 l buffer, smart_write", {**_COMBI, "buffer_tank_volume": 504.0}),
+    ("combi store, 504 l buffer, smart_write", _COMBI),
     ("space only, 750 l buffer, smart_write", {**_SW_STORE, "dhw_enabled": False}),
     ("separate store, 35 l buffer (not a store), smart_write", {**_SW_STORE, "buffer_tank_volume": 35.0}),
 )

@@ -438,7 +438,7 @@ simulate_plan:
           min: 1
           max: 10000
           step: 1
-          unit_of_measurement: SEK/m³
+          unit_of_measurement: /m³
     wood_furnace_efficiency:
       selector:
         number:

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:valve_two_zone_delivery CLAMP_DROP 4cc7cd0a",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        hp_draw = min(drawn - wood_draw, max(avail_hp, 0.0))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`hp_draw = (drawn - wood_draw)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
-}

@@ -24,8 +24,8 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXP
     os.environ.setdefault(_v, "1")
 
 SMART = {"mixing_valve_mode": "smart_write", "valve_write_configured": True, "buffer_tank_volume": 504.0}
-COMBI = {**SMART, "dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_combi_tank_enabled": True,
-         "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0}
+COMBI = {**SMART, "dhw_enabled": True, "buffer_tank_volume": 272.0, "dhw_tank_volume": 272.0, "one_store": True,
+         "dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0}
 
 
 def installs(golden, optimizer) -> dict[str, dict]:

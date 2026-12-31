@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:cut_combi_dhw CMP_BOUND 594c6ef9",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        new_d = kept if kept >= p.min_electrical_power else 0.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`new_d = kept if kept > p.min_electrical_power else 0.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

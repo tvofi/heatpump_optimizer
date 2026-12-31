@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:shared_heat RETURN_DEL aa5a9006",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return [kw + c.share * free_kw for kw, c in zip(heats, circuits)] if free_kw else heats, refused",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=20."
-}

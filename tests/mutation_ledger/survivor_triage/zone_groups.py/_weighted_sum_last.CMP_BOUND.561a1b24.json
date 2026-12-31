@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:_weighted_sum_last CMP_BOUND 561a1b24",
+  "old": "    if values.shape[-1] > 1:",
+  "reason": "Equivalent (CMP_BOUND). When values.shape[-1] equals 1, range(1, 1) performs zero iterations, leaving total bit-identical (only allocates an unused empty_like buffer).",
+  "verdict": "equivalent"
+}

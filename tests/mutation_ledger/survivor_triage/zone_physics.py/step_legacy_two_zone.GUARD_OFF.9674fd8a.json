@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:step_legacy_two_zone GUARD_OFF 9674fd8a",
-  "old": "        if all((alone, over is None)):",
-  "reason": "Fast path `if all((alone, over is None)):` in step_legacy_two_zone; disabling the guard executes shared_heat which computes `[c.share * thermal_power for c in circuits], 0.0` identically.",
-  "verdict": "equivalent"
-}

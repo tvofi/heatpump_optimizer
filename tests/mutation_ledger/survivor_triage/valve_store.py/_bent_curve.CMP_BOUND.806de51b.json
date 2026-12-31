@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_bent_curve CMP_BOUND 806de51b",
-  "old": "                slope = ua * (1.0 + own_bend) if excess > BENT_MIN_K else ua",
-  "reason": "Equivalent (`>= BENT_MIN_K`). `slope` is solely the Newton Jacobian used to step `(flow, apart)`, not the residual `(over_upper, over_lower)`. At the exact kink `excess == BENT_MIN_K`, both `ua` (left derivative) and `ua * (1 + own_bend)` (right derivative) are valid positive subgradients, so the Newton loop converges to the same fixed point of the identical residual equation within `CURVE_STEP_K` (measured at exact `excess == BENT_MIN_K`: < 2.2e-19 K difference).",
-  "verdict": "equivalent"
-}

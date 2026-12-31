@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_scatter_span GUARD_OFF f8088fdd",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if woods is not None and burnt_span is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

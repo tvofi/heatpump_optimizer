@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_cycle_stop_and_refused CMP_BOUND b5de0a9b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    mixed = (served.dhw > 0.0 and params.one_store) or (served.space > 0.0 and served.dhw > 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`mixed = (served.dhw >= 0.0 and params.one_store) or (served.space > 0.0 and served.dhw > 0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 3 sites under this anchor was killed."
+}

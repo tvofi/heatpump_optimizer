@@ -391,6 +391,7 @@ def wood_slots_to_kw(
     n = len(timestamps)
     out = [0.0] * n
     step = timedelta(hours=float(dt_hours))
+    step_s = step.total_seconds()
     for slot in slots:
         parsed = _slot_liters_and_hours(slot, timestamps)
         if parsed is None:
@@ -400,8 +401,8 @@ def wood_slots_to_kw(
         rate = liters_to_kwh(liters, wood_type, packing, efficiency) / hours
         for i, ts in enumerate(timestamps):
             ts_u = utc_instant(ts)
-            if ts_u < end_u and ts_u + step > start_u:
-                out[i] += rate
+            overlap = utc_elapsed_seconds(min(ts_u + step, end_u), max(ts_u, start_u))
+            out[i] += rate * max(0.0, overlap) / step_s
     return out
 
 

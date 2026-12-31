@@ -802,6 +802,13 @@ async def _repairs() -> None:
         now["made"] = plant(0, pipe="valve")
         await sh.async_repairs(FakeHass(), entry)
         R.check("the right entry clears it, and another entry's repair stays", set(issues_seen) == {(C.DOMAIN, "setup_check_power_x_other")}, str(issues_seen))
+        # Every notice v11.3.5 could raise whose text is gone since. One of them was persistent, so a restart does not end it.
+        old = ("combi_store_direct_slab", "floor_return_implausible", "return_sensor_shared")
+        for text_free in old:
+            issues_seen[(C.DOMAIN, text_free)] = {}
+        await sh.async_repairs(FakeHass(), entry)
+        R.check("a start clears the notices of an older release whose text is gone, and no other",
+                not set(old) & set(_texts("en")["issues"]) and set(issues_seen) == {(C.DOMAIN, "setup_check_power_x_other")}, str(issues_seen))
 
 
 class _Hass(FakeHass):
@@ -846,17 +853,24 @@ async def _check_reader() -> None:
 
 
 def shared_tank() -> None:
-    """Finding 3: a combi house with one probe in both tank slots is a right entry, by the field this base stores."""
-    config = {C.CONF_DHW_ENABLED: True, C.CONF_DHW_COMBI_TANK_ENABLED: True, C.CONF_BUFFER_TANK_VOLUME: 500.0,
-              C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.tank", C.CONF_DHW_TEMP_ENTITY: "sensor.tank", C.CONF_MIXING_VALVE_MODE: "manual"}
+    """Finding 3 / R12-OWNER-COMBI-LAYERED-P0: a combi house with one probe in both tank slots is a right entry, before and after migration."""
+    from heatpump_optimizer.thermal_model import store_as_two_tanks
+    base = {C.CONF_DHW_ENABLED: True, C.CONF_BUFFER_TANK_VOLUME: 500.0,
+            C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.tank", C.CONF_DHW_TEMP_ENTITY: "sensor.tank", C.CONF_MIXING_VALVE_MODE: "manual"}
     states = {"sensor.tank": [FakeState("52", unit="°C")] * 960}
-    for combi in (True, False):
-        made = {**config, C.CONF_DHW_COMBI_TANK_ENABLED: combi}
+    stamps = [START + timedelta(minutes=15 * i) for i in range(960)]
+    cases = (
+        ("migrated legacy combi store", store_as_two_tanks({**base, "dhw_combi_tank_enabled": True}), True),
+        ("post-migration layered combi", {**base, C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED}, True),
+        ("post-migration tank-in-tank combi", {**base, C.CONF_COMBI_STORE: C.COMBI_STORE_TANK_IN_TANK}, True),
+        ("separate tanks", {**base, C.CONF_COMBI_STORE: C.COMBI_STORE_SEPARATE}, False),
+    )
+    for label, made, combi in cases:
         params = ThermalParameters.from_config(made)
-        e = sh._evidence(made, params, states, [START + timedelta(minutes=15 * i) for i in range(960)], {})
+        e = sh._evidence(made, params, states, stamps, {})
         got = [v.state for v in sc.review(e) if v.rule == "same_sensor" and v.roles == ("buffer", "hot_water")]
-        R.check(f"one probe in both tank slots, one shared tank {combi}: {'nothing' if combi else 'a question'}",
-                params.combi_tank_active is combi and got == ([sc.UNCHECKED] if combi else [Q]), str(got))
+        R.check(f"one probe in both tank slots ({label}): {'nothing' if combi else 'a question'}",
+                params.one_store is combi and got == ([sc.UNCHECKED] if combi else [Q]), str((params.one_store, got)))
 
 
 def figures() -> None:

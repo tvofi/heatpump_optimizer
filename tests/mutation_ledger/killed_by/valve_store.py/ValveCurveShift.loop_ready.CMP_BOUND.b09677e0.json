@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.loop_ready CMP_BOUND b09677e0",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if now_h < self.warm_until_h:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if now_h <= self.warm_until_h:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

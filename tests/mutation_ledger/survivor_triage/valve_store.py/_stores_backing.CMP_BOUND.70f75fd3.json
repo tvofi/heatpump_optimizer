@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_stores_backing CMP_BOUND 70f75fd3",
-  "old": "    backed = np.where(short, delivered / np.where(drawn > 0.0, drawn, 1.0), 1.0)",
-  "reason": "Verified by code inspection: short = drawn > delivered is False whenever drawn is 0.0 because delivered >= 0.0, so np.where(short, ..., 1.0) always selects 1.0 at drawn == 0.0 regardless of > vs >=.",
-  "verdict": "equivalent"
-}

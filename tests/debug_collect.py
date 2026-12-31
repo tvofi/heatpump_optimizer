@@ -3532,7 +3532,7 @@ _ifc_setups = {
     "no DHW": ({_ifc_const.CONF_DHW_ENABLED: False}, (False, False, False, False, False)),
     "one zone": ({**_ifc_dhw, _ifc_const.CONF_TWO_ZONE_MODE: "off"}, (True, False, False, False, False)),
     "several zones": ({**_ifc_dhw, _ifc_const.CONF_TWO_ZONE_MODE: "on"}, (True, True, False, False, False)),
-    "combi tank": ({**_ifc_dhw, **_ifc_store, _ifc_const.CONF_DHW_COMBI_TANK_ENABLED: True},
+    "combi tank": ({**_ifc_dhw, **_ifc_store, _ifc_const.CONF_COMBI_STORE: _ifc_const.COMBI_STORE_LAYERED},
                    (True, False, True, True, False)),
     "separate tanks": ({**_ifc_dhw, **_ifc_store}, (True, False, False, True, False)),
     "hybrid": ({**_ifc_store, _ifc_const.CONF_HYBRID_SOURCE_ENABLED: True,
@@ -3547,7 +3547,7 @@ for _ifc_name, (_ifc_extra, _ifc_want) in [*_ifc_setups.items(), ("price moved",
     _ifc_p = _ifc_opt.model.params
     _ifc_seen[_ifc_name] = (
         _ifc_st, _ifc_fail, _ifc_rows,
-        (_ifc_p.dhw_enabled, _ifc_p.two_zone_enabled, _ifc_p.combi_tank_active, _ifc_p.buffer_is_store,
+        (_ifc_p.dhw_enabled, _ifc_p.two_zone_enabled, _ifc_p.one_store, _ifc_p.buffer_is_store,
          _ifc_in.forecast.second_source is not None) == _ifc_want)
 _ifc_base_rows = _ifc_seen["no DHW"][2]
 R.check(
@@ -3783,6 +3783,31 @@ R.check(
     _ifc_line == "Forecast data: 8 steps (6 from published prices), wind range=1.0-2.3 m/s, "
                  "precip range=0.0-3.0 mm/h, solar range=0-812 W/m\u00b2",
     _ifc_line,
+)
+
+# #5021 item 3 / review finding 1: a shortened plan's cycle row carries
+# work_budget, work_spent and work_dropped and must survive a store reload.
+from types import SimpleNamespace as _SN_dc  # noqa: E402
+from heatpump_optimizer import solve_gate as _sg_dc  # noqa: E402
+class _WorkCoord:
+    accuracy = _SN_dc(samples=[])
+    solve_failures = 0
+    price_rows = 96
+    integration_version = "test"
+_wc = _WorkCoord()
+_sg_dc.solve_finished(
+    _sg_dc.gate_for(_wc),
+    _SN_dc(work_budget=18750.0, work_spent=14200.0, work_dropped={"starts": 3}, solve_time_ms=12000.0),
+)
+_wrow = debugger.cycle_row(_wc, {"mode": "auto", "solve_time_ms": 12000.0}, datetime(2026, 1, 15, 1, tzinfo=timezone.utc), 12000.0)
+_wkept = debugger._kept(json.loads(json.dumps({"rows": [_wrow]})), "rows", frozenset({"t"}))
+R.check(
+    "a cycle row from a shortened plan keeps work_budget, work_spent and work_dropped across store reload",
+    len(_wkept) == 1
+    and _wkept[0].get("work_budget") == 18750.0
+    and _wkept[0].get("work_spent") == 14200.0
+    and _wkept[0].get("work_dropped") == {"starts": 3},
+    f"kept={_wkept!r}",
 )
 
 sys.exit(R.close("DEBUG COLLECT CHECKS"))

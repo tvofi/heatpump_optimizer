@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_combi_flux_exchange CMP_BOUND 8e7260d7",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return committed if kept and (not store.limited or walked(committed)[0] <= best[0]) else dhw_power",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return committed if kept and (not store.limited or walked(committed)[0] < best[0]) else dhw_power`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

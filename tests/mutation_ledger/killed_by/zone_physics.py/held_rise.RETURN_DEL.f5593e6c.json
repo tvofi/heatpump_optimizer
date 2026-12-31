@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:held_rise RETURN_DEL f5593e6c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return np.asarray(np.einsum(\"nkj,nj->nk\", ops.gain[:, :, :held.shape[1]], held)[:, :, None])",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
