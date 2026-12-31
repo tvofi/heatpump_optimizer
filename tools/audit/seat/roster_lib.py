@@ -410,28 +410,32 @@ def _implemented(groups) -> set:
 
 def _unsettled(text: str, gid: str, groups: dict, seen: set) -> "str | None":
     """Why a carry of `text` moved to `gid` is not settled, or None when it is.
-    At `gid` it is implemented, or dismissed with a reason, whatever `gid`'s
-    stage; or it is pending and `gid` can still receive a carry; or it was moved
-    on, and the same holds at the next group. A move in a circle settles
-    nothing."""
+    A copy at `gid` is a carry whose text equals `text` or ends in ": " and it;
+    words after it, or a citation, make no copy. An implemented copy settles.
+    Otherwise every copy is dismissed with a reason, whatever `gid`'s stage, or
+    pending where `gid` can still receive a carry, or moved on to a group where
+    the same holds. A move in a circle settles nothing."""
     if gid in seen:
         return f"its moves come back to {gid}"
     if gid not in groups:
         return f"{gid} is not a group of this roster"
-    why = f"{gid} holds no carry with its text"
+    whys = []
     for d in groups[gid].get("carry") or []:
-        if text not in str(d):
+        held = carry_text(str(d))
+        if held != text and not held.endswith(": " + text):
             continue
         kind, arg = carry_mark(d) or ("", "")
+        if kind == "implemented":
+            return None
         if kind == "moved":
-            why = _unsettled(text, arg, groups, seen | {gid})
+            whys.append(_unsettled(text, arg, groups, seen | {gid}))
         elif kind and arg.strip() or not kind and carry_receivable(groups[gid]):
-            return None
+            whys.append(None)
         else:
-            why = f"it is pending at {gid}, which cannot receive a carry"
-        if why is None:
-            return None
-    return why
+            whys.append(f"it is pending at {gid}, which cannot receive a carry")
+    if not whys:
+        return f"{gid} holds no carry with its text"
+    return next((w for w in whys if w), None)
 
 
 def done_why(group: dict, repo: str, ref: str = MAIN_REF, groups: "dict | None" = None,
@@ -1676,7 +1680,7 @@ def _derived_self_test(check) -> None:
               why(impl(side), "y [moved: R13-B]") is not None and why(impl(side), "x [moved: R13-Z]") is not None)
         def moved_to(*chain):
             """`done_why` of a group whose carry 1 moved to R13-B, over (stage, carry) from R13-B on."""
-            dests = {f"R13-{n}": {"group": f"R13-{n}", "carry": [c], "resume": {"stage": st}}
+            dests = {f"R13-{n}": {"group": f"R13-{n}", "carry": c if isinstance(c, list) else [c], "resume": {"stage": st}}
                      for n, (st, c) in zip("BC", chain)}
             return done_why({"group": "G", "files": ["a.py"], "carry": [impl(side), "x [moved: R13-B]"]},
                             td, groups=dests)
@@ -1698,7 +1702,17 @@ def _derived_self_test(check) -> None:
                 ("a live group and on to one that implemented it",
                  [("in-progress", "x [moved: R13-C]"), ("done", done_x)], None),
                 ("a live group and on to a group gone from the roster", [("in-progress", "x [moved: R13-C]")],
-                 "R13-C is not a group")):
+                 "R13-C is not a group"),
+                ("a group that holds it wrapped", [("done", f"Routed from G (merged in #1): {done_x}")], None),
+                ("a group holding only a longer id it begins", [("done", f"x2 [implemented: {side}]")],
+                 "R13-B holds no carry"),
+                ("a group holding only a carry that cites it", [("done", f"the harness of x is noisy [implemented: {side}]")],
+                 "R13-B holds no carry"),
+                ("a group holding only a carry ending in it with no colon", [("done", f"see x [implemented: {side}]")],
+                 "R13-B holds no carry"),
+                ("a finished group with a pending copy beside a dismissed one",
+                 [("done", ["From G: x [dismissed: duplicate]", "x"])], "pending at R13-B"),
+                ("a finished group with a pending copy beside an implemented one", [("done", ["x", done_x])], None)):
             got = moved_to(*chain)
             check(f"derived done: a carry moved to {name}",
                   got is None if refused is None else
