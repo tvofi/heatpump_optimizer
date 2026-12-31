@@ -1,0 +1,51 @@
+R12-MOVE-M6-SOLVE-FRAME (r12: done)	handoff/r12-move-m6-solve-frame	2 commit(s)	KEEP	conflicts with main
+R12-NZONE-CARD-DOCS (r13: not-started)	handoff/r12-nzone-card-docs	2 commit(s)	KEEP	conflicts with main
+R12-NZONE-SCHEMA (r12: done)	handoff/r12-fix-nzone-schema-r2	2 commit(s)	listed	conflicts with main
+R12-OWNER-ASSISTANT-GUIDE (r13: not-started)	handoff/r12-owner-assistant-guide-p0	4 commit(s)	KEEP	conflicts with main
+R12-OWNER-CARD-MODULES (r12: done)	handoff/r12-owner-card-modules	5 commit(s)	KEEP	conflicts with main
+R12-OWNER-CIRCULATION-PLANNING (r12: done)	handoff/r12-owner-circulation-planning	15 commit(s)	KEEP	conflicts with main
+R12-OWNER-CIRCULATION-PLANNING (r12: done)	handoff/r12-owner-circulation-planning-p1-r2	16 commit(s)	listed	conflicts with main
+R12-OWNER-CIRCULATION-PLANNING (r12: done)	handoff/r12-owner-circulation-planning-p1-r3	18 commit(s)	listed	conflicts with main
+R12-OWNER-DISINFECTION-CYCLE (r13: not-started)	handoff/fix-r12-owner-disinfection-cycle-r8	33 commit(s)	listed	conflicts with main
+R12-OWNER-DISINFECTION-CYCLE (r13: not-started)	handoff/r12-owner-disinfection-cycle	33 commit(s)	KEEP	conflicts with main
+R12-OWNER-DISINFECTION-CYCLE (r13: not-started)	handoff/r12-owner-disinfection-cycle-ready	34 commit(s)	listed	conflicts with main
+R12-OWNER-EMITTER-P3 (r12: done)	handoff/r12-owner-emitter-p3	20 commit(s)	listed	conflicts with main
+R12-OWNER-EMITTER-P3 (r12: done)	handoff/r12-owner-emitter-p3-r1	20 commit(s)	listed	conflicts with main
+R12-OWNER-NIGHT-MINIMUM (r12: done)	handoff/r12-owner-night-minimum	4 commit(s)	KEEP	conflicts with main
+R12-OWNER-POWER-SWITCH-ON-STOP (r12: done)	handoff/r12-owner-power-switch-on-stop	6 commit(s)	KEEP	conflicts with main
+R12-OWNER-SLOW-DEVICE-FALLBACK (r12: done)	handoff/r12-owner-slow-device-fallback	6 commit(s)	KEEP	conflicts with main
+R12-SEAM-actuation-release (r12: done)	handoff/r12-seam-actuation-release	3 commit(s)	KEEP	conflicts with main
+R12-SEAM-kernel-time (r12: done)	handoff/r12-seam-kernel-time-r3	1 commit(s)	listed	conflicts with main
+R12-SEAM-kernel-time (r12: done)	handoff/r12-seam-kernel-time-r4	3 commit(s)	listed	conflicts with main
+R12-SEAM-kernel-time (r12: done)	handoff/r12-seam-kernel-time-r5	1 commit(s)	listed	conflicts with main
+R12-SIMPLIFY-P09 (r13: not-started)	handoff/r12-simplify-p09	2 commit(s)	KEEP	conflicts with main
+R12-SIMPLIFY-P09-SHORTFALL (r12: done)	handoff/r12-simplify-p09-shortfall	1 commit(s)	listed	conflicts with main
+R12-SIMPLIFY-P14 (r12: done)	handoff/r12-simplify-p14	1 commit(s)	KEEP	conflicts with main
+no roster group matched	handoff/fix-r12-pr4953-r3	17 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-batch-s	1 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-batch-t	2 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-batch-t-r2	1 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-batch-t-r3	2 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-batch-t-r4	3 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-batch-t-r5	4 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-batch-t-r5-fastpins	4 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-batch-t-r5-pinned	4 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-batch-v-strings	1 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-carry-text-strings-dev	1 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-ciproxy-i2-r9-v2	1 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-fix-4854	3 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-fix-4854-rebuild	3 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-fix-actuation-feedback	1 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-fix-cycle-mean-draw	1 commit(s)	KEEP	conflicts with main
+no roster group matched	handoff/r12-fix-cycle-mean-draw-r2	4 commit(s)	KEEP	conflicts with main
+no roster group matched	handoff/r12-l1-joined	1 commit(s)	KEEP	conflicts with main
+no roster group matched	handoff/r12-l1-partb	2 commit(s)	KEEP	conflicts with main
+no roster group matched	handoff/r12-l1-phys-act-ledger	1 commit(s)	KEEP	conflicts with main
+no roster group matched	handoff/r12-l1-text-docs	2 commit(s)	listed	conflicts with main
+no roster group matched	handoff/r12-move-m8	17 commit(s)	KEEP	conflicts with main
+no roster group matched	handoff/r13-nzone-integrated-v1	6 commit(s)	KEEP	conflicts with main
+no roster group matched	handoff/r13-nzone-p4-v1	1 commit(s)	KEEP	conflicts with main
+no roster group matched	handoff/r13-nzone-p5-v1	1 commit(s)	KEEP	conflicts with main
+no roster group matched	handoff/r13-nzone-p6a-v1	1 commit(s)	KEEP	conflicts with main
+no roster group matched	handoff/r13-nzone-p6b-v1	1 commit(s)	KEEP	conflicts with main
+no roster group matched	handoff/r13-nzone-proto-p1-p3	1 commit(s)	KEEP	conflicts with main
