@@ -1,3 +1,4 @@
 1798678448 INIT r12-review-r13-loops-end-4
 1798678452 HB alive
 1798678454 HB waits for done-fetch
+1798678665 CKPT replay of earlier rows done at both heads; self-tests running snapshot 1450696ff546
