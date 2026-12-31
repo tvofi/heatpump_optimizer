@@ -41,7 +41,6 @@
 {"cell": "roster_sync_st", "rc": 0, "wall_s": 6.8, "tail": ["roster_sync self-test: 107 checks, 0 failed"]}
 {"cell": "doc_claims", "rc": 0, "wall_s": 778.1, "tail": ["  ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration", "", "ALL 493 checks PASSED"]}
 {"cell": "topic_grammar_st", "rc": 0, "wall_s": 0.2, "tail": ["  ok   census CLI: one line per colliding set and the count, rc 0; a free set counts 0", "  ok   a held upper-case ref refuses its lower-case twin, read from a real origin in a case-sensitive directory", "topic_grammar self-test: ok"]}
-{"cell": "selftest_scope", "rc": 2, "wall_s": 0.2, "tail": ["Scope governance.yml's instrument-self-tests steps by their measured read sets."]}
 {"cell": "record_row_st", "rc": 0, "wall_s": 1.5, "tail": ["gh_read self-test: 181 checks, 0 failed", "record_row self-test: all checks passed"]}
 {"cell": "pulse_st", "rc": 0, "wall_s": 3.1, "tail": ["  ok   --snapshot exits 1 on a stop, 2 on unreadable, 0 on a healthy board", "  ok   the summary line counts the arms", "pulse self-test: 70 checks, 0 failed"]}
 {"cell": "relay_lag_st", "rc": 0, "wall_s": 1.5, "tail": ["self-test ok: fast=2m (green), slow=40m (LATE at 15m), never=uncarried (not scored)", "RESULT self_test planted=1 null=0"]}
@@ -53,5 +52,5 @@
 {"cell": "check_scopes_st", "rc": 0, "wall_s": 372.0, "tail": ["   evaluation arms: 68/68 held; --round 1 rc=1; --open-cards rc=2, marked rc=0, unmarked rc=1 ['UNMARKED C2', 'UNMARKED C3']", "   population arms: 28/28 held", "SELF-TEST passed (every perturbed scope refused)"]}
 {"cell": "card_mjs", "rc": 0, "wall_s": 457.4, "tail": ["  ok    every slider can show a value stored between its old steps: 21.3 and 45.3 degrees, a share of 0.62, and a ceiling of 50.3", "", "ALL CARD CHECKS PASSED"]}
 {"cell": "class_ratchet_st", "rc": 0, "wall_s": 1071.9, "tail": ["CONTROL P2 refuse --broken: rc=1 (want non-zero, 'broken.py')", "CONTROL P7 refuse --misread: rc=1 (want non-zero, 'misreads')", "RESULT classes=27 controls_run=27 void=1 failed=0"]}
-{"cell": "agreement", "rc": 1, "wall_s": 58.2, "tail": ["  REFUSED       stored-figure-block: Unexpected token 'p', \"  pair rule-\"... is not valid JSON", "RESULT divergent=0 unregistered=0 dead=0 refused=7 seconds=16.1", "AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered"]}
 {"cell": "card_browser", "rc": 0, "wall_s": 438.2, "tail": ["  ok    process card browser: an update that moves nothing it shows leaves the page alone, one that does redraws it", "", "ALL BROWSER CHECKS PASSED"]}
+{"cell": "replay", "rc": 1, "wall_s": 1288.3, "tail": ["  ok   lane wall time within the pull-request replay job's headroom", "", "2 of 234 replay checks FAILED"]}

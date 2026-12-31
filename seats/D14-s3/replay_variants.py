@@ -60,6 +60,12 @@ def money(fx, scale, cur, unit):
     return fx
 
 def win(fx): return [datetime.fromisoformat(fx["window"][k]) for k in ("start", "end")]
+def colder(fx, k):
+    """Outdoor sensor and forecast k degrees C lower: the plan must buy more heat (N-wrong-law)."""
+    for r in fx["states"]["sensor.outdoor_temp"]: r[1] = repr(float(r[1]) - k)
+    for r in fx["states"]["weather.weather"]:
+        if r[2] and "temperature" in r[2]: r[2] = dict(r[2], temperature=r[2]["temperature"] - k)
+    return fx
 def mid(fx, q=0.5):
     s, e = win(fx); return s + (e - s) * q
 
@@ -96,6 +102,7 @@ V = {
  "month_end": lambda f: shift(f, days=(datetime(2026,1,31) - datetime(*win(f)[0].timetuple()[:3])).days, hours=18),
  "stale": stale, "stale_price": lambda f: stale(f, {"sensor.price"}), "stale_indoor": lambda f: stale(f, {"sensor.indoor_temp", "sensor.lower_floor_temp"}),
  "unavailable": lambda f: burst(f, "unavailable"), "nan": lambda f: burst(f, "nan"), "huge": lambda f: burst(f, "1e9"),
+ "colder": lambda f: colder(f, 8.0),
  "no_weather": lambda f: (f["states"].update({"weather.weather": []}), f)[1],
  "cold": lambda f: ctl(f, cold_restarts=[mid(f).isoformat()]),
  "reload": lambda f: ctl(f, reloads=[mid(f).isoformat()]),
