@@ -29,7 +29,7 @@ The review of the released-faults record asked that a sentence with 135 minutes 
 #4972 replaced the pump arbiter's power loop. Twenty-six text findings share a file with it, and the rule was that a sentence whose subject the change touches is written anew in the same pull request. Its body names none of them. All 26 were read in the finders' reports:
 
 - 25 cite no sentence about the loop, its window, the start hold, the low limit or the level of a split step. Nothing was owed for them: `D5-s4-03`, `-04`, `-06`, `-11`, `-13`, `-14`, `-15`, `-18`; `D5-s5-03`, `-13`, `-14`; `D5-s7-01`; `D5-s8-05`; `D5-s9-01`, `-02`, `-03`; `D6-s4-01`; `D6-s5-14`; `D6-s6-08`, `-12`, `-13`, `-14`; `D6-s8-01`; `D6-s9-01`; `D6-s11-14`.
-- `D6-s10-01` counts Finnish sentences without quoting them, so which one it meant cannot be read. Its behaviour half, a start hold that wrote 35 under a low limit of 45, is repaired (`07530ed6f9`). #4972 rewrote the help text of the loop in English and all six translations.
+- `D6-s10-01` counts Finnish sentences without quoting them, so which one it meant cannot be read. Its behaviour half, a start hold that wrote 35 under a low limit of 45, is repaired (`07530ed6f9`). #4972 rewrote the help text of the loop in `strings.json` and all six translation files.
 - No text in the integration, `docs/` or `README.md` names a part of the old law (rate per minute, stop gap, sampling).
 
 The ten issues on the same list were not read one by one. #4376, #4519, #4522 and #4532 are closed; #4387, #4388, #4389, #4393, #4394 and #4527 are open with their text groups.

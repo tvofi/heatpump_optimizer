@@ -30,7 +30,7 @@ Checked `tools/pr/ci_predict.py`, `tools/pr/prepr.sh`, and `tools/audit/seat/`
 on `origin/main` and #4961 (P849). #4961 updates `ci_predict.py` and `prepr.sh`
 so lease-exceeding scripts route to `closures-autofix` instead of instructing a
 seat to run an unfinishable local `--single` command, and `mutation_table.py
---scope changed --driver <targeted>` bounds local pinning to the changed driver.
+--scope changed --scripts <targeted>` bounds local pinning to the changed driver.
 
 ## 5. Cost test (wall-clock per occurrence, over a release cycle)
 
@@ -46,5 +46,5 @@ seat to run an unfinishable local `--single` command, and `mutation_table.py
 ## 6. Countermeasure
 
 Addressed by #4961 (P849: lease-cap routing in `ci_predict.py` / `prepr.sh`) and
-targeted `--driver` pinning. No new refusal on the bucket key is added, closing
-#4979.
+targeted `--scripts` pinning. No new refusal on the bucket key is added; proposed: close
+#4979 (open).

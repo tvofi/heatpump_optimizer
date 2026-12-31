@@ -10,7 +10,8 @@ established cause of a single bug.
 
 The 370 owed bugs (verdict verified or weakened, class `bug`, in
 `dev/audit/rounds/round12/plan/REGISTER-r12.json`) sit in 69 groups: 319 of them
-listed in their group's `findings`, 51 only named in a group's `brief` or `carries`.
+listed in their group's `findings`, 45 only named in a group's `brief` or `carries`
+and 6 only in a `resume` note.
 The blame was read against `main` at `0a62438dcd`, generated files left out.
 
 | Method (each row's `note`) | Bugs |
@@ -56,8 +57,9 @@ section 2 says which are known to be wrong:
     `D4-s3-03`) name `#4821`, merged 2026-12-22, the first part of the repair
     itself. The only candidate old enough is `#4359`.
 - The other 353 rows passed that date test. It shows only that they are possible.
-- `dev/audit/rounds/round12/bug-causes.json`, the earlier reading of the same
-  bugs, holds `found_by` and `owned_by` and leaves these causes unread.
+- `dev/audit/rounds/round12/bug-causes.json`, an earlier reading of 319 of
+  these bugs (those `findings` lists), holds `found_by` and `owned_by` and
+  leaves these causes unread.
 
 ## 3. The group row of R12-OWNER-PROCESS-FLOW-OVERHAUL
 

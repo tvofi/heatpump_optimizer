@@ -96,6 +96,9 @@ divergence"). Re-read on change after every compaction
   the addition of the objective function and the improved audit dimension. It
   should also make the round orchestrator pick up the carries and pre-finder
   carries from the previous round."
+- 2026-12-31 (what a round's finders cover): "All finders, in every round,
+  should always cover the full universe of that dimension. Rerunning on old
+  ground can find new bugs"
 
 ## Round 11 plan, design and ratchet rulings, 2026-11-18
 
@@ -560,6 +563,9 @@ Text in parentheses before or after a quote says what it answers or binds.
   for the realistic houses; a rare house that stays worse is an open issue with
   an owner group; the general rule of 2026-12-24 stands for everything else).
 
+Said in the lead's session on 30 December; where no comment is named, this file
+holds the only copy.
+
 - 2026-12-30 (`#4493`, PR #4855), on a backup-heater, booster, or
   capacity-limited flag that reports only on change reading as stale after
   30 minutes (`#4493` stays closed, nothing owed): "i agree with the 30 min
@@ -638,12 +644,13 @@ Text in parentheses before or after a quote says what it answers or binds.
   `ci-ratchet`, never blocks anything today. If it's red, I give the cause in
   writing, but it doesn't stop the release." 3. "Release before the branch
   clean-up. [...] The records are still finished before the release.") "yes to
-  all three". The two older versions are main and 2ac50c3b08; the first merge
+  all three". The quoted passages are the question's words (#3394, comment
+  8241494719); the owner answered them with "yes to all three". The two older versions are main and 2ac50c3b08; the first merge
   was #5029 when this was asked, which closed unmerged; the big batch is
   #5033, and the sweep has 55 cases since #5031.
 - 2026-12-30, (both finders of dimension D15 work with the diagnostics of real
-  installations) "Keep D15 local / Both D15 finders run as Claude seats from
-  this Mac; nothing goes to Google"
+  installations) "Keep D15 local / Both D15 finders run as Claude seats
+  [...]; nothing goes to Google"
 - 2026-12-30, (the round's plan page) "That is not the mechanical html, use
   tracked tools and local overlays, do not handwrite."
 - 2026-12-30, (who builds Batch R + Combi after its second review) "Dont take

@@ -22,7 +22,7 @@ windows (`v11.0.6`, `v11.0.7`, `v11.0.9`).
   unrelated syntax shapes; a generic static scanner has `0` common AST target and
   non-zero maintenance/false-positive cost, so `cost(countermeasure, recurring) >
   cost(defect) x P(recurrence)`.
-- **Outcome**: recorded refusal (no additional countermeasure), closing #3313.
+- **Outcome**: recorded refusal (no additional countermeasure), proposed: close #3313 (open).
 
 ## 2. #3369 (`other (untaught) (family)`)
 
@@ -36,8 +36,8 @@ windows (`v11.0.6`, `v11.0.7`, `v11.0.9`).
   refusal at posting (`<0.05 s/verdict`, vs `~10 min/occurrence` triage noise
   across 37 R11 PRs).
 - **Outcome**: `R12-FRICTION-UNTAUGHT.md` stated "#3369 stays open until one
-  weekly window after this change reads below three." Three consecutive windows
-  (`1`, `0`, `0`) satisfy that exit criterion, closing #3369.
+  weekly window after this change reads below three." No weekly window after the
+  change has been read, so #3369 stays open.
 
 ## 3. #4980 (`dev/governance/rules/gate-scoping.md`)
 
@@ -51,4 +51,4 @@ windows (`v11.0.6`, `v11.0.7`, `v11.0.9`).
   refusing prose disclosures fails the cost test (refused).
 - **Outcome**: the proposed countermeasure from `R12-FRICTION-gate-scoping.md` §5
   is implemented in #4961 (P849: `tools/pr/ci_predict.py` + `tools/pr/prepr.sh`
-  route lease-exceeding scripts to `closures-autofix`), closing #4980.
+  route lease-exceeding scripts to `closures-autofix`), proposed: close #4980 (open).
