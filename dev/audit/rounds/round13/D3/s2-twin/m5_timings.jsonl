@@ -14,3 +14,4 @@
 {"script": "tests/optimality.py", "rc": 0, "wall_s": 348.86, "load1": 4.26, "stdout_tail": "ALL 116 OPTIMALITY CHECKS PASSED", "stderr_tail": ""}
 {"script": "tests/boost_drift_replay.py", "rc": 0, "wall_s": 437.48, "load1": 4.35, "stdout_tail": "ALL 46 BOOST DRIFT CHECKS PASSED", "stderr_tail": "heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T06:00:00+00:00 is ahead of the clock; bounded to 2026-01-05T00:00:00+00:00"}
 {"script": "tests/harness_headers.py", "rc": 1, "wall_s": 519.9, "load1": 4.2, "stdout_tail": "1 of 120 HARNESS HEADER CHECKS FAILED", "stderr_tail": ""}
+{"script": "tests/doc_claims.py", "rc": 0, "wall_s": 809.38, "load1": 4.52, "stdout_tail": "ALL 493 checks PASSED", "stderr_tail": "RuntimeError: planted solve failure"}
