@@ -5,3 +5,4 @@
 1798759761 HB load 7.80
 1798760064 HB alive
 1798760066 HB load 1.30; headers ended rc=0 lines=14 last=RESULT swapins=0
+1798760371 HB load 4.78; headers ended rc=0 lines=14 last=RESULT swapins=0; headers2 running 1m lines=5 last=RESULT header_run[draw_map_sweep_night]=crash rc=1 AttributeError: 'types.Simple; headers3 running 1m lines=5 last=RESULT header_run[draw_map_sweep_night]=crash rc=1 AttributeError: 'types.Simple
