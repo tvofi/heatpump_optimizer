@@ -3508,4 +3508,93 @@ R.check(
     f"store_only={_r3f3_store_only} outlet_lower={_r3f3_outlet_lower} store_lower={_r3f3_store_lower} null={_r3f3_null}",
 )
 
+# The tank's own reheat before a stated return (#4749): the estimate against the
+# tank model stepped at full power, and the start signal's memory.
+def _tr_model(**kw):
+    return ThermalModel(ThermalParameters(
+        dhw_enabled=True, dhw_tank_volume=200.0, dhw_min_temp=45.0, max_electrical_power=2.0, **kw))
+
+
+def _tr_stepped(model, outdoor_c):
+    """Hours the tank model itself needs at full power from 22 C to where the tap has its minimum."""
+    p, tank, hours = model.params, 22.0, 0.0
+    while tank < p.dhw_store.store_temp_for_tap(p.dhw_min_temp) and hours < 40.0:
+        heat = _lim_tm.dhw_charge_kw(model, tank, p.max_electrical_power, outdoor_c)
+        tank, hours = _lim_tm.store_step(p.dhw_store, tank, heat, 0.0, 20.0, 0.05)[0], hours + 0.05
+    return hours
+
+
+# (estimate, stepped) per store and outdoor temperature. A combi store of the
+# kind ``uniform`` warms its tap through an exchanger and gives 0.7 of a charge
+# to its heating part; the last row's outlet limit also slows a charge near it.
+_TR_COMBI = {"one_store": True, "dhw_effectiveness": 0.85, "dhw_charge_below": 0.7}
+_tr_rows = {
+    (name, out): (_dh_away.tank_recovery_hours(model, ThermalState(dhw_temperature=22.0, outdoor_temperature=out)),
+                  _tr_stepped(model, out))
+    for name, model in {
+        "separate": _tr_model(), "uniform": _tr_model(**_TR_COMBI),
+        "uniform, limited outlet": _tr_model(**_TR_COMBI, pump_max_outlet_c=60.0, charge_offset_dhw_k=8.0),
+    }.items() for out in (15.0, -10.0)}
+R.check(
+    "#4749: the reheat estimate covers the stepped tank, a combi store's share and exchanger counted, by at most 40 %",
+    all(real <= est <= 1.4 * real for est, real in _tr_rows.values()),
+    str({k: (round(e, 2), round(r, 2)) for k, (e, r) in _tr_rows.items()}),
+)
+# A tap minimum of 45 C asks more of the store behind an exchanger, at every share.
+_tr_plain = _dh_away.tank_recovery_hours(
+    _tr_model(dhw_charge_below=0.7), ThermalState(dhw_temperature=46.0, outdoor_temperature=15.0))
+_tr_coil = _dh_away.tank_recovery_hours(
+    _tr_model(**_TR_COMBI), ThermalState(dhw_temperature=46.0, outdoor_temperature=15.0))
+R.check(
+    "#4749: a store at 46 C still needs a reheat for a 45 C tap behind an exchanger, and null control: none without one",
+    _tr_coil > 0.5 and _tr_plain == 0.0, f"{_tr_coil:.2f} h, {_tr_plain:.2f} h",
+)
+
+_TR_NOW = datetime(2026, 5, 14, 12, 0, tzinfo=UTC)
+
+
+def _tr_signal(hours, tank_c, held, moved_h=0.0, stated=True):
+    """The away state ``hours`` before a return, resolved after ``held``."""
+    back = _TR_NOW + timedelta(hours=moved_h) if stated else None
+    return _dh_away.with_tank_recovery(
+        _dh_away.AwayState(active=True, return_time=back, hours_until_return=hours if stated else None),
+        _tr_model(), ThermalState(dhw_temperature=tank_c, outdoor_temperature=15.0), held)
+
+
+_tr_none = _dh_away.AwayState()
+_tr_on = _tr_signal(1.8, 22.0, _tr_none)
+R.check(
+    "#4749: a started reheat stays on until the return though the tank warmed faster than estimated",
+    _tr_on.dhw_recovery_active and _tr_signal(1.5, 46.0, _tr_on).dhw_recovery_active,
+)
+_tr_due = _dh_away.RECOVERY_MARGIN_HOURS + _dh_away.tank_recovery_hours(
+    _tr_model(), ThermalState(dhw_temperature=22.0, outdoor_temperature=15.0))
+R.check(
+    "#4749: the reheat starts at its estimate and the margin before the return, not a minute earlier",
+    [_tr_signal(h, 22.0, _tr_none).dhw_recovery_active for h in (_tr_due, _tr_due + 1 / 60)] == [True, False],
+)
+R.check(
+    "null control: a warm tank starts none at either of two updates, and a return moved or withdrawn ends the hold",
+    [_tr_signal(1.5, 46.0, _tr_signal(1.8, 46.0, _tr_none)).dhw_recovery_active, _tr_signal(9.5, 46.0, _tr_on, moved_h=8.0).dhw_recovery_active,
+     _tr_signal(1.5, 46.0, _tr_on, stated=False).dhw_recovery_active] == [False] * 3,
+)
+
+
+def _tr_live():
+    """The signal of two live resolves: a cold tank two hours before the return, then a hot one."""
+    hass = FakeHass({"calendar.trip": FakeState("on", attributes={
+        "end_time": (_dh_dt.now() + timedelta(hours=2)).isoformat()})})
+    coord = _DhCoord(hass, FakeEntry(data={
+        "away_presence_entity": "calendar.trip", "dhw_enabled": True, "dhw_tank_volume": 300.0, "heat_pump_max_power": 1.5}))
+    seen = []
+    for tank_c in (22.0, 50.0):
+        coord._current_state = ThermalState(
+            room_temperature=24.0, slab_temperature=24.0, outdoor_temperature=22.0, dhw_temperature=tank_c)
+        _asyncio.run(coord._resolve_away())
+        seen.append(coord._away_state.dhw_recovery_active)
+    return seen
+
+
+R.check("#4749: the live resolve hands on the signal it published", _tr_live() == [True, True], str(_tr_live()))
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
