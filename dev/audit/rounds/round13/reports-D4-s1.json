@@ -1,0 +1,316 @@
+{
+  "box": "D4-s1",
+  "missing": [],
+  "reports": {
+    "D4-s1": {
+      "dimension": "D4",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D4/s1/REPORT.md",
+      "exposure": "",
+      "coverage": [
+        {
+          "step": "D4.M1",
+          "enumerator": "REPO=<git repo> bash dev/audit/rounds/round13/D4/s1/enumerate.sh   (node tests/card_drift.mjs --list times the language row of check_scopes.py --population)",
+          "universe": 300,
+          "examined": 300,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "examined"
+            },
+            {
+              "item": "C2",
+              "state": "examined"
+            },
+            {
+              "item": "C3",
+              "state": "examined"
+            },
+            {
+              "item": "C4",
+              "state": "examined"
+            },
+            {
+              "item": "C5",
+              "state": "examined"
+            }
+          ],
+          "evidence": "300 state x language pairs, 3600 cells, 0 threw (dev/audit/rounds/round13/D4/s1/grid_summary.txt). C1-C3: editor_schema in de, en, sv measured in its real <ha-form> (ha_frontend.mjs), and in da, fi, nb. C4: the seat stood up Home Assistant 2026.12.4 with its pinned frontend; the released card was measured there. C5: the whole universe was measured afresh, so nothing carried forward is left. Known open met here: D4-s1-01 (reproduces, see non_findings); D4-s1-02 (the drift states' shared-step tooltip stayed inside its chart, popups=0: these states do not draw the sentence that entry names, which says nothing against it)."
+        }
+      ],
+      "unfinished": [],
+      "findings": [
+        {
+          "scope": "D4-s1",
+          "step": "D4.M1",
+          "id": "D4-s1-01",
+          "title": "Setup page cuts 80 of 186 sensor rows in da, de, nb, sv; two German rows read the same",
+          "severity": "medium",
+          "claim": "With the payload topology.describe_setup publishes and the unset inputs unfolded, 80 of 186 Setup-page sensor rows end in an ellipsis: de 22/31, da 20/31, sv 20/31, nb 18/31, en 0, fi 0. In German both the name and the state are cut, and two hot-water rows both read 'Warmwasse... nicht konfig...', so a reader cannot tell which input is which. The box is a fixed 720-unit viewBox, so the cut stays at 1280 px. The full text is only in the SVG <title>/aria-label, which a touch user never sees. Fails D4 P1's intent (text that does not fit its box).",
+          "mechanism": "fitSlotRow gives an unset row one spelling of its value, L('setup.not_configured'), in a half-row whose width was sized on English; the value and then the one-word name are ellipsized.",
+          "evidence": {
+            "command": "HPO_PY=<python> NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/slot_cuts.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s1/slot_cuts.mjs",
+            "value": 80,
+            "unit": "rows",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 CPU, node 22, Chromium headless shell 1260",
+            "cpu_or_wall": "count",
+            "contention_note": "a count: contention-immune",
+            "tolerance": "0",
+            "load1": 4.0,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:fitSlotRow; topology:describe_setup",
+          "perturbation": {
+            "change": "slot_cuts.mjs --perturb: the unset row's value is '\u2013' instead of L(\"setup.not_configured\") (card line 8572, in memory)",
+            "expected_direction": "down",
+            "observed_value": 3
+          },
+          "metric_definition": "Rows (text.setup-slot) with an ellipsis in name or value, unset inputs unfolded, summed over 6 languages",
+          "phenomenon_property": "A label or value the card draws in a fixed-width SVG box is cut in a shipped language although it fits in English",
+          "seam_rule": "grep -nE 'ellipsize\\(|fitSlotRow\\(' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "null_control": {
+            "command": "same run, en and fi rows",
+            "value": 0,
+            "note": "the same rows and boxes in English and Finnish: 0 cut"
+          },
+          "leave_one_out": {
+            "cells": 6,
+            "min": 0,
+            "max": 22,
+            "drop_most_favourable": 58
+          },
+          "proposed_fix_scope": "The setup row layout (fitSlotRow and its box width) or a shorter unset marker; a grid state driven by describe_setup per language so the browser lane sees translated labels",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+          ],
+          "expected_golden_drift": [
+            "card_claimed_drift: setup_* states"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "P9"
+        },
+        {
+          "scope": "D4-s1",
+          "step": "D4.M1",
+          "id": "D4-s1-02",
+          "title": "The card ignores Home Assistant's number and time format: 0.95 and 06:00 PM beside HA's 0,95 and 13:00",
+          "severity": "medium",
+          "claim": "The card never reads hass.locale. In da, de, fi, nb and sv it writes 223 texts per language with a decimal point where the language and HA's own cards use a comma (37 of the 49 rendered states). For an English profile set to the 24-hour clock it writes 313 AM/PM clock texts in 35 states, the same 313 as with the 12-hour setting. In a real HA 2026.12.4 frontend, on one page, HA's entities card shows '0,95 SEK/kWh' and '13:00' while this card shows '0.95' and '06:00 PM'. The card also contradicts itself: the Setup page's live readings go through hass.formatEntityState and do use the comma.",
+          "mechanism": "Numbers are written with toFixed (a fixed dot) and clocks with toLocaleString(ACTIVE_LANG) with no hour cycle; hass.locale.number_format and time_format are read nowhere (0 matches).",
+          "evidence": {
+            "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/copy.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s1/copy.mjs",
+            "value": 1115,
+            "unit": "texts (223 in each of 5 languages); ampm_24=313",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 CPU, node 22, Chromium headless shell 1260",
+            "cpu_or_wall": "count",
+            "contention_note": "a count: contention-immune",
+            "tolerance": "0",
+            "load1": 4.0,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:HeatpumpOptimizerCard (headline tiles, money helpers, whyClock at 13685)",
+          "perturbation": {
+            "change": "copy.mjs --perturb tile: the headline-tile and money lines write the language's separator (223 to 100 per language). copy.mjs --perturb clock: hourCycle 'h23' at line 13685 (ampm_24 313 to 0)",
+            "expected_direction": "down",
+            "observed_value": 500
+          },
+          "metric_definition": "Visible texts holding a digit.digit token in languages whose Intl.NumberFormat writes a comma, over all rendered states",
+          "phenomenon_property": "A number or clock the card prints differs from how HA prints the same value under the user's profile (number_format, time_format)",
+          "seam_rule": "grep -nE '\\.toFixed\\(|toLocale(Time|Date)?String\\(' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "null_control": {
+            "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/ha_frontend.mjs --locale (HA running)",
+            "value": 0,
+            "note": "HA's own entities card on the same page: 0 dot decimals in de, nb, sv (the da/fi count of 1 is the clock 13.00) and 0 AM/PM at 24 h; English: 0 wrong decimals"
+          },
+          "leave_one_out": {
+            "cells": 5,
+            "min": 223,
+            "max": 223,
+            "drop_most_favourable": 892
+          },
+          "proposed_fix_scope": "One number formatter and one clock formatter reading hass.locale, used at every printed (not geometric) toFixed and toLocaleString site",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+          ],
+          "expected_golden_drift": [
+            "card_claimed_drift: every state that prints a decimal, outside English"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "new"
+        },
+        {
+          "scope": "D4-s1",
+          "step": "D4.M1",
+          "id": "D4-s1-03",
+          "title": "The markup gate's picker_open_filtered state never opens the picker, so picker changes pass it unseen",
+          "severity": "low",
+          "claim": "tests/card_drift.mjs's state picker_open_filtered renders 0 .setup-picker elements in the gate's own rig: the slot it clicks (wood_tank_top_entity) sits behind the unset-inputs fold, the lookup finds nothing, and `if (hit)` skips it silently. A card whose picker markup was changed renders this state identically (picker_edit_seen = 0), so the gate reports no drift for a change to the picker. An instrument defect (dev/audit/README.md).",
+          "mechanism": "The driver presses .setup-hit[wood_tank_top_entity], which is only drawn once its .setup-fold-hit is opened; a missing target is not an error.",
+          "evidence": {
+            "command": "node dev/audit/rounds/round13/D4/s1/drift_reach.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s1/drift_reach.mjs",
+            "value": 0,
+            "unit": "picker elements rendered; picker_edit_seen=0",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 CPU, node 22, Chromium headless shell 1260",
+            "cpu_or_wall": "count",
+            "contention_note": "a count: contention-immune",
+            "tolerance": "0",
+            "load1": 4.0,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tests/card_drift.mjs:STATES[picker_open_filtered].drive",
+          "perturbation": {
+            "change": "drift_reach.mjs --unfold: the driver presses the fold first (setup-picker 0 to 1, picker_edit_seen 0 to 1)",
+            "expected_direction": "up",
+            "observed_value": 1
+          },
+          "metric_definition": ".setup-picker elements in the tree the state returns; picker_edit_seen = whether an edited picker changes that tree",
+          "phenomenon_property": "A driven gate state whose driver misses its target and still returns a tree, so the state never shows what it is named for",
+          "seam_rule": "grep -nE '^ *if \\((hit|box|toggle|tidy|stat|i >= 0)\\)' tests/card_drift.mjs",
+          "null_control": {
+            "command": "same run, the tooltip and layout states",
+            "value": 1,
+            "note": "layout_editing_dragged renders its .layout-save (1) and both hover states their .tooltip (2)"
+          },
+          "proposed_fix_scope": "Open the fold in the driver, and make every driver throw on a missing target, as hidden_series does",
+          "files": [
+            "tests/card_drift.mjs"
+          ],
+          "stop_rule_class": "bug",
+          "class_guess": "N-instrument-locator"
+        },
+        {
+          "scope": "D4-s1",
+          "step": "D4.M1",
+          "id": "D4-s1-04",
+          "title": "German savings receipt prints its nouns in lower case ('spot-energie, netzentgelt energie')",
+          "severity": "low",
+          "claim": "On the Savings page in German the receipt says 'Umfasst spot-energie, netzentgelt energie, leistungspreis.': 5 noun parts in lower case, which German spelling does not allow and the table right above spells correctly.",
+          "mechanism": "The sentence lowercases each translated line name with toLowerCase() (line 15947), an English rule applied to every language.",
+          "evidence": {
+            "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/copy.mjs",
+            "harness_path": "dev/audit/rounds/round13/D4/s1/copy.mjs",
+            "value": 5,
+            "unit": "words (de_lowered)",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 CPU, node 22, Chromium headless shell 1260",
+            "cpu_or_wall": "count",
+            "contention_note": "a count: contention-immune",
+            "tolerance": "0",
+            "load1": 4.0,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:receipt covers sentence (L(\"receipt.covers\"))",
+          "perturbation": {
+            "change": "copy.mjs --perturb covers: drop .toLowerCase() at line 15947",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "Parts of the German line labels missing with their capital from the rendered 'Umfasst' sentence",
+          "phenomenon_property": "A translated label is re-cased in code after translation",
+          "seam_rule": "grep -nE 'L\\([^)]*\\)\\.to(Locale)?(Lower|Upper)Case' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "proposed_fix_scope": "Print the labels as translated, or give the sentence its own strings per language",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+          ],
+          "stop_rule_class": "hygiene",
+          "class_guess": "N-copy-style"
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "No text is clipped or past its box, in 3600 cells (300 state x language pairs, 3 viewports, light, dark, reduced motion, coarse pointer)",
+          "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/grid.mjs --out <f>, then node dev/audit/rounds/round13/D4/s1/summary.mjs <f>",
+          "value": "overflow=0, past=0, page=0 over 216514 text runs"
+        },
+        {
+          "claim": "No two text runs share ink",
+          "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/grid.mjs --out <f>, then node dev/audit/rounds/round13/D4/s1/summary.mjs <f>",
+          "value": "ink=0, uninked=0"
+        },
+        {
+          "claim": "Every text and background pair clears WCAG AA",
+          "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/grid.mjs --out <f>, then node dev/audit/rounds/round13/D4/s1/summary.mjs <f>",
+          "value": "contrast=0, unknown=0"
+        },
+        {
+          "claim": "Every target other than the editor pipes is at least 24 px (44 px coarse), without using the spacing exception",
+          "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/grid.mjs --out <f>, then node dev/audit/rounds/round13/D4/s1/summary.mjs <f>",
+          "value": "raw=264, all path.layout-pipe-hit, whose box excludes the stroke"
+        },
+        {
+          "claim": "No layout shift on hover of any target",
+          "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/grid.mjs --out <f>, then node dev/audit/rounds/round13/D4/s1/summary.mjs <f>",
+          "value": "shift=0 over 19518 hovers"
+        },
+        {
+          "claim": "No console error or uncaught exception",
+          "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/grid.mjs --out <f>, then node dev/audit/rounds/round13/D4/s1/summary.mjs <f>",
+          "value": "console=0"
+        },
+        {
+          "claim": "Tab reaches every focusable, each stop shows a focus change, and no step jumps back",
+          "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/grid.mjs --out <f>, then node dev/audit/rounds/round13/D4/s1/summary.mjs <f>",
+          "value": "18926 stops: tab_missed=0, tab_noring=0; tab_back=18, all the slot menu a pointer opened (the keyboard opens it with focus inside)"
+        },
+        {
+          "claim": "No pop-up leaves the viewport or its chart, and no two picker options read the same",
+          "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/grid.mjs --out <f>, then node dev/audit/rounds/round13/D4/s1/summary.mjs <f>",
+          "value": "popups=0, options=0"
+        },
+        {
+          "claim": "Each rule above fires on a planted defect and not on the plain card",
+          "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/controls.mjs",
+          "value": "contrast 15/0, overflow 2/0, ink 2/0, raw 15/0, shift 12/0, console 3/0, noring 20/0 (planted/plain)"
+        },
+        {
+          "claim": "The setup and advisor states hold with production's translated labels too (no overlap, overflow or contrast failure)",
+          "command": "HPO_PY=<python> NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/grid.mjs --translated --langs da,de,fi,nb,sv --states <the 10 setup, advisor, health, layout and picker states> --out <f>",
+          "value": "600 cells: overflow=0, past=0, ink=0, contrast=0; the cut rows are D4-s1-01"
+        },
+        {
+          "claim": "In a real HA 2026.12.4 frontend the card tile and its dialog are clean in 6 languages, 3 widths, light and dark",
+          "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/ha_frontend.mjs",
+          "value": "36 cells: contrast=0, overflow=0, targets under 24 px=0, page errors=0"
+        },
+        {
+          "claim": "The card editor's real <ha-form> shows 22 fields, each labelled in the user's language",
+          "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/ha_frontend.mjs",
+          "value": "36 cells: 0 texts past a box, 0 labels equal to English in da/de/fi/nb/sv, 0 raw keys; the 13x13 px inputs are inside HA's own ha-switch, a larger control"
+        },
+        {
+          "claim": "Disproved lead: English sensor and layout names on the German Setup page come from the rig, not from production",
+          "command": "HPO_PY=<python> NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/slot_cuts.mjs",
+          "value": "tests/card_rig.mjs hand-writes English labels; topology.describe_setup(cfg, \"de\") publishes German ones"
+        },
+        {
+          "claim": "The repository's browser lane passes at the baseline",
+          "command": "node tests/card_browser.mjs",
+          "value": "165 ok, 0 FAIL, rc 0"
+        },
+        {
+          "claim": "known open D4-s1-01 still reproduces",
+          "command": "NODE_PATH=<pwlane>/node_modules node dev/audit/rounds/round13/D4/s1/grid.mjs --states layout_editing_dragged,layout_editing_tidy --out <f>",
+          "value": "narrowest non-zero hit width across a pipe 1.25 px at 375 px coarse; at several pipes no sampled point is reachable at all (0 px)"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D4/s1/grid.mjs",
+        "dev/audit/rounds/round13/D4/s1/summary.mjs",
+        "dev/audit/rounds/round13/D4/s1/controls.mjs",
+        "dev/audit/rounds/round13/D4/s1/copy.mjs",
+        "dev/audit/rounds/round13/D4/s1/slot_cuts.mjs",
+        "dev/audit/rounds/round13/D4/s1/drift_reach.mjs",
+        "dev/audit/rounds/round13/D4/s1/ha_frontend.mjs",
+        "dev/audit/rounds/round13/D4/s1/enumerate.sh"
+      ],
+      "leads": []
+    }
+  }
+}
