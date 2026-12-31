@@ -37,7 +37,7 @@ The step now also runs `liveness.py`, which the entry covers by `tools/audit/sea
 
 ## 4. The merge with main
 
-origin/main at 9fdad610b6dde673db474719a0c1ba8b0383131c: `git merge-tree --write-tree` rc 0, no conflict. On the joined tree `selftest_scope.py static` reads 145 gated steps, 0 problems; `throwaway_git.py --check` and `selftest_wiring.py --check` are clean too.
+origin/main at f0bc7a277d02843983500947774d7967d6a8ad9c: `git merge-tree --write-tree` rc 0, no conflict. On the joined tree `selftest_scope.py static` reads 145 gated steps, 0 problems; `throwaway_git.py --check` and `selftest_wiring.py --check` are clean too.
 
 ## Not read here
 
