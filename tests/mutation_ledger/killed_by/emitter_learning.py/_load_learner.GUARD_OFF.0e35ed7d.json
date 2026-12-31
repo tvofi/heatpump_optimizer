@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_load_learner GUARD_OFF 0e35ed7d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if isinstance(cnt, bool) or not isinstance(cnt, int) or not isinstance(sd_flag, bool) or not isinstance(seed_flag, bool):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

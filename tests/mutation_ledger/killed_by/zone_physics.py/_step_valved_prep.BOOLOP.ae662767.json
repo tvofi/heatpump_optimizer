@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_step_valved_prep BOOLOP ae662767",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    u_eff = plant.u0 if (step.wind == 0.0 and step.rain == 0.0) else zone_loss(model, [step.wind], [step.rain])",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`u_eff = plant.u0 if (step.wind == 0.0 or step.rain == 0.0) else zone_loss(model, [step.wind], [step.rain])`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

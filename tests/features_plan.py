@@ -3828,10 +3828,8 @@ from heatpump_optimizer.thermal_model import ThermalState as _HzState  # noqa: E
 from profiles import house as _hz_house, prices as _hz_prices, weather as _hz_weather  # noqa: E402
 
 R.check(
-    "the descent's softplus width is the design's 0.002 kW: on each of "
-    "four BLAS kernels it cuts shoulder/tariff+pv+cycle's committed "
-    "evaluations to at most 0.76x the hard hinge's, where 0.0005 kW "
-    "leaves 1.10x on one; a wider one moves more plans further",
+    "the descent's softplus width is the design's 0.002 kW; a wider one "
+    "moves more plans further",
     _hz_w == 0.002,
     f"DESCENT_HINGE_KW = {_hz_w!r}",
 )
@@ -7285,6 +7283,32 @@ R.check(
     _dsp_om._better_objective(_bp_short, _bp_holds) is _bp_holds
     and _dsp_om._better_objective(_bp_holds, _bp_cheap) is _bp_holds,
 )
+
+
+def _bp_hold():
+    """#4183 two-peak -10 C house with a hot-water tank of its own: the fixed and held valve's ``(objective, DHW miss)``, and whether the hold shipped."""
+    opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
+        two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="smart_write", valve_write_configured=True, buffer_max_temp=70.0,
+        cop_flow_carnot=True, max_electrical_power=6.0, dhw_enabled=True, dhw_tank_volume=200.0)),
+        _dsp_om.OptimizationConfig(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=17.0, max_temp=23.0))
+    hours, sides, real = np.arange(96) / 4, [], _dsp_om._better_objective
+
+    def ranked(left, right):
+        if isinstance(right, _dsp_om.OptimizationResult):
+            sides.extend((r.objective_value, r.dhw_breach_cost) for r in (left, right))
+        return real(left, right)
+    prices = np.select([hours < 5, (hours >= 7) & (hours < 10), (hours >= 16) & (hours < 20)], [0.9, 4.8, 7.4], 1.8)
+    state = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                                 buffer_tank_temperature=35.0, dhw_temperature=45.0, outdoor_temperature=-10.0)
+    with _sa_mk.patch.object(_dsp_om, "_better_objective", ranked):
+        plan = opt.optimize(inputs=solve_inputs(initial_state=state, prices=prices, outdoor_temps=np.full(96, -10.0), start_time=datetime(2026, 1, 15)))
+    return sides, bool(plan.valve_target_schedule)
+
+
+_bp_own = _bp_hold()
+R.check(
+    "and the buffer of a house with a hot-water tank of its own, for the same hot water",
+    _bp_own[1] and len(_bp_own[0]) == 2 and _bp_own[0][1][0] < _bp_own[0][0][0] and abs(_bp_own[0][1][1] - _bp_own[0][0][1]) < 1e-6, repr(_bp_own))
 
 # Result publishes the walk's priced shortfall: positive on a cold under-powered tank, 0.0 where every row holds.
 _bp_short_o = _dsp_om.HeatPumpOptimizer(

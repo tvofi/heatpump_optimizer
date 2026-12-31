@@ -899,3 +899,6 @@
 # R12-SIMPLIFY-P17: the process view loses the frame round the charging pump and
 # the figure "Δ = 0.00 kg/s". Every state's <style> loses their two rules
 # (.pv-laddomat, .pv-bal-delta) and nothing else in the state moves.
+
+setup_single_buffer  # #5019 item 4: single-tank wood caption names the heating circuits without a valve
+picker_open_filtered  #5019 item 4: single-tank wood caption names the heating circuits without a valve

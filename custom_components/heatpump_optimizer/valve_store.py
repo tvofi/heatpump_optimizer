@@ -26,7 +26,7 @@ from .const import (
 )
 from .emitters import (
     emitter_circuits,
-    FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, steepening, valve_ua, zone_conductances, zone_heat,
+    FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, loop_stopped, steepening, valve_ua, zone_conductances, zone_heat,
 )
 from .zone_groups import (
     ZoneArrays, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
@@ -552,80 +552,89 @@ def _cap_store(stores: list[Any], bound: Callable[[Any], Any]) -> list[Any]:
     return [st * scale for st in stores]
 
 
+def _lift_substeps(dt_hours: float, c_buf: float, capacity_kw: Any) -> int:
+    """Substep count for :func:`_step_series_lift` from tank stiffness ``dt / c_buf``."""
+    capped = bool(np.any(np.isfinite(capacity_kw)))
+    return min(8, max(2 if capped else 1, math.ceil((dt_hours / c_buf) * (4.0 if capped else 2.5))))
+
+
+def _prep_lift(
+    circuits: list[tuple[Any, Any]], flow_c: Any, source: SourceStep, design_dt_k: float,
+) -> tuple[Any, list[tuple[Any, Any, Any, Any, Any]], bool]:
+    """Precompute circuit lift geometry invariant across substeps."""
+    lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)
+    spread = source.design_spread_k / design_dt_k
+    prep = [
+        (q, ret := flow_c - np.maximum(0.0, flow_c - z) * spread,
+         pos := (sp := lift_c - ret) > 0.0, safe_sp := np.where(pos, sp, 1.0),
+         np.where(pos, q / safe_sp, 0.0))
+        for q, z in circuits
+    ]
+    return lift_c, prep, bool(np.any(np.isfinite(source.capacity_kw)))
+
+
 def _step_series_lift(
     circuits: list[tuple[Any, Any]], flow_c: Any, tank_c: Any, floor_c: Any,
     thermal_power: Any, q_buf_loss: Any, c_buf: float, dt_hours: float, source: SourceStep, design_dt_k: float,
 ) -> tuple[list[Any], list[Any]]:
     """Step-averaged series_lift integrating tank dynamics smoothly across dt_hours."""
-    spread = source.design_spread_k / design_dt_k
     lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)
-    g_tot = circuit_total([np.where(pos := (sp := lift_c - (flow_c - np.maximum(0.0, flow_c - z) * spread)) > 0.0, q / np.where(pos, sp, 1.0), 0.0) for q, z in circuits])
-    n_sub, dt = 8, dt_hours / 8
+    q_tot = circuit_total([q for q, _ in circuits])
+    t_end = tank_c + (thermal_power - q_tot - q_buf_loss) * dt_hours / c_buf
+    n_sub = _lift_substeps(dt_hours, c_buf, source.capacity_kw)
+    if bool(np.all((tank_c >= lift_c) & (t_end >= lift_c) & (t_end >= floor_c))):
+        zero = 0.0 * (q_tot + tank_c)
+        return [circuit_total([q + zero] * n_sub) / n_sub for q, _ in circuits], [zero for _ in circuits]
+    prep_pack = _prep_lift(circuits, flow_c, source, design_dt_k)
+    g_tot = circuit_total([g for _, _, _, _, g in prep_pack[1]])
+    dt, inv_c = dt_hours / n_sub, (dt_hours / n_sub) / c_buf
     t_cur, st_acc, src_acc = tank_c, [0.0] * len(circuits), [0.0] * len(circuits)
     for _ in range(n_sub):
-        st0, src0 = series_lift(circuits, flow_c, t_cur, lambda d: d, source, design_dt_k)
+        st0, src0 = series_lift(circuits, flow_c, t_cur, None, source, design_dt_k, _prep=prep_pack)
         net0 = thermal_power - circuit_total(st0) - q_buf_loss
-        dT0, above = net0 * dt / c_buf, t_cur > lift_c
+        dT0, above = net0 * inv_c, t_cur > lift_c
         f_hi = np.where(above, np.where(neg := dT0 < 0.0, np.minimum(1.0, (t_cur - lift_c) / np.where(neg, -dT0, 1.0)), 1.0), 0.0)
         f_lo = 1.0 - f_hi
-        a = g_tot * (f_lo * dt) / c_buf
-        safe_a = np.where(big := a > 1e-6, a, 1.0)
-        phi2 = np.where(big, (1.0 + np.expm1(-safe_a) / safe_a) / safe_a, 0.5 - a / 6.0)
-        t_bar = np.where(above, lift_c, t_cur) + (net0 * (f_lo * dt) / c_buf) * phi2
-        st_lo, src_lo = series_lift(circuits, flow_c, t_bar, lambda d: d, source, design_dt_k)
-        sts = _cap_store([f_hi * s0 + f_lo * sl for s0, sl in zip(st0, st_lo)], lambda d: tank_bounded_draw(d, thermal_power, q_buf_loss, c_buf, t_cur, floor_c, dt))
-        srcs = [f_hi * r0 + f_lo * rl for r0, rl in zip(src0, src_lo)]
-        t_cur = t_cur + (thermal_power - circuit_total(sts) - q_buf_loss) * dt / c_buf
-        st_acc, src_acc = [acc + s for acc, s in zip(st_acc, sts)], [acc + r for acc, r in zip(src_acc, srcs)]
+        if bool(np.any(f_lo > 0.0)):
+            a = g_tot * (f_lo * inv_c)
+            safe_a = np.where(big := a > 1e-6, a, 1.0)
+            phi2 = np.where(big, (1.0 + np.expm1(-safe_a) / safe_a) / safe_a, 0.5 - a / 6.0)
+            t_bar = np.where(above, lift_c, t_cur) + (net0 * (f_lo * inv_c)) * phi2
+            st_lo, src_lo = series_lift(circuits, flow_c, t_bar, None, source, design_dt_k, _prep=prep_pack)
+            st_raw = [f_hi * s0 + f_lo * sl for s0, sl in zip(st0, st_lo)]
+            srcs = [f_hi * r0 + f_lo * rl for r0, rl in zip(src0, src_lo)]
+        else:
+            st_raw, srcs = st0, src0
+        sts = _cap_store(st_raw, lambda d: tank_bounded_draw(d, thermal_power, q_buf_loss, c_buf, t_cur, floor_c, dt))
+        t_cur = t_cur + (thermal_power - circuit_total(sts) - q_buf_loss) * inv_c
+        st_acc = [acc + s for acc, s in zip(st_acc, sts)]
+        src_acc = [acc + r for acc, r in zip(src_acc, srcs)]
     return [acc / n_sub for acc in st_acc], [acc / n_sub for acc in src_acc]
-
 
 
 def series_lift(
     circuits: list[tuple[Any, Any]], flow_c: Any, tank_c: Any,
-    bound: Callable[[Any], Any], source: SourceStep, design_dt_k: float,
+    bound: Callable[[Any], Any] | None, source: SourceStep, design_dt_k: float,
+    *, _prep: tuple[Any, list[tuple[Any, Any, Any, Any, Any]], bool] | None = None,
 ) -> tuple[list[Any], list[Any]]:
     """Each emitter circuit's heat split between the store and the source:
     ``(store kW per circuit, source kW per circuit)``, floats or batch arrays
     through one expression, so the scalar step and its twin agree bit for bit.
-
-    ``circuits`` is ``(emitter kW at the curve, zone degC)`` per circuit. The
-    water-side capacity rate is the emitter conductance times the design
-    flow-to-zone difference over the design spread, so the return is the
-    flow less the flow-to-zone difference scaled by spread over design
-    difference. Water leaves the store's section at the tank, no hotter than
-    the lift-to temperature: the larger of the curve and the source's hold.
-    So the store's share is (min(tank, lift) - return) / (lift - return). It
-    is one at or above the lift, today's law. Below the return it is
-    negative: the source warms the store, and its fuel is booked. The source covers the
-    rest, clipped to its capacity; a clip lowers what the emitters receive
-    (never below zero), and ``bound`` (the caller's tank energy bound,
-    ``tank_bounded_draw``) caps the store's total draw, scaling each
-    circuit's store share alike.
     """
-    lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)
-    spread_ratio = source.design_spread_k / design_dt_k
-    stores, sources = [], []
-    for q_kw, zone_c in circuits:
-        return_c = flow_c - np.maximum(0.0, flow_c - zone_c) * spread_ratio
-        span_k = lift_c - return_c
-        share = np.where(
-            span_k > 0.0,
-            (np.minimum(tank_c, lift_c) - return_c) / np.where(span_k > 0.0, span_k, 1.0),
+    lift_c, prep, capped = _prep if _prep is not None else _prep_lift(circuits, flow_c, source, design_dt_k)
+    t_cl = np.minimum(tank_c, lift_c)
+    stores = [np.where(pos, (t_cl - ret) / safe_sp, 1.0) * q for q, ret, pos, safe_sp, _ in prep]
+    sources = [q - st for (q, *_), st in zip(prep, stores)]
+    if capped:
+        total_kw = circuit_total(sources)
+        clip = np.where(
+            total_kw > source.capacity_kw,
+            source.capacity_kw / np.where(total_kw > 0.0, total_kw, 1.0),
             1.0,
         )
-        stores.append(share * q_kw)
-        sources.append(q_kw - share * q_kw)
-    total_kw = circuit_total(sources)
-    clip = np.where(
-        total_kw > source.capacity_kw,
-        source.capacity_kw / np.where(total_kw > 0.0, total_kw, 1.0),
-        1.0,
-    )
-    sources = [src * clip for src in sources]
-    stores = [np.maximum(0.0, st + src) - src for st, src in zip(stores, sources)]
-    return _cap_store(stores, bound), sources
-
+        sources = [src * clip for src in sources]
+        stores = [np.maximum(0.0, st + src) - src for st, src in zip(stores, sources)]
+    return (_cap_store(stores, bound) if bound is not None else stores), sources
 
 def two_tank_active(p: ThermalParameters, state: ThermalState) -> bool:
     """Whether a valved step models the wood tank as its own store (issue
@@ -997,11 +1006,11 @@ def _settled_groups(
         return with_zone_temperatures(model.params, state, *steady(
             np.zeros(len(zones.c_air)), np.zeros(len(zones.c_air)), zones.emitter_share * level)), level
     ua, water = np.array([c.ua for c in circuits]), np.array([min(level, c.top_c) for c in circuits])
-    open_ua = ua
-    for _ in circuits:
+    open_ua, air, slab = ua, *steady(ua, water)
+    for _ in range(len(circuits) + (40 if any(c.bend for c in circuits) else 0)):
+        node = zones.node(air, slab)
+        open_ua = np.where(water > node, [bent(u, max(w - n, 0.1), c.bend) for u, w, n, c in zip(ua, water, node, circuits)], 0.0)
         air, slab = steady(open_ua, water)
-        open_ua = np.where(water > zones.node(air, slab), ua, 0.0)
-    air, slab = steady(open_ua, water)
     return with_zone_temperatures(model.params, state, air, slab), float(np.sum(open_ua * (water - zones.node(air, slab))))
 
 
@@ -1126,10 +1135,12 @@ def nzone_valve_delivery(
     return ZoneDelivery(q) if T_wood is None else ZoneDelivery(q, None, wood_draw, wood_loss)
 
 
-#: Part 4: bounds (K), regulating margin below the tank (K), and maximum age (h).
+#: Part 4: bounds (K), regulating margin below the tank (K), maximum age (h),
+#: and outlet-probe warming hold after a stopped loop restarts (h).
 VALVE_SHIFT_MIN_K, VALVE_SHIFT_MAX_K = -15.0, 25.0
 VALVE_REGULATING_MARGIN_K = 2.0
 VALVE_SHIFT_MAX_AGE_H = 1.0
+VALVE_PROBE_WARMUP_H = 0.25
 
 
 def valve_sample_owner(
@@ -1156,6 +1167,25 @@ class ValveCurveShift:
 
     shift_k: float = 0.0
     updated_at_h: float | None = None
+    stopped_at_h: float | None = None
+    warm_until_h: float | None = None
+
+    def loop_ready(self, stopped: bool, now_h: float) -> bool:
+        """Drop standing-loop samples and hold through post-start probe warming; True when flowing."""
+        if stopped:
+            self.updated_at_h = None
+            self.stopped_at_h = now_h
+            self.warm_until_h = None
+            return False
+        if self.stopped_at_h is not None:
+            self.warm_until_h = now_h + VALVE_PROBE_WARMUP_H
+            self.stopped_at_h = None
+        if self.warm_until_h is None:
+            return True  # no warm-up is pending: the probe reads flowing water
+        if now_h < self.warm_until_h:
+            return False
+        self.warm_until_h = None
+        return True
 
     def observe(
         self, outlet: float | None, tank: float | None, rooms: Sequence[float | None],
@@ -1167,11 +1197,19 @@ class ValveCurveShift:
         owner = valve_sample_owner(outlet, tank, rooms, target)
         if owner != "shift" or outlet is None or tank is None:
             return owner
-        raw = outlet - curve if outlet <= tank - VALVE_REGULATING_MARGIN_K else max(self.shift_k, outlet - curve)
+        lb = outlet - curve
+        regulating = outlet <= tank - VALVE_REGULATING_MARGIN_K
+        active = self.current(now_h)
+        if not regulating and lb <= 0.0:
+            if active < lb:
+                self.shift_k = float(max(VALVE_SHIFT_MIN_K, lb))
+            return "shift"
+        raw = lb if regulating else max(active, lb)
         if max_flow_c is not None and curve + raw > max_flow_c:
             raw = max_flow_c - curve
         self.shift_k = float(min(VALVE_SHIFT_MAX_K, max(VALVE_SHIFT_MIN_K, raw)))
-        self.updated_at_h = now_h
+        if regulating or lb >= active:
+            self.updated_at_h = now_h
         return "shift"
 
     def current(self, now_h: float, *, outlet_fresh: bool = True) -> float:
@@ -1198,10 +1236,13 @@ def shifted_flow_set(flow: Any, p: ThermalParameters, rooms: Sequence[Any], targ
 
 def observe_valve_shift(
     shift: ValveCurveShift, reader: Any, model: ThermalModel, state: ThermalState, now_h: float,
+    *, loop_still: bool = False,
 ) -> float:
     """Read the cycle's outlet/tank/rooms into ``shift`` and return the active shift, K."""
     p = model.params
     if p.nzone_active or p.mixing_valve_mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
+        return 0.0
+    if not shift.loop_ready(loop_still or loop_stopped(reader), now_h):
         return 0.0
     target = p.mixing_valve_target or p.comfort_ceiling
     outlet = reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)

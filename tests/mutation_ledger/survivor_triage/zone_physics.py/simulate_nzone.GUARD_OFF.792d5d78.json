@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:simulate_nzone GUARD_OFF 792d5d78",
+  "old": "        if p.buffer_tank_heat_loss_coefficient == 0.0:",
+  "reason": "Equivalent (GUARD_OFF, `if False:`). A shortcut: with a loss coefficient of 0 the walk takes 0 * (tank - room) from the tank at each step, which leaves its float as it was. Measured: 300 random plants (one zone, two floors, zone groups, one and two tanks, with and without a valve), 150 on the Haswell and 150 on the SkylakeX kernel, walked as batches and step by step: every output the same to the bit.",
+  "verdict": "equivalent"
+}

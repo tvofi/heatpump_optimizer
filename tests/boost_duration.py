@@ -561,7 +561,7 @@ def _disinfection_store_max() -> None:
 
     def j(out, st, cause="unshown"):
         return rc_mod.judge(peak=53.0, target=60.0, why=None, cause=cause, unhonoured=False, probe=True,
-                            pending=False, attempt_peak=None, margin_k=2.0, outlet_limit_c=out, store_max_c=st)
+                            pending=False, attempt_peak=None, margin_k=2.0, limits_c=(out, st))
 
     check("R3 F3: judge picks store_max or max_outlet by lower limit, respects strict threshold and programme_off",
           lambda: j(None, 55.0).notice == "store_max" and j(50.0, 55.0).notice == "max_outlet"

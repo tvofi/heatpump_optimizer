@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_direct_span GUARD_OFF db699f08",
+  "old": "    if peaks is not None and max(peaks) <= 0.0:",
+  "reason": "Equivalent (GUARD_OFF, `if False:`). The line only drops peaks that are all 0 or less, and the loop below asks `peaks[at] > 0.0` of each step again, so a row of peaks kept instead of dropped never enters the law. Measured: 300 random plants (one zone, two floors, zone groups, one and two tanks, with and without a valve), 150 on the Haswell and 150 on the SkylakeX kernel, walked as batches and step by step: every output the same to the bit.",
+  "verdict": "equivalent"
+}

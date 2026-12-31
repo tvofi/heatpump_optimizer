@@ -8687,6 +8687,8 @@ def _r11_scen_ext_placeholder_cov():
         _flow.data = None
         _form_res = _aio.run(_flow.async_step_confirm(None))
         _conn_res = _aio.run(_flow._apply_connect(None, {_FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}, "SEK"))
+        _conn_min = _aio.run(_flow._apply_connect(None, {_FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 0.001}, "SEK"))
+        _conn_max = _aio.run(_flow._apply_connect(None, {_FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 1000.0}, "SEK"))
         _step_res = _aio.run(_flow.async_step_confirm({"offer_action": "connect", _FL_C.CONF_SCENARIO_ENTITY: "sensor.nw_scen", _FL_C.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}))
     finally:
         _ha_storage._DISK.clear()
@@ -8706,8 +8708,10 @@ def _r11_scen_ext_placeholder_cov():
         and not _offer_text
         and _form_res.get("type") == "form"
         and _conn_res == {}
+        and _conn_min == {}
+        and _conn_max == {}
         and _step_res.get("type") == "create_entry",
-        f"placeholder={_ph!r} form={_form_res!r} conn={_conn_res!r} step={_step_res!r}",
+        f"placeholder={_ph!r} form={_form_res!r} conn={_conn_res!r} min={_conn_min!r} max={_conn_max!r} step={_step_res!r}",
     )
 
 
@@ -8756,7 +8760,7 @@ def _r12_scen_seam_and_pins():
                 _unit_bad.append((_dst, _u, _got, _want))
     _ts_s = 1764547200
     _stats_u = {
-        "s.mw": [{"start": _ts_s, "mean": 1500.0}],
+        "s.mw": [{"start": _ts_s, "mean": 15.0}],
         "s.ovf": [{"start": _ts_s, "mean": float("inf")}],
         "s.kj": [{"start": _ts_s, "change": 1500.0}],
         "s.k": [{"start": _ts_s, "mean": 27.0}],
@@ -8775,7 +8779,7 @@ def _r12_scen_seam_and_pins():
         "R12-SCEN-UNIT-1 (#4702): _scale_stat_value matches inputs.normalize_* on all 22 probes; a classed row is "
         "read in the unit asked of the recorder, never rescaled by its metadata; invalid/overflow rows drop",
         not _unit_bad
-        and _so._extract_series(_stats_u, _meta_u, "s.mw", "mean", "kW") == {_ts_s: 1500.0}
+        and _so._extract_series(_stats_u, _meta_u, "s.mw", "mean", "kW") == {_ts_s: 15.0}
         and _so._extract_series(_stats_u, _meta_u, "s.cls", "mean", "°C") == {_ts_s: 21.0}
         and _so._extract_series(_stats_u, _meta_u, "s.ovf", "mean", "kW") == {}
         and _so._extract_series(_stats_u, _meta_u, "s.kj", "change", "kWh") == {}
@@ -14417,9 +14421,10 @@ def _why_same_plan(a, b):
         b.power_schedule, b.dhw_power_schedule, b.predicted_cost, b.objective_value, b.room_temp_trajectory)
 
 
-# With rounded comfort corners (e693d46722), (4.0, 19.0) coasts to the 17.5 C night floor at -1.21% objective;
-# at (-6.0, 18.5) pre-heating at the dearest price for the later 18.0 C upper-floor minimum sits cleanly away from the 18.6/18.65 tip.
-_why_opt, _why_far = _why_solve(_WHY_DEAR, -6.0, 18.5, two_zone_enabled=True, buffer_tank_volume=500.0)
+# A pump of 1.35 kW needs nearly every hour of the day to hold the upper floor's 18.0 C, so leaving out the first step costs about
+# 10 in the objective. With the default pump the same house is a tie: the step can wait 15 minutes for about 0.01, inside the
+# solver's own spread of 0.04 between BLAS kernels, and the check then turned on the processor it ran on.
+_why_opt, _why_far = _why_solve(_WHY_DEAR, -6.0, 18.6, two_zone_enabled=True, buffer_tank_volume=500.0, max_electrical_power=1.35)
 _why_now = _why_opt.get_current_action(_why_far, _WHY_T0)
 _why_space = _why_now["why_now"]["channels"][0]
 _why_floor = _why_space.get("floor") or {}
@@ -14578,7 +14583,8 @@ R.check("a row's direction is its own cost's sign, however small its share besid
         == ["run", "idle", "neutral"], "")
 
 # The cold two-zone house: the minimum's penalty dwarfs the energy row's share, and it must still say it saves.
-_why_kopt, _why_cold = _why_solve(_WHY_DEAR, -10.0, 19.5, _WHY_HOME, two_zone_enabled=True)
+# 2.2 kW just holds the minimum when it heats from the first step (about 2 in the objective); a larger pump could as well wait.
+_why_kopt, _why_cold = _why_solve(_WHY_DEAR, -10.0, 19.5, _WHY_HOME, two_zone_enabled=True, max_electrical_power=2.2)
 _why_kch = _why_kopt.get_current_action(_why_cold, _WHY_T0)["why_now"]["channels"][0]
 _why_ken = next(r for r in _why_kch["drivers"] if r["code"] == "energy")
 R.check("in a two-zone house in the cold the run's energy, a cost under 0.5 % of the rows, points to idle and not to nothing",
