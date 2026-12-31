@@ -717,10 +717,11 @@ class StepInput(NamedTuple):
 
 
 def assign_dropping_stamp(params: object, name: str, value: Any) -> None:
-    """``ThermalParameters.__setattr__``: an assigned field drops the stamp, the caches written during use do not."""
+    """``ThermalParameters.__setattr__``: an assigned field gets a new stamp, the caches written during use do not.
+    Never removed: another thread's copy of the parameters walks the same ``__dict__``."""
     object.__setattr__(params, name, value)
-    if not name.startswith("_"):
-        params.__dict__.pop("_stamp", None)
+    if not name.startswith("_") and "_stamp" in params.__dict__:
+        params.__dict__["_stamp"] = object()
 
 
 def _stamp(p: ThermalParameters) -> object:
@@ -749,9 +750,9 @@ class _PreparedPlant:
 
     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
         p = model.params
+        self.stamp = _stamp(p)  # before the copy: a field assigned in between is then seen at the next step
         self.params, self.emitter_factor = copy.deepcopy(p), emitter_factor  # its own copy, so that an edit inside a field is seen
-        self.stamp = _stamp(p)
-        # An assigned field drops the stamp; a list or table edited in place does not, so those alone are compared.
+        # An assigned field changes the stamp; a list or table edited in place does not, so those alone are compared.
         self.watch = attrgetter("two_zone_enabled", *(f.name for f in fields(p) if f.compare and _editable(getattr(p, f.name))))
         self.seen = self.watch(self.params)
         zones = zone_arrays(p.zones)

@@ -16291,7 +16291,6 @@ R.check(
     repr(_mw),
 )
 
-
 # #4926 follow-up (probe/pre-t-late-4997-5003 finding 2): editing buffer_tank_volume resets the buffer
 # standing-loss cooling rate to the new tank's prior (whether 0 or 300 samples were learned), while an
 # unchanged volume keeps the learned rate and writes zero extra saves on restart.

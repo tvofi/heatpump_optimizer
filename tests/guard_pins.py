@@ -8913,8 +8913,29 @@ def _step_speed_prepared_plant_pins() -> dict[str, bool]:
         with mock.patch.object(ThermalParameters, "__eq__", counted):
             for _ in range(3):
                 model.simulate_step(state, 1.5, 0.0)
+    # Another thread assigns a field while the plant is being made, after its copy of the parameters.
+    real = copy.deepcopy
+    raced = ThermalModel(ThermalParameters())
+
+    def copied_then_assigned(value, *memo):
+        out = real(value, *memo)
+        if value is raced.params:
+            value.buffer_tank_volume = 500.0  # the tank cools by the plant's own copy
+        return out
+
+    with mock.patch.object(copy, "deepcopy", copied_then_assigned):
+        raced.simulate_step(state, 1.5, 0.0)
+    after_race = raced.simulate_step(state, 1.5, 0.0) == ThermalModel(real(raced.params)).simulate_step(state, 1.5, 0.0)
+
+    # A deep copy in another thread walks the parameters' dict: an assignment must not resize it.
+    size = len(vars(model.params))
+    model.params.room_thermal_mass = 8.0
+    sized = len(vars(model.params)) == size
+
     return {
         f"no step runs on a stale prepared plant {stale}": stale == [],
+        "a field assigned while the plant is made is seen at the next step": after_race,
+        "an assignment does not resize the parameters' dict under another thread's copy": sized,
         f"a prepared plant is kept while the parameters stand and remade after each edit {wrong}": wrong == [],
         f"a step between edits compares no whole parameters ({compared})": compared == 0,
         f"only what can be edited in place is watched ({watched} values)": watched <= 6,
