@@ -1,0 +1,17 @@
+t	seat_class	tokens	input_tokens	output_tokens	cache_creation_input_tokens	cache_read_input_tokens	session	agent	group	role	dimension	model	seat	telemetry
+2026-12-31T19:08:31.860Z	cloud	5983555	63	42560	226667	5714265	h-0b514c220088f1f6	-	-	-	-	claude-opus-5-6	-	recorded
+2026-12-31T18:58:36.946Z	cloud	199998	10	3915	46577	149496	h-0b514c220088f1f6	a1bb3e6bcb2da8e9c	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T19:00:30.944Z	cloud	74450	4	16238	43826	14382	h-0b514c220088f1f6	a21acef39ea28c2ef	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T18:57:01.568Z	cloud	400019	18	15785	55595	328621	h-0b514c220088f1f6	a3b78ea7ece9c20bc	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T18:57:04.446Z	cloud	937067	38	17535	69466	850028	h-0b514c220088f1f6	a5811fba25aecf3eb	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T18:59:06.119Z	cloud	375660	18	12468	49641	313533	h-0b514c220088f1f6	a5ca6d7134b8b1baf	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T19:00:56.932Z	cloud	391199	16	14725	54224	322234	h-0b514c220088f1f6	a6610992dbadd3f09	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T19:02:33.707Z	cloud	832051	34	35755	73222	723040	h-0b514c220088f1f6	a7fd8205d0856de8d	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T18:56:21.772Z	cloud	195985	14	8606	38108	149257	h-0b514c220088f1f6	a9254a64741048b04	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T18:57:47.052Z	cloud	310862	12	27812	72307	210731	h-0b514c220088f1f6	a93f626411e3b48d9	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T18:56:43.956Z	cloud	150266	6	11701	65516	73043	h-0b514c220088f1f6	aa66ab71c0e9036ec	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T18:59:03.024Z	cloud	3582880	102	41497	107241	3434040	h-0b514c220088f1f6	ab5b447081c541b1e	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T18:57:40.412Z	cloud	418041	6	23944	198980	195111	h-0b514c220088f1f6	abbbe8f134650c132	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T19:05:48.185Z	cloud	455983	28	14573	44642	396740	h-0b514c220088f1f6	ac498a4d2b74a66bc	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T18:56:24.622Z	cloud	241694	14	9645	48824	183211	h-0b514c220088f1f6	aeaede3b637bc64a1	-	-	-	claude-haiku-5-5	-	recorded
+2026-12-31T19:01:22.923Z	cloud	299290	14	10699	51867	236710	h-0b514c220088f1f6	afe0f2b6cc2f21c63	-	-	-	claude-sonnet-5-6	-	recorded
