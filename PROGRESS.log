@@ -6,3 +6,4 @@
 1798752011 HB load 3.10; trace running 5m lines=0 last=
 1798752316 HB load 4.24; ablate ended rc=1 lines=10 last=json.decoder.JSONDecodeError: Extra data: line 2 column 1 (char 2302); ablate2 running 1m lines=39 last=CELL wood_two_tank_smart_write [83.10695520483792, 0.0] 17.5s; trace ended rc=143 lines=3 last=Terminated; trace2 running 2m lines=0 last=
 1798752599 HB REPLY NOTE D7-s3: the export audit-r13-baseline is not identical to 9b111749: git hash-object differs for comfort_band.py defrost.py dhw_draws.py silent_mode.py tank_memory.py (each also has a stray ._ file that breaks tests globbing *.py). Found while explaining a deterministic features.py failure (defrost). I read the defrost.py diff only, not the other four, keep measuring the export, and will say so under exposure.
+1798752615 HB alive
