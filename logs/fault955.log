@@ -1,0 +1,9 @@
+m955-features_dhw.log:ALL 211 FEATURE CHECKS (DHW SEAM) PASSED
+m955-features_inputs.log:ALL 391 FEATURE CHECKS (inputs) PASSED
+m955-features_model.log:ALL 38 PHYSICS METAMORPHIC ORACLES PASSED
+m955-features_model.log:ALL 1190 FEATURE CHECKS (MODEL SEAM) PASSED
+m955-features_plan.log:ALL 689 FEATURE CHECKS (PLAN SEAM) PASSED
+m955-features_surface.log:ALL 1474 FEATURE CHECKS (surface) PASSED
+generality_matrix rc=0: pairs=28425/28425 missing_levels=0 missing_pairs=0 horizon_h=1 step_min=60 elapsed_s=14.93
+m955-optimality.log:1 of 116 OPTIMALITY CHECKS FAILED
+m955-physics_metamorphic.log:ALL 38 PHYSICS METAMORPHIC ORACLES PASSED

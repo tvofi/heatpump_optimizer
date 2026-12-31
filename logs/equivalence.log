@@ -1,0 +1,16 @@
+runs of each line in 40 plants: {('sysid.py', 279): 120, ('sysid.py', 282): 120, ('valve_store.py', 1117): 2108, ('thermal_model.py', 2131): 52, ('thermal_model.py', 2140): 52, ('thermal_model.py', 2127): 160, ('valve_store.py', 955): 511, ('thermal_model.py', 2801): 118, ('thermal_model.py', 2135): 26, ('valve_store.py', 832): 455}
+sysid.py:279 CMP_BOUND `series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out` plants=150 differing outputs=0 largest=0
+sysid.py:282 CMP_BOUND `slab = np.divide(ua_slab * driver + zones.k_slab * air, ua_slab + zone` plants=150 differing outputs=0 largest=0
+thermal_model.py:2127 GUARD_OFF `if False:  # no tank to read: the whole horizon's heat is known before` plants=150 differing outputs=0 largest=0
+thermal_model.py:2131 GUARD_OFF `if False:` plants=150 differing outputs=0 largest=0
+thermal_model.py:2135 GUARD_OFF `if False:` plants=150 differing outputs=0 largest=0
+thermal_model.py:2140 RETURN_DEL `pass` plants=150 differing outputs=0 largest=0
+thermal_model.py:2801 GUARD_OFF `if False:` plants=150 differing outputs=0 largest=0
+valve_store.py:832 CMP_BOUND `return tuple((k, 0.0, u * ks / (u + ks) if s and ks >= 0.0 and u > 0.0` plants=150 differing outputs=0 largest=0
+valve_store.py:832 CMP_BOUND `return tuple((k, 0.0, u * ks / (u + ks) if s and ks > 0.0 and u >= 0.0` plants=150 differing outputs=0 largest=0
+valve_store.py:955 BOOLOP `if not p.nzone_active or any(b for _, b, _ in circs):` plants=150 differing outputs=55 largest=2.84e-14
+valve_store.py:1117 GUARD_OFF `if False:  # a valve that passes nothing asks nothing of the tank` plants=150 differing outputs=0 largest=0
+
+real	0m20.244s
+user	0m14.508s
+sys	0m0.115s

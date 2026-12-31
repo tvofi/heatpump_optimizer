@@ -1,0 +1,26 @@
+import sys; from pathlib import Path
+T=Path(sys.argv[1])/"custom_components/heatpump_optimizer"
+def ins(f,edits):
+    L=(T/f).read_text().split("\n")
+    for ln,where,start,txt in sorted(edits,key=lambda e:-e[0]):
+        assert L[ln-1].strip().startswith(start),(f,ln,L[ln-1])
+        ind=L[ln-1][:len(L[ln-1])-len(L[ln-1].lstrip())]
+        new=[ind+t for t in txt.split("\n")]
+        i=ln-1 if where=="b" else ln
+        L[i:i]=new
+    s="\n".join(L); s=s.replace("from __future__ import annotations\n","from __future__ import annotations\nimport brcprobe as _bp\n",1); assert "_bp\n" in s
+    (T/f).write_text(s)
+KS="_bp.hit('%s', bool(np.any(zones.is_slab & (zones.k_slab == 0.0))))"
+ZERO="_bp.hit('%s', bool(np.any(zones.is_slab & (ua_slab + zones.k_slab == 0.0))))"
+ins("sysid.py",[(241,"b","gives",KS%"sysid241"),(279,"b","series",KS%"sysid279"),(282,"b","slab =",ZERO%"sysid282")])
+ins("valve_store.py",[
+ (771,"b","avail_buf","_x=thermal_power - q_buf_loss + C_buf * np.maximum(0.0, T_buf - floor_temp) / max(dt, 1e-6)\n_bp.hit('vs771outer', bool(np.any(_x < 0.0)))\n_bp.hit('vs771dt', dt < 1e-6)\n_bp.hit('vs771stock', bool(np.any(T_buf > floor_temp)))"),
+ (831,"b","z = ","_z=zone_arrays(p.zones)\nfor _u,_s,_k in zip(zone_conductances(p),_z.is_slab.tolist(),_z.k_slab.tolist()):\n    _bp.hit('vs832ks', bool(_s and _k == 0.0 and _u > 0.0)); _bp.hit('vs832u', bool(_s and _k > 0.0 and _u == 0.0))"),
+ (955,"b","if not p.nzone","if not p.nzone_active and not any(b for _, b, _ in circs):\n    _d=max(abs(a-b) for a,b in zip(_bent_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw),_straight_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw)))\n    _bp.hit('vs955', _d>0.0); _bp.hit('vs955over1e-6', _d>1e-6)"),
+ (1033,"b","series",KS%"vs1033"),(1035,"b","slab_to_air",KS%"vs1035"),(1037,"b","slab =",ZERO%"vs1037"),
+ (1117,"b","if T_wood is None","if T_wood is None and not excess.any():\n    _q = circuits.ua * excess\n    if circuits.has_bend: _q = np.stack([bent(qi, ei, b) for qi, ei, b in zip(_q, excess, circuits.bend)])\n    _k = _stores_backing(p, (T_buf, T_wood, floor_temp), flow_set, sum_circuits(_q), charge, loss, ext, dt_hours, (circuits.c_buf, circuits.c_wood))[0]\n    _bp.hit('vs1117', not np.array_equal(_q * _k, excess))"),
+])
+ins("thermal_model.py",[
+ (2137,"a","known =","_own=(type(model)._batch_cop is ThermalModel._batch_cop, '_batch_cop' not in model.__dict__)\n_bp.hit('tm2128', _own[0] != _own[1])\n_fresh=np.array([float(model._batch_cop(outdoor[i], humidity[i], kw, False)) for i, kw in enumerate(by_step)])\n_bp.hit('tm2131_2135', not np.array_equal(_fresh, cops))\n_slow=np.array([by_step[i] if not by_step[i].any() else delivered_heat_kw(p, model._batch_cop(outdoor[i], humidity[i], np.zeros(by_step.shape[1]), False), by_step[i], factor=None if factors is None else factors[i]) for i in range(len(by_step))])\n_bp.hit('tm2127_2140', not np.array_equal(_slow.reshape(known.shape), known))"),
+ (2801,"b","if step.electrical","if step.electrical_power == 0.0:\n    _p=self.params\n    _f=float(charging_outlet_c(tank_c, _p.charge_offset_space_k, _p.pump_max_outlet_c)) if throttled else None\n    _l=step.electrical_power if step.level_kw is None else step.level_kw\n    _h=float(delivered_heat_kw(_p, self.compute_cop(step.outdoor, step.humidity, flow_temp=_f), step.electrical_power, factor=partload_factor(_p, _l) if _p.cop_partload_derate else None))\n    _bp.hit('tm2801', _h != 0.0)"),
+])

@@ -1,0 +1,9 @@
+8
+sysid.py:241 CMP_BOUND KILLED [' a house with such a slab is held at 21 C by the same tank and heat as wit'] 
+thermal_model.py:2128 BOOLOP KILLED [' a model given another COP law plans with it at once'] 
+valve_store.py:771 CLAMP_DROP KILLED [' what a cold pump tank loses to its cellar is not taken from the heat the ', ' a charged pump tank heats the house beside a wood tank gone cold'] 
+valve_store.py:771 CLAMP_DROP KILLED [' a pump tank colder than the rooms gives them nothing, in a step of any le'] 
+valve_store.py:771 CLAMP_DROP KILLED [' a charged pump tank heats the house beside a wood tank gone cold'] 
+valve_store.py:1033 CMP_BOUND KILLED [' a slab that passes nothing on, its water standing, leaves the other rooms'] 
+valve_store.py:1035 CMP_BOUND KILLED [' a slab that passes nothing on, its water standing, leaves the other rooms'] 
+valve_store.py:1037 CMP_BOUND KILLED [' a slab that passes nothing on, its water standing, leaves the other rooms'] 

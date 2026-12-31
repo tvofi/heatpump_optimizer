@@ -1,0 +1,75 @@
+"""Random plants under the original and under each planted fault; prints the largest difference of any output."""
+import sys,os,ast,types,warnings; sys.path[:0]=["tests/hastub","tests","custom_components"]
+warnings.simplefilter("ignore",RuntimeWarning)
+import numpy as np, mutation_table as m
+from pathlib import Path
+from heatpump_optimizer import thermal_model as tm, valve_store as vs, zone_physics as zp, sysid, zone_groups as zg, emitters as em, const as c
+N=int(sys.argv[1]); mods={"sysid.py":sysid,"thermal_model.py":tm,"valve_store.py":vs}
+want={("sysid.py",279),("sysid.py",282),("thermal_model.py",2127),("thermal_model.py",2131),("thermal_model.py",2135),("thermal_model.py",2140),("thermal_model.py",2801),("valve_store.py",832),("valve_store.py",955),("valve_store.py",1117)}
+sites=[s for s in m.unpinned_sites(m.load_budgets(),m.inventory([Path(m.PKG)/f if False else m.ROOT/m.PKG/f for f in mods])) if (s["file"].split("/")[-1],s["line"]) in want]
+def mutated(s):
+    mod=mods[s["file"].split("/")[-1]]; L=(m.ROOT/s["file"]).read_text().split("\n"); L[s["line"]-1]=s["new"]; tree=ast.parse("\n".join(L))
+    fn=next(n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.lineno<=s["line"]<=n.end_lineno and not any(isinstance(k,ast.FunctionDef) and k.lineno<=s["line"]<=k.end_lineno for k in ast.walk(n) if k is not n))
+    d={}; exec(compile(ast.Module([ast.parse("from __future__ import annotations").body[0],fn],[]),"mut","exec"),mod.__dict__,d); return mod,fn.name,d[fn.name]
+users=(tm,vs,zp,sysid)
+def patched(s):
+    mod,name,new=mutated(s); undo=[]
+    old=getattr(mod,name,None) or getattr(tm.ThermalModel,name)
+    for u in (*users,tm.ThermalModel):
+        if u.__dict__.get(name) is old: undo.append((u,name,old)); setattr(u,name,new)
+    assert undo; return undo
+def plant(r):
+    two=bool(r.integers(2)); valve=str(r.choice(["manual","none","smart_write"])); groups=None
+    cfg={"mixing_valve_mode":valve,"buffer_tank_volume":float(r.choice([100.,300.,900.])),"two_zone_enabled":two,"upper_floor_emitter":str(r.choice(["radiators","floor","fan_convectors"])),
+         "lower_floor_emitter":str(r.choice(["radiators","floor","fan_convectors"])),"slab_heat_transfer":float(r.uniform(.02,5)),"internal_gains":float(r.uniform(0,.8))}
+    if r.integers(3)==0:
+        k=int(r.integers(1,5)); g=[]
+        for i in range(k):
+            sl=bool(r.integers(2)); g.append(zg.ZoneGroupSpec(f"g{i}",f"G{i}",ua_share=float(r.uniform(.1,1)),emitter_share=float(r.uniform(.1,1)),area_share=float(r.uniform(.1,1)),solar_share=float(r.uniform(.1,1)),
+              thermal_mass_kwh_per_k=float(r.uniform(1,6)),emitter_kind="slab" if sl else "direct",slab_mass_kwh_per_k=float(r.uniform(.5,8)) if sl else 0.,slab_transfer_kw_per_k=float(r.uniform(1e-3,3)) if sl else 0.,
+              adjacency=((f"g{i-1}",float(r.uniform(0,.3))),) if i else ()))
+        cfg[c.CONF_ZONE_GROUPS]=zg.serialize_zone_groups(g)
+    p=tm.ThermalParameters.from_config(cfg)
+    ids=[g.group_id for g in p.zones]; ch=dict(cop_scale=float(r.uniform(.6,1.4)),cop_partload_derate=float(r.choice([0,.2])),emitter_evidence=float(r.choice([0,0,.5,1])),
+        emitter_open_part=float(r.choice([1,.6])),cop_flow_carnot=bool(r.integers(2)))
+    # one circuit always runs: with every circuit shut the curve is a figure nothing draws at
+    shut=[bool(r.integers(4)==0) for _ in ids]; shut[0]=False
+    if any(shut): ch["zone_water_moves"]=tuple((i,not s) for i,s in zip(ids,shut))
+    return replace(p,**ch)
+from dataclasses import replace
+def outs(seed):
+    r=np.random.default_rng(seed); p=plant(r); mdl=tm.ThermalModel(p); z=zg.zone_arrays(p.zones)
+    assert not (z.is_slab & (z.k_slab<=0)).any()
+    n=6; o=r.uniform(-25,25,n); st=tm.ThermalState(room_temperature=float(r.uniform(15,25)),slab_temperature=float(r.uniform(15,32)),upper_floor_temperature=float(r.uniform(15,25)),lower_floor_temperature=float(r.uniform(15,25)),buffer_tank_temperature=float(r.uniform(15,60)))
+    w=tm.WeatherSeries(outdoor_temps=o,solar_radiation=r.uniform(0,400,n)) ; P=r.uniform(0,4,(3,n))*(r.random((3,n))>.4); out=[]
+    for power in (P,P,P[:2]*.5):  # the same weather again reads the kept COP
+        t=mdl.simulate_trajectory_batch(st,power,w,dt_hours=float(r.choice([.25,1.])))
+        out+= [t[k] for k in ("room","slab","upper","lower","buffer")]
+    mdl.params=replace(p,cop_scale=p.cop_scale*1.1); out.append(mdl.simulate_trajectory_batch(st,P,w,dt_hours=.25)["room"]); mdl.params=p
+    for pw in (0.,2.):
+        s=mdl.simulate_step(st,pw,0.0,dt_hours=.25); out+=[s.room_temperature,s.slab_temperature,s.buffer_tank_temperature]
+    h,kw=sysid._held_groups(mdl,21.,float(o[0])); out+=[*zg.zone_temperatures(p,h),h.buffer_tank_temperature,kw]
+    if p.mixing_valve_mode!="none":
+        K=len(z.c_air); out.append(np.array(vs.nzone_flow_set(p,r.uniform(.03,.3,(n,K)),o.tolist(),None)))
+    return [np.asarray(x,dtype=float) for x in out]
+hit={}
+def trace_lines():
+    want_l={(mods[f].__file__,l):0 for f,l in want}
+    def tr(fr,ev,a):
+        k=(fr.f_code.co_filename,fr.f_lineno)
+        if ev=="line" and k in want_l: want_l[k]+=1
+        return tr if fr.f_code.co_filename in {k[0] for k in want_l} else None
+    sys.settrace(tr)
+    for s in range(40): outs(s)
+    sys.settrace(None); return {(os.path.basename(k[0]),k[1]):v for k,v in want_l.items()}
+print("runs of each line in 40 plants:",trace_lines())
+base=[outs(s) for s in range(N)]
+for s in sites:
+    undo=patched(s); worst=0.; bits=0
+    try:
+        for i,b in enumerate(base):
+            for x,y in zip(b,outs(i),strict=True):
+                if not np.array_equal(x,y,equal_nan=True): bits+=1; worst=max(worst,float(np.nanmax(np.abs(x-y)))) if (np.isnan(x)==np.isnan(y)).all() else np.inf
+    finally:
+        for u,n_,old in undo: setattr(u,n_,old)
+    print(f"{s['file'].split('/')[-1]}:{s['line']} {s['kind']} `{s['new'].strip()[:70]}` plants={N} differing outputs={bits} largest={worst:.3g}")
