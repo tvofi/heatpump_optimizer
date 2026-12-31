@@ -729,7 +729,8 @@ the lead's session; no second copy.
   `still-learning`, `price-sources`, `fewer-entries`, `first-hour`,
   `hot-water-by`, `feel-buttons`, `comfort-choice`, `backup-heater`,
   `look-back`, `fewer-notices`, `family-view`, `power-limit`, `plan-calendar`,
-  `pump-recipes`, `hot-water-device`; refused `typed-prices`; the rest later.
+  `pump-recipes`, `hot-water-device`; refused `typed-prices`; `calm-releases`
+  is answered by the releases entry above; the rest later.
 
 ## Superseded, spent or expired
 
