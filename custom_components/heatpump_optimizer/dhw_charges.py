@@ -652,7 +652,7 @@ def hold_to_the_hour(
         trial = _hold_hour(plan, walk, held, int(hour), float(ceiling[hour]), lowest_kw, highest_kw)
         room = clamp(trial)[hour + 1:]  # the warmer tank leaves the later charges less
         trial[hour + 1:] = np.where((room < trial[hour + 1:]) & (room < least_kw - 1e-9), 0.0, room)
-        temps = walk(trial)
+        temps = walk(trial, held, int(np.argmax(trial != plan)))
         left = np.maximum(need - temps[1:], 0.0)
         if trial[hour] >= least_kw and may_charge(trial, temps, int(hour)) and np.all(left <= least_short + SHORTFALL_K) and float(np.sum(left)) < float(np.sum(short)) - 1e-3:
             plan, held, short, least_short = trial, temps, left, np.minimum(least_short, left)

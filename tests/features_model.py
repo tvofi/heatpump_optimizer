@@ -16498,10 +16498,21 @@ def _gwy_room(plan):
     return fitted
 
 
-_gwy_many = _r12_dc.hold_to_the_hour(np.zeros(6), _gwy_lossy, np.array([11.0] + [12.0] * 5), np.full(6, 12.0), 2.0, 2.0,
+_gwy_from: list[int] = []
+
+
+def _gwy_whole(plan, known=(10.0,), step=0):
+    """:func:`_gwy_lossy`, the first step of each walk to the horizon's end kept in ``_gwy_from``."""
+    _gwy_from.extend([step] * (len(plan) == 6))
+    return _gwy_lossy(plan, known, step)
+
+
+_gwy_many = _r12_dc.hold_to_the_hour(np.zeros(6), _gwy_whole, np.array([11.0] + [12.0] * 5), np.full(6, 12.0), 2.0, 2.0,
                                      lambda *_a: True, _gwy_room, 6.0)
 R.check("a second missed hour is searched on the tank the first one's charge left, not on the plan's before it",
         _gwy_many.tolist() == [2.0, 2.0, 0.0, 2.0, 0.0, 2.0], repr(_gwy_many.tolist()))
+R.check("a plan with room made is walked from the first step it changes: whole for the plan given and for its first hour, no other",
+        _gwy_from[0] == 0 and _gwy_from.count(0) == 2, repr(_gwy_from))
 
 
 def _gwy_shipped():
