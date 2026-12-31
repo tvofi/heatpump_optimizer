@@ -7,7 +7,7 @@ assert (res["cells"], res["cells_unreached"], res["checks_failed"]) == ("1022", 
 opr = re.findall(r"RESULT.*examined=\d+.*", open(H + "operation_read.txt").read())[-1]
 
 
-def finding(i, sev, cls, stop, title, claim, mech, script, value, unit, sym, change, metric, prop, seam, null, note, fix, files, steps, tf=1.0):
+def finding(i, sev, cls, stop, title, claim, mech, script, value, unit, sym, change, metric, prop, seam, null, fix, files, steps, tf=1.0):
     return {"id": f"D16-s1-{i:02d}", "step": "D16.M2" if i == 7 else "D16.M1", "severity": sev, "stop_rule_class": stop, "class_guess": cls, "title": title, "claim": claim, "mechanism": mech,
             "evidence": {"command": RUN + script, "harness_path": H + script, "value": value, "unit": unit, "baseline_sha": d["baseline_sha"], "machine": "4-core Linux container, 15 GB",
                          "cpu_or_wall": "count", "contention_note": "count, not a timing", "tolerance": "exact", "load1": 0.65, "thread_factor": tf},
