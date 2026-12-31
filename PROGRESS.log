@@ -1,3 +1,4 @@
 1798721270 INIT r12-fix-r13-loops-end-6
 1798721277 HB alive
 1798721454 CKPT start snapshot 16ef75ae6e61
+1798721728 HB waits for done-record
