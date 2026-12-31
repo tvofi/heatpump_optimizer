@@ -13,6 +13,11 @@ The common thread: the product explains its plan in money and in its own terms. 
 | 3 | Watch first, then hand over: a trial that touches nothing | M |
 | 4 | Accept the prices people already have | M |
 | 5 | Tell a new user what is still a guess | S |
+| 6 | One calm release a month | S |
+| 7 | 'I am cold' and 'It is too warm' | M |
+| 8 | Show where a saving comes from | M |
+| 9 | A weekly message in plain words | M |
+| 10 | One settings page for everyday life | L |
 
 ## 1. Turning the thermostat up makes the house warmer
 
@@ -82,4 +87,74 @@ The common thread: the product explains its plan in money and in its own terms. 
 - **Touches:** The card, using figures that are already published.
 - **Main risk:** A promised number of days that slips is worse than none. Say 'about' and give weeks when unsure.
 - **What would show it worked:** New users in the trial can answer 'are these figures final?' correctly. The date named on day 3 is right within a few days in the simulated houses.
+- **Needs AI:** No. 
+
+## 6. One calm release a month
+
+- **Today:** In December 2026 there were 58 releases. Each one shows an update notice in Home Assistant, and each needs a restart of the whole home. None is marked as a trial version. The notes are written for people who follow every step.
+- **Instead:** One release a month for everybody, tested in use for a week before, with notes that begin 'What you will notice' in at most five lines. In between, trial versions for those who want them, marked as such so the others are not offered them. Urgent repairs go out at any time.
+- **Who gains, how often:** Everyone, about twice a day at December's pace.
+- **Worth:** Time, and trust: a stream of updates to a thing that runs the heating reads as 'not finished'.
+- **What shows the need:** The public release list: v10.1.13 to v12.0.0 between 1 and 31 December, all marked as normal releases. The newest notes open with a combi tank checklist that most users must read just to learn that it does not concern them.
+- **Which installations:** All. The notes can be grouped by what you have (tank, wood, zones) so each reader finds their part.
+- **Size:** S
+- **Touches:** The release routine and the first lines of the notes. Nothing in the product.
+- **Main risk:** Fixes reach people later. An 'urgent' path must stay easy. The trial group must be large enough to find anything.
+- **What would show it worked:** Normal releases per month fall to one to three. The share of installations on the newest one rises where that can be seen.
+- **Needs AI:** No. Writing the five lines can be done with or without it.
+
+## 7. 'I am cold' and 'It is too warm'
+
+- **Today:** To get warmer you must know the difference between target, daytime comfort, coldest acceptable and a strictness from 1 to 20, or start a two-hour boost. The rest of the family asks the one who installed it.
+- **Instead:** Two buttons on the card, usable by anyone in the house and from a wall switch. A press helps now, for a few hours, and is remembered. After several presses at the same time of day it asks once: 'You were cold on three mornings. Start the day at 05:30 instead of 07:00? About 25 kr a month.' Yes or no.
+- **Who gains, how often:** Everybody in the house, a few times a week at first, then seldom.
+- **Worth:** Comfort, and peace at home. It replaces the hardest part of the settings with something people can judge.
+- **What shows the need:** Four temperature settings and the strictness lie on two pages; the learning from thermostat changes is off by default. In simulation the obvious settings moved the room by 0.1 degree or less (idea 1), so people cannot find the right one by trying.
+- **Which installations:** All. With several zones the button belongs to a room. Without an indoor sensor the press is the best information there is.
+- **Size:** M
+- **Touches:** The card, two buttons and a small memory of presses. Uses the existing boost and price-of-a-degree calculation.
+- **Main risk:** Two people pressing opposite buttons. Rule: the latest wins for now, and only a clear pattern leads to a question. It never changes a lasting setting unasked.
+- **What would show it worked:** Fewer manual setting changes and boosts in week four than in week one in the trial homes that choose to report it.
+- **Needs AI:** No. Counting presses per time of day is enough.
+
+## 8. Show where a saving comes from
+
+- **Today:** The card says '12.34 SEK (8%) vs. unoptimized heating'. Part of that can come from cooler rooms and not from cheaper hours. The savings page is a table with four numbers a month and no word about warmth.
+- **Instead:** The saving is split: 'cheaper hours 7 kr, hot water only when needed 3 kr, cooler rooms 2 kr'. Next to it: 'Your home was within your range 97 % of the time; coolest 19.1.' A line says whether the power was measured or calculated.
+- **Who gains, how often:** The person who pays, monthly; and every newcomer who doubts the number.
+- **Worth:** Trust and better choices. If most of the saving is from cooler rooms, a person can decide whether that is worth it.
+- **What shows the need:** Simulated plan with the same price in every hour, where nothing can be gained by moving heat: it still promised a saving of 4 % with a coldest limit of 19 and 10 % with 17. The extra came with cooler rooms (planned average 20.1 against 19.4). shots/wide-card-and-tabs.png shows the present savings page.
+- **Which installations:** All. Parts that do not apply (hot water, solar, wood) are left out.
+- **Size:** M
+- **Touches:** The savings calculation, which has to be run once more with the room held as warm as in the comparison, the savings page and the monthly message.
+- **Main risk:** The number shown as 'saved by clever timing' will be smaller than today's. That is the point, and it must be explained once.
+- **What would show it worked:** With a flat price the 'cheaper hours' part is zero in every test house, and the parts add up to the whole.
+- **Needs AI:** No. 
+
+## 9. A weekly message in plain words
+
+- **Today:** Nothing is sent by itself. Messages exist for trouble and once a month for the bill, and only for those who import a ready-made automation and fill it in. In the first month a new user hears nothing.
+- **Instead:** The setup asks 'Shall I tell you how it goes?' and lets you pick a phone. During the first two weeks a short message every third day, then weekly: 'This week: 41 kr for heating, about 9 kr less than usual. 19.8 to 21.4 degrees. Hot water was ready every time. I am still learning how much the sun helps.' Trouble uses the same phone.
+- **Who gains, how often:** The household, weekly. It reaches those who never open the card.
+- **Worth:** Trust, and time: silence is read as 'is it even doing anything?'
+- **What shows the need:** docs/automations.md and the blueprint list: five events, none weekly, all requiring an automation. The setup never asks for a phone.
+- **Which installations:** All. Lines appear only for what the house has.
+- **Size:** M
+- **Touches:** One setup question, one options page, and the sentences the integration already writes about its plan, turned to the past.
+- **Main risk:** Being a nuisance. Off with one tap, at most one a week after the start, nothing at night.
+- **What would show it worked:** Most of those who said yes still have it on after two months, among those who tell.
+- **Needs AI:** No. Fixed sentences with numbers in them.
+
+## 10. One settings page for everyday life
+
+- **Today:** Behind Configure there are 43 pages with up to about 430 fields; the largest page alone can hold 65. A search helps if you know the word. The everyday things (how warm, when hot water, how eager to save, away) are spread over several pages between expert values.
+- **Instead:** Configure opens on 'Everyday': warm by day, cool by night, hot water times, 'save more or stay closer to my temperature', away, messages. About eight fields, each with its effect ('about 60 kr a month less, up to 1 degree cooler'). Everything else is behind 'My system' and 'Expert', and pages about things you do not have (wood, solar, second heat source, zones) are one line: 'Do you have ...?'
+- **Who gains, how often:** Everyone who changes something: often in the first two weeks, then a few times a year.
+- **Worth:** Time, and fewer wrong settings.
+- **What shows the need:** Counted from the setup texts. An outside user in #4244 found it slow to find a setting and suggested a search; the search came in v10.4.5, but the number of fields has kept its size.
+- **Which installations:** All. No setting is removed, so special installations keep every option.
+- **Size:** L
+- **Touches:** The order of the options pages and their texts. No change in how anything works.
+- **Main risk:** People and guides that know the present order. Keep the search and name the old places for a few releases.
+- **What would show it worked:** Five common tasks (warmer mornings, later hot water, ...) done by newcomers without help, in under a minute each.
 - **Needs AI:** No. 
