@@ -5,3 +5,4 @@
 1798690058 HB alive
 1798690450 CKPT replay measured; plan harness running snapshot ec27db2aa0b7
 1798690665 HB alive
+1798690912 HB waits for done-plans
