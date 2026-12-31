@@ -23,7 +23,7 @@
    "title": "A 2 % gain between ask and metered draw walks the COP scale to its clamp when the draw follows the ask",
    "severity": "high",
    "claim": "On an install with a power meter and no heat meter whose pump draws the electrical level the plan asks for, a constant 2-10 % gain between ask and meter drives cop_scale to 1.6 or 0.5 (true 1.0) in all 15 cells.",
-   "mechanism": "The fold's target is the current scale times asked/drawn. If the draw does not answer the scale, that quotient never returns to 1, so the target has no fixed point. MeasuredCop._judge_ratio folds it without the scale probe: draw_range.ask_evidence reads 'follows' from the electrical ask, which is this plant, and a departure within COP_ASK_TOLERANCE folds in any other evidence state but 'ignored'. ScaleProbe, built to tell a heat-led draw from a power-led one, runs only where that evidence is unobtainable.",
+   "mechanism": "The fold's target is the current scale times asked/drawn. If the draw does not answer the scale, that quotient never returns to 1, so the target has no fixed point. MeasuredCop._judge_ratio folds it without the scale probe: draw_range.ask_evidence reads 'follows' from the electrical ask, which is this plant, and a departure within COP_ASK_TOLERANCE also folds while that evidence is pending. ScaleProbe, built to tell a heat-led draw from a power-led one, runs only where that evidence is unobtainable.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s4/cop_walk.py",
     "harness_path": "dev/audit/rounds/round13/D2/s4/cop_walk.py",
@@ -63,7 +63,7 @@
     "cells": 15,
     "min": 4.46,
     "max": 23.26,
-    "drop_most_favourable": 10.84
+    "drop_most_favourable": 10.85
    }
   },
   {
@@ -214,7 +214,7 @@
    "step": "D2.M5",
    "title": "A stored 'nan' tank cooling rate passes the clamp and is published to the plan",
    "severity": "low",
-   "claim": "StandbyCooling.load with cooling_rate 'nan' publishes dhw_cooling_rate = nan, where 27 of 28 other zero-evidence, clamp and stored-value checks hold.",
+   "claim": "StandbyCooling.load with cooling_rate 'nan' publishes dhw_cooling_rate = nan, where the 27 other zero-evidence, clamp and stored-value checks hold.",
    "mechanism": "np.clip keeps a NaN and StandbyCooling.apply has no finite check, unlike ThermalLearning's setters (_refuses_non_finite). No organic writer of a NaN was found: this needs a corrupt or hand-edited store.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s4/clamps.py",

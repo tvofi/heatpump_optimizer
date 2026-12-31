@@ -14,13 +14,13 @@ The COP finding rests on a plant that draws the electrical level it is asked for
 
 On an install with a power meter and no heat meter whose pump draws the electrical level the plan asks for, a constant 2-10 % gain between ask and meter drives cop_scale to 1.6 or 0.5 (true 1.0) in all 15 cells.
 
-The fold's target is the current scale times asked/drawn. If the draw does not answer the scale, that quotient never returns to 1, so the target has no fixed point. MeasuredCop._judge_ratio folds it without the scale probe: draw_range.ask_evidence reads 'follows' from the electrical ask, which is this plant, and a departure within COP_ASK_TOLERANCE folds in any other evidence state but 'ignored'. ScaleProbe, built to tell a heat-led draw from a power-led one, runs only where that evidence is unobtainable.
+The fold's target is the current scale times asked/drawn. If the draw does not answer the scale, that quotient never returns to 1, so the target has no fixed point. MeasuredCop._judge_ratio folds it without the scale probe: draw_range.ask_evidence reads 'follows' from the electrical ask, which is this plant, and a departure within COP_ASK_TOLERANCE also folds while that evidence is pending. ScaleProbe, built to tell a heat-led draw from a power-led one, runs only where that evidence is unobtainable.
 
 - Number: 23.26 (amplification of the reading's log error, worst cell (gain 0.98: scale 1.600, reading says 1.020))
 - Command: `PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s4/cop_walk.py`
 - Perturbation: --gain1: every ask-to-meter gain set to 1 -> 0.00 in all four plant/install groups
 - Null control: heat-following plant, same five gains: scale = 1/gain, amplification 1.00 in every cell
-- Range over 15 cells: 4.46 to 23.26; mean without the most favourable: 10.84
+- Range over 15 cells: 4.46 to 23.26; mean without the most favourable: 10.85
 - Property: A learned COP scale answers a constant ask-to-draw gain g with at most 1/g, whether or not the draw answers the scale
 - Seams: `grep -nE '_judge_ratio|ask_evidence\(|cop_evidence\(' custom_components/heatpump_optimizer/*.py`
 - Fix scope: MeasuredCop._judge_ratio/_admits: do not take 'the draw follows the electrical ask' as proof that it follows the heat ask; require ScaleProbe's verdict there too, or give the fold a fixed point
@@ -71,7 +71,7 @@ at_running_floor refuses a censored draw against the floor in force. That is the
 
 ### D2-s4-05 (low, P1): A stored 'nan' tank cooling rate passes the clamp and is published to the plan
 
-StandbyCooling.load with cooling_rate 'nan' publishes dhw_cooling_rate = nan, where 27 of 28 other zero-evidence, clamp and stored-value checks hold.
+StandbyCooling.load with cooling_rate 'nan' publishes dhw_cooling_rate = nan, where the 27 other zero-evidence, clamp and stored-value checks hold.
 
 np.clip keeps a NaN and StandbyCooling.apply has no finite check, unlike ThermalLearning's setters (_refuses_non_finite). No organic writer of a NaN was found: this needs a corrupt or hand-edited store.
 
