@@ -1,0 +1,14 @@
+{
+  "id": "r13-find-D3-s2-neon-full2",
+  "role": "finder",
+  "model": "pro",
+  "topic": "r13-find-D3-s2-neon",
+  "pr": null,
+  "head": "9b8297156d15f91d5ff1fe4e5b7daee60c3dcee0",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-find-D3-s2-neon-full2.md",
+  "return_refs": [
+    "refs/heads/probe/r13-find-D3-s2-neon"
+  ],
+  "created_at": "2026-12-31T21:37:34Z"
+}
