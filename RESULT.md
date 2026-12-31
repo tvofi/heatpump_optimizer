@@ -2,7 +2,17 @@ INCOMPLETE: the fix is whole and tested, and the first price seed is read; price
 
 Fix: refs/heads/handoff-wip/r12-brc-hot-water-hold at cf0a003d5423ac22519ba3fce68712be1c5a0116, two commits on 9037914a7f (the settled-bend commit eba4b396f8 is in it).
 
-**Named first.** No house with a tank of its own misses more hot water than v11.3.5. Two of 172 layered-store houses do, when v11.3.5's plan is played on the same model: 119 (68.8 > 79.4 K) and 94 (236.9 > 297.1 K). Their plans equal 948da55b12's, so it is not this rule: the need stands at 51.2 C and the outlet limit at 50 C, no plan serves it whole, and the planner stops short of the best.
+**Named first.** No house with a tank of its own misses more hot water than v11.3.5. Four of 172 layered-store houses do, when v11.3.5's plan is played on the same model (the report before this one named only two):
+
+| house | v11.3.5's plan, K | now, K | before this rule, K | set point, outlet limit |
+|---|---|---|---|---|
+| 94 | 236.9 | 297.1 | 297.1 | 52, 50 |
+| 119 | 68.8 | 79.4 | 79.4 | 48, 50 |
+| 170 | 162.0 | 178.9 | 178.9 | 55, 50 |
+| 214 | 68.4 | 74.1 | 91.0 | 58, 55 |
+
+The rule causes none of them: 94, 119 and 170 keep 948da55b12's plan, and 214 gets better by it. In 94 and 119 the need, read in the solve, reaches 51.2 C, over the outlet limit, so no plan serves it whole; the planner still stops short of a better plan that exists. That is older than this change and not repaired here.
+Carry: brc-hot-water-hold follow-up (layered store, need over the outlet limit).
 
 **The cold two-zone days (combi-stop-rule).** The cure changes none of them: every figure is the same with and without it, four starts each. K.h under 42 C, mean, v11.3.5 against the batch:
 - separate tank 6.07 against 6.77. By start 0, +2.35, 0 and +0.46; v11.3.5 itself runs from 4.87 to 7.23. Noise; the 12.2 of the one earlier start is not there on this tree (7.23, as v11.3.5).
