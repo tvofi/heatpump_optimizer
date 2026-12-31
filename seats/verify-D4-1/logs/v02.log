@@ -1,0 +1,36 @@
+RESULT changed_by_locale_tile_de=0 count
+RESULT dot_under_comma_tile_de=3 count
+RESULT ampm_under_24h_tile_de=0 count
+RESULT texts_tile_de=56 count
+  0.95 | 41.6 | 31.46
+RESULT changed_by_locale_tile_sv=0 count
+RESULT dot_under_comma_tile_sv=3 count
+RESULT ampm_under_24h_tile_sv=0 count
+RESULT texts_tile_sv=56 count
+RESULT changed_by_locale_tile_en=0 count
+RESULT dot_under_comma_tile_en=3 count
+RESULT ampm_under_24h_tile_en=11 count
+RESULT texts_tile_en=44 count
+RESULT changed_by_locale_plan_de=0 count
+RESULT dot_under_comma_plan_de=10 count
+RESULT ampm_under_24h_plan_de=0 count
+RESULT texts_plan_de=145 count
+  0.95 | 41.6 | 31.46 | 0.95 | 41.6 | 31.46 | 0.00 SEK | gleich wie der gespeicherte Plan (33.01 → 33.01 SEK, geschätzt)
+RESULT changed_by_locale_plan_sv=0 count
+RESULT dot_under_comma_plan_sv=10 count
+RESULT ampm_under_24h_plan_sv=0 count
+RESULT texts_plan_sv=145 count
+RESULT changed_by_locale_plan_en=0 count
+RESULT dot_under_comma_plan_en=10 count
+RESULT ampm_under_24h_plan_en=18 count
+RESULT texts_plan_en=129 count
+RESULT inner_capitals_lost_da=0 count
+RESULT inner_capitals_lost_de=11 count
+  Umfasst spot-energie, netzentgelt energie, leistungspreis, heizstab, zuheizer speicher, zuheizer, verdichterverschleiß | table: Spot-Energie, Netzentgelt Energie, Leistungspreis, Heizstab, Zuheizer Speicher, Zuheizer, Verdichterverschleiß, Gesamt
+RESULT inner_capitals_lost_en=0 count
+RESULT inner_capitals_lost_fi=0 count
+RESULT inner_capitals_lost_nb=0 count
+RESULT inner_capitals_lost_sv=0 count
+RESULT thread_factor=1 ratio
+RESULT load1=6.91 load
+RESULT swapins=0 count

@@ -1,0 +1,20 @@
+  light dhw_temp dash=false so=1 ratio=4.69:1
+  light dhw_temp dash=true so=0.7 ratio=2.87:1
+  light dhw_temp dash=true so=0.7 ratio=2.87:1
+  light house_temp dash=false so=1 ratio=4.95:1
+  light house_temp dash=true so=0.7 ratio=2.99:1
+  light house_temp dash=true so=0.7 ratio=2.99:1
+  dark dhw_temp dash=false so=1 ratio=4.32:1
+  dark dhw_temp dash=true so=0.7 ratio=2.74:1
+  dark dhw_temp dash=true so=0.7 ratio=2.74:1
+  dark house_temp dash=false so=1 ratio=4.79:1
+  dark house_temp dash=true so=0.7 ratio=2.99:1
+  dark house_temp dash=true so=0.7 ratio=2.99:1
+RESULT perturbed=0 flag
+RESULT secondary_lines_measured=8 count
+RESULT below_3_count=8 count
+RESULT min_ratio=2.74 ratio
+RESULT null_control_primary_below_3=0 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=3.51 load
+RESULT swapins=0 count

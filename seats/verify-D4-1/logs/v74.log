@@ -1,0 +1,12 @@
+  plan da: body scrolls 54px, cut at rest: ["Minimum for varmt brugsvand 45.0 °C"] unreachable=0.5
+  plan de: body scrolls 11px, cut at rest: ["Warmwasser-Minimum 45.0 °C"] unreachable=0.0
+  plan en: body scrolls 0px, cut at rest: [] unreachable=0.0
+  plan fi: body scrolls 73px, cut at rest: ["Käyttöveden vähimmäislämpötila 45.0 °C"] unreachable=0.0
+  plan nb: body scrolls 0px, cut at rest: [] unreachable=0.0
+  plan sv: body scrolls 0px, cut at rest: [] unreachable=0.0
+RESULT cells_scrolling_sideways=3 count
+RESULT max_px=73 px
+RESULT unreachable_px=0.5 px
+RESULT thread_factor=1 ratio
+RESULT load1=5.00 load
+RESULT swapins=0 count

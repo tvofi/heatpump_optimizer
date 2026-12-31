@@ -1,0 +1,28 @@
+  375 savings scen=false da: bodyOver=0px tblOver=19.3px recOver=0px
+  375 savings scen=false de: bodyOver=0px tblOver=51.3px recOver=0px
+  375 savings scen=false en: bodyOver=0px tblOver=0px recOver=0px
+  375 savings scen=false fi: bodyOver=0px tblOver=68.7px recOver=0px
+  375 savings scen=false nb: bodyOver=0px tblOver=30.5px recOver=0px
+  375 savings scen=false sv: bodyOver=0px tblOver=11.8px recOver=0px
+  375 savings scen=true da: bodyOver=0px tblOver=169.9px recOver=0px
+  375 savings scen=true de: bodyOver=0px tblOver=144.1px recOver=0px
+  375 savings scen=true en: bodyOver=0px tblOver=72.7px recOver=0px
+  375 savings scen=true fi: bodyOver=0px tblOver=197px recOver=0px
+  375 savings scen=true nb: bodyOver=0px tblOver=181.3px recOver=0px
+  375 savings scen=true sv: bodyOver=0px tblOver=156.2px recOver=0px
+  375 asst-table da: bodyOver=0px tblOver=128.8px
+  375 asst-table de: bodyOver=0px tblOver=134.7px
+  375 asst-table en: bodyOver=0px tblOver=101px
+  375 asst-table fi: bodyOver=0px tblOver=104.7px
+  375 asst-table nb: bodyOver=0px tblOver=124.5px
+  375 asst-table sv: bodyOver=0px tblOver=128.5px
+RESULT perturbed=1 flag
+RESULT savings_whole_body_scroll_cells=0 count
+RESULT asst_whole_body_scroll_cells=0 count
+RESULT total_whole_body_scroll_cells=0 count
+RESULT max_table_overflow_px=197 px
+RESULT null_control_receipt_375=0 count
+RESULT null_control_1280=0 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=3.79 load
+RESULT swapins=0 count

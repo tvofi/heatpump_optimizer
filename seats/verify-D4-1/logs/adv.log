@@ -1,0 +1,27 @@
+  375x812 da: first=0px (12px) second_btn=613.2px second_dlg=582.2px (14px)
+  375x812 de: first=0px (12px) second_btn=765.8px second_dlg=734.8px (14px)
+  375x812 en: first=0px (12px) second_btn=579.1px second_dlg=548.1px (14px)
+  375x812 fi: first=0px (12px) second_btn=488.6px second_dlg=457.6px (14px)
+  375x812 nb: first=0px (12px) second_btn=617.7px second_dlg=586.7px (14px)
+  375x812 sv: first=0px (12px) second_btn=619.7px second_dlg=588.7px (14px)
+  768x1024 da: first=0px (12px) second_btn=243.9px second_dlg=208.9px (14px)
+  768x1024 de: first=0px (12px) second_btn=396.5px second_dlg=361.5px (14px)
+  768x1024 en: first=0px (12px) second_btn=209.9px second_dlg=174.9px (14px)
+  768x1024 fi: first=0px (12px) second_btn=119.4px second_dlg=84.4px (14px)
+  768x1024 nb: first=0px (12px) second_btn=248.4px second_dlg=213.4px (14px)
+  768x1024 sv: first=0px (12px) second_btn=250.4px second_dlg=215.4px (14px)
+  1280x800 da: first=0px (12px) second_btn=0px second_dlg=0px (14px)
+  1280x800 de: first=0px (12px) second_btn=0px second_dlg=0px (14px)
+  1280x800 en: first=0px (12px) second_btn=0px second_dlg=0px (14px)
+  1280x800 fi: first=0px (12px) second_btn=0px second_dlg=0px (14px)
+  1280x800 nb: first=0px (12px) second_btn=0px second_dlg=0px (14px)
+  1280x800 sv: first=0px (12px) second_btn=0px second_dlg=0px (14px)
+RESULT perturbed=0 flag
+RESULT max_btn_overflow_px=765.8 px
+RESULT max_dlg_overflow_px=734.8 px
+RESULT non_admin_en_375_overflow_px=579.1 px
+RESULT rows_overflowing=12 count
+RESULT null_control_first_row_overflow_px=0 px
+RESULT thread_factor=1.0 ratio
+RESULT load1=2.94 load
+RESULT swapins=0 count

@@ -1,0 +1,6 @@
+RESULT tile_rc=1 code
+RESULT tile_states_moved=1 count
+RESULT tile_picker_state_seen=0 count
+  DRIFT      score_open (unclaimed)
+RESULT load1=3.07 load
+RESULT thread_factor=1 ratio

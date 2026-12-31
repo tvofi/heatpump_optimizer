@@ -1,0 +1,20 @@
+  light dhw_temp dash=false line=#c2477a on #ffffff 4.69:1
+  light dhw_temp dash=true line=#d47ea2 on #ffffff 2.87:1
+  light dhw_temp dash=true line=#d47ea2 on #ffffff 2.87:1
+  light house_temp dash=false line=#8300 on #ffffff 4.95:1
+  light house_temp dash=true line=#4ca84c on #ffffff 2.99:1
+  light house_temp dash=true line=#4ca84c on #ffffff 2.99:1
+RESULT dashed_lines_single_zone_no_lead_history=0 count
+  dark dhw_temp dash=false line=#d55181 on #1c1c1c 4.32:1
+  dark dhw_temp dash=true line=#9e4163 on #1c1c1c 2.75:1
+  dark dhw_temp dash=true line=#9e4163 on #1c1c1c 2.75:1
+  dark house_temp dash=false line=#1f9d1f on #1c1c1c 4.79:1
+  dark house_temp dash=true line=#1e761e on #1c1c1c 2.97:1
+  dark house_temp dash=true line=#1e761e on #1c1c1c 2.97:1
+RESULT secondary_lines=8 count
+RESULT painted_below_3=8 count
+RESULT min_painted_ratio=2.75 ratio
+RESULT min_primary_ratio=4.32 ratio
+RESULT thread_factor=1 ratio
+RESULT load1=1.08 load
+RESULT swapins=0 count

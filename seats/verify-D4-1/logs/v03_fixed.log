@@ -1,0 +1,6 @@
+RESULT fixed_rc=1 code
+RESULT fixed_states_moved=1 count
+RESULT fixed_picker_state_seen=1 count
+  DRIFT      picker_open_filtered (unclaimed)
+RESULT load1=3.44 load
+RESULT thread_factor=1 ratio

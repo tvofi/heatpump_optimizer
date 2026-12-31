@@ -1,0 +1,28 @@
+RESULT unpriced_default_install=2 count
+RESULT unpriced_dhw_install=3 count
+RESULT unpriced_outdoor_and_return_wired=0 count
+  375 da: 0/186 544/774 scrollLeft=556 hidden_after=0,0
+  375 de: 0/186 699/913 scrollLeft=711 hidden_after=0,0
+  375 en: 0/186 489/736 scrollLeft=501 hidden_after=0,0
+  375 fi: 0/186 429/666 scrollLeft=441 hidden_after=0,0
+  375 nb: 0/186 545/778 scrollLeft=557 hidden_after=0,0
+  375 sv: 0/186 548/781 scrollLeft=560 hidden_after=0,0
+  768 da: 0/314 171/774 scrollLeft=187 hidden_after=0,0
+  768 de: 0/356 326/913 scrollLeft=342 hidden_after=0,0
+  768 en: 0/293 116/736 scrollLeft=132 hidden_after=0,0
+  768 fi: 0/254 56/666 scrollLeft=72 hidden_after=0,0
+  768 nb: 0/297 171/778 scrollLeft=188 hidden_after=0,0
+  768 sv: 0/339 174/781 scrollLeft=191 hidden_after=0,0
+  1280 da: 0/314 0/774 scrollLeft=0 hidden_after=0,0
+  1280 de: 0/356 0/913 scrollLeft=0 hidden_after=0,0
+  1280 en: 0/293 0/736 scrollLeft=0 hidden_after=0,0
+  1280 fi: 0/254 0/666 scrollLeft=0 hidden_after=0,0
+  1280 nb: 0/297 0/778 scrollLeft=0 hidden_after=0,0
+  1280 sv: 0/339 0/781 scrollLeft=0 hidden_after=0,0
+RESULT rows_cut_at_rest=12 count
+RESULT rows=36 count
+RESULT worst_share_hidden=0.77 ratio
+RESULT unreachable_px=0.0 px
+RESULT thread_factor=1 ratio
+RESULT load1=4.90 load
+RESULT swapins=0 count

@@ -1,0 +1,6 @@
+RESULT picker_mutant_rc=0 code
+RESULT picker_mutant_states_moved=0 count
+RESULT picker_mutant_picker_state_seen=0 count
+RESULT card_mjs_picker_mutant_rc=1 code
+
+Node.js v22.24.0

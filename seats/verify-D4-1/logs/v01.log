@@ -1,0 +1,38 @@
+  empty da: closed 0/7 open 18/28 folds=4 twins=[] picker 6/6 
+  empty de: closed 1/7 open 20/28 folds=4 twins=[] picker 6/6 ["Sonneneinstrahlung – zum Zuweisen klicken — 120 W/m² · Open-Meteo"," Sonneneinstrahlung (nicht konfiguriert)…dhw_heating — DHW Heating Plan…space_he"]
+  empty en: closed 0/7 open 0/28 folds=4 twins=[] picker 6/6 
+  empty fi: closed 0/7 open 0/28 folds=4 twins=[] picker 6/6 
+  empty nb: closed 0/7 open 16/28 folds=4 twins=[] picker 6/6 
+  empty sv: closed 0/7 open 18/28 folds=4 twins=[] picker 6/6 
+  dhw da: closed 0/8 open 20/31 folds=5 twins=[] picker 6/6 
+  dhw de: closed 1/8 open 22/31 folds=5 twins=["Warmwasse…nicht konfig…","Warmwasse…nicht konfig…"] picker 6/6 ["Sonneneinstrahlung – zum Zuweisen klicken — 120 W/m² · Open-Meteo"," Sonneneinstrahlung (nicht konfiguriert)…dhw_heating — DHW Heating Plan…space_he"]
+  dhw en: closed 0/8 open 0/31 folds=5 twins=[] picker 6/6 
+  dhw fi: closed 0/8 open 0/31 folds=5 twins=[] picker 6/6 
+  dhw nb: closed 0/8 open 18/31 folds=5 twins=[] picker 6/6 
+  dhw sv: closed 0/8 open 20/31 folds=5 twins=[] picker 6/6 
+  full da: closed 0/14 open 24/41 folds=6 twins=[] picker 6/6 
+  full de: closed 1/14 open 26/41 folds=6 twins=["Warmwasse…nicht konfig…","Warmwasse…nicht konfig…"] picker 6/6 ["Sonneneinstrahlung – zum Zuweisen klicken — 120 W/m² · Open-Meteo"," Sonneneinstrahlung (nicht konfiguriert)…dhw_heating — DHW Heating Plan…space_he"]
+  full en: closed 0/14 open 0/41 folds=6 twins=[] picker 6/6 
+  full fi: closed 0/14 open 0/41 folds=6 twins=[] picker 6/6 
+  full nb: closed 0/14 open 22/41 folds=6 twins=[] picker 6/6 
+  full sv: closed 0/15 open 24/42 folds=6 twins=[] picker 6/6 
+RESULT empty_closed_cut=1 count
+RESULT empty_closed_rows=42 count
+RESULT empty_open_cut=72 count
+RESULT empty_open_rows=168 count
+RESULT empty_twins=0 count
+RESULT picker_whole=108 count
+RESULT picker_tried=108 count
+RESULT dhw_closed_cut=1 count
+RESULT dhw_closed_rows=48 count
+RESULT dhw_open_cut=80 count
+RESULT dhw_open_rows=186 count
+RESULT dhw_twins=2 count
+RESULT full_closed_cut=1 count
+RESULT full_closed_rows=85 count
+RESULT full_open_cut=96 count
+RESULT full_open_rows=247 count
+RESULT full_twins=2 count
+RESULT thread_factor=1 ratio
+RESULT load1=5.00 load
+RESULT swapins=0 count

@@ -1,0 +1,24 @@
+RESULT dot_decimals_da=223 count
+RESULT states_with_dot_decimals_da=37 count
+RESULT dot_decimals_de=223 count
+RESULT states_with_dot_decimals_de=37 count
+  e.g. 0.95 | 41.6 | 31.46 | 0.5 | 1.5 | 12.34 SEK (8 %) | 0.00 SEK | gleich wie der gespeicherte Plan (33.01 → 33.01 SEK, geschätzt) | 21.0 °C | 45.0 °C | +0.50 SEK | teurer als der gespeicherte Plan (33.01 → 33.51 SEK, geschätzt)
+RESULT dot_decimals_fi=223 count
+RESULT states_with_dot_decimals_fi=37 count
+RESULT dot_decimals_nb=223 count
+RESULT states_with_dot_decimals_nb=37 count
+RESULT dot_decimals_sv=223 count
+RESULT states_with_dot_decimals_sv=37 count
+RESULT dot_decimals_en=0 count
+RESULT states_with_dot_decimals_en=0 count
+RESULT ampm_24=313 count
+RESULT states_with_ampm_24=35 count
+  e.g. 06:00 AM | 10:00 AM | 12:00 PM | 02:00 PM | 04:00 PM | 06:00 PM | 08:00 PM | 10:00 PM
+RESULT ampm_12=313 count
+RESULT states_with_ampm_12=35 count
+RESULT de_lowered=5 count
+  Umfasst spot-energie, netzentgelt energie, leistungspreis. Der Einsparungswert vergleicht nur den Spotpreis und das Netzentgelt pro kWh. Vom Solarüberschuss ged
+RESULT threw=0 count
+RESULT thread_factor=1 ratio
+RESULT load1=10.01 load
+RESULT swapins=0 count

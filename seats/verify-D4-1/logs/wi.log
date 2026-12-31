@@ -1,0 +1,13 @@
+  375 da: bodyOver=83px fieldOver=82.9px label="Minimum for varmt brugsvand 45.0 °C"
+  375 de: bodyOver=36px fieldOver=36.2px label="Warmwasser-Minimum 45.0 °C"
+  375 en: bodyOver=22px fieldOver=22.4px label="Comfort temperature 21.0 °C"
+  375 fi: bodyOver=100px fieldOver=100.4px label="Käyttöveden vähimmäislämpötila 45.0 °C"
+  375 nb: bodyOver=18px fieldOver=18.5px label="Minimum varmtvann 45.0 °C"
+  375 sv: bodyOver=9px fieldOver=8.8px label="Komforttemperatur 21.0 °C"
+RESULT perturbed=0 flag
+RESULT langs_overflowing=6 count
+RESULT max_overflow_px=100.4 px
+RESULT null_control_1280=0 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=3.51 load
+RESULT swapins=0 count

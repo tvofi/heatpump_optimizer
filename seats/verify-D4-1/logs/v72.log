@@ -1,0 +1,15 @@
+  fine coarse=false savings: savings-scenario-chip active 100x22.0 spaced=1
+  fine plan: wi-wood-start 211x21.3 spaced=0; wi-wood-end 211x21.3 spaced=0; wi-wood-liters 185x21.0 spaced=0
+RESULT under_floor_savings_fine=1 count
+RESULT under_floor_plan_fine=3 count
+RESULT targets_fine=56 count
+RESULT failing_2_5_8_fine=3 count
+  touch coarse=true savings: savings-scenario-chip active 100x22.0 spaced=1
+  touch plan: wi-wood-start 211x21.3 spaced=0; wi-wood-end 211x21.3 spaced=0; wi-wood-liters 185x21.0 spaced=0
+RESULT under_floor_savings_touch=1 count
+RESULT under_floor_plan_touch=3 count
+RESULT targets_touch=55 count
+RESULT failing_2_5_8_touch=3 count
+RESULT thread_factor=1 ratio
+RESULT load1=4.91 load
+RESULT swapins=0 count

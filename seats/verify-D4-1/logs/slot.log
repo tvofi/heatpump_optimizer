@@ -1,0 +1,27 @@
+RESULT rows_da=31 count
+RESULT cut_da=20 count
+RESULT name_cut_da=5 count
+  Udetempera… / ikke konfigu… | Solcelleprod… / ikke konfigu… | Varmepumpensafbryder / ikke konfigu… | Energimåler / ikke konfigure… | Husetssamlede effekt / ikke konfigu…
+RESULT rows_de=31 count
+RESULT cut_de=22 count
+RESULT name_cut_de=9 count
+  Sonneneinstrahl… / 120 W/m² | Außentempe… / nicht konfig… | PV-Erzeugung / nicht konfig… | Wärmepump… / nicht konfig… | Leistungsme… / nicht konfig…
+RESULT rows_en=31 count
+RESULT cut_en=0 count
+RESULT name_cut_en=0 count
+RESULT rows_fi=31 count
+RESULT cut_fi=0 count
+RESULT name_cut_fi=0 count
+RESULT rows_nb=31 count
+RESULT cut_nb=18 count
+RESULT name_cut_nb=4 count
+  Utetemperatur / ikke konfigu… | Solcelleprod… / ikke konfigu… | Varmepumpensbryter / ikke konfigu… | Husets totaleeffekt / ikke konfigu… | Tilkoblingss… / ikke konfigu…
+RESULT rows_sv=31 count
+RESULT cut_sv=20 count
+RESULT name_cut_sv=5 count
+  Utetemperatur / inte konfigu… | Solcellsprod… / inte konfigu… | Värmepumpensbrytare / inte konfigu… | Effektmätare / inte konfigur… | Energimätare / inte konfigur…
+RESULT rows=186 count
+RESULT cut_rows=80 count
+RESULT thread_factor=1 ratio
+RESULT load1=2.50 load
+RESULT swapins=0 count

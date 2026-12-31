@@ -1,0 +1,5 @@
+RESULT picker_rc=0 code
+RESULT picker_states_moved=0 count
+RESULT picker_picker_state_seen=0 count
+RESULT load1=3.07 load
+RESULT thread_factor=1 ratio
