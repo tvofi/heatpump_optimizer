@@ -60,7 +60,7 @@ for r, v in ROLES.items():
     st = {f"sensor.src_{x}": FakeState(str(w[0]), attributes={"unit_of_measurement": "°C", "device_class": "temperature"}) for x, w in ROLES.items() if x != r}
     hass, entry, coord = build(cfg, st)
     e = next(e for p, e in collect(coord, entry, hass) if p == "sensor" and e._attr_translation_key == v[2])
-    src = (e.extra_state_attributes or {}).get("source")
+    src = (getattr(e, "extra_state_attributes", None) or {}).get("source")
     foreign = e.available and e.native_value in [w[0] for x, w in ROLES.items() if x != r] and not src
     unsaid += foreign or (e.available and e.native_value is not None and not src)
     print(f"empty {r:26s} {v[2]:34s} available={e.available} value={e.native_value} source={src} default_on={enabled(e)}")
