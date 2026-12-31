@@ -18,8 +18,29 @@ SLOTS = os.path.expanduser("~/s4work/slots")
 NSLOTS = int(os.environ.get("DRIVE_SLOTS", "4"))
 FAIL = re.compile(r"^\s*(?:FAIL\b|\[?FAIL)")
 
+class _Ret(ast.NodeTransformer):
+    """A main() lifted to module level: its own `return x` ends the script with x."""
+    def visit_FunctionDef(self, n): return n
+    visit_AsyncFunctionDef = visit_Lambda = visit_ClassDef = visit_FunctionDef
+    def visit_Return(self, n):
+        return ast.fix_missing_locations(ast.copy_location(ast.Raise(ast.Call(ast.Name("SystemExit", ast.Load()), [n.value] if n.value else [], []), None), n))
+
+def lifted(tree):
+    """main()'s statements, one group each; a `for section in sections` loop gives one group per section."""
+    main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main"); out = []
+    for n in _Ret().visit(ast.Module(main.body, [])).body:
+        if isinstance(n, ast.For) and isinstance(n.iter, ast.Name) and n.iter.id == "sections":
+            count = next(len(m.value.elts) for m in main.body if isinstance(m, ast.Assign) and isinstance(m.value, ast.List) and m.targets[0].id == "sections")
+            for i in range(count):
+                sel = ast.fix_missing_locations(ast.copy_location(ast.parse(f"section = sections[{i}]").body[0], n)); out.append([sel, *n.body])
+        else: out.append([n])
+    return out
+
 def spans(path):
     tree = ast.parse(open(path).read(), path)
+    if os.path.basename(path) in ("guard_pins.py", "setup_check.py"):
+        out = [tree.body[:-1], *lifted(tree)]
+        return [compile(ast.Module(body=b, type_ignores=[]), path, "exec", dont_inherit=True) for b in out], [b[0].lineno for b in out]
     out, cur = [], []
     for n in tree.body:
         sec = isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Attribute) and n.value.func.attr == "section"
@@ -90,6 +111,46 @@ def serve_mutant(mut):
         return real(self, name)
     im.SourceFileLoader.get_code = get_code
 
+DATA = (int, float, str, bytes, tuple, list, dict, set, frozenset, type(None))
+def rebind(mut):
+    """Module-level mutant: run the mutated module afresh and carry every changed value, default and function body over. -> changes made."""
+    n = 0
+    for old in [m for m in list(sys.modules.values()) if (getattr(m, "__file__", None) or "").endswith(mut["file"])]:
+        new = types.ModuleType(old.__name__); new.__dict__.update({k: old.__dict__[k] for k in ("__name__", "__file__", "__package__", "__spec__", "__loader__") if k in old.__dict__})
+        ls = open(old.__file__).read().splitlines(True); ls[mut["line"] - 1] = mut["new"] + "\n"
+        sys.modules[old.__name__] = new
+        try: exec(compile("".join(ls), old.__file__, "exec", dont_inherit=True), new.__dict__)
+        finally: sys.modules[old.__name__] = old
+        def carry(get, put, a, b, depth):
+            c = 0
+            if isinstance(a, types.FunctionType) and isinstance(b, types.FunctionType):
+                if a.__code__.co_filename == b.__code__.co_filename and a.__code__.co_freevars == b.__code__.co_freevars:
+                    if own(a.__code__) != own(b.__code__): a.__code__ = b.__code__; c += 1
+                    if repr(a.__defaults__) != repr(b.__defaults__) or repr(a.__kwdefaults__) != repr(b.__kwdefaults__): a.__defaults__, a.__kwdefaults__ = b.__defaults__, b.__kwdefaults__; c += 1
+            elif isinstance(a, (staticmethod, classmethod)) and type(a) is type(b): c += carry(None, None, a.__func__, b.__func__, depth)
+            elif isinstance(a, property) and isinstance(b, property) and a.fget and b.fget: c += carry(None, None, a.fget, b.fget, depth)
+            elif isinstance(a, type) and isinstance(b, type) and a.__module__ == old.__name__ and depth < 3:
+                for k in list(b.__dict__):
+                    if k in ("__dict__", "__weakref__", "__doc__", "__module__", "__firstlineno__", "__static_attributes__"): continue
+                    if k not in a.__dict__: setattr(a, k, b.__dict__[k]); c += 1; continue
+                    c += carry(None, lambda v, a=a, k=k: setattr(a, k, v), a.__dict__[k], b.__dict__[k], depth + 1)
+                for k in [k for k in a.__dict__ if k not in b.__dict__ and not k.startswith("__")]: delattr(a, k); c += 1
+            elif put and isinstance(b, DATA) and type(a) is type(b) and repr(a) != repr(b) and " at 0x" not in repr(b): put(b); c += 1
+            elif put and isinstance(b, DATA) and type(a) is not type(b): put(b); c += 1
+            return c
+        for k, b in list(new.__dict__.items()):
+            if k.startswith("__"): continue
+            if k not in old.__dict__: setattr(old, k, b); n += 1; continue
+            a = old.__dict__[k]
+            def put(v, a=a):
+                for m in list(sys.modules.values()):
+                    d = getattr(m, "__dict__", None)
+                    if d and (PKG in (getattr(m, "__file__", None) or "") or m is sys.modules["__main__"]):
+                        for kk in [kk for kk, vv in list(d.items()) if vv is a and kk == k]: d[kk] = v
+            n += carry(None, put, a, b, 0)
+        for k in [k for k in old.__dict__ if k not in new.__dict__ and getattr(old.__dict__[k], "__module__", None) == old.__name__]: delattr(old, k); n += 1
+    return n
+
 class Out:
     encoding = "utf-8"; errors = "strict"
     def __init__(self, fd, known): self.fd, self.known, self.buf = fd, known, ""
@@ -118,9 +179,11 @@ def drive(path, reachf, anchors, out):
         plan = marshal.loads(plans[m["key"]])
         if isinstance(plan, list): plan = dict(plan)
         if plan == "same": rec(m, "same-bytecode"); continue
-        if plan is None: rec(m, "noswap"); continue
         f = m["file"].split(PKG)[1]
+        if plan is None and "REBIND" not in os.environ: rec(m, "noswap"); continue
         sp = [i for i, r in enumerate(R["spans"]) if m["line"] in r["hits"].get(f, ())]
+        if plan is None: sp = [i for i, r in enumerate(R["spans"]) if f in r["hits"]]; plan = {}
+        if not plan and not sp: rec(m, "unreached"); continue
         # a multi-line statement reports its first line: widen to the enclosing function's span
         if not sp:
             ks = [k for k in plan]; ends = {}
@@ -174,6 +237,11 @@ def drive(path, reachf, anchors, out):
                 if pid == 0:
                     try:
                         os.close(r); os.setpgid(0, 0); gc.disable()
+                        if not v["plan"]:
+                            try: changed = rebind(v["m"])
+                            except Exception as e: os.write(w, f"Kimport raised {type(e).__name__}: {e}"[:300].encode()); os._exit(0)
+                            loaded = any((getattr(m_, "__file__", None) or "").endswith(v["m"]["file"]) for m_ in list(sys.modules.values()))
+                            if loaded and not changed: os.write(w, b"Nochange"); os._exit(0)
                         for (q, ln), new in v["plan"].items():
                             for fn in idx.get((v["m"]["file"].split(PKG)[1], q, ln), ()): fn.__code__ = new
                         serve_mutant(v["m"])
