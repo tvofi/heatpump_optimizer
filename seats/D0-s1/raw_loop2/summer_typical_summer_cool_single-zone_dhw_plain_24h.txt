@@ -1,0 +1,7 @@
+ROW {"cell": "summer_typical/summer_cool/single-zone/dhw/plain/24h", "prod": {"paid": 2.232699540131541, "short": 0.0, "at6": 55.0, "at17": 54.16876727797443, "start": 46.162279821301034, "end": 46.162279821301034, "mean": 0.41750000000000004, "room": 20.378604483165486, "space_kwh": 2.219517236698799, "dhw_kwh": 4.464912394176243, "dhw_paid": 1.8331864375257574, "fell": 0, "cap": 0.348}, "bound": {"paid": 2.1511173979401876, "short": 0.027494322040737984, "at6": 53.540461640856186, "at17": 54.9813216955685, "start": 44.66077608001805, "end": 44.99832342682153, "mean": 0.41750000000000004, "room": 20.46605122177033, "space_kwh": 2.6348883218899304, "dhw_kwh": 4.265499999999999, "dhw_paid": 1.6768375, "fell": 3, "cap": 0.348}}
+RESULT realised_gain[summer_typical/summer_cool/single-zone/dhw/plain/24h]=0.1012 SEK/day
+RESULT realised_dhw_gain[summer_typical/summer_cool/single-zone/dhw/plain/24h]=0.1760 SEK/day
+RESULT realised_share[summer_typical/summer_cool/single-zone/dhw/plain/24h]=0.04533 ratio
+RESULT thread_factor=0.997
+RESULT load1=7.04
+RESULT swapins=0
