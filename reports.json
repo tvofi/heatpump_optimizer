@@ -1,0 +1,358 @@
+[
+ {
+  "id": "plan-measurement",
+  "status": "REVIEWED",
+  "base": "112bd310b5b679d64438fc0fd9a51d33cde693bb",
+  "branch": "handoff-wip/r13-trial-plan-measurement",
+  "started": 1798736073,
+  "repair_rounds": 0,
+  "agents": 3,
+  "repeats": 0,
+  "output_tokens": 7780,
+  "models": {
+   "fixer": "sonnet",
+   "check": "haiku",
+   "reviewer": "opus"
+  },
+  "history": [
+   {
+    "round": 0,
+    "head": "ca865dca679ac094a4cd39e5b961879befc0b66f",
+    "check": {
+     "ok": true,
+     "seconds": 96,
+     "at": 1798736210,
+     "gate": {
+      "mode": "SCOPED",
+      "ran": [
+       "tests/structure.py"
+      ],
+      "left_to_ci": []
+     },
+     "failures": []
+    },
+    "review": {
+     "verdict": "merge",
+     "own_mutant": {
+      "where": "tools/audit/seat/plan_audit.py:230 (_py)",
+      "change": "`if out.returncode != 0:` -> `if out.returncode > 0:`, so a measurer killed by a signal (negative returncode) is no longer refused. Survived: exit 0, 117 checks, 0 failed. This was the first of several mutants I planted; the others are in the findings. File restored, tree clean.",
+      "killed": false
+     },
+     "findings": [
+      {
+       "where": "tools/audit/seat/plan_audit.py:1140-1146",
+       "what": "The new check drives only exit status 1, so the guard's return-code domain is not pinned. Two narrowings of line 230 survive the self-test (117 checks, 0 failed): `returncode > 0` (a signal or OOM kill passes) and `returncode == 1` (exit 2 and above passes). Not blocking: the task asks for a check that fails when the refusal is lost, and it does that. By reading, both callers of _py feed its output to json.loads, so a measurer that dies before its final print would still stop there with a decode error rather than give a false reading. Adding a child that kills itself with a signal would close it.",
+       "blocks": false
+      },
+      {
+       "where": "tools/audit/seat/plan_audit.py:123, :850, :867",
+       "what": "Three sibling refusals in the same file are still unpinned. Replacing `raise SystemExit(` with `str(` at each one leaves the self-test green (117 checks, 0 failed): `score.py --diff refused`, `replan.py refused` and `check_scopes.py --open-cards refused`. They predate this change and the task names only the _py guard, so this is not blocking. The siblings at :118 (ARCHSCORE_ABLATE) and :1654 (plan fork mismatch) are killed by named checks.",
+       "blocks": false
+      },
+      {
+       "where": "tools/audit/seat/plan_audit.py:1135-1146",
+       "what": "No wrong-reason pass found. The check calls the real _py, catches only SystemExit, and compares the whole message (tree name plus the child's stderr) for equality, so a traceback or crash cannot satisfy it. Two further mutants fail this check by name with 1 of 117 failed and no crash: reporting out.stdout instead of out.stderr, and refusing only when stderr is empty. The diff is 13 added self-test lines in one file, with no production line changed, no guard loosened, no budget, version or claim file touched, and no fixer.md step 17 breach.",
+       "blocks": false
+      }
+     ]
+    }
+   }
+  ],
+  "head": "ca865dca679ac094a4cd39e5b961879befc0b66f",
+  "gate": {
+   "mode": "SCOPED",
+   "ran": [
+    "tests/structure.py"
+   ],
+   "left_to_ci": []
+  },
+  "notes": [
+   {
+    "where": "tools/audit/seat/plan_audit.py:1140-1146",
+    "what": "The new check drives only exit status 1, so the guard's return-code domain is not pinned. Two narrowings of line 230 survive the self-test (117 checks, 0 failed): `returncode > 0` (a signal or OOM kill passes) and `returncode == 1` (exit 2 and above passes). Not blocking: the task asks for a check that fails when the refusal is lost, and it does that. By reading, both callers of _py feed its output to json.loads, so a measurer that dies before its final print would still stop there with a decode error rather than give a false reading. Adding a child that kills itself with a signal would close it.",
+    "blocks": false
+   },
+   {
+    "where": "tools/audit/seat/plan_audit.py:123, :850, :867",
+    "what": "Three sibling refusals in the same file are still unpinned. Replacing `raise SystemExit(` with `str(` at each one leaves the self-test green (117 checks, 0 failed): `score.py --diff refused`, `replan.py refused` and `check_scopes.py --open-cards refused`. They predate this change and the task names only the _py guard, so this is not blocking. The siblings at :118 (ARCHSCORE_ABLATE) and :1654 (plan fork mismatch) are killed by named checks.",
+    "blocks": false
+   },
+   {
+    "where": "tools/audit/seat/plan_audit.py:1135-1146",
+    "what": "No wrong-reason pass found. The check calls the real _py, catches only SystemExit, and compares the whole message (tree name plus the child's stderr) for equality, so a traceback or crash cannot satisfy it. Two further mutants fail this check by name with 1 of 117 failed and no crash: reporting out.stdout instead of out.stderr, and refusing only when stderr is empty. The diff is 13 added self-test lines in one file, with no production line changed, no guard loosened, no budget, version or claim file touched, and no fixer.md step 17 breach.",
+    "blocks": false
+   }
+  ]
+ },
+ {
+  "id": "lint-policy-symbols",
+  "status": "REVIEWED",
+  "base": "112bd310b5b679d64438fc0fd9a51d33cde693bb",
+  "branch": "handoff-wip/r13-trial-lint-policy-symbols",
+  "started": 1798736397,
+  "repair_rounds": 0,
+  "agents": 3,
+  "repeats": 0,
+  "output_tokens": 25601,
+  "models": {
+   "fixer": "sonnet",
+   "check": "haiku",
+   "reviewer": "opus"
+  },
+  "history": [
+   {
+    "round": 0,
+    "head": "3ba221766e33d31cab481e1f27982298a08938eb",
+    "check": {
+     "ok": true,
+     "seconds": 545,
+     "at": 1798737650,
+     "gate": {
+      "mode": "SCOPED",
+      "ran": [
+       "tests/structure.py",
+       "tests/class_ratchet.py"
+      ],
+      "left_to_ci": [
+       "tests/entities.py"
+      ]
+     },
+     "failures": []
+    },
+    "review": {
+     "verdict": "merge",
+     "own_mutant": {
+      "where": "tools/policy/policy_lint.mjs holdsWord()",
+      "change": "Dropped the right-hand word boundary (` && !isWordByte(bytes[i + word.length])`), so `foo` resolves inside `foobar`. The test command still ended rc=0 with git-greps=0 and OUT=10916d56671b7bb1. The file was restored. The gap predates the change: removing `-w` from the base's `git grep` also leaves the lint and its acceptance green (0 errors, FIXTURE ok: 98 errors hold 329 pins).",
+      "killed": false
+     },
+     "findings": [
+      {
+       "where": "tools/policy/policy_lint.mjs holdsWord / searchedFiles / textBytes (acceptance fixtures)",
+       "what": "No fixture pins what the task asks to preserve. Four mutants, planted one at a time, all left the test command green with the same OUT=10916d56671b7bb1: (1) right word boundary dropped; (2) policy files no longer left out of the searched list; (3) index stamp ignored, so the file list is read only once; (4) per-file stamp ignored, so bytes are read only once. Mutant 1's gap exists at the base too. I did not get a result for mutant 2's counterpart at the base. Mutants 3 and 4 hit the new re-read guard, which this change adds without a check, so a later edit could remove it unnoticed. Not blocking, because the behaviour itself is correct when driven directly (next finding).",
+       "blocks": false
+      },
+      {
+       "where": "tools/policy/policy_lint.mjs symbolElsewhere",
+       "what": "I ran the base and head versions side by side in one process. Over 484 symbol/file pairs, 474 of them true, the only differences were the 2 pairs for `->`. There the base's `git grep` failed with `unknown switch` and answered false, while the head finds the text. The citation pass admits only identifiers, so it never asks that. Both versions also agreed on every tree change inside the run: untracked, added, rewritten at the same size, binary, NUL just inside and just outside the first 8000 bytes, second hit on a line, non-ASCII neighbours, removed, symlink, the excepted file, an excepted directory, and unstaged. 300 rapid same-size rewrites gave 0 stale answers. No fault found.",
+       "blocks": false
+      },
+      {
+       "where": "tools/policy/policy_lint.mjs symbolAtRef",
+       "what": "This sibling still starts one `git grep` per symbol and ref with no memo. The task names only symbolElsewhere, and the default run made 0 `git grep` calls at this head, so it costs nothing there today. It would cost again if a policy file cites a tag SHA beside an unresolved symbol.",
+       "blocks": false
+      }
+     ]
+    }
+   }
+  ],
+  "head": "3ba221766e33d31cab481e1f27982298a08938eb",
+  "gate": {
+   "mode": "SCOPED",
+   "ran": [
+    "tests/structure.py",
+    "tests/class_ratchet.py"
+   ],
+   "left_to_ci": [
+    "tests/entities.py"
+   ]
+  },
+  "notes": [
+   {
+    "where": "tools/policy/policy_lint.mjs holdsWord / searchedFiles / textBytes (acceptance fixtures)",
+    "what": "No fixture pins what the task asks to preserve. Four mutants, planted one at a time, all left the test command green with the same OUT=10916d56671b7bb1: (1) right word boundary dropped; (2) policy files no longer left out of the searched list; (3) index stamp ignored, so the file list is read only once; (4) per-file stamp ignored, so bytes are read only once. Mutant 1's gap exists at the base too. I did not get a result for mutant 2's counterpart at the base. Mutants 3 and 4 hit the new re-read guard, which this change adds without a check, so a later edit could remove it unnoticed. Not blocking, because the behaviour itself is correct when driven directly (next finding).",
+    "blocks": false
+   },
+   {
+    "where": "tools/policy/policy_lint.mjs symbolElsewhere",
+    "what": "I ran the base and head versions side by side in one process. Over 484 symbol/file pairs, 474 of them true, the only differences were the 2 pairs for `->`. There the base's `git grep` failed with `unknown switch` and answered false, while the head finds the text. The citation pass admits only identifiers, so it never asks that. Both versions also agreed on every tree change inside the run: untracked, added, rewritten at the same size, binary, NUL just inside and just outside the first 8000 bytes, second hit on a line, non-ASCII neighbours, removed, symlink, the excepted file, an excepted directory, and unstaged. 300 rapid same-size rewrites gave 0 stale answers. No fault found.",
+    "blocks": false
+   },
+   {
+    "where": "tools/policy/policy_lint.mjs symbolAtRef",
+    "what": "This sibling still starts one `git grep` per symbol and ref with no memo. The task names only symbolElsewhere, and the default run made 0 `git grep` calls at this head, so it costs nothing there today. It would cost again if a policy file cites a tag SHA beside an unresolved symbol.",
+    "blocks": false
+   }
+  ]
+ },
+ {
+  "id": "probe-dismiss-message",
+  "status": "REVIEWED",
+  "base": "112bd310b5b679d64438fc0fd9a51d33cde693bb",
+  "branch": "handoff-wip/r13-trial-probe-dismiss-message",
+  "started": 1798738219,
+  "repair_rounds": 0,
+  "agents": 3,
+  "repeats": 0,
+  "output_tokens": 5744,
+  "models": {
+   "fixer": "sonnet",
+   "check": "haiku",
+   "reviewer": "opus"
+  },
+  "history": [
+   {
+    "round": 0,
+    "head": "a2044581bb244649652c61808d4624d71c951e99",
+    "check": {
+     "ok": true,
+     "seconds": 73,
+     "at": 1798738346,
+     "gate": {
+      "mode": "SCOPED",
+      "ran": [
+       "tests/structure.py"
+      ],
+      "left_to_ci": []
+     },
+     "failures": []
+    },
+    "review": {
+     "verdict": "merge",
+     "own_mutant": {
+      "where": "tools/audit/seat/ci_probe.py, Probe.do_dismiss",
+      "change": "Moved the body_refusal guard to after self.write(...), so the message is posted first and the refusal is raised afterwards with the same text. Self-test: rc 1, 69 checks, 1 failed, by name: 'a session scratch path in a dismissal message is refused, and nothing is written'. File restored, tree clean at head.",
+      "killed": true
+     },
+     "findings": [
+      {
+       "where": "tools/audit/seat/ci_probe.py:578-581",
+       "what": "Not a fault. The old check passed for the wrong reason: it reused the Fake(rc=1) probe, so with the guard removed the failed write still raised Refuse. The new check uses a Fake whose write succeeds, matches the guard's own message, and requires no API call. It calls the real do_dismiss. The clean-message control ('stale head') already exists in the owner check.",
+       "blocks": false
+      },
+      {
+       "where": "tools/audit/seat/ci_probe.py:540-543",
+       "what": "Sibling read, closed by reading only, not by a mutant: the dismiss-alert comment guard's check uses a probe whose writes succeed and asserts that no call was added, so it does not share the defect. It joins three refusals under one check name and does not match the guard's message, so a failure would not say which refusal was lost.",
+       "blocks": false
+      },
+      {
+       "where": "tools/audit/seat/tmp_paths.py:134",
+       "what": "Not a fault. The allow entry is keyed on the text '\"see <tmp>/\" + \"claude-1000/x\"', which the edited line 580 still contains, so the entry is not stale. This was compared by reading; tmp_paths.py --check was not run.",
+       "blocks": false
+      }
+     ]
+    }
+   }
+  ],
+  "head": "a2044581bb244649652c61808d4624d71c951e99",
+  "gate": {
+   "mode": "SCOPED",
+   "ran": [
+    "tests/structure.py"
+   ],
+   "left_to_ci": []
+  },
+  "notes": [
+   {
+    "where": "tools/audit/seat/ci_probe.py:578-581",
+    "what": "Not a fault. The old check passed for the wrong reason: it reused the Fake(rc=1) probe, so with the guard removed the failed write still raised Refuse. The new check uses a Fake whose write succeeds, matches the guard's own message, and requires no API call. It calls the real do_dismiss. The clean-message control ('stale head') already exists in the owner check.",
+    "blocks": false
+   },
+   {
+    "where": "tools/audit/seat/ci_probe.py:540-543",
+    "what": "Sibling read, closed by reading only, not by a mutant: the dismiss-alert comment guard's check uses a probe whose writes succeed and asserts that no call was added, so it does not share the defect. It joins three refusals under one check name and does not match the guard's message, so a failure would not say which refusal was lost.",
+    "blocks": false
+   },
+   {
+    "where": "tools/audit/seat/tmp_paths.py:134",
+    "what": "Not a fault. The allow entry is keyed on the text '\"see <tmp>/\" + \"claude-1000/x\"', which the edited line 580 still contains, so the entry is not stale. This was compared by reading; tmp_paths.py --check was not run.",
+    "blocks": false
+   }
+  ]
+ },
+ {
+  "id": "plan-open-cards",
+  "status": "REVIEWED",
+  "base": "112bd310b5b679d64438fc0fd9a51d33cde693bb",
+  "branch": "handoff-wip/r13-trial-plan-open-cards",
+  "started": 1798738409,
+  "repair_rounds": 0,
+  "agents": 3,
+  "repeats": 0,
+  "output_tokens": 6570,
+  "models": {
+   "fixer": "sonnet",
+   "check": "haiku",
+   "reviewer": "opus"
+  },
+  "history": [
+   {
+    "round": 0,
+    "head": "72da46eab1b6afc45013520a013d051f6c848f00",
+    "check": {
+     "ok": true,
+     "seconds": 68,
+     "at": 1798738515,
+     "gate": {
+      "mode": "SCOPED",
+      "ran": [
+       "tests/structure.py"
+      ],
+      "left_to_ci": []
+     },
+     "failures": []
+    },
+    "review": {
+     "verdict": "merge",
+     "own_mutant": {
+      "where": "tools/audit/seat/plan_audit.py, open_cards(), the return-code condition",
+      "change": "`if run.returncode not in (0, 1):` -> `if run.returncode not in (0, 1, 2):`, so the refusal stays in the code but no longer fires on exit 2, the code check_scopes.py really uses for an error. Self-test went to rc=1 with one named failure, `FAIL open_cards refuses when check_scopes.py --open-cards ends with an error ({'C1'}, '')`, and no traceback. File restored, tree clean.",
+      "killed": true
+     },
+     "findings": [
+      {
+       "where": "tools/audit/seat/plan_audit.py:850 (_replan), :231 (measurement), :123 (score.py --diff)",
+       "what": "Three sibling refusals in the same file still have no live control. I replaced `raise SystemExit(` with `str(` on each, one at a time, and the self-test stayed at rc=0 with `117 checks, 0 failed` each time. The task names only the --open-cards guard, so these are residue outside its scope, not a fault in this change.",
+       "blocks": false
+      },
+      {
+       "where": "tools/audit/seat/plan_audit.py:1546-1557 (the planted check_scopes.py stub)",
+       "what": "The stub ignores its arguments, so the check does not pin the command line. Dropping `--open-cards --roster-ref ref` from the call in open_cards() leaves the self-test green (rc=0, 0 failed). The task asked only for the refusal to be pinned.",
+       "blocks": false
+      },
+      {
+       "where": "tools/audit/seat/plan_audit.py:866",
+       "what": "Only exit code 2 is driven on the refusing side. Changing the condition to `run.returncode > 1` survives (rc=0, 0 failed), so a check_scopes.py killed by a signal (negative return code) would not be noticed as unguarded. Exit 2 is the code check_scopes.py uses for its errors, so the behaviour the task names is covered.",
+       "blocks": false
+      },
+      {
+       "where": "tools/audit/seat/plan_audit.py:866-869 (not touched by this change)",
+       "what": "By reading, not run: an uncaught Python exception in check_scopes.py exits 1, which the guard accepts as the UNMARKED case. open_cards() would then fail on parsing empty stdout instead of giving the named refusal. The new control correctly pins exit 1 with valid JSON as accepted, which matches the documented contract, so it neither causes nor hides this.",
+       "blocks": false
+      }
+     ]
+    }
+   }
+  ],
+  "head": "72da46eab1b6afc45013520a013d051f6c848f00",
+  "gate": {
+   "mode": "SCOPED",
+   "ran": [
+    "tests/structure.py"
+   ],
+   "left_to_ci": []
+  },
+  "notes": [
+   {
+    "where": "tools/audit/seat/plan_audit.py:850 (_replan), :231 (measurement), :123 (score.py --diff)",
+    "what": "Three sibling refusals in the same file still have no live control. I replaced `raise SystemExit(` with `str(` on each, one at a time, and the self-test stayed at rc=0 with `117 checks, 0 failed` each time. The task names only the --open-cards guard, so these are residue outside its scope, not a fault in this change.",
+    "blocks": false
+   },
+   {
+    "where": "tools/audit/seat/plan_audit.py:1546-1557 (the planted check_scopes.py stub)",
+    "what": "The stub ignores its arguments, so the check does not pin the command line. Dropping `--open-cards --roster-ref ref` from the call in open_cards() leaves the self-test green (rc=0, 0 failed). The task asked only for the refusal to be pinned.",
+    "blocks": false
+   },
+   {
+    "where": "tools/audit/seat/plan_audit.py:866",
+    "what": "Only exit code 2 is driven on the refusing side. Changing the condition to `run.returncode > 1` survives (rc=0, 0 failed), so a check_scopes.py killed by a signal (negative return code) would not be noticed as unguarded. Exit 2 is the code check_scopes.py uses for its errors, so the behaviour the task names is covered.",
+    "blocks": false
+   },
+   {
+    "where": "tools/audit/seat/plan_audit.py:866-869 (not touched by this change)",
+    "what": "By reading, not run: an uncaught Python exception in check_scopes.py exits 1, which the guard accepts as the UNMARKED case. open_cards() would then fail on parsing empty stdout instead of giving the named refusal. The new control correctly pins exit 1 with valid JSON as accepted, which matches the documented contract, so it neither causes nor hides this.",
+    "blocks": false
+   }
+  ]
+ }
+]
