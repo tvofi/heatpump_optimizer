@@ -21,3 +21,4 @@
 1798688583 HB alive
 1798688590 INBOX acked through 3
 1798688702 HB waits for done-idA
+1798688798 CKPT CMD 3 done: combi_store_direct_slab cleared; of v11.3.5's ids only three lost their text snapshot 070f2be71820
