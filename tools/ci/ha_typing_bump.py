@@ -10,7 +10,7 @@
     python3 -I tools/ci/ha_typing_bump.py automerge-refusals --pr-json F --files-json F --reviews-json F --head SHA --repo O/R
     python3 -I tools/ci/ha_typing_bump.py decide-pr-action --open-pr-json F --open-pr-ha VER --target VER --mypy-rc N
     python3 -I tools/ci/ha_typing_bump.py print-title --target VER
-    python3 -I tools/ci/ha_typing_bump.py print-body --report F --head SHA --base SHA [--mypy-log F --census F]
+    python3 -I tools/ci/ha_typing_bump.py print-body --report F --head SHA --base SHA [--run-url URL]
 
 Pure standard library; runs under `python3 -I` in privileged `publish` jobs
 without importing third-party packages. Reuses `tests/typing_ruler.py`,
@@ -43,6 +43,7 @@ API = "https://api.github.com"
 GATE_CHECK = "gate"
 STANDING = "chore/ha-typing-bump"
 LOCK_REL = "tests/requirements-typing.txt"
+BUILD_REL = "tests/requirements-build.txt"
 TRIPLE_ORIGIN_HOURS = 6.0
 FALLBACK_HA_HOURS = 24.0
 TRANSITIVE_HOURS = 72.0
@@ -288,8 +289,12 @@ def compile_lock(
     base_sha_out: Path | None = None,
     *,
     python_version: str | None = None,
+    opener=None,
 ) -> str:
-    """Regenerate tests/requirements-typing.txt for homeassistant==target on Linux x86_64."""
+    """Regenerate tests/requirements-typing.txt for homeassistant==target on Linux x86_64.
+
+    uv may build main's own source-only pins, with the hashed build tools; a new
+    release that has no wheel is refused, since reading it would run its code."""
     old_lock = read_exact(lock_path)
     if base_sha_out is not None:
         base_sha_out.write_text(sha256_text(old_lock) + "\n", encoding="utf-8")
@@ -297,6 +302,12 @@ def compile_lock(
     _, body = split_lock(old_lock)
     stanzas = parse_stanzas(body)
     py_ver = python_version or platform.python_version()
+
+    build_opts = ["--only-binary", ":all:", "--build-constraints", str(ROOT / BUILD_REL), "--require-build-hashes"]
+    for key, spec, _ in stanzas:
+        meta = fetch_pypi_release(key, spec.partition("==")[2], opener=opener)
+        if key != "homeassistant" and meta["http_status"] == 200 and not meta["has_wheel"]:
+            build_opts += ["--no-binary", key]
 
     input_lines = []
     override_lines = [f"homeassistant=={target}"]
@@ -328,6 +339,7 @@ def compile_lock(
                     "--generate-hashes",
                     "--no-header",
                     "--no-annotate",
+                    *build_opts,
                     "--override",
                     str(ov),
                     "-o",
@@ -362,6 +374,7 @@ def compile_lock(
 
 
 _EXACT_REQ = re.compile(r"^\s*([A-Za-z0-9._-]+)\s*(?:\[[^\]]*\])?\s*==\s*([^\s;,]+)")
+_REQ_NAME = re.compile(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 _VERSION = re.compile(r"^(\d+(?:\.\d+)*)(.*)$")
 
 
@@ -382,19 +395,46 @@ def _is_below(pin: str, required: str) -> bool:
     return not (a.group(2) == "" and re.match(r"(a|b|rc)\d", b.group(2)))
 
 
+def exact_requirements(requires_dist: Any) -> list[tuple[str, str]]:
+    """[(dist_key, version), ...] of the exact requirements outside extras."""
+    found = [_EXACT_REQ.match(str(req)) for req in requires_dist or [] if "extra ==" not in str(req)]
+    return [(_dist_key(m.group(1)), m.group(2)) for m in found if m]
+
+
 def pins_below_required(pins: dict[str, str], requires_dist: Any) -> list[str] | None:
     """Pins older than the exact requirement of the target; None when unread."""
     if not isinstance(requires_dist, list):
         return None
-    out = []
-    for req in requires_dist:
-        m = _EXACT_REQ.match(str(req))
-        if not m or "extra ==" in str(req):
-            continue
-        key = _dist_key(m.group(1))
-        if key in pins and _is_below(pins[key], m.group(2)):
-            out.append(f"{key}=={pins[key]} < {m.group(2)}")
-    return sorted(out)
+    return sorted(f"{key}=={pins[key]} < {ver}" for key, ver in exact_requirements(requires_dist)
+                  if key in pins and _is_below(pins[key], ver))
+
+
+def unrequired_moves(
+    old_pins: dict[str, str],
+    changed: dict[str, str],
+    requires: dict[str, Any],
+    target: str,
+) -> list[str]:
+    """Changed pins no release accounts for, each named; ``requires`` holds the
+    requires_dist of every changed pin, and an unread one names nothing.
+
+    An added pin must be reached from a pin main already had: two added pins
+    naming each other, or one naming itself in an extra, show nothing."""
+    reached = [k for k in changed if k in old_pins]
+    for key in reached:  # grows while it is read
+        for req in requires[key] or []:
+            m = _REQ_NAME.match(str(req))
+            name = _dist_key(m.group(1)) if m else ""
+            if name in changed and name not in reached:
+                reached.append(name)
+    out = [f"nothing that changed requires the added {k}=={v}" for k, v in changed.items() if k not in reached]
+    wanted = [("homeassistant", target), *exact_requirements(requires.get("homeassistant"))]
+    out += [
+        f"{k}=={v} is below main's {old_pins[k]}; it moves down and the target does not require it"
+        for k, v in changed.items()
+        if k in old_pins and _is_below(v, old_pins[k]) and (k, v) not in wanted
+    ]
+    return out
 
 
 def verify_bundle(
@@ -412,7 +452,8 @@ def verify_bundle(
 
     Returns (rc, report):
       4 -> concurrent-main race (`sha256(old_lock) != expected_base_sha`) -> skip-base-moved
-      1 -> invariant refusal, a yanked package or hashes PyPI does not list
+      1 -> invariant refusal, a yanked package, hashes PyPI does not list, or a pin
+           added or moved down that nothing requires
       0 -> valid bundle (inspect `report['cooldown_ok']` and `report['new_sdist_only']`)
     """
     actual_base_sha = sha256_text(old_lock)
@@ -451,12 +492,11 @@ def verify_bundle(
     new_sdist_only: list[str] = []
     stanzas = lock_stanzas(new_lock)
     triple_origin = False
-    requires_dist: Any = None
+    requires: dict[str, Any] = {}
 
     for pkg, ver in changed.items():
         meta = fetch_pypi_release(pkg, ver, opener=opener)
-        if pkg == "homeassistant":
-            requires_dist = meta["requires_dist"]
+        requires[pkg] = meta["requires_dist"]
         if meta["any_yanked"]:
             problems.append(f"yanked package on PyPI: {pkg}=={ver}")
         if set(_HASH.findall(stanzas[pkg][1])) != meta["sha256"]:
@@ -483,6 +523,8 @@ def verify_bundle(
             "newest_upload_iso": meta["newest_upload_iso"],
             "age_hours": round(age_h, 3) if age_h is not None else None,
         }
+
+    problems.extend(unrequired_moves(old_pins, changed, requires, target))
 
     if "homeassistant" in pkg_reports:
         gh_ok = bool(docker_ver == target) and github_release_exists(target, opener=opener)
@@ -511,7 +553,7 @@ def verify_bundle(
         "triple_origin": triple_origin,
         "new_sdist_only": sorted(new_sdist_only),
         "removed_pins": removed,
-        "below_required": pins_below_required(new_pins, requires_dist),
+        "below_required": pins_below_required(new_pins, requires.get("homeassistant")),
         "cooldown_ok": cooldown_ok,
         "problems": problems,
     }
@@ -830,10 +872,11 @@ def print_body(
     base_sha: str,
     *,
     mypy_rc: int = 0,
-    mypy_log: str = "",
-    census: dict[str, Any] | None = None,
+    run_url: str = "",
 ) -> str:
-    """Generate a `policy_lint.mjs --pr-body`-compliant PR body."""
+    """Generate a `policy_lint.mjs --pr-body`-compliant PR body.
+
+    mypy ran beside the new releases' own code, so its output is linked, not quoted."""
     old_ha = report.get("old_ha") or "unknown"
     target = report.get("target") or report.get("new_ha") or "unknown"
     changed = report.get("changed") or {}
@@ -900,16 +943,8 @@ def print_body(
         "Third-party: none",
     ]
     if is_draft:
-        lines.extend(["", "## Mypy breakage diagnostics", ""])
-        if isinstance(census, dict):
-            lines.append(
-                f"Census: errors={census.get('errors')}, "
-                f"by_code={json.dumps(census.get('by_code') or {}, sort_keys=True)}"
-            )
-            lines.append("")
-        snippet = "\n".join(mypy_log.splitlines()[:80]).strip()
-        if snippet:
-            lines.extend(["```", snippet, "```"])
+        lines.extend(["", "## Mypy breakage diagnostics", "",
+                      f"The log of the `check` job of {run_url} lists the errors."])
     body = "\n".join(lines) + "\n"
     if _CLOSING_KEYWORD.search(body):
         raise ValueError("generated PR body contains a GitHub issue-closing keyword")
@@ -980,8 +1015,7 @@ def main(argv: list[str] | None = None) -> int:
         p_pb.add_argument("--head", required=True)
         p_pb.add_argument("--base", required=True)
         p_pb.add_argument("--mypy-rc", type=int, default=0)
-        p_pb.add_argument("--mypy-log", default="")
-        p_pb.add_argument("--census", default="")
+        p_pb.add_argument("--run-url", default="")
 
     args = ap.parse_args(argv)
 
@@ -1108,24 +1142,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd in ("print-body", "render-pr-body"):
         report = json.loads(Path(args.report).read_text(encoding="utf-8"))
-        mypy_log = (
-            Path(args.mypy_log).read_text(encoding="utf-8")
-            if args.mypy_log and Path(args.mypy_log).is_file()
-            else ""
-        )
-        census = (
-            json.loads(Path(args.census).read_text(encoding="utf-8"))
-            if args.census and Path(args.census).is_file()
-            else None
-        )
         sys.stdout.write(
             print_body(
                 report,
                 args.head,
                 args.base,
                 mypy_rc=args.mypy_rc,
-                mypy_log=mypy_log,
-                census=census,
+                run_url=args.run_url,
             )
         )
         return 0

@@ -221,7 +221,8 @@ remain closed to `stamp.py` and `hpo-ledger`):
    `tools/ci/ha_typing_bump.py`): standing branch `chore/ha-typing-bump`
    authored by `hpo-author[bot]`, touching only `tests/requirements-typing.txt`
    (header byte-identical, every pin SHA-256 hash-locked, zero new sdist-only
-   packages, tiered release-age cooldown satisfied, `mypy --strict` 0 errors,
+   packages, no pin added or moved down that the release does not require,
+   tiered release-age cooldown satisfied, `mypy --strict` 0 errors,
    zero edits to `tests/typing_budgets.json`, `tests/requirements-build.txt`,
    `custom_components/`, or workflows).
 
