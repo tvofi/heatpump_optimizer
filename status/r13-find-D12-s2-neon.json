@@ -1,7 +1,7 @@
 {
   "id": "r13-find-D12-s2-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2026-12-31T20:29:19Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2026-12-31T21:30:20Z",
+  "note": "1693c85ccba4776c8276549baba48e23ba76fe15 - D12-s2-twin: 7 findings (D12-s2-71..77), 12 non-findings, 4 leads, 20 harnesses; 199/199 levels witnessed, D12.M2 244/246, D12.M4 3131/28671; C6-C8 HA-version installs unreached"
 }
