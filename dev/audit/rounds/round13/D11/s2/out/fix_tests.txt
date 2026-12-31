@@ -1,0 +1,6 @@
+no test: 15f1fb6415a55a6c611764ce563e1dda63ca92be fix(settings_index): type learned_note entry as HeatPumpOpt
+no test: 84ae521aad9d4686c5646309d5daf24a78eac2a3 fix(fd_gradient): rename _ThreadHandle._library to library
+no test: 5577e89d1777b4c91832192011ee19645088d66f Fix blank options menu and finish the setup help texts
+no test: 213cd590757c0df2ddc76d3a0ae000186cfacf09 Fix inflated savings calculation and baseline energy use
+RESULT fix_merges=108 count
+RESULT fix_merges_with_tests=104 count

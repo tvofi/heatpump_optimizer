@@ -4,6 +4,8 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Steps D11.M2 and D11.M3. Wi
 
 ## Method
 
+Part 2 of this seat added the staleness half of M3 (critical path, handover, roster, plan page, decision status) and the 14 silver and gold OpenSSF criteria of the topics the brief names. The harnesses of part 1 were not run again.
+
 `fetch_prs.py` stores GitHub's records of each merge; the other harnesses read them. `criteria.tsv` holds one row and one executed check per criterion. Helpers located text; each quote a finding rests on is re-read by a harness. Counts are exact for the fixed window. Reruns need the cache: `fetch_prs.py --since 2026-12-21T15:14:23Z --until 2026-12-31T19:15:35Z --out $HOME/work/prs`, the API files named in `standards.py`'s header, and a full clone as `$REPO`.
 
 ## Findings
@@ -78,6 +80,36 @@ The moves to dev/governance/, tools/pr/ and tools/policy/ did not reach the deci
 - Perturbation: one dead path planted in memory (--perturb): 33
 - Fix: Extend policy_lint.mjs citations to dev/governance/decisions with a moved-to map.
 
+### D11-s2-08 (medium, bug) The published critical path still names round 11, so queues rank no critical group
+
+critical-path.json was last published on 2026-11-21 with four round 11 groups; none is in the round 13 roster, and all 9 groups on the critical path of the roster on main get the ordinary queue rank.
+
+roster_lib.critical_path() computes the live path, but dispatch_rank() reads the published file, which gate_priority.py says is republished at each wave edge. Nothing refuses a published id the roster lacks: `at` is never read. Readers: gate_priority.py, merge_train.py, churn_guard.py, owed_watch.py, merge_throughput.py. The roster branch handoff/audit-r13-roster at 6565ff6659 carries the same file (5 of 5 unranked). RULINGS and orchestrator.md section 5 put critical-path work first in every queue.
+
+- Harness: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo $REPO` gives 9
+- Perturbation: the published set replaced in memory by the computed one (--perturb): 0
+- Fix: Derive the set from the roster at read time and drop the file, or have the readers report UNAVAILABLE when no published id is in the roster.
+
+### D11-s2-09 (low, bug) Roster groups declare files that do not exist and the roster linter stays silent
+
+Three `files` entries of the round 13 roster name nothing in the tree and brief_lint.mjs prints no line for them; one, strings.js for strings.json, leaves two pairs of groups that edit strings.json without an order between them.
+
+brief_lint resolves paths in prose, not in `files`. R12-SEAM-solver-objective declares strings.js, so R12-NZONE-CONFIG-FLOW and R12-OWNER-ASSISTANT-GUIDE do not collide with it on paper. The handover records that parallel groups rewriting strings.json merge cleanly and lose text. The other two are req_typed.py (gone) and round13/plan/PLAN.md (an output still to be written).
+
+- Harness: `python3 dev/audit/rounds/round13/D11/s2/roster_files.py` gives 3
+- Perturbation: strings.js written as strings.json in a temporary copy of the roster (--perturb); lost_overlaps goes 2 to 0: 2
+- Fix: brief_lint warns on a `files` or `hot_files` entry not in the tree unless it is marked new; correct strings.js in the roster.
+
+### D11-s2-10 (low, hygiene) Decision 0001 still reads accepted though its own note says the grant lapsed
+
+Decision 0001, the session policy-merge grant, has status accepted and an empty superseded-by, while its note says the grant lapsed and 0007 replaced it; its sibling 0006 reads superseded by 0007.
+
+The status field is what a script or a seat reads first. No check compares it with the note.
+
+- Harness: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo $REPO` gives 1
+- Perturbation: the 0001 status read as superseded (--perturb): 0
+- Fix: Set 0001 to superseded, superseded-by 0007.
+
 ## Conformance (213 merges)
 
 | obligation | met |
@@ -129,6 +161,20 @@ The verdict rows include 39 exempt pull requests. The pr-contract row counts a h
 | OpenSSF Best Practices | warnings | met | .github/workflows/tests.yml holds 'mypy': True |  |
 | OpenSSF Best Practices | warnings_fixed | met | .github/workflows/tests.yml holds 'typing': True |  |
 | OpenSSF Best Practices | warnings_strict | partial | .github/workflows/tests.yml holds 'typing': True | ratcheted, not maximal |
+| OpenSSF Best Practices | maintenance_or_update (silver) | met | holds: SECURITY.md:latest `v*` tag | fixes ship on top of the latest tag; Home Assistant installs the update |
+| OpenSSF Best Practices | vulnerability_report_credit (silver) | n/a | cmd:adv | no published advisory in the last 12 months |
+| OpenSSF Best Practices | vulnerability_response_process (silver) | partial | holds: CLAUDE.md:draft security advisory | channel and private fork stated; no triage, fix or disclosure steps and no response time |
+| OpenSSF Best Practices | automated_integration_testing (silver) | met | holds: tests/README.md:run.sh |  |
+| OpenSSF Best Practices | regression_tests_added50 (silver) | met | `fix_tests.py` | fix_tests.py: 104 of 108 fix merges that change product code also change tests/ |
+| OpenSSF Best Practices | test_statement_coverage80 (silver) | met | holds: tests/coverage_budgets.json:"package_percent_floor": 96.0 | floor 96 percent, statements |
+| OpenSSF Best Practices | test_policy_mandated (silver) | partial | read from the tree or the API | coverage floor and failing-test-first bind; no policy text says new functionality needs tests |
+| OpenSSF Best Practices | small_tasks (gold) | gap | read from the tree or the API | labels `good first issue` and `help wanted` exist; no issue, open or closed, carries either |
+| OpenSSF Best Practices | require_2FA (gold) | not provable | read from the tree or the API | user-owned repository: no organisation 2FA setting to read |
+| OpenSSF Best Practices | secure_2FA (gold) | not provable | read from the tree or the API | as require_2FA |
+| OpenSSF Best Practices | code_review_standards (gold) | met | holds: dev/governance/roles/fix-review.md:adversarial |  |
+| OpenSSF Best Practices | two_person_review (gold) | partial | read from the tree or the API | 155 of 213 merges carry a merge verdict by another login, over the 50 percent bar; every reviewer is an agent; D11-s2-02 |
+| OpenSSF Best Practices | test_statement_coverage90 (gold) | met | holds: tests/coverage_budgets.json:"package_percent_floor": 96.0 | floor 96 percent, statements |
+| OpenSSF Best Practices | test_branch_coverage80 (gold) | gap | read from the tree or the API | branch coverage is not measured (no branch option in run.sh, coverage_ratchet.py or the workflows) |
 | NIST AI 100-1 | GOVERN 1.1 | gap | /legal requirement/ in no policy file | no statement of AI legal requirements |
 | NIST AI 100-1 | GOVERN 1.2 | partial | dev/governance/roles/COMMON.md holds 'An argument is not a finding': True | validity covered; the other trustworthy-AI characteristics are not named |
 | NIST AI 100-1 | GOVERN 1.3 | partial | dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md holds 'budget-raise': True | review depth set by path, not by AI risk |
@@ -232,6 +278,9 @@ Costs are lines of policy or code, not measured time.
 4. The data rule in CLAUDE.md (04): OWASP LLM01. 2 lines, against a cap with little room.
 5. Citations over decisions (07), a rulings growth check (06), the seat-incident section (05).
 
+6. The critical path derived when read (08): one function, and one file leaves the tree.
+7. `files` entries resolved by brief_lint (09): one check. 0001 status (10): one line.
+
 Mechanise first: 01, 02, 06 and 07 are checks. 03, 04 and 05 are texts a script cannot decide.
 
 ## Non-findings
@@ -248,6 +297,17 @@ Mechanise first: 01, 02, 06 and 07 are checks. 03, 04 and 05 are texts a script 
 - Generated rule copies match their sources: rc 0 (`node tools/policy/rules_sync.mjs --check`)
 - Disposition line or row per merge: 207 of 213 (`python3 dev/audit/rounds/round13/D11/s2/conformance.py --prs $HOME/work/prs --record $HOME/work/record.json --repo $REPO`)
 
+- Handover: branch heads and tokens hold: 12 of 12 named branches at the stated commit; 296 of 316 tokens resolve; the other 20 are shell syntax, placeholders, two upstream commits, and the two mockups the text itself says are not in the tree (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo $REPO`)
+- Handover: rulesets as stated: main-protect 0 bypass actors; the three named rulesets active (`gh api repos/tvofi/heatpump_optimizer/rulesets/<id>`)
+- Handover: the owed edit to the docstring of tests/typing_ruler.py is still owed, as it says: 1 line (`grep -n 'which no gate lane has' tests/typing_ruler.py`)
+- Paths cited by roster groups resolve, at the tree or at the commit the group names: 456 of 471; the 15 others are 6 strings.js or translations/*.js spellings (D11-s2-09 and its history notes), 2 README names without extension, 4 round 12 files cited without a commit, 2 files deleted since, 1 output not yet written (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo $REPO`)
+- The plan page is a dated record: its dead paths mislead no step in force: 62 of 143 cited paths gone; the page says it was written 2026-09-03 and the handover calls its table frozen (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo $REPO`)
+- Fixes carry tests (OpenSSF regression_tests_added50): 104 of 108 fix merges that change product code (`python3 dev/audit/rounds/round13/D11/s2/fix_tests.py --repo $REPO`)
+
+## Leads
+
+- brief_lint exits 1 on the roster on main with 2 errors (harness/M5_pin.py in R12-LEDGERED-SURVIVORS, VERDICT.md in R12-SIMPLIFY-P05); part of the refs they cite may only be missing from this clone
+
 ## Unfinished
 
 - host blocked (www.bestpractices.dev, genai.owasp.org, www.iso.org): the current text of each public standard (OpenSSF Scorecard, SLSA, OpenSSF Best Practices, NIST AI 100-1 and 600-1, OWASP Top 10 for LLM Applications, ISO/IEC 42001) and the score against it
@@ -258,7 +318,13 @@ Mechanise first: 01, 02, 06 and 07 are checks. 03, 04 and 05 are texts a script 
 
 GitHub records of the 213 merged pull requests (bodies, comments, reviews, check runs), rule suites, rulesets, releases, record issue #3394, titles of recurring-friction and two closed [D11] issues, review and receipt refs on origin including the programme's late reviews of 2026-12-30; RULINGS.md, HANDOVER.md, decisions.
 
+Part 2 read raw.githubusercontent.com (criteria.yml, en.yml of the badge project), the plan page, the round 13 roster and its branch on origin.
+
 ## Harnesses
+
+- `dev/audit/rounds/round13/D11/s2/staleness.py`
+- `dev/audit/rounds/round13/D11/s2/roster_files.py`
+- `dev/audit/rounds/round13/D11/s2/fix_tests.py`
 
 - `dev/audit/rounds/round13/D11/s2/fetch_prs.py`
 - `dev/audit/rounds/round13/D11/s2/conformance.py`

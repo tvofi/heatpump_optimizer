@@ -2,13 +2,13 @@
  "dimension": "D11",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D11/s2/REPORT.md",
- "exposure": "GitHub records of the 213 merged pull requests (bodies, comments, reviews, check runs), rule suites, rulesets, releases, record issue #3394, titles of recurring-friction and two closed [D11] issues, review and receipt refs on origin including the programme's late reviews of 2026-12-30; RULINGS.md, HANDOVER.md, decisions.",
+ "exposure": "GitHub records of the 213 merged pull requests (bodies, comments, reviews, check runs), rule suites, rulesets, releases, record issue #3394, titles of recurring-friction and two closed [D11] issues, review and receipt refs on origin including the programme's late reviews of 2026-12-30; RULINGS.md, HANDOVER.md, decisions. Part 2 read raw.githubusercontent.com (criteria.yml, en.yml of the badge project), the plan page, the round 13 roster and its branch on origin.",
  "coverage": [
   {
    "step": "D11.M2",
    "enumerator": "python3 dev/audit/rounds/round13/D11/s2/enumerate.py M2",
-   "universe": 123,
-   "examined": 122,
+   "universe": 137,
+   "examined": 136,
    "not_reached": [
     "ISO/IEC 42001 continual improvement"
    ],
@@ -22,16 +22,16 @@
      "state": "examined"
     }
    ],
-   "evidence": "out/standards.txt: one check per criterion, checks_failed=0; all 58 NIST AI 600-1 GOVERN actions read from the fetched PDF. OWASP rows scored on the 2026 titles the orchestrator gave; the full wording is on a blocked host."
+   "evidence": "out/standards.txt: one check per criterion, checks_failed=0; all 58 NIST AI 600-1 GOVERN actions read from the fetched PDF. OWASP rows scored on the 2026 titles the orchestrator gave; the full wording is on a blocked host. Part 2: the 14 silver and gold criteria of the same four topics added from the current criteria.yml and en.yml of coreinfrastructure/best-practices-badge (HTTP 200); fix_tests.py. The 22 passing criteria scored in part 1 are all the current passing criteria of those topics."
   },
   {
    "step": "D11.M3",
    "enumerator": "python3 dev/audit/rounds/round13/D11/s2/enumerate.py M3",
-   "universe": 465,
-   "examined": 465,
+   "universe": 1404,
+   "examined": 1404,
    "not_reached": [],
    "redispatched": [],
-   "evidence": "conformance.py over 213 pull requests; duplicates.py over 77 source files and rules_sync --check over their copies; all 159 rulings classed against policy by a helper that read the contracts and rules in full and searched the decisions by keyword; the pairs in D11-s2-03 and -06 re-read by divergence.py; five friction keys against issues and dev/audit/rca"
+   "evidence": "conformance.py over 213 pull requests; duplicates.py over 77 source files and rules_sync --check over their copies; all 159 rulings classed against policy by a helper that read the contracts and rules in full and searched the decisions by keyword; the pairs in D11-s2-03 and -06 re-read by divergence.py; five friction keys against issues and dev/audit/rca Part 2: staleness.py (9 groups of the critical path, 316 handover tokens, 471 paths cited by roster groups, 143 paths cited by the plan page, the status line of 18 decisions) and roster_files.py."
   }
  ],
  "unfinished": [
@@ -316,6 +316,120 @@
    ],
    "class_guess": "N-move-stale-path",
    "stop_rule_class": "hygiene"
+  },
+  {
+   "id": "D11-s2-08",
+   "scope": "D11-s2",
+   "step": "D11.M3",
+   "title": "The published critical path still names round 11, so queues rank no critical group",
+   "severity": "medium",
+   "claim": "critical-path.json was last published on 2026-11-21 with four round 11 groups; none is in the round 13 roster, and all 9 groups on the critical path of the roster on main get the ordinary queue rank.",
+   "mechanism": "roster_lib.critical_path() computes the live path, but dispatch_rank() reads the published file, which gate_priority.py says is republished at each wave edge. Nothing refuses a published id the roster lacks: `at` is never read. Readers: gate_priority.py, merge_train.py, churn_guard.py, owed_watch.py, merge_throughput.py. The roster branch handoff/audit-r13-roster at 6565ff6659 carries the same file (5 of 5 unranked). RULINGS and orchestrator.md section 5 put critical-path work first in every queue.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo $REPO",
+    "harness_path": "dev/audit/rounds/round13/D11/s2/staleness.py",
+    "value": 9,
+    "unit": "count",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, linux x86_64",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only, not affected by load",
+    "tolerance": "exact",
+    "load1": 1.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/roster_lib.py:dispatch_rank",
+   "perturbation": {
+    "change": "the published set replaced in memory by the computed one (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "groups critical_path() returns for the roster on main that dispatch_rank() ranks RANK_OTHER under the published file",
+   "phenomenon_property": "a published selector outlives the roster it was derived from and its readers cannot tell",
+   "seam_rule": "git grep -n 'critical_path_read(\\|critical_path_groups(' -- tools",
+   "proposed_fix_scope": "Derive the set from the roster at read time and drop the file, or have the readers report UNAVAILABLE when no published id is in the roster.",
+   "files": [
+    "dev/programme/rosters/critical-path.json",
+    "tools/audit/seat/roster_lib.py",
+    "tools/pr/gate_priority.py"
+   ],
+   "class_guess": "N-staleness",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D11-s2-09",
+   "scope": "D11-s2",
+   "step": "D11.M3",
+   "title": "Roster groups declare files that do not exist and the roster linter stays silent",
+   "severity": "low",
+   "claim": "Three `files` entries of the round 13 roster name nothing in the tree and brief_lint.mjs prints no line for them; one, strings.js for strings.json, leaves two pairs of groups that edit strings.json without an order between them.",
+   "mechanism": "brief_lint resolves paths in prose, not in `files`. R12-SEAM-solver-objective declares strings.js, so R12-NZONE-CONFIG-FLOW and R12-OWNER-ASSISTANT-GUIDE do not collide with it on paper. The handover records that parallel groups rewriting strings.json merge cleanly and lose text. The other two are req_typed.py (gone) and round13/plan/PLAN.md (an output still to be written).",
+   "evidence": {
+    "command": "python3 dev/audit/rounds/round13/D11/s2/roster_files.py",
+    "harness_path": "dev/audit/rounds/round13/D11/s2/roster_files.py",
+    "value": 3,
+    "unit": "count",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, linux x86_64",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only, not affected by load",
+    "tolerance": "exact",
+    "load1": 1.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/brief_lint.mjs",
+   "perturbation": {
+    "change": "strings.js written as strings.json in a temporary copy of the roster (--perturb); lost_overlaps goes 2 to 0",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "`files` entries of the live roster naming no tracked path that brief_lint.mjs prints no line for",
+   "phenomenon_property": "a declared input is not resolved against the tree, so a misspelling reads as no conflict",
+   "seam_rule": "python3 dev/audit/rounds/round13/D11/s2/roster_files.py",
+   "proposed_fix_scope": "brief_lint warns on a `files` or `hot_files` entry not in the tree unless it is marked new; correct strings.js in the roster.",
+   "files": [
+    "dev/programme/rosters/wave-r13-groups.json",
+    "tools/policy/brief_lint.mjs"
+   ],
+   "class_guess": "N-swallowed-failure",
+   "stop_rule_class": "bug"
+  },
+  {
+   "id": "D11-s2-10",
+   "scope": "D11-s2",
+   "step": "D11.M3",
+   "title": "Decision 0001 still reads accepted though its own note says the grant lapsed",
+   "severity": "low",
+   "claim": "Decision 0001, the session policy-merge grant, has status accepted and an empty superseded-by, while its note says the grant lapsed and 0007 replaced it; its sibling 0006 reads superseded by 0007.",
+   "mechanism": "The status field is what a script or a seat reads first. No check compares it with the note.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo $REPO",
+    "harness_path": "dev/audit/rounds/round13/D11/s2/staleness.py",
+    "value": 1,
+    "unit": "count",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud container, linux x86_64",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only, not affected by load",
+    "tolerance": "exact",
+    "load1": 1.5,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/roster_lib.py:show_roster (same harness); record read: dev/governance/decisions/0001",
+   "perturbation": {
+    "change": "the 0001 status read as superseded (--perturb)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "decisions whose status field is accepted while their head says the grant has lapsed",
+   "phenomenon_property": "a status field contradicts the status note beside it",
+   "seam_rule": "grep -n '^status:\\|^Status:\\|lapsed' dev/governance/decisions/*.md",
+   "proposed_fix_scope": "Set 0001 to superseded, superseded-by 0007.",
+   "files": [
+    "dev/governance/decisions/0001-session-policy-merge-grant.md"
+   ],
+   "class_guess": "N-staleness",
+   "stop_rule_class": "hygiene"
   }
  ],
  "non_findings": [
@@ -373,6 +487,36 @@
    "claim": "Disposition line or row per merge",
    "command": "python3 dev/audit/rounds/round13/D11/s2/conformance.py --prs $HOME/work/prs --record $HOME/work/record.json --repo $REPO",
    "value": "207 of 213"
+  },
+  {
+   "claim": "Handover: branch heads and tokens hold",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo $REPO",
+   "value": "12 of 12 named branches at the stated commit; 296 of 316 tokens resolve; the other 20 are shell syntax, placeholders, two upstream commits, and the two mockups the text itself says are not in the tree"
+  },
+  {
+   "claim": "Handover: rulesets as stated",
+   "command": "gh api repos/tvofi/heatpump_optimizer/rulesets/<id>",
+   "value": "main-protect 0 bypass actors; the three named rulesets active"
+  },
+  {
+   "claim": "Handover: the owed edit to the docstring of tests/typing_ruler.py is still owed, as it says",
+   "command": "grep -n 'which no gate lane has' tests/typing_ruler.py",
+   "value": "1 line"
+  },
+  {
+   "claim": "Paths cited by roster groups resolve, at the tree or at the commit the group names",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo $REPO",
+   "value": "456 of 471; the 15 others are 6 strings.js or translations/*.js spellings (D11-s2-09 and its history notes), 2 README names without extension, 4 round 12 files cited without a commit, 2 files deleted since, 1 output not yet written"
+  },
+  {
+   "claim": "The plan page is a dated record: its dead paths mislead no step in force",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo $REPO",
+   "value": "62 of 143 cited paths gone; the page says it was written 2026-09-03 and the handover calls its table frozen"
+  },
+  {
+   "claim": "Fixes carry tests (OpenSSF regression_tests_added50)",
+   "command": "python3 dev/audit/rounds/round13/D11/s2/fix_tests.py --repo $REPO",
+   "value": "104 of 108 fix merges that change product code"
   }
  ],
  "harnesses": [
@@ -385,7 +529,17 @@
   "dev/audit/rounds/round13/D11/s2/divergence.py",
   "dev/audit/rounds/round13/D11/s2/retired_path.py",
   "dev/audit/rounds/round13/D11/s2/standards.py",
-  "dev/audit/rounds/round13/D11/s2/enumerate.py"
+  "dev/audit/rounds/round13/D11/s2/enumerate.py",
+  "dev/audit/rounds/round13/D11/s2/staleness.py",
+  "dev/audit/rounds/round13/D11/s2/roster_files.py",
+  "dev/audit/rounds/round13/D11/s2/fix_tests.py"
  ],
- "leads": []
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "tools/policy/brief_lint.mjs",
+   "symbol": "path check",
+   "what": "brief_lint exits 1 on the roster on main with 2 errors (harness/M5_pin.py in R12-LEDGERED-SURVIVORS, VERDICT.md in R12-SIMPLIFY-P05); part of the refs they cite may only be missing from this clone"
+  }
+ ]
 }

@@ -1,0 +1,9 @@
+R12-SEAM-solver-objective custom_components/heatpump_optimizer/strings.js SILENT
+R12-TEXT-dev-docs dev/audit/rounds/round12/D10/req_typed.py SILENT
+R13-ARCHITECT-PLAN dev/audit/rounds/round13/plan/PLAN.md SILENT
+unordered on strings.json: R12-SEAM-solver-objective R12-NZONE-CONFIG-FLOW
+unordered on strings.json: R12-SEAM-solver-objective R12-OWNER-ASSISTANT-GUIDE
+linter tail: TOTAL: 2 error(s) across 1 file(s) rc 1
+RESULT silent_dead_files=3 count
+RESULT lost_overlaps=2 count
+RESULT load1=1.54 load
