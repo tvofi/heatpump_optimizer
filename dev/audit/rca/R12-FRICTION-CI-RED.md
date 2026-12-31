@@ -33,12 +33,13 @@ Both read 0; what lowered the count is not established.
 
 ## 5. Cost test (wall-clock per occurrence, over a release cycle)
 
-- Observed recurrence in two nested release windows: `P(recurrence) = 0 / 2 = 0.0`
-  per release cycle (down from `5 / 10 = 0.5` across the earlier 10 cycles).
+- Observed recurrence: none in the longer of the two nested windows, which is one
+  observation (`5 / 10 = 0.5` across the earlier 10 cycles).
 - Standing cost of an additional gating refusal beyond the existing
   required-check check in `merge_pr.sh`: ~5–15 s per PR run (~10–25 min
   per release cycle across ~100 PRs) plus induced false-block rework.
-- `cost(countermeasure, recurring) > cost(defect) x P(recurrence) (= 0)`.
+- The replayed early return was wrong in 11 of 14 returns
+  (`dev/programme/triage/r12-friction-status.md`), so its cost is not repaid.
 
 ## 6. Countermeasure
 

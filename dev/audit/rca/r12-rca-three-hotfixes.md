@@ -67,7 +67,7 @@ It is not (a), since the checks existed and ran on `main`. It is not (b), since 
 
 Yes. The code causes are three unrelated edits. The process cause is one: a merge before a judged run, on a receipt that did not say what it covered.
 
-**Reach.** Between the two tags, 21 pull requests merged and 5 were red-`main` hotfixes. #4994 names #4966 as the merge that brought its red. #4966 also merged before its `fast` shards finished. #4995 names no merge, and this analysis did not trace it. By branch name, December has 8 red-`main` hotfixes in 527 merges, counting #5003; hotfixes named otherwise are not in that count.
+**Reach.** Between the two tags, 21 pull requests merged and 5 were red-`main` hotfixes. #4994 names #4966 as the merge that brought its red. #4966 also merged before its `fast` shards finished. #4995 names no merge, and this analysis did not trace it. By branch name, December up to #5003 has 8 red-`main` hotfixes in 527 merges, that one counted; hotfixes named otherwise are not in that count.
 
 **A second effect.** Of the 12 `main` push runs from 00:39 to 05:07, 11 ended `cancelled` when the next merge superseded them. A red merge was therefore often not named before the next one landed.
 

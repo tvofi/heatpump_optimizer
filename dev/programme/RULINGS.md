@@ -563,8 +563,8 @@ Text in parentheses before or after a quote says what it answers or binds.
   for the realistic houses; a rare house that stays worse is an open issue with
   an owner group; the general rule of 2026-12-24 stands for everything else).
 
-Said in the lead's session on 30 December; where no comment is named, this file
-holds the only copy.
+Said in the lead's session on 30 December; where no comment is named, no
+second copy was found.
 
 - 2026-12-30 (`#4493`, PR #4855), on a backup-heater, booster, or
   capacity-limited flag that reports only on change reading as stale after
@@ -645,9 +645,9 @@ holds the only copy.
   writing, but it doesn't stop the release." 3. "Release before the branch
   clean-up. [...] The records are still finished before the release.") "yes to
   all three". The quoted passages are the question's words (#3394, comment
-  8241494719); the owner answered them with "yes to all three". The two older versions are main and 2ac50c3b08; the first merge
-  was #5029 when this was asked, which closed unmerged; the big batch is
-  #5033, and the sweep has 55 cases since #5031.
+  8241494719). The two older versions are main and 2ac50c3b08; the first merge
+  was #5029 when this was asked, which closed unmerged; the big batch is #5033,
+  and the sweep has 55 cases since #5031.
 - 2026-12-30, (both finders of dimension D15 work with the diagnostics of real
   installations) "Keep D15 local / Both D15 finders run as Claude seats
   [...]; nothing goes to Google"

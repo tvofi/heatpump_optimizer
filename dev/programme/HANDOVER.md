@@ -489,8 +489,8 @@ Owner directive (2026-12-30, for Claude Code Desktop resuming Round 13):
   - `handoff/r13-nzone-p6b-v1` (`35bc9f82a6a7`)
   - `handoff/r13-nzone-integrated-v1` (`bffa124db3a6`)
 - **Updated Round 13 audit scopes**: `dev/audit/config/scopes.json` (covers all R12 new modules; re-verify via `python3 -I tools/audit/check_scopes.py --repo . --round 13`, which fails until round 13's start evaluation is in the tree).
-- **Finder seat routing for round 13** is on #3394.
-- **Post-`v12.0.0` dependency auto-merge**, not ready to open, each needs a merge verdict first: `handoff-wip/r13-ha-deps-pr1` (`b1b9164b9228`) and `handoff-wip/r13-ha-deps-pr2` (`0774e1613628`).
+- **Finder seat routing for round 13** is not recorded yet; it goes on #3394 before the first finder is dispatched.
+- **Post-`v12.0.0` dependency auto-merge**: `handoff-wip/r13-ha-deps-pr1` (`b1b9164b9228`) has its merge verdict (`probe/pre-t-review-r13-ha-deps-3`) and may be opened after the stamp. `handoff-wip/r13-ha-deps-pr2` was blocked at `0774e1613628` and needs a merge verdict at its present head first.
 - **Held Round 13 card visual design mockups**: `r13_card_design_concepts.md` and `r13_card_design_concepts.html` are held by the owner; they are not in the tree.
 - **Mandatory 6-Check Stand-In Floor** (lesson from `v11.3.4 -> v11.3.5` before any PR push/merge): (1) `node --check` on `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`, (2) `plan_view.py` + `card.mjs` + `setup_qa_render.mjs` + `card_drift.mjs`, (3) `dev/audit/rounds/round6/D11/fix/codeowners_gap.py --check`, (4) `policy_lint.mjs --budgets`, (5) `class_ratchet.py`, (6) GitHub `tests / typing`.
 

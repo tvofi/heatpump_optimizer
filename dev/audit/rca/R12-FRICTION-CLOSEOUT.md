@@ -15,7 +15,7 @@ windows (`v11.0.6`, `v11.0.7`, `v11.0.9`).
 
 - **Count**: `5` PRs / `5` entries in `dca835c1..origin/main` (down from `56/70`
   in R11 Window A); trailing windows `v11.0.6` (`1`), `v11.0.7` (`0`), `v11.0.9`
-  (`1`) — three consecutive windows below threshold 3.
+  (`1`) — three nested windows, each below threshold 3.
 - **Cause & process state**: **(c)** as established in `R12-FRICTION-CLASS-OPEN.md`
   (hand-written predicate domains narrower than the stated claim).
 - **Cost test**: trailing recurrence `<= 1` PR/window (`~0.67` PR/cycle) across
@@ -26,10 +26,9 @@ windows (`v11.0.6`, `v11.0.7`, `v11.0.9`).
 
 ## 2. #3369 (`other (untaught) (family)`)
 
-- **Count**: `6` PRs / `6` entries in `dca835c1..origin/main` (carried from the
-  pre-fix half of the rolling window); trailing windows `v11.0.6` (`1`), `v11.0.7`
-  (`0`), `v11.0.9` (`0`) — three consecutive windows below threshold 3, with two
-  consecutive windows at `0`.
+- **Count**: `6` PRs / `6` entries in `dca835c1..origin/main`; trailing
+  windows `v11.0.6` (`1`), `v11.0.7` (`0`), `v11.0.9` (`0`) — three nested
+  windows, each below threshold 3.
 - **Cause & process state**: **(b)** as established in `R12-FRICTION-UNTAUGHT.md`
   (no step checked the verdict word at posting).
 - **Cost test**: `R12-FRICTION-UNTAUGHT.md` landed `code-defect` + `--verdict-class`

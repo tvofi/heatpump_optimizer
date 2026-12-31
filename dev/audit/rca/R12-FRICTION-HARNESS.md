@@ -10,7 +10,7 @@ friction ledger on #4978 across `dca835c1354b63bba7d9bed71309c0c2dea0c132..origi
 
 ## 2. Cause
 
-Three distinct PRs hit reviewer `harness` blocks in the Round 12 batch wave:
+One cause of the recorded blocks, and one gap found beside them:
 1. A fixer harness did not reproduce the finder harness perturbation or omitted
    the null-control arm required by `fixer.md` step 3.
 2. A latent gap, not a recorded block: the live-header check read only `rounds/`
