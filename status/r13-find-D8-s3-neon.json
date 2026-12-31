@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D8-s3-neon",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T20:05:53Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D8-s3-neon"
+  ],
+  "updated_at": "2026-12-31T20:19:01Z",
+  "note": "pushed orphan refs/heads/probe/r13-find-D8-s3-neon@ee1401d11809a4efdd26ca52e1b46556ce4e57c5 (9 findings D8-s3-71..79, 5 non_findings, 2 leads, 6 harnesses, 1152/1152 coverage on D8.M4 & D8.M5); d8_s3_matrix.py (baseline + 4 perturbs) rc=0 last_line='RESULT swapins=0 count'; d8_s3_observed_cop.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; d8_s3_ecl110_displace.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; d8_s3_gap_advisor_zero.py (base + perturb + null) rc=0 last_line='RESULT swapins=0 count'; d8_s3_raw_float.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; d8_s3_card_gate.py (base + perturb) rc=0 last_line='RESULT swapins=0 count'; pure-python finding.schema.json validator rc=0 last_line='SCHEMA_OK findings=9 coverage=2 non_findings=5 harnesses=6 leads=2'; privacy rg rc=1 (0 matches); NOT RUN: Prepare step 3 drift warm (skipped per prompt), tests/run.sh / full tests/entities.py / full tests/replay.py / tests/stress.py (scoped per prompt), gh CLI (forbidden), jsonschema package (absent in venv-ci; validated with strict pure-Python validator)"
 }
