@@ -4,3 +4,4 @@
 1798754290 HB load 4.22; cov LOST lines=5 last=ran tests/features_cycle.py exit=1 wall=9s; cov2 running 0m lines=0 last=; typing ended rc=0 lines=6 last=ruler exit 1
 1798754356 HB REPLY D10-s1: exposure. While diagnosing UnicodeDecodeErrors I compared the export with commit 9b111749: 5 package modules differ by one line each and 5 macOS ._*.py sidecars sit beside them. If deliberate, this seat is unblinded to them: I will not report them as findings and will note it under exposure. The sidecars break tests that read the package as text, so coverage runs in a clean clone of the commit (run cov2; cov was stopped by me and is superseded). Export left untouched.
 1798754591 HB alive
+1798754593 HB load 3.20; cov LOST lines=5 last=ran tests/features_cycle.py exit=1 wall=9s; cov2 running 5m lines=2 last=ran tests/features_inputs.py exit=0 wall=81s; typing ended rc=0 lines=6 last=ruler exit 1
