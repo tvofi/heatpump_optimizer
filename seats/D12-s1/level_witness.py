@@ -38,16 +38,22 @@ SOLVE = cmod._await_optimize
 def shot(house):
     """``solve``: the plan is computed too, for a level that shows only in what is written to the pump."""
     cmod._await_optimize = SOLVE if house.get("solve") else ss.stopped
-    faults, inputs, pub, _d = ss.shot(house["config"], house["row"], cycles=1)
+    faults, inputs, pub, _d = ss.shot(house["config"], house["row"], cycles=house.get("cycles", 1), step_min=60)
     refused = faults == ["raise:cycle0:UpdateFailed"] and house["config"].get("price_source") == "entity" and not house["config"].get("price_entity")
     dig = hashlib.sha256("\n".join(f"{k}={norm(v)}" for d in (inputs, pub) for k, v in sorted(d.items())).encode()).hexdigest()[:16]
     return not faults or refused, f"faults={faults} inputs={len(inputs)} published={len(pub)} digest={dig}"
 
 
-if __name__ == "__main__":
+def main(solved=None):
+    """``solved``: the one solved house to run; without it every house whose solve is stopped."""
     arm_capture()
     R = Results("D12-s1 level witnesses")
     for h in json.loads((Path(__file__).parent / "witness_houses.json").read_text()):
-        ok, detail = shot(h)
-        R.check(h["name"], ok, detail)
-    sys.exit(R.close("LEVEL WITNESSES"))
+        if (h["name"] == solved) if solved else not h.get("solve"):
+            ok, detail = shot(h)
+            R.check(h["name"], ok, detail)
+    return R.close("LEVEL WITNESSES")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

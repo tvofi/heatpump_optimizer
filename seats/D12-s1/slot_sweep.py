@@ -61,9 +61,9 @@ def far(a, b):
     return a != b
 
 
-def shot(cfg, row, drop=(), cycles=2):
+def shot(cfg, row, drop=(), cycles=2, step_min=30):
     CAP.clear()
-    o = pc.drive(cfg, row, cycles=cycles, drop=drop, keep=True)
+    o = pc.drive(cfg, row, cycles=cycles, drop=drop, keep=True, step_min=step_min)
     faults = [f for f in o["faults"] if not f.startswith("refused:solve_failed")]
     return faults, flat(CAP[-1]) if CAP else {}, flat({**(o.get("pub") or {}), "writes": o.get("writes")}), o.get("detail")
 

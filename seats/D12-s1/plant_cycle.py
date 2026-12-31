@@ -120,7 +120,7 @@ def slot_states(cfg, row, now, outdoor, drop=()):
                 attrs = {k: (in_unit(T, v, unit) if k != "step" else v) for k, v in attrs.items()}
             value = repr(in_unit(quantity, value, unit))
         out[eid] = FakeState(value, unit=unit, attributes=attrs, last_updated=now)
-    for name, (state, attrs) in (ACTING.items() if row.get("acting") else ()):
+    for name, (state, attrs) in ({**ACTING, **(row.get("states") or {})}.items() if row.get("acting") else ()):
         if (eid := cfg.get(getattr(const, name))) and name not in drop:
             out[eid] = FakeState(state, attributes=attrs, last_updated=now)
     if eid := cfg.get(const.CONF_PRICE_ENTITY):
@@ -138,7 +138,9 @@ def slot_states(cfg, row, now, outdoor, drop=()):
 
 
 #: States that let a gated slot act: a holiday now, nobody home, fans standing still, the second sources on.
-ACTING = {"CONF_AWAY_PRESENCE_ENTITY": ("not_home", {}), "CONF_UPPER_FAN_ENTITY": ("off", {}), "CONF_LOWER_FAN_ENTITY": ("off", {}),
+ACTING = {"CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY": ("30", {"unit_of_measurement": "°C"}), "CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY": ("29", {"unit_of_measurement": "°C"}),
+          "CONF_HEAT_CURVE_DISPLACE_ENTITY": ("2", {"min": -10.0, "max": 10.0, "step": 1.0}),
+          "CONF_AWAY_PRESENCE_ENTITY": ("not_home", {}), "CONF_UPPER_FAN_ENTITY": ("off", {}), "CONF_LOWER_FAN_ENTITY": ("off", {}),
           "CONF_ROOM_SOURCE_A_FLAG_ENTITY": ("on", {}), "CONF_ROOM_SOURCE_B_FLAG_ENTITY": ("on", {}), "CONF_EXTERNAL_HEAT_ENTITY": ("on", {}),
           "CONF_HOLIDAY_CALENDAR_ENTITY": ("on", {"start_time": "2026-01-15 00:00:00", "end_time": "2026-01-17 00:00:00"})}
 #: The options that turn the gated slots' features on (room_source.py, hybrid_source.py, scenario_offer.py, emitters.py).
@@ -172,6 +174,14 @@ def drive(cfg, row, *, cycles=1, drop=(), step_min=30, keep=False):
         return {cfg[const.CONF_WEATHER_ENTITY]: {"forecast": rows}}
 
     hass.services.async_register("weather", "get_forecasts", forecasts)
+    served, trace = {}, []
+
+    async def set_value(call):  # a number entity takes the value it is sent
+        served[call.data["entity_id"]] = repr(float(call.data["value"]))
+        trace.append((round((dt_util.utcnow() - START).total_seconds() / 3600.0, 2), call.data["entity_id"], float(call.data["value"])))
+    if row.get("follow"):
+        for d in ("number", "input_number"):
+            hass.services.async_register(d, "set_value", set_value)
     real_pull = cmod.pull_prices
 
     async def pull(session, c, *a, **kw):
@@ -202,6 +212,9 @@ def drive(cfg, row, *, cycles=1, drop=(), step_min=30, keep=False):
                 hass.states.set(cfg[const.CONF_WEATHER_ENTITY], FakeState("cloudy", last_updated=now, attributes={
                     "temperature": outdoor, "temperature_unit": "°C", "wind_speed_unit": "m/s", "precipitation_unit": "mm", "humidity": 80.0}))
                 for eid, st in slot_states(entry.data, row, now, outdoor, drop).items():
+                    st.last_changed = START - timedelta(days=1)  # re-reported now, unchanged since yesterday: the pump's switch is settled
+                    if eid in served:
+                        st.state = served[eid]
                     hass.states.set(eid, st)
                 step = f"cycle{c}"
                 coord.data = await coord._async_update_data()
@@ -236,6 +249,7 @@ def drive(cfg, row, *, cycles=1, drop=(), step_min=30, keep=False):
         if not cfg.get(const.CONF_PV_ENABLED) and any(x for x in hz.get("pv_surplus") or [] if x):
             out["faults"].append("invented-pv")
         out["writes"] = [[d, sv, json.loads(json.dumps(x, default=str))] for d, sv, x in hass.services.calls if (d, sv) != ("weather", "get_forecasts")]
+        out["trace"] = trace
         out["plant"] = {"dhw": p.dhw_enabled, "two_zone": p.two_zone_enabled, "wood": p.wood_tank_configured, "pv": bool(cfg.get(const.CONF_PV_ENABLED)), "one_store": p.one_store}
         pub = {}
         for name, mod in PLATFORMS:
