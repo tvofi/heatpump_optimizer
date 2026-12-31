@@ -24,6 +24,7 @@ import sys
 import tempfile
 import time
 import traceback
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
@@ -33,9 +34,10 @@ import generality_matrix as gm  # noqa: E402
 from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 
-from heatpump_optimizer import boost, const  # noqa: E402
+from heatpump_optimizer import boost, const, work, zone_physics  # noqa: E402
 from heatpump_optimizer import coordinator as cm  # noqa: E402
 from heatpump_optimizer.optimizer import optimize_in_process  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters  # noqa: E402
 
 T0 = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
 CACHE = Path(os.environ.get("TMPDIR", tempfile.gettempdir())) / "d12s3" / "houses.json"
@@ -175,11 +177,24 @@ def set_states(hass, slots, row, k):
         hass.states.set(eid, state_for(name, row, k))
 
 
+STIFF_SUBSTEPS = 10  # houses over it solve under the product's own least work budget: a full one takes minutes (solve_units.py)
+
+
+def stiff(cfg):
+    p = ThermalParameters.from_config(dict(cfg))
+    m = ThermalModel(p)
+    return zone_physics.nzone_substeps(p, zone_physics._prepared_plant(m, m._emitter_factor).zones, 0.25, False) > STIFF_SUBSTEPS
+
+
 async def solve(_hass, optimizer, inputs, *a, **k):
     return optimize_in_process(optimizer, inputs)
 
 
-def run_house(cfg, row, cycles=3, mode=None, fault=False, extras=True):
+async def solve_least(_hass, optimizer, inputs, *a, **k):
+    return optimize_in_process(optimizer, replace(inputs, limits=replace(inputs.limits, work_budget=work.LEAST_UNITS / 4)))
+
+
+def run_house(cfg, row, cycles=3, mode=None, fault=False, extras=True, lean=False):
     rec = Rec()
     log = logging.getLogger("heatpump_optimizer")
     log.setLevel(logging.INFO)
@@ -259,7 +274,8 @@ def run_house(cfg, row, cycles=3, mode=None, fault=False, extras=True):
                 info.setdefault("modes", {})[m] = [act.get("heat_pump_on"), act.get("power"), act.get("dhw_power"), hass.services.calls[n0:]]
                 k += 1
 
-        with mock.patch.object(cm, "_await_optimize", solve):
+        info["budgeted"] = lean
+        with mock.patch.object(cm, "_await_optimize", solve_least if lean else solve):
             if fault:
                 async def boom(*_a):
                     raise RuntimeError("planted")
@@ -305,7 +321,7 @@ def main():
         if idx % n != i or idx in done or (a.limit and runs >= a.limit):
             continue
         t = time.time()
-        bad, info = run_house(cfg, row, a.cycles, None, a.plant_fault)
+        bad, info = run_house(cfg, row, a.cycles, None, a.plant_fault, lean=stiff(cfg))
         runs += 1
         broken += bool(bad)
         if out:

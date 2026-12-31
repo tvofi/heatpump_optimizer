@@ -51,7 +51,7 @@ def dump():
 
 def blueprints(fault):
     miss, checked = [], 0
-    src = "\n".join(p.read_text() for p in Path("custom_components/heatpump_optimizer").glob("*.py"))
+    src = "\n".join(p.read_text() for p in Path("custom_components/heatpump_optimizer").glob("[a-z_]*.py"))
     fields = {k: set(v) for k, v in notifier.EVENT_DATA.items()}
     for f in sorted(Path("blueprints/automation").glob("*.yaml")):
         t = f.read_text()

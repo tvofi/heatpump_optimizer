@@ -98,12 +98,13 @@ def search(shard):
     out = TMP / f"lv{i}.jsonl"
     done = {json.loads(l)["level"] for l in out.read_text().splitlines()} if out.exists() else set()
     base = {}
+    quick = [j for j, c in enumerate(H["configs"]) if not ch.stiff(c)]
     for a, x in todo[i::n]:
         name = f"level {a}={x}"
         if name in done:
             continue
         tried, hit, errs = 0, None, []
-        for h in list(base) + [j for j in range(len(H["rows"])) if j not in base]:
+        for h in list(base) + [j for j in quick if j not in base]:
             cfg, row = H["configs"][h], H["rows"][h]
             sw = switched(cfg, row, a, x, axes, okeys, prof)
             if sw is None or tried >= 12:
