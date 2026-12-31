@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:ship_charges.may_charge RETURN_DEL 9639f27f",
+  "killed_by": "tests/features_model.py",
+  "old": "        return bool(startable_steps(trial, temps, start_below, charge_running)[hour])",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=4."
+}

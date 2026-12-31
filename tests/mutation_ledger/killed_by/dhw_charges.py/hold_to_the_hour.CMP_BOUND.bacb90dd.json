@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:hold_to_the_hour CMP_BOUND bacb90dd",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if plan[hour] > 0.0 or short[hour] <= SHORTFALL_K or (forced_off is not None and forced_off[hour]):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if plan[hour] >= 0.0 or short[hour] <= SHORTFALL_K or (forced_off is not None and forced_off[hour]):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=8. Each of the 2 sites under this anchor was killed."
+}
