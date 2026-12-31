@@ -145,7 +145,9 @@ resolve is refused whether or not the text names a proposal.
                appending `[implemented: <sha>]`, `[moved: <GROUP>]` (an
                existing open group) or `[dismissed: <reason>]`; refuses a
                carry already marked, save that `implemented <sha>` may follow
-               an `implemented` mark whose sha is not on main. `implemented` records that the sha is
+               an `implemented` mark whose sha is not on main, and `moved
+               <GROUP>` a `moved` mark naming another group (the same live
+               destination test). `implemented` records that the sha is
                on main; it is not a verification. A carry that sat on a
                closed group at roster_lib.CARRY_CUTOVER is legacy and needs
                no mark. A mark that leaves a `carries-open` group owing no
@@ -747,12 +749,14 @@ def _carry_index(g, index, match, op):
 def op_mark_carry(roster, group, index, match, kind, arg, unproven=lambda g, sha: False):
     """Discharge one carry by appending its mark (roster_lib.carry_mark's
     grammar), so roster_lib.pending_carries stops counting it. A new sha may
-    follow an `implemented` mark `unproven` says does not prove the group."""
+    follow an `implemented` mark `unproven` says does not prove the group, and
+    a `moved` mark may be followed by a move to another group."""
     g = _need(roster, group)
     i = _carry_index(g, index, match, "mark-carry")
     arg = " ".join((arg or "").split())
     old = roster_lib.carry_mark(g["carry"][i])
-    if old and (old[0] != kind or kind != "implemented" or old[1] == arg or not unproven(g, old[1])):
+    if old and (old[0] != kind or old[1] == arg
+                or not (kind == "moved" or kind == "implemented" and unproven(g, old[1]))):
         raise Refuse(f"mark-carry: {group} carry[{i}] is already marked {old}")
     if kind not in roster_lib.CARRY_MARKS:
         raise Refuse(f"mark-carry: the mark is one of "
@@ -2999,6 +3003,28 @@ def _self_test() -> int:
     rc, out = mark("4", "dismissed", "ab")
     check("mark-carry with a plain value lands (null control)",
           rc == 0 and at_mark("R9-B")["carry"][4] == "carry five [dismissed: ab]",
+          (rc, out[-300:]))
+    # A MOVED CARRY MOVES ON: the group it went to finished without it, so the
+    # source names the next one. Only from a moved mark, only to a new group
+    # that can take it.
+    edit("append-group", "R9-C", str(newg), branch="mark-1")
+    edit("set-stage", "R9-C", "refused", branch="mark-1")
+    t1 = tip("mark-1")
+    for name, args, why in (
+            ("the group it names already", ("moved", "R9-A"), "already marked"),
+            ("a dismissal", ("dismissed", "not needed"), "already marked"),
+            ("a group that can take no carry", ("moved", "R9-C"), "moved R9-C is refused")):
+        rc, out = mark("1", *args)
+        check(f"mark-carry refuses, after a moved mark, {name}",
+              rc not in (0, None) and why in out and tip("mark-1") == t1, (rc, out[-300:]))
+    edit("set-stage", "R9-C", "in-progress", branch="mark-1")
+    t1 = tip("mark-1")
+    rc, out = mark("0", "moved", "R9-C")
+    check("mark-carry refuses a move after an implemented mark",
+          rc not in (0, None) and "already marked" in out and tip("mark-1") == t1, (rc, out[-300:]))
+    rc, out = mark("1", "moved", "R9-C")
+    check("mark-carry moves a moved carry on to a new live group, keeping the old mark",
+          rc == 0 and at_mark("R9-B")["carry"][1] == "carry two [moved: R9-A] [moved: R9-C]",
           (rc, out[-300:]))
     # THE CLOSING ARM (tvofi 2026-11-07, proposal 1): a mark that discharges
     # the last pending carry of a carries-open group writes what set-stage done

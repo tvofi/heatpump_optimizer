@@ -21,7 +21,7 @@
 
 - `[implemented: <sha>]`: the commit is on `origin/main` and touches one of the group's `files`.
 - `[dismissed: <reason>]`: the reason answers it.
-- `[moved: <GROUP>]`: one of that group's carries holds the text and the group can still receive a carry (`carry_receivable`). A chain of moves is judged at its last group. When that group finishes, this one reads `carries-open` again.
+- `[moved: <GROUP>]`: one of that group's carries holds the text, and is marked implemented or dismissed (with its reason), whatever that group's stage, or is still pending while the group can receive a carry (`carry_receivable`). A chain of moves is judged at its last group; a move in a circle settles nothing. A group that finishes with the carry pending turns this one `carries-open` again.
 
 Otherwise the group reads `carries-open`, and `replan` counts it open. `show_roster`, `load_roster_file` and `parse_roster` (for text a reader fetched itself) apply the rule, so read a roster through one of them. A copy under another name is judged by the round most of its group ids name. In a shallow clone, or one without `origin/main`, merged groups read open and one line on stderr says that done could not be checked.
 
@@ -30,5 +30,6 @@ The touch test proves that a commit is near the work, not that it is the work. A
 To repair a group that reads open:
 
 - A mark that does not prove its group, because its sha is not on main (a squash or a batch re-cut) or is on main but touches none of the group's `files`: `roster_edit.py mark-carry <group> --match TEXT implemented <sha on main>`. The old mark stays before the new one.
+- A moved carry pending at a group that finished: answer it at that group, `roster_edit.py mark-carry <that group> --match TEXT implemented <sha on main>` (or `dismissed <reason>`). To pass it on instead, `roster_edit.py append-carry <live group> "TEXT"`, then `roster_edit.py mark-carry <group> --match TEXT moved <live group>`; the old mark stays before the new one.
 - No implemented carry: `roster_edit.py record-commit <group> <sha on main>`.
 - No `files`: `roster_edit.py set-files`.

@@ -521,13 +521,13 @@ def kept_in_floor(block: dict, projected: dict) -> set[str]:
 
 def reduced_roster(roster: dict, keep: set[str]) -> dict:
     """`roster` less the groups outside `keep`. A merged group's moved carry that the
-    whole roster holds goes too: with its destination gone it would read the group
-    open. One nobody holds stays, so missing work stays open."""
+    whole roster settles goes too: with its destination gone it would read the group
+    open. One nobody settles stays, so missing work stays open."""
     groups = roster_lib.groups_of(roster)
 
     def settled(g: dict, c: str) -> bool:
         kind, to = roster_lib.carry_mark(c) or ("", "")
-        return kind == "moved" and roster_lib._held(roster_lib.carry_text(c), to, groups, {g["group"]})
+        return kind == "moved" and roster_lib._unsettled(roster_lib.carry_text(c), to, groups, {g["group"]}) is None
 
     def kept(g: dict) -> dict:
         if (g.get("resume") or {}).get("stage") not in roster_lib.DONE_STAGES + ("carries-open",) or not g.get("carry"):
