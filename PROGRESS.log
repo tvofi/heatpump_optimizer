@@ -18,3 +18,10 @@
 1798699170 HB waits for done-run2
 1798699225 HB alive
 1798699442 HB waits for done-run2
+1798699722 CKPT short run rc 0, entities alone pass; tag running snapshot c333dd592c3d
+1798699724 HB waits for done-run3
+1798699772 HB waits for done-run3
+1798699824 HB alive
+1798699824 CKPT tag run done snapshot b45cae0349e7
+1798699929 DONE finished
+1798699998 DONE finished
