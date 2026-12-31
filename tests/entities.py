@@ -36889,12 +36889,13 @@ def _pt_seams(docs: dict) -> "set[str]":
 # to the job -- intended or not -- is a mismatch until this literal is edited
 # with it, in the same reviewed diff. The intended variation is none.
 _PT_JOB_CANON = _yaml.safe_load(r'''
-needs: [coverage]
 if: ${{ !cancelled() && github.event_name == 'pull_request' }}
 runs-on: ubuntu-latest
 timeout-minutes: 20
 env:
   HPO_JOB_GRADES: nothing
+outputs:
+  coverage_ratchet: ${{ steps.changed.outputs.coverage_ratchet }}
 steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     with:
@@ -36947,21 +36948,6 @@ steps:
         echo "governance=true" >> "$GITHUB_OUTPUT"
         echo "a pinned governance grader changed: its own copy runs below"
       fi
-
-  # R9-CI-SKIP: both arms stand down when `coverage` skipped -- there is no
-  # fresh coverage.json to grade and the recorded green already passed the
-  # ratchet on the identical inputs. The canon matches the workflow's arm.
-  - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-    if: steps.changed.outputs.coverage_ratchet == 'true' && needs.coverage.result != 'skipped'
-    with:
-      name: coverage-json
-      path: ${{ runner.temp }}/coverage
-
-  - name: The pull request's coverage_ratchet.py, as `coverage-ratchet` runs it
-    if: steps.changed.outputs.coverage_ratchet == 'true' && needs.coverage.result != 'skipped'
-    run: |
-      python3 tests/coverage_ratchet.py \
-        --coverage "$RUNNER_TEMP/coverage/coverage.json"
 
   - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
     if: ${{ !cancelled() && steps.changed.outputs.governance == 'true' }}
@@ -37074,6 +37060,22 @@ R.check(
     "and in _PT_JOB_CANON together, or give it a reason in _PT_EXEMPT",
 )
 _PT_DIFF = 'git diff --quiet "$BASE"..."$HEAD" --'
+# R13 CI time, part 1c: the arm waits for no lane, and the head copy of
+# coverage_ratchet.py, which needs `coverage`'s JSON, waits in its own job.
+_PT_COV = _PT_DOCS["tests.yml"]["jobs"].get("coverage-grader-head-copy") or {}
+_PT_COV_RUN = [" ".join(str(_s.get("run")).split()) for _s in _PT_COV.get("steps", []) if _s.get("run")]
+R.check(
+    "graders-head-copy waits for no lane, and the head's coverage_ratchet.py still runs, after coverage, when it changed",
+    "needs" not in _PT_DOCS["tests.yml"]["jobs"]["graders-head-copy"]
+    and _PT_COV.get("needs") == ["graders-head-copy", "coverage"]
+    and " ".join(str(_PT_COV.get("if")).split()) == (
+        "!cancelled() && github.event_name == 'pull_request' && "
+        "needs.graders-head-copy.outputs.coverage_ratchet == 'true' && needs.coverage.result != 'skipped'")
+    and "continue-on-error" not in _PT_COV
+    and not any({"if", "continue-on-error"} & set(_s) for _s in _PT_COV.get("steps", []))
+    and _PT_COV_RUN == ['python3 tests/coverage_ratchet.py \\ --coverage "$RUNNER_TEMP/coverage/coverage.json"'],
+    f"needs={_PT_COV.get('needs')} if={_PT_COV.get('if')!r} runs={_PT_COV_RUN}",
+)
 R.check(
     "and the arm fires on exactly the pathspec policy-docs restores from the base",
     _pt_spec(_PT_DOCS, "tests.yml", "graders-head-copy", _PT_DIFF)

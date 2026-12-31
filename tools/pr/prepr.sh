@@ -220,7 +220,7 @@ PINNED_ELSEWHERE='
 tools/policy/policy_lint_envmatrix.mjs builds the six environment shapes CI declares, 50 s here, and whether they hold depends on the host
 .claude/workflows/budget_raise_gate.py reads a review off the GitHub API, not the tree; this script never reaches the network
 tools/policy/budget_raise_gate.py reads a review off the GitHub API, not the tree; this script never reaches the network
-tests/coverage_ratchet.py needs the coverage payload of a full gate run; graders-head-copy runs the head copy on the pull request
+tests/coverage_ratchet.py needs the coverage payload of a full gate run; coverage-grader-head-copy runs the head copy on the pull request
 '
 # No `| grep -q` below: under `pipefail` a grep that exits on its first match
 # can SIGPIPE the writer, and the pipeline then reads as no match: the first
