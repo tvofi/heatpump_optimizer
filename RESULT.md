@@ -1,4 +1,4 @@
-INCOMPLETE
+Fix done: 1a055a25e75721e329730ba8dc9ce1c3a9a4fef1
 
 # fix-r13-derived-done-ci (pull request 5052)
 
@@ -29,7 +29,7 @@ Commands, each run from the tree's root:
 - `PYTHONPATH=tests/hastub python3 tests/entities.py` at the pushed head: ALL 3498 ENTITY CHECKS PASSED, exit 0.
 - `ci_predict.py --apply-inert`: exit 0, "no closures, fast, governance or instrument red predicted".
 - `roster_lib.py`, `prune_refs.py`, `roster_edit.py` `--self-test`: 194, 141 and 351 checks, 0 failed.
-- `prepr.sh --self-test` at the pushed head: PREPR_PENDING
+- `prepr.sh --self-test` at the pushed head: exit 0, 637 passed, 0 failed.
 
 ## What changed against the reviewed head
 
