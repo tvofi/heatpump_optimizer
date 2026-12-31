@@ -1,0 +1,16 @@
+CELL batch-parity input=space_only cases=10 compared=17640 differing=0 max_gap=0.0e+00 K 
+CELL batch-parity input=dhw cases=20 compared=35280 differing=0 max_gap=0.0e+00 K 
+CELL batch-parity input=valve cases=25 compared=46305 differing=0 max_gap=0.0e+00 K 
+CELL batch-parity input=wood cases=10 compared=26460 differing=0 max_gap=0.0e+00 K 
+CELL batch-parity input=coil cases=10 compared=26460 differing=0 max_gap=0.0e+00 K 
+CELL batch-parity input=external_heat cases=20 compared=35280 differing=0 max_gap=0.0e+00 K 
+CELL batch-parity input=pv cases=20 compared=35280 differing=0 max_gap=0.0e+00 K 
+RESULT parity_cells=7 count
+RESULT parity_one_zone_differing=0 count
+RESULT parity_two_zone_differing=0 count
+RESULT parity_combi_walk_differing=0 count
+RESULT parity_max_gap=0.000e+00 K
+RESULT parity_bits_differing=0 count
+RESULT thread_factor=1.000
+RESULT load1=1.24
+RESULT swapins=0
