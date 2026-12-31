@@ -1132,6 +1132,19 @@ def self_test() -> int:
         t("the structure metrics are the instrument's code, not the target's",
           structure_metrics(tree, inst) == {"m": "fork"}, repr(structure_metrics(tree, inst)))
 
+    # A measurement that errors in its work tree refuses; the zero exit beside
+    # it is the null control.
+    with tempfile.TemporaryDirectory(prefix="plan-audit-refusal-") as tmp:
+        t("a measurement that exits 0 hands back its output",
+          _py(Path(tmp), "print('read')") == "read\n")
+        try:
+            _py(Path(tmp), "import sys; sys.exit('broken measurer')")
+            refusal = ""
+        except SystemExit as exc:
+            refusal = str(exc.code)
+        t("a measurement that ends with an error is refused with its tree and stderr",
+          refusal == f"measurement refused in {Path(tmp).name}: broken measurer", repr(refusal))
+
     # Change coupling from a real (throwaway) history: the same two modules
     # changing together is coupling, each changing alone is none.
     sys.path.insert(0, str(ROOT / "tests"))
