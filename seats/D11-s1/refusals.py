@@ -44,7 +44,7 @@ def refuses(st):
     return None
 
 
-def py_sites(src):
+def py_sites(src, spans=False):
     tree = ast.parse(src); lines = src.splitlines(keepends=True)
     off = [0]
     for l in lines:
@@ -64,6 +64,8 @@ def py_sites(src):
             walk(c)
     walk(tree)
     b = src.encode()
+    if spans:
+        return [(s, e, ln, test) for s, e, ln, kind, test, body in out]
     return [(ln, kind, test, body, (b[:s] + b"((" + b[s:e] + b") and False)" + b[e:]).decode()) for s, e, ln, kind, test, body in out]
 
 

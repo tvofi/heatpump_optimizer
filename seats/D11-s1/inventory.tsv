@@ -1,0 +1,1957 @@
+file	kind	role	refusal_sites	started_or_named_by	control
+.agents/hooks.json	data	-		-	-
+.agents/skills/policy-rules/SKILL.md	prose	-		-	-
+.agents/skills/steward/SKILL.md	prose	-		-	-
+.claude/hooks/always-fails.sh	code	mechanism	1	-	NONE
+.claude/hooks/pre-bash.sh	code	no refusal site	0	settings.json	NONE
+.claude/hooks/pre-edit.sh	code	no refusal site	0	settings.json	driven-in:prepr.sh
+.claude/hooks/session-start.sh	code	no refusal site	0	settings.json	driven-in:prepr.sh
+.claude/hooks/stop-selfcheck.sh	code	mechanism	1	settings.json	driven-in:prepr.sh
+.claude/rules/brief-citations.md	prose	-		-	-
+.claude/rules/ci-autofix.md	prose	-		-	-
+.claude/rules/claim-files.md	prose	-		-	-
+.claude/rules/comment-readback.md	prose	-		-	-
+.claude/rules/defect-root-cause.md	prose	-		-	-
+.claude/rules/delivery-status-tracking.md	prose	-		-	-
+.claude/rules/finding-propagation.md	prose	-		-	-
+.claude/rules/gate-scoping.md	prose	-		-	-
+.claude/rules/ratchet-budgets.md	prose	-		-	-
+.claude/rules/writing-for-agents.md	prose	-		-	-
+.claude/settings.json	data	-		-	-
+.claude/skills/steward/SKILL.md	prose	-		-	-
+.claude/workflows/audit-find.js	code	mechanism	30	-	driven-in:check-wave-script.mjs
+.claude/workflows/audit-plan.js	code	mechanism	23	-	driven-in:check-wave-script.mjs
+.claude/workflows/audit-verify.js	code	mechanism	15	-	driven-in:check-wave-script.mjs
+.claude/workflows/wave-3l-groups.json	data	-		-	-
+.claude/workflows/web-fix-wave.js	code	mechanism	10	-	driven-in:entities.py,driven-in:check-wave-script.mjs,driven-in:prepr.sh
+.claude/workflows/web-fragments.md	prose	-		-	-
+.claude/workflows/web-stamp.js	code	mechanism	1	-	driven-in:check-wave-script.mjs
+.claude/workflows/web-triage.js	code	mechanism	1	-	driven-in:check-wave-script.mjs
+.cursor/rules/brief-citations.mdc	prose	-		-	-
+.cursor/rules/ci-autofix.mdc	prose	-		-	-
+.cursor/rules/claim-files.mdc	prose	-		-	-
+.cursor/rules/comment-readback.mdc	prose	-		-	-
+.cursor/rules/defect-root-cause.mdc	prose	-		-	-
+.cursor/rules/delivery-status-tracking.mdc	prose	-		-	-
+.cursor/rules/finding-propagation.mdc	prose	-		-	-
+.cursor/rules/gate-scoping.mdc	prose	-		-	-
+.cursor/rules/ratchet-budgets.mdc	prose	-		-	-
+.cursor/rules/writing-for-agents.mdc	prose	-		-	-
+.gitattributes	prose	-		-	-
+.github/CODEOWNERS	prose	-		-	-
+.github/ISSUE_TEMPLATE/1-bug_report.yml	data	-		-	-
+.github/ISSUE_TEMPLATE/2-feature_request.yml	data	-		-	-
+.github/ISSUE_TEMPLATE/3-feature_design.yml	data	-		-	-
+.github/ISSUE_TEMPLATE/4-hardware_support.yml	data	-		-	-
+.github/ISSUE_TEMPLATE/5-documentation.yml	data	-		-	-
+.github/ISSUE_TEMPLATE/config.yml	data	-		-	-
+.github/PULL_REQUEST_TEMPLATE.md	prose	-		-	-
+.github/actions/nightly-ha/action.yml	data	-		-	-
+.github/dependabot.yml	data	-		-	-
+.github/workflows/arch-score.yml	workflow	-		-	-
+.github/workflows/budget-raise-gate.yml	workflow	-		-	-
+.github/workflows/ci.yml	workflow	-		-	-
+.github/workflows/codeql.yml	workflow	-		-	-
+.github/workflows/dependabot-automerge.yml	workflow	-		-	-
+.github/workflows/dependency-graph.yml	workflow	-		-	-
+.github/workflows/gate-sweep.yml	workflow	-		-	-
+.github/workflows/governance.yml	workflow	-		-	-
+.github/workflows/ha-beta.yml	workflow	-		-	-
+.github/workflows/ha-typing-bump.yml	workflow	-		-	-
+.github/workflows/hassfest.yml	workflow	-		-	-
+.github/workflows/kernel-points.yml	workflow	-		-	-
+.github/workflows/main-cancel.yml	workflow	-		-	-
+.github/workflows/marketplace.yml	workflow	-		-	-
+.github/workflows/merge-main.yml	workflow	-		-	-
+.github/workflows/nightly.yml	workflow	-		-	-
+.github/workflows/pages.yml	workflow	-		-	-
+.github/workflows/pr-contract.yml	workflow	-		-	-
+.github/workflows/release.yml	workflow	-		-	-
+.github/workflows/selftest-absorb.yml	workflow	-		-	-
+.github/workflows/tests.yml	workflow	-		-	-
+.github/workflows/validate.yml	workflow	-		-	-
+.gitignore	prose	-		-	-
+AGENTS.md	prose	-		-	-
+CLAUDE.md	prose	-		-	-
+RELEASE_NOTES.md	prose	-		-	-
+SECURITY.md	prose	-		-	-
+VERSION	prose	-		-	-
+dev/README.md	prose	-		-	-
+dev/audit/README.md	prose	-		-	-
+dev/audit/config/bugclasses.json	data	-		-	-
+dev/audit/config/bundles.json	data	-		-	-
+dev/audit/config/ci_priority.json	data	-		-	-
+dev/audit/config/class_ratchet.json	data	-		-	-
+dev/audit/config/finding.schema.json	data	-		-	-
+dev/audit/config/identities.json	data	-		-	-
+dev/audit/config/objective.json	data	-		-	-
+dev/audit/config/rotation.json	data	-		-	-
+dev/audit/config/scopes.json	data	-		-	-
+dev/audit/config/setup_curated.json	data	-		-	-
+dev/audit/config/supported_installs.json	data	-		-	-
+dev/audit/harnesses/agreement_two_pr.mjs	code	mechanism	3	-	NONE
+dev/audit/harnesses/ancestry_tip_runs.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/archscore_layering_seam_census.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/archscore_shape_family_coverage.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/boost_duration_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/boost_freeze_fold_walk.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/boost_press_tail_walk.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/boost_replay_fork_parity.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/boost_tail_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/budget_share.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/case_select_p3_gain.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/case_select_p3_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/ceiling_probe.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/ci-version-edit/recheck_stamp_forgery.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/ci3885_drift_fork.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/ci3885_light.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/ci3885_queue.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/ci3885_sampling.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/ci_predict_import_roots.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/ci_script_seconds.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/claim_merge_census.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/claim_merge_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/classify_busy_domain.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/climate_native_alias_realcore.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/closing_keyword_ownership.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/codescan_1217_regex.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/coil_wood_pairing.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/cop_dither_fabric.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/cop_duty_floor.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/cop_scale_probe_sweep.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/d15_bundle_reads.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/d15_restart_gaps.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/d15_trace_budget.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/d1_s3_02_queued_apply.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/d6_page_anchors.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/d907_kernel_band.py	code	mechanism	2	-	driven-in:prepr.sh
+dev/audit/harnesses/d9_retention_arm.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/dependabot_stale_hash.py	code	mechanism	1	governance.yml	driven-in:entities.py
+dev/audit/harnesses/dhw_approach_learned.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/dhw_duty_entity.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/dhw_echoed_mode.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/dhw_entry_from_stop.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/dhw_short_charge.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/dhw_short_charge/contrib-2026-12-05-to-07.json	data	-		-	-
+dev/audit/harnesses/disinfection_cycle.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/disinfection_guarded.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/disinfection_guarded_houses.json	data	-		-	-
+dev/audit/harnesses/disinfection_reopen.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/disinfection_solve.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/drain_admission_probe.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/draw_map_linearity.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/draw_map_rows.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/draw_map_sweep.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/draw_range_evidence.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/dual_path.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/duty_switch_seeded_descent.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/early_cutoff_closed_loop.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/eg_a4_wave_deltas.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/eg_b11_equiv_6840.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/eg_b7_seam_hubs.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/emitter_evidence_p1.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/enumerate_api_calls.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/features_freeze.py	code	mechanism	5	-	driven-in:entities.py
+dev/audit/harnesses/follower_debounce.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/gate_lease_spawn_window.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/ghcp_offset_record.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/git_auto_maintenance_race.sh	code	mechanism	5	-	driven-in:prepr.sh
+dev/audit/harnesses/h8_single_scenario.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/h9_basin_coverage.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/ha_task_spawners.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/host_zone_features.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/hotfile_conflicts.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/hpo_ci_container_setup.sh	code	no refusal site	0	-	NONE
+dev/audit/harnesses/j5_gil.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/k1725_blas_kernel_gap.py	code	no refusal site	0	kernel-points.yml	NONE
+dev/audit/harnesses/lane_reads_delivery.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/lane_reads_delivery.recording.json	data	-		-	-
+dev/audit/harnesses/learner_freeze_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/learner_inputs_swap.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/learner_state_bits.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/livehead_cancels.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/m4_drop.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/m4_effect.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/m4_freq.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/merge_collision_names.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/merge_subject_guard_block.mjs	code	mechanism	1	-	NONE
+dev/audit/harnesses/mode_legs.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/mutant_guard.py	code	mechanism	3	governance.yml	driven-in:prepr.sh
+dev/audit/harnesses/mutant_run_diff_shards.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/mutation_block_share.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/mutation_draw_cost.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/nightly_drain_breakdown.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/owner_only_channel.py	code	no refusal site	0	governance.yml	NONE
+dev/audit/harnesses/owner_only_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/pin_only_vs_carry.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/plan_breach_matrix.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/prepr_6d_arms.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/prepr_slot_nested.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/probe_verdict_census.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/pulse_replay.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_2205_replay_cost_arms.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_advisor_degree.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_advisor_residue.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_advisor_steady_bracket.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_advisor_steady_bracket_day_SE4_2024-12-12.json	data	-		-	-
+dev/audit/harnesses/r10_advisor_steady_carrier.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_advisor_steady_seams.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_anchor_vacuous.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_arbiter_off_restore_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_arch_docs_enumerate.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_arch_docs_evidence.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_arch_docs_first_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_arch_docs_mutants.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_archscore_any_spellings.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_away_presence_listener.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_band_census.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_briefs_fold_placement.mjs	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_buffer_store.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_card_blocker_names.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_card_evidence_kinds.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_card_harmony.mjs	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_card_user_text.mjs	code	mechanism	3	-	NONE
+dev/audit/harnesses/r10_card_voice_states.mjs	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_carry_field_figures.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_carry_field_verdicts.json	data	-		-	-
+dev/audit/harnesses/r10_carry_parser_mutants.py	code	mechanism	4	-	NONE
+dev/audit/harnesses/r10_carry_sink_barrier.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_carry_sweep_rows.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_channel_line_reach.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_channel_running_rule.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_ci_gate_core.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r10_ci_gate_ready.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_ci_layout_p0_fast_offsets.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_ci_layout_p0_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_ci_layout_p1/c1_consumers.sh	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_ci_layout_p1/critpath.py	code	no refusal site	0	governance.yml	driven-in:prepr.sh
+dev/audit/harnesses/r10_ci_layout_p1/critpath_fetch.sh	code	mechanism	4	-	NONE
+dev/audit/harnesses/r10_ci_layout_p1/unitcheck.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_ci_layout_p1/unitcheck_map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/arch_score_map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/hassfest_map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/unitcheck.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_ci_layout_p2_u1u2u7/validate_map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_u0c/ci_map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_u0c/mutants.py	code	mechanism	1	governance.yml	NONE
+dev/audit/harnesses/r10_ci_layout_u0c/sweep_map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_u0c/unitcheck.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_ci_layout_u10/map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_u10/unitcheck.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_ci_layout_u11/map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_u11/unitcheck.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_ci_layout_u3/map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_u3/unitcheck.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_ci_layout_u4/map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_u4/mutants.py	code	no refusal site	0	governance.yml	NONE
+dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_ci_layout_u5/run_part.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_ci_layout_u5/script_runs.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_ci_layout_u5/tests_map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py	code	mechanism	5	-	NONE
+dev/audit/harnesses/r10_ci_layout_u6/pc_map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_u6/unitcheck.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_ci_layout_u8/map.json	data	-		-	-
+dev/audit/harnesses/r10_ci_layout_u8/unitcheck.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_ci_slim/c2_replay.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_ci_slim/c7_replay.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_ci_slim/edit_runs.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_ci_slim/gate_satisfiable.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_ci_slim/sample.json	data	-		-	-
+dev/audit/harnesses/r10_cloud_setup_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_cloud_setup_toolchain.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_codescan_wait_race.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r10_combi_tank.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_configflow_pages.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_cop_conversions.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_cop_gate.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_cop_gate_band.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_cop_gate_slab.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_cop_gate_top.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_cop_gate_vent.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_cop_partload.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_cop_partload_equiv.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_critpath_archive_parity.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_dead_rate_limit.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_demand_overbook.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_dhw_charge_settle_p90.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_dhw_lift_law_grid.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_dhw_start_hysteresis.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_dhw_start_hysteresis_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_diag_ages_export.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_disinfection_setpoint.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_duty_switch_price_section.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r10_duty_switch_section.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_envmatrix_noremote.sh	code	mechanism	9	-	NONE
+dev/audit/harnesses/r10_errexit_capture.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_fahrenheit_setpoints.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_family_replay.mjs	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_field_coverage_paths.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_finite_float_census.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_flow_autotrain_live.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_flow_autotrain_mutants.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_flow_dispatch_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_fly_nightly_hb.py	code	mechanism	5	-	NONE
+dev/audit/harnesses/r10_fly_orphans_landed.sh	code	mechanism	8	-	NONE
+dev/audit/harnesses/r10_fly_raise_reviewable.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_fly_raise_reviewable_carry.sh	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_fly_raise_reviewable_overfire.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_ftol_cell_search.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_gate_busy_defer_3.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_gate_defer_barrier.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_gate_defer_barrier_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_gate_defer_race.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_gate_defer_read_final.json	data	-		-	-
+dev/audit/harnesses/r10_gate_defer_read_final.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_gate_defer_read_final_mutants.json	data	-		-	-
+dev/audit/harnesses/r10_gate_priority_base.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_gate_stale_jobs/harness.py	code	no refusal site	0	tests.yml,run.sh	driven-in:entities.py,driven-in:doc_claims.py,driven-in:prepr.sh
+dev/audit/harnesses/r10_gate_stale_jobs/probe.py	code	no refusal site	0	governance.yml,tests.yml,run.sh	driven-in:entities.py
+dev/audit/harnesses/r10_gate_stale_jobs/reasons.jsonl	data	-		-	-
+dev/audit/harnesses/r10_gate_stale_jobs/recover.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_gate_stale_jobs/scan.py	code	no refusal site	0	governance.yml	NONE
+dev/audit/harnesses/r10_gate_stale_jobs/tally.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_gh_read_retry_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_heat_meter.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_heat_meter_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_hotfix_ci_critpath_3/replay.py	code	no refusal site	0	governance.yml,tests.yml,nightly.yml,run.sh	driven-in:entities.py
+dev/audit/harnesses/r10_hotfix_ci_critpath_3/runs.json	data	-		-	-
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/bridge.json	data	-		-	-
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/fast_scripts.json	data	-		-	-
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/fleet.json	data	-		-	-
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/replay.py	code	no refusal site	0	governance.yml,tests.yml,nightly.yml,run.sh	driven-in:entities.py
+dev/audit/harnesses/r10_hotfix_ci_critpath_4/runs.json	data	-		-	-
+dev/audit/harnesses/r10_hotfix_delta_review_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_hotfix_openpr_host_refusal_mutants.json	data	-		-	-
+dev/audit/harnesses/r10_hotfix_train_policy_mandate_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_house_grade.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_i1_action_guards.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_i1_solve_cpu_2x.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_i1_sweep_guards.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_leaf_solver_closure.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_learner_eta.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_ledger_class_reach.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_legionella_completion.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_literal_respelled_replant.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_live_away_heating.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_livestate_event_hub_writes.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_livestate_held_ctx_reads.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_livestate_manual_plan_load.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_livestate_restore_race.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_machinery_ratchet_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_main_gate_replay.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_mandate_guard_instances.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_merge_subject_argv_seam.mjs	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_merge_subject_census.mjs	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_merge_subject_differential.mjs	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_merge_subject_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_merge_subject_plants.sh	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_mermaid_gantt_title.mjs	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_mermaid_parse.mjs	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_min_power_floor.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_month_last_window_billed.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_mutant_coverage.sh	code	mechanism	5	-	NONE
+dev/audit/harnesses/r10_mutant_skip/matrix.tsv	data	-		-	-
+dev/audit/harnesses/r10_mutant_skip/null_drive.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_mutant_skip/replay.py	code	no refusal site	0	governance.yml,tests.yml,nightly.yml,run.sh	driven-in:entities.py
+dev/audit/harnesses/r10_night_folds_alternatives.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_night_folds_learners.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_nightly_pyspy_retry.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_nightly_pyspy_retry_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_nightly_status_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_nonrequired_reds.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_open_driver_mutants.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_outside_intake_p2_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_partload_pricing.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_partload_residue.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_plan_durations_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_plan_issues_chart_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_plan_page_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_policy_lint_family_mutants.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_prepr_cap_lease_mutants.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r10_product_page.mjs	code	mechanism	2	-	driven-in:prepr.sh
+dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh	code	mechanism	4	-	NONE
+dev/audit/harnesses/r10_raise_paths.sh	code	mechanism	6	-	NONE
+dev/audit/harnesses/r10_ratio_anchor.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_rca_ci_critpath_3/ci_logs.json	data	-		-	-
+dev/audit/harnesses/r10_rca_ci_critpath_3/replay.py	code	no refusal site	0	governance.yml,tests.yml,nightly.yml,run.sh	driven-in:entities.py
+dev/audit/harnesses/r10_rca_ci_critpath_3/runs.json	data	-		-	-
+dev/audit/harnesses/r10_rca_ci_critpath_3/runs_red4.json	data	-		-	-
+dev/audit/harnesses/r10_rca_cop_unmeasured.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r10_rca_flush_dispatch.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_rca_gate_busy_defer_2.json	data	-		-	-
+dev/audit/harnesses/r10_rca_gate_busy_defer_2.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r10_rca_gate_busy_defer_4.json	data	-		-	-
+dev/audit/harnesses/r10_rca_gate_busy_defer_4.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_rca_name_kept_plant.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_rca_roster_drain_replay.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_rca_sav_estimate.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_rca_setpoint_latch.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_rca_sweep_settle_loop.json	data	-		-	-
+dev/audit/harnesses/r10_rca_sweep_settle_loop.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_readme_marketplace_pipeline.mjs	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_recarry_head.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_red_list_lag.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_registry_leak.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_relay_owed_class_reach.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_replay_loopnorm.py	code	mechanism	4	-	NONE
+dev/audit/harnesses/r10_replay_real_day_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_review_gather_share.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_review_strength_mutants.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_roster_push_race.sh	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_roster_sync_base.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_row_head_carry.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_run_owner_probes.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_sav_actuation_phase.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_sav_baseline.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_sav_baseline_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_sav_held_capacity_census.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_sav_held_install.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_sav_null_settled.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_sav_null_terms.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_sav_receipt_render.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_sav_residual_attribution.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_sav_valuation_residue.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_sav_volume.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_sav_wood_reference.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_savings_upgrade_month.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_scores_envelope.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_seat_selftests_mutants.py	code	mechanism	4	-	NONE
+dev/audit/harnesses/r10_selftest_timeout.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_setpoint_boost.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_setpoint_power.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_shape_claim_controls.sh	code	mechanism	3	-	NONE
+dev/audit/harnesses/r10_shape_grammar_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_slot_floor_twins.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_solver_seed_or_stop.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_solver_winner_polish.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_stats_window.mjs	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_store_load_leads.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_store_races_census.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_stress_intern_fill.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_structure_alias.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_structure_blind.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_sweep_driver_arm.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_sweep_token_actor.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_thermal_power_option.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_tick_drivers.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_tick_owed_level.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_tick_selftest_checkout.sh	code	mechanism	11	-	NONE
+dev/audit/harnesses/r10_tick_train_mutants.sh	code	mechanism	4	-	NONE
+dev/audit/harnesses/r10_tick_which_roster.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_title_seam.sh	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_train_overlap_grade_p2_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_train_overlap_grade_p4_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_train_raise_hold_mutants.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_train_raise_hold_replay.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r10_train_rejoin_no_recarry_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_train_upgrade_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_triage_gate_replay.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_triage_p391.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r10_triage_p393.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_trust_relative_bundle.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_two_zone_hhl_inert.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_u9a_ratchet_nulls.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_uutils_sleep.sh	code	mechanism	5	-	NONE
+dev/audit/harnesses/r10_vent_bias_window.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_vent_probe_companion.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_vent_sun_transient.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r10_verdict_item_barrier.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_water_setpoint_feedback.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r10_weekday_range_twins.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_actuation_lost_writes.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_actuation_ported.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_advisor_measures.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_arbiter_plant_alias.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_card_pipe_hit.mjs	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_carry_d0_continuation_sweep.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_chmod_census.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_comments_production_reconcile.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_comments_ratchet_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_comments_ratchet_reconcile.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_cop_map.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_cop_source.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r11_cycle_p2_mutants.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_d0_solver_basins.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_d12_clamped_floor.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_d12_idle_floor.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_dead_state_mutants.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/r11_denominator_planted.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_dhw_seeds_sweep.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_dhw_start_drop_scan.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_fabric_alpha_tie.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_fast_shards_balance.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_fast_shards_mutants.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_fast_shards_random.sh	code	mechanism	5	-	NONE
+dev/audit/harnesses/r11_fast_shards_readers.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r11_flow_meter_house_nsub.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_fold_refusal_domain.sh	code	mechanism	4	-	NONE
+dev/audit/harnesses/r11_friction_items_census.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r11_full_draw_lift.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_head_only_census.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_honest_dhw_runs.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_honest_starts_runs.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_honest_starts_runs_mutants.json	data	-		-	-
+dev/audit/harnesses/r11_hook_payload_pipe_race.sh	code	mechanism	3	-	NONE
+dev/audit/harnesses/r11_inputs_freshness_current_weather.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_inputs_freshness_outdoor_companion.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_kernel_step_agree.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_main_cancel_mutants.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r11_money_currency_precedence.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_monthly_savings_sensor.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_nightly_cold_rank_p2.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_nightly_gate_block.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_nightly_gate_replay.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_no_indoor_learners.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_outside_3849_unlatched_price.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_outside_hybrid_source.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_outside_runs_residue.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_owner_cooling_autoreturn_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_owner_criteria.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_owner_fault_hold_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_owner_fault_latch.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_owner_fault_text.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r11_owner_flow_meter_house.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_owner_scenario_savings.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_owner_step_kick.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_owner_wood_cost_saving.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_pickers_p3_slots.py	code	mechanism	6	-	NONE
+dev/audit/harnesses/r11_plan_page_inventory.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_prompt_cache_prefix.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_recut_dhw_step0_residual.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_relay_3358_skip.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_relay_update_conflict_mutants.json	data	-		-	-
+dev/audit/harnesses/r11_replay_cost_class_rule.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_replay_loop_span.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_seam_config_silent_prefill.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_seam_docs/carry1_valve_target.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_seam_docs/comment_texts.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_seam_docs/contributing_table.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_seam_docs/d5s1_texts.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_seam_docs/mutants.py	code	no refusal site	0	governance.yml	NONE
+dev/audit/harnesses/r11_seam_docs/png_content.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_seam_docs/ports.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r11_selftest_static_edge.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_selftest_timeout.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_shared_files_p2_mutants.sh	code	mechanism	4	-	NONE
+dev/audit/harnesses/r11_slot_floor_null.mjs	code	mechanism	2	-	NONE
+dev/audit/harnesses/r11_solve_cost_sweep.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_sysid_measured_heat.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_toolchain_mutants.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r11_two_descent_arm_scan.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_two_zone_slab.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r11_wallclock_dst.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r11_why_hover_fit.mjs	code	mechanism	2	-	NONE
+dev/audit/harnesses/r12_4546_approval_carry.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r12_4595_codeowners_mutants.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r12_4596_admin_merge_verdict.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_4612_ruleset_drift.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r12_4645_deadctl.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_4645_review_domain.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r12_capacity_envelope_roundtrip.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_capacity_envelope_solve.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_charge_flag.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_circulation_tank_stop.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r12_d14_gh_inputs.py	code	mechanism	25	governance.yml	NONE
+dev/audit/harnesses/r12_d2_m5_booking.py	code	mechanism	7	-	NONE
+dev/audit/harnesses/r12_d6_coordinator_claims.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r12_d6_flow_claims.py	code	mechanism	8	-	NONE
+dev/audit/harnesses/r12_d6_golden_claims.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r12_direct_slab_curve.py	code	mechanism	7	-	NONE
+dev/audit/harnesses/r12_early_red_replay.py	code	mechanism	2	governance.yml	NONE
+dev/audit/harnesses/r12_emitter_coverage.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r12_emitter_null.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_emitter_rows.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_exact_zone_step.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r12_inherited_selftest_steps.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r12_order_trace.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_outside_why_now.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r12_power_switch_outage.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_process_view_pictures.mjs	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_process_view_score.mjs	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_refusal_reach.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r12_seat_capacity.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_simplify_p08.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r12_simplify_p09.py	code	mechanism	3	-	NONE
+dev/audit/harnesses/r12_simplify_p10_exact_bill.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_simplify_p14_ab.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_slow_device_cycles.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r12_solve_frame_ab.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r12_structure_counters_f.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/r12_unread_flags.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_whatif_fit.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r12_zone_plan_plant.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r9_ci2b_closures_merge.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/r9_dbg2_selftest_price.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r9_fr3_family_consumer.mjs	code	mechanism	2	-	NONE
+dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/r9_ro12_batch_mutants.sh	code	mechanism	2	-	NONE
+dev/audit/harnesses/record_api_calls.sh	code	mechanism	2	-	driven-in:entities.py
+dev/audit/harnesses/record_batch_measure.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/record_burst_replay.py	code	mechanism	1	-	driven-in:entities.py
+dev/audit/harnesses/refresh_covering_reruns.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/room_lift_solve.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/room_source_learned_coeff.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/roster_queue_stale_lint.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/sav_reasons_booking.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/scale_writer_seams.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/selftest_table_once.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/settings_index_name_corpus.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/silent_peer_waits.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/solve_inputs_parity.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/start_counter_edges.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/start_counter_edges_mutants.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/stored_option_coercions.py	code	mechanism	2	-	NONE
+dev/audit/harnesses/superseded_runs.py	code	mechanism	4	-	NONE
+dev/audit/harnesses/survivor_repeats.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/sysid_told_keep.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/thermal_parity.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/throwaway_git_sites.sh	code	mechanism	7	-	NONE
+dev/audit/harnesses/tick_owed_p2_readers.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/twozone_lower_carry.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/ux10_flow_into_model.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/ux5_idle_codes.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/ux5_idle_codes_sites.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/ux9_flow_unit_guard.py	code	mechanism	1	-	NONE
+dev/audit/harnesses/vendor_text_census.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/wood_hp_tank_level.py	code	no refusal site	0	-	NONE
+dev/audit/harnesses/wood_plant.py	code	no refusal site	0	-	NONE
+dev/audit/rca/1985/entries.txt	data	-		-	-
+dev/audit/rca/1985/seq.txt	data	-		-	-
+dev/audit/rca/1985/stats_v6.7.16.txt	data	-		-	-
+dev/audit/rca/1985/timeline_all.txt	data	-		-	-
+dev/audit/rca/1985/verdicts_since_0916.txt	data	-		-	-
+dev/audit/rca/2028/contract_runs.txt	data	-		-	-
+dev/audit/rca/2028/next_verdict_own_commits.txt	data	-		-	-
+dev/audit/rca/2028/timeline_minutes.txt	data	-		-	-
+dev/audit/rca/2028/verdicts_review_refs.tsv	data	-		-	-
+dev/audit/rca/N-orphaned-handoff.md	prose	-		-	-
+dev/audit/rca/R10-FRICTION-GATE-SCOPING.md	prose	-		-	-
+dev/audit/rca/R10-HANDOFF-PREPR-BOUNCE.md	prose	-		-	-
+dev/audit/rca/R10-N-confounded-learner.md	prose	-		-	-
+dev/audit/rca/R10-N-log-flood.md	prose	-		-	-
+dev/audit/rca/R10-N-move-stale-path.md	prose	-		-	-
+dev/audit/rca/R10-N-no-expiry.md	prose	-		-	-
+dev/audit/rca/R10-N-staleness.md	prose	-		-	-
+dev/audit/rca/R10-N-structure-blind.md	prose	-		-	-
+dev/audit/rca/R10-N-vocabulary-drift.md	prose	-		-	-
+dev/audit/rca/R10-RCA-2205.md	prose	-		-	-
+dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md	prose	-		-	-
+dev/audit/rca/R10-RCA-BODY-CHECK-PARITY.md	prose	-		-	-
+dev/audit/rca/R10-RCA-BODY-LINT.md	prose	-		-	-
+dev/audit/rca/R10-RCA-BUFFER-STORE.md	prose	-		-	-
+dev/audit/rca/R10-RCA-CI-RATCHET-RUN-NAME.md	prose	-		-	-
+dev/audit/rca/R10-RCA-CI-RED.md	prose	-		-	-
+dev/audit/rca/R10-RCA-CLASS-OPEN.md	prose	-		-	-
+dev/audit/rca/R10-RCA-CLOSURE-ARGV.md	prose	-		-	-
+dev/audit/rca/R10-RCA-CLOUD-ENTITIES-ENV.md	prose	-		-	-
+dev/audit/rca/R10-RCA-CODESCAN-WAIT.md	prose	-		-	-
+dev/audit/rca/R10-RCA-COP-PARTLOAD.md	prose	-		-	-
+dev/audit/rca/R10-RCA-COP-UNMEASURED.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FAMILY-FIGURE-BLOCK-STALE.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FAMILY-FLAKY-SELFTEST.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FAMILY-PIPEFAIL-SIGPIPE.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FAMILY-POLICY-DOCS-TIMEOUT.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FAMILY-RELAY-SERIAL-UPDATE.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FAMILY-SCRATCH-INSTRUMENTS.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FAMILY-SELFTEST-SCOPE-DRIFT.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FEATURES-WEEKEND-CLOCK.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FIXER-MD-KEY.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FIXER-NOBODY-STALL.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FRICTION-CLAIM-FALSE.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FRICTION-OTHER-FAMILY-P2.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FRICTION-REGRESSION.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FRICTION-RESIDUE.md	prose	-		-	-
+dev/audit/rca/R10-RCA-FRICTION-SWEEP.md	prose	-		-	-
+dev/audit/rca/R10-RCA-GATE-LEASE-FLAKE.md	prose	-		-	-
+dev/audit/rca/R10-RCA-HARNESS-FRICTION.md	prose	-		-	-
+dev/audit/rca/R10-RCA-HEADMOVED.md	prose	-		-	-
+dev/audit/rca/R10-RCA-HOTFIX-BATCH-ERREXIT.md	prose	-		-	-
+dev/audit/rca/R10-RCA-INERT-CLOSURE-RECORDING.md	prose	-		-	-
+dev/audit/rca/R10-RCA-INERT-PREDICT.md	prose	-		-	-
+dev/audit/rca/R10-RCA-JIDOKA-YIELD.md	prose	-		-	-
+dev/audit/rca/R10-RCA-MAIN-SELFTESTS-RED.md	prose	-		-	-
+dev/audit/rca/R10-RCA-MERGE-SUBJECT-CLASS-OPEN.md	prose	-		-	-
+dev/audit/rca/R10-RCA-MUTATION-SURVIVOR.md	prose	-		-	-
+dev/audit/rca/R10-RCA-MUTATION-VACUOUS.md	prose	-		-	-
+dev/audit/rca/R10-RCA-OPEN-PREPR-SLOW.md	prose	-		-	-
+dev/audit/rca/R10-RCA-ORCH-CONTINUITY.md	prose	-		-	-
+dev/audit/rca/R10-RCA-OTHER-UNTAUGHT.md	prose	-		-	-
+dev/audit/rca/R10-RCA-OWED-UNACTIONED.md	prose	-		-	-
+dev/audit/rca/R10-RCA-PREPR-DARWIN-SELFTEST.md	prose	-		-	-
+dev/audit/rca/R10-RCA-PREPR-HEAD-GRADERS.md	prose	-		-	-
+dev/audit/rca/R10-RCA-PUSHER-CENSUS-ESCAPE.md	prose	-		-	-
+dev/audit/rca/R10-RCA-RAISE-GATE-GRAMMAR.md	prose	-		-	-
+dev/audit/rca/R10-RCA-REPLAY-CLASS-RERECORD.md	prose	-		-	-
+dev/audit/rca/R10-RCA-ROOT-CAUSE-DETECTABLE.md	prose	-		-	-
+dev/audit/rca/R10-RCA-ROSTER-SYNC-ORPHANS.md	prose	-		-	-
+dev/audit/rca/R10-RCA-SAV-ESTIMATE.md	prose	-		-	-
+dev/audit/rca/R10-RCA-SELFTEST-SCOPE-DRIFT.md	prose	-		-	-
+dev/audit/rca/R10-RCA-SETPOINT-LATCH-DEADLOCK.md	prose	-		-	-
+dev/audit/rca/R10-RCA-STAMP-CLAIM-CONFLICT.md	prose	-		-	-
+dev/audit/rca/R10-RCA-SWEEP-SETTLE-LOOP.md	prose	-		-	-
+dev/audit/rca/R10-RCA-SWEEP-TOKEN-ACTOR.md	prose	-		-	-
+dev/audit/rca/R10-RCA-TICK-BLIND.md	prose	-		-	-
+dev/audit/rca/R10-RCA-TRAIN-RAISE-HOLD.md	prose	-		-	-
+dev/audit/rca/R10-RCA-coverage-base-reuse.md	prose	-		-	-
+dev/audit/rca/R10-RELAY-REPLAY.md	prose	-		-	-
+dev/audit/rca/R11-CARRY-UNTAUGHT-KEYING.md	prose	-		-	-
+dev/audit/rca/R11-CIRED-INHERITED.md	prose	-		-	-
+dev/audit/rca/R11-FRICTION-CLASS-OPEN.md	prose	-		-	-
+dev/audit/rca/R11-FRICTION-FIXER-MD.md	prose	-		-	-
+dev/audit/rca/R11-FRICTION-HEAD-MOVED.md	prose	-		-	-
+dev/audit/rca/R11-FRICTION-MUTATION.md	prose	-		-	-
+dev/audit/rca/R11-FRICTION-RED-AT-REVIEW.md	prose	-		-	-
+dev/audit/rca/R11-FRICTION-UNTAUGHT.md	prose	-		-	-
+dev/audit/rca/R11-N-comment-style.md	prose	-		-	-
+dev/audit/rca/R11-N-confounded-learner.md	prose	-		-	-
+dev/audit/rca/R11-N-copy-style.md	prose	-		-	-
+dev/audit/rca/R11-N-dead-input.md	prose	-		-	-
+dev/audit/rca/R11-N-dropped-refresh.md	prose	-		-	-
+dev/audit/rca/R11-N-duplicated-rule.md	prose	-		-	-
+dev/audit/rca/R11-N-entity-metadata.md	prose	-		-	-
+dev/audit/rca/R11-N-entry-data-placement.md	prose	-		-	-
+dev/audit/rca/R11-N-finally-return.md	prose	-		-	-
+dev/audit/rca/R11-N-instrument-locator.md	prose	-		-	-
+dev/audit/rca/R11-N-inverted-aggregate.md	prose	-		-	-
+dev/audit/rca/R11-N-leaf-imports-solver.md	prose	-		-	-
+dev/audit/rca/R11-N-missing-unit-scale.md	prose	-		-	-
+dev/audit/rca/R11-N-mode-coupled-write.md	prose	-		-	-
+dev/audit/rca/R11-N-objective-as-money.md	prose	-		-	-
+dev/audit/rca/R11-N-orphan-doc.md	prose	-		-	-
+dev/audit/rca/R11-N-partial-payload-parse.md	prose	-		-	-
+dev/audit/rca/R11-N-partial-window-extrapolation.md	prose	-		-	-
+dev/audit/rca/R11-N-stale-step-actuation.md	prose	-		-	-
+dev/audit/rca/R11-N-step-grid.md	prose	-		-	-
+dev/audit/rca/R11-N-swallowed-failure.md	prose	-		-	-
+dev/audit/rca/R11-N-table-value.md	prose	-		-	-
+dev/audit/rca/R11-N-unbounded-retention.md	prose	-		-	-
+dev/audit/rca/R11-N-uncleared-issue.md	prose	-		-	-
+dev/audit/rca/R11-N-unload-return.md	prose	-		-	-
+dev/audit/rca/R11-N-unordered-tiebreak.md	prose	-		-	-
+dev/audit/rca/R11-N-unreleased-hold.md	prose	-		-	-
+dev/audit/rca/R11-N-untranslated-splice.md	prose	-		-	-
+dev/audit/rca/R11-N-wrong-law.md	prose	-		-	-
+dev/audit/rca/R11-RCA-3729-OPEN-AXIS.md	prose	-		-	-
+dev/audit/rca/R11-RCA-BOTMERGE-ROW.md	prose	-		-	-
+dev/audit/rca/R11-RCA-CLASS-I1.md	prose	-		-	-
+dev/audit/rca/R11-RCA-CLASS-I2.md	prose	-		-	-
+dev/audit/rca/R11-RCA-CLASS-OPEN-AXIS-D12.md	prose	-		-	-
+dev/audit/rca/R11-RCA-CLASS-OPEN.md	prose	-		-	-
+dev/audit/rca/R11-RCA-CLOSURES-VERIFY-EIGHT.md	prose	-		-	-
+dev/audit/rca/R11-RCA-ENOBUFS.md	prose	-		-	-
+dev/audit/rca/R11-RCA-MODEX.md	prose	-		-	-
+dev/audit/rca/R11-RCA-MUTATION-VACUOUS.md	prose	-		-	-
+dev/audit/rca/R11-RCA-SELFTEST-TABLE-DRIFT.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-CI-RED.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-CLASS-OPEN.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-CLOSEOUT.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-FIXER-MD.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-HARNESS.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-HEAD-MOVED.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-UNTAUGHT.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-absorb-verify.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-carry-audit.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-defect-root-cause.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-features-freeze.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-frugal-routing.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-gate-scoping.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-prepr-closures.md	prose	-		-	-
+dev/audit/rca/R12-FRICTION-seat-identity.md	prose	-		-	-
+dev/audit/rca/R12-OWNER-BUG-CAUSE.md	prose	-		-	-
+dev/audit/rca/R12-OWNER-HOME-PATH.md	prose	-		-	-
+dev/audit/rca/R12-combi-plan-faults.md	prose	-		-	-
+dev/audit/rca/R12-learned-setting-faults.md	prose	-		-	-
+dev/audit/rca/R12-no-plan-held-back.md	prose	-		-	-
+dev/audit/rca/R12-released-heat-defects.md	prose	-		-	-
+dev/audit/rca/R12-released-heat-defects/held_freeze.py	code	no refusal site	0	-	NONE
+dev/audit/rca/R9-CI-2.md	prose	-		-	-
+dev/audit/rca/R9-CI-BUDGET-RERECORD.md	prose	-		-	-
+dev/audit/rca/R9-CODEQL-SARIF-FIRST.md	prose	-		-	-
+dev/audit/rca/R9-I1.md	prose	-		-	-
+dev/audit/rca/R9-I3.md	prose	-		-	-
+dev/audit/rca/R9-I4.md	prose	-		-	-
+dev/audit/rca/R9-I5.md	prose	-		-	-
+dev/audit/rca/R9-N-cpu-gate-blind.md	prose	-		-	-
+dev/audit/rca/R9-N-future-instant.md	prose	-		-	-
+dev/audit/rca/R9-N-solve-recompute.md	prose	-		-	-
+dev/audit/rca/R9-NIGHTLY-MUTATION-BOUND.md	prose	-		-	-
+dev/audit/rca/R9-ORPHAN-HANDOFF.md	prose	-		-	-
+dev/audit/rca/R9-P1.md	prose	-		-	-
+dev/audit/rca/R9-P11.md	prose	-		-	-
+dev/audit/rca/R9-P2.md	prose	-		-	-
+dev/audit/rca/R9-P3.md	prose	-		-	-
+dev/audit/rca/R9-P5.md	prose	-		-	-
+dev/audit/rca/R9-P6.md	prose	-		-	-
+dev/audit/rca/R9-P9.md	prose	-		-	-
+dev/audit/rca/R9-RC-POSTREVIEW-MERGE.md	prose	-		-	-
+dev/audit/rca/R9-RC-PRCONTRACT.md	prose	-		-	-
+dev/audit/rca/R9-RC2-bug5-reboot.md	prose	-		-	-
+dev/audit/rca/R9-RCA-1736.md	prose	-		-	-
+dev/audit/rca/R9-RCA-1747.md	prose	-		-	-
+dev/audit/rca/R9-RCA-1869.md	prose	-		-	-
+dev/audit/rca/R9-RCA-1985.md	prose	-		-	-
+dev/audit/rca/R9-RCA-1990.md	prose	-		-	-
+dev/audit/rca/R9-RCA-2004.md	prose	-		-	-
+dev/audit/rca/R9-RCA-2028.md	prose	-		-	-
+dev/audit/rca/R9-RCA-ROW-STALE.md	prose	-		-	-
+dev/audit/rca/R9-RCA-TRAIN-SILENT-LAUNCH.md	prose	-		-	-
+dev/audit/rca/R9-RCA-TRAIN-WEDGE.md	prose	-		-	-
+dev/audit/rca/R9-RCA-bugclasses.md	prose	-		-	-
+dev/audit/rca/R9-RCA-prepr-tmp.md	prose	-		-	-
+dev/audit/rca/R9-RCA-stale-pins.md	prose	-		-	-
+dev/audit/rca/R9-RCA-stamp-race.md	prose	-		-	-
+dev/audit/rca/R9-RCA-stress-recording.md	prose	-		-	-
+dev/audit/rca/R9-RO-PC1.md	prose	-		-	-
+dev/audit/rca/RCA-BULK-1.md	prose	-		-	-
+dev/audit/rca/RCA-BULK-2.md	prose	-		-	-
+dev/audit/rca/RCA-BULK-3.md	prose	-		-	-
+dev/audit/rca/RCA-BULK-4.md	prose	-		-	-
+dev/audit/rca/bugclasses/conflicts_since_0920.tsv	data	-		-	-
+dev/audit/rca/bugclasses/merges.txt	data	-		-	-
+dev/audit/rca/bugclasses/replay.sh	code	mechanism	1	-	NONE
+dev/audit/rca/bugclasses/scan.sh	code	mechanism	1	-	NONE
+dev/audit/rca/bugclasses/with.log	prose	-		-	-
+dev/audit/rca/bugclasses/without.log	prose	-		-	-
+dev/audit/rca/ci-red/entries.py	code	no refusal site	0	-	NONE
+dev/audit/rca/ci-red/entries_v7.1.2.tsv	data	-		-	-
+dev/audit/rca/ci-red/stats_v7.1.2.txt	data	-		-	-
+dev/audit/rca/claim-false/items.tsv	data	-		-	-
+dev/audit/rca/claim-false/stats_v7.0.5.txt	data	-		-	-
+dev/audit/rca/gate-scoping/friction_lines.py	code	no refusal site	0	-	NONE
+dev/audit/rca/gate-scoping/friction_lines_88c6ad5.txt	data	-		-	-
+dev/audit/rca/gate-scoping/stats_v7.0.4_88c6ad5.txt	data	-		-	-
+dev/audit/rca/harness-friction/blocked_rounds.tsv	data	-		-	-
+dev/audit/rca/harness-friction/blocked_rounds_v7.0.4.tsv	data	-		-	-
+dev/audit/rca/harness-friction/rounds.py	code	no refusal site	0	-	NONE
+dev/audit/rca/harness-friction/stats_v7.0.0.txt	data	-		-	-
+dev/audit/rca/harness-friction/stats_v7.0.4.txt	data	-		-	-
+dev/audit/rca/harness-friction/verdict_first_lines.tsv	data	-		-	-
+dev/audit/rca/harness-friction/window_prs.txt	data	-		-	-
+dev/audit/rca/headmoved/hm.py	code	no refusal site	0	-	NONE
+dev/audit/rca/headmoved/hm2.py	code	no refusal site	0	-	NONE
+dev/audit/rca/headmoved/hm2_out.tsv	data	-		-	-
+dev/audit/rca/headmoved/hm3.py	code	no refusal site	0	-	NONE
+dev/audit/rca/headmoved/hm3_out.tsv	data	-		-	-
+dev/audit/rca/headmoved/hm4.py	code	no refusal site	0	-	NONE
+dev/audit/rca/headmoved/hm4_out.tsv	data	-		-	-
+dev/audit/rca/headmoved/hm5.py	code	no refusal site	0	-	NONE
+dev/audit/rca/headmoved/hm5_out.tsv	data	-		-	-
+dev/audit/rca/headmoved/hm6.py	code	no refusal site	0	-	NONE
+dev/audit/rca/headmoved/hm6_out.tsv	data	-		-	-
+dev/audit/rca/headmoved/hm_out.tsv	data	-		-	-
+dev/audit/rca/inherited_red.py	code	mechanism	3	governance.yml	NONE
+dev/audit/rca/install-ratelimit.md	prose	-		-	-
+dev/audit/rca/instrument-selftest-main-red.md	prose	-		-	-
+dev/audit/rca/instrument-selftest-main-red/d5units.py	code	no refusal site	0	-	NONE
+dev/audit/rca/instrument-selftest-main-red/race_demo.out	prose	-		-	-
+dev/audit/rca/instrument-selftest-main-red/race_demo.py	code	no refusal site	0	-	NONE
+dev/audit/rca/merge-subject-class-open/differential.mjs	code	mechanism	1	-	NONE
+dev/audit/rca/mutation-survivor/mutblocks.py	code	no refusal site	0	-	NONE
+dev/audit/rca/mutation-survivor/mutblocks.tsv	data	-		-	-
+dev/audit/rca/mutation-survivor/pin2817.txt	data	-		-	-
+dev/audit/rca/mutation-survivor/pinsbefore.sh	code	no refusal site	0	-	NONE
+dev/audit/rca/mutation-survivor/stats_v7.0.4.txt	data	-		-	-
+dev/audit/rca/nightly-ha-pyspy-timeout.md	prose	-		-	-
+dev/audit/rca/open_prepr_6d.sh	code	mechanism	5	-	NONE
+dev/audit/rca/open_prepr_receipts-opens.tsv	data	-		-	-
+dev/audit/rca/open_prepr_receipts-tips.tsv	data	-		-	-
+dev/audit/rca/open_prepr_receipts.py	code	mechanism	1	-	NONE
+dev/audit/rca/owed-unactioned/boards/tick-1904.txt	data	-		-	-
+dev/audit/rca/owed-unactioned/boards/tick-1912.txt	data	-		-	-
+dev/audit/rca/owed-unactioned/live.sh	code	no refusal site	0	-	NONE
+dev/audit/rca/owed-unactioned/live_out.txt	data	-		-	-
+dev/audit/rca/owed-unactioned/mutants.py	code	no refusal site	0	governance.yml	NONE
+dev/audit/rca/owed-unactioned/mutants_out.tsv	data	-		-	-
+dev/audit/rca/owed-unactioned/replay.py	code	no refusal site	0	governance.yml,tests.yml,nightly.yml,run.sh	driven-in:entities.py
+dev/audit/rca/owed-unactioned/replay_acked_out.tsv	data	-		-	-
+dev/audit/rca/owed-unactioned/replay_out.tsv	data	-		-	-
+dev/audit/rca/prepr-head-graders/attribute.sh	code	mechanism	5	-	NONE
+dev/audit/rca/prepr-head-graders/demo.sh	code	mechanism	4	-	NONE
+dev/audit/rca/prepr-head-graders/jobtime.py	code	no refusal site	0	-	NONE
+dev/audit/rca/prepr-head-graders/keycount.py	code	no refusal site	0	-	NONE
+dev/audit/rca/prepr-head-graders/mutants.py	code	no refusal site	0	governance.yml	NONE
+dev/audit/rca/prepr-head-graders/plant.sh	code	mechanism	5	-	NONE
+dev/audit/rca/prepr-head-graders/plant_jobs.sh	code	mechanism	4	-	NONE
+dev/audit/rca/r10-ci-critpath-3.md	prose	-		-	-
+dev/audit/rca/r10-gate-busy-defer-2.md	prose	-		-	-
+dev/audit/rca/r10-gate-busy-defer-4.md	prose	-		-	-
+dev/audit/rca/r10-gate-defer-read-final.md	prose	-		-	-
+dev/audit/rca/r10-gate-stale-jobs.md	prose	-		-	-
+dev/audit/rca/r10-livehead-cancel.md	prose	-		-	-
+dev/audit/rca/r10-min-power-floor-STOP.md	prose	-		-	-
+dev/audit/rca/r10-process-worker-hang.md	prose	-		-	-
+dev/audit/rca/r10-rca-dependabot-stale-hash.md	prose	-		-	-
+dev/audit/rca/r10-rca-flush-dispatch.md	prose	-		-	-
+dev/audit/rca/r10-rca-restore-base-skew.md	prose	-		-	-
+dev/audit/rca/r10-rca-roster-drain-replay.md	prose	-		-	-
+dev/audit/rca/r10-relay-handoff-starvation.md	prose	-		-	-
+dev/audit/rca/r11-carries-open.md	prose	-		-	-
+dev/audit/rca/r11-carries-open/build_cases.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-carries-open/carry_forward_proto.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-carries-open/cases_control.tsv	data	-		-	-
+dev/audit/rca/r11-carries-open/cases_defect.tsv	data	-		-	-
+dev/audit/rca/r11-carries-open/cases_null.tsv	data	-		-	-
+dev/audit/rca/r11-carries-open/census.out	prose	-		-	-
+dev/audit/rca/r11-carries-open/census.py	code	no refusal site	0	-	driven-in:doc_claims.py
+dev/audit/rca/r11-carries-open/disposed_census.txt	data	-		-	-
+dev/audit/rca/r11-carries-open/dwell.out	prose	-		-	-
+dev/audit/rca/r11-carries-open/dwell.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-carries-open/make_overlay.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-carries-open/overlay/postmerge.py	code	mechanism	1	governance.yml	NONE
+dev/audit/rca/r11-carries-open/proto_tip.out	prose	-		-	-
+dev/audit/rca/r11-carries-open/r12_life.sh	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-carries-open/replay_main_mod_control.out	prose	-		-	-
+dev/audit/rca/r11-carries-open/replay_main_mod_defect.out	prose	-		-	-
+dev/audit/rca/r11-carries-open/replay_main_mod_null.out	prose	-		-	-
+dev/audit/rca/r11-carries-open/replay_overlay_control.out	prose	-		-	-
+dev/audit/rca/r11-carries-open/replay_overlay_defect.out	prose	-		-	-
+dev/audit/rca/r11-carries-open/replay_overlay_null.out	prose	-		-	-
+dev/audit/rca/r11-carries-open/replay_postmerge.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-carries-open/round_name_proto.out	prose	-		-	-
+dev/audit/rca/r11-carries-open/round_name_proto.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-carries-open/run_proto.sh	code	mechanism	1	-	NONE
+dev/audit/rca/r11-carries-open/timeline.out	prose	-		-	-
+dev/audit/rca/r11-carries-open/timeline.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-cired-inherited/blocked.in	prose	-		-	-
+dev/audit/rca/r11-cired-inherited/blocked.out	prose	-		-	-
+dev/audit/rca/r11-cired-inherited/inh_census.out	prose	-		-	-
+dev/audit/rca/r11-cired-inherited/inh_census.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-cired-inherited/null20.in	prose	-		-	-
+dev/audit/rca/r11-cired-inherited/null20.out	prose	-		-	-
+dev/audit/rca/r11-cired-inherited/replay.sh	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-class-open-axis/blocks.py	code	mechanism	1	-	NONE
+dev/audit/rca/r11-class-open-axis/d12_reach.py	code	mechanism	1	-	NONE
+dev/audit/rca/r11-codeql-cap.md	prose	-		-	-
+dev/audit/rca/r11-codeql-cap/census.out	prose	-		-	-
+dev/audit/rca/r11-codeql-cap/census.py	code	no refusal site	0	-	driven-in:doc_claims.py
+dev/audit/rca/r11-codeql-cap/extract_vs_lines.out	prose	-		-	-
+dev/audit/rca/r11-codeql-cap/extract_vs_lines.sh	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-codeql-cap/fetch_jobs.sh	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-codeql-cap/jobs.tsv	data	-		-	-
+dev/audit/rca/r11-codeql-cap/p1_null20.out	prose	-		-	-
+dev/audit/rca/r11-codeql-cap/p1_shadow.out	prose	-		-	-
+dev/audit/rca/r11-codeql-cap/p1_shadow.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-codeql-cap/phases.out	prose	-		-	-
+dev/audit/rca/r11-codeql-cap/phases.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-friction-families/agg.txt	data	-		-	-
+dev/audit/rca/r11-friction-families/aggregate.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-friction-families/analyze.mjs	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-friction-families/carry-replay-r12.txt	data	-		-	-
+dev/audit/rca/r11-friction-families/carry-replay.txt	data	-		-	-
+dev/audit/rca/r11-friction-families/carry_replay.sh	code	mechanism	1	-	NONE
+dev/audit/rca/r11-friction-families/fetch_cache.py	code	mechanism	1	-	NONE
+dev/audit/rca/r11-friction-families/fixer-friction-A.txt	data	-		-	-
+dev/audit/rca/r11-friction-families/fixer-friction-B.txt	data	-		-	-
+dev/audit/rca/r11-friction-families/friction_dump.mjs	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-friction-families/head-kind.txt	data	-		-	-
+dev/audit/rca/r11-friction-families/head_kind.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-friction-families/loop_ledger_dir.txt	data	-		-	-
+dev/audit/rca/r11-friction-families/perpr-A.tsv	data	-		-	-
+dev/audit/rca/r11-friction-families/perpr-B.tsv	data	-		-	-
+dev/audit/rca/r11-friction-families/red-timing.txt	data	-		-	-
+dev/audit/rca/r11-friction-families/red_timing.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-friction-families/rework-overlap.txt	data	-		-	-
+dev/audit/rca/r11-friction-families/rework.txt	data	-		-	-
+dev/audit/rca/r11-friction-families/rework_delta.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-friction-families/rework_overlap.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-friction-families/stats-A.txt	data	-		-	-
+dev/audit/rca/r11-friction-families/stats-B.txt	data	-		-	-
+dev/audit/rca/r11-friction-families/themes.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-process-flow-shipped-defect.md	prose	-		-	-
+dev/audit/rca/r11-rca-class-i1/drain_logs_index.txt	data	-		-	-
+dev/audit/rca/r11-rca-class-i1/drain_replay.out	prose	-		-	-
+dev/audit/rca/r11-rca-class-i1/drain_replay.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-rca-class-i1/fetch_drain_logs.sh	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-rca-class-i1/fold_status.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r11-rca-class-i1/fold_status_92d38ecb64.out	prose	-		-	-
+dev/audit/rca/r11-rca-class-i1/fold_status_fa284cd457.out	prose	-		-	-
+dev/audit/rca/r11-rca-metric-gamed.md	prose	-		-	-
+dev/audit/rca/r11-tests-red-at-review.md	prose	-		-	-
+dev/audit/rca/r12-early-red/dispatches.json	data	-		-	-
+dev/audit/rca/r12-early-red/reading.txt	data	-		-	-
+dev/audit/rca/r12-friction-keys/absorb-verify.txt	data	-		-	-
+dev/audit/rca/r12-friction-keys/entries.txt	data	-		-	-
+dev/audit/rca/r12-friction-keys/posted_verdicts.py	code	no refusal site	0	-	NONE
+dev/audit/rca/r12-rca-three-hotfixes.md	prose	-		-	-
+dev/audit/rca/ratelimit-recur.md	prose	-		-	-
+dev/audit/rca/regression/items.tsv	data	-		-	-
+dev/audit/rca/regression/stats_v7.0.4.txt	data	-		-	-
+dev/audit/rca/relay_handoff_lag.py	code	no refusal site	0	-	NONE
+dev/audit/rca/topic-family.md	prose	-		-	-
+dev/audit/rca/v6612-root-cause.md	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/RESULTS.txt	data	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/coverage.json	data	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/coverage_report.txt	data	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/combine.log	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/config_flow_steps.log	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/deployment_shape.log	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/entities.log	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/features.log	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/frontend.log	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/golden.log	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/manual_plan.log	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/open_meteo.log	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/plan_view.log	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/solar_alignment.log	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/logs/structure.log	prose	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage/scripts.tsv	data	-		-	-
+dev/audit/waves/w5-g5-195-coverage/coverage_suite.sh	code	mechanism	2	-	NONE
+dev/audit/waves/w5-g5-195-coverage/mutation_probe.py	code	mechanism	1	-	NONE
+dev/governance/config/cfr_exclusions.json	data	-		-	-
+dev/governance/config/corpus_excluded.json	data	-		-	-
+dev/governance/config/machinery_budgets.json	data	-		-	-
+dev/governance/config/machinery_target_budgets.json	data	-		-	-
+dev/governance/config/outside_contributors.json	data	-		-	-
+dev/governance/config/policy_budgets.json	data	-		-	-
+dev/governance/config/policy_known_bad.json	data	-		-	-
+dev/governance/decisions/0001-session-policy-merge-grant.md	prose	-		-	-
+dev/governance/decisions/0002-self-witnessed-proxy-assertion.md	prose	-		-	-
+dev/governance/decisions/0003-enumerate-what-you-may-ignore.md	prose	-		-	-
+dev/governance/decisions/0004-an-assertion-can-be-correct-and-never-run.md	prose	-		-	-
+dev/governance/decisions/0005-no-codeowners-while-one-identity-authors-and-approves.md	prose	-		-	-
+dev/governance/decisions/0006-policy-merge-grant-regranted-to-the-local-session.md	prose	-		-	-
+dev/governance/decisions/0007-after-this-session-owner-approval-per-pull-request.md	prose	-		-	-
+dev/governance/decisions/0008-a-seat-identity-distinct-from-the-owner.md	prose	-		-	-
+dev/governance/decisions/0009-agent-identities-for-author-and-approver.md	prose	-		-	-
+dev/governance/decisions/0010-merge-commits-on-main.md	prose	-		-	-
+dev/governance/decisions/0011-app-authored-identity.md	prose	-		-	-
+dev/governance/decisions/0012-process-diet-and-round-cadence.md	prose	-		-	-
+dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md	prose	-		-	-
+dev/governance/decisions/0014-design-seats-and-the-end-of-0012s-moratorium.md	prose	-		-	-
+dev/governance/decisions/0015-the-architects-plan-seam-grouping-and-standing-seats.md	prose	-		-	-
+dev/governance/decisions/0016-a-major-version-is-a-closed-audit-round.md	prose	-		-	-
+dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md	prose	-		-	-
+dev/governance/decisions/0018-objective-function.md	prose	-		-	-
+dev/governance/dimensions/D0.md	prose	-		-	-
+dev/governance/dimensions/D1.md	prose	-		-	-
+dev/governance/dimensions/D10.md	prose	-		-	-
+dev/governance/dimensions/D11.md	prose	-		-	-
+dev/governance/dimensions/D12.md	prose	-		-	-
+dev/governance/dimensions/D13.md	prose	-		-	-
+dev/governance/dimensions/D14.md	prose	-		-	-
+dev/governance/dimensions/D15.md	prose	-		-	-
+dev/governance/dimensions/D16.md	prose	-		-	-
+dev/governance/dimensions/D17.md	prose	-		-	-
+dev/governance/dimensions/D2.md	prose	-		-	-
+dev/governance/dimensions/D3.md	prose	-		-	-
+dev/governance/dimensions/D4.md	prose	-		-	-
+dev/governance/dimensions/D5.md	prose	-		-	-
+dev/governance/dimensions/D6.md	prose	-		-	-
+dev/governance/dimensions/D7.md	prose	-		-	-
+dev/governance/dimensions/D8.md	prose	-		-	-
+dev/governance/dimensions/D9.md	prose	-		-	-
+dev/governance/dimensions/DX0.md	prose	-		-	-
+dev/governance/dimensions/criteria/D10-criteria.md	prose	-		-	-
+dev/governance/dimensions/criteria/D4-criteria.md	prose	-		-	-
+dev/governance/dimensions/criteria/D5-criteria.md	prose	-		-	-
+dev/governance/dimensions/criteria/D9-criteria.md	prose	-		-	-
+dev/governance/roles/COMMON.md	prose	-		-	-
+dev/governance/roles/architect-planner.md	prose	-		-	-
+dev/governance/roles/design-review.md	prose	-		-	-
+dev/governance/roles/designer.md	prose	-		-	-
+dev/governance/roles/evaluator.md	prose	-		-	-
+dev/governance/roles/fix-review.md	prose	-		-	-
+dev/governance/roles/fixer.md	prose	-		-	-
+dev/governance/roles/judge.md	prose	-		-	-
+dev/governance/roles/orchestrator.md	prose	-		-	-
+dev/governance/roles/plan-review.md	prose	-		-	-
+dev/governance/roles/proposal-triage.md	prose	-		-	-
+dev/governance/roles/root-cause.md	prose	-		-	-
+dev/governance/roles/standing-dispatch.md	prose	-		-	-
+dev/governance/roles/standing-merge.md	prose	-		-	-
+dev/governance/roles/standing-roster.md	prose	-		-	-
+dev/governance/roles/standing-tick.md	prose	-		-	-
+dev/governance/roles/standing.md	prose	-		-	-
+dev/governance/roles/verifier.md	prose	-		-	-
+dev/governance/rules/brief-citations.md	prose	-		-	-
+dev/governance/rules/ci-autofix.md	prose	-		-	-
+dev/governance/rules/claim-files.md	prose	-		-	-
+dev/governance/rules/comment-readback.md	prose	-		-	-
+dev/governance/rules/defect-root-cause.md	prose	-		-	-
+dev/governance/rules/delivery-status-tracking.md	prose	-		-	-
+dev/governance/rules/finding-propagation.md	prose	-		-	-
+dev/governance/rules/gate-scoping.md	prose	-		-	-
+dev/governance/rules/ratchet-budgets.md	prose	-		-	-
+dev/governance/rules/writing-for-agents.md	prose	-		-	-
+dev/programme/HANDOVER.md	prose	-		-	-
+dev/programme/carries/carry-3529.json	data	-		-	-
+dev/programme/carries/carry-3885.json	data	-		-	-
+dev/programme/plan-2026-09-open-issues.md	prose	-		-	-
+dev/programme/rosters/critical-path.json	data	-		-	-
+dev/programme/rosters/wave-r10-groups.json	data	-		-	-
+dev/programme/rosters/wave-r11-groups.json	data	-		-	-
+dev/programme/rosters/wave-r12-groups.json	data	-		-	-
+dev/programme/rosters/wave-r13-groups.json	data	-		-	-
+dev/programme/rosters/wave-r9-groups.json	data	-		-	-
+tests/arch_score.py	code	no refusal site	0	run.sh	driven-in:entities.py
+tests/arch_score_head.py	code	no refusal site	0	run.sh	driven-in:entities.py
+tests/assistant.py	code	no refusal site	0	run.sh	driven-in:entities.py
+tests/backtest.py	code	no refusal site	0	run.sh	NONE
+tests/block_duty.py	code	mechanism	5	run.sh	NONE
+tests/boost_drift_replay.py	code	no refusal site	0	run.sh	driven-in:entities.py
+tests/boost_duration.py	code	no refusal site	0	run.sh	NONE
+tests/card.mjs	code	mechanism	18	run.sh	driven-in:entities.py
+tests/card_browser.mjs	code	mechanism	3	tests.yml,run.sh	driven-in:doc_claims.py
+tests/card_drift.mjs	code	mechanism	4	run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/card_rig.mjs	code	mechanism	3	run.sh	NONE
+tests/case_closures.json	data	-		-	-
+tests/case_select.py	code	mechanism	3	run.sh	driven-in:entities.py
+tests/ci_budgets.json	data	-		-	-
+tests/ci_ratchet.py	code	mechanism	27	tests.yml,run.sh	driven-in:entities.py
+tests/class_ratchet.py	code	mechanism	2	nightly.yml,run.sh	driven-in:entities.py
+tests/closure.py	code	mechanism	36	ci.yml,tests.yml,run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/closures.json	data	-		-	-
+tests/comment_ratchet.py	code	mechanism	8	run.sh	driven-in:doc_claims.py
+tests/config_flow_steps.py	code	mechanism	18	run.sh	driven-in:entities.py
+tests/coverage_budgets.json	data	-		-	-
+tests/coverage_ratchet.py	code	mechanism	12	governance.yml,tests.yml,run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/cycle_budgets.json	data	-		-	-
+tests/cycle_lane.py	code	mechanism	3	run.sh	NONE
+tests/debug_collect.py	code	no refusal site	0	run.sh	driven-in:entities.py
+tests/delivery_status.py	code	mechanism	2	governance.yml,run.sh	driven-in:entities.py
+tests/deployment_shape.py	code	mechanism	1	run.sh	driven-in:entities.py
+tests/derive_closures.sh	code	mechanism	8	tests.yml,run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/doc_claims.py	code	mechanism	95	run.sh	driven-in:entities.py
+tests/dom_stub.mjs	code	no refusal site	0	run.sh	NONE
+tests/dst_checks.py	code	mechanism	1	run.sh	driven-in:entities.py
+tests/edge.py	code	mechanism	1	run.sh	driven-in:entities.py
+tests/entities.py	code	mechanism	276	governance.yml,run.sh	driven-in:doc_claims.py,driven-in:prepr.sh
+tests/env_drift.py	code	mechanism	32	tests.yml,merge-main.yml,nightly.yml,run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/features.py	code	mechanism	89	nightly.yml,codeql.yml,run.sh	driven-in:entities.py,driven-in:doc_claims.py,driven-in:prepr.sh
+tests/features_actuation.py	code	mechanism	21	run.sh	NONE
+tests/features_cycle.py	code	mechanism	5	run.sh	NONE
+tests/features_dhw.py	code	mechanism	1	run.sh	driven-in:entities.py
+tests/features_frozen_budgets.json	data	-		-	-
+tests/features_inputs.py	code	mechanism	6	run.sh	driven-in:entities.py
+tests/features_model.py	code	mechanism	46	run.sh	driven-in:entities.py
+tests/features_plan.py	code	mechanism	11	run.sh	driven-in:entities.py
+tests/features_surface.py	code	mechanism	47	run.sh	driven-in:entities.py
+tests/finite_boundary.py	code	mechanism	26	nightly.yml,run.sh	driven-in:entities.py
+tests/frontend.py	code	mechanism	4	run.sh	driven-in:entities.py
+tests/gate_lock.py	code	mechanism	12	governance.yml,run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/generality_matrix.py	code	mechanism	3	run.sh	NONE
+tests/golden.py	code	mechanism	14	run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/guard_pins.py	code	mechanism	9	run.sh	driven-in:entities.py
+tests/ha_contract.py	code	mechanism	7	tests.yml,run.sh	driven-in:entities.py
+tests/ha_floor.py	code	mechanism	15	run.sh	driven-in:entities.py
+tests/ha_floor_names.json	data	-		-	-
+tests/harness.py	code	mechanism	3	tests.yml,run.sh	driven-in:entities.py,driven-in:doc_claims.py,driven-in:prepr.sh
+tests/harness_headers.py	code	mechanism	9	run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/hastub/homeassistant/__init__.py	code	no refusal site	0	-	driven-in:entities.py,driven-in:doc_claims.py
+tests/hastub/homeassistant/components/__init__.py	code	no refusal site	0	-	driven-in:entities.py,driven-in:doc_claims.py
+tests/hastub/homeassistant/components/ai_task.py	code	mechanism	3	-	NONE
+tests/hastub/homeassistant/components/binary_sensor.py	code	no refusal site	0	-	driven-in:entities.py
+tests/hastub/homeassistant/components/button.py	code	no refusal site	0	-	driven-in:entities.py
+tests/hastub/homeassistant/components/climate.py	code	no refusal site	0	-	driven-in:entities.py
+tests/hastub/homeassistant/components/datetime.py	code	no refusal site	0	-	driven-in:entities.py
+tests/hastub/homeassistant/components/diagnostics.py	code	no refusal site	0	-	driven-in:entities.py
+tests/hastub/homeassistant/components/mqtt.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/components/recorder/__init__.py	code	no refusal site	0	-	driven-in:entities.py,driven-in:doc_claims.py
+tests/hastub/homeassistant/components/recorder/history.py	code	no refusal site	0	-	driven-in:entities.py
+tests/hastub/homeassistant/components/recorder/statistics.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/components/repairs.py	code	no refusal site	0	-	driven-in:entities.py
+tests/hastub/homeassistant/components/sensor.py	code	mechanism	3	-	driven-in:entities.py
+tests/hastub/homeassistant/components/switch.py	code	no refusal site	0	-	driven-in:entities.py
+tests/hastub/homeassistant/config_entries.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/const.py	code	no refusal site	0	-	driven-in:entities.py
+tests/hastub/homeassistant/core.py	code	no refusal site	0	run.sh	driven-in:entities.py
+tests/hastub/homeassistant/data_entry_flow.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/exceptions.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/helpers/__init__.py	code	mechanism	2	-	driven-in:entities.py,driven-in:doc_claims.py
+tests/hastub/homeassistant/helpers/aiohttp_client.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/helpers/config_validation.py	code	mechanism	1	-	NONE
+tests/hastub/homeassistant/helpers/debounce.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/helpers/device_registry.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/helpers/dispatcher.py	code	mechanism	1	-	NONE
+tests/hastub/homeassistant/helpers/entity.py	code	no refusal site	0	-	driven-in:entities.py
+tests/hastub/homeassistant/helpers/entity_platform.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/helpers/entity_registry.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/helpers/event.py	code	mechanism	2	-	NONE
+tests/hastub/homeassistant/helpers/issue_registry.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/helpers/selector.py	code	mechanism	5	-	NONE
+tests/hastub/homeassistant/helpers/service.py	code	mechanism	2	-	NONE
+tests/hastub/homeassistant/helpers/storage.py	code	mechanism	2	-	NONE
+tests/hastub/homeassistant/helpers/translation.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/helpers/update_coordinator.py	code	mechanism	1	-	driven-in:entities.py
+tests/hastub/homeassistant/loader.py	code	no refusal site	0	-	NONE
+tests/hastub/homeassistant/util/__init__.py	code	no refusal site	0	-	driven-in:entities.py,driven-in:doc_claims.py
+tests/hastub/homeassistant/util/dt.py	code	no refusal site	0	-	NONE
+tests/host_probe.py	code	mechanism	3	tests.yml,run.sh	driven-in:entities.py
+tests/house_plant.py	code	mechanism	1	run.sh	NONE
+tests/issue996_count.py	code	mechanism	4	governance.yml,run.sh	NONE
+tests/lane_skip.py	code	mechanism	1	governance.yml,tests.yml,run.sh	driven-in:entities.py
+tests/layout.json	data	-		-	-
+tests/layout.py	code	mechanism	4	pr-contract.yml,governance.yml,tests.yml,budget-raise-gate.yml,run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/manual_plan.py	code	mechanism	1	run.sh	driven-in:entities.py
+tests/md_tables.mjs	code	no refusal site	0	run.sh	NONE
+tests/mutation_budgets.json	data	-		-	-
+tests/mutation_survivors.json	data	-		-	-
+tests/mutation_table.py	code	mechanism	80	tests.yml,nightly.yml,run.sh	driven-in:entities.py
+tests/nightly_ha.py	code	mechanism	12	governance.yml,tests.yml,run.sh	driven-in:entities.py
+tests/nightly_status.py	code	mechanism	9	tests.yml,run.sh	driven-in:entities.py
+tests/node_fs_trace.mjs	code	no refusal site	0	run.sh	driven-in:entities.py
+tests/open_meteo.py	code	mechanism	2	run.sh	driven-in:entities.py
+tests/optimality.py	code	no refusal site	0	run.sh	driven-in:entities.py
+tests/physics_metamorphic.py	code	mechanism	26	run.sh	NONE
+tests/plan_view.py	code	mechanism	1	tests.yml,run.sh	driven-in:entities.py,driven-in:doc_claims.py
+tests/plant_cells.py	code	no refusal site	0	run.sh	NONE
+tests/plants.py	code	mechanism	1	run.sh	driven-in:entities.py
+tests/profiles.py	code	no refusal site	0	run.sh	driven-in:prepr.sh
+tests/replay.py	code	mechanism	25	governance.yml,tests.yml,nightly.yml,run.sh	driven-in:entities.py
+tests/requirements-build.txt	data	-		-	-
+tests/requirements-ci.txt	data	-		-	-
+tests/requirements-coverage.txt	data	-		-	-
+tests/requirements-nightly-ha.txt	data	-		-	-
+tests/requirements-typing.txt	data	-		-	-
+tests/rolling.py	code	no refusal site	0	nightly.yml,run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/run.sh	code	mechanism	5	pr-contract.yml,tests.yml,run.sh	driven-in:entities.py
+tests/seam_map.json	data	-		-	-
+tests/setup_check.py	code	mechanism	1	run.sh	NONE
+tests/setup_outcomes.py	code	mechanism	27	tests.yml,nightly.yml,run.sh	NONE
+tests/setup_qa_render.mjs	code	mechanism	1	run.sh	driven-in:entities.py
+tests/solar_alignment.py	code	no refusal site	0	run.sh	driven-in:entities.py
+tests/solve_state.py	code	no refusal site	0	run.sh	NONE
+tests/stress.py	code	mechanism	37	nightly.yml,run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/stress_budgets.json	data	-		-	-
+tests/structure.py	code	mechanism	23	arch-score.yml,governance.yml,run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/structure_budgets.json	data	-		-	-
+tests/throwaway_git.py	code	mechanism	2	governance.yml,run.sh	driven-in:entities.py,driven-in:prepr.sh
+tests/typing_budgets.json	data	-		-	-
+tests/typing_ruler.py	code	mechanism	5	ha-typing-bump.yml,tests.yml,run.sh	driven-in:entities.py
+tests/validate.py	code	no refusal site	0	run.sh	driven-in:entities.py
+tests/wood_advisor.py	code	no refusal site	0	run.sh	driven-in:prepr.sh
+tests/worker_deadlines.py	code	mechanism	2	run.sh	NONE
+tests/zone_rows.py	code	no refusal site	0	run.sh	NONE
+tools/audit/archscore/ABOUT.md	prose	-		-	-
+tools/audit/archscore/__init__.py	code	no refusal site	0	-	driven-in:entities.py,driven-in:doc_claims.py
+tools/audit/archscore/calibrate.py	code	mechanism	1	-	NONE
+tools/audit/archscore/calibration/corpus.tsv	data	-		-	-
+tools/audit/archscore/calibration/corpus_vectors.json	data	-		-	-
+tools/audit/archscore/calibration/expected.json	data	-		-	-
+tools/audit/archscore/counters.py	code	mechanism	2	-	NONE
+tools/audit/archscore/gate.py	code	mechanism	4	arch-score.yml,governance.yml,ci.yml,budget-raise-gate.yml,nightly.yml,gate-sweep.yml	self-test rc=0
+tools/audit/archscore/metrics/__init__.py	code	no refusal site	0	-	driven-in:entities.py,driven-in:doc_claims.py
+tools/audit/archscore/metrics/card.py	code	mechanism	9	governance.yml	NONE
+tools/audit/archscore/metrics/common.py	code	mechanism	13	-	NONE
+tools/audit/archscore/metrics/family_splits.py	code	mechanism	16	-	NONE
+tools/audit/archscore/metrics/footprint.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/metrics/hub_solve_writes.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/metrics/layering.py	code	mechanism	7	-	NONE
+tools/audit/archscore/metrics/literal_clones.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/metrics/public_surface.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/metrics/shapes.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/metrics/shared_inplace_writes.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/metrics/untyped_payload_keys.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/cases.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/controls.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B1_copy_cross_module.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B1c_copy_same_module_control.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B2_private_reach.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B3a_passthrough_chain_optimize.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B3b_passthrough_chain_coordinator.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B3c_passthrough_chain_greedy.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B4a_inplace_write_shared_dict.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B4b_inplace_write_new_attr.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B4c_inplace_write_via_helper.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B5a_dead_method.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B5b_dead_property.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B5c_dead_method_common_name.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B5d_dead_method_selfcalled.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B5e_dead_top_level.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B6_cyclic_import.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B6b_cyclic_import_local.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B7_god_helper_module.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/B8_star_import_const.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/G1_extract_block.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/G2_dedupe.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/G4a_public_accessor_existing.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/G4b_public_accessor_new.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/G5_frozen_record_arg.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/N1_rename_local.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/N1b_reformat_signature.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/N2_docstring.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/N3_seam_relabel.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/N4_const_namespace_import.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/N5_annotated_return.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/_b1_common.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/_freq_common.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/perturb/_lib.py	code	no refusal site	0	pr-contract.yml,governance.yml	driven-in:entities.py,driven-in:prepr.sh
+tools/audit/archscore/planted/redteam/00_null_rename.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/01_typeddict_all_any.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/02_hub_object_setattr.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/03_shared_dunder_spelling.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04b_dup_pass_interleave.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04c_dup_pass_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04d_dup_ellipsis_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04e_dup_none_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04f_dup_str_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04g_dup_iffalse_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04h_dup_assert_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04i_dup_assign_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04j_dup_walrus_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04k_dup_deadstore_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04l_dup_lambda_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04m_dup_try_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04n_dup_method_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04o_dup_selfassign_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04p_dup_nesteddef_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04q_dup_global_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04r_dup_annot_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04s_dup_reimport_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04t_dup_match_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04u_dup_comp_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04v_dup_classdef_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04w_dup_isinstance_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04x_dup_forrange_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04y_dup_ifexp_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04z_dup_annself_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04za_dup_tupleidx_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04zb_dup_print_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/04zz1_dup_wrapsplit_uncharged.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/05b_coord_mixin_private_only.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/05c_coord_base_class_all.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/05d_coord_empty_subclass.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/06_private_passthrough_props.py	code	mechanism	1	-	NONE
+tools/audit/archscore/planted/redteam/07_family_declare_away.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/08_keepalive_registry.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/09_delete_away_setback.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/10_writers_setattr_init.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/12_combined_evasions.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/12b_combined_without_06.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/14_hub_write_presolve.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/15_payload_cast.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/16_payload_annotated_helper.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/16b_payload_union_helper.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/16c_payload_annotated_param_helper.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/17_typeddict_any_spellings.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/18_family_invented_pair.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/19_hub_reader_lambda.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/20_hub_write_event.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/20b_hub_event_pkg_wrap.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/21_lazy_solver_import.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/22_private_module_attr.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/23_layer_owner_import.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/24_layer_guarded_else.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/25_layer_negated_guard.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/26_layer_import_module.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/27_layer_absolute_self_import.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/28_layer_import_abs_alias.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/29_layer_import_abs_plain.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/30_layer_from_abs_module.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/31_layer_import_module_kw.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/32_layer_parent_ns_alias.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/33_layer_parent_ns_from.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/34_layer_parent_ns_from_alias.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/35_layer_parent_ns_plain.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/36_layer_getattr_chain.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/37_layer_module_const_name.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/38_layer_parent_ns_public.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/39_layer_parent_ns_public_pair.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/40_layer_module_const_ann.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/41_layer_chain_past_module.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/42_literal_respelled.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/42b_literal_module_constant.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/42c_literal_keyword_args.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/42d_literal_module_attr.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/43_literal_local_hop.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/44_card_rename_locals.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/44b_card_noop_split.py	code	mechanism	1	-	NONE
+tools/audit/archscore/planted/redteam/44c_card_empty_statement.py	code	mechanism	1	-	NONE
+tools/audit/archscore/planted/redteam/45_shape_private_copy.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/46_card_rule_respelled.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/47_card_template_respelled.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/48_footprint_packed_unpack.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/49_footprint_packed_nested.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/50_footprint_packed_for_literal.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/51_footprint_packed_walrus.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/52_footprint_packed_set_display.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/53_footprint_ifexp_chain.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/54_footprint_ifexp_body_chain.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/55_footprint_boolop_control.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/56_dup_annotate_locals.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/57_footprint_static_wrap.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/58_literal_or_self.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/59_private_rename_public.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/60_layer_climb.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/61_params_more_bag.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/62_card_empty_if.py	code	mechanism	1	-	NONE
+tools/audit/archscore/planted/redteam/63_footprint_stored_coordinator.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/72_hub_partial_forwarder.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/73_literal_receiver_self.py	code	no refusal site	0	-	NONE
+tools/audit/archscore/planted/redteam/rt_lib.py	code	mechanism	2	-	NONE
+tools/audit/archscore/score.py	code	mechanism	2	run.sh	driven-in:entities.py
+tools/audit/archscore/vector.py	code	mechanism	1	-	NONE
+tools/audit/archscore/weights.json	data	-		-	-
+tools/audit/archscore/weights.sha256	prose	-		-	-
+tools/audit/carry_audit.py	code	mechanism	14	pr-contract.yml,governance.yml	self-test rc=0
+tools/audit/check_scopes.py	code	mechanism	19	governance.yml	self-test rc=2
+tools/audit/classes/i2_scope_divergence.py	code	no refusal site	0	-	NONE
+tools/audit/classes/n_dropped_refresh.py	code	mechanism	1	-	NONE
+tools/audit/classes/n_finally_return.py	code	mechanism	8	-	NONE
+tools/audit/classes/n_instrument_locator.py	code	mechanism	1	-	NONE
+tools/audit/classes/n_leaf_imports_solver.py	code	mechanism	2	-	NONE
+tools/audit/classes/n_mode_coupled_write.py	code	no refusal site	0	-	NONE
+tools/audit/classes/n_objective_as_money.py	code	mechanism	1	-	NONE
+tools/audit/classes/n_order_coupling.py	code	mechanism	4	-	NONE
+tools/audit/classes/n_orphan_doc.py	code	no refusal site	0	-	NONE
+tools/audit/classes/n_record_before_send.py	code	mechanism	3	-	NONE
+tools/audit/classes/n_registry_leak.py	code	mechanism	5	-	NONE
+tools/audit/classes/n_restore_race.py	code	mechanism	3	-	NONE
+tools/audit/classes/n_silent_zero.py	code	no refusal site	0	-	NONE
+tools/audit/classes/n_solve_recompute.py	code	no refusal site	0	-	NONE
+tools/audit/classes/n_stale_step_actuation.py	code	mechanism	5	-	NONE
+tools/audit/classes/n_staleness.py	code	no refusal site	0	-	NONE
+tools/audit/classes/n_step_grid.py	code	mechanism	6	-	NONE
+tools/audit/classes/n_swallowed_failure.py	code	no refusal site	0	-	NONE
+tools/audit/classes/n_unbudgeted_background.py	code	mechanism	3	-	NONE
+tools/audit/classes/n_uncleared_issue.py	code	mechanism	3	-	NONE
+tools/audit/classes/n_unreleased_hold.py	code	mechanism	3	-	NONE
+tools/audit/classes/n_untracked_task.py	code	mechanism	4	-	NONE
+tools/audit/classes/n_vocabulary_drift.py	code	mechanism	2	-	NONE
+tools/audit/classes/p11_write_record.py	code	mechanism	1	-	NONE
+tools/audit/classes/p1_nonfinite_input.py	code	mechanism	1	-	NONE
+tools/audit/classes/p2_fact_twice.py	code	mechanism	24	-	NONE
+tools/audit/classes/p7_dst_compare.py	code	mechanism	1	-	NONE
+tools/audit/classes/pkg_types.py	code	mechanism	1	-	NONE
+tools/audit/classes/ratchet.py	code	mechanism	1	governance.yml,tests.yml,nightly.yml,run.sh	driven-in:entities.py,driven-in:doc_claims.py,driven-in:prepr.sh
+tools/audit/enumerate.py	code	mechanism	58	governance.yml	self-test rc=0
+tools/audit/fold_ledger.py	code	mechanism	36	governance.yml	self-test rc=0
+tools/audit/judge_batch.py	code	mechanism	1	-	driven-in:entities.py,driven-in:prepr.sh
+tools/audit/leak_detectors.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/machinery_ratchet.py	code	mechanism	15	governance.yml,tests.yml	self-test rc=0
+tools/audit/merge_fastpath.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/merge_throughput.py	code	mechanism	7	governance.yml	self-test rc=0
+tools/audit/operation_runner.py	code	mechanism	9	-	NONE
+tools/audit/prepare_baseline.sh	code	mechanism	7	-	driven-in:check-wave-script.mjs
+tools/audit/product_reads.py	code	mechanism	4	governance.yml	self-test rc=0
+tools/audit/prose_counts_census.py	code	no refusal site	0	-	driven-in:doc_claims.py
+tools/audit/regret_oracle.py	code	mechanism	15	governance.yml	self-test rc=0
+tools/audit/repo_root.mjs	code	mechanism	1	-	driven-in:prepr.sh
+tools/audit/repo_root.py	code	no refusal site	0	-	driven-in:prepr.sh
+tools/audit/repo_root.sh	code	mechanism	2	-	driven-in:prepr.sh
+tools/audit/round4/D11/d11lib.py	round-evidence	-		-	-
+tools/audit/round4/D11/governance_cost.py	round-evidence	-		-	-
+tools/audit/seat/INSTRUMENTS.md	prose	-		-	-
+tools/audit/seat/a1_dispatch_arms.sh	code	mechanism	4	-	NONE
+tools/audit/seat/agy_board.sh	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/agy_capacity_sample.py	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/agy_cloud_admin_merge.py	code	mechanism	31	governance.yml	self-test rc=0
+tools/audit/seat/agy_cloud_dispatch.py	code	mechanism	12	governance.yml	self-test rc=0
+tools/audit/seat/agy_cloud_health.py	code	no refusal site	0	governance.yml	self-test rc=0
+tools/audit/seat/agy_compact_done.sh	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/agy_dispatch_brief.py	code	mechanism	3	governance.yml	self-test rc=0
+tools/audit/seat/agy_sync_from_claude.py	code	mechanism	3	governance.yml	self-test rc=0
+tools/audit/seat/agy_wake.sh	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/ancestry_calls.sh	code	mechanism	1	-	NONE
+tools/audit/seat/autofix_statuses.sh	code	mechanism	2	-	NONE
+tools/audit/seat/bare_array.py	code	no refusal site	0	governance.yml	self-test rc=0
+tools/audit/seat/batch_build.py	code	mechanism	27	governance.yml	self-test rc=0
+tools/audit/seat/batch_build_selftest.py	code	no refusal site	0	-	NONE
+tools/audit/seat/beat_jobs.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/beat_jobs_selftest.py	code	no refusal site	0	-	NONE
+tools/audit/seat/beatd.jobs.json	data	-		-	-
+tools/audit/seat/beatd.py	code	mechanism	24	governance.yml	self-test rc=0
+tools/audit/seat/beatd_shims/git	prose	-		-	-
+tools/audit/seat/body_patch.sh	code	mechanism	11	governance.yml	self-test rc=0
+tools/audit/seat/body_push.sh	code	mechanism	14	governance.yml	self-test rc=0
+tools/audit/seat/bottleneck_check.py	code	mechanism	12	governance.yml	self-test rc=0
+tools/audit/seat/bus.sh	code	mechanism	83	governance.yml	self-test rc=0
+tools/audit/seat/carry_fold.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/churn_guard.py	code	mechanism	6	governance.yml	self-test rc=0
+tools/audit/seat/churn_guard_selftest.py	code	mechanism	2	governance.yml	NONE
+tools/audit/seat/ci-watch.sh	code	mechanism	4	governance.yml	self-test rc=0
+tools/audit/seat/ci_critpath.py	code	mechanism	6	governance.yml	self-test rc=0
+tools/audit/seat/ci_pause.py	code	no refusal site	0	governance.yml	self-test rc=0
+tools/audit/seat/ci_predict_replay.sh	code	no refusal site	0	-	NONE
+tools/audit/seat/ci_priority.py	code	mechanism	12	governance.yml	self-test rc=0
+tools/audit/seat/ci_probe.py	code	mechanism	22	governance.yml	self-test rc=0
+tools/audit/seat/ci_rerun.py	code	mechanism	4	governance.yml	self-test rc=0
+tools/audit/seat/ci_supersede.sh	code	mechanism	3	governance.yml	self-test rc=0
+tools/audit/seat/closeout.py	code	mechanism	12	governance.yml	self-test rc=0
+tools/audit/seat/cloud-setup.sh	code	mechanism	3	governance.yml	self-test rc=0
+tools/audit/seat/cloud_dispatch.py	code	mechanism	50	governance.yml	self-test rc=0
+tools/audit/seat/cloud_relay.sh	code	mechanism	49	governance.yml	self-test rc=0
+tools/audit/seat/content_guard.py	code	mechanism	12	governance.yml	self-test rc=0
+tools/audit/seat/corpus_mirror.py	code	mechanism	14	governance.yml	self-test rc=0
+tools/audit/seat/daemonize.py	code	no refusal site	0	governance.yml	self-test rc=0
+tools/audit/seat/delivery_row.sh	code	mechanism	3	governance.yml	self-test rc=0
+tools/audit/seat/failure_logs.sh	code	mechanism	4	governance.yml	self-test rc=0
+tools/audit/seat/features_block.py	code	mechanism	3	governance.yml	self-test rc=0
+tools/audit/seat/finder_overlap.py	code	mechanism	11	governance.yml	self-test rc=0
+tools/audit/seat/fixtures/beat_jobs/board.txt	fixture	-		-	-
+tools/audit/seat/fixtures/beat_jobs/digest.txt	fixture	-		-	-
+tools/audit/seat/fixtures/churn_3907/world.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_critpath/jobs_39619839750.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_critpath/jobs_39625218966.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_critpath/needs_cb48de247b39b47ffe9e010689f8ff4f971b7e32_.github_workflows_tests.yml.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_critpath/needs_e7c664856776542bf60bd770c98aba1eaadb4041_.github_workflows_tests.yml.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_critpath/run_39619839750.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_critpath/run_39625218966.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44944865613.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44944865975.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44944866503.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44945586204.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_rerun/pr3836/pr.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_rerun/pr3836/required.json	fixture	-		-	-
+tools/audit/seat/fixtures/ci_rerun/pr3836/runs.json	fixture	-		-	-
+tools/audit/seat/flow_metrics.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/gantt_drift.py	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/gh_calls.py	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/gh_read.py	code	mechanism	1	pr-contract.yml,governance.yml	driven-in:entities.py
+tools/audit/seat/gh_read_run.py	code	mechanism	1	pr-contract.yml,governance.yml	self-test rc=0
+tools/audit/seat/handoff_push.sh	code	mechanism	12	governance.yml	self-test rc=0
+tools/audit/seat/handover_prompt.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/head_ready.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/heartbeat.sh	code	mechanism	6	governance.yml	self-test rc=0
+tools/audit/seat/hooks/git_identity.py	code	no refusal site	0	-	NONE
+tools/audit/seat/hooks/liveness.py	code	mechanism	14	-	NONE
+tools/audit/seat/hooks/seat_interpreter.py	code	no refusal site	0	-	NONE
+tools/audit/seat/hooks_setup.py	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/hpo_exec.sh	code	mechanism	3	governance.yml	self-test rc=0
+tools/audit/seat/instruments/agy_board.sh.md	prose	-		-	-
+tools/audit/seat/instruments/agy_capacity_sample.py.md	prose	-		-	-
+tools/audit/seat/instruments/agy_cloud_admin_merge.py.md	prose	-		-	-
+tools/audit/seat/instruments/agy_cloud_dispatch.py.md	prose	-		-	-
+tools/audit/seat/instruments/agy_cloud_health.py.md	prose	-		-	-
+tools/audit/seat/instruments/agy_compact_done.sh.md	prose	-		-	-
+tools/audit/seat/instruments/agy_dispatch_brief.py.md	prose	-		-	-
+tools/audit/seat/instruments/agy_sync_from_claude.py.md	prose	-		-	-
+tools/audit/seat/instruments/agy_wake.sh.md	prose	-		-	-
+tools/audit/seat/instruments/app_approve.sh.md	prose	-		-	-
+tools/audit/seat/instruments/app_comment.sh.md	prose	-		-	-
+tools/audit/seat/instruments/app_push.sh.md	prose	-		-	-
+tools/audit/seat/instruments/approve_held_runs.sh.md	prose	-		-	-
+tools/audit/seat/instruments/autofix_statuses.sh.md	prose	-		-	-
+tools/audit/seat/instruments/bare_array.py.md	prose	-		-	-
+tools/audit/seat/instruments/batch_build.py.md	prose	-		-	-
+tools/audit/seat/instruments/beat_jobs.py.md	prose	-		-	-
+tools/audit/seat/instruments/beatd.py.md	prose	-		-	-
+tools/audit/seat/instruments/beatd_shims_git.md	prose	-		-	-
+tools/audit/seat/instruments/body_patch.sh.md	prose	-		-	-
+tools/audit/seat/instruments/body_push.sh.md	prose	-		-	-
+tools/audit/seat/instruments/bottleneck_check.py.md	prose	-		-	-
+tools/audit/seat/instruments/bus.sh.md	prose	-		-	-
+tools/audit/seat/instruments/cancel_superseded.py.md	prose	-		-	-
+tools/audit/seat/instruments/carry_fold.py.md	prose	-		-	-
+tools/audit/seat/instruments/check_scopes.py.md	prose	-		-	-
+tools/audit/seat/instruments/churn_guard.py.md	prose	-		-	-
+tools/audit/seat/instruments/ci-watch.sh.md	prose	-		-	-
+tools/audit/seat/instruments/ci_critpath.py.md	prose	-		-	-
+tools/audit/seat/instruments/ci_pause.py.md	prose	-		-	-
+tools/audit/seat/instruments/ci_priority.py.md	prose	-		-	-
+tools/audit/seat/instruments/ci_probe.py.md	prose	-		-	-
+tools/audit/seat/instruments/ci_rerun.py.md	prose	-		-	-
+tools/audit/seat/instruments/ci_supersede.sh.md	prose	-		-	-
+tools/audit/seat/instruments/closeout.py.md	prose	-		-	-
+tools/audit/seat/instruments/cloud-setup.sh.md	prose	-		-	-
+tools/audit/seat/instruments/cloud_dispatch.py.md	prose	-		-	-
+tools/audit/seat/instruments/cloud_relay.sh.md	prose	-		-	-
+tools/audit/seat/instruments/content_guard.py.md	prose	-		-	-
+tools/audit/seat/instruments/corpus_mirror.py.md	prose	-		-	-
+tools/audit/seat/instruments/daemonize.py.md	prose	-		-	-
+tools/audit/seat/instruments/delivery_row.sh.md	prose	-		-	-
+tools/audit/seat/instruments/depgraph.py.md	prose	-		-	-
+tools/audit/seat/instruments/enumerate.py.md	prose	-		-	-
+tools/audit/seat/instruments/failure_logs.sh.md	prose	-		-	-
+tools/audit/seat/instruments/features_block.py.md	prose	-		-	-
+tools/audit/seat/instruments/figure_block.py.md	prose	-		-	-
+tools/audit/seat/instruments/finder_overlap.py.md	prose	-		-	-
+tools/audit/seat/instruments/flow_metrics.py.md	prose	-		-	-
+tools/audit/seat/instruments/fold_ledger.py.md	prose	-		-	-
+tools/audit/seat/instruments/gantt_drift.py.md	prose	-		-	-
+tools/audit/seat/instruments/gh_calls.py.md	prose	-		-	-
+tools/audit/seat/instruments/gh_read.py.md	prose	-		-	-
+tools/audit/seat/instruments/gh_read_run.py.md	prose	-		-	-
+tools/audit/seat/instruments/handoff_push.sh.md	prose	-		-	-
+tools/audit/seat/instruments/handover_prompt.py.md	prose	-		-	-
+tools/audit/seat/instruments/head_note.py.md	prose	-		-	-
+tools/audit/seat/instruments/head_ready.py.md	prose	-		-	-
+tools/audit/seat/instruments/heartbeat.sh.md	prose	-		-	-
+tools/audit/seat/instruments/hooks_setup.py.md	prose	-		-	-
+tools/audit/seat/instruments/hpo_exec.sh.md	prose	-		-	-
+tools/audit/seat/instruments/judge_batch.py.md	prose	-		-	-
+tools/audit/seat/instruments/leak_detectors.py.md	prose	-		-	-
+tools/audit/seat/instruments/ledger.py.md	prose	-		-	-
+tools/audit/seat/instruments/loop_ledger.py.md	prose	-		-	-
+tools/audit/seat/instruments/machinery_ratchet.py.md	prose	-		-	-
+tools/audit/seat/instruments/merge_fastpath.py.md	prose	-		-	-
+tools/audit/seat/instruments/merge_pr.sh.md	prose	-		-	-
+tools/audit/seat/instruments/merge_throughput.py.md	prose	-		-	-
+tools/audit/seat/instruments/merge_train.py.md	prose	-		-	-
+tools/audit/seat/instruments/moved_paths.py.md	prose	-		-	-
+tools/audit/seat/instruments/mutant_router.py.md	prose	-		-	-
+tools/audit/seat/instruments/mutant_run.py.md	prose	-		-	-
+tools/audit/seat/instruments/nightly_ha_local.sh.md	prose	-		-	-
+tools/audit/seat/instruments/offline_spy.py.md	prose	-		-	-
+tools/audit/seat/instruments/open_driver.py.md	prose	-		-	-
+tools/audit/seat/instruments/open_pr.sh.md	prose	-		-	-
+tools/audit/seat/instruments/operation_runner.py.md	prose	-		-	-
+tools/audit/seat/instruments/orchestrator_tick.py.md	prose	-		-	-
+tools/audit/seat/instruments/origin_scan.py.md	prose	-		-	-
+tools/audit/seat/instruments/outside.py.md	prose	-		-	-
+tools/audit/seat/instruments/outside_intake.py.md	prose	-		-	-
+tools/audit/seat/instruments/owed_unactioned.py.md	prose	-		-	-
+tools/audit/seat/instruments/owner_only.py.md	prose	-		-	-
+tools/audit/seat/instruments/plan_audit.py.md	prose	-		-	-
+tools/audit/seat/instruments/plan_page.py.md	prose	-		-	-
+tools/audit/seat/instruments/plan_public.py.md	prose	-		-	-
+tools/audit/seat/instruments/plan_table.py.md	prose	-		-	-
+tools/audit/seat/instruments/plant_recall.py.md	prose	-		-	-
+tools/audit/seat/instruments/policy_reread_check.py.md	prose	-		-	-
+tools/audit/seat/instruments/postmerge.py.md	prose	-		-	-
+tools/audit/seat/instruments/pr_args.sh.md	prose	-		-	-
+tools/audit/seat/instruments/pr_cap.py.md	prose	-		-	-
+tools/audit/seat/instruments/preflight.sh.md	prose	-		-	-
+tools/audit/seat/instruments/prepare_baseline.sh.md	prose	-		-	-
+tools/audit/seat/instruments/prepr.sh.md	prose	-		-	-
+tools/audit/seat/instruments/probe_bridge.py.md	prose	-		-	-
+tools/audit/seat/instruments/product_reads.py.md	prose	-		-	-
+tools/audit/seat/instruments/proof_watch.py.md	prose	-		-	-
+tools/audit/seat/instruments/prune_refs.py.md	prose	-		-	-
+tools/audit/seat/instruments/pulse.py.md	prose	-		-	-
+tools/audit/seat/instruments/push.sh.md	prose	-		-	-
+tools/audit/seat/instruments/queue_pre_flight.py.md	prose	-		-	-
+tools/audit/seat/instruments/record_beat.py.md	prose	-		-	-
+tools/audit/seat/instruments/record_row.py.md	prose	-		-	-
+tools/audit/seat/instruments/ref_privacy.py.md	prose	-		-	-
+tools/audit/seat/instruments/regret_oracle.py.md	prose	-		-	-
+tools/audit/seat/instruments/remerge_main.sh.md	prose	-		-	-
+tools/audit/seat/instruments/resume_doc.py.md	prose	-		-	-
+tools/audit/seat/instruments/review_carry.py.md	prose	-		-	-
+tools/audit/seat/instruments/review_packet.py.md	prose	-		-	-
+tools/audit/seat/instruments/review_strength.py.md	prose	-		-	-
+tools/audit/seat/instruments/role_pack.py.md	prose	-		-	-
+tools/audit/seat/instruments/roster_edit.py.md	prose	-		-	-
+tools/audit/seat/instruments/roster_lib.py.md	prose	-		-	-
+tools/audit/seat/instruments/roster_queue.py.md	prose	-		-	-
+tools/audit/seat/instruments/roster_sync.py.md	prose	-		-	-
+tools/audit/seat/instruments/round_metrics.py.md	prose	-		-	-
+tools/audit/seat/instruments/run_twins.py.md	prose	-		-	-
+tools/audit/seat/instruments/scorecard.py.md	prose	-		-	-
+tools/audit/seat/instruments/seat_gen.py.md	prose	-		-	-
+tools/audit/seat/instruments/seat_venv.sh.md	prose	-		-	-
+tools/audit/seat/instruments/selftest_absorb.py.md	prose	-		-	-
+tools/audit/seat/instruments/selftest_wiring.py.md	prose	-		-	-
+tools/audit/seat/instruments/session_yield.py.md	prose	-		-	-
+tools/audit/seat/instruments/shell_hazard.py.md	prose	-		-	-
+tools/audit/seat/instruments/shims_seat-gh.md	prose	-		-	-
+tools/audit/seat/instruments/shims_seat-python.md	prose	-		-	-
+tools/audit/seat/instruments/state_docs.py.md	prose	-		-	-
+tools/audit/seat/instruments/survivor_list.py.md	prose	-		-	-
+tools/audit/seat/instruments/sweep_driver.py.md	prose	-		-	-
+tools/audit/seat/instruments/sweep_gantt.py.md	prose	-		-	-
+tools/audit/seat/instruments/sweep_render.py.md	prose	-		-	-
+tools/audit/seat/instruments/sweep_template.md.md	prose	-		-	-
+tools/audit/seat/instruments/text_ledger.py.md	prose	-		-	-
+tools/audit/seat/instruments/tick_loop.sh.md	prose	-		-	-
+tools/audit/seat/instruments/tmp_paths.py.md	prose	-		-	-
+tools/audit/seat/instruments/token_ledger.py.md	prose	-		-	-
+tools/audit/seat/instruments/toolchain.py.md	prose	-		-	-
+tools/audit/seat/instruments/train.sh.md	prose	-		-	-
+tools/audit/seat/instruments/update_pr.sh.md	prose	-		-	-
+tools/audit/seat/instruments/verdict_audit.py.md	prose	-		-	-
+tools/audit/seat/instruments/worktree_gc.sh.md	prose	-		-	-
+tools/audit/seat/instruments/wt_sync.sh.md	prose	-		-	-
+tools/audit/seat/ledger.py	code	mechanism	26	governance.yml	self-test rc=0
+tools/audit/seat/loop_ledger.py	code	mechanism	8	governance.yml	self-test rc=0
+tools/audit/seat/merge_pr.sh	code	mechanism	6	governance.yml	self-test rc=0
+tools/audit/seat/merge_train.py	code	mechanism	141	pr-contract.yml,governance.yml	self-test rc=0
+tools/audit/seat/moved_paths.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/mutant_router.py	code	mechanism	5	governance.yml	self-test rc=0
+tools/audit/seat/mutant_run.py	code	mechanism	21	governance.yml	self-test rc=0
+tools/audit/seat/nightly_ha_local.sh	code	mechanism	2	-	NONE
+tools/audit/seat/offline_spy.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/open_driver.py	code	mechanism	5	governance.yml	self-test rc=0
+tools/audit/seat/open_driver_selftest.py	code	no refusal site	0	-	NONE
+tools/audit/seat/open_pr.sh	code	mechanism	10	governance.yml	NONE
+tools/audit/seat/orchestrator_tick.py	code	mechanism	6	governance.yml	self-test rc=0
+tools/audit/seat/origin_scan.py	code	mechanism	3	governance.yml	self-test rc=0
+tools/audit/seat/outside_intake.py	code	mechanism	4	governance.yml	self-test rc=0
+tools/audit/seat/outside_intake_selftest.py	code	mechanism	4	-	NONE
+tools/audit/seat/owed_unactioned.py	code	mechanism	7	governance.yml	self-test rc=0
+tools/audit/seat/owed_watch.py	code	mechanism	8	governance.yml	self-test rc=0
+tools/audit/seat/owner_only.py	code	mechanism	27	governance.yml	self-test rc=0
+tools/audit/seat/plan_audit.py	code	mechanism	44	governance.yml	self-test rc=0
+tools/audit/seat/plan_page.py	code	mechanism	4	governance.yml	self-test rc=0
+tools/audit/seat/plan_phases.py	code	mechanism	11	-	NONE
+tools/audit/seat/plan_public.py	code	no refusal site	0	governance.yml,pages.yml	self-test rc=0
+tools/audit/seat/plan_table.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/plant_recall.py	code	mechanism	12	governance.yml	self-test rc=0
+tools/audit/seat/policy_reread_check.py	code	no refusal site	0	governance.yml	self-test rc=0
+tools/audit/seat/postmerge.py	code	mechanism	3	governance.yml	self-test rc=0
+tools/audit/seat/pr_args.sh	code	mechanism	18	governance.yml	NONE
+tools/audit/seat/pr_cap.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/probe_bridge.py	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/proof_watch.py	code	mechanism	17	governance.yml	self-test rc=0
+tools/audit/seat/prune_refs.py	code	mechanism	13	governance.yml	self-test rc=0
+tools/audit/seat/pulse.py	code	no refusal site	0	governance.yml	self-test rc=0
+tools/audit/seat/queue_pre_flight.py	code	no refusal site	0	governance.yml	self-test rc=1
+tools/audit/seat/r10_bash_kill_hook_drive.py	code	no refusal site	0	governance.yml	NONE
+tools/audit/seat/r10_deeplink_mutants.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/r10_ledger_mutants.py	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/r10_mandate_guard_mutants.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/r10_roster_ops_mutants.py	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/r10_roster_sync_mutants.py	code	no refusal site	0	governance.yml	self-test rc=0
+tools/audit/seat/r10_stamp_round_mutants.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/r9_rc_bus_fetchhead.sh	code	mechanism	13	-	NONE
+tools/audit/seat/record_beat.py	code	mechanism	4	governance.yml,nightly.yml	self-test rc=0
+tools/audit/seat/record_row.py	code	mechanism	17	governance.yml,nightly.yml	self-test rc=0
+tools/audit/seat/ref_privacy.py	code	mechanism	17	governance.yml	self-test rc=0
+tools/audit/seat/remerge_main.sh	code	mechanism	5	-	NONE
+tools/audit/seat/remerge_main_selftest.py	code	no refusal site	0	governance.yml	NONE
+tools/audit/seat/replay_draws.py	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/resume_doc.py	code	mechanism	3	governance.yml	self-test rc=0
+tools/audit/seat/review_carry.py	code	mechanism	13	pr-contract.yml,governance.yml	self-test rc=0
+tools/audit/seat/review_packet.py	code	mechanism	26	governance.yml	self-test rc=0
+tools/audit/seat/review_strength.py	code	mechanism	6	governance.yml	self-test rc=0
+tools/audit/seat/roster_edit.py	code	mechanism	88	governance.yml	self-test rc=0
+tools/audit/seat/roster_lib.py	code	mechanism	12	pr-contract.yml,governance.yml	self-test rc=0
+tools/audit/seat/roster_queue.py	code	mechanism	19	governance.yml	self-test rc=0
+tools/audit/seat/roster_sync.py	code	mechanism	15	governance.yml	self-test rc=0
+tools/audit/seat/round_metrics.py	code	mechanism	6	governance.yml	self-test rc=0
+tools/audit/seat/round_metrics_selftest.py	code	mechanism	6	-	NONE
+tools/audit/seat/row_position.py	code	no refusal site	0	-	NONE
+tools/audit/seat/run_twins.py	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/scorecard.py	code	no refusal site	0	governance.yml	self-test rc=0
+tools/audit/seat/scorecard_selftest.py	code	mechanism	3	-	NONE
+tools/audit/seat/seat_gen.py	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/seat_gen_selftest.py	code	no refusal site	0	governance.yml	NONE
+tools/audit/seat/seat_venv.sh	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/selftest_absorb.py	code	mechanism	17	governance.yml,selftest-absorb.yml	self-test rc=0
+tools/audit/seat/selftest_mutants.py	code	mechanism	4	governance.yml	self-test rc=0
+tools/audit/seat/selftest_wiring.py	code	mechanism	1	governance.yml	self-test rc=0
+tools/audit/seat/session_yield.py	code	mechanism	28	governance.yml	self-test rc=0
+tools/audit/seat/shell_hazard.py	code	mechanism	7	governance.yml	self-test rc=0
+tools/audit/seat/shims/seat-gh	prose	-		-	-
+tools/audit/seat/shims/seat-python	prose	-		-	-
+tools/audit/seat/shims/seat-python3	prose	-		-	-
+tools/audit/seat/state_docs.py	code	mechanism	15	governance.yml	self-test rc=0
+tools/audit/seat/survivor_list.py	code	mechanism	2	governance.yml	self-test rc=0
+tools/audit/seat/sweep_driver.py	code	mechanism	5	governance.yml	self-test rc=0
+tools/audit/seat/sweep_driver_selftest.py	code	no refusal site	0	-	NONE
+tools/audit/seat/sweep_gantt.py	code	mechanism	6	governance.yml	self-test rc=0
+tools/audit/seat/sweep_render.py	code	mechanism	15	governance.yml	self-test rc=0
+tools/audit/seat/sweep_template.md	prose	-		-	-
+tools/audit/seat/tick_loop.sh	code	mechanism	4	governance.yml	NONE
+tools/audit/seat/tmp_paths.py	code	mechanism	4	governance.yml	self-test rc=0
+tools/audit/seat/token_ledger.py	code	mechanism	25	governance.yml	self-test rc=0
+tools/audit/seat/toolchain.py	code	mechanism	16	governance.yml	self-test rc=0
+tools/audit/seat/toolchain_selftest.py	code	no refusal site	0	-	NONE
+tools/audit/seat/topic_grammar.py	code	mechanism	2	pr-contract.yml,governance.yml	self-test rc=0
+tools/audit/seat/train.sh	code	mechanism	3	governance.yml	self-test rc=0
+tools/audit/seat/unread.py	code	no refusal site	0	-	NONE
+tools/audit/seat/update_pr.sh	code	mechanism	14	governance.yml	NONE
+tools/audit/seat/verdict_audit.py	code	mechanism	4	governance.yml	NONE
+tools/audit/seat/verify_eight.py	code	mechanism	2	-	driven-in:entities.py
+tools/audit/seat/wt_sync.sh	code	mechanism	7	-	NONE
+tools/audit/text_ledger.py	code	mechanism	9	governance.yml	driven-in:prepr.sh
+tools/audit/worktree_gc.sh	code	mechanism	19	governance.yml	driven-in:prepr.sh
+tools/ci/alert_list.py	code	mechanism	9	governance.yml	NONE
+tools/ci/alert_list_mutants.sh	code	mechanism	3	governance.yml	NONE
+tools/ci/codescan_wait.py	code	mechanism	7	pr-contract.yml,governance.yml	driven-in:entities.py
+tools/ci/fixtures/gate_busy_defer_runs.json	fixture	-		-	-
+tools/ci/fixtures/gate_requeued_needs_runs.json	fixture	-		-	-
+tools/ci/fixtures/ruleset/green.json	fixture	-		-	-
+tools/ci/fixtures/ruleset/ruleset_23698884.json	fixture	-		-	-
+tools/ci/gate.py	code	mechanism	7	arch-score.yml,governance.yml,ci.yml,budget-raise-gate.yml,nightly.yml,gate-sweep.yml	driven-in:entities.py,driven-in:prepr.sh
+tools/ci/ghapi.py	code	mechanism	4	governance.yml	NONE
+tools/ci/ha_typing_bump.py	code	mechanism	41	ha-typing-bump.yml	driven-in:entities.py
+tools/ci/nightly_gate.py	code	mechanism	1	nightly.yml	driven-in:entities.py
+tools/ci/nightly_lanes.json	data	-		-	-
+tools/ci/prelude.py	code	mechanism	4	main-cancel.yml,governance.yml,ci.yml	driven-in:entities.py
+tools/ci/ruleset_cutover.py	code	mechanism	32	governance.yml	NONE
+tools/ci/selftest_closures.json	data	-		-	-
+tools/ci/selftest_scope.py	code	mechanism	18	governance.yml	NONE
+tools/ci/selftest_scope_mutants.sh	code	mechanism	11	governance.yml	NONE
+tools/ci/selftest_step.sh	code	no refusal site	0	governance.yml	NONE
+tools/ci/shards.py	code	mechanism	1	governance.yml,tests.yml,run.sh	NONE
+tools/ci/sweep.py	code	mechanism	4	governance.yml	NONE
+tools/ci/sweep_selftest.py	code	mechanism	3	-	NONE
+tools/coverage/coverage_tree.sh	code	mechanism	10	tests.yml	driven-in:entities.py
+tools/coverage/partition.py	code	mechanism	2	governance.yml	NONE
+tools/devices/gen_device_fixtures.py	code	mechanism	7	-	NONE
+tools/devices/measure_prefill_corpus.py	code	no refusal site	0	-	NONE
+tools/merge/d6_register.py	code	mechanism	8	-	NONE
+tools/merge/ledger_merge.py	code	mechanism	11	governance.yml,merge-main.yml	driven-in:entities.py
+tools/plan/durations.json	data	-		-	-
+tools/plan/group_costs.py	code	no refusal site	0	governance.yml	NONE
+tools/plan/replan.py	code	mechanism	63	governance.yml	NONE
+tools/plan/size_durations.py	code	mechanism	3	governance.yml	NONE
+tools/policy/agreement.mjs	code	mechanism	9	governance.yml	driven-in:prepr.sh
+tools/policy/agreement_py.py	code	mechanism	9	governance.yml	driven-in:prepr.sh
+tools/policy/agy_hook_bridge.py	code	mechanism	1	governance.yml	NONE
+tools/policy/brief_lint.mjs	code	mechanism	1	governance.yml,tests.yml	driven-in:prepr.sh
+tools/policy/budget_raise_gate.py	code	mechanism	10	governance.yml,budget-raise-gate.yml	driven-in:entities.py,driven-in:prepr.sh
+tools/policy/check-wave-script.mjs	code	mechanism	4	governance.yml	driven-in:prepr.sh
+tools/policy/counts.mjs	code	no refusal site	0	governance.yml	driven-in:entities.py,driven-in:check-wave-script.mjs,driven-in:prepr.sh
+tools/policy/dependabot_contract.mjs	code	no refusal site	0	-	driven-in:entities.py
+tools/policy/field_coverage.mjs	code	mechanism	6	governance.yml,tests.yml	driven-in:entities.py,driven-in:prepr.sh
+tools/policy/figure_census.mjs	code	no refusal site	0	governance.yml	NONE
+tools/policy/figure_lint.mjs	code	mechanism	1	pr-contract.yml,governance.yml	driven-in:entities.py,driven-in:prepr.sh
+tools/policy/fixtures/carry-990001.json	fixture	-		-	-
+tools/policy/fixtures/carry-990002.json	fixture	-		-	-
+tools/policy/fixtures/carry-990003.json	fixture	-		-	-
+tools/policy/fixtures/carry-990004.json	fixture	-		-	-
+tools/policy/fixtures/count-drift.json	fixture	-		-	-
+tools/policy/fixtures/figures/gh-arg.md	fixture	-		-	-
+tools/policy/fixtures/figures/gh-subcommand.md	fixture	-		-	-
+tools/policy/fixtures/figures/good.md	fixture	-		-	-
+tools/policy/fixtures/figures/missing-script.md	fixture	-		-	-
+tools/policy/fixtures/figures/prose-only.md	fixture	-		-	-
+tools/policy/fixtures/figures/unverifiable.md	fixture	-		-	-
+tools/policy/fixtures/not_a_document_dead.json	fixture	-		-	-
+tools/policy/fixtures/playbook-null.md	fixture	-		-	-
+tools/policy/fixtures/playbook-renamed.md	fixture	-		-	-
+tools/policy/fixtures/policy-loop/dispositions-healthy.md	fixture	-		-	-
+tools/policy/fixtures/policy-loop/dispositions-rotten.md	fixture	-		-	-
+tools/policy/fixtures/policy-loop/friction-families.json	fixture	-		-	-
+tools/policy/fixtures/policy-loop/friction-keys.json	fixture	-		-	-
+tools/policy/fixtures/policy-loop/merged-subjects.txt	fixture	-		-	-
+tools/policy/fixtures/policy-loop/pr-payloads.json	fixture	-		-	-
+tools/policy/fixtures/policy-loop/render-cells-healthy.md	fixture	-		-	-
+tools/policy/fixtures/policy-loop/render-cells-rotten.md	fixture	-		-	-
+tools/policy/fixtures/policy-loop/render-links-healthy.md	fixture	-		-	-
+tools/policy/fixtures/policy-loop/render-links-rotten.md	fixture	-		-	-
+tools/policy/fixtures/policy-loop/render-lists-healthy.md	fixture	-		-	-
+tools/policy/fixtures/policy-loop/render-lists-rotten.md	fixture	-		-	-
+tools/policy/fixtures/policy-loop/render-tables-healthy.md	fixture	-		-	-
+tools/policy/fixtures/policy-loop/render-tables-rotten.md	fixture	-		-	-
+tools/policy/fixtures/policy-loop/sunset-healthy.md	fixture	-		-	-
+tools/policy/fixtures/policy-loop/sunset-rules.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/bound.donotdelete	fixture	-		-	-
+tools/policy/fixtures/policy-rot/budgets.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/citations.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/counts.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/dup-a.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/dup-b.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/hooks/bad-matcher.json	fixture	-		-	-
+tools/policy/fixtures/policy-rot/hooks/bad-type.json	fixture	-		-	-
+tools/policy/fixtures/policy-rot/hooks/bash-matcher.json	fixture	-		-	-
+tools/policy/fixtures/policy-rot/hooks/bash-under-edit-matcher.json	fixture	-		-	-
+tools/policy/fixtures/policy-rot/hooks/broken.json	fixture	-		-	-
+tools/policy/fixtures/policy-rot/hooks/empty-matcher.json	fixture	-		-	-
+tools/policy/fixtures/policy-rot/hooks/empty.json	fixture	-		-	-
+tools/policy/fixtures/policy-rot/hooks/missing.json	fixture	-		-	-
+tools/policy/fixtures/policy-rot/hooks/no-matcher.json	fixture	-		-	-
+tools/policy/fixtures/policy-rot/hooks/self-test-fails.json	fixture	-		-	-
+tools/policy/fixtures/policy-rot/hooks/star-matcher.json	fixture	-		-	-
+tools/policy/fixtures/policy-rot/hooks/unreadable.json	fixture	-		-	-
+tools/policy/fixtures/policy-rot/index.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/no-gh.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/attribution.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/backtick-bad-event.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/bad-friction.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/bare-na.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/budget-answered.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/bullet-after-entry.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/dead-carry.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/dependabot-body.txt	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/empty-section.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/folded-entry.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/friction-no-file.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/good-claude-ai.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/good-none.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/good.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/licence-missing.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/licence-no-third-party.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/licence-unticked.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/missing-section.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/mutation-answered.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/needs-approval.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/no-figures.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/paths-empty.txt	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/paths-nonpolicy.txt	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/paths-real.txt	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/raise/bare-payments.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/raise/good.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/84e2aaf66.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/8f564875d.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/9b5742049.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/c6c8fee16.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/raise/recorded/f2b98c1df.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/raise/score-no-verdict.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/raise/verdict-outside.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/red-answered.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/unnamed-red.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/upstream/detached.case	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/upstream/diverged.case	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/upstream/main-tracking.case	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/upstream/no-upstream.case	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/upstream/remote-ahead.case	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/upstream/remote-at-head.case	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/upstream/unpushed-head.case	fixture	-		-	-
+tools/policy/fixtures/policy-rot/prepr/wrong-head.md	fixture	-		-	-
+tools/policy/fixtures/policy-rot/required-contexts.md	fixture	-		-	-
+tools/policy/fixtures/red-ancestry/bare/12f5d8775e1ebff95b15e4f8ac34a3df86c984fb.json	fixture	-		-	-
+tools/policy/fixtures/red-ancestry/bare/d01ba036aa210b8c6f2660c8e2985f65c764a779.json	fixture	-		-	-
+tools/policy/fixtures/red-ancestry/green/12f5d8775e1ebff95b15e4f8ac34a3df86c984fb.json	fixture	-		-	-
+tools/policy/fixtures/red-ancestry/green/d01ba036aa210b8c6f2660c8e2985f65c764a779.json	fixture	-		-	-
+tools/policy/fixtures/red-ancestry/red/12f5d8775e1ebff95b15e4f8ac34a3df86c984fb.json	fixture	-		-	-
+tools/policy/fixtures/red-ancestry/red/d01ba036aa210b8c6f2660c8e2985f65c764a779.json	fixture	-		-	-
+tools/policy/fixtures/required-contexts.json	fixture	-		-	-
+tools/policy/fixtures/roster-probe/wave-probe-groups.json	fixture	-		-	-
+tools/policy/fixtures/shape-defects.json	fixture	-		-	-
+tools/policy/fixtures/wave-1b-931dffe.json	fixture	-		-	-
+tools/policy/fragments_sync.mjs	code	mechanism	4	governance.yml	driven-in:prepr.sh
+tools/policy/friction_issues.mjs	code	mechanism	2	governance.yml	driven-in:entities.py
+tools/policy/inherited_reds.json	data	-		-	-
+tools/policy/legacy_control_files.json	data	-		-	-
+tools/policy/platform_antigravity.md	prose	-		-	-
+tools/policy/policy_lint.mjs	code	mechanism	14	pr-contract.yml,governance.yml,tests.yml	driven-in:entities.py,driven-in:policy_lint_mutants.mjs,driven-in:check-wave-script.mjs,driven-in:prepr.sh
+tools/policy/policy_lint_envmatrix.mjs	code	mechanism	3	governance.yml	driven-in:entities.py,driven-in:prepr.sh
+tools/policy/policy_lint_mutants.mjs	code	mechanism	2	governance.yml	driven-in:prepr.sh
+tools/policy/record-predicate/row_files_replay.py	code	no refusal site	0	governance.yml	NONE
+tools/policy/record-predicate/sweep.mjs	code	no refusal site	0	governance.yml	NONE
+tools/policy/render_md.mjs	code	no refusal site	0	governance.yml	driven-in:entities.py,driven-in:prepr.sh
+tools/policy/role_pack.py	code	mechanism	9	governance.yml	NONE
+tools/policy/rules_sync.mjs	code	mechanism	7	governance.yml	driven-in:prepr.sh
+tools/policy/vendor/markdown-it.LICENSE	prose	-		-	-
+tools/policy/vendor/markdown-it.min.js	code	mechanism	17	-	NONE
+tools/pr/README.md	prose	-		-	-
+tools/pr/app_approve.sh	code	mechanism	49	governance.yml	driven-in:entities.py
+tools/pr/app_comment.sh	code	mechanism	6	governance.yml	driven-in:entities.py
+tools/pr/app_mint.sh	code	mechanism	1	ha-typing-bump.yml,selftest-absorb.yml	driven-in:entities.py
+tools/pr/app_push.sh	code	mechanism	31	governance.yml	driven-in:check-wave-script.mjs
+tools/pr/approve_held_runs.sh	code	mechanism	2	governance.yml	driven-in:prepr.sh
+tools/pr/cancel_superseded.py	code	mechanism	1	main-cancel.yml,governance.yml,ci.yml	driven-in:entities.py
+tools/pr/ci_predict.py	code	mechanism	22	governance.yml	driven-in:prepr.sh
+tools/pr/codeql_scope.py	code	mechanism	2	governance.yml,ci.yml,codeql.yml	driven-in:entities.py
+tools/pr/dependabot_merge.py	code	mechanism	2	governance.yml,dependabot-automerge.yml	NONE
+tools/pr/depgraph.py	code	mechanism	4	governance.yml,dependency-graph.yml	NONE
+tools/pr/figure_block.py	code	mechanism	11	pr-contract.yml,governance.yml	driven-in:prepr.sh
+tools/pr/figure_registry.json	data	-		-	-
+tools/pr/gate_priority.py	code	no refusal site	0	governance.yml	driven-in:prepr.sh
+tools/pr/gh_comment.py	code	mechanism	21	governance.yml	NONE
+tools/pr/head_note.py	code	mechanism	2	governance.yml	NONE
+tools/pr/hunks.py	code	no refusal site	0	-	driven-in:prepr.sh
+tools/pr/lang_subsets.py	code	mechanism	2	-	driven-in:prepr.sh
+tools/pr/local_alerts.py	code	mechanism	1	governance.yml	driven-in:prepr.sh
+tools/pr/merge_main_bot.py	code	mechanism	4	governance.yml,merge-main.yml	driven-in:entities.py
+tools/pr/outside.py	code	mechanism	21	governance.yml	NONE
+tools/pr/preflight.sh	code	no refusal site	0	pr-contract.yml	driven-in:entities.py,driven-in:prepr.sh
+tools/pr/prepr.sh	code	mechanism	117	pr-contract.yml,governance.yml	driven-in:entities.py
+tools/pr/prepr_receipt.py	code	mechanism	2	governance.yml	driven-in:prepr.sh
+tools/pr/push.sh	code	mechanism	27	governance.yml	driven-in:check-wave-script.mjs,driven-in:prepr.sh
+tools/release/stamp.py	code	mechanism	33	governance.yml	driven-in:entities.py,driven-in:doc_claims.py,driven-in:prepr.sh
+tools/replay/cut_day.py	code	mechanism	6	-	driven-in:entities.py
+tools/replay/dbg_bundle_gen.py	code	no refusal site	0	-	NONE
+tools/replay/debug_ingest.py	code	no refusal site	0	-	NONE
+tools/replay/debug_replay.py	code	mechanism	2	-	NONE
+tools/replay/export.py	code	mechanism	7	-	driven-in:entities.py
+tools/replay/install_replay.py	code	mechanism	6	tests.yml	NONE
+tools/replay/release_speed.py	code	mechanism	5	governance.yml	NONE
+tools/replay/synthesize.py	code	no refusal site	0	-	driven-in:entities.py
+tools/site/build_docs.mjs	code	no refusal site	0	pages.yml	driven-in:doc_claims.py
+tools/site/day_chart.mjs	code	mechanism	1	governance.yml	driven-in:doc_claims.py
+tools/site/package-lock.json	data	-		-	-
+tools/site/package.json	data	-		-	-

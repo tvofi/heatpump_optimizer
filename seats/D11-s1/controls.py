@@ -45,11 +45,25 @@ def clone(name):
 
 def env():
     e = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN") and not k.startswith("CLAUDE")}
+    e["PYTHONPATH"] = "tests/hastub"
     e["PATH"] = str(Path.home() / "venv-ci/bin") + ":" + e["PATH"]
     return e
 
 
+OWN = {  # the invocation CI or the file's own header gives, where it is not `<file> --self-test`
+    "tools/audit/check_scopes.py": ["python3", "-IB", "tools/audit/check_scopes.py", "--self-test", "--repo", "."],
+    "tools/audit/seat/queue_pre_flight.py": ["python3", "-B", "tools/audit/seat/queue_pre_flight.py", "--self-test"],
+    "tests/closure.py": ["python3", "-B", "tests/closure.py", "selftest"],
+    "tests/arch_score.py": ["python3", "-B", "tests/arch_score.py"],
+    "tests/entities.py": ["python3", "-B", "tests/entities.py"],
+}
+
+
 def command(rel):
+    if rel in OWN:
+        return OWN[rel]
+    if rel.startswith("tests/") and rel.endswith(".py"):
+        return ["python3", "-B", rel, "--self-test"]
     if rel.endswith(".py"):
         return ["python3", "-IB", rel, "--self-test"]
     if rel.endswith(".mjs") or rel.endswith(".js"):
@@ -68,7 +82,7 @@ def tools(root):
     return out
 
 
-def run(cwd, cmd, limit=600):
+def run(cwd, cmd, limit=3600):
     t = time.time()
     try:
         r = subprocess.run(cmd, cwd=cwd, env=env(), stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=limit)

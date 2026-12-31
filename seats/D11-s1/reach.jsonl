@@ -1,0 +1,1 @@
+{"tool": "tools/audit/seat/cloud_dispatch.py", "rc": 0, "sites": 50, "reached": 44, "unreached": [[657, "rt.returncode"], [664, "ui.returncode"], [667, "wt.returncode"], [1235, "not isinstance(ov, dict)"], [2641, "args.design_requested"], [2643, "not args.head"]]}
