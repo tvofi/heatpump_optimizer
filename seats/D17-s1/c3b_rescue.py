@@ -1,6 +1,6 @@
 """D17-s1 c3b_rescue: do recorded hot-water rescues (booster switch-ons) outlive a restart?
 
-METRIC: rescue events held by the coordinator before and after a restart, one booster switch-on per day
+METRIC (--summer is the finding's arm; the default 6 h arms overstate the loss, the --half-hour winter arm loses none): rescue events held by the coordinator before and after a restart, one booster switch-on per day
 for 5 days, in a house with no power meter (the house the option's help says it is for).
 KEY: coord._immersion_events after the stores are reloaded, and the planned DHW energy with
 immersion_feedback_enabled on.
@@ -15,13 +15,14 @@ import rig, asyncio
 from datetime import timedelta
 from concurrent.futures import ProcessPoolExecutor
 
-def arm(boost, save, feedback, days=5, per_day=4, wobble=False):
+def arm(boost, save, feedback, days=5, per_day=4, wobble=False, outdoor=None):
     base = {"dhw_temp_entity": "sensor.dhw", "immersion_feedback_enabled": feedback}
-    st0 = {"sensor.dhw": "42.0", "binary_sensor.sig": "off"}
+    st0 = {"sensor.dhw": "42.0", "binary_sensor.sig": "off", **({"sensor.outdoor": outdoor} if outdoor else {})}
     res, e = asyncio.run(rig.save_option("entities_pump", "heat_pump_dhw_booster_entity", "binary_sensor.sig", rig.BASE_DATA, base))
     assert e.options.get("heat_pump_dhw_booster_entity"), res
     from homeassistant.helpers import storage; storage._reset_store_disk()
     h, c = rig.build_coord(e, st0); track = []
+    if outdoor: c._weather_forecast = [{**w, "temperature": float(outdoor)} for w in c._weather_forecast]
     for i in range(days * per_day):
         t = rig.NOW + timedelta(hours=24 / per_day * i); rig.dt_util.freeze(t)
         c._prices = rig.prices(t)
@@ -37,8 +38,10 @@ def arm(boost, save, feedback, days=5, per_day=4, wobble=False):
     return len(before), len(c2._immersion_events), (m0, m1), track[-1], round(sum(d["horizon"]["dhw_power"]), 2), round(sum(d2["horizon"]["dhw_power"]), 2), round(max(x for x in d["horizon"]["dhw_temp"] if x), 2), round(max(x for x in d2["horizon"]["dhw_temp"] if x), 2)
 
 ARMS = {"daily_fb": (True, False, True), "daily_nofb": (True, False, False), "never_fb": (False, False, True), "daily_fb_saved": (True, True, True)}
+if "--summer" in sys.argv:  # the shipped cadence at 18 C outside: the heat-loss learner has no sample to save on
+    ARMS = {"summer_fb": (True, False, True, 3, 48, True, "18"), "summer_fb_saved": (True, True, True, 3, 48, True, "18"), "mild12_fb": (True, False, True, 3, 48, True, "12")}
 if "--half-hour" in sys.argv:  # the shipped 30-min cadence with moving rooms and tank, so the other learners sample too
-    ARMS = {"halfhour_fb": (True, False, True, 4, 48, True), "halfhour_fb_saved": (True, True, True, 4, 48, True)}
+    ARMS = {"halfhour_fb": (True, False, True, 3, 48, True), "halfhour_never": (False, False, True, 3, 48, True)}
 if __name__ == "__main__":
     with ProcessPoolExecutor(4) as ex: rs = list(ex.map(arm, *zip(*ARMS.values())))
     for n, r in zip(ARMS, rs):
