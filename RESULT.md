@@ -9,5 +9,5 @@ Carry: R12-ONE-ENGINE
 **2. tests/setup_outcomes.py was red at a924c3d201 (2 of 87 arms), missed hot water in a combi house.** 64bcdc9fa2 repairs the simulated house, not the limit. Read: the new count is stricter (at the tap, behind the exchanger) and a new arm plans without the hot-water charge. Being run here.
 Carry: R12-OWNER-COMBI-LAYERED
 
-Settled: no check lost in the join; the 32 lost checks are back; structure budgets below both parents and main; claims once each; tests/guard_pins.py 1198 of 1198 at 64bcdc9fa2. Ten of eleven faults planted so far in guard_pins and features_dhw turn a check red or stop the script.
+Settled: no check lost in the join; the 32 lost checks are back; structure budgets below both parents and main; claims once each; tests/guard_pins.py 1198 of 1198 at 64bcdc9fa2. Nine of eleven faults planted so far in guard_pins and features_dhw turn a check red or stop the script.
 Open: the descent's softplus and the tank's rating cap (faults survive guard_pins, other scripts running), the void row of class_ratchet, claim figures.
