@@ -16381,6 +16381,48 @@ _gwy_null = [_gwy_solve(held, start_c=54.0, dhw_min_temp=38.0, dhw_hourly_draw_p
 R.check("null: a store that misses nothing keeps its plan to the bit",
         _gwy_null[1].dhw_breach_cost == 0.0 and np.array_equal(*(r.dhw_power_schedule for r in _gwy_null))
         and np.array_equal(*(r.power_schedule for r in _gwy_null)), repr([r.dhw_breach_cost for r in _gwy_null]))
+def _gwy_walked(**store):
+    """One solve: per search the steps it walked and the most it may, whether any walk left the span that changed, the
+    charges moved, and whether every plan is the one that walking each trial from the first step gives."""
+    hold, search, extend = _r12_dc.hold_to_the_hour, _r12_dc._hold_hour, ThermalModel.extend_dhw_temps
+    walks, seen, same, moved = [], [], [], []
+
+    def searched(plan, *args):
+        hour = next(a for a in args if isinstance(a, int))
+        first = int(np.append(0, np.flatnonzero(plan[:hour] > 0.0))[-1])
+        walks.clear()
+        out = search(plan, *args)
+        # Fifteen levels at the charge before, one walk under the chosen one, fourteen levels at the hour itself.
+        seen.append((sum(end - start for start, end in walks), 15 * (hour + 1 - first) + (hour - first) + 14,
+                     all(first <= start and end <= hour + 1 for start, end in walks)))
+        return out
+
+    def extended(self, temps, start, plan, *args, **kw):
+        walks.append((start, len(plan)))
+        return extend(self, temps, start, plan, *args, **kw)
+
+    def held(plan, walk, *args):
+        out = hold(plan, walk, *args)
+        with mock.patch.object(_r12_dc, "_hold_hour", search):
+            whole = hold(plan, lambda trial, *_known: walk(trial), *args)
+        same.append(np.array_equal(out, whole))
+        moved.append(int(np.sum((out > 0.0) & (plan <= 0.0))))
+        return out
+
+    with mock.patch.object(_r12_dc, "hold_to_the_hour", held), mock.patch.object(_r12_dc, "_hold_hour", searched), \
+            mock.patch.object(ThermalModel, "extend_dhw_temps", extended):
+        _gwy_solve(True, **store)
+    return seen, same, moved
+
+
+_gwy_w = {name: _gwy_walked(**store) for name, store in {
+    "tank": {}, "combi": {"one_store": True, "dhw_effectiveness": 0.85}, "small tank": {"dhw_tank_volume": 80.0}}.items()}
+R.check("the search for a missed hour's room walks the tank from the charge it changes to that hour, no step before or after",
+        all(seen and all(inside and steps <= most for steps, most, inside in seen) for seen, _, _ in _gwy_w.values()),
+        repr({k: v[0] for k, v in _gwy_w.items()}))
+R.check("and finds the plan that walking every trial from the first step finds, to the bit, over several hours of one plan",
+        all(all(same) for _, same, _ in _gwy_w.values()) and max(max(moved) for _, _, moved in _gwy_w.values()) > 1,
+        repr({k: v[1:] for k, v in _gwy_w.items()}))
 from heatpump_optimizer import dhw_planner as _gwy_dp  # noqa: E402
 
 # A charge that serves a missed hour leaves a step hours later a few hundredths of a kelvin colder. Refused for that, the
