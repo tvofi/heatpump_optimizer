@@ -45704,6 +45704,34 @@ def _cir_main(table: dict, push_runs: int) -> int:
             _cir.BUDGETS = saved
 
 
+# Every derive() below measures the architecture score of the whole tree, about
+# a minute of CPU, and all but the planted trees are this one tree. Each distinct tree
+# is measured once, by the real function: the key is every file the measurement
+# reads (the package under ROOT, structure.py, archscore itself), the counters
+# switched off and the job filter. The first main() below runs it end to end.
+_cir_measure = _cir.archscore_metrics
+_cir_vectors: dict = {}
+
+
+def _cir_archscore(only: "set[str] | None" = None) -> dict:
+    import hashlib
+    import os
+
+    package = _cir.ROOT / "custom_components" / "heatpump_optimizer"
+    tests = Path(_cir.__file__).resolve().parent
+    files = [*package.rglob("*"), tests / "structure.py",
+             *(tests.parent / "tools" / "audit" / "archscore").rglob("*.py")]
+    key = (str(_cir.ROOT), os.environ.get("ARCHSCORE_ABLATE", ""),
+           None if only is None else frozenset(only),
+           tuple((str(p), hashlib.sha256(p.read_bytes()).hexdigest())
+                 for p in sorted(files) if p.is_file() and "__pycache__" not in p.parts))
+    if key not in _cir_vectors:
+        _cir_vectors[key] = _cir_measure(only)
+    return dict(_cir_vectors[key])
+
+
+_cir.archscore_metrics = _cir_archscore
+
 _CIR_ARCH = {k: v for k, v in _CIR_TABLE.items()
              if k.startswith("archscore.")}
 R.check(
@@ -45725,6 +45753,33 @@ R.check(
                if not k.startswith("archscore.")},
               push_runs=1) == 1,
     "the archscore vector is always derived; dropping its rows must redden",
+)
+
+
+def _cir_planted_scores() -> list:
+    """`archscore.dead_members` of one scratch tree, clean, then with a dead function planted in it."""
+    saved = _cir.ROOT
+    with _tempfile.TemporaryDirectory() as td:
+        module = Path(td) / "custom_components" / "heatpump_optimizer" / "coordinator.py"
+        module.parent.mkdir(parents=True)
+        clean = "class HeatPumpOptimizerCoordinator:\n    pass\n\n\ndef async_setup_entry():\n    return HeatPumpOptimizerCoordinator()\n"
+        _cir.ROOT, got = Path(td), []
+        try:
+            for text in (clean, clean + "\n\ndef planted():\n    return 1\n"):
+                module.write_text(text)
+                got.append(_cir.archscore_metrics({"structure"})["archscore.dead_members"])
+        finally:
+            _cir.ROOT = saved
+    return got
+
+
+_CIR_DEAD = _cir_planted_scores()
+R.check(
+    "a planted tree is measured itself, and its archscore growth is seen",
+    None not in _CIR_DEAD and _CIR_DEAD[1] == _CIR_DEAD[0] + 1
+    and [_cir.compare({"archscore.dead_members": _CIR_DEAD[0]}, {"archscore.dead_members": d})[1]
+         for d in _CIR_DEAD] == [0, 1],
+    f"dead_members of the clean scratch tree and of the planted one: {_CIR_DEAD}",
 )
 
 # Main went red on push run 38639862216 (#2210's merge): GREW
@@ -52404,7 +52459,7 @@ _FFZ_SRC = (_FFZ_ROOT / _ffz.FROZEN_SCRIPT).read_text()
 _FFZ_MAN_TEXT = (_FFZ_ROOT / _ffz.MANIFEST).read_text()
 _FFZ_MAN = json.loads(_FFZ_MAN_TEXT)
 _FFZ_LIVE = _ffz.tree_refusals(_FFZ_ROOT)
-_ffz_spans = _ffz.cs.split(_FFZ_SRC)[2]
+_ffz_spans = _ffz.cs.split(_FFZ_SRC, _ffz.frozen_parse(_FFZ_SRC))[2]
 R.check(
     "tests/features.py keeps the freeze: every span id is in tests/features_frozen_budgets.json, "
     "its line count is at or below the manifest's, and every seam script's spans are at home",
@@ -52450,13 +52505,14 @@ _ffz_grown = "".join(_ffz_lines[:_ffz_in] + ["# planted line\n"] + _ffz_lines[_f
 _ffz_comment = next(i for i in range(_ffz_in, _ffz_close) if _ffz_lines[i].lstrip().startswith("# "))
 _ffz_shrunk = "".join(_ffz_lines[:_ffz_comment] + _ffz_lines[_ffz_comment + 1:])
 _ffz_r_grown = _ffz.refusals(_ffz_grown, _ffz_tight, {})
+_ffz_r_shrunk = _ffz.refusals(_ffz_shrunk, _ffz_tight, {})
 R.check(
     "null control (lines): one line added inside an existing span is refused on `lines` alone; "
     "one line removed passes, so the freeze never refuses a move down",
     len(_ffz_r_grown) == 1 and _ffz_r_grown[0].startswith("lines:")
-    and _ffz.refusals(_ffz_shrunk, _ffz_tight, {}) == []
+    and _ffz_r_shrunk == []
     and _ffz.refusals(_FFZ_SRC, _ffz_tight, {}) == [],
-    f"{_ffz_r_grown} {_ffz.refusals(_ffz_shrunk, _ffz_tight, {})}",
+    f"{_ffz_r_grown} {_ffz_r_shrunk}",
 )
 
 _FFZ_SEAM = ("import sys\nfrom harness import Results\nR = Results()\n"
@@ -52492,7 +52548,7 @@ import ast as _ffz_ast  # noqa: E402
 
 def _ffz_stmt(text, name):
     """(first line, last line, source) of the one top-level def or class `name` in `text`."""
-    (node,) = [n for n in _ffz_ast.parse(text).body
+    (node,) = [n for n in (_ffz.frozen_parse if text is _FFZ_SRC else _ffz_ast.parse)(text).body
                if isinstance(n, (_ffz_ast.FunctionDef, _ffz_ast.ClassDef)) and n.name == name]
     return node.lineno, node.end_lineno, "".join(text.splitlines(keepends=True)[node.lineno - 1:node.end_lineno])
 
