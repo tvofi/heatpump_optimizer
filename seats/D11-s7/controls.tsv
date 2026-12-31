@@ -29,3 +29,7 @@ tools/ci/selftest_scope.py	python3 -I tools/ci/selftest_scope.py --self-test
 tools/ci/selftest_scope_mutants.sh	sh tools/ci/selftest_scope_mutants.sh --self-test
 tools/ci/shards.py	python3 -I tools/ci/shards.py --self-test
 tools/ci/sweep.py	python3 -I tools/ci/sweep.py --self-test
+tools/ci/ha_typing_bump.py	PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s7/ent_slice.py 54345 55275
+tools/ci/nightly_gate.py	PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s7/ent_slice.py 42340 42460
+tools/pr/lang_subsets.py	bash tools/pr/prepr.sh --self-test
+tools/pr/app_mint.sh	bash tools/pr/app_push.sh --self-test

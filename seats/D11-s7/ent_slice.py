@@ -2,15 +2,18 @@
 """Run only the checks of tests/entities.py that mention a word, with the top-level statements they depend on.
 
 command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s7/ent_slice.py <first> <last>   (line range of
-         tests/entities.py at the baseline), or --grep WORD (every top-level statement holding WORD)
+         tests/entities.py at the baseline), or --grep WORD (every top-level statement holding WORD), or --taint WORD
+         (those from line MIN on, and every statement reached from what they bind). KNOWN=<file> holds the
+         rows red on the unedited tree (written there when the file is absent); only a row outside it is red
 A control for mutate.py / jobs_empty.py where the only test of a tool is a block of that 55 000-line script. Exit 0 when no
 R.check of the slice fails. The statements themselves are the suite's own, unedited.
 """
 import ast, os, re, sys
 src = open("tests/entities.py", encoding="utf-8").read(); body = ast.parse(src).body; L = src.splitlines()
 text = lambda n: "\n".join(L[n.lineno-1:n.end_lineno])
-if sys.argv[1] == "--grep":
-    want = {i for i, n in enumerate(body) if re.search(sys.argv[2], text(n)) and not isinstance(n, (ast.Import, ast.ImportFrom))}
+if sys.argv[1] in ("--grep", "--taint"):
+    lo = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    want = {i for i, n in enumerate(body) if n.lineno >= lo and re.search(sys.argv[2], text(n)) and not isinstance(n, (ast.Import, ast.ImportFrom))}
 else:
     a, b = int(sys.argv[1]), int(sys.argv[2]); want = {i for i, n in enumerate(body) if a <= n.lineno <= b}
 
@@ -37,6 +40,11 @@ def uses(n):
 
 
 B, U = [binds(n) for n in body], [uses(n) for n in body]
+if sys.argv[1] == "--taint":
+    hot = {x for i in want for x in B[i] if x.startswith("_") and len(x) > 3}
+    for i, n in enumerate(body):
+        if i not in want and n.lineno >= lo and U[i] & hot:
+            want.add(i); hot |= {x for x in B[i] if x.startswith("_") and len(x) > 3}
 head = {i for i, n in enumerate(body) if isinstance(n, (ast.Import, ast.ImportFrom)) and n.lineno < 400 or
         (n.lineno < 400 and re.search(r"sys\.path|^R\b|os\.environ", text(n)))}
 keep, todo = set(want) | head, list(want | head)
@@ -60,7 +68,19 @@ m = ast.Module([body[i] for i in sorted(keep)], [])
 g = {"__name__": "__main__", "__file__": os.path.abspath("tests/entities.py")}
 sys.argv = ["tests/entities.py"]; sys.path.insert(0, "tests")
 print("statements", len(keep), "first", min(body[i].lineno for i in keep), flush=True)
-exec(compile(m, "tests/entities.py", "exec"), g)
-R = g["R"]
-print(f"slice: {len(keep)} statements")
-sys.exit(R.close("SLICE"))
+import contextlib, io, traceback
+red, buf = [], io.StringIO()
+for n in m.body:
+    try:
+        with contextlib.redirect_stdout(buf): exec(compile(ast.Module([n], []), "tests/entities.py", "exec"), g)
+    except (Exception, SystemExit) as e:
+        red.append(f"ERR line {n.lineno}: {type(e).__name__}")
+out = buf.getvalue(); print(out[-20000:])
+red += [x.strip()[:100] for x in out.splitlines() if x.startswith("  FAIL ")]
+k = os.environ.get("KNOWN")
+if k and not os.path.exists(k): open(k, "w").write("\n".join(red))
+known = set(open(k).read().splitlines()) if k else set()
+new = [x for x in red if x not in known]
+print(f"slice: {len(keep)} statements, {out.count(chr(10) + '  ok ')} ok, {len(red)} red, {len(new)} new")
+for x in new: print("FAIL", x)
+sys.exit(bool(new))

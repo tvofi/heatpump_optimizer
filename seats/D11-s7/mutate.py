@@ -3,7 +3,7 @@
 
 metric: refusal sites of mechanisms.py whose deletion leaves the tool's own control green (exit 0)
         = `survived`; a python site becomes `pass`, a shell `exit|return N` becomes N=0, a prepr `step`
-        status becomes 0. `equal` = the edited text does not parse (never counted as killed).
+        status becomes 0, a shell `die "why"` becomes `: "why"`. `equal` = the edited text does not parse (never counted as killed).
 hooks:    each tool's production file, by site (the site is the instrumented symbol)
 command:  python3 dev/audit/rounds/round13/D11/s7/mutate.py --out R.tsv [--only tools/pr/x.py[:line]] [--jobs N]
           [--control "CMD"]      a control other than controls.tsv's
@@ -34,7 +34,7 @@ def edited(src, path, s):
         head, tail = enc[l-1][:c].decode(), enc[el-1][ec:].decode()
         return "".join(L[:l-1]) + head + "pass" + tail + "".join(L[el:])
     t = L[l-1]
-    new = "0" if k == "step" else f"{k} 0"
+    new = "0" if k == "step" else ":" if k == "die" else f"{k} 0"
     L[l-1] = t[:c] + new + t[ec:]
     return "".join(L)
 

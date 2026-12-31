@@ -221,10 +221,6 @@ tools/pr/push.sh:696:2	exit	survived	4.7	exit 4	rc=0 81 passed, 0 failed
 tools/pr/push.sh:704:2	exit	survived	3.9	exit 4	rc=0 81 passed, 0 failed
 tools/pr/push.sh:716:4	exit	survived	4.0	exit 3	rc=0 81 passed, 0 failed
 tools/pr/push.sh:735:302	exit	survived	3.6	say REFUSE "create" "the branch reached the remote and \`gh pr create\` failed, so no pull request was opened FROM HERE. If one is already open on $BR	rc=0 81 passed, 0 failed
-tools/pr/ci_predict.py:1494:12	verdict	hung	120.3	return False	
-tools/pr/ci_predict.py:1577:8	verdict	hung	120.2	return f"timed out after {timeout_s}s", -124	
-tools/pr/ci_predict.py:610:4	verdict	hung	120.5	return False	
-tools/pr/ci_predict.py:1545:8	raise	hung	120.4	raise RuntimeError(f"cannot load {cand}")	
 tools/ci/selftest_scope.py:285:8	verdict	killed	0.3	return (f"its steps differ from the workflow's: missing {sorted(set(by_id) - have)}, "	rc=1 KeyError: 'b'
 tools/ci/selftest_scope.py:381:8	verdict	killed	17.9	return f"MODE: FULL -- every step runs ({plan['why']})"	rc=1 selftest_scope self-test: 188 checks, 2 failed
 tools/ci/selftest_scope.py:619:8	raise	killed	17.7	raise ValueError(item)	rc=1 selftest_scope self-test: 188 checks, 1 failed
@@ -252,3 +248,13 @@ tools/ci/selftest_scope.py:1315:12	collect	killed	20.9	problems.append(f"STALE {
 tools/ci/selftest_scope.py:2825:12	return	killed	21.0	return 1	rc=1 selftest_scope self-test: 188 checks, 1 failed
 tools/ci/selftest_scope.py:2833:4	return	killed	21.4	return 2	rc=1 selftest_scope self-test: 188 checks, 1 failed
 tools/pr/app_approve.sh:118:53	exit	killed	97.2	die() { printf 'app_approve: REFUSE: %s\n' "$*" >&2; exit 1; }	rc=1 app_approve self-test: 367 checks, 58 failed
+tools/pr/app_approve.sh:155:8	return	killed	113.7	?*) return 1 ;;	rc=1 app_approve self-test: 367 checks, 20 failed
+tools/pr/app_approve.sh:177:107	return	killed	117.0	_ef=$(mktemp "${TMPDIR:-/tmp}/app_approve_read.XXXXXX") || { GH_ERR="could not create a temporary file"; return 1; }	rc=1 app_approve self-test: 367 checks, 1 failed
+tools/ci/selftest_scope_mutants.sh:19:99	exit	survived	352.7	python3 -I "$src" --self-test > /dev/null || { echo "BASELINE RED: the unmutated self-test fails"; exit 1; }	rc=0 SELFTEST-SCOPE MUTANTS: every mutant refused
+tools/ci/selftest_scope_mutants.sh:25:113	exit	survived	365.9	run_scope "$tmp/null.py" > /dev/null 2>&1 || { echo "NULL RED: a mutant that changes only a comment is refused"; exit 1; }	rc=0 SELFTEST-SCOPE MUTANTS: every mutant refused
+tools/pr/app_approve.sh:187:6	return	killed	123.1	return 1	rc=1 app_approve self-test: 367 checks, 11 failed
+tools/pr/app_approve.sh:215:2	return	killed	116.4	return 1	rc=1 app_approve self-test: 367 checks, 11 failed
+tools/pr/app_approve.sh:277:7	return	survived	127.4	*) return 1 ;;	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:279:47	return	survived	125.8	o=$(git merge-base "$a" "$b" 2>/dev/null) || return 1	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:280:20	return	survived	122.2	d=$(mktemp -d) || return 1	rc=0 app_approve self-test: 367 checks, 0 failed
+tools/pr/app_approve.sh:304:4	return	killed	113.1	return 1	rc=1 app_approve self-test: 367 checks, 4 failed

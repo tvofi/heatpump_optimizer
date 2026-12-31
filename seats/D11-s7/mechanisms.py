@@ -99,6 +99,8 @@ def sh_sites(path, src):
             m = re.match(r'^\s*step "[^"]*" (\$\?|"\$\w+")', code)
             if m and path.endswith("prepr.sh"):
                 out.append((i, m.start(1), i, m.end(1), "step"))
+            for m in re.finditer(r"(?:\|\||&&|;|\)|^)\s*(die)\s+(?=[\"'$])", code):
+                out.append((i, m.start(1), i, m.end(1), "die"))
             for m in SH.finditer(code):
                 out.append((i, m.start(), i, m.end(), m[1]))
         if h:
