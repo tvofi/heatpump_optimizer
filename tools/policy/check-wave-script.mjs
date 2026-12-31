@@ -1374,7 +1374,7 @@ await block('the scoped round driver', async () => {
     const c1 = { id: 'C1', step: 'M1', item: 'x', age: 1, overdue: false }
     const withAns = (state) => ({ coverage: [row('M1', state ? { universe: 2, examined: state === 'examined' ? 2 : 1, not_reached: state === 'examined' ? [] : ['x'], redispatched: [{ item: 'C1', state }] } : {}), row('M2')] })
     refuses('a carried item left unanswered', ok, /C1/, [c1])
-    t('...and passes it answered examined, or answered not_reached when not overdue and the counts close (null control)', J(gaps(withAns('examined'), [c1])) === J([]) && J(gaps(withAns('not_reached'), [c1])) === J([]), J([gaps(withAns('examined'), [c1]), gaps(withAns('not_reached'), [c1])]))
+    t('...and passes it answered examined, or answered not_reached when not overdue and the counts close (null control)', J(gaps(withAns('examined'), [c1])) === J([]) && J(D.denominatorGaps(seat, withAns('not_reached'), [c1], true)) === J([]), J([gaps(withAns('examined'), [c1]), D.denominatorGaps(seat, withAns('not_reached'), [c1], true)]))
     refuses('an overdue carried item answered not_reached', withAns('not_reached'), /C1/, [{ ...c1, overdue: true }])
     t('...and passes the same overdue item answered examined (null control)', J(gaps(withAns('examined'), [{ ...c1, overdue: true }])) === J([]), J(gaps(withAns('examined'), [{ ...c1, overdue: true }])))
 
@@ -1419,7 +1419,7 @@ await block('the scoped round driver', async () => {
     const s41 = D.seatsFromScopes(scopes, 'D4').find((x) => x.id === 'D4-s1')
     const carry41 = D.seatCarry(ledger, 11, s41)
     const m41 = carry41[0]?.step
-    const answered = await drive(b11, { report: (l) => (l !== 'D4-s1' ? {} : { coverage: closed('D4-s1', b11).map((r) => (r.step !== `D4.${m41}` ? r : { ...r, examined: 0, universe: 1, not_reached: ['z'], redispatched: [...r.redispatched.filter((x) => x.item !== 'C1'), { item: 'C1', state: 'not_reached' }] })) }) })
+    const answered = await drive({ ...b11, relaunch: ['D4-s1'] }, { report: (l) => (l !== 'D4-s1' ? {} : { coverage: closed('D4-s1', b11).map((r) => (r.step !== `D4.${m41}` ? r : { ...r, examined: 0, universe: 1, not_reached: ['z'], redispatched: [...r.redispatched.filter((x) => x.item !== 'C1'), { item: 'C1', state: 'not_reached' }] })) }) })
     const nr = answered.out?.rotation_round?.D4?.coverage?.[m41]?.not_reached ?? []
     t('a carried item answered not_reached stays in the ledger under its original words, beside the seat\'s own not_reached',
       !!m41 && carry41[0].overdue === false && nr.includes('z') && nr.includes(carry41[0].item), J({ m41, nr, item: carry41[0]?.item, error: answered.error, missing: answered.out?.missing }))
@@ -1442,6 +1442,36 @@ await block('the scoped round driver', async () => {
     t(`a carried item of a step ${sh?.ss.length} seats own (${sh?.d}.${sh?.m}) leaves the ledger once the seat holding its cell (${last}) examined it`,
       !!sh && held.error === '' && J(held.missing) === J([]) && J(held.nr) === J([]), J(held))
     t('...and stays, once, when no owner examined it (null control)', !!sh && none1.error === '' && J(none1.nr) === J([sh.item]), J(none1))
+
+    // No ground is left unexamined without the seat being named and run again
+    // (tvofi 2026-12-31).
+    const shortRep = { coverage: [row('M1', { examined: 1, not_reached: ['a'] }), row('M2')] }
+    t('denominatorGaps refuses a short row, and passes it when the seat is named for relaunch (null control)', D.denominatorGaps(seat, shortRep, []).some((g) => /args\.relaunch/.test(g)) && J(D.denominatorGaps(seat, shortRep, [], true)) === J([]), J(D.denominatorGaps(seat, shortRep, [])))
+    const cutRows = (l) => (l !== 'D1-s1' ? {} : { coverage: closed(l, b11).map((r) => ({ ...r, universe: 2, examined: 1, not_reached: ['left-item'] })) })
+    const unnamed = await drive(b11, { report: cutRows })
+    const d1p = unnamed.calls.filter((c) => c.label === 'D1-s1').map((c) => c.prompt)
+    t('a short report is re-run once, told what the first run left, and unnamed stays missing with no intake',
+      d1p.length === 2 && !d1p[0].includes('RELAUNCH:') && d1p[1].includes('RELAUNCH:') && d1p[1].includes('left-item') && J(unnamed.out?.missing) === J(['D1-s1']) && !unnamed.labels.includes('intake'), J({ n: d1p.length, missing: unnamed.out?.missing }))
+    const named = await drive({ ...b11, relaunch: ['D1-s1'] }, { report: cutRows })
+    const nip = named.calls.find((c) => c.label === 'intake')?.prompt ?? ''
+    t('...and named in args.relaunch it is taken, listed open, and the round does not close', J(named.out?.missing) === J([]) && J(named.out?.open) === J(['D1-s1']) && /does not close while one is open/.test(nip), J({ missing: named.out?.missing, open: named.out?.open }))
+    t('...while a full round lists nothing open (null control)', J(full11.out?.open) === J([]), J(full11.out?.open))
+
+    const gone11 = await drive({ ...b11, defer: ['D1-s1'] }, { nullSeats: ['D1-s1'] })
+    const dSteps = D.seatsFromScopes(scopes, 'D1').find((x) => x.id === 'D1-s1').steps
+    const whole = (r) => dSteps.every((m) => (r.out?.rotation_round?.D1?.coverage?.[m]?.not_reached ?? []).includes('the whole step'))
+    t("a deferred seat's steps are recorded not reached, and it is listed open", dSteps.length > 0 && whole(gone11) && !whole(full11) && J(gone11.out?.open) === J(['D1-s1']), J(gone11.out?.rotation_round?.D1?.coverage))
+
+    const q11 = full11.calls.find((c) => c.label === 'quiet')?.prompt ?? ''
+    const qi = full11.calls.find((c) => c.label === 'intake')?.prompt ?? ''
+    t('the quiet window gates every survivor, and intake never rejects an ungated one', /window ends when none is left/.test(q11) && !/window does not get to/.test(q11) && /goes to `unfinished` of D3\.M3, never rejected/.test(qi), q11.slice(-500))
+    const ungatedSrc = rbody.replace("if (!quiet) throw", "quiet.ungated = [{ mutant: 'mut-x', finding_id: 'D3-s1-01' }]\n  if (!quiet) throw")
+    const ung = await drive(b11, { src: ungatedSrc })
+    const d3left = (r) => (r.out?.rotation_round?.D3?.unfinished ?? []).filter((u) => u.step === 'M3' && u.what.includes('mut-x'))
+    t("...and one the window did not gate is unfinished D3.M3 in the ledger", d3left(ung).length === 1 && d3left(full11).length === 0, J(ung.out?.rotation_round?.D3?.unfinished ?? ung.error))
+
+    const uni = (d) => scopes[d].universe.join(' ')
+    t("each dimension's universe holds the files its brief names", /strings\.json/.test(uni('D8')) && /translations/.test(uni('D8')) && /heatpump-optimizer-card\.js/.test(uni('D12')) && /blueprints/.test(uni('D12')) && /hacs\.json/.test(uni('D10')) && ['issues', 'coordinator', 'legionella', 'pump_arbiter', 'frontend'].every((f) => new RegExp(`[{,]${f}[,}]`).test(uni('D4'))), J(['D4', 'D8', 'D10', 'D12'].map(uni)))
 
     // Two-finder pairing from round 13 (tvofi 2026-12-26; finder_overlap.py):
     // product dimensions dispatch an isolated twin per area (`<seat>-twin`),
@@ -1787,7 +1817,7 @@ await block('the verification pass', async () => {
     const agent = async (prompt, opts) => {
       const label = opts?.label ?? '?'
       calls.push({ label, prompt })
-      if (label === 'read') return { findings }
+      if (label === 'read') return { findings, corroborations: [{ id: 'D1-9', issue: '#12' }] }
       if (isVerifier(label)) {
         if (nullDims.some((d) => prompt.includes(`dimension ${d} `))) return null
         const ids = findings.filter((f) => prompt.includes(`"${f.id}"`)).map((f) => f.id)
@@ -1798,7 +1828,7 @@ await block('the verification pass', async () => {
     }
     const pipeline = (items, fn) => Promise.all(items.map(fn))
     const fn = new Function('agent', 'log', 'phase', 'pipeline', 'args', `return (async () => { ${vbody} })()`)
-    await fn(agent, () => {}, () => {}, pipeline, { round: 8, repo: '/repo', ...(from ? { from } : {}) })
+    calls.out = await fn(agent, () => {}, () => {}, pipeline, { round: 8, repo: '/repo', ...(from ? { from } : {}) })
     return calls
   }
   const verifiers = (cs) => cs.filter((c) => isVerifier(c.label))
@@ -1820,7 +1850,10 @@ await block('the verification pass', async () => {
     if (missing.length) gaps.push(`the judge never sees ${missing.map((f) => f.id).join(', ')}`)
     return gaps
   }
-  const real = shapeGaps(await drive())
+  const first = await drive()
+  t('a corroboration of an open issue is listed apart with its number, not dropped',
+    J(first.out?.corroborations) === J([{ id: 'D1-9', issue: '#12' }]) && /list each apart under corroborations/.test(first[0]?.prompt ?? ''), J(first.out?.corroborations))
+  const real = shapeGaps(first)
   t('one verifier per dimension (9 findings in one, 1 in another) and one judge shown every finding, all refuted',
     real.length === 0, real.join('; '))
   // The old shape: two panels for D1's nine findings, three seats each, and a

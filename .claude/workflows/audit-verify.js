@@ -208,11 +208,12 @@ const replyField = (v, kind, what) => {
 
 phase('Read the register')
 const reg = await agent(
-  `In ${repo}, check out ${branch}. Read the Round ${round} findings register in dev/programme/register/audit-2026-09.md and every ${ROUND_DIR}/D*/ report (REPORT*.md and report*.json). Return JSON {findings: [{id, dimension, scope, step, severity, title, claim, class_guess, report_path, harness_paths: [..], attached_refutation: string|null}]} for every finding with status reported; scope is the finder seat id (D<k>-s<n>), step the brief's method step the report names (D<k>.M<n>, null if none), class_guess the report's ledger id or "new". Do not include corroborations of open issues.`,
-  { label: 'read', schema: { type: 'object', required: ['findings'], properties: { findings: { type: 'array', items: { type: 'object', required: ['id', 'dimension'] } } } } },
+  `In ${repo}, check out ${branch}. Read the Round ${round} findings register in dev/programme/register/audit-2026-09.md and every ${ROUND_DIR}/D*/ report (REPORT*.md and report*.json). Return JSON {findings: [{id, dimension, scope, step, severity, title, claim, class_guess, report_path, harness_paths: [..], attached_refutation: string|null}]} for every finding with status reported; scope is the finder seat id (D<k>-s<n>), step the brief's method step the report names (D<k>.M<n>, null if none), class_guess the report's ledger id or "new". Keep corroborations of open issues out of findings, and list each apart under corroborations as {id, issue}.`,
+  { label: 'read', schema: { type: 'object', required: ['findings', 'corroborations'], properties: { corroborations: { type: 'array', items: { type: 'object', required: ['id', 'issue'] } }, findings: { type: 'array', items: { type: 'object', required: ['id', 'dimension'] } } } } },
 )
 if (!reg) throw new Error('register read failed (agent returned null); relaunch')
 reg.findings = replyField(reg.findings, 'array', 'the register read: findings')
+const corroborations = replyField(reg.corroborations ?? [], 'array', 'the register read: corroborations')
 // The public pass handles no finding of an owner-only dimension: refused by
 // the rule's name, with no id and no count, before a verifier or the judge is
 // handed anything.
@@ -364,4 +365,4 @@ ${fileIssues ? `Filing is on (args.file): run tools/pr/app_push.sh <owner/repo> 
 Return JSON {branch, body_path, pr: <number or null>, command}.`,
   { label: 'record', phase: 'Round record', schema: { type: 'object', required: ['branch'], properties: { branch: { type: 'string' } } } },
 )
-return { panel: { killed, tally }, dedup, verdicts, classes, fold, writer, record, rotation_yield: sortedYield }
+return { corroborations, panel: { killed, tally }, dedup, verdicts, classes, fold, writer, record, rotation_yield: sortedYield }

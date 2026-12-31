@@ -93,7 +93,8 @@ now). A step with no row, or a row whose counts do not close, counts 0: intake
 (`audit-find.js`, `denominatorGaps`) reads the seat as not reported. Your
 bound is your cells as `python3 tools/audit/check_scopes.py --repo <repo>
 --ref <baseline> --seat <seat id>` prints them, not a count of findings or a
-clock: what time cut is `not_reached`.
+clock: what time cut is `not_reached`, and
+the seat is relaunched on it in this round.
 
 ## What a non-finding is
 
