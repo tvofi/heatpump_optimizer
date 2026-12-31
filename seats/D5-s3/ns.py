@@ -62,7 +62,7 @@ def C(name, f="const"):
 
 @functools.lru_cache(None)
 def _files():
-    return [p for p in (ROOT / "custom_components/heatpump_optimizer").glob("*.py")]
+    return [p for p in (ROOT / "custom_components/heatpump_optimizer").glob("[!.]*.py")]
 
 def users(pat):
     """Sorted production modules whose code matches the regex."""

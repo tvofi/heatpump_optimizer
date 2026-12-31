@@ -3,7 +3,8 @@ Usage: PYTHONPATH=tests/hastub python3 run_checks.py [shard ...]   (from the exp
 RESULT <shard> rows/held/failed/error, one line per shard; results/<shard>.jsonl per unit."""
 import os
 for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"): os.environ[k] = "1"
-import json, pathlib, sys
+import json, pathlib, sys, warnings
+warnings.filterwarnings("ignore", category=SyntaxWarning)
 from concurrent.futures import ProcessPoolExecutor
 H = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(H))
