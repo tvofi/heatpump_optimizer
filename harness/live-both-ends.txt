@@ -1,0 +1,4 @@
+control: verify-bundle rc=0 changed={'homeassistant': '2026.12.4'} cooldown_ok=True automerge refusals=[]
+added, required by nothing: iniconfig: verify-bundle rc=0 changed={'homeassistant': '2026.12.4', 'iniconfig': '2.0.0'} cooldown_ok=True automerge refusals=[]
+moved down, not in the target's own list: acme 5.12.1 -> 1.10.0: verify-bundle rc=0 changed={'acme': '1.10.0', 'homeassistant': '2026.12.4'} cooldown_ok=True automerge refusals=[]
+moved down, not in the target's own list: aiohappyeyeballs 2.7.1 -> 2.1.0: verify-bundle rc=0 changed={'aiohappyeyeballs': '2.1.0', 'homeassistant': '2026.12.4'} cooldown_ok=True automerge refusals=[]

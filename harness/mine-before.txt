@@ -1,0 +1,52 @@
+control: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+-- F2 form
+CR line ends: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+CR in body only: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+trailing blank line: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+marker: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+direct url: rc=1 changed=['homeassistant'] cooldown=False refused=True ['unhashed or unpinned requirement: evil @ https://evil.invalid/e.whl']
+form feed line: rc=1 changed=['homeassistant'] cooldown=False refused=True ['unhashed or unpinned requirement: --pre']
+U+2028 option: rc=1 changed=['homeassistant'] cooldown=False refused=True ['unhashed or unpinned requirement: --pre']
+U+0085 in header: rc=1 changed=['homeassistant'] cooldown=False refused=True ['lockfile header changed', 'unhashed or unpinned requirement: --pre']
+option in header: rc=1 changed=['homeassistant'] cooldown=False refused=True ['lockfile header changed', 'unhashed or unpinned requirement: --pre']
+same pin twice, two spellings: rc=0 changed=['homeassistant', 'zero-conf'] cooldown=False refused=True []
+non-ascii digit in version: rc=0 changed=['homeassistant', 'zeroconf'] cooldown=False refused=True []
+wildcard version: rc=0 changed=['homeassistant', 'zeroconf'] cooldown=False refused=True []
+no final newline: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+sha512 beside sha256: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+uppercase digest: rc=1 changed=['homeassistant'] cooldown=False refused=True ['unhashed or unpinned requirement: mypy==2.4.1      --hash=sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAA']
+-- F1 hashes, ages
+changed pin, one digest extra: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+changed pin, one digest missing: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+one file without a time: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+one file without a digest: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+late file already yanked: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+PyPI unreachable: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+version respelled 1.0 -> 1.0.0, hash swapped: rc=0 changed=['homeassistant', 'zeroconf'] cooldown=True refused=False []
+version respelled, PyPI's digests, old: rc=0 changed=['homeassistant', 'zeroconf'] cooldown=True refused=False []
+name respelled, same version: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+pins reordered: rc=0 changed=['homeassistant'] cooldown=True refused=False []
+a new pin nobody asks for, old and listed: rc=0 changed=['homeassistant', 'zzz-evil'] cooldown=True refused=False []
+unrelated pin moved down, old and listed: rc=0 changed=['aiohttp', 'homeassistant'] cooldown=True refused=False []
+-- F3 land(), every single call failing in turn, gate green
+order: ('GET pulls/9', 'GET pulls/9/files', 'GET pulls/9/commits', 'GET pulls/9/reviews', 'POST pulls/9/reviews', 'GET commits/1111111111111111111111111111111111111111/check-runs', 'PUT pulls/9/merge') (0, ['merged #9 at 111111111111'])
+call 1 GET pulls/9 lost: rc=2 merged=False standing=['0']
+call 2 GET pulls/9/files lost: rc=2 merged=False standing=['0']
+call 3 GET pulls/9/commits lost: rc=2 merged=False standing=['0']
+call 4 GET pulls/9/reviews lost: rc=2 merged=False standing=['0']
+call 5 POST pulls/9/reviews lost: rc=1 merged=False standing=['0']
+call 6 GET commits/1111111111111111111111111111111111111111/check-runs lost: rc=2 merged=False standing=['0', '1']
+call 7 PUT pulls/9/merge lost: rc=1 merged=False standing=['0', '1']
+call 1 GET pulls/9 lost after it took effect: rc=2 merged=False standing=['0']
+call 2 GET pulls/9/files lost after it took effect: rc=2 merged=False standing=['0']
+call 3 GET pulls/9/commits lost after it took effect: rc=2 merged=False standing=['0']
+call 4 GET pulls/9/reviews lost after it took effect: rc=2 merged=False standing=['0']
+call 5 POST pulls/9/reviews lost after it took effect: rc=1 merged=False standing=['0', '1']
+call 6 GET commits/1111111111111111111111111111111111111111/check-runs lost after it took effect: rc=2 merged=False standing=['0', '1']
+call 7 PUT pulls/9/merge lost after it took effect: rc=1 merged=True standing=['0', '1']
+no approver: (0, ['no hpo-approver token; #9 left for manual review']) standing [] writes []
+Traceback (most recent call last):
+  File "<tree>/mine.py", line 54, in <module>
+    h.withdraw(9,"o/r","A",call=paged); print("review 101 withdrawn:",g.standing()==[])
+    ^^^^^^^^^^
+AttributeError: module 'h' has no attribute 'withdraw'
