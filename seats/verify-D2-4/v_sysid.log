@@ -1,0 +1,13 @@
+RESULT 71.cop_bias0.8=UA_err=-0.169 admit=True weight=0.25 hw=0.0715 | holding-electricity error: before +0.250 after +0.190 full +0.024
+RESULT 71.cop_bias0.9=UA_err=-0.085 admit=True weight=0.38 hw=0.0589 | holding-electricity error: before +0.111 after +0.072 full +0.011
+RESULT 71.cop_bias0.95=UA_err=-0.042 admit=True weight=0.43 hw=0.0539 | holding-electricity error: before +0.053 after +0.032 full +0.005
+RESULT 71.cop_bias1.0=UA_err=+0.000 admit=True weight=0.48 hw=0.0494 | holding-electricity error: before +0.000 after +0.000 full +0.000
+RESULT 71.cop_bias1.05=UA_err=+0.042 admit=True weight=0.48 hw=0.0495 | holding-electricity error: before -0.048 after -0.027 full -0.005
+RESULT 71.cop_bias1.1=UA_err=+0.085 admit=True weight=0.48 hw=0.0496 | holding-electricity error: before -0.091 after -0.052 full -0.009
+RESULT 71.cop_bias1.2=UA_err=+0.169 admit=True weight=0.48 hw=0.0497 | holding-electricity error: before -0.167 after -0.097 full -0.016
+RESULT 72.sigma0.0.noise_hw_ratio=1.017/0.942/1.025 median/min/max; admitted clean 0 blip 0 of 8; weights [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+   noise hw [(0.0313, 0.0321), (0.0313, 0.0294), (0.0313, 0.0321), (0.0313, 0.0321), (0.0313, 0.0297), (0.0313, 0.0318), (0.0313, 0.0294), (0.0313, 0.0318)] bar 0.0953
+RESULT 72.sigma0.02.noise_hw_ratio=0.995/0.945/1.036 median/min/max; admitted clean 0 blip 0 of 8; weights [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+   noise hw [(0.0323, 0.0326), (0.0394, 0.0373), (0.0404, 0.0419), (0.0531, 0.0535), (0.0496, 0.0488), (0.0341, 0.0354), (0.0479, 0.0467), (0.0409, 0.0395)] bar 0.0953
+RESULT thread_factor=1.081 
+RESULT load1=1.84 

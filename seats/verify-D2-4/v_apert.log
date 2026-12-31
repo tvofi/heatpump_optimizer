@@ -1,0 +1,24 @@
+  learning enabled by default: [False]
+RESULT 73.surplus0={3: 1.0, 5: 1.0, 10: 1.0, 20: 1.0, 40: 1.0} scale by day; means seeded {3: 1.0, 5: 1.0, 10: 1.0, 20: 1.0, 40: 1.0}
+RESULT 73.surplus-0.1={3: 0.959, 5: 0.962, 10: 0.982, 20: 0.995, 40: 1.001} scale by day; means seeded {3: 1.0, 5: 1.0, 10: 1.0, 20: 1.0, 40: 1.0}
+RESULT 73.surplus-0.3={3: 0.875, 5: 0.884, 10: 0.945, 20: 0.984, 40: 1.002} scale by day; means seeded {3: 1.0, 5: 1.0, 10: 1.0, 20: 1.0, 40: 1.0}
+RESULT 73.surplus-1.0={3: 0.55, 5: 0.573, 10: 0.805, 20: 0.932, 40: 1.01} scale by day; means seeded {3: 1.0, 5: 1.0, 10: 1.0, 20: 1.0, 40: 1.0}
+RESULT 73.surplus0.5={3: 1.198, 5: 1.185, 10: 1.095, 20: 1.023, 40: 0.997} scale by day; means seeded {3: 1.0, 5: 1.0, 10: 1.0, 20: 1.0, 40: 1.0}
+RESULT 73.surplus-0.3.noise={3: 0.89, 5: 0.9, 10: 0.91, 20: 0.955, 40: 1.093} seeded {3: 1.03, 5: 1.033, 10: 0.963, 20: 0.97, 40: 1.091}
+RESULT 77.meter=replay_draw_kw=3.0 (sensor 3.0, commanded 2.0) basis=metered basis_earned=metered cop_estimated=False
+RESULT 77.estimate=replay_draw_kw=3.0 (sensor 3.0, commanded 2.0) basis=metered basis_earned=metered cop_estimated=True
+   LOWER_FLOOR_LOSS_RATIO_MAX: Final = 3.0
+   # What the heat-loss learners replay as the interval's heat input, worst
+   # first: the commanded draw carries every delivery shortfall into the fit, a
+   # metered draw does not, and a measured heat carries no COP inference at all.
+   # Evidence on an earlier basis than the one in force is void against it
+   # (G-ID-3); a later one is kept. The third is earned at the first fold that
+   # replayed a measured heat (``heat_energy.HeatEnergyMeter.earned``), not
+   # configured, so a meter the replay never uses keeps the scale. On a thermal
+   # power install an interval without a usable reading still replays the draw
+   # under it, as #2753 does: freezing those would be worse on a combination
+   # selector, where no interval is space-only. A counter install folds the
+   # scale at span close alone, so it mixes nothing.
+   HEAT_LOSS_BASES: Final = ("commanded", "metered", "measured_heat")
+RESULT thread_factor=1.0 
+RESULT load1=0.69 

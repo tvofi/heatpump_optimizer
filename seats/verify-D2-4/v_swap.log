@@ -1,0 +1,20 @@
+RESULT taught.emitter=1.503 count=959
+RESULT control.unchanged=['house', 'cop_scale', 'capacity', 'flow_bias', 'aperture', 'emitter'] 
+RESULT swap.INDOOR_TEMP=['emitter'] kept of ['house', 'aperture', 'emitter']
+RESULT swap.OUTDOOR_TEMP=['emitter'] kept of ['house', 'cop_scale', 'capacity', 'flow_bias', 'aperture', 'emitter']
+RESULT swap.BUFFER_TANK_TEMP=['emitter'] kept of ['emitter']
+RESULT swap.VALVE_OUTLET_TEMP=['emitter'] kept of ['emitter']
+RESULT swap.HOUSE_SUPPLY_TEMP=[] kept of []
+RESULT swap.HEAT_PUMP_SUPPLY_TEMP=[] kept of ['cop_scale', 'capacity', 'flow_bias']
+RESULT swap.HEAT_PUMP_RETURN_TEMP=['cop_scale', 'capacity'] kept of ['cop_scale', 'capacity']
+RESULT swap.FLOW_METER=['cop_scale', 'capacity'] kept of ['cop_scale', 'capacity']
+RESULT swap.HOUSE_FLOW_METER=[] kept of []
+RESULT swap.POWER=['cop_scale', 'capacity'] kept of ['cop_scale', 'capacity']
+RESULT swap.THERMAL_POWER=['cop_scale', 'capacity', 'emitter'] kept of ['cop_scale', 'capacity', 'emitter']
+RESULT swap.SOLAR_RADIATION=['aperture'] kept of ['aperture']
+RESULT swap.stale_total=14 of 24 learner-by-sensor pairs
+RESULT half_forget.cop_scale=23 samples
+RESULT half_forget.emitter=365.0 days
+  table omits emitter: True
+RESULT thread_factor=1.0 
+RESULT load1=0.69 

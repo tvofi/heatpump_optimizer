@@ -1,0 +1,14 @@
+RESULT lam1.gain0.98.noise0=1.02 cop_scale samples=1008 days_to_25pct=None evidence=follows plan_writes_power=False
+RESULT lam1.gain1.05.noise0=0.952 cop_scale samples=1008 days_to_25pct=None evidence=follows plan_writes_power=False
+RESULT lam0.gain1.0.noise0=1.0 cop_scale samples=1008 days_to_25pct=None evidence=follows plan_writes_power=False
+RESULT lam0.gain0.98.noise0=1.6 cop_scale samples=1008 days_to_25pct=7.6 evidence=follows plan_writes_power=False
+RESULT lam0.gain0.99.noise0=1.357 cop_scale samples=1008 days_to_25pct=15.4 evidence=follows plan_writes_power=False
+RESULT lam0.gain1.02.noise0=0.553 cop_scale samples=1008 days_to_25pct=7.9 evidence=follows plan_writes_power=False
+RESULT lam0.gain1.05.noise0=0.5 cop_scale samples=1008 days_to_25pct=3.3 evidence=follows plan_writes_power=False
+RESULT lam0.5.gain0.95.noise0=1.108 cop_scale samples=1008 days_to_25pct=None evidence=follows plan_writes_power=False
+RESULT lam0.9.gain0.95.noise0=1.059 cop_scale samples=1008 days_to_25pct=None evidence=follows plan_writes_power=False
+RESULT lam0.gain1.0.noise0.05=1.051 cop_scale samples=1008 days_to_25pct=None evidence=follows plan_writes_power=False
+RESULT lam1.gain1.0.noise0.05=1.001 cop_scale samples=1008 days_to_25pct=None evidence=follows plan_writes_power=False
+RESULT lam0.gain0.98.noise0.freq=1.6 cop_scale samples=1008 days_to_25pct=7.6 evidence=follows plan_writes_power=True
+RESULT thread_factor=1.07 
+RESULT load1=1.36 

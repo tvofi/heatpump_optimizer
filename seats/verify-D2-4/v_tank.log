@@ -1,0 +1,36 @@
+interval default {'DEFAULT_DHW_LEGIONELLA_INTERVAL_DAYS': 7.0, 'DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS': 5.0, 'DEFAULT_OPTIMIZATION_INTERVAL': 30}
+RESULT 02.step0=1.00/1.00/1.00/1.00 ratio mean/min/max/dropmax; extra kWh/day mean -0.00 max -0.00
+RESULT 02.step0.1=1.09/0.71/2.10/1.00 ratio mean/min/max/dropmax; extra kWh/day mean 0.04 max 1.38
+RESULT 02.step0.25=2.27/0.75/5.14/2.01 ratio mean/min/max/dropmax; extra kWh/day mean 1.92 max 5.19
+RESULT 02.step0.5=4.47/1.28/10.22/3.95 ratio mean/min/max/dropmax; extra kWh/day mean 5.59 max 11.55
+RESULT 02.step1.0=6.45/2.55/10.09/6.12 ratio mean/min/max/dropmax; extra kWh/day mean 9.19 max 14.18
+RESULT 02.buffer.step0=[1.0, 1.0, 1.0] ratio at 15/30/60 min
+RESULT 02.buffer.step0.1=[2.15, 1.09, 0.78] ratio at 15/30/60 min
+RESULT 02.buffer.step0.5=[1.0, 4.94, 2.49] ratio at 15/30/60 min
+RESULT 02.buffer.step1.0=[1.0, 1.0, 4.86] ratio at 15/30/60 min
+RESULT 05.stored_'nan'=direct=nan through_store=0.3 published=nan 
+RESULT 05.stored_nan=direct=nan through_store=0.3 published=nan 
+RESULT 05.stored_'inf'=direct=3.0 through_store=0.3 published=3.0 
+RESULT 05.stored_inf=direct=3.0 through_store=0.3 published=3.0 
+RESULT 05.stored_1e+300=direct=3.0 through_store=0.3 published=3.0 
+/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_learning.py:375: RuntimeWarning: divide by zero encountered in log
+  time_constant = -np.log(end_delta / start_delta) / dt_h  # 1/h
+RESULT 05.organic_nonfinite_rates=0 of 4 hostile readings
+  comfort keys ['configured_weight', 'learned_weight', 'evidence', 'overrides', 'last_update', 'history']
+RESULT 78.comfort.configured_weight.nan=direct_finite=True through_store_finite=True 
+RESULT 78.comfort.configured_weight.inf=direct_finite=True through_store_finite=True 
+RESULT 78.comfort.learned_weight.nan=direct_finite=False through_store_finite=True 
+RESULT 78.comfort.learned_weight.inf=direct_finite=True through_store_finite=True 
+RESULT 78.comfort.evidence.nan=direct_finite=False through_store_finite=True 
+RESULT 78.comfort.evidence.inf=direct_finite=False through_store_finite=True 
+RESULT 78.comfort.overrides.nan=direct_finite=True through_store_finite=True 
+RESULT 78.comfort.overrides.inf=direct_finite=True through_store_finite=True 
+RESULT 78.nonfinite_through_store=0 
+RESULT 75.lost_observations=8 of 224 in 56 days with 8 departures
+RESULT 75.max_hour_profile_change=0.0294 share of the peak hour
+  HeatStep (dhw_kwh: float, dhw_max_kwh: float, hours: float, quantum: float | None) SPAN 0.05
+  mark at interval -> (production, own-opening) [(None, 1.94, 1.94), (1, 1.94, 1.94), (2, 0.646, 0.646), (3, 1.294, 1.294), (4, 1.934, 1.934), (5, 1.934, 1.934), (6, 1.94, 1.94), (7, 1.94, 1.94)]
+RESULT 76.max_kwh_difference_real_marks=0.0 kWh over 8 placements
+RESULT 76.control_backdated_mark=0.6458 kWh (a mark stamped 95 min late, which production never writes)
+RESULT thread_factor=1.0 
+RESULT load1=1.11 

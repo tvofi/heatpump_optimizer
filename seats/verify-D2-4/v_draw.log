@@ -1,0 +1,28 @@
+RESULT 04.level1.0.spread0=1.0 top ratio; narrowed 0/20; cold intervals to lift 0
+RESULT 04.level1.0.spread0.2=0.235 top ratio; narrowed 20/20; cold intervals to lift 2
+RESULT 04.level1.0.spread0.5=0.342 top ratio; narrowed 18/20; cold intervals to lift 2
+RESULT 04.level1.0.spread1.0=0.771 top ratio; narrowed 7/20; cold intervals to lift 2
+RESULT 04.level1.1.spread0=1.0 top ratio; narrowed 0/20; cold intervals to lift 0
+RESULT 04.level1.1.spread0.2=0.248 top ratio; narrowed 20/20; cold intervals to lift 2
+RESULT 04.level1.1.spread0.5=0.573 top ratio; narrowed 12/20; cold intervals to lift 2
+RESULT 04.level1.1.spread1.0=0.811 top ratio; narrowed 6/20; cold intervals to lift 2
+RESULT 04.level1.2.spread0=0.24 top ratio; narrowed 20/20; cold intervals to lift 2
+RESULT 04.level1.2.spread0.2=0.265 top ratio; narrowed 20/20; cold intervals to lift 2
+RESULT 04.level1.2.spread0.5=0.586 top ratio; narrowed 12/20; cold intervals to lift 2
+RESULT 04.level1.2.spread1.0=0.88 top ratio; narrowed 4/20; cold intervals to lift 2
+RESULT 04.level1.5.spread0=0.3 top ratio; narrowed 20/20; cold intervals to lift 2
+RESULT 04.level1.5.spread0.2=0.331 top ratio; narrowed 20/20; cold intervals to lift 2
+RESULT 04.level1.5.spread0.5=0.632 top ratio; narrowed 12/20; cold intervals to lift 2
+RESULT 04.level1.5.spread1.0=0.9 top ratio; narrowed 4/20; cold intervals to lift 2
+RESULT 04.level2.0.spread0=0.4 top ratio; narrowed 20/20; cold intervals to lift 2
+RESULT 04.level2.0.spread0.2=0.441 top ratio; narrowed 20/20; cold intervals to lift 2
+RESULT 04.level2.0.spread0.5=0.71 top ratio; narrowed 12/20; cold intervals to lift 2
+RESULT 04.level2.0.spread1.0=0.933 top ratio; narrowed 4/20; cold intervals to lift 200
+RESULT 79.floor_ask_share1.0=[320, 321, 321, 320, 321] runs blocked after the lift; fixed [48, 48, 48, 48, 48]; pre-lift runs [48, 48, 48, 48, 48]
+RESULT 79.floor_ask_share0.5=[299, 308, 305, 306, 297] runs blocked after the lift; fixed [0, 0, 8, 2, 0]; pre-lift runs [121, 103, 95, 98, 106]
+RESULT 79.floor_ask_share0.25=[298, 297, 295, 287, 271] runs blocked after the lift; fixed [0, 0, 0, 0, 0]; pre-lift runs [215, 196, 155, 197, 256]
+RESULT 79.floor_ask_share0.15=[None, 242, None, 273, 277] runs blocked after the lift; fixed [None, 0, None, 0, 0]; pre-lift runs [400, 299, 400, 353, 333]
+  plan still asking under the floor (not clamped), 30%: [400, 400, 400] [0, 0, 12]
+RESULT 79.null_true_floor=[None, None] None = no lift, a right minimum
+RESULT thread_factor=1.0 
+RESULT load1=1.36 
