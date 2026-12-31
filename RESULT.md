@@ -1,4 +1,4 @@
-INCOMPLETE
+Fix review: merge 40656e6acd23b24a27e4bed7667192ad3ef4ec81
 
 # review-finder-scope
 
@@ -38,7 +38,21 @@ None says more than the ruling.
 
 ## 4. Checks, head and base
 
-@@CHECKS@@
+| check | head rc | base rc |
+|---|---|---|
+| `rules_sync.mjs --check` | 0 | 0 |
+| `policy_lint.mjs` (0 errors, 58 files) | 0 | 0 |
+| `policy_lint.mjs --budgets` (every cap held) | 0 | 0 |
+| `fragments_sync.mjs` | 0 | 0 |
+| `brief_lint.mjs` | 0 | 0 |
+| `check-wave-script.mjs` (339 passed, 0 failed) | 0 | 0 |
+| `machinery_ratchet.py --self-test` (72 checks, 0 failed) | 0 | 0 |
+| `check_scopes.py --self-test` | 0 | 0 |
+| `enumerate.py --self-test` | 0 | 0 |
+| `tests/structure.py` | 0 | 0 |
+| `tests/entities.py` | 0 | 0 |
+
+All green at the head; nothing is red at the base either. `entities.py` prints `ALL 3498 ENTITY CHECKS PASSED` at both ends; the `FAIL` lines inside its log are its own planted controls. A first run of it, beside the other checks, hit my 1500 s limit at both ends and was void; this is the full rerun. `policy_lint.mjs --pr-body` was not run (no pull request), so the red history was not read here. This job ran past its 40 minutes for that rerun.
 
 ## Notes: remaining text or code that lets a finder skip ground
 
