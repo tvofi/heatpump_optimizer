@@ -65,35 +65,27 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.3.5
-# (Batch R + Combi-Layered suspends valve_storage_smart_write's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (Batch R + Combi-Layered suspends wood_two_tank's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (Batch R + Combi-Layered suspends wood_two_tank_smart_write's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (Batch R + Combi-Layered suspends wood_coil's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) wood_coil -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (Batch R + Combi-Layered suspends valve_upper_direct_slab's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) valve_upper_direct_slab -- machine-sensitive; the DHW plan can reach it, per local optimum
-# (Batch R + Combi-Layered suspends winter_two_zone_no_dhw's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) winter_two_zone_no_dhw -- #1208 polish-every-candidate, owner
-# (Batch R + Combi-Layered suspends shoulder_two_zone's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) shoulder_two_zone -- #1208 polish-every-candidate, third name
-# (Batch R + Combi-Layered suspends everything_on's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) everything_on -- #1207 keep-gate (2e-2 -> 2e-5), owner
-# (Batch R + Combi-Layered suspends winter_two_zone_dhw's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
-# (Batch R + Combi-Layered suspends tariff_plus_two_zone's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
-# (Batch R + Combi-Layered suspends valve_storage's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
+# claims-for: 12.0.0
+#
+# v12.0.0: Round 12. The stamp empties the list; the
+# next branch restates its own footprint, claims included.
+#
+# may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: wood_coil -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: valve_upper_direct_slab -- machine-sensitive; the DHW plan can reach it, per local optimum
+# may-drift: winter_two_zone_no_dhw -- #1208 polish-every-candidate, owner
+# may-drift: shoulder_two_zone -- #1208 polish-every-candidate, third name
+# may-drift: everything_on -- #1207 keep-gate (2e-2 -> 2e-5), owner
+# may-drift: winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
+# may-drift: tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
+# may-drift: valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
 #
 # v11.3.5: Fix v11.3.4 Lovelace card syntax error and add slow-device fallback. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-# (Batch R + Combi-Layered suspends flat_prices's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+# may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
 # BLAS's property, not the diff's; judged keys (prices/outdoor_temps/
@@ -129,16 +121,14 @@
 # matches the committed recording, i.e. the move is toward the canonical
 # value, not away; judged keys still fail. Remove when drift lanes are
 # pinned or the polish improvement scale leaves 5e-5-2e-2.
-# (Batch R + Combi-Layered suspends capacity_tariff_15min's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) capacity_tariff_15min -- #1207 keep-gate (2e-2 -> 2e-5), owner
+# may-drift: capacity_tariff_15min -- #1207 keep-gate (2e-2 -> 2e-5), owner
 # directive #1207 comment c1329fe (2026-09-20): the move's margin is inside
 # the noise band (objective rel -1.7601e-04, deterministic on one box), so
 # which runner sees it move is the BLAS's property, not the diff's; judged
 # keys (prices/outdoor_temps/price_known/baseline_cost) still fail. Remove
 # when drift lanes are pinned or the polish improvement scale leaves
 # 5e-5-2e-2.
-# (Batch R + Combi-Layered suspends cycling_cost's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) cycling_cost -- #1207 keep-gate (2e-2 -> 2e-5), owner directive
+# may-drift: cycling_cost -- #1207 keep-gate (2e-2 -> 2e-5), owner directive
 # #1207 comment c1329fe (2026-09-20): the move's margin is inside the noise
 # band (objective rel -1.7666e-04, deterministic on one box),
 # runner-conditional for the same reason; judged keys still fail. Remove
@@ -149,15 +139,13 @@
 # runner-conditional for the same reason; judged keys still fail. Remove
 # when drift lanes are pinned or the polish improvement scale leaves
 # 5e-5-2e-2.
-# (Batch R + Combi-Layered suspends narrow_band's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) narrow_band -- #1207 keep-gate (2e-2 -> 2e-5), owner directive
+# may-drift: narrow_band -- #1207 keep-gate (2e-2 -> 2e-5), owner directive
 # #1207 comment c1329fe (2026-09-20): the move's margin is inside the noise
 # band (objective rel -7.8934e-04, deterministic on one box),
 # runner-conditional for the same reason; judged keys still fail. Remove
 # when drift lanes are pinned or the polish improvement scale leaves
 # 5e-5-2e-2.
-# (Batch R + Combi-Layered suspends shoulder's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) shoulder -- #1207 keep-gate (2e-2 -> 2e-5), owner directive
+# may-drift: shoulder -- #1207 keep-gate (2e-2 -> 2e-5), owner directive
 # #1207 comment c1329fe (2026-09-20): the move's margin is inside the noise
 # band (objective rel -7.2897e-04, deterministic on one box),
 # runner-conditional for the same reason; judged keys still fail. Remove
@@ -173,62 +161,6 @@
 # rel -2.2972e-03, is one of the five SENSITIVE fixtures above; its
 # machine-sensitive entry is the one that carries it, so no second line
 # exists here.)
-away_setback  # baseline_cost up (88.519 -> 88.524), predicted_savings down (26.419 -> 25.862), deferred_energy_cost down (30.540 -> 29.287); plan re-solved: R12-ONE-ENGINE exact-step engine
-building_preset  # baseline_cost down (128.829 -> 128.155), predicted_savings down (63.594 -> 62.556), deferred_energy_cost down (34.176 -> 34.139); plan re-solved: R12-ONE-ENGINE exact-step engine
-capacity_curve  # baseline_cost up (124.869 -> 124.894), predicted_savings up (62.456 -> 62.510), deferred_energy_cost down (33.899 -> 33.869); plan re-solved: R12-ONE-ENGINE exact-step engine
-capacity_tariff_15min  # baseline_cost up (124.869 -> 124.894), predicted_savings down (59.365 -> 59.294), deferred_energy_cost up (27.813 -> 32.555); plan re-solved: R12-ONE-ENGINE exact-step engine
-confidence_margins  # baseline_cost up (124.869 -> 124.894), predicted_savings down (58.271 -> 57.923), deferred_energy_cost up (17.053 -> 17.084); plan re-solved: R12-ONE-ENGINE exact-step engine
-coord_all_features  # sensor_advisor ranks the system-water sensor first (spread_c 0.0 -> 14.99; indoor stays 5.46) and the split_method texts move: R12-ONE-ENGINE
-coord_dhw  # sensor_advisor ranks the system-water sensor first (spread_c 0.0 -> 14.99; indoor stays 5.46) and the split_method texts move: R12-ONE-ENGINE
-coord_grid_fee  # sensor_advisor ranks the system-water sensor first (spread_c 0.0 -> 14.99; indoor stays 5.46) and the split_method texts move: R12-ONE-ENGINE
-coord_minimal  # sensor_advisor ranks the system-water sensor first (spread_c 0.0 -> 14.99; indoor stays 5.46) and the split_method texts move: R12-ONE-ENGINE
-coord_pv_forecast_sensor  # sensor_advisor ranks the system-water sensor first (spread_c 0.0 -> 14.99; indoor stays 5.46) and the split_method texts move: R12-ONE-ENGINE
-coord_two_zone  # sensor_advisor indoor-temperature spread_c down (8.14 -> 8.12) and the split_method texts: R12-ONE-ENGINE
-cop_scale_learned  # baseline_cost up (101.508 -> 101.527), predicted_savings down (55.161 -> 54.730), deferred_energy_cost down (16.954 -> 16.833); plan re-solved: R12-ONE-ENGINE exact-step engine
-cycling_cost  # baseline_cost up (124.869 -> 124.894), predicted_savings down (61.303 -> 60.813), deferred_energy_cost down (29.804 -> 29.779); plan re-solved: R12-ONE-ENGINE exact-step engine
-dhw_cold_tank  # baseline_cost up (124.869 -> 124.894), predicted_savings down (59.965 -> 59.614), deferred_energy_cost down (32.862 -> 32.834); plan re-solved: R12-ONE-ENGINE exact-step engine
-dhw_large_tank  # baseline_cost up (139.789 -> 139.814), predicted_savings up (77.201 -> 77.256), deferred_energy_cost down (32.236 -> 32.205); plan re-solved: R12-ONE-ENGINE exact-step engine
-dhw_learned_windows  # baseline_cost up (124.869 -> 124.894), predicted_savings up (64.077 -> 64.127), deferred_energy_cost down (30.721 -> 30.692); plan re-solved: R12-ONE-ENGINE exact-step engine
-dhw_schedule_off  # baseline_cost up (124.869 -> 124.894), predicted_savings up (63.571 -> 63.625), deferred_energy_cost down (30.886 -> 30.857); plan re-solved: R12-ONE-ENGINE exact-step engine
-external_heat_active  # baseline_cost up (124.869 -> 124.894), predicted_savings down (64.729 -> 64.381), deferred_energy_cost down (29.338 -> 29.311); plan re-solved: R12-ONE-ENGINE exact-step engine
-extreme_prices  # baseline_cost up (242.928 -> 242.966), predicted_savings down (154.803 -> 153.219), deferred_energy_cost down (32.173 -> 32.141); plan re-solved: R12-ONE-ENGINE exact-step engine
-flat_prices  # baseline_cost up (101.817 -> 101.844), predicted_savings up (20.355 -> 20.389), deferred_energy_cost down (5.747 -> 5.144); plan re-solved: R12-ONE-ENGINE exact-step engine
-fuse_guard  # baseline_cost up (124.869 -> 124.894), predicted_savings up (58.380 -> 58.439), deferred_energy_cost down (34.705 -> 34.682), dhw_floor_breach_c 0.419 appears; plan re-solved: R12-ONE-ENGINE exact-step engine
-horizon_6h  # baseline_cost up (15.609787 -> 15.610311), predicted_savings up (3.530 -> 3.534), deferred_energy_cost down (3.710 -> 3.706); plan re-solved: R12-ONE-ENGINE exact-step engine
-legionella_due  # baseline_cost up (124.869 -> 124.894), predicted_savings down (63.329 -> 62.987), deferred_energy_cost down (31.218 -> 31.189); plan re-solved: R12-ONE-ENGINE exact-step engine
-legionella_due_low_setpoint  # baseline_cost up (123.314 -> 123.339), predicted_savings down (61.720 -> 61.399), deferred_energy_cost down (31.218 -> 31.189); plan re-solved: R12-ONE-ENGINE exact-step engine
-legionella_off  # baseline_cost up (124.869 -> 124.894), predicted_savings down (63.202 -> 62.828), deferred_energy_cost down (30.605 -> 30.576); plan re-solved: R12-ONE-ENGINE exact-step engine
-mild_windy_rain  # baseline_cost up (66.845 -> 66.868), predicted_savings down (35.996 -> 35.627), deferred_energy_cost down (6.588 -> 6.381); plan re-solved: R12-ONE-ENGINE exact-step engine
-narrow_band  # baseline_cost up (124.869 -> 124.894), predicted_savings down (44.534 -> 43.889), deferred_energy_cost down (1.002 -> 0.557); plan re-solved: R12-ONE-ENGINE exact-step engine
-negative_prices  # baseline_cost up (2.398274 -> 2.398458), deferred_energy_cost up (1.109060 -> 1.109244); plan re-solved: R12-ONE-ENGINE exact-step engine
-peak_masked  # baseline_cost up (124.869 -> 124.894), predicted_savings down (63.206 -> 62.858), deferred_energy_cost down (30.605 -> 30.576); plan re-solved: R12-ONE-ENGINE exact-step engine
-precip_snow  # baseline_cost up (66.028 -> 66.051), predicted_savings down (35.436 -> 35.070), deferred_energy_cost down (7.022 -> 6.796); plan re-solved: R12-ONE-ENGINE exact-step engine
-price_risk  # baseline_cost up (124.869 -> 124.894), predicted_savings down (61.233 -> 60.926), deferred_energy_cost down (36.705 -> 36.675); plan re-solved: R12-ONE-ENGINE exact-step engine
-shoulder  # baseline_cost up (17.291 -> 17.295), predicted_savings up (11.529 -> 11.676), deferred_energy_cost up (1.443 -> 1.564); plan re-solved: R12-ONE-ENGINE exact-step engine
-start_below_band  # baseline_cost up (124.869 -> 124.894), predicted_savings down (31.299 -> 30.941), deferred_energy_cost down (-13.580 -> -14.409); plan re-solved: R12-ONE-ENGINE exact-step engine
-summer_dhw_only  # baseline_cost up (2.346920 -> 2.347301), predicted_savings up (0.328 -> 0.363), deferred_energy_cost down (1.186 -> 1.184); plan re-solved: R12-ONE-ENGINE exact-step engine
-wide_band  # baseline_cost up (124.869 -> 124.894), predicted_savings down (63.206 -> 62.858), deferred_energy_cost down (30.605 -> 30.576); plan re-solved: R12-ONE-ENGINE exact-step engine
-winter_single_dhw  # baseline_cost up (124.869 -> 124.894), predicted_savings down (63.206 -> 62.858), deferred_energy_cost down (30.605 -> 30.576); plan re-solved: R12-ONE-ENGINE exact-step engine
-winter_single_no_dhw  # baseline_cost up (110.038 -> 110.062), predicted_savings up (57.419 -> 57.471), deferred_energy_cost down (29.338 -> 29.311); plan re-solved: R12-ONE-ENGINE exact-step engine
-capacity_tariff  # baseline_cost up (124.869 -> 124.894), predicted_savings down (60.886 -> 60.260), deferred_energy_cost down (34.246 -> 31.275); plan re-solved: R12-ONE-ENGINE exact-step engine
-cool_rainy_summer  # baseline_cost up (6.714 -> 6.715), predicted_savings up (2.870 -> 2.915), deferred_energy_cost down (1.680 -> 1.676); plan re-solved: R12-ONE-ENGINE exact-step engine
-horizon_48h  # baseline_cost up (245.358 -> 245.394), predicted_savings down (124.828 -> 123.609), deferred_energy_cost up (32.608 -> 32.738); plan re-solved: R12-ONE-ENGINE exact-step engine
-start_above_band  # baseline_cost up (124.869 -> 124.894), predicted_savings down (56.507 -> 55.983), deferred_energy_cost up (44.883 -> 45.961); plan re-solved: R12-ONE-ENGINE exact-step engine
-valve_storage_flat_prices  # baseline_cost up (107.701 -> 107.820), predicted_savings up (18.418 -> 18.513), deferred_energy_cost up (3.308 -> 3.412); plan re-solved: R12-ONE-ENGINE exact-step engine
-valve_storage_low_target  # the plan is re-solved (powers, set-points, temperature paths) and its money figures move with it; no value claimed, the solve is processor-dependent: R12-ONE-ENGINE exact-step engine
-everything_on  # baseline_cost up (131.565 -> 131.608), predicted_savings down (62.474 -> 62.122), deferred_energy_cost up (8.055 -> 8.236); plan re-solved: R12-ONE-ENGINE exact-step engine
-shoulder_two_zone  # baseline_cost up (22.728 -> 22.779), predicted_savings up (10.535 -> 10.610), deferred_energy_cost down (3.082 -> 2.974); plan re-solved: R12-ONE-ENGINE exact-step engine
-tariff_plus_two_zone  # baseline_cost up (147.516 -> 147.551), predicted_savings up (63.475842 -> 63.476396), deferred_energy_cost down (13.952 -> 11.753); plan re-solved: R12-ONE-ENGINE exact-step engine
-valve_storage  # baseline_cost up (128.251 -> 128.742), predicted_savings up (60.064 -> 60.552), deferred_energy_cost up (27.800 -> 27.845); plan re-solved: R12-ONE-ENGINE exact-step engine
-valve_storage_small_tank  # baseline_cost up (128.183 -> 128.184), predicted_savings down (58.440 -> 58.384), deferred_energy_cost down (18.444 -> 18.393); plan re-solved: R12-ONE-ENGINE exact-step engine
-valve_storage_smart_write  # baseline_cost up (128.251 -> 128.742), predicted_savings up (60.217 -> 60.756), deferred_energy_cost up (28.112 -> 28.169); plan re-solved: R12-ONE-ENGINE exact-step engine
-valve_upper_direct_slab  # baseline_cost up (126.855 -> 127.762), predicted_savings down (60.255 -> 60.170), deferred_energy_cost up (26.435 -> 27.465); plan re-solved: R12-ONE-ENGINE exact-step engine
-winter_two_zone_dhw  # baseline_cost up (147.516 -> 147.551), predicted_savings down (67.732 -> 67.636), deferred_energy_cost up (10.658 -> 11.033); plan re-solved: R12-ONE-ENGINE exact-step engine
-winter_two_zone_no_dhw  # baseline_cost up (132.684 -> 132.720), predicted_savings up (63.825 -> 63.905), deferred_energy_cost up (11.328 -> 11.408); plan re-solved: R12-ONE-ENGINE exact-step engine
-wood_coil  # baseline_cost up (143.083 -> 143.574), predicted_savings down (76.679 -> 76.579), deferred_energy_cost down (28.012 -> 27.769); plan re-solved: R12-ONE-ENGINE exact-step engine
-wood_two_tank  # baseline_cost up (128.251 -> 128.742), predicted_savings up (70.628 -> 71.159), deferred_energy_cost down (27.859 -> 27.757); plan re-solved: R12-ONE-ENGINE exact-step engine
-wood_two_tank_smart_write  # baseline_cost up (128.251 -> 128.742), predicted_savings up (70.919 -> 71.447), deferred_energy_cost up (28.198 -> 28.313); plan re-solved: R12-ONE-ENGINE exact-step engine
-config_flow  # the combi-store choice replaces the combi checkbox on the building page, and the find-setting options follow: R12-OWNER-COMBI-LAYERED
 # may-drift: direct_flow_carnot -- #1207 keep-gate (2e-2 -> 2e-5), widened
 # to the runner's union by the owner's ruling (i) on the options recorded
 # in #1207 comment 1ec15c8 (2026-09-20): 425 leaves moved on the CI
@@ -237,16 +169,14 @@ config_flow  # the combi-store choice replaces the combi checkbox on the buildin
 # runner sees it move is the BLAS's property, not the diff's; judged keys
 # (prices/outdoor_temps/price_known/baseline_cost) still fail. Remove when
 # drift lanes are pinned or the polish improvement scale leaves 5e-5-2e-2.
-# (Batch R + Combi-Layered suspends fuse_guard's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) fuse_guard -- #1207 keep-gate (2e-2 -> 2e-5), widened to the
+# may-drift: fuse_guard -- #1207 keep-gate (2e-2 -> 2e-5), widened to the
 # runner's union by the owner's ruling (i) on the options recorded in
 # #1207 comment 1ec15c8 (2026-09-20): 418 leaves moved on the CI
 # x86_64/py3.14 runner only (as recorded on that comment; byte-identical
 # on the dev box), runner-conditional for the same reason; judged keys
 # still fail. Remove when drift lanes are pinned or the polish improvement
 # scale leaves 5e-5-2e-2.
-# (Batch R + Combi-Layered suspends precip_snow's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) precip_snow -- #1207 keep-gate (2e-2 -> 2e-5), widened to the
+# may-drift: precip_snow -- #1207 keep-gate (2e-2 -> 2e-5), widened to the
 # runner's union by the owner's ruling (i) on the options recorded in
 # #1207 comment 1ec15c8 (2026-09-20): 396 leaves moved on the CI
 # x86_64/py3.14 runner only (as recorded on that comment; byte-identical

@@ -66,8 +66,8 @@ request whose diff is that table alone, from this job, merges on its word
 (the author App by id, STANDING -> main in one repository, open, not
 conflicting, TABLE alone modified in place) and `verify` both pass at its live
 head. The approver App reviews that head once, and the author App merges it with
-`sha` pinned to it. A merge the ruleset refuses for now (405, 409) is
-`pending` for a later pass (each CI completion on main or STANDING). One
+`sha` pinned to it once `gate` there reads green. A `gate` that does not, or a
+merge the ruleset refuses for now (405, 409), is `pending` for a later pass (each CI completion on main or STANDING). One
 another author opened on STANDING is refused before any write or push. One
 either refuses has the approver App's approvals dismissed and is re-cut by
 `beat --push` and re-bodied (`pr_body`); with none open, an owed table is
@@ -454,7 +454,8 @@ def approvals(p: Pass, num: int) -> list[dict]:
 
 
 def merge_open(p: Pass, author: Path, approver: Path | None, num: int, head: str) -> tuple[int, str]:
-    """A head the guard and verify passed: one approving review at it, then the merge pinned to it."""
+    """A head the guard and verify passed: one approving review at it, then, once every suite's `gate` there
+    concluded success (merge_train.py's reading, asked by name whatever the ruleset requires), the merge pinned to it."""
     if approver is None:
         return 0, f"review-manual #{num} at {head[:12]}: no approver token"
     if not any(r.get("commit_id") == head for r in approvals(p, num)):
@@ -464,6 +465,12 @@ def merge_open(p: Pass, author: Path, approver: Path | None, num: int, head: str
                     "tools/audit/seat/selftest_absorb.py's automerge guard and verify passed (tvofi, 2026-11-29)."})
         if not 200 <= code < 300:
             return 1, f"review-refused #{num} at {head[:12]}: HTTP {code}"
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import merge_train
+    gate = merge_train.latest_runs(p.gh(f"commits/{head}/check-runs?check_name=gate&per_page=100")["check_runs"]).get("gate")
+    if gate is None or merge_train.run_state(gate) != "green":
+        seen = "absent" if gate is None else gate.get("conclusion") or gate.get("status")
+        return 0, f"pending #{num} at {head[:12]}: gate {seen}, no merge asked"
     code, got = write(p, author, "PUT", f"pulls/{num}/merge", {"sha": head, "merge_method": "merge"})
     if code == 200:
         return 0, f"merged #{num} at {head[:12]}"
@@ -668,17 +675,29 @@ class Fake:
         return sum(word in " ".join(c) for c in self.calls)
 
 
+def gate_run(suite: int, conclusion: str | None = "success", status: str = "completed") -> dict:
+    return {"name": "gate", "id": suite, "status": status, "conclusion": conclusion, "started_at": str(suite),
+            "check_suite": {"id": suite}}
+
+
 class LandFake(Fake):
     """Fake's world plus the standing pull request: `pr` is its API object (None: none open), `writes`
-    {(METHOD, path suffix): HTTP code}; every curl write is recorded as (method, path, payload)."""
+    {(METHOD, path suffix): HTTP code}; every curl write is recorded as (method, path, payload); `gate` the
+    head's `gate` check runs (None: one green; "unread": the read fails)."""
 
-    def __init__(self, *a, pr=None, files=None, reviews=(), writes=None, standing="9" * 40, **kw):
+    def __init__(self, *a, pr=None, files=None, reviews=(), writes=None, standing="9" * 40, gate=None, **kw):
         super().__init__(*a, **kw)
         self.pr, self.files, self.reviews = pr, files, list(reviews)
         self.codes, self.writes, self.standing = dict(writes or {}), [], standing
+        self.gate = [gate_run(1)] if gate is None else gate
 
     def __call__(self, argv, cwd=None):
         a = " ".join(argv)
+        if argv[:2] == ["gh", "api"] and "/check-runs" in a:
+            self.calls.append(list(argv))
+            if self.gate == "unread":
+                return 1, "", "HTTP 502"
+            return 0, json.dumps({"total_count": len(self.gate), "check_runs": self.gate}), ""
         if argv[:2] == ["gh", "api"] and "/pulls" in a:
             self.calls.append(list(argv))
             if self.gh_rc:
@@ -798,6 +817,26 @@ def land_cases(mod, tmp: Path) -> dict[str, bool]:
     res["land: a merge the ruleset refuses (required checks still running) is PENDING, green, and the head held"] = (
         rc == 0 and out[-1] == f"SELFTEST-ABSORB LAND pending #5 at {head[:12]}: merge HTTP 405"
         and f.ran("app_push") == 0 and not norec)
+    # R13-GATE step 1a: every other fact green, and GitHub would accept the merge.
+    for name, gate, rc_, want in (
+            ("absent", [], 0, "pending #5"),
+            ("red", [gate_run(1, "failure")], 0, "pending #5"),
+            ("cancelled", [gate_run(1, "cancelled")], 0, "pending #5"),
+            ("skipped", [gate_run(1, "skipped")], 0, "pending #5"),
+            ("pending", [gate_run(1, None, "in_progress")], 0, "pending #5"),
+            ("red in an older suite beside a green one", [gate_run(1, "failure"), gate_run(2)], 0, "pending #5"),
+            ("unreadable", "unread", 2, "unreadable")):
+        f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, gate=gate)
+        rc, out = go(f, record=lambda *_a: (norec.append(1) or (0, "ok")))
+        res[f"land: `gate` {name} at the head calls no merge and holds the head for a later pass"] = (
+            rc == rc_ and out[-1].startswith(f"SELFTEST-ABSORB LAND {want}") and f.ran("app_push") == 0 and not norec
+            and not [w for w in f.writes if w[1].endswith("/merge")])
+    f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good)
+    rc, out = go(f)
+    last_two = [" ".join(c) for c in f.calls if c[0] in ("gh", "curl")][-2:]
+    res["land null control: `gate` green at the head merges, its read the last call before the merge"] = (
+        rc == 0 and out[-1].startswith("SELFTEST-ABSORB LAND merged #5")
+        and f"commits/{head}/check-runs?check_name=gate" in last_two[0] and last_two[1].endswith("/pulls/5/merge"))
     f = LandFake(defect, [DEFECT, GREEN], msg=msg, pr=good, writes={("PUT", "/merge"): 500})
     rc, out = go(f, record=lambda *_a: (norec.append(1) or (0, "ok")))
     res["land: any other merge refusal is red"] = (
@@ -910,7 +949,7 @@ def code_owners(text: str, path: str) -> list[str]:
 LAND_WORKFLOW = ".github/workflows/selftest-absorb.yml"
 LAND_ON = ('on:\n  workflow_run:\n    workflows: ["CI"]\n    types: [completed]\n'
            f'    branches: [main, {STANDING}]\n  workflow_dispatch:\n\npermissions: {{}}\n')
-LAND_PERMS = "    permissions:\n      actions: read\n      contents: read\n      pull-requests: read\n    steps:\n"
+LAND_PERMS = "    permissions:\n      actions: read\n      checks: read\n      contents: read\n      pull-requests: read\n    steps:\n"
 LAND_CALL = ('python3 -I tools/audit/seat/selftest_absorb.py land --repo "$REPO" --repo-dir . \\\n'
              '            --work "$RUNNER_TEMP/selftest-absorb" --author-header "$A/token.h" "${approver[@]}" \\\n'
              '            | tee "$RUNNER_TEMP/land.txt" || rc=$?\n')
@@ -947,6 +986,7 @@ def workflow_cases(path: Path) -> dict[str, bool]:
         "a pull request's head checked out": text.replace("          ref: main\n",
                                                           "          ref: ${{ github.event.workflow_run.head_sha }}\n", 1),
         "a write grant": text.replace("      contents: read\n", "      contents: write\n", 1),
+        "no check-run read": text.replace("      checks: read\n", "", 1),
         "no ref guard": text.replace("      github.ref == 'refs/heads/main'\n      && ", "      ", 1),
         "a second mint routine": text.replace(". tools/pr/app_mint.sh\n", ". ./my_mint.sh\n", 1),
         "the exit swallowed": text.replace('          exit "$rc"\n', "          exit 0\n", 1),
@@ -1255,6 +1295,10 @@ MUTANTS = {
     "review_refusal_ignored": ("        if not 200 <= code < 300:\n            return 1, f\"review-refused",
                                "        if False:\n            return 1, f\"review-refused",
                                "land: a refused review is red and nothing is merged"),
+    "merge_gate_unread": ('    if gate is None or merge_train.run_state(gate) != "green":', "    if False:",
+                          "land: `gate` red at the head calls no merge and holds the head for a later pass"),
+    "merge_gate_absent_ok": ("    if gate is None or merge_train", "    if gate is not None and merge_train",
+                             "land: `gate` absent at the head calls no merge and holds the head for a later pass"),
     "merge_unpinned": ('{"sha": head, "merge_method": "merge"}', '{"merge_method": "merge"}',
                        "land: an open table pull request the guard and verify pass is approved by the approver App at "
                        "its head and merged by the author App pinned to it; nothing is re-absorbed or pushed"),

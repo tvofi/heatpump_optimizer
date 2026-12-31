@@ -96,6 +96,9 @@ divergence"). Re-read on change after every compaction
   the addition of the objective function and the improved audit dimension. It
   should also make the round orchestrator pick up the carries and pre-finder
   carries from the previous round."
+- 2026-12-31 (what a round's finders cover): "All finders, in every round,
+  should always cover the full universe of that dimension. Rerunning on old
+  ground can find new bugs"
 
 ## Round 11 plan, design and ratchet rulings, 2026-11-18
 
@@ -560,6 +563,99 @@ Text in parentheses before or after a quote says what it answers or binds.
   for the realistic houses; a rare house that stays worse is an open issue with
   an owner group; the general rule of 2026-12-24 stands for everything else).
 
+Said in the lead's session on 30 December; where no comment is named, no
+second copy was found.
+
+- 2026-12-30 (`#4493`, PR #4855), on a backup-heater, booster, or
+  capacity-limited flag that reports only on change reading as stale after
+  30 minutes (`#4493` stays closed, nothing owed): "i agree with the 30 min
+  limit"
+- 2026-12-30 (Plan v47 section 6 answers — (1) reopen 13 issues and 19
+  groups from closure audit; (2) `#4658` one honest attempt in O3, ship
+  without it and keep open if backtest fails; (3) `#4451` clearer help text
+  suffices; (4) `record/*` and `handoff/selftest-absorb` exempt from
+  fix-review verdict, approving review stands in, Dependabot not exempt;
+  (5) all round 13 branches stay on `origin` above the 4-branch cap;
+  (6) keep ruleset switch-off for admin merges this round; (7) if Batch R +
+  Combi cannot be split, may merge over size limit alone with two
+  reviewers): "1. yes. 2. yes. 3. yes. 4. yes. 5. all round 13 branches
+  stay, they go above 4. 6. yes 7. yes, alone and with two reviewers"
+- 2026-12-30 (Plan v48 — one-time exception to the 2026-12-25 no-deferral
+  ruling: G1, G2, Batch R + Combi, L1, S0, W, Z, and the final organic
+  green FULL run stay in round 12; O1–O3, P1, P2, C1–C3, T-A, T-B,
+  V1–V4, K, and N move to round 13's fix phase, keeping unfinished stages
+  with next step and the owner's words via `roster_edit.py`, not `done`,
+  not `deferred`, 0 stranded carries; running-house defects are not
+  covered by the move): "Move all of it / Optimizer rest, assistant
+  removal, texts and tooling move; v12.0.0 around 2 January"
+- 2026-12-30, `R12-OWNER-ASSISTANT-GUIDE` (Round 13 work; `C1` 11 setup
+  checks + removing AI tuning-proposal button and AI pre-filling proceed as
+  designed; deletion of the whole assistant stops pending a Round 13 study
+  on diagnostics analysis and troubleshooting): "Do as designed, but instead
+  of removing it, study how it can be made truly helpful, like analysing
+  diagnostics data and help troubleshooting"
+- 2026-12-30, `R12-OWNER-ASSISTANT-GUIDE` settled after study (26 December
+  design stands: `C1` 11 setup checks first, then `C2`/`C3` remove
+  `assistant.py` and `assistant_flow.py` whole; all Round 13 work merging
+  only in R13 fix phase; Claude Code briefs new R13 help-page-without-AI and
+  AI-test groups): "Yes to all five / Plan the help page and the AI test for
+  Round 13, with no AI if it fails"
+- 2026-12-30, Round 12 closeout lead handoff (Claude Code leads Round 12
+  closeout: merges, reviews, PRs, roster, records, and tagging; Antigravity
+  builds, fixes, runs quick local tests, and pushes `handoff/*` refs only):
+  "Take over the lead / I merge, review, keep records and tag; Antigravity
+  only builds and fixes"
+- 2026-12-30, (two design defects of `R12-CLASS-CLOSE-PRODUCT`, rows 14 and
+  53, that is the pump starting by itself in a planned pause on flow
+  set-point installations, and two checks that judge missed hot water
+  differently: designed during round 13's finder phase, built first in its
+  fix phase) "shall the two design defects (the pump starting during a
+  planned pause, and the two checks on missed hot water) move to Round 13?
+  yes"
+- 2026-12-30, (who leads after the empty stand-in records, and what stand-in
+  tests must be) "offloading github ci bottlenecks with cloud ci or standin
+  ci should be allowed, but it should be properly scoped, have a valid
+  proof, but follow all independent review and owner review rules"
+- 2026-12-30, (five decisions on the root-cause judge's plan: 1. stand-in
+  tests count only through GitHub's `gate` and stay off until that is built,
+  which replaces the yes of the same day to switching the ruleset off for
+  merges; 2. the owner makes a login without administration rights and
+  withdraws the old one; 3. the groups of that plan may be built in round 13
+  in spite of the tool freeze; 4. the policy texts; 5. the exam before
+  leading binds Claude sessions too) "yes to all but you approve policy
+  acting as me under the scope all mandate"
+- 2026-12-30, (replaces decision 1 above: stand-in and cloud tests may carry
+  a merge until the new gate is built, the lead verifying each time that
+  every relevant check was completed; and work of round 12 may move to round
+  13 so that round 13 starts early) "Changed my mind, stand-in and cloud ci
+  might still run until the new gate is built, but you verify all relevand
+  checks were completed before merge. I still want round 13 to start as
+  early as feasible, defferals allowed"
+- 2026-12-30, (Batch R + Combi is part of v12.0.0; the deferrals allowed the
+  same day do not cover it) "The big batch stays in round 12 so v12 earns
+  its version bump. It should land efficiently and optimally"
+- 2026-12-30, (three decisions for the close of round 12, as put to the owner
+  and recorded in #3394, comment 8241494719: 1. "An exception for `stress.py`
+  in the first merge and the big batch. It goes red because many plans change,
+  not because anything is slow. In return, speed has to be proven against two
+  older versions, every case that can't be compared is listed, and the final
+  run has to compare all 54 cases." 2. ""Fully green" means that GitHub's
+  combined check, `gate`, is green in a full run. A separate report,
+  `ci-ratchet`, never blocks anything today. If it's red, I give the cause in
+  writing, but it doesn't stop the release." 3. "Release before the branch
+  clean-up. [...] The records are still finished before the release.") "yes to
+  all three". The quoted passages are the question's words (#3394, comment
+  8241494719). The two older versions are main and 2ac50c3b08; the first merge
+  was #5029 when this was asked, which closed unmerged; the big batch is #5033,
+  and the sweep has 55 cases since #5031.
+- 2026-12-30, (both finders of dimension D15 work with the diagnostics of real
+  installations) "Keep D15 local / Both D15 finders run as Claude seats
+  [...]; nothing goes to Google"
+- 2026-12-30, (the round's plan page) "That is not the mechanical html, use
+  tracked tools and local overlays, do not handwrite."
+- 2026-12-30, (who builds Batch R + Combi after its second review) "Dont take
+  the batch over if it truly would cost a day."
+
 ## Superseded, spent or expired
 
 Entries retired up to 2026-12-26 are in
@@ -570,3 +666,12 @@ Entries retired up to 2026-12-26 are in
   architecture score study done as soon as possible".
 - 2026-12-25, "Yes, remove the Cursor copy of the rules": superseded the same
   day by "Changed my mind on the cursor rules, they stay".
+- 2026-12-30, Round 12 tandem finish (Antigravity leads building, merging,
+  roster edits, records, and stamping; Claude Code runs one of the two Batch
+  R + Combi Opus reviews, holds the `'accepted'` gate on closing R12
+  groups/issues/closeout/stamp, verifies S0 and Batch W, runs heavy tests on
+  its 28 cloud seats, and takes over Batch R + Combi if two review rounds
+  request code changes): "Split it that way, but consider taking over the
+  big batch if it fails multiple review rounds. Your cloud capacity is 28
+  seats by the way. I can have antigravity fire up its own cloud as well if
+  helpful" Superseded the same day by "Take over the lead".

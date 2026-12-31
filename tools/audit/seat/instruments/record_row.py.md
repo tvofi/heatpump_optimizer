@@ -9,7 +9,8 @@
   read is `_api`'s, under `gh_read.py`'s read rule.
   `--automerge-check --pr N [--head SHA] [--hold] [--require-green]` is the
   guard CI approves and merges a record pull request behind (exit 3: guard
-  passes, a required check has not yet); `--replay-moved` replays one
+  passes, a required check has not yet, or `gate` -- required or not --
+  has not concluded success); `--replay-moved` replays one
   older than the row directory's move. Refusal: any file but a new one-line
   row at its canonical path that the API's facts re-generate, or an author
   other than the hpo-author App.

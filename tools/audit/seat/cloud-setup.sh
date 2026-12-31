@@ -12,8 +12,8 @@
 #   venv-ci  tests/requirements-ci.txt, hash-pinned: numpy, scipy and the rest
 #            of what `fast` installs; first on PATH, so `python3` is this one
 #   venv-ha  tests/requirements-typing.txt, hash-pinned, --no-deps exactly as
-#            the `typing` job installs it: mypy, homeassistant and
-#            homeassistant-stubs; exported as HPO_TYPING_PYTHON, and asserted
+#            the `typing` job installs it: mypy and homeassistant among them;
+#            exported as HPO_TYPING_PYTHON, and asserted
 #            to import the lock's homeassistant pin, read from the lock
 #            (typing only: it has no scipy and no paho by design. The suites
 #            run under venv-ci with PYTHONPATH=tests/hastub, the stub standing

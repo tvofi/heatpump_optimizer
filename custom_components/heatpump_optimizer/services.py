@@ -21,8 +21,6 @@ from functools import cache, partial
 from pathlib import Path
 from typing import Any
 
-import voluptuous as vol
-
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.data_entry_flow import AbortFlow
@@ -102,6 +100,7 @@ from .coordinator import (
     async_adopt_heat_loss_refit,
     async_factory_reset,
 )
+from .schema_lib import vol
 from .solve_gate import async_optimize_now
 from .dhw_schedule import (
     DHWWindowError,
@@ -125,7 +124,7 @@ _LOGGER = logging.getLogger(__name__)
 SERVICE_SCHEMA_RUN_OPTIMIZATION = vol.Schema({})
 
 
-def _float_range(minimum: float, maximum: float) -> vol.All:
+def _float_range(minimum: float, maximum: float) -> vol.All[float]:
     return vol.All(vol.Coerce(float), vol.Range(min=minimum, max=maximum))
 
 
@@ -134,12 +133,12 @@ def _float_range(minimum: float, maximum: float) -> vol.All:
 # what the options pages could hold. A number outside it is refused before it
 # reaches the model, where a zero mass or a fraction above 1 has no meaning.
 @cache
-def _option_number(key: str) -> vol.All:
+def _option_number(key: str) -> vol.All[float]:
     return _float_range(*option_range(key))
 
 
 @cache
-def _option_hour(key: str) -> vol.All:
+def _option_hour(key: str) -> vol.All[int]:
     return vol.All(vol.Coerce(int), vol.Range(*option_range(key)))
 
 
@@ -1003,10 +1002,8 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
     # ``None`` rather than "" for a cleared slot: that is what the options
     # flow stores, and what every reader treats as absent.
     value = raw or None
-    setpoint = call.data.get("manual_setpoint")
-    write_setpoint = (
-        setpoint is not None and key == CONF_MIXING_VALVE_TARGET_ENTITY
-    )
+    # Only the mixing-valve slot takes a set-point with it.
+    setpoint = call.data.get("manual_setpoint") if key == CONF_MIXING_VALVE_TARGET_ENTITY else None
     if raw:
         _refuse_shared_entity(targets, key, raw)
     # A slot can be an identity slot: re-derive the unique id with it, as the
@@ -1016,7 +1013,7 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
     taken: set[str] = set()
     for entry in targets:
         options = {**dict(entry.options), key: value}
-        if write_setpoint:
+        if setpoint is not None:
             options[CONF_MIXING_VALVE_TARGET] = float(setpoint)
         try:
             identity = identity_update(hass, entry, options=options)
@@ -1040,7 +1037,7 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
         "Assigned %s = %s on %d entry(ies)", key, value, len(targets)
     )
     result: dict[str, Any] = {"key": key, "entity_id": value}
-    if write_setpoint:
+    if setpoint is not None:
         result["manual_setpoint"] = float(setpoint)
     return result
 

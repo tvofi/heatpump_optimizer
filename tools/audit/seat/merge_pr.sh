@@ -402,7 +402,12 @@ case "$*" in
   *mergeStateStatus*) echo "${FAKE_MSS:-CLEAN}" ;;
   *mergeCommit*) echo deadbeef ;;
   *title*) echo "a title" ;;
-  *check-runs*) echo "" ;;
+  *check-runs*) [ "${FAKE_GATE-success}" != unread ] || { echo "gh: HTTP 502" >&2; exit 1; }
+    case "${FAKE_GATE-success}" in
+      absent) echo '{"name":"fast","id":2,"status":"completed","conclusion":"success","started_at":"1"}' ;;
+      pending) echo '{"name":"gate","id":1,"status":"in_progress","conclusion":null,"started_at":"1"}' ;;
+      *) printf '{"name":"gate","id":1,"status":"completed","conclusion":"%s","started_at":"1"}\n' "${FAKE_GATE-success}" ;;
+    esac ;;
   "pr merge "*) [ "$FAKE_MERGE_FAIL" = 1 ] && exit 1; exit 0 ;;
   *) echo "fake gh: unexpected $*" >&2; exit 1 ;;
 esac
@@ -597,6 +602,20 @@ PV
   [ "$(cat "$T/flow.rc")" = 1 ] && grep -qxF "not clean" "$T/flow.out" && ! grep -q '^pr merge' "$T/gh2.log"
   if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: a ready stage beside GitHub's BLOCKED still exits 1 not clean"
   else fail=$((fail + 1)); echo "  FAIL null control: a ready stage beside GitHub's BLOCKED still exits 1 not clean"; fi
+  # R13-GATE step 1a: `gate` is read by name right before the merge call. The stage above is the
+  # stub's ready answer and the merge state CLEAN, so every other fact is green.
+  local g
+  for g in absent failure cancelled skipped pending unread; do
+    FAKE_GATE=$g clsflow 0 0
+    [ "$(cat "$T/flow.rc")" = 1 ] && grep -qxF "state CLEAN" "$T/flow.out" && grep -q '^GATE REFUSE: ' "$T/flow.out" && ! grep -q '^pr merge' "$T/gh2.log"
+    if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   gate $g at the head refuses GATE REFUSE and calls no merge, though every other fact is green"
+    else fail=$((fail + 1)); echo "  FAIL gate $g at the head refuses GATE REFUSE and calls no merge, though every other fact is green (rc=$(cat "$T/flow.rc"): $(grep -c '^pr merge' "$T/gh2.log") merge call(s), $(tail -1 "$T/flow.out"))"; fi
+  done
+  FAKE_GATE=success clsflow 0 0
+  [ "$(cat "$T/flow.rc")" = 0 ] && grep -qxF "pr merge 42 --merge --match-head-commit $msha" "$T/gh2.log" \
+    && grep -q "commits/$msha/check-runs" <<<"$(grep -B1 '^pr merge' "$T/gh2.log" | sed -n 1p)"
+  if [ $? = 0 ]; then pass=$((pass + 1)); echo "  ok   null control: gate success at the head merges, the read of it the last call before the merge"
+  else fail=$((fail + 1)); echo "  FAIL null control: gate success at the head merges, the read of it the last call before the merge ($(tail -1 "$T/flow.out"))"; fi
   rm -rf "$T"
   echo "merge_pr self-test: $((pass + fail)) checks, $fail failed"
   [ "$fail" = 0 ]
@@ -651,6 +670,8 @@ case "$st" in CLEAN|HAS_HOOKS|UNSTABLE) ;; *) echo "not clean"; exit 1 ;; esac  
 gh pr view $PR --json title --jq .title | if test -f tools/audit/preflight.sh; then bash tools/audit/preflight.sh "$@" 2>&1; else bash tools/pr/preflight.sh "$@" 2>&1; fi| tail -1
 # Re-verify immediately before merging: a newer block verdict can land during the CI wait.
 confirm_posted_verdict "$PR" "$S" || exit 1  # mut:posted_merge
+# `gate` by name, the last read before the call: the ruleset's own reading of it can be switched off.
+gate=$(python3 -I tools/audit/seat/merge_train.py gate-at "$S" --repo $R) || { echo "GATE REFUSE: #$PR: ${gate:-gate-at did not answer}"; exit 1; }  # mut:gate_merge
 gh pr merge $PR --merge --match-head-commit $S || exit 1  # mut:merge
 sleep 8; echo "merged $(gh pr view $PR --json mergeCommit --jq .mergeCommit.oid)"
 for n in "$@"; do echo "issue $n $(gh issue view $n --json state --jq .state)"; done

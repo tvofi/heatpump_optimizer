@@ -1,55 +1,53 @@
-# The `typing` job's toolchain, hash-pinned (#1548): mypy and
-# homeassistant-stubs at the pair tests/typing_budgets.json records, the
-# ruler's third-party names, and everything homeassistant-stubs resolves them
-# to, frozen at the resolution CI's typing job installed before this file
-# existed. `python3 tests/typing_ruler.py` refuses this file when its mypy or
-# homeassistant-stubs pin disagrees with the recorded pair, or when a
-# third-party name is missing from it.
+# The `typing` job's toolchain, hash-pinned (#1548): mypy at the version
+# tests/typing_budgets.json records, homeassistant (mypy reads its own
+# py.typed annotations), the ruler's third-party names, and everything they
+# resolve to, frozen at the resolution CI's typing job installed before this
+# file existed. The homeassistant version is recorded here alone. `python3
+# tests/typing_ruler.py` refuses this file when its mypy pin disagrees with
+# the budget, or when a name --print-requirements prints is missing from it.
 #
 # Linux only. It is resolved for linux x86_64, so on macOS bleak's pyobjc
 # dependencies are not in it and hash-checking mode refuses the install. One
 # package (PyRIC) has no wheel and builds from source under
 # tests/requirements-build.txt.
 #
-# Regenerate after the pair moves in tests/typing_budgets.json:
+# Regenerate after the mypy pin or the homeassistant release moves:
 #   python3 tests/typing_ruler.py --print-requirements \
 #     | uv pip compile - --python-version 3.14.7 \
 #       --python-platform x86_64-manylinux_2_28 --generate-hashes \
 #       --no-header --no-annotate --override <overrides> -o <body>
 # and replace everything below the blank line that ends this header.
 #
-# <overrides> holds every pin this lock carries past an exact pin of the
-# package that requires it, which is the set `pip check` lists on the
-# installed lock, each at its pin line's version: homeassistant
-# (homeassistant-stubs 2026.9.3 pins 2026.9.3); uv, astral, pyyaml, bcrypt,
-# cronsim, cryptography, httpx2, pyopenssl, truststore, python-slugify,
-# sqlalchemy and zeroconf (homeassistant 2026.12.3 pins each lower, the last
-# nine moved past it by Dependabot's pip group); acme (hass-nabucasa pins
-# 5.7.0 or lower); python-dateutil (botocore caps it below 3.0.0); numpy
-# (numpy-typing-compat 20261209.2.6 needs 2.6 or later); and
-# numpy-typing-compat (optype 0.19.0 caps it below 20260603), which
-# `pip check` does not list but the compile needs. Each of the seventeen was
-# measured needed on the homeassistant 2026.12.3 bump: the compile fails with
-# any one left out. Write an
+# <overrides> holds nineteen pins, each at its pin line's version. First
+# homeassistant, which --print-requirements names without a version: its
+# override is what fixes the release the compile resolves (move it to the
+# wanted release; tools/ci/ha_typing_bump.py passes its target). The other
+# eighteen are every pin this lock carries past an exact pin or a bound of
+# the package that requires it, the set `pip check` lists on the installed
+# lock: uv, astral, pyyaml, bcrypt, cronsim, cryptography, httpx2, pyopenssl,
+# truststore, python-slugify, sqlalchemy, zeroconf, securetar, hass-nabucasa
+# and audioop-lts (homeassistant 2026.12.4 pins each lower); acme
+# (hass-nabucasa pins it lower); numpy (numpy-typing-compat 20261209.2.6
+# needs 2.6 or later); and optype (scipy-stubs 1.18.1.1 caps it below 0.20).
+# Each of the eighteen was measured needed with this lock as the input: the
+# compile fails with any one left out. Write an
 # override into <overrides> only, never into a comment here as `name==`:
 # Dependabot rewrites the version at every `name==` in this file, comments
 # included, and leaves the hash lines of a pin it matched twice at the old
 # version (dev/audit/rca/r10-rca-dependabot-stale-hash.md; tests/entities.py
-# refuses the spelling). They are the pip group's bumps (Dependabot #3088, re-applied
-# 2026-11-01; #3323's and #3414's moved some of them), and without them the
-# compile is unsatisfiable. cryptography, pillow, hass-nabucasa, orjson,
-# python-slugify, securetar and pyopenssl were overrides until homeassistant
-# 2026.11.0 stopped pinning them lower; the compile now resolves without
-# them. A bump to a package homeassistant 2026.11.0 pins exactly that is not
-# already one of these overrides is held at that pin rather than added as a
-# new one (zeroconf 0.152.0 and cronsim 2.7 against #3414's 0.154.0 and 2.8;
+# refuses the spelling). Many are the pip group's bumps (Dependabot #3088,
+# re-applied 2026-11-01; #3323's and #3414's moved some of them), and without
+# them the compile is unsatisfiable. cryptography, pillow, hass-nabucasa,
+# orjson, python-slugify, securetar and pyopenssl stopped being overrides at
+# homeassistant 2026.11.0; those listed above have since moved past its pin
+# again. A bump to a package homeassistant 2026.11.0 pins exactly that was not
+# already an override was held at that pin rather than added as a new one
+# (zeroconf 0.152.0 and cronsim 2.7 against #3414's 0.154.0 and 2.8;
 # httpx2 and httpcore2 2.14.0, truststore 0.10.4 against #3483's 2.16.0 and 0.10.5).
 # A Dependabot bump pip's hash-checking mode refuses is re-applied by the
-# single-package route below. homeassistant-stubs itself stays at
-# 2026.9.3: 2026.10.0 is an empty release deprecating the package (Home
-# Assistant ships py.typed), and under it the ruler reads Home Assistant's
-# own annotations, a different measurement (70 errors at 2026-11-01). mypy executes none of these packages, so
-# the overrides change no measured number. Because the lock disagrees with
+# single-package route below. Home Assistant ships py.typed, so its separate,
+# deprecated stubs package is not in this lock. mypy executes none of the
+# overridden packages. Because the lock disagrees with
 # those pins, CI installs it with --no-deps: this file is already the full
 # resolution. Drop each override once its pinning package pins >= it. (The
 # earlier pyjwt, aiohttp and yarl overrides are gone: homeassistant pins
@@ -1422,9 +1420,6 @@ home-assistant-bluetooth==2.0.0 \
 homeassistant==2026.12.4 \
     --hash=sha256:6ae7df2b2a90bae19524e4b20333c69bc7823c8c89f63f9a9c76f37e4eaff586 \
     --hash=sha256:6ed33630357e11c541640d67f3863630c590ed50b50cd96a99a0b43df4e5f435
-homeassistant-stubs==2026.9.3 \
-    --hash=sha256:829563ada8b7f680a669b2cd9427c37af9d9d9acb9fada12741bb9edf9992576 \
-    --hash=sha256:85e2446adbf15c102eb41bd5bbec9e1ca34f2febbd80be5f4fb3bcf82555fbdf
 httpcore==1.0.9 \
     --hash=sha256:2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55 \
     --hash=sha256:6e34463af53fd2ab5d807f399a9b45ea31c3dfa2276f15a2c3f00afff6e176e8
@@ -2890,9 +2885,6 @@ standard-telnetlib==3.13.0 \
 text-unidecode==1.3 \
     --hash=sha256:1311f10e8b895935241623731c2ba64f4c455287888b18189350b67134a822e8 \
     --hash=sha256:bad6603bb14d279193107714b288be206cac565dfa49aa5b105294dd5c4aab93
-threadpoolctl==3.8.0 \
-    --hash=sha256:01080674ad7ac6182429c918a79de92da789bb448acc02fc0b620b1abd6b6137 \
-    --hash=sha256:f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da
 truststore==0.10.5 \
     --hash=sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd \
     --hash=sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c

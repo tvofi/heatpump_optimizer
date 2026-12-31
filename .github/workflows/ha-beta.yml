@@ -1,0 +1,28 @@
+name: HA beta
+
+# Advisory early warning: the nightly-ha lane against the Home Assistant `beta`
+# image, in the week before and after each monthly release (days 1-7 and 24-31).
+# Outside REQUIRED_LANES and not a required context, so a red here blocks
+# nothing. The composite action gates its typing-pin step on image == 'stable',
+# so a beta release is never held against tests/requirements-typing.txt.
+
+on:
+  schedule:
+    - cron: "23 3 1-7,24-31 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nightly-ha-beta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/nightly-ha
+        with:
+          image: beta

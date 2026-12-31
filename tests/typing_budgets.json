@@ -2,14 +2,13 @@
   "_comment": [
     "The typing ruler's recorded numbers (#303). Read by tests/typing_ruler.py.",
     "",
-    "`ruler` is the pinned toolchain, and it is the ONLY place those versions",
-    "are written down: the CI job installs from `--print-requirements` rather",
-    "than repeating them, so a workflow that disagrees with this file is not a",
-    "state that can exist. Both halves of the mypy/stubs pin are load-bearing",
-    "and they constrain each other -- homeassistant-stubs 2026.9.3 needs",
-    "Python >= 3.14.2, and mypy 1.19.1 cannot parse it (it fails on PEP 696",
-    "syntax and emits ONE line, which a count-the-error-lines harness reads as",
-    "success).",
+    "`ruler` is the pinned toolchain. mypy's version is written down here and",
+    "in the lock; homeassistant's (mypy reads its own py.typed annotations) is",
+    "written in tests/requirements-typing.txt alone, so a routine Home",
+    "Assistant bump never touches this file. The CI job installs that lock,",
+    "which the source lane holds to what `--print-requirements` names. Both",
+    "halves of the pin are load-bearing: homeassistant 2026.12.4 needs",
+    "Python >= 3.14.2.",
     "",
     "`type_ignores` is measured from source alone, so the ordinary gate",
     "enforces it on every pull request with no toolchain at all. `census` needs",
@@ -23,14 +22,12 @@
     "",
     "`third_party` carries NAMES and no versions, and that is deliberate rather",
     "than an omission. The integration's own requirements have to be present so",
-    "`import-not-found` is zero, but homeassistant-stubs pins its own dependency",
-    "ranges, so pinning these alongside it is not a tightening -- it is an",
-    "unsatisfiable resolution. Pinning them to the versions in",
-    "tests/requirements-ci.txt was tried and CI refused it: `Cannot install",
-    "aiohttp==3.14.3 and homeassistant-stubs because these package versions have",
-    "conflicting dependencies`. The stubs decide; the ruler RECORDS what",
+    "`import-not-found` is zero, but homeassistant pins its own dependency",
+    "ranges, so pinning these alongside it is not a tightening and can be an",
+    "unsatisfiable resolution. The lock decides; the ruler RECORDS what",
     "resolved, in the emitted census's `environment`, so drift is visible",
-    "without being a constraint that cannot hold.",
+    "without being a constraint that cannot hold. `homeassistant` is one of",
+    "these names, and guard 2 also holds its installed version to the lock's.",
     "",
     "Two `recorded_at` keys, describing two different measurements: the",
     "top-level one is the tree `type_ignores` was recorded against, and the one",
@@ -39,14 +36,13 @@
   ],
   "ruler": {
     "mypy": "2.4.1",
-    "homeassistant_stubs": "2026.9.3",
     "python_min": "3.14.2",
     "python_version_flag": "3.14",
     "third_party": [
       "aiohttp",
+      "homeassistant",
       "numpy",
       "scipy-stubs",
-      "threadpoolctl",
       "voluptuous"
     ]
   },
@@ -56,14 +52,14 @@
     "by_code": {},
     "environment": {
       "python": "3.14.7",
-      "mypy": "2.3.1",
-      "homeassistant-stubs": "2026.9.3",
-      "aiohttp": "3.14.3",
-      "numpy": "2.5.3",
-      "threadpoolctl": "3.7.0",
+      "mypy": "2.4.1",
+      "aiohttp": "3.14.5",
+      "homeassistant": "2026.12.4",
+      "numpy": "2.5.5",
+      "scipy-stubs": "1.18.1.1",
       "voluptuous": "0.16.0"
     },
-    "recorded_at": "d8c47a7b02bed9c30d7fa561c89441b53dc35442"
+    "recorded_at": "842b535ee45592e217d94bf7475cf5b65286b2c8"
   },
   "recorded_at": "52c83d1c98182979eb0d042173ed3ba4266afbe7"
 }

@@ -198,3 +198,39 @@ OpenSSF Scorecard `Code-Review` stays as measured (`0/10`,
 11 unapproved no-PR commits fall in these two classes: 4 stamp pushes and 7
 `hpo-ledger[bot]` record pushes). Any direct push outside these two classes —
 by another identity or under another subject — is not exempt and still counts.
+
+## Amendment: automated dependency & mechanical-table auto-merge (post-v12)
+
+Owner ruling (2026-12-29, effective post-v12). Three repository-controlled
+automation classes may approve via `hpo-approver[bot]` and arm GitHub
+auto-merge (`--auto --merge`) or merge at a verified head without a separate
+reviewer seat, **strictly through pull requests** (never bypassing
+`main-protect-checks` or the `gate` check; C2 direct-to-`main` exemptions
+remain closed to `stamp.py` and `hpo-ledger`):
+
+1. **Dependabot patch/minor lockfile PRs** (`.github/workflows/dependabot-automerge.yml`,
+   `tools/pr/dependabot_merge.py`): authored by `dependabot[bot]` with verified
+   `web-flow` commits, touching only unowned configured manifests (excluding
+   code-owned paths such as `/.github/workflows/`, `/tools/site/`, and
+   `/tests/requirements-build.txt`).
+2. **Self-test closure table PRs** (`.github/workflows/selftest-absorb.yml`,
+   `tools/audit/seat/selftest_absorb.py`): standing branch
+   `handoff/selftest-absorb` authored by `hpo-author[bot]`, touching only
+   unowned `tools/ci/selftest_closures.json`, passing mechanical `verify`.
+3. **Home Assistant typing-lock bump PRs** (`.github/workflows/ha-typing-bump.yml`,
+   `tools/ci/ha_typing_bump.py`): standing branch `chore/ha-typing-bump`
+   authored by `hpo-author[bot]`, touching only `tests/requirements-typing.txt`
+   (header byte-identical, every pin SHA-256 hash-locked, zero new sdist-only
+   packages, no pin added or moved down that the release does not require,
+   tiered release-age cooldown satisfied, `mypy --strict` 0 errors,
+   zero edits to `tests/typing_budgets.json`, `tests/requirements-build.txt`,
+   `custom_components/`, or workflows). Automatic merging of this class is
+   off unless the repository variable `HA_TYPING_AUTOMERGE` is exactly `on`.
+
+**Fail-closed invariants:** every class merges via a merge commit (`--merge`,
+matching `MERGE_SUBJECT_RE`) after `gate` passes; at the head the conditions
+were read at, any code-owned path, `*_budgets.json` raise,
+`custom_components/` change, or `mypy --strict` failure is never auto-approved
+or auto-merged (`mypy` breakage opens a Draft PR). In classes 2 and 3,
+`hpo-approver` credentials live only in a `main`-restricted environment;
+any job running `uv`, `pip`, or `mypy` holds zero secrets (D11-s1-03).

@@ -10,10 +10,8 @@ detached under `daemonize.py`. A verdicted pull request joins the live train
 (`train.sh add`) as its next batch, never waiting; only a differing-flag waiver
 waits for its own train. Track S heads (budget-file, code-owned policy, or
 claim-file) take the serial route (`--pre-flight` parks for owner/mandate
-review). Critical-path pull requests go first. Standing ruleset-toggle admin
-merge (`agy_cloud_admin_merge.py`) retires at **Round 13 cutover
-(post-`v12.0.0`)**; from cutover, all merges land through standard ruleset
-`23698884` (`train.sh` / `merge_pr.sh --merge`). `postmerge.py` runs after each
+review). Critical-path pull requests go first. All merges land through standard
+ruleset `23698884` (`train.sh` / `merge_pr.sh`). `postmerge.py` runs after each
 merge: report its `OWED` lines, redo nothing by hand.
 
 ## The merge message (`orchestrator.md` section 4)

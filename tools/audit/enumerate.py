@@ -41,6 +41,8 @@ Usage: python3 -I tools/audit/enumerate.py <universe> [--repo DIR] [options]
                          refuses unless const.py's PUMP_DUTY_MODES equal the duty modes those states name
   d17-features [--kind K]   services.yaml keys, strings.json steps/fields/entities, blueprints; --kind prints
                          the lines of one prefix (KINDS)
+  --seat-counts          `<seat> <step> <lines>` for each step whose enumerator runs per seat (D5, D6, D15):
+                         where it prints 0, that seat's universe of 0 stands (audit-find.js, `standing`)
   --briefs               the acceptance of a brief that names a universe: every `enumerate.py <universe>`
                          a dev/governance/dimensions/D*.md cites, with its --cells or --pairs, runs
                          non-empty; an unknown universe or a tree citing none is refused
@@ -1672,6 +1674,33 @@ def self_test(production=False):
                 globals()["population_axes"] = real
         edit_json(OBJECTIVE, lambda d: d["population"][0].update(symbol="NO_SUCH_TUPLE"))(t)
         arm("d12 an unreadable population axis is refused", count("d12-cells", t), "Refuse")
+        # --seat-counts: a seat whose files are code prints 0 outline rows, one holding a document does not; D15 prints
+        # the register. The null control is the same seat once it holds the document.
+        sc = Path(tempfile.mkdtemp())
+        try:
+            for f, text in {"a.md": "# A\n\n[x](b.md)\n", "b.py": "# one comment\nx = 1\n", "e.py": "",
+                            BUNDLES: json.dumps({"bundles": [{"install": "i", "date": "2026-01-01", "round": 1, "steps": ["M1"], "evidence": "e.py"}]}),
+                            "dev/audit/config/scopes.json": json.dumps({d: {"steps": ms, "seats": {k: [{"steps": ms}] for k in ks}} for d, ms, ks in (
+                                ("D5", ["M1", "M2", "M3", "M4"], ("s1", "s2")), ("D6", ["M1", "M2"], ("s1",)), ("D15", ["M1"], ("s1",)))})}.items():
+                (sc / f).parent.mkdir(parents=True, exist_ok=True)
+                (sc / f).write_text(text)
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import text_ledger
+            real_files, held = text_ledger.seat_files, {"D5-s1": ["a.md"], "D5-s2": ["b.py"], "D6-s1": ["a.md"]}
+            try:
+                text_ledger.seat_files = lambda seat, repo, ref: held[seat]
+                got = dict(l.rsplit(" ", 1) for l in seat_counts(sc, sc, "HEAD"))
+                arm("seat-counts: a code-only seat prints 0 for the document steps and not for its comments",
+                    [got[f"D5-s2 M{i}"] == "0" for i in (1, 2, 3, 4)], [True, True, True, False])
+                arm("seat-counts: a seat holding a document prints none of them 0", [got["D5-s1 M1"], got["D5-s1 M2"], got["D5-s1 M3"] == "0"], ["1", "2", False])
+                arm("seat-counts: D15 prints the register's lines, and a step no enumerator counts per seat prints no line",
+                    [got["D15-s1 M1"], "D6-s1 M2" in got], ["1", False])
+                held["D5-s2"] = ["b.py", "a.md"]
+                arm("seat-counts: the same seat given the document moves off 0", "D5-s2 M1 1" in seat_counts(sc, sc, "HEAD"), True)
+            finally:
+                text_ledger.seat_files = real_files
+        finally:
+            shutil.rmtree(sc, ignore_errors=True)
         g = Path(tempfile.mkdtemp())
         try:
             plant(g)
@@ -1687,6 +1716,45 @@ def self_test(production=False):
     finally:
         shutil.rmtree(t, ignore_errors=True)
     return finish()
+
+
+def text_lines(kinds, dim=None):
+    """How many lines a text_ledger.py enumerator prints for one seat's files: outline rows of these kinds, or
+    the units of `dim`; `documents` keeps the files outline has a row for (D5.md step 3: "those documents")."""
+    def count(t, root, files):
+        outlined = {f: t.outline(f, t.read(root, f)) for f in files}
+        if dim is None:
+            return sum(k in kinds for rows in outlined.values() for _, k, _ in rows)
+        return len(list(t.enumerate_units(root, [f for f in files if outlined[f]] if kinds == "documents" else files, dim)))
+    return count
+
+
+# The steps whose brief names an enumerator that runs for one seat. A step not here prints no line.
+SEAT_LINES = {"D5.M1": text_lines(("document",)), "D5.M2": text_lines(("heading", "link")),
+              "D5.M3": text_lines("documents", "D6"), "D5.M4": text_lines("all", "D5"), "D6.M1": text_lines("all", "D6")}
+
+
+def seat_counts(root, git, ref):
+    """`<seat> <step> <lines>`: what each step's own enumerator prints for each seat that owns it, 0 among
+    them. audit-find.js takes a universe of 0 from a seat only where this prints 0. D15's universe is the
+    whole register, whichever seat owns the step."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import text_ledger
+    from concurrent.futures import ThreadPoolExecutor
+    scopes, out = json.loads((root / "dev/audit/config/scopes.json").read_text()), []
+    seats = [f"{d}-{k}" for d in ("D5", "D6") for k in scopes[d]["seats"]]
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+        cells = dict(zip(seats, pool.map(lambda x: text_ledger.seat_files(x, str(git), ref), seats)))
+    for dim in ("D5", "D6", "D15"):
+        for key, blocks in scopes[dim]["seats"].items():
+            steps = [m for m in scopes[dim]["steps"] if any(m in b["steps"] for b in blocks)]
+            files = cells.get(f"{dim}-{key}", [])
+            for m in steps:
+                if dim == "D15":
+                    out.append(f"{dim}-{key} {m} {len(run('d15-installs', root))}")
+                elif f"{dim}.{m}" in SEAT_LINES:
+                    out.append(f"{dim}-{key} {m} {SEAT_LINES[f'{dim}.{m}'](text_ledger, root, files)}")
+    return out
 
 
 def main(argv=None):
@@ -1708,12 +1776,18 @@ def main(argv=None):
     ap.add_argument("--briefs", action="store_true")
     ap.add_argument("--markdown", action="store_true")
     ap.add_argument("--installs", action="store_true")
+    ap.add_argument("--seat-counts", action="store_true", help="lines each per-seat enumerator prints, per seat and step")
+    ap.add_argument("--git", help="with --seat-counts: the checkout check_scopes.py reads --ref from (default --repo)")
+    ap.add_argument("--ref", default="HEAD")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test(production=a.production)
-    if not a.universe and not a.briefs:
+    if not a.universe and not a.briefs and not a.seat_counts:
         ap.error("universe required")
     try:
+        if a.seat_counts:
+            print("\n".join(seat_counts(Path(a.repo), a.git or a.repo, a.ref)))
+            return 0
         if a.universe == "d2-identities" and a.emitter_configs:
             print(json.dumps(emitter_configs(Path(a.repo)), sort_keys=True))
             return 0

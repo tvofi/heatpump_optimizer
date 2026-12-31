@@ -13,8 +13,6 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any, Final, NamedTuple
 from weakref import WeakKeyDictionary
 
-import voluptuous as vol
-
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import selector
@@ -23,6 +21,7 @@ from homeassistant.util import dt as dt_util
 from . import assistant, diagnostics, settings_index
 from .const import AFTER_SAVE_CLOSE, CONF_AFTER_SAVE, CONF_ZONE_GROUPS
 from .drift import utc_elapsed_seconds
+from .schema_lib import vol
 from .thermal_model import ThermalParameters, dhw_enabled_from_config, two_zone_from_config
 from .wood_fuel import wood_furnace_on
 

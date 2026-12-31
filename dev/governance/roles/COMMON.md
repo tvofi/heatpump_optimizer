@@ -79,7 +79,8 @@ not go beyond what the block states (`fixer.md` step 8).
 ## The denominator
 
 Owner's rule (tvofi, 2026-11-13): *"I want future rounds to always check
-everything in their dimension, not only small samples."* A step ranges over
+everything in their dimension, not only small samples."* Examine again what
+an earlier round covered: its coverage is not yours (tvofi, 2026-12-31). A step ranges over
 everything its **enumerator** prints: the command that, run alone from the
 export root, lists the step's universe one item per line; where your brief
 names none, write and commit one before you measure. Per step you own, your
@@ -88,16 +89,17 @@ names none, write and commit one before you measure. Per step you own, your
 groups past the schema's cap; the next round's dispatch opens with it) and
 `redispatched` (each item your task hands over from the round before, by id,
 `examined` or `not_reached`: your first work; one marked overdue is examined
-now). A step with no row, or a row whose counts do not close, counts 0: intake
-(`audit-find.js`, `denominatorGaps`) reads the seat as not reported. Your
+now). A step with no row, or a row whose counts do not close, counts 0: the
+seat is re-run once, then open (`audit-find.js`, `standing`). Your
 bound is your cells as `python3 tools/audit/check_scopes.py --repo <repo>
 --ref <baseline> --seat <seat id>` prints them, not a count of findings or a
-clock: what time cut is `not_reached`.
+clock: what time cut is `not_reached`, and
+the seat is relaunched on it in this round.
 
 ## What a non-finding is
 
 Everything you checked that held, each with the command and the number that
-showed it; a later round is called dry on them. Disproved leads that turned
+showed it; a later round is called dry on them, never excused from them. Disproved leads that turned
 out to be harness gaps go here with the gap named.
 
 ## Output

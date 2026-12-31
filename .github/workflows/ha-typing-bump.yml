@@ -1,0 +1,512 @@
+name: HA typing bump
+
+# Automated Home Assistant stable typing-lock bumper (decision 0011, post-v12).
+#
+# Standalone workflow outside nightly.yml (not a GATE_FILE; never in
+# REQUIRED_LANES). Privilege split (D11-s1-03):
+#   * prepare -- zero secrets, no environment, no pip cache. Resolves live stable
+#     HA through ./.github/actions/nightly-ha, verifies PyPI readiness, bootstraps
+#     uv from main's hash-pinned lock, recompiles tests/requirements-typing.txt on
+#     Linux x86_64 and seals it: the lock's SHA-256, main's, and the artifact's id
+#     are this job's outputs. Nothing of the new lock has run by then, and a new
+#     release without a wheel is refused, since reading it would run its code.
+#   * check -- zero secrets, no environment. Installs the sealed lock under
+#     --require-hashes and runs typing_ruler --mypy. It runs releases no cooldown
+#     has been read for, so it hands on mypy's exit code and nothing else.
+#   * publish -- main-only `record-writer` environment. Independently verifies
+#     the seal, the base-lock SHA-256 race guard and Clauses 4-6 & 8 directly
+#     against origin/main and PyPI/GitHub under `python3 -I`, pushes
+#     chore/ha-typing-bump with --force-with-lease only over its own one lock
+#     commit, and opens or updates the standing PR (Ready, or Draft on mypy
+#     breakage). Nothing is armed. When all 9 verify-automerge clauses pass
+#     (HA_TYPING_AUTOMERGE == 'on' among them) and `gate` is green at the head,
+#     in this run or a later one, hpo-approver[bot] approves that head and it is
+#     merged by API with its sha at once. On any other answer the approval is
+#     withdrawn in the same step.
+#   * withdraw -- main-only `record-writer` environment, one token that writes
+#     pull requests alone. Runs in every run, whatever prepare finds, and
+#     withdraws an approval that an earlier run was killed too soon to take back.
+#     publish does not start unless it succeeded.
+
+on:
+  schedule:
+    - cron: "17 2,14 * * *"
+  workflow_dispatch:
+    inputs:
+      target_version:
+        description: "Optional explicit HA version (X.Y.Z); blank resolves stable"
+        required: false
+        type: string
+      dry_run:
+        description: "Compile and run mypy without pushing or opening a PR"
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ha-typing-bump
+  cancel-in-progress: false
+
+jobs:
+  withdraw:
+    if: github.ref == 'refs/heads/main'
+    environment: record-writer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Withdraw an approval an earlier run left standing
+        env:
+          REPO: ${{ github.repository }}
+          AUTHOR_PEM: ${{ secrets.HPO_RECORD_PEM }}
+          AUTHOR_APPID: ${{ secrets.HPO_RECORD_APPID }}
+        run: |
+          { set +x; } 2>/dev/null
+          set -uo pipefail
+          umask 077
+          API=https://api.github.com
+          ACCEPT='Accept: application/vnd.github+json'
+          die() { echo "::error::ha-typing-bump: $*"; exit 1; }
+          export HPO_IDENTITY_DIR="$RUNNER_TEMP/identity"
+          mkdir -m 700 "$HPO_IDENTITY_DIR" || die "identity directory not made"
+          printf '%s\n' "$AUTHOR_PEM" > "$HPO_IDENTITY_DIR/hpo-author.pem"
+          printf '%s\n' "$AUTHOR_APPID" > "$HPO_IDENTITY_DIR/hpo-author.appid.txt"
+          MINT_NAME=ha-typing-bump
+          . tools/pr/app_mint.sh
+          mint_identity
+          mint_token "$REPO" '{"pull_requests":"write"}'
+          rm -rf "$HPO_IDENTITY_DIR"
+          python3 -I tools/ci/ha_typing_bump.py withdraw --repo "$REPO" \
+            --author-header "$PRIV/token.h" || die "a standing approval was not withdrawn"
+
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      action: ${{ steps.check.outputs.action }}
+      target_version: ${{ steps.target.outputs.version }}
+      docker_version: ${{ steps.ha.outputs.version }}
+      base_lock_sha256: ${{ steps.seal.outputs.base }}
+      lock_sha256: ${{ steps.seal.outputs.lock }}
+      lock_artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Resolve the stable Home Assistant release
+        id: ha
+        uses: ./.github/actions/nightly-ha
+        with:
+          image: stable
+          resolve-only: "true"
+
+      - name: Choose target release
+        id: target
+        env:
+          INPUT_VER: ${{ inputs.target_version }}
+          DOCKER_VER: ${{ steps.ha.outputs.version }}
+        run: |
+          ver="${INPUT_VER:-$DOCKER_VER}"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "Target Home Assistant version: ${ver:-unresolved}"
+
+      - name: Check lock currency and PyPI availability
+        id: check
+        env:
+          TARGET: ${{ steps.target.outputs.version }}
+        run: |
+          set -euo pipefail
+          out=$(python3 -I tools/ci/ha_typing_bump.py check-release \
+            --lock tests/requirements-typing.txt --target "$TARGET")
+          printf '%s\n' "$out"
+          st=$(printf '%s\n' "$out" | sed -n 's/^status=//p' | head -n 1)
+          if [ "$st" = ready ]; then
+            echo "action=publish" >> "$GITHUB_OUTPUT"
+          else
+            echo "action=skip" >> "$GITHUB_OUTPUT"
+            echo "::notice title=ha-typing-bump::status=$st (target=${TARGET:-unresolved})"
+          fi
+
+      - name: Bootstrap hash-pinned uv and recompile lock in-place
+        if: steps.check.outputs.action == 'publish'
+        env:
+          TARGET: ${{ steps.target.outputs.version }}
+          PIP_NO_CACHE_DIR: "1"
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv-uv"
+          "$RUNNER_TEMP/venv-uv/bin/python" -m pip install --require-hashes --no-deps \
+            --build-constraint tests/requirements-build.txt \
+            -r tests/requirements-typing.txt
+          python3 -I tools/ci/ha_typing_bump.py compile \
+            --lock tests/requirements-typing.txt \
+            --budget tests/typing_budgets.json \
+            --target "$TARGET" \
+            --uv "$RUNNER_TEMP/venv-uv/bin/uv" \
+            --out tests/requirements-typing.txt \
+            --base-sha-out "$RUNNER_TEMP/base_lock_sha256"
+          python3 tests/typing_ruler.py
+          python3 tests/typing_ruler.py --stable-ha "$TARGET"
+
+      - name: Seal the lock before anything of it runs
+        id: seal
+        if: steps.check.outputs.action == 'publish'
+        run: |
+          set -euo pipefail
+          base=$(cat "$RUNNER_TEMP/base_lock_sha256")
+          lock=$(sha256sum tests/requirements-typing.txt | cut -d' ' -f1)
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "lock=$lock" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the sealed lock
+        id: upload
+        if: steps.check.outputs.action == 'publish'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ha-typing-bump-lock
+          path: tests/requirements-typing.txt
+          if-no-files-found: error
+
+  check:
+    needs: [prepare]
+    if: needs.prepare.outputs.action == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      mypy_rc: ${{ steps.mypy.outputs.rc }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: tests/requirements-*.txt
+
+      - name: Download the sealed lock over main's
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.lock_artifact }}
+          path: tests
+
+      - name: Install the new lock and run the mypy census
+        id: mypy
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv-verify"
+          "$RUNNER_TEMP/venv-verify/bin/python" -m pip install --require-hashes --no-deps \
+            --build-constraint tests/requirements-build.txt \
+            -r tests/requirements-typing.txt
+          mypy_rc=0
+          "$RUNNER_TEMP/venv-verify/bin/python" tests/typing_ruler.py --mypy || mypy_rc=$?
+          echo "rc=$mypy_rc" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: [withdraw, prepare, check]
+    if: >-
+      !cancelled()
+      && github.ref == 'refs/heads/main'
+      && needs.withdraw.result == 'success'
+      && needs.check.result == 'success'
+      && inputs.dry_run != true
+    environment: record-writer
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Name main's head as the lock's source
+        id: source
+        run: echo "sha=$(git rev-parse --verify HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Download the sealed lock
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.lock_artifact }}
+          path: ${{ runner.temp }}/bundle
+
+      - name: Independently verify the lock, publish the PR and merge at a verified head
+        env:
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          TARGET: ${{ needs.prepare.outputs.target_version }}
+          DOCKER_VER: ${{ needs.prepare.outputs.docker_version }}
+          BASE_LOCK_SHA256: ${{ needs.prepare.outputs.base_lock_sha256 }}
+          LOCK_SHA256: ${{ needs.prepare.outputs.lock_sha256 }}
+          MYPY_RC: ${{ needs.check.outputs.mypy_rc }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          AUTOMERGE_VAR: ${{ vars.HA_TYPING_AUTOMERGE || 'off' }}
+          AUTHOR_PEM: ${{ secrets.HPO_RECORD_PEM }}
+          AUTHOR_APPID: ${{ secrets.HPO_RECORD_APPID }}
+          APPROVER_PEM: ${{ secrets.HPO_APPROVER_PEM }}
+          APPROVER_APPID: ${{ secrets.HPO_APPROVER_APPID }}
+          CHECKS_TOKEN: ${{ github.token }}
+          # Main's head at this job's checkout, so no pull request chooses it.
+          PINNED: ${{ steps.source.outputs.sha || github.event.pull_request.base.sha }}
+        run: |
+          { set +x; } 2>/dev/null
+          set -uo pipefail
+          umask 077
+          API=https://api.github.com
+          ACCEPT='Accept: application/vnd.github+json'
+          die() { echo "::error::ha-typing-bump: $*"; exit 1; }
+          [ -n "$AUTHOR_PEM" ] && [ -n "$AUTHOR_APPID" ] \
+            || die "HPO_RECORD_PEM or HPO_RECORD_APPID missing in record-writer environment"
+
+          BUNDLE="$RUNNER_TEMP/bundle"
+          [ -n "$BASE_LOCK_SHA256" ] || die "prepare gave no base lock sha"
+          got=$(sha256sum "$BUNDLE/requirements-typing.txt" | cut -d' ' -f1) || die "no lock downloaded"
+          [ "$got" = "$LOCK_SHA256" ] || die "the downloaded lock is not the one prepare sealed"
+          git show "$PINNED":tests/requirements-typing.txt > "$RUNNER_TEMP/old-lock.txt" \
+            || die "main's lock unread"
+          printf 'Authorization: Bearer %s\n' "$CHECKS_TOKEN" > "$RUNNER_TEMP/checks.h"
+
+          # Independently verify base-lock race + Clauses 4-6 & 8 under python3 -I.
+          vb_rc=0
+          python3 -I tools/ci/ha_typing_bump.py verify-bundle \
+            --old-lock "$RUNNER_TEMP/old-lock.txt" \
+            --new-lock "$BUNDLE/requirements-typing.txt" \
+            --expected-base-sha "$BASE_LOCK_SHA256" \
+            --budget tests/typing_budgets.json \
+            --target "$TARGET" \
+            --docker-ver "$DOCKER_VER" \
+            --report-out "$RUNNER_TEMP/publish-report.json" || vb_rc=$?
+          if [ "$vb_rc" -eq 4 ]; then
+            echo "::notice title=ha-typing-bump::skip-base-moved (origin/main lock moved while prepare ran)"
+            exit 0
+          fi
+          [ "$vb_rc" -eq 0 ] || die "verify-bundle refused candidate lock (rc=$vb_rc)"
+
+          # Mint hpo-author (A) via app_mint.sh; land mints hpo-approver (B). Revoke both on EXIT.
+          export HPO_IDENTITY_DIR="$RUNNER_TEMP/identity"
+          mkdir -m 700 "$HPO_IDENTITY_DIR" || die "identity directory not made"
+          printf '%s\n' "$AUTHOR_PEM" > "$HPO_IDENTITY_DIR/hpo-author.pem"
+          printf '%s\n' "$AUTHOR_APPID" > "$HPO_IDENTITY_DIR/hpo-author.appid.txt"
+          A="" B=""
+          cleanup() {
+            for d in "$A" "$B"; do [ -z "$d" ] || PRIV=$d mint_cleanup; done
+            rm -rf "$HPO_IDENTITY_DIR"
+          }
+          MINT_NAME=ha-typing-bump MINT_TRAP=caller
+          . tools/pr/app_mint.sh
+          trap cleanup EXIT
+          trap 'exit 130' INT TERM HUP
+          mint_identity
+          mint_token "$REPO" '{"contents":"write","pull_requests":"write"}'
+          A=$PRIV
+
+          AUTHOR_TOK=$(sed 's/^Authorization: Bearer //' "$A/token.h") && [ -n "$AUTHOR_TOK" ] \
+            || die "no hpo-author token"
+          echo "::add-mask::$AUTHOR_TOK"
+          BASIC=$(printf 'x-access-token:%s' "$AUTHOR_TOK" | base64 -w0)
+          echo "::add-mask::$BASIC"
+          AUTHOR_GIT=(git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $BASIC")
+
+          # Inspect any existing open PR on chore/ha-typing-bump.
+          curl -fsS -H @"$A/token.h" -H "$ACCEPT" \
+            "$API/repos/$REPO/pulls?head=${OWNER}:chore/ha-typing-bump&state=open" \
+            > "$RUNNER_TEMP/open-prs.json" || die "open pull request list unread"
+          OPEN_NUM=$(python3 -I -c 'import json,sys; a=json.load(open(sys.argv[1])); print(a[0]["number"] if a else "")' "$RUNNER_TEMP/open-prs.json") \
+            || die "open pull request list unparsed"
+          OPEN_PR_HA=""
+          # The standing branch may not exist yet; "not there" and "unread" differ.
+          ls_rc=0
+          "${AUTHOR_GIT[@]}" ls-remote --exit-code origin refs/heads/chore/ha-typing-bump >/dev/null || ls_rc=$?
+          case "$ls_rc" in
+            0) "${AUTHOR_GIT[@]}" fetch -q origin "+refs/heads/chore/ha-typing-bump:refs/remotes/origin/chore/ha-typing-bump" \
+                 || die "standing branch not fetched" ;;
+            2) ;;
+            *) die "standing branch unread (ls-remote rc=$ls_rc)" ;;
+          esac
+          if [ -n "$OPEN_NUM" ]; then
+            curl -fsS -H @"$A/token.h" -H "$ACCEPT" \
+              "$API/repos/$REPO/pulls/$OPEN_NUM" > "$RUNNER_TEMP/open-pr.json" || die "#$OPEN_NUM unread"
+            OPEN_PR_HA=$(git show origin/chore/ha-typing-bump:tests/requirements-typing.txt \
+              | python3 -I -c 'import sys; sys.path.insert(0, "tests"); import typing_ruler as tr; print(tr.lock_pins(sys.stdin.read()).get("homeassistant", ""))') \
+              || die "the open pull request's lock is unread"
+          else
+            printf 'null\n' > "$RUNNER_TEMP/open-pr.json"
+          fi
+
+          ACTION=$(python3 -I tools/ci/ha_typing_bump.py decide-pr-action \
+            --open-pr-json "$RUNNER_TEMP/open-pr.json" \
+            --open-pr-ha "$OPEN_PR_HA" \
+            --target "$TARGET" \
+            --mypy-rc "$MYPY_RC") || die "decide-pr-action failed"
+          echo "HA_TYPING_BUMP ACTION=$ACTION OPEN_NUM=${OPEN_NUM:-none}"
+
+          land() { # pr head lock-file report-file: merge at head, or leave no approval
+            local rc=0 run=(python3 -I tools/ci/ha_typing_bump.py land
+              --pr "$1" --head "$2"
+              --old-lock "$RUNNER_TEMP/old-lock.txt"
+              --new-lock "$3"
+              --checked-lock "$BUNDLE/requirements-typing.txt"
+              --budget tests/typing_budgets.json
+              --codeowners .github/CODEOWNERS
+              --report "$4"
+              --mypy-rc "$MYPY_RC"
+              --automerge-var "$AUTOMERGE_VAR"
+              --repo "$REPO"
+              --author-header "$A/token.h"
+              --checks-header "$RUNNER_TEMP/checks.h")
+            "${run[@]}" || rc=$?
+            if [ "$rc" -eq 3 ]; then  # ready: only now is there an approver token
+              if [ -z "$APPROVER_PEM" ] || [ -z "$APPROVER_APPID" ]; then
+                echo "::notice title=ha-typing-bump::no hpo-approver secret; #$1 left for manual review"
+                return 0
+              fi
+              printf '%s\n' "$APPROVER_PEM" > "$HPO_IDENTITY_DIR/hpo-approver.pem"
+              printf '%s\n' "$APPROVER_APPID" > "$HPO_IDENTITY_DIR/hpo-approver.appid.txt"
+              MINT_ID=hpo-approver mint_identity
+              mint_token "$REPO" '{"pull_requests":"write"}'
+              B=$PRIV
+              rc=0
+              "${run[@]}" --approver-header "$B/token.h" || rc=$?
+            fi
+            [ "$rc" -eq 0 ] || die "land failed for #$1 at $2 (rc=$rc)"
+          }
+
+          case "$ACTION" in
+            already-open)
+              echo "::notice title=ha-typing-bump::PR #$OPEN_NUM already open and current for $TARGET"
+              exit 0 ;;
+            land)
+              PR_HEAD=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["head"]["sha"])' "$RUNNER_TEMP/open-pr.json") \
+                || die "#$OPEN_NUM has no head"
+              "${AUTHOR_GIT[@]}" fetch -q origin "$PR_HEAD" || die "head $PR_HEAD not fetched"
+              # Verify exact bytes committed at PR_HEAD, never prepare's freshly compiled copy.
+              git show "$PR_HEAD:tests/requirements-typing.txt" > "$RUNNER_TEMP/pr-head-lock.txt" \
+                || die "no lock at $PR_HEAD"
+              arm_rc=0
+              python3 -I tools/ci/ha_typing_bump.py verify-bundle \
+                --old-lock "$RUNNER_TEMP/old-lock.txt" \
+                --new-lock "$RUNNER_TEMP/pr-head-lock.txt" \
+                --expected-base-sha "" \
+                --budget tests/typing_budgets.json \
+                --target "$TARGET" \
+                --docker-ver "$DOCKER_VER" \
+                --report-out "$RUNNER_TEMP/head-report.json" || arm_rc=$?
+              # rc 1 still writes a report, and land refuses it.
+              [ "$arm_rc" -le 1 ] && [ -s "$RUNNER_TEMP/head-report.json" ] \
+                || die "verify-bundle failed for #$OPEN_NUM at $PR_HEAD (rc=$arm_rc)"
+              land "$OPEN_NUM" "$PR_HEAD" "$RUNNER_TEMP/pr-head-lock.txt" "$RUNNER_TEMP/head-report.json"
+              exit 0 ;;
+            open-ready|open-draft|update-ready|update-draft) ;;
+            *) die "unknown action '$ACTION'" ;;
+          esac
+
+          git config user.name "hpo-author[bot]"
+          git config user.email "331381602+hpo-author[bot]@users.noreply.github.com"
+          "${AUTHOR_GIT[@]}" fetch -q origin main || die "main not fetched"
+          git reset -q --hard origin/main || die "reset to origin/main failed"
+          BASE_SHA=$(git rev-parse HEAD) || die "no base sha"
+          now_sha=$(sha256sum tests/requirements-typing.txt | cut -d' ' -f1) || die "lock not hashed"
+          if [ "$now_sha" != "$BASE_LOCK_SHA256" ]; then
+            echo "::notice title=ha-typing-bump::skip-base-moved (main's lock moved before the push)"
+            exit 0
+          fi
+          EXPECT=$(git rev-parse -q --verify refs/remotes/origin/chore/ha-typing-bump || :)
+          if [ -n "$EXPECT" ]; then
+            br_rc=0
+            python3 -I tools/ci/ha_typing_bump.py verify-branch --repo-dir . --base origin/main --head "$EXPECT" || br_rc=$?
+            if [ "$br_rc" -ne 0 ]; then
+              echo "::notice title=ha-typing-bump::chore/ha-typing-bump holds more than the bot's own lock commit; left as it is"
+              exit 0
+            fi
+          fi
+
+          cp "$BUNDLE/requirements-typing.txt" tests/requirements-typing.txt || die "candidate lock not copied"
+          CHANGED_FILES=$(git status --porcelain --untracked-files=all) || die "status unread"
+          [ "$CHANGED_FILES" = " M tests/requirements-typing.txt" ] \
+            || die "unexpected write set before commit: $CHANGED_FILES"
+          git add tests/requirements-typing.txt || die "add failed"
+          TITLE=$(python3 -I tools/ci/ha_typing_bump.py print-title --target "$TARGET") || die "no title"
+          git commit -q -m "$TITLE" || die "commit failed"
+          NEW_HEAD=$(git rev-parse HEAD) || die "no new head"
+          "${AUTHOR_GIT[@]}" push --force-with-lease=refs/heads/chore/ha-typing-bump:"$EXPECT" \
+            origin HEAD:refs/heads/chore/ha-typing-bump || die "push refused"
+
+          # Commit-before-body ordering: ## Head always carries the exact pushed SHA.
+          python3 -I tools/ci/ha_typing_bump.py print-body \
+            --report "$RUNNER_TEMP/publish-report.json" \
+            --head "$NEW_HEAD" \
+            --base "$BASE_SHA" \
+            --mypy-rc "$MYPY_RC" \
+            --run-url "$RUN_URL" > "$RUNNER_TEMP/pr-body.md" || die "no pull request body"
+
+          WANT_DRAFT=false
+          case "$ACTION" in open-draft|update-draft) WANT_DRAFT=true ;; esac
+
+          if [ -z "$OPEN_NUM" ]; then
+            python3 -I - "$TITLE" "$RUNNER_TEMP/pr-body.md" "$WANT_DRAFT" <<'PY' > "$RUNNER_TEMP/create.json" || die "no create payload"
+          import json, sys
+          print(json.dumps({
+              "title": sys.argv[1],
+              "body": open(sys.argv[2], encoding="utf-8").read(),
+              "head": "chore/ha-typing-bump",
+              "base": "main",
+              "draft": sys.argv[3] == "true",
+          }))
+          PY
+            curl -fsS -X POST -H @"$A/token.h" -H "$ACCEPT" \
+              -d @"$RUNNER_TEMP/create.json" "$API/repos/$REPO/pulls" > "$RUNNER_TEMP/created.json" \
+              || die "pull request not opened"
+            PR_NUM=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["number"])' "$RUNNER_TEMP/created.json") \
+              || die "no pull request number"
+          else
+            PR_NUM=$OPEN_NUM
+            WAS_DRAFT=$(python3 -I -c 'import json,sys; print("true" if json.load(open(sys.argv[1])).get("draft") else "false")' "$RUNNER_TEMP/open-pr.json") \
+              || die "draft state unread"
+            python3 -I - "$TITLE" "$RUNNER_TEMP/pr-body.md" <<'PY' > "$RUNNER_TEMP/patch.json" || die "no patch payload"
+          import json, sys
+          print(json.dumps({
+              "title": sys.argv[1],
+              "body": open(sys.argv[2], encoding="utf-8").read(),
+          }))
+          PY
+            curl -fsS -X PATCH -H @"$A/token.h" -H "$ACCEPT" \
+              -d @"$RUNNER_TEMP/patch.json" "$API/repos/$REPO/pulls/$PR_NUM" >/dev/null || die "body not updated"
+            if [ "$WAS_DRAFT" = true ] && [ "$WANT_DRAFT" = false ]; then
+              GH_TOKEN="$AUTHOR_TOK" gh pr ready "$PR_NUM" --repo "$REPO" || die "not marked ready"
+            elif [ "$WAS_DRAFT" = false ] && [ "$WANT_DRAFT" = true ]; then
+              GH_TOKEN="$AUTHOR_TOK" gh pr ready --undo "$PR_NUM" --repo "$REPO" || die "not returned to draft"
+            fi
+          fi
+
+          if [ "$WANT_DRAFT" = false ]; then
+            land "$PR_NUM" "$NEW_HEAD" "$BUNDLE/requirements-typing.txt" "$RUNNER_TEMP/publish-report.json"
+          else
+            echo "::warning title=mypy breakage on HA $TARGET::PR #$PR_NUM opened/updated as Draft"
+          fi
