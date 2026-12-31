@@ -7,3 +7,4 @@
 1798719413 HB waits for done-stage1
 1798719716 CKPT 30 runs' script times fetched and replayed snapshot 1cf83d663c9a
 1798719740 HB alive
+1798719771 HB waits for done-rec-features
