@@ -23,11 +23,13 @@ Hand mutants of `_own_copy` and its caller, against `_step_speed_prepared_plant_
 
 `mutation_table.py --pin-killed` recorded two sites of `_own_copy`, both killed by `tests/guard_pins.py`. The row of the line this change removed is deleted.
 
+The one `LINE_REVERT` site of this change is the import line; its revert only brings back an unused name.
+
 The pin for an assignment by another thread placed its edit through the whole deep copy that is gone, so it would have passed without testing anything. It now places the edit in the scan and asserts that it landed there.
 
 ## Null control
 
-With the stamp taken after the copy, an assignment placed at each executed line of the build leaves 3386 of 9408 cases stale; at this head 0 of 9408. The frontier script prints the same RESULT lines at base and head in all ten runs.
+With the stamp taken after the copy, an assignment placed at each executed line of the build leaves 1201 of 2508 cases stale; at this head 0 of 2508. The frontier script prints the same RESULT lines at base and head in all ten runs.
 
 ## Figures
 
