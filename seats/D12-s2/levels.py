@@ -9,7 +9,7 @@ Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; Linux x86_64, 4 vCPU, Python 
 import argparse, concurrent.futures as cf, json, multiprocessing as mp, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cells, plantlib as p, numpy as np
-INVARIANT = ("temperature_unit","power_unit","flow_unit","energy_unit","language")
+INVARIANT = ("price_source","temperature_unit","power_unit","flow_unit","energy_unit","language")
 CORE = ["CONF_INDOOR_TEMP_ENTITY","CONF_OUTDOOR_TEMP_ENTITY"]
 # mapped base: a consistent radiator house with hot water; its readings are the reference plant's
 MAPPED = CORE + ["CONF_DHW_TEMP_ENTITY","CONF_POWER_ENTITY","CONF_ENERGY_ENTITY","CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY","CONF_HEAT_PUMP_RETURN_TEMP_ENTITY","CONF_FLOW_METER_ENTITY",

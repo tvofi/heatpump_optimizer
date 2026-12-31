@@ -5,7 +5,7 @@ production line past async_get_clientsession runs."""
 import os
 for _k in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS","VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_k, "1")
-import asyncio, logging, math, sys
+import asyncio, itertools, logging, math, sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 ROOT = Path.cwd()
@@ -148,6 +148,7 @@ def make_hass(config, names, *, units={}, shape="winter_typical", climate="winte
     hass.services.async_register("weather","get_forecasts",forecasts)
     return hass
 
+_IDS = itertools.count(1)
 LOG_LEVEL = logging.WARNING
 class Capture(logging.Handler):
     def __init__(self): super().__init__(LOG_LEVEL); self.rows = []
@@ -184,7 +185,7 @@ def run(config, names, *, session=None, options=None, mode=None, **kw):
     """One install, set up and solved once. Returns a dict; an exception is returned under 'exc', never raised."""
     dt_util.DEFAULT_TIME_ZONE = timezone.utc
     now = START + timedelta(hours=6); dt_util.freeze(now)
-    session = session or Session(kw.get("shape","winter_typical"))
+    session = session or Session(kw.get("shape","winter_typical"), gfun=lambda t, g=profiles.weather(kw.get("climate","winter_cold"), START.replace(tzinfo=None))[3]: float(g[4*t.hour]))
     saved = {}
     for m in (cmod, ommod):
         saved[m] = getattr(m, "async_get_clientsession", None)
@@ -192,7 +193,7 @@ def run(config, names, *, session=None, options=None, mode=None, **kw):
     cap = Capture(); lg = logging.getLogger("heatpump_optimizer"); lg.addHandler(cap); lg.propagate = False
     cfg = dict(config)
     for n in names: cfg[C(n)] = [eid(n)] if n == "CONF_PV_FORECAST_ENTITIES" else eid(n)
-    hass = make_hass(cfg, names, **kw); entry = FakeEntry(data=cfg, options=options)
+    hass = make_hass(cfg, names, **kw); entry = FakeEntry(data=cfg, options=options, entry_id=f"r13s2_{next(_IDS)}")  # the stub's Store outlives an install under one id
     out = {}
     try: out = asyncio.run(_drive(hass, entry, mode))
     except Exception as err:
