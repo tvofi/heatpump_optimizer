@@ -1,0 +1,1 @@
+Moved from R12-TEXT-dev-docs (built, on main at 69f6d29224): Issue #4538. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: D9.md:30-31 and :62-64 only: the L-BFGS yield sites and the solve labels do not match optimizer.py:1526 and :5502, and enumerate.py:615. The other statements are repaired. D9.md is policy.

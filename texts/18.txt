@@ -1,0 +1,1 @@
+Moved from R12-TEXT-dev-docs (built, on main at 69f6d29224): Issue #4541. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: one of eleven statements: HANDOVER.md:521 says tests.yml matrixes both declared interpreters; tests.yml:222-244 runs 3.14 only. Ten are gone. Same file as #4607: one edit closes both.

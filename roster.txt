@@ -1,0 +1,211 @@
+append-carry R13-INTAKE-R12-RESIDUE @texts/1.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/2.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/3.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/4.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/5.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/6.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/7.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/8.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/9.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/10.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/11.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/12.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/13.txt
+append-carry R12-TEXT-verify-dev @texts/14.txt
+append-carry R12-TEXT-verify-dev @texts/15.txt
+append-carry R12-TEXT-verify-dev @texts/16.txt
+append-carry R12-TEXT-verify-dev @texts/17.txt
+append-carry R12-TEXT-verify-dev @texts/18.txt
+append-carry R12-TEXT-verify-dev @texts/19.txt
+append-carry R12-TEXT-verify-dev @texts/20.txt
+append-carry R12-TEXT-verify-docs @texts/21.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/22.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/23.txt
+append-carry R13-NZONE-FULL-MODEL @texts/24.txt
+append-carry R13-ASSISTANT-REMOVAL @texts/25.txt
+append-carry R13-SETUP-BOX-SPACE @texts/26.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/27.txt
+append-carry R13-NZONE-FULL-MODEL @texts/28.txt
+append-carry R13-ASSISTANT-REMOVAL @texts/29.txt
+append-carry R13-ASSISTANT-REMOVAL @texts/30.txt
+append-carry R13-ASSISTANT-REMOVAL @texts/31.txt
+append-carry R13-COMBI-QUICK-SETUP @texts/32.txt
+append-carry R13-ASSISTANT-REMOVAL @texts/33.txt
+append-carry R13-HOT-WATER-STEP @texts/34.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/35.txt
+append-carry R12-TEXT-verify-dev @texts/36.txt
+append-carry R13-POLICY-standin @texts/37.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/38.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/39.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/40.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/41.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/42.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/43.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/44.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/45.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/46.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/47.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/48.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/49.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/50.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/51.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/52.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/53.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/54.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/55.txt
+append-carry R13-GATE-no-admin @texts/56.txt
+append-carry R13-GATE-writer-reviewer @texts/57.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/58.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/59.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/60.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/61.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/62.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/63.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/64.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/65.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/66.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/67.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/68.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/69.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/70.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/71.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/72.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/73.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/74.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/75.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/76.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/77.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/78.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/79.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/80.txt
+append-carry R13-INTAKE-R12-RESIDUE @texts/81.txt
+mark-carry R12-TEXT-product-strings --match 'round12 register D4-s2-03' implemented af4129b851
+mark-carry R12-TEXT-product-strings --match 'round12 register D4-s2-06' implemented 8fa82d2dd2
+mark-carry R12-TEXT-product-strings --match 'round12 register D10-s2-01' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-TEXT-product-strings --match 'round12 register D14-s1-04' implemented 8fa82d2dd2
+mark-carry R12-TEXT-product-strings --match 'round12 register D5-s2-04' implemented f00b78feaf
+mark-carry R12-TEXT-product-strings --match 'Duplicate D6-s2-81 of D6-s11-1' implemented 438b07a4a8
+mark-carry R12-TEXT-product-strings --match 'Duplicate D6-s2-82 of D6-s11-1' implemented 8fa82d2dd2
+mark-carry R12-TEXT-product-strings --match 'Duplicate D6-s2-83 of D6-s10-0' implemented 8fa82d2dd2
+mark-carry R12-TEXT-product-strings --match 'Duplicate D6-s2-85 of D6-s6-13' implemented 8fa82d2dd2
+mark-carry R12-TEXT-product-strings --match 'Duplicate D6-s2-86 of D6-s10-0' implemented f00b78feaf
+mark-carry R12-TEXT-product-strings --match 'Duplicate D6-s2-87 of #4531 ad' implemented f00b78feaf
+mark-carry R12-TEXT-product-strings --match 'Pump duty control' implemented 8fa82d2dd2
+mark-carry R12-TEXT-product-strings --match 'Plan revision 4 placement (85e' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-TEXT-product-strings --match '#4450: the help for the highes' implemented 8fa82d2dd2
+mark-carry R12-TEXT-comments-production --match 'round12 register D14-s1-05' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-TEXT-comments-production --match 'round12 register D5-s2-02' implemented f00b78feaf
+mark-carry R12-TEXT-comments-production --match 'round12 register D5-s2-06' dismissed 'false by the counter of the repository itself: comment_ratchet.long_units reads 0 sentences over 40 words in tests/features_plan.py at the round-12 baseline and at main, and 1 with a planted one'
+mark-carry R12-TEXT-comments-production --match 'round12 register D5-s2-07' dismissed 'false by the counter of the repository itself: comment_ratchet.long_units reads 0 sentences over 40 words in tests/features_model.py at the round-12 baseline and at main, and 1 with a planted one'
+mark-carry R12-TEXT-comments-production --match 'round12 register D5-s2-08' dismissed 'false by the counter of the repository itself: comment_ratchet.long_units reads 0 sentences over 40 words in tests/features_inputs.py at the round-12 baseline and at main, and 1 with a planted one'
+mark-carry R12-TEXT-comments-production --match 'round12 register D5-s2-10' dismissed 'false by the counter of the repository itself: comment_ratchet.long_units reads 0 sentences over 40 words in tests/features_surface.py at the round-12 baseline and at main, and 1 with a planted one'
+mark-carry R12-TEXT-comments-production --match 'round12 register D5-s2-11' implemented 20fc724ee4
+mark-carry R12-TEXT-comments-production --match 'round12 register D5-s2-12' dismissed 'false by the counter of the repository itself: comment_ratchet.long_units reads 0 sentences over 40 words in dev/audit/harnesses/gate_lease_spawn_window.py at the round-12 baseline and at main, and 1 with a planted one'
+mark-carry R12-TEXT-comments-production --match 'round12 register D5-s3-03' implemented 3f9e9cb71b
+mark-carry R12-TEXT-comments-production --match 'round12 register D5-s3-05' implemented e17c3910b5
+mark-carry R12-TEXT-comments-production --match 'round12 register D5-s3-07' implemented e17c3910b5
+mark-carry R12-TEXT-comments-production --match 'round12 register D5-s3-10' implemented 9eb038d0b8
+mark-carry R12-TEXT-comments-production --match 'round12 register D5-s3-04, com' implemented 5ea502bc87
+mark-carry R12-TEXT-comments-production --match 'From the void finding D5-s4-19' implemented 3f9e9cb71b
+mark-carry R12-TEXT-comments-production --match 'Plan revision 4 placement (85e' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-TEXT-comments-production --match 'From the design of R12-OWNER-C' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-TEXT-card --match 'Audit (partial, Plan v47 Q1 20' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-TEXT-dev-docs --match 'Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 1' moved R12-TEXT-verify-dev
+mark-carry R12-TEXT-dev-docs --match 'Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 20, item (5' implemented a3524eab85
+mark-carry R12-TEXT-dev-docs --match 'Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 20, item (6' dismissed 'a rule for a stage that is over: it asks for the next revision of round 11 evaluation, and the evaluations of rounds 12 and 13 are on main'
+mark-carry R12-TEXT-dev-docs --match '#4893 verdict note, policy-row' implemented da9e22602b
+mark-carry R12-TEXT-dev-docs --match 'Plan revision 4 placement (85e' moved R12-TEXT-verify-dev
+mark-carry R12-TEXT-verify-strings --match 'Standing text rule, two merged' moved R12-TEXT-verify-docs
+mark-carry R12-TEXT-verify-comments --match 'Audit (partial, Plan v47 Q1 20' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-TEXT-verify-card --match 'Audit (partial, Plan v47 Q1 20' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-NZONE-CONFIG-FLOW --match 'Text rule (owner, 2026-12-23; A' dismissed 'a rule for a stage that is over: it binds the diff of this group, which has merged; the findings stay with their own text groups'
+mark-carry R12-NZONE-CONFIG-FLOW --match 'From the nzone-solver fix revi' implemented 1bf4693942
+mark-carry R12-NZONE-CONFIG-FLOW --match 'Release rule (orchestrator): n' implemented 196fb71515
+mark-carry R12-NZONE-CONFIG-FLOW --match 'Emitter design review, 24 Dece' dismissed 'a rule for a stage that is over: it orders two parts that have both merged'
+mark-carry R12-NZONE-CONFIG-FLOW --match 'Owner order, 25 December: ever' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-NZONE-CONFIG-FLOW --match 'From R12-SEAM-config-validatio' implemented 1bf4693942
+mark-carry R12-NZONE-CONFIG-FLOW --match 'Special-case judge (b752a0e032' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-NZONE-CONFIG-FLOW --match 'Release line (25 December): no' dismissed 'a rule for a stage that is over: v12.0.0 carries the form and the layered store together; the missed hot water itself is in carries 2 and 8 of R12-OWNER-COMBI-LAYERED, routed with that group'
+mark-carry R12-NZONE-CONFIG-FLOW --match 'Release condition, decided 202' moved R13-NZONE-FULL-MODEL
+mark-carry R12-NZONE-CONFIG-FLOW --match 'Coordinator ruling 26 December' moved R13-ASSISTANT-REMOVAL
+mark-carry R12-NZONE-CONFIG-FLOW --match 'From r12-nzone-card-docs-r3, b' moved R13-SETUP-BOX-SPACE
+mark-carry R12-NZONE-CYCLE-SURFACE --match 'Mutation survivors in this gro' implemented f4eb135aaa
+mark-carry R12-NZONE-CYCLE-SURFACE --match 'Text rule (owner, 2026-12-23; A' dismissed 'a rule for a stage that is over: it binds the diff of this group, which has merged; the findings stay with their own text groups'
+mark-carry R12-NZONE-CYCLE-SURFACE --match 'Design review notes (approve 7' dismissed 'a rule for a stage that is over: it guides the fixer of part 2 through a spike of the design branch'
+mark-carry R12-NZONE-CYCLE-SURFACE --match 'No check reads the rows of DHW' implemented 528b11f3c8
+mark-carry R12-NZONE-CYCLE-SURFACE --match 'Tidy in the card' implemented 528b11f3c8
+mark-carry R12-NZONE-CYCLE-SURFACE --match 'Owner order 25 December for th' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-NZONE-CYCLE-SURFACE --match 'From r12-nzone-card-docs-r3, body item 1' moved R13-NZONE-FULL-MODEL
+mark-carry R12-NZONE-CYCLE-SURFACE --match 'From r12-nzone-card-docs-r3, body item e' implemented 528b11f3c8
+mark-carry R12-NZONE-CARD-DOCS --match 'Residue of #4870 (round-11 cla' implemented 528b11f3c8
+mark-carry R12-NZONE-CARD-DOCS --match 'Text rule (owner, 2026-12-23; A' dismissed 'a rule for a stage that is over: it binds the diff of this group, which has merged; the findings stay with their own text groups'
+mark-carry R12-NZONE-CARD-DOCS --match 'Also yours, you have the file o' implemented a077656d12
+mark-carry R12-NZONE-CARD-DOCS --match 'From r12-nzone-card-docs-r3, b' implemented 528b11f3c8
+mark-carry R12-OWNER-ASSISTANT-GUIDE --match 'tvofi, 25 December, verbatim, o' moved R13-ASSISTANT-REMOVAL
+mark-carry R12-OWNER-ASSISTANT-GUIDE --match 'Coordinator ruling 26 December' moved R13-ASSISTANT-REMOVAL
+mark-carry R12-OWNER-ASSISTANT-GUIDE --match 'Addition from tvofi, 26 Decemb' moved R13-ASSISTANT-REMOVAL
+mark-carry R12-OWNER-ASSISTANT-GUIDE --match 'Owner decision, tvofi in the c' moved R13-ASSISTANT-REMOVAL
+mark-carry R12-OWNER-ASSISTANT-GUIDE --match 'Design review: approve 697059b' moved R13-COMBI-QUICK-SETUP
+mark-carry R12-OWNER-ASSISTANT-GUIDE --match 'Coordinator, 26 December: part' moved R13-ASSISTANT-REMOVAL
+mark-carry R12-OWNER-ASSISTANT-GUIDE --match 'Part 1a, carried from class-cl' implemented 6d7f331eac
+mark-carry R12-OWNER-ASSISTANT-GUIDE --match 'Coordinator 26 December, for p' implemented 6d7f331eac
+mark-carry R12-OWNER-STATELESS-DOCS --match 'Rulings on the survey audit/r1' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-OWNER-STATELESS-DOCS --match 'Cut of 26 December (coordinato' moved R12-TEXT-verify-dev
+mark-carry R12-OWNER-STATELESS-DOCS --match 'From pull request 5031, forwar' dismissed 'false now: no tracked file but the rosters says "not reproducible" of an item, and the disinfection work stands in the tree as R12-OWNER-DISINFECTION-CYCLE of wave-r13-groups.json'
+mark-carry R12-GOV-merge-classes --match 'Audit (wrong, Plan v47 Q1 2026' moved R13-POLICY-standin
+mark-carry R12-LEDGERED-SURVIVORS --match 'From R12-SEAM-test-barriers (7' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-LEDGERED-SURVIVORS --match 's review at ac9c9d8b (pro' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-LEDGERED-SURVIVORS --match 's pins (measured by a3ade' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-LEDGERED-SURVIVORS --match 'tests/replay.py install-away c' dismissed 'a rule for a stage that is over: it compares batch B with its own base before the merge'
+mark-carry R12-LEDGERED-SURVIVORS --match 'D9-s3-07: ruled yes, the cycle' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-LEDGERED-SURVIVORS --match 'unsettled_caps(): four commit o' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-LEDGERED-SURVIVORS --match 'From R12-SEAM-test-barriers (m' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-LEDGERED-SURVIVORS --match 'From R12-SEAM-test-gates-F (me' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'From R12-SEAM-structure-counte' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'D7-k1-9, scorer half: public_u' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match '#4672 stays open for the score' dismissed 'false now: #4672 is closed; its two open halves are carried by themselves (carries 1 and 3 of this group)'
+mark-carry R12-CLASS-CLOSE-GOV --match 'D7-k1-11, open half: public_un' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'D7-k1-17: hub_solve_writes and' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match '#4677 stays open for D7-k1-17.' dismissed 'a record of issue state, not work: #4677 is open and goes with carry 4'
+mark-carry R12-CLASS-CLOSE-GOV --match 'D7-k1-27, scorer half: flatten' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match '#4683 stays open for the score' dismissed 'false now: #4683 is closed; the scorer half is carried by itself (carry 6)'
+mark-carry R12-CLASS-CLOSE-GOV --match 'D7-k1-31, scorer half: counter' implemented a9e40007d1
+mark-carry R12-CLASS-CLOSE-GOV --match '#4685 stays open for the score' dismissed 'false now: #4685 is closed and its scorer half is built (a9e40007d1)'
+mark-carry R12-CLASS-CLOSE-GOV --match 'D14-k1-14, #4557: one shape st' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'D9-s3-05: a lower retained-mem' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'tools/audit/regret_oracle.py:4' implemented da9e22602b
+mark-carry R12-CLASS-CLOSE-GOV --match 'tools/audit/seat/review_packet' implemented da9e22602b
+mark-carry R12-CLASS-CLOSE-GOV --match 'dev/governance/decisions/0018-' implemented da9e22602b
+mark-carry R12-CLASS-CLOSE-GOV --match 'debugger._trace_cuts: rows[gon' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'tools/audit/classes/p11_write_' implemented 1fea468a31
+mark-carry R12-CLASS-CLOSE-GOV --match 'tests/harness_headers.py contr' implemented 1fea468a31
+mark-carry R12-CLASS-CLOSE-GOV --match 'content_guard: a matching line' implemented 1fea468a31
+mark-carry R12-CLASS-CLOSE-GOV --match 'in quotes, Any | None and Optional[Any].' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'private_cross_module misses getattr o' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'Instrument proposal for the ro' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'From the review of the archsco' implemented 1fea468a31
+mark-carry R12-CLASS-CLOSE-GOV --match 'In read_bundle of tools/audit/regret_oracle.py. (M9-1' implemented 1fea468a31
+mark-carry R12-CLASS-CLOSE-GOV --match 'In read_bundle of tools/audit/regret_oracle.py. (M9-2' implemented da9e22602b
+mark-carry R12-CLASS-CLOSE-GOV --match 'In read_bundle of tools/audit/regret_oracle.py. (M9-3' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'Policy text for dev/governance' implemented da9e22602b
+mark-carry R12-CLASS-CLOSE-GOV --match 'Model routing as policy text i' implemented da9e22602b
+mark-carry R12-CLASS-CLOSE-GOV --match '#4611: refused by the owner (t' dismissed 'not owed: the carry itself records that the owner refused #4611 and that it is closed'
+mark-carry R12-CLASS-CLOSE-GOV --match 'dev/audit/harnesses/r10_heat_m' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'Permanent rule to write into t' implemented da9e22602b
+mark-carry R12-CLASS-CLOSE-GOV --match 'Carries with no live group, ro' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'r12_refusal_reach.py cannot be' implemented da9e22602b
+mark-carry R12-CLASS-CLOSE-GOV --match 'b1 (cut of 26 December): the s' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'D7-s1-06 (a literal nested ins' implemented 7d02d97e93
+mark-carry R12-CLASS-CLOSE-GOV --match 'From R12-GOV-merge-classes (me' moved R13-GATE-no-admin
+mark-carry R12-CLASS-CLOSE-GOV --match 'From R12-GOV-metrics (merged i' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'From R12-GOV-selftest-seat (me' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'From R12-GOV-scan-coverage (me' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match '), dimension wording, bui' implemented da9e22602b
+mark-carry R12-CLASS-CLOSE-GOV --match 'to six clarifications), b' moved R13-INTAKE-R12-RESIDUE
+mark-carry R12-CLASS-CLOSE-GOV --match 'Owner order, tvofi, 26 Decembe' implemented da9e22602b
+mark-carry R12-CLASS-CLOSE-GOV --match 'Built already, strike from thi' dismissed 'a record of issue states of 26 December, false now: 18 of the issues it names are closed; each open one is carried by itself'
+mark-carry R12-CLASS-CLOSE-GOV --match 'From the known-installs catalo' implemented 1500eb78e9
+mark-carry R12-CLASS-CLOSE-GOV --match 'For the COMMON clarification o' implemented da9e22602b
+mark-carry R12-CLASS-CLOSE-GOV --match 'Coordinator, 26 December, free' implemented 839ab04177
+mark-carry R12-CLASS-CLOSE-GOV --match 'Routed from R12-SEAM-structure-counters-F (merged in #4935): T' dismissed 'a rule for a stage that is over: it binds the diff of #4935, which has merged'
+mark-carry R12-CLASS-CLOSE-GOV --match 'Routed from R12-SEAM-structure-counters-F (merged in #4935): s' implemented 46c7e720e5
