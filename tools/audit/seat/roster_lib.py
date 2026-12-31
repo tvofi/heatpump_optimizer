@@ -1649,14 +1649,17 @@ def _derived_self_test(check) -> None:
 
         groups = [grp("PROVEN", [impl(side)], issues=[1]), grp("NOCARRY", [], issues=[2]),
                   grp("DISMISSED", ["x [dismissed: no]"]), grp("MOVED", ["x [moved: R13-LIVE]"]),
-                  grp("LOST", [impl(lost)]), grp("UNMARKED", ["x"]),
+                  grp("LOST", [impl(lost)], "rca-done"), grp("UNMARKED", ["x"]),
                   grp("HELD", [impl(lost)], "carries-open"), grp("LIVE", ["x"], "in-progress")]
         open_ = sorted(x["group"] for x in groups[1:])
         text = json.dumps({"groups": groups})
-        stage = {n: x["resume"]["stage"] for n, x in groups_of(parse_roster(text, td, path)).items()}
-        check("derive_done: only an unproven done is rewritten, an in-progress group never",
-              stage == {x["group"]: x["resume"]["stage"] if x["group"] in ("R13-PROVEN", "R13-LIVE")
-                        else "carries-open" for x in groups}, stage)
+        read = json.loads(text)
+        reopened = [n for n, _ in derive_done(read, td, path)]
+        check("derive_done: every unproven done or rca-done is rewritten and named, a held group is not",
+              reopened == [x["group"] for x in groups[1:-2]]
+              and all(x["resume"]["stage"] == "carries-open" and x[UNPROVEN] for x in read["groups"][1:-1]), reopened)
+        check("derive_done: a proven group and an in-progress one are left as they are",
+              [read["groups"][0], read["groups"][-1]] == [groups[0], groups[-1]])
         check("derive_done: a round before the marks is read as written, under its name and as a copy",
               parse_roster(text, td, f"wave-r{DERIVED_DONE_ROUND - 1}-groups.json") == json.loads(text)
               and parse_roster(text.replace("R13-", "R12-"), td, "copy.json")
