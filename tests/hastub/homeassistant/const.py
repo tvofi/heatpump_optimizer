@@ -7,6 +7,9 @@ a Home Assistant install, not to reimplement it.
 """
 
 
+from homeassistant.helpers.entity import EntityCategory  # noqa: F401  (upstream defines it here)
+
+
 class Platform(str):
     """The subset of Home Assistant's Platform enum this integration uses.
 

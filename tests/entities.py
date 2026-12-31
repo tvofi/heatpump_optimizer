@@ -27942,6 +27942,25 @@ R.check(
     f"matrices {_NHA_MATRICES}; {len(_NHA_RESOLVE)} resolve step(s); "
     f"hacs.json floor {_hacs_floor}",
 )
+# ha-beta.yml runs the same action on the beta image, as advice only: no pull
+# request starts it, it can write nothing, and no required lane names its job.
+_HAB = _yaml.safe_load((pathlib.Path(__file__).resolve().parents[1]
+                        / ".github" / "workflows" / "ha-beta.yml").read_text())
+_HAB_ON = _HAB[True]  # YAML 1.1 reads the `on:` key as a boolean
+_HAB_JOBS = _HAB["jobs"]
+import nightly_status as _hab_nstatus  # noqa: E402
+_HAB_STEPS = [s for j in _HAB_JOBS.values() for s in j["steps"]]
+R.check(
+    "ha-beta.yml runs nightly-ha on the beta image, read-only, on no pull "
+    "request and in no required lane",
+    [s.get("with", {}).get("image") for s in _HAB_STEPS
+     if s.get("uses") == "./.github/actions/nightly-ha"] == ["beta"]
+    and _HAB["permissions"] == {"contents": "read"}
+    and not any("permissions" in j for j in _HAB_JOBS.values())
+    and set(_HAB_ON) == {"schedule", "workflow_dispatch"}
+    and not set(_HAB_JOBS) & set(_hab_nstatus.REQUIRED_LANES),
+    f"on={sorted(map(str, _HAB_ON))} permissions={_HAB['permissions']} jobs={sorted(_HAB_JOBS)}",
+)
 # The typing job checks against the lock's homeassistant pin; only the stable
 # arm runs a release for real. The pin stays on the latest stable release
 # (tvofi, 2026-12-06, option B). The stable arm refuses a pin behind the
@@ -54451,17 +54470,15 @@ _HTB_H64B = "b" * 64
 _HTB_BUDGET = {
     "ruler": {
         "mypy": "2.4.1",
-        "homeassistant_stubs": "2026.9.3",
         "python_min": "3.14.2",
         "python_version_flag": "3.14",
-        "third_party": ["aiohttp"],
+        "third_party": ["aiohttp", "homeassistant"],
     }
 }
 _HTB_OLD = (
     "# Typing lock header (no equals-equals comments)\n\n"
     f"aiohttp==3.14.5 \\\n    --hash=sha256:{_HTB_H64}\n"
     f"homeassistant==2026.12.4 \\\n    --hash=sha256:{_HTB_H64}\n"
-    f"homeassistant-stubs==2026.9.3 \\\n    --hash=sha256:{_HTB_H64}\n"
     f"mypy==2.4.1 \\\n    --hash=sha256:{_HTB_H64}\n"
 )
 _HTB_NEW_PURE = _HTB_OLD.replace("homeassistant==2026.12.4", "homeassistant==2026.12.5")
@@ -54549,7 +54566,6 @@ R.check(
 _PP_WITH_M = (
     f"aiohttp==3.14.5 \\\n    --hash=sha256:{_HTB_H64}\n"
     f"homeassistant==2026.12.5 \\\n    --hash=sha256:{_HTB_H64}\n"
-    f"homeassistant-stubs==2026.9.3 \\\n    --hash=sha256:{_HTB_H64}\n"
     f"meteorjson-orjson==3.13.0 \\\n    --hash=sha256:{_HTB_H64}\n"
     f"mypy==2.4.1 \\\n    --hash=sha256:{_HTB_H64}\n"
     f"orjson==3.13.0 \\\n    --hash=sha256:{_HTB_H64}\n"
@@ -54793,14 +54809,14 @@ with _tempfile.TemporaryDirectory() as _uv_td:
                    encoding="utf-8")
     _uv.chmod(0o755)
     Path(f"{_uv}.body").write_text(_htb.split_lock(_HTB_NEW_PURE)[1], encoding="utf-8")
-    for _n, _t in (("lock", _HTB_OLD), ("budget", json.dumps(_HTB_BUDGET))):
+    for _n, _t in (("lock", _HTB_OLD + f"otherpkg==1.0 \\\n    --hash=sha256:{_HTB_H64}\n"), ("budget", json.dumps(_HTB_BUDGET))):
         (Path(_uv_td) / _n).write_text(_t, encoding="utf-8")
     _uv_new = _htb.compile_lock(
         Path(_uv_td) / "lock", Path(_uv_td) / "budget", "2026.12.5", str(_uv), Path(_uv_td) / "out",
         opener=_htb_opener({
             f"https://pypi.org/pypi/{n}/{v}/json": (200, _pypi_body(900, wheel=n == "mypy"))
             for n, v in (("aiohttp", "3.14.5"), ("homeassistant", "2026.12.4"), ("mypy", "2.4.1"))}
-            | {"https://pypi.org/pypi/homeassistant-stubs/2026.9.3/json":
+            | {"https://pypi.org/pypi/otherpkg/1.0/json":
                (200, _pypi_body(900, wheel=False, digest=_HTB_H64B))}))
     _uv_args = Path(f"{_uv}.args").read_text(encoding="utf-8").splitlines()
 _uv_opts = [_uv_args[i:i + 2] for i, a in enumerate(_uv_args)
@@ -54812,7 +54828,7 @@ R.check("ha_typing_bump compile lets uv build main's source-only pins alone, at 
         and _uv_opts[3][1] == "aiohttp", str(_uv_opts))
 
 # N4: pins older than the target's own exact requirement, and pins that vanish
-_HTB_REQ = ["aiohttp==3.14.7", "mypy[x] == 2.4.1", "mypy==9 ; extra == \"all\"", "homeassistant-stubs>=1"]
+_HTB_REQ = ["aiohttp==3.14.7", "mypy[x] == 2.4.1", "mypy==9 ; extra == \"all\"", "yarl>=1"]
 _n4_below = _htb_vb(routes={_HA_URL: (200, _pypi_body(80, requires=_HTB_REQ))})[1]["below_required"]
 _n4_unread = _htb_vb(routes={_HA_URL: (200, _pypi_body(80, requires=None))})[1]["below_required"]
 _n4_gone = _htb_vb(old=_HTB_OLD + f"zeroconf==1.0 \\\n    --hash=sha256:{_HTB_H64}\n")[1]["removed_pins"]

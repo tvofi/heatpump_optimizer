@@ -9,7 +9,6 @@ from functools import partial
 from typing import TYPE_CHECKING, Any, Final, NamedTuple, Protocol, TypedDict, cast
 
 import aiohttp
-import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.const import CONF_NAME
@@ -22,7 +21,6 @@ if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
 
     from .coordinator import HeatPumpOptimizerConfigEntry
-
 
 class _ShowFormParent(Protocol):
     hass: Any
@@ -369,6 +367,7 @@ from . import (
     topology,
     zone_flow,
 )
+from .schema_lib import vol
 from .wood_fuel import wood_furnace_on
 from . import hybrid_source as hy
 from . import room_source as rs
