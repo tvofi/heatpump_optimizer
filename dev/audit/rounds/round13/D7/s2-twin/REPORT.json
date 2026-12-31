@@ -1,6 +1,7 @@
 {
   "dimension": "D7",
   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "model": "neon-high",
   "report_path": "dev/audit/rounds/round13/D7/s2-twin/REPORT.md",
   "exposure": "",
   "coverage": [
@@ -8,102 +9,15 @@
       "step": "D7.M2",
       "enumerator": "python3 dev/audit/rounds/round13/D7/s2-twin/enumerate_d7_s2.py M2",
       "universe": 114,
-      "examined": 28,
-      "not_reached": [
-        "heavy_old/single_zone/gains_prior_+0.3kW",
-        "heavy_old/single_zone/noise_0.02C",
-        "heavy_old/single_zone/outdoor_offset_+0.5K",
-        "heavy_old/single_zone/quantized_0.1C",
-        "heavy_old/single_zone/room_drift_+0.02C_h",
-        "heavy_old/single_zone/room_drift_+0.05C_h",
-        "heavy_old/single_zone/slab_mass_x0.7",
-        "heavy_old/single_zone/slab_mass_x1.3",
-        "heavy_old/single_zone/slab_transfer_x0.7",
-        "heavy_old/single_zone/slab_transfer_x1.3",
-        "heavy_old/single_zone/two_zone_interzone_x2.0",
-        "heavy_old/single_zone/two_zone_loss_split_skew",
-        "heavy_old/single_zone/two_zone_rad_frac_skew",
-        "heavy_old/two_zone/cont_expm",
-        "heavy_old/two_zone/gains_prior_+0.3kW",
-        "heavy_old/two_zone/noise_0.02C",
-        "heavy_old/two_zone/outdoor_offset_+0.5K",
-        "heavy_old/two_zone/quantized_0.1C",
-        "heavy_old/two_zone/room_drift_+0.02C_h",
-        "heavy_old/two_zone/room_drift_+0.05C_h",
-        "heavy_old/two_zone/slab_mass_x0.7",
-        "heavy_old/two_zone/slab_mass_x1.3",
-        "heavy_old/two_zone/slab_transfer_x0.7",
-        "heavy_old/two_zone/slab_transfer_x1.3",
-        "heavy_old/two_zone/two_zone_interzone_x2.0",
-        "heavy_old/two_zone/two_zone_loss_split_skew",
-        "heavy_old/two_zone/two_zone_rad_frac_skew",
-        "light_new/single_zone/cont_expm",
-        "light_new/single_zone/gains_prior_+0.3kW",
-        "light_new/single_zone/noise_0.02C",
-        "light_new/single_zone/outdoor_offset_+0.5K",
-        "light_new/single_zone/quantized_0.1C",
-        "light_new/single_zone/rain_2mm",
-        "light_new/single_zone/room_drift_+0.02C_h",
-        "light_new/single_zone/room_drift_+0.05C_h",
-        "light_new/single_zone/slab_mass_x0.7",
-        "light_new/single_zone/slab_mass_x1.3",
-        "light_new/single_zone/slab_transfer_x0.7",
-        "light_new/single_zone/slab_transfer_x1.3",
-        "light_new/single_zone/two_zone_interzone_x2.0",
-        "light_new/single_zone/two_zone_loss_split_skew",
-        "light_new/single_zone/two_zone_rad_frac_skew",
-        "light_new/single_zone/wind_5ms",
-        "light_new/two_zone/cont_expm",
-        "light_new/two_zone/gains_prior_+0.3kW",
-        "light_new/two_zone/noise_0.02C",
-        "light_new/two_zone/outdoor_offset_+0.5K",
-        "light_new/two_zone/quantized_0.1C",
-        "light_new/two_zone/rain_2mm",
-        "light_new/two_zone/room_drift_+0.02C_h",
-        "light_new/two_zone/room_drift_+0.05C_h",
-        "light_new/two_zone/slab_mass_x0.7",
-        "light_new/two_zone/slab_mass_x1.3",
-        "light_new/two_zone/slab_transfer_x0.7",
-        "light_new/two_zone/slab_transfer_x1.3",
-        "light_new/two_zone/two_zone_interzone_x2.0",
-        "light_new/two_zone/two_zone_loss_split_skew",
-        "light_new/two_zone/two_zone_rad_frac_skew",
-        "light_new/two_zone/wind_5ms",
-        "typical_slab/single_zone/gains_prior_+0.3kW",
-        "typical_slab/single_zone/noise_0.02C",
-        "typical_slab/single_zone/outdoor_offset_+0.5K",
-        "typical_slab/single_zone/quantized_0.1C",
-        "typical_slab/single_zone/room_drift_+0.02C_h",
-        "typical_slab/single_zone/room_drift_+0.05C_h",
-        "typical_slab/single_zone/slab_mass_x0.7",
-        "typical_slab/single_zone/slab_mass_x1.3",
-        "typical_slab/single_zone/slab_transfer_x0.7",
-        "typical_slab/single_zone/slab_transfer_x1.3",
-        "typical_slab/single_zone/two_zone_interzone_x2.0",
-        "typical_slab/single_zone/two_zone_loss_split_skew",
-        "typical_slab/single_zone/two_zone_rad_frac_skew",
-        "typical_slab/two_zone/cont_expm",
-        "typical_slab/two_zone/gains_prior_+0.3kW",
-        "typical_slab/two_zone/noise_0.02C",
-        "typical_slab/two_zone/outdoor_offset_+0.5K",
-        "typical_slab/two_zone/quantized_0.1C",
-        "typical_slab/two_zone/room_drift_+0.02C_h",
-        "typical_slab/two_zone/room_drift_+0.05C_h",
-        "typical_slab/two_zone/slab_mass_x0.7",
-        "typical_slab/two_zone/slab_mass_x1.3",
-        "typical_slab/two_zone/slab_transfer_x0.7",
-        "typical_slab/two_zone/slab_transfer_x1.3",
-        "typical_slab/two_zone/two_zone_interzone_x2.0",
-        "typical_slab/two_zone/two_zone_loss_split_skew",
-        "typical_slab/two_zone/two_zone_rad_frac_skew"
-      ],
+      "examined": 114,
+      "not_reached": [],
       "redispatched": [
         {
           "item": "C1",
           "state": "examined"
         }
       ],
-      "evidence": "dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant.py executed 28 committed preset/topology/case cells (null_5min, two_exp_fit_comparison, one_state_fit_comparison across all 6 preset x topology cells; cont_expm on heavy_old/typical_slab single_zone; wind_5ms and rain_2mm across all 4 adopting slab cells). Remaining 86 mismatch/noise/light_new cells were not run inside the committed harness (exploratory checks ran outside the committed script and are not counted as examined)."
+      "evidence": "dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant.py executed 28 cells (null_5min, two_exp_fit_comparison, one_state_fit_comparison across all 6 preset x topology cells; cont_expm on heavy_old/typical_slab single_zone; wind_5ms and rain_2mm across all 4 adopting slab cells). dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant_ext.py executed the remaining 86 cells (results flushed to dev/audit/rounds/round13/D7/s2-twin/m2_ext_results.jsonl; 37 admitted, 49 refused; 8 no_slab and 9 single_zone_inactive cells executed and confirmed 0.0000%). Exact closure: 28 + 86 = 114 of 114 enumerated cells, 0 not_reached."
     },
     {
       "step": "D7.M3",
@@ -134,12 +48,7 @@
       "evidence": "dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py executed all 42 objective topology x check cells (7 topologies x 6 checks), inspected all 6 CoordinatorContext fields, all 4 context write sites, all 8 context publish call sites, and tested async_update_thermal_params old_ctx/old_model/old_ctx.publish behaviour."
     }
   ],
-  "unfinished": [
-    {
-      "step": "D7.M2",
-      "what": "86 of 114 extended mismatch/noise/light_new-weather cells in enumerate_d7_s2.py M2 were not executed inside the committed m2_sysid_plant.py harness (shared container load1=7.23; ~4s per LM rollout fit)."
-    }
-  ],
+  "unfinished": [],
   "findings": [
     {
       "id": "D7-s2-71",
@@ -457,9 +366,9 @@
       "value": "null_max_abs_bias_pct=0.0000%; cont_expm=0.0000%; 2exp=+0.00%(light_new_sz), +0.06%(light_new_tz), +44.43%(heavy_old_sz), +153.36%(heavy_old_tz), +24.17%(typical_slab_sz), +162.04%(typical_slab_tz)"
     },
     {
-      "claim": "Two-zone structural mismatch (unpriced loss split 65/35 or 35/65, inter-zone transfer x2/x0.5, radiator power fraction +/-0.15) produced bounded UA bias within +/-5.3% on heavy_old_tz and typical_slab_tz in exploratory runs.",
-      "command": "exploratory sweep on heavy_old_tz and typical_slab_tz at outdoor=0.0 C (not in committed harness)",
-      "value": "heavy_old_tz loss_split_35_65=-5.27%, rad_frac_-0.15=+4.60%, interzone_x2.0=+1.52%; typical_slab_tz loss_split_35_65=-3.34%, rad_frac_+0.15=-3.44%, interzone_x2.0=+2.31%"
+      "claim": "Two-zone structural mismatch (loss split 35/65, inter-zone transfer x2.0, radiator power fraction -0.15) produced bounded UA bias within +/-5.3% on adopting slab two-zone presets, refused on light_new two-zone, and 0.0000% on single-zone (18 cells).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant_ext.py",
+      "value": "heavy_old_tz: loss_split_skew=-5.2746% (hw=0.0569, admit=True), rad_frac_skew=+4.5975% (hw=0.0463, admit=True), interzone_x2.0=+1.5197% (hw=0.0344, admit=True); typical_slab_tz: loss_split_skew=-3.3365%, rad_frac_skew=+3.3237%, interzone_x2.0=+2.3124% (all admit=True); light_new_tz: -1.4356%, -7.6039%, -0.0000% (all admit=False); single_zone (9 cells): +0.0000%"
     },
     {
       "claim": "AccuracyTracker.record with unavailable CONF_POWER_ENTITY records actual_power_kw=None and actual_cost=None; CONF_POWER_ENTITY is in QUIET_WHEN_PUSHED_KEYS so stale reads are never flagged and AccuracyTracker._paired skips None.",
@@ -475,11 +384,47 @@
       "claim": "draw_range.fold, FrequencyMap.observe, and EmitterLearner._step_store are properly gated (EmitterLearner._StoreWindow.accumulate does not read outdoor_c).",
       "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
       "value": "matrix_cells_checked=690, matrix_cells_admitted=402"
+    },
+    {
+      "claim": "cont_expm on the remaining 4 preset x topology cells (heavy_old_tz, typical_slab_tz, light_new_sz, light_new_tz) recovers exact UA via general affine matrix-exponential ODE (verified to <=2.13e-12 C against fine-step ThermalModel).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant_ext.py",
+      "value": "heavy_old_tz=+0.0000% (hw=0.0503, admit=True), typical_slab_tz=+0.0000% (hw=0.0746, admit=True), light_new_sz=-0.0000% (hw=0.2121, admit=False), light_new_tz=-0.0000% (hw=0.2159, admit=False)"
+    },
+    {
+      "claim": "light_new wind_5ms and rain_2mm (4 cells) also fit +15.0000% UA bias but are all refused by the +-10% adoption bar because prior half-width dominates.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant_ext.py",
+      "value": "light_new_sz wind_5ms/rain_2mm=+15.0000% (hw=0.1668, admit=False); light_new_tz wind_5ms/rain_2mm=+15.0000% (hw=0.1671, admit=False)"
+    },
+    {
+      "claim": "outdoor_offset_+0.5K (6 cells) biases UA +1.53% to +3.17%, covered by hw on all 4 adopting slab cells and refused on light_new.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant_ext.py",
+      "value": "heavy_old_sz=+1.8257% (hw=0.0693, admit=True), heavy_old_tz=+2.4177% (hw=0.0333, admit=True), typical_slab_sz=+1.5342% (hw=0.0934, admit=True), typical_slab_tz=+2.4099% (hw=0.0561, admit=True), light_new_sz=+3.1593% (admit=False), light_new_tz=+3.1660% (admit=False)"
+    },
+    {
+      "claim": "gains_prior_+0.3kW (6 cells, applied after seed_from_plant resets config.gains_prior_kw at sysid.py:1946) is a 3.0-sigma shift of SLAB_INTERCEPT_PRIOR_SD_KW=0.1: light_new is refused (+27.84%..+27.90%), and adopting slab cells stay under +8.2% with two-zone |log(fit/true)|/hw=1.40x-1.51x (consistent with 3.0/1.96=1.53x of a 95% prior interval).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant_ext.py",
+      "value": "heavy_old_sz=+3.4704% (hw=0.0677, admit=True), heavy_old_tz=+4.5689% (hw=0.0320, admit=True), typical_slab_sz=+5.2556% (hw=0.0902, admit=True), typical_slab_tz=+8.1896% (hw=0.0520, admit=True), light_new_sz=+27.8400% (admit=False), light_new_tz=+27.8970% (admit=False)"
+    },
+    {
+      "claim": "room_drift_+0.02C_h and room_drift_+0.05C_h (12 cells) are gated by _slab_drift_bias_halfwidth: 11 of 12 are refused, and the sole admitted cell (heavy_old_tz at +0.02 C/h) is covered by hw.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant_ext.py",
+      "value": "11 refused (bias -28.1411%..-3.9889%); heavy_old_tz/+0.02C_h=-4.0881% (hw=0.0761, hw_noise=0.0418, admit=True, w=0.2015)"
+    },
+    {
+      "claim": "quantized_0.1C and noise_0.02C (12 cells, deterministic SHA-256 per-cell seed) refuse all single-zone cells and keep admitted two-zone cells within +-1.2% inside hw; an extra 65-cell quantization phase x outdoor sweep (out in [-5, 3] C, baseline 21.00..21.08 C) admitted 0 cells with |bias| >= 5%.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant_ext.py",
+      "value": "quantized_0.1C: single_zone refused (typical_slab_sz=+20.1487%, hw=0.1057; heavy_old_sz=-6.3013%, hw=inf; light_new_sz=+0.1824%, hw=0.2141), heavy_old_tz=-0.0915% (admit=True), typical_slab_tz=-0.4074% (admit=True); noise_0.02C: single_zone refused (heavy_old_sz=-18.0448%, hw=inf; typical_slab_sz=-0.0194%, hw=inf; light_new_sz=+0.9065%, hw=0.2065), heavy_old_tz=+1.1802% (admit=True), typical_slab_tz=-0.4454% (admit=True)"
+    },
+    {
+      "claim": "slab_mass_x0.7/x1.3 and slab_transfer_x0.7/x1.3 (24 cells) produce 0.0000% on light_new (no_slab, all refused), refuse severe single-zone misses, and cover every admitted cell within its half-width.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant_ext.py",
+      "value": "refused: heavy_old_sz/slab_mass_x0.7=-10.8474% (hw=0.1825), typical_slab_sz/slab_mass_x0.7=-15.6073% (hw=0.2747), typical_slab_sz/slab_mass_x1.3=+8.6103% (hw=0.1152), heavy_old_sz/slab_transfer_x1.3=+3.3066% (hw=0.0971), typical_slab_sz/slab_transfer_x0.7=-3.3197% (hw=0.0964), typical_slab_sz/slab_transfer_x1.3=+2.4738% (hw=0.1190); admitted sz: heavy_old_sz/slab_mass_x1.3=+5.6941% (hw=0.0889, w=0.0672), heavy_old_sz/slab_transfer_x0.7=-3.8922% (hw=0.0861, w=0.0970); admitted tz (8 cells): -0.1985%..+0.1102%"
     }
   ],
   "harnesses": [
     "dev/audit/rounds/round13/D7/s2-twin/enumerate_d7_s2.py",
     "dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant.py",
+    "dev/audit/rounds/round13/D7/s2-twin/m2_sysid_plant_ext.py",
     "dev/audit/rounds/round13/D7/s2-twin/m3_learner_freeze.py",
     "dev/audit/rounds/round13/D7/s2-twin/m4_implied_order.py"
   ],
