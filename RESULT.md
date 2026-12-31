@@ -1,10 +1,9 @@
-INCOMPLETE
-# review-r13-gate-1a
-
 Fix review: merge ea4b22cacc8d0753eacb332784c039e527048500
 Fix review: merge 53a9d71a08f429a1fd3c71df8b45d633f2a17052
 
-First line of verdicts: `handoff-wip/r13-gate-1a`. Second: `handoff-wip/r13-gate-trial`. Base dfbf802919. This is round 1 for both. Nothing merges before v12.0.0, and `standing-merge.md` and the web seats' text need the owner's approval first. There is no pull request yet, so no check of GitHub's was read.
+# review-r13-gate-1a
+
+First line: `handoff-wip/r13-gate-1a`. Second: `handoff-wip/r13-gate-trial`. Base dfbf802919. This is round 1 for both. Nothing merges before v12.0.0, and `standing-merge.md` and the web seats' text need the owner's approval first. There is no pull request yet, so no check of GitHub's was read.
 
 ## 1. Merge paths without a green `gate` read
 
@@ -89,7 +88,28 @@ A dispatched `record` run does add a `gate` check of its own to the head it runs
 
 The two heads merge without a conflict. Results on the joined tree:
 
-The joined run is still going.
+| check | rc | last line |
+|---|---|---|
+| `tools/ci/prelude.py --self-test` | 0 | prelude self-test: 187 checks, 0 failed |
+| `tools/audit/seat/record_row.py --self-test` | 0 | record_row self-test: all checks passed |
+| `tools/audit/seat/head_ready.py --self-test` | 0 | head_ready self-test: 16 checks, 0 failed |
+| `tools/ci/gate.py --self-test` | 0 | gate self-test: 293 checks, 0 failed |
+| `tools/audit/seat/review_carry.py --self-test` | 0 | review_carry self-test: 35 checks, 0 failed |
+| `tools/audit/seat/agy_cloud_dispatch.py --self-test` | 0 | agy_cloud_dispatch self-test: 36 checks, 0 failed |
+| `tools/audit/seat/selftest_absorb.py --self-test` | 0 | selftest_absorb self-test: 134 checks, 0 failed |
+| `tools/audit/seat/ledger.py --self-test` | 0 | ledger self-test: 134 checks, 0 failed |
+| `tools/audit/seat/selftest_mutants.py --self-test` | 0 | selftest_mutants self-test: 100 checks, 0 failed |
+| `tools/policy/budget_raise_gate.py --self-test` | 0 | budget_raise_gate self-test: 364 checks, 0 failed |
+| `tools/audit/seat/owner_only.py --self-test` | 0 | owner_only self-test: ok (with mutants) |
+| `tools/audit/seat/merge_train.py --self-test` | 0 | merge_train self-test: 1005 checks, 0 failed |
+| `tools/audit/seat/merge_pr.sh --self-test` | 0 | merge_pr self-test: 68 checks, 0 failed |
+| `tools/audit/seat/bus.sh --self-test` | 0 | bus self-test: 312 checks, 0 failed |
+| `tools/policy/rules_sync.mjs --check` | 0 | RULES-SYNC ok: every generated rule is the generated form of its source |
+| `tests/structure.py` | 0 | STRUCTURE RATCHET PASSED |
+| `tools/policy/policy_lint.mjs` | 0 | FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop |
+| `tools/policy/brief_lint.mjs` | 0 | REPIN ok: a moved pin warns with its line and is re-pinned; an ambiguous or lost anchor stays an error; a pin  |
+| `tests/entities.py` | 0 | ALL 3498 ENTITY CHECKS PASSED |
+| `tools/ci/sweep.py --self-test` | 0 | sweep self-test: 174 checks, 0 failed |
 
 `tests/entities.py` first failed twice here on my own wrong environment (no stand-in for Home Assistant on the path); those runs say nothing about the branches. The full gate was left to CI.
 

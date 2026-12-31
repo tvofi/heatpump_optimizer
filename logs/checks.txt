@@ -30,3 +30,4 @@ MUT cut_always|rc=1|3 failed|FAIL SHADOW 11b its own gate, re-run: the deciding 
 MUT land_unread|rc=1|8 failed|  FAIL land: `gate` absent at the head is no merge call, though every other fact is green
 MUT at_blind|rc=1|7 failed|  FAIL land: `gate` absent at the head is no merge call, though every other fact is green
 MUT pr_unread|rc=1|6 failed|  FAIL gate absent at the head refuses GATE REFUSE and calls no merge, though every other fact is green (rc=0: 1 merge call(s), merged deadbeef)
+j|tests/entities.py|rc=0|1563s|ALL 3498 ENTITY CHECKS PASSED
