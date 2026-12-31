@@ -32,6 +32,7 @@ The model falls back to the original single-zone behaviour when two-zone
 parameters are not provided.
 """
 from __future__ import annotations
+import brcprobe as _bp
 
 import copy
 import logging
@@ -2135,6 +2136,12 @@ def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather
             if can_cache:
                 setattr(model, "_direct_cop_cache", (copy.deepcopy(p), cop_key, cops))
         known = delivered_heat_kw(p, cops[:, None], by_step, factor=factors)
+        _own=(type(model)._batch_cop is ThermalModel._batch_cop, '_batch_cop' not in model.__dict__)
+        _bp.hit('tm2128', _own[0] != _own[1])
+        _fresh=np.array([float(model._batch_cop(outdoor[i], humidity[i], kw, False)) for i, kw in enumerate(by_step)])
+        _bp.hit('tm2131_2135', not np.array_equal(_fresh, cops))
+        _slow=np.array([by_step[i] if not by_step[i].any() else delivered_heat_kw(p, model._batch_cop(outdoor[i], humidity[i], np.zeros(by_step.shape[1]), False), by_step[i], factor=None if factors is None else factors[i]) for i in range(len(by_step))])
+        _bp.hit('tm2127_2140', known.size > 0 and not np.array_equal(_slow.reshape(known.shape), known))
         direct_heat: PumpHeat = lambda i, tank, rows: cast(np.ndarray, known[i][rows])  # noqa: E731
         setattr(direct_heat, "known", known)
         return direct_heat
@@ -2798,6 +2805,12 @@ class ThermalModel:
         """Scalar thermal output (kW) for one prepared step, matching :func:`_nzone_pump_heat`."""
         if step.measured_kw is not None:
             return float(step.measured_kw)
+        if step.electrical_power == 0.0:
+            _p=self.params
+            _f=float(charging_outlet_c(tank_c, _p.charge_offset_space_k, _p.pump_max_outlet_c)) if throttled else None
+            _l=step.electrical_power if step.level_kw is None else step.level_kw
+            _h=float(delivered_heat_kw(_p, self.compute_cop(step.outdoor, step.humidity, flow_temp=_f), step.electrical_power, factor=partload_factor(_p, _l) if _p.cop_partload_derate else None))
+            _bp.hit('tm2801', _h != 0.0)
         if step.electrical_power == 0.0:
             return 0.0
         p = self.params

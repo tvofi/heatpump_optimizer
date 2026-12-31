@@ -8,6 +8,7 @@ kernel imports it and never the reverse.
 """
 
 from __future__ import annotations
+import brcprobe as _bp
 
 import math
 from collections.abc import Sequence
@@ -768,6 +769,10 @@ def _stores_backing(
     C_buf, C_w = capacities_kwh_k
     wood_draw = q_wood_loss = None
     if T_wood is not None:
+        _x=thermal_power - q_buf_loss + C_buf * np.maximum(0.0, T_buf - floor_temp) / max(dt, 1e-6)
+        _bp.hit('vs771outer', bool(np.any(_x < 0.0)))
+        _bp.hit('vs771dt', dt < 1e-6)
+        _bp.hit('vs771stock', bool(np.any(T_buf > floor_temp)))
         avail_buf = np.maximum(thermal_power - q_buf_loss + C_buf * np.maximum(0.0, T_buf - floor_temp) / max(dt, 1e-6), 0.0)
         q_wood_loss = p.wood_tank_heat_loss_coefficient * (
             T_wood - p.tank_room_temp
@@ -828,6 +833,9 @@ def _zone_balance(zones: ZoneArrays, zone_loss_kw_k: np.ndarray, ua: np.ndarray)
 def _curve_circuits(p: ThermalParameters) -> tuple[tuple[int, float, float], ...]:
     """Each circuit's ``(zone, bend, air_ua)`` at the valve curve, kW/K to zone air."""
     if p.nzone_active:
+        _z=zone_arrays(p.zones)
+        for _u,_s,_k in zip(zone_conductances(p),_z.is_slab.tolist(),_z.k_slab.tolist()):
+            _bp.hit('vs832ks', bool(_s and _k == 0.0 and _u > 0.0)); _bp.hit('vs832u', bool(_s and _k > 0.0 and _u == 0.0))
         z = zone_arrays(p.zones)
         return tuple((k, 0.0, u * ks / (u + ks) if s and ks > 0.0 and u > 0.0 else u)
                      for k, (u, s, ks) in enumerate(zip(zone_conductances(p), z.is_slab.tolist(), z.k_slab.tolist())))
@@ -952,6 +960,9 @@ def nzone_flow_set(
     default = p.mixing_valve_target or p.comfort_ceiling
     targets = [None] * len(outdoor) if valve_targets is None else valve_targets
     circs = _curve_circuits(p)
+    if len(outdoor) and not p.nzone_active and not any(b for _, b, _ in circs):
+        _d=max(abs(a-b) for a,b in zip(_bent_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw),_straight_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw)))
+        _bp.hit('vs955', _d>0.0); _bp.hit('vs955over1e-6', _d>1e-6)
     if not p.nzone_active and any(b for _, b, _ in circs):
         flows = _bent_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw)
     else:
@@ -1030,10 +1041,13 @@ def _nzone_top_equilibrium(
             else:
                 ua_air[z_idx] += u_eff
                 rhs_air[z_idx] += u_eff * t_c
+        _bp.hit('vs1033', bool(np.any(zones.is_slab & (zones.k_slab == 0.0))))
         series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
         mat = np.diag(zone_loss_kw_k + ua_air + series + zones.conductance.sum(axis=1)) - zones.conductance
+        _bp.hit('vs1035', bool(np.any(zones.is_slab & (zones.k_slab == 0.0))))
         slab_to_air = np.divide(rhs_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
         air = np.linalg.solve(mat, rhs_air + slab_to_air)
+        _bp.hit('vs1037', bool(np.any(zones.is_slab & (ua_slab + zones.k_slab == 0.0))))
         slab = np.divide(rhs_slab + zones.k_slab * air, ua_slab + zones.k_slab, out=slab.copy(), where=zones.is_slab & (ua_slab + zones.k_slab > 0.0))
     if any((slab[z_idx] if is_sl else air[z_idx]) >= t_c for (z_idx, is_sl), dc, t_c in zip(specs, circuits, top.tolist()) if dc.ua > 0.0):
         return None
@@ -1114,6 +1128,11 @@ def nzone_valve_delivery(
     mixed = np.minimum(supply, flow_set)
     inlet = np.where(circuits.bypasses_valve, T_buf, mixed) if circuits.any_bypass else mixed
     excess = np.maximum(0.0, inlet - node)
+    if T_wood is None and not excess.any():
+        _q = circuits.ua * excess
+        if circuits.has_bend: _q = np.stack([bent(qi, ei, b) for qi, ei, b in zip(_q, excess, circuits.bend)])
+        _k = _stores_backing(p, (T_buf, T_wood, floor_temp), flow_set, sum_circuits(_q), charge, loss, ext, dt_hours, (circuits.c_buf, circuits.c_wood))[0]
+        _bp.hit('vs1117', not np.array_equal(_q * _k, excess))
     if T_wood is None and not excess.any():  # a valve that passes nothing asks nothing of the tank
         return ZoneDelivery(excess)
     q = circuits.ua * excess

@@ -25,6 +25,7 @@ tariff would be both expensive and uncomfortable.
 handled here rather than left to the caller.
 """
 from __future__ import annotations
+import brcprobe as _bp
 
 import logging
 import math
@@ -238,6 +239,7 @@ def _held_linear_terms(
     """Steady-state balance matrix, total heat shares, and slab heat shares for linear emitters."""
     if valved:
         ua = np.array(zone_conductances(p))
+        _bp.hit('sysid241', bool(np.any(zones.is_slab & (zones.k_slab == 0.0))))
         gives = np.where(zones.is_slab, np.divide(ua * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0)), ua)
         return base_bal + np.diag(gives), gives, gives
     if h is not None and not h.alone:
@@ -276,9 +278,11 @@ def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[
                     ua_air[c.zone] += u_eff
                 else:
                     ua_slab[c.zone] += u_eff
+            _bp.hit('sysid279', bool(np.any(zones.is_slab & (zones.k_slab == 0.0))))
             series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
             gives = ua_air + series
             driver, air = _solve_held(base_bal + np.diag(gives), gives)
+            _bp.hit('sysid282', bool(np.any(zones.is_slab & (ua_slab + zones.k_slab == 0.0))))
             slab = np.divide(ua_slab * driver + zones.k_slab * air, ua_slab + zones.k_slab, out=air.copy(), where=zones.is_slab & (ua_slab + zones.k_slab > 0.0))
         heat = gives * (driver - air)
     else:
