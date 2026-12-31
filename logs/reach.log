@@ -1,0 +1,18 @@
+tests/backtest.py {'rc': 0, 'failed': 0, 'sec': 82.2, 'lines': [148, 158, 159, 162, 292, 440, 443, 447, 466, 485, 611, 613, 766, 774, 780, 785, 789, 794, 796]}
+tests/edge.py {'rc': 0, 'failed': 0, 'sec': 44.2, 'lines': [148, 150, 151, 158, 159, 162, 292, 440, 443, 447, 466, 485, 611, 613, 766, 774, 780, 785, 789, 794, 796]}
+tests/cycle_lane.py {'rc': 0, 'failed': 0, 'sec': 163.2, 'lines': [440, 443, 447, 466, 611, 613, 766, 774, 794, 796]}
+tests/finite_boundary.py {'rc': 0, 'failed': 0, 'sec': 184.6, 'lines': []}
+tests/config_flow_steps.py {'rc': 0, 'failed': 0, 'sec': 96.7, 'lines': [148, 158, 159, 162, 440, 443, 447, 466, 611, 613, 766, 774, 780, 785, 789, 794, 796]}
+tests/setup_check.py {'rc': 0, 'failed': 0, 'sec': 77.2, 'lines': []}
+tests/manual_plan.py {'rc': 0, 'failed': 0, 'sec': 38.8, 'lines': [292, 440, 443, 447, 466, 611, 613, 766, 774, 794, 796]}
+tests/features_cycle.py {'rc': 0, 'failed': 0, 'sec': 8.7, 'lines': [148, 158, 159, 162, 440, 443, 447, 466, 611, 613, 766, 774, 780, 785, 789, 794, 796]}
+tests/deployment_shape.py {'rc': 0, 'failed': 0, 'sec': 3.3, 'lines': []}
+tests/block_duty.py {'rc': 0, 'failed': 0, 'sec': 19.6, 'lines': [440, 443, 447, 466, 611, 613, 766, 774, 794, 796]}
+tests/debug_collect.py {'rc': 0, 'failed': 0, 'sec': 2.5, 'lines': [440, 443, 447, 466, 611, 613, 766, 774, 794, 796]}
+tests/boost_duration.py {'rc': 0, 'failed': 0, 'sec': 0.8, 'lines': []}
+tests/plan_view.py {'rc': 0, 'failed': 0, 'sec': 2.8, 'lines': [440, 443, 447, 466, 611, 613, 766, 774, 794, 796]}
+tests/solar_alignment.py {'rc': 0, 'failed': 0, 'sec': 0.8, 'lines': []}
+tests/wood_advisor.py {'rc': 0, 'failed': 0, 'sec': 0.8, 'lines': []}
+tests/assistant.py {'rc': 0, 'failed': 0, 'sec': 12.9, 'lines': []}
+tests/features_actuation.py {'rc': 0, 'failed': 0, 'sec': 280.4, 'lines': [148, 158, 159, 162, 440, 443, 447, 466, 485, 611, 613, 766, 774, 780, 785, 789, 794, 796]}
+END
