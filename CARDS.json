@@ -1,0 +1,1327 @@
+[
+ {
+  "id": "thermostat",
+  "title": "Turning up the thermostat warms the house",
+  "question": "Should turning the thermostat really make the house warmer, for a time you choose?",
+  "today": "Turning the thermostat stores the new number, but the plan follows two other temperatures on a settings page. In a simulated cold day, 21 and 23 degrees gave exactly the same plan.",
+  "instead": "A turn of the thermostat changes what the plan aims at, and asks how long: until tonight, until tomorrow morning or always. The answer shows when it will be warm and roughly what it costs.",
+  "worth": "Everyone in the house, on every day someone is cold. It is the first control people reach for.",
+  "effort": "L",
+  "risk": "It controls the pump. The warmest allowed temperature, the fuse and quiet hours must still win, the wish must end after a restart too, and an old thermostat value must not start to act by itself at the update.",
+  "who": "Everyone at home, in every kind of house; with several zones, the zone whose thermostat was turned.",
+  "recommend": "yes",
+  "why": "Two seats put it first, and own runs confirm it. Only linking the two settings is not enough: asking for 23 instead of 21 by day warmed the simulated house by at most 0.2 degrees, so the plan must also hold a wish more firmly. Must go together with the honest savings figure.",
+  "options": [
+   {
+    "label": "Yes, for a chosen time",
+    "meaning": "The thermostat changes the plan and the wish ends by itself."
+   },
+   {
+    "label": "Yes, but always lasting",
+    "meaning": "Simpler, but someone has to turn it back."
+   },
+   {
+    "label": "No, only explain it",
+    "meaning": "The thermostat says that it does not steer the plan."
+   }
+  ],
+  "seats": [
+   "seat1:1",
+   "seat2:1"
+  ],
+  "touches": "Thermostat, comfort times, how firmly the plan holds a wish, the card, texts in six languages",
+  "picture": "shots/phone-tile-light.png"
+ },
+ {
+  "id": "safe-if-stopped",
+  "title": "Heat returns if Home Assistant stops",
+  "question": "Should the pump start again by itself if Home Assistant dies while it is held off?",
+  "today": "The program can hold the pump off for most of an expensive day. After a crash nothing turns it on until Home Assistant is running again, and the guide does not warn about it.",
+  "instead": "Where the switch has its own timer, the off order runs out unless it is renewed. For other switches there is a tested recipe per relay type, and the settings check says whether your house is protected.",
+  "worth": "Everyone whose pump is switched on and off by the program. Rarely needed, but it guards against the worst day: a cold house and frozen pipes.",
+  "effort": "M",
+  "risk": "It acts when Home Assistant is down. The time must outlast a normal restart, the owner's own off must stay off, a pump with a short minimum rest must not be started too soon, and a lost network must count as a stop.",
+  "who": "Homes that let the program switch the pump; homes that only show a plan are untouched.",
+  "recommend": "yes",
+  "why": "The greatest possible harm, and the code confirms the gap: only an orderly stop switches the pump back on. Start with the warning and the recipes, then the timer.",
+  "options": [
+   {
+    "label": "Yes, both steps",
+    "meaning": "Warning and recipes first, then the self-ending off order."
+   },
+   {
+    "label": "Only warning and recipes",
+    "meaning": "Small and quick, but the owner must do the work."
+   },
+   {
+    "label": "No",
+    "meaning": "The gap stays, and the guide does not mention it."
+   }
+  ],
+  "seats": [
+   "seat3:1"
+  ],
+  "touches": "How the pump switch is written, the settings check, one guide page",
+  "picture": null
+ },
+ {
+  "id": "honest-saving",
+  "title": "Show where the saving comes from",
+  "question": "Should the saving be split into cheaper hours, cooler rooms and hot water?",
+  "today": "The card and the monthly page show one saving against an ordinary thermostat. If you ask for a warmer house and do not get it, that saving even grows.",
+  "instead": "The saving is shown in parts: cheaper hours, cooler rooms and hot water. Beside it stands how warm the house was and whether the figure is measured or estimated.",
+  "worth": "The one who pays, every month. It is the number the whole product rests on.",
+  "effort": "M",
+  "risk": "The figure called clever timing will be smaller than today's total, and that must be explained once. The parts depend on the order of counting, so one order is chosen and kept.",
+  "who": "All homes; parts that do not apply are left out, and homes without a power meter see estimates.",
+  "recommend": "yes",
+  "why": "Own runs: asking for 23 instead of 21 by day left the house at most 0.2 degrees warmer, while the promised saving rose from 57 to 79 on a cold day and from 33 to 54 on a mild one. Part of the needed record, the cost of cooler rooms, is already kept but not shown.",
+  "options": [
+   {
+    "label": "Yes, in parts",
+    "meaning": "The parts always add up to the total."
+   },
+   {
+    "label": "Only add the warmth",
+    "meaning": "Keep one figure and show the room temperature beside it."
+   },
+   {
+    "label": "No",
+    "meaning": "The figure stays as it is."
+   }
+  ],
+  "seats": [
+   "seat1:8",
+   "seat3:2"
+  ],
+  "touches": "Savings calculation, savings page, monthly message, one help text",
+  "picture": "shots/savings-1280-light.png"
+ },
+ {
+  "id": "phone-messages",
+  "title": "Messages to the phone without building anything",
+  "question": "Should you be able to pick a phone in the settings and get messages directly?",
+  "today": "The program notices trouble but sends nothing to a phone by itself. You must first import a template and build an automation, and its texts are in English only.",
+  "instead": "One page: choose phones, what matters and quiet hours, then press a test button. At first only trouble is sent, in your own language, with an all clear afterwards; a weekly or monthly summary can be added.",
+  "worth": "Every home, a few times a year, and just on the days that count. Several other ideas need it to reach anyone.",
+  "effort": "M",
+  "risk": "Too many messages make people turn them all off. Those who already use the template could get everything twice, so the page must notice that; and what comes during quiet hours must be sent in the morning.",
+  "who": "All homes; nothing is sent until a phone is chosen.",
+  "recommend": "yes",
+  "why": "All three seats had it. The watching exists; only the last step to a person is missing.",
+  "options": [
+   {
+    "label": "Yes, trouble only first",
+    "meaning": "Start small, summaries can be chosen."
+   },
+   {
+    "label": "Yes, with weekly summary",
+    "meaning": "Also tells new users how it goes, but more messages."
+   },
+   {
+    "label": "No, keep the template",
+    "meaning": "Only those who build the automation are told."
+   }
+  ],
+  "seats": [
+   "seat1:9",
+   "seat2:4",
+   "seat3:3"
+  ],
+  "touches": "One settings page, the message sender, texts in six languages",
+  "picture": null
+ },
+ {
+  "id": "cold-alarm",
+  "title": "Warn when the house really gets cold",
+  "question": "Should it warn when the pump does not run although it should, or the house keeps cooling?",
+  "today": "It warns when the plan expects too little heat, when a sensor goes silent and when the pump itself reports a fault. It does not warn when the pump was told to heat but draws no power, or when the measured room falls below its limit.",
+  "instead": "One message per event says what is wrong, how cold it is, how fast it falls and what to check, with an all clear later. After a long stop it also says when the house will be warm again.",
+  "worth": "Everyone, perhaps once a year, but hours before someone wakes up cold. Most of all for an empty house.",
+  "effort": "M",
+  "risk": "It only warns and never acts. False alarms are the danger: defrosting, quiet hours, open windows, slow floors and a tripped sensor must be told apart, and it cannot warn while Home Assistant itself is down.",
+  "who": "Homes with a room, tank or power sensor; each check stays silent where its sensor is missing.",
+  "recommend": "yes",
+  "why": "No such check was found in the code. It needs the phone messages to be worth much, so it comes right after them.",
+  "options": [
+   {
+    "label": "Yes, after phone messages",
+    "meaning": "Warning on the phone and in Home Assistant."
+   },
+   {
+    "label": "Only inside Home Assistant",
+    "meaning": "Cheaper, but seen only by those who look."
+   },
+   {
+    "label": "No",
+    "meaning": "Trouble that the plan does not foresee stays silent."
+   }
+  ],
+  "seats": [
+   "seat2:2",
+   "seat2:20"
+  ],
+  "touches": "A small watcher beside the present notices, one notice, one message, texts",
+  "picture": null
+ },
+ {
+  "id": "all-well",
+  "title": "One line: is all well?",
+  "question": "Should the card start with one plain sentence that says whether all is well?",
+  "today": "The front of the card shows price, energy, cost, a saving and a score out of 100. It does not say how cold it will get, whether there is hot water or that away is on, and the score does not count warmth.",
+  "instead": "The first line says for example: all is well, 19.2 to 21.1 degrees the next day, hot water ready at six, heating next at two. If something is wrong it says what to do, and in summer that the heating rests; the score moves to the health page.",
+  "worth": "Everyone who looks at the card, every day.",
+  "effort": "M",
+  "risk": "A wrong all is well is worse than none. It may only be said when prices, weather, plan and measured temperatures are fresh, and otherwise must say what it cannot see.",
+  "who": "All homes; the parts about hot water or zones appear only where they exist.",
+  "recommend": "yes",
+  "why": "All three seats had it. It belongs in the planned house picture for the card: the picture shows where the heat is, the line says whether to care. The house should also get its own temperature scale, since today it shares one from -20 to 60.",
+  "options": [
+   {
+    "label": "Yes, move the score",
+    "meaning": "The line comes first, the score goes to the health page."
+   },
+   {
+    "label": "Yes, keep the score",
+    "meaning": "The line is added above today's figures."
+   },
+   {
+    "label": "No",
+    "meaning": "The front stays as it is."
+   }
+  ],
+  "seats": [
+   "seat1:2",
+   "seat1:17",
+   "seat2:3",
+   "seat2:14",
+   "seat3:6"
+  ],
+  "touches": "Top of the card and its chart, one status sensor, texts in six languages",
+  "picture": "shots/phone-away-tile-light.png"
+ },
+ {
+  "id": "typed-prices",
+  "title": "Type in a fixed or day-and-night price",
+  "question": "Should people be able to type in their own electricity price?",
+  "today": "The setup needs a Tibber account or a price sensor with a list of prices. Someone with a fixed price or a cheap night rate cannot finish it.",
+  "instead": "The first page gets a third choice: I know my prices. You type one price or a price per time of day, and it honestly says how little there is to gain with one fixed price.",
+  "worth": "Whole groups of homes that cannot start today; they use it all year.",
+  "effort": "M",
+  "risk": "People forget to change the price when the contract changes, so it is shown on the card and asked about once a year.",
+  "who": "Homes without hourly prices; all others see one more line in a list.",
+  "recommend": "yes",
+  "why": "It opens the product to new homes without touching how the plan is made. In a seat's simulated days a day-and-night price still saved about 40 percent, a flat price about 5.",
+  "options": [
+   {
+    "label": "Yes, by time of day",
+    "meaning": "One price, or prices by hour, weekday and season."
+   },
+   {
+    "label": "Yes, one night rate",
+    "meaning": "Day and night only: smaller, covers most."
+   },
+   {
+    "label": "No",
+    "meaning": "Only Tibber and price sensors."
+   }
+  ],
+  "seats": [
+   "seat1:4",
+   "seat3:5"
+  ],
+  "touches": "First setup page, the price reader, the guide",
+  "picture": null
+ },
+ {
+  "id": "pause",
+  "title": "Pause it until a time you choose",
+  "question": "Should there be a pause button that hands the pump back and ends by itself?",
+  "today": "You can turn the program off, but not for a set time, and nothing reminds you that it is off. The button that blocks heating is something else: it holds the pump off.",
+  "instead": "A button says: let the pump run by itself until tonight, tomorrow or further notice. The card counts down, the program starts again on time and asks once if it has been off for three days.",
+  "worth": "Everyone now and then: service visits, parties, doubts, or when the one who knows the system is away.",
+  "effort": "S",
+  "risk": "The pump's own settings must be put back at once, and the end time must survive a restart. If Home Assistant is down when the pause ends, the pump simply goes on by itself, which is safe.",
+  "who": "All homes where the program controls something.",
+  "recommend": "yes",
+  "why": "Small, safe, and two seats had it. It gives others in the house a way out without breaking anything.",
+  "options": [
+   {
+    "label": "Yes, with house sheet",
+    "meaning": "Also a page to print and hang by the pump."
+   },
+   {
+    "label": "Yes, only the button",
+    "meaning": "Smallest version."
+   },
+   {
+    "label": "No",
+    "meaning": "Only on and off, as today."
+   }
+  ],
+  "seats": [
+   "seat2:19",
+   "seat3:4"
+  ],
+  "touches": "The main switch, one button on the card, one reminder, texts",
+  "picture": null
+ },
+ {
+  "id": "still-learning",
+  "title": "Say when figures are still guesses",
+  "question": "Should the card tell a new user that it is still learning the house?",
+  "today": "From the first day the card shows a saving to two decimals. That the house is still being learned stands only on the last page, as counts of samples.",
+  "instead": "For the first weeks one line says: day 4, still learning your house, about ten days left, and figures are rounded. It goes away by itself, or says what is missing if learning has stopped.",
+  "worth": "Every new user, daily for a few weeks, and again after a new pump.",
+  "effort": "S",
+  "risk": "A promised day that slips is worse than none, so it says about, and counts what was seen rather than days.",
+  "who": "All new installations; others never see it.",
+  "recommend": "yes",
+  "why": "The figures exist already. Build it in the same work as the all is well line.",
+  "options": [
+   {
+    "label": "Yes",
+    "meaning": "One line on the front while learning."
+   },
+   {
+    "label": "Only round the figures",
+    "meaning": "No text, but no false precision either."
+   },
+   {
+    "label": "No",
+    "meaning": "Stays on the last page only."
+   }
+  ],
+  "seats": [
+   "seat1:5",
+   "seat2:13"
+  ],
+  "touches": "The card, using figures already published",
+  "picture": "shots/health-tab-phone-dark.png"
+ },
+ {
+  "id": "calm-releases",
+  "title": "One calm release a month",
+  "question": "Should ordinary users get one release a month, with trial versions in between?",
+  "today": "In December there were 58 releases, all marked as ordinary ones. Each shows an update notice and needs a restart of Home Assistant.",
+  "instead": "Ordinary users get one release a month that has been tried for a week, with five lines on what they will notice. Those who want more get trial versions, and urgent repairs go out at any time.",
+  "worth": "Everyone who has it installed, about twice a day at December's pace.",
+  "effort": "S",
+  "risk": "Repairs reach people later unless the urgent way stays easy. The version tool ignores trial versions today and must learn them.",
+  "who": "All installations.",
+  "recommend": "yes",
+  "why": "The count is confirmed. It costs almost nothing in the product, but it changes the present order that a release follows a few repairs or one new feature, so it is a rule for you to change.",
+  "options": [
+   {
+    "label": "Monthly, with trial versions",
+    "meaning": "Calm for most, quick for those who want it."
+   },
+   {
+    "label": "Weekly, with trial versions",
+    "meaning": "A middle way."
+   },
+   {
+    "label": "Keep today's pace",
+    "meaning": "A release after each few merges."
+   }
+  ],
+  "seats": [
+   "seat1:6"
+  ],
+  "touches": "The release routine and the first lines of the notes",
+  "picture": null
+ },
+ {
+  "id": "trial-first",
+  "title": "Watch first, then hand over control",
+  "question": "Should new users be able to watch for a week before it controls the pump?",
+  "today": "If you choose the pump switch in the setup, the first plan acts on the pump at once, when it knows least about the house. Some other kinds of control have a watching step, but the ordinary switch has none.",
+  "instead": "The setup offers: watch first. For a week or two nothing is written to the pump, each evening shows what it would have done, and one button hands over control or takes it back.",
+  "worth": "Every new user once, and others after a new pump.",
+  "effort": "M",
+  "risk": "Every order to the pump must be stopped, not only the common ones, and it must be clear whether frost protection still acts. What it would have saved is a calculation and must be called that.",
+  "who": "All homes with any kind of control; existing homes stay as they are.",
+  "recommend": "later",
+  "why": "Two seats had it and it is worth doing first in the next round. It must wait for the honest saving, or its summary would promise too much.",
+  "options": [
+   {
+    "label": "Later, first in line",
+    "meaning": "After the honest saving is in place."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Without a summary in money at first."
+   },
+   {
+    "label": "No",
+    "meaning": "The guide can advise leaving the switch empty."
+   }
+  ],
+  "seats": [
+   "seat1:3",
+   "seat3:7"
+  ],
+  "touches": "The end of the setup, everything written to the pump, a summary page",
+  "picture": null
+ },
+ {
+  "id": "price-sources",
+  "title": "Find the price source by itself",
+  "question": "Should the setup read Home Assistant's own Nord Pool prices directly?",
+  "today": "A price sensor works only if it carries lists under certain names. Home Assistant's own Nord Pool gives tomorrow's prices only on request, so its users must build a helper in code.",
+  "instead": "The setup finds the price sources in the house and offers them by name. It shows the day's prices to confirm before going on.",
+  "worth": "New users without Tibber, on the very first page.",
+  "effort": "M",
+  "risk": "Other projects change their format, so each source needs a stored example under test and a clear notice when it stops working.",
+  "who": "New homes; present price sensors keep working.",
+  "recommend": "later",
+  "why": "Real, but each source is lasting upkeep, and typed prices help more people for less. Take only the official Nord Pool first.",
+  "options": [
+   {
+    "label": "Later, Nord Pool only",
+    "meaning": "One source, well tested."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Together with typed prices."
+   },
+   {
+    "label": "No",
+    "meaning": "Helpers in code remain the way."
+   }
+  ],
+  "seats": [
+   "seat1:4",
+   "seat3:10"
+  ],
+  "touches": "First setup page, one small reader per source",
+  "picture": null
+ },
+ {
+  "id": "hot-water-by",
+  "title": "Hot water ready by a chosen time",
+  "question": "Should you be able to ask for hot water by a certain time, once?",
+  "today": "Extra hot water starts at once and says when it ends, not when it is ready. For a bath on Friday you must change the weekly times and change them back.",
+  "instead": "You choose how much and by when, and it heats in the cheapest hours before. It says at once if it cannot be done, and the wish disappears afterwards.",
+  "worth": "Homes with a hot water tank, perhaps weekly.",
+  "effort": "M",
+  "risk": "It controls the pump: the tank's highest temperature and hygiene heating must still rule. A wish must survive a restart, and if Home Assistant is down the pump's own hot water rules apply.",
+  "who": "Homes with a hot water tank; hidden for others.",
+  "recommend": "later",
+  "why": "All three seats had it and a user asked for it in issue 4242. The hot water planner is already being rebuilt in this round, so it should come right after.",
+  "options": [
+   {
+    "label": "Later, after the rebuild",
+    "meaning": "Built once on the new planner."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Risks moving the closing date."
+   },
+   {
+    "label": "Only show ready time",
+    "meaning": "Extra hot water says when it is ready."
+   }
+  ],
+  "seats": [
+   "seat1:14",
+   "seat2:5",
+   "seat3:15"
+  ],
+  "touches": "The hot water plan, extra hot water, the card",
+  "picture": null
+ },
+ {
+  "id": "fewer-entries",
+  "title": "Show fewer sensors to new users",
+  "question": "Should a new installation start with about fifteen entries instead of over eighty?",
+  "today": "The guide says that 84 entries appear after the setup, and only about a dozen others start hidden. The four that matter are hard to find.",
+  "instead": "A new home shows about fifteen that people use. The rest can be turned on in groups, and those that repeat each other are joined.",
+  "worth": "Every new user and everyone who builds a dashboard; less to store on a small computer.",
+  "effort": "M",
+  "risk": "The card or a template may need an entry that is now hidden, so a fresh installation must be tested on every page.",
+  "who": "New homes only; existing ones keep everything.",
+  "recommend": "later",
+  "why": "It simplifies and two seats had it. The card is being rebuilt in this round and decides which entries it needs, so choose them after that.",
+  "options": [
+   {
+    "label": "Later, after the card",
+    "meaning": "Choose the fifteen when the new card is done."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Possible, but may have to be redone."
+   },
+   {
+    "label": "No",
+    "meaning": "All stay visible."
+   }
+  ],
+  "seats": [
+   "seat2:18",
+   "seat3:16"
+  ],
+  "touches": "Which entries start visible, the guide, the card's needs",
+  "picture": null
+ },
+ {
+  "id": "plain-words",
+  "title": "Everyday words on the front",
+  "question": "Should a word list decide which words may stand on the front of the card?",
+  "today": "The front says things like Heating space+DHW and optimization score. The sensor names use DHW, which few people know.",
+  "instead": "Everyday words are used on the front in all six languages, such as hot water instead of DHW. A simple check stops the others from coming back.",
+  "worth": "Every user, daily.",
+  "effort": "S",
+  "risk": "Shown names change, so people may search for the old ones; the technical names behind them stay.",
+  "who": "All homes.",
+  "recommend": "later",
+  "why": "The text work already planned for round 13 corrects these texts. Give it the list now; only the check is new and can follow.",
+  "options": [
+   {
+    "label": "List now, check later",
+    "meaning": "Uses text work that is already planned."
+   },
+   {
+    "label": "List and check now",
+    "meaning": "Slightly more work in round 13."
+   },
+   {
+    "label": "No",
+    "meaning": "Only wrong texts are corrected."
+   }
+  ],
+  "seats": [
+   "seat1:19",
+   "seat2:17"
+  ],
+  "touches": "Card texts, shown names, one text check",
+  "picture": "shots/phone-tile-light.png"
+ },
+ {
+  "id": "comfort-choice",
+  "title": "Choose comfort by its result",
+  "question": "Should you choose between warmest, balanced and cheapest, with the result shown?",
+  "today": "You set up to seven temperatures and a strictness number, on a page with 21 fields. Nothing says how warm the rooms will be or what it costs.",
+  "instead": "Three choices show the expected coldest room and the cost for your own house. All the fields remain behind a button.",
+  "worth": "New users once, and every home that argues about the temperature.",
+  "effort": "M",
+  "risk": "The figures are rough at first, and a promise of warmth that is not kept does harm. Existing values must never change by themselves.",
+  "who": "All homes; present ones are shown as own values.",
+  "recommend": "later",
+  "why": "Two seats had it. In own runs the lowest temperature is the setting that really moves the room, so this is useful, but it needs the thermostat and savings work first to be true.",
+  "options": [
+   {
+    "label": "Later, after the thermostat",
+    "meaning": "The promised warmth is then kept."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Before the thermostat works as expected."
+   },
+   {
+    "label": "No",
+    "meaning": "The fields stay as they are."
+   }
+  ],
+  "seats": [
+   "seat2:8",
+   "seat3:20"
+  ],
+  "touches": "Temperature pages in setup and settings, the present price estimates",
+  "picture": null
+ },
+ {
+  "id": "cold-spell",
+  "title": "A day's notice before a cold spell",
+  "question": "Should it tell you the day before that the house will be cooler than usual?",
+  "today": "In a cold spell the house may go well under the comfort temperature. The only warning comes when it is expected to go under the lowest limit.",
+  "instead": "The day before it says how cool it will be and when, with two buttons: that is fine, or keep it warmer for about so much. If the pump cannot do more, it says so.",
+  "worth": "Homes in cold climates, a few times a winter.",
+  "effort": "M",
+  "risk": "Wrong forecasts give false notices. Keep it warmer controls the pump and must end by itself.",
+  "who": "All homes; those that hold their warmth never see it.",
+  "recommend": "later",
+  "why": "Good, but it stands on three things that come first: phone messages, a thermostat that works and the all is well line.",
+  "options": [
+   {
+    "label": "Later",
+    "meaning": "After messages and thermostat."
+   },
+   {
+    "label": "Yes, without the buttons",
+    "meaning": "Only the notice, in round 13."
+   },
+   {
+    "label": "No",
+    "meaning": "Only the present warning."
+   }
+  ],
+  "seats": [
+   "seat2:7"
+  ],
+  "touches": "A check on the finished plan, one message, the card",
+  "picture": null
+ },
+ {
+  "id": "feel-buttons",
+  "title": "Buttons: too cold and too warm",
+  "question": "Should everyone at home have two buttons, too cold and too warm?",
+  "today": "To get warmer you must know which of several temperatures to change. Learning from thermostat changes is off from the start and learns one number for the whole day.",
+  "instead": "A press helps for the rest of the day and shows the cost. After three presses at the same hour it asks whether to make it a rule, and never changes a lasting setting unasked.",
+  "worth": "The whole family, weekly in winter at first.",
+  "effort": "M",
+  "risk": "It controls the pump, within the same limits as the thermostat. Two people may press against each other; then the last one wins and nothing is suggested.",
+  "who": "All homes; with zones the press belongs to the room.",
+  "recommend": "later",
+  "why": "All three seats had it, but the buttons do nothing until the thermostat does. When it works, they are a small step.",
+  "options": [
+   {
+    "label": "Later, after the thermostat",
+    "meaning": "Built on the same timed wish."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Makes the thermostat work larger."
+   },
+   {
+    "label": "No, thermostat is enough",
+    "meaning": "One control fewer."
+   }
+  ],
+  "seats": [
+   "seat1:7",
+   "seat2:16",
+   "seat3:11"
+  ],
+  "touches": "The card, two buttons, a small memory of presses",
+  "picture": null
+ },
+ {
+  "id": "backup-heater",
+  "title": "Show what the electric heater costs",
+  "question": "Should it show when the pump's electric backup heater ran and what it cost?",
+  "today": "You can tell it which signals show the backup heater. Nothing tells you that it ran, why, or how much extra it cost.",
+  "instead": "The month's page says how many hours it ran and the extra cost, and what would avoid it. If it runs in mild weather you hear the same day.",
+  "worth": "Homes with a water pump with a built-in heater, a few times a winter; it can be a large hidden cost.",
+  "effort": "M",
+  "risk": "Wrong blame if a meter also covers other things, so advice comes only from the heater's own signal or a meter for the pump alone. It advises and never turns the heater off.",
+  "who": "Homes that have the signal; others see nothing.",
+  "recommend": "later",
+  "why": "Clear money for those it concerns, and it fits well after phone messages. Stopping the heater by itself is left out, because it may be the only heat on the coldest day.",
+  "options": [
+   {
+    "label": "Later, show and advise",
+    "meaning": "After phone messages."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Only the line on the month's page."
+   },
+   {
+    "label": "No",
+    "meaning": "The signals are only used inside."
+   }
+  ],
+  "seats": [
+   "seat3:12"
+  ],
+  "touches": "The monthly account, the advice page, one message",
+  "picture": null
+ },
+ {
+  "id": "look-back",
+  "title": "Look back at any day",
+  "question": "Should you be able to step back day by day and see what happened and why?",
+  "today": "The card shows the coming day and compares yesterday with its plan. Older days cannot be opened.",
+  "instead": "Arrows step back at least two weeks on the same chart: warmth, runs, price and the reason at the time. A button saves a day for a fault report.",
+  "worth": "Everyone with a question afterwards, weekly in the first winter, and those who help them.",
+  "effort": "M",
+  "risk": "It fills storage on a small computer; keep details for two weeks only.",
+  "who": "All homes.",
+  "recommend": "later",
+  "why": "That the reasons are recorded is already decided for round 13; this only adds the place to read them. It is empty until the record has run for a while.",
+  "options": [
+   {
+    "label": "Later, when recorded",
+    "meaning": "The record comes first, then the view."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Together with the recording."
+   },
+   {
+    "label": "No",
+    "meaning": "The record is used for fault reports only."
+   }
+  ],
+  "seats": [
+   "seat3:9"
+  ],
+  "touches": "The card's chart, the record that is already decided",
+  "picture": null
+ },
+ {
+  "id": "sensor-replaced",
+  "title": "Help when a sensor is replaced",
+  "question": "Should it suggest the replacement when a sensor disappears?",
+  "today": "A lost or renamed sensor turns on a status light and sends an event for automations. No notice with a remedy appears.",
+  "instead": "After a sensible wait a notice says which sensor is gone and suggests one that looks like its replacement. One press changes it, and a pure rename is followed by itself.",
+  "worth": "Homes with battery sensors, once or twice a year.",
+  "effort": "M",
+  "risk": "The wrong sensor would mislead the plan, so it never swaps by itself and shows both values side by side.",
+  "who": "All homes.",
+  "recommend": "later",
+  "why": "Useful, with little danger. The most important half, hearing about it, comes with phone messages.",
+  "options": [
+   {
+    "label": "Later",
+    "meaning": "After phone messages."
+   },
+   {
+    "label": "Only follow renames",
+    "meaning": "The small half, without questions."
+   },
+   {
+    "label": "No",
+    "meaning": "The status light is enough."
+   }
+  ],
+  "seats": [
+   "seat2:9"
+  ],
+  "touches": "How sensors are read, one notice with a choice",
+  "picture": null
+ },
+ {
+  "id": "coming-home",
+  "title": "Come home to a warm house",
+  "question": "Should it ask when you are back, so that the house is warm in time?",
+  "today": "If you enter a return time the house is warm when you come. If away starts by itself because all phones left, no time is known and nobody asks.",
+  "instead": "After a day away it asks once on the phone, with ready answers. If you allow it, heating starts when a phone is on its way home.",
+  "worth": "Families, five to twenty times a year; most with slow floor heating.",
+  "effort": "M",
+  "risk": "It controls the pump on the word of a phone that may be wrong. It never goes below today's away temperature, and without an answer it does as today.",
+  "who": "All homes; without phones it works as today.",
+  "recommend": "later",
+  "why": "It needs phone messages first. Ask for the time as the first step and leave the phone's position for later.",
+  "options": [
+   {
+    "label": "Later, only the question",
+    "meaning": "Simple and without following phones."
+   },
+   {
+    "label": "Later, with phone position",
+    "meaning": "More comfort, more that can go wrong."
+   },
+   {
+    "label": "No",
+    "meaning": "You enter the time yourself."
+   }
+  ],
+  "seats": [
+   "seat2:6"
+  ],
+  "touches": "Away, phone messages, the card",
+  "picture": null
+ },
+ {
+  "id": "settings-diary",
+  "title": "See and undo changes to settings",
+  "question": "Should there be a list of changed settings with a button to put each back?",
+  "today": "A change takes effect at once and leaves no trace. What was learned can be restored, but a setting cannot.",
+  "instead": "A list shows date, setting, old and new value, with put back. Updates and resets stand in the same list.",
+  "worth": "Everyone who tries things, mostly in the first winter, and those who help them.",
+  "effort": "M",
+  "risk": "An old value may no longer fit the others, so it must pass the same checks as any change.",
+  "who": "All homes.",
+  "recommend": "later",
+  "why": "Two seats had it. Leave out the part that tells what each change caused, since weather hides it and it would often be wrong.",
+  "options": [
+   {
+    "label": "Later, list and undo",
+    "meaning": "Without claims about the effect."
+   },
+   {
+    "label": "Later, also the effect",
+    "meaning": "Larger, often cannot tell."
+   },
+   {
+    "label": "No",
+    "meaning": "Write down your own changes."
+   }
+  ],
+  "seats": [
+   "seat1:15",
+   "seat3:13"
+  ],
+  "touches": "Saving of settings, one page, a small stored list",
+  "picture": null
+ },
+ {
+  "id": "fewer-notices",
+  "title": "Fewer notices, by urgency",
+  "question": "Should notices be fewer, sorted by urgency and with a button that helps?",
+  "today": "There are 91 kinds of notices and all have the same urgency. Only a few can be put right from the notice itself.",
+  "instead": "Notices about the same trouble become one, with its meaning for the house, how urgent it is and a button. What heals itself within a day is only logged.",
+  "worth": "Homes with trouble, mostly in the first weeks.",
+  "effort": "M",
+  "risk": "Something important could be hidden; frost, safety and hygiene are never held back.",
+  "who": "All homes.",
+  "recommend": "later",
+  "why": "The help page planned for round 13 will explain the notices, which takes away part of the need. The three urgency levels are needed for the all is well line and come with it.",
+  "options": [
+   {
+    "label": "Later, after help page",
+    "meaning": "See what is still needed."
+   },
+   {
+    "label": "Yes, urgency only now",
+    "meaning": "A small step, with the all is well line."
+   },
+   {
+    "label": "No",
+    "meaning": "The help page is enough."
+   }
+  ],
+  "seats": [
+   "seat1:20",
+   "seat3:6"
+  ],
+  "touches": "Notices, their texts, small repair dialogs",
+  "picture": null
+ },
+ {
+  "id": "family-view",
+  "title": "A simple view for the family",
+  "question": "Should the card have a family view with one line and four buttons?",
+  "today": "The same card serves the expert and the family. On a phone the full view holds about 39 controls and very small print.",
+  "instead": "A family setting shows the planned house picture, the all is well line and a few large buttons. Show more leads to everything.",
+  "worth": "Everyone but the one who installed it, daily.",
+  "effort": "M",
+  "risk": "Two views to look after, so it must be a setting on the same card and not a second one.",
+  "who": "All homes; buttons for things the house lacks are left out.",
+  "recommend": "later",
+  "why": "The house picture and the all is well line give most of it in round 13. The buttons wait for the thermostat and hot water wishes.",
+  "options": [
+   {
+    "label": "Later, same card",
+    "meaning": "When the buttons have something to do."
+   },
+   {
+    "label": "Later, separate small card",
+    "meaning": "Easier on a wall, more upkeep."
+   },
+   {
+    "label": "No",
+    "meaning": "The new front is enough."
+   }
+  ],
+  "seats": [
+   "seat1:18",
+   "seat2:12"
+  ],
+  "touches": "The card only",
+  "picture": "shots/phone-plan-light.png"
+ },
+ {
+  "id": "one-day",
+  "title": "Today is different, or guests",
+  "question": "Should you be able to change just one day, or say that guests are coming?",
+  "today": "There are times for weekdays, weekends and holidays. For one late evening or a weekend with guests you change the lasting times and must change them back.",
+  "instead": "You say tonight warm until one, or guests until Sunday, and it ends by itself. With guests more hot water is kept and the family's habits are not relearned.",
+  "worth": "Families and people with irregular weeks, weekly to monthly.",
+  "effort": "M",
+  "risk": "It controls the pump, within the normal limits. Two wishes at once need a simple rule, the warmer one wins, and every wish needs an end that survives a restart.",
+  "who": "All homes; without a tank only the warmth part.",
+  "recommend": "later",
+  "why": "It uses the same timed wish as the thermostat and hot water by a time. Build it when those two exist, and it is small.",
+  "options": [
+   {
+    "label": "Later, one mechanism",
+    "meaning": "After thermostat and hot water wishes."
+   },
+   {
+    "label": "Later, only guests",
+    "meaning": "The clearest single need."
+   },
+   {
+    "label": "No",
+    "meaning": "Thermostat and hot water wish suffice."
+   }
+  ],
+  "seats": [
+   "seat2:10",
+   "seat2:11",
+   "seat3:15"
+  ],
+  "touches": "Comfort and hot water times for one date, the card",
+  "picture": null
+ },
+ {
+  "id": "last-winter",
+  "title": "Compare with last winter",
+  "question": "Should it compare this winter with the last one, adjusted for the weather?",
+  "today": "The monthly table keeps 24 months against a calculated thermostat. It says nothing about the weather, the year before or why a month was bad.",
+  "instead": "A short text says what the month cost, how cold it was and what you would have used in the same weather. Without a clear cause it says so.",
+  "worth": "The one who pays, monthly.",
+  "effort": "M",
+  "risk": "It may name the wrong cause; other things in the house change too, so the uncertainty must be shown.",
+  "who": "Homes with an energy meter and an outdoor temperature.",
+  "recommend": "later",
+  "why": "Two seats had it. The honest saving comes first, and most homes have no earlier winter to compare with yet. Start storing the month's outdoor temperature early.",
+  "options": [
+   {
+    "label": "Later, store weather now",
+    "meaning": "The comparison is then possible next winter."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Few have a year to compare."
+   },
+   {
+    "label": "No",
+    "meaning": "The monthly table is enough."
+   }
+  ],
+  "seats": [
+   "seat2:15",
+   "seat3:18"
+  ],
+  "touches": "The monthly record, the savings page",
+  "picture": "shots/savings-1280-light.png"
+ },
+ {
+  "id": "first-hour",
+  "title": "A first page when setup ends",
+  "question": "Should setup end with a ready page and three next steps?",
+  "today": "The first plan is started right after the setup, but you must add the card to a dashboard yourself. A list of checks exists in the settings, where few look.",
+  "instead": "The last page says what comes next and offers a ready dashboard page. A box on the card lists three steps and goes away when they are done.",
+  "worth": "Every new user, in the first hour.",
+  "effort": "M",
+  "risk": "A dashboard you made must never be changed without asking.",
+  "who": "New homes.",
+  "recommend": "later",
+  "why": "One claim behind it did not hold: the plan does not wait half an hour to start. What is left is useful, but the card and the help page are changing now.",
+  "options": [
+   {
+    "label": "Later, after new card",
+    "meaning": "Built around the new front."
+   },
+   {
+    "label": "Only the last page",
+    "meaning": "Says what comes next, no more."
+   },
+   {
+    "label": "No",
+    "meaning": "The guide covers it."
+   }
+  ],
+  "seats": [
+   "seat1:13"
+  ],
+  "touches": "The end of the setup, a box in the card",
+  "picture": null
+ },
+ {
+  "id": "everyday-page",
+  "title": "One settings page for everyday life",
+  "question": "Should the settings open on one page with the eight everyday choices?",
+  "today": "There are 43 settings pages with about 430 fields, and the largest has 65. A search helps if you know the word.",
+  "instead": "The settings open on everyday: day and night warmth, hot water times, saving or comfort, away and messages. The rest lies behind my system and expert.",
+  "worth": "Everyone who changes something, a few times a year.",
+  "effort": "L",
+  "risk": "People and guides know the present order, so old places must be named for a while.",
+  "who": "All homes; no setting is removed.",
+  "recommend": "later",
+  "why": "It moves almost every page, and many settings pages are being changed in this round. Several of the eight choices do not exist yet.",
+  "options": [
+   {
+    "label": "Later, when choices exist",
+    "meaning": "After messages, thermostat and comfort choice."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Large, and in the way of other work."
+   },
+   {
+    "label": "No",
+    "meaning": "The search is enough."
+   }
+  ],
+  "seats": [
+   "seat1:10"
+  ],
+  "touches": "Order and texts of the settings pages",
+  "picture": null
+ },
+ {
+  "id": "hand-change",
+  "title": "Respect a change made by hand",
+  "question": "Should a change made at the pump itself be left alone for a while?",
+  "today": "If someone changes a set temperature at the pump, the program writes its own value back every five minutes. The notice says to turn the program off first.",
+  "instead": "The change stands until next morning, and the card says so. One button takes control back.",
+  "worth": "Family and service people, a few times a month in winter.",
+  "effort": "L",
+  "risk": "It is hard to tell a person from a pump that changes its own values, and a mistake leaves the house on a wrong value for hours. Frost protection and hot water hygiene must always win.",
+  "who": "Homes where the program writes values to the pump.",
+  "recommend": "later",
+  "why": "The pause button answers most of the need with far less that can go wrong. See if it is still missed.",
+  "options": [
+   {
+    "label": "Later, pause first",
+    "meaning": "The pause button covers most cases."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Risky together with other pump work."
+   },
+   {
+    "label": "No",
+    "meaning": "The program always decides."
+   }
+  ],
+  "seats": [
+   "seat3:8"
+  ],
+  "touches": "Everything that writes values to the pump, the card",
+  "picture": null
+ },
+ {
+  "id": "power-limit",
+  "title": "A power limit others can set",
+  "question": "Should other systems be able to say how much power the pump may use now?",
+  "today": "It knows the main fuse and monthly peaks, but no other system can give it a limit. A car charger or the grid company can only switch the pump off.",
+  "instead": "One input takes the allowed power now. The plan heats before and after, and the pause is not counted as a fault.",
+  "worth": "Homes with a car charger, solar control or a contract with such limits.",
+  "effort": "M",
+  "risk": "It controls the pump. A stuck sensor at zero would stop the heat, so old values must run out and frost protection goes first.",
+  "who": "Homes that connect such a sensor.",
+  "recommend": "later",
+  "why": "No outside user has asked for it in what the seats read. It is also the best first step for two pumps on one fuse.",
+  "options": [
+   {
+    "label": "Later, on request",
+    "meaning": "When a home needs it."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Touches the same work as the plan's price."
+   },
+   {
+    "label": "No",
+    "meaning": "The fuse setting is enough."
+   }
+  ],
+  "seats": [
+   "seat3:17"
+  ],
+  "touches": "The plan's power ceiling, one input, the card",
+  "picture": null
+ },
+ {
+  "id": "plan-calendar",
+  "title": "The plan as a calendar",
+  "question": "Should the plan appear as an ordinary Home Assistant calendar?",
+  "today": "The plan is published as sensors with long lists inside. To let a washing machine follow it you must write code.",
+  "instead": "A calendar shows heating and hot water as events. It can start an automation without code.",
+  "worth": "Homes with other automations or a wall display.",
+  "effort": "S",
+  "risk": "The plan is remade every half hour, so events move; later ones must be called a forecast.",
+  "who": "All homes, turned on by those who want it.",
+  "recommend": "later",
+  "why": "Cheap, and touches nothing that heats. It is one more entry to look after, and only some homes gain.",
+  "options": [
+   {
+    "label": "Later, off from start",
+    "meaning": "A small extra for those who want it."
+   },
+   {
+    "label": "Yes, in round 13",
+    "meaning": "Small enough to fit if a gap appears."
+   },
+   {
+    "label": "No",
+    "meaning": "The sensors are enough."
+   }
+  ],
+  "seats": [
+   "seat3:14"
+  ],
+  "touches": "One new entry that reads the finished plan",
+  "picture": null
+ },
+ {
+  "id": "keep-learning",
+  "title": "Reinstall without starting over",
+  "question": "Should a new installation offer to take over what the old one learned?",
+  "today": "If you remove the program and add it again, weeks of learning are lost. The old files stay on the disk but are never read.",
+  "instead": "When you add it again it asks whether to use what was learned before. One file can also save and load settings and learning.",
+  "worth": "Those who reinstall or change computer; seldom.",
+  "effort": "M",
+  "risk": "Learning from another house or an old pump would mislead the plan, so it must ask about both.",
+  "who": "All homes.",
+  "recommend": "later",
+  "why": "Rare, and a full Home Assistant restore already keeps everything. The question at setup is the better half.",
+  "options": [
+   {
+    "label": "Later, only the question",
+    "meaning": "Reads the old files when you agree."
+   },
+   {
+    "label": "Later, also a file",
+    "meaning": "More to keep working."
+   },
+   {
+    "label": "No",
+    "meaning": "Use Home Assistant's own backup."
+   }
+  ],
+  "seats": [
+   "seat1:16"
+  ],
+  "touches": "Adding and removing, the stored files",
+  "picture": null
+ },
+ {
+  "id": "pump-recipes",
+  "title": "A recipe for each make of pump",
+  "question": "Should there be guide pages for each make of heat pump?",
+  "today": "There is no list of pumps known to work. For a few kinds of connection the setup already fills in fields by itself.",
+  "instead": "Short pages per make say which signals go where and what to turn off on the pump. Each shows who tried it and when.",
+  "worth": "New users once; it can save hours.",
+  "effort": "M",
+  "risk": "Recipes grow old, and nobody here can test a pump they do not own.",
+  "who": "All makes that someone has described.",
+  "recommend": "later",
+  "why": "A user has offered one full example in issue 4243. Start with a form and that example, and let users add theirs.",
+  "options": [
+   {
+    "label": "Later, form and example",
+    "meaning": "Users fill the list."
+   },
+   {
+    "label": "Later, ten makes",
+    "meaning": "Needs people with those pumps."
+   },
+   {
+    "label": "No",
+    "meaning": "The general guide is enough."
+   }
+  ],
+  "seats": [
+   "seat1:12"
+  ],
+  "touches": "Guide pages, one form, a link from the setup",
+  "picture": null
+ },
+ {
+  "id": "two-pumps",
+  "title": "Two heat pumps on one fuse",
+  "question": "Should two heat pumps in one home take turns?",
+  "today": "Two pumps are two installations that do not know of each other. Both may choose the same cheap hour and cause a costly peak.",
+  "instead": "The second one counts the first one's planned power as used. The comfort limit of each always goes first.",
+  "worth": "The few homes with two pumps, daily in winter.",
+  "effort": "L",
+  "risk": "It controls both pumps. If one plan fails or is old, the other must go on as if alone.",
+  "who": "Homes with two or more pumps.",
+  "recommend": "later",
+  "why": "Two seats had it, but few homes are concerned. The power limit that others can set gives half of it for less.",
+  "options": [
+   {
+    "label": "Later, after power limit",
+    "meaning": "The smaller step first."
+   },
+   {
+    "label": "No",
+    "meaning": "Two pumps stay separate."
+   }
+  ],
+  "seats": [
+   "seat1:22",
+   "seat3:22"
+  ],
+  "touches": "The power and peak limits, the order of planning, the card",
+  "picture": null
+ },
+ {
+  "id": "hot-water-device",
+  "title": "Hot water as an ordinary device",
+  "question": "Should hot water appear as Home Assistant's own water heater device?",
+  "today": "Hot water is spread over many sensors and switches. Home Assistant has a device type for it that this program does not use.",
+  "instead": "One entry called hot water shows the temperature, the wanted temperature and normal, extra or away. It fits Home Assistant's own cards.",
+  "worth": "Homes with a tank that use Home Assistant's own pages.",
+  "effort": "M",
+  "risk": "A wanted temperature set too high costs money, so present limits must apply.",
+  "who": "Homes with a hot water tank.",
+  "recommend": "later",
+  "why": "Neat but no new ability, and it adds an entry while another card wants fewer. Decide both together.",
+  "options": [
+   {
+    "label": "Later, with fewer entries",
+    "meaning": "It then replaces some, not adds."
+   },
+   {
+    "label": "No",
+    "meaning": "The card already does this."
+   }
+  ],
+  "seats": [
+   "seat2:17"
+  ],
+  "touches": "One new entry, names in six languages",
+  "picture": null
+ },
+ {
+  "id": "autumn-check",
+  "title": "A yearly check in autumn",
+  "question": "Should it remind you each autumn of simple pump care and test the heating?",
+  "today": "There is a notice when the pump has clearly become less efficient. Nothing reminds you of care before that, or tests the heating before the cold.",
+  "instead": "Each autumn a short list suits what the house has: filter, leaves, pressure. It also checks that pump and sensors answer before the first cold night.",
+  "worth": "Every owner, once a year.",
+  "effort": "S",
+  "risk": "Advice may contradict the maker's manual, so it stays general and points there. The check only reads and does not start the pump by itself.",
+  "who": "All homes with a cold season.",
+  "recommend": "later",
+  "why": "Small and harmless. It is only useful next autumn, so there is no hurry.",
+  "options": [
+   {
+    "label": "Later, before next autumn",
+    "meaning": "In good time for September."
+   },
+   {
+    "label": "Only the heating check",
+    "meaning": "Without the care list."
+   },
+   {
+    "label": "No",
+    "meaning": "The efficiency notice is enough."
+   }
+  ],
+  "seats": [
+   "seat2:14",
+   "seat2:21"
+  ],
+  "touches": "One yearly notice, a short list, the present setup check",
+  "picture": null
+ },
+ {
+  "id": "proof-test",
+  "title": "Prove the saving with test weeks",
+  "question": "Should there be a test with some days on and some days off?",
+  "today": "All savings are calculated against a thermostat that never ran. A doubtful owner cannot check it.",
+  "instead": "Over four to six weeks the pump runs by itself on some chosen days. The days are compared, with a range for the uncertainty.",
+  "worth": "Doubters and the project itself, once per home.",
+  "effort": "L",
+  "risk": "It gives up part of the saving for weeks, and stored heat and weather blur the result.",
+  "who": "Homes with a meter on the pump.",
+  "recommend": "no",
+  "why": "Much work for few, and one home gives a wide range. The honest saving meets the same doubt; the pause button lets anyone compare by hand.",
+  "options": [
+   {
+    "label": "No",
+    "meaning": "The honest saving and pause come first."
+   },
+   {
+    "label": "Later",
+    "meaning": "If the saving is still doubted."
+   },
+   {
+    "label": "Only in test homes",
+    "meaning": "The project measures, not every owner."
+   }
+  ],
+  "seats": [
+   "seat3:19"
+  ],
+  "touches": "Control, statistics, a result page",
+  "picture": null
+ },
+ {
+  "id": "fit-check",
+  "title": "Is this for my house?",
+  "question": "Should the web page have six questions that say whether it suits your house?",
+  "today": "To find out if it fits you read a long guide. What it might save is not said anywhere before you install.",
+  "instead": "Six questions give an honest answer: fits or not, what is missing and roughly what similar houses gain.",
+  "worth": "Everyone who hears of it, once.",
+  "effort": "M",
+  "risk": "Promising too much. The saving comes from simulated houses and depends strongly on prices.",
+  "who": "The web page only.",
+  "recommend": "no",
+  "why": "The money part cannot be promised while the saving itself is being corrected. A short list of who it suits, in the guide, gives most of the use.",
+  "options": [
+   {
+    "label": "No, short list instead",
+    "meaning": "Who it suits and who not, in the guide."
+   },
+   {
+    "label": "Later, without money",
+    "meaning": "Only whether it fits."
+   },
+   {
+    "label": "Later, with ranges",
+    "meaning": "After the honest saving."
+   }
+  ],
+  "seats": [
+   "seat1:11"
+  ],
+  "touches": "The web page",
+  "picture": null
+ },
+ {
+  "id": "voice",
+  "title": "Ask the house by voice",
+  "question": "Should it answer spoken questions about the heating?",
+  "today": "Home Assistant can be spoken to, but the program has no answers of its own there.",
+  "instead": "Four fixed questions get answers from the sentences that already exist, for example why the heating is off.",
+  "worth": "Homes with a voice assistant, some times a week.",
+  "effort": "M",
+  "risk": "Sentences in six languages must be kept up. A misheard order could change the heating.",
+  "who": "Homes that use the voice assistant.",
+  "recommend": "no",
+  "why": "Few homes and lasting upkeep. When the all is well line exists as a sensor, it can be read aloud without any of this.",
+  "options": [
+   {
+    "label": "No",
+    "meaning": "The all is well line can be read aloud."
+   },
+   {
+    "label": "Later, only questions",
+    "meaning": "No orders by voice."
+   }
+  ],
+  "seats": [
+   "seat1:21"
+  ],
+  "touches": "Fixed sentences in six languages",
+  "picture": null
+ },
+ {
+  "id": "home-battery",
+  "title": "Know about a home battery",
+  "question": "Should the plan take a home battery into account?",
+  "today": "The plan sees the price from the grid and the sun. It does not know that power may come from, or be on its way into, a battery.",
+  "instead": "You give the battery's charge, size and habits, and the plan values power accordingly. It never controls the battery.",
+  "worth": "Homes with solar and a battery, a growing group.",
+  "effort": "L",
+  "risk": "Batteries follow rules nobody can see, so wrong guesses could make the bill higher.",
+  "who": "Homes with a battery.",
+  "recommend": "no",
+  "why": "Large, uncertain, and no outside user has asked for it in what the seats read. A second planner's rules would have to be guessed.",
+  "options": [
+   {
+    "label": "No",
+    "meaning": "Until owners ask for it."
+   },
+   {
+    "label": "Later, on request",
+    "meaning": "If several homes offer data."
+   }
+  ],
+  "seats": [
+   "seat3:21"
+  ],
+  "touches": "The price of each hour, the solar surplus, the solar page",
+  "picture": null
+ }
+]
