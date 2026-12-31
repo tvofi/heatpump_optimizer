@@ -8860,7 +8860,7 @@ def _step_speed_prepared_plant_pins() -> dict[str, bool]:
     import copy
     from unittest import mock
 
-    from heatpump_optimizer import defrost
+    from heatpump_optimizer import defrost, zone_physics
     from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
 
     model = ThermalModel(ThermalParameters(internal_gains_profile=[0.1] * 24, defrost_derate=defrost.DefrostDerate()))
@@ -8914,18 +8914,42 @@ def _step_speed_prepared_plant_pins() -> dict[str, bool]:
             for _ in range(3):
                 model.simulate_step(state, 1.5, 0.0)
     # Another thread assigns a field while the plant is being made, after its copy of the parameters.
-    real = copy.deepcopy
-    raced = ThermalModel(ThermalParameters())
+    editable, raced = zone_physics._editable, ThermalModel(ThermalParameters())
 
-    def copied_then_assigned(value, *memo):
-        out = real(value, *memo)
-        if value is raced.params:
-            value.buffer_tank_volume = 500.0  # the tank cools by the plant's own copy
-        return out
+    def assigned_then_asked(value):  # asked of the values the plant has just taken
+        raced.params.buffer_tank_volume = 500.0  # the tank cools by the plant's own copy
+        return editable(value)
 
-    with mock.patch.object(copy, "deepcopy", copied_then_assigned):
+    with mock.patch.object(zone_physics, "_editable", assigned_then_asked):
         raced.simulate_step(state, 1.5, 0.0)
-    after_race = raced.simulate_step(state, 1.5, 0.0) == ThermalModel(real(raced.params)).simulate_step(state, 1.5, 0.0)
+    in_window = raced._prepared_plant.params.buffer_tank_volume != raced.params.buffer_tank_volume == 500.0
+    after_race = raced.simulate_step(state, 1.5, 0.0) == ThermalModel(copy.deepcopy(raced.params)).simulate_step(state, 1.5, 0.0)
+
+    # A field added later is covered by its value, wherever the editable part of it lies.
+    @dataclasses.dataclass
+    class Later(ThermalParameters):
+        later_table: dict = dataclasses.field(default_factory=lambda: {"a": [1.0]})
+        later_pair: tuple = dataclasses.field(default_factory=lambda: ("a", [1.0]))
+        later_fixed: tuple = (1.0, 2.0)
+
+    grown = ThermalModel(Later())
+    grown.params._dhw_pattern_cache = (("a cache",), [1.0])
+    grown.simulate_step(state, 1.5, 0.0)
+    unseen = []
+    for name, edit in (("later_table", lambda p: p.later_table["a"].append(2.0)), ("later_pair", lambda p: p.later_pair[1].append(2.0))):
+        kept = grown._prepared_plant
+        edit(grown.params)
+        if getattr(kept.params, name) == getattr(grown.params, name):
+            unseen.append(f"{name} shared")
+        grown.simulate_step(state, 1.5, 0.0)
+        if grown._prepared_plant is kept:
+            unseen.append(f"{name} not watched")
+    kept = grown._prepared_plant
+    grown.params._dhw_pattern_cache = None
+    with mock.patch.object(Later, "__eq__", side_effect=AssertionError("a cache written made a step compare whole parameters")) as whole_again:
+        with contextlib.suppress(AssertionError):
+            grown.simulate_step(state, 1.5, 0.0)
+    cache_kept = not whole_again.called and grown._prepared_plant is kept and kept.params == grown.params and kept.params.later_fixed is grown.params.later_fixed
 
     # A deep copy in another thread walks the parameters' dict: an assignment must not resize it.
     size = len(vars(model.params))
@@ -8934,7 +8958,9 @@ def _step_speed_prepared_plant_pins() -> dict[str, bool]:
 
     return {
         f"no step runs on a stale prepared plant {stale}": stale == [],
-        "a field assigned while the plant is made is seen at the next step": after_race,
+        "a field assigned while the plant is made is seen at the next step": in_window and after_race,
+        f"a new field that can be edited in place is copied and watched {unseen}": unseen == [],
+        "a plant's own parameters equal the model's, share what is fixed, and no cache is watched": cache_kept,
         "an assignment does not resize the parameters' dict under another thread's copy": sized,
         f"a prepared plant is kept while the parameters stand and remade after each edit {wrong}": wrong == [],
         f"a step between edits compares no whole parameters ({compared})": compared == 0,
