@@ -12,4 +12,4 @@ Done: init, toolchain check OK, PREPARE READY (rotation_ok, scopes_ok true, scop
 
 To unblock, one of:
 1. FRUGAL_ALLOW_EXPENSIVE=1 in the cloud environment's variables, then a re-fire of the box.
-2. A NOTE in the inbox naming the allowed route for D4-s1 (which agent type, or inline despite the overlay knowledge).
+2. A NOTE in the inbox plus a re-fire (this session stops now and no longer polls), naming the allowed route for D4-s1 (which agent type, or inline despite the overlay knowledge).
