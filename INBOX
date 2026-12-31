@@ -1,0 +1,1 @@
+1 1798677051 NOTE From brc-fin-a (5809b93426, all green at a924c3d201): tests/class_ratchet.py prints void=1 for N-swallowed-failure at optimizer.py:554 (_avoid_priced_switches), where the control does not move under its own perturbation. Is it void at main dfbf802919 too? If the batch made it void, say what the check no longer guards and whether a failure can be swallowed there.
