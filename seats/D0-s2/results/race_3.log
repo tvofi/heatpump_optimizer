@@ -1,0 +1,17 @@
+RESULT gap_pct[winter_moderate/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/6h]=0.0000 pct best=prod V=50.625
+RESULT gap_pct[flat/summer_cool/single-zone/no-dhw/plain/24h]=0.0362 pct best=hop V=4.443
+RESULT gap_pct[winter_typical/summer_warm/single-zone/dhw/manual-valve-buffer/6h]=0.0000 pct best=prod V=1.115
+RESULT gap_pct[flat/summer_cool/single-zone/dhw/valve-storage/6h]=0.0000 pct best=prod V=15.726
+RESULT gap_pct[winter_narrow/summer_warm/two-zone/no-dhw/valve-storage/6h]=0.0000 pct best=prod V=1.644
+RESULT gap_pct[winter_narrow/shoulder/single-zone/no-dhw/manual-valve-buffer/6h]=0.0000 pct best=prod V=13.077
+RESULT gap_pct[winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/6h]=0.0000 pct best=prod V=46.550
+RESULT gap_pct[winter_moderate/summer_warm/single-zone/no-dhw/wood/48h]=0.0000 pct best=prod V=61085.525
+RESULT gap_pct[flat/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h]=0.1112 pct best=hop V=61.177
+RESULT gap_pct[winter_typical/winter_mild/single-zone/no-dhw/valve-storage/6h]=0.0000 pct best=prod V=16.301
+RESULT gap_pct[winter_moderate/summer_cool/two-zone/dhw/plain/48h]=0.0006 pct best=hop V=1316.067
+RESULT gap_pct[winter_moderate/summer_warm/single-zone/no-dhw/valve-storage/24h]=0.0000 pct best=prod V=9124.553
+RESULT gap_pct[winter_extreme/winter_cold/single-zone/no-dhw/valve-storage/6h]=0.0000 pct best=prod V=47.885
+RESULT gap_pct[winter_narrow/summer_cool/two-zone/no-dhw/valve-storage/48h]=0.0000 pct best=prod V=26.090
+RESULT gap_pct[winter_typical/winter_mild/single-zone/no-dhw/manual-valve-buffer/6h]=0.0000 pct best=prod V=9.284
+RESULT gap_pct[winter_extreme/shoulder/single-zone/dhw/wood/24h]=0.0007 pct best=hop V=35.486
+RESULT gap_pct[winter_narrow/summer_cool/two-zone/dhw/wood/24h]=0.0000 pct best=prod V=25.439

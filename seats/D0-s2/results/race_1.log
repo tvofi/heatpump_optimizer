@@ -1,0 +1,6 @@
+RESULT gap_pct[winter_typical/winter_mild/single-zone/dhw/plain/6h]=0.0000 pct best=prod V=7.092
+RESULT gap_pct[winter_narrow/winter_cold/single-zone/dhw/plain/48h]=0.0000 pct best=prod V=1153.729
+RESULT gap_pct[winter_moderate/summer_cool/two-zone/no-dhw/flow-setpoint-behind-valve/24h]=0.0000 pct best=prod V=15.149
+RESULT gap_pct[winter_extreme/summer_cool/two-zone/no-dhw/manual-valve-buffer/48h]=0.0476 pct best=hop V=12.939
+RESULT gap_pct[winter_moderate/summer_warm/single-zone/no-dhw/manual-valve-buffer/24h]=0.0000 pct best=prod V=7712.076
+RESULT gap_pct[winter_extreme/winter_cold/single-zone/no-dhw/wood/6h]=0.0000 pct best=prod V=47.885

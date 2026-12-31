@@ -1,0 +1,4 @@
+RESULT gap_pct[flat/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/24h]=0.0784 pct best=hop V=24.251
+RESULT gap_pct[winter_typical/shoulder/single-zone/dhw/plain/24h]=0.1639 pct best=hop V=12.784
+RESULT gap_pct[winter_moderate/shoulder/two-zone/dhw/manual-valve-buffer/6h]=0.0000 pct best=prod V=8.633
+RESULT gap_pct[winter_extreme/shoulder/two-zone/dhw/wood/6h]=0.0000 pct best=prod V=15.535
