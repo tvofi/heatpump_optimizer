@@ -1,6 +1,95 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "4c867eec91011420b5de24d1f3378c8c9360be18",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D14-s1-neon"
+  ],
+  "note": "Completed D14-s1-twin (neon-high): D14.M2/M3/M4 29/29 open+prototype-only classes examined, 151/151 redispatched accounted, 4 findings (D14-s1-71..74), orphan commit pushed & verified.",
+  "checks": [
+    {
+      "cmd": "check_scopes.py --seat D14-s1",
+      "rc": 0,
+      "last_line": "M2+M3+M4\topen,prototype-only\t(any file: no file axis)"
+    },
+    {
+      "cmd": "python3 tools/audit/enumerate.py d14-classes",
+      "rc": 0,
+      "last_line": "prototype-only instrument N-orphaned-handoff"
+    },
+    {
+      "cmd": "r12_d14_gh_inputs.py --since 2026-12-30T00:00:00Z --until 2026-12-31T19:15:35Z",
+      "rc": 0,
+      "last_line": "RESULT rows=7 examined=7 errors=0 out=$HOME/d14-gh-inputs.json"
+    },
+    {
+      "cmd": "tools/audit/classes/n_instrument_locator.py",
+      "rc": 0,
+      "last_line": "RESULT mislocated=0"
+    },
+    {
+      "cmd": "tools/audit/classes/n_objective_as_money.py",
+      "rc": 0,
+      "last_line": "RESULT seams=0"
+    },
+    {
+      "cmd": "tools/audit/classes/n_orphan_doc.py",
+      "rc": 0,
+      "last_line": "RESULT orphan_doc=0"
+    },
+    {
+      "cmd": "tests/comment_ratchet.py",
+      "rc": 0,
+      "last_line": "comment_ratchet: OK"
+    },
+    {
+      "cmd": "detect_copy_style.py (default / --null / --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "detect_p10_coupling_loop.py (default / --null / --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "detect_period_rollover.py (default / --null / --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "analyze_gh_inputs.py (live / --null / --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "detect_open_classes.py (default / --null / --perturb)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "validate_report.py",
+      "rc": 0,
+      "last_line": "VALIDATION OK: findings=4 non_findings=10 harnesses=5 redispatched=151 coverage_rows=3"
+    },
+    {
+      "cmd": "git ls-remote origin refs/heads/probe/r13-find-D14-s1-neon",
+      "rc": 0,
+      "last_line": "4c867eec91011420b5de24d1f3378c8c9360be18\trefs/heads/probe/r13-find-D14-s1-neon"
+    }
+  ],
+  "not_run": [
+    "tests/run.sh",
+    "tests/stress.py",
+    "tests/replay.py",
+    "tests/entities.py",
+    "tests/features.py",
+    "tests/optimality.py",
+    "tests/card_browser.mjs",
+    "tests/class_ratchet.py",
+    "tools/pr/prepr.sh",
+    "tools/audit/text_ledger.py (not re-run post-compaction)",
+    "D14-s2 detector/barriered class scripts"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T20:38:41Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T20:56:47Z"
 }
