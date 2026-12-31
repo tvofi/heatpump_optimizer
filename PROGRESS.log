@@ -1,3 +1,21 @@
 1798688542 INIT r12-records-repair-2
 1798688650 HB alive
 1798689256 HB alive
+1798689327 CKPT records pushed next; rehearsals started snapshot e2d902129a39
+1798689401 HB waits for done-checks
+1798689674 HB waits for done-b
+1798689862 HB alive
+1798689949 HB alive
+1798689949 HB waits for done-checks
+1798690227 HB waits for done-b
+1798690500 HB waits for done-b
+1798690772 HB waits for done-b
+1798691068 HB waits for done-e
+1798691339 HB waits for done-e
+1798691615 HB waits for done-e
+1798691886 HB waits for done-e
+1798692161 HB waits for done-e
+1798692237 HB waits for done-e
+1798692272 CKPT DONE: result published snapshot 16f3efad2afa
+1798692339 DONE finished
+1798692413 DONE finished
