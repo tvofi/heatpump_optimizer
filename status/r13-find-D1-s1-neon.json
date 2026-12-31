@@ -1,6 +1,79 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "010bb5ef27aef0b08d5e6518a99241f2afa0f636",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D1-s1-neon"
+  ],
+  "coverage": {
+    "D1.M1": {
+      "universe": 71,
+      "examined": 71,
+      "not_reached": 0,
+      "findings": [
+        "D1-s1-75",
+        "D1-s1-76",
+        "D1-s1-77",
+        "D1-s1-78",
+        "D1-s1-79"
+      ]
+    },
+    "D1.M4": {
+      "universe": 4,
+      "examined": 4,
+      "not_reached": 0,
+      "findings": [
+        "D1-s1-71",
+        "D1-s1-72",
+        "D1-s1-73",
+        "D1-s1-74"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "cmd": "python3 tools/audit/enumerate.py d1-lifecycle",
+      "rc": 0,
+      "last_line": "entry async_update_options"
+    },
+    {
+      "cmd": "python3 tools/audit/enumerate.py d1-solve-state",
+      "rc": 0,
+      "last_line": "_sysid_step_off_loop experiment"
+    },
+    {
+      "cmd": "m4_sysid_clobber.py / m4_room_history_race.py / m4_post_solve_mode_and_unload.py / m4_enumerate_solve_state_gap.py (base & HPO_PERTURB=1)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m4_sweep.py / m1_real_loop_lifecycle.py / m1_lifecycle_census.py (base)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "m1_leaks_and_races.py / m1_worker_unreaped.py (base & HPO_PERTURB=1)",
+      "rc": 0,
+      "last_line": "RESULT swapins=0 count"
+    },
+    {
+      "cmd": "schema + invariant validator against dev/audit/config/finding.schema.json",
+      "rc": 0,
+      "last_line": "VALIDATION_OK findings=9 non_findings=11 coverage=2 harnesses=9 leads=1"
+    }
+  ],
+  "not_run": [
+    "tests/entities.py",
+    "tests/stress.py",
+    "tests/features.py",
+    "tests/dst_checks.py",
+    "tests/class_ratchet.py",
+    "tests/run_all.py",
+    "tools/audit/judge_batch.py",
+    "tools/audit/enumerate.py for non-owned censuses",
+    "jsonschema CLI/library (not installed)"
+  ],
+  "note": "D1-s1-twin complete: 100% coverage (D1.M1 71/71, D1.M4 4/4, 0 not_reached), 9 harness-verified findings (D1-s1-71..79), 9 harnesses, 1 lead, schema-validated orphan commit 010bb5ef27 pushed to refs/heads/probe/r13-find-D1-s1-neon.",
   "worker": "cloud-1",
-  "updated_at": "2026-12-31T19:27:41Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2026-12-31T19:52:55Z"
 }
