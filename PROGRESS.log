@@ -1,3 +1,4 @@
 1798715480 INIT r12-review-r13-finder-scope-6
 1798715490 HB alive
 1798715491 HB waits for done-fetch
+1798715691 CKPT read the delta, self-tests run snapshot 31213d450af7
