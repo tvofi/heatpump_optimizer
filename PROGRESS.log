@@ -4,3 +4,4 @@
 1798678665 CKPT replay of earlier rows done at both heads; self-tests running snapshot 1450696ff546
 1798678722 HB waits for done-new4
 1798679058 HB alive
+1798679277 HB waits for done-mut
