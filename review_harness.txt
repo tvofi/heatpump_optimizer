@@ -1,0 +1,70 @@
+run | host | probe | cpu | new limit | refused from old/new | then old/new at 1, 1.25, 1.5, 2
+52949111142 | 9V45 | 21.679 | 127.8 | 240 | 1.88/1.88 | pass/pass | pass/pass | pass/pass | red/red
+52957790049 | 6973P-C | 25.125 | 155.2 | 269 | 1.55/1.73 | pass/pass | pass/pass | pass/pass | red/red
+52900488582 | 6975P-C | 26.153 | 159.6 | 280 | 1.50/1.76 | pass/pass | pass/pass | pass/pass | red/red
+52940660780 | 9V74 | 29.576 | 204.0 | 317 | 1.18/1.55 | pass/pass | red/pass | red/pass | red/red
+52924545343 | 8573C | 36.748 | 213.2 | 394 | 1.13/1.85 | pass/pass | red/pass | red/pass | red/red
+52900190657 | 8573C | 37.121 | 212.9 | 398 | 1.13/1.87 | pass/pass | red/pass | red/pass | red/red
+52930275652 | 8573C | 37.227 | 216.6 | 399 | 1.11/1.84 | pass/pass | red/pass | red/pass | red/red
+52964032212/1 | 9V74 | 38.243 | 265.7 | 410 | 0.90/1.54 | red/pass | red/pass | red/pass | killed/killed
+52956819839 | 9V74 | 39.015 | 262.5 | 418 | 0.91/1.59 | red/pass | red/pass | red/pass | killed/killed
+52912209828 | 7763 | 41.077 | 352.1 | 440 | 0.68/1.25 | red/pass | red/red | killed/killed | killed/killed
+52973856367/1 | 7763 | 41.025 | 343.4 | 440 | 0.70/1.28 | red/pass | red/pass | killed/killed | killed/killed
+52971666786/1 | 7763 | 41.295 | 350.8 | 442 | 0.68/1.26 | red/pass | red/pass | killed/killed | killed/killed
+52971666786/2 job 164051108675 | 7763 | 40.899 | 357.5 | 438 | 0.67/1.23 | red/pass | red/red | killed/killed | killed/killed
+RESULT growth_1_not_passing old=6 new=0 of=13
+RESULT growth_1.25_not_passing old=10 new=2 of=13
+RESULT growth_1.5_not_passing old=10 new=4 of=13
+RESULT growth_2_not_passing old=13 new=13 of=13
+-- probe attacks: limit in s for the 480 s bound (240 = nothing widened, 456 = cap)
+RESULT probe[None] limit=240.0 on_unknown_python=240.0
+RESULT probe[''] limit=240.0 on_unknown_python=240.0
+RESULT probe[' '] limit=240.0 on_unknown_python=240.0
+RESULT probe['0'] limit=240.0 on_unknown_python=240.0
+RESULT probe['-0.0'] limit=240.0 on_unknown_python=240.0
+RESULT probe['-5'] limit=240.0 on_unknown_python=240.0
+RESULT probe['nan'] limit=240.0 on_unknown_python=240.0
+RESULT probe['inf'] limit=240.0 on_unknown_python=240.0
+RESULT probe['-inf'] limit=240.0 on_unknown_python=240.0
+RESULT probe['1e999'] limit=240.0 on_unknown_python=240.0
+RESULT probe['1e-9'] limit=240.0 on_unknown_python=240.0
+RESULT probe['fast'] limit=240.0 on_unknown_python=240.0
+RESULT probe['41,3'] limit=240.0 on_unknown_python=240.0
+RESULT probe['0x29'] limit=240.0 on_unknown_python=240.0
+RESULT probe['4_1'] limit=439.3 on_unknown_python=240.0
+RESULT probe['22.4'] limit=240.0 on_unknown_python=240.0
+RESULT probe['41.3'] limit=442.5 on_unknown_python=240.0
+RESULT probe['42.56'] limit=456.0 on_unknown_python=240.0
+RESULT probe['55.9'] limit=456.0 on_unknown_python=240.0
+RESULT probe['56.0'] limit=456.0 on_unknown_python=240.0
+RESULT probe['56.1'] limit=240.0 on_unknown_python=240.0
+RESULT probe['1000'] limit=240.0 on_unknown_python=240.0
+-- run_harness end to end: a child that really burns CPU, bound 6 s, so the reference limit is 3 s
+RESULT burn=2.0 probe=None old exits0=True headroom=pass
+RESULT burn=2.0 probe=None new exits0=True headroom=pass
+RESULT burn=2.0 probe=21.7 old exits0=True headroom=pass
+RESULT burn=2.0 probe=21.7 new exits0=True headroom=pass
+RESULT burn=2.0 probe=41.3 old exits0=True headroom=pass
+RESULT burn=2.0 probe=41.3 new exits0=True headroom=pass
+RESULT burn=2.0 probe=1000 old exits0=True headroom=pass
+RESULT burn=2.0 probe=1000 new exits0=True headroom=pass
+RESULT burn=4.0 probe=None old exits0=True headroom=red
+RESULT burn=4.0 probe=None new exits0=True headroom=red
+RESULT burn=4.0 probe=21.7 old exits0=True headroom=red
+RESULT burn=4.0 probe=21.7 new exits0=True headroom=red
+RESULT burn=4.0 probe=41.3 old exits0=True headroom=red
+RESULT burn=4.0 probe=41.3 new exits0=True headroom=pass
+RESULT burn=4.0 probe=1000 old exits0=True headroom=red
+RESULT burn=4.0 probe=1000 new exits0=True headroom=red
+RESULT burn=5.85 probe=None old exits0=True headroom=red
+RESULT burn=5.85 probe=None new exits0=True headroom=red
+RESULT burn=5.85 probe=21.7 old exits0=True headroom=red
+RESULT burn=5.85 probe=21.7 new exits0=True headroom=red
+RESULT burn=5.85 probe=41.3 old exits0=True headroom=red
+RESULT burn=5.85 probe=41.3 new exits0=True headroom=red
+RESULT burn=5.85 probe=1000 old exits0=True headroom=red
+RESULT burn=5.85 probe=1000 new exits0=True headroom=red
+
+real	1m35.212s
+user	0m48.581s
+sys	0m46.522s

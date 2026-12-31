@@ -1,0 +1,16 @@
+RESULT unbroken_reds_of_stubbing 59
+RESULT unbroken same reds with a slow and an absurd probe set: True True
+RESULT mutant[revert: fixed 240] ['one harness passes on a fast and a slow runner, and at 1.5 times its cost fails on both']
+RESULT mutant[cap gone] ['the widening stops at the cap, under the bound the kernel kills at']
+RESULT mutant[cap 1.95] SURVIVED
+RESULT mutant[cap 2.2] ['the widening stops at the cap, under the bound the kernel kills at']
+RESULT mutant[impossible probe widens] ['a missing, zero or absurd probe widens nothing']
+RESULT mutant[always the cap] ['a missing, zero or absurd probe widens nothing', 'an unrecorded run past half its bound still fails the headroom (null control)', 'one harness passes on a fast and a slow runner, and at 1.5 times its cost fails on both']
+RESULT mutant[squared] ['one harness passes on a fast and a slow runner, and at 1.5 times its cost fails on both']
+RESULT mutant[inverse] ['one harness passes on a fast and a slow runner, and at 1.5 times its cost fails on both', 'the widening stops at the cap, under the bound the kernel kills at']
+RESULT mutant[headroom 0.6] ['a missing, zero or absurd probe widens nothing', 'one harness passes on a fast and a slow runner, and at 1.5 times its cost fails on both', 'the widening stops at the cap, under the bound the kernel kills at']
+RESULT mutant[reads os.environ, not env] ['one harness passes on a fast and a slow runner, and at 1.5 times its cost fails on both', 'the widening stops at the cap, under the bound the kernel kills at']
+
+real	0m38.711s
+user	0m20.847s
+sys	0m0.894s
