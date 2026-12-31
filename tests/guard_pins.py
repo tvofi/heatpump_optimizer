@@ -8946,8 +8946,10 @@ def _step_speed_prepared_plant_pins() -> dict[str, bool]:
             unseen.append(f"{name} not watched")
     kept = grown._prepared_plant
     grown.params._dhw_pattern_cache = None
-    grown.simulate_step(state, 1.5, 0.0)
-    cache_kept = grown._prepared_plant is kept and kept.params == grown.params and kept.params.later_fixed is grown.params.later_fixed
+    with mock.patch.object(Later, "__eq__", side_effect=AssertionError("a cache written made a step compare whole parameters")) as whole_again:
+        with contextlib.suppress(AssertionError):
+            grown.simulate_step(state, 1.5, 0.0)
+    cache_kept = not whole_again.called and grown._prepared_plant is kept and kept.params == grown.params and kept.params.later_fixed is grown.params.later_fixed
 
     # A deep copy in another thread walks the parameters' dict: an assignment must not resize it.
     size = len(vars(model.params))
