@@ -6,7 +6,7 @@ METRIC  (a) failed cycles; stores that warn again on the second restart (repeat)
         in-time control 24 h later (held). (b) stores whose document after "savers during load" differs from "savers after load" (lost).
 COMMAND PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s2/h7_store_clock_race.py
 HOOKS   store.QuarantiningStore.async_load / async_save, store._bound_instants
-PERTURB --no-bound: store._bound_instants the identity -> told falls to 0 (held does not move: the loaders judge stamps a second time). --no-wait: store.QuarantiningStore.async_save is Store.async_save -> lost rises
+PERTURB --no-bound: store._bound_instants the identity -> told falls to 0 (held does not move: the loaders judge stamps a second time). --no-wait: store.QuarantiningStore.async_wait_for_read returns at once -> race_lost rises from 0
 BASELINE 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; 4-core Linux x86_64 container, Python 3.14.7
 """
 import sys; sys.path.insert(0, "dev/audit/rounds/round13/D1/s2")
@@ -16,9 +16,13 @@ from heatpump_optimizer import boost, away, store_schema
 from h4_input_staleness import flat
 LEARNED = ("accuracy", "learn", "ledger", "sampl", "trust", "score", "history")
 if "--no-bound" in sys.argv: S._bound_instants = lambda value, *a, **k: value
-if "--no-wait" in sys.argv: S.QuarantiningStore.async_save = storage.Store.async_save
+if "--no-wait" in sys.argv:
+    async def _now(self): return None
+    S.QuarantiningStore.async_wait_for_read = _now
 # production reaches these two only behind the read (async_wait_for_read, _snapshots_loaded): calling them bare is an artefact
 GATED = ("_async_save_manual_plan", "_async_save_snapshots")
+for _k, _n in F.NAMES.items():  # the tank sensor in force, or the loader voids the record for that reason and no loss could show
+    if _n in ("dhw_profile", "dhw_draws"): SEEDS[_k]["tank_entity"] = F.CFG[const.CONF_DHW_TEMP_ENTITY]
 AHEAD = timedelta(days=10); num = 0
 def shift(name, o):
     """Every declared instant (ISO or epoch) of ``o`` moved to NOW + 10 d."""
@@ -57,8 +61,9 @@ async def race(during):
         dt_util.freeze(NOW); hass = LoopHass(states(NOW, F.EXTRA)); entry = FakeEntry(data={**BASE, **F.CFG}); coord = C.HeatPumpOptimizerCoordinator(hass, entry); entry.runtime_data = coord
         if not during: await settle(hass)
         else: await asyncio.sleep(0)
-        jobs = [getattr(coord, n) for n in sorted(dir(coord)) if n.startswith("_async_save_") and n not in GATED] + [coord._learned.async_save, coord._dhw_learner.async_save_profile, coord._dhw_learner.async_save_draws, coord._legionella.async_save,
-                lambda: boost.persist(coord)]
+        jobs = [getattr(coord, n) for n in sorted(dir(coord)) if n.startswith("_async_save_") and n not in GATED] + [coord._learned.async_save, coord._legionella.async_save,  # the hot-water savers need a prior reading or wait first: h12 drives their one reachable path
+               
+                lambda: boost.set_channel(coord, "space", True, refresh=False)]  # the user's own path; bare persist() is never reached before the restore
         ran = 0
         async def go(j):
             nonlocal ran
