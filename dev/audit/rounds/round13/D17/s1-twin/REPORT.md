@@ -1,4 +1,4 @@
-# Audit Round 13 — D17-s1-twin Report
+# Audit Round 13 — D17-s1-twin Report (Full Coverage)
 
 - **Dimension**: D17 (feature behaviour against documented effect)
 - **Seat**: `D17-s1-twin` (independent twin of `D17-s1`)
@@ -14,51 +14,69 @@ Enumerator:
 | Step | Universe | Examined | Not Reached | Redispatched | Notes |
 | --- | ---: | ---: | ---: | --- | --- |
 | `D17.M1` | 472 | 472 | 0 | `C6`: `not_reached` | All 472 items mapped to one `strings.json` sentence/key (`missing_doc_count=0`, no D5 leads). `C6` also names `s2, s3` (other D17 seats). |
-| `D17.M2` | 472 | 472 | 0 | `C7`: `not_reached` | All 472 items mapped to executable pre-implementation oracles in `m1_m2_catalog.json` (`missing_oracle=0`). `C7` also names `s2, s3`. |
-| `D17.M3` | 472 | 410 | 62 | `C1`: `examined`, `C2`: `examined`, `C3`: `examined`, `C4`: `not_reached`, `C5`: `not_reached`, `C8`: `not_reached` | Full end-to-end checks run across `h1`–`h8` + `f_assistant_source_error_clobbered.py`. 62 options (49 section-nested, 13 top-level) were checked only at schema/`EntryConfig`/module-helper level and remain in `not_reached`. |
+| `D17.M2` | 472 | 472 | 0 | `C7`: `not_reached` | All 472 items mapped to executable pre-implementation oracles in `m1_m2_catalog.json` (`missing_oracle=0`); continuation read full `strings.json` descriptions for all 62 remaining options prior to `h9`–`h14`. `C7` also names `s2, s3`. |
+| `D17.M3` | 472 | 472 | 0 | `C1`: `examined`, `C2`: `examined`, `C3`: `examined`, `C4`: `examined`, `C5`: `not_reached`, `C8`: `not_reached` | 410/472 examined in prior commit (`h1`–`h8` + `f_assistant_source_error_clobbered.py`); all 62 remaining options (49 section-nested + 13 top-level) examined in continuation (`h9`–`h14` + `f_room_source_rated_kw_no_stored_cap.py` + `f_heat_meter_sees_dhw_thermal_power.py`). |
 
 ## Redispatched Items (`C1`–`C8`)
 
-- **`C1` / `C2` (`D17.M3`, `examined`)**: `h1_redispatched_sysid.py` armed `learning.system_identification_enabled` inside the 23:00–05:00 window with cheap initial prices, exercising `SystemIdentificationButton` and `PowerResponseSweepButton`. Result: `off_button_refused=1`, `off_sweep_refused=1`, `nobtn_stays_idle=1`, `on_fit_step_published=1` (`heat_pump_action='system_identification'`, override `2.51953125` kW then `0.0` kW relax), `off_fit_step_published=0`, `on_probe_step_published=1` (`4.0` kW), `on_sweep_step_published=1` (`1.0, 2.5` kW), `mid_disable_stops_active=1`, `restart_preserves_step=0` (restores to `armed` intentionally per `sysid.py`).
-- **`C3` (`D17.M3`, `examined`)**: `h2_pump_signals_learning.py` ran 6 metered 30-min cycles at `outdoor_c=8.0`, `power_kw=4.0`, `thermal_kw=8.0`. Control/OFF learned (`cop_d=5`, `scale_d=-0.0625`, `cap=5`, `house_d=5`). `backup_heater` ON (with and without thermal meter), `dhw_booster` ON, and `capacity_limited` ON all froze COP/capacity learning (`cop_d=0`, `scale_d=0.0000`, `cap=0`, `cop_ref=draw_distorted`) while still booking `10.00 kWh`. Rising-edge `dhw_booster` recorded `imm_d=2`. `defrosting`, `pump_fault`, and `pump_offline` froze all learners (`house_d=0`, `cop_d=0`, `cap=0`). `h8` verified resistive backup draw above commanded (`5.5 > 4.0` kW) and simultaneous `backup_heater` + `dhw_booster` ON both return `(0.0, 'draw_distorted')`.
-- **`C4` (`D17.M3`, `not_reached`)**: 157 of 206 section-nested options were exercised end-to-end across `h3`–`h8`; the remaining 49 section-nested options (listed in `REPORT.json` `coverage[2].not_reached`) were verified only at schema/`EntryConfig`/helper level.
-- **`C5` (`D17.M3`, `not_reached`)**: `D17-s1`'s parts were examined: `holiday` named state (`h4`: `holiday_moves_plan=1`, `holiday_overrides_weekend=1`, `away_overrides_holiday=1`, `holiday_moves_dhw=1`, `byday_overrides_holiday_dhw=1`, `byday_false_ignores_weekday_override=1`, `all_7_weekday_overrides_move_plan=1`, `weekend_persisted_via_flow=1`, `holiday_persisted_via_flow=1`) and `quick_setup` wood/buffer/dhw_tank/two_zone (`h3`). Flow-only `config-field`/`config-step` items (`user.*`, `reauth_confirm`, `device_prefill.*`, `user_sensors`, `config-step`) belong to `D17-s2`.
-- **`C6`, `C7`, `C8` (`not_reached`)**: `s1` is examined fresh here (`M1`: 472/472, `M2`: 472/472, `M3`: 410/472); `s2` and `s3` belong to other D17 seats.
+- **`C1` / `C2` (`D17.M3`, `examined`)**: `h1_redispatched_sysid.py` (prior commit, not re-run).
+- **`C3` (`D17.M3`, `examined`)**: `h2_pump_signals_learning.py` + `h8` (prior commit, not re-run).
+- **`C4` (`D17.M3`, `examined`)**: All 206/206 section-nested options exercised end-to-end across `h3`–`h14` (157 in prior commit + 49 in continuation `h9`–`h14`).
+- **`C5` (`D17.M3`, `not_reached`)**: `D17-s1` items (`holiday` named state, `quick_setup` wood/buffer/dhw_tank/two_zone) examined in prior commit; `config-field`/`config-step` items belong to `D17-s2`.
+- **`C6`, `C7`, `C8` (`not_reached`)**: `s1` is examined here (`M1`: 472/472, `M2`: 472/472, `M3`: 472/472); `s2` and `s3` belong to other D17 seats.
 
 ## Findings
 
 ### `D17-s1-71` (low, `D17.M3`, `class_guess: "new"`) — `assistant_brief_failed` overwrites base-keyed source errors on assistant export re-render
 
 - **File / Symbol**: `custom_components/heatpump_optimizer/assistant_flow.py` — `OptionsAssistantMixin._render_assistant_export` (line 559)
-- **Claim**: When `build_entry_brief` raises `ValueError`, `errors = {**(errors or {}), "base": "assistant_brief_failed"}` unconditionally overwrites caller-supplied `"base"` errors (`assistant_one_source` when both `assistant_answer` and `ai_task_entity` are filled, or `assistant_no_source` when neither is filled). Field-keyed `assistant_answer: assistant_bad_format` survives alongside `base: assistant_brief_failed`, and pasting valid JSON succeeds without building a brief.
+- **Claim**: When `build_entry_brief` raises `ValueError`, `errors = {**(errors or {}), "base": "assistant_brief_failed"}` unconditionally overwrites caller-supplied `"base"` errors (`assistant_one_source`, `assistant_no_source`).
 - **Harness**: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_assistant_source_error_clobbered.py`
-- **Perturbation & Measured Values** (`thread_factor=1.000`, `load1=0.69`, `swapins=0`):
-  - `compressor_modulation="auto"` (valid brief): `one_source_valid_config=1`, `no_source_valid_config=1` (`seen_out=[{'base': 'assistant_one_source'}, {'base': 'assistant_no_source'}, {'assistant_answer': 'assistant_bad_format'}]`)
-  - `compressor_modulation="BOGUS_ENUM"` (`StoredValueError`): `one_source_invalid_config=0`, `no_source_invalid_config=0`, `bad_format_field_error_preserved=1`, `valid_paste_succeeds_despite_bad_brief=1` (`seen_out=[{'base': 'assistant_brief_failed'}, {'base': 'assistant_brief_failed'}, {'assistant_answer': 'assistant_bad_format', 'base': 'assistant_brief_failed'}]`)
-- **Seam rule**: `rg -n 'errors\s*=\s*\{\*\*' custom_components/heatpump_optimizer/` (unique match: `assistant_flow.py:559`).
+- **Measured**: `one_source_valid_config=1 -> one_source_invalid_config=0`, `no_source_valid_config=1 -> no_source_invalid_config=0`, `bad_format_field_error_preserved=1`, `valid_paste_succeeds_despite_bad_brief=1` (`thread_factor=1.000`, `load1=0.69`, `swapins=0`).
+- **Seam rule**: `rg -n 'errors\s*=\s*\{\*\*' custom_components/heatpump_optimizer/`.
+
+### `D17-s1-72` (medium, `D17.M3`, `class_guess: "N-dead-input"`) — `room_source_a/b_rated_kw` never bounds stored room-source forecast peaks
+
+- **File / Symbol**: `custom_components/heatpump_optimizer/room_source.py` — `slot_forecast` (line 667)
+- **Claim**: `step_cap = max(st.release_kw, spec.rated_kw)` prevents `building.room_source_a_rated_kw` and `building.room_source_b_rated_kw` from ever bounding stored peaks, because every stored step averages `stored_kwh * (exp(-t0/tau) - exp(-t1/tau)) / dt_hours <= stored_kwh / tau == st.release_kw`. Directly contradicts `strings.json` ("Rated thermal output (kW) used when only an on/off flag is configured, or to bound stored peaks.").
+- **Harness**: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_room_source_rated_kw_no_stored_cap.py`
+- **Measured** (`thread_factor=1.000`, `load1=5.27`, `swapins=0`):
+  - Stored stove (`surface=70 C`, `room=20 C`, `coeff=0.20`, `tau=1.0`, `release_kw=10.0 kW`): `slot_a_stored_peak_rated0_kw=7.869 kW`, `slot_a_stored_peak_rated2_kw=7.869 kW` (`slot_a_excess_over_rated2_kw=5.869 kW`); slot `b` identical (`7.869 -> 7.869 kW`).
+  - Instant flag-only control: `1.000 kW -> 4.000 kW`.
+  - Perturbation (`slot_forecast` capping stored kinds at `spec.rated_kw` when `> 0`): `slot_a_perturbed_capped_peak_rated2_kw=2.000 kW` (excess `0.000 kW`).
+- **Seam rule**: `rg -n 'step_cap\s*=\s*max\(' custom_components/heatpump_optimizer/` (unique match: `room_source.py:667`).
+
+### `D17-s1-73` (high, `D17.M3`, `class_guess: "new"`) — `heat_meter_sees_dhw=False` still records measured COP on DHW runs with `thermal_power_entity`
+
+- **File / Symbol**: `custom_components/heatpump_optimizer/flow_meter.py` — `read_heat_output_kw` (lines 171-174)
+- **Claim**: The `CONF_THERMAL_POWER_ENTITY` branch returns the meter value without checking `run == RUN_UNSEEN`, unlike the flow-meter branch (`thermal_output_kw`). During a DHW-only run (`running_signal.running_now=True`, `duty='dhw'`) with `entities_metering.heat_meter_sees_dhw=False`, `observe_water` passes `run='unseen'`, yet the coordinator still publishes `heat_output_kw=9.0 kW` and records `measured_cop=3.0`, `cop_samples=3`, `refusal=None` — directly contradicting `strings.json` ("Turn on only if the heat reading also measures the heat sent to the hot-water tank: the heat energy meter, else the thermal power meter, else the water flow sensor, placed ahead of the diverter valve. Off, hot-water runs record no measured COP."). Note: when `running_signal.running_now` is `None` (unsettled), `metered_run(None, 'dhw', False)` also returns `None` rather than `RUN_UNSEEN`.
+- **Harness**: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_heat_meter_sees_dhw_thermal_power.py`
+- **Measured** (`thread_factor=1.000`, `load1=5.27`, `swapins=0`):
+  - `tp_off`: `cop=3.0`, `cop_samples=3`, `refusal=None`, `last_heat_kw=9.0`, `last_run='unseen'`.
+  - `tp_on`: `cop=3.0`, `cop_samples=3`, `refusal=None`, `last_heat_kw=9.0`, `last_run='metered'`.
+  - `fm_off` (control): `cop=None`, `cop_samples=0`, `refusal='no_heat_reading'`, `last_heat_kw=None`, `last_run='unseen'`.
+  - `fm_on` (control): `cop=3.35`, `cop_samples=3`, `refusal=None`, `last_heat_kw=10.042`, `last_run='metered'`.
+  - Perturbation (`read_heat_output_kw` returns `None` when `run == RUN_UNSEEN`): `tp_off_perturbed` drops to `cop_samples=0`, `cop=None`, `refusal='no_heat_reading'`.
+- **Seam rule**: `rg -n 'CONF_THERMAL_POWER_ENTITY' custom_components/heatpump_optimizer/flow_meter.py` (unique match: `flow_meter.py:171-174`).
 
 ## Known-Open Records & Verified Non-Findings
 
-- **`D17-s1-04` (known open, reproduced — not re-reported)**: `h6_deep_probes.py` produced `d17_s1_04={"tp_modulating": null, "sub_min_count": 1, "sample": [1.0]}` for `compressor_modulation="on_off"`, `min_power=1.5`, `max_power=5.0`.
-- **`D17-s2-02` (known open, not reproduced in synthetic fixture — not re-reported, not claimed fixed)**: `h6_deep_probes.py` produced `d17_s2_02={"with_ent_fc0": -8.0, "no_ent_fc0": -2.0, "sensor_temp": -8.0, "fc_temp": -2.0}` with `coord._weather_forecast` pre-populated.
-- **Options-flow completeness (`h3`, `h8`)**: 43/43 `options-step` pages render with 0 errors; `after_save` succeeds on all 26 saving pages (23 minimal in `h3` + `entities`, `hot_water_tank`, `scenario_savings` full payloads in `h8`); `quick_setup` no-op leaves config unchanged; read-only overview is immutable; `modbus_prefill` returns 16 step-2 fields (incl. `after_save`) on a full GCHV register fixture; `building.combi_store` / `dhw_combi_tank_type="external_station"` applies `(0.75, 0.0)`; all active `room_source_a/b_*` and `upper/lower_fan_entity` keys appear under their documented gates; `setup_check_apply`, `zone_remove`, and `factory_reset` (`settings`, `learners`, `both`) succeed.
-- **Arbiter, mold, assistant, tariff, and learning probes (`h5`–`h8`)**: `h5` moved 153/272 non-flow options; `h6` moved 13/51 deep probes; `h7` moved 14/29 remaining probes (`combi_*`, `wear_autotune_enabled`, `dso_product`, `heat_curve` MQTT/number/band-clamp/rate-limit); `h8` passed 82/83 checks (only failure: `D17-s1-71`), confirming `pump_arbiter` writes (`ind=[24]` vs `flw=[35.5]`, `l0=[32]` vs `l1=[44]`, `cap_opt=[33]`, `cap_ent=[34]`), limits `(28.0, 42.0)`, power feedback (`False`/`True`), `dhw_hyst` (`26.0`/`22.0`), `frost_hold` (`gate_on=None`/`gate_off=False`/`gate_below_-10=False`), `fault_hold` (`on_calls=0`/`off_calls=3`), `mold` (`off=(None,False)`, `on=(12.78,True)`, `frsi_lo=(19.25,True)`, `mg_3=(12.78,False)`), `assistant` valid paste (`0.25`) and forbidden-key refusal (`0/3` accepted), `duty_legs`, `fault_log`, `peak_tariff`, `cop_law`, `wood_fuel`, and `legionella_notices`.
+- **`D17-s1-04` (known open, reproduced — not re-reported)**: `h6_deep_probes.py` produced `tp_modulating=null`, `sub_min_count=1`, `sample=[1.0]`.
+- **`D17-s2-02` (known open, not reproduced in synthetic fixture — not re-reported, not claimed fixed)**: `h6_deep_probes.py` produced `with_ent_fc0=-8.0`, `no_ent_fc0=-2.0`.
+- **Prior non-findings (`h1`–`h8`)**: preserved in `REPORT.json` unchanged.
+- **Continuation `h9_room_source_and_fans.py` (22/24 passed; 2 failed -> `D17-s1-72`)**: Verified `room_source_a/b_{kind,zone,flag_entity,power_entity,surface_entity,surface_coeff,firing_kwh,burn_hours,decay_hours,factor}` (including `restart_ratio=0.368` matching `exp(-1)` over 2h decay) and `upper_fan_entity`/`lower_fan_entity` (`on=()`, `up_off=('upper',)`, `lo_off=('lower',)`, `unavail=()`, `old_off_2h=('upper','lower')`, `1z_lo_off=('house',)`; `emitter_learning._read_zone_vectors` gates learning on `still_fans` while `coordinator.py:4015` clears `still_fans=()` for planning).
+- **Continuation `h10_wood_and_external_heat.py` (5/5 passed)**: `external_heat_detection_enabled`, `external_heat_min_rise`, `external_heat_decay_minutes`, `wood_furnace_efficiency`, `wood_lighting_lead_minutes`.
+- **Continuation `h11_metering_pump_solar_tariff.py` (8/9 passed; 1 failed -> `D17-s1-73`)**: `compressor_freq_min_hz`, `compressor_freq_max_hz`, `heat_pump_power_source`, `house_return_temp_entity` (verified options-flow submit drops it without `house_flow_meter_entity`), `solar_location`, `heater_on_power_meter`, `contract_fixed_price`, `pv_export_price` (`sum_p` under surplus `112.667 -> 100.393`).
+- **Continuation `h12_grid_guards_and_dhw.py` (7/7 passed)**: `fuse_guard_enabled`, `peak_guard_enabled`, `peak_guard_margin_kw`, `vvc_pump_entity`, `vvc_lead_minutes`, `dhw_free_disinfection_enabled` (`SAMPLE_EVERY=1m` within `HOLD_GAP_MINUTES=5.0`), `dhw_quantile_targets_enabled`.
+- **Continuation `h13_learning_flags.py` (12/12 passed)**: `comfort_learning_enabled`, `debug_collect_enabled` (incl. delete-on-off), `price_prior_enabled`, `staleness_watchdog_enabled`, `staleness_max_age_scale`, `capacity_curve_enabled` (>=60% floor), `curve_learning_enabled` (cools `-0.2` and snaps back to `0.0` on miss), `immersion_feedback_enabled`, `open_window_relax_enabled` (`18->17`, `15.5->15.0`), `outage_recovery_enabled`, `precip_type_enabled`, `snow_roof_factor_enabled` (`200->100`).
+- **Continuation `h14_tuning_options.py` (5/5 passed)**: `compressor_cycling_cost` (starts `8->1`), `confidence_margins_enabled` (`off=None`, `big_err=0.8`, `small_err=None`), `optimization_interval` (`15m` vs `60m`), `price_risk_lambda` (`139.4345 -> 114.7248`), `price_tiles_enabled` (`book_on=1 -> book_off=0`).
 
-## Unfinished Work
+## Out-of-Seat Items (Not `D17-s1`)
 
-1. `D17.M3`: 62 options (49 section-nested, 13 top-level) listed verbatim in `REPORT.json` `coverage[2].not_reached` remain at schema/`EntryConfig`/module-helper verification and still need full multi-cycle coordinator toggle-on/off + restart verification.
-2. `D17.M3` (`C5`): `user.*`, `reauth_confirm`, `device_prefill.*`, `user_sensors`, and `config-step` items belong to `D17-s2`.
-3. `D17.M1`/`M2`/`M3` (`C6`/`C7`/`C8`): `s2` and `s3` belong to other D17 seats.
+1. `D17.M3` (`C5`): `user.*`, `reauth_confirm`, `device_prefill.*`, `user_sensors`, and `config-step` items belong to `D17-s2`.
+2. `D17.M1`/`M2`/`M3` (`C6`/`C7`/`C8`): `s2` and `s3` belong to other D17 seats.
 
 ## Harnesses
 
-- `dev/audit/rounds/round13/D17/s1-twin/m1_m2_catalog.py` (+ `m1_m2_catalog.json`)
-- `dev/audit/rounds/round13/D17/s1-twin/h1_redispatched_sysid.py`
-- `dev/audit/rounds/round13/D17/s1-twin/h2_pump_signals_learning.py`
-- `dev/audit/rounds/round13/D17/s1-twin/h3_options_flow_all_steps.py`
-- `dev/audit/rounds/round13/D17/s1-twin/h4_comfort_dhw_states.py`
-- `dev/audit/rounds/round13/D17/s1-twin/h5_plan_options_sweep.py`
-- `dev/audit/rounds/round13/D17/s1-twin/h6_deep_probes.py`
-- `dev/audit/rounds/round13/D17/s1-twin/h7_remaining_options.py`
-- `dev/audit/rounds/round13/D17/s1-twin/h8_arbiter_and_remaining.py`
-- `dev/audit/rounds/round13/D17/s1-twin/f_assistant_source_error_clobbered.py`
+- Prior commit: `m1_m2_catalog.py` (+ `m1_m2_catalog.json`), `h1_redispatched_sysid.py`, `h2_pump_signals_learning.py`, `h3_options_flow_all_steps.py`, `h4_comfort_dhw_states.py`, `h5_plan_options_sweep.py`, `h6_deep_probes.py`, `h7_remaining_options.py`, `h8_arbiter_and_remaining.py`, `f_assistant_source_error_clobbered.py`
+- Continuation: `h9_room_source_and_fans.py`, `h10_wood_and_external_heat.py`, `h11_metering_pump_solar_tariff.py`, `h12_grid_guards_and_dhw.py`, `h13_learning_flags.py`, `h14_tuning_options.py`, `f_room_source_rated_kw_no_stored_cap.py`, `f_heat_meter_sees_dhw_thermal_power.py`

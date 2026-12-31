@@ -2,7 +2,7 @@
   "dimension": "D17",
   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
   "report_path": "dev/audit/rounds/round13/D17/s1-twin/REPORT.md",
-  "exposure": "Read docs/how-it-works.md, docs/, README.md, and custom_components/heatpump_optimizer/strings.json to build the M1/M2 doc-oracle catalog. Received two known-open D17 records in the task prompt (D17-s1-04, D17-s2-02). Did not read earlier rounds' findings, probe refs, handoff refs, or dev/audit/rounds/round13/D17/s1/.",
+  "exposure": "Read docs/how-it-works.md, docs/, README.md, and custom_components/heatpump_optimizer/strings.json to build the M1/M2 doc-oracle catalog and the full-coverage continuation oracles. Received two known-open D17 records in the task prompt (D17-s1-04, D17-s2-02). Did not read earlier rounds' findings, probe refs, handoff refs, or dev/audit/rounds/round13/D17/s1/.",
   "coverage": [
     {
       "step": "D17.M1",
@@ -30,77 +30,14 @@
           "state": "not_reached"
         }
       ],
-      "evidence": "m1_m2_catalog.json records an executable pre-implementation oracle (observable, on_vs_off, restart, state_var) derived from strings.json, docs/, and README.md for all 472/472 items (missing_oracle=0). C7 references s1, s2, s3: s1 is examined fresh here (472/472), while s2 and s3 belong to other D17 seats."
+      "evidence": "m1_m2_catalog.json records an executable pre-implementation oracle (observable, on_vs_off, restart, state_var) derived from strings.json, docs/, and README.md for all 472/472 items (missing_oracle=0). Continuation read full strings.json descriptions for all 62 remaining D17.M3 options before writing h9-h14. C7 references s1, s2, s3: s1 is examined fresh here (472/472), while s2 and s3 belong to other D17 seats."
     },
     {
       "step": "D17.M3",
       "enumerator": "python3 tools/audit/enumerate.py d17-features --kind option; python3 tools/audit/enumerate.py d17-features --kind options-step",
       "universe": 472,
-      "examined": 410,
-      "not_reached": [
-        "option building.external_heat_decay_minutes",
-        "option building.external_heat_detection_enabled",
-        "option building.external_heat_min_rise",
-        "option building.lower_fan_entity",
-        "option building.room_source_a_burn_hours",
-        "option building.room_source_a_decay_hours",
-        "option building.room_source_a_factor",
-        "option building.room_source_a_firing_kwh",
-        "option building.room_source_a_flag_entity",
-        "option building.room_source_a_kind",
-        "option building.room_source_a_power_entity",
-        "option building.room_source_a_rated_kw",
-        "option building.room_source_a_surface_coeff",
-        "option building.room_source_a_surface_entity",
-        "option building.room_source_a_zone",
-        "option building.room_source_b_burn_hours",
-        "option building.room_source_b_decay_hours",
-        "option building.room_source_b_factor",
-        "option building.room_source_b_firing_kwh",
-        "option building.room_source_b_flag_entity",
-        "option building.room_source_b_kind",
-        "option building.room_source_b_power_entity",
-        "option building.room_source_b_rated_kw",
-        "option building.room_source_b_surface_coeff",
-        "option building.room_source_b_surface_entity",
-        "option building.room_source_b_zone",
-        "option building.upper_fan_entity",
-        "option building.wood_furnace_efficiency",
-        "option building.wood_lighting_lead_minutes",
-        "option entities_metering.compressor_freq_max_hz",
-        "option entities_metering.compressor_freq_min_hz",
-        "option entities_metering.heat_meter_sees_dhw",
-        "option entities_metering.heat_pump_power_source",
-        "option entities_metering.house_return_temp_entity",
-        "option entities_metering.solar_location",
-        "option entities_pump.heater_on_power_meter",
-        "option grid_connection.fuse_guard_enabled",
-        "option grid_connection.peak_guard_enabled",
-        "option grid_connection.peak_guard_margin_kw",
-        "option grid_fees.contract_fixed_price",
-        "option hot_water_pumps.vvc_lead_minutes",
-        "option hot_water_pumps.vvc_pump_entity",
-        "option hot_water_tank.dhw_free_disinfection_enabled",
-        "option hot_water_tank.dhw_quantile_targets_enabled",
-        "option learning.comfort_learning_enabled",
-        "option learning.debug_collect_enabled",
-        "option learning.price_prior_enabled",
-        "option learning.staleness_max_age_scale",
-        "option learning.staleness_watchdog_enabled",
-        "option learning_features.capacity_curve_enabled",
-        "option learning_features.curve_learning_enabled",
-        "option learning_features.immersion_feedback_enabled",
-        "option learning_features.open_window_relax_enabled",
-        "option learning_features.outage_recovery_enabled",
-        "option learning_features.precip_type_enabled",
-        "option learning_features.snow_roof_factor_enabled",
-        "option solar_pv.pv_export_price",
-        "option tuning.compressor_cycling_cost",
-        "option tuning.confidence_margins_enabled",
-        "option tuning.optimization_interval",
-        "option tuning.price_risk_lambda",
-        "option tuning.price_tiles_enabled"
-      ],
+      "examined": 472,
+      "not_reached": [],
       "redispatched": [
         {
           "item": "C1",
@@ -116,7 +53,7 @@
         },
         {
           "item": "C4",
-          "state": "not_reached"
+          "state": "examined"
         },
         {
           "item": "C5",
@@ -127,14 +64,10 @@
           "state": "not_reached"
         }
       ],
-      "evidence": "Executed h1 (sysid armed state, C1/C2: off_button_refused=1, on_fit_step_published=1, off_fit_step_published=0, on_probe_step_published=1, on_sweep_step_published=1, mid_disable_stops_active=1), h2+h8 (6-cycle metered learning arm, C3: ctrl cop_d=5 scale_d=-0.0625 cap=5; bh_on/bo_on/cl_on cop_d=0 scale_d=0.0000 cap=0; bo_edge imm_d=2; h2_edges bh_hi/both=0.0 draw_distorted), h3 (43/43 options-step reached, 0 errors, quick_setup wood/buffer/dhw_tank/two_zone, factory_reset, modbus_prefill), h4 (owed weekend/holiday cell: weekend_moves_plan=1, holiday_moves_plan=1, holiday_overrides_weekend=1, away_overrides_holiday=1, holiday_moves_dhw=1, byday_overrides_holiday_dhw=1, byday_false_ignores_weekday_override=1, all_7_weekday_overrides_move_plan=1, flow persistence verified), h5 (272 non-flow sweep: 153 moved, 119 unchanged), h6 (13 probes moved; known-open D17-s1-04 reproduced; known-open D17-s2-02 checked), h7 (14 probes moved: combi, wear_autotune, dso_product, heat_curve MQTT/number/rate-limit/band-clamp), h8 (83 checks: 82 passed, 1 failed = D17-s1-71; pump_arbiter writes/limits/feedback/hysteresis/frost_hold/fault_hold, mold guard, assistant hpo-suggest/1, 16-key modbus_prefill, combi external_station, all active room_source/fan schema keys, after_save full payloads, setup_check_apply, zone_remove, factory_reset settings/learners/both, peak_tariff CapacityTariff, duty_legs, fault_log, cop_law, wood_fuel, legionella_notices), and f_assistant_source_error_clobbered.py (D17-s1-71). C4 has 157/206 section-nested options exercised end-to-end and 49 section-nested (+ 13 top-level = 62 total) checked only at schema/EntryConfig/module-helper level and listed in not_reached. C5's D17-s1 items (holiday named state, quick_setup wood/buffer/dhw_tank/two_zone) were examined; user.*, reauth_confirm, device_prefill.*, user_sensors, and config-step rows belong to D17-s2. C8 references s2 and s3 which belong to other D17 seats."
+      "evidence": "Prior commit examined 410/472 across h1-h8 and f_assistant_source_error_clobbered.py (D17-s1-71). Full-coverage continuation examined all 62 remaining options (49 section-nested + 13 top-level = 62, bringing D17.M3 to 472/472 and C4 to 206/206 examined) without re-running prior cells: h9_room_source_and_fans.py (24 options: 22 passed, 2 failed = room_source_a/b_rated_kw -> D17-s1-72), h10_wood_and_external_heat.py (5 options: 5/5 passed), h11_metering_pump_solar_tariff.py (9 options: 8 passed, 1 failed = heat_meter_sees_dhw -> D17-s1-73), h12_grid_guards_and_dhw.py (7 options: 7/7 passed), h13_learning_flags.py (12 options: 12/12 passed), and h14_tuning_options.py (5 options: 5/5 passed), plus standalone finding harnesses f_room_source_rated_kw_no_stored_cap.py (D17-s1-72) and f_heat_meter_sees_dhw_thermal_power.py (D17-s1-73). C5's D17-s1 items (holiday named state, quick_setup wood/buffer/dhw_tank/two_zone) were examined; user.*, reauth_confirm, device_prefill.*, user_sensors, and config-step rows belong to D17-s2. C8 references s2 and s3 which belong to other D17 seats."
     }
   ],
   "unfinished": [
-    {
-      "step": "D17.M3",
-      "what": "62 options (49 section-nested, 13 top-level) were checked only at strings.json, options-flow schema, EntryConfig, or module-helper level and still need full multi-cycle coordinator toggle-on/off + restart verification (listed verbatim in coverage[2].not_reached): building.room_source_a/b_* (22), building.upper_fan_entity/lower_fan_entity, building.external_heat_* (3), building.wood_furnace_efficiency/wood_lighting_lead_minutes, entities_metering.* (6), entities_pump.heater_on_power_meter, grid_connection.fuse_guard_enabled/peak_guard_enabled/peak_guard_margin_kw, grid_fees.contract_fixed_price, hot_water_pumps.vvc_*, hot_water_tank.dhw_free_disinfection_enabled/dhw_quantile_targets_enabled, learning.* (5), learning_features.* (7), solar_pv.pv_export_price, and tuning.* (5)."
-    },
     {
       "step": "D17.M3",
       "what": "C5 config-field/config-step items (user.*, reauth_confirm, device_prefill.*, user_sensors defrost/online/fault/switch/mode, config-step rows) are owned by D17-s2 and were not examined here."
@@ -195,6 +128,92 @@
       ],
       "stop_rule_class": "bug",
       "class_guess": "new"
+    },
+    {
+      "id": "D17-s1-72",
+      "scope": "D17-s1",
+      "step": "D17.M3",
+      "title": "room_source_a/b_rated_kw never bounds stored room-source forecast peaks",
+      "severity": "medium",
+      "claim": "In room_source.slot_forecast, step_cap = max(st.release_kw, spec.rated_kw) prevents building.room_source_a_rated_kw and building.room_source_b_rated_kw from ever bounding stored room-source forecast peaks.",
+      "mechanism": "strings.json documents room_source_a_rated_kw and room_source_b_rated_kw as 'Rated thermal output (kW) used when only an on/off flag is configured, or to bound stored peaks.' For every stored kind (masonry, stove, fireplace, other-stored), st.release_kw equals st.stored_kwh / tau, and each forecast step averages stored_kwh * (exp(-t0/tau) - exp(-t1/tau)) / dt_hours <= stored_kwh / tau == st.release_kw. Because room_source.py:667 sets step_cap = max(st.release_kw, spec.rated_kw), spec.rated_kw is never smaller than the step power and is mathematically dead for stored sources. Setting rated_kw=2.0 vs rated_kw=0.0 on a stove with surface=70 C, room=20 C, surface_coeff=0.20, decay_hours=1.0 (release_kw=10.0 kW) leaves total-house peak forecast power at 7.869 kW (5.869 kW above rated_kw) on both slots a and b, while instant flag-only control moves 1.0 -> 4.0 kW.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_room_source_rated_kw_no_stored_cap.py",
+        "harness_path": "dev/audit/rounds/round13/D17/s1-twin/f_room_source_rated_kw_no_stored_cap.py",
+        "value": 5.869,
+        "unit": "kW",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; deterministic model calculation unaffected by wall contention",
+        "tolerance": "±0.001 kW",
+        "load1": 5.27,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.room_source:slot_forecast",
+      "perturbation": {
+        "change": "Patch room_source.slot_forecast so stored kinds use cap = spec.rated_kw when rated_kw > 0 (instead of max(st.release_kw, spec.rated_kw)) with rated_kw=2.0 and release_kw=10.0 kW",
+        "expected_direction": "to_zero",
+        "observed_value": "slot_a_stored_peak_rated0_kw=7.869 -> slot_a_stored_peak_rated2_kw=7.869 (excess=5.869 kW); slot_b same (7.869 -> 7.869); perturbed capped peak=2.000 kW (excess=0.000 kW); instant_flag_only_rated1_kw=1.000 -> rated4_kw=4.000"
+      },
+      "metric_definition": "Excess total-house forecast peak power (kW, summed across zone columns) above spec.rated_kw=2.0 kW for a stored stove slot with release_kw=10.0 kW.",
+      "phenomenon_property": "When a stored room heat source configures a positive rated_kw, its forecast peak per step must not exceed rated_kw (or strings.json must not promise stored-peak bounding).",
+      "seam_rule": "rg -n 'step_cap\\s*=\\s*max\\(' custom_components/heatpump_optimizer/",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_room_source_rated_kw_no_stored_cap.py",
+        "Observe slot_a_stored_peak_rated0_kw=7.869 kW and slot_a_stored_peak_rated2_kw=7.869 kW (slot_b identical)",
+        "Observe slot_a_excess_over_rated2_kw=5.869 kW",
+        "Observe slot_a_perturbed_capped_peak_rated2_kw=2.000 kW when slot_forecast caps stored peaks at spec.rated_kw"
+      ],
+      "proposed_fix_scope": "custom_components/heatpump_optimizer/room_source.py:slot_forecast — for spec.stored with spec.rated_kw > 0, use spec.rated_kw (or min(st.release_kw, spec.rated_kw)) as step_cap so stored forecast peaks are actually bounded (or clarify strings.json and mutation tests if max was intended to raise a floor).",
+      "files": [
+        "custom_components/heatpump_optimizer/room_source.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-dead-input"
+    },
+    {
+      "id": "D17-s1-73",
+      "scope": "D17-s1",
+      "step": "D17.M3",
+      "title": "heat_meter_sees_dhw=False still records measured COP on DHW runs with thermal_power_entity",
+      "severity": "high",
+      "claim": "In flow_meter.read_heat_output_kw, the CONF_THERMAL_POWER_ENTITY branch ignores run == RUN_UNSEEN, so entities_metering.heat_meter_sees_dhw=False still publishes heat_output_kw and records measured_cop on DHW-only runs.",
+      "mechanism": "strings.json documents entities_metering.heat_meter_sees_dhw as 'Turn on only if the heat reading also measures the heat sent to the hot-water tank: the heat energy meter, else the thermal power meter, else the water flow sensor, placed ahead of the diverter valve. Off, hot-water runs record no measured COP.' During a DHW-only run with settled running_signal.running_now=True, duty='dhw', and heat_meter_sees_dhw=False, observe_water computes run='unseen' (RUN_UNSEEN) and passes it to read_heat_output_kw. flow_meter.py:171-174 returns the thermal_power_entity value without checking run == RUN_UNSEEN (only the flow-meter branch at lines 177-184 passes run to thermal_output_kw). Across 3 DHW intervals with thermal_power=9.0 kW and power=3.0 kW, the coordinator records measured_cop=3.0, cop_samples=3, refusal=None, whereas the flow-meter branch correctly returns heat_output_kw=None, cop=None, cop_samples=0, refusal='no_heat_reading'. Note: when running_signal.running_now returns None (unsettled), metered_run(None, 'dhw', False) also returns None rather than RUN_UNSEEN.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_heat_meter_sees_dhw_thermal_power.py",
+        "harness_path": "dev/audit/rounds/round13/D17/s1-twin/f_heat_meter_sees_dhw_thermal_power.py",
+        "value": 3,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux-x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; deterministic count unaffected by wall contention",
+        "tolerance": "exact",
+        "load1": 5.27,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.flow_meter:read_heat_output_kw",
+      "perturbation": {
+        "change": "Patch flow_meter.read_heat_output_kw to return None when run == flow_meter.RUN_UNSEEN (matching thermal_output_kw on the flow-meter branch)",
+        "expected_direction": "to_zero",
+        "observed_value": "tp_sees_dhw_false_cop_samples=3 (heat_kw=9.000, cop=3.0, last_run='unseen') -> perturbed cop_samples=0 (cop=None, refusal='no_heat_reading'); flow-meter control fm_sees_dhw_false_cop_samples=0 (heat_kw=0.000), fm_sees_dhw_true_cop_samples=3 (cop=3.35)"
+      },
+      "metric_definition": "Count of cop_samples recorded over 3 consecutive DHW-only 30-min intervals (running=True, duty='dhw', heat_meter_sees_dhw=False) with thermal_power_entity configured.",
+      "phenomenon_property": "When heat_meter_sees_dhw is False and a DHW-only run is classified RUN_UNSEEN, every heat-reading source (heat energy meter, thermal power entity, and flow meter) returns no heat reading and records no measured COP.",
+      "seam_rule": "rg -n 'CONF_THERMAL_POWER_ENTITY' custom_components/heatpump_optimizer/flow_meter.py",
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_heat_meter_sees_dhw_thermal_power.py",
+        "Observe tp_off={'cop': 3.0, 'cop_samples': 3, 'refusal': None, 'last_heat_kw': 9.0, 'last_run': 'unseen'}",
+        "Observe fm_off={'cop': None, 'cop_samples': 0, 'refusal': 'no_heat_reading', 'last_heat_kw': None, 'last_run': 'unseen'}",
+        "Observe tp_off_perturbed={'cop': None, 'cop_samples': 0, 'refusal': 'no_heat_reading', 'last_heat_kw': None, 'last_run': 'unseen'}"
+      ],
+      "proposed_fix_scope": "custom_components/heatpump_optimizer/flow_meter.py:read_heat_output_kw — return None when run == RUN_UNSEEN before reading CONF_THERMAL_POWER_ENTITY so the thermal power meter respects heat_meter_sees_dhw identically to thermal_output_kw.",
+      "files": [
+        "custom_components/heatpump_optimizer/flow_meter.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
     }
   ],
   "non_findings": [
@@ -242,6 +261,36 @@
       "claim": "combi_store, combi_dhw_effectiveness, combi_potable_volume_l, wear_autotune_enabled, grid_fees.dso_product, heat_curve MQTT/number/rate-limit/band-clamp move as documented",
       "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h7_remaining_options.py",
       "value": "h7_moved=14 h7_unchanged=15"
+    },
+    {
+      "claim": "Continuation h9: 20/22 building.room_source_a/b_* options (kind, zone, flag_entity, power_entity, surface_entity, surface_coeff, firing_kwh, burn_hours, decay_hours + exp(-1)=0.368 restart decay, factor) plus building.upper_fan_entity and building.lower_fan_entity behave as documented (only room_source_a/b_rated_kw failed -> D17-s1-72)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h9_room_source_and_fans.py",
+      "value": "h9_total=24 h9_passed=22 h9_failed=2; kind mas=32.000 a2a=4.500; zone u=(3.0,0.0) l=(0.0,3.0) b=(1.8,1.2); flag off=0.0 on=1.512; pwr/fac f3=4.5 f1=1.5 acc=measured; surf c05=2.0 c20=8.0; fire/burn fk5=1.825 fk25=9.123 bh05=9.732 bh4=1.216; decay d1=3.2 d10=32.0 restart_ratio=0.368; fans on=() up_off=('upper',) lo_off=('lower',) unavail=() old_off_2h=('upper','lower') 1z_lo_off=('house',)"
+    },
+    {
+      "claim": "Continuation h10: building.external_heat_detection_enabled, external_heat_min_rise, external_heat_decay_minutes, wood_furnace_efficiency, and wood_lighting_lead_minutes all move their documented observables",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h10_wood_and_external_heat.py",
+      "value": "h10_total=5 h10_passed=5 h10_failed=0; ext_enabled off=(False,False) on=(True,True); ext_min_rise mr1.5=(True,True) mr6.0=(False,False); ext_decay d15=(False,False,0.0) d180=(False,True,0.75); wood_eff e50=0.947 e90=0.526; wood_lead l30=16:15..16:45 l120=14:45..16:45"
+    },
+    {
+      "claim": "Continuation h11: 8/9 options (compressor_freq_min_hz, compressor_freq_max_hz, heat_pump_power_source, house_return_temp_entity, solar_location, heater_on_power_meter, contract_fixed_price, pv_export_price) behave as documented (only heat_meter_sees_dhw failed on thermal_power_entity -> D17-s1-73); options-flow submission drops house_return_temp_entity when house_flow_meter_entity is unset",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h11_metering_pump_solar_tariff.py",
+      "value": "h11_total=9 h11_passed=8 h11_failed=1; freq_hz r1=(50,20,90,sensor) r2=(50,35,120,sensor) rn=(50,18,85,number); power_source meter=(heat_metered,False) est=(estimated_inputs,True) auto_est=(estimated_inputs,True) auto_real=(heat_metered,False) hc_est_no_ec=(no_electric_meter,False) hc_est_with_ec=(heat_metered,False); house_return hw_with_flow=5.021 hw_no_flow=None; solar_loc custom=(63.83,20.26) default_ha=(59.33,18.07) non_om=None; heater_on_meter no=question yes=heater_on_meter empty=ask_heater; contract_fixed_price r0=(None,None,100) r1.5=(150,hourly_spot,100) r0.5=(50,fixed,100); pv_export_price e0=0.0 e2=2.0 (surplus sum_p ep0.0=112.667 -> ep1.5=100.393)"
+    },
+    {
+      "claim": "Continuation h12: fuse_guard_enabled, peak_guard_enabled, peak_guard_margin_kw, vvc_pump_entity, vvc_lead_minutes, dhw_free_disinfection_enabled (with 1-min async_sample timer within HOLD_GAP_MINUTES=5.0), and dhw_quantile_targets_enabled all behave as documented",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h12_grid_guards_and_dhw.py",
+      "value": "h12_total=7 h12_passed=7 h12_failed=0; fuse_guard off=5.0 on=3.04; peak_guard off=(False,False) on_m0.2=(True,False) on_m1.0=(True,True); vvc from_on_out=[turn_off] l10=[turn_off] l30=[turn_on] no_dhw=[turn_on] no_win=[turn_on]; free_disinfection off=(True,True,True,True) on=(False,False,True,True); quantile off=None on={'07:00-08:00':(4.5,20)} nowin=None"
+    },
+    {
+      "claim": "Continuation h13: all 12 learning.* and learning_features.* options (comfort_learning_enabled, debug_collect_enabled incl. delete-on-off, price_prior_enabled, staleness_watchdog_enabled, staleness_max_age_scale, capacity_curve_enabled >=60% floor, curve_learning_enabled cool+miss reset, immersion_feedback_enabled, open_window_relax_enabled -1 C floor 15 C, outage_recovery_enabled, precip_type_enabled, snow_roof_factor_enabled 0.5x solar) behave as documented",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h13_learning_flags.py",
+      "value": "h13_total=12 h13_passed=12 h13_failed=0; comfort=(5.0,5.0,0)vs(5.0,7.404,3); debug_collect on=(True,True) off=(True,removed=[True]); price_prior off=False on=True; staleness off=True on_s1=(False,stale) on_s2=True; cap_curve off=None on=3.0; curve off=(0,0) on=(-0.2,0); immersion off=0.0 on=2.0; ow_relax off=18 on18=17 on15.5=15; outage off=(False,False) warm=(True,True) cold=(True,False); precip off=(2,2) on=(0,2); snow_roof off=(200,200) on=(100,200)"
+    },
+    {
+      "claim": "Continuation h14: all 5 tuning.* options (compressor_cycling_cost, confidence_margins_enabled capped at 0.8 C and shrinking to None, optimization_interval, price_risk_lambda, price_tiles_enabled incl. clear-on-off) behave as documented",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/h14_tuning_options.py",
+      "value": "h14_total=5 h14_passed=5 h14_failed=0; cycling c0=(0.0,8,145.494) c5=(5.0,1,142.577); conf_margins off=None big=(0.8,0.8) small=None; opt_interval i15=0:15:00 i60=1:00:00; price_risk l0=(0.0,139.4345) l2=(2.0,114.7248); price_tiles book_on=1 book_off=0"
     }
   ],
   "harnesses": [
@@ -254,7 +303,15 @@
     "dev/audit/rounds/round13/D17/s1-twin/h6_deep_probes.py",
     "dev/audit/rounds/round13/D17/s1-twin/h7_remaining_options.py",
     "dev/audit/rounds/round13/D17/s1-twin/h8_arbiter_and_remaining.py",
-    "dev/audit/rounds/round13/D17/s1-twin/f_assistant_source_error_clobbered.py"
+    "dev/audit/rounds/round13/D17/s1-twin/f_assistant_source_error_clobbered.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h9_room_source_and_fans.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h10_wood_and_external_heat.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h11_metering_pump_solar_tariff.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h12_grid_guards_and_dhw.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h13_learning_flags.py",
+    "dev/audit/rounds/round13/D17/s1-twin/h14_tuning_options.py",
+    "dev/audit/rounds/round13/D17/s1-twin/f_room_source_rated_kw_no_stored_cap.py",
+    "dev/audit/rounds/round13/D17/s1-twin/f_heat_meter_sees_dhw_thermal_power.py"
   ],
   "leads": []
 }
