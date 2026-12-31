@@ -2,16 +2,16 @@
 
 Metric: per scenario, what `leaks` finds live after the entry has ended (registrations, listeners, tasks, executor
 futures, the coordinator itself), 0 expected; `h4_lines` = census call lines first driven here. Scenarios: `retry` three failed
-first refreshes then a good one; `reload` a reload mid-solve with a stored away override, which must be in force
+first refreshes then a good one; `entries` migrate, update_options, remove; `reload` a reload mid-solve with a stored away override, which must be in force
 after it; `fallback` an unload while the in-process fallback solves on a thread; `advisor` the same for the sensor
 advisor's fallback; `stop` Home Assistant's stop event; `started` a setup before Home Assistant has started;
 `recorder` the backfill's and the set-up check's recorder reads cancelled by an unload; `page` the options page's
 check; `press` a button's refresh; `returned` an unavailable input reporting again; `debug` a finished collection.
 Command (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s1/h4_lines.py [--perturb]
-Expected: every RESULT *_left=0 (exact). --perturb (`EntryTasks.end_soon` ends nothing): retry_left rises.
+Expected: every RESULT *_left=0 (exact). --perturb (`_release_registrations` drops nothing): retry_left rises.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Machine: 4-vCPU cloud container, Linux 6.18, Python 3.14.
 """
-import sys, subprocess, json, tempfile
+import signal, sys, subprocess, json, tempfile
 from unittest import mock
 from house import *
 from homeassistant.components import recorder
@@ -19,7 +19,7 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 from heatpump_optimizer import button, scenario_offer, setup_page, debugger, setup_history
 
 if "--perturb" in sys.argv:
-    C.HeatPumpOptimizerCoordinator._release_failed_setup = lambda self: None
+    C.HeatPumpOptimizerCoordinator._release_registrations = lambda self: setattr(self, "_entry_released", True)
 T0 = datetime(2026, 3, 10, 1, 0, 5, tzinfo=timezone.utc)
 
 
@@ -67,12 +67,37 @@ async def retry():
         h.jobs.clear()
         err = None
         print("  retry: after three failures", [leaks(h, r)["coordinator_alive"] for r in refs], sorted(s for s, _ in REG.live.values()), h.state_listeners, h.intervals, h.bus.listeners)
-        left = sum(leaks(h, r)["coordinator_alive"] for r in refs) + len(REG.live) + len(h.state_listeners) + len(h.intervals) + len(h.bus.listeners)
+        left = sum(leaks(h, r)["coordinator_alive"] for r in refs[:-1]) + len(REG.live) + len(h.state_listeners) + len(h.intervals) + len(h.bus.listeners)
         K._fetch_tibber_prices = real
         await H.ha_setup_entry(integration, h, e); await settle(h)
     finally:
         K._fetch_tibber_prices, K.__init__ = real, init
-    return left + await down(h, e, refs)
+    return left + await down(h, e, refs)  # the latest failed attempt is held (`entry_tasks._LEFT`) until the next setup
+
+
+async def entries():
+    """migrate, update_options (a no-op save, then a change), remove inside the unload grace."""
+    h, e = await up()
+    e.version, e.minor_version = 1, 1
+    def update(entry, options=None, data=None, **k):
+        for n, v in {**k, **({} if options is None else {"options": options}), **({} if data is None else {"data": data})}.items():
+            setattr(entry, n, v)
+    h.config_entries.async_update_entry = update
+    assert await integration.async_migrate_entry(h, e)
+    await H.ha_setup_entry(integration, h, e); r = weakref.ref(e.runtime_data); await settle(h)
+    first = r()
+    await e.update_listeners[0](h, e)
+    assert e.runtime_data is first, "a no-op save reloaded"
+    e.options = {**e.options, "target_temperature": 20.5}
+    await e.update_listeners[0](h, e); await settle(h)
+    assert e.runtime_data is not first, "a changed option did not reload"
+    r2 = weakref.ref(e.runtime_data); first = None
+    await H.ha_unload_entry(integration, h, e)
+    armed = [s for s, _ in REG.live.values()]
+    n = len(h.writes)
+    await integration.async_remove_entry(h, e)
+    print(f"  entries: grace registrations at the removal {armed}, hand-back writes at it {[w[1:] for w in h.writes[n:]]}")
+    return await down(h, e, [r, r2])
 
 
 async def reload():
@@ -203,7 +228,7 @@ async def debug():
     return await down(h, e, [r])
 
 
-SCEN = {"retry": retry, "reload": reload, "fallback": fallback, "advisor": lambda: fallback("rank_sensor_advisor"), "stop": stop,
+SCEN = {"retry": retry, "entries": entries, "reload": reload, "fallback": fallback, "advisor": lambda: fallback("rank_sensor_advisor"), "stop": stop,
         "started": started, "recorder": recorded, "page": page, "press": press, "returned": returned, "debug": debug}
 
 
@@ -228,7 +253,9 @@ if "--shard" in sys.argv:
     asyncio.run(shard(int(sys.argv[-1])))
 else:
     t0, c0, th0 = time.time(), time.process_time(), time.thread_time()
-    ps = [subprocess.Popen([sys.executable, __file__, *sys.argv[1:], "--shard", str(i)], stdout=subprocess.PIPE, text=True) for i in range(4)]
+    end_children = []
+    signal.signal(signal.SIGTERM, lambda *a: ([p.kill() for p in end_children], sys.exit(1)))
+    ps = end_children = [subprocess.Popen([sys.executable, __file__, *sys.argv[1:], "--shard", str(i)], stdout=subprocess.PIPE, text=True) for i in range(4)]
     out, seen = {}, set()
     for p in ps:
         for l in p.communicate()[0].splitlines():

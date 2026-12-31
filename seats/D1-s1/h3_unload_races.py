@@ -9,7 +9,7 @@ Command (export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/
 Expected: 76 cells, leaked=alive=late_writes=escaped=dead_next=0 (exact), lines_seen 51. --perturb: `HeatPumpOptimizerCoordinator._release_registrations` drops nothing: leaked rises.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Machine: 4-vCPU cloud container, Linux 6.18, Python 3.14.
 """
-import json, subprocess, sys
+import json, signal, subprocess, sys
 from house import *
 from heatpump_optimizer import boost
 from heatpump_optimizer.manual_plan import build_override
@@ -117,7 +117,9 @@ if "--shard" in sys.argv:
 else:
     t0, c0, th0 = time.time(), time.process_time(), time.thread_time()
     extra = [a for a in sys.argv[1:]]
-    procs = [subprocess.Popen([sys.executable, __file__, *extra, "--shard", str(i)], stdout=subprocess.PIPE, text=True) for i in range(SHARDS)]
+    end_children = []
+    signal.signal(signal.SIGTERM, lambda *a: ([p.kill() for p in end_children], sys.exit(1)))
+    procs = end_children = [subprocess.Popen([sys.executable, __file__, *extra, "--shard", str(i)], stdout=subprocess.PIPE, text=True) for i in range(SHARDS)]
     cells, seen = [], Counter()
     for p in procs:
         line = [l for l in p.communicate()[0].splitlines() if l.startswith("SHARD ")]

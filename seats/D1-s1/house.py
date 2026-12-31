@@ -5,7 +5,7 @@ FULL = {**BASE, "pump_duty_mode": "control", "heat_pump_mode_entity": "select.pu
         "space_setpoint_entity": "number.water_set", "space_setpoint_unit": "flow", "heat_pump_dhw_booster_entity": "binary_sensor.booster",
         "heat_pump_defrost_entity": "binary_sensor.defrost", "peak_guard_enabled": True, "house_power_entity": "sensor.house_power",
         "peak_tariff_enabled": True, "peak_tariff_price_per_kw": 45.0, "heat_pump_power_entity": "sensor.p",
-        "away_enabled": True, "away_presence_entity": "binary_sensor.presence", "holiday_calendar_entity": "calendar.holidays",
+        "away_presence_entity": "binary_sensor.presence", "holiday_calendar_entity": "calendar.holidays",
         "space_circulation_pump_entity": "switch.circ", "heat_pump_fault_text_entities": ["sensor.fault"],
         "room_temperature_entities": ["sensor.r1", "sensor.r2"], "debug_collect_enabled": True, "scenario_savings_enabled": True,
         "hybrid_source_enabled": True, "mixing_valve_mode": "none", "hybrid_source_capacity_kw": 6.0, "hybrid_source_hold_temp": 45.0,
