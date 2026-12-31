@@ -7,3 +7,4 @@
 1798757337 HB REPLY D12-s1 part 2 done and saved: 2 findings, 16 non-findings, M6 28671/28671, M1 28630/28671. finish refuses on 41 levels (units, language, operation_mode, versions, house_size, tank_volume). Obstacle, run by me: product_reads.py observables() has no entry for these 10 axes, all 41 rows print 'no witness', and the ruling says such a row is not examined. All 41 were driven outside the read, 0 faults. I will not count them examined. Please accept the report as it stands or send an order.
 1798757341 HB alive
 1798757341 HB load 0.58; ledger ended rc=0 lines=28694 last=rc=0
+1798757644 HB load 0.02; ledger ended rc=0 lines=28694 last=rc=0
