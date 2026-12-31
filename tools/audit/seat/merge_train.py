@@ -10025,7 +10025,7 @@ def _queue_self_test(check) -> None:
         b1 = Path(td)
         o, c, st1, hpo = b1 / "o", b1 / "c", b1 / "state", b1 / "hpo"
         sys.path.insert(0, str(ROOT / "tests"))
-        from throwaway_git import throwaway_git_init
+        from throwaway_git import throwaway_git_clone, throwaway_git_init
         throwaway_git_init(o, "-q", "-b", "main")
         (o / "tools/audit/seat").mkdir(parents=True)
         ran = b1 / "child-ran"
@@ -10037,7 +10037,7 @@ def _queue_self_test(check) -> None:
         subprocess.run(["git", "-C", str(o), "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A"], check=True)
         subprocess.run(["git", "-C", str(o), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "fx"], check=True)
         subprocess.run(["git", "-C", str(o), "branch", "toolchain/stable"], check=True)
-        subprocess.run(["git", "clone", "-q", str(o), str(c)], check=True)
+        throwaway_git_clone(o, c, "-q")
         (hpo / "venv-ci/bin").mkdir(parents=True)
         py_stub = hpo / "venv-ci/bin/python3"
         py_stub.write_text(f'#!/bin/bash\nexec {sys.executable} "$@"\n')

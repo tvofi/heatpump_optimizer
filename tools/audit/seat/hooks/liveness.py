@@ -480,6 +480,7 @@ def _run_watch_lease(argv: list[str]) -> int:
 
 
 def _self_test_judge(ck, tmp: Path, o: Path, c: Path, commit) -> None:
+    from throwaway_git import throwaway_git_clone
     now, f = time.time(), tmp / "judge.json"
 
     def said(repo: Path | None = c, **more: object) -> tuple[int, str]:
@@ -530,7 +531,7 @@ def _self_test_judge(ck, tmp: Path, o: Path, c: Path, commit) -> None:
     ck("a head is unreadable while origin does not answer", all(refused("head unreadable", pinned_head=head, head_ref=r) for r in refs))
     away.rename(o)
     lone = tmp / "lone"
-    subprocess.run(["git", "clone", "-q", str(c), str(lone)], check=True)
+    throwaway_git_clone(c, lone, "-q")
     subprocess.run(["git", "-C", str(lone), "remote", "remove", "origin"], check=True)
     subprocess.run(["git", "-C", str(lone), "update-ref", "refs/remotes/origin/main", head], check=True)
     ck("without an origin no local ref stands in for it", all(refused("head unreadable", repo=lone, pinned_head=head, head_ref=r) for r in refs))
@@ -762,7 +763,7 @@ def _self_test_full_log(ck, tmp: Path) -> None:
 def self_test() -> int:
     import tempfile
     sys.path.insert(0, str(SEAT.parents[2] / "tests"))
-    from throwaway_git import throwaway_git_init
+    from throwaway_git import throwaway_git_clone, throwaway_git_init
     results: list[bool] = []
 
     def ck(label: str, cond: bool) -> None:
@@ -778,7 +779,7 @@ def self_test() -> int:
                             "commit", "-q", "--allow-empty", "-m", "c"], check=True)
         throwaway_git_init(o, "-q", "-b", "main")
         commit()
-        subprocess.run(["git", "clone", "-q", str(o), str(c)], check=True)
+        throwaway_git_clone(o, c, "-q")
         _self_test_judge(ck, tmp, o, c, commit)
         _self_test_register(ck, tmp, c)
         _self_test_report(ck, tmp, c)
