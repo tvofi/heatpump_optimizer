@@ -1,0 +1,22 @@
+[
+ "README.md:7 https://img.shields.io/badge/HACS-custom-026aa8.svg",
+ "README.md:7 https://hacs.xyz",
+ "README.md:8 https://img.shields.io/badge/Home%20Assistant-2025.6.0%2B-026aa8.svg",
+ "README.md:9 https://img.shields.io/badge/Python-3.13%2B-026aa8.svg",
+ "README.md:9 https://www.python.org",
+ "README.md:10 https://img.shields.io/badge/License-MIT-d2601f.svg",
+ "README.md:14 https://buymeacoffee.com/rpgshcwb2tp",
+ "README.md:36 https://github.com/strutsfarm/heatpump_optimizer",
+ "README.md:37 https://github.com/strutsfarm/ecl110",
+ "README.md:75 https://github.com/tvofi/ha-nuclear-whatif",
+ "README.md:187 https://developer.tibber.com",
+ "README.md:318 https://my.home-assistant.io/badges/hacs_repository.svg",
+ "README.md:318 https://my.home-assistant.io/redirect/hacs_repository/?owner=tvofi&repository=heatpump_optimizer&category=integration",
+ "README.md:375 https://developer.tibber.com",
+ "README.md:743 https://github.com/tvofi/esphome-heating-monitor",
+ "README.md:1198 https://github.com/strutsfarm/heatpump_optimizer",
+ "docs/configuration.md:695 https://github.com/tvofi/tuya_heat_pump",
+ "docs/configuration.md:701 https://github.com/tvofi/esphome-heating-monitor",
+ "docs/heat-curve.md:14 https://github.com/strutsfarm/ecl110",
+ "docs/setup.md:36 https://developer.tibber.com"
+]
