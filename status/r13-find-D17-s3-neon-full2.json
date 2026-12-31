@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D17-s3-neon-full2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T21:43:35Z",
-  "note": "claimed by cloud-3 (slot 3/3)"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D17-s3-neon"
+  ],
+  "updated_at": "2026-12-31T21:47:26Z",
+  "note": "done commit=f7d4490aef30c75e923ec29e4da89286688974bb (model=neon-high added; C1..C8 kept not_reached with one-line out-of-scope reasons in REPORT.json+REPORT.md; 6 findings D17-s3-71..76 and 41/41 coverage preserved verbatim; 0 new findings; schema_errors=0; privacy 0 matches); scripts: setup/fetch/checkout rc=0 last='Python 3.14.7'; baseline clone+scopes/rotation dump rc=0 last='}'; rotation C1..C8 compute rc=0 last='C8 | M3 | unfinished: round 12 first-cut report not archived: s1, s2, s3 (delta pass; round 11 not_reached carried forward)'; check_scopes.py+enumerate.py d17-features rc=0 last='entity button.learning_run_system_identification'; role_pack.py render finder rc=0 last='484 role-pack.md'; role_pack.py render COMMON rc=0 (tool printed REFUSE, probe only) last='role_pack: REFUSE role must be one of fixer, fix-review, designer, design-review, root-cause, verifier, judge, finder (got COMMON)'; pre-edit Draft-07 validator rc=0 last='errors=0'; post-edit validator rc=0 last='VALIDATION OK: schema_errors=0 model=neon-high findings=6 redispatched=[C1..C8]'; privacy scan rc=0 last='PRIVACY CLEAN: 0 matches'; git commit rc=0 last='2 files changed, 28 insertions(+), 16 deletions(-)'; git push rc=0 last='896ba8e..f7d4490  HEAD -> probe/r13-find-D17-s3-neon'; ls-remote rc=0 last='f7d4490aef30c75e923ec29e4da89286688974bb refs/heads/probe/r13-find-D17-s3-neon'; cleanup rc=0 last='CLEANUP OK'; main repo status clean; NOT RUN: h1..h6 harnesses (41/41 already measured, continuation rule), D17-s1/D17-s2 axes for C1..C5 and s1/s2 parts of C6..C8 (out of scope), r12 archive inspection (absent from baseline), prepr.sh / tests/run.sh / replay.py / stress.py (report-only change)."
 }
