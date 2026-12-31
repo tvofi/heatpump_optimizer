@@ -1,4 +1,4 @@
-INCOMPLETE
+Pairs, script half: 5 of 5 reviewed
 
 The script half is run: all five changes ended `REVIEWED`, each in one round, with no stop and no hint to an agent. As the merge gate I would accept four. The fifth, `lint-policy-symbols`, I would send back: the code is right, but no test in the tree fails when the change is taken out.
 
@@ -67,7 +67,7 @@ I ran each test command at its commit, plain and with the refusal removed, and r
 - **Why change 5 goes back.** `fix-review.md` step 1 blocks a change when no check fails with it taken out. Here the tree's own checks stay green with the old code. The change also adds a guard that reads files again when they change inside the run, which the task asks for. I removed its two halves and the left-out policy files, one at a time, and the lint stayed green each time. The reviewer found the same and called it a note.
 - The reviewer drove the new code beside the old one over 484 pairs of symbol and file and found no fault. I did not repeat that.
 - I did not finish change 5 by hand, because the script did not stop: `REVIEWED` is its result. The missing test is therefore not in its time or tokens.
-- `tests/entities.py` at change 5: ENTITIES
+- `tests/entities.py` at change 5, which the script had left to CI: **all 3,498 checks passed**, in 33 minutes, after the measured runs. I then changed one line of that change's body to say so; its time above ends at the first accepted text.
 
 ## What the runs showed about the script
 

@@ -30,7 +30,7 @@ The base and head versions of `symbolElsewhere` were run side by side in one pro
 
 ## Red checks
 
-none known. `tests/entities.py` is in the scoped gate for this change and had not been run at this head when this was written.
+none
 
 ## Forward-carry
 
