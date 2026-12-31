@@ -627,3 +627,46 @@ tools/audit/seat/session_yield.py	423:raise:21143	killed	12.1	1 session_yield se
 tools/audit/seat/session_yield.py	425:raise:21261	killed	11.1	1 session_yield self-test: 57 passed, 2 failed // FAIL validate_cloud_yield accepts valid doc and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
 tools/audit/seat/session_yield.py	427:raise:21357	killed	11.2	1 session_yield self-test: 57 passed, 2 failed // FAIL validate_cloud_yield accepts valid doc and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
 tools/audit/seat/session_yield.py	430:raise:21535	killed	10.0	1 session_yield self-test: 57 passed, 2 failed // FAIL validate_cloud_yield accepts valid doc and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/session_yield.py	433:raise:21693	killed	10.1	1 session_yield self-test: 57 passed, 2 failed // FAIL validate_cloud_yield accepts valid doc and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/session_yield.py	436:raise:21846	killed	11.0	1 session_yield self-test: 57 passed, 2 failed // FAIL validate_cloud_yield accepts valid doc and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/session_yield.py	439:raise:21985	SURVIVED	12.0	
+tools/audit/seat/session_yield.py	442:raise:22175	SURVIVED	14.9	
+tools/audit/seat/session_yield.py	444:raise:22296	killed	15.4	1 session_yield self-test: 57 passed, 2 failed // FAIL validate_cloud_yield accepts valid doc and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/session_yield.py	447:raise:22461	SURVIVED	16.0	
+tools/audit/seat/session_yield.py	449:raise:22582	killed	16.8	1 session_yield self-test: 57 passed, 2 failed // FAIL validate_cloud_yield accepts valid doc and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/session_yield.py	452:raise:22773	SURVIVED	16.7	
+tools/audit/seat/session_yield.py	454:raise:22906	SURVIVED	16.0	
+tools/audit/seat/session_yield.py	456:raise:23050	killed	15.8	1 session_yield self-test: 57 passed, 2 failed // FAIL validate_cloud_yield accepts valid doc and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/session_yield.py	459:raise:23191	SURVIVED	15.3	
+tools/audit/seat/session_yield.py	463:raise:23448	SURVIVED	15.1	
+tools/audit/seat/session_yield.py	465:raise:23608	SURVIVED	15.8	
+tools/audit/seat/session_yield.py	467:raise:23725	SURVIVED	16.4	
+tools/audit/seat/session_yield.py	470:raise:23960	SURVIVED	16.0	
+tools/audit/seat/session_yield.py	473:raise:24149	SURVIVED	13.8	
+tools/audit/seat/session_yield.py	476:raise:24311	killed	13.9	1 session_yield self-test: 57 passed, 2 failed // FAIL validate_cloud_yield accepts valid doc and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/session_yield.py	497:raise:25345	killed	13.4	1 session_yield self-test: 57 passed, 2 failed // FAIL cloud_counts refuses unknown session_id // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/session_yield.py	499:raise:25464	SURVIVED	13.3	
+tools/audit/seat/session_yield.py	550:raise:27710	SURVIVED	14.6	
+tools/audit/seat/session_yield.py	556:raise:27951	killed	14.1	1 session_yield self-test: 57 passed, 2 failed // FAIL CLI --cloud-telemetry empty list prints cloud 0 and invalid JSON refuses rc 2 // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/session_yield.py	565:raise:28390	SURVIVED	13.8	
+tools/audit/seat/session_yield.py	1199:raise:72891	killed	13.7	1 session_yield self-test: 57 passed, 2 failed // FAIL CLI refuses absent --projects and --agy-brain rc 2 // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/session_yield.py	1202:raise:73111	killed	13.0	1 session_yield self-test: 57 passed, 2 failed // FAIL CLI still refuses absent --projects rc 2 // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/session_yield.py	1209:return:73616	killed	13.0	1 session_yield self-test: 55 passed, 4 failed // FAIL CLI still refuses absent --projects rc 2 // FAIL CLI refuses absent --projects and --agy-brain rc 2 // FAIL CLI --cloud-telemetry empty list prints cloud 0 and invalid JSON refuses rc 2 // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/token_ledger.py	109:raise:5734	killed	45.6	1 token_ledger self-test: 67 passed, 2 failed // FAIL a value with a space, an `=`, an empty role or an unknown key refuses; a plain one does not // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/token_ledger.py	113:raise:5951	killed	47.0	1 token_ledger self-test: 67 passed, 2 failed // FAIL a value with a space, an `=`, an empty role or an unknown key refuses; a plain one does not // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/token_ledger.py	311:raise:14644	SURVIVED	48.6	
+tools/audit/seat/token_ledger.py	313:raise:14731	SURVIVED	48.5	
+tools/audit/seat/token_ledger.py	317:raise:14921	SURVIVED	56.4	
+tools/audit/seat/token_ledger.py	336:raise:15649	killed	3.0	1 KeyError: 'input_tokens' // Traceback (most recent call last): // KeyError: 'input_tokens'
+tools/audit/seat/token_ledger.py	324:raise:15231	SURVIVED	56.3	
+tools/audit/seat/token_ledger.py	329:raise:15394	SURVIVED	56.5	
+tools/audit/seat/token_ledger.py	331:raise:15465	killed	56.8	1 token_ledger self-test: 67 passed, 2 failed // FAIL validate_cloud_tsv accepts valid row and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/token_ledger.py	339:raise:15792	killed	58.2	1 token_ledger self-test: 67 passed, 2 failed // FAIL validate_cloud_tsv accepts valid row and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/token_ledger.py	341:raise:15891	killed	59.1	1 token_ledger self-test: 67 passed, 2 failed // FAIL validate_cloud_tsv accepts valid row and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/token_ledger.py	343:raise:16053	SURVIVED	61.4	
+tools/audit/seat/token_ledger.py	345:raise:16198	killed	60.8	1 token_ledger self-test: 67 passed, 2 failed // FAIL validate_cloud_tsv accepts valid row and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/token_ledger.py	347:raise:16335	killed	68.8	1 token_ledger self-test: 67 passed, 2 failed // FAIL validate_cloud_tsv accepts valid row and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/token_ledger.py	350:raise:16530	killed	67.8	1 token_ledger self-test: 64 passed, 5 failed // FAIL validate_cloud_tsv accepts valid row and refuses full invalid domain corpus // FAIL tampered cloud-telemetry entries are skipped without corrupting valid rows // FAIL unreadable cloud-repo reports unread and keeps prior cloud rows and yield cache // FAIL CLI publish-cloud and collect --cloud-repo work end to end // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/token_ledger.py	367:raise:17420	killed	1.0	1 IndexError: list index out of range // Traceback (most recent call last): // IndexError: list index out of range
+tools/audit/seat/token_ledger.py	352:raise:16643	killed	68.1	1 token_ledger self-test: 67 passed, 2 failed // FAIL validate_cloud_tsv accepts valid row and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants
+tools/audit/seat/token_ledger.py	354:raise:16760	killed	67.0	1 token_ledger self-test: 67 passed, 2 failed // FAIL validate_cloud_tsv accepts valid row and refuses full invalid domain corpus // FAIL --self-test --no-mutants skips in-process mutants

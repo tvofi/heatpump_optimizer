@@ -1,0 +1,3 @@
+tools/audit/seat/review_packet.py	CONTROL	ok	258.2	bash tools/audit/seat/bus.sh --self-test -> 0 bus self-test: 314 checks, 0 failed
+tools/audit/seat/resume_doc.py	CONTROL	ok	21.9	python3 tools/audit/seat/state_docs.py --self-test -> 0 state_docs self-test: all checks passed
+tools/audit/seat/roster_sync.py	CONTROL	ok	31.9	python3 tools/audit/seat/state_docs.py --self-test -> 0 state_docs self-test: all checks passed | python3 tools/audit/seat/postmerge.py --self-test -> 0 postmerge self-test: 97 checks, 0 failed
