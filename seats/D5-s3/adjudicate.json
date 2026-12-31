@@ -33,5 +33,15 @@
   "was": "false",
   "verdict": "true",
   "why": "a gist of the return, the three it names are returned"
+ },
+ "custom_components/heatpump_optimizer/early_cutoff.py#0b1a92324e": {
+  "was": "false",
+  "verdict": "true",
+  "why": "the write it speaks of is the supply switch, and arm precedes it"
+ },
+ "tests/features_inputs.py#c5323303c8": {
+  "was": "false",
+  "verdict": "true",
+  "why": "the label counts the three readers its test drives"
  }
 }
