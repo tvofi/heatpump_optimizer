@@ -3,3 +3,4 @@
 1798752818 HB load 2.27
 1798753122 HB load 1.71; grid0 running 0m lines=0 last=; grid1 running 0m lines=0 last=; grid2 running 0m lines=0 last=; grid3 running 0m lines=0 last=
 1798753423 HB alive
+1798753425 HB load 1.60; coarse0 running 1m lines=6 last=cell 300/600 advisor_page|da|375|dark|coarse|-|-; coarse1 running 1m lines=7 last=cell 350/600 history_pending|sv|768|light|coarse|-|-; grid0 ended rc=0 lines=15 last=RESULT swapins=0 count; grid1 ended rc=0 lines=15 last=RESULT swapins=0 count; grid2 ended rc=0 lines=15 last=RESULT swapins=0 count; grid3 ended rc=0 lines=15 last=RESULT swapins=0 count
