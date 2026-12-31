@@ -575,8 +575,10 @@ def self_test() -> int:
         p, f = mk(Fake(rc=1))
         ck("a failed write is logged and refused", refused(p.do_close, "8") and "FAILED" in Path(log).read_text())
         ck("the log names no home directory", ref_privacy.refusal("ci-probe/log", [("log", Path(log).read_text())]) is None)
-        ck("a session scratch path in a dismissal message is refused",
-           refused(p.do_dismiss, "3", "9", "see /tmp/" + "claude-1000/x"))
+        p, f = mk()  # a write that succeeds, so only the guard can refuse
+        ck("a session scratch path in a dismissal message is refused, and nothing is written",
+           "the message would publish this host" in (refused(p.do_dismiss, "3", "9", "see /tmp/" + "claude-1000/x") or "")
+           and not f.calls)
 
         # the namespace guard, against a throwaway bare remote
         bare, work = t / "origin.git", t / "work"
