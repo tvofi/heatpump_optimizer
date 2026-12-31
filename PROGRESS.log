@@ -9,3 +9,4 @@
 1798676463 HB waits for done-brc-fin-d
 1798676736 HB waits for done-brc-fin-d
 1798676826 CKPT checkpoint 2 published (main rc=1, 2ac rc=1); head and reruns started snapshot bf0eef04b079
+1798676834 HB waits for done-brc-fin-d2
