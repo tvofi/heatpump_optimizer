@@ -14,7 +14,7 @@ Usage:
   agy_cloud_dispatch.py archive <conversationId>
   agy_cloud_dispatch.py [--repo-dir DIR] init-queue
   agy_cloud_dispatch.py [--repo-dir DIR] enqueue --id <job_id> \
-      --role fixer|reviewer|designer|design-reviewer|ci-runner \
+      --role fixer|reviewer|designer|design-reviewer \
       --topic <topic> --model <haiku|sonnet|opus|fable|flash_lite|flash|pro|inherit> \
       [--pr N] [--head SHA] (--prompt-file FILE | --payload FILE) [--dry-run]
   agy_cloud_dispatch.py [--repo-dir DIR] queue-status
@@ -79,11 +79,6 @@ _ROLE_INSTRUCTIONS = {
         + _ROLE_PREAMBLE_COMMON
         + "- Contract: `dev/governance/roles/design-review.md` (adversarial review at pinned `design/<group>` head; push verdict to `refs/heads/design-verdict/<group>`).\n"
     ),
-    "ci-runner": (
-        "## HPO Cloud Seat Dispatch: CI-RUNNER\n"
-        + _ROLE_PREAMBLE_COMMON
-        + "- Run the requested verification suite/legs cleanly at the pinned head SHA and push `CI-RECEIPT.md` + `logs/` to `refs/heads/probe/ci-<pr>-<head8>`.\n"
-    ),
 }
 
 MODEL_MAP = {
@@ -97,15 +92,14 @@ MODEL_MAP = {
     "inherit": "inherit",
 }
 
-ROLES = ("fixer", "reviewer", "designer", "design-reviewer", "ci-runner")
+ROLES = ("fixer", "reviewer", "designer", "design-reviewer")
 
 QUEUE_README = """# Antigravity Cloud Seat Queue (`refs/heads/dispatch/agy-cloud-queue`)
 
 Git-bus coordination queue between the local HPO orchestrator and the Antigravity Cloud session.
 
 - `queue/<job_id>.json`: job manifest (`id`, `role`, `model`, `topic`, `pr`, `head`, `repo`, `prompt_file`, `return_refs`, `created_at`).
-  - `role`: `fixer`, `reviewer`, `designer`, `design-reviewer`, or `ci-runner`.
-  - For `ci-runner`, expected return ref is `refs/heads/probe/ci-<pr>-<head8>` holding `CI-RECEIPT.md` (`PR: #<pr>`, `Head: <head40>`, `Main: <main40>`, `Gate-Status: PASS|FAIL`, `Gate-Checks: <comma-separated checks>`, optional `Selftest-Status: PASS|FAIL|SKIPPED`, `Selftest-Checks: <comma-separated>`, `Mutation-Check: mutation_table.py --base <sha> PASS|FAIL|SKIPPED`, `Golden-Ref: <main40>`, `Failed-Checks: <comma-separated>`, verbatim pass/fail counts), commit trailer `bus-signature:` over `hpo-bus ciproxy <pr> <tree>`, and `logs/` (no raw build caches).
+  - `role`: `fixer`, `reviewer`, `designer`, or `design-reviewer`.
 - `prompts/<job_id>.md`: full rendered seat prompt to execute via uncapped cloud `invoke_subagent`.
 - `status/<job_id>.json`: written by the Cloud worker session (`state`: `claimed` | `done` | `failed`, `worker_conv`, `pushed_refs`, `updated_at`, `note`).
 """
@@ -155,7 +149,7 @@ def resolve_model(raw: str) -> str:
     return MODEL_MAP[key]
 
 
-def expected_return_refs(role: str, topic: str, pr: int | None, nonce: str = "", head: str | None = None) -> list[str]:
+def expected_return_refs(role: str, topic: str, pr: int | None, nonce: str = "") -> list[str]:
     if role == "fixer":
         return [f"refs/heads/handoff/{topic}", f"refs/heads/handoff-body/{topic}"]
     if role == "reviewer":
@@ -167,10 +161,6 @@ def expected_return_refs(role: str, topic: str, pr: int | None, nonce: str = "",
         return [f"refs/heads/design/{topic}"]
     if role == "design-reviewer":
         return [f"refs/heads/design-verdict/{topic}"]
-    if role == "ci-runner":
-        if pr is None or not head or len(head) != 40:
-            raise SystemExit("agy_cloud_dispatch: REFUSE ci-runner requires --pr and 40-hex --head")
-        return [f"refs/heads/probe/ci-{pr}-{head[:8]}"]
     raise SystemExit(f"agy_cloud_dispatch: REFUSE unknown role {role!r}")
 
 
@@ -353,7 +343,7 @@ def cmd_fire(args: argparse.Namespace, rpc_fn: Callable = call_service) -> int:
     proj, env_id, repo = require_cloud_config(args.config)
     model = resolve_model(args.model)
     base_prompt, nonce = load_prompt_or_payload(args.prompt_file, args.payload)
-    ret_refs = expected_return_refs(args.role, args.topic, args.pr, nonce, args.head)
+    ret_refs = expected_return_refs(args.role, args.topic, args.pr, nonce)
     full_prompt = build_cloud_prompt(base_prompt, args.role, args.topic, args.pr, args.head, repo, ret_refs, model=model)
     req_body = {
         "projectId": proj,
@@ -512,7 +502,7 @@ def cmd_enqueue(args: argparse.Namespace) -> int:
         raise SystemExit(f"agy_cloud_dispatch: REFUSE invalid --id {args.job_id!r}")
     model = resolve_model(args.model)
     base_prompt, nonce = load_prompt_or_payload(args.prompt_file, args.payload)
-    ret_refs = expected_return_refs(args.role, args.topic, args.pr, nonce, args.head)
+    ret_refs = expected_return_refs(args.role, args.topic, args.pr, nonce)
     cfg_path = args.config if args.config is not None else default_config_path()
     repo_name = (load_config(cfg_path).get("repo") or DEFAULT_REPO).strip()
     full_prompt = build_cloud_prompt(base_prompt, args.role, args.topic, args.pr, args.head, repo_name, ret_refs, model=model)
@@ -771,13 +761,7 @@ def run_self_test() -> int:
         r8 = subprocess.run([sys.executable, "-I", script, "--repo-dir", str(work), "--state-dir", str(state_dir), "queue-status"], env=env, capture_output=True, text=True)
         chk("queue-status lists pending job-rev-4240", r8.returncode == 0 and "job-rev-4240" in r8.stdout and "state=pending" in r8.stdout, r8.stdout + r8.stderr)
 
-        # 6. ci-runner role enqueue
-        ci_prompt = tmp / "ci_prompt.md"
-        ci_prompt.write_text("Run tests/coverage for PR #4271.\n", encoding="utf-8")
-        r9 = subprocess.run([sys.executable, "-I", script, "--repo-dir", str(work), "--state-dir", str(state_dir), "enqueue", "--id", "ci-4271", "--role", "ci-runner", "--topic", "ci-4271", "--pr", "4271", "--head", "c" * 40, "--model", "flash", "--prompt-file", str(ci_prompt)], env=env, capture_output=True, text=True)
-        chk("ci-runner enqueue succeeds with probe/ci-4271 ref", r9.returncode == 0 and "refs/heads/probe/ci-4271-" + "c" * 8 in r9.stdout, r9.stdout + r9.stderr)
-
-        # 7. --payload with cloud_dispatch.render nested events[0].data.message.content + inline Bus nonce
+        # 6. --payload with cloud_dispatch.render nested events[0].data.message.content + inline Bus nonce
         seat_dir = str(Path(__file__).resolve().parent)
         sys.path.insert(0, seat_dir)
         try:
@@ -852,11 +836,6 @@ def run_self_test() -> int:
 
         chk("resolve_model refuses unknown model tier", "REFUSE unknown model tier" in refuse_exit(resolve_model, "bogus"))
         chk("expected_return_refs refuses reviewer without --pr", "REFUSE reviewer requires --pr" in refuse_exit(expected_return_refs, "reviewer", "t", None))
-        chk(
-            "expected_return_refs refuses ci-runner without --pr or 40-hex --head",
-            "REFUSE ci-runner requires --pr and 40-hex --head" in refuse_exit(expected_return_refs, "ci-runner", "t", None, head="a" * 40)
-            and "REFUSE ci-runner requires --pr and 40-hex --head" in refuse_exit(expected_return_refs, "ci-runner", "t", 1, head="short"),
-        )
         chk("expected_return_refs refuses unknown role", "REFUSE unknown role" in refuse_exit(expected_return_refs, "bogus", "t", None))
 
         bad_fire_args = argparse.Namespace(

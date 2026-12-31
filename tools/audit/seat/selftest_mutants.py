@@ -154,11 +154,6 @@ PLANTS = {
         '        if pr is None:\n            raise SystemExit("agy_cloud_dispatch: REFUSE reviewer requires --pr")',
         '        if False:\n            raise SystemExit("agy_cloud_dispatch: REFUSE reviewer requires --pr")',
     ),
-    "cloud_dispatch_cirunner_bad_args": (
-        "agy_cloud_dispatch",
-        '        if pr is None or not head or len(head) != 40:\n            raise SystemExit("agy_cloud_dispatch: REFUSE ci-runner requires --pr and 40-hex --head")',
-        '        if False:\n            raise SystemExit("agy_cloud_dispatch: REFUSE ci-runner requires --pr and 40-hex --head")',
-    ),
     "cloud_dispatch_unknown_role": (
         "agy_cloud_dispatch",
         '    raise SystemExit(f"agy_cloud_dispatch: REFUSE unknown role {role!r}")',

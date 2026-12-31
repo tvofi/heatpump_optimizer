@@ -30,7 +30,7 @@
 # signs, holds and revokes every token: two here (the author's for the pull
 # request and the merge, the approver's for the review, each a mode-600
 # header file the program hands curl) and app_push.sh's own for the push.
-# GITHUB_TOKEN reads alone (runs, jobs, artifacts, pull requests). No author
+# GITHUB_TOKEN reads alone (runs, jobs, artifacts, check runs, pull requests). No author
 # identity: nothing is written and the job is red; no approver identity: the
 # pull request keeps the manual review (`review-manual`), as record-autofix's.
 
@@ -61,6 +61,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       actions: read
+      checks: read
       contents: read
       pull-requests: read
     steps:
