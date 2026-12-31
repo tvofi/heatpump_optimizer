@@ -522,11 +522,13 @@ def kept_in_floor(block: dict, projected: dict) -> set[str]:
 def reduced_roster(roster: dict, keep: set[str]) -> dict:
     """`roster` less the groups outside `keep`. A done group's carry moved to one of
     those goes too: with its destination gone it would read the group open."""
+    known = roster_lib.groups_of(roster)
+
     def kept(g: dict) -> dict:
-        if (g.get("resume") or {}).get("stage") not in roster_lib.DONE_STAGES or not g.get("carry"):
+        if (g.get("resume") or {}).get("stage") not in roster_lib.DONE_STAGES + ("carries-open",) or not g.get("carry"):
             return g
         marks = [(c, roster_lib.carry_mark(c) or ("", "")) for c in g["carry"]]
-        return {**g, "carry": [c for c, (kind, to) in marks if kind != "moved" or to in keep]}
+        return {**g, "carry": [c for c, (kind, to) in marks if kind != "moved" or to in keep or to not in known]}
     return {**roster, "groups": [kept(g) for g in roster.get("groups") or [] if g.get("group") in keep]}
 
 
@@ -1321,10 +1323,16 @@ def self_test() -> int:
       [g["group"] for g in reduced_roster(roster, {"G1", "OLD"})["groups"]] == ["G1", "OLD"]
       and reduced_roster(roster, set())["cutover"] == 1)
     with_moves = {"groups": [{"group": "G", "resume": {"stage": s}, "carry": ["a [moved: G2]", "b [moved: OUT]", "c"]}
-                             for s in ("done", "in-progress")]}
+                             for s in ("done", "in-progress")] + [{"group": "OUT"}]}
     t("the reduced roster drops a done group's carry moved to a dropped group, and no other",
       [g["carry"] for g in reduced_roster(with_moves, {"G", "G2"})["groups"]]
       == [["a [moved: G2]", "c"], ["a [moved: G2]", "b [moved: OUT]", "c"]])
+    rows = {"groups": [{"group": "NEVER", "resume": {"stage": "done"}, "carry": ["a [moved: WAS]"]},
+                       {"group": "HELD", "resume": {"stage": "carries-open"}, "carry": ["a [moved: OUT]", "c"]},
+                       {"group": "OUT"}]}
+    got = [g["carry"] for g in reduced_roster(rows, {"NEVER", "HELD"})["groups"]]
+    t("the reduced roster keeps a carry moved to no group, so missing work stays open", got[0] == ["a [moved: WAS]"], repr(got))
+    t("the reduced roster drops a carries-open group's carry moved to a dropped group", got[1] == ["c"], repr(got))
 
     def plan_of(groups: dict, cp: float, wall: float, blob: str = "b0", version: str = "1.0.0") -> dict:
         return {"generated": {"roster_blob": blob, "start": when(0), "version": version,

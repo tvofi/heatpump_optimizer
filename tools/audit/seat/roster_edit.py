@@ -744,15 +744,15 @@ def _carry_index(g, index, match, op):
     return i
 
 
-def op_mark_carry(roster, group, index, match, kind, arg, off_main=lambda sha: False):
+def op_mark_carry(roster, group, index, match, kind, arg, unproven=lambda g, sha: False):
     """Discharge one carry by appending its mark (roster_lib.carry_mark's
     grammar), so roster_lib.pending_carries stops counting it. A new sha may
-    follow an `implemented` mark whose sha `off_main` says is not on main."""
+    follow an `implemented` mark `unproven` says does not prove the group."""
     g = _need(roster, group)
     i = _carry_index(g, index, match, "mark-carry")
     arg = " ".join((arg or "").split())
     old = roster_lib.carry_mark(g["carry"][i])
-    if old and (old[0] != kind or kind != "implemented" or old[1] == arg or not off_main(old[1])):
+    if old and (old[0] != kind or kind != "implemented" or old[1] == arg or not unproven(g, old[1])):
         raise Refuse(f"mark-carry: {group} carry[{i}] is already marked {old}")
     if kind not in roster_lib.CARRY_MARKS:
         raise Refuse(f"mark-carry: the mark is one of "
@@ -786,7 +786,7 @@ def op_record_commit(roster, group, sha):
     carry = g.setdefault("carry", [])
     if any((roster_lib.carry_mark(c) or ("",))[0] == "implemented" for c in carry):
         raise Refuse(f"record-commit: {group} has a carry marked implemented; "
-                     "mark-carry replaces a mark whose sha is not on main")
+                     "mark-carry replaces a mark that does not prove the group")
     carry.append(f"the group's own commit [implemented: {sha}]")
 
 
@@ -834,7 +834,7 @@ def op_set_bugs(roster, raw):
 
 def apply_op(roster, op, group, value, field, at_sha, match=None, rel="",
              sizes=(), legacy=None, rest=(), into=None, reason=None,
-             off_main=lambda sha: False):
+             unproven=lambda g, sha: False):
     """One op on a loaded roster -- re-run on each attempt of a push race,
     so the edit is applied to the tip it is pushed onto. `rel` is the roster's
     path and `sizes` the duration model's vocabulary, for a refusal to name
@@ -867,7 +867,7 @@ def apply_op(roster, op, group, value, field, at_sha, match=None, rel="",
         op_set_bugs(roster, value)
     elif op == "mark-carry":
         kind, *arg = list(rest) or [""]
-        op_mark_carry(roster, group, value, match, kind, " ".join(arg), off_main)
+        op_mark_carry(roster, group, value, match, kind, " ".join(arg), unproven)
     elif op == "record-commit":
         op_record_commit(roster, group, value)
     elif op == "move-finding":
@@ -1691,7 +1691,7 @@ def make_edit(a, value, rest, hold=True):
                              f"stage is written: {e}")
         apply_op(roster, a.op, a.group, value, a.field, a.at_sha, a.match,
                  rel, sizes, legacy, rest, a.into, a.reason,
-                 lambda sha: roster_lib.off_main(str(a.checkout), sha))
+                 lambda g, sha: roster_lib.mark_unproven(str(a.checkout), g, sha))
         closed = a.op in ("mark-carry", "record-commit") and close_discharged(roster, a.group, legacy)
         if hold and (closed or a.op == "set-stage" or (a.op == "set-resume" and a.field == "stage")):
             try:
@@ -2109,6 +2109,15 @@ def _self_test() -> int:
         check("mark-carry replaces a mark whose sha is not on main, losing no text, and the group closes",
               rc == 0 and stage == "done"
               and after[1] == f"the re-cut one [implemented: {'0' * 40}] [implemented: {on_main}]",
+              (rc, stage, after, out[-300:]))
+        wrong = run(["git", "-C", str(seed), "rev-parse", "HEAD~1"]).strip()  # on main, the roster only
+        derived("drop-carry", "1")
+        derived("drop-carry", "0")
+        derived("record-commit", wrong)
+        rc, stage, after, out, _ = derived("mark-carry", "0", "implemented", on_main)
+        check("mark-carry replaces a mark on main that touches none of the group's files, keeping the old one",
+              rc == 0 and stage == "done"
+              and after == [f"the group's own commit [implemented: {wrong}] [implemented: {on_main}]"],
               (rc, stage, after, out[-300:]))
     finally:
         roster_lib.DERIVED_DONE_ROUND = first
