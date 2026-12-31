@@ -11,3 +11,5 @@
 {"script": "tests/backtest.py", "rc": 0, "wall_s": 160.7, "load1": 4.41, "stdout_tail": "ALL 25 BACKTEST CHECKS PASSED", "stderr_tail": ""}
 {"script": "tests/features_dhw.py", "rc": 0, "wall_s": 241.76, "load1": 3.98, "stdout_tail": "ALL 217 FEATURE CHECKS (DHW SEAM) PASSED", "stderr_tail": "DHW anti-legionella cycle reached only 53.0 \u00b0C against a 60 \u00b0C target; the completion was not confirmed"}
 {"script": "tests/arch_score_head.py", "rc": 0, "wall_s": 219.54, "load1": 4.68, "stdout_tail": "ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED", "stderr_tail": ""}
+{"script": "tests/optimality.py", "rc": 0, "wall_s": 348.86, "load1": 4.26, "stdout_tail": "ALL 116 OPTIMALITY CHECKS PASSED", "stderr_tail": ""}
+{"script": "tests/boost_drift_replay.py", "rc": 0, "wall_s": 437.48, "load1": 4.35, "stdout_tail": "ALL 46 BOOST DRIFT CHECKS PASSED", "stderr_tail": "heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T06:00:00+00:00 is ahead of the clock; bounded to 2026-01-05T00:00:00+00:00"}
