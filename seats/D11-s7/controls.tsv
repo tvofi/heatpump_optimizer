@@ -1,0 +1,31 @@
+tools/pr/app_approve.sh	bash tools/pr/app_approve.sh --self-test
+tools/pr/app_comment.sh	bash tools/pr/app_comment.sh --self-test
+tools/pr/app_push.sh	bash tools/pr/app_push.sh --self-test
+tools/pr/approve_held_runs.sh	bash tools/pr/approve_held_runs.sh --self-test
+tools/pr/cancel_superseded.py	python3 tools/pr/cancel_superseded.py --self-test
+tools/pr/ci_predict.py	python3 -I tools/pr/ci_predict.py --self-test
+tools/pr/codeql_scope.py	python3 -I tools/pr/codeql_scope.py --self-test
+tools/pr/dependabot_merge.py	python3 -I tools/pr/dependabot_merge.py --self-test
+tools/pr/depgraph.py	python3 -I tools/pr/depgraph.py --self-test
+tools/pr/figure_block.py	python3 -I tools/pr/figure_block.py --self-test
+tools/pr/gate_priority.py	python3 -I tools/pr/gate_priority.py --self-test
+tools/pr/gh_comment.py	python3 tools/pr/gh_comment.py self-test
+tools/pr/head_note.py	python3 tools/pr/head_note.py --self-test
+tools/pr/hunks.py	python3 tools/pr/hunks.py
+tools/pr/local_alerts.py	python3 -I tools/pr/local_alerts.py --self-test
+tools/pr/merge_main_bot.py	python3 tools/pr/merge_main_bot.py --self-test
+tools/pr/outside.py	python3 -I tools/pr/outside.py --self-test
+tools/pr/prepr.sh	bash tools/pr/prepr.sh --self-test
+tools/pr/prepr_receipt.py	python3 -I tools/pr/prepr_receipt.py --self-test
+tools/pr/push.sh	bash tools/pr/push.sh --self-test
+tools/ci/alert_list.py	python3 -I tools/ci/alert_list.py --self-test
+tools/ci/alert_list_mutants.sh	sh tools/ci/alert_list_mutants.sh --self-test
+tools/ci/codescan_wait.py	python3 -I tools/ci/codescan_wait.py --self-test
+tools/ci/gate.py	python3 -I tools/ci/gate.py --self-test
+tools/ci/ghapi.py	python3 -I tools/ci/ghapi.py --self-test
+tools/ci/prelude.py	python3 -I tools/ci/prelude.py --self-test
+tools/ci/ruleset_cutover.py	python3 -I tools/ci/ruleset_cutover.py --self-test
+tools/ci/selftest_scope.py	python3 -I tools/ci/selftest_scope.py --self-test
+tools/ci/selftest_scope_mutants.sh	sh tools/ci/selftest_scope_mutants.sh --self-test
+tools/ci/shards.py	python3 -I tools/ci/shards.py --self-test
+tools/ci/sweep.py	python3 -I tools/ci/sweep.py --self-test
