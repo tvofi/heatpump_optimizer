@@ -3,3 +3,4 @@
 1798723395 CKPT thread, crash, stale, ident re-run at the head; golden and pins started snapshot c01793323517
 1798723401 HB waits for done-cheap
 1798723672 HB waits for done-heavy
+1798723851 HB alive
