@@ -316,17 +316,17 @@
   },
   {
    "claim": "The 250-commit cap of a pull request's listing hides no CI seconds",
-   "command": "inline probe over the ciwindow.py cache, see REPORT.md",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/probes.py",
    "value": "3 pull requests at the cap (#4952 #4977 #5033), 309 unlisted commits, none with a workflow run"
   },
   {
    "claim": "Heads a force-push replaced are a small floor gap, as the instrument's header says",
-   "command": "inline probe over the ciwindow.py cache, see REPORT.md",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/probes.py",
    "value": "82 heads, 534198 s, 1501 s/merge (about 1.8% of pull-request seconds)"
   },
   {
    "claim": "CI seconds started at a head after its merge are few",
-   "command": "inline probe over the ciwindow.py cache, see REPORT.md",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/probes.py",
    "value": "110236 s of 5.89 M head seconds, 1.9%"
   },
   {
@@ -339,14 +339,15 @@
   "dev/audit/rounds/round13/D13/s3/ciwindow.py",
   "dev/audit/rounds/round13/D13/s3/m5_cost.py",
   "dev/audit/rounds/round13/D13/s3/m4_dora.py",
-  "dev/audit/rounds/round13/D13/s3/findings.py"
+  "dev/audit/rounds/round13/D13/s3/findings.py",
+  "dev/audit/rounds/round13/D13/s3/probes.py"
  ],
  "leads": [
   {
    "owner_seat": "unknown",
    "file": ".github/workflows/ci.yml",
    "symbol": "gate",
-   "what": "At 82 of 356 merges no `gate` check run at the head had succeeded by mergedAt (73 last failed, 9 cancelled), and 48 had no completed one; for a D11 seat to say which route merged them and whether a batch proof covers each."
+   "what": "At 82 of 356 merges no `gate` check run at the head had succeeded by mergedAt (73 last failed, 9 cancelled), and 48 had no completed one; probes.py; for a D11 seat to say which route merged them and whether a batch proof covers each."
   }
  ]
 }

@@ -100,14 +100,14 @@ A body edit, label or gate sweep after the merge re-runs `gate` at the same head
 - dora_keys.py on its recorded week: release, cfr_any/ci/tests/governance, restore and head rates equal EXPECTED; cfr_merge_keyed 0.4 with 81 unmeasured against the recorded 0.389 with 80: one merge now reads unmeasured, cause not isolated. (`D11_WINDOW_END=2026-12-19T14:15:42Z D13_SINCE=dc0facbae733e874449a7733d8f349964c8c68a0 D13_HEAD=20d2f3a9e5 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/m4_dora.py`)
 - The exclusion list moves the rate by its job: cfr_head_keyed falls to 0.296, the printed cfr_head_diff_dependent; the merge-keyed rate stays 0.574. (`D13S3_EXCLUDE=nightly-status PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/m4_dora.py`)
 - No merge of the window was reverted by a later one: 6961 commits read, 4 `This reverts commit` targets, each reverted inside its own pull request; 0 merged Revert pull requests. dora_keys.py has no revert term, which changes nothing in this window. (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/m4_dora.py`)
-- The 250-commit cap of a pull request's listing hides no CI seconds: 3 pull requests at the cap (#4952 #4977 #5033), 309 unlisted commits, none with a workflow run. (Probe over the cache, not a committed harness.)
-- Heads a force-push replaced are a small floor gap, as the instrument's header says: 82 heads, 534198 s, 1501 s/merge (about 1.8% of pull-request seconds). (Probe over the cache, not a committed harness.)
-- CI seconds started at a head after its merge are few: 110236 s of 5.89 M head seconds, 1.9%. (Probe over the cache, not a committed harness.)
+- The 250-commit cap of a pull request's listing hides no CI seconds: 3 pull requests at the cap (#4952 #4977 #5033), 309 unlisted commits, none with a workflow run. (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/probes.py`)
+- Heads a force-push replaced are a small floor gap, as the instrument's header says: 82 heads, 534198 s, 1501 s/merge (about 1.8% of pull-request seconds). (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/probes.py`)
+- CI seconds started at a head after its merge are few: 110236 s of 5.89 M head seconds, 1.9%. (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/probes.py`)
 - Runs on no surface are mostly free: 2410 of 11958 runs; 905 are dependabot-automerge runs whose jobs were skipped, 963 are pages.yml dispatches (34015 s in all). (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D13/s3/m5_cost.py`)
 
 ## Leads
 
-- At 82 of 356 merges no `gate` check run at the head had succeeded by mergedAt (73 last failed, 9 cancelled), and 48 had no completed one; for a D11 seat to say which route merged them and whether a batch proof covers each.
+- At 82 of 356 merges no `gate` check run at the head had succeeded by mergedAt (73 last failed, 9 cancelled), and 48 had no completed one; probes.py; for a D11 seat to say which route merged them and whether a batch proof covers each.
 
 ## Unfinished
 
