@@ -97,3 +97,13 @@ class ConfigEntryAuthFailed(IntegrationError):
     refresh. It lets it escape the first refresh, where setup marks the
     entry for reauthentication instead of retrying it (D10-s1-03).
     """
+
+
+class UnsupportedStorageVersionError(HomeAssistantError):
+    """The stored major version is newer than the code can read."""
+
+    def __init__(self, storage_key: str, found_version: int, max_supported_version: int) -> None:
+        super().__init__(
+            f"Storage {storage_key} version {found_version} is newer than the "
+            f"maximum supported version {max_supported_version}"
+        )

@@ -127,6 +127,8 @@ custom_components/heatpump_optimizer/
 ├── assistant_flow.py     # Flow mixins and 5-minute single-use staging slot
 ├── settings_index.py     # Every option field across the pages: find a setting, and all
 │                         #   settings as redacted text
+├── schema_lib.py         # The schema library the form and service modules share, typed as
+│                         #   the one Home Assistant runs
 ├── coordinator.py        # The update loop: read, fetch, solve, actuate, learn, publish
 ├── payload.py            # The typed contract of the payload the coordinator publishes
 ├── notifier.py           # The documented events, fired from the payload on each update

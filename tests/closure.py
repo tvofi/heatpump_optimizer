@@ -695,6 +695,10 @@ INERT_EXCEPT = (
     "dev/audit/harnesses/r10_ci_layout_u5/run_part.py",
     "dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py",
     "tools/pr/codeql_scope.py",
+    # tests/entities.py runs the typing-lock bumper, which loads the first, and
+    # sources the second.
+    "tools/pr/dependabot_merge.py",
+    "tools/pr/app_mint.sh",
     # R10-ORCH-PLANPAGE: state_docs.py's self-test (which tests/entities.py runs)
     # builds the plan page from the real roster, so it imports the plan model and
     # opens its measured durations. CI predict (self-test-reads) found both INERT

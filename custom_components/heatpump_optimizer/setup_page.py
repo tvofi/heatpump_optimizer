@@ -5,12 +5,12 @@ from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any, cast
 
-import voluptuous as vol
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import selector
 
 from . import const, settings_index, setup_check, setup_history
 from .const import DOMAIN
+from .schema_lib import vol
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult

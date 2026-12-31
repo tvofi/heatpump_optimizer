@@ -128,15 +128,16 @@ def self_test() -> int:
     old = f"foo==1.0 \\\n    --hash=sha256:{a}\nbar==2.0 \\\n    --hash=sha256:{b}\n"
     fresh = f"foo==1.1 \\\n    --hash=sha256:{c}\nbar==2.0 \\\n    --hash=sha256:{b}\n"
     stale = f"foo==1.1 \\\n    --hash=sha256:{a}\nbar==2.0 \\\n    --hash=sha256:{b}\n"
-    ok = stale_pins(old, fresh) == (1, []) and stale_pins(old, stale) == (
-        1,
-        [("foo", "1.0", "1.1")],
-    )
     head = "# <overrides> holds Foo==1.0 and bar 2.0\n"
-    ok = ok and [n for n, _ in exposed(head + old)] == ["foo"]
-    ok = ok and exposed("# foo 1.0 and bar 2.0\n" + old) == []
-    print("self-test", "OK" if ok else "FAIL")
-    return 0 if ok else 1
+    checks = [
+        stale_pins(old, fresh) == (1, []),
+        stale_pins(old, stale) == (1, [("foo", "1.0", "1.1")]),
+        [n for n, _ in exposed(head + old)] == ["foo"],
+        exposed("# foo 1.0 and bar 2.0\n" + old) == [],
+    ]
+    failed = checks.count(False)
+    print(f"dependabot_stale_hash self-test: {len(checks)} checks, {failed} failed")
+    return 1 if failed else 0
 
 
 def main(argv: list[str]) -> int:

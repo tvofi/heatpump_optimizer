@@ -20,8 +20,6 @@ A fixed-shape report has its own TypedDict. A value that stays a
 is named here with its reason (R9-EG-B3b). ``object``, not ``Any``, so a read
 must narrow it:
 
-* ``predictive_info``: the optimizer's own diagnostics, a dict that gains a
-  key per feature and goes through ``plain_types`` (declared ``-> Any``).
 * ``monthly_report``: a frozen month receipt, persisted and restored, so one
   written by an older release carries that release's keys.
 * ``ComfortLearning.recent_overrides``: the learner's history, which the comfort
@@ -207,6 +205,14 @@ class WhyNow(TypedDict):
 
     t: str
     channels: list[WhyNowChannel]
+
+
+class PredictiveInfo(TypedDict, total=False):
+    """The keys of ``predictive_info`` that readers name; the optimizer's diagnostics hold more."""
+
+    solar_reduction_factor: float
+    wind_anticipation_factor: float
+    pre_heat_urgency: float
 
 
 class CurrentAction(TypedDict, total=False):
@@ -1195,7 +1201,7 @@ class SolvedSlice(TypedDict, total=False):
     plan_shortened_refused: str | None
     dhw_heating_cost: float
     dhw_heating_active: bool
-    predictive_info: dict[str, object]
+    predictive_info: PredictiveInfo
     projected_peak_kw: float
     projected_peak_cost: float
     compressor_starts: int
