@@ -5,7 +5,7 @@
 set -u
 clone=$(cd "$1" && pwd); lim=$2; shift 2
 if [ "${HPO_SBX:-}" != in ]; then
-  exec env -i HPO_SBX=in PATH="$PATH" LANG=C.UTF-8 TERM=dumb SBX_LIM="$lim" SBX_CLONE="$clone" CI=true \
+  exec env -i HPO_SBX=in PATH="$PATH" LANG=C.UTF-8 TERM=dumb SBX_LIM="$lim" SBX_CLONE="$clone" CI=true USER=runner LOGNAME=runner \
     OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
     unshare -mnpf --mount-proc --kill-child "$BASH" "$0" "$clone" "$lim" "$@"
 fi
@@ -16,7 +16,7 @@ python3 -I - <<'P' || exit 97
 import fcntl, socket, struct
 s = socket.socket(); r = struct.pack('16sh', b'lo', 0x41); fcntl.ioctl(s, 0x8914, r)
 P
-mkdir -p /tmp/home /tmp/rt; export HOME=/tmp/home TMPDIR=/tmp RUNNER_TEMP=/tmp/rt GITHUB_WORKSPACE="$clone"
-git config --global user.name ci; git config --global user.email ci@example.invalid
+mkdir -p /tmp/runner /tmp/rt; export HOME=/tmp/runner TMPDIR=/tmp RUNNER_TEMP=/tmp/rt GITHUB_WORKSPACE="$clone"
+git config --global user.name "CI Runner"; git config --global user.email ci@example.invalid
 git config --global --add safe.directory '*'
 cd "$clone" && exec timeout -k 5 "$lim" "$@"
