@@ -114,6 +114,24 @@ from heatpump_optimizer import coordinator as C  # noqa: E402
 
 FakeState = H.FakeState
 
+# Home Assistant 2026.12.4 helpers/storage.py: a key with no file answers from the manager's cache without
+# suspending (`async_fetch` -> (False, None)); a file is read, and a save written, on the executor.
+_load0, _save0 = storage.Store.async_load, storage.Store.async_save
+
+
+async def _load(self):
+    if self._key in storage._DISK:
+        await asyncio.sleep(0.002)
+    return await _load0(self)
+
+
+async def _save(self, data):
+    await asyncio.sleep(0.002)
+    await _save0(self, data)
+
+
+storage.Store.async_load, storage.Store.async_save = _load, _save
+
 
 class Hass(H.FakeHass):
     timer_scale = 1.0
@@ -156,8 +174,9 @@ class Hass(H.FakeHass):
 
     def async_add_executor_job(self, func, *args):
         key = REG.add("async_add_executor_job", func)
-        fut = self.loop.run_in_executor(self.pool, functools.partial(func, *args))
-        self.jobs.append((getattr(func, "__name__", str(func)), args, fut))
+        job = self.pool.submit(func, *args)  # the thread's own future: a cancelled await leaves it running
+        self.jobs.append((getattr(func, "__name__", str(func)), args, job))
+        fut = asyncio.wrap_future(job, loop=self.loop)
         fut.add_done_callback(lambda _f: REG.drop(key))
         return fut
 
@@ -194,6 +213,14 @@ class Entry(H.FakeEntry):
             REG.drop(key)
             return func()
         super().async_on_unload(_run)
+
+
+def _track_cycle(self, *a, _real=C.LegionellaGuard.async_track_cycle):
+    REG.drop(REG.add("async_track_cycle", None))
+    return _real(self, *a)
+
+
+C.LegionellaGuard.async_track_cycle = _track_cycle
 
 
 def prices():
@@ -250,6 +277,7 @@ async def until(pred, timeout=60.0):
 
 def leaks(hass, ref):
     """What still references a torn-down coordinator: live registrations, tasks, executor futures, the object."""
+    hass.jobs[:] = [j for j in hass.jobs if not j[2].done()]  # an ended future's exception keeps its frames: the rig's reference, not Home Assistant's
     gc.collect()
     return {"registrations": sorted(s for s, _ in REG.live.values()),
             "listeners": len(hass.state_listeners) + len(hass.intervals) + len(hass.bus.listeners),
