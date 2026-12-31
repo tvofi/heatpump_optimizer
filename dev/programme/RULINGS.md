@@ -387,7 +387,8 @@ orchestrator's.
   section 11's.)
 - 2026-11-09: "You should have at least one new feature in custom_components or
   3-5 bug fix PRs touching that path between the stamps, if I don't tell you
-  otherwise".
+  otherwise". (Orchestrator's reading: the releases ruling of 2026-12-31, under
+  Round 13 rulings, narrows this on what lies between stamps.)
 - 2026-11-13: "Every release requiring extra steps should either be shipped with
   an automated migration script or very clearly describe the human action needed
   at the beginning of the release notes."; "the incorrect config flow text and
@@ -689,7 +690,9 @@ the lead's session; no second copy.
   small, contained fixes may merge before it): "You decide case by case based
   on whether it is likely to cause much rework or not after the architect has
   planned his architecture and objective function work"
-- 2026-12-31 (the second finder of each pair in round 13): "You use as many of
+- 2026-12-31 (the second finder of each pair in round 13; orchestrator's
+  reading: it does not end the ruling of 2026-12-30 that both D15 finders run as
+  Claude seats and nothing goes to Google): "You use as many of
   antigravity's finders as the allowance allow (I think it should almost cover
   it), then you backfill with a mix of fable 5.2 and opus 5.5 depending on area,
   to make the last pairs with your normal opus 5.6 finders"
@@ -699,6 +702,34 @@ the lead's session; no second copy.
   judge deduplicates, consolidates and rank the ideas, which comes to me as
   decision cards, any that I accept goes to the architect planner to plan the
   implementation."
+- 2026-12-31 (development framework), answers to four cards. To the first, as
+  recorded: stay on our own setup and do not move to an outside agent platform.
+  To the second: "Yes, in the planned gate" (orchestrator's reading: a claim
+  without a recorded test run counts as unverified). To the third: "Run the test
+  only" (orchestrator's reading: on noting agent starts in advance; the test
+  read 0 % removed, so nothing is built). To the fourth: "Try it now"
+  (orchestrator's reading: a fixed script in Claude Code leads about five small
+  changes, beside today's way).
+- 2026-12-31 (state), answers to four cards. "Yes, with a status field"
+  (orchestrator's reading: round, critical path and merged are worked out when
+  read). "Yes" (orchestrator's reading: a source that is too old reads unknown,
+  and a dead one is repaired or removed). "Yes, in round 13" (orchestrator's
+  reading: one record and one writer for each job, message, result and verdict,
+  after the merge gate). "Count first" (orchestrator's reading: a database only
+  if more than 20 % of new cases would have been prevented by one).
+- 2026-12-31 (releases; narrows the entry of 2026-11-09 under Releases on what
+  lies between stamps, orchestrator's reading): "Plan for a version bump at each
+  round and as today, but try to do only 3 minor bumps within a round. Hotfixes
+  always go out immediately. Consider a beta channel with up to 10 releases
+  within a round"
+- 2026-12-31 (improvement ideas for round 13, answers to the cards, as
+  recorded; the cards, by these short names, are `CARDS.json` on
+  `probe/pre-t-judge-r13-ideas`): accepted `thermostat`, `safe-if-stopped`,
+  `honest-saving`, `phone-messages`, `cold-alarm`, `all-well`, `pause`,
+  `still-learning`, `price-sources`, `fewer-entries`, `first-hour`,
+  `hot-water-by`, `feel-buttons`, `comfort-choice`, `backup-heater`,
+  `look-back`, `fewer-notices`, `family-view`, `power-limit`, `plan-calendar`,
+  `pump-recipes`, `hot-water-device`; refused `typed-prices`; the rest later.
 
 ## Superseded, spent or expired
 

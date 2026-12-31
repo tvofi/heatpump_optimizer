@@ -1,6 +1,6 @@
 # Handover — the open-issues programme
 
-updated-for: 9fdad610b6dde673db474719a0c1ba8b0383131c
+updated-for: 112bd310b5b679d64438fc0fd9a51d33cde693bb
 
 This file is ruled by `dev/governance/rules/writing-for-agents.md` (generated
 into `.claude/rules/`, which the harness loads on this path). It holds durable
@@ -489,20 +489,20 @@ roster is `dev/programme/rosters/wave-r13-groups.json`, maintained on branch
   tools/audit/check_scopes.py --repo . --round 13` fails until the round's start
   evaluation is in the tree.
 - **Start evaluation** is pull request #5044, carrying the owner's 18 answers
-  in `dev/audit/yardstick/round13/EVALUATION.json`.
-- **Finder coverage:** the wave-check change it needs merged as #5039
-  (`9fdad610b6`); the policy change, #5037, follows it.
+  in `dev/audit/yardstick/round13/EVALUATION.json`; it is not in the
+  `updated-for:` commit and merged after it, as `3080188d92`.
+- **Finder coverage** is merged: the wave-check change it needed as #5039
+  (`9fdad610b6`), the policy change as #5037 (`112bd310b5`).
 - **Help page** (`R13-HELP-PAGE`): the design is approved at
   `1670858cb9ec5a4a03851ffb8ce70f0845539301` (`design/r13-help-page-v4`). Who
   in the household may read the page is the owner's open decision.
 - **Finder seat routing** goes on #3394 before the first finder is dispatched;
   when finders may start is in `dev/programme/RULINGS.md`.
 - **Home Assistant dependency changes** (`R13-HA-DEPS`), three of them: the
-  first is pull request #5041; the second is #5042, reviewed merge at
-  `8c190ab5ae`, with automatic merging off until the third is on `main` and its
-  trial run is read; the third is `handoff-wip/r13-ha-deps-pr3`, built at
-  `ad52e4eac4` with no pull request and no review verdict yet; its build report
-  says it needs the owner's review for two `tests/typing_budgets.json` raises.
+  first merged as #5041 (`f0bc7a277d`). Open: the second, #5042, reviewed merge
+  at `8c190ab5ae`, with automatic merging off until the third is on `main` and
+  its trial run is read; the third, #5048, reviewed merge at `bafd9cb66c` after
+  a first build, `ad52e4eac4`, was blocked.
 - **Card design** (`R13-CARD-HOUSE`) lies on the lead's Mac under
   `$HPO_STATE_DIR/r13/card-polish/house/` and in the owner's artifact; no ref
   holds it. The older mockups the owner holds are not in the tree.

@@ -592,18 +592,18 @@ Enumeration, run in the register's folder:
 - A search by name (`*propos*`, `P-R1*`, `PROP-*`) in the round 12 and round 13 folders found no other proposal file.
 - Two names have no file: `P-R12-MAC-ORACLE-XPASS` and `P-R12-NO-LAZY-FETCH`.
 
-That is 122 files and 2 names. By state: duplicate 7, no-file 2, on-main 4, on-main-part 2, open 67, owned 26, ruled 16. Verdicts on the 111 rows without an earlier entry of their own: ACCEPT 11, DEFER 63, LOG 19, REJECT 18. Entries: ACCEPT 4, DEFER 11, LOG 3, REJECT 2. A family's verdict is each member's verdict. The row for every file is in the table that goes with this addendum.
+That is 122 files and 2 names. By state: duplicate 7, no-file 2, on-main 4, on-main-part 2, open 67, owned 26, ruled 16. Verdicts on the 111 rows without an earlier entry of their own: ACCEPT 4, DEFER 68, LOG 21, REJECT 18. Entries: ACCEPT 2, DEFER 12, LOG 4, REJECT 2. A family's verdict is each member's verdict. The row for every file is in the table that goes with this addendum, held in the orchestrator's local register.
 
-Basis: the files' own figures, not measured again. Changes since v11.0.0 are counted on main's first parent. Statements about main were checked with `git show` and `git grep` at the commit above; no test was run. The kill criterion was read as not met, as in the first part of this file.
+Basis: the files' own figures, not measured again except where an entry says so. Changes since v11.0.0 are counted on main's first parent. Statements about main were checked with `git show` and `git grep` at the commit above; no test was run. The kill criterion was read as not met, as in the first part of this file.
 
 ### Summary Table (P883-P902)
 
 | ID | Files | Proposal | Verdict | Route / destination |
 |---|---|---|---|---|
-| P883 | 5 | Ask git only for what is missing, and keep the shared clone packed and whole | `ACCEPT` | R13-LOOPS-end (new carry, S) |
+| P883 | 5 | Ask git only for what is missing, and keep the shared clone packed and whole | `DEFER` | R13-LOOPS-end |
 | P884 | 3 | The lints read each fact once per run | `ACCEPT` | R13-OWNER-CI-TIME (new carry, M) |
 | P885 | 1 | Grade the bug-class register on the tree that will be merged | `ACCEPT` | R12-CLASS-CLOSE-GOV (new carry, S) |
-| P886 | 2 | The content guard reads one object at a time and has a limit | `ACCEPT` | R12-CLASS-CLOSE-GOV (joins its carry on content_guard, S) |
+| P886 | 2 | The content guard reads one object at a time and has a limit | `LOG` | none |
 | P887 | 4 | One answer to which round's roster is current | `DEFER` | R13-ROSTER-derived-done |
 | P888 | 7 | The other costs of the relay and tick passes | `DEFER` | R13-LOOPS-end |
 | P889 | 13 | Receipts, stand-ins and what a merge accepts | `DEFER` | R13-GATE-one-door and R13-GATE-test-box |
@@ -625,14 +625,14 @@ Basis: the files' own figures, not measured again. Changes since v11.0.0 are cou
 
 ## P883: Ask git only for what is missing, and keep the shared clone packed and whole
 
-Verdict: ACCEPT -> R13-LOOPS-end (new carry, S).
+Verdict: DEFER -> R13-LOOPS-end.
 Source: `P-R12-RELAY-SKIP-COMMS`, `P-R12-TICK-FETCH-COST`, `P-R12-CLONE-LOOSE-OBJECTS`, `P-R12-FILTER-GUARD`, `P-R12-FETCH-LANE`.
 Instances:
 - `tools/audit/seat/cloud_relay.sh`, `carry_fold_arm`: 2,222 of 2,612 s of one pass went to fetching step refs one by one; 298 of 300 sampled commits were already here, checked in 12 s. Passes ran 41 to 45 minutes against a limit of 45, and four of the last eight were cut. First pass with the earlier name-pattern skip: 675 s against over 42 minutes.
 - Loose refs, about 17,900 beside 62,000 packed: `for-each-ref` 7.7 s before `git pack-refs --all`, 0.22 s after; `rev-list --not --all` 12.5 s before, 1.8 s after. One small fetch: 25 s before, 1.5 s after, together with hidden refs.
-- Clones cut by a filter or a depth: 1,425 of main's 33,274 commits hidden once, one shallow commit for an hour on 30 December. `git show origin/main:tests/mutation_block_share.py` line 3 still names `--filter=blob:none`; `agy_cloud_dispatch.py:470` still fetches with `--depth=1` into the checkout it is given.
+- Clones cut by a filter or a depth: 1,425 of main's 33,274 commits hidden once, one shallow commit for an hour on 30 December. `git show origin/main:dev/audit/harnesses/mutation_block_share.py` line 3 still names `--filter=blob:none`; `agy_cloud_dispatch.py:470` still fetches with `--depth=1` into the checkout it is given.
 Cost: S, and it should end shorter than it began. `cloud_relay.sh` has had 4 changes since v11.0.0, so this is ruled simplify: the arm stops asking for what it has. No new program: git's own maintenance does the packing.
-Binding: (1) The relay asks for a commit only if the object store lacks it; a test counts the fetches of a pass over refs already here and expects none. No name pattern is added. (2) One loop-table row runs git's own maintenance on the shared clone; a left-over lock reads as a fault. `fetch.hideRefs` is left out: one file found no reliable gain, another measured it only together with packing. (3) The filter advice and the depth option go; if `agy_cloud_dispatch.py` has been deleted by then, so has that half. The gains are on a pass, not on a `ratchet-budgets.md` measure; the pull request records the pass time before and after, and stops if it is not over 20 %.
+Binding: Deferred: the measured gain is relay pass time, which is not a `ratchet-budgets.md` measure (CI time, programme completion time, right-first-time, token usage), and no production merge is named as blocked, so neither `proposal-triage.md`'s exemption nor its bar is met. Not LOG, because four of the last eight passes were cut at their limit, so an effect on programme completion time is plausible and can be measured. What changes this: that effect measured over 20 %, a production pull request shown blocked by a cut pass, or an owner directive. If accepted then: (1) The relay asks for a commit only if the object store lacks it; a test counts the fetches of a pass over refs already here and expects none. No name pattern is added. (2) One loop-table row runs git's own maintenance on the shared clone; a left-over lock reads as a fault. `fetch.hideRefs` is left out: one file found no reliable gain, another measured it only together with packing. (3) The filter advice and the depth option go; if `agy_cloud_dispatch.py` has been deleted by then, so has that half.
 
 ## P884: The lints read each fact once per run
 
@@ -642,8 +642,10 @@ Instances:
 - `tools/policy/policy_lint.mjs` `redHistoryForHead`: 447 calls for 446 commits in one run at `cb41cd00`; two other heads were 409 and 380 ahead. In a sample, 12 of 16 such commits had no runs, and that answer was read again each time. That these runs are the bursts seen in the count is inferred, not observed.
 - `symbolElsewhere` (`policy_lint.mjs`) and `symbolInTree` (`brief_lint.mjs`) start one `git grep` per cited symbol: 697 s and 484 processor seconds against 141 s and 71 with kept answers, on a loaded machine.
 - `tools/audit/classes/p2_fact_twice.py:92` splits the whole file into lines for every node: 104 s against 10 to 11 s. The first figure was taken under a profiler and the file does not say that the second was, so the true gain is smaller by an unknown amount.
-Cost: M. The files' own estimate for the first part is about 40 lines, and one reader is taken out of `prepr.sh`. No new gate. `policy_lint.mjs` has had 7 changes and `prepr.sh` 6 since v11.0.0: ruled simplify, two readers of one question become one.
-Binding: One reader of red history for `policy_lint.mjs` and `prepr.sh`, which keeps the answer for a commit whose runs are finished; one read of the tracked files answers every symbol; lines are split once per file. Output stays byte for byte the same on a good and a bad body, a red planted on an older commit is still named, and a sparse checkout is one test case. Before building, measure each part twice at one head without a profiler, and drop a part that saves under 20 % of its step.
+- `prepr.sh` already keeps the check runs of a finished commit under `prepr-ancestry` (`tools/pr/prepr.sh:1752-1779`, read back for an hour by default), and `policy_lint.mjs` does not read that store: the first part shares a store, it does not build one.
+- The third part, measured again without a profiler: the review at `probe/pre-t-review-r13-records-3`, two runs each way, 37.3 and 45.3 s as it is against 23.0 and 25.6 s with the split lines kept, output identical (about 40 %). Four runs each way at `112bd310b5`, with `ast`'s line splitter cached: 41.8 to 68.2 s against 28.4 to 36.8 s, output identical, median about 31 % less. Both are over the 20 % line and far from the register's first pair.
+Cost: M. The files' own estimate for the first part is about 40 lines, and one reader is taken out of `prepr.sh`. No new gate. `policy_lint.mjs` has had 7 changes, `prepr.sh` 6 and `p2_fact_twice.py` 5 since v11.0.0: ruled simplify, two readers of one question become one.
+Binding: Ground: the owner's directive for `R13-OWNER-CI-TIME` (`dev/programme/RULINGS.md`, 2026-12-31: "Both github, cloud and standin ci in scope"), which skips `proposal-triage.md`'s bar; the entry gives no figure on a `ratchet-budgets.md` measure. One reader of red history for `policy_lint.mjs` and `prepr.sh`, which keeps the answer for a commit whose runs are finished, in the store `prepr.sh` already has; one read of the tracked files answers every symbol; lines are split once per file. Output stays byte for byte the same on a good and a bad body, a red planted on an older commit is still named, and a sparse checkout is one test case. Before building, measure each part twice at one head without a profiler, and drop a part that saves under 20 % of its step.
 
 ## P885: Grade the bug-class register on the tree that will be merged
 
@@ -652,18 +654,19 @@ Source: `P-R12-BASE-GRADED-REGISTER`.
 Instances:
 - #4870: job 159102117107 green at the head, job 159106735591 red at `d46b45d3` (`UNRECORDED-BARRIER N-instrument-locator`). One red main, one repair pull request.
 - `origin/main:.github/workflows/governance.yml`, step "Check the bug-class register against the rounds in the tree", still runs `fold_ledger.py check` once, after the restore.
-Cost: S, seconds a run. Code-owned workflow, so the owner's review is needed. No budget row.
-Binding: Countermeasure for a red required check on main, so the 20 % bar does not apply. Replace the one run by a run over the merged tree's data with the base's script; do not add a second run beside it. Control: #4870's head reads red and its parent green.
+- Cause: the job's restore step puts the base's `tests/entities.py` in place, and `fold_ledger.py check` looks under `tests/` for the class name. At #4870's head `d9d013efae` and at its merge `c5f7feb5d6` the check reads `UNRECORDED-BARRIER` with the tree's own file and 0 violations with the base's; its parent reads 0 violations.
+Cost: S, seconds a run. Code-owned workflow, so the owner's review is needed. No budget row. `governance.yml` has had 9 changes and `fold_ledger.py` 4 since v11.0.0: ruled simplify, a step moves and nothing is added.
+Binding: Countermeasure for a red required check on main, so the 20 % bar does not apply. Run the check before the restore step; do not add a second run beside it. The checker stays the pull request's own copy (#1847). Control: #4870's head reads red and its parent green.
 
 ## P886: The content guard reads one object at a time and has a limit
 
-Verdict: ACCEPT -> R12-CLASS-CLOSE-GOV (joins its carry on content_guard, S).
+Verdict: LOG.
 Source: `P-R12-PUSH-GUARD`, `proposals/P-R12-PUSH-GUARD`.
 Instances:
 - Landed: `tools/audit/seat/content_guard.py` and its pre-push hook, #4899 (`4230235afbe`).
 - Open: line 100 still reads every object into one buffer. One push held 11 GB and drove the machine into swap; with the three rules the same push took 3 s and 28 MB. A second reader of the same shape went from 3 GB to 177 MB on a head of 338 commits.
-Cost: S. No new file; a stream instead of a buffer.
-Binding: (1) New is measured against every branch origin has; with none readable, refuse at once. (2) Objects are read one at a time. (3) A memory limit and a time limit, and passing either refuses. Same verdicts on the guard's own made-up trees before and after. The gain is memory, not a `ratchet-budgets.md` measure: under the strict reading of the contract this entry is LOG.
+Cost: S. No new file; a stream instead of a buffer. `content_guard.py` has had 3 changes since v11.0.0 (#4899, #4916, #4963): at that count it is ruled retire, simplify, redesign or leave, never a patch.
+Binding: Logged: the gain is memory, not a `ratchet-budgets.md` measure, the contract has no looser reading for it, and no production merge is recorded as blocked. What changes this: a push refused or lost to the guard. If ruled again, these are the parts: (1) New is measured against every branch origin has; with none readable, refuse at once. (2) Objects are read one at a time. (3) A memory limit and a time limit, and passing either refuses. Same verdicts on the guard's own made-up trees before and after.
 
 ## P887: One answer to which round's roster is current
 
@@ -682,7 +685,7 @@ Source: `P-R12-TICK-FETCH-ONCE`, `P-R12-LEDGER-MEMO`, `P-R12-RELAY-SPLIT`, `P-R1
 Instances:
 - Tick pass 742 s to 146 s on one record, and 439 s to 170 s on another; ledger 673 s to 437 s, 20 s kept; relay pass 19 to 37 minutes to 4 to 5; audit scan 321 s against its limit of 300; opener cut at 240 s in every pass, 40 s with the report alone; unread verdicts 302 s to 20 s (`P-R12-MACHINE-LOAD` part 3).
 Cost: Each adds a memo, a lane or a second process. `cloud_relay.sh` has had 4 changes and `orchestrator_tick.py` 3.
-Binding: The gains were measured against slow git reads and cannot be added to P883's. Measure one tick pass and one relay pass after P883. What is still over 20 % of a pass is then one redesign, not seven patches, and only for a loop the group keeps.
+Binding: The gains were measured against slow git reads and cannot be added to P883's. P883 is deferred; if it is built, measure one tick pass and one relay pass after it. What is still over 20 % of a pass is then one redesign, not seven patches, and only for a loop the group keeps.
 
 ## P889: Receipts, stand-ins and what a merge accepts
 
@@ -725,7 +728,7 @@ Binding: The pin files are input to part 5 of the group. For `prepr.sh`, three r
 Verdict: LOG.
 Source: `P-R12-SELFTEST-PR-LIMIT`, `P-R12-MERGE-JOB-TAIL`, `P-R12-WT-SYNC-GONE`, `P-R12-MUTANT-CRASH-COUNTS`, `P-R12-MUTANT-PICKLE`, `P-R12-TOKEN-EFFICIENCY`, `P-R12-CLOSURES-TABLE-PRECHECK`, `P-R12-DARWIN-RECHECK`, `proposals/P-R12-DARWIN-SELFTEST-REDS`.
 Instances:
-- Each row of the table names the file and line or the commit.
+- Each row of that table, held in the orchestrator's local register, names the file and line or the commit.
 - `tools/ci/selftest_scope_mutants.sh`: 45 of 57 mutants once failed only by a pickle error (the second file counts 40 of 52 in the same job). The launcher and the control are repaired. `report` still takes any non-zero exit as refused; how many mutants that now concerns is not counted.
 Cost: None.
 Binding: P855 and P859 stand as ruled. Reopen the mutant entry if a report without a named failed check is seen in a green step.
