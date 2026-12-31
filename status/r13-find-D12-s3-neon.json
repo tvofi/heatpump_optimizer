@@ -1,6 +1,62 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2026-12-31T20:31:43Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D12-s3-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h71_on_off_freq_writes.py",
+      "rc": 0,
+      "last_line": "RESULT elapsed_s=0.008 s"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h72_unseen_delayed_counter.py",
+      "rc": 0,
+      "last_line": "RESULT elapsed_s=0.003 s"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h73_quick_setup_wood_no.py",
+      "rc": 0,
+      "last_line": "RESULT elapsed_s=0.001 s"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h74_boost_repress_after_expiry.py",
+      "rc": 0,
+      "last_line": "RESULT elapsed_s=0.001 s"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h75_mixed_platform_source.py",
+      "rc": 0,
+      "last_line": "RESULT elapsed_s=0.015 s"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/m5_null_control.py",
+      "rc": 0,
+      "last_line": "RESULT elapsed_s=69.868 s"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/d12_s3_ledger.py",
+      "rc": 0,
+      "last_line": "DONE "
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 -I tools/audit/product_reads.py generality --ledger dev/audit/rounds/round13/D12/s3-twin/generality.tsv --repo . --jobs 1",
+      "rc": 0,
+      "last_line": "RESULT read=generality universe=28671 examined=84 levels=84 pairs=0 reached-only=5"
+    }
+  ],
+  "not_run": [
+    "tests/run.sh",
+    "tests/replay.py",
+    "tests/stress.py",
+    "tests/entities.py",
+    "tests/features.py",
+    "tests/env_drift.py",
+    "tests/golden.py (full 50-scenario check)",
+    "tools/audit/product_reads.py operation",
+    "tools/audit/fold_ledger.py"
+  ],
+  "updated_at": "2026-12-31T20:49:23Z",
+  "note": "Pushed single orphan commit refs/heads/probe/r13-find-D12-s3-neon @ 1e0e81893f756a4ae6a8dda394b61b9412241dd6 (MODEL.txt=neon-high + 10 files under dev/audit/rounds/round13/D12/s3-twin/; SCHEMA_OK, privacy_hits=0). 5 findings (D12-s3-71..D12-s3-75: 1 high, 2 medium, 2 low), 8 non-findings, 1 lead; D12.M3 84/28671 (C1/C2/C6 examined), D12.M5 0/28671 (C3/C4/C5/C7 examined; 6/6 coord + 4/4 richest golden scenarios green)."
 }
