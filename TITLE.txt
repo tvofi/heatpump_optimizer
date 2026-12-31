@@ -1,0 +1,1 @@
+feat(ci): automated Home Assistant stable typing-lock bumper
