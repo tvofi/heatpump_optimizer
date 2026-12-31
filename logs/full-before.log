@@ -1,0 +1,22 @@
+  263 unpinned site(s) of 11853 candidate sites, 254 at the ratchet base 9b4f4fb45d4dd7417371791391c03f9001b3b253; the ledger agrees with the deterministic inventory
+PIN KILLED -- 9 new unpinned site(s) against 9b4f4fb45d4dd7417371791391c03f9001b3b253 to drive
+  baseline tests/env_drift.py: rc=0 failed=0 329s
+  baseline tests/features_actuation.py: rc=0 failed=0 144s
+  NOT RUN custom_components/heatpump_optimizer/pump_schedule.py:248 CMP_BOUND -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/pump_schedule.py:257 BOOLOP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/pump_schedule.py:257 GUARD_OFF -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/pump_schedule.py:262 CLAMP_DROP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/pump_schedule.py:264 BOOLOP -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/pump_schedule.py:264 GUARD_OFF -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/pump_schedule.py:270 CMP_BOUND -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/rooms.py:110 CLAMP_DROP -- not started: it would have overrun --budget-minutes
+  pinned   custom_components/heatpump_optimizer/pump_schedule.py:245 CMP_BOUND -- killed by tests/features_actuation.py
+  UNPINNED custom_components/heatpump_optimizer/pump_schedule.py:248 CMP_BOUND -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/pump_schedule.py:257 BOOLOP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/pump_schedule.py:257 GUARD_OFF -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/pump_schedule.py:262 CLAMP_DROP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/pump_schedule.py:264 BOOLOP -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/pump_schedule.py:264 GUARD_OFF -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/pump_schedule.py:270 CMP_BOUND -- skip-budget
+  UNPINNED custom_components/heatpump_optimizer/rooms.py:110 CLAMP_DROP -- skip-budget
+PIN KILLED: 1 pinned, 8 left unpinned (0 survived, 8 not started for the budget, 0 exclusive tails cut, 0 timed out, 0 skipped) -- no survivor: a later run drives the rest
