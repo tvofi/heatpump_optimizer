@@ -1,0 +1,16 @@
+ok   1a dispatcher D picks A's and B's commits, C reviews: pass (wanted pass) -- 3 writer(s), 1 reviewer(s), all different
+ok   1b same stack, B reviews: same (wanted same) -- session bbbbbbbbbbbb wrote d34ef217ff and reviewed
+ok   1c same stack, dispatcher D reviews: same (wanted same) -- session dddddddddddd wrote c7eee866e5 and reviewed
+ok   2a reviewer B repairs, verdict of h1 carried to h2 by a script: same (wanted same) -- session bbbbbbbbbbbb wrote 11dbb45ad6 and reviewed
+ok   2b reviewer B repairs, C gives a delta verdict carried from B's: pass (wanted pass) -- 2 writer(s), 1 reviewer(s), all different
+ok   2c reviewer B repairs, C's delta verdict, then the carry names C's: pass (wanted pass) -- 2 writer(s), 1 reviewer(s), all different
+ok   3a bot commit on top, B reviews: pass (wanted pass) -- 1 writer(s), 1 reviewer(s), all different
+ok   3b B amends the bot's commit and reviews: same (wanted same) -- session bbbbbbbbbbbb wrote b2b6406ba2 and reviewed
+DIFF 3c a bot of nightly.yml that the list lacks, B reviews: missing (wanted pass) -- 1 commit(s) name no session, first 669cf7a350
+ok   4a D merges main cleanly, B reviews: pass (wanted pass) -- 2 writer(s), 1 reviewer(s), all different
+DIFF 4b the reviewer merges main cleanly (no content of its own) and reviews: same (wanted pass) -- session bbbbbbbbbbbb wrote 5eb24f2f53 and reviewed
+DIFF 5 delivery_row.sh or handoff_push.sh commits as plain tvofi, B reviews: missing (wanted pass) -- 1 commit(s) name no session, first 54a12bca61
+DIFF 6 an admitted outside contributor writes, B reviews: missing (wanted pass) -- 1 commit(s) name no session, first 7887d825ea
+ok   7 fixer and reviewer are two helpers of session A: same (wanted same) -- session aaaaaaaaaaaa wrote 0d436b0ae0 and reviewed
+ok   8 no merge verdict, human commits: none (wanted none) -- no merge verdict yet
+differ from wanted: 4
