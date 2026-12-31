@@ -3,3 +3,4 @@
 1798721454 CKPT start snapshot 16ef75ae6e61
 1798721728 HB waits for done-record
 1798721883 HB alive
+1798722004 CKPT clones fixed, committed; recording hooks-setup snapshot fec3c566330c
