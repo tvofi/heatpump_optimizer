@@ -42,6 +42,17 @@ run_self_test() {
     passed=$((passed + 1))
   fi
 
+  # Mismatched sha: a run that gets past the guard still fails and clears no marker.
+  local rc=0
+  out=$(env -u PLUGIN_ROOT -u HPO_PLUGIN_ROOT -u HPO_PLUGIN_STATE_DIR HPO_STATE_DIR="$sdir" HPO_SKIP_DAEMON_CHECK=1 HPO_SKIP_SYNC_CHECK=1 HPO_SKIP_OVERLAYS_CHECK=1 /bin/bash "$self" "deadbeef0000" 2>&1) || rc=$?
+  if [ "$rc" -eq 2 ] && grep -q "REFUSE HPO_PLUGIN_STATE_DIR, HPO_PLUGIN_ROOT, or PLUGIN_ROOT must be set" <<<"$out"; then
+    echo "  ok   refuses unset plugin state and root folders"
+    passed=$((passed + 1))
+  else
+    echo "  FAIL refuses unset plugin state and root folders (rc=$rc: $out)"
+    failed=$((failed + 1))
+  fi
+
   if out=$(env HPO_STATE_DIR="$sdir" PLUGIN_ROOT="$pdir" HPO_SKIP_DAEMON_CHECK=1 HPO_SKIP_SYNC_CHECK=1 HPO_SKIP_OVERLAYS_CHECK=1 /bin/bash "$self" "deadbeef0000" 2>&1); then
     echo "  FAIL refuses mismatched sha12"
     failed=$((failed + 1))
