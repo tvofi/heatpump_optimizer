@@ -2,3 +2,4 @@
 1798705531 HB started; reading the delta
 1798705588 HB delta read; driving fakes
 1798705665 HB fakes driven at head; base and closeout next
+1798705735 HB D5 deadlock measured; repair tried
