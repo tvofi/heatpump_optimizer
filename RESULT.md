@@ -53,11 +53,13 @@ The late side's own harness `buffer_rate.py`, store written by v11.3.5: the owne
 
 ## f9ac98bb04
 
-Six test commits: new checks in guard_pins.py and ledger rows. The reasons of the equivalence rows were read against the code's structure, not measured again.
+Six test commits: new checks in guard_pins.py and ledger rows. The reasons of the equivalence rows were read; two of them were measured again (note 2), the others were not.
 
 ## Notes
 
 1. `zone_physics.direct_limits` takes the slab's mass for the radiators' share too, so over very light air (0.5 kWh/K and under; none at 1 kWh/K) it passes pump heat the exact law refuses. The branch's own ledger records it as a gap. No house of that air mass is known.
+   - Carry: R12-ONE-ENGINE
+2. The ledger row `_nzone_pump_heat.RETURN_DEL.2d933fc7` says nothing in the package reads the `known` attribute. `zone_physics._direct_span` reads it. The verdict of the row holds all the same: without the attribute the span asks for the same heat step by step. `known_fault.py`, 150 random houses without a valve: every output the same to the bit. Only the sentence is wrong.
    - Carry: R12-ONE-ENGINE
 
 ## Not run here
