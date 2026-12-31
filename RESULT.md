@@ -28,7 +28,7 @@ Nine new cases in `check-wave-script.mjs`. With `audit-find.js`, `audit-verify.j
 
 ## Checks, head and base
 
-`rules_sync --check`, `policy_lint` (and `--budgets`), `fragments_sync`, `brief_lint`, `check-wave-script`, `machinery_ratchet --self-test`, `check_scopes --self-test` (with `--repo .`), `enumerate --self-test`, `tests/structure.py`: rc 0 at both. `tests/entities.py` (with `PYTHONPATH=tests/hastub`): rc 0 at the head. At the base it was run again beside the measurement and its summary line was not written, so the base result of `entities.py` here is UNREAD; the review read rc 0 at that commit. `check_scopes.py` at the head: D4 33, D8 14, D10 182, D12 165 files; D5 s2 is within its cap, so no 69b4891c line was taken.
+`rules_sync --check`, `policy_lint` (and `--budgets`), `fragments_sync`, `brief_lint`, `check-wave-script`, `machinery_ratchet --self-test`, `check_scopes --self-test` (with `--repo .`), `enumerate --self-test`, `tests/structure.py`: rc 0 at both. `tests/entities.py` (with `PYTHONPATH=tests/hastub`): rc 0 at both (base: ALL 3498 ENTITY CHECKS PASSED). `check_scopes.py` at the head: D4 33, D8 14, D10 182, D12 165 files; D5 s2 is within its cap, so no 69b4891c line was taken.
 
 ## Note 2: D3 capacity (no number changed)
 
