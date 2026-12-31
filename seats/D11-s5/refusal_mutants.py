@@ -8,6 +8,7 @@ return of False or a reason (python, by AST); `exit N`, `return N`, `die` (shell
 Run:  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/refusal_mutants.py OUT.tsv [file ...]
       controls come from controls_map.json beside this file, else `<file> --self-test`; CMAP=cross_map.json
       drives the callers' controls over the survivors instead.
+      ALLIF=1 neuters every `if` instead, for a tool that has no refusal site by the rule above.
       --list prints the sites (the enumerator) and runs nothing.
 Perturbation: the edit is the perturbation; the CONTROL row is the same command on the unedited file.
 Isolation: a private clone per worker; each run has no network, no credentials, its own PID space,
@@ -60,7 +61,7 @@ def py_sites(src, wide=False):
                 any(isinstance(b, ast.Constant) and type(b.value) is int and b.value
                     for b in (n.value.body, n.value.orelse)):
             add(n, "status", "return 0")
-        elif isinstance(n, ast.If) and wide and any(verdict(b) for b in n.body):
+        elif isinstance(n, ast.If) and (os.environ.get("ALLIF") or wide and any(verdict(b) for b in n.body)):
             add(n.test, "guard", "(False)")
         elif isinstance(n, ast.Expr) and isinstance(n.value, ast.Call):
             f, a = n.value.func, n.value.args
