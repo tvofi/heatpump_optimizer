@@ -1,3 +1,4 @@
 1798699644 INIT r12-build-r13-ci-time-1
 1798699652 HB alive
 1798699657 CKPT read design and review snapshot 6183b07369d0
+1798699854 HB waits for done-ent
