@@ -17,3 +17,4 @@
 1798753195 CKPT per-test coverage lookup started snapshot 60427f285bd6
 1798753202 HB waits for done-scout
 1798753284 CKPT coverage mapped: a/b/c on main snapshot 732479dba4d4
+1798753315 HB waits for done-base
