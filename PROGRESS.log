@@ -2,3 +2,4 @@
 1798696565 HB alive
 1798696565 HB waits for done-fetch
 1798696785 CKPT read; capacity recomputed; join clean snapshot 41d4cfc08079
+1798697136 HB waits for done-join
