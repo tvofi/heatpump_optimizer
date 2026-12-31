@@ -1,11 +1,11 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2026-12-31T21:29:15Z",
+  "updated_at": "2026-12-31T22:17:39Z",
   "state": "polling",
   "max_slots": 3,
   "free_slots": 3,
   "active_jobs": [],
-  "load_avg": 1.45,
-  "mem_free_mb": 15175,
-  "note": "finished r13-find-D14-s2-neon"
+  "load_avg": 0.3,
+  "mem_free_mb": 15377,
+  "note": "idle, polling"
 }
