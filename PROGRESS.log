@@ -2,3 +2,4 @@
 1798686598 HB waits for done-fetch
 1798686807 HB alive
 1798687067 CKPT sweep running, keys being read snapshot 03db85dcd330
+1798687099 HB waits for done-head
