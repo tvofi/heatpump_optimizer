@@ -1,7 +1,65 @@
 INCOMPLETE
 
-Checkpoint at a924c3d201867e011103d85e1d71e06a612e1f5f. No block found so far.
-- Houses 111 and 174 with the earlier report's harness: missed hot water 4.594 to 0.355 K and 57.318 to 37.677 K, against 948da55b12.
-- Settled house: with bent emitters the heat stated and the circuits' own law agree in all 66 cases tried; at 948da55b12 they do not. Straight cases keep a zero error.
-- Join: beside a mechanical merge the production text differs only in the tank-probe rule of the arbiter's live read, the one-store flag in the emitter learner, a double admission test folded into one, an import line and unused code. The live read agrees with the cycle's own rule in 80 of 80 cases.
-- Running: the 171 houses of the earlier report; one test from each side of the join.
+Findings are complete for a924c3d201867e011103d85e1d71e06a612e1f5f and for f9ac98bb047ad7ae150b83c4545e603603d5f7bf, which adds tests and ledger rows and no production line. The final line waits for the final head and for the open question on four combi houses in tests/setup_outcomes.py.
+
+## Blocks
+
+None so far.
+
+## What this covers, and by whom
+
+- 948da55b12, production code: the engine review 6f79c7c950, which had one block.
+- The late repairs to e1c44daaab: f72a15060f. 36ae0e8c42: 4bdeefb8f5 (probe/pre-t-review-m2-live-read), which had one block. Its cure 91c379088d was read here.
+- `git diff 948da55b12 a924c3d201`, production code, and f9ac98bb04 on top: this review. Tests were read only where they pin that code.
+
+## The engine block is cured (9fd6e21e80)
+
+The earlier review's harness (`solves.py`, MODE=hot) and its own houses. 948da55b12 gives its stored figures again.
+
+| house | missed at 948da55b12 | missed at a924c3d201 | money |
+|---|---|---|---|
+| 111, tank of its own | 4.594 K | 0.355 K | 49.31 to 51.07 |
+| 174, layered combi | 57.318 K | 37.677 K | 39.21 to 43.14 |
+
+- All 171 houses of that review: every plan has the same digest as with the cure it tried. Of the 171, 10 miss less, none misses more, none has a cold room; 2302.5 to 2260.6 K missed in all.
+- That review left open that several charges could each cost 0.05 K. The merged line closes it: the bound is held against the best plan so far. Letting the losses add up turns one pin red; the old 0.001 K bound turns two red.
+
+## The settled house takes the bend (eba4b396f8)
+
+`settled2.py`, 80 random plants. Heat stated against the circuits' own law, in the 66 cases with a bend: median error 0.24 to 0.77 kW at 948da55b12, 0 in every case at a924c3d201. Straight cases stay at 0. Taking the bend out turns its pin red.
+
+## The join
+
+A mechanical merge of cf0a003d54 and 91c379088d was compared with a924c3d201. The production text differs from it in these places only:
+- `arbiter_record.live_state` and its key in `coordinator.arbiter_inputs`: the late side set both tank levels of a combi store from one probe. The batch models two levels, so the live read now uses the cycle's own rule, `tank_memory.probe_readings`. `live_probe.py`: 80 mixes of store, probes and readings, no difference from what the cycle takes.
+- `emitter_learning`: the batch's `one_store` and the late side's `store_frozen` stand in the same line. A second admission test in `thermal_learning` is gone; it repeated the first.
+- `pump_arbiter`: the batch's `combi_heat_stop_c` replaces the late side's stop, whose functions the batch removed. No reader of the old names is left.
+- `valve_store`: the import line, one docstring and an unused variable.
+- Unused names removed in `coordinator`, `dhw_planner`, `optimizer` and `thermal_model` (3754bdc440).
+
+`store_schema.py` equals the late side's; the batch did not change it. The call sites of all functions whose signature differs between the sides fit the merged signature.
+
+Each side's pins on the joined tree (`join_pins.py`, 60 pins, all green), then with one meaning taken out:
+
+| taken out | side | pins red |
+|---|---|---|
+| hold bound, adding up of losses, bend, combi heat stop | batch | 2, 1, 1, 2 |
+| frozen store refused, admission passed on, live read, list slot | late | 2, 1, 1, 1 |
+| probe rule (two ways), store kind and `read_lower` in the key | join | 1 each |
+
+One change stayed green in these eight functions: `one_store` out of the emitter learner's mixed test. Other checks of guard_pins.py state that case; they were read, not run against it.
+
+The late side's own harness `buffer_rate.py`, store written by v11.3.5: the owner's rate 0.42 is kept at 91c379088d and at a924c3d201, in all 8 cases.
+
+## f9ac98bb04
+
+Six test commits: new checks in guard_pins.py and ledger rows. The reasons of the equivalence rows were read against the code's structure, not measured again.
+
+## Notes
+
+1. `zone_physics.direct_limits` takes the slab's mass for the radiators' share too, so over very light air (0.5 kWh/K and under; none at 1 kWh/K) it passes pump heat the exact law refuses. The branch's own ledger records it as a gap. No house of that air mass is known.
+   - Carry: R12-ONE-ENGINE
+
+## Not run here
+
+Whole test files, the mutation table, claims, structure and archscore: other boxes. Harnesses are the earlier reviews' (`solves.py`, `settled2.py`, `buffer_rate.py`) or this review's (`live_probe.py`, `join_pins.py`).
