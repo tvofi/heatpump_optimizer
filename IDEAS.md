@@ -37,11 +37,11 @@ Starting point: the owner who wants to know what it saves, why it did what it di
 
 ## How I looked
 
-- Read the README and the setup and automation pages in full, and searched the rest of the documentation for each question.
+- Read the README up to the setup steps, the setup page and the first part of the automation page; the rest of the documentation was searched for each question, not read from start to end.
 - Opened the card in a browser with the repository's demo data: every page, 390 and 1280 pixels wide, light and dark, and also a fresh start and a stopped integration. Some figures in the pictures are example data and need not agree with each other.
 - Listed all entities, services, notices and settings pages from the code.
 - Ran the planner on simulated days (table below). These are planned days in a model house, not measurements in a real one, and each day starts where the last plan ended.
-- Read the issues from outside users.
+- Read the opening text of twelve issues from outside users (the longest ones only in part, and not the comments).
 - Compared with Tado, Octopus Cosy, Homely, Ngenic and EMHASS from search results; the makers' own pages could not be opened from here.
 - 'I found no ...' means a search of code and documentation. It should be checked once more before building.
 
@@ -75,11 +75,11 @@ Pictures worth a look: [savings page](shots/savings-1280-light.png), [savings on
 
 ### 2. A savings figure that says where the money came from
 
-- **Today:** The savings page shows a month, a 'baseline', an 'actual' and a percentage. It does not say what the baseline house does, or how much was saved by buying in cheap hours and how much by the rooms or the tank being cooler.
+- **Today:** The savings page lists the month's bill line by line and compares it with 'a plain thermostat'. I found nothing that tells the owner which room temperature that thermostat holds, or how much was saved by buying in cheap hours and how much by the rooms or the tank being cooler.
 - **Instead:** One sentence and three parts: 'Compared with an ordinary thermostat at your own temperatures: 310 kr from cheaper hours, 120 kr from a cooler house (0.9 degrees on average), 60 kr from hot water not kept hot all night.' Each part has a short explanation, and a range when the figure is modelled and not measured.
 - **Who gains, how often:** Every owner, every month, and everyone who has to explain the purchase to somebody else in the house.
 - **Worth:** Trust in the one number the product exists for. It also shows when the saving is really lost comfort, so people can choose with open eyes.
-- **What shows the need:** Own run, four cold days with the normal settings: about 62 kr against 125 kr a day before the adjustment for stored heat, but 70 kWh against 85 kWh, and rooms at 19.5 °C on average in the daytime against a wish of 21 °C. Up to roughly a third of the gross difference comes from using less energy, not from better hours. At one flat price the plan still shows 5 % saved with rooms at 20.1 °C. Picture: shots/savings-1280-light.png, where nothing explains the table. Tado describes openly how its own savings estimate builds its comparison.
+- **What shows the need:** Own run, four cold days with the normal settings: about 62 kr against 125 kr a day before the adjustment for stored heat, but 70 kWh against 85 kWh, and rooms at 19.5 °C on average in the daytime against a wish of 21 °C. Up to roughly a third of the gross difference comes from using less energy, not from better hours. At one flat price the plan still shows 5 % saved with rooms at 20.1 °C. Picture: shots/savings-1280-light.png, the monthly table with 'Baseline' and 'Actual' and no explanation beside it (the demo data lacks the itemised bill that the documentation describes above it). Tado describes openly how its own savings estimate builds its comparison.
 - **Which installations:** Every heat source, tank, emitter and number of rooms. Without a power meter the parts are shown as estimates, as today.
 - **Size:** M
 - **Touches:** The monthly account, the savings page, the monthly message, one help text.
@@ -303,7 +303,7 @@ Pictures worth a look: [savings page](shots/savings-1280-light.png), [savings on
 - **Instead:** A page for the season: energy and cost this winter against the last, corrected for how cold it was and for the price level. 'You used 9 % less per cold day. The bill is 200 kr higher because power cost 30 % more.' Meter values from before the optimizer can be used if Home Assistant has them.
 - **Who gains, how often:** Every owner, once a month to a few times a winter. It is what people tell their neighbours.
 - **Worth:** The only comparison that needs no belief in a calculation, and it also shows a pump that is slowly getting worse.
-- **What shows the need:** The monthly table keeps 24 months but without outdoor temperature beside them (shots/savings-1280-light.png), and December in the picture shows -2 % with no hint whether the weather was the reason.
+- **What shows the need:** The monthly table keeps 24 months but shows no outdoor temperature beside them (shots/savings-1280-light.png), and December in the picture (example data) shows -2 % with no hint whether the weather was the reason.
 - **Which installations:** Every heat source, tank, emitter and number of rooms. Needs an energy meter for the pump and an outdoor temperature. Without them the page says what is missing.
 - **Size:** M
 - **Touches:** Home Assistant's stored statistics, one page, a simple correction for the weather.
