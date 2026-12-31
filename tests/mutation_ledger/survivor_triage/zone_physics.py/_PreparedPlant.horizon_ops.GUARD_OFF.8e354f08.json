@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_PreparedPlant.horizon_ops GUARD_OFF 8e354f08",
+  "old": "        if (hit := self.horizon_cache.get(key)) is not None:",
+  "reason": "Equivalent (GUARD_OFF, `if False:`). A kept answer: the key holds every weather series, the step and the hours, the plant is rebuilt when its parameters change, and nothing writes into what is kept, so working it out again gives the same floats. Costs time, changes no result. Measured: 300 random plants (one zone, two floors, zone groups, one and two tanks, with and without a valve), 150 on the Haswell and 150 on the SkylakeX kernel, walked as batches and step by step: every output the same to the bit.",
+  "verdict": "equivalent"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_direct_span CMP_BOUND 756ea5e1",
+  "old": "        if limits is not None and peaks is not None and peaks[at] > 0.0 and peaks[at] > limits.sure * (limits.ceiling_c - np.maximum.reduce(driven[:n_nodes], axis=None)):",
+  "reason": "Equivalent (CMP_BOUND, both comparisons of the line). `peaks[at] >= 0.0`: a step without pump heat has nothing to refuse, `direct_excess_kw` of 0 kW is 0, so the circuits' heat stands. `>=` at the bound: the call lands in `_unvalved_flows`, whose own bound is over the heated nodes alone, never lower than this one over every node, so at the tie it skips the law and refuses 0. 150 random direct walks stood 1024 times on this bound and 843 times without heat over the ceiling. Measured: 300 random plants (one zone, two floors, zone groups, one and two tanks, with and without a valve), 150 on the Haswell and 150 on the SkylakeX kernel, walked as batches and step by step: every output the same to the bit.",
+  "verdict": "equivalent"
+}

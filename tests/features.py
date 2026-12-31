@@ -9187,7 +9187,7 @@ class _LearnPersist:
 
     def __init__(self, store) -> None:
         learners_of(self).store = store
-        self._config = {}  # the entry's settings: the payload records the power basis (#2239)
+        self._config = EntryConfig()  # the entry's settings: the payload records the power basis (#2239)
         self._thermal_params = ThermalParameters()
         self._thermal_model = ThermalModel(self._thermal_params)
         learners_of(self).buffer_cooling_rate = 6.0
@@ -14148,7 +14148,7 @@ R.check(
 R.check(
     "a modelled wood tank is claimed as its own store",
     "modelled as its own store" in _flow_text
-    and "modelled as heat into the heat-pump tank" not in _flow_text
+    and "modelled as wood heat into the buffer (with a valve) or the heating circuits (without one)" not in _flow_text
     and "Heat pump tank: 750 L" in _flow_text,
     "issue #40: with the two-tank model active the summary stops "
     "apologizing for an abstraction it no longer uses",
@@ -14158,10 +14158,10 @@ _folded = _topo.render_text_summary(
 )
 R.check(
     "the wood abstraction is admitted in prose where it still runs",
-    "modelled as wood heat into the buffer (with a valve) or slab (without one)" in _folded
+    "modelled as wood heat into the buffer (with a valve) or the heating circuits (without one)" in _folded
     and "Buffer tank: 750 L" in _folded,
     "issue #40: a flue switch without a probe still folds wood heat into "
-    "the buffer (with a valve) or slab (without one), and the summary must keep saying so",
+    "the buffer (with a valve) or the heating circuits (without one), and the summary must keep saying so",
 )
 
 
@@ -15019,7 +15019,7 @@ _FR_FACTS = {
         "house_heat_loss_scale", "house_heat_loss_samples", "lower_floor_loss_ratio",
         "lower_floor_loss_samples", "house_heat_loss_anchor", "house_heat_loss_basis",
         "lower_floor_loss_anchor", "heat_loss_zone_entities", "cop_nominal_anchor",
-        "solar_aperture_anchor", "measured_cop", "snow_accum_cm",
+        "solar_aperture_anchor", "buffer_tank_volume_anchor", "measured_cop", "snow_accum_cm",
         "snow_accum_last", "last_heavy_snow", "freq_fallback", "updated_at",
     },
     "accuracy": {"peaks", "mode", "learner_entities"},
@@ -15044,6 +15044,32 @@ R.check(
     and not any(n in _fr_l_setup for n, facts in _FR_FACTS.items() if not facts),
     f"learned left {_fr_left}, facts lost {_fr_facts_lost}, "
     f"whole stores left {sorted(n for n, f in _FR_FACTS.items() if not f and n in _fr_l_setup)}",
+)
+# The buffer volume's anchor is a fact: the reset drops the rate learned on that tank, never the rate the owner set by hand.
+
+
+def _fr_hand_rate(entry_id, hand):
+    """The buffer's standing-loss rate and sample count after a learners reset, a restart, and another tank size."""
+    entry = _fr_entry_cls(data={"buffer_tank_volume": 500.0}, options={"buffer_cooling_rate": 0.9} if hand else {}, entry_id=entry_id)
+    c = _aio.run(_fr_boot(FakeHass({}), entry))
+    learners_of(c)._apply_buffer_rate(0.6)
+    learners_of(c).buffer_cooling_samples = 40
+    _aio.run(learners_of(c).async_save())
+    _aio.run(_fr_reset(c, "learners"))
+    rows = []
+    for volume in (500.0, 500.0, 100.0, 100.0):
+        c = _aio.run(_fr_boot(FakeHass({}), _fr_entry_cls(data={"buffer_tank_volume": volume}, options=dict(entry.options), entry_id=entry_id)))
+        rows.append((learners_of(c).buffer_cooling_rate, learners_of(c).buffer_cooling_samples))
+    return rows
+
+
+_fr_hand, _fr_no_hand = _fr_hand_rate("fr_hand", True), _fr_hand_rate("fr_no_hand", False)
+R.check(
+    "a hand-set buffer standing-loss rate survives a learners reset, a restart and another tank size; "
+    "without one the rate is the tank size's own (the null control)",
+    _fr_hand == [(0.9, 0)] * 4
+    and _fr_no_hand == [(_fr_const.default_buffer_cooling_rate(v), 0) for v in (500.0, 500.0, 100.0, 100.0)],
+    f"hand-set {_fr_hand}, none {_fr_no_hand}",
 )
 _fr_l_disk = _fr_disk("fr_learners")
 R.check(
@@ -17699,9 +17725,13 @@ _np = _topo.describe_setup(_np_cfg)
 _np_entry = next(c for c in _np["catalog"] if c["key"] == "two_tank_4way")
 R.check(
     "without the probe the entry is invalid and the requirement says why",
-    not _np_entry["valid"] and "wood-tank top probe" in _np_entry["requirement"],
+    not _np_entry["valid"] and "a wood-tank probe (top or bottom)" in _np_entry["requirement"],
     f"got valid={_np_entry['valid']} requirement={_np_entry.get('requirement')!r}",
 )
+_np_either = {probe: next(c["valid"] for c in _topo.describe_setup({**_np_cfg, probe: "sensor.wood"})["catalog"]
+                          if c["key"] == "two_tank_4way")
+              for probe in ("wood_tank_top_entity", "wood_tank_bottom_entity")}
+R.check("either probe alone, top or bottom, makes the entry valid, as the requirement says", all(_np_either.values()), f"{_np_either}")
 
 # The wood-valve box is gone (#40 item 3): no slot and no edge references
 # the place. The outlet probe's slot sits on the 4-way valve in the two-tank
@@ -42322,7 +42352,7 @@ _ET_KEYS = {
     # #1546: the coordinator's UpdateFailed raises, through _raise_update_failed.
     "process_worker_unusable": {"cycles"},
     # The worker read deadline (a silent worker is reaped, not waited on).
-    "process_worker_timeout": {"minutes"},
+    "process_worker_timeout": {"minutes"}, "process_worker_killed": set(),
     "update_failed": {"error"},
     "tibber_fetch_failed": {"error"}, "tibber_fetch_failed_http_status": {"status"}, **{f"tibber_fetch_failed_{k}": set() for k in ("no_token", "no_prices", "no_homes", "network", "entity_empty", "entity_no_series")},  # #3798
     # D10-s1-03: the refused token, through _raise_auth_failed.
@@ -42765,7 +42795,7 @@ _ET_NOT_DRIVEN_HERE = set((
     # assistant.py, boost_duration.py, debug_collect.py, worker_deadlines.py, features_plan.py
     "assistant_entry_id_required assistant_brief_failed assistant_bad_format assistant_too_many assistant_one_source "
     "assistant_ai_task_unavailable assistant_ai_task_failed block_length_needs_all boost_all_needs_block "
-    "boost_invalid_duration boost_no_hot_water debug_collect_inactive process_worker_timeout "
+    "boost_invalid_duration boost_no_hot_water debug_collect_inactive process_worker_timeout process_worker_killed "
     "tibber_fetch_failed_network tibber_fetch_failed_no_homes "
     # features_surface.py, config_flow_steps.py
     "apply_topology_exchanger_tank apply_topology_plumbing_layout quiet_windows_overlap_silent "
@@ -66889,7 +66919,8 @@ async def _r11ar_registry_scn():
         await _r11ar_or.async_arm(hass, entry, {}, key)
     off = await _r11ar_or.async_cycle(hass, entry, {}, True, False)
     out["cycle_off"] = (off, list(order), _r11ar_or.diagnostics(entry)["armed"])
-    # (d) a pass that restores nothing does not save; one that restores saves once
+    # (d) a pass that restores nothing does not save; one that restores saves once for each key it
+    # landed (a pass cut short keeps what it did), and the next pass, with nothing left, not at all
     hass, entry, order = _r11ar_unit()
     store_key = _r11ar_or._store(hass, entry.entry_id)._key
     await _r11ar_or.async_restore(hass, entry, {}, "mode_off")
@@ -66898,7 +66929,9 @@ async def _r11ar_registry_scn():
         await _r11ar_or.async_arm(hass, entry, {}, key)
     before = _r11ar_saves.get(store_key, 0)
     await _r11ar_or.async_restore(hass, entry, {}, "mode_off")
-    out["saves"] = (idle_saves, _r11ar_saves.get(store_key, 0) - before)
+    landed = _r11ar_saves.get(store_key, 0)
+    await _r11ar_or.async_restore(hass, entry, {}, "mode_off")
+    out["saves"] = (idle_saves, landed - before, _r11ar_saves.get(store_key, 0) - landed)
     # (f) removing an entry with a neutral key still armed names it
     hass, entry, order = _r11ar_unit()
     await _r11ar_or.async_arm(hass, entry, {}, "_r11ar_a")
@@ -66933,8 +66966,9 @@ R.check(
     f"{_r11ar_reg!r}",
 )
 R.check(
-    "registry (d): a pass that restores nothing does not save the store, one that restores saves it once",
-    _r11ar_ok(_r11ar_reg, lambda r: r["saves"] == (0, 1)),
+    "registry (d): a pass that restores nothing does not save the store, before or after one that restores, "
+    "which saves it once for each of its two keys",
+    _r11ar_ok(_r11ar_reg, lambda r: r["saves"] == (0, 2, 0)),
     f"{_r11ar_reg!r}",
 )
 R.check(
@@ -99888,11 +99922,8 @@ R.check(
     f"refused {_ssg_warm[0]} {_ssg_warm[1]} / unconfigured {_ssg_none[0]} {_ssg_none[1]}",
 )
 R.check(
-    "and a repair issue names the sensor and the bound",
-    _ssg_warm[2].get(_ssg.ISSUE_FLOOR_RETURN_IMPLAUSIBLE, {}).get(
-        "translation_placeholders", {}).get("entity") == "sensor.ret"
-    and _ssg_warm[2][_ssg.ISSUE_FLOOR_RETURN_IMPLAUSIBLE][
-        "translation_placeholders"]["bound"] == "12",
+    "and raises nothing of its own: the set-up check asks (tests/setup_check.py)",
+    not [i for i in _ssg_warm[2] if i.startswith("floor_return_impl")],
     f"{sorted(_ssg_warm[2])}",
 )
 # Null control: a plausible floor-loop reading (6.4 K above the room) still
@@ -99902,7 +99933,7 @@ R.check(
     "null control: a plausible floor-loop return still seeds the slab, to the "
     "return + 1 K fixed point, and raises no repair",
     abs(_ssg_ok[0][-1] - 27.0) < 0.05 and _ssg_ok[0] != _ssg_none[0]
-    and _ssg.ISSUE_FLOOR_RETURN_IMPLAUSIBLE not in _ssg_ok[2],
+    and "floor_return_implausible" not in _ssg_ok[2],
     f"slab {[round(s, 2) for s in _ssg_ok[0]]}, issues {sorted(_ssg_ok[2])}",
 )
 # A plausible reading during a hot-water run or a defrost is the pump's own
@@ -99915,7 +99946,7 @@ _ssg_both = _ssg_cycles(26.0, mode="Heating + DHW", defrost="off")
 R.check(
     "a hot-water-only run does not seed the slab from the return",
     _ssg_dhw[0] == _ssg_dhw_none[0]
-    and _ssg.ISSUE_FLOOR_RETURN_IMPLAUSIBLE not in _ssg_dhw[2],
+    and "floor_return_implausible" not in _ssg_dhw[2],
     f"{_ssg_dhw[0]} vs {_ssg_dhw_none[0]}",
 )
 R.check(

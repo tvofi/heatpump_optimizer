@@ -2057,7 +2057,8 @@ def _money_pins() -> dict[str, bool]:
 def _batch_k_pins() -> dict[str, bool]:
     """Kill the 10 remaining Batch K mutation sites (dhw_learning, plan_step, thermal_learning)."""
     import asyncio, math
-    from types import SimpleNamespace
+    class _CoordStub:
+        def __init__(self, h, e, fn): self.hass, self.entry, self.arbiter_inputs = h, e, fn
     from heatpump_optimizer import dhw_learning as dl, plan_step as ps, thermal_learning as tl
     from heatpump_optimizer.thermal_model import ThermalParameters
 
@@ -8608,12 +8609,18 @@ def _sidM_night_hold_tie():
     with mock.patch.object(s, "_simulate_slab_path", spy_sim):
         hw = s._declared_night_halfwidth(
             s.SysIdConfig(), (0.2, 6.0), (8.0, 0.5), None, (20.0, -2.0, 0.5), 2, 1.0)
+        n_cold = len(seen_powers)
+        hw_warm = s._declared_night_halfwidth(
+            s.SysIdConfig(), (0.2, 6.0), (8.0, 0.5), None, (20.0, 22.0, 0.5), 2, 1.0)
     expected_hold = max(0.2 * (20.0 - (-2.0)) - s.SysIdConfig().gains_prior_kw, 0.0)
     return (
         math.isfinite(hw)
-        and bool(seen_powers)
+        and math.isfinite(hw_warm)
+        and n_cold > 0
+        and len(seen_powers) > n_cold
         and math.isclose(seen_powers[0][0], expected_hold)
         and seen_powers[0][0] > 0.0
+        and seen_powers[n_cold][0] == 0.0
     )
 
 
@@ -8849,6 +8856,8 @@ def _nightly_survivor_pins() -> dict[str, bool]:
 
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
+    for name, ok in _r12_carries_phys_act_ledger_pins().items():
+        R.check(f"R12-CARRIES {name}", ok)
     R.check(
         "an idle interval teaches the tank cooling rate",
         _idle_cooling_learned(),
@@ -9054,11 +9063,30 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_main_green3_pins().items():
         R.check(name, ok)
+    for name, ok in _r12_safety_s0_pins().items():
+        R.check(name, ok)
     for name, ok in _r12_prefull_cov_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_late_repairs_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_late4997_buffer_pins().items():
         R.check(name, ok)
     for name, ok in _brc_over_main_pins().items():
         R.check(name, ok)
     for name, ok in _r12_brc_engine_fix_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_p3_survivor_pins().items():
+        R.check(f"R12-P3 {name}", ok)
+    for name, ok in _r12_batch_e_kill36_pins().items():
+        R.check(name, ok)
+    for name, ok in _r12_batch_e_v13_pins().items():
+        R.check(name, ok)
+    for name, ok in _brc_zone_physics_first().items():
+        R.check(f"BRC-SURV-A {name}", ok)
+        R.check(f"BRC-SURV-A {name}", ok)
+    for name, ok in _brc_zone_physics_second().items():
+        R.check(name, ok)
+    for name, ok in _brc_store_model_sysid().items():
         R.check(name, ok)
     return R.close("GUARD PIN CHECKS")
 
@@ -9668,7 +9696,8 @@ def _r12_4952_small_a_pins() -> dict[str, bool]:
         and dpi["dhw_peak_usage_hours"] == [6, 7] and dpi["dhw_required_temperature_now"] == 48.0
     )
 
-    # On a combi store the coil must give the tap minimum and its margin: inlet + (45 + 4 - inlet) / 0.85.
+    # The published target is the tank's own set-point. On a combi store the coil must still give the tap
+    # minimum plus margin from 10 degC inlet. So it is inlet + (45 + 4 - inlet) / 0.85, held to the store's maximum.
     def published_target(**kw: object) -> float:
         p = ThermalParameters(
             dhw_enabled=True, buffer_tank_volume=300.0, mixing_valve_mode="smart_write",
@@ -10602,13 +10631,10 @@ def _r12_i2_over_batche_pins() -> dict[str, bool]:
     _, _, valved_2, _ = topo._zone_places(True, (), (("radiators",), ("floor", "radiators")))
     topo_ok = valved_1 == ["upper_zone"] and valved_2 == ["upper_zone", "lower_zone"]
 
-    # slab_seed.py:146 GUARD_OFF (value is None or set_aside(signals, stopped) is None)
-    reported: list[object] = []
-    notices = SimpleNamespace(report=lambda *a: reported.append(a))
+    # slab_seed.py:judge refuses implausible floor return cleanly
     rd_hi = SimpleNamespace(ok=True, value=50.0, entity_id="sensor.floor_ret")
     from heatpump_optimizer.pump_signals import PumpSignals
-    slab_seed.judge(notices, None, rd_hi, 20.0, PumpSignals(), False)
-    slab_ok = len(reported) == 1
+    slab_ok = slab_seed.judge(rd_hi, 20.0, PumpSignals(), False) is False
 
     # valve_store.py:_step_series_lift L885 CLAMP_DROP (hold_c=45, z=42>flow_c=35) & CMP_BOUND (hold_c=None, z==flow_c)
     st_cl1, _ = vs._step_series_lift(
@@ -10646,30 +10672,19 @@ def _r12_i2_over_batche_pins() -> dict[str, bool]:
     pf = away._planned_fields(ocfg, astate, ())
     away_ok = "away_until" in pf and "away_band" in pf and "zone_bands" in pf and "zone_bands" in pf["away_band"]
 
-    from heatpump_optimizer import dhw_charges as _dc_p, dhw_planner as _dp_p
-    from heatpump_optimizer.thermal_model import ThermalModel as _TM_p
-    from unittest import mock as _mk_p
-    _p_dp = ThermalParameters(dhw_enabled=True)
-    _m_dp = _TM_p(_p_dp)
-    _ctx_dp = _dp_p._DhwPlanContext(
-        prices=np.ones(4), import_prices=np.ones(4), outdoor_temps=np.zeros(4), humidity=None, n_steps=4, dt=0.25, store=_p_dp.dhw_store,
-        p_dhw_max=3.0, min_run_power=0.8, max_lead_steps=4, beside_kw=None,
+    from heatpump_optimizer import emitter_learning as _el_p
+    _el_sv = SimpleNamespace(space=1.0, dhw=0.0)
+    _el_tp = ThermalParameters(mixing_valve_mode="manual")
+    el_sf_ok = (
+        _el_p._cycle_stop_and_refused(_el_tp, True, _el_sv, False, False, False, False, False, False) == (None, False)
+        and _el_p._cycle_stop_and_refused(_el_tp, True, _el_sv, False, False, False, False, False, True) == (None, True)
     )
-    _pl_dp = _dp_p.DhwPlanner(_m_dp, OptimizationConfig(time_step_minutes=15),
-                              charge_runs=_dc_p.ChargeRuns(start_cost=0.5, running=False, clamped=False))
-    _sl_p: list[float] = []
-    with _mk_p.patch.object(_dc_p.time, "sleep", side_effect=lambda s: _sl_p.append(s)):
-        _dc_p._StoreProgram(
-            _pl_dp, _ctx_dp, np.full(4, 2.0), (45.0, np.full(4, 0.2)), (np.full(4, 42.0), np.full(4, 50.0)), None, np.zeros(4),
-        ).plan(np.ones(4, dtype=bool))
-    dc_sleep_ok = len(_sl_p) >= 1 and all(x == 0 for x in _sl_p)
-
     return {
         "r12-i2-over-batche topology _zone_places mixed-floor len > 1": topo_ok,
         "r12-i2-over-batche slab_seed judge raises implausible issue": slab_ok,
         "r12-i2-over-batche valve_store _step_series_lift hot-zone clamp": sl_ok,
         "r12-i2-over-batche away _planned_fields zones and away_band": away_ok,
-        "r12-i2-over-batche dhw_charges _StoreProgram.plan yields GIL": dc_sleep_ok,
+        "r12-late-m1-delta emitter_learning store_frozen refuses draw": el_sf_ok,
     }
 
 
@@ -10848,6 +10863,7 @@ def _r12_batch_e_el_io_diag_pins() -> dict[str, bool]:
                   "lower": {"count": -2, "fingerprint": list(lr1._fingerprints["lower"])}},
         "count": -5, "prior_scales": [el.SCALE_MIN, el.SCALE_MAX], "precision": [[2.0, 0.0], [0.0, 2.0]], "rhs": [2.0, 2.0],
         "excess_sum": -1.0, "excess_weight": -2.0, "excess_max": -3.0,
+        "pump_off_confirmed": True,
     }
     lr_cl = el.EmitterLearner()
     lr_cl.load(raw_neg, p_2z)
@@ -11349,7 +11365,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
                   "lower": {"count": -4, "fingerprint": list(sp_2z[1].ua_fingerprint)}},
         "precision": [[1.0, 0.0], [0.0, 1.0]], "rhs": [1.0, 1.0], "prior_scales": [1.0, 1.0],
         "count": -5, "excess_sum": -1.0, "excess_weight": -2.0, "excess_max": -3.0,
-        "seeded_from_evidence": True,
+        "seeded_from_evidence": True, "pump_off_confirmed": True,
     }, p_2z)
     cl716_ok = (
         lr_716.seeded_from_evidence is True
@@ -13568,6 +13584,8 @@ def _r12_4952_tighten_a_pins() -> dict[str, bool]:
     # 9. thermal_model.py:792, 1949, 2268, 2341, 2376, 2591, 2597, 3393, 3984
     with mock.patch.object(tm, "dhw_heat_cap_kw", side_effect=AssertionError("must not call")):
         cap_2591 = tm.dhw_cap_per_cop_kw(ThermalParameters(pump_max_outlet_c=None), 45.0, 3.0)
+    p_combi_low = replace(p_combi, dhw_effectiveness=0.1, dhw_min_temp=46.0, dhw_setpoint=48.0, pump_max_outlet_c=None)
+    p_combi_bigbuf = replace(p_combi_low, buffer_max_temp=75.0)
     m_c50 = ThermalModel(replace(p_combi, pump_max_outlet_c=50.0))
     t_3393 = m_c50.simulate_dhw_step(53.0, 20.0, 12.0, 0.25, draw_power=0.0)
     m_fc = ThermalModel(ThermalParameters(charge_offset_space_k=5.0, pump_max_outlet_c=50.0, cop_flow_carnot=True))
@@ -13635,6 +13653,9 @@ def _r12_4952_tighten_a_pins() -> dict[str, bool]:
         ),
         "tighten thermal_model L792, 1949, 2268, 2341, 2376, 2591, 2597, 3393, 3984": (
             type(ThermalParameters(cop_nominal=1).cop_nominal_floored) is float
+            and tm.dhw_step_target_c(p_combi_bigbuf, False, grid=None) == 70.0
+            and p_combi_low.dhw_store.rating_max_temp == 60.0
+            and p_combi_bigbuf.dhw_store.rating_max_temp == 70.0
             and cap_2591 is None
             and t_3393 > 52.0
             and float(np.asarray(cop_3984).flat[0]) > 1.0
@@ -14219,7 +14240,26 @@ def _blas_threads_pins() -> dict[str, bool]:
     exc_ok = during_exc == 1 and state["n"] == 2
     limit_ok = during_zero == 1 and after_zero == 4 and during_two == 2 and during_eq == 1 and eq_sets == [] and exc_ok
 
+    # Real loaded wheel BLAS libraries: controller holds every matching wheel library and reads 1 inside limit().
+    import numpy as _np
+    import scipy.linalg as _sl
+    _np.linalg.norm(_sl.orth(_np.eye(2)))
+    wheel_libs = [p for p in fg._loaded_libraries() if "openblas" in p.lower()]
+    real_ctrl = fg.BlasThreadController()
+    held_paths = {h.path for h in real_ctrl._handles}
+    pre_counts = [int(h.get_threads()) for h in real_ctrl._handles]
+    with real_ctrl.limit(limits=1):
+        in_counts = [int(h.get_threads()) for h in real_ctrl._handles]
+    post_counts = [int(h.get_threads()) for h in real_ctrl._handles]
+    real_blas_ok = (
+        bool(real_ctrl._handles)
+        and set(wheel_libs).issubset(held_paths)
+        and all(n == 1 for n in in_counts)
+        and post_counts == pre_counts
+    )
+
     return {
+        "blas_threads real controller holds every loaded wheel library and pins to 1": real_blas_ok,
         "blas_threads _matches_target filters target libraries": match_ok,
         "blas_threads _linux_loaded_libraries parses /proc/self/maps strictly": linux_ok,
         "blas_threads _darwin_loaded_libraries parses dyld image names strictly": darwin_ok,
@@ -15772,7 +15812,7 @@ def _r12_slow_device_last17_pins() -> dict[str, bool]:
         np.array([0.0, 0.8, 0.8, 0.0]), _w, np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.array([5.0, 0.5 - 1e-4, 0.5, 5.0]), 5.0,
     )
-    # 764: trial[hour] == least_kw accepted; sum(left) == sum(short) - 0.0005 rejected; left == short + 0.002 rejected
+    # 764: trial[hour] == least_kw accepted; sum(left) == sum(short) - 0.0005 rejected; left == short + 0.052 rejected
     s_eq_least = dhw_charges.hold_to_the_hour(
         np.zeros(4), _w, np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 1.0, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
@@ -15783,7 +15823,7 @@ def _r12_slow_device_last17_pins() -> dict[str, bool]:
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
     s_worse_step = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([50.0, 50.0 + float(p_[0]) * 1.0, 50.0 - float(p_[0]) * 0.002, 55.0, 55.0]),
+        np.zeros(4), lambda p_: np.array([50.0, 50.0 + float(p_[0]) * 1.0, 50.0 - float(p_[0]) * 0.052, 55.0, 55.0]),
         np.array([52.0, 52.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
@@ -15948,16 +15988,30 @@ def _r12_slow_device_exact4_pins() -> dict[str, bool]:
         np.array([0.0, 0.4, 0.0, 0.0]), _w, np.array([52.0, 50.0, 50.0, 50.0]), np.full(4, 60.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.array([5.0, 0.4, 5.0, 5.0]), 5.0,
     )
-    # 764: exact left[1] == short[1] + 1e-3 (in exact binary/float: short=1.0, left=1.0 + 1e-3)
+    # 764: exact left[1] == short[1] + SHORTFALL_K (in exact binary/float: short=0.0, left=SHORTFALL_K)
     s_764_eq = dhw_charges.hold_to_the_hour(
-        np.zeros(4), lambda p_: np.array([0.0, float(p_[0]) * 1.0, -float(p_[0]) * 1e-3, 5.0, 5.0]),
+        np.zeros(4), lambda p_: np.array([0.0, float(p_[0]) * 1.0, -float(p_[0]) * dhw_charges.SHORTFALL_K, 5.0, 5.0]),
         np.array([1.0, 1.0, 0.0, 0.0]), np.full(4, 10.0),
         1.0, 0.5, lambda *_a: True, lambda t: np.full(len(t), 5.0), 5.0,
     )
+    # Two charges that each cost a later step 0.03 K: the second is refused, for the losses count together.
+    s_adds_up = dhw_charges.hold_to_the_hour(
+        np.zeros(4), lambda p_: np.array([0.0, float(p_[0]), float(p_[1]), -0.03 * float(p_[0] + p_[1]), 5.0]),
+        np.array([1.0, 1.0, 0.0, 0.0]), np.full(4, 10.0),
+        1.0, 0.5, lambda *_a: True, lambda t: t, 5.0,
+    )
+    # The first charge serves a later step too; a second that would take half of that back is refused.
+    s_keeps = dhw_charges.hold_to_the_hour(
+        np.zeros(4), lambda p_: np.array([0.0, float(p_[0]), float(p_[1]), float(p_[0]) - 0.5 * float(p_[1]), 5.0]),
+        np.array([1.0, 1.0, 1.0, 0.0]), np.full(4, 10.0),
+        1.0, 0.5, lambda *_a: True, lambda t: t, 5.0,
+    )
     return {
+        "dhw_charges hold: the losses of several charges never add up": s_adds_up.tolist() == [1.0, 0.0, 0.0, 0.0],
+        "dhw_charges hold: what one charge gave a step the next may not take back": s_keeps.tolist() == [1.0, 0.0, 0.0, 0.0],
         "r12-sd-exact4 work 317 ask == 5.0 exact": w317_ok,
         "r12-sd-exact4 dhw_charges 761 room == trial kept": float(s_761_eq[1]) == 0.4,
-        "r12-sd-exact4 dhw_charges 764 left == short + 1e-3 accepted": float(s_764_eq[0]) == 1.0,
+        "r12-sd-exact4 dhw_charges 764 left == short + SHORTFALL_K accepted": float(s_764_eq[0]) == 1.0,
     }
 
 
@@ -16004,11 +16058,8 @@ def _r12_sd_batche_final3_pins() -> dict[str, bool]:
     import numpy as np
     from heatpump_optimizer import slab_seed, valve_store
 
-    calls = []
-    notices = SimpleNamespace(report=lambda hass, issue, entity, data: calls.append((issue, entity)))
     reading_bad = SimpleNamespace(ok=False, value=None, entity_id="sensor.ret")
-    slab_seed.judge(notices, object(), reading_bad, 20.0, None)
-    ss_146_ok = len(calls) == 1 and calls[0][1] is None
+    ss_146_ok = slab_seed.judge(reading_bad, 20.0, None) is False
 
     # valve_store.py:933: drawn == bounded (2.0 == 2.0) -> scale 1.0 (kills > vs >= when bound returns NaN/different)
     # and drawn == 0.0 with bound = -1.0 + st=[+1.0, -1.0] (kills drawn > 0.0 vs drawn >= 0.0: -1/1=-1 vs -1/0=-inf)
@@ -17126,6 +17177,16 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
     _f3_d0 = 55.0 - __f3_tm.ThermalModel(_f3_p0).simulate_step(_f3_st, 0.0, 0.0, dt_hours=0.25).buffer_tank_temperature
     _f3_d4 = 55.0 - __f3_tm.ThermalModel(_f3_p4).simulate_step(_f3_st, 0.0, 0.0, dt_hours=0.25).buffer_tank_temperature
     _f3_b4 = 55.0 - float(__f3_tm.ThermalModel(_f3_p4).simulate_trajectory_batch(_f3_st, __f3_np.zeros((1, 1)), __f3_tm.WeatherSeries(outdoor_temps=__f3_np.array([0.0])), dt_hours=0.25)["buffer"][0, -1])
+    # Bent radiators above floor heating: the settled house stands still in the plant's own step.
+    from heatpump_optimizer import valve_store as _sb_vs
+    _sb_m = __f3_tm.ThermalModel(__f3_tm.ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0, upper_floor_emitter="radiators",
+        lower_floor_emitter="floor", emitter_evidence=1.0, internal_gains=0.0))
+    _sb_s = __f3_tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+                                 slab_temperature=22.0, buffer_tank_temperature=35.0)
+    _sb_at, _ = _sb_vs._settled_groups(_sb_m, _sb_s, (0.0, 0.0, 0.0, 0.0), _sb_vs._valve_draw_circuits(_sb_m, _sb_s, 0.0, 0.0, 0.0), 30.0)
+    _sb_at = _brc_replace(_sb_at, buffer_tank_temperature=30.0, outdoor_temperature=0.0)
+    _sb_drift = _sb_m.simulate_step(_sb_at, 0.0, 0.0, dt_hours=0.05).upper_floor_temperature - _sb_at.upper_floor_temperature
     return {
         "R12-BRC F3: valve_curve_shift_k opens valve on cold floor room (step & batch)": (_f3_d4 > _f3_d0 + 1.5 and abs(_f3_d4 - _f3_b4) < 1e-12),
         "r12-brc-engine F1 multi-circuit valve curve 1z+2z settles at 21 C": f1_1z_ok and f1_2z_ok,
@@ -17135,7 +17196,2081 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
         "r12-brc-engine F3a sysid unvalved multi-circuit _held_groups exact": sys_mc_ok,
         "r12-brc-engine N1 extend_dhw_temps respects dhw_charge_below": n1_ok,
         "r12-brc-engine N2 legionella judge knows combi store maximum": n2_ok,
+        "r12-brc settled two-zone house takes the radiators' bend": abs(_sb_drift) < 1e-6,
     }
+
+
+def _r12_late_repairs_pins() -> dict[str, bool]:
+    """Regression & null-control pins for #5016 and #5019 late-review repairs."""
+    import ast
+    import asyncio
+    from dataclasses import replace as _dc_replace
+    from datetime import datetime, timedelta, timezone as _tz
+    from pathlib import Path as _Path
+    from types import SimpleNamespace
+    import numpy as np
+
+    from heatpump_optimizer import (
+        const as K,
+        emitter_learning as el,
+        emitters as em,
+        heat_energy as he,
+        mixing_valve as mv,
+        slab_seed as ss,
+        thermal_learning as tl,
+        topology as topo,
+        valve_store as vs,
+    )
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+    from heatpump_optimizer.zone_groups import ZoneGroupSpec
+
+    # --- #5016 (1a): standing loop (pump off OR house flow meter at zero) voids valve shift; running loop keeps it ---
+    p_mv = ThermalParameters(mixing_valve_mode=mv.MODE_MANUAL, buffer_tank_volume=500.0)
+    m_mv = ThermalModel(p_mv)
+    st_mv = ThermalState(room_temperature=20.6, outdoor_temperature=3.0)
+
+    def _mk_vreader(pump=None, flow=None, *, has_read_bool=True, has_read_flow=True, outlet=22.0):
+        vals = {
+            K.CONF_VALVE_OUTLET_TEMP_ENTITY: outlet,
+            K.CONF_BUFFER_TANK_TEMP_ENTITY: 45.0,
+            K.CONF_INDOOR_TEMP_ENTITY: 20.6,
+            K.CONF_LOWER_FLOOR_TEMP_ENTITY: 20.6,
+        }
+        if flow is not None:
+            vals[K.CONF_HOUSE_FLOW_METER_ENTITY] = flow
+
+        def _read(k):
+            v = vals.get(k)
+            return SimpleNamespace(ok=v is not None, ok_value=v, value=v, problem=None if v is not None else "not_configured")
+
+        ns = SimpleNamespace(read=_read)
+        if has_read_bool:
+            ns.read_bool = lambda k: SimpleNamespace(ok=pump is not None and k == K.CONF_SPACE_PUMP_ENTITY, flag=pump)
+        if has_read_flow:
+            ns.read_flow_kg_s = lambda k: SimpleNamespace(
+                ok=flow is not None and k == K.CONF_HOUSE_FLOW_METER_ENTITY,
+                ok_value=flow, value=flow,
+                problem=None if flow is not None else "not_configured",
+            )
+        return ns
+
+    sh_on = vs.observe_valve_shift(vs.ValveCurveShift(), _mk_vreader(pump=True, flow=0.25), m_mv, st_mv, 1.0)
+    sh_still_kw = vs.observe_valve_shift(vs.ValveCurveShift(), _mk_vreader(pump=True, flow=0.25), m_mv, st_mv, 1.0, loop_still=True)
+    sh_off = vs.observe_valve_shift(vs.ValveCurveShift(), _mk_vreader(pump=False, flow=0.25), m_mv, st_mv, 1.0)
+    sh_flow0 = vs.observe_valve_shift(vs.ValveCurveShift(), _mk_vreader(pump=True, flow=0.0), m_mv, st_mv, 1.0)
+    sh_flow0_rd = vs.observe_valve_shift(vs.ValveCurveShift(), _mk_vreader(pump=None, flow=0.0, has_read_flow=False), m_mv, st_mv, 1.0)
+    sh_flow_edge_lo = vs.observe_valve_shift(vs.ValveCurveShift(), _mk_vreader(pump=None, flow=0.019), m_mv, st_mv, 1.0)
+    sh_flow_edge_hi = vs.observe_valve_shift(vs.ValveCurveShift(), _mk_vreader(pump=None, flow=0.02), m_mv, st_mv, 1.0)
+    sh_nobool = vs.observe_valve_shift(vs.ValveCurveShift(), _mk_vreader(has_read_bool=False, has_read_flow=False), m_mv, st_mv, 1.0)
+    r_only_bool = SimpleNamespace(read_bool=lambda k: SimpleNamespace(ok=False, flag=None))
+    stop_pins_ok = (
+        sh_on < -5.0
+        and sh_off == 0.0 and sh_still_kw == 0.0
+        and sh_flow0 == 0.0
+        and sh_flow0_rd == 0.0
+        and sh_flow_edge_lo == 0.0
+        and abs(sh_flow_edge_hi - sh_on) < 1e-9
+        and abs(sh_nobool - sh_on) < 1e-9
+        and ss.loop_stopped(r_only_bool) is False
+    )
+
+    # --- #5016 (1b): probe warming hold after loop restart ---
+    sh_w = vs.ValveCurveShift()
+    w0 = vs.observe_valve_shift(sh_w, _mk_vreader(pump=True, outlet=25.0), m_mv, st_mv, 0.0)
+    w_stop = vs.observe_valve_shift(sh_w, _mk_vreader(pump=False, outlet=22.0), m_mv, st_mv, 0.5)
+    w_start = vs.observe_valve_shift(sh_w, _mk_vreader(pump=True, outlet=22.0), m_mv, st_mv, 1.0)
+    warmup_h = 0.25
+    w_mid = vs.observe_valve_shift(sh_w, _mk_vreader(pump=True, outlet=22.0), m_mv, st_mv, 1.0 + warmup_h - 0.01)
+    # Stop mid-warmup resets warming window on next start.
+    w_restop = vs.observe_valve_shift(sh_w, _mk_vreader(pump=False, outlet=22.0), m_mv, st_mv, 1.1)
+    w_restart = vs.observe_valve_shift(sh_w, _mk_vreader(pump=True, outlet=22.0), m_mv, st_mv, 2.0)
+    w_warmed = vs.observe_valve_shift(sh_w, _mk_vreader(pump=True, outlet=25.0), m_mv, st_mv, 2.0 + warmup_h)
+    warmup_ok = (
+        w0 < -2.0 and w_stop == 0.0 and w_start == 0.0 and w_mid == 0.0
+        and w_restop == 0.0 and w_restart == 0.0 and abs(w_warmed - w0) < 1e-9
+    )
+
+    # --- #5016 (1c): sticky.py — wide-open valve on cold tank must not keep negative shift alive ---
+    sh_st = vs.ValveCurveShift()
+    sh_st.observe(30.0, 45.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=0.0)
+    sh_st.observe(22.0, 34.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=0.5)
+    st_at_05 = sh_st.current(0.5)
+    sh_st.observe(27.0, 27.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=1.0)
+    st_at_10 = sh_st.current(1.0)
+    sh_st.observe(27.0, 27.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=2.0)
+    st_at_20 = sh_st.current(2.0)
+    sh_st.observe(27.0, 27.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=8.0)
+    st_at_80 = sh_st.current(8.0)
+    # Positive open-valve lower bound still works and expires without keeping an old higher value alive.
+    sh_pos = vs.ValveCurveShift()
+    sh_pos.observe(49.0, 50.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=0.0)
+    sh_pos.observe(49.0, 50.0, (20.0,), 21.0, 45.0, mode="manual", max_flow_c=65.0, now_h=0.1)
+    pos_01 = sh_pos.current(0.1)
+    sh_pos.observe(49.0, 50.0, (20.0,), 21.0, 45.0, mode="manual", max_flow_c=65.0, now_h=1.2)
+    pos_12 = sh_pos.current(1.2)
+    # Exact boundary pins: regulating edge (1604), open lb==0 no refresh (1606), open lb==active refresh (1614)
+    sh_reg_edge = vs.ValveCurveShift()
+    sh_reg_edge.observe(38.0, 40.0, (20.6,), 23.0, 42.0, mode="manual", max_flow_c=70.0, now_h=0.0)
+    sh_lb0 = vs.ValveCurveShift()
+    sh_lb0.observe(27.0, 40.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=0.0)
+    sh_lb0.observe(30.0, 30.0, (20.6,), 23.0, 30.0, mode="manual", max_flow_c=70.0, now_h=1.0)
+    sh_eq = vs.ValveCurveShift()
+    sh_eq.observe(44.0, 45.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=0.0)
+    sh_eq.observe(44.0, 45.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=1.0)
+    sticky_ok = (
+        abs(st_at_05 - (-8.0)) < 1e-9
+        and abs(st_at_10 - (-3.0)) < 1e-9
+        and st_at_20 == 0.0
+        and st_at_80 == 0.0
+        and abs(pos_01 - 9.0) < 1e-9
+        and abs(pos_12 - 4.0) < 1e-9
+        and abs(sh_reg_edge.current(0.0) - (-4.0)) < 1e-9
+        and sh_lb0.updated_at_h == 0.0 and sh_lb0.current(1.0) == 0.0
+        and abs(sh_eq.current(1.5) - 4.0) < 1e-9
+    )
+
+    # --- #5016 (3a): EmitterLearner refuses unconfirmed pump-off windows and names no_pump_heat ---
+    p_1z = ThermalParameters(
+        mixing_valve_mode=mv.MODE_MANUAL, buffer_tank_volume=500.0,
+        lower_floor_emitter=em.EMITTER_RADIATORS, max_electrical_power=4.0,
+    )
+    lr_nph = el.EmitterLearner()
+    for step in range(20):
+        lr_nph.observe(p_1z, el.make_sample(
+            p_1z, step * 0.25, tank_c=50.0 - 0.5 * step, outlet_c=38.0,
+            rooms_c=(21.0,), outdoor_c=-8.0, pump_heat_kw=None,
+            pump_on=(step % 5 == 0), has_heat_meter=False, has_outlet=True, room_frozen=True,
+        ))
+    lr_ok_off = el.EmitterLearner()
+    for step in range(20):
+        lr_ok_off.observe(p_1z, el.make_sample(
+            p_1z, step * 0.25, tank_c=50.0 - 0.5 * step, outlet_c=38.0,
+            rooms_c=(21.0,), outdoor_c=-8.0, pump_heat_kw=0.0,
+            pump_on=False, has_heat_meter=False, has_outlet=True, room_frozen=True,
+        ))
+    no_pump_heat_el_ok = (
+        lr_nph.count == 0
+        and lr_nph.reason == "no_pump_heat"
+        and lr_ok_off.count >= 1
+    )
+
+    # --- #5016 (3b): ThermalLearning._async_learn_emitters requires meter or running signal ---
+    async def _run_tl_emitters(measured_pwr, running_sig):
+        mdl = ThermalModel(p_1z)
+        cfg = EntryConfig.from_mapping({"mixing_valve_mode": "manual", "buffer_tank_volume": 500.0})
+        st = ThermalState(room_temperature=21.0, outdoor_temperature=-8.0, buffer_tank_temperature=50.0)
+        ports = tl.LearningPorts(
+            params=lambda: p_1z,
+            config=lambda: cfg,
+            comfort_floor_c=lambda _t: 20.0,
+            state=lambda: st,
+            model=lambda: mdl,
+            publish=lambda **_kw: None,
+            frozen=lambda *_a, **_kw: None,
+            freezes=lambda: SimpleNamespace(note_freeze=lambda *_a, **_kw: None),
+            signals=lambda: SimpleNamespace(defrosting=False, mode_observed=False, mode_live=False, duty=None, mode=SimpleNamespace(key="space", cooling=False, dhw=False, space_heat=True)),
+            measured_power=lambda: measured_pwr,
+            mean_power=lambda: measured_pwr,
+            immersion_active=lambda: False,
+            draw_distorted=lambda: False,
+            commanded_split=lambda: (0.0, 0.0),
+            commanded_power=lambda: 0.0,
+            space_power=lambda: 0.0,
+            action=lambda: {"power": 0.0},
+            draw=lambda: None,
+            defrost_window=lambda: SimpleNamespace(peek=lambda _t: SimpleNamespace(any_defrost=False)),
+            weather=lambda: (0.0, 0.0),
+            target_c=lambda: 21.0,
+            external_heat=lambda: SimpleNamespace(active=False, fading=False),
+            planned_slab=lambda: None,
+            rooms_whole_since=lambda _b: True,
+            advance_rooms=lambda _b, _t: None,
+            room_sources=lambda: {},
+            room_report=lambda: None,
+            replay=lambda *_a: asyncio.sleep(0),
+            interval_closed=lambda *_a: asyncio.sleep(0),
+            interval_learned=lambda: asyncio.sleep(0),
+            cop_watch=lambda _v: None,
+            refresh_corrections=lambda: None,
+            memory=lambda: {},
+            load_memory=lambda _m: None,
+        )
+        meter = he.HeatEnergyMeter()
+        learner = tl.ThermalLearning(SimpleNamespace(), "t5016", meter, ports)
+        learner.store.async_wait_for_read = lambda: asyncio.sleep(0)
+        learner.async_save = lambda: asyncio.sleep(0)
+        t0 = datetime(2026, 1, 15, 0, 0, tzinfo=_tz.utc)
+        orig_now = tl.dt_util.now
+        try:
+            for step in range(16):
+                now_t = t0 + timedelta(minutes=15 * step)
+                tl.dt_util.now = lambda _t=now_t: _t
+                tank = 50.0 - 0.5 * step
+                rd = _mk_vreader(pump=True, flow=0.25, outlet=38.0)
+                orig_read = rd.read
+                rd.read = lambda k, _t=tank, _orig=orig_read: (
+                    SimpleNamespace(ok=True, ok_value=_t, value=_t, problem=None)
+                    if k == K.CONF_BUFFER_TANK_TEMP_ENTITY else _orig(k)
+                )
+                learner.observe_water(rd, cfg, running_sig, False)
+                await learner._async_learn_emitters(rd)
+        finally:
+            tl.dt_util.now = orig_now
+        return learner.emitter_learner.count, learner.emitter_diagnostics()["stands_still"]
+
+    cnt_none, why_none = asyncio.run(_run_tl_emitters(None, None))
+    cnt_sig_off, _ = asyncio.run(_run_tl_emitters(None, False))
+    cnt_sig_on, _ = asyncio.run(_run_tl_emitters(None, True))
+    tl_pump_heat_ok = (
+        cnt_none == 0 and why_none == "no_pump_heat"
+        and cnt_sig_off >= 1
+        and cnt_sig_on == 0
+    )
+
+    # --- #5016 (4): diagnostics name stay reason and never show 'learned' when plan ignores it ---
+    p_2z = _dc_replace(p_1z, two_zone_enabled=True, upper_floor_emitter=em.EMITTER_RADIATORS, lower_floor_emitter=em.EMITTER_FLOOR)
+    stay_cases = (
+        (_dc_replace(p_1z, one_store=True), "combi"),
+        (_dc_replace(p_1z, second_source=True), "second_source"),
+        (_dc_replace(p_2z, upper_floor_emitter=None, lower_floor_emitter=None), "emitters_unanswered"),
+        (_dc_replace(p_1z, mixing_valve_mode=mv.MODE_NONE), "no_valve"),
+        (_dc_replace(p_1z, zone_emitters=(("house", (em.Emitter("radiators", 3.0), em.Emitter("fan_convectors", 2.0))),)), "several_kinds"),
+    )
+    stay_ok = True
+    for qp, want_why in stay_cases:
+        lr_s = el.EmitterLearner()
+        lr_s.ensure_specs(qp)
+        lr_s.count = 50
+        v_s = lr_s.diagnostics_view(qp)
+        want_ua = round(float(em.zone_conductances(qp)[0]), 4)
+        if not (
+            v_s["stands_still"] == want_why
+            and v_s["zones"][0]["reason"] == want_why
+            and v_s["zones"][0]["source"] != "learned"
+            and abs(v_s["zones"][0]["value"] - want_ua) < 1e-3
+        ):
+            stay_ok = False
+    # N-zone: throttling valve uses learned values; combi/second_source stays at nameplate.
+    g1 = ZoneGroupSpec("g1", "G1", emitter_share=0.6, ua_share=0.6, area_share=0.6, emitter_kind="radiator")
+    g2 = ZoneGroupSpec("g2", "G2", emitter_share=0.4, ua_share=0.4, area_share=0.4, emitter_kind="radiator")
+    p_nz = _dc_replace(p_1z, zone_groups=(g1, g2))
+    lr_nz = el.EmitterLearner()
+    lr_nz.ensure_specs(p_nz)
+    lr_nz.count = 50
+    v_nz = lr_nz.diagnostics_view(p_nz)
+    v_nz_combi = lr_nz.diagnostics_view(_dc_replace(p_nz, one_store=True))
+    v_nz_sec = lr_nz.diagnostics_view(_dc_replace(p_nz, second_source=True))
+    stay_ok = stay_ok and (
+        v_nz["zones"][0]["source"] == "learned"
+        and v_nz["stands_still"] != "zone_groups"
+        and v_nz_combi["stands_still"] == "combi" and v_nz_combi["zones"][0]["source"] != "learned"
+        and v_nz_sec["stands_still"] == "second_source" and v_nz_sec["zones"][0]["source"] != "learned"
+    )
+
+    # --- #5016 (5): _read_zone_vectors checks house flow meter ---
+    st_2z = ThermalState(room_temperature=20.6, upper_floor_temperature=20.6, lower_floor_temperature=20.6, outdoor_temperature=-8.0)
+    cfg_nopump = SimpleNamespace(space_circulation_pump_entity=None)
+    moves_zero_rd = el._read_zone_vectors(p_2z, st_2z, _mk_vreader(pump=None, flow=0.0, has_read_flow=False), cfg_nopump, None)[2]
+    moves_zero_fl = el._read_zone_vectors(p_2z, st_2z, _mk_vreader(pump=None, flow=0.0), cfg_nopump, None)[2]
+    moves_run_fl = el._read_zone_vectors(p_2z, st_2z, _mk_vreader(pump=None, flow=0.25), cfg_nopump, None)[2]
+    flow_vec_ok = moves_zero_rd == (False, False) and moves_zero_fl == (False, False) and moves_run_fl == (True, True)
+
+    # --- #5016 (6): states_disagree clears unconverged first-window leftovers, still catches real gap ---
+    lr_conv = el.EmitterLearner()
+    lr_conv.ensure_specs(p_1z)
+    # 15 alternating on/off windows all obeying true scale 0.15 (drawn = 0.15 * unit_kwh).
+    for idx in range(30):
+        is_on = (idx % 2 == 0)
+        w = el._StoreWindow(float(idx), 45.0, np.array([20.0]), on_kwh=3.0 if is_on else 0.0, off_seen=not is_on)
+        s_dummy = el.make_sample(p_1z, float(idx + 1), tank_c=40.0, outlet_c=38.0, rooms_c=(21.0,), outdoor_c=-8.0, pump_heat_kw=0.0, pump_on=is_on, has_heat_meter=True, has_outlet=True)
+        lr_conv._commit_store_window(s_dummy, w, 1.0, 3.0)
+    # True disagreement after convergence: on draws 4.5, off draws 2.0 for same unit_kwh=20.0.
+    lr_bad = el.EmitterLearner()
+    lr_bad.ensure_specs(p_1z)
+    for idx in range(40):
+        is_on = (idx % 2 == 0)
+        drawn = 4.5 if is_on else 2.0
+        w = el._StoreWindow(float(idx), 45.0, np.array([20.0]), on_kwh=drawn if is_on else 0.0, off_seen=not is_on)
+        s_dummy = el.make_sample(p_1z, float(idx + 1), tank_c=40.0, outlet_c=38.0, rooms_c=(21.0,), outdoor_c=-8.0, pump_heat_kw=0.0, pump_on=is_on, has_heat_meter=True, has_outlet=True)
+        lr_bad._commit_store_window(s_dummy, w, 1.0, drawn)
+    disagree_ok = (
+        abs(float(lr_conv.scales[0]) - 0.15) < 0.02
+        and not lr_conv.states_disagree
+        and lr_bad.states_disagree
+    )
+
+    # --- #5019 (1 & 4): every literal text passed to t() in topology.py stands in every language table, and wood caption names heating circuits ---
+    topo_tree = ast.parse(_Path(topo.__file__).read_text(encoding="utf-8"))
+    t_keys = {
+        n.args[0].value
+        for n in ast.walk(topo_tree)
+        if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "t" and n.args and isinstance(n.args[0], ast.Constant)
+    }
+    missing_by_lang = {lang: sorted(k for k in t_keys if k not in tab) for lang, tab in topo._TRANSLATIONS.items()}
+    stale_key = "(modelled as heat into the heat-pump tank)"
+    wood_cfg = {"external_heat_enabled": True, "wood_tank_temp_entity": "sensor.w", "wood_tank_volume": 750.0}
+    en_wood = topo.render_text_summary({**topo.describe_setup(wood_cfg, "en"), "wood": {"present": True, "volume_l": 750.0}})
+    tr_woods = {
+        lang: topo.render_text_summary({**topo.describe_setup(wood_cfg, lang), "wood": {"present": True, "volume_l": 750.0}})
+        for lang in topo._TRANSLATIONS
+    }
+    en_caption = "(modelled as wood heat into the buffer (with a valve) or the heating circuits (without one))"
+    topo_i18n_ok = (
+        all(not v for v in missing_by_lang.values())
+        and all(stale_key not in tab for tab in topo._TRANSLATIONS.values())
+        and en_caption in en_wood
+        and all(en_caption not in txt and "(modelled as " not in txt for txt in tr_woods.values())
+    )
+
+    # --- #5021 (1): SIGKILL worker reports process_worker_killed in all 6 languages, not 30 min timeout ---
+    import json
+    import signal
+    import threading
+    from heatpump_optimizer import coordinator as coord_mod, debugger as dbg_mod, diagnostics as diag_mod, solve_gate as sg_mod, worker_pipe as wp_mod
+
+    class _SigKillProc:
+        def wait(self, timeout=None): return -signal.SIGKILL
+        def kill(self): pass
+
+    oom_err = wp_mod.broken(_SigKillProc(), OSError("eof"), threading.Event(), 0.1)
+    async def _run_oom_await():
+        saved = coord_mod._await_process
+        async def _boom(*_a):
+            raise oom_err
+        coord_mod._await_process = _boom
+        tok = sg_mod.CURRENT.set(sg_mod.SolveGate(entry_id="oom_test"))
+        try:
+            class _Hass:
+                data: dict = {}
+            await coord_mod._await_optimize(_Hass(), None, None)
+        except Exception as exc:
+            return exc
+        finally:
+            sg_mod.CURRENT.reset(tok)
+            coord_mod._await_process = saved
+        return None
+
+    oom_raised = asyncio.run(_run_oom_await())
+    pkg_dir = _Path(coord_mod.__file__).parent
+    tr_files = [pkg_dir / "strings.json"] + [pkg_dir / "translations" / f"{lg}.json" for lg in ("en", "sv", "de", "fi", "nb", "da")]
+    oom_msgs = [json.loads(f.read_text(encoding="utf-8")).get("exceptions", {}).get("process_worker_killed", {}).get("message", "") for f in tr_files]
+    oom_ok = (
+        isinstance(oom_err, wp_mod.ProcessWorkerTimeout)
+        and not isinstance(oom_err, wp_mod.SolveDeadline)
+        and getattr(oom_raised, "translation_key", None) == "process_worker_killed"
+        and not (getattr(oom_raised, "translation_placeholders", None) or {})
+        and all(bool(m) and "{minutes}" not in m and "30" not in m for m in oom_msgs)
+        and len(set(oom_msgs[1:])) == 6
+    )
+
+    # --- #5021 (3): work_budget, work_spent, work_dropped published in diagnostics and debugger ---
+    class _FakeC:
+        accuracy = SimpleNamespace(samples=[])
+        solve_failures = 0
+        price_rows = 96
+        integration_version = "11.3.5"
+    fake_c = _FakeC()
+    g_w = sg_mod.gate_for(fake_c)
+    sg_mod.solve_finished(g_w, SimpleNamespace(work_budget=18750.0, work_spent=14200.0, work_dropped={"starts": 3}, solve_time_ms=12000.0))
+    diag_views = dict(diag_mod._VIEWS)
+    sp_view = diag_views["solve_pace"](fake_c) if "solve_pace" in diag_views else {}
+    dbg_row = dbg_mod.cycle_row(fake_c, {"mode": "auto", "solve_time_ms": 12000.0}, datetime(2026, 1, 15, tzinfo=_tz.utc), 12000.0)
+    sp_none = diag_views["solve_pace"](SimpleNamespace()) if "solve_pace" in diag_views else {}
+    work_diag_ok = (
+        sp_none.get("work_budget") is None and sp_none.get("work_dropped") == {}
+        and sp_view.get("work_budget") == 18750.0
+        and sp_view.get("work_spent") == 14200.0
+        and sp_view.get("work_dropped") == {"starts": 3}
+        and dbg_row.get("work_budget") == 18750.0
+        and dbg_row.get("work_spent") == 14200.0
+        and dbg_row.get("work_dropped") == {"starts": 3}
+    )
+
+    # --- #4967 (1): _step_series_lift stiffness-based substeps (fast on 500 L, tight on 100 L & 35 L capped, scalar==batch) ---
+    sub_fn = getattr(vs, "_lift_substeps", None)
+    if sub_fn is None:
+        lift_sub_ok = False
+    else:
+        n_500_inf = sub_fn(0.25, 0.58, np.inf)
+        n_500_cap = sub_fn(0.25, 0.58, 2.0)
+        n_100_15_cap = sub_fn(0.25, 0.116, 2.0)
+        n_100_60_cap = sub_fn(1.0, 0.116, 2.0)
+        n_35_15_cap = sub_fn(0.25, 0.04, 2.0)
+        # Fast path above lift_c: exact store=q, source=0, scalar==batch.
+        s_cap = vs.SourceStep(2.0, None, 5.0)
+        st_hi, sr_hi = vs._step_series_lift([(4.0, 22.0)], 38.0, 55.0, 22.0, 3.0, 0.05, 0.58, 0.25, s_cap, 15.0)
+        st_hi_b, sr_hi_b = vs._step_series_lift(
+            [(np.array([4.0, 4.0]), np.array([22.0, 22.0]))],
+            np.array([38.0, 38.0]), np.array([55.0, 55.0]), np.array([22.0, 22.0]),
+            np.array([3.0, 3.0]), np.array([0.05, 0.05]), 0.58, 0.25, s_cap, 15.0,
+        )
+        # Below lift_c: scalar == batch and 35 L capped matches 200-slice ref within 0.40 kW.
+        st_lo, sr_lo = vs._step_series_lift([(8.0, 22.0)], 44.0, 32.0, 22.0, 3.0, 0.05, 0.04, 0.25, s_cap, 15.0)
+        st_lo_b, sr_lo_b = vs._step_series_lift(
+            [(np.array([8.0, 8.0]), np.array([22.0, 22.0]))],
+            np.array([44.0, 44.0]), np.array([32.0, 32.0]), np.array([22.0, 22.0]),
+            np.array([3.0, 3.0]), np.array([0.05, 0.05]), 0.04, 0.25, s_cap, 15.0,
+        )
+        h_ref, t_ref, a_ref, b_ref = 0.25 / 200, 32.0, 0.0, 0.0
+        for _ in range(200):
+            _s, _r = vs.series_lift([(8.0, 22.0)], 44.0, t_ref, lambda d: vs.tank_bounded_draw(d, 3.0, 0.05, 0.04, t_ref, 22.0, h_ref), s_cap, 15.0)
+            a_ref += _s[0] / 200
+            b_ref += _r[0] / 200
+            t_ref += (3.0 - _s[0] - 0.05) * h_ref / 0.04
+        lift_sub_ok = (
+            n_500_inf <= 2 and n_500_cap <= 2
+            and n_100_15_cap >= 6 and n_100_60_cap == 8 and n_35_15_cap == 8
+            and abs(float(st_hi[0]) - 4.0) < 1e-12 and abs(float(sr_hi[0])) < 1e-12
+            and abs(float(st_hi_b[0][0]) - float(st_hi[0])) < 1e-12
+            and abs(float(sr_hi_b[0][0]) - float(sr_hi[0])) < 1e-12
+            and abs(float(st_lo_b[0][0]) - float(st_lo[0])) < 1e-12
+            and abs(float(sr_lo_b[0][0]) - float(sr_lo[0])) < 1e-12
+            and abs(float(st_lo[0]) - a_ref) <= 0.40 and abs(float(sr_lo[0]) - b_ref) <= 0.40
+        )
+
+    # REST-final item 2: unmetered pre-repair store dropped on load; metered kept; marked kept;
+    # no_pump_heat named even when windows exist.
+    _p_mig = ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=500.0)
+    _lr_src = el.EmitterLearner(); _lr_src.ensure_specs(_p_mig)
+    _lr_src.scales = np.array([0.1]); _lr_src.A = np.array([[20.0]]); _lr_src.B = np.array([2.0]); _lr_src.count = 12
+    _raw_old = dict(_lr_src.as_dict()); _raw_old.pop("pump_off_confirmed", None)
+    _lr_unm = el.EmitterLearner(); _lr_unm.load(_raw_old, _p_mig, metered=False)
+    _lr_met = el.EmitterLearner(); _lr_met.load(_raw_old, _p_mig, metered=True)
+    _lr_mrk = el.EmitterLearner(); _lr_mrk.load(_lr_src.as_dict(), _p_mig, metered=False)
+    _lr_badm = el.EmitterLearner(); _lr_badm.load({**_lr_src.as_dict(), "pump_off_confirmed": 1}, _p_mig, metered=True)
+    _lr_met.observe(_p_mig, el.make_sample(
+        _p_mig, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0,), outdoor_c=-5.0,
+        pump_heat_kw=None, pump_on=False, has_heat_meter=False, has_outlet=True, room_frozen=True,
+    ))
+    _v_met = _lr_met.diagnostics_view(_p_mig)
+    migrate_ok = (
+        _lr_src.as_dict().get("pump_off_confirmed") is True
+        and _lr_unm.count == 0 and abs(float(_lr_unm.scales[0]) - 1.0) < 1e-6
+        and _lr_met.count == 12 and abs(float(_lr_met.scales[0]) - 0.1) < 1e-3
+        and _lr_mrk.count == 12 and abs(float(_lr_mrk.scales[0]) - 0.1) < 1e-3
+        and _lr_badm.count == 0
+        and _lr_met.reason == "no_pump_heat"
+        and _v_met["stands_still"] == "no_pump_heat"
+        and _v_met["zones"][0]["reason"] == "no_pump_heat"
+    )
+    # REST-final item 5: outputs_at_c uses plan nameplate value when stay holds (combi/second_source/etc.)
+    _p_combi_out = ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=500.0, one_store=True)
+    _lr_co = el.EmitterLearner(); _lr_co.ensure_specs(_p_combi_out)
+    _lr_co.scales = np.array([0.1]); _lr_co.A = np.array([[20.0]]); _lr_co.B = np.array([2.0]); _lr_co.count = 12
+    _lr_np = el.EmitterLearner(); _lr_np.ensure_specs(_p_combi_out)
+    _v_co = _lr_co.diagnostics_view(_p_combi_out)
+    _v_np = _lr_np.diagnostics_view(_p_combi_out)
+    _lr_badcnt = el.EmitterLearner(); _lr_badcnt.load({**_lr_src.as_dict(), "count": True}, _p_mig, metered=True)
+    # emitter_learning.py:807 (REST Note 8: exact 15% boundary keeps residuals, >15% clears & uses post-update scale)
+    _lr_res = el.EmitterLearner(); _lr_res.ensure_specs(_p_mig)
+    _lr_res.on_residuals = [0.25]; _lr_res.off_residuals = [-0.25]
+    # Exact 15% IEEE-754 step (0.2 -> 0.23, |0.23 - 0.2| == 0.15 * 0.2): must NOT clear existing residuals
+    _s_res = el.make_sample(_p_mig, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0,), outdoor_c=-5.0,
+                            pump_heat_kw=0.0, pump_on=False, has_heat_meter=False, has_outlet=True, room_frozen=True)
+    _d_eq = 1.0
+    _var_eq = el.STORE_CORR_FACTOR * ((el.STORE_ERR_BASE_KWH + el.STORE_ERR_DRAW_FRAC * _d_eq) ** 2)
+    _inv_v = 1.0 / _var_eq
+    _lr_res.A = np.array([[100.0]])
+    _lr_res.B = np.array([0.23 * (100.0 + _inv_v) - _d_eq * _inv_v])
+    _lr_res.scales = np.array([0.2])
+    _lr_res._last_fade_h = 1.0
+    _lr_res._commit_store_window(_s_res, el._StoreWindow(0.0, 45.0, np.array([1.0])), 1.0, _d_eq)
+    _res_kept_at_15 = (float(_lr_res.scales[0]) == 0.23 and len(_lr_res.on_residuals) == 1)
+    # >15% drop (1.0 -> ~0.56): MUST clear stale on/off residuals AND record post-update residual (not pre-update -1.0)
+    _lr_clr = el.EmitterLearner(); _lr_clr.ensure_specs(_p_mig)
+    _lr_clr.on_residuals = [0.25]; _lr_clr.off_residuals = [-0.25]; _lr_clr._last_fade_h = 1.0
+    _lr_clr.A = np.array([[1.0]]); _lr_clr.B = np.array([1.0]); _lr_clr.scales = np.array([1.0])
+    _lr_clr._commit_store_window(_s_res, el._StoreWindow(0.0, 45.0, np.array([2.0]), off_seen=True), 1.0, 1.0)
+    _post_rel = (1.0 - 2.0 * float(_lr_clr.scales[0])) / 1.0
+    _res_cleared_gt15 = (
+        len(_lr_clr.on_residuals) == 0
+        and len(_lr_clr.off_residuals) == 1
+        and abs(_lr_clr.off_residuals[0] - _post_rel) < 1e-9
+    )
+    stay_out_ok = (
+        abs(_v_co["outputs_at_c"]["35c"]["kw"] - _v_np["outputs_at_c"]["35c"]["kw"]) < 1e-3
+        and _v_co["outputs_at_c"]["35c"]["kw"] > 2.0 * _lr_co.output_at(35.0)[0]
+        and _v_np["zones"][0]["learned_up_to_c"] is None
+        and _lr_badcnt.count == 0
+        and _res_kept_at_15 and _res_cleared_gt15
+    )
+
+    # HEAT review items 1, 2, 3: exact scalar=batch parity on shortcut, 4 surviving mutants, capped>=2
+    _p_s100 = 100.0 * 4.186 / 3600.0
+    _p_s300 = 300.0 * 4.186 / 3600.0
+    _p_s1000 = 1000.0 * 4.186 / 3600.0
+    _src_cap = vs.SourceStep(12.0, None, 5.0)
+    _parity_exact_ok = True
+    for _cb in (_p_s100, _p_s300):
+        _ss, _rs = vs._step_series_lift([(2.8, 21.0)], 38.0, 50.0, 21.0, 6.0, 0.05, _cb, 0.25, _src_cap, 15.0)
+        _sb, _rb = vs._step_series_lift(
+            [(np.array([2.8, 2.8]), np.array([21.0, 21.0]))],
+            np.array([38.0, 38.0]), np.array([50.0, 25.0]), np.array([21.0, 21.0]),
+            np.array([6.0, 0.0]), np.array([0.05, 0.05]), _cb, 0.25, _src_cap, 15.0,
+        )
+        _parity_exact_ok = _parity_exact_ok and float(_sb[0][0]) == float(_ss[0]) and float(_rb[0][0]) == float(_rs[0])
+    # Shortcut t_end >= lift_c AND t_end >= floor_c pins
+    _se_st, _se_sr = vs._step_series_lift([(8.0, 22.0)], 38.0, 38.5, 22.0, 0.0, 0.05, 0.58, 0.25, _src_cap, 15.0)
+    _sf_st, _sf_sr = vs._step_series_lift([(8.0, 22.0)], 20.0, 28.0, 26.0, 0.0, 0.0, 0.58, 0.25, _src_cap, 15.0)
+    _s_hold = vs.SourceStep(2.0, 50.0, 5.0)
+    _, _sr_hold = vs._step_series_lift([(6.0, 22.0)], 35.0, 42.0, 22.0, 0.0, 0.05, 0.58, 0.25, _s_hold, 15.0)
+    _heat_sub_ok = (
+        _parity_exact_ok
+        and float(_sr_hold[0]) > 0.5
+        and vs._lift_substeps(0.25, _p_s1000, 6.0) >= 2
+        and vs._lift_substeps(0.25, _p_s300, 6.0) >= 3
+        and float(_se_sr[0]) > 1.0 and float(_se_st[0]) < 7.0
+        and float(_sf_st[0]) < 5.0
+        and float(vs.series_lift([(10.0, 21.0)], 40.0, 22.0, None, vs.SourceStep(2.0, None, 5.0), 15.0)[1][0]) <= 2.0 + 1e-9
+    )
+    # ValveCurveShift.observe must not renew updated_at_h when open under curve (+9 at 0h, bound +4 through 2.5h -> 0.0)
+    _vcs_age = vs.ValveCurveShift()
+    _vcs_age.observe(49.0, 50.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=0.0)
+    for _hh in (0.5, 1.0, 1.5, 2.0, 2.5):
+        _vcs_age.observe(49.0, 50.0, (20.0,), 21.0, 45.0, mode="manual", max_flow_c=65.0, now_h=_hh)
+    _age_ok = abs(_vcs_age.current(2.5) - 4.0) < 1e-6
+    # ThermalLearning.observe_valve_shift forwards loop_still even when reader shows running pump
+    from heatpump_optimizer import circulation as _circ_gp, coordinator as _coord_gp, thermal_learning as _tl_gp
+    from heatpump_optimizer.const import (
+        CONF_BUFFER_TANK_TEMP_ENTITY as _C_BUF, CONF_INDOOR_TEMP_ENTITY as _C_IN,
+        CONF_OUTDOOR_TEMP_ENTITY as _C_OUT, CONF_SPACE_PUMP_ENTITY as _C_SP,
+        CONF_VALVE_OUTLET_TEMP_ENTITY as _C_VO,
+    )
+    _p_ls = ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=500.0)
+    _m_ls = ThermalModel(_p_ls)
+    _st_ls = ThermalState(room_temperature=19.0, slab_temperature=21.0, outdoor_temperature=-5.0, buffer_tank_temperature=45.0)
+    _rd_run = SimpleNamespace(
+        read_bool=lambda k: SimpleNamespace(ok=True, flag=True, problem=None) if k == _C_SP else SimpleNamespace(ok=False, flag=None, problem="not_configured"),
+        read_flow_kg_s=lambda k: SimpleNamespace(ok=False, ok_value=None, problem="not_configured"),
+        read=lambda k: {
+            _C_VO: SimpleNamespace(ok=True, ok_value=22.0, problem=None),
+            _C_BUF: SimpleNamespace(ok=True, ok_value=45.0, problem=None),
+            _C_IN: SimpleNamespace(ok=True, ok_value=19.0, problem=None),
+        }.get(k, SimpleNamespace(ok=False, ok_value=None, problem="not_configured")),
+    )
+    _tl_ls = object.__new__(_tl_gp.ThermalLearning); _tl_ls.valve_shift = vs.ValveCurveShift()
+    _sh_still = _tl_ls.observe_valve_shift(_rd_run, _m_ls, _st_ls, 1.0, loop_still=True)
+    _tl_ls2 = object.__new__(_tl_gp.ThermalLearning); _tl_ls2.valve_shift = vs.ValveCurveShift()
+    _sh_run = _tl_ls2.observe_valve_shift(_rd_run, _m_ls, _st_ls, 1.0, loop_still=False)
+    # Coordinator cycle wiring: circulation.observe_flow sees a mid-cycle pump toggle (space_pump_mixed)
+    # while the entity reads on -> loop_still=True suppresses valve_curve_shift_k.
+    from datetime import timedelta as _td_gp
+    from homeassistant.util import dt as _ha_dt_gp
+    _now_gp = _ha_dt_gp.now()
+    _sp_st = FakeState("on")
+    _sp_st.last_changed = _now_gp - _td_gp(minutes=2)
+    _hass_gp = FakeHass({
+        "sensor.in_t": FakeState("19.0"), "sensor.out_t": FakeState("-5.0"),
+        "sensor.tank_t": FakeState("45.0"), "sensor.outlet_t": FakeState("22.0"),
+        "switch.sp_pump": _sp_st,
+    })
+    _cfg_gp = {
+        _C_IN: "sensor.in_t", _C_OUT: "sensor.out_t", _C_BUF: "sensor.tank_t",
+        _C_VO: "sensor.outlet_t", _C_SP: "switch.sp_pump",
+        "mixing_valve_mode": "manual", "buffer_tank_volume": 500.0,
+    }
+    _entry_gp = FakeEntry(data=_cfg_gp)
+    _c_gp = _coord_gp.HeatPumpOptimizerCoordinator(_hass_gp, _entry_gp)
+    asyncio.run(_c_gp._update_current_state())
+    _coord_still_ok = (
+        _circ_gp.flow_of(_c_gp) is not None
+        and _c_gp._thermal_params.valve_curve_shift_k == 0.0
+    )
+    _eps_pwr0 = tl._emitter_pump_state(m_mv, None, 0.0, 0.0, 40.0, None)
+    _eps_hm = tl._emitter_pump_state(m_mv, 3.0, 0.0, None, 40.0, False)
+    _wiring_ok = _sh_still == 0.0 and _sh_run < -2.0 and _coord_still_ok and _eps_pwr0 == (False, 0.0) and _eps_hm[0] is True
+
+    return {
+        "r12-late-4967-1b hybrid shortcut bit-parity, t_end/floor guards, and capped substep floor": _heat_sub_ok,
+        "r12-late-5016-1d ValveCurveShift does not renew age on wide-open under curve": _age_ok,
+        "r12-late-4962-1b coordinator and ThermalLearning wire loop_still on mixed pump cycle": _wiring_ok,
+        "r12-late-5016-3c unmetered pre-repair store dropped, metered kept, no_pump_heat named with windows": migrate_ok,
+        "r12-late-5016-4b stay diagnostics outputs_at_c uses plan nameplate value, not learned scale": stay_out_ok,
+        "r12-late-4967-1 _step_series_lift stiffness substeps fast on 500L and accurate on 100L/35L capped": lift_sub_ok,
+        "r12-late-5021-1 OOM SIGKILL reports process_worker_killed in 6 languages": oom_ok,
+        "r12-late-5021-3 work_budget work_spent work_dropped in diagnostics and debugger": work_diag_ok,
+        "r12-late-5016-1a valve shift stops on standing pump or zero house flow, keeps shift running": stop_pins_ok,
+        "r12-late-5016-1b valve shift probe warming hold after loop restart": warmup_ok,
+        "r12-late-5016-1c valve shift not sticky on wide-open valve under curve": sticky_ok,
+        "r12-late-5016-3a emitter learner refuses unconfirmed pump-off and names no_pump_heat": no_pump_heat_el_ok,
+        "r12-late-5016-3b ThermalLearning requires meter or running signal for pump-off": tl_pump_heat_ok,
+        "r12-late-5016-4 emitter diagnostics name stay reason and never report learned when unused": stay_ok,
+        "r12-late-5016-5 _read_zone_vectors checks house flow meter": flow_vec_ok,
+        "r12-late-5016-6 states_disagree clears unconverged leftovers, keeps true disagreement": disagree_ok,
+        "r12-late-5019-1+4 topology t() keys complete in all tables and wood caption names heating circuits": topo_i18n_ok,
+    }
+
+
+def _r12_safety_s0_pins() -> dict[str, bool]:
+    """TDD pins for R12 S0 running-house safety fixes (c33 combi over-temp + feedback loop, c39 D15-F2 live state + combi one-level, c54(2) wood overlap, c51(2) per-key off_restore save, c60(d) LTS bounds)."""
+    import asyncio
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from harness import FakeEntry, FakeHass, FakeState
+    from heatpump_optimizer import const as C, coordinator as coord_mod, off_restore as or_mod, pump_arbiter as pa, scenario_offer as so_mod, scenario_savings as ss_mod, wood_fuel as wf
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.grid_fee import GridFeeSchedule
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+
+    # 1. R12-CLASS-CLOSE-PRODUCT[33]: Combi tank over-temp actuation — written set-point matrix
+    #    over combi max x pump outlet limit x with/without heating request x power-feedback loop x return unit.
+    now = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
+    plan_heat = SimpleNamespace(
+        timestamps=[now, now + timedelta(minutes=15)],
+        power_schedule=[5.0, 5.0], dhw_power_schedule=[0.0, 0.0],
+        dhw_legionella_step=None, outdoor_temps=[-10.0, -10.0], thermal_output=[10.0, 10.0],
+        solve_band=None, duty_floor_kw=None,
+    )
+    plan_fb = SimpleNamespace(
+        timestamps=[now, now + timedelta(minutes=15)],
+        power_schedule=[2.5, 2.5], dhw_power_schedule=[0.0, 0.0],
+        dhw_legionella_step=None, outdoor_temps=[-10.0, -10.0], thermal_output=[6.0, 6.0],
+        solve_band=None, duty_floor_kw=None,
+    )
+    cell_id = [0]
+
+    def _arb_written(combi: bool, dhw_max: float, curve_c: float | None, *, with_state: bool = True, max_out: float | None = None, heating: bool = False, unit: str = "flow", fb: bool = False, supply_c: float = 35.0):
+        cell_id[0] += 1
+        hass = FakeHass({
+            "number.flow": FakeState("25.0", attributes={"min": 20.0, "max": 65.0, "step": 0.5, "unit_of_measurement": "°C"}),
+            "sensor.supply": FakeState(str(supply_c), attributes={"unit_of_measurement": "°C"}),
+            "sensor.p": FakeState("1.0", attributes={"unit_of_measurement": "kW"}),
+        })
+        cfg = {
+            C.CONF_PUMP_DUTY_MODE: pa.DUTY_CONTROL,
+            C.CONF_SPACE_SETPOINT_ENTITY: "number.flow", C.CONF_SPACE_SETPOINT_UNIT: unit,
+            C.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply",
+            C.CONF_SPACE_SETPOINT_POWER_FEEDBACK: fb,
+            C.CONF_POWER_ENTITY: "sensor.p",
+            **({C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_BUFFER_MAX_TEMP: dhw_max} if combi else {}), C.CONF_DHW_ENABLED: True,
+            C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 500.0,
+            C.CONF_DHW_SETPOINT: dhw_max, C.CONF_DHW_MIN_TEMP: min(35.0, dhw_max - 12.0),
+            **({C.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: max_out} if max_out is not None else {}),
+        }
+        tp = ThermalParameters.from_config(cfg)
+        tm = ThermalModel(tp)
+        tm.curve_flow_temp = lambda _t, _c=curve_c: _c
+        st = ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-10.0,
+                          buffer_tank_temperature=35.0, dhw_temperature=35.0) if with_state else None
+        entry = FakeEntry(entry_id=f"s0_c33_{cell_id[0]}", data=cfg)
+        inp = pa.ArbiterInputs(
+            hass=hass, entry=entry, config=cfg, mode=C.MODE_AUTO,
+            plan=(plan_fb if fb else plan_heat) if heating else None, plan_stale=not heating, entry_released=False,
+            state=st, thermal=tm, params=tp,
+            action=None, measured_power_kw=1.0 if fb else None, defrosting=False, disinfecting=False,
+        )
+        written = None
+        if with_state:
+            class _CS:
+                def __init__(self): self.hass, self.entry, self.arbiter_inputs = hass, entry, lambda: inp
+            cs = _CS()
+            if fb:
+                out = [pa.desired(cs, inp, "space", now + timedelta(minutes=k)) for k in range(3)][-1]
+                written = out.space_setpoint if pa.state_for(cs).feedback is not None else None
+            else:
+                asyncio.run(pa.apply(cs, now))
+                calls = [data["value"] for d, svc, data in hass.services.calls if d == "number" and svc == "set_value"]
+                written = float(calls[-1]) if calls else None
+        return pa._map_inputs(inp, now, boosted=False).heat_c, written
+
+    c33_combi_45_h, c33_w_45_h = _arb_written(True, 45.0, None, heating=True)
+    _, c33_w_45_idle = _arb_written(True, 45.0, None, heating=False)
+    c33_sep_45_h, c33_w_sep_h = _arb_written(False, 45.0, None, heating=True)
+    c33_combi_60_h, c33_w_60_h = _arb_written(True, 60.0, None, heating=True)
+    c33_cap45_i, c33_w_cap45_i = _arb_written(True, 45.0, 50.0, max_out=45.0, heating=False)
+    _, c33_w_cap45_h = _arb_written(True, 45.0, 50.0, max_out=45.0, heating=True)
+    c33_c48_i, c33_w_c48_i = _arb_written(True, 45.0, 48.0, heating=False)
+    _, c33_w_c48_h = _arb_written(True, 45.0, 48.0, heating=True)
+    c33_nostate, _ = _arb_written(True, 45.0, 48.0, with_state=False)
+    c33_c30, c33_w_c30 = _arb_written(True, 32.0, 30.0, heating=False)
+    # Return-unit combi stop subtracts 5 K return offset (45 -> 40)
+    c33_ret_45, _ = _arb_written(True, 45.0, None, unit="return", heating=True)
+    # Power-feedback loop on combi limit 45 with partial-load aim 2.5 kW > draw 1.0 kW and hot supply 52 C must run and NOT exceed 45.0
+    _, c33_fb_52 = _arb_written(True, 45.0, None, heating=True, fb=True, supply_c=52.0)
+    # The loop itself, on: the pump draws 1.0 of a planned 1.8 kW with its supply already at or over the store's 45 C. A separate tank follows its supply.
+    def _loop_writes(combi: bool) -> list[float]:
+        out = []
+        for supply in (45.0, 47.0, 49.0, 52.0, 54.5):
+            hass_l = FakeHass({"number.flow": FakeState("35.0", attributes={"min": 20.0, "max": 65.0, "step": 0.5, "unit_of_measurement": "°C"}),
+                               "sensor.supply": FakeState(str(supply), attributes={"unit_of_measurement": "°C"}),
+                               "sensor.p": FakeState("1.0", attributes={"unit_of_measurement": "kW"})})
+            cfg_l = {C.CONF_SPACE_SETPOINT_ENTITY: "number.flow", C.CONF_SPACE_SETPOINT_UNIT: "flow", C.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply",
+                     C.CONF_POWER_ENTITY: "sensor.p", C.CONF_SPACE_SETPOINT_POWER_FEEDBACK: True}
+            tp_l = ThermalParameters(one_store=combi, dhw_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=500.0, buffer_max_temp=45.0 if combi else 70.0)
+            st_l = ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0, buffer_tank_temperature=supply, dhw_temperature=supply)
+            inp_l = pa.ArbiterInputs(hass=hass_l, entry=FakeEntry(data=cfg_l), config=cfg_l, mode=C.MODE_AUTO, plan_stale=False, entry_released=False, state=st_l,
+                                     plan=SimpleNamespace(power_schedule=[1.8] * 2, dhw_power_schedule=[0.0] * 2, timestamps=[now, now + timedelta(minutes=15)], solve_band=None, duty_floor_kw=None),
+                                     thermal=ThermalModel(tp_l), params=tp_l, action=None, measured_power_kw=1.0, defrosting=False, disinfecting=False)
+            held_l = pa.ArbiterState()
+            out.append([pa._feedback(held_l, inp_l, now + timedelta(minutes=k), pa._flow_target(inp_l, "space", now), True) for k in range(2)][-1])
+        return out
+
+    c33_loop, c33_loop_sep = _loop_writes(True), _loop_writes(False)
+    c33_ok = (
+        c33_loop == [45.0] * 5 and max(c33_loop_sep) > 50.0
+        and abs(c33_combi_45_h - 45.0) < 1e-6 and c33_w_45_h == 45.0 and c33_w_45_idle is not None and c33_w_45_idle <= 45.0
+        and abs(c33_sep_45_h - 55.0) < 1e-6 and c33_w_sep_h == 55.0
+        and abs(c33_combi_60_h - 55.0) < 1e-6 and c33_w_60_h == 55.0
+        and abs(c33_cap45_i - 45.0) < 1e-6 and c33_w_cap45_i == 45.0 and c33_w_cap45_h == 45.0
+        and abs(c33_c48_i - 45.0) < 1e-6 and c33_w_c48_i == 45.0 and c33_w_c48_h == 45.0  # the store's own maximum: no curve lifts it
+        and abs(c33_nostate - 45.0) < 1e-6
+        and abs(c33_c30 - 32.0) < 1e-6 and c33_w_c30 == 32.0
+        and abs(c33_ret_45 - 40.0) < 1e-6
+        and c33_fb_52 is not None and abs(c33_fb_52 - 45.0) < 1e-6
+    )
+
+    # 2. R12-CLASS-CLOSE-PRODUCT[39] (D15-F2): ArbiterInputs uses live sensor temps (incl. outdoor),
+    #    rejects stale readings (.ok_value), and on combi stores uses one level (buffer probe, else hot water).
+    from homeassistant.util import dt as dt_util
+    fresh_t = dt_util.utcnow()
+    stale_t = fresh_t - timedelta(hours=48)
+    hass_live = FakeHass({
+        "sensor.dhw": FakeState("48.5", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t),
+        "sensor.buf": FakeState("41.0", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t),
+        "sensor.in": FakeState("21.4", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t),
+        "sensor.out": FakeState("-7.5", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t),
+    })
+    cfg_live = {
+        "tibber_token": "x", "weather_entity": "weather.home",
+        C.CONF_DHW_TEMP_ENTITY: "sensor.dhw",
+        C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf",
+        C.CONF_INDOOR_TEMP_ENTITY: "sensor.in",
+        C.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out",
+    }
+    coord = coord_mod.HeatPumpOptimizerCoordinator(hass_live, FakeEntry(data=cfg_live))
+    coord._current_state = ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=0.0,
+                                        buffer_tank_temperature=36.0, dhw_temperature=45.0)
+    live_inp = coord.arbiter_inputs()
+    # Stale readings must NOT overwrite _current_state (kills .ok_value/.ok -> .value mutants)
+    hass_live.states._states["sensor.dhw"] = FakeState("59.0", attributes={"unit_of_measurement": "°C"}, last_updated=stale_t)
+    hass_live.states._states["sensor.in"] = FakeState("26.0", attributes={"unit_of_measurement": "°C"}, last_updated=stale_t)
+    hass_live.states._states["sensor.out"] = FakeState("-19.0", attributes={"unit_of_measurement": "°C"}, last_updated=stale_t)
+    stale_inp = coord.arbiter_inputs()
+    hass_live.states._states["sensor.dhw"] = FakeState("unavailable")
+    null_inp = coord.arbiter_inputs()
+    # One reading per minute while nothing moves (tests/cycle_lane.py's loop_calls): the same state is handed out
+    # again, but not after a sensor, the cycle's state in place, or the minute moved (a reading goes stale unseen).
+    hass_live.states._states["sensor.dhw"] = FakeState("48.5", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t)
+    dt_util.freeze(fresh_t)
+    try:
+        kept = coord.arbiter_inputs().state
+        kept_again = coord.arbiter_inputs().state
+        coord._current_state.slab_temperature = 23.0
+        kept_edited = coord.arbiter_inputs().state
+        dt_util.freeze(fresh_t + timedelta(hours=48))
+        kept_later = coord.arbiter_inputs().state
+        # A slot an earlier release stored as a list or a dict reads as unset and raises nowhere (D1-s2-05).
+        kept_slots = []
+        for slot in (C.CONF_BUFFER_TANK_TEMP_ENTITY, C.CONF_DHW_TEMP_ENTITY, C.CONF_INDOOR_TEMP_ENTITY, C.CONF_OUTDOOR_TEMP_ENTITY):
+            for stored in (["sensor.dhw"], {"entity": "sensor.dhw"}):
+                odd = coord_mod.HeatPumpOptimizerCoordinator(hass_live, FakeEntry(entry_id="s0_c39_slot", data={**cfg_live, slot: stored}))
+                odd._current_state = coord._current_state
+                kept_slots.append(odd.arbiter_inputs().state is not None)
+    finally:
+        dt_util.freeze(None)
+    kept_ok = (len(kept_slots) == 8 and all(kept_slots) and kept.dhw_temperature == 48.5 and kept_again is kept and kept_edited.slab_temperature == 23.0
+               and kept_edited.dhw_temperature == 48.5 and kept_later.dhw_temperature == 45.0)
+    # Layered store with two probes (buffer 22.0, dhw 48.5): each layer takes its own; an unavailable buffer probe leaves the cycle's 41.0.
+    # A uniform store reads the top probe alone, and one probe alone reads for the hot water, as the cycle does (tank_memory.store_probes).
+    hass_cb = FakeHass({
+        "sensor.dhw": FakeState("48.5", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t),
+        "sensor.buf": FakeState("22.0", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t),
+    })
+    cfg_cb = {
+        "tibber_token": "x", "weather_entity": "weather.home",
+        C.CONF_DHW_ENABLED: True, C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED,
+        C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 500.0,
+        C.CONF_DHW_TEMP_ENTITY: "sensor.dhw", C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf",
+    }
+    coord_cb = coord_mod.HeatPumpOptimizerCoordinator(hass_cb, FakeEntry(entry_id="s0_c39_cb", data=cfg_cb))
+    coord_cb._current_state = ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=0.0,
+                                           buffer_tank_temperature=41.0, dhw_temperature=41.0)
+    dt_util.freeze(fresh_t)
+    try:
+        cb_kept = coord_cb.arbiter_inputs().state
+        coord_cb._thermal_params.combi_read_lower_probe = False
+        cb_top = coord_cb.arbiter_inputs().state
+        coord_cb._thermal_params.one_store = False
+        cb_parted = coord_cb.arbiter_inputs().state
+    finally:
+        coord_cb._thermal_params.one_store = coord_cb._thermal_params.combi_read_lower_probe = True
+        dt_util.freeze(None)
+    # Within one minute the lower probe's rule, then the store's own flag, each move the kept state.
+    cb_moved = [x.buffer_tank_temperature for x in (cb_kept, cb_top, cb_parted)] == [22.0, 41.0, 22.0]
+    cb_both = coord_cb.arbiter_inputs()
+    hass_cb.states._states["sensor.buf"] = FakeState("unavailable")
+    cb_dhw_only = coord_cb.arbiter_inputs()
+
+    def _cb_levels(**over):
+        hass_x = FakeHass({"sensor.dhw": FakeState("48.5", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t),
+                           "sensor.buf": FakeState("22.0", attributes={"unit_of_measurement": "°C"}, last_updated=fresh_t)})
+        cx = coord_mod.HeatPumpOptimizerCoordinator(hass_x, FakeEntry(entry_id="s0_c39_x", data={k: v for k, v in {**cfg_cb, **over}.items() if v is not None}))
+        cx._current_state = ThermalState(room_temperature=20.0, slab_temperature=21.0, outdoor_temperature=0.0, buffer_tank_temperature=41.0, dhw_temperature=41.0)
+        got = cx.arbiter_inputs().state
+        return got.dhw_temperature, got.buffer_tank_temperature
+
+    cb_probes_ok = (
+        _cb_levels(**{C.CONF_COMBI_STORE: C.COMBI_STORE_UNIFORM}) == (48.5, 41.0)
+        and _cb_levels(**{C.CONF_DHW_TEMP_ENTITY: None}) == (22.0, 41.0)
+        and _cb_levels(**{C.CONF_BUFFER_TANK_TEMP_ENTITY: None}) == (48.5, 41.0)
+        and _cb_levels(**{C.CONF_COMBI_STORE: None}) == (48.5, 22.0)
+    )
+    c39_ok = (
+        kept_ok and cb_moved and live_inp.state is not None
+        and abs(live_inp.state.dhw_temperature - 48.5) < 1e-6
+        and abs(live_inp.state.buffer_tank_temperature - 41.0) < 1e-6
+        and abs(live_inp.state.room_temperature - 21.4) < 1e-6
+        and abs(live_inp.state.outdoor_temperature - (-7.5)) < 1e-6
+        and stale_inp.state is not None
+        and abs(stale_inp.state.dhw_temperature - 45.0) < 1e-6
+        and abs(stale_inp.state.room_temperature - 20.0) < 1e-6
+        and abs(stale_inp.state.outdoor_temperature - 0.0) < 1e-6
+        and null_inp.state is not None and abs(null_inp.state.dhw_temperature - 45.0) < 1e-6
+        and cb_both.state is not None and abs(cb_both.state.dhw_temperature - 48.5) < 1e-6 and abs(cb_both.state.buffer_tank_temperature - 22.0) < 1e-6
+        and cb_dhw_only.state is not None and abs(cb_dhw_only.state.dhw_temperature - 48.5) < 1e-6 and abs(cb_dhw_only.state.buffer_tank_temperature - 41.0) < 1e-6
+        and cb_probes_ok
+    )
+
+    # 3. R12-CLASS-CLOSE-PRODUCT[54](2): wood_slots_to_kw proportional overlap (100%, not 125%)
+    t0 = datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc)
+    stamps = [t0 + timedelta(minutes=15 * i) for i in range(8)]
+    total_kwh = wf.liters_to_kwh(20.0, "birch", "packed", 75.0)
+    mid_slot = [{"start": (t0 + timedelta(minutes=7, seconds=30)).isoformat(),
+                 "end": (t0 + timedelta(minutes=67, seconds=30)).isoformat(), "liters": 20.0}]
+    aligned_slot = [{"start": t0.isoformat(), "end": (t0 + timedelta(hours=1)).isoformat(), "liters": 20.0}]
+    mid_kw = wf.wood_slots_to_kw(mid_slot, stamps, 0.25, "birch", "packed", 75.0)
+    aligned_kw = wf.wood_slots_to_kw(aligned_slot, stamps, 0.25, "birch", "packed", 75.0)
+    c54_ok = (
+        abs(sum(mid_kw) * 0.25 - total_kwh) < 1e-9
+        and abs(mid_kw[0] - 0.5 * total_kwh) < 1e-9
+        and abs(mid_kw[4] - 0.5 * total_kwh) < 1e-9
+        and abs(sum(aligned_kw) * 0.25 - total_kwh) < 1e-9
+    )
+
+    # 4. R12-CLASS-CLOSE-PRODUCT[51] part 2: off_restore saves after EACH key (covers both post-snapshot arm and mid-restore cut)
+    async def _chk_c51() -> bool:
+        hass_or = FakeHass({
+            "number.sp": FakeState("35.0", attributes={"min": 20.0, "max": 60.0}),
+            "switch.hp": FakeState("on"),
+        })
+        cfg_or = {C.CONF_SPACE_SETPOINT_ENTITY: "number.sp", C.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}
+        entry_or = FakeEntry(entry_id="s0_c51", data=cfg_or)
+        saves: list[dict] = []
+        orig_save = or_mod._save
+        async def _rec_save(held):
+            saves.append(dict(held.armed))
+        or_mod._save = _rec_save
+        try:
+            held = await or_mod._armed_record(hass_or, entry_or)
+            held.armed.clear()
+            gate = asyncio.Event()
+            async def _writer():
+                async with or_mod.writing(hass_or, entry_or, pa.SUPPLY):
+                    await gate.wait()
+                    assert await or_mod.async_arm(hass_or, entry_or, cfg_or, pa.CONSUMER)
+            t = asyncio.create_task(_writer())
+            await asyncio.sleep(0)
+            async with or_mod.writing(hass_or, entry_or, pa.CONSUMER):
+                rt = asyncio.create_task(or_mod.async_restore(hass_or, entry_or, cfg_or, "off"))
+                await asyncio.sleep(0)
+                gate.set()
+                await t
+            await rt
+            saved_empty = len(saves) >= 2 and pa.CONSUMER in saves[0] and saves[-1] == {}
+            n_before = len(saves)
+            await or_mod.async_restore(hass_or, entry_or, cfg_or, "off")
+            noop_ok = len(saves) == n_before
+            # Per-key save: arm SUPPLY + CONSUMER, cancel while second key is blocked -> first key already saved disarmed!
+            saves.clear()
+            assert await or_mod.async_arm(hass_or, entry_or, cfg_or, pa.SUPPLY)
+            assert await or_mod.async_arm(hass_or, entry_or, cfg_or, pa.CONSUMER)
+            saves.clear()
+            block_b = asyncio.Event()
+            async def _hold_b():
+                async with or_mod.writing(hass_or, entry_or, pa.CONSUMER):
+                    await block_b.wait()
+            hb = asyncio.create_task(_hold_b())
+            await asyncio.sleep(0)
+            rt2 = asyncio.create_task(or_mod.async_restore(hass_or, entry_or, cfg_or, "off"))
+            await asyncio.sleep(0.02)
+            rt2.cancel()
+            try:
+                await rt2
+            except asyncio.CancelledError:
+                pass
+            block_b.set()
+            await hb
+            per_key_ok = bool(saves) and pa.SUPPLY not in saves[-1] and pa.CONSUMER in saves[-1]
+            return saved_empty and noop_ok and per_key_ok
+        finally:
+            or_mod._save = orig_save
+    c51_ok = asyncio.run(_chk_c51())
+
+    # 5. R12-CLASS-CLOSE-PRODUCT[60] part d: scenario_offer rejects spiked LTS values, keeps normal + IDR/VND/HUF tariffs
+    ts_ok, ts_bad, ts_lo, ts_hi, ts_vnd = 1768435200, 1768438800, 1768442400, 1768446000, 1768449600
+    stats = {
+        "sensor.kwh": [{"start": ts_ok, "change": 3.5}, {"start": ts_bad, "change": 50000.0},
+                       {"start": ts_lo, "change": 0.0}, {"start": ts_hi, "change": 100.0}],
+        "sensor.out": [{"start": ts_ok, "mean": -5.0}, {"start": ts_bad, "mean": 999.0}],
+        "sensor.scen": [{"start": ts_ok, "mean": 1.2}, {"start": ts_vnd, "mean": 2500.0},
+                        {"start": ts_hi, "mean": 100000.0}, {"start": ts_bad, "mean": 1e6}],
+        "sensor.curp": [{"start": ts_ok, "mean": 2.0}, {"start": ts_bad, "mean": -1e6}],
+        "sensor.rawp": [{"start": ts_hi, "mean": 100000.0}, {"start": ts_bad, "mean": 100000.1}],
+        "sensor.fee": [{"start": ts_ok, "mean": 0.5}, {"start": ts_bad, "mean": 1e6}],
+    }
+    meta = {
+        "sensor.kwh": (1, {"unit_of_measurement": "kWh"}),
+        "sensor.out": (2, {"unit_of_measurement": "°C"}),
+        "sensor.scen": (3, {"unit_of_measurement": "SEK/kWh"}),
+        "sensor.curp": (4, {"unit_of_measurement": "SEK/kWh"}),
+        "sensor.rawp": (6, {"unit_of_measurement": "SEK/kWh"}),
+        "sensor.fee": (5, {"unit_of_measurement": "SEK/kWh"}),
+    }
+    targets = {
+        "tot_id": "sensor.kwh", "eng_id": None, "pwr_id": None,
+        "tout_id": "sensor.out", "tout_fb_id": None,
+        "scen_ent_id": "sensor.scen", "ext_stat_id": None,
+        "cur_price_id": "sensor.curp", "raw_price_id": "sensor.rawp",
+    }
+    ec = EntryConfig.from_mapping({C.CONF_GRID_FEE_ENTITY: "sensor.fee"})
+    bctx = ss_mod.BackfillContext(cfg=ec, schedule=GridFeeSchedule.from_config(ec), opt_config=None, thermal_model=None, vat=1.0, surcharge=0.0)
+    hmaps = so_mod._build_hourly_maps(stats, meta, targets, bctx, timezone.utc)
+    c60_ok = (
+        ts_ok in hmaps["actual_kwh"] and ts_lo in hmaps["actual_kwh"] and ts_hi in hmaps["actual_kwh"] and ts_bad not in hmaps["actual_kwh"]
+        and ts_ok in hmaps["outdoor_temp"] and ts_bad not in hmaps["outdoor_temp"]
+        and ts_ok in hmaps["scenario_price"] and ts_vnd in hmaps["scenario_price"] and ts_hi in hmaps["scenario_price"] and ts_bad not in hmaps["scenario_price"]
+        and ts_ok in hmaps["spot_price"] and ts_hi in hmaps["spot_price"] and ts_bad not in hmaps["spot_price"]
+        and ts_ok in hmaps["grid_fee"] and ts_bad not in hmaps["grid_fee"]
+    )
+
+    return {
+        "r12-s0 c33 combi written space flow capped at combi/outlet limits + feedback loop + return offset (nulls: sep/60 C stay 55 C)": c33_ok,
+        "r12-s0 c39 D15-F2 ArbiterInputs live temps + outdoor + stale guard + a combi store's probes as the cycle reads them (null: fallback)": c39_ok,
+        "r12-s0 c54(2) wood_slots_to_kw proportional overlap sums to 100% (null: aligned quarter)": c54_ok,
+        "r12-s0 c51(2) off_restore persists disarm per-key and after post-snapshot arm (null: no-op)": c51_ok,
+        "r12-s0 c60(d) scenario_offer rejects spiked LTS rows and keeps normal/VND/boundary hours": c60_ok,
+    }
+
+
+def _r12_late4997_buffer_pins() -> dict[str, bool]:
+    """Kill mutation sites in buffer_tank_volume anchor reset (_buffer_load_key, _sync_learned_settings)."""
+    from dataclasses import replace
+    from harness import FakeEntry, FakeHass
+    from heatpump_optimizer import thermal_learning as tl
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
+
+    c500 = Coord(FakeHass(), FakeEntry(data={"buffer_tank_volume": 500.0}, entry_id="gp_bv500"))
+    p100 = replace(c500._ctx._thermal_params, buffer_tank_volume=100.0)
+    p500 = c500._ctx._thermal_params
+
+    # _buffer_load_key: moved anchor resets buffer rate and returns None; same anchor returns "buffer_cooling_rate".
+    c500._learned._apply_buffer_rate(0.9)
+    c500._learned.buffer_cooling_samples = 40
+    k_same = tl._buffer_load_key(c500._learned, {tl.BUFFER_VOLUME_ANCHOR_KEY: 500.0, "buffer_cooling_samples": 40}, p500)
+    kept_ok = k_same == "buffer_cooling_rate" and c500._learned.buffer_cooling_samples == 40
+    k_moved = tl._buffer_load_key(c500._learned, {tl.BUFFER_VOLUME_ANCHOR_KEY: 100.0, "buffer_cooling_samples": 40}, p500)
+    moved_ok = k_moved is None and c500._learned.buffer_cooling_samples == 0
+
+    # 4-case TDD checks for owner-set buffer standing-loss rate (buffer_cooling_samples == 0):
+    import asyncio
+    from heatpump_optimizer.const import default_buffer_cooling_rate
+
+    class _MemStore:
+        def __init__(self, initial=None):
+            self.data = dict(initial) if isinstance(initial, dict) else initial
+        async def async_load(self):
+            return dict(self.data) if isinstance(self.data, dict) else self.data
+        async def async_save(self, payload):
+            self.data = dict(payload)
+        async def async_wait_for_read(self):
+            return None
+
+    def _mk_buf(vol: float, store: _MemStore, rate_cfg: float | None = None):
+        data = {"buffer_tank_volume": vol}
+        if rate_cfg is not None:
+            data["buffer_cooling_rate"] = rate_cfg
+        c = Coord(FakeHass(), FakeEntry(data=data, entry_id=f"gp_bv_{int(vol)}"))
+        c._learned.store = store
+        return c
+
+    # Case 1: First start with no stored anchor key (owner-set rate 0.9, 0 samples) keeps 0.9 and records anchor.
+    st_first = _MemStore({"buffer_cooling_rate": 0.9, "buffer_cooling_samples": 0})
+    c_first = _mk_buf(500.0, st_first)
+    asyncio.run(c_first._learned.async_load())
+    case1_first_ok = (
+        abs(c_first._learned.buffer_cooling_rate - 0.9) < 1e-9
+        and c_first._learned.buffer_cooling_samples == 0
+        and st_first.data.get(tl.BUFFER_VOLUME_ANCHOR_KEY) == 500.0
+    )
+
+    # Case 2: Restart of unchanged house from persisted store keeps owner-set 0.9.
+    c_restart = _mk_buf(500.0, st_first)
+    asyncio.run(c_restart._learned.async_load())
+    case2_restart_ok = (
+        abs(c_restart._learned.buffer_cooling_rate - 0.9) < 1e-9
+        and c_restart._learned.buffer_cooling_samples == 0
+    )
+
+    # Case 3: Upgrade from v11.3.5 stored form (no buffer_tank_volume_anchor key) keeps owner-set 0.9.
+    st_v1135 = _MemStore({
+        "buffer_cooling_rate": 0.9,
+        "buffer_cooling_samples": 0,
+        "house_heat_loss_scale": 1.0,
+        "house_heat_loss_samples": 0,
+    })
+    c_v1135 = _mk_buf(500.0, st_v1135)
+    asyncio.run(c_v1135._learned.async_load())
+    case3_upgrade_ok = (
+        abs(c_v1135._learned.buffer_cooling_rate - 0.9) < 1e-9
+        and c_v1135._learned.buffer_cooling_samples == 0
+        and st_v1135.data.get(tl.BUFFER_VOLUME_ANCHOR_KEY) == 500.0
+    )
+
+    # Case 4: Truly changed tank (500 L -> 100 L) resets to 100 L default prior.
+    c_changed = _mk_buf(100.0, st_first)
+    asyncio.run(c_changed._learned.async_load())
+    case4_changed_ok = (
+        abs(c_changed._learned.buffer_cooling_rate - default_buffer_cooling_rate(100.0)) < 1e-9
+        and c_changed._learned.buffer_cooling_samples == 0
+        and st_first.data.get(tl.BUFFER_VOLUME_ANCHOR_KEY) == 100.0
+    )
+
+    # _sync_learned_settings: volume change resets buffer rate and returns True; unchanged returns False.
+    c500._learned._apply_buffer_rate(0.9)
+    c500._learned.buffer_cooling_samples = 30
+    sync_same = tl._sync_learned_settings(c500._learned, p500)
+    sync_moved = tl._sync_learned_settings(c500._learned, p100)
+    sync_ok = sync_same is False and sync_moved is True and c500._learned.buffer_cooling_samples == 0
+
+    return {
+        "r12-late4997 _buffer_load_key resets on volume edit and keeps on unchanged": kept_ok and moved_ok,
+        "r12-late4997 _buffer_load_key case 1 first start without anchor keeps owner-set rate": case1_first_ok,
+        "r12-late4997 _buffer_load_key case 2 restart unchanged house keeps owner-set rate": case2_restart_ok,
+        "r12-late4997 _buffer_load_key case 3 upgrade from v11.3.5 form keeps owner-set rate": case3_upgrade_ok,
+        "r12-late4997 _buffer_load_key case 4 truly changed buffer_tank_volume resets to new prior": case4_changed_ok,
+        "r12-late4997 _sync_learned_settings resets buffer rate on volume edit": sync_ok,
+    }
+
+
+def _r12_carries_phys_act_ledger_pins() -> dict[str, bool]:
+    """Pin for R12-LEDGERED-SURVIVORS / 4: optimizer._best_runs scores every end's projection."""
+    import numpy as np
+    from unittest.mock import patch
+    from heatpump_optimizer import optimizer as opt_mod
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+
+    params = ThermalParameters(min_electrical_power=1.0, max_electrical_power=4.0)
+    opt = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(horizon_hours=6, time_step_minutes=15))
+    n = 24
+    e0, e1 = np.full(n, 2.0), np.full(n, 3.0)
+    seen: list[np.ndarray] = []
+
+    def _batch_score(plans, *args):
+        seen.extend([p.copy() for p in plans])
+        return np.array([1.0 if float(np.mean(p)) > 2.5 else 100.0 for p in plans])
+
+    def _scalar_score(x, *args):
+        return 1.0 if float(np.mean(x)) > 2.5 else 100.0
+
+    scope = ((0.0, 4.0, 1.0, False), _scalar_score, _batch_score)
+    with patch.object(opt_mod, "_stage_box", return_value=(np.zeros(n), np.full(n, 4.0), np.zeros(n), np.zeros(n, dtype=bool))),          patch.object(opt_mod, "_run_plans", return_value=[]),          patch.object(opt_mod, "_resolved_runs", return_value=None):
+        score, plan, _ = opt_mod._best_runs(opt, None, scope, np.vstack([e0, e1]), None, 5, None)
+    best_runs_ok = (len(seen) == 2 and score == 1.0 and abs(float(np.mean(plan)) - 3.0) < 1e-9)
+
+    return {
+        "r12-carries optimizer _best_runs scores every end projection": best_runs_ok,
+    }
+
+
+def _r12_batch_e_kill36_pins() -> dict[str, bool]:
+    """Pin the 36 Batch E r6 boundary/clamp/guard survivors across 9 modules."""
+    import asyncio
+    import math
+    from dataclasses import replace
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from unittest import mock
+
+    from heatpump_optimizer import (
+        emitter_learning as el,
+        emitters as em,
+        optimizer as opt_mod,
+        sensor as sens_mod,
+        sysid as sid,
+        thermal_learning as tl,
+        valve_store as vs,
+        zone_learning as zl,
+    )
+    from heatpump_optimizer.const import (
+        CONF_LOWER_EMITTER,
+        CONF_LOWER_FAN_ENTITY,
+        CONF_MIXING_VALVE_MODE,
+        CONF_TWO_ZONE_MODE,
+        CONF_UPPER_EMITTER,
+        EMITTER_FAN_CONVECTORS,
+        EMITTER_FLOOR,
+        EMITTER_RADIATORS,
+    )
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.thermal_model import ThermalState, WeatherSeries
+    from heatpump_optimizer.zone_groups import ZoneGroupSpec
+
+    # --- 1. emitter_learning.py (14 sites) ---
+    p_rad = ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=200.0,
+        lower_floor_emitter=EMITTER_RADIATORS,
+    )
+    # L243 CLAMP_DROP*2: 0.0 vs 1e-9 at pos=0.5 -> original num/den == 1.0; dropping either max(..., 1e-9) yields 0.0 -> clipped to 0.1
+    with mock.patch.object(el, "emitter_ends", return_value=([0.0], [1e-9])):
+        s_z1 = el.seed_scales_from_evidence({"position": 0.5}, p_rad)
+    with mock.patch.object(el, "emitter_ends", return_value=([1e-9], [0.0])):
+        s_z2 = el.seed_scales_from_evidence({"position": 0.5}, p_rad)
+    el_243 = (
+        s_z1 is not None and abs(next(iter(s_z1.values())) - 1.0) < 1e-6
+        and s_z2 is not None and abs(next(iter(s_z2.values())) - 1.0) < 1e-6
+    )
+    # L255 CMP_BOUND: open_part == 0.0 with inf water_c returns clean zeros (under < 0.0, inf * 0.0 -> nan)
+    sp_rad = el.zone_specs(p_rad)[0]
+    z_zero = el._zone_unit_draw(sp_rad, math.inf, 21.0, None, 0.0)
+    el_255 = z_zero == (0.0, 0.0, 0.0, 0.0)
+    # L459 CLAMP_DROP: _advance_slabs with _draw_kw=None and outdoor_c > room_c clamps cooling loss to 0
+    p_slab = ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=200.0,
+        lower_floor_emitter=EMITTER_FLOOR, slab_thermal_mass=2.0, slab_heat_transfer=0.5,
+    )
+    specs_slab = el.zone_specs(p_slab)
+    lr_459 = el.EmitterLearner()
+    lr_459._sync_specs(specs_slab)
+    lr_459._draw_kw = None
+    lr_459._slabs_c[0] = 20.0
+    s_459 = el.Sample(
+        hour=1.0, tank_c=40.0, outlet_c=40.0, rooms_c=(20.0,), outdoor_c=30.0,
+        pump_heat_kw=0.0, pump_on=False, has_heat_meter=False, has_outlet=True,
+        tank_capacity_kwh_per_k=0.23, tank_loss_kw=0.05, house_loss_scale=1.0,
+        exchange_kw_per_k=((0.0,),), water_moves=(True,), thermostat_open=(1.0,), separable=(True,),
+    )
+    nodes_459 = el._carry_slabs(lr_459, specs_slab, s_459, 1.0, [1.0])
+    lr_459._slabs_c[0] = 20.0
+    nodes_459_cold = el._carry_slabs(lr_459, specs_slab, s_459._replace(outdoor_c=0.0), 1.0, [1.0])
+    el_459 = (nodes_459[0] >= 20.0 - 1e-12) and (nodes_459_cold[0] > 20.5)
+    # L560 CLAMP_DROP: _commit_store_window keeps max(lr.excess_max, w.excess_max)
+    lr_560 = el.EmitterLearner()
+    lr_560._sync_specs(el.zone_specs(p_rad))
+    lr_560.excess_max = 5.0
+    w_560 = el._StoreWindow(
+        start_h=0.0, start_tank_c=45.0, unit_kwh=np.array([2.0]),
+        heat_kwh=2.0, loss_kwh=0.05, rad_excess_num=20.0, rad_excess_den=2.0, excess_max=30.0,
+    )
+    s_560 = el.Sample(
+        hour=2.0, tank_c=40.0, outlet_c=40.0, rooms_c=(21.0,), outdoor_c=0.0,
+        pump_heat_kw=1.0, pump_on=True, has_heat_meter=True, has_outlet=True,
+        tank_capacity_kwh_per_k=0.23, tank_loss_kw=0.05, house_loss_scale=1.0,
+        exchange_kw_per_k=((0.0,),), water_moves=(True,), thermostat_open=(1.0,), separable=(True,),
+    )
+    lr_560._commit_store_window(s_560, w_560, 2.0, 2.0)
+    el_560 = lr_560.excess_max == 30.0
+    # L604 GUARD_OFF: _commit_day updates lr.scales when updated=True
+    lr_604 = el.EmitterLearner()
+    lr_604._sync_specs(el.zone_specs(p_rad))
+    w_604 = el._DayWindow(
+        start_h=0.0, start_rooms=[21.0], start_slabs=[None],
+        unit_kwh=np.array([20.0]), loss_kwh=np.array([40.0]), ex_kwh=np.array([0.0]), gains_kwh=np.array([0.0]),
+    )
+    s_604 = s_560._replace(hour=24.0)
+    lr_604._commit_day(el.zone_specs(p_rad), s_604, w_604, [21.0])
+    el_604 = float(lr_604.scales[0]) > 1.05
+    # L717-720 CLAMP_DROP (4 sites): from_dict clamps negative count/excess fields to 0
+    raw_neg = lr_560.as_dict()
+    raw_neg["excess_sum"] = -5.0
+    raw_neg["excess_weight"] = -2.0
+    raw_neg["excess_max"] = -10.0
+    for zrow in raw_neg["zones"].values():
+        zrow["count"] = -7
+    lr_neg = el.EmitterLearner()
+    lr_neg.load(raw_neg, p_rad)
+    raw_pos = lr_560.as_dict()
+    raw_pos["excess_sum"] = 42.0
+    raw_pos["excess_weight"] = 3.0
+    raw_pos["excess_max"] = 25.0
+    for zrow in raw_pos["zones"].values():
+        zrow["count"] = 5
+    lr_pos = el.EmitterLearner()
+    lr_pos.load(raw_pos, p_rad)
+    el_717_720 = (
+        lr_neg.zone_counts == [0]
+        and lr_neg.excess_sum == 0.0
+        and lr_neg.excess_weight == 0.0
+        and lr_neg.excess_max == 0.0
+        and lr_pos.zone_counts == [5]
+        and lr_pos.excess_sum == 42.0
+        and lr_pos.excess_weight == 3.0
+        and lr_pos.excess_max == 25.0
+    )
+    # L829 GUARD_OFF: empty covariance short-circuits before np.linalg.inv
+    lr_empty = el.EmitterLearner()
+    with mock.patch.object(np.linalg, "inv", side_effect=AssertionError("inv called on empty A")):
+        cov_empty = lr_empty.covariance()
+    el_829 = cov_empty.shape == (0, 0)
+    # L853 CLAMP_DROP & L854 CMP_BOUND (excess_weight == 0.0):
+    lr_853 = el.EmitterLearner()
+    lr_853._sync_specs(el.zone_specs(p_rad))
+    lr_853.A = np.array([[-1.0]])
+    lr_853.excess_weight = 0.0
+    tot_853, sd_853 = lr_853.output_at(55.0, 21.0)
+    el_853 = tot_853 > 0.0 and sd_853 == 0.0
+    lr_854 = el.EmitterLearner()
+    lr_854._sync_specs(el.zone_specs(p_rad))
+    lr_854.A = np.array([[4.0]])
+    lr_854.excess_weight = 0.0
+    lr_854.excess_sum = 0.0
+    tot_854, sd_854 = lr_854.output_at(55.0, 21.0)
+    # Exact sd without exponent term is 1 / sqrt(4) = 0.5; under >= 0.0, exp_term adds > 0
+    el_854 = tot_854 > 0.0 and abs(sd_854 - 0.5) < 1e-9
+
+    # --- 2. emitters.py:679 GUARD_OFF ---
+    p_nz_fan = ThermalParameters(
+        lower_floor_emitter=EMITTER_FAN_CONVECTORS,
+        zone_groups=(ZoneGroupSpec(group_id="g1", label="G1"),),
+    )
+    rdr_fan = SimpleNamespace(read_bool=lambda _e: SimpleNamespace(ok=True, flag=False))
+    em_679 = em.still_fans(rdr_fan, p_nz_fan) == ()
+
+    # --- 3. zone_learning.py:428 CMP_BOUND ---
+    p_zl = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", house_heat_loss_scale=1.0)
+    z_zl = zl.SplitZone("lower", 1e-9, 2.0)
+    st_zl = ThermalState(room_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=20.0)
+    zl_428 = zl.emitter_under_quarter(p_zl, z_zl, st_zl, 1.0) is True
+
+    # --- 4. thermal_model.py:3699 GUARD_OFF & 3865 CLAMP_DROP ---
+    p_2slab = ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
+        upper_floor_emitter=EMITTER_FLOOR, lower_floor_emitter=EMITTER_FLOOR,
+    )
+    m_2slab = ThermalModel(p_2slab)
+    st_2slab = ThermalState(
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+        slab_temperature=24.0, upper_slab_temperature=None, buffer_tank_temperature=45.0,
+    )
+    st_after = m_2slab.simulate_step(st_2slab, 2.0, 0.0, dt_hours=0.25)
+    # A slab nobody has read starts where opened_house puts it: the step is the step of the filled-in state.
+    st_filled = m_2slab.simulate_step(em.opened_house(p_2slab, st_2slab)[1], 2.0, 0.0, dt_hours=0.25)
+    tm_3699 = (
+        st_after.upper_slab_temperature is not None and st_after.upper_slab_temperature > 20.5
+        and st_after.upper_slab_temperature == st_filled.upper_slab_temperature
+        and st_after.upper_floor_temperature == st_filled.upper_floor_temperature
+    )
+    p_stiff = ThermalParameters(
+        two_zone_enabled=False, mixing_valve_mode="none",
+        room_thermal_mass=0.05, heat_loss_coefficient=0.5, lower_floor_emitter=EMITTER_RADIATORS,
+    )
+    # One stiff step is exact: two halves land on the same room, and it never passes the outdoor air.
+    m_stiff, st_stiff = ThermalModel(p_stiff), ThermalState(room_temperature=20.0, outdoor_temperature=0.0)
+    st_half = m_stiff.simulate_step(st_stiff, 0.0, 0.0, dt_hours=0.125)
+    t_whole = m_stiff.simulate_step(st_stiff, 0.0, 0.0, dt_hours=0.25).room_temperature
+    t_halves = m_stiff.simulate_step(st_half, 0.0, 0.0, dt_hours=0.125).room_temperature
+    tm_3865 = 0.0 < t_whole < 15.0 and abs(t_whole - t_halves) < 1e-9
+
+    # --- 5. sysid.py:290 CLAMP_DROP & 757 CMP_BOUND*2 ---
+    p_sid = ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
+        upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR,
+        emitter_evidence=1.0, internal_gains=0.0,
+    )
+    m_sid = ThermalModel(p_sid)
+    st_sid, q_sid = sid._held_equilibrium(m_sid, observed=20.0, outdoor=20.5)
+    sid_290 = math.isfinite(st_sid.slab_temperature) and math.isfinite(q_sid)
+    # Also test outdoor just below observed so tank - observed < BENT_MIN_K while positive
+    st_sid2, q_sid2 = sid._held_equilibrium(m_sid, observed=20.0, outdoor=19.99)
+    sid_290 = sid_290 and abs(st_sid2.buffer_tank_temperature - 20.007956) < 1e-4 and abs(st_sid2.slab_temperature - 20.003314) < 1e-4
+    cfg_sid_ok = sid.SysIdConfig(settle_hours=1.0, step_hours=1.0, relax_hours=1.0)
+    cfg_sid_tiny = sid.SysIdConfig(settle_hours=1e-9, step_hours=1.0, relax_hours=1.0)
+    sid_757 = (
+        not sid.slab_mode_one_state_identifiability(0.0, 0.0, 0.0, cfg_sid_ok)[0]
+        and not sid.slab_mode_one_state_identifiability(2.0, 0.0, 0.0, cfg_sid_tiny)[0]
+        and sid.slab_mode_one_state_identifiability(2.0, 0.0, 0.0, cfg_sid_ok)[0]
+    )
+
+    # --- 6. sensor.py:280 CMP_BOUND & GUARD_OFF ---
+    def _sensor_types(cfg_dict: dict) -> set[str]:
+        coord = SimpleNamespace(
+            effective_config=cfg_dict, entry=SimpleNamespace(entry_id="e1"),
+            device_info={}, data={}, last_update_success=True, currency="SEK",
+        )
+        added: list = []
+        asyncio.run(sens_mod.async_setup_entry(SimpleNamespace(), SimpleNamespace(entry_id="e1", runtime_data=coord), added.extend))
+        return {type(e).__name__ for e in added}
+
+    s_1slab = _sensor_types({CONF_TWO_ZONE_MODE: "on", CONF_UPPER_EMITTER: EMITTER_RADIATORS, CONF_LOWER_EMITTER: EMITTER_FLOOR})
+    s_2slab = _sensor_types({CONF_TWO_ZONE_MODE: "on", CONF_UPPER_EMITTER: EMITTER_FLOOR, CONF_LOWER_EMITTER: EMITTER_FLOOR})
+    sens_280 = ("UpperSlabTempSensor" not in s_1slab) and ("UpperSlabTempSensor" in s_2slab)
+
+    # --- 7. thermal_learning.py:627 CMP_BOUND*2 & 1485 GUARD_OFF ---
+    seen_samples: list = []
+
+    def _run_learn_emit(meas_p, cmd_p, *, ext_active=False, mode_obs=False):
+        seen_samples.clear()
+        p_tl = ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=200.0)
+        ports = SimpleNamespace(
+            params=lambda: p_tl,
+            state=lambda: ThermalState(room_temperature=21.0, outdoor_temperature=0.0, buffer_tank_temperature=40.0),
+            config=lambda: EntryConfig.from_mapping({CONF_MIXING_VALVE_MODE: "manual"}),
+            commanded_split=lambda: (0.0, 0.0),
+            measured_power=lambda: meas_p,
+            commanded_power=lambda: cmd_p,
+            model=lambda: ThermalModel(p_tl),
+            frozen=lambda *a, **kw: None,
+            external_heat=lambda: SimpleNamespace(active=ext_active, fading=False),
+            signals=lambda: SimpleNamespace(defrosting=False, mode_observed=mode_obs, mode=SimpleNamespace(cooling=False)),
+            immersion_active=lambda: False,
+            defrost_window=lambda: SimpleNamespace(peek=lambda _n: SimpleNamespace(any_defrost=False)),
+            publish=lambda **_kw: None,
+        )
+        tlo = object.__new__(tl.ThermalLearning)
+        async def _noop_wait(): pass
+        tlo.store = SimpleNamespace(async_wait_for_read=_noop_wait)
+        tlo._ports = ports
+        tlo._pump_running = None
+        tlo._meter = SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))
+        tlo.flow_bias = SimpleNamespace(heat_output_kw=None)
+        tlo.space_evidence = lambda *_a, **_kw: None
+        tlo.emitter_learner = SimpleNamespace(
+            observe=lambda _p, s: (seen_samples.append(s), False)[1],
+            count=0, zone_counts=[0], seeded_from_evidence=False,
+        )
+        rdr = SimpleNamespace(read=lambda _k: SimpleNamespace(ok=False, ok_value=None, value=None, problem="not_configured"), read_bool=lambda _k: SimpleNamespace(ok=False, flag=None, problem="not_configured"))
+        asyncio.run(tlo._async_learn_emitters(rdr, None))
+        return seen_samples[-1]
+
+    tl_627 = (
+        (_run_learn_emit(0.05, 1.0).pump_on is False)
+        and (_run_learn_emit(None, 0.05).pump_on is False)
+        and (_run_learn_emit(0.06, 0.0).pump_on is True)
+        and (_run_learn_emit(0.06, 0.0, ext_active=True).refused is True)
+        and (_run_learn_emit(0.06, 0.0, mode_obs=True).refused is False)
+    )
+    # L1485 GUARD_OFF: direct-radiator house (no slabs) returns {} without calling _replay_interval
+    p_noslab = ThermalParameters(two_zone_enabled=False, lower_floor_emitter=EMITTER_RADIATORS)
+    ports_ns = SimpleNamespace(params=lambda: p_noslab, planned_value=None, planned_slab=lambda: 99.0)
+    tlo_ns = object.__new__(tl.ThermalLearning)
+    tlo_ns._ports = ports_ns
+    tlo_ns._last_house_sample = ThermalState(slab_temperature=30.0)
+    tlo_ns._replay_interval = lambda *a, **kw: (_ for _ in ()).throw(AssertionError("should not replay"))
+    tl_1485 = asyncio.run(tlo_ns._propagated_slab(ThermalState(), datetime(2026, 1, 15, 8, 0, tzinfo=timezone.utc))) == {}
+
+    # --- 8. valve_store.py:409, 626*2, 640, 673, 680*2 ---
+    # L409 CLAMP_DROP: dt_hours=0.0 must not raise ZeroDivisionError
+    tbd_0 = vs.tank_bounded_draw(5.0, 2.0, 0.1, 0.23, 45.0, 20.0, 0.0)
+    vs_409 = math.isfinite(tbd_0) and tbd_0 == 5.0
+    # L626 CLAMP_DROP & L640 CMP_BOUND: _settled_groups on a 1-slab two-zone house, a tank colder than the rooms and one just above them
+    p_vs2 = ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
+        upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR,
+        emitter_evidence=1.0, internal_gains=0.0,
+    )
+    m_vs2 = ThermalModel(p_vs2)
+    st_vs2 = ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=35.0)
+    circs_vs2 = vs._valve_draw_circuits(m_vs2, st_vs2, 19.0, 0.0, 0.0)
+    st_cold_lvl, q_cold_lvl = vs._settled_groups(m_vs2, st_vs2, (20.0, 0.0, 0.0, 0.0), circs_vs2, 15.0)
+    st_tiny_lvl, q_tiny_lvl = vs._settled_groups(m_vs2, st_vs2, (20.0, 0.0, 0.0, 0.0), circs_vs2, 20.04)
+    vs_626_640 = (
+        q_cold_lvl == 0.0 and abs(st_cold_lvl.upper_floor_temperature - 20.0) < 1e-9
+        and abs(q_tiny_lvl - 0.0035635133) < 1e-6 and 20.0 < st_tiny_lvl.slab_temperature < 20.04
+    )
+    # L673 CLAMP_DROP & L680 CMP_BOUND*2: valve_top_equilibrium
+    p_vte = ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
+        upper_floor_emitter=EMITTER_RADIATORS, lower_floor_emitter=EMITTER_FLOOR,
+        internal_gains=0.0, mixing_valve_target=21.0, emitter_evidence=1.0,
+    )
+    m_vte = ThermalModel(p_vte)
+    st_vte = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=21.0, buffer_tank_temperature=45.0)
+    # Exact node == top (outdoor == top, solar == 0, internal_gains == 0) -> MUST return None (kills node >= t -> >)
+    circs_vte = vs._valve_draw_circuits(m_vte, st_vte, 21.0, 0.0, 0.0)
+    top_vte = min(c.top_c for c in circs_vte)
+    vte_eq = vs.valve_top_equilibrium(m_vte, st_vte, top_vte, 0.0, 0.0, 0.0)
+    # Outdoor just below top (triggers 0 < t - node < BENT_MIN_K -> kills L673 CLAMP_DROP on exact upper temp)
+    vte_near = vs.valve_top_equilibrium(m_vte, st_vte, top_vte - 0.04, 0.0, 0.0, 0.0)
+    # Dead circuit (ua == 0.0) with solar warming upper above top while lower stays below top -> MUST return ThermalState
+    p_vte_fan = ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
+        upper_floor_emitter=EMITTER_FAN_CONVECTORS, lower_floor_emitter=EMITTER_FLOOR,
+        internal_gains=0.0, mixing_valve_target=21.0, still_fans=("upper",), solar_upper_fraction=1.0,
+    )
+    m_vte_fan = ThermalModel(p_vte_fan)
+    # With inter_zone_transfer=0.05 and sol=800, dead upper rises >= top (~30.95) while lower slab stays < top
+    p_vte_fan = replace(p_vte_fan, inter_zone_transfer=0.05)
+    m_vte_fan = ThermalModel(p_vte_fan)
+    vte_dead = vs.valve_top_equilibrium(m_vte_fan, st_vte, 0.0, 0.0, 0.0, 800.0)
+    vs_673_680 = (vte_eq is None) and (vte_near is not None and abs(vte_near.upper_floor_temperature - 20.997341) < 1e-4) and (vte_dead is not None and vte_dead.upper_floor_temperature >= 30.95)
+
+    return {
+        "batch-e-36 emitter_learning L243 seed negative clamp": el_243,
+        "batch-e-36 emitter_learning L255 zero open_part": el_255,
+        "batch-e-36 emitter_learning L459 warm outdoor slab clamp": el_459,
+        "batch-e-36 emitter_learning L560 excess_max monotonic": el_560,
+        "batch-e-36 emitter_learning L604 commit_day updates scales": el_604,
+        "batch-e-36 emitter_learning L717-720 from_dict negative clamps": el_717_720,
+        "batch-e-36 emitter_learning L829 empty covariance guard": el_829,
+        "batch-e-36 emitter_learning L853-854 var clamp & zero excess_weight": el_853 and el_854,
+        "batch-e-36 emitters L679 still_fans nzone guard": em_679,
+        "batch-e-36 zone_learning L428 exact 1e-9 loss_kw": zl_428,
+        "batch-e-36 thermal_model L3699 upper slab filled in & L3865 stiff step exact": tm_3699 and tm_3865,
+        "batch-e-36 sysid L290 bent clamp & L757 identifiability bounds": sid_290 and sid_757,
+        "batch-e-36 sensor L280 UpperSlabTempSensor 1 vs 2 slabs": sens_280,
+        "batch-e-36 thermal_learning L627 0.05 boundary & L1485 no-slab guard": tl_627 and tl_1485,
+        "batch-e-36 valve_store L409 dt=0, L626/640 settled, L673/680 top_eq": vs_409 and vs_626_640 and vs_673_680,
+    }
+
+
+def _r12_batch_e_v13_pins() -> dict[str, bool]:
+    """Behavioral pins for v13 hardening and fast-path additions (0 unpinned)."""
+    from heatpump_optimizer import emitter_learning as el, emitters as em, valve_store as vs
+    from heatpump_optimizer.zone_groups import zone_loss
+    checks: dict[str, bool] = {}
+
+    # 1. emitter_learning.py: _finite_real L547/550, _parse_matrices L563 BOOLOP, _parse_zone_payload L573/576/580, _load_learner L600/608
+    def _raises_val(fn):
+        try:
+            fn()
+            return False
+        except ValueError:
+            return True
+
+    checks["v13 el _finite_real rejects bool, str, inf, nan"] = (
+        _raises_val(lambda: el._finite_real(True))
+        and _raises_val(lambda: el._finite_real("1.0"))
+        and _raises_val(lambda: el._finite_real(float("inf")))
+        and _raises_val(lambda: el._finite_real(float("nan")))
+        and el._finite_real(2.5) == 2.5
+    )
+
+    p1 = ThermalParameters()
+    checks["v13 el _parse_matrices L563 enforces both SCALE_MIN and SCALE_MAX"] = (
+        _raises_val(lambda: el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [el.SCALE_MIN - 0.05]}, 1))
+        and _raises_val(lambda: el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [el.SCALE_MAX + 0.5]}, 1))
+    )
+
+    def _base_raw(**over):
+        d = {
+            "precision": [[1.0]], "rhs": [1.0], "prior_scales": [1.0],
+            "count": 5, "states_disagree": False, "seeded_from_evidence": False, "pump_off_confirmed": True,
+            "excess_sum": 0.0, "excess_weight": 0.0, "excess_max": 0.0,
+            "on_residuals": [], "off_residuals": [],
+            "zones": {"house": {"fingerprint": [0.0, 1.0], "count": 3}},
+        }
+        d.update(over)
+        return d
+
+    lr_ok = el.EmitterLearner(); lr_ok.load(_base_raw(), p1)
+    lr_bad_z = el.EmitterLearner(); lr_bad_z.load(_base_raw(zones={"house": "bad"}), p1)
+    lr_bad_fp = el.EmitterLearner(); lr_bad_fp.load(_base_raw(zones={"house": {"fingerprint": [-0.01], "count": 3}}), p1)
+    lr_bad_zc = el.EmitterLearner(); lr_bad_zc.load(_base_raw(zones={"house": {"fingerprint": [0.0], "count": True}}), p1)
+    lr_bad_hdr1 = el.EmitterLearner(); lr_bad_hdr1.load(_base_raw(count=True), p1)
+    lr_bad_hdr2 = el.EmitterLearner(); lr_bad_hdr2.load(_base_raw(states_disagree=1), p1)
+    lr_bad_hdr3 = el.EmitterLearner(); lr_bad_hdr3.load(_base_raw(seeded_from_evidence=1), p1)
+    lr_neg_cnt = el.EmitterLearner(); lr_neg_cnt.load(_base_raw(count=-7), p1)
+    checks["v13 el _load_learner validates zone dict/fp/count and header flags"] = (
+        lr_ok.count == 5
+        and lr_bad_z.count == 0
+        and lr_bad_fp.count == 0
+        and lr_bad_zc.count == 0
+        and lr_bad_hdr1.count == 0
+        and lr_bad_hdr2.count == 0
+        and lr_bad_hdr3.count == 0
+        and lr_neg_cnt.count == 0
+    )
+
+    # 2. emitters.py: _cache_put eviction bound len >= 64 (L269 CMP_BOUND + GUARD_OFF)
+    em._FLOOR_SLABS_CACHE.clear()
+    for i in range(65):
+        em.floor_slabs(ThermalParameters(slab_thermal_mass=1.0 + 0.01 * i))
+    c65 = len(em._FLOOR_SLABS_CACHE)
+    em.floor_slabs(ThermalParameters(slab_thermal_mass=5.0))
+    c66 = len(em._FLOOR_SLABS_CACHE)
+    checks["v13 emitters _cache_put caps cache at 64 entries"] = (c65 == 1 and c66 == 2) or (c65 <= 64 and c66 <= 64)
+
+    # 3. thermal_model.py: L3499 measured_heat_kw, L3704 step_single_direct negative ext_kw clamp, L4078 batch_direct return, L4104 throttled+exo_i, L4124 two_tank T_wood
+    m1 = ThermalModel(ThermalParameters(slab_thermal_mass=2.0, slab_heat_transfer=0.5))
+    s0 = ThermalState(room_temperature=20.0, slab_temperature=20.0, outdoor_temperature=0.0)
+    s_meas = m1.simulate_step(s0, electrical_power=0.0, outdoor_temp=0.0, dt_hours=0.25, measured_heat_kw=4.0)
+    s_zero = m1.simulate_step(s0, electrical_power=0.0, outdoor_temp=0.0, dt_hours=0.25, measured_heat_kw=0.0)
+    # Stiff slab triggers n_sub > 1 -> step_single_direct
+    m_stiff = ThermalModel(ThermalParameters(slab_thermal_mass=0.2, slab_heat_transfer=20.0))
+    s_stiff_neg = m_stiff.simulate_step(s0, electrical_power=0.0, outdoor_temp=0.0, dt_hours=0.25, measured_heat_kw=2.0, external_heat_kw=-5.0)
+    s_stiff_zero = m_stiff.simulate_step(s0, electrical_power=0.0, outdoor_temp=0.0, dt_hours=0.25, measured_heat_kw=2.0, external_heat_kw=0.0)
+    # step_single_direct with slab is None vs slab is not None (zone_physics.py L566)
+    p_rad = ThermalParameters(lower_floor_emitter="radiators", room_thermal_mass=0.2, heat_loss_coefficient=10.0)
+    m_rad = ThermalModel(p_rad)
+    s_rad_stiff = m_rad.simulate_step(s0, electrical_power=0.0, outdoor_temp=0.0, dt_hours=0.25, measured_heat_kw=2.0)
+    checks["v13 thermal_model measured_heat_kw + step_single_direct ext clamp + slab/rad"] = (
+        s_meas.slab_temperature > s_zero.slab_temperature + 0.1
+        and abs(s_stiff_neg.slab_temperature - s_stiff_zero.slab_temperature) < 1e-12
+        and s_rad_stiff.room_temperature < 20.0
+    )
+
+    # 4. valve_store.py: L458 BOOLOP (inactive SourceStep), L1281 CLAMP_DROP (cold = min(h0, h1))
+    p_v1 = ThermalParameters(mixing_valve_mode="manual", mixing_valve_target=21.0, buffer_tank_volume=200.0)
+    inactive_src = vs.SourceStep(capacity_kw=0.0, hold_temp_c=None, design_spread_k=7.0)
+    m_v1 = ThermalModel(p_v1)
+    s_v1 = ThermalState(room_temperature=20.0, slab_temperature=20.0, buffer_tank_temperature=45.0, outdoor_temperature=0.0)
+    s_inact = m_v1.simulate_step(s_v1, 2.0, 0.0, dt_hours=0.25, source=inactive_src)
+    src_inact = m_v1._step_source_kw
+    p_v2 = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", mixing_valve_target=21.0, buffer_tank_volume=50.0, upper_floor_heat_loss=0.15, lower_floor_heat_loss=0.15)
+    from heatpump_optimizer.thermal_model import WeatherSeries as _WS
+    # The upper floor is warmer than the tank and the lower colder: the tank still heats the lower one.
+    lower_c = [float(ThermalModel(p_v2).simulate_trajectory_batch(
+        ThermalState(room_temperature=25.0, upper_floor_temperature=35.0, lower_floor_temperature=15.0, slab_temperature=15.0,
+                     buffer_tank_temperature=tank, outdoor_temperature=0.0),
+        np.array([[0.0]]), _WS(outdoor_temps=np.array([0.0])), dt_hours=0.25)["slab"][0, 1]) for tank in (25.0, 15.0)]
+    checks["v13 valve_store inactive SourceStep + coldest floor of two zones drawn for"] = (
+        src_inact == 0.0 and s_inact.slab_temperature > 20.1 and lower_c[0] > lower_c[1] + 0.05
+    )
+
+    # 5. thermal_model.py L4078/4104/4124 & zone_physics.py L444/451/455/456/464/610/612/642/652/654/664/678
+    # 5a. batch 1z unvalved: positive ext_kw (L612), supply ceiling refused (L610), return dict (L4078)
+    p_1z_ceil = ThermalParameters(pump_max_outlet_c=30.0, slab_thermal_mass=2.0, slab_heat_transfer=0.5)
+    m_1z_ceil = ThermalModel(p_1z_ceil)
+    s_hot = ThermalState(room_temperature=25.0, slab_temperature=29.5, outdoor_temperature=10.0)
+    b1_ext = m_1z_ceil.simulate_trajectory_batch(s_hot, np.array([[4.0, 4.0]]), _WS(outdoor_temps=np.array([10.0, 10.0]), external_heat_kw=np.array([2.0, 2.0])), dt_hours=0.25)
+    b1_noext = m_1z_ceil.simulate_trajectory_batch(s_hot, np.array([[4.0, 4.0]]), _WS(outdoor_temps=np.array([10.0, 10.0]), external_heat_kw=np.array([0.0, 0.0])), dt_hours=0.25)
+    # 5b. batch 2z unvalved: negative ext_kw clamp (L642), supply ceiling with h1 > h0 (L652 CLAMP_DROP & L654), upper_slab populated (L664), 1z vs 2z dispatch (L678)
+    p_2z_ceil = ThermalParameters(
+        two_zone_enabled=True, pump_max_outlet_c=30.0, upper_floor_emitter="floor", lower_floor_emitter="floor",
+        upper_floor_heat_loss=0.15, lower_floor_heat_loss=0.15, slab_thermal_mass=2.0, slab_heat_transfer=0.5,
+    )
+    m_2z_ceil = ThermalModel(p_2z_ceil)
+    s_2z_hot = ThermalState(
+        room_temperature=24.0, upper_floor_temperature=20.0, lower_floor_temperature=28.0,
+        slab_temperature=29.8, upper_slab_temperature=20.0, outdoor_temperature=10.0,
+    )
+    b2_neg = m_2z_ceil.simulate_trajectory_batch(s_2z_hot, np.array([[4.0, 4.0]]), _WS(outdoor_temps=np.array([10.0, 10.0]), external_heat_kw=np.array([-5.0, -5.0])), dt_hours=0.25)
+    b2_z = m_2z_ceil.simulate_trajectory_batch(s_2z_hot, np.array([[4.0, 4.0]]), _WS(outdoor_temps=np.array([10.0, 10.0]), external_heat_kw=np.array([0.0, 0.0])), dt_hours=0.25)
+    # 5c. batch 2z throttled: store_below_kw != 0 (L4104), two-tank wood (L4124)
+    p_2z_wt = ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", mixing_valve_target=21.0,
+        buffer_tank_volume=200.0, wood_tank_volume=300.0, wood_tank_configured=True, topology_layout_override="two_tank_4way",
+        upper_floor_heat_loss=0.15, lower_floor_heat_loss=0.15,
+    )
+    m_2z_wt = ThermalModel(p_2z_wt)
+    s_2z_wt = ThermalState(
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+        slab_temperature=22.0, buffer_tank_temperature=45.0, wood_tank_temperature=94.5, outdoor_temperature=0.0,
+    )
+    b_exo1 = m_2z_wt.simulate_trajectory_batch(s_2z_wt, np.array([[2.0, 2.0]]), _WS(outdoor_temps=np.array([0.0, 0.0]), store_below_kw=np.array([3.0, 3.0])), dt_hours=0.25)
+    b_exo0 = m_2z_wt.simulate_trajectory_batch(s_2z_wt, np.array([[2.0, 2.0]]), _WS(outdoor_temps=np.array([0.0, 0.0]), store_below_kw=np.array([0.0, 0.0])), dt_hours=0.25)
+    # 5d. scalar step_legacy_two_zone throttled: source active (L444, L464), two-tank wood cap (L451, L455 both clamps, L456)
+    s_wt_over = ThermalState(
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+        slab_temperature=22.0, buffer_tank_temperature=45.0, wood_tank_temperature=98.0, outdoor_temperature=0.0,
+    )
+    s_wt_step = m_2z_wt.simulate_step(s_2z_wt, 0.0, 0.0, dt_hours=0.25, external_heat_kw=15.0)
+    ref_wt_hi = m_2z_wt._step_wood_refused
+    s_wt_cool = m_2z_wt.simulate_step(s_wt_over, 0.0, 0.0, dt_hours=0.25, external_heat_kw=0.0)
+    s_wt_tiny_dt = m_2z_wt.simulate_step(s_2z_wt, 0.0, 0.0, dt_hours=1e-9, external_heat_kw=15.0)
+    active_src = vs.SourceStep(capacity_kw=5.0, hold_temp_c=None, design_spread_k=7.0)
+    s_cold_buf = ThermalState(
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+        slab_temperature=20.0, buffer_tank_temperature=22.0, wood_tank_temperature=None, outdoor_temperature=-10.0,
+    )
+    m_2z_wt.simulate_step(s_cold_buf, 0.0, -10.0, dt_hours=0.25, source=active_src)
+    src_lifted = m_2z_wt._step_source_kw
+
+    checks["v13 batch 1z/2z unvalved ext/ceiling/upper_slab + throttled exo/wood/source"] = (
+        float(b1_ext["slab"][0, 2]) > float(b1_noext["slab"][0, 2]) + 0.05
+        and float(b1_noext["refused"][0, 0]) > 0.1
+        and abs(float(b2_neg["slab"][0, 2]) - float(b2_z["slab"][0, 2])) < 1e-12
+        and float(b2_z["refused"][0, 0]) > 0.1
+        and b2_z["upper_slab"] is not None and float(b2_z["upper_slab"][0, 1]) > 20.0
+        and float(b_exo1["buffer"][0, 2]) > float(b_exo0["buffer"][0, 2]) + 0.1
+        and b_exo0["wood"] is not None and float(b_exo0["wood"][0, 2]) < 94.5
+        and s_wt_step.wood_tank_temperature is not None and 94.99 <= s_wt_step.wood_tank_temperature <= 95.0 + 1e-9 and ref_wt_hi > 0.1
+        and s_wt_cool.wood_tank_temperature is not None and s_wt_cool.wood_tank_temperature < 98.0
+        and s_wt_tiny_dt.wood_tank_temperature is not None and math.isfinite(s_wt_tiny_dt.wood_tank_temperature)
+        and src_lifted > 0.1
+    )
+
+    # 6. thermal_model.py:3196 flow_target_for_indoor 2z path
+    f_2z_indoor = m_2z_wt.flow_target_for_indoor(21.0, -5.0)
+    checks["v13 flow_target_for_indoor 2z matches nzone_flow_set"] = (
+        abs(f_2z_indoor - vs.nzone_flow_set(p_2z_wt, zone_loss(m_2z_wt, [0.0], [0.0]), [-5.0], [21.0])[0]) < 1e-12
+    )
+
+    # 7. Final 12 killable v13 sites: flow_target_for_indoor 1z, step_single_direct +ext, 2z non-two-tank wood guard (L4124 BOOLOP),
+    #    _stores_backing L1303x3 & L1317, _step_legacy_throttled L455x2 wood cap clamps, _batch_two_zone_direct L642 +ext & L652 h0>h1
+    f_1z_indoor = ThermalModel(p_v1).flow_target_for_indoor(21.0, -5.0)
+    s_stiff_pos = m_stiff.simulate_step(s0, electrical_power=0.0, outdoor_temp=0.0, dt_hours=0.25, measured_heat_kw=2.0, external_heat_kw=3.0)
+    p_2z_no_tt = ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", mixing_valve_target=21.0,
+        buffer_tank_volume=200.0, wood_tank_volume=300.0, upper_floor_heat_loss=0.15, lower_floor_heat_loss=0.15,
+    )
+    b_no_tt = ThermalModel(p_2z_no_tt).simulate_trajectory_batch(
+        s_2z_wt, np.array([[2.0, 2.0]]), _WS(outdoor_temps=np.array([0.0, 0.0])), dt_hours=0.25)
+    # _stores_backing L1303 (3 clamps: outer 0.0, inner 0.0, dt 1e-6) & L1317 (two-tank avail_buf min)
+    sb_cold, _, _ = vs._stores_backing(
+        p_v2, (np.array([15.0]), None, np.array([25.0])), 40.0, np.array([5.0]),
+        np.array([0.0]), np.array([2.0]), 0.0, 0.25, (0.058, 0.0))
+    sb_dt0, _, _ = vs._stores_backing(
+        p_v2, (np.array([21.0]), None, np.array([20.0])), 40.0, np.array([1e6]),
+        np.array([0.0]), np.array([0.0]), 0.0, 1e-9, (0.058, 0.0))
+    sb_tt_cap, _, _ = vs._stores_backing(
+        p_2z_wt, (np.array([22.0]), np.array([30.0]), np.array([20.0])), 40.0, np.array([20.0]),
+        np.array([0.0]), np.array([0.0]), 0.0, 0.25, (0.23, 0.35))
+    # _step_legacy_throttled L455 wood cap clamps: T_wood > 95 with +ext (caps at 0, never negative!), and dt=0
+    s_wt_over_burn = m_2z_wt.simulate_step(s_wt_over, 0.0, 0.0, dt_hours=0.25, external_heat_kw=40.0)
+    s_wt_dt0 = m_2z_wt.simulate_step(s_2z_wt, 0.0, 0.0, dt_hours=0.0, external_heat_kw=15.0)
+    # _batch_two_zone_direct L642 +ext & L652 h0>h1 max clamp
+    b2_pos = m_2z_ceil.simulate_trajectory_batch(
+        s_2z_hot, np.array([[4.0, 4.0]]), _WS(outdoor_temps=np.array([10.0, 10.0]), external_heat_kw=np.array([3.0, 3.0])), dt_hours=0.25)
+    s_2z_u_hot = ThermalState(
+        room_temperature=24.0, upper_floor_temperature=28.0, lower_floor_temperature=20.0,
+        slab_temperature=20.0, upper_slab_temperature=29.8, outdoor_temperature=10.0,
+    )
+    b2_u_hot = m_2z_ceil.simulate_trajectory_batch(
+        s_2z_u_hot, np.array([[4.0, 4.0]]), _WS(outdoor_temps=np.array([10.0, 10.0])), dt_hours=0.25)
+
+    checks["v13 final 12 pins: 1z flow, +ext, no-tt wood, _stores_backing clamps, wood burn cap, 2z h0>h1"] = (
+        f_1z_indoor > 24.0
+        and s_stiff_pos.slab_temperature > s_stiff_zero.slab_temperature + 0.1
+        and b_no_tt["wood"] is not None and float(b_no_tt["wood"][0, 1]) == 94.5
+        and sb_cold is not None and float(sb_cold[0]) == 0.0
+        and sb_dt0 is not None and float(sb_dt0[0]) < 0.1
+        and sb_tt_cap is not None and 0.0 < float(sb_tt_cap[0]) < 1.0
+        and s_wt_over_burn.wood_tank_temperature is not None and s_wt_over_burn.wood_tank_temperature >= 97.9
+        and s_wt_dt0.wood_tank_temperature is not None and math.isfinite(s_wt_dt0.wood_tank_temperature)
+        and float(b2_pos["slab"][0, 2]) > float(b2_z["slab"][0, 2]) + 0.05
+        and float(b2_u_hot["refused"][0, 0]) > 0.1
+    )
+
+    # 8. Kill remaining 7: flow_target_for_indoor 1z slab (L3198), _stores_backing L1303 inner 0.0 clamp,
+    #    _step_legacy_throttled L455 dt=0 clamp, _batch_two_zone_direct L652 small-power h0>h1 & h1>h0
+    p_v1_slab = ThermalParameters(mixing_valve_mode="manual", mixing_valve_target=21.0, buffer_tank_volume=200.0, slab_thermal_mass=2.0, slab_heat_transfer=0.5, internal_gains=0.4)
+    m_v1_slab = ThermalModel(p_v1_slab)
+    f_1z_slab = m_v1_slab.flow_target_for_indoor(21.0, -5.0)
+    f_1z_exp = vs.nzone_flow_set(p_v1_slab, zone_loss(m_v1_slab, [0.0], [0.0]), [-5.0], [21.0])[0]
+    sb_inner, _, _ = vs._stores_backing(
+        p_v2, (np.array([15.0]), None, np.array([25.0])), 40.0, np.array([5.0]),
+        np.array([5.0]), np.array([0.0]), 0.0, 0.25, (0.5, 0.0))
+    b2_sm_l = m_2z_ceil.simulate_trajectory_batch(s_2z_hot, np.array([[0.3, 0.3]]), _WS(outdoor_temps=np.array([10.0, 10.0])), dt_hours=0.25)
+    b2_sm_u = m_2z_ceil.simulate_trajectory_batch(s_2z_u_hot, np.array([[0.3, 0.3]]), _WS(outdoor_temps=np.array([10.0, 10.0])), dt_hours=0.25)
+    m_1z_ceil.simulate_step(s_hot, electrical_power=4.0, outdoor_temp=10.0, dt_hours=0.25)
+    ref_1z_scalar = m_1z_ceil._step_buffer_refused
+    checks["v13 final 7 pins: 1z slab flow, _stores_backing inner clamp, wood dt=0, 2z small-power max(h0,h1)"] = (
+        ref_1z_scalar > 0.1 and 
+        abs(f_1z_slab - f_1z_exp) < 1e-12
+        and float(sb_inner[0]) == 1.0
+        and s_wt_dt0.wood_tank_temperature == 94.5 and math.isfinite(s_wt_dt0.buffer_tank_temperature)
+        and float(b2_sm_l["refused"][0, 0]) > 0.01
+        and float(b2_sm_u["refused"][0, 0]) > 0.01
+    )
+    return checks
+
+
+def _brc_zone_physics_first() -> dict[str, bool]:
+    """What the sub-steps, the booked heat and the kept answers of zone_physics are for, on houses that would notice."""
+    from dataclasses import replace
+    import numpy as np
+    from heatpump_optimizer import thermal_model as tm, zone_groups as zg, zone_physics as zp
+
+    def plant(groups=(), **own):
+        return tm.ThermalParameters(zone_groups=groups, mixing_valve_mode="manual", **own)
+
+    def opened(p, tank, wood=None):
+        k = len(p.zones)
+        start = tm.ThermalState(buffer_tank_temperature=tank, wood_tank_temperature=wood)
+        return zg.with_zone_temperatures(p, start, np.full(k, 20.0), np.full(k, 20.0))
+
+    def walk(model, start, hours, parts, kw):
+        n = hours * parts
+        run = model.simulate_trajectory_batch(
+            start, np.full((1, n), kw), tm.WeatherSeries(outdoor_temps=np.zeros(n)), dt_hours=1.0 / parts,
+            valve_targets=np.full(n, 45.0))
+        return {name: run[name][0, ::parts] for name in ("buffer", "wood") if run[name] is not None}
+
+    def off(p, start, kw):
+        """How far, K, the tanks of a plan in hours stand from the same four hours walked minute by minute."""
+        hourly, fine = (walk(tm.ThermalModel(p), start, 4, parts, kw) for parts in (1, 60))
+        return max(float(np.abs(hourly[name] - fine[name]).max()) for name in hourly)
+
+    pair = tuple(zg.ZoneGroupSpec(name, name, thermal_mass_kwh_per_k=4.0) for name in "ab")
+    two_tanks = {"wood_tank_configured": True, "topology_layout_override": "two_tank_4way"}
+    small_wood = plant(pair, buffer_tank_volume=500.0, wood_tank_volume=20.0, **two_tanks)
+    joined = plant(pair, buffer_tank_volume=100.0, wood_tank_volume=100.0, tank_coupling="joined", pump_inlet="joining_pipe", **two_tanks)
+    out = {
+        "a small wood tank cools in an hour's step as it does by the minute": off(small_wood, opened(small_wood, 45.0, 60.0), 0.0) < 0.5,
+        "joined tanks pass their heat over in an hour's step as they do by the minute": off(joined, opened(joined, 25.0, 40.0), 3.0) < 0.5,
+    }
+
+    def tank(p):
+        return walk(tm.ThermalModel(p), opened(p, 45.0), 6, 1, 1.0)["buffer"]
+
+    # What no water heats moves by an exact step of its own, so how light it is says nothing about the tank.
+    airy = {"buffer_tank_volume": 1000.0, "heat_loss_coefficient": 0.6}
+
+    def beside(mass):
+        heated = zg.ZoneGroupSpec("a", "a", thermal_mass_kwh_per_k=8.0)
+        return plant((heated, zg.ZoneGroupSpec("c", "c", thermal_mass_kwh_per_k=mass, emitter_share=0.0)), **airy)
+
+    def over_a_floor(mass):  # the slab passes next to nothing on, so the room is on its own
+        return plant(**airy, slab_heat_transfer=0.0, room_thermal_mass=mass)
+
+    def old_figures(mass):  # the one-zone figures of a house that has since been given its groups
+        return plant(pair, buffer_tank_volume=300.0, room_thermal_mass=mass, slab_thermal_mass=mass)
+
+    for name, house in (("a light room without an emitter", beside), ("a light room over its heated floor", over_a_floor),
+                        ("a house's one-zone figures beside its zone groups", old_figures)):
+        out[f"{name} does not move the tank"] = float(np.abs(tank(house(0.1)) - tank(house(4.0))).max()) < 1e-3
+
+    # Heat that no emitter takes is refused, not lost from the books.
+    nowhere = tm.ThermalParameters(zone_groups=tuple(replace(group, emitter_share=0.0) for group in pair))
+    m = tm.ThermalModel(nowhere)
+    shut = m.simulate_trajectory_batch(opened(nowhere, 40.0), np.full((1, 3), 2.0), tm.WeatherSeries(outdoor_temps=np.zeros(3)))["refused"][0]
+    out["a house without an emitter refuses all of the pump's heat"] = bool(np.allclose(shut, 2.0 * m.compute_cop(0.0), rtol=1e-9)) and shut[0] > 2.0
+
+    # A plan and the same plan stepped by hand agree on a plant that needs many sub-steps, on its full tank's refused heat too.
+    stiff = plant(buffer_tank_volume=35.0, buffer_max_temp=50.0)
+    m, hot = tm.ThermalModel(stiff), opened(stiff, 50.0)
+    plan = m.simulate_trajectory_batch(hot, np.array([[5.0]]), tm.WeatherSeries(outdoor_temps=np.zeros(1)), dt_hours=1.0)
+    step = m.simulate_step(hot, 5.0, 0.0, dt_hours=1.0)
+    out["a step cools and fills a small tank as the plan does"] = (
+        abs(step.buffer_tank_temperature - plan["buffer"][0, 1]) < 1e-9 and abs(step.room_temperature - plan["room"][0, 1]) < 1e-9)
+    out["a plan books the heat a full tank refuses"] = plan["refused"][0, 0] > 1.0 and abs(m._step_buffer_refused - plan["refused"][0, 0]) < 1e-9
+
+    # The wood tank's probe drops out: the next step is that of a house that never had it.
+    m, blind = tm.ThermalModel(small_wood), opened(small_wood, 45.0)
+    m.simulate_step(opened(small_wood, 45.0, 60.0), 0.0, 0.0, dt_hours=1.0)
+    after, fresh = (model.simulate_step(blind, 0.0, 0.0, dt_hours=1.0) for model in (m, tm.ThermalModel(small_wood)))
+    out["a step after the wood tank's probe is lost is a one-tank house's"] = after.buffer_tank_temperature == fresh.buffer_tank_temperature
+
+    # A house that runs for months sees a new forecast each cycle: it keeps a few answers, and each is still the forecast's own.
+    m, mild = tm.ThermalModel(stiff), opened(stiff, 40.0)
+    for cold in range(40):
+        now = tm.WeatherSeries(outdoor_temps=np.full(4, -float(cold)))
+        seen = m.simulate_trajectory_batch(mild, np.ones((1, 4)), now)["room"]
+        if len(m._prepared_plant.horizon_cache) > 16:
+            break
+    alone = tm.ThermalModel(stiff).simulate_trajectory_batch(mild, np.ones((1, 4)), now)["room"]
+    out["forty forecasts leave no more than sixteen kept"] = cold == 39 and bool(np.array_equal(seen, alone))
+    return out
+
+
+def _brc_zone_physics_second() -> dict[str, bool]:
+    """What one step of the house owes the people in it: wind and stoves count, no more heat than the outlet can give, no warmth from nowhere."""
+    from heatpump_optimizer import thermal_model as tm, zone_groups as zg, zone_physics as zp
+
+    def room(name: str, kind: str = "radiator", **changes):
+        return zg.ZoneGroupSpec(name, name, rooms=(name,), emitter_kind=kind, **changes)
+
+    def params(**changes):
+        return replace(tm.ThermalParameters(internal_gains=0.0, buffer_tank_volume=300.0), **changes)
+
+    def step(p, at: float = 20.0, power: float = 0.0, outdoor: float = 20.0, dt: float = 0.25, state=None, **sky):
+        """The house after one step, opened with every part of it at ``at`` unless ``state`` says else, and its model."""
+        model = tm.ThermalModel(p)
+        opened = state or tm.ThermalState(
+            room_temperature=at, upper_floor_temperature=at, lower_floor_temperature=at, slab_temperature=at, upper_slab_temperature=at,
+            outdoor_temperature=outdoor, buffer_tank_temperature=at)
+        return model.simulate_step(opened, power, outdoor, dt_hours=dt, **sky), model
+
+    def airs(state) -> list[float]:
+        return list(state.zone_temperatures or (state.upper_floor_temperature, state.lower_floor_temperature))
+
+    out: dict[str, bool] = {}
+    three = (room("a"), room("b", "slab"), room("c"))
+    houses = {"one zone": {}, "two floors": {"two_zone_enabled": True}, "three rooms": {"zone_groups": three}}
+    valves = {"no valve": {"mixing_valve_mode": "none"}, "valve": {"mixing_valve_mode": "manual"}}
+
+    # Wind on a dry day and rain on a still one each cool every kind of house, with and without a valve.
+    chilled = []
+    for house in houses.values():
+        for valve in valves.values():
+            p = params(wind_sensitivity=0.05, rain_heat_loss_multiplier=1.3, **house, **valve)
+            still = min(airs(step(p, outdoor=-10.0)[0]))
+            chilled += [still - min(airs(step(p, outdoor=-10.0, **sky)[0])) for sky in ({"wind_speed": 10.0}, {"precipitation": 5.0})]
+    out["brc zone_physics: a dry wind and a windless rain each cool the house in every step"] = min(chilled) > 1e-3
+
+    # A 2 kW stove, nothing else warm: its heat is in the house, in the room it stands in, or by floor area where only the sum is known.
+    warmed, placed, spread = [], [], []
+    for valve in valves.values():
+        one = params(slab_heat_transfer=0.0, heat_loss_coefficient=0.0, **valve)
+        lit = step(one, room_heat_kw=(2.0,))[0].room_temperature - 20.0
+        warmed.append(abs(lit * one.room_thermal_mass - 0.5) < 1e-3)
+        rooms = params(zone_groups=(room("a"), room("b"), room("c")), **valve)
+        a, b, c = airs(step(rooms, room_heat_kw=(2.0, 0.0, 0.0))[0])
+        placed.append(a > 20.1 and abs(b - 20.0) < 1e-9 and abs(c - 20.0) < 1e-9)
+        a, b, c = airs(step(rooms, room_heat_kw=(1.5, 0.5))[0])
+        spread.append(a > 20.03 and abs(a - b) < 1e-9 and abs(a - c) < 1e-9)
+    out["brc zone_physics: a stove's heat is all in the house"] = all(warmed)
+    out["brc zone_physics: a stove warms its own room, and every room alike where only the sum is known"] = all(placed) and all(spread)
+
+    # A pump far too large for the emitters: no floor or radiator passes more than 45 C water gives up, and the rest is refused.
+    # Without the outlet's limit the 60 kWh of the hour would heat each of these houses past the water.
+    held, balanced = [], []
+    for house in ({"two_zone_enabled": False}, {"two_zone_enabled": True}, {"zone_groups": three}):
+        p = params(mixing_valve_mode="none", pump_max_outlet_c=45.0, slab_thermal_mass=0.5, max_electrical_power=20.0, **house)
+        after, model = step(p, at=40.0, power=20.0, outdoor=7.0, dt=1.0)
+        hottest = max(*airs(after), after.slab_temperature, *(after.zone_slab_temperatures or ()))
+        held.append(hottest <= 45.0)
+        balanced.append(0.0 < model._step_buffer_refused < model._step_pump_heat(
+            zp.StepInput(20.0, 7.0, 0.0, 0.0, 0.0, None, 0.0, None, None, None, None, None, None), 40.0, False))
+    out["brc zone_physics: an unvalved house is never heated past the pump's hottest water"] = all(held) and all(balanced)
+
+    # Rooms without an emitter: the pump warms nothing, and all of its heat is booked as refused.
+    dry = params(mixing_valve_mode="none", zone_groups=(room("a", emitter_share=0.0), room("b", emitter_share=0.0)))
+    after, model = step(dry, power=2.0, outdoor=7.0)
+    idle = step(dry, outdoor=7.0)[0]
+    out["brc zone_physics: heat no room can take is refused whole"] = (
+        after.zone_temperatures == idle.zone_temperatures and abs(model._step_buffer_refused - 7.0) < 1e-9)
+
+    # A house that loses nothing keeps what it is given: 7 kW for a quarter of an hour into 2 kWh/K.
+    sealed = params(mixing_valve_mode="none", heat_loss_coefficient=0.0, zone_groups=(room("a", thermal_mass_kwh_per_k=2.0),))
+    out["brc zone_physics: a house without a loss warms by its heat over its mass"] = (
+        abs(step(sealed, power=2.0, outdoor=7.0)[0].room_temperature - 20.875) < 1e-9)
+
+    # One warm room, or a stove in one room, in a house at 0 C with 0 C outside: no other room is ever below 0 C.
+    froze, draw = [], np.random.default_rng(1)
+    for _ in range(12):  # uneven houses: what the clamps catch is the rounding of a solve over unlike rooms
+        n = int(draw.integers(3, 6))
+        rooms = tuple(room(
+            f"r{j}", ("radiator", "slab")[int(draw.integers(0, 2))], thermal_mass_kwh_per_k=float(draw.uniform(0.5, 5.0)),
+            slab_mass_kwh_per_k=float(draw.uniform(1.0, 6.0)), slab_transfer_kw_per_k=float(draw.uniform(0.2, 1.0))) for j in range(n))
+        p, zero = params(mixing_valve_mode="none", zone_groups=rooms), (0.0,) * n
+        cold = tm.ThermalState(room_temperature=0.0, slab_temperature=0.0, buffer_tank_temperature=20.0,
+                               zone_temperatures=zero, zone_slab_temperatures=zero)
+        for lit in range(n):
+            one = tuple(20.0 if j == lit else 0.0 for j in range(n))
+            warm = step(p, outdoor=0.0, state=replace(cold, zone_temperatures=one))[0]
+            fire = step(p, outdoor=0.0, state=cold, room_heat_kw=one)[0]
+            froze.append((min(warm.zone_temperatures + warm.zone_slab_temperatures), min(fire.zone_temperatures + fire.zone_slab_temperatures)))
+    out["brc zone_physics: a warm room never cools another below the coldest thing there is"] = min(low for low, _ in froze) >= 0.0
+    out["brc zone_physics: a stove never cools another room"] = min(low for _, low in froze) >= 0.0
+
+    # Rooms never read on their own, or read when the house had another number of them, open at the house's own temperatures.
+    opened = []
+    for valve in valves.values():
+        p = params(zone_groups=three, **valve)
+        spelled = tm.ThermalState(room_temperature=19.0, slab_temperature=24.0, buffer_tank_temperature=35.0,
+                                  zone_temperatures=(19.0,) * 3, zone_slab_temperatures=(24.0,) * 3)
+        told = step(p, outdoor=-5.0, state=spelled)[0]
+        for stale in (None, (30.0, 30.0)):
+            for name in ("zone_temperatures", "zone_slab_temperatures"):
+                opened.append(step(p, outdoor=-5.0, state=replace(spelled, **{name: stale}))[0] == told)
+    out["brc zone_physics: rooms without a reading of their own open at the house's"] = all(opened)
+
+    # A device that runs for months: one model works its house out once, and does not keep every wind and step length it has met.
+    p = params(wind_sensitivity=0.05)
+    model, state, built = tm.ThermalModel(p), tm.ThermalState(), []
+    with mock.patch.object(zp, "_PreparedPlant", side_effect=lambda *a, _real=zp._PreparedPlant: built.append(1) or _real(*a)):
+        for i in range(400):
+            state = model.simulate_step(state, 1.0, 0.0, wind_speed=0.05 * i, dt_hours=0.25 + 1e-4 * i)
+    out["brc zone_physics: a running model prepares its house once"] = len(built) == 1
+    kept = model._prepared_plant
+    out["brc zone_physics: a running model's memory of past steps stays small"] = 0 < len(kept.ops_cache) < 100 and 0 < len(kept.limits_cache) < 100
+    return out
+
+
+def _brc_store_model_sysid() -> dict[str, bool]:
+    """What the two-tank valve, the kept COP and a slab that passes nothing on are for (job brc-surv-c)."""
+    from heatpump_optimizer import thermal_model as tm, valve_store as vs, zone_groups as zg
+
+    mild = tm.WeatherSeries(outdoor_temps=np.array([-10.0]))
+
+    # A wood tank of its own beside the pump's tank, both behind the four-way valve; the pump and the fire are off.
+    two = tm.ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode="manual", lower_floor_emitter="radiators", upper_floor_emitter="radiators",
+        buffer_tank_volume=300.0, wood_tank_volume=750.0, wood_tank_configured=True)
+
+    def rest(tank: float, wood: float, cellar: float = 20.0) -> dict[str, float]:
+        """The upper floor and both tanks after one step from 21 C, the tanks standing in a cellar at ``cellar``."""
+        start = tm.ThermalState(
+            room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=21.0,
+            buffer_tank_temperature=tank, wood_tank_temperature=wood)
+        got = tm.ThermalModel(replace(two, tank_room_temp=cellar)).simulate_trajectory_batch(
+            start, np.zeros((1, 1)), mild, dt_hours=0.25)
+        return {key: float(got[key][0, -1]) for key in ("upper", "buffer", "wood")}
+
+    # The pump's tank stands below the rooms. What it loses to its cellar is its own: the wood tank's heat reaches the
+    # floors whole, whether that cellar is cold or as warm as the tank.
+    cold, warm = rest(20.0, 60.0, cellar=5.0), rest(20.0, 60.0)
+    # A charged pump tank heats the house beside a wood tank that has gone cold.
+    charged, spent = rest(50.0, 21.0), rest(21.0, 21.0)
+    # Neither tank gives what it does not hold, however short the step: the pump's tank is colder than the rooms, so of what the
+    # circuits ask the floors get the wood tank's part alone.
+    given = []
+    for hours in (0.25, 0.0):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)  # a fault divides by the step
+            got = vs.nzone_valve_delivery(
+                two, vs.zone_circuits(two), np.full((2, 1), 21.0), (np.array([20.5]), np.array([21.5])), 35.0,
+                (np.zeros(1), np.zeros(1), 0.0), hours, None)
+        given.append((float(got.stores.sum()), float(got.wood_draw[0])))
+
+    # Another COP law put on one model is the one its next plan is worked out with.
+    plain = tm.ThermalModel(tm.ThermalParameters(two_zone_enabled=False, mixing_valve_mode="none"))
+    begin = tm.ThermalState(room_temperature=20.0, slab_temperature=20.0)
+
+    def warmed() -> float:
+        return float(plain.simulate_trajectory_batch(begin, np.array([[2.0]]), mild, dt_hours=1.0)["slab"][0, -1])
+
+    before = warmed()
+    plain._batch_cop = lambda *_a: np.asarray(1.0)  # type: ignore[method-assign]
+    direct = warmed()
+
+    # The third room's water stands: as a slab that passes nothing on it is no different from a shut radiator.
+    def rooms(kind: str) -> tm.ThermalModel:
+        third = {"emitter_kind": "slab", "slab_mass_kwh_per_k": 3.0} if kind == "slab" else {}
+        groups = tuple(zg.ZoneGroupSpec(
+            name, name, ua_share=1.0, emitter_share=1.0, area_share=1.0, solar_share=1.0, thermal_mass_kwh_per_k=3.0,
+            adjacency=(("c", 0.05),) if name != "c" else (), **(third if name == "c" else {})) for name in "abc")
+        return tm.ThermalModel(tm.ThermalParameters(
+            mixing_valve_mode="manual", buffer_tank_volume=300.0, zone_groups=groups, zone_water_moves=(("c", False),)))
+
+    now = tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, buffer_tank_temperature=40.0)
+    tops, holds = [], []
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # a fault shows as a figure that is none
+        for kind in ("slab", "direct"):
+            model = rooms(kind)
+            top = vs.valve_top_equilibrium(model, now, 0.0, 0.0, 0.0, 0.0)
+            tops.append((None, None) if top is None else tuple(np.asarray(one) for one in zg.zone_temperatures(model.params, top)))
+            held, kw = sysid_mod._held_groups(model, 21.0, 0.0)
+            holds.append((*(float(one) for one in zg.zone_temperatures(model.params, held)[0]), held.buffer_tank_temperature, kw))
+    return {
+        "brc-surv-c: what a cold pump tank loses to its cellar is not taken from the heat the wood tank gives the floors":
+            abs(cold["upper"] - warm["upper"]) < 1e-9 and cold["wood"] < 60.0 - 0.5 and cold["buffer"] < warm["buffer"] - 0.01,
+        "brc-surv-c: a charged pump tank heats the house beside a wood tank gone cold":
+            charged["upper"] > spent["upper"] + 0.1 and charged["buffer"] < 50.0 - 0.5,
+        "brc-surv-c: a pump tank colder than the rooms gives them nothing, in a step of any length":
+            all(0.0 < kw == wood for kw, wood in given) and given[0] == given[1],
+        "brc-surv-c: a model given another COP law plans with it at once": before > direct + 0.05,
+        "brc-surv-c: a slab that passes nothing on, its water standing, leaves the other rooms' warmest steady state alone":
+            tops[0][0] is not None and bool(np.allclose(tops[0][0], tops[1][0], rtol=0.0, atol=1e-9)) and float(tops[0][1][2]) == 24.0,
+        "brc-surv-c: a house with such a slab is held at 21 C by the same tank and heat as with a shut radiator there":
+            bool(np.allclose(holds[0], holds[1], rtol=0.0, atol=1e-9)),
+    }
+
+
+
+def _r12_p3_survivor_pins() -> dict[str, bool]:
+    """Pin the 8 killable R12-P3 mutation survivor anchors."""
+    from heatpump_optimizer import (
+        const as c,
+        dhw_planner as dp,
+        fabric_learning as fl,
+        freq_control as fc,
+        repairs as rep,
+    )
+    from heatpump_optimizer.mixing_valve import MODE_SMART_WRITE
+    from homeassistant.helpers import storage as ha_storage
+
+    # 1. dhw_planner.py:_repair_dhw_floor CMP_BOUND ac2aab74 (usable = headroom > 1e-6)
+    class _UnitCop(ThermalModel):
+        def marginal_cop(self, *args, **kwargs):
+            return 1.0
+
+        def compute_cop_dhw(self, *args, **kwargs):
+            return 1.0
+
+    p_dhw = ThermalParameters(
+        dhw_enabled=True, dhw_tank_volume=200.0, min_electrical_power=1.0, dhw_cooling_rate=0.0,
+        dhw_inlet_temp=0.0, dhw_inlet_seasonal_amplitude=0.0, dhw_inlet_current=0.0, tank_room_temp=0.0,
+    )
+    c_dhw = p_dhw.dhw_store.capacity_kwh_per_c
+    store0 = replace(p_dhw.dhw_store, ua_kw_per_c=0.0, inlet_c=0.0, ambient_c=0.0)
+    ctx_ac2 = dp._DhwPlanContext(
+        prices=np.array([1.0, 5.0]), import_prices=np.array([1.0, 5.0]),
+        outdoor_temps=np.array([10.0, 10.0]), humidity=None, n_steps=2, dt=c_dhw,
+        store=store0, p_dhw_max=1e-6, min_run_power=1e-6, max_lead_steps=96,
+    )
+    pl_dhw = DhwPlanner(_UnitCop(p_dhw), OptimizationConfig(horizon_hours=24, time_step_minutes=15), None, None)
+    got_ac2 = pl_dhw._repair_dhw_floor(
+        ctx_ac2, plan=np.array([0.0, 0.0]), initial_temp=0.0, draw_rates=np.zeros(2),
+        requirement=np.array([0.0, 1.0]), max_temp=np.array([5.0, 5.0]),
+    )
+
+    # 2. fabric_learning.py:fold_joint_heat_loss_and_gains CLAMP_DROP 45ad55d7
+    p_fl = ThermalParameters(two_zone_enabled=False)
+    base_u, cap_fl = fl.house_loss_terms(p_fl)
+    ua_hi = 4.0 * base_u
+    my_hi = 0.5 - ua_hi * 20.0
+    m_fl = fl.JointGainsMoments()
+    m_fl.hours[3] = (300.0, 6000.0, 6000.0, 300.0 * my_hi, 300.0 * 409.0, 300.0 * (20.0 * my_hi - 9.0 * ua_hi))
+    t0_fl = datetime(2026, 1, 15, 0, 0, tzinfo=UTC)
+    m_fl.last = (t0_fl + timedelta(hours=2.5), 20.0)
+    r_fl = ((0.5 - ua_hi * 20.0) + base_u * 20.0 - 0.5) * 0.5 / cap_fl
+    got_fl = fl.fold_joint_heat_loss_and_gains(m_fl, 1.0, [0.5] * 24, p_fl, t0_fl + timedelta(hours=3), r_fl, 20.0, 0.5)
+    want_fl = 1.0 + fl.HOUSE_LOSS_ALPHA * (fl.HOUSE_HEAT_LOSS_SCALE_MAX - 1.0)
+
+    # 3. freq_control.py:FrequencyMap.observe CMP_BOUND 9ffc3787 (both < hz_min and > hz_max*1.05)
+    fmap = fc.FrequencyMap()
+    fmap.observe(20.0, 1.0, 20.0, 60.0)
+    fmap.observe(63.0, 1.0, 20.0, 60.0)
+
+    # 4. repairs.py:ScenarioExternalOfferRepairFlow._apply_connect CMP_BOUND ece1b506 (both 0.001 and 1000.0)
+    saved_disk = dict(ha_storage._DISK)
+    try:
+        ha_storage._DISK.clear()
+        h_rep = FakeHass()
+        h_rep.states.set("sensor.nw_scen", FakeState("1.0", attributes={
+            "hypothetical": True, "unit_of_measurement": "SEK/kWh",
+            "today": [{"start": "2026-12-01T00:00:00+00:00", "value": 1.0}],
+        }))
+        flow = rep.ScenarioExternalOfferRepairFlow()
+        flow.hass, flow.data = h_rep, None
+        conn_lo = asyncio.run(flow._apply_connect(None, {c.CONF_SCENARIO_ENTITY: "sensor.nw_scen", c.CONF_SCENARIO_CURRENCY_FACTOR: 0.001}, "SEK"))
+        conn_hi = asyncio.run(flow._apply_connect(None, {c.CONF_SCENARIO_ENTITY: "sensor.nw_scen", c.CONF_SCENARIO_CURRENCY_FACTOR: 1000.0}, "SEK"))
+    finally:
+        ha_storage._DISK.clear()
+        ha_storage._DISK.update(saved_disk)
+
+    # 5. sysid.py:_slab_drift_bias_halfwidth CLAMP_DROP c3677ae5, CMP_BOUND c3677ae5 (den>=0), GUARD_OFF de90014a
+    dts20 = np.full(20, 0.25)
+    t20 = np.cumsum(dts20)
+    alt = np.array([0.05 if i % 2 == 0 else -0.05 for i in range(20)])
+    tn = t20 - float(np.mean(t20))
+    b20 = tn ** 2 - float(np.mean(tn ** 2))
+    xseed = np.array([0.0, 0.0, 0.3])
+    alt_hw = sysid_mod._slab_drift_bias_halfwidth(
+        xseed,
+        lambda x: alt + 0.008 * t20 + 0.5 * x[0] * (t20 + 0.2 * b20) + 0.5 * x[1] * b20 + 0.5 * (x[2] - 0.3),
+        dts20, 0.3, 1.0,
+    )
+    const_hw = sysid_mod._slab_drift_bias_halfwidth(
+        xseed, lambda _x: np.full(6, 1.0), np.zeros(6), 0.3, 1.0,
+    )
+    inf_hw = sysid_mod._slab_drift_bias_halfwidth(
+        xseed,
+        lambda x: np.full(10, np.inf) if abs(x[0]) < 1e-9 else 0.1 * (x[0] - 0.2) + 0.01 * np.cumsum(np.full(10, 0.25)),
+        np.full(10, 0.25), 0.3, 1.0,
+    )
+
+    # 6. sysid.py:_declared_night_halfwidth CLAMP_DROP 1152705b
+    throt = ThermalParameters(
+        two_zone_enabled=True, mixing_valve_mode=MODE_SMART_WRITE,
+        valve_write_configured=True, buffer_tank_volume=200.0, mixing_valve_target=21.0,
+    )
+    warm_hw = sysid_mod._declared_night_halfwidth(
+        sysid_mod.SysIdConfig(gains_prior_kw=2.0, step_hours=2.0, relax_hours=2.0),
+        (0.15, 5.0), (1.0, 20.0), throt, (21.0, 22.0, 0.25), 8, 2.0,
+    )
+
+    return {
+        "dhw_planner _repair_dhw_floor refuses headroom exactly at 1e-6 (ac2aab74)": got_ac2[0] == 0.0,
+        "fabric_learning fold_joint clips UA scale at HOUSE_HEAT_LOSS_SCALE_MAX (45ad55d7)": (
+            got_fl is not None and abs(got_fl[0] - want_fl) < 1e-6),
+        "freq_control FrequencyMap.observe accepts exact hz_min and hz_max*1.05 bounds (9ffc3787)": (
+            0 in fmap.buckets and (fc.FREQ_DECILES - 1) in fmap.buckets
+            and fmap.buckets[0][1] == 1 and fmap.buckets[fc.FREQ_DECILES - 1][1] == 1),
+        "repairs _apply_connect accepts exact 0.001 and 1000.0 currency factor bounds (ece1b506)": (
+            conn_lo == {} and conn_hi == {}),
+        "sysid _slab_drift_bias_halfwidth clips negative rho at 0 (c3677ae5 CLAMP_DROP)": alt_hw == 0.0,
+        "sysid _slab_drift_bias_halfwidth handles zero centered variance without ZeroDivisionError (c3677ae5 CMP_BOUND)": const_hw == 0.0,
+        "sysid _slab_drift_bias_halfwidth returns 0 on non-finite base cost3 (de90014a GUARD_OFF)": inf_hw == 0.0,
+        "sysid _declared_night_halfwidth clamps negative warm-night hold to 0 on throttling house (1152705b)": (
+            abs(warm_hw - 0.59749775) < 0.005),
+    }
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

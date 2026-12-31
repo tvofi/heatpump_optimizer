@@ -225,7 +225,7 @@ Without it you are back to plan only. The switch is one
 of three kinds of control; the heat curve and the compressor frequency are in
 [Supported heat pumps and controls](#supported-heat-pumps-and-controls).
 
-**The next addition worth making: an indoor temperature sensor.** Without one (and with no room thermometer list), only the first plan starts from an assumed 21 °C. Later plans carry the previous plan's predicted room temperature at the current time, while the Indoor Temperature sensor and the thermostat's current temperature stay unavailable. With one, every plan starts from the room as it actually is, and the house's heat-loss estimate is corrected against what the room really did. With the switch configured, a heating run is also cut short if the room runs past what the plan expected within an interval. An outdoor
+**The next addition worth making: an indoor temperature sensor.** Without one (and with no room thermometer list), only the first plan after each start or reload starts from an assumed 21 °C. Later plans carry the previous plan's predicted room temperature at the current time, while the Indoor Temperature sensor and the thermostat's current temperature stay unavailable. With one, every plan starts from the room as it actually is, and the house's heat-loss estimate is corrected against what the room really did. With the switch configured, a heating run is also cut short if the room runs past what the plan expected within an interval. An outdoor
 temperature sensor matters less: without one, the weather forecast supplies
 the outdoor temperature.
 
@@ -301,7 +301,7 @@ list below is what no install gets, and the limits of each path:
   — the mean of the three highest hourly consumption peaks, priced per kW
   (typically 30–90 SEK/kW). Other markets' tariff structures are not
   modelled.
-- **The step-response experiment trusts the configured slab constants and checks uncertainty.** The arm check refuses a house with more than one configured zone group (`zone_groups` in `seed_from_plant()`), or missing room mass, slab mass or slab-to-room coupling. A slow Nordic slab still arms. The fit runs a two-state slab model over the five-hour window using the configured slab mass and coupling as fixed inputs, never trying to separate them from the window. It refuses the fitted heat-loss coefficient when its 95 % confidence half-width on `log UA` exceeds ±10 % (`log(1.10)`). There is no ~0.02 °C residual-noise gate; the
+- **The step-response experiment trusts the configured slab constants and checks uncertainty.** The arm check refuses a house with more than one configured zone group (`zone_groups` in `seed_from_plant()`), or a slab-to-room coupling of zero. A slow Nordic slab still arms. The fit runs a two-state slab model over the five-hour window using the configured slab mass and coupling as fixed inputs, never trying to separate them from the window. It refuses the fitted heat-loss coefficient when its 95 % confidence half-width on `log UA` exceeds ±10 % (`log(1.10)`). There is no ~0.02 °C residual-noise gate; the
   one-state fast-mode check applies only to the cadence-gap fallback.
 
 Where the integration is heading, by what it will do, is in
@@ -489,7 +489,7 @@ Every field and its range is documented in
   Watch **Prediction Accuracy** and **Input Problem**.
 - **The first weeks.** Hot-water draw quantiles need weeks of observation
   before they settle; the heavy-day demand sensor (disabled by default) becomes
-  available after a single draw occurrence.
+  available once the first hot-water window has closed.
 
 ## Entities
 
@@ -528,7 +528,7 @@ group it is in.
 | Sensor | Unit | What it tells you | Notes |
 |---|---|---|---|
 | Optimization Mode | — | Current mode: auto, comfort, economy, boost or off | |
-| Heat Pump Action | — | What the plan is doing now: `off` (neither circuit runs), `hot_water` (only the tank heats), `eco`, `normal`, `pre_heat` or `boost`, `comfort` while comfort mode holds, unknown before the first plan, `idle` once a plan has no active step (or while both channels are blocked), and `system_identification` while the step-response experiment drives the pump | |
+| Heat Pump Action | — | What the plan is doing now: `off` (neither circuit runs), `hot_water` (only the tank heats), `eco`, `normal`, `pre_heat` or `boost`, `comfort` while comfort mode holds, unknown before the first plan, `idle` when the plan is empty or has not started (or while both channels are blocked), and `system_identification` while the step-response experiment drives the pump | |
 | Optimal Setpoint | °C | The current plan step's heating power, written as a temperature: the coldest acceptable temperature at no heat, the warmest acceptable at full power, linear between. It is not the room temperature the plan aims for; the comfort settings are | Read Recommended Power for the power itself |
 | Recommended Power | kW | The electrical power the current plan step asks for | |
 | Cost Electricity Price (now) | CUR/kWh | The price the plan is being made against right now | |
@@ -553,12 +553,12 @@ group it is in.
 
 | Sensor | Unit | What it tells you | Notes |
 |---|---|---|---|
-| Plan Predicted Savings | CUR | Saving over 24 h against a simulated conventional thermostat following the same comfort schedule, with no wood: heat from wood counts in the saving, less an estimated firewood cost when a firewood price and the sensors that estimate it are available (`saving_wood_cost` is `estimated` when counted, `not_counted` otherwise) | Only the hot-water half of the baseline is always-on |
+| Plan Predicted Savings | CUR | Saving over 24 h against a simulated conventional thermostat following the same comfort schedule, with no wood: heat from wood counts in the saving, less an estimated firewood cost when price, wood type, packing, the valve-outlet and wood-tank-top sensors are set and **Detect a wood furnace or other heat source** is on | Only the hot-water half of the baseline is always-on |
 | Plan Savings Percentage | % | The same saving as a percentage; unknown when the thermostat's cost is near zero | |
 | Cost Predicted | CUR | Cost of the optimized 24 h plan | |
 | Cost Baseline | CUR | Cost of the baseline over the same 24 h | |
 | DHW Heating Cost (next 24 h) | CUR | Estimated cost of the planned hot water | On a combi store: the electricity of its hot-water charges, the heat they leave in the heating part included |
-| Plan Monthly Savings | CUR | Estimated savings for the open month, with the settled and in-progress months in attributes; `saving_includes_wood` is `true` where wood is configured, because the saving then includes wood's heat and `saving_wood_cost` says whether an estimated firewood cost was subtracted (`estimated`) or missing price/sensors left it uncounted (`not_counted`) | Unavailable until at least one month row exists; while the open month states no saving the state is unknown and `waiting_for` names why |
+| Plan Monthly Savings | CUR | Estimated savings for the open month, with the settled and in-progress months in attributes; `saving_includes_wood` is `true` where wood is configured, because the saving then includes wood's heat and `saving_wood_cost` says whether an estimated firewood cost was subtracted (`estimated`, when price, wood type, packing, the valve-outlet and wood-tank-top sensors are set and **Detect a wood furnace or other heat source** is on) or left uncounted (`not_counted`) | Unavailable until at least one month row exists; while the open month states no saving the state is unknown and `waiting_for` names why |
 | Cost Contract Comparison | CUR/kWh | How far below the month's flat-consumer average the shifting landed; the three settled totals — hourly spot, monthly-average spot, fixed price — ride in attributes | Diagnostic; disabled by default; needs a configured contract comparison |
 | Lifetime Space Heating Cost | CUR | Accumulating cost | |
 | DHW Cost (lifetime) | CUR | Accumulating cost | On a combi store: the electricity of its hot-water charges, the heat they leave in the heating part included |
@@ -610,7 +610,7 @@ group it is in.
 |---|---|---|---|
 | DHW Setpoint Advisor | °C | The cheapest hot-water setpoint that still covers your heavy days | Diagnostic; unavailable until there is a recommendation |
 | DHW Mixed Water | L | Litres of 40 °C water the tank holds now, with shower minutes alongside | Disabled by default unless the tank thermometer is configured at setup; unavailable without it |
-| DHW Heavy Day Demand | kWh | The learned 90th-percentile draw per demand window | Diagnostic; disabled by default; needs weeks of data |
+| DHW Heavy Day Demand | kWh | The learned 90th-percentile draw per demand window | Diagnostic; disabled by default; available after one draw occurrence; needs weeks of data to settle |
 
 #### How well it is doing, and what it has learned
 
@@ -1037,7 +1037,7 @@ Each clears itself once the cause is gone.
 - **The space-heating set-point entity is not reporting** — the set-point entity is missing or unreadable. Check it, or clear the slot.
 - **The heat pump reports a fault; the plan is suspended** — the pump's fault alarm has been on for 10 minutes. The optimizer stops changing its mode and set-points and does not switch it off until the alarm clears, when the notice clears itself. Read the code on the pump's own display or app.
 - **The heat pump's mode reads cooling while the plan asks for heat** — the pump is in Cooling or Cooling + DHW while the plan or a boost asks for heat. A power cut, a reconnect or a fault reset can leave it there. The optimizer leaves a cooling pump alone, its power switch included, and never changes the mode back. Set a heating mode on the pump; the notice clears when the mode leaves cooling. On an install with no cooling circuit, turn on **No cooling circuit** on the Heat pump telemetry page, and the optimizer writes a heating mode back itself.
-- **The heat pump stays in cooling after the optimizer wrote a heating mode** — **No cooling circuit** is on and the optimizer wrote a heating mode, but the pump's mode still reads cooling. It writes again on each optimization cycle, and every 5 minutes while the plan keeps the heat pump power switch on. Check that the pump takes mode changes from Home Assistant, or set a heating mode on the pump; the notice clears when the mode leaves cooling.
+- **The heat pump stays in cooling after the optimizer wrote a heating mode** — **No cooling circuit** is on and the optimizer wrote a heating mode, but the pump's mode still reads cooling. It writes again on an optimization cycle and by retries, at most once every 5 minutes. Check that the pump takes mode changes from Home Assistant, or set a heating mode on the pump; the notice clears when the mode leaves cooling.
 - **The heat pump does not hold a setting the optimizer wrote** — the pump reads back something else after two writes. To change the pump by hand, turn **Optimizer Active** off first.
 - **Stored learning could not be read** — stored data from another version could not be read, so that part of what was learned starts again from defaults. The integration keeps running.
 - **Silent windows are not enforced** — the capacity-limited slot is not a switch the integration can hold. Assign the pump's own night-mode switch, or remove the silent windows.

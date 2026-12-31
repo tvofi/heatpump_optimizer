@@ -1066,9 +1066,8 @@ class ScheduleStepsSensor(HeatPumpOptimizerSensorBase):
     """How many steps the current schedule has, as a number (#558 D6).
 
     The numeric half of ``ScheduleSensor``, added beside it rather than
-    replacing its state. ``None`` before the first solve and ``0`` for a
-    solve that produced nothing -- a distinction the sentence collapses into
-    one string.
+    replacing its state. ``None`` before the first refresh payload, and
+    ``0`` before the first solve or for a solve that produced nothing.
 
     No state class and no unit. The count is the planning horizon, which
     D8-03 measured as constant across 170 of 170 cycles, so long-term

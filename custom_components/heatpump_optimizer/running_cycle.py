@@ -151,14 +151,14 @@ def _limit_cause(
 def judge(
     *, peak: float | None, target: float, why: str | None, cause: str | None,
     unhonoured: bool, probe: bool, pending: bool, attempt_peak: float | None,
-    margin_k: float, outlet_limit_c: float | None = None, store_max_c: float | None = None,
+    margin_k: float, limits_c: tuple[float | None, float | None] = (None, None),
 ) -> Verdict:
     """An uncredited boost: an attempt at most, never a completion.
 
     ``margin_k`` is the credit margin in force (hold margin with free
-    disinfection, instant margin without). ``outlet_limit_c`` is
-    ``heat_pump_max_outlet_temp`` when set and ``store_max_c`` is a combi
-    store's ``buffer_max_temperature``; either below the credit threshold
+    disinfection, instant margin without). ``limits_c`` is
+    ``legionella._cycle_limits_c``: ``heat_pump_max_outlet_temp`` when set and a
+    combi store's ``buffer_max_temperature``; either below the credit threshold
     makes a completion impossible, so the attempt waits the ordinary interval
     and names the lower of the two limits. ``pending`` is an attempt still
     inside its retry, whose peak is ``attempt_peak``.
@@ -200,7 +200,7 @@ def judge(
         return made._replace(log=(
             "DHW anti-legionella cycle reached only %.1f °C with its "
             "disinfection switch not on; retried within a day", peak))
-    capped = _limit_cause(outlet_limit_c, store_max_c, threshold, cause)
+    capped = _limit_cause(*limits_c, threshold, cause)
     if capped is not None:
         limit_notice, limit_c = capped
         setting = {"store_max": "buffer_max_temperature", "max_outlet": "heat_pump_max_outlet_temp"}[limit_notice]

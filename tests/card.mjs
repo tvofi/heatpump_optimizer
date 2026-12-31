@@ -4268,8 +4268,14 @@ check("the hand-scheduled reason has a label",
   // match its fragments rather than the whole sentence.
   check("the wood box admits the single-tank abstraction",
     /modelled as wood heat into the/.test(setupPage) &&
-    /buffer \(with a valve\) or slab/.test(setupPage) &&
+    /buffer \(with a valve\)/.test(setupPage) &&
+    /heating circuits/.test(setupPage) &&
     /\(without one\)/.test(setupPage));
+  {
+    const svText = fn("STRINGS").sv["setup.wood_caption"];
+    check("the Swedish single-tank wood caption names heating circuits, not slab",
+      /värmekretsarna/.test(svText) && !/plattan/.test(svText), svText);
+  }
   {
     // Issue #40, stage 5: with the two-tank model active the drawing is of
     // the real plumbing, not of the abstraction. One physical 4-way valve
@@ -4320,7 +4326,7 @@ check("the hand-scheduled reason has a label",
       !/Wood mixing valve/.test(ttPage),
       "with two modelled stores 'buffer tank' no longer says which one");
     check("and drops the single-tank caption, which is no longer true",
-      !/modelled as heat into the/.test(ttPage),
+      !/modelled as wood heat into the/.test(ttPage),
       "the box is the physics now, so the abstraction note would lie");
     // Each box is its own <g>, so ask which box the row landed in rather
     // than whether the page mentions it anywhere.
@@ -14790,10 +14796,48 @@ check("without an indoor reading the corner now label is absent",
           await tick();
           const wantUrl = `${useHassUrl ? "https://ha.local" : ""}/api/diagnostics/config_entry/${ENTRY_ID}?authSig=tok`;
           check(`UX-HEALTH G: Download diagnostics signs path and opens signed URL (hassUrl=${useHassUrl})`,
-            signCalls[0] === `/api/diagnostics/config_entry/${ENTRY_ID}` && fetched.length === 0
+            fetched[0] === `/api/diagnostics/config_entry/${ENTRY_ID}`
+            && signCalls[0] === `/api/diagnostics/config_entry/${ENTRY_ID}`
             && went.length === 1 && went[0][0] === wantUrl && /\.json$/.test(went[0][1] || ""),
             JSON.stringify({ signCalls, fetched, went }));
         }
+        // Non-admin user: auth/sign_path still signs for any user, but /api/diagnostics returns 401;
+        // card must open the integration page instead of handing a signed 401 URL to the browser (#4992 F1).
+        went.length = 0;
+        const naSigned = [], naFetched = [];
+        const dgNa = mkHealth(healthStates());
+        dgNa.c.hass = { ...dgNa.c.hass,
+          user: { is_admin: false },
+          callWS: async (msg) => {
+            if (msg.type === "auth/sign_path") { naSigned.push(msg.path); return { path: `${msg.path}?authSig=tok` }; }
+            return callWS(msg);
+          },
+          hassUrl: (p) => `https://ha.local${p}`,
+          fetchWithAuth: async (path) => { naFetched.push(path); return { ok: false, status: 401, blob: async () => "" }; } };
+        await pressAct(dgNa, "diagnostics");
+        await tick();
+        check("UX-HEALTH G: non-admin diagnostics click opens entry page even when auth/sign_path would sign (401)",
+          naSigned.length === 0 && naFetched.length === 0
+          && went.length === 1 && went[0][0] === fn("haLink")("options", ENTRY_ID) && !went[0][1],
+          JSON.stringify({ naSigned, naFetched, went }));
+        // Admin user whose entry has no diagnostics (404): card checks endpoint before signing and opens entry page.
+        went.length = 0;
+        const a404Signed = [], a404Fetched = [];
+        const dg404 = mkHealth(healthStates());
+        dg404.c.hass = { ...dg404.c.hass,
+          user: { is_admin: true },
+          callWS: async (msg) => {
+            if (msg.type === "auth/sign_path") { a404Signed.push(msg.path); return { path: `${msg.path}?authSig=tok` }; }
+            return callWS(msg);
+          },
+          hassUrl: (p) => `https://ha.local${p}`,
+          fetchWithAuth: async (path) => { a404Fetched.push(path); return { ok: false, status: 404, blob: async () => "" }; } };
+        await pressAct(dg404, "diagnostics");
+        await tick();
+        check("UX-HEALTH G: admin diagnostics click opens entry page when endpoint returns 404",
+          a404Fetched[0] === `/api/diagnostics/config_entry/${ENTRY_ID}` && a404Signed.length === 0
+          && went.length === 1 && went[0][0] === fn("haLink")("options", ENTRY_ID) && !went[0][1],
+          JSON.stringify({ a404Fetched, a404Signed, went }));
         // Fallback when auth/sign_path throws or returns no path: fetchWithAuth -> blob:.
         for (const [status, ok, signMode] of [[200, true, "none"], [200, true, "throw"], [403, false, "none"]]) {
           went.length = 0;
@@ -18216,7 +18260,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const { topo } = boxesOf("two tank + tanks 750/750/300 L");
     const litres = [...pvView(topo, {}, {}).matchAll(/pv-litres"[^>]*>([^<]*)</g)].map((m) => m[1]).sort().join();
     // An external station holds no water of its own: the smallest size, and no litres.
-    const station = pvCells.find((c) => c.setup_topology.plant.parts.some((p) => p.id === "dhw_tank")).setup_topology;
+    const station = pvCells.find((c) => c.setup_topology.plant.parts.some((p) => p.variant === "external_station")).setup_topology;
     const at = (v) => {
       const plant = { ...station.plant, parts: station.plant.parts.map((p) => (p.id === "dhw_tank" ? { ...p, volume_l: v } : p)) };
       const svg = pvView({ ...station, plant }, {}, {});
@@ -18224,7 +18268,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       return [pvGeom(plant, pvNet(plant)).boxes.dhw_tank.w, /pv-litres/.test(part), /NaN/.test(svg)].join();
     };
     check("process view vessels: an exchanger with no volume of its own draws at the smallest size without litres, and an unknown volume never breaks the drawing",
-      at(0) === "72,false,false" && at(30) === "72,true,false" && at(undefined).endsWith("false") && at("x").endsWith("false"), [at(0), at(30), at("x")].join(" | "));
+      at(0) === "72,false,false" && at(30) === "72,true,false" && at(undefined).endsWith("false") && at("x").endsWith("false")
+        && /<rect class="pv-eq" [^>]*width="8"/.test(pvView(station, {}, {})), [at(0), at(30), at("x")].join(" | "));
     check("process view vessels: each tank carries its litres", litres === "300 L,750 L,750 L", litres);
   }
   // The house circulation pump (tvofi's v11.0.3 review): with nothing watching it, it is taken as running; a watched one keeps its reading.
@@ -18518,7 +18563,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     // The setups a reader would look for by name, whatever the stride above met.
     const part = (c, f) => c.setup_topology.plant.parts.some(f);
     const setups = { "no buffer": (c) => part(c, (p) => p.kind === "buffer" && p.presence === "absent"), "two tanks": (c) => part(c, (p) => p.kind === "wood_tank"),
-      "hot-water tank": (c) => part(c, (p) => p.id === "dhw_tank"), "one zone": (c) => !part(c, (p) => p.id === "lower_zone"),
+      "external hot-water station": (c) => part(c, (p) => p.variant === "external_station"), "one zone": (c) => !part(c, (p) => p.id === "lower_zone"),
       "two zones": (c) => part(c, (p) => p.id === "lower_zone"), cooling: (c) => part(c, (p) => p.kind === "cooling") && c.setup_topology.slots.some((x) => x.key === "heat_pump_mode_entity") };
     const lost = Object.entries(setups).filter(([name, is]) => {
       const c = pvCells.find(is);
@@ -18527,7 +18572,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       const body = bodyOf(mount(states));
       return !body.includes("pv-svg") || !mainPage(states).includes(body) || (name === "cooling") !== />cooling</.test(body);
     }).map(([name]) => name);
-    check("process card: no buffer, two tanks, a hot-water tank, one and two zones, and cooling are each drawn", lost.length === 0, lost.join());
+    check("process card: no buffer, two tanks, an external hot-water station, one and two zones, and cooling are each drawn", lost.length === 0, lost.join());
 
     // What it shows, and what it does not.
     const page = mount(full);

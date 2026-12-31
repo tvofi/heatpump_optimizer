@@ -35,7 +35,6 @@ from __future__ import annotations
 
 import copy
 import logging
-from functools import lru_cache
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import astuple, dataclass, field, replace
@@ -3365,7 +3364,6 @@ class ThermalModel:
         self._step_wood_refused = 0.0
         self._step_source_kw = 0.0
         self._step_emitter_kwh = 0.0
-        p = self.params
         return step_implicit_nzone(
             self, state, StepInput(
                 float(electrical_power), float(outdoor_temp), float(wind_speed), float(precipitation),

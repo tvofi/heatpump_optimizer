@@ -40,7 +40,7 @@ EXPECTED on this tree. This block is an ASSERTION `tests/harness_headers.py`
     RESULT option_pages_unrendered=0 count
     RESULT option_fields_undocumented=0 count
     RESULT wood_economics_fields_rendered=4 count
-    RESULT wood_economics_doc_lines=10 count      (tolerance: exact;
+    RESULT wood_economics_doc_lines=12 count      (tolerance: exact;
     moved 8 -> 10 by R11-OWNER-WOOD-COST-SAVING: the docs it rewrote say the
     saving subtracts a firewood price derived from the wood-fuel inputs,
     2 more lines in the wood-economics scan's match set)

@@ -132,6 +132,66 @@ def state_doc_paths(n: int, doc: str) -> tuple:
                  for base in ("dev/programme", "dev/archive/rounds"))
 
 
+#: Explicit single table of `dev/programme/` entries that stay live across
+#: rounds by design, mapped to the reason each is exempt from the round-close
+#: archive check (`dev/audit/README.md`).
+LIVING_EXEMPTIONS: dict = {
+    "dev/programme/HANDOVER.md": "single durable handover (writing-for-agents.md)",
+    "dev/programme/RULINGS.md": "owner rulings kept live across rounds",
+    "dev/programme/register/": "live programme register across rounds",
+    "dev/programme/delivery/": "per-PR delivery records across rounds",
+    "dev/programme/rosters/critical-path.json": "live critical-path config across rounds",
+}
+_ROUND_TAG_RE = re.compile(r"(?<![0-9a-zA-Z])(?:round|r)[-_]?(\d+)(?![0-9a-zA-Z])", re.I)
+
+
+def _is_living_exempt(path: str, n: int) -> bool:
+    """True when `path` is live by design or is the active closing roster
+    (which `step_in_main` reads from `c.main` and which moves only after
+    `closeout.py --apply`)."""
+    if path == f"dev/programme/rosters/wave-r{n}-groups.json":
+        return True
+    return any(path == k if not k.endswith("/") else path.startswith(k)
+               for k in LIVING_EXEMPTIONS)
+
+
+def living_round_docs(c: "Ctx", n: int) -> list:
+    """Tracked documents of rounds `1..n` still under `dev/programme/`
+    (outside `LIVING_EXEMPTIONS` and the active closing roster). Fails closed
+    (raises ValueError) if `git ls-tree` fails, so an unreadable `main` never
+    reads as no documents."""
+    r = c.git("ls-tree", "-r", "--name-only", c.main, "dev/programme")
+    if r.returncode != 0:
+        detail = (r.stderr or r.stdout or "").strip()
+        raise ValueError(f"git ls-tree failed on {c.main}:dev/programme (rc={r.returncode}): {detail}")
+    found = []
+    for path in r.stdout.splitlines():
+        if not path or _is_living_exempt(path, n):
+            continue
+        rel = path.removeprefix("dev/programme/")
+        if any(1 <= int(m.group(1)) <= n for m in _ROUND_TAG_RE.finditer(rel)):
+            found.append(path)
+    return sorted(found)
+
+
+def unclassified_programme_docs(c: "Ctx", n: int) -> list:
+    """Files sitting directly under `dev/programme/` that are in neither
+    `LIVING_EXEMPTIONS` nor the living-round-docs rules (non-blocking warning)."""
+    r = c.git("ls-tree", c.main, "dev/programme/")
+    if r.returncode != 0:
+        return []
+    living = set(living_round_docs(c, n))
+    out = []
+    for line in r.stdout.splitlines():
+        if "	" not in line:
+            continue
+        meta, path = line.split("	", 1)
+        parts = meta.split()
+        if len(parts) >= 2 and parts[1] == "blob" and not _is_living_exempt(path, n) and path not in living:
+            out.append(path)
+    return sorted(out)
+
+
 class Ctx:
     """The checkout, the roots and the readers. A test overrides the reads."""
 
@@ -432,6 +492,24 @@ def run(c: Ctx, apply: bool, out=print) -> int:
             + ", ".join(blockers))
         if apply:
             return 2
+    n = roster_lib.roster_round(c.roster_path)
+    try:
+        living = living_round_docs(c, n)
+    except ValueError as e:
+        out(("REFUSED" if apply else "DRY: --apply would REFUSE") + f": {e}")
+        return 2
+    if living:
+        out(("REFUSED" if apply else "DRY: --apply would REFUSE")
+            + f": {len(living)} round {n} document(s) still in dev/programme/ "
+              "(move to dev/archive/rounds/ first): "
+            + ", ".join(living))
+        if apply:
+            return 2
+    unclassified = unclassified_programme_docs(c, n)
+    if unclassified:
+        out(f"WARNING: {len(unclassified)} unclassified file(s) directly under dev/programme/ "
+            "(not in LIVING_EXEMPTIONS or round-doc rules): "
+            + ", ".join(unclassified))
     if apply:   # tip ages need the objects; an unread age keeps the ref (a dry run keeps them too)
         c.git("fetch", "--quiet", "--no-tags", c.remote, "+refs/heads/*:refs/remotes/origin/*")
     before = snapshot(c)
@@ -685,6 +763,12 @@ def self_test() -> int:
         # run() on a round-11 roster: Ctx derives the self group from the file
         # name, so R11-CLOSEOUT-CLEANUP not-started blocks nothing (an R10
         # roster cannot tell the derived group from the R10 constant)
+        (seat / "dev/archive/rounds/round10").mkdir(parents=True, exist_ok=True)
+        g("mv", "dev/programme/rosters/wave-r10-groups.json", "dev/archive/rounds/round10/wave-r10-groups.json")
+        g("mv", "dev/programme/round10/state", "dev/archive/rounds/round10/state")
+        g("commit", "-q", "-m", "archive r10 docs for r11 dry run")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
         r11_done = {"A": "done", "B": "done", "R11-CLOSEOUT-CLEANUP": "not-started"}
         lines = []
         rc = run(mk(r11_done, name="wave-r11-groups.json"), False, lines.append)
@@ -697,6 +781,10 @@ def self_test() -> int:
               rc == 0 and any("would REFUSE" in x
                               and x.rsplit(": ", 1)[-1] == "R10-CLOSEOUT-CLEANUP"
                               for x in lines))
+        g("revert", "--no-edit", "HEAD")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
+        before_r = remote_state()
         # --apply with a group open refuses, names the group, writes nothing
         lines = []
         rc = run(mk(open_one), True, lines.append)
@@ -704,6 +792,91 @@ def self_test() -> int:
               rc == 2 and any("REFUSED" in x and "B" in x for x in lines))
         check("...and wrote nothing", remote_state() == before_r
               and not (tmp / "report").exists())
+        # move state docs to archive only after testing the living-folder refusal below
+        lines_liv0 = []
+        rc_liv0 = run(mk(all_done), True, lines_liv0.append)
+        check("--apply before archiving round docs refuses (rc 2) naming FLOW-BOARD.md",
+              rc_liv0 == 2 and any("REFUSED" in x and "dev/programme/round10/state/FLOW-BOARD.md" in x for x in lines_liv0))
+        lines_dry0 = []
+        run(mk(all_done), False, lines_dry0.append)
+        check("dry run reports it would REFUSE while round docs remain in dev/programme/round10/",
+              any("DRY: --apply would REFUSE" in x and "dev/programme/round10/" in x for x in lines_dry0))
+        # archive the state docs so downstream checks run on an archived round (null control)
+        (seat / "dev/archive/rounds/round10").mkdir(parents=True, exist_ok=True)
+        g("mv", "dev/programme/round10/state", "dev/archive/rounds/round10/state")
+        g("commit", "-q", "-m", "archive the state docs")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
+        before_r = remote_state()
+        # (a) round docs (rounds 1..n, whole path, optional -/_ separator) refuse even with NO dev/programme/round10/ folder
+        for stray in (
+            "dev/programme/triage/r10-roundend.md",
+            "dev/programme/carries/r10-carry.json",
+            "dev/programme/rosters/wave-r9-groups.json",
+            "dev/programme/r10-plan.md",
+            "dev/programme/triage/round10/roundend.md",
+            "dev/programme/triage/round-10-roundend.md",
+            "dev/programme/triage/round_10_notes.md",
+            "dev/programme/rosters/r10-notes.json",
+            "dev/programme/proposals/r10-proposals.md",
+            "dev/programme/round9/state/FLOW-BOARD.md",
+            "dev/programme/triage/r9-roundend.md",
+        ):
+            fp = seat / stray
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_text("x\n")
+            g("add", stray)
+            g("commit", "-q", "-m", f"plant {stray}")
+            g("push", "-q", "origin", "main")
+            g("fetch", "-q", "origin")
+            lines_s = []
+            rc_s = run(mk(all_done), True, lines_s.append)
+            check(f"stray {stray} with no round10/ folder refuses (rc 2) naming it",
+                  rc_s == 2 and any("REFUSED" in x and stray in x for x in lines_s))
+            g("rm", "-q", stray)
+            g("commit", "-q", "-m", f"remove {stray}")
+            g("push", "-q", "origin", "main")
+            g("fetch", "-q", "origin")
+        # (b) unreadable main (git ls-tree fails) fails closed (rc 2)
+        bad_c = mk(all_done)
+        bad_c.main = "refs/heads/does-not-exist"
+        lines_u = []
+        rc_u = run(bad_c, True, lines_u.append)
+        check("unreadable main in living_round_docs fails closed (rc 2)",
+              rc_u == 2 and any("REFUSED" in x and "ls-tree" in x for x in lines_u))
+        # (c) live-by-design and non-round files do not trigger the refusal (null control)
+        for live in ("dev/programme/HANDOVER.md", "dev/programme/RULINGS.md",
+                     "dev/programme/register/audit.md", "dev/programme/register/r10-audit.md",
+                     "dev/programme/delivery/1.md", "dev/programme/delivery/r10.md",
+                     "dev/programme/rosters/critical-path.json",
+                     "dev/programme/triage/issue-5012.md",
+                     "dev/programme/carries/carry-1774.json"):
+            fp = seat / live
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_text("live\n")
+        g("add", "-A")
+        g("commit", "-q", "-m", "add live-by-design docs")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
+        check("live-by-design, non-round docs, and active roster pass living_round_docs (null control)",
+              living_round_docs(mk(all_done), 10) == [])
+        # (d) unclassified file directly under dev/programme/ emits non-blocking WARNING naming it
+        uncls = "dev/programme/plan-2026-09-open-issues.md"
+        (seat / uncls).write_text("stray\n")
+        g("add", uncls)
+        g("commit", "-q", "-m", f"plant {uncls}")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
+        lines_w = []
+        rc_w = run(mk(all_done), False, lines_w.append)
+        check("unclassified dev/programme/ top-level file emits non-blocking WARNING naming it",
+              rc_w == 0 and unclassified_programme_docs(mk(all_done), 10) == [uncls]
+              and any("WARNING" in x and uncls in x for x in lines_w))
+        g("rm", "-q", uncls)
+        g("commit", "-q", "-m", f"remove {uncls}")
+        g("push", "-q", "origin", "main")
+        g("fetch", "-q", "origin")
+        before_r = remote_state()
         check("roster_blockers names every other open group and skips this one",
               roster_blockers(roster({"X": "not-started", "Y": "done", SELF_GROUP: "not-started"}), SELF_GROUP)
               == ["X"])
@@ -758,9 +931,12 @@ def self_test() -> int:
               and remote_state() == before_r)
         check("a blocked run still writes the report, marked BLOCKED",
               "BLOCKED" in (tmp / "report/CLOSEOUT-REPORT.md").read_text())
-        # a missing state doc blocks step 1
+
+        got = step_in_main(mk(all_done), set(), False)
+        check("state docs in the round's archive pass step 1", got == [])
+        # a missing archived state doc blocks step 1
         lines = []
-        mv = "dev/programme/round10/state/FLOW-BOARD.md"
+        mv = "dev/archive/rounds/round10/state/FLOW-BOARD.md"
         g("rm", "-q", mv)
         g("commit", "-q", "-m", "drop a state doc")
         g("push", "-q", "origin", "main")
@@ -768,15 +944,6 @@ def self_test() -> int:
         rc = run(mk(all_done), True, lines.append)
         check("a state doc missing from main blocks step 1",
               rc == 3 and any("FLOW-BOARD.md is not in" in x for x in lines))
-        g("revert", "--no-edit", "HEAD")
-        # an archived round's state docs are in main too
-        (seat / "dev/archive/rounds/round10").mkdir(parents=True)
-        g("mv", "dev/programme/round10/state", "dev/archive/rounds/round10/state")
-        g("commit", "-q", "-m", "archive the state docs")
-        g("push", "-q", "origin", "main")
-        g("fetch", "-q", "origin")
-        got = step_in_main(mk(all_done), set(), False)
-        check("state docs in the round's archive pass step 1", got == [])
         g("revert", "--no-edit", "HEAD")
         g("push", "-q", "origin", "main")
         g("fetch", "-q", "origin")

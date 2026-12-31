@@ -567,7 +567,6 @@ class LegionellaGuard:
                 DHW_LEGIONELLA_BOOST_MAX_HOURS,
             )
         params, cause, pending = self._params(), cycle.cause(why, expired or cycle.given_up(now), now), self._pending_attempt()
-        outlet_c, store_c = _cycle_limits_c(params, self.disinfect)
         return judge(
             peak=cycle.peak, target=float(params.dhw_legionella_temp), why=why, cause=cause,
             # A controlled switch whose ON does not hold at the close (refused, reverted,
@@ -576,7 +575,7 @@ class LegionellaGuard:
             probe=self._has_probe(),
             pending=pending is not None and utc_elapsed_seconds(now, pending) < self._retry_hours() * 3600.0,
             attempt_peak=self.attempt_peak, margin_k=credit_margin_k(self._config),
-            outlet_limit_c=outlet_c, store_max_c=store_c,
+            limits_c=_cycle_limits_c(params, self.disinfect),
         )
 
     def _may_open(self, commanded: bool, now: datetime) -> bool:

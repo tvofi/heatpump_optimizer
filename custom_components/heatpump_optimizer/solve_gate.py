@@ -208,6 +208,10 @@ class SolveGate:
     #: The record of the main solve in flight, as it was sent, and the minutes between two of them.
     record: Any = None
     minutes: float = 0.0
+    #: The last finished main solve's work figures (``work_budget``, ``work_spent``, ``work_dropped``).
+    work_budget: float | None = None
+    work_spent: float = 0.0
+    work_dropped: dict[str, int] = field(default_factory=dict)
 
 
 _GATES: WeakKeyDictionary[Any, SolveGate] = WeakKeyDictionary()
@@ -238,6 +242,14 @@ def keep_first_solve_marker(published: Mapping[str, Any], payload: Payload) -> P
         return payload
     return {**payload, "first_solve_pending_since": published["first_solve_pending_since"],
             "first_solve_pending_bound_s": published["first_solve_pending_bound_s"]}
+
+
+def peek(owner: Any) -> SolveGate | None:
+    """``owner``'s gate where one exists, else ``None`` (never allocates or raises on unweakrefable doubles)."""
+    try:
+        return _GATES.get(owner)
+    except TypeError:
+        return None
 
 
 def gate_for(owner: Any) -> SolveGate:
@@ -322,6 +334,9 @@ def solve_finished(gate: SolveGate, result: Any) -> None:
     """The main solve ended with ``result``: what it spent sets the pace of the next."""
     gate.pace = work.after_solve(gate.pace, result.work_budget, result.work_spent, result.solve_time_ms / 1000.0)
     gate.shortened, gate.recovered = gate.shortened + 1 if result.work_dropped else 0, True
+    gate.work_budget = result.work_budget
+    gate.work_spent = float(result.work_spent or 0.0)
+    gate.work_dropped = dict(result.work_dropped or {})
 
 
 def solve_failed(gate: SolveGate, error: BaseException, plan: Any) -> None:

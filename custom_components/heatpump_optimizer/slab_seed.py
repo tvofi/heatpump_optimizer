@@ -17,9 +17,9 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any, Final
 
 from . import presets
-from .const import CONF_SPACE_PUMP_ENTITY, finite_float
+from .const import finite_float
 from .drift import stored_instant, utc_elapsed_seconds
-from .emitters import Slab, slabs
+from .emitters import Slab, loop_stopped as loop_stopped, slabs
 from .freq_control import defrost_interval
 
 if TYPE_CHECKING:
@@ -33,9 +33,6 @@ if TYPE_CHECKING:
 #: for a sensor on the manifold and a peripheral zone. A buffer or heat-pump
 #: return, which runs at the heating curve's flow temperature, clears it.
 SLAB_SEED_MAX_ABOVE_ROOM_K: Final = 12.0
-
-#: The issue raised while a reading is refused for its level, naming the sensor.
-ISSUE_FLOOR_RETURN_IMPLAUSIBLE: Final = "floor_return_implausible"
 
 #: The oldest kept estimate restored (#4239), in slab time constants. While
 #: Home Assistant is down the pump's own controller still heats, unmodelled.
@@ -87,18 +84,6 @@ def hot_water_run(signals: Any) -> bool:
     mode = signals.mode
     return bool(signals.mode_observed and mode.dhw and not mode.space_heat)
 
-
-def loop_stopped(reader: Any) -> bool:
-    """Whether the space circulation pump reads off now (#4239, note 2).
-
-    Behind a hydraulic separator that pump stops while the heat pump idles,
-    and the return probe then reads standing pipe water. Only a usable ``off``
-    counts: no pump mapped, or no usable state, says nothing.
-    """
-    pump = reader.read_bool(CONF_SPACE_PUMP_ENTITY)
-    return bool(pump.ok and pump.flag is False)
-
-
 def set_aside(signals: Any, stopped: bool = False) -> str | None:
     """Why no reading taken now is the loop's own, or ``None`` when it is."""
     if hot_water_run(signals):
@@ -132,27 +117,13 @@ def seed(model: Any, state: Any, return_c: float | None, signals: Any, stopped: 
         model.update_slab_from_return_temp(state, return_c)
 
 
-def judge(notices: Any, hass: Any, reading: Any, room_c: float, signals: Any, stopped: bool = False,
+def judge(reading: Any, room_c: float, signals: Any, stopped: bool = False,
           limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> bool:
     """Whether this cycle's floor-return ``reading`` seeds the slab.
 
-    A refused reading leaves the slab to the model, as no sensor does. The
-    repair naming the sensor is raised while its level is refused and cleared
-    otherwise. A reading :func:`set_aside` for the cycle is not the loop's, so
-    it says nothing about the sensor's place: it neither raises nor clears.
+    A refused reading leaves the slab to the model, as no sensor does.
     """
     value = reading.value if reading.ok else None
-    high = value is not None and above_room(value, room_c, limit_k)
-    if value is None or set_aside(signals, stopped) is None:
-        notices.report(
-            hass, ISSUE_FLOOR_RETURN_IMPLAUSIBLE, reading.entity_id if high else None,
-            {
-                "entity": str(reading.entity_id),
-                "reading": f"{value:.1f}",
-                "room": f"{room_c:.1f}",
-                "bound": f"{limit_k:g}",
-            } if high else None,
-        )
     return value is not None and refusal(value, room_c, signals, stopped, limit_k) is None
 
 

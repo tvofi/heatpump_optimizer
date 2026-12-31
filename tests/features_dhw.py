@@ -588,6 +588,29 @@ R.check(
     f"(extends, slot checks, raised)={_sc_warm}",
 )
 
+_ed_weak = _sc_planner()
+_ed_weak_plan, _ed_stale = np.zeros(_SC_N), []
+_ed_weak_plan[4::8] = 0.05
+_ed_asked, _ed_fits = _ed_weak_plan.copy(), _ed_weak._dhw_raise_fits
+
+
+def _ed_fits_spy(candidate, base, ceiling, slot, plan, *args, **kwargs):
+    held = plan.copy()
+    held[slot] = _ed_asked[slot]
+    walk = _ed_weak._dhw_plan_temps(held, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25)
+    _ed_stale.append(float(np.max(np.abs(walk - base))))
+    return _ed_fits(candidate, base, ceiling, slot, plan, *args, **kwargs)
+
+
+_ed_weak._dhw_raise_fits = _ed_fits_spy
+_ed_weak._apply_dhw_min_run(_ed_weak_plan, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25, 3.0, 0.5,
+                            np.full(_SC_N, 55.0))
+R.check(
+    "a refused raise is walked back out of the reference track before the next slot is judged",
+    len(_ed_stale) == 12 and max(_ed_stale) <= 1e-9,
+    f"worst {max(_ed_stale, default=0.0):.6f} K",
+)
+
 # --- #4437: a set-back solve plans no hot-water draws -----------------------
 _aw_away = _dh_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0, dhw_min_temperature=20.0)
 _aw_floors = {"dhw_min_temp", "dhw_idle_min_temp"}
@@ -682,6 +705,44 @@ for _aw_name in _aw_setups:
     )
 
 
+# The same away values on the coordinator's own solve copy, over what it has learned.
+_aw_coord = _dh_coord(dhw_windows="06:00-09:00", dhw_quantile_targets_enabled=True)
+_aw_coord._dhw_learner.draw_stats.reservoirs["06:00-09:00"] = [3.0] * 10
+_aw_coord._immersion_dhw_margin = lambda now: 3.0
+
+
+def _aw_hubs(state):
+    _aw_coord._away_state = state
+    try:
+        params = _aw_coord._solve_hubs(96, banded=True)[1]
+    except TypeError as err:
+        return repr(err)
+    return {k: getattr(params, k) for k in _aw_off}
+
+
+_aw_at_home, _aw_gone = _aw_hubs(_dh_away.AwayState()), _aw_hubs(_aw_away)
+R.check(
+    "#4437: the coordinator's solve copy takes the away values over its learned target and margin",
+    _aw_gone == _aw_off, str(_aw_gone),
+)
+R.check(
+    "#4437 null control: at home the same coordinator plans its learned target and margin",
+    isinstance(_aw_at_home, dict) and bool(_aw_at_home["dhw_window_ready_energy"])
+    and _aw_at_home["dhw_ready_margin_c"] == 3.0 and _aw_at_home["dhw_daily_consumption"] > 0.0,
+    str(_aw_at_home),
+)
+
+_ed_hubs = None
+try:
+    _ed_hubs = _aw_coord._solve_hubs(96, banded=False)[1]
+except NameError as err:
+    _ed_hubs = repr(err)
+R.check(
+    "an unbanded solve copy is built, with no away values to lay over it",
+    isinstance(_ed_hubs, ThermalParameters), str(_ed_hubs)[:200],
+)
+
+
 def _lim_cold_full(limit, **house):
     """A cold day with a cheap night on a layered combi store at ``limit``: kelvin-hours under min room temp,
     hottest space layer, hottest DHW layer, DHW tank setpoint, and hottest water the emitters ask for."""
@@ -716,6 +777,38 @@ R.check(
         for (limit, (short, buf_top, dhw_top, dhw_sp, need)), bound in zip(_lim_small_full.items(), (0.66, 0.66, 0.68))),
     repr((_lim_small_full, _lim_free_full)),
 )
+
+_lim_drawn_tank = ThermalModel(ThermalParameters(**{**_aw_base, "dhw_legionella_temp": 60.0})).simulate_dhw_step(
+    dhw_temp=59.5, dhw_power_thermal=12.0, hour_of_day=7.0, dt_hours=0.25, draw_power=4.0)
+R.check("a separate tank's charge reaches the cycle's 60 C beside a draw of 4 kW in the same step", abs(_lim_drawn_tank - 60.0) < 1e-9, repr(_lim_drawn_tank))
+
+
+def _lim_resumed(**house):
+    """How far a combi store's walks taken up where each of thirty changes to its plans begins stand from the same walks made whole,
+    the walks that took up a trail, and the share of steps they walked."""
+    model = ThermalModel(ThermalParameters(**{**_aw_base, **_aw_setups["combi store"], "dhw_charge_below": 0.7, "combi_read_lower_probe": False,
+                                             "max_electrical_power": 6.0, "heat_loss_coefficient": 0.15, **house}))
+    start = ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                         dhw_temperature=40.0, buffer_tank_temperature=40.0, outdoor_temperature=5.0)
+    weather = _lim_om.WeatherSeries(outdoor_temps=np.full(96, 5.0))
+    rng, trail, off, walked = np.random.default_rng(1), _lim_tm.WalkTrail(), 0.0, []
+    plans, taken_up = rng.uniform(0.0, 3.0, (2, 96)), trail.taken_up
+    trail.taken_up = lambda *a: (lambda first: (walked.append(96 - first), first)[1])(taken_up(*a))
+    for k in range(30):
+        got, whole = model.simulate_trajectory_with_dhw(start, *plans, weather, trail=trail), model.simulate_trajectory_with_dhw(start, *plans, weather)
+        off = max(off, *(float(np.max(np.abs(np.asarray(a, dtype=float) - np.asarray(b, dtype=float)))) for a, b in zip(got, whole) if b is not None))
+        plans = plans.copy()
+        plans[k % 2, rng.integers(96)] = rng.uniform(0.0, 3.0)
+    return off, len(walked), sum(walked) / (30 * 96)
+
+
+_lim_groups = tuple(ZoneGroupSpec(group_id=g, label=g) for g in ("a", "b"))
+_lim_steps = {k: _lim_resumed(**house) for k, house in {
+    "one zone": {}, "two zones": {"two_zone_enabled": True}, "two groups": {"two_zone_enabled": True, "zone_groups": _lim_groups},
+    "a cycle due": {"dhw_legionella_temp": 60.0, "dhw_combi_legionella_force": True}, "derated": {"cop_partload_derate": 0.2}}.items()}
+R.check(
+    "a walk taken up at the first step its plans change equals the whole walk to the bit, in one zone, two, two groups, with a cycle due and with the pump derated, for well under all the steps",
+    all(off == 0.0 and walks == 30 and share < 0.8 for off, walks, share in _lim_steps.values()), repr(_lim_steps))
 
 
 R.section("Ledgered survivors, dhw seam: the window grammar's edges, a stored draw of zero and the wood advice")
@@ -3352,7 +3445,7 @@ _b1_res55 = HeatPumpOptimizer(ThermalModel(_b1_p55), OptimizationConfig()).optim
     start_time=datetime(2026, 1, 15, 0, 0)))
 _b1_peak55 = max(_b1_res55.dhw_temp_trajectory)
 _b1_v_buf = _b1_rc.judge(peak=_b1_peak55, target=60.0, why="ended", cause=None, unhonoured=False, probe=True, pending=False, attempt_peak=None, margin_k=2.0)
-_b1_v_out = _b1_rc.judge(peak=55.0, target=60.0, why="ended", cause=None, unhonoured=False, probe=True, pending=False, attempt_peak=None, margin_k=2.0, outlet_limit_c=55.0)
+_b1_v_out = _b1_rc.judge(peak=55.0, target=60.0, why="ended", cause=None, unhonoured=False, probe=True, pending=False, attempt_peak=None, margin_k=2.0, limits_c=(55.0, None))
 R.check(
     "R12-OWNER-COMBI-LAYERED B1: combi disinfection respects buffer_max_temp & pump_max_outlet_c, null controls reach 60 C, and running_cycle warns when short",
     _b1_p50.dhw_cycle_temp == 50.0 and _b1_p55.dhw_cycle_temp == 55.0 and _b1_pout.dhw_cycle_temp == 55.0
