@@ -150,7 +150,8 @@ because it would look like a pass, so it is said twice and never in passing.
 What that leaves for here is the second job.
 
 `closures` runs beside the gate on a full push to `main`: it re-derives
-every closure from real instrumented runs and fails if `tests/closures.json`
+every closure from real instrumented runs, split over the `closures-shard`
+jobs it joins (`tests/closure.py shard-plan`), and fails if `tests/closures.json`
 misses anything a run actually touched (`closure.py check`). A closure that
 lists *more* than a run touched only costs time and is reported rather than
 failed. So the closures cannot silently drift out of date behind a refactor;
