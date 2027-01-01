@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:node_draw CLAMP_DROP 41f76335",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        u_eff = bent(circuit.ua, max(t_c - float((slab if on_slab else air)[zone]), 0.1), circuit.bend)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`u_eff = bent(circuit.ua, (t_c - float((slab if on_slab else air)[zone])), circuit.bend)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}

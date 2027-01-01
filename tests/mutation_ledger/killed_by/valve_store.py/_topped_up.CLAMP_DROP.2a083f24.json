@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_topped_up CLAMP_DROP 2a083f24",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    gaps = np.maximum(0.0, unaided_kw - given)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`gaps = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:house_temperatures CMP_BOUND 06f359f6",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        None if slab_mass <= 0.0 else slab[..., 0] if slab.shape[-1] == 1 else _weighted_sum_last(slab, zones.c_slab) / slab_mass,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`None if slab_mass < 0.0 else slab[..., 0] if slab.shape[-1] == 1 else _weighted_sum_last(slab, zones.c_slab) / slab_mass,`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}
