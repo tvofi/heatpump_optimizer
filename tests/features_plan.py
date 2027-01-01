@@ -3751,8 +3751,8 @@ def _sa_roads(c):
     now = _sa_pss(dt_util.now())
     horizon = c._forecast_arrays(now)
     rec = c._solve_record(now, horizon)
-    config, params, state = c._solve_hubs(len(horizon.prices), banded=False)
-    w_inputs = c._whatif_solve({}, config, params, state, horizon, now, False, _br_co._capture_whatif(c, horizon))[1]
+    config, params, state = c._solve_hubs(len(horizon.prices))
+    w_inputs = c._whatif_solve({}, config, params, state, horizon, now, False, _br_co._capture_whatif(c, horizon, params))[1]
     w_params = _sa_whatif.scratch_copies(config, params, {})[1]
     return (rec.inputs.approach, _sa_dr.solve_approach(c._accuracy.draw, rec.params, now.timestamp()),
             w_inputs.approach, _sa_dr.solve_approach(c._accuracy.draw, w_params, now.timestamp()))
@@ -4461,10 +4461,10 @@ _uf_c = _uf_coord()
 _uf_mod = sys.modules[type(_uf_c).__module__]
 _uf_now = _sa_dt.now()
 _uf_h = _uf_c._forecast_arrays(_uf_now)
-_uf_cfg, _uf_par, _uf_st = _uf_c._solve_hubs(len(_uf_h.prices), banded=False)
+_uf_cfg, _uf_par, _uf_st = _uf_c._solve_hubs(len(_uf_h.prices))
 _uf_builds = {
     "live": _uf_c._solve_record(_uf_mod.plan_step_start(_uf_now), _uf_h).inputs.forecast,
-    "whatif": _uf_c._whatif_solve({}, _uf_cfg, _uf_par, _uf_st, _uf_h, _uf_now, False, _br_co._capture_whatif(_uf_c, _uf_h))[1].forecast,
+    "whatif": _uf_c._whatif_solve({}, _uf_cfg, _uf_par, _uf_st, _uf_h, _uf_now, False, _br_co._capture_whatif(_uf_c, _uf_h, _uf_par))[1].forecast,
 }
 _uf_names = ("prices", "outdoor_temps", "wind_speeds", "precipitation", "solar_radiation",
              "price_known", "pv_surplus", "price_sigma")
@@ -9681,8 +9681,8 @@ async def _r12sc_key_census():
         async def _shadow(*_a, **_k):
             return plan
 
-        def _capture(c, horizon, record=None):
-            snap = _r12sc_dc.replace(real_capture(c, horizon, record), **base)
+        def _capture(c, horizon, params):
+            snap = _r12sc_dc.replace(real_capture(c, horizon, params), **base)
             return _r12sc_dc.replace(snap, **{
                 f: snap_moves.get(f, lambda v, f=f: _r12sc_moved(v, f))(getattr(snap, f)) for f in moves.get("snapshot", ())})
 
@@ -9704,7 +9704,7 @@ async def _r12sc_key_census():
 
         coord._forecast_arrays, coord._solve_hubs = _horizon, _hubs
         rows = {
-            "snapshot": [f.name for f in _r12sc_dc.fields(_r12sc_cm.whatif.WhatIfSnapshot)],
+            "snapshot": [f.name for f in _r12sc_dc.fields(_r12sc_cm.solve_record.SolveReadings)],
             "horizon": list(_r12sc_cm.ForecastArrays._fields),
         }
         for owner, hub in zip(("config", "params", "state"), real_hubs(n, banded=False)):
@@ -9733,10 +9733,10 @@ R.check(
 )
 
 _r12sc_out = np.array([-20.0, 10.0])
-_r12sc_mf = _r12sc_cm.whatif.mold_floors_for(_r12sc_out, 60.0, 21.0, 0.7)
-_r12sc_no_mf = [_r12sc_cm.whatif.mold_floors_for(_r12sc_out, rh, room, 0.7) for rh, room in ((None, 21.0), (60.0, None), (60.0, float("nan")))]
+_r12sc_mf = _r12sc_cm.solve_record.mold_floors_for(_r12sc_out, 60.0, 21.0, 0.7)
+_r12sc_no_mf = [_r12sc_cm.solve_record.mold_floors_for(_r12sc_out, rh, room, 0.7) for rh, room in ((None, 21.0), (60.0, None), (60.0, float("nan")))]
 _r12sc_cap = float(np.mean(_r12sc_mf))
-_r12sc_capped = _r12sc_cm.whatif.capped_floors(_r12sc_mf, _r12sc_cap)
+_r12sc_capped = _r12sc_cm.solve_record.capped_floors(_r12sc_mf, _r12sc_cap)
 R.check(
     "a what-if's mold floor is higher the colder it is outside and stops at the simulated target; no humidity or no room reading is no floor (#4479)",
     _r12sc_mf[0] > _r12sc_mf[1] and _r12sc_capped.tolist() == [_r12sc_cap, _r12sc_mf[1]] and _r12sc_no_mf == [None] * 3,
@@ -9744,13 +9744,13 @@ R.check(
 )
 
 # (the target an ask moves from, the ask): the card's moves from the configured 21, an away solve's tile from 16.
-_wic_cap = [_r12sc_cm.whatif.WhatIfSnapshot.mold_cap_c(SimpleNamespace(configured_c=21.0, moved_from_c=moved), ask) for moved, ask in (
+_wic_cap = [_r12sc_cm.solve_record.SolveReadings.mold_cap_c(SimpleNamespace(configured_c=21.0, moved_from_c=moved), ask) for moved, ask in (
     (21.0, {}), (21.0, {"target_temp": 18.0}), (21.0, {"target_temp": 21.3}), (16.0, {"target_temp": 17.0}), (16.0, {}))]
 R.check(
     "a simulated target override caps its own what-if floor",
     _wic_cap == [21.0, 18.0, 21.3, 22.0, 21.0]
-    and _r12sc_cm.whatif.capped_floors(np.array([17.0, 19.0]), 18.0).tolist() == [17.0, 18.0]
-    and _r12sc_cm.whatif.capped_floors(None, 18.0) is None,
+    and _r12sc_cm.solve_record.capped_floors(np.array([17.0, 19.0]), 18.0).tolist() == [17.0, 18.0]
+    and _r12sc_cm.solve_record.capped_floors(None, 18.0) is None,
     f"{_wic_cap}",
 )
 
@@ -12924,7 +12924,7 @@ try:
     _asyncio.run(_sm_plan(_sm_age))
     _sm_base = _sm_age.gate.extras[0][0].args[0]
     _sm_hzn = _sm_age.co._forecast_arrays(_NP_NOW)
-    _sm_snap = _np_cm._capture_whatif(_sm_age.co, _sm_hzn)
+    _sm_snap = _np_cm._capture_whatif(_sm_age.co, _sm_hzn, _sm_base.params)
     _sa_dt.freeze(_NP_NOW + timedelta(minutes=48))
     _sm_reader = _np_cm.entry_reader
     with mock.patch.object(_np_cm, "entry_reader", lambda *a, **k: (_sm_nows.append(k["now"]()), _sm_reader(*a, **k))[1]):

@@ -2149,7 +2149,7 @@ def _ek_cycle(state):
     seen, observe = [], _ek_el.EmitterLearner.observe
     with _ek_mock.patch.object(_ek_el.EmitterLearner, "observe", lambda self, p, s: seen.append(not s.water_moves[0]) or observe(self, p, s)):
         _asyncio.run(coord._update_current_state())
-    return coord._thermal_model.params.still_fans, coord._solve_hubs(4, banded=False)[1].still_fans, seen
+    return coord._thermal_model.params.still_fans, coord._solve_hubs(4)[1].still_fans, seen
 
 
 _ek_got = {state: _ek_cycle(state) for state in ("off", "on", "unavailable", None)}

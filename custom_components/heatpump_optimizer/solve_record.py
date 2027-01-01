@@ -5,18 +5,70 @@ Pure over its arguments: the coordinator reads the hub and the clock and hands t
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from datetime import datetime
+from typing import Any
 
 import numpy as np
 
-from . import draw_range
+from . import draw_range, duty_switch, quiet_windows, rooms
+from .const import MOLD_SURFACE_RH_LIMIT
 from .entry_config import EntryConfig
+from .inputs import StateLookupHass, entry_reader
+from .optimizer import OptimizationConfig, SolveInputs, SolveLimits
+from .payload import REASON_IDLE_FUSE
 from .tariff import CapacityTariff
-from .thermal_model import ThermalParameters, levels_clamped, probe_install
+from .thermal_model import ThermalParameters, ThermalState, levels_clamped, mold_safe_room_floor, probe_install
 
-if TYPE_CHECKING:
-    from .optimizer import OptimizationConfig, SolveInputs
+
+@dataclass(frozen=True)
+class SolveReadings:
+    """What bounds a solve, read once on the loop, before any ask is applied to it.
+
+    The live solve and every what-if build their limits and their free heat
+    from one of these (:func:`inputs_for`), so a reading that bounds the plan
+    bounds the ask it is differenced against. A background ask takes the
+    readings of the record it follows; the card's are read when it asks.
+    """
+
+    config_raw: dict[str, Any]
+    dt_hours: float
+    horizon_hours: float
+    optimizer_active: bool
+    quiet_states: dict[str, Any]
+    #: The manual plan's pins per step; None for a channel left automatic.
+    space_pins: np.ndarray | None
+    dhw_pins: np.ndarray | None
+    #: The fuse guard's ceiling and the learned capacity's, kW, and which of the two binds.
+    caps: np.ndarray | None
+    cap_reasons: np.ndarray | None
+    external_heat_kw: np.ndarray | None
+    room_heat_kw: np.ndarray | None
+    fuel_sek_per_kwh: dict[str, float | None]
+    source: dict[str, Any] | None
+    solved_charge: bool
+    solved_running: bool
+    draw: Any
+    lift: Any
+    margins: Any
+    #: Uncapped; :meth:`mold_cap_c` is where the solve holds them.
+    mold_floors: np.ndarray | None
+    space_blocked: bool
+    dhw_blocked: bool
+    away_floor_drop_c: float | None
+    #: The configured comfort target, which no away setback lowers, °C.
+    configured_c: float
+    #: The target an ask moves from, °C: its solve's for a background ask, the configured one for the card.
+    moved_from_c: float
+    #: When they were taken: a solve built later judges the age of ``quiet_states`` at this instant.
+    taken_at: datetime
+
+    def mold_cap_c(self, overrides: Mapping[str, Any]) -> float:
+        """Where the ask caps its mold floor, °C: at the configured target like the live plan, moved
+        as far as the ask moves its target."""
+        asked = overrides.get("target_temp")
+        return self.configured_c if asked is None else float(asked) + (self.configured_c - self.moved_from_c)
 
 
 @dataclass(frozen=True)
@@ -37,6 +89,9 @@ class SolveRecord:
     #: The band ``params`` books (``draw_range.solve_band``), stamped on the
     #: plan this record solves so the arbiter maps it by the same band.
     band: draw_range.SolveBand
+    #: What ``inputs`` was built from: an ask against this record is built from the same.
+    readings: SolveReadings | None = None
+    horizon: Any = None
 
 
 def tariff_fields(
@@ -84,3 +139,68 @@ def fuse_caps(config: EntryConfig, house_kw: np.ndarray) -> np.ndarray | None:
     """
     fuse_kw = config.fuse_kw() if config.fuse_guard_enabled else None
     return None if fuse_kw is None else np.clip(fuse_kw - house_kw, 0.0, None)
+
+
+def capped_floors(floors: np.ndarray | None, cap_c: float) -> np.ndarray | None:
+    """The mold floor held at the comfort target ``cap_c``, in the live plan and a what-if alike; no floor stays none."""
+    return None if floors is None else np.asarray(np.minimum(floors, cap_c))
+
+
+def mold_floors_for(outdoor: np.ndarray, rh: float | None, room: float | None, frsi: float) -> np.ndarray | None:
+    """Uncapped per-step room floor keeping every surface under mold RH (#54, #4479)."""
+    if rh is None or room is None or not np.isfinite(room):
+        return None
+    return np.array(
+        [mold_safe_room_floor(float(room), rh, float(t), frsi, MOLD_SURFACE_RH_LIMIT) for t in outdoor],
+        dtype=float,
+    )
+
+
+def limits_for(
+    r: SolveReadings, config: OptimizationConfig, params: ThermalParameters, start: datetime, n_steps: int,
+    overrides: Mapping[str, Any],
+) -> SolveLimits:
+    """The limits of one solve, the live plan's with no ``overrides`` and a what-if's with its own.
+
+    An ask tightens or moves a limit that ``r`` already holds and never drops
+    one, so an ask that changes nothing is bounded as the plan is.
+    """
+    caps, reasons = r.caps, r.cap_reasons
+    if "power_cap_kw" in overrides:
+        caps, reasons = quiet_windows.tighten_caps(
+            caps, reasons, np.full(n_steps, float(overrides["power_cap_kw"])), REASON_IDLE_FUSE)
+    quiet = quiet_windows.compose_with_silent(
+        caps, quiet_windows.overridden_config(r.config_raw, overrides), r.quiet_states.get,
+        start, n_steps, config.dt_hours, params.max_electrical_power,
+        optimizer_active=r.optimizer_active, cap_reasons=reasons,
+        reader=entry_reader(StateLookupHass(r.quiet_states.get), EntryConfig.from_mapping(r.config_raw), now=lambda: r.taken_at),
+    )
+    return SolveLimits(
+        space_pins=r.space_pins, dhw_pins=r.dhw_pins,
+        power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
+        # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
+        **rooms.floor_limits(r.lift, r.margins, config, start, n_steps),
+        min_temp_floors=capped_floors(r.mold_floors, r.mold_cap_c(overrides)),
+        # v5.3.0: never promise heat the pump's current mode cannot deliver, symmetrically.
+        space_blocked=r.space_blocked, dhw_blocked=r.dhw_blocked,
+        off_steps=quiet.off_steps, quiet_actions=quiet.actions,
+        away_floor_drop_c=r.away_floor_drop_c,
+    )
+
+
+def inputs_for(
+    r: SolveReadings, horizon: Any, config: OptimizationConfig, params: ThermalParameters, state: ThermalState,
+    start: datetime, overrides: Mapping[str, Any], wood_kw: Any = None, held_start: bool = False,
+) -> SolveInputs:
+    """One solve's inputs from its readings; ``wood_kw`` is the firewood an ask burns on top of the heat already forecast."""
+    free = r.external_heat_kw
+    if wood_kw is not None:
+        free = np.asarray(wood_kw, dtype=float) + (0.0 if free is None else free)
+    return SolveInputs(
+        **duty_switch.solved_fields(r, state),
+        start_time=start,
+        held_start=held_start,
+        approach=draw_range.solve_approach(r.draw, params, start.timestamp()),
+        forecast=horizon.series(free, r.fuel_sek_per_kwh, r.source, r.room_heat_kw),
+        limits=limits_for(r, config, params, start, len(horizon.prices), overrides),
+    )

@@ -4516,8 +4516,8 @@ try:
         _qs_c = _SlCoord(FakeHass({"sensor.hp_power": _qs_state, **_qw_on}), _SlEntry(data={
             "tibber_token": "x", "max_electrical_power": 5.0, **_qw_cfg}))
         _qs_rec = _qs_c._solve_record(_FR_NOW, _qs_hz)
-        _qs_cfg, _qs_params, _qs_st = _qs_c._solve_hubs(4, banded=False)
-        _qs_what = _qs_c._whatif_solve({}, _qs_cfg, _qs_params, _qs_st, _qs_hz, _FR_NOW, False, _nh_cm._capture_whatif(_qs_c, _qs_hz))[1]
+        _qs_cfg, _qs_params, _qs_st = _qs_c._solve_hubs(4)
+        _qs_what = _qs_c._whatif_solve({}, _qs_cfg, _qs_params, _qs_st, _qs_hz, _FR_NOW, False, _nh_cm._capture_whatif(_qs_c, _qs_hz, _qs_params))[1]
         _qs_got[_qs_age] = [None if x.limits.power_caps_extra is None else float(x.limits.power_caps_extra[0])
                             for x in (_qs_rec.inputs, _qs_what)]
 finally:

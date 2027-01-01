@@ -28281,7 +28281,7 @@ def _dd_pushed(overrides):
     coord._prices = list(_svc_crash_coord._prices)
 
     coord._opt_config.peak_distinct_days = None
-    solved = coord._solve_hubs(4, banded=True)[0].peak_distinct_days
+    solved = coord._solve_hubs(4)[0].peak_distinct_days
     return solved, coord._opt_config.peak_distinct_days
 
 
@@ -28304,9 +28304,9 @@ def _dsp_pushed(learner):
     _asyncio.run(_ha_setup_entry(_integ, hass, entry))
     coord = entry.runtime_data
     coord._prices = list(_svc_crash_coord._prices)
-    never = coord._solve_hubs(4, banded=True)[0]
+    never = coord._solve_hubs(4)[0]
     _dsp_push_ds.record_for(coord).learner = learner
-    return never, coord._solve_hubs(4, banded=True)[0], coord._opt_config
+    return never, coord._solve_hubs(4)[0], coord._opt_config
 
 
 _dsp_push_d = _dsp_push_ds.Direction
@@ -75753,7 +75753,7 @@ for _r9egb1_iso_n, _r9egb1_iso_h in (
     for _i, _p in _r9egb1_mutables(_r9egb1_iso_h).items():
         _r9egb1_iso_live.setdefault(_i, f"{_r9egb1_iso_n}{_p[4:]}")
 _r9egb1_iso_rec = _solve_record_now(_r9egb1_iso)
-_r9egb1_iso_base = _r9egb1_iso._solve_hubs(4, banded=False)
+_r9egb1_iso_base = _r9egb1_iso._solve_hubs(4)
 _r9egb1_iso_side = {}
 for _r9egb1_iso_n, _r9egb1_iso_o in (
         ("record.config", _r9egb1_iso_rec.config),
@@ -75988,9 +75988,9 @@ R.check(
 _r9egb1_v = _solve_coord()
 with_config(_r9egb1_v, {_r9egb1_const.CONF_PEAK_TARIFF_ENABLED: True})
 _r9egb1_v_now = dt_util.now()
-_r9egb1_v_off = _r9egb1_v._solve_hubs(4, banded=True)[0].peak_threshold_kw
+_r9egb1_v_off = _r9egb1_v._solve_hubs(4)[0].peak_threshold_kw
 _r9egb1_v._outage_recovery_until = _r9egb1_v_now + timedelta(hours=2)
-_r9egb1_v_on = _r9egb1_v._solve_hubs(4, banded=True)[0].peak_threshold_kw
+_r9egb1_v_on = _r9egb1_v._solve_hubs(4)[0].peak_threshold_kw
 R.check(
     "#1736 post-outage recovery prices a month with no peak reference from "
     "zero; outside recovery the term stays off (an infinite threshold)",
@@ -76395,9 +76395,7 @@ R.check(
     str((_ux5_occ, _ux5_plain_evt, _ux5_ok)),
 )
 _ux5_home = _r9egb1_coord()
-_ux5_home_cfg = _ux5_home._solve_hubs(
-    8, banded=_r9egb1_cmod._whatif_banded(_ux5_home._away_state)
-)[0]
+_ux5_home_cfg = _ux5_home._solve_hubs(8)[0]
 _ux5_away = _r9egb1_coord(away=True)
 # The update resolves away before it publishes; a payload read before that
 # still shows the configured floor, which is the defect's own shape.
@@ -86734,7 +86732,7 @@ def _al_coord(hass, **kwargs):
 
 def _al_bands(coord):
     """The comfort day band and floor the solve plans with, and away_active."""
-    cfg = coord._solve_hubs(8, banded=True)[0].in_force_at(dt_util.now())
+    cfg = coord._solve_hubs(8)[0].in_force_at(dt_util.now())
     return cfg.comfort_temp_day, cfg.min_temp, coord._away_state.active
 
 
@@ -93989,10 +93987,10 @@ _cpd_hub = _cp_cmod._ctx_of(_cpd_c)._thermal_params
 _cpd_hub_max = float(_cpd_hub.max_electrical_power)
 _cpd_c._accuracy.draw = _cp_store([0.5 * _cpd_hub_max] * 12, _cpd_time.time())
 _cpd_band_c = _cp_cmod.solve_record.solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config, _cpd_time.time())
-_cpd_cfg_c, _cpd_params_c, _cpd_state_c = _cpd_c._solve_hubs(8, banded=False, band=_cpd_band_c)
+_cpd_cfg_c, _cpd_params_c, _cpd_state_c = _cpd_c._solve_hubs(8, band=_cpd_band_c)
 _cpd_c._accuracy.draw = _cp_store([0.5 * _cpd_hub_max] * 11, _cpd_time.time())
 _cpd_band_11 = _cp_cmod.solve_record.solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config, _cpd_time.time())
-_cpd_params_11 = _cpd_c._solve_hubs(8, banded=False, band=_cpd_band_11)[1]
+_cpd_params_11 = _cpd_c._solve_hubs(8, band=_cpd_band_11)[1]
 R.check(
     "invariants 1 and 3(iv): twelve store samples at half the hub's maximum put the learned "
     "top in the solve copy and never in the hub; eleven leave the copy on the hub's figures",
@@ -100970,7 +100968,7 @@ _mf_hub = _mf_cmod._ctx_of(_mf_c)._thermal_params
 _mf_lo, _mf_hi = float(_mf_hub.min_electrical_power), float(_mf_hub.max_electrical_power)
 _mf_c._accuracy.draw = _mf_dr.DrawRange(floor_kw=_mf_lo * 2.0, config=(_mf_lo, _mf_hi))
 _mf_cband = _mf_cmod.solve_record.solve_band(_mf_c._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c)._config, _cpd_time.time())
-_mf_copy = _mf_c._solve_hubs(8, banded=False, band=_mf_cband)[1]
+_mf_copy = _mf_c._solve_hubs(8, band=_mf_cband)[1]
 _mf_c2 = _mf_cmod.HeatPumpOptimizerCoordinator(
     FakeHass(), _r9f13_entry(data={k: v for k, v in _mf_on_off.items() if k != "compressor_modulation"}))
 _mf_c2._accuracy.draw = _mf_dr.DrawRange(floor_kw=_mf_lo * 2.0, config=(_mf_lo, _mf_hi))
@@ -101842,8 +101840,8 @@ def _rl_whatif(c, overrides, field="min_temp_margins"):
     dt_util.freeze(_T5_NOW)
     try:
         horizon = c._forecast_arrays(_T5_NOW)
-        config, params, state = c._solve_hubs(len(horizon.prices), banded=False)
-        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False, _p8_coord._capture_whatif(c, horizon))[1].limits, field)
+        config, params, state = c._solve_hubs(len(horizon.prices))
+        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False, _p8_coord._capture_whatif(c, horizon, params))[1].limits, field)
     finally:
         dt_util.freeze(None)
 

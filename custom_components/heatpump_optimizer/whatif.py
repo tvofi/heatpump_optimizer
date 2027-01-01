@@ -61,15 +61,11 @@ from weakref import WeakKeyDictionary
 
 import numpy as np
 
-from .const import (
-    MOLD_SURFACE_RH_LIMIT,
-    SIMULATE_MIN_INTERVAL_SECONDS,
-)
+from .const import ECONOMY_ABSOLUTE_FLOOR, SIMULATE_MIN_INTERVAL_SECONDS
 from .dhw_schedule import DHWWindowError, parse_weekly_windows, parse_windows
 from .drift import utc_elapsed_seconds
 from .plan_slots import plan_slots
-from .quiet_windows import state_snapshot
-from .thermal_model import WeatherSeries, mold_safe_room_floor
+from .thermal_model import WeatherSeries
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -125,6 +121,10 @@ def scratch_copies(config: Any, params: Any, overrides: Mapping[str, Any]) -> tu
     for key, cast in OVERRIDE_CONFIG_CASTS:
         if key in overrides:
             setattr(scratch_config, key, cast(overrides[key]))
+    if "min_temp" in overrides and config.unwidened_min_temp is not None:
+        # The ask moves the configured floor; economy or an open window lowers it as it lowers the plan's.
+        asked = scratch_config.unwidened_min_temp = scratch_config.min_temp
+        scratch_config.min_temp = min(asked, max(ECONOMY_ABSOLUTE_FLOOR, asked - (config.unwidened_min_temp - config.min_temp)))
     scratch_params = copy.deepcopy(params)
     # max_temp reaches the model's comfort ceiling: the valve's default
     # target follows it, so a simulated ceiling change moves both.
@@ -301,68 +301,3 @@ async def steady_pair(
         return None
     held.live_steady = None if key is None else (anchor, key, live)
     return live, sim
-
-
-def capped_floors(floors: np.ndarray | None, cap_c: float) -> np.ndarray | None:
-    """The mold floor held at the comfort target ``cap_c``, in the live plan and a what-if alike; no floor stays none."""
-    return None if floors is None else np.asarray(np.minimum(floors, cap_c))
-
-
-def mold_floors_for(outdoor: np.ndarray, rh: float | None, room: float | None, frsi: float) -> np.ndarray | None:
-    """Uncapped per-step room floor keeping every surface under mold RH (#54, #4479)."""
-    if rh is None or room is None or not np.isfinite(room):
-        return None
-    return np.array(
-        [mold_safe_room_floor(float(room), rh, float(t), frsi, MOLD_SURFACE_RH_LIMIT) for t in outdoor],
-        dtype=float,
-    )
-
-
-@dataclass(frozen=True)
-class WhatIfSnapshot:
-    """Loop-side live inputs captured once per ``async_simulate`` call (#4479)."""
-
-    config_raw: dict[str, Any]
-    dt_hours: float
-    horizon_hours: float
-    optimizer_active: bool
-    quiet_states: dict[str, Any]
-    source: dict[str, Any] | None
-    solved_charge: bool
-    solved_running: bool
-    draw: Any
-    lift: Any
-    margins: Any
-    mold_floors: np.ndarray | None
-    space_blocked: bool
-    dhw_blocked: bool
-    #: The configured comfort target, which no away setback lowers, °C.
-    configured_c: float
-    #: The target an ask moves from, °C: its solve's for a background ask, the configured one for the card.
-    moved_from_c: float
-    #: When it was taken: a solve built from it later judges the age of ``quiet_states`` at this instant. None: at its own.
-    taken_at: datetime | None = None
-
-    def mold_cap_c(self, overrides: Mapping[str, Any]) -> float:
-        """Where the ask caps its mold floor, °C: at the configured target like the live plan, moved
-        as far as the ask moves its target."""
-        asked = overrides.get("target_temp")
-        return self.configured_c if asked is None else float(asked) + (self.configured_c - self.moved_from_c)
-
-
-def build_snapshot(
-    config: Any, opt_config: Any, outdoor: np.ndarray, get_state: Callable[[str], Any],
-    source: dict[str, Any] | None, draw: Any, lift: Any, margins: Any,
-    mold: tuple[float | None, float | None, float],
-    flags: tuple[bool, bool, bool, bool, bool],
-) -> WhatIfSnapshot:
-    """Assemble one call's ``WhatIfSnapshot`` from values read on the loop (#4479); ``mold``: humidity, room, ``moved_from_c``."""
-    cfg = dict(config)
-    mf = mold_floors_for(outdoor, mold[0], mold[1], config.thermal_bridge_frsi) if config.mold_guard_enabled else None
-    optimizer_active, space_blocked, dhw_blocked, solved_charge, solved_running = flags
-    return WhatIfSnapshot(
-        cfg, opt_config.dt_hours, opt_config.horizon_hours, optimizer_active, state_snapshot(cfg, get_state),
-        source, solved_charge, solved_running, copy.deepcopy(draw), lift, margins, mf,
-        space_blocked, dhw_blocked, config.target_temperature, mold[2],
-    )
-

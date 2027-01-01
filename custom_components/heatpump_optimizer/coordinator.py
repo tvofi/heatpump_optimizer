@@ -1711,16 +1711,6 @@ def _record_manual_release(
     override.record_solve(result)
 
 
-def _whatif_banded(state: Any) -> bool:
-    """Whether the card's what-if plans with the away setback (R9-UX-5).
-
-    True while away is in force and the return is still ahead, which is when
-    the live solve lowers the floor. Otherwise the flag is false and the
-    what-if prices the configured band, as it does with no setback.
-    """
-    return bool(state.active and (not state.recovery_active or (state.hours_until_return or 0.0) > 0.0))
-
-
 def _fold_away(state: away_mode.AwayState, opt: OptimizationConfig) -> AwayFold:
     """The away view, and the floor the plan solved against while away.
 
@@ -3963,7 +3953,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _fail_update_held(err)
 
     def _solve_hubs(
-        self, n_steps: int, *, banded: bool, band: draw_range.SolveBand | None = None
+        self, n_steps: int, *, band: draw_range.SolveBand | None = None
     ) -> tuple[OptimizationConfig, ThermalParameters, ThermalState]:
         """Private copies of the three hubs with this moment's solve values.
 
@@ -3972,9 +3962,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         an options change or a live entity can move, the learned comfort
         weight and corrections, the holiday calendar, the hot-water plan's
         inputs, the burn and the peak guard -- goes into the copies (#1736).
-        ``banded`` adds the away setback and economy's and an open window's
-        widened floor. The card's what-if passes it only while away, so a
-        setback is in the price and a house that is not away is unchanged.
+        The away setback and economy's and an open window's widened floor are
+        in them for the live solve and the card's what-if alike: an ask is
+        differenced against a plan that has them.
         Deep copies, so the process worker and the in-process fallback alike
         share no mutable state with the event loop (#240).
         """
@@ -3988,13 +3978,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # would otherwise be infinite.
         if self._outage_recovery_active(now) and not np.isfinite(threshold):
             threshold = 0.0
-        config_bands: dict[str, float] = {}
-        dhw_bands: dict[str, float | None] = {}
-        if banded:
-            config_bands, dhw_bands = away_mode.solve_bands(
-                ctx._opt_config, ctx._thermal_params, self._away_state,
-                self._floor_widening(),
-            )
+        config_bands, dhw_bands = away_mode.solve_bands(
+            ctx._opt_config, ctx._thermal_params, self._away_state,
+            self._floor_widening(),
+        )
         config = replace(
             copy.deepcopy(ctx._opt_config),
             **solve_record.tariff_fields(tariff, threshold, self._peak_tracker.today_peak(tariff, now)),
@@ -4048,49 +4035,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         n = len(horizon.prices)
+        signals = self._pump_signals
         band = solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, dt_util.now().timestamp())
-        config, params, state = self._solve_hubs(n, banded=True, band=band)
-        space_pins, dhw_pins = self._manual_pins(solve_now, n)
-        # The opt-in fuse guard (#3): a hard per-step ceiling on heat pump
-        # power at what the fuse leaves after the rest of the house.
-        caps, cap_reasons = quiet_windows.tighten_caps(
-            solve_record.fuse_caps(ctx._config, self._baseline_house_load(n)),
-            None,
-            self._capacity_caps(
-                horizon.outdoor_temps, horizon.humidity, ThermalModel(params),
-                params.min_electrical_power if config.clamp_planned_levels else None),
-            REASON_IDLE_CAPACITY,
-        )
-        reader = _live_reader(self)
+        config, params, state = self._solve_hubs(n, band=band)
+        pins = self._manual_pins(solve_now, n)
+        rooms.hold(self, rooms.resolve(  # #3616: a short room's lift
+            rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self._mode == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=pins[0] is not None, two_zone=params.two_floors),
+            config, state.room_temperature, solve_now, zone_temps=state.zone_temperatures))
+        state = duty_switch.solve_fields(duty_switch.record_for(self), state, signals, self._current_action, pump_signals.observed_duty(signals.duty, signals.duty_since, params.dhw_enabled))["state"]
         source, reading = hybrid_source.forecast(
-            ctx._config, hybrid_source.flags_of(self), reader, n, cooling=bool(self._pump_signals.mode.cooling))
+            ctx._config, hybrid_source.flags_of(self), _live_reader(self), n, cooling=bool(signals.mode.cooling))
         hybrid_source.observe(self, reading=reading)
-        quiet = quiet_windows.compose_with_silent(
-            caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
-            params.max_electrical_power, optimizer_active=self._mode != MODE_OFF, cap_reasons=cap_reasons, reader=reader)
-        room_heat_forecast = room_source.forecast(room_source.states_for(self), ctx._config, params, n, config.dt_hours, cooling=bool(self._pump_signals.mode.cooling))
-        return solve_record.SolveRecord(config, params, SolveInputs(
-            **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
-            start_time=solve_now,
-            approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
-            forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}, source, room_heat_forecast),
-            limits=SolveLimits(
-                space_pins=space_pins, dhw_pins=dhw_pins, power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
-                # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
-                **rooms.floor_limits(rooms.hold(self, rooms.resolve(  # #3616: plus a short room's lift
-                    rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self._mode == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_floors),
-                    config, state.room_temperature, solve_now, zone_temps=state.zone_temperatures)), self._confidence_margins(n), config, solve_now, n),
-                min_temp_floors=self._mold_floor_series(horizon.outdoor_temps),
-                # v5.3.0: never promise heat the pump's current mode cannot
-                # deliver — symmetrically. Both default False, so an install
-                # with no mode entity plans exactly as before.
-                space_blocked=self._pump_signals.space_blocked,
-                dhw_blocked=self._pump_signals.dhw_blocked,
-                off_steps=quiet.off_steps,
-                quiet_actions=quiet.actions,
-                away_floor_drop_c=away_mode.floor_drop_c(ctx._opt_config, self._away_state),
-            ),
-        ), band)
+        readings = _solve_readings(self, horizon, params, pins, source, config.target_temp)
+        return solve_record.SolveRecord(
+            config, params, solve_record.inputs_for(readings, horizon, config, params, state, solve_now, {}), band, readings, horizon)
 
     def _forecast_meta(self) -> tuple[float | None, bool, str] | None:
         return None if issued_forecasts.listener_for(self) is None else (self.weather_stale_hours(), not bool(self._weather_forecast), PRICE_SOURCE_ENTITY if entity_priced(getattr(self, "_ctx", self)._config) else PRICE_SOURCE_TIBBER)
@@ -6490,12 +6448,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         damp, unheated house. For the same reason this floor deliberately
         outranks the open-window relax: a tripped window detector lowers
         the comfort floor, not the physics of condensation. A what-if caps
-        its floor by the same rule (``whatif.WhatIfSnapshot.mold_cap_c``).
+        its floor by the same rule (``solve_record.SolveReadings.mold_cap_c``).
         """
         ctx = getattr(self, "_ctx", self)
         if not ctx._config.mold_guard_enabled:
             return None
-        floors = whatif.mold_floors_for(
+        floors = solve_record.mold_floors_for(
             outdoor, self._indoor_humidity_value(), ctx._current_state.room_temperature, ctx._config.thermal_bridge_frsi)
         if floors is None:
             return None
@@ -8032,18 +7990,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # solve's anchor and its arrays must not straddle a quarter
             # boundary, or its predicted_cost stops being comparable to the
             # plan it is differenced against below.
-            horizon = part.pin("horizon", lambda: self._forecast_arrays(now))
+            horizon = self._forecast_arrays(now) if base is None else base.horizon
             if not horizon.has_min_prices():
                 return {"error": "no_prices", "rate_limited": False}
 
-            banded = base is None and _whatif_banded(self._away_state)
+            # One set of readings for slot stamps, live inputs, and the shadow solve (#463, #4479):
+            # a background ask's are its record's own.
             if base is None:
-                config, params, state = self._solve_hubs(len(horizon.prices), banded=banded)
+                config, params, state = self._solve_hubs(len(horizon.prices))
+                solve_at, snap = plan_step_start(now), _capture_whatif(self, horizon, params)
             else:
                 config, params, state = base.config, base.params, base.inputs.state
-            # One snap for slot stamps, live inputs, and the shadow solve (#463, #4479).
-            solve_at = plan_step_start(now)
-            snap = part.pin("snapshot", lambda: _capture_whatif(self, horizon, base))
+                solve_at, snap = base.inputs.start_time, base.readings
 
             def _scratch(asked: Mapping[str, Any], held_start: bool = False) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
                 return self._whatif_solve(asked, config, params, state, horizon, solve_at, held_start, snap)
@@ -8066,7 +8024,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
             except Exception as err:  # noqa: BLE001 - a what-if must never break ops
                 _warn_unless_stopping(self.hass, "What-if simulation failed: %s", err)
-                return {"error": str(err), "rate_limited": False}
+                failed = {"error": str(err), "rate_limited": False}
+                if limited:  # the slot is spent on this ask, so its failure is what the slot holds
+                    held.answer = failed
+                return failed
 
             async def _held_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
                 return await part.solved(lambda: _await_off_loop(self.hass, optimize_in_process, *job))
@@ -8105,48 +8066,53 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _whatif_solve(
         self, overrides: Mapping[str, Any], config: OptimizationConfig, params: ThermalParameters,
         state: ThermalState, horizon: Any, solve_at: datetime, held_start: bool,
-        snap: whatif.WhatIfSnapshot,
+        snap: solve_record.SolveReadings,
     ) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
         """One what-if solve of ``overrides``, unsolved: scratch copies, inputs, and wood spend."""
         scratch_config, scratch_params = whatif.scratch_copies(config, params, overrides)
-        n_steps = len(horizon.prices)
-        cap_extra = np.full(n_steps, float(overrides["power_cap_kw"])) if "power_cap_kw" in overrides else None
-        _quiet = quiet_windows.compose_with_silent(
-            cap_extra, quiet_windows.overridden_config(snap.config_raw, overrides), snap.quiet_states.get,
-            solve_at, n_steps, scratch_config.dt_hours, scratch_params.max_electrical_power,
-            optimizer_active=snap.optimizer_active,
-            reader=entry_reader(StateLookupHass(snap.quiet_states.get), EntryConfig.from_mapping(snap.config_raw), now=lambda: snap.taken_at or dt_util.utcnow()),
-        )
-        wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, n_steps, snap.dt_hours, solve_at)
+        wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, len(horizon.prices), snap.dt_hours, solve_at)
         if wood_err:
             raise whatif.Refused(wood_err)
-        return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), SolveInputs(
-            **duty_switch.solved_fields(snap, state),
-            start_time=solve_at,
-            held_start=held_start,
-            approach=draw_range.solve_approach(snap.draw, scratch_params, solve_at.timestamp()),
-            forecast=horizon.series(None if wood_kw is None else np.asarray(wood_kw, dtype=float), source=snap.source),
-            limits=SolveLimits(
-                power_caps_extra=_quiet.caps, power_caps_reasons=_quiet.cap_reasons,
-                **rooms.floor_limits(snap.lift, snap.margins, scratch_config, solve_at, n_steps),
-                min_temp_floors=whatif.capped_floors(snap.mold_floors, snap.mold_cap_c(overrides)),
-                space_blocked=snap.space_blocked,
-                dhw_blocked=snap.dhw_blocked,
-                off_steps=_quiet.off_steps,
-                quiet_actions=_quiet.actions,
-            ),
-        ), wood_sek
+        return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), solve_record.inputs_for(
+            snap, horizon, scratch_config, scratch_params, state, solve_at, overrides, wood_kw, held_start), wood_sek
 
-def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: solve_record.SolveRecord | None = None) -> whatif.WhatIfSnapshot:
-    ctx = getattr(coord, "_ctx", coord)
-    rec = duty_switch.record_for(coord)
-    return replace(whatif.build_snapshot(
-        ctx._config, ctx._opt_config, horizon.outdoor_temps, ctx.hass.states.get,
-        hybrid_source.forecast(ctx._config, hybrid_source.flags_of(coord), _live_reader(coord), len(horizon.prices), cooling=bool(coord._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,
-        coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
-        (coord._indoor_humidity_value(), ctx._current_state.room_temperature, (ctx._config.target_temperature if base is None else base.config.target_temp)),
-        (coord._mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
-    ), taken_at=dt_util.utcnow())
+
+def _solve_readings(
+    coord: HeatPumpOptimizerCoordinator, horizon: Any, params: ThermalParameters,
+    pins: tuple[np.ndarray | None, np.ndarray | None], source: dict[str, Any] | None, moved_from_c: float,
+) -> solve_record.SolveReadings:
+    """The one reading of everything that bounds a solve, for the live plan and the card's what-if alike."""
+    ctx, rec, signals, n = _ctx_of(coord), duty_switch.record_for(coord), coord._pump_signals, len(horizon.prices)
+    cfg, dt_hours, raw = ctx._config, ctx._opt_config.dt_hours, dict(ctx._config)
+    caps, cap_reasons = quiet_windows.tighten_caps(  # the fuse guard (#3), then the learned capacity (#17)
+        solve_record.fuse_caps(cfg, coord._baseline_house_load(n)), None,
+        coord._capacity_caps(
+            horizon.outdoor_temps, horizon.humidity, ThermalModel(params),
+            params.min_electrical_power if ctx._opt_config.clamp_planned_levels else None),
+        REASON_IDLE_CAPACITY)
+    return solve_record.SolveReadings(
+        config_raw=raw, dt_hours=dt_hours, horizon_hours=ctx._opt_config.horizon_hours,
+        optimizer_active=coord._mode != MODE_OFF, quiet_states=quiet_windows.state_snapshot(raw, ctx.hass.states.get),
+        space_pins=pins[0], dhw_pins=pins[1], caps=caps, cap_reasons=cap_reasons,
+        external_heat_kw=coord._external_heat_forecast(n),
+        room_heat_kw=room_source.forecast(room_source.states_for(coord), cfg, params, n, dt_hours, cooling=bool(signals.mode.cooling)),
+        fuel_sek_per_kwh={WOOD_SOURCE: wood_fuel_sek_per_kwh(cfg)}, source=source,
+        solved_charge=rec.solved_charge, solved_running=rec.solved_running,
+        draw=copy.deepcopy(coord._accuracy.draw), lift=rooms.lift_of(coord), margins=coord._confidence_margins(n),
+        mold_floors=coord._mold_floor_series(horizon.outdoor_temps, np.inf),
+        space_blocked=signals.space_blocked, dhw_blocked=signals.dhw_blocked,
+        away_floor_drop_c=away_mode.floor_drop_c(ctx._opt_config, coord._away_state),
+        configured_c=cfg.target_temperature, moved_from_c=moved_from_c, taken_at=dt_util.utcnow(),
+    )
+
+
+def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, params: ThermalParameters) -> solve_record.SolveReadings:
+    """The card's readings, at the instant it asks; nothing is written, an expired manual plan included."""
+    ctx, n, at, override = _ctx_of(coord), len(horizon.prices), plan_step_start(dt_util.now()), coord._manual_override
+    source = hybrid_source.forecast(
+        ctx._config, hybrid_source.flags_of(coord), _live_reader(coord), n, cooling=bool(coord._pump_signals.mode.cooling))[0]
+    pins = (None, None) if override is None or override.is_expired(at) else coord._manual_pins(at, n)
+    return _solve_readings(coord, horizon, params, pins, source, ctx._config.target_temperature)
 
 # The typed config entry (runtime-data, Bronze): ``entry.runtime_data`` is the
 # entry's coordinator from ``async_setup_entry`` until Home Assistant unloads
