@@ -6,7 +6,7 @@
 set -u
 clone=$(cd "$1" && pwd); lim=$2; shift 2
 if [ "${HPO_SBX:-}" != in ]; then
-  exec env -i HPO_SBX=in PATH="$PATH" LANG=C.UTF-8 TERM=dumb CI=true USER=runner LOGNAME=runner \
+  exec env -i HPO_SBX=in PATH="$PATH" LANG=C.UTF-8 TERM=dumb CI=true NODE_OPTIONS=--max-old-space-size=7000 USER=runner LOGNAME=runner \
     OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
     unshare -mnpf --mount-proc --kill-child "$BASH" "$0" "$clone" "$lim" "$@"
 fi
