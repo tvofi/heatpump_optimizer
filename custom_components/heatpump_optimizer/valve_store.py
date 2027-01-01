@@ -237,9 +237,8 @@ def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True, hous
     law refuses (``optimizer._with_continuation``)."""
     ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)
     ceiling = ceiling if held else np.inf
-    ua = valve_ua(p)
-    zones = zone_arrays(p.zones)
-    sure = min(ua, float((zones.c_node / np.maximum(zones.emitter_share * dt_hours, 1e-6)).min()))
+    ua, circuits = valve_ua(p), zone_circuits(p)  # by circuit: radiators beside a floor heat the air, not the slab
+    sure = min(ua, float((circuits.masses / np.maximum(circuits.share * dt_hours, 1e-6)).min()))
     return StepLimits(ua, ceiling, sure * (1.0 - 1e-9), -math.inf)
 
 
