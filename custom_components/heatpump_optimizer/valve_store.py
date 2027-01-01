@@ -241,7 +241,7 @@ def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True, hous
     ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)
     ceiling = ceiling if held else np.inf
     ua, circuits = valve_ua(p), zone_circuits(p)  # by circuit: radiators beside a floor heat the air, not the slab
-    sure = min(ua, float((circuits.masses / np.maximum(circuits.share * dt_hours, 1e-6)).min()))
+    sure = min(ua, float((circuits.masses / np.maximum(cast(np.ndarray, circuits.share) * dt_hours, 1e-6)).min()))
     return StepLimits(ua, ceiling, sure * (1.0 - 1e-9), -math.inf)
 
 
@@ -846,7 +846,8 @@ def through_slab(fed: np.ndarray, ua: np.ndarray, k_slab: np.ndarray, on_slab: n
     """What of ``fed`` a steady slab, held by circuits of ``ua`` and its transfer ``k_slab`` (kW/K), passes on to its
     zone's air; 0 where ``on_slab`` says there is none. By zone, or by circuit with its slab's whole ``ua``.
     Of ``ua`` itself that is the conductance from the water to the air; of ``ua`` times the water, kW."""
-    return np.divide(fed * k_slab, ua + k_slab, out=np.zeros_like(fed), where=on_slab & (k_slab > 0.0))
+    passed: np.ndarray = np.divide(fed * k_slab, ua + k_slab, out=np.zeros_like(fed), where=on_slab & (k_slab > 0.0))
+    return passed
 
 
 def slab_at_rest(
@@ -854,8 +855,9 @@ def slab_at_rest(
 ) -> np.ndarray:
     """The slabs' steady temperature between circuits of ``ua`` that bring ``fed_kw`` (``ua`` times the water), the
     air and ``pump_kw`` straight into them; ``unfed`` where nothing holds one."""
-    return np.divide(fed_kw + zones.k_slab * air + pump_kw, ua + zones.k_slab,
-                     out=unfed.copy(), where=zones.is_slab & (ua + zones.k_slab > 0.0))
+    rest: np.ndarray = np.divide(fed_kw + zones.k_slab * air + pump_kw, ua + zones.k_slab,
+                                 out=unfed.copy(), where=zones.is_slab & (ua + zones.k_slab > 0.0))
+    return rest
 
 
 def node_draw(
