@@ -16,3 +16,5 @@
 {"script": "tests/harness_headers.py", "rc": 1, "wall_s": 519.9, "load1": 4.2, "stdout_tail": "1 of 120 HARNESS HEADER CHECKS FAILED", "stderr_tail": ""}
 {"script": "tests/doc_claims.py", "rc": 0, "wall_s": 809.38, "load1": 4.52, "stdout_tail": "ALL 493 checks PASSED", "stderr_tail": "RuntimeError: planted solve failure"}
 {"script": "tests/features_actuation.py", "rc": 0, "wall_s": 504.39, "load1": 3.1, "stdout_tail": "ALL 740 FEATURE CHECKS (ACTUATION SEAM) PASSED", "stderr_tail": "Before-stop hook for the heating circulation pump failed: hook failed"}
+{"script": "tests/arch_score.py", "rc": 0, "wall_s": 5380.97, "load1": 12.04, "stdout_tail": "ALL 660 ARCHITECTURE SCORE CHECKS PASSED", "stderr_tail": ""}
+{"script": "tests/typing_ruler.py", "rc": 1, "wall_s": 117.67, "load1": 9.63, "stdout_tail": "1 of 15 typing-ruler source checks FAILED", "stderr_tail": ""}
