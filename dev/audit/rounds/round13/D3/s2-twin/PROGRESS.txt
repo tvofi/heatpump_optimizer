@@ -1,12 +1,12 @@
-updated_utc=2027-01-01T12:40:06Z
+updated_utc=2027-01-01T12:49:31Z
 baseline_sha=9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
-load1=14.34
+load1=11.73
 m1_census=1383/1383
 equiv_verify=35/35 hold (0 counterexamples)
-m2_killed_by_rows=1191/1335 (89.2%)
+m2_killed_by_rows=1211/1335 (90.7%)
   m2_results_jsonl=534 (killed=533, unkilled=1)
-  m2_features_block_jsonl=425/515 (killed=357, unkilled=68)
-  m2_entities_block_jsonl=208/229 (killed=201, unkilled=7)
+  m2_features_block_jsonl=436/515 (killed=367, unkilled=69)
+  m2_entities_block_jsonl=217/229 (killed=205, unkilled=12)
   m2_model_block_jsonl=24/24 (killed=18, unkilled=6)
 maps_done=features.py(514/515), entities.py(226/229), features_model.py(rc=0, 1199/1199, 24/24 hit)
 m5_timings_jsonl=20 freshly timed batch (+17 incl. features_model = 37/42)
