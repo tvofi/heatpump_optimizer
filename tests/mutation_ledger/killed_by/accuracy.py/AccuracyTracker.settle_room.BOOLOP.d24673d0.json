@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.settle_room BOOLOP d24673d0",
+  "killed_by": "tests/features_surface.py",
+  "old": "        self.drift.follow(now, boosted or off_plan(frozen), writes and ask_evidence(self.draw) != ASK_IGNORED)",
+  "reason": "BOOLOP (`self.drift.follow(now, boosted or off_plan(frozen), writes or ask_evidence(self.draw) != ASK_IGNORED)`) fails a check of the R13-LEARNER-LAWS or the fabric_learning section of tests/features_surface.py, the two sections run alone after the script's header; the unmutated run of the same passes. 1 of 1 sites under this anchor fail."
+}

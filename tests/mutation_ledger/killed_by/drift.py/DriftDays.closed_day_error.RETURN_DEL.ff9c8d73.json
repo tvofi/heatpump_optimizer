@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:DriftDays.closed_day_error RETURN_DEL ff9c8d73",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return total / count if count >= DRIFT_MIN_PROMISES else None",
+  "reason": "RETURN_DEL (`pass`) fails a check of the R13-LEARNER-LAWS or the fabric_learning section of tests/features_surface.py, the two sections run alone after the script's header; the unmutated run of the same passes. 1 of 1 sites under this anchor fail."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:solve_band RETURN_DEL 3292a958",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return band(cfg_max, \"configured\", \"contradicted\" if ceiling_contradicted(draw, cfg_min) else \"lapsed\")",
+  "reason": "RETURN_DEL (`pass`) fails a check of the R13-LEARNER-LAWS or the fabric_learning section of tests/features_surface.py, the two sections run alone after the script's header; the unmutated run of the same passes. 1 of 1 sites under this anchor fail."
+}

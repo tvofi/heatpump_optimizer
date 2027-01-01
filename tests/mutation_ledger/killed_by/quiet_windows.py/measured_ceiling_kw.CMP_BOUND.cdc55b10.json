@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/quiet_windows.py:measured_ceiling_kw CMP_BOUND cdc55b10",
+  "killed_by": "tests/features_surface.py",
+  "old": "            return kw if kw >= running_from_kw else None",
+  "reason": "CMP_BOUND (`return kw if kw > running_from_kw else None`) fails a check of the R13-LEARNER-LAWS or the fabric_learning section of tests/features_surface.py, the two sections run alone after the script's header; the unmutated run of the same passes. 1 of 1 sites under this anchor fail."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:StandbyDecay._span CMP_BOUND 53d209e3",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if start_k is None or hours < self.min_hours:",
+  "reason": "CMP_BOUND (`if start_k is None or hours <= self.min_hours:`) fails a check of the R13-LEARNER-LAWS or the fabric_learning section of tests/features_surface.py, the two sections run alone after the script's header; the unmutated run of the same passes. 1 of 1 sites under this anchor fail."
+}

@@ -16239,5 +16239,112 @@ R.check("D14-s1-72: joined tanks' coupling sample is taken by the off-loop runne
         "state; null: separate tanks hand nothing over",
         _ll_joined == ([], ["coupling_sample"], 1, None) and _ll_apart == ([], [], 0, None), f"{_ll_joined} {_ll_apart}")
 
+# The edges of the rules above.
+_ll_edge_idle = _ll_dr.DrawRange()
+_ll_edge_idle.idle.extend([0.4] * _ll_dr.MIN_IDLE)
+_ll_edge_high = _ll_dr.DrawRange()
+_ll_edge_high.idle.extend([2.0] * _ll_dr.MIN_IDLE)
+_ll_metered = (_ll_dr.meter_on_kw(_ll_edge_idle, _ll_params(0.8)), _ll_dr.meter_on_kw(_ll_edge_high, _ll_params(0.8)),
+               _ll_dr.meter_on_kw(_ll_edge_high, _ll_params(0.0)),
+               _ll_dr.space_draw_kw(None, 3.0, (2.0, 1.0), _ll_params(0.8), shared=False, space_served=True))
+R.check("D7-s3-04: a 0.4 kW idle raises the threshold to 0.5 kW, a 2 kW one to the minimum or, unset, to 0.5 kW; "
+        "a space draw is its share of the meter", _ll_metered == (0.5, 0.8, 0.5, 2.0), f"{_ll_metered}")
+_ll_half = {"heat_pump_capacity_limited_entity": "binary_sensor.silent", "heat_pump_min_power": 1.0, "heat_pump_max_power": 5.0}
+
+
+def _ll_at_threshold(**source):
+    states = {"binary_sensor.silent": _LlNs(state="on", attributes={}),
+              "sensor.hz": _LlNs(state="10", attributes={"unit_of_measurement": "Hz"}),
+              "sensor.kw": _LlNs(state="0.5", attributes={"unit_of_measurement": "kW"})}
+    return _ll_quiet.measured_ceiling_kw({**_ll_half, **source}, states.get, 5.0)
+
+
+_ll_thresholds = (_ll_at_threshold(heat_pump_power_entity="sensor.kw"),
+                  _ll_at_threshold(compressor_freq_sensor="sensor.hz", compressor_freq_max_hz=100.0))
+R.check("D2-s2-77: a draw at the threshold is a run, by power and by frequency", _ll_thresholds == (0.5, 0.5), f"{_ll_thresholds}")
+
+
+def _ll_state(pairs, full=False):
+    return _ll_dr._asks_state(pairs, full=full)
+
+
+_ll_span = float(_ll_dr.FOLLOW_ASK_SPAN)
+_ll_few = _ll_dr.DrawRange(config=(1.0, 5.0))
+_ll_few.samples.extend([(0.9, 0.5)] * _ll_dr.WINDOW)
+_ll_under = _ll_dr.DrawRange(config=(0.8, 5.0), floor_kw=1.6)
+_ll_under.samples.extend([(1.6, 0.85)] * 60 + [(2.4, 2.4), (3.2, 3.2)] * 16 + [(1.6, 1.5985)] * 16)
+_ll_states = (_ll_state([(1.0, 1.0), (_ll_span, _ll_span)] * 24), _ll_state([(1.0, 1.0), (1.1, 1.1)] * 24),
+              _ll_state([(2.0, 1.0), (2.0 * 2.0 ** 0.49, 2.0)] * 24), _ll_state([(1.0, 1.0), (4.0 ** 0.6, 4.0)] * 24),
+              _ll_state([(1.0, 1.0), (1.21, 1.4641)] * 24), _ll_state([(1.0, 1.0), (_ll_dr.DISAGREE_FACTOR ** 2, _ll_dr.DISAGREE_FACTOR)] * 24),
+              _ll_dr.ask_evidence(_ll_few), _ll_dr.ask_evidence(_ll_under))
+R.check("D2-s4-79: asks spanning exactly the least span judge and narrower ones do not; a slope of 0.49 or a level "
+        "moving 1.7 times refuses, one of 0.5 and a level at the limit do not; a full window of asks under the minimum cannot tell; 1.5 W under the floor is under it",
+        _ll_states == ("follows", "unobtainable", "does_not_follow", "does_not_follow", "follows", "follows", "unobtainable",
+                       "does_not_follow"), f"{_ll_states}")
+
+
+def _ll_bears(drawn, asked, kw=2.0, more=()):
+    d = _ll_dr.DrawRange(config=(1.0, 5.0))
+    d.samples.extend([(drawn, asked)] * _ll_dr.MIN_SAMPLES + list(more))
+    return _ll_dr._tops_out(d, kw)
+
+
+_ll_tol = 1.0 + _ll_dr.AGREE_TOLERANCE
+_ll_borne = (_ll_bears(2.0, (1.0 - _ll_dr.AGREE_TOLERANCE) * 2.0), _ll_bears(2.0, 1.69),
+             _ll_bears(2.0, 2.0, more=[(_ll_tol * 2.0, 4.0)] * 2), _ll_bears(2.0, 2.0, more=[(2.4, 4.0)]),
+             _ll_bears(2.0, 2.0, more=[(2.4, 4.0)] * 2))
+R.check("D2-s4-04: asks within 15 % under a top bear it out, lower ones do not; two draws over 15 % above it refuse it, "
+        "one or two at 15 % do not", _ll_borne == (True, False, True, True, False), f"{_ll_borne}")
+_ll_table = _ll_acc.AccuracyTracker.from_dict({
+    "lead_sigma": {"1.0": 1.5, "3.0": -0.2, "6.0": float("nan"), "x": 1.0}, "lead_counts": {"1.0": 1, "3.0": 0, "6.0": "x"},
+    "lead_pending": [["2026-02-01T10:00:00+00:00", 1.0, 21.0], ["2026-02-01T10:00:00", 1.0, 21.0], ["2026-02-01T10:00:00+00:00", 1.0]],
+    "drift_days": {"2026-02-01": [0.5, 1]}})
+R.check("the stored promises load: a finite error floored at 0, a count of one, an aware instant; the rest is dropped",
+        (_ll_table.lead_sigma, _ll_table.lead_counts, [(lead, t) for _, lead, t in _ll_table.lead_pending], _ll_table.drift.days)
+        == ({1.0: 1.5, 3.0: 0.0}, {1.0: 1}, [(1.0, 21.0)], {"2026-02-01": (0.5, 1)}),
+        f"{_ll_table.lead_sigma} {_ll_table.lead_counts} {_ll_table.lead_pending} {_ll_table.drift.days}")
+_ll_exact = _ll_drift.DriftDays()
+_ll_exact.follow(_LL_D0, True, False)
+for _ll_ahead in (59, 60):
+    _ll_exact.settle(_LL_D0 + _ll_td(minutes=_ll_ahead), 1.0, _LL_D0.date(), 0.5)
+R.check("D15-s2-05: a promise made as the disturbance ended counts, one made a minute before does not",
+        _ll_exact.days == {"2026-12-10": (0.5, 1)}, f"{_ll_exact.days}")
+_ll_twice = _ll_curve.CurveLearner()
+for _ in range(2):
+    _ll_twice.record_day(_LL_D0, 1.0)
+R.check("D14-s1-75: a day recorded twice counts once", _ll_twice.comfortable_days == 1)
+
+
+def _ll_gate(dt_h, heated=False):
+    """Samples a tank and a buffer take from one 0.3 C fall over ``dt_h``, heated or not."""
+    c = _ll_t2(dhw_enabled=True, dhw_temp_entity="sensor.tank", buffer_tank_volume=300.0, buffer_tank_temp_entity="sensor.buf")
+    tank, house, step, real = c._dhw_learner, _ll_learners(c), [0], _ll_dhw.dt_util.now
+
+    async def quiet(*_a, **_k):
+        return None
+
+    tank.async_save_profile = tank.async_save_draws = house.async_save = quiet
+    tank._heating_active = lambda: heated
+    tank._frozen = c._learning_frozen = lambda *_a, **_k: None
+    c._current_action = {"power": 2.0 if heated else 0.0}
+    try:
+        for step[0], temp in enumerate((50.0, 49.7)):
+            _ll_dhw.dt_util.now = lambda: _LL_D0 + _ll_td(hours=dt_h * step[0])
+            _ll_aio.run(tank.async_learn_dynamics(temp))
+            _ll_aio.run(house.async_learn_buffer(temp))
+    finally:
+        _ll_dhw.dt_util.now = real
+    return tank.standby.samples, house.buffer_cooling_samples
+
+
+_ll_longest = _ll_learners(_ll_t2())._longest_h()
+_ll_gates = (_ll_gate(0.5), _ll_gate(0.5, heated=True), _ll_gate(_ll_longest)[1], _ll_gate(_ll_longest + 0.01)[1])
+R.check("D2-s4-02: both tanks learn from a quiet fall, neither from a heated one; the buffer's longest cycle counts, a longer gap does not",
+        _ll_gates == ((1, 1), (0, 0), 1, 0), f"{_ll_gates}")
+_ll_zero = _ll_fab.StandbyDecay(0.25, 5.0)
+for _ll_pair in ((30.0, 30.0, 0.5), (30.0, 29.5, 0.5), (29.5, 29.5, 0.0)):
+    _ll_zero.fold(0.3, 20.0 + _ll_pair[0], 20.0 + _ll_pair[1], _ll_pair[2], (0.05, 3.0), 20.0)
+R.check("D2-s4-02: an interval of no length ends the quiet run", _ll_zero.mark_k is None)
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
 

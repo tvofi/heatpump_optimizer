@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:StandbyDecay._span CMP_BOUND 4ec4d886",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if not now_k <= previous_k or now_k < self.min_delta or not dt_h > 0.0:",
+  "reason": "CMP_BOUND (`if not now_k <= previous_k or now_k <= self.min_delta or not dt_h > 0.0:`) fails a check of the R13-LEARNER-LAWS or the fabric_learning section of tests/features_surface.py, the two sections run alone after the script's header; the unmutated run of the same passes. 3 of 3 sites under this anchor fail."
+}
