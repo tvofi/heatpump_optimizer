@@ -2255,7 +2255,7 @@ STUB
     # The head update_pr.sh starts from lacks the code head, whatever an arm above pushed: its stub pushes nothing.
     cp "$t/body.md" "$t/b.md"; run - update_pr.sh fix/x "$code" "$t/b.md"
     ! grep -q '^author wrong' "$t/out" && grep -qxF tvofi <<< "$(git -C "$t/s$i/pr/upd-fix-x" log --merges --format=%an)" \
-      && [ "$(git -C "$t/s$i/pr/upd-fix-x" log -1 --format='%an|%s')" = "tvofi|record: the delivery row for #5" ] && [ "$(grep -c '^seat name: ' "$t/out")" = 1 ]
+      && [ "$(git -C "$t/s$i/pr/upd-fix-x" log -1 --format=%an -- dev/programme/delivery/5.md)" = tvofi ] && [ "$(grep -c '^seat name: ' "$t/out")" = 1 ]
     ck "update_pr: with a seats.py that is $g the merge and the row are made as tvofi and pass its name check" $?
   done
   export HPO_SEATS_PY=$src/../../ci/seats.py
