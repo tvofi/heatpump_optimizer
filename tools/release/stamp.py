@@ -1174,7 +1174,7 @@ def _stamp_run_rows(check) -> None:
         check("stamp rows: trial: a dry run makes no tag", git("tag", "--list").split() == ["v1.2.3"])
         trial("a pushed trial", None, "", doubles={"push_via": push_here, "content_held": lambda c: []}, **pushing)
         at = "v1.3.0-beta.1"
-        changed = git("diff", "--name-only", base, at).split()
+        changed = git("diff", "--no-renames", "--name-only", base, at).split()
         check("stamp rows: trial: the tag is a child of main carrying VERSION, manifest, card and notes alone",
               git("rev-parse", f"{at}^").strip() == base
               and sorted(changed) == sorted(str(p.relative_to(repo)) for p in (version, manifest, card, notes))
