@@ -103,9 +103,13 @@ if __name__ == "__main__":
     f = sys.argv[1] if len(sys.argv) > 1 else ""
     PR = ("winter_typical","winter_extreme","winter_narrow","winter_moderate","summer_typical","summer_negative","shoulder","flat"); WX = ("winter_cold","winter_mild","shoulder","summer_warm","summer_cool")
     jobs = [(p, w) for p in PR for w in WX if f in f"{p}/{w}"]; R = []
-    with ProcessPoolExecutor(4) as ex:
+    part = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "v01_73.cells")  # finished cells; delete it to start over
+    if not f and os.path.exists(part): R = [json.loads(l[5:]) for l in open(part)]
+    have = {o["cell"] for o in R}; jobs = [j for j in jobs if "/".join(j) not in have]
+    with ProcessPoolExecutor(2) as ex:
         for fu in as_completed([ex.submit(run, j) for j in jobs]):
-            R.append(fu.result()); print("CELL " + json.dumps(R[-1]), flush=True)
+            R.append(fu.result()); l = "CELL " + json.dumps(R[-1]); print(l, flush=True)
+            if not f: open(part, "a").write(l + "\n")
     for arm, sel in (("", [o for o in R if not o["cell"].startswith("flat")]), ("_flat", [o for o in R if o["cell"].startswith("flat")])):
         if not sel: continue
         for k in ("open", "open_gross", "loop", "loop_gross", "regret_prod", "regret_slow"):

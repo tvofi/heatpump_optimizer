@@ -1,0 +1,28 @@
+=== OPEN-LOOP (6h horizon) ===
+CASE summer_negative/winter_cold/plain/+09h rp=-0.120 e=12.00->24.00 (lost=12.00 kWh) bill=-1.440->-2.880 (lost=1.440 SEK) room=19.50->19.80 buf=nan->nan dec=-2.502->+0.000
+CASE summer_negative/winter_cold/valve-storage/+09h rp=-0.120 e=10.50->24.00 (lost=13.50 kWh) bill=-1.260->-2.880 (lost=1.620 SEK) room=19.81->19.98 buf=24.07->42.93 dec=-4.371->+0.000
+CASE summer_negative/winter_cold/manual-valve-buffer/+09h rp=-0.120 e=10.50->24.00 (lost=13.50 kWh) bill=-1.260->-2.880 (lost=1.620 SEK) room=19.81->19.98 buf=24.07->42.93 dec=-4.371->+0.000
+CASE summer_negative/winter_cold/plain/+10h rp=-0.120 e=16.50->24.00 (lost=7.50 kWh) bill=-1.980->-2.880 (lost=0.900 SEK) room=19.93->20.22 buf=nan->nan dec=-1.758->+0.000
+CASE summer_negative/winter_cold/plain/+11h rp=-0.120 e=21.00->24.00 (lost=3.00 kWh) bill=-2.520->-2.880 (lost=0.360 SEK) room=20.40->20.55 buf=nan->nan dec=-1.059->+0.000
+CASE summer_negative/winter_cold/valve-storage/+10h rp=-0.120 e=24.00->24.00 (lost=0.00 kWh) bill=-2.880->-2.880 (lost=0.000 SEK) room=20.30->20.30 buf=34.73->34.73 dec=-2.498->+0.000
+CASE summer_negative/winter_cold/flow-setpoint-behind-valve/+09h rp=-0.120 e=10.50->24.00 (lost=13.50 kWh) bill=-1.260->-2.880 (lost=1.620 SEK) room=19.81->19.98 buf=24.07->42.93 dec=-4.371->+0.000
+NULL flat/winter_cold/valve-storage/+09h rp=+1.200 lost_e=0.000000 lost_bill=0.000000
+=== CLOSED-LOOP 24h (6h horizon) ===
+MPC summer_negative/winter_cold/plain/rp=0.5h: bill=11.405->11.405 (diff=+0.000 SEK) neg_kwh=24.00->24.00 buf_end=36.17->36.17 min_r=20.11->20.11
+MPC summer_negative/winter_cold/plain/rp=2.0h: bill=10.964->10.964 (diff=+0.000 SEK) neg_kwh=24.00->24.00 buf_end=36.17->36.17 min_r=20.09->20.09
+MPC summer_negative/winter_cold/valve-storage/rp=0.5h: bill=9.361->9.361 (diff=+0.000 SEK) neg_kwh=24.00->24.00 buf_end=34.46->34.46 min_r=19.78->19.78
+MPC summer_negative/winter_cold/valve-storage/rp=2.0h: bill=9.871->9.871 (diff=+0.000 SEK) neg_kwh=24.00->24.00 buf_end=35.00->35.00 min_r=19.83->19.83
+MPC_NULL flat/winter_cold/valve-storage/rp=2.0h: bill_diff=+0.000000
+RESULT vs_09h_energy_lost_kwh=13.5000 kwh
+RESULT vs_09h_bill_lost_sek=1.6200 sek
+RESULT ol_cases=7 count
+RESULT ol_min_energy_lost_kwh=0.0000 kwh
+RESULT ol_max_energy_lost_kwh=13.5000 kwh
+RESULT ol_loo_mean_energy_lost_kwh=8.2500 kwh
+RESULT ol_max_bill_lost_sek=1.6200 sek
+RESULT mpc_max_bill_lost_sek=0.0000 sek
+RESULT null_flat_energy_lost_kwh=0.000000 kwh
+RESULT null_flat_mpc_bill_diff_sek=0.000000 sek
+RESULT thread_factor=1.1866 ratio
+RESULT load1=3.816 load
+RESULT swapins=0 count

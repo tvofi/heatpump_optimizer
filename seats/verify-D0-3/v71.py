@@ -42,11 +42,15 @@ if __name__ == "__main__":
             print(f"WINDOW {prof} {H}h negative refill price at {sum(x<0 for x in v)}/24 start hours, min {min(v):.3f}; negative hours/day {np.sum(t[:96]<0)*DT:.1f}")
     jobs = [("summer_negative", w, pl, h) for h in (0, 7, 9, 12) for w in ("winter_cold", "shoulder") for pl in ("plain", "valve-storage")]
     jobs += [("flat", "winter_cold", "valve-storage", 0)]
-    G = []
-    with ProcessPoolExecutor(4) as ex:
+    G = []; import ast, re
+    part = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "v71.loops")  # finished loops; delete it to start over
+    for l in (open(part) if os.path.exists(part) else ()):
+        m = re.match(r"LOOP (\(.*?\)) .*adj_gain=(\S+)", l); G.append((ast.literal_eval(m[1]), float(m[2])))
+    jobs = [j for j in jobs if j not in {g[0] for g in G}]
+    with ProcessPoolExecutor(2) as ex:
         for job, a, b, adj, tf in ex.map(run, jobs):
             print(f"LOOP {job} bill {a['bill']:.3f}->{b['bill']:.3f} adj_gain={adj:+.3f} SEK/2d kwh {a['kwh']:.1f}->{b['kwh']:.1f} neg solves-calls {a['neg']}/{a['calls']} min_room {a['minr']:.2f}->{b['minr']:.2f} first-plan bill {a['first']:.3f}->{b['first']:.3f} savings {a['sav']:.3f}->{b['sav']:.3f} tf={tf:.3f}", flush=True)
-            G.append((job, adj))
+            G.append((job, adj)); open(part, "a").write(f"LOOP {job} adj_gain={adj:+.6f}\n")
     for h in (0, 7, 9, 12):
         g = sorted(x for j, x in G if j[0] != "flat" and j[3] == h)
         print(f"RESULT gain_neg{h or 'asis'}h_mean={np.mean(g):.4f} SEK/2d\nRESULT gain_neg{h or 'asis'}h_min={g[0]:.4f}\nRESULT gain_neg{h or 'asis'}h_max={g[-1]:.4f}\nRESULT gain_neg{h or 'asis'}h_drop_best={np.mean(g[:-1]):.4f}")

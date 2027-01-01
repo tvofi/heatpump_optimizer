@@ -1,0 +1,13 @@
+CASE summer_typical/winter_cold/single-zone/dhw/plain/24h H=24h: C_real=15.8681 C_same=15.5815 (greedy) regret=0.2865 SEK | both(greedy): d_sek=0.2865 d_obj=0.3388
+CASE summer_negative/winter_mild/single-zone/dhw/plain/24h H=24h: C_real=-0.2758 C_same=-0.5421 (perturbed) regret=0.2663 SEK | both(perturbed): d_sek=0.2663 d_obj=0.2136
+CASE summer_typical/winter_mild/single-zone/dhw/plain/24h H=24h: C_real=6.8631 C_same=6.6134 (greedy) regret=0.2497 SEK | both(perturbed): d_sek=0.0106 d_obj=0.0003
+NULL flat/winter_cold H=24h: regret=0.000000 both_d_sek=0.000000 both_d_obj=0.000000
+RESULT st_wc_regret_sek=0.286550 sek
+RESULT st_wc_both_obj_gap=0.338815 obj
+RESULT sn_wm_both_obj_gap=0.213561 obj
+RESULT sn_wm_regret_sek=0.266256 sek
+RESULT max_regret_sek=0.286550 sek
+RESULT null_flat_regret_sek=0.000000 sek
+RESULT thread_factor=1.0001 ratio
+RESULT load1=4.137 load
+RESULT swapins=0 count

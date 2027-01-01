@@ -1,0 +1,36 @@
+CASE summer_typical/summer_warm/valve-storage/6h+15h surv=0.0000 tc=0.0000 dec=2.6233 gap=2.6233 buf=39.23/70.00
+CASE summer_typical/summer_warm/valve-storage/24h+00h surv=0.0000 tc=0.0000 dec=2.1368 gap=2.1368 buf=28.63/70.00
+CASE summer_typical/summer_warm/manual-valve-buffer/24h+00h surv=0.0000 tc=0.0000 dec=2.1368 gap=2.1368 buf=28.63/70.00
+CASE summer_negative/summer_warm/valve-storage/24h+00h surv=0.0000 tc=0.0000 dec=0.2212 gap=0.2212 buf=67.08/70.00
+CASE shoulder/shoulder/valve-storage/24h+00h surv=0.8688 tc=8.8439 dec=9.9987 gap=1.1548 buf=23.05/70.00
+CASE shoulder/shoulder/valve-storage/6h+18h surv=0.9231 tc=7.6856 dec=8.3037 gap=0.6181 buf=22.58/70.00
+CASE flat/shoulder/valve-storage/6h+18h surv=0.9231 tc=11.5284 dec=12.4555 gap=0.9271 buf=22.58/70.00
+CASE winter_moderate/shoulder/valve-storage/6h+15h surv=0.7451 tc=10.5602 dec=13.9979 gap=3.4377 buf=22.64/70.00
+NULL_PLAIN summer_typical/summer_warm/plain/24h gap=0.000000
+RESULT cases=8 count
+RESULT min_gap_sek=0.221190 sek
+RESULT max_gap_sek=3.437679 sek
+RESULT loo_mean_gap_sek=1.402575 sek
+RESULT flat_gap_sek=0.927120 sek
+RESULT plain_null_gap_sek=0.000000 sek
+RESULT thread_factor=1.0097 ratio
+RESULT load1=2.242 load
+RESULT swapins=0 count
+CASE summer_typical/summer_warm/valve-storage/6h+15h surv=0.0000 tc=0.0000 dec=0.0000 gap=0.0000 buf=39.23/70.00
+CASE summer_typical/summer_warm/valve-storage/24h+00h surv=0.0000 tc=0.0000 dec=0.0000 gap=0.0000 buf=28.63/70.00
+CASE summer_typical/summer_warm/manual-valve-buffer/24h+00h surv=0.0000 tc=0.0000 dec=0.0000 gap=0.0000 buf=28.63/70.00
+CASE summer_negative/summer_warm/valve-storage/24h+00h surv=0.0000 tc=0.0000 dec=0.0000 gap=0.0000 buf=67.08/70.00
+CASE shoulder/shoulder/valve-storage/24h+00h surv=0.8688 tc=8.8439 dec=8.8439 gap=0.0000 buf=23.05/70.00
+CASE shoulder/shoulder/valve-storage/6h+18h surv=0.9231 tc=7.6856 dec=7.6856 gap=0.0000 buf=22.58/70.00
+CASE flat/shoulder/valve-storage/6h+18h surv=0.9231 tc=11.5284 dec=11.5284 gap=0.0000 buf=22.58/70.00
+CASE winter_moderate/shoulder/valve-storage/6h+15h surv=0.7451 tc=10.5602 dec=10.5602 gap=0.0000 buf=22.64/70.00
+NULL_PLAIN summer_typical/summer_warm/plain/24h gap=0.000000
+RESULT cases=8 count
+RESULT min_gap_sek=0.000000 sek
+RESULT max_gap_sek=0.000000 sek
+RESULT loo_mean_gap_sek=0.000000 sek
+RESULT flat_gap_sek=0.000000 sek
+RESULT plain_null_gap_sek=0.000000 sek
+RESULT thread_factor=1.0101 ratio
+RESULT load1=2.463 load
+RESULT swapins=0 count

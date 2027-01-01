@@ -1,0 +1,53 @@
+CELL winter_typical/winter_cold/valve-storage surv=0.979 ends ref/plan=[25.4, 28.1] savings=51.118 (49.2% of 103.92) all=51.176 end=51.102 same_plan=True
+CELL winter_typical/winter_mild/valve-storage surv=0.963 ends ref/plan=[24.2, 39.4] savings=23.029 (47.8% of 48.16) all=23.028 end=22.932 same_plan=True | end gap worth V=+4.747 booked prod=+7.802 surv=+7.900 left=+1.53kWh
+CELL winter_typical/shoulder/valve-storage surv=0.869 ends ref/plan=[22.1, 52.3] savings=9.127 (49.9% of 18.30) all=8.793 end=8.425 same_plan=True
+CELL winter_typical/summer_warm/valve-storage surv=0.000 ends ref/plan=[21.4, 28.6] savings=0.208 (10.7% of 1.96) all=0.000 end=0.000 same_plan=True
+CELL winter_typical/summer_cool/valve-storage surv=0.478 ends ref/plan=[21.7, 21.6] savings=4.686 (36.1% of 12.97) all=6.035 end=4.687 same_plan=True
+CELL winter_extreme/winter_cold/valve-storage surv=0.979 ends ref/plan=[25.4, 30.2] savings=132.233 (64.9% of 203.67) all=132.294 end=132.196 same_plan=True
+CELL winter_extreme/winter_mild/valve-storage surv=0.963 ends ref/plan=[24.2, 29.8] savings=60.464 (63.3% of 95.45) all=60.552 end=60.425 same_plan=True | end gap worth V=+6.334 booked prod=+9.574 surv=+9.621 left=+1.29kWh
+CELL winter_extreme/shoulder/valve-storage surv=0.869 ends ref/plan=[22.1, 22.9] savings=21.412 (60.2% of 35.55) all=21.878 end=21.391 same_plan=True | end gap worth V=-0.034 booked prod=+0.208 surv=+0.228 left=+0.57kWh
+CELL winter_extreme/summer_warm/valve-storage surv=0.000 ends ref/plan=[21.4, 28.6] savings=1.685 (42.2% of 4.00) all=0.573 end=0.573 same_plan=True
+CELL winter_extreme/summer_cool/valve-storage surv=0.478 ends ref/plan=[21.7, 21.3] savings=13.678 (55.4% of 24.68) all=15.493 end=13.710 same_plan=True
+CELL winter_moderate/winter_cold/valve-storage surv=0.979 ends ref/plan=[25.4, 30.0] savings=31.965 (32.6% of 97.94) all=32.019 end=31.933 same_plan=True
+CELL winter_moderate/winter_mild/valve-storage surv=0.963 ends ref/plan=[24.2, 26.1] savings=12.427 (27.9% of 44.61) all=12.517 end=12.406 same_plan=True
+CELL winter_moderate/shoulder/valve-storage surv=0.869 ends ref/plan=[22.1, 22.7] savings=4.430 (26.1% of 16.99) all=4.841 end=4.416 same_plan=True | end gap worth V=+1.663 booked prod=+1.536 surv=+1.550 left=-0.69kWh
+CELL winter_moderate/summer_warm/valve-storage surv=0.000 ends ref/plan=[21.4, 28.6] savings=0.000 (0.0% of 1.46) all=0.000 end=0.000 same_plan=True
+CELL winter_moderate/summer_cool/valve-storage surv=0.478 ends ref/plan=[21.7, 21.3] savings=2.022 (17.4% of 11.65) all=3.610 end=2.050 same_plan=True
+CELL summer_typical/winter_cold/valve-storage surv=0.979 ends ref/plan=[25.4, 22.2] savings=11.717 (41.0% of 28.61) all=11.746 end=11.723 same_plan=True
+CELL summer_typical/winter_mild/valve-storage surv=0.963 ends ref/plan=[24.2, 21.9] savings=5.350 (40.7% of 13.14) all=5.383 end=5.353 same_plan=True
+CELL summer_typical/shoulder/valve-storage surv=0.869 ends ref/plan=[22.1, 22.0] savings=2.436 (43.9% of 5.55) all=2.550 end=2.436 same_plan=True
+CELL summer_typical/summer_warm/valve-storage surv=0.000 ends ref/plan=[21.4, 28.6] savings=-0.000 (-0.0% of 0.52) all=0.000 end=0.000 same_plan=True | end gap worth V=-0.000 booked prod=-0.260 surv=+0.000 left=-11.79kWh
+CELL summer_typical/summer_cool/valve-storage surv=0.478 ends ref/plan=[21.7, 21.3] savings=0.961 (27.2% of 3.53) all=1.384 end=0.968 same_plan=True | end gap worth V=+0.039 booked prod=+0.116 surv=+0.108 left=-0.00kWh
+CELL summer_negative/winter_cold/valve-storage surv=0.979 ends ref/plan=[25.4, 39.9] savings=7.804 (44.2% of 17.67) all=7.800 end=7.775 same_plan=True
+CELL summer_negative/winter_mild/valve-storage surv=0.963 ends ref/plan=[24.2, 25.0] savings=6.645 (82.5% of 8.06) all=6.675 end=6.643 same_plan=True
+CELL summer_negative/shoulder/valve-storage surv=0.869 ends ref/plan=[22.1, 52.3] savings=6.335 (160.2% of 3.95) all=6.335 end=6.335 same_plan=True
+CELL summer_negative/summer_warm/valve-storage surv=0.000 ends ref/plan=[21.4, 67.1] savings=1.750 (700.4% of 0.25) all=0.967 end=0.967 same_plan=True
+CELL summer_negative/summer_cool/valve-storage surv=0.478 ends ref/plan=[21.7, 62.2] savings=4.099 (168.2% of 2.44) all=3.709 end=3.264 same_plan=True
+CELL shoulder/winter_cold/valve-storage surv=0.979 ends ref/plan=[25.4, 39.4] savings=24.440 (36.7% of 66.57) all=24.423 end=24.358 same_plan=True
+CELL shoulder/winter_mild/valve-storage surv=0.963 ends ref/plan=[24.2, 28.3] savings=9.575 (31.3% of 30.59) all=9.649 end=9.564 same_plan=True
+CELL shoulder/shoulder/valve-storage surv=0.869 ends ref/plan=[22.1, 23.0] savings=3.297 (27.1% of 12.18) all=3.605 end=3.280 same_plan=True | end gap worth V=-0.406 booked prod=-0.516 surv=-0.500 left=+1.43kWh
+CELL shoulder/summer_warm/valve-storage surv=0.000 ends ref/plan=[21.4, 28.6] savings=0.000 (0.0% of 1.33) all=0.000 end=0.000 same_plan=True
+CELL shoulder/summer_cool/valve-storage surv=0.478 ends ref/plan=[21.7, 21.3] savings=0.822 (10.1% of 8.16) all=2.032 end=0.843 same_plan=True
+CELL flat/winter_cold/valve-storage surv=0.979 ends ref/plan=[25.4, 39.5] savings=14.166 (16.5% of 85.62) all=14.153 end=14.055 same_plan=True
+CELL flat/winter_mild/valve-storage surv=0.963 ends ref/plan=[24.2, 25.4] savings=2.274 (5.9% of 38.65) all=2.392 end=2.265 same_plan=True
+CELL flat/shoulder/valve-storage surv=0.869 ends ref/plan=[22.1, 23.2] savings=0.797 (5.3% of 14.96) all=1.257 end=0.770 same_plan=True | end gap worth V=+0.267 booked prod=-0.298 surv=-0.270 left=-0.88kWh
+CELL flat/summer_warm/valve-storage surv=0.000 ends ref/plan=[21.4, 28.6] savings=0.000 (0.0% of 1.00) all=0.000 end=0.000 same_plan=True
+CELL flat/summer_cool/valve-storage surv=0.478 ends ref/plan=[21.7, 21.3] savings=-0.496 (-5.0% of 9.94) all=0.747 end=-0.464 same_plan=True
+CELL winter_typical/winter_mild/plain surv=1.000 ends ref/plan=[36.2, 36.2] savings=32.364 (57.0% of 56.75) all=32.364 end=32.364 same_plan=True
+CELL summer_typical/summer_warm/plain surv=1.000 ends ref/plan=[36.2, 36.2] savings=1.108 (48.3% of 2.29) all=1.108 end=1.108 same_plan=True
+RESULT d_sav_all_mean=-0.2045 SEK
+RESULT d_sav_all_absmean=0.3682 SEK
+RESULT d_sav_all_absmax=1.8145 SEK
+RESULT d_sav_all_absmean_drop_best=0.3256 SEK
+RESULT d_sav_all_cells_over_0.1=17 of 35
+RESULT d_sav_end_mean=0.1164 SEK
+RESULT d_sav_end_absmean=0.1240 SEK
+RESULT d_sav_end_absmax=1.1122 SEK
+RESULT d_sav_end_absmean_drop_best=0.0949 SEK
+RESULT d_sav_end_cells_over_0.1=6 of 35
+RESULT err_prod=0.9594 SEK over 8
+RESULT err_surv=0.9394 SEK
+RESULT null_plain=0.000000 SEK
+RESULT thread_factor=1.0000 ratio
+RESULT load1=4.65 load
+RESULT swapins=0 count
