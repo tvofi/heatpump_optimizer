@@ -1,0 +1,1440 @@
+{
+".claude/hooks/pre-bash.sh#5d8daafb29": {
+"c3": "pass"
+},
+".claude/hooks/pre-bash.sh#c49834a82f": {
+"c3": "pass"
+},
+".claude/hooks/pre-bash.sh#d499e22a67": {
+"c3": "pass"
+},
+".claude/hooks/pre-bash.sh#409855367c": {
+"c3": "pass"
+},
+".claude/hooks/pre-bash.sh#16c9d8855d": {
+"c3": "pass"
+},
+".claude/hooks/pre-bash.sh#e6c91069cc": {
+"c3": "pass"
+},
+".claude/hooks/pre-bash.sh#26e885e45a": {
+"c3": "pass"
+},
+".claude/hooks/pre-bash.sh#f6dbb2d7dd": {
+"c4": "pass"
+},
+".claude/hooks/pre-bash.sh#fecf6eef26": {
+"c3": "pass"
+},
+".claude/hooks/pre-edit.sh#1cf0880d02": {
+"c3": "pass"
+},
+".claude/hooks/pre-edit.sh#337649f8fc": {
+"c3": "pass"
+},
+".claude/hooks/pre-edit.sh#7997330627": {
+"c4": "pass"
+},
+".claude/hooks/pre-edit.sh#fecf6eef26": {
+"c3": "pass"
+},
+".claude/hooks/session-start.sh#289d4f9246": {
+"c3": "pass"
+},
+".claude/hooks/session-start.sh#630a9c76d2": {
+"c3": "pass"
+},
+".claude/hooks/session-start.sh#eb35863319": {
+"c3": "pass"
+},
+".claude/hooks/session-start.sh#10b8d33d49": {
+"c3": "pass"
+},
+".claude/hooks/session-start.sh#eac43b571a": {
+"c3": "pass"
+},
+".claude/hooks/stop-selfcheck.sh#c500083174": {
+"c3": "pass"
+},
+".claude/hooks/stop-selfcheck.sh#243ec906d3": {
+"c3": "pass"
+},
+".claude/hooks/stop-selfcheck.sh#e4eb2acb69": {
+"c3": "pass"
+},
+".claude/hooks/stop-selfcheck.sh#740eebaed5": {
+"c3": "pass"
+},
+".claude/hooks/stop-selfcheck.sh#177dc5b57a": {
+"c3": "pass"
+},
+".claude/hooks/stop-selfcheck.sh#bb1989025e": {
+"c3": "pass"
+},
+".claude/hooks/stop-selfcheck.sh#539b364af0": {
+"c4": "pass"
+},
+".claude/hooks/stop-selfcheck.sh#3a60553703": {
+"c4": "pass"
+},
+".claude/hooks/stop-selfcheck.sh#b761ea54ba": {
+"c3": "pass"
+},
+".claude/hooks/stop-selfcheck.sh#02c545d353": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/off_restore.py#108974886c": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/off_restore.py#1e782564be": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/off_restore.py#1486227244": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/off_restore.py#08e964f855": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/off_restore.py#084502ad37": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/off_restore.py#9ddbc4fa19": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/off_restore.py#5241dd9f47": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/off_restore.py#c4911690f1": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/open_meteo.py#98d9e7b886": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/open_meteo.py#e83a2fde94": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/open_meteo.py#de76d738b6": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/open_meteo.py#a01697da6e": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#871df86fad": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#98673061ea": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#6aceea7f62": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#af3710b24f": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#901c531bc3": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#ff872ec153": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#79103472a3": {
+"c3": "pass",
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#963b07b01b": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#24b02384aa": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#3023466a18": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#ad19575ef6": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#5480af31e3": {
+"c3": "fail"
+},
+"custom_components/heatpump_optimizer/optimizer.py#e086d99648": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#07a81d0276": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#a73ed89482": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#26d13bda7b": {
+"c3": "fail"
+},
+"custom_components/heatpump_optimizer/optimizer.py#9112304d32": {
+"c3": "fail"
+},
+"custom_components/heatpump_optimizer/optimizer.py#8d17c9afd0": {
+"c3": "fail"
+},
+"custom_components/heatpump_optimizer/optimizer.py#052f2e7882": {
+"c3": "fail"
+},
+"custom_components/heatpump_optimizer/optimizer.py#f7521e2153": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#d8044a3a6b": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#c66b5c2b31": {
+"c3": "fail"
+},
+"custom_components/heatpump_optimizer/optimizer.py#546766a800": {
+"c3": "fail"
+},
+"custom_components/heatpump_optimizer/optimizer.py#c9b581c2c2": {
+"c3": "fail"
+},
+"custom_components/heatpump_optimizer/optimizer.py#5ee02fe08e": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#98d59c35e3": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#66e38d8ffe": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#b5daeda4c7": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#c5843ece45": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#73f2e82b54": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#6268d8bd79": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#48dce89356": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#cfc561be49": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#a6af772d6b": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#c2f57d6aa3": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#3bfb7b9ac9": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#14029e8a9c": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#458931e499": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#e7b29df4fc": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#22f89716c3": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#137919f1c8": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#67136d78d4": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#4475d62aef": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#00fbb991ad": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#956ce12f64": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#ffcf7e58a7": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#9426b08de0": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#57d143632f": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#cca69653a3": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#332cfaf4d9": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#18cbf05b0a": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#bd6fb69a50": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#5894bb4832": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#8cb62a2af2": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#7d359fa534": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#62592da789": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#6ab9e33689": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#4f80422318": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/optimizer.py#0dcc7349d6": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/wear.py#c791db05cc": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/wear.py#6a12dec871": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/whatif.py#d206b9a6be": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/whatif.py#0562fa1295": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/whatif.py#c7a007d827": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/whatif.py#e8ef8569c6": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/whatif.py#90fd8ea020": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/whatif.py#4055f810af": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/wood_fuel.py#9f89baeb49": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/wood_fuel.py#9390f161a2": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/work.py#ef335d4b99": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/work.py#f5d46d0c5b": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/work.py#0cc172fe8e": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/work.py#023502dd23": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/work.py#b0f0de22d9": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/work.py#cc17a5438a": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/work.py#83e9252b47": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/work.py#9f45e74632": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/work.py#be62e04d0b": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/zone_answers.py#df25c0db32": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/zone_flow.py#783b67bb09": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/zone_flow.py#d273894425": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/zone_flow.py#4f4e41fbab": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/zone_learning.py#5b8768e8fc": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/zone_learning.py#46856bb29e": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/zone_learning.py#d7ba5ca47c": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/zone_learning.py#a6feb7c51b": {
+"c4": "pass"
+},
+"custom_components/heatpump_optimizer/zone_physics.py#963d87e0c5": {
+"c3": "pass"
+},
+"custom_components/heatpump_optimizer/zone_solver.py#b953a1ea73": {
+"c4": "pass"
+},
+"docs/img/card/make_card_figures.mjs#9414443025": {
+"c3": "pass"
+},
+"docs/img/card/make_card_figures.mjs#8bd806970f": {
+"c3": "pass"
+},
+"docs/img/card/make_card_figures.mjs#e9339fd3b7": {
+"c3": "pass"
+},
+"docs/img/model/make_card_weekly_figure.mjs#bc784f2613": {
+"c3": "pass",
+"c4": "pass"
+},
+"docs/img/model/make_model_figures.py#ff6fc03108": {
+"c3": "pass"
+},
+"docs/img/model/make_model_figures.py#c6820d7c21": {
+"c3": "pass"
+},
+"tests/arch_score.py#c4b8171e64": {
+"c4": "pass"
+},
+"tests/arch_score.py#112b2da398": {
+"c4": "pass"
+},
+"tests/arch_score.py#ce9b8d44cd": {
+"c4": "pass"
+},
+"tests/arch_score.py#26e972bf15": {
+"c4": "pass"
+},
+"tests/arch_score.py#ad10f0f761": {
+"c4": "pass"
+},
+"tests/arch_score.py#c0fa4673e4": {
+"c4": "pass"
+},
+"tests/arch_score.py#6e7ca06a25": {
+"c4": "pass"
+},
+"tests/arch_score.py#e10883e71d": {
+"c4": "pass"
+},
+"tests/arch_score.py#6e9c177d58": {
+"c4": "pass"
+},
+"tests/arch_score.py#d21940da50": {
+"c4": "pass"
+},
+"tests/arch_score.py#e1db762a8c": {
+"c4": "pass"
+},
+"tests/arch_score.py#cfeb59520e": {
+"c4": "pass"
+},
+"tests/arch_score.py#c0529f9311": {
+"c4": "pass"
+},
+"tests/arch_score.py#6bdbceaab1": {
+"c4": "pass"
+},
+"tests/arch_score.py#4ca51f19e5": {
+"c4": "pass"
+},
+"tests/arch_score.py#ad32d4f684": {
+"c4": "pass"
+},
+"tests/arch_score_head.py#34bbea8e29": {
+"c4": "pass"
+},
+"tests/arch_score_head.py#fd246efbc5": {
+"c4": "fail"
+},
+"tests/arch_score_head.py#9887ab1d85": {
+"c4": "pass"
+},
+"tests/arch_score_head.py#438ea5c72a": {
+"c4": "pass"
+},
+"tests/assistant.py#3603b16869": {
+"c4": "pass"
+},
+"tests/assistant.py#5ddf89b29b": {
+"c4": "pass"
+},
+"tests/env_drift.py#603db03190": {
+"c3": "pass"
+},
+"tests/env_drift.py#2a5673ed7e": {
+"c3": "pass"
+},
+"tests/env_drift.py#74c9cf88f3": {
+"c3": "fail"
+},
+"tests/env_drift.py#b7a9b2fbe9": {
+"c3": "pass"
+},
+"tests/env_drift.py#d99961dbdd": {
+"c3": "pass",
+"c4": "pass"
+},
+"tests/env_drift.py#2a685d2579": {
+"c4": "pass"
+},
+"tests/env_drift.py#4ae75136d7": {
+"c3": "pass"
+},
+"tests/env_drift.py#253b9eaf57": {
+"c3": "pass"
+},
+"tests/env_drift.py#da98110ffc": {
+"c3": "pass"
+},
+"tests/env_drift.py#67943dc32a": {
+"c3": "pass"
+},
+"tests/env_drift.py#6ad3138daa": {
+"c3": "pass"
+},
+"tests/env_drift.py#79fdef0d11": {
+"c3": "pass"
+},
+"tests/env_drift.py#8b0dc847f7": {
+"c3": "pass"
+},
+"tests/env_drift.py#4f46b61ea7": {
+"c4": "pass"
+},
+"tests/env_drift.py#7cdfa92fca": {
+"c3": "pass"
+},
+"tests/env_drift.py#3b81112df1": {
+"c3": "pass"
+},
+"tests/env_drift.py#37880c8b7f": {
+"c3": "pass"
+},
+"tests/env_drift.py#3c88858c47": {
+"c3": "pass"
+},
+"tests/env_drift.py#b4df48c465": {
+"c4": "pass"
+},
+"tests/env_drift.py#3d1c62d4e8": {
+"c4": "pass"
+},
+"tests/env_drift.py#32b631a8a9": {
+"c4": "pass"
+},
+"tests/env_drift.py#b460a74148": {
+"c4": "pass"
+},
+"tests/env_drift.py#50ac6bb9a3": {
+"c3": "pass",
+"c4": "pass"
+},
+"tests/env_drift.py#e5ed4f0c2f": {
+"c4": "pass"
+},
+"tests/env_drift.py#24706c5938": {
+"c3": "pass"
+},
+"tests/env_drift.py#7b5390a38e": {
+"c4": "pass"
+},
+"tests/env_drift.py#ffbc64bfb7": {
+"c4": "pass"
+},
+"tests/env_drift.py#edc456271e": {
+"c4": "pass"
+},
+"tests/env_drift.py#151de8c01e": {
+"c4": "pass"
+},
+"tests/env_drift.py#067849ac0c": {
+"c4": "pass"
+},
+"tests/env_drift.py#8244f9954f": {
+"c4": "pass"
+},
+"tests/env_drift.py#63d990f37c": {
+"c4": "pass"
+},
+"tests/features_plan.py#cc2c48b3ac": {
+"c4": "pass"
+},
+"tests/features_plan.py#abf473bf8d": {
+"c4": "pass"
+},
+"tests/features_plan.py#33e34b50dd": {
+"c4": "pass"
+},
+"tests/features_plan.py#7346171c2e": {
+"c4": "pass"
+},
+"tests/features_plan.py#8020266248": {
+"c4": "pass"
+},
+"tests/features_plan.py#735caa94ee": {
+"c4": "pass"
+},
+"tests/features_plan.py#c95d2ba1a9": {
+"c4": "pass"
+},
+"tests/features_plan.py#cd4825cb45": {
+"c4": "pass"
+},
+"tests/features_plan.py#a5fbeab165": {
+"c4": "pass"
+},
+"tests/features_plan.py#4f2daa6449": {
+"c4": "pass"
+},
+"tests/features_plan.py#1b4d4eece5": {
+"c4": "pass"
+},
+"tests/features_plan.py#af7488f3a5": {
+"c4": "pass"
+},
+"tests/features_plan.py#3565ad4a2c": {
+"c4": "pass"
+},
+"tests/features_plan.py#dc692be94d": {
+"c4": "pass"
+},
+"tests/features_plan.py#967620cb22": {
+"c4": "pass"
+},
+"tests/features_plan.py#b2178956ef": {
+"c4": "pass"
+},
+"tests/features_plan.py#3e353a37f2": {
+"c4": "pass"
+},
+"tests/features_plan.py#6230f8e77b": {
+"c3": "pass"
+},
+"tests/features_plan.py#50967fe8ac": {
+"c4": "pass"
+},
+"tests/features_plan.py#16f6902108": {
+"c4": "pass"
+},
+"tests/features_plan.py#4661154ce6": {
+"c3": "pass"
+},
+"tests/features_plan.py#d61208a447": {
+"c4": "pass"
+},
+"tests/features_plan.py#5544215d27": {
+"c4": "pass"
+},
+"tests/features_plan.py#8a1d5a2ce9": {
+"c3": "pass"
+},
+"tests/features_plan.py#850c2d7b4c": {
+"c3": "pass"
+},
+"tests/features_plan.py#10c0f9d1f9": {
+"c3": "pass"
+},
+"tests/features_plan.py#36449280c4": {
+"c4": "pass"
+},
+"tests/features_plan.py#f991b5603c": {
+"c4": "pass"
+},
+"tests/features_plan.py#68c2ba1367": {
+"c4": "pass"
+},
+"tests/features_plan.py#80766ca8b2": {
+"c4": "pass"
+},
+"tests/features_plan.py#bbc31f3f55": {
+"c4": "pass"
+},
+"tests/features_plan.py#68ee334aa7": {
+"c4": "pass"
+},
+"tests/features_plan.py#58c05d3d6d": {
+"c4": "pass"
+},
+"tests/features_plan.py#349ae9e5af": {
+"c3": "pass"
+},
+"tests/features_plan.py#25b338f116": {
+"c4": "pass"
+},
+"tests/features_plan.py#9cbec80737": {
+"c4": "pass"
+},
+"tests/features_plan.py#a05e0fb614": {
+"c4": "pass"
+},
+"tests/features_plan.py#2535058791": {
+"c4": "pass"
+},
+"tests/features_plan.py#32e22666bb": {
+"c4": "pass"
+},
+"tests/features_plan.py#f4261dbdbd": {
+"c4": "pass"
+},
+"tests/features_plan.py#bacb285d1d": {
+"c4": "pass"
+},
+"tests/features_plan.py#5a0ee27de7": {
+"c4": "pass"
+},
+"tests/features_plan.py#dacf220a42": {
+"c4": "pass"
+},
+"tests/features_plan.py#d6a066f390": {
+"c4": "pass"
+},
+"tests/features_plan.py#d769e7db6e": {
+"c4": "pass"
+},
+"tests/features_plan.py#039848a47a": {
+"c4": "pass"
+},
+"tests/features_plan.py#a9bb926260": {
+"c4": "pass"
+},
+"tests/features_plan.py#54346a1edd": {
+"c4": "pass"
+},
+"tests/features_plan.py#391983702b": {
+"c4": "pass"
+},
+"tests/features_plan.py#25ede4be70": {
+"c4": "pass"
+},
+"tests/features_plan.py#c02f2040bd": {
+"c4": "pass"
+},
+"tests/features_plan.py#0489d69a18": {
+"c4": "pass"
+},
+"tests/features_plan.py#d25681b9a9": {
+"c4": "pass"
+},
+"tests/features_plan.py#816e29b3a9": {
+"c4": "pass"
+},
+"tests/features_plan.py#936f1491fc": {
+"c4": "pass"
+},
+"tests/features_plan.py#2060f88c96": {
+"c4": "pass"
+},
+"tests/features_plan.py#6df5553320": {
+"c4": "pass"
+},
+"tests/features_plan.py#e3ee89dd09": {
+"c3": "pass"
+},
+"tests/features_plan.py#d9c2e22da8": {
+"c4": "pass"
+},
+"tests/features_plan.py#ab088e06a0": {
+"c4": "pass"
+},
+"tests/features_plan.py#2ea7b3ba48": {
+"c4": "pass"
+},
+"tests/features_plan.py#c295c69e47": {
+"c3": "pass"
+},
+"tests/features_plan.py#9d8b4eca4a": {
+"c4": "fail"
+},
+"tests/features_surface.py#ebad885855": {
+"c4": "pass"
+},
+"tests/features_surface.py#8f22b1c92f": {
+"c4": "pass"
+},
+"tests/features_surface.py#069bf686df": {
+"c4": "pass"
+},
+"tests/features_surface.py#7f325d36a5": {
+"c4": "pass"
+},
+"tests/features_surface.py#8bf8498767": {
+"c4": "pass"
+},
+"tests/features_surface.py#1e0e618212": {
+"c4": "pass"
+},
+"tests/features_surface.py#8e5e18fedb": {
+"c4": "pass"
+},
+"tests/features_surface.py#e5a72cd5c3": {
+"c4": "pass"
+},
+"tests/features_surface.py#970cbc2907": {
+"c4": "pass"
+},
+"tests/features_surface.py#45d155f056": {
+"c3": "pass"
+},
+"tests/features_surface.py#1f6d1ce8d0": {
+"c4": "pass"
+},
+"tests/features_surface.py#a950e4fd97": {
+"c4": "pass"
+},
+"tests/features_surface.py#4fcb282cc2": {
+"c4": "pass"
+},
+"tests/features_surface.py#202fdf67f4": {
+"c4": "pass"
+},
+"tests/features_surface.py#d72f5e1abf": {
+"c4": "pass"
+},
+"tests/features_surface.py#c477abbf2f": {
+"c4": "pass"
+},
+"tests/features_surface.py#d0893e21c8": {
+"c4": "pass"
+},
+"tests/features_surface.py#defefd0211": {
+"c4": "pass"
+},
+"tests/features_surface.py#a8274fc844": {
+"c3": "fail"
+},
+"tests/features_surface.py#b6406647da": {
+"c4": "pass"
+},
+"tests/features_surface.py#c72ccb9ef7": {
+"c4": "pass"
+},
+"tests/features_surface.py#101423a7b8": {
+"c4": "pass"
+},
+"tests/features_surface.py#d574e82a40": {
+"c4": "pass"
+},
+"tests/features_surface.py#ae63d702ea": {
+"c4": "pass"
+},
+"tests/features_surface.py#b5a9ef6149": {
+"c4": "pass"
+},
+"tests/features_surface.py#6dd6ed6794": {
+"c4": "pass"
+},
+"tests/features_surface.py#1a108c8745": {
+"c4": "pass"
+},
+"tests/features_surface.py#c818abce52": {
+"c4": "pass"
+},
+"tests/features_surface.py#70559b52ac": {
+"c4": "pass"
+},
+"tests/features_surface.py#4eb17beee3": {
+"c4": "pass"
+},
+"tests/features_surface.py#fffdd56ba4": {
+"c4": "pass"
+},
+"tests/features_surface.py#71818ad666": {
+"c4": "pass"
+},
+"tests/features_surface.py#77b57d5f7a": {
+"c4": "pass"
+},
+"tests/features_surface.py#d2054ed0fb": {
+"c4": "pass"
+},
+"tests/features_surface.py#758d200eb5": {
+"c4": "pass"
+},
+"tests/features_surface.py#17e6ad0327": {
+"c4": "pass"
+},
+"tests/features_surface.py#aa04eb5a82": {
+"c4": "pass"
+},
+"tests/features_surface.py#f3db95a26e": {
+"c4": "pass"
+},
+"tests/features_surface.py#fba5f0ed3f": {
+"c4": "pass"
+},
+"tests/features_surface.py#f9201eae9a": {
+"c4": "pass"
+},
+"tests/features_surface.py#2b934107e7": {
+"c4": "pass"
+},
+"tests/features_surface.py#5618aad628": {
+"c4": "pass"
+},
+"tests/features_surface.py#d22251552d": {
+"c4": "pass"
+},
+"tests/features_surface.py#923f2507f9": {
+"c4": "pass"
+},
+"tests/features_surface.py#657c1381b3": {
+"c4": "pass"
+},
+"tests/features_surface.py#9e39a8d604": {
+"c4": "pass"
+},
+"tests/features_surface.py#fa0970f71a": {
+"c4": "pass"
+},
+"tests/features_surface.py#9496d9414e": {
+"c4": "pass"
+},
+"tests/features_surface.py#2321aea986": {
+"c4": "pass"
+},
+"tests/features_surface.py#087ff33b31": {
+"c3": "pass"
+},
+"tests/finite_boundary.py#e11111103d": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#302047b7f3": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#91deba5174": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#26ce14a1ef": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#b78840828b": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#09f2356417": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#c397678789": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#0962cc46ca": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#62e52a84d5": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#273d94a66f": {
+"c3": "pass"
+},
+"tests/finite_boundary.py#f2b7e68071": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#84756142cc": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#698a2e18bb": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#98a60a35eb": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#439e7a7a52": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#e3e0ae33ac": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#84318973f1": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#58c71ed0a6": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#99e7d357a5": {
+"c3": "pass"
+},
+"tests/finite_boundary.py#95ddda9c21": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#b8b197483c": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#a0c3d68be6": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#36f95ab46f": {
+"c3": "pass"
+},
+"tests/finite_boundary.py#829788bd5b": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#0eedb5b63c": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#91e9d63855": {
+"c4": "pass"
+},
+"tests/finite_boundary.py#99bbdca4f3": {
+"c4": "pass"
+},
+"tests/structure.py#fb65120004": {
+"c4": "pass"
+},
+"tests/structure.py#4c4acbee4f": {
+"c3": "pass"
+},
+"tests/structure.py#2c699efba8": {
+"c4": "pass"
+},
+"tests/structure.py#e4a46aa79d": {
+"c3": "pass"
+},
+"tests/structure.py#fae65af986": {
+"c4": "pass"
+},
+"tests/structure.py#8c0ef8344c": {
+"c4": "pass"
+},
+"tests/structure.py#7e297e1428": {
+"c4": "pass"
+},
+"tests/structure.py#2472731418": {
+"c4": "pass"
+},
+"tests/structure.py#d55f49d115": {
+"c4": "pass"
+},
+"tests/structure.py#8655851141": {
+"c4": "pass"
+},
+"tests/structure.py#24d048fe81": {
+"c4": "pass"
+},
+"tests/structure.py#7ccc7adf95": {
+"c4": "pass"
+},
+"tests/structure.py#85675cf20e": {
+"c4": "pass"
+},
+"tests/structure.py#f7107c4c1f": {
+"c4": "pass"
+},
+"tests/structure.py#0f8fd357a0": {
+"c4": "pass"
+},
+"tests/structure.py#69bcc05692": {
+"c4": "pass"
+},
+"tests/structure.py#5bf54909e5": {
+"c4": "pass"
+},
+"tests/structure.py#d874b66b91": {
+"c3": "pass"
+},
+"tests/structure.py#b303b41da0": {
+"c4": "pass"
+},
+"tests/structure.py#28052eb435": {
+"c4": "pass"
+},
+"tests/structure.py#e465a40cc3": {
+"c4": "pass"
+},
+"tests/structure.py#6024f84a4d": {
+"c4": "pass"
+},
+"tests/structure.py#64a07b23a8": {
+"c4": "pass"
+},
+"tests/structure.py#6901887483": {
+"c4": "pass"
+},
+"tests/structure.py#e5ffea0401": {
+"c4": "pass"
+},
+"tests/structure.py#cf95c9ce90": {
+"c4": "pass"
+},
+"tests/structure.py#4b346de9cb": {
+"c3": "pass"
+},
+"tests/structure.py#e651e784bf": {
+"c3": "pass"
+},
+"tests/structure.py#4451ef85ff": {
+"c4": "pass"
+},
+"tests/structure.py#3153205914": {
+"c4": "pass"
+},
+"tests/structure.py#d371d51cea": {
+"c4": "pass"
+},
+"tests/structure.py#934a575cf7": {
+"c4": "pass"
+},
+"tests/structure.py#b2eea63ebc": {
+"c4": "pass"
+},
+"tests/structure.py#269737c85a": {
+"c4": "pass"
+},
+"tests/structure.py#7576db2188": {
+"c4": "pass"
+},
+"tests/structure.py#2f690efbd5": {
+"c4": "pass"
+},
+"tests/structure.py#09e3b287d6": {
+"c4": "pass"
+},
+"tests/structure.py#4338e5be96": {
+"c4": "pass"
+},
+"tests/structure.py#ee7b0d8199": {
+"c4": "pass"
+},
+"tests/structure.py#6552873913": {
+"c4": "pass"
+},
+"tests/structure.py#f62356b770": {
+"c4": "pass"
+},
+"tests/structure.py#2d1d2006f2": {
+"c4": "pass"
+},
+"tests/structure.py#874ca20b48": {
+"c3": "pass"
+},
+"tests/structure.py#c904571b04": {
+"c4": "pass"
+},
+"tests/structure.py#993a576f9e": {
+"c4": "pass"
+},
+"tests/structure.py#9750abb059": {
+"c4": "pass"
+},
+"tests/structure.py#aa5733a48b": {
+"c4": "pass"
+},
+"tests/structure.py#81ef45eaf0": {
+"c4": "pass"
+},
+"tests/structure.py#be9336fc62": {
+"c4": "pass"
+},
+"tests/structure.py#a73fde17b3": {
+"c4": "pass"
+},
+"tests/structure.py#143642b040": {
+"c4": "pass"
+},
+"tests/structure.py#a78ecac587": {
+"c4": "pass"
+},
+"tests/structure.py#4e621f3e58": {
+"c4": "pass"
+},
+"tests/structure.py#fa543a6d90": {
+"c4": "pass"
+},
+"tests/structure.py#fbdc4026c1": {
+"c4": "pass"
+},
+"tests/structure.py#cdb3f5ff41": {
+"c4": "pass"
+},
+"tests/structure.py#be4032aafd": {
+"c4": "pass"
+},
+"tests/structure.py#566a8fb8b1": {
+"c3": "pass"
+},
+"tests/structure.py#a559e267d1": {
+"c4": "pass"
+},
+"tests/structure.py#f9dc61bd92": {
+"c4": "pass"
+},
+"tests/structure.py#9efd4799dd": {
+"c4": "pass"
+},
+"tests/structure.py#8ef9de8fa5": {
+"c4": "pass"
+},
+"tests/structure.py#d89b09636d": {
+"c4": "pass"
+},
+"tests/structure.py#1d3957f116": {
+"c4": "pass"
+},
+"tests/structure.py#c81b9deeb9": {
+"c4": "pass"
+},
+"tests/structure.py#4d71e93784": {
+"c4": "pass"
+},
+"tests/structure.py#6ada16efe6": {
+"c4": "pass"
+},
+"tests/structure.py#27747d2ac9": {
+"c4": "pass"
+},
+"tests/structure.py#5863082588": {
+"c4": "pass"
+},
+"tests/structure.py#2cc5faf9eb": {
+"c4": "pass"
+},
+"tests/structure.py#a8b3a3f2b5": {
+"c4": "pass"
+},
+"tests/structure.py#ea6ecb33bb": {
+"c4": "pass"
+},
+"tests/structure.py#41c6a10e18": {
+"c4": "pass"
+},
+"tests/structure.py#f54f161a36": {
+"c4": "pass"
+},
+"tests/structure.py#037c933e39": {
+"c4": "pass"
+},
+"tests/structure.py#e0ade61ae0": {
+"c4": "pass"
+},
+"tests/structure.py#51c64093e4": {
+"c4": "pass"
+},
+"tests/structure.py#8dfc685f04": {
+"c4": "pass"
+},
+"tests/structure.py#e73922e1f9": {
+"c4": "pass"
+},
+"tests/structure.py#4b2f9197a9": {
+"c4": "pass"
+},
+"tests/structure.py#0ee9fc0b76": {
+"c4": "pass"
+},
+"tools/audit/classes/n_finally_return.py#0b2b494845": {
+"c4": "pass"
+},
+"tools/audit/classes/n_finally_return.py#f541c6634e": {
+"c4": "pass"
+},
+"tools/audit/classes/n_objective_as_money.py#90203c59f3": {
+"c4": "pass"
+},
+"tools/audit/classes/n_objective_as_money.py#49f40a7459": {
+"c4": "pass"
+},
+"tools/audit/classes/n_silent_zero.py#771fbeaae8": {
+"c4": "pass"
+},
+"tools/audit/classes/n_silent_zero.py#d81e630291": {
+"c3": "pass"
+},
+"tools/audit/classes/n_silent_zero.py#4db57de2cf": {
+"c3": "pass"
+},
+"tools/audit/classes/n_solve_recompute.py#42e3746f9f": {
+"c4": "pass"
+},
+"tools/audit/classes/n_stale_step_actuation.py#102ea31650": {
+"c3": "pass"
+},
+"tools/audit/classes/n_stale_step_actuation.py#8e403d7ae1": {
+"c3": "pass"
+},
+"tools/audit/classes/n_stale_step_actuation.py#faec723a27": {
+"c3": "pass"
+},
+"tools/audit/classes/n_staleness.py#d3860b850a": {
+"c4": "pass"
+},
+"tools/audit/classes/n_step_grid.py#b9531216ab": {
+"c4": "pass"
+},
+"tools/audit/classes/n_step_grid.py#94c13cdc4e": {
+"c3": "pass"
+},
+"tools/audit/classes/n_swallowed_failure.py#300b1c9dd4": {
+"c4": "pass"
+},
+"tools/audit/classes/n_unreleased_hold.py#180482f3b6": {
+"c3": "pass"
+},
+"tools/audit/classes/n_untracked_task.py#10b71cf959": {
+"c3": "pass"
+},
+"tools/audit/classes/n_untracked_task.py#d4b890e977": {
+"c3": "pass"
+},
+"tools/audit/classes/n_vocabulary_drift.py#ca5afbba18": {
+"c4": "pass"
+},
+"tools/audit/classes/n_vocabulary_drift.py#3534da2b14": {
+"c4": "pass"
+},
+"tools/audit/classes/p11_write_record.py#ae73be3310": {
+"c4": "pass"
+},
+"tools/audit/classes/p2_fact_twice.py#097cd49ba2": {
+"c3": "pass"
+},
+"tools/audit/classes/p2_fact_twice.py#282b6580a3": {
+"c3": "pass"
+},
+"tools/audit/classes/p2_fact_twice.py#9e8663c23f": {
+"c3": "pass"
+},
+"tools/audit/classes/pkg_types.py#e72c7f5d59": {
+"c3": "pass"
+},
+"tools/plan/group_costs.py#1ee9b35815": {
+"c4": "pass"
+},
+"tools/plan/group_costs.py#d278934694": {
+"c4": "pass"
+},
+"tools/plan/group_costs.py#d3da912792": {
+"c4": "pass"
+},
+"tools/plan/replan.py#a034b543f3": {
+"c4": "pass"
+},
+"tools/plan/replan.py#ec6397b714": {
+"c4": "pass"
+},
+"tools/plan/replan.py#4ab3e0eac5": {
+"c4": "pass"
+},
+"tools/plan/replan.py#22bfd27dbb": {
+"c4": "pass"
+},
+"tools/plan/replan.py#8f73fb2d95": {
+"c4": "pass"
+},
+"tools/plan/replan.py#bdc3b5571f": {
+"c4": "pass"
+},
+"tools/plan/replan.py#ac98caca2a": {
+"c4": "pass"
+},
+"tools/plan/replan.py#7923c04618": {
+"c4": "pass"
+},
+"tools/plan/replan.py#7be7640f20": {
+"c3": "pass"
+},
+"tools/plan/replan.py#743f06e281": {
+"c4": "pass"
+},
+"tools/plan/replan.py#e726977a26": {
+"c4": "pass"
+},
+"tools/plan/replan.py#15786b7004": {
+"c4": "pass"
+},
+"tools/plan/replan.py#35c2573d96": {
+"c4": "pass"
+},
+"tools/plan/replan.py#dc7e64efeb": {
+"c4": "pass"
+},
+"tools/plan/replan.py#f09f75ff54": {
+"c4": "pass"
+},
+"tools/plan/replan.py#1ebcd24a73": {
+"c4": "pass"
+},
+"tools/plan/replan.py#ba5a49ebe4": {
+"c4": "pass"
+},
+"tools/plan/replan.py#791d0ace8d": {
+"c4": "fail"
+},
+"tools/plan/replan.py#c894436abb": {
+"c4": "pass"
+},
+"tools/plan/replan.py#3264556b45": {
+"c4": "pass"
+},
+"tools/plan/replan.py#b7b9868afa": {
+"c4": "pass"
+},
+"tools/plan/replan.py#4ea0a4bc2f": {
+"c4": "pass"
+},
+"tools/plan/replan.py#292e253f8b": {
+"c4": "pass"
+},
+"tools/plan/replan.py#a618c04e06": {
+"c4": "pass"
+},
+"tools/plan/replan.py#3b95a67cf4": {
+"c4": "pass"
+},
+"tools/plan/replan.py#3519b45419": {
+"c4": "fail"
+},
+"tools/plan/size_durations.py#95f981acca": {
+"c4": "pass"
+},
+"tools/plan/size_durations.py#87f7e78e18": {
+"c4": "pass"
+},
+"tools/plan/size_durations.py#05d16b68e2": {
+"c3": "pass"
+},
+"tools/release/stamp.py#24baa2d668": {
+"c4": "pass"
+},
+"tools/release/stamp.py#269b55a529": {
+"c4": "pass"
+},
+"tools/release/stamp.py#4a3ab3d085": {
+"c4": "pass"
+},
+"tools/release/stamp.py#66e5c8c2c1": {
+"c3": "pass"
+},
+"tools/release/stamp.py#51d7aeaa19": {
+"c3": "pass"
+},
+"tools/release/stamp.py#34a92a9a3d": {
+"c4": "pass"
+},
+"tools/release/stamp.py#bc3e6e3c32": {
+"c4": "pass"
+},
+"tools/release/stamp.py#58382a1e0b": {
+"c3": "pass"
+},
+"tools/release/stamp.py#da1eddb83c": {
+"c4": "pass"
+},
+"tools/release/stamp.py#23b0dfdee6": {
+"c4": "pass"
+},
+"tools/release/stamp.py#a60c1e0c17": {
+"c4": "pass"
+},
+"tools/release/stamp.py#6f2be746b0": {
+"c4": "pass"
+}
+}

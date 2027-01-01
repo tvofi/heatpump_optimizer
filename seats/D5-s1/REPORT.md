@@ -1,6 +1,6 @@
 # D5-s1, audit round 13
 
-Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 52 findings, 9 non-findings, 4 leads.
+Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 54 findings, 10 non-findings, 4 leads.
 
 ## Method
 
@@ -11,6 +11,7 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 52 findings, 9 non-findings
 5. `reader_paths.py` executes the reader-path troubles; `paths.jsonl` holds the walk of 3 readers over 10 documents. Its dead end at `dev/archive/backlog.md` is an artefact of the export: the baseline ref holds the file.
 
 The helpers were of the kind `frugal:builder`: `frugal:scout` refused the work because it may not write files.
+6. Part 2 (a second session) retried the 20 unanswered links with `links_part2.py`, and ran `concise.py` over all 4313 units for C3 and C4; the seat itself judged every candidate (`concise_judged.json`).
 
 ## Coverage
 
@@ -794,6 +795,22 @@ In tools/release/stamp.py, 2 comment or docstring units state what the code bene
 
 Largest: custom_components/heatpump_optimizer/optimizer.py 43, tools/release/stamp.py 41, tests/env_drift.py 31, tests/structure.py 24, .claude/hooks/pre-bash.sh 4, .claude/hooks/pre-edit.sh 4. Same class as known D5-s3-03, D5-s5-15, D5-s10-08 and D5-k3-119 to 136; units those already name are duplicates, the sites are in mech.tsv.
 
+### D5-s1-53 (low, D5.M4) 10 comment units in 3 files only restate the statement they sit on (C3)
+
+10 of 4313 comment units state nothing the identifiers of their own statement do not already say. Eight are one-line docstrings of optimizer.py (n_steps "Number of optimization steps.", dt_hours "Time step in hours.", OptimizationConfig "Configuration for the optimizer."), one is env_drift._inside, one a comment banner repeated by the R.section call under it. Units: custom_components/heatpump_optimizer/optimizer.py#052f2e7882, custom_components/heatpump_optimizer/optimizer.py#26d13bda7b, custom_components/heatpump_optimizer/optimizer.py#546766a800, custom_components/heatpump_optimizer/optimizer.py#5480af31e3, custom_components/heatpump_optimizer/optimizer.py#8d17c9afd0, custom_components/heatpump_optimizer/optimizer.py#9112304d32, custom_components/heatpump_optimizer/optimizer.py#c66b5c2b31, custom_components/heatpump_optimizer/optimizer.py#c9b581c2c2, tests/env_drift.py#74c9cf88f3, tests/features_surface.py#a8274fc844.
+
+- Value: 10 units from `PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py`
+- Perturbation: concise.py --perturb custom_components/heatpump_optimizer/optimizer.py drops its judged units in memory, as deleting them would. Observed: c3_fail 10 -> 2; the other two files keep theirs
+- Property: A comment unit states a fact its own statement does not.
+
+### D5-s1-54 (low, D5.M4) 4 comment units in 3 files hold only history (C4)
+
+4 of 4313 comment units recount what a test, a table or an import used to be, and deleting them loses no reason or constraint. A retired mutant row, the queue order before 2026-11-01, where imports were moved from, and the one row an empty table once held. Units: tests/arch_score_head.py#fd246efbc5, tests/features_plan.py#9d8b4eca4a, tools/plan/replan.py#3519b45419, tools/plan/replan.py#791d0ace8d.
+
+- Value: 4 units from `PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py`
+- Perturbation: concise.py --perturb tools/plan/replan.py drops its judged units in memory, as deleting them would. Observed: c4_fail 4 -> 2; the other two files keep theirs
+- Property: A comment unit gives a reason, constraint or unit, not only history.
+
 ## Non-findings
 
 - Every internal link and anchor of the 10 documents resolves (S2). `PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/mech.py` -> broken_internal_links=0; 1 with one planted
@@ -805,6 +822,7 @@ Largest: custom_components/heatpump_optimizer/optimizer.py 43, tools/release/sta
 - A blind second reading of 200 units drawn with seed 13 from those the first reading rowed true found none false. `python3 dev/audit/rounds/round13/D5/s1/truth.py` -> 0 of 200 (95 % upper bound 1.5 % if the second reader is as sensitive as the first)
 - 64 first-reading contradictions were loose wording, not contradictions, and are rowed true with the reason in their note. `grep -c 'loose wording' dev/audit/rounds/round13/D5/s1/claims_m4.jsonl dev/audit/rounds/round13/D5/s1/claims_m3.jsonl` -> 53 comment units, 11 document sentences
 - The omission control holds: a planted unit is refused as unrowed. `python3 tools/audit/text_ledger.py check --dim D5 dev/audit/rounds/round13/D5/s1/LEDGER_M4.tsv --plant --seat D5-s1 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894` -> unrowed=0 orphan=0 malformed=0 plant_refused=1
+- No other unit of the cells is judged to fail C3 or C4: 99 further C3 and 369 further C4 candidates were read and pass, among them 57 of the 67 the first reading flagged for C3. `PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py` -> c3_screen=21, c4_screen=368, c3_first_reading=67, c4_first_reading=7, unjudged=0
 
 ## Leads
 
@@ -815,9 +833,9 @@ Largest: custom_components/heatpump_optimizer/optimizer.py 43, tools/release/sta
 
 ## Unfinished
 
-- D5.M2: 20 external link rows were not answered. Obstacle, tried once per URL with curl: the session proxy refuses the host (CONNECT 403), or github.com answers 403 for a repository outside the session scope. A seat with open network access settles them with one request each.
+- D5.M2: 20 external link rows were not answered. Obstacle, tried in two sessions with curl (links_part2.py: 0 of 20 answered): the session proxy refuses the host (CONNECT 403), or github.com answers 403 for a repository outside the session scope. A seat with open network access settles them with one request each.
 - D5.M3: 133 sentences are rowed unverifiable (outside products, measurements, history). A true row says its one to three code anchors hold, not that every clause was driven at run time.
-- D5.M4: C3 (restatement, 67 units flagged) and C4 (history over half, 7 flagged) were judged by one reading only, some chunks without a separate pass for them, and give no finding. Issue numbers were not resolved: the seat reads no GitHub.
+- D5.M4: C3 and C4 have no fully executed criterion: concise.py screens every unit by word overlap and history markers, and one reader judged what the screen or the first reading named; a failing unit that both missed stays unseen. Long units were judged on their opening 260 (C3) or 330 (C4) characters unless they looked borderline. Issue numbers were not resolved: the seat reads no GitHub.
 - D5.M4: C1 was executed as one to three code anchors a unit, chosen by reading; 8 units are unverifiable. The suites were not run.
 
 ## Harnesses
@@ -825,6 +843,8 @@ Largest: custom_components/heatpump_optimizer/optimizer.py 43, tools/release/sta
 - `dev/audit/rounds/round13/D5/s1/truth.py`
 - `dev/audit/rounds/round13/D5/s1/mech.py`
 - `dev/audit/rounds/round13/D5/s1/reader_paths.py`
+- `dev/audit/rounds/round13/D5/s1/concise.py`
+- `dev/audit/rounds/round13/D5/s1/links_part2.py`
 
 ## Exposure
 

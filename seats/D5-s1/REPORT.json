@@ -79,7 +79,7 @@
      "state": "examined"
     }
    ],
-   "evidence": "mech.py: 0 broken internal links or anchors, 0 heading defects, 0 repeated paragraphs, 0 orphan documents. Each external URL was requested once; the ones not reached are on hosts or repositories this container's network policy refuses (HTTP 403 from the proxy)."
+   "evidence": "mech.py: 0 broken internal links or anchors, 0 heading defects, 0 repeated paragraphs, 0 orphan documents. Each external URL was requested, the unanswered ones again in part 2 (links_part2.py); the ones not reached are on hosts or repositories this container's network policy refuses (HTTP 403 from the proxy)."
   },
   {
    "step": "D5.M3",
@@ -1607,13 +1607,13 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "LEDGER_M4.tsv: 3680 true, 173 false, 8 unverifiable, 452 without a claim; text_ledger.py check --plant exits 0 with unrowed=0 and plant_refused=1. Redispatched items in files of other seats' cells are not_reached here. Known D5-s9-03 met."
+   "evidence": "LEDGER_M4.tsv: 3680 true, 173 false, 8 unverifiable, 452 without a claim; text_ledger.py check --plant exits 0 with unrowed=0 and plant_refused=1. Redispatched items in files of other seats' cells are not_reached here. Known D5-s9-03 met. Part 2: concise.py screened all 4313 units for C3 and C4 (10 and 4 fail)."
   }
  ],
  "unfinished": [
   {
    "step": "D5.M2",
-   "what": "20 external link rows were not answered. Obstacle, tried once per URL with curl: the session proxy refuses the host (CONNECT 403), or github.com answers 403 for a repository outside the session scope. A seat with open network access settles them with one request each."
+   "what": "20 external link rows were not answered. Obstacle, tried in two sessions with curl (links_part2.py: 0 of 20 answered): the session proxy refuses the host (CONNECT 403), or github.com answers 403 for a repository outside the session scope. A seat with open network access settles them with one request each."
   },
   {
    "step": "D5.M3",
@@ -1621,7 +1621,7 @@
   },
   {
    "step": "D5.M4",
-   "what": "C3 (restatement, 67 units flagged) and C4 (history over half, 7 flagged) were judged by one reading only, some chunks without a separate pass for them, and give no finding. Issue numbers were not resolved: the seat reads no GitHub."
+   "what": "C3 and C4 have no fully executed criterion: concise.py screens every unit by word overlap and history markers, and one reader judged what the screen or the first reading named; a failing unit that both missed stays unseen. Long units were judged on their opening 260 (C3) or 330 (C4) characters unless they looked borderline. Issue numbers were not resolved: the seat reads no GitHub."
   },
   {
    "step": "D5.M4",
@@ -3590,6 +3590,84 @@
     "tools/release/stamp.py"
    ],
    "proposed_fix_scope": "Split the sentences; no behaviour change."
+  },
+  {
+   "id": "D5-s1-53",
+   "scope": "D5-s1",
+   "step": "D5.M4",
+   "title": "10 comment units in 3 files only restate the statement they sit on (C3)",
+   "severity": "low",
+   "claim": "10 of 4313 comment units state nothing the identifiers of their own statement do not already say.",
+   "mechanism": "Eight are one-line docstrings of optimizer.py (n_steps \"Number of optimization steps.\", dt_hours \"Time step in hours.\", OptimizationConfig \"Configuration for the optimizer.\"), one is env_drift._inside, one a comment banner repeated by the R.section call under it. Units: custom_components/heatpump_optimizer/optimizer.py#052f2e7882, custom_components/heatpump_optimizer/optimizer.py#26d13bda7b, custom_components/heatpump_optimizer/optimizer.py#546766a800, custom_components/heatpump_optimizer/optimizer.py#5480af31e3, custom_components/heatpump_optimizer/optimizer.py#8d17c9afd0, custom_components/heatpump_optimizer/optimizer.py#9112304d32, custom_components/heatpump_optimizer/optimizer.py#c66b5c2b31, custom_components/heatpump_optimizer/optimizer.py#c9b581c2c2, tests/env_drift.py#74c9cf88f3, tests/features_surface.py#a8274fc844.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s1/concise.py",
+    "value": 10,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux x86_64 cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "0",
+    "load1": 0.2,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units",
+   "perturbation": {
+    "change": "concise.py --perturb custom_components/heatpump_optimizer/optimizer.py drops its judged units in memory, as deleting them would",
+    "expected_direction": "down",
+    "observed_value": "c3_fail 10 -> 2; the other two files keep theirs"
+   },
+   "metric_definition": "units whose every stated fact is readable from the identifiers and literals of the statement they sit on, among those the word screen or the first reading named, as judged by reading (C3)",
+   "phenomenon_property": "A comment unit states a fact its own statement does not.",
+   "seam_rule": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py --list, the rows asking c3, read against concise_judged.json",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "tests/env_drift.py",
+    "tests/features_surface.py"
+   ],
+   "proposed_fix_scope": "Delete the units, or state the missing fact; a docstring the linter requires may say why instead."
+  },
+  {
+   "id": "D5-s1-54",
+   "scope": "D5-s1",
+   "step": "D5.M4",
+   "title": "4 comment units in 3 files hold only history (C4)",
+   "severity": "low",
+   "claim": "4 of 4313 comment units recount what a test, a table or an import used to be, and deleting them loses no reason or constraint.",
+   "mechanism": "A retired mutant row, the queue order before 2026-11-01, where imports were moved from, and the one row an empty table once held. Units: tests/arch_score_head.py#fd246efbc5, tests/features_plan.py#9d8b4eca4a, tools/plan/replan.py#3519b45419, tools/plan/replan.py#791d0ace8d.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s1/concise.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux x86_64 cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, immune to load",
+    "tolerance": "0",
+    "load1": 0.2,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units",
+   "perturbation": {
+    "change": "concise.py --perturb tools/plan/replan.py drops its judged units in memory, as deleting them would",
+    "expected_direction": "down",
+    "observed_value": "c4_fail 4 -> 2; the other two files keep theirs"
+   },
+   "metric_definition": "units with more than half of their sentences history and no reason or constraint lost on deletion, among those the marker screen or the first reading named, as judged by reading (C4)",
+   "phenomenon_property": "A comment unit gives a reason, constraint or unit, not only history.",
+   "seam_rule": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py --list, the rows asking c4, read against concise_judged.json",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/arch_score_head.py",
+    "tests/features_plan.py",
+    "tools/plan/replan.py"
+   ],
+   "proposed_fix_scope": "Delete the units."
   }
  ],
  "non_findings": [
@@ -3637,12 +3715,19 @@
    "claim": "The omission control holds: a planted unit is refused as unrowed.",
    "command": "python3 tools/audit/text_ledger.py check --dim D5 dev/audit/rounds/round13/D5/s1/LEDGER_M4.tsv --plant --seat D5-s1 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "value": "unrowed=0 orphan=0 malformed=0 plant_refused=1"
+  },
+  {
+   "claim": "No other unit of the cells is judged to fail C3 or C4: 99 further C3 and 369 further C4 candidates were read and pass, among them 57 of the 67 the first reading flagged for C3.",
+   "command": "PYTHONPATH=tests/hastub REPO=<git checkout> python3 dev/audit/rounds/round13/D5/s1/concise.py",
+   "value": "c3_screen=21, c4_screen=368, c3_first_reading=67, c4_first_reading=7, unjudged=0"
   }
  ],
  "harnesses": [
   "dev/audit/rounds/round13/D5/s1/truth.py",
   "dev/audit/rounds/round13/D5/s1/mech.py",
-  "dev/audit/rounds/round13/D5/s1/reader_paths.py"
+  "dev/audit/rounds/round13/D5/s1/reader_paths.py",
+  "dev/audit/rounds/round13/D5/s1/concise.py",
+  "dev/audit/rounds/round13/D5/s1/links_part2.py"
  ],
  "leads": [
   {
