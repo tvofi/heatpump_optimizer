@@ -11718,7 +11718,7 @@ async def _wd_spent():
     with _WdLog():
         first = await each()
         for entity in ("switch.hp", "number.valve", "number.freq", "number.c"):
-            _wd._raised(c.hass, entity).extend([_ca_dt.utcnow().timestamp()] * 15)
+            _wd._raised(c.hass, entity).extend([_wd.time.time()] * 15)
         return first, await each(), len(_hc_mod.state_for(c.entry).writes)
 
 
