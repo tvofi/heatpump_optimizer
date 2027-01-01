@@ -26,3 +26,4 @@
 1798838876 HB waits for done-tim
 1798839173 CKPT scoped gate running; harness arms read at both ends snapshot 625927f0d6d2
 1798839178 HB waits for done-mut
+1798839373 HB waits for done-gate
