@@ -24,3 +24,4 @@
 1798833662 HB alive
 1798833746 CKPT main merged; review of the wip read; scoped gate g1 started snapshot 67ffed47e343
 1798834268 HB alive
+1798834364 CKPT finders' harnesses run at both ends; never-called curve write takes its record back; repair keeps its notice snapshot ae0f40c27ffc
