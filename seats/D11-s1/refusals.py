@@ -160,7 +160,7 @@ def main():
                 q.put((t, i, s))
 
     def worker(n):
-        d = C.clone(f"c{n}")
+        d = C.clone(f"m{os.getpid() % 1000}_{n}")   # its own clones: a cleanup elsewhere must not restore a neutered file
         while True:
             try:
                 t, i, (ln, kind, test, body, new) = q.get_nowait()
