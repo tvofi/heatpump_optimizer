@@ -65,10 +65,37 @@ def disinfection_retry():
     async def updates():
         for _ in range(10):
             await made.turn_on(dhw_blocked=False)
-    with mock.patch.object(disinfection, "ON_ATTEMPTS_PER_BOOST", 10 ** 6 if PERT == "disinfection_retry" else disinfection.ON_ATTEMPTS_PER_BOOST), \
+    with mock.patch.object(disinfection, "ON_ATTEMPTS_PER_BOOST", 10 ** 6 if PERT in ("disinfection_retry", "disinfection_retry_doc") else disinfection.ON_ATTEMPTS_PER_BOOST), \
             mock.patch.object(disinfection.DisinfectionSwitch, "_flag_now", lambda self, e: False):
         asyncio.run(updates())
     return len(calls) != 10, f"{len(calls)} turn-on calls in 10 updates with a refusing service"
+
+
+@probe("docs/configuration.md", "capacity_off", "1740")
+def capacity_off():
+    """'Plan within measured heat pump capacity ... an on/off compressor whose minimum power is above that ceiling ... keeps the pump off at those steps'."""
+    import numpy as np
+    from heatpump_optimizer import runs
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
+    from heatpump_optimizer.thermal_model import ThermalModel
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "capacity_curve_enabled": True, "compressor_modulation": "on_off",
+           "heat_pump_max_power": 5.0, "heat_pump_min_power": 4.5}
+    coord = HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data=cfg))
+    params, config = coord._ctx._thermal_params, coord._ctx._opt_config
+    temps = np.full(4, -5.0)
+    coord._learned.capacity_envelope[int(np.floor(-5.0 / 3.0))] = [4.0, 1000]  # 4 kW of heat is all this pump delivered there
+    floor = None if PERT == "capacity_off" else (params.min_electrical_power if config.clamp_planned_levels else None)
+    caps = coord._capacity_caps(temps, None, ThermalModel(params), floor)
+    raw = coord._capacity_caps(temps, None, ThermalModel(params), None)
+    off = runs.off_under_floor(None, caps, params.min_electrical_power if config.clamp_planned_levels else None)
+    steps = 0 if off is None else int(np.sum(off))
+    return steps == 0, f"learned ceiling {None if raw is None else raw[0]:.2f} kW under a {params.min_electrical_power} kW minimum: solve gets {None if caps is None else round(float(caps[0]), 2)} kW, steps off {steps} of 4"
+
+
+@probe("docs/configuration.md", "disinfection_retry_doc", "1665")
+def disinfection_retry_doc():
+    """'A write that fails ... is retried on the next update, and the notice clears on the first write that goes through'."""
+    return disinfection_retry()
 
 
 if __name__ == "__main__":
