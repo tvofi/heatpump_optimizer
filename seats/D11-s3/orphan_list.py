@@ -17,7 +17,7 @@ for r in R:
 n = {'held': 0, 'undecided': 0, 'unheld': 0}; out = []
 for p, r in T.items():
     if r['own'] or not r['sites'] or p.startswith('tests/'): continue
-    st = 'held' if p in held else 'undecided' if 'prepr' in r['readers'] or p in part else 'unheld'
+    st = 'held' if p in held else 'undecided' if p in part or 'prepr' in r['readers'] and 'step:prepr' not in ran.get(p, []) or 'tests/entities.py' in r['gate'] and 'tests/entities.py' not in ran.get(p, []) else 'unheld'
     n[st] += 1; run = bool(inv.re.search(r'(?<![\w.])' + inv.re.escape(p), wf)); callers = 'run by CI' if run else ''
     out.append((st, p, r['sites'], callers, held.get(p, [])))
 for x in sorted(out): print(*x)

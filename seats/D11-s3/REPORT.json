@@ -8,13 +8,8 @@
    "step": "D11.M4",
    "enumerator": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/inventory.py",
    "universe": 347,
-   "examined": 339,
+   "examined": 344,
    "not_reached": [
-    "audit-tool tools/audit/repo_root.mjs",
-    "audit-tool tools/audit/repo_root.sh",
-    "gate-script tests/finite_boundary.py",
-    "gate-script tests/plan_view.py",
-    "gate-script tests/replay.py",
     "policy-tool tools/policy/brief_lint.mjs",
     "pr-tool tools/pr/hunks.py",
     "pr-tool tools/pr/lang_subsets.py"
@@ -400,11 +395,11 @@
  "unfinished": [
   {
    "step": "D11.M4",
-   "what": "not reached: each needs tests/entities.py (25 to 39 minutes a run here, 1.8 GB, three at a time; seven at once were killed for memory and taken again) or prepr.sh (about an hour a run), and the lead closed the seat before they ended. The commands are in results/todo.txt and results/todo2.txt. Items: audit-tool tools/audit/repo_root.mjs; audit-tool tools/audit/repo_root.sh; gate-script tests/finite_boundary.py; gate-script tests/plan_view.py; gate-script tests/replay.py; policy-tool tools/policy/brief_lint.mjs; pr-tool tools/pr/hunks.py; pr-tool tools/pr/lang_subsets.py"
+   "what": "not reached: each needs tests/entities.py (25 to 39 minutes a run here, 1.8 GB, three at a time; seven at once were killed for memory and taken again) or prepr.sh (about an hour a run), and the lead closed the seat before they ended. The commands are in results/todo.txt and results/todo2.txt. Items: policy-tool tools/policy/brief_lint.mjs; pr-tool tools/pr/hunks.py; pr-tool tools/pr/lang_subsets.py"
   },
   {
    "step": "D11.M4",
-   "what": "109 surviving refusals whose program's group changed the verdict of another self-test step are not yet run there one by one (unpinned.py, open)"
+   "what": "109 surviving refusals whose program's group changed the verdict of another self-test step are not run there one by one: policy_lint.mjs at the policy-lint-mutants step (8 to 15 minutes and 2.5 GB a run, one at a time) and prepr.sh at the cloud-relay step; they are left out of finding 04's count (unpinned.py, open)"
   }
  ],
  "findings": [
