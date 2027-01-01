@@ -1,0 +1,17 @@
+one price, plan = thermostat                   base   720.00 saved     0.00 | hours     0.00 less     0.00 cooler     0.00 stored     0.00 | comfort    0.00 gap 0.0000
+one price, 10 % fewer kWh, cooler explains 6 % base   720.00 saved    72.00 | hours     0.00 less    28.80 cooler    43.20 stored     0.00 | comfort   43.20 gap 0.0000
+one price, plan draws 8 % more, rooms cooler 5 % base   720.00 saved   -57.60 | hours     0.00 less   -57.60 cooler     0.00 stored     0.00 | comfort   36.00 gap 0.0000
+night shift, 3 % more kWh, cooler 5 %          base  1170.00 saved   496.84 | hours   531.91 less   -35.07 cooler     0.00 stored     0.00 | comfort   58.50 gap 0.0000
+night shift, same kWh, no cooler               base  1170.00 saved   540.04 | hours   540.01 less     0.03 cooler     0.00 stored     0.00 | comfort    0.00 gap 0.0000
+negative saving, one price                     base   720.00 saved  -216.00 | hours     0.00 less  -216.00 cooler     0.00 stored     0.00 | comfort    0.00 gap 0.0000
+negative saving, wrong hours                   base  1170.00 saved  -162.00 | hours  -162.00 less     0.00 cooler     0.00 stored     0.00 | comfort    0.00 gap 0.0000
+as night shift, fixed fee 0.80                 base  1746.00 saved   540.05 | hours   540.01 less     0.04 cooler     0.00 stored     0.00 | comfort    0.00 gap 0.0000
+night shift, 200 random hours missing          base   848.00 saved   363.33 | hours   380.18 less   -16.85 cooler     0.00 stored     0.00 | comfort   42.40 gap 0.0000
+night shift, all nights missing                base  1080.00 saved   676.84 | hours     0.00 less   622.84 cooler    54.00 stored     0.00 | comfort   54.00 gap 0.0000
+negative mean price, rooms cooler              base  -144.00 saved   -14.40 | hours     0.00 less    -7.20 cooler    -7.20 stored    -0.00 | comfort   -7.20 gap 0.0000
+negative mean price, heat stored               base  -148.80 saved    -4.80 | hours     0.00 less     0.00 cooler     0.00 stored    -4.80 | comfort    0.00 gap 0.0000
+first 30 h after an absence, one price         base  1612.00 saved   347.20 | hours     0.00 less  -148.80 cooler     0.00 stored   496.00 | comfort  297.60 gap 0.0000
+  the same 30 h, no heat stored                base  1116.00 saved   297.60 | hours     0.00 less     0.00 cooler   297.60 stored     0.00 | comfort  297.60 gap 0.0000
+under the coverage floor, 20 h                 no row
+thermostat off all month (0 kW)                no saving stated; parts keys: False
+drawn months 600: cap cuts 281; of these the cut is only the heat bought and stored: 87

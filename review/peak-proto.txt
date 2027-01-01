@@ -1,0 +1,9 @@
+window  15: 120 month ends, receipt off by more than 0.01 in 0, worst 0.000 kW
+window  60: 120 month ends, receipt off by more than 0.01 in 0, worst 0.000 kW
+window 120: 120 month ends, receipt off by more than 0.01 in 0, worst 0.000 kW
+clock none                 December billed 7.0
+clock November             December billed 7.0
+clock 1970                 December billed 7.0
+clock 1970 then November   December billed 1.0
+clock January then 1970    December billed 1.0
+fee against the plain sum over the pieces, 3000 draws: worst 0.000000
