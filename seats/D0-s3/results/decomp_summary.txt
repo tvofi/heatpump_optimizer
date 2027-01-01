@@ -1,0 +1,30 @@
+2400 err []
+dhw ran 800 iter moved 7 extra pass 7 [('winter_typical/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/48h', 2045.439, 1), ('winter_typical/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/48h', 156.444, 1), ('summer_negative/shoulder/single-zone/dhw/flow-setpoint-behind-valve/48h', 0.267, 1), ('shoulder/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h', 0.189, 1), ('winter_narrow/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/48h', 0.056, 1), ('summer_negative/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/48h', 0.01, 1)]
+breach>0 284 removed by moves 41 window_min<45 0 44.95254203007401
+[('summer_typical/summer_cool', 18), ('flat/summer_cool', 16), ('shoulder/summer_cool', 16), ('winter_extreme/summer_warm', 16), ('winter_moderate/summer_warm', 16), ('winter_narrow/summer_warm', 16), ('winter_typical/summer_warm', 16), ('summer_negative/summer_cool', 12), ('winter_typical/summer_cool', 12), ('summer_negative/summer_warm', 10), ('winter_extreme/shoulder', 10), ('winter_extreme/summer_cool', 10), ('winter_extreme/winter_cold', 10), ('winter_moderate/summer_cool', 10), ('winter_narrow/shoulder', 10), ('winter_narrow/summer_cool', 10), ('winter_narrow/winter_cold', 10), ('shoulder/winter_cold', 8), ('flat/summer_warm', 8), ('shoulder/summer_warm', 8), ('summer_typical/shoulder', 8), ('summer_typical/summer_warm', 8), ('winter_moderate/shoulder', 8), ('winter_typical/shoulder', 8), ('shoulder/winter_mild', 2), ('summer_negative/shoulder', 2), ('winter_extreme/winter_mild', 2), ('winter_typical/winter_cold', 2), ('winter_typical/winter_mild', 2)]
+flat 76 obj gain sum 0.24 max 0.1 share of bill % 0.01 n>0.5% 2
+shoulder 66 obj gain sum 6.83 max 0.344 share of bill % 0.44 n>0.5% 32
+summer_negative 76 obj gain sum 0.0 max 0.001 share of bill % 0.0 n>0.5% 0
+summer_typical 66 obj gain sum 0.68 max 0.058 share of bill % 0.08 n>0.5% 13
+winter_extreme 52 obj gain sum 27.79 max 0.975 share of bill % 1.34 n>0.5% 49
+winter_moderate 66 obj gain sum 5.61 max 0.275 share of bill % 0.18 n>0.5% 19
+winter_narrow 54 obj gain sum 3.45 max 0.296 share of bill % 0.14 n>0.5% 6
+winter_typical 60 obj gain sum 6.44 max 0.307 share of bill % 0.29 n>0.5% 29
+winter_extreme/winter_mild/two-zone/dhw/wood/48h bill 73.03 [113.928, 112.953] [26.33, 25.35] [45.85, 45.06] 240
+winter_extreme/winter_mild/two-zone/dhw/manual-valve-buffer/48h bill 85.12 [112.162, 111.187] [26.33, 25.35] [45.85, 45.06] 240
+winter_extreme/winter_mild/single-zone/dhw/plain/48h bill 75.9 [84.525, 83.573] [26.33, 25.35] [45.85, 45.06] 240
+winter_extreme/winter_mild/single-zone/dhw/valve-storage/48h bill 70.3 [104.673, 103.723] [26.33, 25.35] [45.85, 45.06] 240
+winter_extreme/winter_mild/single-zone/dhw/wood/48h bill 70.3 [104.673, 103.723] [26.33, 25.35] [45.85, 45.06] 240
+winter_extreme/winter_mild/two-zone/dhw/manual-valve-buffer/24h bill 34.34 [59.42, 58.49] [12.94, 12.01] [45.85, 45.06] 241
+winter_extreme/winter_mild/single-zone/dhw/manual-valve-buffer/24h bill 35.44 [51.509, 50.579] [12.94, 12.01] [45.85, 45.06] 241
+winter_extreme/winter_mild/two-zone/dhw/plain/24h bill 44.09 [54.057, 53.127] [12.94, 12.01] [45.85, 45.06] 240
+winter_extreme/winter_cold/two-zone/dhw/plain/24h bill 112.94 [132.644, 131.714] [17.66, 16.73] [45.53, 44.96] 240
+winter_extreme/winter_cold/two-zone/dhw/valve-storage/24h bill 82.87 [149.57, 148.64] [17.66, 16.73] [45.53, 44.96] 241
+terminal credit: with it minus without it (docstring: without it the plan coasts the tail down and reports borrowed heat as saving)
+6h 800 end room K mean 0.172 min 0.0 | tail kWh mean -0.009 | lower end room with credit 0 | deferred SEK mean -1.495 | floor breached without 32 with 0 | bill minus deferral-adjusted -59.4
+24h 800 end room K mean 0.969 min -0.237 | tail kWh mean 3.412 | lower end room with credit 1 | deferred SEK mean -8.022 | floor breached without 256 with 43 | bill minus deferral-adjusted -547.3
+48h 800 end room K mean 1.127 min -0.044 | tail kWh mean 3.383 | lower end room with credit 0 | deferred SEK mean -8.568 | floor breached without 261 with 71 | bill minus deferral-adjusted -530.6
+  lowest winter_narrow/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/24h {'end_room': (18.22, 18.46), 'end_slab': (20.93, 20.32), 'kwh': (20.89, 20.25), 'cost': (38.7, 41.55)}
+  lowest summer_typical/winter_cold/two-zone/dhw/plain/48h {'end_room': (16.5, 16.54), 'end_slab': (21.63, 21.63), 'kwh': (145.84, 146.13), 'cost': (45.26, 46.05)}
+  lowest summer_negative/summer_cool/two-zone/dhw/manual-valve-buffer/48h {'end_room': (21.45, 21.45), 'end_slab': (22.34, 22.35), 'kwh': (15.88, 15.88), 'cost': (-0.03, -0.03)}
+  lowest summer_typical/winter_cold/two-zone/dhw/manual-valve-buffer/48h {'end_room': (16.5, 16.5), 'end_slab': (20.07, 19.71), 'kwh': (136.87, 133.22), 'cost': (41.69, 41.35)}

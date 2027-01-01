@@ -1,0 +1,29 @@
+plant plain                                n=480 C_real=8426.2 regret=24.867 (0.29%) drop1=22.255 max=2.612 n>1%=39 max_model_gap=0.0000
+price flat                                 n=60 C_real=1655.4 regret=0.000 (0.00%) drop1=0.000 max=0.000 n>1%=0 max_model_gap=0.0000
+price shoulder                             n=60 C_real=798.0 regret=1.944 (0.24%) drop1=1.449 max=0.495 n>1%=3 max_model_gap=0.0000
+price summer_negative                      n=60 C_real=167.5 regret=6.362 (3.28%) drop1=5.597 max=0.765 n>1%=12 max_model_gap=0.0000
+price summer_typical                       n=60 C_real=346.2 regret=8.508 (2.46%) drop1=5.896 max=2.612 n>1%=22 max_model_gap=0.0000
+price winter_extreme                       n=60 C_real=1533.9 regret=3.793 (0.25%) drop1=2.674 max=1.119 n>1%=1 max_model_gap=0.0000
+price winter_moderate                      n=60 C_real=1248.0 regret=1.401 (0.11%) drop1=0.961 max=0.439 n>1%=0 max_model_gap=0.0000
+price winter_narrow                        n=60 C_real=1691.9 regret=0.506 (0.03%) drop1=0.336 max=0.170 n>1%=0 max_model_gap=0.0000
+price winter_typical                       n=60 C_real=985.2 regret=2.355 (0.24%) drop1=1.314 max=1.041 n>1%=1 max_model_gap=0.0000
+weather shoulder                           n=96 C_real=465.5 regret=2.748 (0.58%) drop1=2.299 max=0.449 n>1%=13 max_model_gap=0.0000
+weather summer_cool                        n=96 C_real=258.2 regret=0.000 (0.00%) drop1=0.000 max=0.000 n>1%=0 max_model_gap=0.0000
+weather summer_warm                        n=96 C_real=194.0 regret=0.000 (0.00%) drop1=0.000 max=0.000 n>1%=0 max_model_gap=0.0000
+weather winter_cold                        n=96 C_real=5707.6 regret=14.125 (0.25%) drop1=11.513 max=2.612 n>1%=8 max_model_gap=0.0000
+weather winter_mild                        n=96 C_real=1800.8 regret=7.994 (0.44%) drop1=6.794 max=1.200 n>1%=18 max_model_gap=0.0000
+horizon 24h                                n=160 C_real=2825.2 regret=4.019 (0.14%) drop1=3.093 max=0.926 n>1%=8 max_model_gap=0.0000
+horizon 48h                                n=160 C_real=2822.5 regret=4.393 (0.16%) drop1=3.452 max=0.941 n>1%=8 max_model_gap=0.0000
+horizon 6h                                 n=160 C_real=2778.5 regret=16.455 (0.59%) drop1=13.843 max=2.612 n>1%=23 max_model_gap=0.0000
+summer_typical/winter_cold/single-zone/dhw/plain/6h          C_real=15.599 C_same=12.987 regret=2.612 greedy
+summer_typical/winter_mild/single-zone/no-dhw/plain/6h       C_real=6.299 C_same=5.099 regret=1.200 greedy
+winter_extreme/winter_cold/two-zone/dhw/plain/6h             C_real=118.478 C_same=117.359 regret=1.119 perturbed
+summer_typical/winter_mild/single-zone/dhw/plain/6h          C_real=7.831 C_same=6.718 regret=1.113 greedy
+winter_typical/winter_cold/two-zone/dhw/plain/6h             C_real=70.063 C_same=69.022 regret=1.041 perturbed
+winter_extreme/winter_cold/two-zone/dhw/plain/48h            C_real=126.813 C_same=125.871 regret=0.941 perturbed
+winter_extreme/winter_cold/two-zone/dhw/plain/24h            C_real=127.367 C_same=126.441 regret=0.926 perturbed
+winter_extreme/winter_cold/single-zone/dhw/plain/6h          C_real=47.344 C_same=46.563 regret=0.781 perturbed
+summer_negative/winter_mild/single-zone/dhw/plain/6h         C_real=1.578 C_same=0.814 regret=0.765 greedy
+summer_negative/winter_mild/single-zone/dhw/plain/48h        C_real=-0.315 C_same=-1.073 regret=0.758 greedy
+summer_negative/winter_mild/two-zone/dhw/plain/24h           C_real=1.028 C_same=0.270 regret=0.758 greedy
+summer_negative/winter_cold/single-zone/dhw/plain/6h         C_real=13.247 C_same=12.566 regret=0.681 perturbed

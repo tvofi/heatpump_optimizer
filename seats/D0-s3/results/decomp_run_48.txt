@@ -1,0 +1,8 @@
+RESULT cells=2400 count
+RESULT errors=0 count
+RESULT J_sum=13369977.4300 objective-units
+RESULT iter_gain_sum=2202.4074 objective-units
+RESULT move_gain_sum=187539.8987 objective-units
+RESULT thread_factor=1.627 ratio
+RESULT load1=2.38 load
+RESULT swapins=0 count
