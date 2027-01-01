@@ -125,8 +125,10 @@ async def command_frequency(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig, watchdog: FrequencyWatchdog,
     hz: float, arm_step: ArmStep,
 ) -> Sent:
-    """Write the compressor frequency where it is due; a failure is logged once and owed."""
+    """Write the compressor frequency where it is due; a failure is logged once and owed, as is a number that is away."""
     entity_id = str(config.compressor_freq_entity)
+    if not delivers_to(hass.states.get(entity_id)):
+        return Sent.OWED
     try:
         sent = await off_restore.in_flight(hass, entry, FREQUENCY_RESTORE, watchdog.command(
             hz, lambda: arm_step(off_restore.async_arm(hass, entry, config, FREQUENCY_RESTORE)),

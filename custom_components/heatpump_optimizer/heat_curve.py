@@ -673,9 +673,9 @@ async def _write_persistent_target(
             return True
         if sent is Sent.HELD:  # never called: no dwell or day's write spent (D16-s1-77)
             await _take_back(hass, entry, state, prior)
-            return False
-        state["misses"] = prior.get("misses", 0)  # a raised call is no miss of the entity's; it may have arrived: dwell/count kept
-        await off_restore.async_save_state(hass, entry)
+        else:
+            state["misses"] = prior.get("misses", 0)  # a raised call is no miss of the entity's; it may have arrived: dwell/count kept
+            await off_restore.async_save_state(hass, entry)
         return False
 
 

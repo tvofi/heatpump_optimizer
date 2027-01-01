@@ -365,7 +365,7 @@ from .optimizer import (
 )
 # After every other import: the numbers' restores register behind theirs.
 from . import number_restore, write_door
-from .write_record import Sent, delivers_to
+from .write_record import Sent
 
 if TYPE_CHECKING:  # annotations only; tests/hastub carries neither name
     from homeassistant.core import Event
@@ -7702,8 +7702,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self._mode == MODE_OFF or _plan_let_go(self) \
                 or fault_hold.held(self.entry):
             return False
-        if not delivers_to(self.hass.states.get(entity_id)):
-            return True  # never recorded (D16-s1-05), owed (D16-s2-02)
         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
         target = self._learned.freq_map.recommend(pump_arbiter.served_kw(self, self._commanded_split()), hz_min, hz_max)
         hz_min, hz_max = step_bounds(self.hass, entity_id, hz_min, hz_max)  # the rounding below stays inside (D16-s1-03)
