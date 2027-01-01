@@ -201,9 +201,11 @@ def copied(dst: Path) -> Path:
         if (ROOT / rel).is_file():
             (dst / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / rel, dst / rel)
-    for cmd in (["init", "-q"], ["add", "-Af"], ["-c", "user.name=x", "-c", "user.email=x@x", "-c", "commit.gpgsign=false", "commit", "-q",
-                                                "--no-verify", "-m", "the tree under test"]):
-        subprocess.run(["git", *cmd], cwd=dst, check=True)
+    sys.path.insert(0, str(ROOT / "tests"))
+    from throwaway_git import throwaway_git_init
+    env = throwaway_git_init(dst, "-q")
+    for cmd in (["add", "-Af"], ["commit", "-q", "--no-verify", "-m", "the tree under test"]):
+        subprocess.run(["git", *cmd], cwd=dst, env=env, check=True)
     return dst
 
 
