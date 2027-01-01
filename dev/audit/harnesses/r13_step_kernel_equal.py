@@ -19,8 +19,11 @@ RESULT capped_less_heat: kWh, the most any house's emitters gave less over the c
 RESULT seen_nudge: houses that move when the slab transfer and the losses are one part in 1e12 larger;
 0 would mean the comparison sees nothing.
 
+RESULT time_<house>_<source>: with --time alone: processor time of one simulate_step, after over before, each the least of
+12 walks in each of 5 processes that take turns; on a busy machine it says nothing.
+
 Command:
-  python3 dev/audit/harnesses/r13_step_kernel_equal.py --before <tree at the base> [--after <tree>]
+  python3 dev/audit/harnesses/r13_step_kernel_equal.py --before <tree at the base> [--after <tree>] [--time]
 """
 from __future__ import annotations
 
@@ -160,6 +163,45 @@ def measure(rows, nudge):
         print(json.dumps([name, flat(parts)]), flush=True)
 
 
+TIMED = ("1 floor one none 500 l e0", "1 floor one smart_read 500 l e0", "2 floors one,two none 500 l e0", "2 floors one,two smart_read 500 l e0", "3 groups smart_read")
+
+
+def clock(rows):
+    """One line of JSON: the least microseconds a step took, by house and source."""
+    import time
+    sys.path[:0] = [str(Path.cwd() / part) for part in ("tests/hastub", "tests", "custom_components")]
+    from heatpump_optimizer import valve_store as vs
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalState
+    least = {}
+    for name, evidence, config in rows:
+        if name not in TIMED:
+            continue
+        model = ThermalModel(built(config, evidence, 0.0))
+        for label, source in (("alone", None), ("capped", vs.SourceStep(1.0, None, 5.0))):
+            if source is not None and "none" in name:
+                continue
+            took = []
+            for _ in range(12):
+                state, begun = ThermalState(), time.process_time()
+                for i in range(400):
+                    state = model.simulate_step(state, 1.0 + i % 3, -3.0, 2.0, 0.0, 50.0, 0.25, source=source)
+                took.append((time.process_time() - begun) / 400 * 1e6)
+            least[f"{name}_{label}"] = min(took)
+    print(json.dumps(least), flush=True)
+
+
+def timed(before, after):
+    least = {before: {}, after: {}}
+    for _ in range(5):
+        for tree in (before, after):
+            out = subprocess.run([sys.executable, str(HERE), "--clock"], cwd=tree, stdout=subprocess.PIPE, text=True, check=True).stdout
+            for key, took in json.loads(out.splitlines()[-1]).items():
+                least[tree][key] = min(took, least[tree].get(key, took))
+    assert least[before].keys() == least[after].keys() and len(least[after]) == 8
+    for key, took in least[after].items():
+        print(f"RESULT time_{key.replace(' ', '_')}={took / least[before][key]:.3f} ratio ({least[before][key]:.1f} -> {took:.1f} us)")
+
+
 def taken(tree, nudge=0.0, parts=2):
     """Every house's floats in ``tree``, by name."""
     runs = [subprocess.Popen([sys.executable, str(HERE), "--part", f"{k}/{parts}", "--nudge", repr(nudge)], cwd=tree,
@@ -185,7 +227,13 @@ def main():
     ask.add_argument("--after", default=str(repo_root(HERE)))
     ask.add_argument("--part")
     ask.add_argument("--nudge", type=float, default=0.0)
+    ask.add_argument("--time", action="store_true")
+    ask.add_argument("--clock", action="store_true")
     args = ask.parse_args()
+    if args.clock:
+        return clock(houses())
+    if args.time:
+        return timed(args.before, args.after)
     if args.part:
         k, parts = map(int, args.part.split("/"))
         return measure(houses()[k::parts], args.nudge)

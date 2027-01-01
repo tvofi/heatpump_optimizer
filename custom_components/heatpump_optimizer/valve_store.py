@@ -643,14 +643,14 @@ def series_lift(
     return (_cap_store(stores, bound) if bound is not None else stores), sources
 
 
-def _topped_up(got: ZoneDelivery, unaided_kw: np.ndarray) -> ZoneDelivery:
-    """``got`` of a capped source, its stores giving what they would without one where the two together give less.
+def _topped_up(got: ZoneDelivery, unaided_kw: np.ndarray, behind: np.ndarray) -> ZoneDelivery:
+    """``got``, its stores giving what they would without a source where the circuits are ``behind`` their curve and get less.
 
     The return the source lifts from is the curve's, which a source too small to reach the curve never makes: left
     alone it would cost the rooms heat (#5254). Made up to the circuits' sum, so the tank's own bound still holds."""
     given = got.stores + cast(np.ndarray, got.source)
     gaps = np.maximum(0.0, unaided_kw - given)
-    short, open_kw = np.maximum(0.0, sum_circuits(unaided_kw) - sum_circuits(given)), sum_circuits(gaps)
+    short, open_kw = np.where(behind, np.maximum(0.0, sum_circuits(unaided_kw) - sum_circuits(given)), 0.0), sum_circuits(gaps)
     return got._replace(stores=got.stores + gaps * (short / np.where(open_kw > 0.0, open_kw, 1.0)))
 
 
@@ -1165,15 +1165,16 @@ def nzone_valve_delivery(
     floor_temp = np.minimum.reduce(node)
     if source is not None:
         bends = circuits.bend if circuits.has_bend else (0.0,) * len(circuits.ua)
+        asked = [bent(ua * np.maximum(0.0, flow_set - zone), np.maximum(0.0, flow_set - zone), b) for ua, b, zone in zip(circuits.ua, bends, node)]
         stores, sources = _step_series_lift(
-            [(bent(ua * np.maximum(0.0, flow_set - zone), np.maximum(0.0, flow_set - zone), b), zone)
-             for ua, b, zone in zip(circuits.ua, bends, node)],
-            flow_set, T_buf, floor_temp, charge, loss, circuits.c_buf, dt_hours,
+            list(zip(asked, node)), flow_set, T_buf, floor_temp, charge, loss, circuits.c_buf, dt_hours,
             source, p.emitter_design_delta_t_floored,
         )
         got = ZoneDelivery(np.stack(stores), np.stack(sources))
-        return got if not math.isfinite(source.capacity_kw) else _topped_up(
-            got, nzone_valve_delivery(p, circuits, node, tanks, flow_set, supply_kw, dt_hours, None).stores)
+        behind = circuit_total(stores) + circuit_total(sources) < circuit_total(asked) * (1.0 - 1e-9)
+        if not math.isfinite(source.capacity_kw) or not np.any(behind):  # the curve is the most any source or tank gives
+            return got
+        return _topped_up(got, nzone_valve_delivery(p, circuits, node, tanks, flow_set, supply_kw, dt_hours, None).stores, behind)
     supply = T_buf if T_wood is None else np.maximum(T_wood, T_buf)
     mixed = np.minimum(supply, flow_set)
     inlet = np.where(circuits.bypasses_valve, T_buf, mixed) if circuits.any_bypass else mixed
