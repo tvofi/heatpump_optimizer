@@ -8,20 +8,20 @@ Every unit the enumerator prints is a row of `LEDGER.tsv`. Helper agents located
 
 | file | no claim | true | false | unverifiable |
 |---|---|---|---|---|
-| custom_components/heatpump_optimizer/translations/da.json | 1476 | 2157 | 57 | 65 |
-| docs/heat-curve.md | 13 | 129 | 4 | 27 |
+| custom_components/heatpump_optimizer/translations/da.json | 1476 | 2171 | 58 | 50 |
+| docs/heat-curve.md | 13 | 130 | 4 | 26 |
 | docs/automations.md | 8 | 41 | 8 | 0 |
 | docs/index.html | 99 | 94 | 9 | 6 |
 
 ## Findings
 
-### D6-s9-01 (low): da.json: 45 distinct statements contradict the code or name a label that is not shown
+### D6-s9-01 (low): da.json: 46 distinct statements contradict the code or name a label that is not shown
 
 Danish UI text states facts production contradicts: for example, a combi tank's hot-water probe earns a fire credit without a buffer probe, the disinfection switch write is retried at every update, and a power switch needs a set-point to count as on/off.
 
-Most sentences translate an English source that is wrong in the same way; others are Danish only: 'fjerne posten' for unload, 'målt gennemstrømning' for a power meter, and five captions no Danish field carries. Two call 0.6 typical of modern triple glazing, where the same file gives 0.3 for triple low-emission glass. Part 2: probes2.py drives four more (da_contradicted=4, 0 under --perturb). The mould-floor help says a hot-water-only mode lets the plan still promise the floor; the plan solved with space heating blocked runs 4.9 K under it in its own room curve (decide.py mold_plan_below_floor_K=4.932, 0 when not blocked). Two texts say transfer fees run a few tenths of a euro and tens of yen per kWh; published averages are 0.09 EUR and under 10 yen (sources, not a run).
+Most sentences translate an English source that is wrong in the same way; others are Danish only: 'fjerne posten' for unload, 'målt gennemstrømning' for a power meter, and five captions no Danish field carries. Two call 0.6 typical of modern triple glazing, where the same file gives 0.3 for triple low-emission glass. Part 2: probes2.py drives four more (da_contradicted=4, 0 under --perturb). The mould-floor help says a hot-water-only mode lets the plan still promise the floor; the plan solved with space heating blocked runs 4.9 K under it in its own room curve (decide.py mold_plan_below_floor_K=4.932, 0 when not blocked). Two texts say transfer fees run a few tenths of a euro and tens of yen per kWh; published averages are 0.09 EUR and under 10 yen (sources, not a run). The set-up text says the defaults fit a typical well-insulated house on a concrete slab; on the package's own presets at 140 m2 the default heat loss is nearest 1960-1980 and 1.95 times post-2005 (decide2.py default_loss_over_post_2005=1.95, 1.00 when started from that preset).
 
-`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py`: 29 contradicted facts (da_contradicted); 57 ledger rows false; with `--perturb` 0. Fix: Correct the sentences in en.json/strings.json and every translation; for the Danish-only ones, da.json. Resembles D6-s9-01 of the earlier record; its fact list was not available to this seat, so a fixer should merge the two.
+`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py`: 29 contradicted facts (da_contradicted); 58 ledger rows false; with `--perturb` 0. Fix: Correct the sentences in en.json/strings.json and every translation; for the Danish-only ones, da.json. Resembles D6-s9-01 of the earlier record; its fact list was not available to this seat, so a fixer should merge the two.
 
 | unit | probe or line | what differs |
 |---|---|---|
@@ -70,6 +70,7 @@ Most sentences translate an English source that is wrong in the same way; others
 |  services.suggest_settings.fields.ai_task_entity.description (K2862, 1 unit) | services.py:1540 | says HA sends the text shown here; code sends the generated tuning prompt+brief (assistant.render_tuning_prompt), not any text shown in this field (EN same) |
 |  options.step.comfort.sections.mold.data_description.mold_floor_breach_margin (K0762, 1 unit) | decide.py | says the plan still promises the floor in a hot-water-only mode; production plans the block and its own room curve runs 4.9 K under the floor |
 |  options.error.grid_fee_rules_implausible, issues.grid_fee_magnitude.description (K1680, K2098, 2 units) | web sources | says transfer fees run a few tenths of a euro and tens of yen per kWh; published averages are 0.09 EUR (BDEW, August 2026) and under 10 yen (TEPCO PG, September 2026), read as web search excerpts |
+|  config.step.thermal.description (K0116, 1 unit) | decide2.py | says the defaults fit a typical well-insulated Scandinavian house on a concrete slab; on the package's own presets at their default 140 m2 the shipped 150 W/K is nearest the 1960-1980 era and 1.95 times post-2005, and the slab mass 5 kWh/K is a third of the concrete-slab preset's 15.4 |
 
 ### D6-s9-02 (low): heat-curve.md: 4 statements the code contradicts (peak guard over off, curve bias, dwell, removal)
 
@@ -136,13 +137,16 @@ The five learners default to False and the fixed contract column needs a fixed p
 - A cooler night target saves money as a rule (da.json comfort_temp_night): three simulated days in closed loop. `PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py`: night_cells_cheaper=8 of 10 cells, change -48.4 % to +1.8 %; equal where the pump runs at capacity; --perturb 0. At the flat price the saving stays (-5.1 and -6.5 %): it is less heat, not timing. The rooms also end cooler, so part of it is heat not yet bought back
 - Treating a curve command as instant would credit heat not yet delivered (docs/heat-curve.md). `PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py`: lag_gap=2.500 K of a 3 K command after 15 min at the default time constant; --perturb 0
 - The worked Luxtronik example of docs/heat-curve.md follows from its printed formula. `PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py`: formula_instant=27.12, formula_averaged=27.59 degC, as printed; the reading itself is field data
+- A plan held under the floor by pump capacity recovers with another heat source (issue text). `PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide2.py`: breach_without_K=0.831, breach_with_2kW_K=0.000 in four cells; 1 kW still leaves 0.23 to 0.31 K; --perturb (no cap) 0
+- 45 degC in the tank is enough for an ordinary shower. `PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide2.py`: 242 to 250 L at 38 degC from the default 200 L tank, about 30 min; an arithmetic model, no perturbation
+- An east or west window catches only part of the day. `PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py`: sun_hours_east_west=0.49, sun_beam_east_west=0.32 of a south facade, October to March; solar geometry, no production code; --perturb 1.00
 
 Set aside: Flags read and set aside as holding on a fair reading (rows true): K0009 K0011 K0409 K0687 K0700 K0713 K0985-K0987 K1112 K1402 K2628 K2803, heat-curve.md#a9e85125aa, index.html#707669ed90.
 
 ## Not finished
 
 - D6.M1: Redispatched items naming files outside the four of this seat were not measured: other seats hold them.
-- D6.M2: 98 claim units stay undecided: advice, building physics, third-party devices, field readings. Each is named in not_reached with its obstacle.
+- D6.M2: 82 claim units stay undecided: advice, building physics, third-party devices, field readings. Each is named in not_reached with its obstacle.
 - D6.M2: True rows were decided by reading the deciding line, located by helper agents, not by running it; the seat compared a random 45 of 1900 distinct ones with their quoted code, and judged every flagged one.
 - D6.M2: False rows without a production run: the wording row K2435 (anchored line), and the glazing (K0180) and transfer-fee (K1680, K2098) figures, which rest on sources; the transfer-fee sources were read as web search excerpts, because their hosts are blocked here.
 - D6.M2: host blocked (my.home-assistant.io, buymeacoffee.com): the HEAD check of each external link to these hosts. The orchestrator note reports my.home-assistant.io 200. It names buymeacoffee.com/rpgshcwb2tpn; the page links /rpgshcwb2tp, which stays unread. Part 2 sent one HEAD request to buymeacoffee.com although the brief says not to try; the proxy refused it.
@@ -155,7 +159,7 @@ Set aside: Flags read and set aside as holding on a fair reading (rows true): K0
 - D6-s3: custom_components/heatpump_optimizer/translations/en.json, the English sources of the false da.json rows: Most false Danish sentences render an English sentence with the same content (tank_levels fire credit, disinfection retry, on/off detection, outlet-limit "each time", charge limit on a combi store).
 - D6-s2: custom_components/heatpump_optimizer/strings.json, the same sentences: Same content as en.json.
 - D6-s2: blueprints/automation/notify_on_manual_plan.yaml, condition: If it carries the condition of the example in docs/automations.md, it notifies again for the same override after the sensor was unavailable.
-- D6-s3: custom_components/heatpump_optimizer/translations/en.json, mold_floor_breach_margin, grid_fee_magnitude, grid_fee_rules_implausible: English sources of two more false Danish statements: the plan promising the mould floor in a hot-water-only mode, and the transfer-fee magnitudes in euro and yen.
+- D6-s3: custom_components/heatpump_optimizer/translations/en.json, mold_floor_breach_margin, grid_fee_magnitude, grid_fee_rules_implausible: English sources of three more false Danish statements: the plan promising the mould floor in a hot-water-only mode, and the transfer-fee magnitudes in euro and yen, and the defaults fitting a well-insulated house (config.step.thermal).
 - unknown: custom_components/heatpump_optimizer/optimizer.py, HeatPumpOptimizer.optimize: In one closed-loop cell (two zones, winter_moderate/winter_mild, 3 days) a night target of 19 uses 6 kWh less than 21 and costs 1.8 % more.
 
 ## Exposure
@@ -174,3 +178,4 @@ docs/index.html, docs/heat-curve.md, docs/automations.md and the live Pages site
 - `dev/audit/rounds/round13/D6/s9/make_ledger.py`
 - `dev/audit/rounds/round13/D6/s9/probes2.py`
 - `dev/audit/rounds/round13/D6/s9/decide.py`
+- `dev/audit/rounds/round13/D6/s9/decide2.py`

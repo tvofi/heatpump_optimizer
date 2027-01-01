@@ -117,7 +117,7 @@ custom_components/heatpump_optimizer/translations/da.json#426d8f835c	0	claim	sed
 custom_components/heatpump_optimizer/translations/da.json#0cea409197	0	claim	see result; code: optimizer.py:185	second trace: no planned level lies between 0 and the minimum; below it is duty cycling	true	-
 custom_components/heatpump_optimizer/translations/da.json#f1c1604ee5	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#5f6a242be1	0	claim	sed -n 3210p custom_components/heatpump_optimizer/config_flow.py	async def async_step_thermal(	true	-
-custom_components/heatpump_optimizer/translations/da.json#2a71a43950	0	claim	none found	-	unverifiable	'typical Scandinavian house' not decided by code
+custom_components/heatpump_optimizer/translations/da.json#2a71a43950	0	claim	decide2.py	says the defaults fit a typical well-insulated Scandinavian house on a concrete slab; on the package's own presets at their default 140 m2 the shipped 150 W/K is nearest the 1960-1980 era and 1.95 times post-2005, and the slab mass 5 kWh/K is a third of the concrete-slab preset's 15.4	false	says the defaults fit a typical well-insulated Scandinavian house on a concrete slab; on the package's own presets at their default 140 m2 the shipped 150 W/K is nearest the 1960-1980 era and 1.95 times post-2005, and the slab mass 5 kWh/K is a third of the concrete-slab preset's 15.4
 custom_components/heatpump_optimizer/translations/da.json#6fc5fd7f9f	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#905901ec7f	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#1c05ed9b4a	0	no-claim	-	-	-	-
@@ -188,7 +188,7 @@ custom_components/heatpump_optimizer/translations/da.json#3f6ede1570	0	claim	sed
 custom_components/heatpump_optimizer/translations/da.json#44d0285b5c	0	claim	sed -n 3057p custom_components/heatpump_optimizer/thermal_model.py	Q_solar = solar_radiation * window_area * orientation_factor * SHGC / 1000	true	-
 custom_components/heatpump_optimizer/translations/da.json#f9623d5a09	0	claim	sed -n 3057p custom_components/heatpump_optimizer/thermal_model.py	Q_solar = solar_radiation * window_area * orientation_factor * SHGC / 1000	true	-
 custom_components/heatpump_optimizer/translations/da.json#276ef7bb1e	0	claim	sed -n 3070p custom_components/heatpump_optimizer/thermal_model.py	* p.solar_orientation_factor	true	-
-custom_components/heatpump_optimizer/translations/da.json#665cac3f02	0	claim	none found	-	unverifiable	orientation advice; code only multiplies
+custom_components/heatpump_optimizer/translations/da.json#665cac3f02	0	claim	decide.py	sun geometry, October to March, 59.3 N: an east or west facade sees 0.49 of the sun hours and 0.32 of the beam a south one does	true	-
 custom_components/heatpump_optimizer/translations/da.json#73ee907aff	0	claim	sed -n 1p custom_components/heatpump_optimizer/services.yaml	# Structure only. Every name and description lives in the translation	false	says 0.6 is typical of modern triple glazing; the same file (K2614) gives 0.3 for triple low-emission glass, and Penn State lists 0.37 whole window, 0.49 centre
 custom_components/heatpump_optimizer/translations/da.json#38f816b748	0	claim	sed -n 3071p custom_components/heatpump_optimizer/thermal_model.py	* p.solar_heat_gain_coefficient	true	-
 custom_components/heatpump_optimizer/translations/da.json#6afdaa0ae9	0	claim	sed -n 747p custom_components/heatpump_optimizer/entry_config.py	if two_zone_mode == const.TWO_ZONE_MODE_ON:	true	-
@@ -216,7 +216,7 @@ custom_components/heatpump_optimizer/translations/da.json#797cf8295d	0	claim	sed
 custom_components/heatpump_optimizer/translations/da.json#b771e8a0af	0	claim	sed -n 125p custom_components/heatpump_optimizer/dhw_schedule.py	if t == "weekdays":	true	-
 custom_components/heatpump_optimizer/translations/da.json#f175db2e79	0	claim	sed -n 329p custom_components/heatpump_optimizer/dhw_schedule.py	def parse_weekly_windows(	true	-
 custom_components/heatpump_optimizer/translations/da.json#0f77c7103b	0	claim	sed -n 844p custom_components/heatpump_optimizer/dhw_planner.py	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	true	-
-custom_components/heatpump_optimizer/translations/da.json#7ff6e7ca0a	0	claim	none found	-	unverifiable	shower comfort temperature
+custom_components/heatpump_optimizer/translations/da.json#7ff6e7ca0a	0	claim	decide2.py	dhw_mixed_litres: the default 200 L tank at 45 degC gives 242 to 250 L at 38 degC, about 30 min of shower	true	-
 custom_components/heatpump_optimizer/translations/da.json#dd402ec028	0	claim	sed -n 844p custom_components/heatpump_optimizer/dhw_planner.py	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	true	-
 custom_components/heatpump_optimizer/translations/da.json#9b1acb28f1	0	claim	sed -n 844p custom_components/heatpump_optimizer/dhw_planner.py	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	true	-
 custom_components/heatpump_optimizer/translations/da.json#599e4cf40b	0	claim	sed -n 1767p custom_components/heatpump_optimizer/const.py	DEFAULT_DHW_IDLE_MIN_TEMP: Final = 20.0 # °C	true	-
@@ -312,7 +312,7 @@ custom_components/heatpump_optimizer/translations/da.json#f73fbc2040	0	claim	sed
 custom_components/heatpump_optimizer/translations/da.json#5a43f19a28.7	0	claim	sed -n 1304p custom_components/heatpump_optimizer/config_flow.py	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	true	-
 custom_components/heatpump_optimizer/translations/da.json#f1258bfe45	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#16fcb31a4b	0	claim	see result; code: defrost.py:195	second trace: defrost duty 0.1 scales the COP to 0.85	true	-
-custom_components/heatpump_optimizer/translations/da.json#bf87bf6714	0	claim	none found	-	unverifiable	third-party polling behaviour
+custom_components/heatpump_optimizer/translations/da.json#bf87bf6714	0	claim	see result; code: web	myUplink polls every 60 s (home-assistant.io); Daikin Onecta every 10 min by default, MELCloud some sensors every 1-2 h (web search)	true	-
 custom_components/heatpump_optimizer/translations/da.json#9062d8b828	0	claim	sed -n 1304p custom_components/heatpump_optimizer/config_flow.py	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	true	-
 custom_components/heatpump_optimizer/translations/da.json#5372304e76	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#71ac178eca	0	claim	none found	-	unverifiable	third-party cloud behaviour
@@ -369,7 +369,7 @@ custom_components/heatpump_optimizer/translations/da.json#7966dada48.1	0	no-clai
 custom_components/heatpump_optimizer/translations/da.json#5a43f19a28.14	0	claim	sed -n 1304p custom_components/heatpump_optimizer/config_flow.py	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	true	-
 custom_components/heatpump_optimizer/translations/da.json#f1258bfe45.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#16fcb31a4b.1	0	claim	see result; code: defrost.py:195	second trace: defrost duty 0.1 scales the COP to 0.85	true	-
-custom_components/heatpump_optimizer/translations/da.json#bf87bf6714.1	0	claim	none found	-	unverifiable	third-party polling behaviour
+custom_components/heatpump_optimizer/translations/da.json#bf87bf6714.1	0	claim	see result; code: web	myUplink polls every 60 s (home-assistant.io); Daikin Onecta every 10 min by default, MELCloud some sensors every 1-2 h (web search)	true	-
 custom_components/heatpump_optimizer/translations/da.json#5a43f19a28.15	0	claim	sed -n 1304p custom_components/heatpump_optimizer/config_flow.py	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	true	-
 custom_components/heatpump_optimizer/translations/da.json#e8e115d6e7.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#b3dbb12df8.1	0	claim	sed -n 612p custom_components/heatpump_optimizer/pump_signals.py	elif fault is True:	true	-
@@ -1022,7 +1022,7 @@ custom_components/heatpump_optimizer/translations/da.json#dd402ec028.1	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#9b1acb28f1.1	0	claim	sed -n 844p custom_components/heatpump_optimizer/dhw_planner.py	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	true	-
 custom_components/heatpump_optimizer/translations/da.json#599e4cf40b.1	0	claim	sed -n 1767p custom_components/heatpump_optimizer/const.py	DEFAULT_DHW_IDLE_MIN_TEMP: Final = 20.0 # °C	true	-
 custom_components/heatpump_optimizer/translations/da.json#0f77c7103b.1	0	claim	sed -n 844p custom_components/heatpump_optimizer/dhw_planner.py	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	true	-
-custom_components/heatpump_optimizer/translations/da.json#7ff6e7ca0a.1	0	claim	none found	-	unverifiable	shower comfort temperature
+custom_components/heatpump_optimizer/translations/da.json#7ff6e7ca0a.1	0	claim	decide2.py	dhw_mixed_litres: the default 200 L tank at 45 degC gives 242 to 250 L at 38 degC, about 30 min of shower	true	-
 custom_components/heatpump_optimizer/translations/da.json#ee4b3bff2a.1	0	claim	sed -n 884p custom_components/heatpump_optimizer/dhw_planner.py	np.clip(	true	-
 custom_components/heatpump_optimizer/translations/da.json#7a06980cd7.1	0	claim	sed -n 883p custom_components/heatpump_optimizer/dhw_planner.py	required_ready = float(	true	-
 custom_components/heatpump_optimizer/translations/da.json#13205442cb.1	0	claim	sed -n 975p custom_components/heatpump_optimizer/thermal_model.py	return min(70.0, self.dhw_tank_setpoint if top is None else top)	true	-
@@ -1491,7 +1491,7 @@ custom_components/heatpump_optimizer/translations/da.json#b6fdf13d5d	0	no-claim	
 custom_components/heatpump_optimizer/translations/da.json#61914a27f3	0	claim	see result; code: const.py:520	https://hurbra.se/effektavgift-2026/ and byggahus.se: hourly values, three highest on different days, several weekday-only	true	-
 custom_components/heatpump_optimizer/translations/da.json#14269b5072	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#5844c7854a	0	claim	see result; code: const.py:520	https://hurbra.se/effektavgift-2026/ and byggahus.se: hourly values, three highest on different days, several weekday-only	true	-
-custom_components/heatpump_optimizer/translations/da.json#188c2282fb	0	claim	none found	-	unverifiable	third-party
+custom_components/heatpump_optimizer/translations/da.json#188c2282fb	0	claim	see result; code: web	Flemish capacity tariff: the month peak is the highest quarter-hour average (vlaamsenutsregulator.be, web search)	true	-
 custom_components/heatpump_optimizer/translations/da.json#34c9d1ca0f	0	claim	sed -n 177p custom_components/heatpump_optimizer/grid_fee.py	return _parse_cyclic_range(token, _MONTHS, 1, 12, "month")	true	-
 custom_components/heatpump_optimizer/translations/da.json#b3001d8555	0	claim	sed -n 174p custom_components/heatpump_optimizer/tariff.py	if self.months and when.month not in self.months:	true	-
 custom_components/heatpump_optimizer/translations/da.json#b54ee4a87e	0	claim	sed -n 175p custom_components/heatpump_optimizer/tariff.py	return 0.0	true	-
@@ -1604,7 +1604,7 @@ custom_components/heatpump_optimizer/translations/da.json#4aa7a631b8	0	no-claim	
 custom_components/heatpump_optimizer/translations/da.json#e57bf645c8	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#5460316ef5	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#3bbf8da748.12	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#255bef24f5	0	claim	none found	-	unverifiable	physics
+custom_components/heatpump_optimizer/translations/da.json#255bef24f5	0	claim	see result; code: web	a dead Zigbee sensor keeps its last value unless availability is set up (community.home-assistant.io, xda-developers.com, web search)	true	-
 custom_components/heatpump_optimizer/translations/da.json#ff92924a89	0	claim	see result; code: inputs.py:1282	second trace: with the watchdog off an old value is used and folded; learner state is stored	true	-
 custom_components/heatpump_optimizer/translations/da.json#6042906fba	0	claim	sed -n 1282p custom_components/heatpump_optimizer/inputs.py	if self.enabled and limit is not None and age is not None and age > limit:	true	-
 custom_components/heatpump_optimizer/translations/da.json#59b44bfb1b	0	claim	sed -n 325p custom_components/heatpump_optimizer/inputs.py	return base_minutes * min(max(float(scale), STALENESS_SCALE_MIN), STALENESS_SCALE_MAX)	true	-
@@ -1797,7 +1797,7 @@ custom_components/heatpump_optimizer/translations/da.json#9ad0b73689	0	claim	sed
 custom_components/heatpump_optimizer/translations/da.json#5a43f19a28.45	0	claim	sed -n 1304p custom_components/heatpump_optimizer/config_flow.py	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	true	-
 custom_components/heatpump_optimizer/translations/da.json#f1258bfe45.2	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#16fcb31a4b.2	0	claim	see result; code: defrost.py:195	second trace: defrost duty 0.1 scales the COP to 0.85	true	-
-custom_components/heatpump_optimizer/translations/da.json#bf87bf6714.2	0	claim	none found	-	unverifiable	third-party polling behaviour
+custom_components/heatpump_optimizer/translations/da.json#bf87bf6714.2	0	claim	see result; code: web	myUplink polls every 60 s (home-assistant.io); Daikin Onecta every 10 min by default, MELCloud some sensors every 1-2 h (web search)	true	-
 custom_components/heatpump_optimizer/translations/da.json#9062d8b828.2	0	claim	sed -n 1304p custom_components/heatpump_optimizer/config_flow.py	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	true	-
 custom_components/heatpump_optimizer/translations/da.json#5372304e76.2	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#71ac178eca.2	0	claim	none found	-	unverifiable	third-party cloud behaviour
@@ -2067,7 +2067,7 @@ custom_components/heatpump_optimizer/translations/da.json#4c664c772f.9	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#c12fdceb9c.1	0	claim	sed -n 358p custom_components/heatpump_optimizer/emitters.py	return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction) if p.two_zone_enabled else (1.0,)	true	-
 custom_components/heatpump_optimizer/translations/da.json#02d5a9998e.1	0	claim	sed -n 358p custom_components/heatpump_optimizer/emitters.py	return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction) if p.two_zone_enabled else (1.0,)	true	-
 custom_components/heatpump_optimizer/translations/da.json#276ef7bb1e.1	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#665cac3f02.1	0	claim	none found	-	unverifiable	glazing orientation advice
+custom_components/heatpump_optimizer/translations/da.json#665cac3f02.1	0	claim	decide.py	sun geometry, October to March, 59.3 N: an east or west facade sees 0.49 of the sun hours and 0.32 of the beam a south one does	true	-
 custom_components/heatpump_optimizer/translations/da.json#00417d7974.2	0	claim	sed -n 143p custom_components/heatpump_optimizer/thermal_learning.py	changed = learner._reanchor(prior) or changed	true	-
 custom_components/heatpump_optimizer/translations/da.json#b835269a3c.1	0	claim	sed -n 397p custom_components/heatpump_optimizer/zone_groups.py	solar_share=p.solar_upper_fraction, area_share=p.upper_floor_area_ratio,	true	-
 custom_components/heatpump_optimizer/translations/da.json#3f6ede1570.1	0	claim	sed -n 404p custom_components/heatpump_optimizer/zone_groups.py	area_share=1.0 - p.upper_floor_area_ratio,	true	-
@@ -2272,7 +2272,7 @@ custom_components/heatpump_optimizer/translations/da.json#02d5a9998e.2	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#b835269a3c.2	0	claim	sed -n 397p custom_components/heatpump_optimizer/zone_groups.py	solar_share=p.solar_upper_fraction, area_share=p.upper_floor_area_ratio,	true	-
 custom_components/heatpump_optimizer/translations/da.json#3f6ede1570.2	0	claim	sed -n 404p custom_components/heatpump_optimizer/zone_groups.py	area_share=1.0 - p.upper_floor_area_ratio,	true	-
 custom_components/heatpump_optimizer/translations/da.json#276ef7bb1e.2	0	claim	sed -n 3070p custom_components/heatpump_optimizer/thermal_model.py	* p.solar_orientation_factor	true	-
-custom_components/heatpump_optimizer/translations/da.json#665cac3f02.2	0	claim	none found	-	unverifiable	orientation advice; code only multiplies
+custom_components/heatpump_optimizer/translations/da.json#665cac3f02.2	0	claim	decide.py	sun geometry, October to March, 59.3 N: an east or west facade sees 0.49 of the sun hours and 0.32 of the beam a south one does	true	-
 custom_components/heatpump_optimizer/translations/da.json#57fabfd253.2	0	claim	sed -n 3684p custom_components/heatpump_optimizer/optimizer.py	energy = energy_cost_of(grid_power) * weight	true	-
 custom_components/heatpump_optimizer/translations/da.json#607ff32867.2	0	claim	sed -n 408p custom_components/heatpump_optimizer/zone_solver.py	return weight * quadratic + weight * linear * breach_price, pull * weight * near	true	-
 custom_components/heatpump_optimizer/translations/da.json#5c2e52d33c.2	0	claim	sed -n 403p custom_components/heatpump_optimizer/zone_solver.py	np.divide(b, band_k, out=b)	true	-
@@ -3054,7 +3054,7 @@ custom_components/heatpump_optimizer/translations/da.json#6dedd4c48a.2	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#8a580058ab.3	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#1a01fcb6d7.3	0	claim	sed -n 132p custom_components/heatpump_optimizer/issues.py	placeholders={"name": entry.title, "shortfall": f"{breach['floor_breach_c'] if breach else 0.0:.1f}"},	true	-
 custom_components/heatpump_optimizer/translations/da.json#bf3f378d21	0	claim	sed -n 6556p custom_components/heatpump_optimizer/coordinator.py	entry = self._learned.capacity_envelope.get(int(np.floor(outdoor / 3.0)))	true	-
-custom_components/heatpump_optimizer/translations/da.json#a1c7312eeb	0	claim	none found	-	unverifiable	advice; physics
+custom_components/heatpump_optimizer/translations/da.json#a1c7312eeb	0	claim	decide2.py	with the pump capped the plan falls 0.83 K under the floor; 2 kW of other heat removes it in all four cells	true	-
 custom_components/heatpump_optimizer/translations/da.json#6dedd4c48a.3	0	claim	sed -n 130p custom_components/heatpump_optimizer/issues.py	set_issue(	true	-
 custom_components/heatpump_optimizer/translations/da.json#8a580058ab.4	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#1a01fcb6d7.4	0	claim	sed -n 132p custom_components/heatpump_optimizer/issues.py	placeholders={"name": entry.title, "shortfall": f"{breach['floor_breach_c'] if breach else 0.0:.1f}"},	true	-
@@ -3084,7 +3084,7 @@ custom_components/heatpump_optimizer/translations/da.json#6dedd4c48a.8	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#6016defa8e.3	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#a67c611ccf.3	0	claim	sed -n 132p custom_components/heatpump_optimizer/issues.py	placeholders={"name": entry.title, "shortfall": f"{breach['floor_breach_c'] if breach else 0.0:.1f}"},	true	-
 custom_components/heatpump_optimizer/translations/da.json#bf3f378d21.1	0	claim	sed -n 6556p custom_components/heatpump_optimizer/coordinator.py	entry = self._learned.capacity_envelope.get(int(np.floor(outdoor / 3.0)))	true	-
-custom_components/heatpump_optimizer/translations/da.json#a1c7312eeb.1	0	claim	none found	-	unverifiable	advice; physics
+custom_components/heatpump_optimizer/translations/da.json#a1c7312eeb.1	0	claim	decide2.py	with the pump capped the plan falls 0.83 K under the floor; 2 kW of other heat removes it in all four cells	true	-
 custom_components/heatpump_optimizer/translations/da.json#6dedd4c48a.9	0	claim	sed -n 130p custom_components/heatpump_optimizer/issues.py	set_issue(	true	-
 custom_components/heatpump_optimizer/translations/da.json#6016defa8e.4	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#a67c611ccf.4	0	claim	sed -n 132p custom_components/heatpump_optimizer/issues.py	placeholders={"name": entry.title, "shortfall": f"{breach['floor_breach_c'] if breach else 0.0:.1f}"},	true	-
@@ -3144,7 +3144,7 @@ custom_components/heatpump_optimizer/translations/da.json#783d16543e	0	no-claim	
 custom_components/heatpump_optimizer/translations/da.json#84de3e3c45	0	claim	probes.py every_run_ends_there	CONTRADICTED	false	says the pump ends hot water runs early with hottest water = {value} 'hver gang'; code asks only a median shortfall and 4 of up to 12 runs near the maximum
 custom_components/heatpump_optimizer/translations/da.json#04f3407cac	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#90777c540b	0	claim	sed -n 225p custom_components/heatpump_optimizer/setup_history.py	max_outlet_c=params.pump_max_outlet_c,	true	-
-custom_components/heatpump_optimizer/translations/da.json#069e6574be	0	claim	none found	-	unverifiable	third-party pump time limit
+custom_components/heatpump_optimizer/translations/da.json#069e6574be	0	claim	see result; code: web	Daikin field setting [8-01], maximum running time for hot water, 5-95 min; Samsung field setting 3025 (manualslib.com, web search)	true	-
 custom_components/heatpump_optimizer/translations/da.json#2814220dda.4	0	claim	sed -n 1p custom_components/heatpump_optimizer/setup_check.py	"""Does what is entered fit what was measured? One judgement per rule; it tells the user and changes nothing."""	true	-
 custom_components/heatpump_optimizer/translations/da.json#0e0cc00d13.4	0	claim	sed -n 350p custom_components/heatpump_optimizer/setup_check.py	def speak(raised: Collection[str], verdicts: Collection[Verdict]) -> tuple[tuple[Verdict, ...], frozenset[str]]:	true	-
 custom_components/heatpump_optimizer/translations/da.json#990de4c2a8	0	no-claim	-	-	-	-
@@ -3445,7 +3445,7 @@ custom_components/heatpump_optimizer/translations/da.json#7cef4dcec7	0	no-claim	
 custom_components/heatpump_optimizer/translations/da.json#bd5b4b85e6	0	claim	sed -n 1p custom_components/heatpump_optimizer/services.yaml	# Structure only. Every name and description lives in the translation	true	-
 custom_components/heatpump_optimizer/translations/da.json#1062ea6d40	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#2bc1f2ac0b	0	claim	sed -n 1p custom_components/heatpump_optimizer/services.yaml	# Structure only. Every name and description lives in the translation	true	-
-custom_components/heatpump_optimizer/translations/da.json#55a0bfd797	0	claim	sed -n 1p custom_components/heatpump_optimizer/services.yaml	# Structure only. Every name and description lives in the translation	unverifiable	building-physics advice
+custom_components/heatpump_optimizer/translations/da.json#55a0bfd797	0	claim	decide2.py	zones 3 K apart, pump off, 20 degC outdoors: 2.04 K apart after 6 h at 0.1 kW/K, 0.14 K at 1.5 kW/K	true	-
 custom_components/heatpump_optimizer/translations/da.json#3bd6369aa4	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#7054fb7faf	0	claim	sed -n 490p custom_components/heatpump_optimizer/thermal_model.py	radiator_power_fraction: float = DEFAULT_RADIATOR_POWER_FRACTION # 0-1, the upper floor's part of the heat	true	-
 custom_components/heatpump_optimizer/translations/da.json#99f0728af1	0	claim	sed -n 490p custom_components/heatpump_optimizer/thermal_model.py	radiator_power_fraction: float = DEFAULT_RADIATOR_POWER_FRACTION # 0-1, the upper floor's part of the heat	true	-
@@ -3972,7 +3972,7 @@ docs/heat-curve.md#39ebdddbeb	315	claim	sed -n 1818p custom_components/heatpump_
 docs/heat-curve.md#f153ebb96c	315	claim	sed -n 1819p custom_components/heatpump_optimizer/const.py	HEAT_CURVE_PERSISTENT_MIN_DWELL_RANGE_MINUTES: Final = (15, 360)	true	-
 docs/heat-curve.md#5562cdc397	315	claim	sed -n 1819p custom_components/heatpump_optimizer/const.py	HEAT_CURVE_PERSISTENT_MIN_DWELL_RANGE_MINUTES: Final = (15, 360)	true	-
 docs/heat-curve.md#4ee636b831	321	claim	sed -n 555p custom_components/heatpump_optimizer/heat_curve.py	banded = baseline + math.copysign(math.floor(abs(delta) / step + 1e-9) * step, delta)	true	-
-docs/heat-curve.md#096966605f	321	claim	none found	-	unverifiable	third-party controller curve
+docs/heat-curve.md#096966605f	321	claim	see result; code: web	Viessmann: Neigung changes the slope, only Niveau shifts the curve (viessmann.de, web search)	true	-
 docs/heat-curve.md#0c94a87b3b	321	claim	none found	-	unverifiable	third-party controller curve
 docs/heat-curve.md#8a23418c23	321	claim	none found	-	unverifiable	third-party controller curve
 docs/heat-curve.md#04054f2069	331	claim	none found	-	unverifiable	third-party clamp

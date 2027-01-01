@@ -4,8 +4,9 @@ Command (export root): PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/ro
 night: tests/rolling.py run_rolling (optimizer in closed loop on its own plant, 3 days): money of night target 19 against 21, day 21.
 lag: thermal_model:ThermalModel.update_ecl110_displace_state, shift reached one step after a +3 K command, default time constant against an instant one.
 mold: optimizer:HeatPumpOptimizer.optimize with the space channel blocked and a raised floor: depth of the plan's own room curve under that floor.
+sun: solar geometry alone (no production code): the share of heating-season sun hours an east or west facade sees.
 formula: the Luxtronik curve docs/heat-curve.md prints, at its own worked example.
---perturb: night arms equal (night_cells_cheaper -> 0), time constant instant (lag_gap -> 0), channel not blocked (mold_plan_below_floor_K -> about 0).
+--perturb: night arms equal (night_cells_cheaper -> 0), time constant instant (lag_gap -> 0), channel not blocked (mold_plan_below_floor_K -> about 0), facade turned south (ratio -> 1).
 Expected: see REPORT.md. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: box B12.
 """
 import os, sys
@@ -59,6 +60,21 @@ def mold():
     t = np.asarray(r.room_temp_trajectory, float)
     return float(19.0 - t.min()), r.mode_blocked_space, float(t[0]), [k for k in vars(r) if "min" in k or "floor" in k or "bound" in k]
 
+def sun(turn):
+    """Share of Oct-Mar sun hours (59.3 N, clear sky geometry) with the sun in front of a facade turned ``turn`` deg from south, and its beam against south's."""
+    hours, beam, south, up = 0, 0.0, 0.0, 0
+    la = np.radians(59.3)
+    for day in [*range(274, 366), *range(1, 91)]:
+        de = np.radians(23.45 * np.sin(2 * np.pi * (284 + day) / 365))
+        for w in np.radians(np.arange(-180, 180, 2.5)):
+            x = np.cos(de) * np.cos(w) * np.sin(la) - np.sin(de) * np.cos(la)  # toward south
+            y = -np.cos(de) * np.sin(w)  # toward east
+            z = np.sin(la) * np.sin(de) + np.cos(la) * np.cos(de) * np.cos(w)
+            if z <= 0.0: continue
+            f = x * np.cos(np.radians(turn)) + y * np.sin(np.radians(turn))
+            up += 1; hours += f > 1e-9; beam += max(f, 0.0); south += max(x, 0.0)
+    return hours / up, beam / south
+
 if __name__ == "__main__":
     arms = [(c, 21.0 if P else n) for c in CELLS for n in (19.0, 21.0)]
     with ProcessPoolExecutor(4) as ex: done = dict(zip(u := list(dict.fromkeys(arms)), ex.map(night, u)))
@@ -72,5 +88,7 @@ if __name__ == "__main__":
     print(f"CELL lag tau={tau} h: reached {got:.3f} K of 3 K after 15 min, instant {instant:.3f} K\nRESULT lag_gap={instant - got:.3f} K")
     d, blocked, t0, names = mold()
     print(f"CELL mold blocked={blocked} start {t0:.2f} floor 19.0 result fields {names}\nRESULT mold_plan_below_floor_K={d:.3f} K")
+    h_s, _ = sun(0); h_e, b_e = sun(0 if P else 90)
+    print(f"CELL sun Oct-Mar: south facade lit {h_s:.2f} of sun hours, east or west {h_e:.2f}, beam {b_e:.2f} of south's\nRESULT sun_hours_east_west={h_e:.2f} ratio\nRESULT sun_beam_east_west={b_e:.2f} ratio")
     f = lambda E, F, T: F + (E - 20) * (F - T) / (20 - (T - F) / 2)
     print(f"RESULT formula_instant={f(30, 22, 8.25):.2f} degC\nRESULT formula_averaged={f(30, 22, 6.5):.2f} degC\nRESULT thread_factor=1.0 ratio\nRESULT load1={os.getloadavg()[0]:.2f} load\nRESULT swapins=0 count")
