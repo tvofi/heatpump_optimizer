@@ -3,7 +3,7 @@
 
 The golden scenarios as tests/golden.py builds them, each tree's own copy, and ``cases``: every kind of house (zones, buffer
 tank, valve mode, hot water, three zone groups) with a start, a month's peak and an export price, then one axis at a time over
-them: emitters, a low supply ceiling, learned approach, priced mode switches, minimum legs, whole runs, pins, caps, blocked channels, a second
+them: milder days, emitters, a low supply ceiling, learned approach, priced mode switches, minimum legs, whole runs, pins, caps, blocked channels, a second
 source, each combi store. 30-minute steps over ``--hours``; the golden scenarios keep their own clock. Left out are
 ``solve_time_ms`` and ``_dhw_requirement``, which one tree keeps on the optimizer.
 
@@ -78,6 +78,9 @@ def cases(steps):
         yield f"peaks above 3, {name}", house, {**money, "peak_distinct_days": False, "peak_threshold_kw": 1.0}, {}
         for outlet in (35.0, 30.0):
             yield f"outlet {outlet:.0f} C, {name}", built(zones, 0.0, "none", dhw, heat_pump_max_outlet_temp=outlet), money, {}
+        for day in ("summer_cool", "winter_mild"):
+            for valve in ("none", "manual"):
+                yield f"{day}, {valve}, {name}", built(zones, 500.0 if valve != "none" else 0.0, valve, dhw), money, {"day": day}
         if dhw:
             yield f"dhw pins, {name}", house, money, {"dhw_pins": [None] * 2 + [0.0] * (2 * sixth) + [1.0] * 2 + [None] * (steps - 2 * sixth - 4)}
             yield f"dhw blocked, {name}", house, money, {"dhw_blocked": True}
@@ -140,7 +143,7 @@ def solve(steps, options, config, given):
         params = replace(params, zone_groups=tuple(ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0) for i in range(groups)))
     opt = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(
         horizon_hours=steps / 2, time_step_minutes=30, target_temp=21.0, min_temp=19.0, max_temp=23.0, **config))
-    out, wind, rain, sun = (np.asarray(series)[half][:steps] for series in weather("winter_cold", start))
+    out, wind, rain, sun = (np.asarray(series)[half][:steps] for series in weather(given.pop("day", "winter_cold"), start))
     approach, wood = given.pop("approach", False), given.pop("wood", False)
     for name in ("space_pins", "dhw_pins"):
         if name in given:
@@ -228,6 +231,7 @@ def main():
     ask.add_argument("--only", default="")
     ask.add_argument("--repeats", type=int, default=1)
     ask.add_argument("--jobs", type=int, default=4)
+    ask.add_argument("--keep-after", help="as --keep, for the after side")
     ask.add_argument("--hours", type=int, default=12)
     ask.add_argument("--keep", help="read the before side from this file, or write it there")
     ask.add_argument("--shard", type=int)
@@ -236,13 +240,13 @@ def main():
         return print(json.dumps(shard(args.shard, args.only, 2 * args.hours)))
     sides, cpu = {}, {"before": [], "after": []}
     for _ in range(args.repeats):
-        for side, tree in (("before", args.before), ("after", args.after)):
-            if side == "before" and args.keep and Path(args.keep).is_file():
-                rows = {k: v for k, v in json.loads(Path(args.keep).read_text()).items() if args.only in k.replace("|", " ")}
+        for side, tree, keep in (("before", args.before, args.keep), ("after", args.after, args.keep_after)):
+            if keep and Path(keep).is_file():
+                rows = {k: v for k, v in json.loads(Path(keep).read_text()).items() if args.only in k.replace("|", " ")}
             else:
                 rows = taken(tree, args.only, args.jobs, args.hours)
-                if side == "before" and args.keep:
-                    Path(args.keep).write_text(json.dumps(rows))
+                if keep:
+                    Path(keep).write_text(json.dumps(rows))
             sides[side] = rows
             cpu[side].append({k: v["cpu"] for k, v in rows.items()})
     before, after = sides["before"], sides["after"]

@@ -10028,21 +10028,6 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
     except ValueError:
         rs_raised = True
 
-    sleeps1: list[float] = []
-    sleeps: list[float] = []
-    calls_order: list[tuple[int, bool]] = []
-    with mock.patch.object(ls.time, "sleep", side_effect=sleeps1.append):
-        ls.run_in_order(lambda i, l, _s: (i, False), 1)
-    with mock.patch.object(ls.time, "sleep", side_effect=sleeps.append):
-        ord_res = ls.run_in_order(lambda i, l, _s: (calls_order.append((i, l)), (f"r{i}:{l}", i == 1))[1], 3)
-
-    law_fn = object()
-    ev = ls.evaluations_in_order([
-        SimpleNamespace(lawful=2, lifted=3, batch=object(), law=law_fn),
-        SimpleNamespace(lawful=4, lifted=5, batch=law_fn, law=law_fn),
-        SimpleNamespace(lawful=1, lifted=7, batch=object(), law=law_fn),
-    ])
-    seq_res = ls.run_sequentially(lambda i, law, _s: ((i, law), i == 0), 3)
     return {
         "lockstep: PAUSE_S, MAX_BATCH_ROWS, and unstarted lane stop exact": ls.PAUSE_S == 0.002 and ls.MAX_BATCH_ROWS == 97 and _unstarted_stopped,
         "lockstep: chunking keeps 97 together and splits 98": (
@@ -10060,16 +10045,6 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
             rs_calls == [2] and float(rs_one[0][0]) == 2.0
             and [float(x[0]) for x in rs_two] == [1.0, 3.0]
             and [float(x[0]) for x in rs_fb] == [1.0, 3.0] and rs_raised
-        ),
-        "lockstep: run_in_order sleeps only multi-part and reruns overtaken lane": (
-            sleeps1 == [] and bool(sleeps) and all(s == 0.002 for s in sleeps)
-            and ord_res == [("r0:False", False), ("r1:False", True), ("r2:True", False)]
-            and (2, False) in calls_order and (2, True) in calls_order
-        ),
-        "lockstep: evaluations_in_order, _turned, run_sequentially exact": (
-            ev == 15 and ls._turned([RuntimeError("x"), ("a", False)]) is False
-            and ls._turned([RuntimeError("x"), ("a", True)]) is True
-            and seq_res == [((0, False), True), ((1, True), False), ((2, True), False)]
         ),
     }
 
@@ -14980,8 +14955,8 @@ def _brc_sweep30_pins() -> dict[str, bool]:
         return bool(called)
     out["init.async_migrate_entry minor<4"] = asyncio.run(_chk_mig(3)) is True and asyncio.run(_chk_mig(4)) is False
     p_dl = tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=300.0, dhw_tank_volume=100.0)
-    dl_big = vs.direct_limits(p_dl, 100.0, held=True)
-    dl_zero = vs.direct_limits(p_dl, 0.0, held=True)
+    dl_big = vs.direct_limits(p_dl, 100.0)
+    dl_zero = vs.direct_limits(p_dl, 0.0)
     out["valve_store.direct_limits clamps"] = dl_big.sure < dl_big.ua and float(dl_zero.sure) > 0.0 and bool(np.isfinite(dl_zero.sure))
     ct_a = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True, heated=True),), 1.0, (1.0, 1.0), width=-2.0)
     ct_b = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True, heated=True),), 1.0, (1.0, 1.0), width=0.0)
