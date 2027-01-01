@@ -370,6 +370,11 @@ def _silent_plan_spec(
     return f"{_fmt(nxt[0])}-{_fmt(nxt[1])}", True
 
 
+def _host_clock() -> datetime:
+    """The time for a caller that hands no reader, and so no cycle's clock."""
+    return datetime.now(timezone.utc)
+
+
 def _power_entity_kw(
     power_id: str,
     get_state: Callable[[str], Any],
@@ -383,9 +388,8 @@ def _power_entity_kw(
     non-finite figure and a reading at or below zero are no reading rather
     than a guess, because a wrongly scaled ceiling is worse than none.
     """
-    r = reader if reader is not None else InputReader(
-        StateLookupHass(get_state), {CONF_POWER_ENTITY: power_id}
-    )
+    r = reader if reader is not None else entry_reader(
+        StateLookupHass(get_state), {CONF_POWER_ENTITY: power_id}, now=_host_clock)
     return r.read_state_power_kw(CONF_POWER_ENTITY, entity_id=power_id, sign="positive")
 
 
@@ -436,7 +440,7 @@ def measured_ceiling_kw(
     if get_state is None or p_max <= 0.0:
         return None
     cfg = EntryConfig.from_mapping(config)
-    r = reader if reader is not None else entry_reader(StateLookupHass(get_state), cfg, now=lambda: datetime.now(timezone.utc))
+    r = reader if reader is not None else entry_reader(StateLookupHass(get_state), cfg, now=_host_clock)
     if not _runs_silent(r):
         return None
     power_id = config.get(CONF_POWER_ENTITY)

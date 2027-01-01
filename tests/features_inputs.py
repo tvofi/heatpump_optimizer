@@ -7500,6 +7500,8 @@ R.check("null: a counter, a mode and a price may stand for ever, as before",
 R.section("one reader, one clock")
 R.check("the entity reader has no clock of its own: a caller that hands none is refused (D14-s3-02)",
         _sr_inspect.signature(_sr_in.entry_reader).parameters["now"].default is _sr_inspect.Parameter.empty)
+_sr_makers = sorted(p.name for p in _OvPath(_sr_in.__file__).parent.glob("*.py") if _ov_re.search(r"(?<!class )\bInputReader\(", p.read_text()))
+R.check("no module but the reader's own makes one: the arbiter's and the fault hold's copies are gone", _sr_makers == ["inputs.py"], str(_sr_makers))
 _sr_past = _FR_NOW - timedelta(days=400)
 _sr_live = FakeState("2000", unit="W", last_updated=_sr_past, last_reported=_sr_past)
 _ep_dt.freeze(_sr_past + timedelta(minutes=1))
