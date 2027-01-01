@@ -1887,7 +1887,8 @@ async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: 
 
     Armed, booked and disarmed only for a switch that hears the call; one that is away is owed (D16-s2-76)."""
     key = f"supply_write:{entity_id}"
-    if not delivers_to(hass.states.get(entity_id)):
+    if log_held(entry, f"supply_away:{entity_id}", not delivers_to(hass.states.get(entity_id)),
+                "Heat pump switch %s is missing or unavailable: not switched until it is back", entity_id):
         return Sent.OWED
     try:
         async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it

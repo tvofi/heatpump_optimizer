@@ -462,12 +462,13 @@ async def write_displace(
     async with off_restore.writing(hass, entry, CONSUMER):  # armed and sent before any restore of it
         if not (await off_restore.async_arm(hass, entry, config, CONSUMER, target) and still()):
             held.send_failed = True
+            held.unsent()
             return False
-        if (sent := await _send(hass, entry, entity_id, target)) is not Sent.HELD:
-            held.writes.append(now)  # W4 counts a call that raised too: it may have arrived
-        if not sent:
+        if not await _send(hass, entry, entity_id, target):
+            held.unsent()  # no miss of the entity's, and none of W4's writes: the door bounds the calls that raise
             return False
     held.written, held.written_at = target, now
+    held.writes.append(now)
     return True
 
 

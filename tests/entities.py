@@ -3898,6 +3898,7 @@ def _p2_match_literal_domain(domains):
         at = {"async_call": 0, "call": 1, "send_command": 1}.get(getattr(n.func, "attr", getattr(n.func, "id", None)))
         return (at is not None and len(n.args) > at
                 and isinstance(n.args[at], ast.Constant) and n.args[at].value in domains)
+    m.live = True  # no writer spells one any more; the plant in _P2_PLANTS shows that the rule still finds one
     return m
 
 

@@ -11242,9 +11242,9 @@ async def _wd_switch(state, on, fail=False):
 
 
 _wd_w = [_wd_run(_wd_switch(*case)) for case in (("unavailable", False), ("unavailable", True), ("on", False), ("off", True), ("on", False, True))]
-R.check("a power switch that is away is owed its command and hears no call, arms no restore and books no write (D16-s2-76); one that raises is owed and "
-        "logged once; null: a switch that hears is written, armed on off and booked",
-        _wd_w == [("OWED", 0, False, 0, 0), ("OWED", 0, False, 0, 0), ("LANDED", 3, True, 3, 0), ("LANDED", 3, False, 3, 0), ("OWED", 3, True, 0, 1)], f"{_wd_w!r}")
+R.check("a power switch that is away is owed its command and hears no call, arms no restore, books no write and is logged once (D16-s2-76); one that "
+        "raises is owed and logged once; null: a switch that hears is written, armed on off and booked",
+        _wd_w == [("OWED", 0, False, 0, 1), ("OWED", 0, False, 0, 1), ("LANDED", 3, True, 3, 0), ("LANDED", 3, False, 3, 0), ("OWED", 3, True, 0, 1)], f"{_wd_w!r}")
 
 
 async def _wd_supply_tick(answers):
@@ -11539,10 +11539,20 @@ R.check("a stored curve write that raised keeps its dwell and its place in the d
         _wd_cc == [("LANDED", "LANDED", 1, 1), ("OWED", "LANDED", 1, 1), ("OWED", "OWED", 0, None), ("HELD", "HELD", 0, None)], f"{_wd_cc!r}")
 
 
-async def _wd_offset_lost():
-    """An offset the entity lost: the calls of four publishes ten minutes apart."""
+async def _wd_offset_lost(fails=()):
+    """An offset the entity lost: the calls of four publishes ten minutes apart; publish n in ``fails`` raises, -n is not armed."""
     c, clock, calls = _wd_curve_coord("K", 0, "offset"), [0.0], []
-    with _BrSwap(_hc_mod, time=SimpleNamespace(monotonic=lambda: clock[0])):
+    real, arm = c.hass.services.async_call, _hc_or.async_arm
+
+    async def call(*args, **kw):
+        await real(*args, **kw)
+        if len(calls) in fails:
+            raise RuntimeError("the device did not answer")
+
+    async def refused(*args):
+        return -len(calls) not in fails and await arm(*args)
+    c.hass.services.async_call = call
+    with _BrSwap(_hc_mod, time=SimpleNamespace(monotonic=lambda: clock[0])), _BrSwap(_hc_or, async_arm=refused), _WdLog():
         for _ in range(4):
             await _hc_mod.publish(c.hass, c.entry, c.effective_config, 2, {})
             calls.append(len(c.hass.services.calls))
@@ -11551,7 +11561,8 @@ async def _wd_offset_lost():
     return calls
 
 
-R.check("an offset the entity lost is sent once more and then left for six hours", (_wd_ol := _wd_run(_wd_offset_lost())) == [1, 2, 2, 2], f"{_wd_ol!r}")
+R.check("an offset the entity lost is sent once more and then left for six hours; a resend that raised or was not armed is no miss and is sent again next", (_wd_ol := [_wd_run(_wd_offset_lost(f)) for f in ((), (1,), (-1,))])
+        == [[1, 2, 2, 2], [1, 2, 3, 3], [1, 1, 2, 2]], f"{_wd_ol!r}")
 
 
 def _wd_half_gone():
@@ -11639,8 +11650,8 @@ async def _wd_spent():
 
 _wd_sp = _wd_run(_wd_spent())
 R.check("the power switch, the valve, the frequency and the curve are owed a call that raised, and no more once the day's retries are spent; the curve's day "
-        "counts a call that raised",
-        _wd_sp == (["OWED"] * 4, ["HELD"] * 4, 2), f"{_wd_sp!r}")
+        "counts none of them, so a fault refuses no later write",
+        _wd_sp == (["OWED"] * 4, ["HELD"] * 4, 0), f"{_wd_sp!r}")
 
 
 async def _wd_drift():
