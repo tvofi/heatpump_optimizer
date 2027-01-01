@@ -74,6 +74,8 @@ TOTAL_ONLY_SD = 0.30
 #: Water temperatures published in diagnostics (°C, at a 21 °C room).
 PUBLISH_WATER_C = (35.0, 45.0, 55.0)
 PUBLISH_ROOM_C = 21.0
+#: The water's excess over the room, K, taken for day samples kept without one: that of 31 degC water.
+NOMINAL_EXCESS_K = 10.0
 #: Projected coordinate-descent sweeps for bounded least squares.
 _CD_SWEEPS = 60
 
@@ -465,10 +467,11 @@ def _unsure_kwh(measured_kwh: float, expected_kwh: float) -> float:
 def _old_law(specs: tuple[ZoneSpec, ...], groups: bool, excess_k: float) -> np.ndarray:
     """What a store from before #5067 read each zone's strength 1 as, over what it is read as now, at its samples' mean ``excess_k``.
 
-    Zone groups were read by their kind's bent law, and the plan runs them on a straight line; every other zone's law stands."""
-    if not groups or excess_k <= 0.0:
+    Zone groups were read by their kind's bent law, and the plan runs them on a straight line; every other zone's law stands.
+    Day samples alone left no excess, 0: they are read at :data:`NOMINAL_EXCESS_K`."""
+    if not groups:
         return np.ones(len(specs))
-    return np.array([steepening(excess_k, LAWS[s.first_values[0][0]].bend) for s in specs], dtype=float)
+    return np.array([steepening(excess_k or NOMINAL_EXCESS_K, LAWS[s.first_values[0][0]].bend) for s in specs], dtype=float)
 
 
 def _moved_start(

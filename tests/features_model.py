@@ -12877,8 +12877,9 @@ R.check("in a house whose emitters give a quarter of the nameplate's heat the fi
 
 
 def _oy_metered(name, space=False, observed=False, pump=True, hours=6):
-    """15-minute cycles on a 5000 L store with a thermal power entity: the emitters draw what the plan's circuits say,
-    the meter's heat covers 0.7 of that and the buffer's loss; in hot water seen by the mode entity it goes to the tap tank."""
+    """15-minute cycles on a 5000 L store with a thermal power entity, its emitters drawing what the plan's circuits say.
+
+    The meter's heat covers 0.7 of that and of the buffer's loss. In hot water seen by the mode entity it goes to the tap tank."""
     extra, drop = _oy_houses["one radiators"]
     modes = {"heat_pump_mode_entity": "select.mode"} if observed else {}
     coord = _oy_coord(name, drop=drop, heat_pump_thermal_power_entity="sensor.heat", **modes, **extra)
@@ -13008,6 +13009,40 @@ def _oy_groups_updated(truth, samples):
     return _oy_groups_give(after, lr._specs) / _oy_groups_give(_oy_house_of_groups, lr._specs)
 
 
+def _oy_seed_of(spec):
+    """A seed as the earlier evidence left it at position 0.3, within the bounds of then."""
+    return min(5.0, spec.start ** 0.7)
+
+
+def _oy_group_shape(truth, windows, days, seeded=False, metered=False, duty_unseen=False):
+    """The same from any record v12.0.0 can have written for zone groups: store windows, day samples, a seed, or several."""
+    p, lr = _oy_house_of_groups, _oy_el.EmitterLearner()
+    record = _oy_old_store(p, truth, windows)
+    a, b = np.array(record["precision"]), np.array(record["rhs"])
+    seeds = [_oy_seed_of(s) if seeded else 1.0 for s in _oy_el.zone_specs(p)]
+    for k, (s, ua) in enumerate(zip(_oy_el.zone_specs(p), _oy_em.zone_conductances(p))):
+        over, (kind, first, _) = 31.0 - (24.0 if s.has_slab else 21.0), s.first_values[0]
+        unit, used = 24.0 * _oy_em.bent(first * over, over, _oy_em.LAWS[kind].bend), 24.0 * truth * ua * over
+        a[k, k] += days * unit ** 2 / (7.0 * (0.3 * used) ** 2)
+        b[k] += days * unit / (7.0 * 0.3 ** 2 * used)
+        b[k] += (seeds[k] - 1.0) / 0.49
+        record["zones"][s.zone_id]["count"] = days
+    record |= {"precision": a.tolist(), "rhs": b.tolist(), "prior_scales": seeds, "seeded_from_evidence": seeded}
+    if not windows:
+        record |= {"excess_sum": 0.0, "excess_weight": 0.0}
+    lr.load(record, p, metered=metered, duty_unseen=duty_unseen)
+    after = replace(p, emitter_output=lr.strengths(p))
+    return _oy_groups_give(after, lr._specs) / _oy_groups_give(p, lr._specs) / truth
+
+
+_oy_seed_gives = sum(_oy_seed_of(s) * s.first_total * (31.0 - (24.0 if s.has_slab else 21.0)) for s in _oy_el.zone_specs(_oy_house_of_groups)) / _oy_groups_give(
+    _oy_house_of_groups, _oy_el.zone_specs(_oy_house_of_groups))
+_oy_shapes = {(truth, metered, name): _oy_group_shape(truth, *what, metered=metered) for truth in (1.0, 0.5) for metered in (False, True) for name, what in (
+    ("windows", (100, 0)), ("days", (0, 10)), ("many days", (0, 100)), ("both", (100, 10)), ("seed and windows", (100, 0, True)), ("seed and days", (0, 100, True)))}
+R.check("every record v12.0.0 can have written for zone groups comes out right, from store windows, day samples, both, and beside a seed (#5067)",
+        all(abs(got - 1.0) < 0.08 for got in _oy_shapes.values()), f"{_oy_shapes}")
+R.check("a zone-group record with a seed alone keeps it, and one of a heat meter whose duty nobody named starts at the nameplate (#5067)",
+        abs(_oy_group_shape(1.0, 0, 0, True) / _oy_seed_gives - 1.0) < 1e-9 and abs(_oy_group_shape(1.0, 100, 10, metered=True, duty_unseen=True) - 1.0) < 1e-9)
 _oy_group_ups = [(truth, n, _oy_groups_updated(truth, n)) for truth, n in ((1.0, 1), (1.0, 10), (1.0, 200), (0.25, 10), (0.25, 200))]
 R.check("a record of a house with zone groups, read by the bent law before the update, is carried to the straight line the plan runs them on (#5067)",
         all(abs(got / truth - 1.0) < (0.03 if truth == 1.0 or n == 200 else 0.15) for truth, n, got in _oy_group_ups), f"{_oy_group_ups}")
