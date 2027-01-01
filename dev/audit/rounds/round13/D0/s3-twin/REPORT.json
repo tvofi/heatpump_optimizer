@@ -164,7 +164,7 @@
       "title": "Negative _refill_price inverts terminal cost and rewards end-of-horizon heat deficits",
       "severity": "medium",
       "claim": "On 6h horizons whose 25th-percentile price is negative (e.g. summer_negative +09h, _refill_price=-0.120), _refill_price lacks a >=0 floor, causing _terminal_cost and _deferred_energy_cost to invert sign and reward draining the house and buffer tank by up to 13.50 kWh (1.620 SEK open-loop bill loss on storage plants; 12.00 kWh / 1.440 SEK on plain) with zero effect on flat prices.",
-      "mechanism": "custom_components/heatpump_optimizer/optimizer.py:3300 defines _refill_price(prices) as float(np.percentile(prices, 100.0 * _REFILL_PRICE_QUANTILE)) with no non-negativity clamp. Its two callers — _terminal_cost (line 3786) and _deferred_energy_cost (line 5751) — multiply positive shortfall energy by refill_price, turning stored-heat deficits into negative costs (fake savings, e.g. dec=-4.371 SEK) and pushing the optimizer to withhold consumption during paid negative-price windows.",
+      "mechanism": "custom_components/heatpump_optimizer/optimizer.py:3300 defines _refill_price(prices) as float(np.percentile(prices, 100.0 * _REFILL_PRICE_QUANTILE)) with no non-negativity clamp. Its two callers \u2014 _terminal_cost (line 3786) and _deferred_energy_cost (line 5751) \u2014 multiply positive shortfall energy by refill_price, turning stored-heat deficits into negative costs (fake savings, e.g. dec=-4.371 SEK) and pushing the optimizer to withhold consumption during paid negative-price windows.",
       "evidence": {
         "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py",
         "harness_path": "dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py",
@@ -363,5 +363,85 @@
     "dev/audit/rounds/round13/D0/s3-twin/finding_closed_loop_regret.py",
     "dev/audit/rounds/round13/D0/s3-twin/finding_coopt_warmstart.py"
   ],
-  "leads": []
+  "leads": [],
+  "model": "opus2-cloud-worker",
+  "opus2_measured_costs": {
+    "probe_cell_template": "shoulder/shoulder/two-zone/dhw/<plant>/24h",
+    "m4_m5_polish_all": {
+      "valve-storage": {
+        "elapsed_s": 27.0,
+        "gaps_gt_0_01": 1,
+        "max_gap": 0.022242,
+        "remaining_cells": 240,
+        "est_1core_h": 1.8,
+        "est_3core_h": 0.6
+      },
+      "manual-valve-buffer": {
+        "elapsed_s": 20.98,
+        "gaps_gt_0_01": 0,
+        "max_gap": 0.006606,
+        "remaining_cells": 240,
+        "est_1core_h": 1.4,
+        "est_3core_h": 0.47
+      },
+      "flow-setpoint-behind-valve": {
+        "elapsed_s": 35.13,
+        "gaps_gt_0_01": 1,
+        "max_gap": 0.022242,
+        "remaining_cells": 240,
+        "est_1core_h": 2.34,
+        "est_3core_h": 0.78
+      },
+      "wood": {
+        "elapsed_s": 17.39,
+        "gaps_gt_0_01": 0,
+        "max_gap": 0.0,
+        "remaining_cells": 240,
+        "est_1core_h": 1.16,
+        "est_3core_h": 0.39
+      },
+      "total_remaining_cells": 960,
+      "total_est_1core_h": 6.7,
+      "total_est_3core_h": 2.23
+    },
+    "m8_extended_oracle": {
+      "valve-storage": {
+        "elapsed_s": 232.68,
+        "error": null,
+        "regret": 0.0,
+        "remaining_cells": 480,
+        "est_1core_h": 31.02,
+        "est_3core_h": 10.34
+      },
+      "manual-valve-buffer": {
+        "elapsed_s": 146.69,
+        "error": null,
+        "regret": 0.0,
+        "remaining_cells": 480,
+        "est_1core_h": 19.56,
+        "est_3core_h": 6.52
+      },
+      "flow-setpoint-behind-valve": {
+        "elapsed_s": ">210 (timed out after 379.37s cumulative in 590s command window)",
+        "remaining_cells": 480
+      },
+      "wood": {
+        "elapsed_s": "unmeasured (preceded by flow-setpoint-behind-valve timeout)",
+        "remaining_cells": 480
+      },
+      "plain_non_price_weather": {
+        "remaining_cells": 200,
+        "note": "not re-run in this budget window"
+      },
+      "d15-installs": {
+        "remaining_cells": 1,
+        "reason": "NO-READ: no --bundle in export"
+      },
+      "total_examined_prior": 40,
+      "total_examined_this_pass": 2,
+      "total_universe": 2401,
+      "total_remaining_cells": 2359
+    },
+    "note": "No existing findings or IDs were modified or removed. Both valve-storage and flow-setpoint-behind-valve polished M4 probe cells showed gap=0.022242 (>0.01, <0.5%), indicating a full polished sweep of those two plants is high-value in a longer multi-hour run."
+  }
 }
