@@ -12,9 +12,16 @@ writes from a Home Assistant recorder (the config entry, and the state history
 of every entity it maps). For each fixture, in its own interpreter with the
 fixture's time zone:
 
-* the clock is frozen at each cycle's instant, and every recorded input is set
-  to the state it had then (``last_reported`` capped at that instant, so no
-  row reports from the future);
+* the entry goes through the integration's own migration, and the clock and
+  the local times are the home's;
+* between two cycles each recorded change is set at its own instant and handed
+  to the listeners the integration registered, as Home Assistant hands them
+  over; then the clock is frozen at the cycle's instant, and every recorded
+  input holds the state it had then (``last_reported`` capped at that instant,
+  so no row reports from the future);
+* what the integration spawns -- store loads, saves, subscriptions -- runs as
+  tasks of one loop, to its end before the next cycle (``Loop``). The timers it
+  arms do not fire: what runs on a timer alone is not replayed;
 * ``HeatPumpOptimizerCoordinator._async_update_data`` runs -- the real cycle:
   input reads, price fetch, weather fetch, solve, actuation;
 * every entity the six platforms publish is read back, and judged.
@@ -27,19 +34,22 @@ its CPU is on this process's clock (spawning the child is
 lane's); the weather entity's ``get_forecasts`` answers from the recorded
 weather itself -- the recorder keeps no forecast, so the forecast is the
 weather that actually came; a Tibber install's price fetch answers from the
-price sensor the export names (``price_series_entity``). A price-entity
-install needs no substitution. Learned state starts from a fresh install:
-the export carries no ``.storage`` store of this integration.
+price sensor the export names (``price_series_entity``), and past the
+recording's end from the prices the home was issued, where its download holds
+them (``issued_prices``). A price-entity install needs no substitution. Learned
+state starts from a fresh install: the export carries no ``.storage`` store of
+this integration.
 
 THE INVARIANTS, per cycle and per published entity:
 
 ``finite``           no NaN or infinity in a state or an attribute;
 ``unit``             the unit is one Home Assistant allows for the device
-                     class, an enum's state is one of its options;
+                     class, money is in the install's currency, an enum's
+                     state is one of its options;
 ``no_default``       no temperature published as available that is a
                      ``ThermalState`` constructor default -- unless an input
-                     read that same value this cycle (a real 21.0 is a
-                     reading, not a default);
+                     read that same value this cycle, in whatever unit its
+                     sensor reports (a real 21.0 is a reading, not a default);
 ``agreement``        Heat Pump Action and the climate entity do not say "off"
                      while the pump runs: not ``off``/``idle`` beside
                      ``heat_pump_on``, not ``off`` while the plan's current
@@ -60,10 +70,19 @@ THE INVARIANTS, per cycle and per published entity:
 
 and once per fixture:
 
+``spawned``          no spawned task raised or was still running after
+                     ``SETTLE_S`` of wall time;
+``booked``           the lifetime energy and cost gained from the first cycle
+                     to the last are what the recorded meter and price give
+                     over that time, to 1 %. Not judged where a restart or a
+                     reload cut an interval open; the cost not with solar,
+                     whose share of a run the meter does not show;
 ``not_frozen``       a published number that mirrors an input -- equal to it,
                      to 0.05, on at least three cycles and half the cycles
                      both were readable -- moves when that input moves by more
-                     than 0.2; an entity whose attributes are one closed
+                     than 0.2; a number that never moved all window is judged
+                     only when it is one of the input's own readings; an
+                     entity whose attributes are one closed
                      step's record (``RECORD_KEYS``) is judged only where
                      that record turned over;
 ``cycle_cost``       what one cycle costs (#1544: no budgeted script ran the
