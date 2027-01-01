@@ -13470,6 +13470,21 @@ _sr_ends = {name: [abs(getattr(s.got["_settle_horizon"][0][5], field) - getattr(
 R.check("the saving settles the heat the published walk ends with (#5119)", all(gap == [0.0, 0.0] for gap in _sr_ends.values()), repr(_sr_ends))
 
 
+# The reference and the plan end on the same people's heat: a learned profile flat at g saves what a configured g does. Without the
+# hour in the reference's step the saving booked 2.0 and more of the 0.15 kW between them, on both paths.
+def _sr_gains_saving(dhw, learned):
+    params = dataclasses.replace(_DspTP(two_zone_enabled=False, dhw_enabled=dhw), **(
+        {"internal_gains_profile": [0.45] * 24} if learned else {"internal_gains": 0.45}))
+    return _DspOpt(_DspTM(params), _DspCfg(horizon_hours=24, time_step_minutes=60)).optimize(inputs=solve_inputs(
+        initial_state=_UnState(room_temperature=21.0, slab_temperature=24.0), prices=1.5 + np.sin(np.arange(24) / 3.0),
+        outdoor_temps=np.full(24, -5.0), start_time=datetime(2026, 1, 10, tzinfo=timezone.utc))).predicted_savings
+
+
+_sr_gains = {dhw: _sr_gains_saving(dhw, True) - _sr_gains_saving(dhw, False) for dhw in (False, True)}
+R.check("a learned day of people's heat at one level saves what the same configured heat does, with hot water and without",
+        all(abs(gap) < 0.5 for gap in _sr_gains.values()), repr(_sr_gains))
+
+
 # #5198, #5486: a re-plan given up before its ranking hands back the very record it was given. Control: an adopted one does not.
 def _sr_replan(schedule, solve, better=False):
     opt = _DspOpt(_DspTM(_DspTP()), _DspCfg())

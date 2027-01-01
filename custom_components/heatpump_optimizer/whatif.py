@@ -207,7 +207,8 @@ class _ReferencePriced(Exception):
 
 def _price_reference(optimizer: Any, h: Any, planner: Any) -> NoReturn:
     """The thermostat's cost over the horizon ``h``, as both of the solve's paths price it; ``planner`` None where the house heats no water."""
-    power, _end = optimizer._compute_baseline_power(WeatherSeries.from_horizon(h), h.initial_state, h.dt, h.comfort_targets)
+    power, _end = optimizer._compute_baseline_power(
+        WeatherSeries.from_horizon(h), h.initial_state, h.dt, h.comfort_targets, step_hours=h.step_hours)
     paid, none = optimizer._solve_objectives(h)[3], np.zeros(h.n_steps)
     raise _ReferencePriced(float(paid(power)) if planner is None else planner._baseline_dhw_economics(
         h.outdoor_temps, h.n_steps, optimizer.model.params.dhw_tank_setpoint, paid, power, none, none, h.humidity)[1])

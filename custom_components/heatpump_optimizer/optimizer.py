@@ -3451,7 +3451,7 @@ def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Reference], _
     # (#2255): a counterfactual that runs all along must not depend on where
     # the optimiser left the house, so the booked baseline is not the plan's
     # own recovery transient.
-    baseline_power, baseline_end = opt._compute_baseline_power(weather, h.initial_state, h.dt, h.comfort_targets)
+    baseline_power, baseline_end = opt._compute_baseline_power(weather, h.initial_state, h.dt, h.comfort_targets, step_hours=h.step_hours)
     baseline_cost = float(paid_cost_of(baseline_power))
     solved = solve(_Reference(
         weather=weather,
@@ -5567,8 +5567,8 @@ class HeatPumpOptimizer:
             targets = tuple(_baseline_targets(comfort, day, self.target))
             week.extend(targets)
             if day * dt >= 24.0 and targets not in day_kwh:
-                _, settled = self._compute_baseline_power(weather, inputs.state, dt, comfort)
-                power, _ = self._compute_baseline_power(weather, inputs.state, dt, comfort, start=settled)
+                _, settled = self._compute_baseline_power(weather, inputs.state, dt, comfort, step_hours=hours)
+                power, _ = self._compute_baseline_power(weather, inputs.state, dt, comfort, start=settled, step_hours=hours)
                 day_kwh[targets] = float(np.sum(power)) * dt
         return week, sum(day_kwh.get(tuple(week[k:k + day]), math.nan) for k in range(0, 7 * day, day)) / 7.0
 
@@ -5579,6 +5579,7 @@ class HeatPumpOptimizer:
         dt: float,
         comfort_targets: np.ndarray | None = None,
         start: ThermalState | None = None,
+        step_hours: np.ndarray | None = None,
     ) -> tuple[np.ndarray, ThermalState]:
         """Simulate a conventional thermostat following the comfort schedule.
 
@@ -5609,7 +5610,8 @@ class HeatPumpOptimizer:
         subtracted from it (``_planned_fuel_sek``; owner ruling, 2026-12-02).
 
         ``start`` replaces that held state: ``reference_day``'s second pass
-        starts where its first ended. No solve passes it.
+        starts where its first ended. No solve passes it. ``step_hours`` gives each step the
+        learned gains of its hour, as the plan's walk reads them.
 
         Returns the power schedule and the final state, whose stored heat the
         caller settles at the horizon's end.
@@ -5649,7 +5651,7 @@ class HeatPumpOptimizer:
             state = self.model.simulate_step(
                 state, power, outdoor_temps[i],
                 wind_speeds[i], precipitation[i], solar_radiation[i], dt,
-                humidity=hum_i, house=house,
+                humidity=hum_i, house=house, hour_of_day=None if step_hours is None else float(step_hours[i]),
             )
 
         return baseline_power, state

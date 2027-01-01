@@ -3,7 +3,7 @@
 
 The golden scenarios as tests/golden.py builds them, each tree's own copy, and ``cases``: every kind of house (zones, buffer
 tank, valve mode, hot water, three zone groups) with a start, a month's peak and an export price, then one axis at a time over
-them: milder days, emitters, a low supply ceiling, learned approach, priced mode switches, minimum legs, whole runs, pins, caps, blocked channels, a second
+them: milder days, emitters, a low supply ceiling, learned approach, learned people's heat, priced mode switches, minimum legs, whole runs, pins, caps, blocked channels, a second
 source, each combi store. 30-minute steps over ``--hours``; the golden scenarios keep their own clock. Left out are
 ``solve_time_ms`` and ``_dhw_requirement``, which one tree keeps on the optimizer.
 
@@ -71,6 +71,7 @@ def cases(steps):
     for name, zones, dhw in plain:
         house = built(zones, 0.0, "none", dhw)
         yield f"approach, {name}", house, money, {"approach": True}
+        yield f"learned gains, {name}", house, money, {"gains": [0.2] * 6 + [0.6] * 3 + [0.3] * 7 + [0.8] * 6 + [0.4] * 2}
         yield f"no start price, {name}", house, {}, {}
         yield f"priced switch, {name}", house, {**money, **stops}, {}
         yield f"switch and legs, {name}", house, {**money, **stops, **legs}, {}
@@ -155,6 +156,8 @@ def solve(steps, options, config, given):
     params = ThermalParameters.from_config(house(**options))
     if groups:
         params = replace(params, zone_groups=tuple(ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0) for i in range(groups)))
+    if "gains" in given:
+        params = replace(params, internal_gains_profile=given.pop("gains"))
     opt = HeatPumpOptimizer(ThermalModel(params), OptimizationConfig(
         horizon_hours=steps / 2, time_step_minutes=30, target_temp=21.0, min_temp=19.0, max_temp=23.0, **config))
     out, wind, rain, sun = (np.asarray(series)[half][:steps] for series in weather(given.pop("day", "winter_cold"), start))
