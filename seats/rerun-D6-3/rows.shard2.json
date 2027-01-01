@@ -1,0 +1,227 @@
+[
+ {
+  "id": "D6-s7-02",
+  "harness": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "contradicted_file",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.9,
+  "reproduced": "by-hand",
+  "other": {
+   "claims": "14",
+   "true": "13",
+   "false": "1",
+   "stale": "0",
+   "unverifiable": "0",
+   "check_errors": "0",
+   "mismatches": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.69",
+  "thread_factor": "1.20",
+  "direction": "down",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D6-s7-04",
+  "harness": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "contradicted_file",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 3.1,
+  "reproduced": "by-hand",
+  "other": {
+   "claims": "12",
+   "true": "10",
+   "false": "2",
+   "stale": "0",
+   "unverifiable": "0",
+   "check_errors": "0",
+   "mismatches": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.72",
+  "thread_factor": "1.32",
+  "direction": "down",
+  "perturbed": "1",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D6-s7-06",
+  "harness": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "contradicted_file",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 1.6,
+  "reproduced": "by-hand",
+  "other": {
+   "claims": "8",
+   "true": "7",
+   "false": "1",
+   "stale": "0",
+   "unverifiable": "0",
+   "check_errors": "0",
+   "mismatches": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.74",
+  "thread_factor": "1.08",
+  "direction": "down",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D6-s7-08",
+  "harness": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "contradicted_file",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "claims": "11",
+   "true": "9",
+   "false": "2",
+   "stale": "0",
+   "unverifiable": "0",
+   "check_errors": "0",
+   "mismatches": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.74",
+  "thread_factor": "1.07",
+  "direction": "down",
+  "perturbed": "1",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D6-s7-10",
+  "harness": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted_file",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.7,
+  "reproduced": "by-hand",
+  "other": {
+   "claims": "10",
+   "true": "9",
+   "false": "0",
+   "stale": "1",
+   "unverifiable": "0",
+   "check_errors": "0",
+   "mismatches": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.76",
+  "thread_factor": "1.03",
+  "direction": "down",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D6-s7-12",
+  "harness": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "contradicted_file",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.9,
+  "reproduced": "by-hand",
+  "other": {
+   "claims": "14",
+   "true": "10",
+   "false": "3",
+   "stale": "0",
+   "unverifiable": "1",
+   "check_errors": "0",
+   "mismatches": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.76",
+  "thread_factor": "1.10",
+  "direction": "down",
+  "perturbed": "2",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D6-s7-14",
+  "harness": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+  "flags": [
+   "tree unchecked",
+   "rc=1",
+   "re-take: thread_factor > 1.05",
+   "perturb rc=1"
+  ],
+  "metric": "contradicted_file",
+  "expected": null,
+  "got": "211",
+  "rc": 1,
+  "seconds": 19.8,
+  "reproduced": "by-hand",
+  "other": {
+   "claims": "2388",
+   "true": "1465",
+   "false": "119",
+   "stale": "92",
+   "unverifiable": "712",
+   "check_errors": "0",
+   "mismatches": "73",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.38",
+  "thread_factor": "8.43",
+  "direction": "down",
+  "perturbed": "210",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
