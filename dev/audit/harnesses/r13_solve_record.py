@@ -238,6 +238,8 @@ def main():
     args = ask.parse_args()
     if args.shard is not None:
         return print(json.dumps(shard(args.shard, args.only, 2 * args.hours)))
+    if not listed(args.only, 2 * args.hours):
+        raise SystemExit(f"no case is named by --only {args.only!r}")
     sides, cpu = {}, {"before": [], "after": []}
     for _ in range(args.repeats):
         for side, tree, keep in (("before", args.before, args.keep), ("after", args.after, args.keep_after)):
