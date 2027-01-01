@@ -3,3 +3,4 @@
 1798771500 HB alive
 1798771803 HB load 2.62; v1 ended rc=0 lines=1 last=ALLDONE; v2a running 1m lines=0 last=
 1798772105 HB alive
+1798772106 HB load 0.75; v1 ended rc=0 lines=1 last=ALLDONE; v2a ended rc=0 lines=1 last=ALLDONE; v2b ended rc=0 lines=1 last=ALLDONE; v2c ended rc=0 lines=1 last=ALLDONE
