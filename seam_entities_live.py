@@ -114,6 +114,9 @@ HOUSES = {
     "wood": {**SENSED, "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wood_tank", "wood_price_sek_m3": 250.0,
              "wood_type": "birch", "wood_packing": "packed", "wood_furnace_efficiency": 75.0, "external_heat_detection_enabled": True},
     "hybrid": {**SENSED, "hybrid_source_enabled": True, "hybrid_source_cost": 0.9, "hybrid_source_capacity_kw": 10.0},
+    "hybrid_valve": {**SENSED, "mixing_valve_mode": "manual", "mixing_valve_target": 22.0, "hybrid_source_enabled": True,
+                     "hybrid_source_cost": 0.1, "hybrid_source_capacity_kw": 10.0},
+    "sun": {**SENSED, "pv_enabled": True, "pv_peak_kw": 8.0, "pv_export_price": 0.1},
     "duty": {**SENSED, "pump_duty_mode": "observe"},
     "debug": {**SENSED, "debug_collect_enabled": True},
 }
@@ -197,7 +200,8 @@ async def core(config_dir: str, calls: list):
     async def forecasts(call):
         hour = datetime.fromtimestamp(Clock.now, UTC).replace(minute=0, second=0, microsecond=0)
         rows = [{"datetime": (hour + timedelta(hours=h)).isoformat(), "temperature": -3.0 - (h % 5), "wind_speed": 10.0,
-                 "humidity": 85, "cloud_coverage": 60, "condition": "cloudy"} for h in range(60)]
+                 "humidity": 85, "cloud_coverage": 60, "condition": "cloudy",
+                 "solar_irradiance": 500.0 if 8 <= (hour + timedelta(hours=h)).hour < 14 else 0.0} for h in range(60)]
         asked = call.data["entity_id"]
         return {asked if isinstance(asked, str) else asked[0]: {"forecast": rows}}
 
@@ -334,7 +338,7 @@ async def walk(args) -> dict:
 
     def keep(name: str) -> None:
         phases[name] = {"entities": dump(hass, entry), "calls": list(calls), "entry": str(entry.state),
-                        "registry": [row for row in changed if row[0] != "create"], "setups": len(out["setups"])}
+                        "registry": [row for row in changed if row[0] != "create"], "setups": len(out["setups"]), "at": round(time.time())}
         out["order"].append(name)
         calls.clear()
         changed.clear()
