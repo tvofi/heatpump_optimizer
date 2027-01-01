@@ -1585,7 +1585,7 @@ dhw_draws.py:175	GUARD_OFF	KILLED	tests/features.py	20102	3
 dhw_draws.py:176	CMP_BOUND	KILLED	tests/features.py	20197	3
 dhw_draws.py:176	CMP_BOUND	UNDECIDED	tests/features.py		
 dhw_draws.py:178	CMP_BOUND	UNDECIDED	tests/features.py		
-dhw_draws.py:178	CMP_BOUND	UNDECIDED	tests/features.py		
+dhw_draws.py:178	CMP_BOUND	KILLED	tests/dst_checks.py		1
 dhw_draws.py:179	GUARD_OFF	KILLED	tests/guard_pins.py	8896	3
 dhw_draws.py:181	RETURN_DEL	KILLED	tests/features.py	20102	3
 dhw_learning.py:54	CONST	KILLED	tests/finite_boundary.py	4841	3
@@ -1886,7 +1886,7 @@ dhw_schedule.py:791	RETURN_DEL	KILLED	tests/features.py	6772	3
 dhw_schedule.py:807	GUARD_OFF	KILLED	tests/features.py	6686	3
 dhw_schedule.py:812	GUARD_OFF	KILLED	tests/features.py	6686	3
 dhw_schedule.py:826	RETURN_DEL	KILLED	tests/features.py	6686	3
-dhw_schedule.py:841	BOOLOP	UNDECIDED	tests/block_duty.py		
+dhw_schedule.py:841	BOOLOP	KILLED	tests/dst_checks.py		1
 dhw_schedule.py:841	GUARD_OFF	UNDECIDED	tests/block_duty.py		
 dhw_start.py:26	CONST	KILLED	tests/block_duty.py	1012	3
 dhw_start.py:44	GUARD_OFF	KILLED	tests/manual_plan.py	2590	4
@@ -2447,8 +2447,8 @@ duty_switch.py:80	CONST	KILLED	tests/features.py	91947	3
 duty_switch.py:90	CONST	KILLED	tests/features.py	91947	3
 duty_switch.py:94	CONST	KILLED	tests/features.py	91947	3
 duty_switch.py:99	CONST	KILLED	tests/features.py	92086	3
-duty_switch.py:101	CONST	UNDECIDED	tests/assistant.py		
-duty_switch.py:102	CONST	UNDECIDED	tests/assistant.py		
+duty_switch.py:101	CONST	KILLED	tests/finite_boundary.py		1
+duty_switch.py:102	CONST	KILLED	tests/finite_boundary.py		1
 duty_switch.py:104	CONST	KILLED	tests/features.py	15087	3
 duty_switch.py:156	RETURN_DEL	KILLED	tests/guard_pins.py	9017	3
 duty_switch.py:166	RETURN_DEL	KILLED	tests/features.py	90056	3
