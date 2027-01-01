@@ -4046,7 +4046,7 @@ def replay_one(R, path: Path, step_minutes: int | None, inject: str | None,
 # inline, so the thread-local flags below see the route it was handed to.
 
 #: The sysid experiment's CPU: the fit and the step-time sizing and gate.
-SYSID_KERNELS = ("identify", "identify_slab", "_size_step_power", "_unadoptable")
+SYSID_KERNELS = ("identify_slab", "_size_step_power", "_unadoptable")
 #: The arms: ``base`` is the tree as it is; ``fallback`` makes the process
 #: route unusable (the #511 degrade, whose work must land on the executor,
 #: never the loop); ``sysid`` arms an experiment on the replayed night;
@@ -4298,7 +4298,7 @@ def kernel_verdicts(runs: dict[str, dict | None]) -> dict[str, tuple[str, bool, 
             "in the process worker, never on the loop",
             runs.get("sysid") is not None and got("sysid", "phase:done") == 1
             and got("sysid", "loop") == 0 and got("sysid", "executor") == 0
-            and got("sysid", "worker:identify") + got("sysid", "worker:identify_slab") > 0,
+            and got("sysid", "worker:identify_slab") > 0,
             detail("sysid")),
         "away": (
             "P10: an away override's recovery estimate simulates the ramp in the "
