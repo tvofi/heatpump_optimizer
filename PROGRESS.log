@@ -1,2 +1,3 @@
 1798766032 INIT r12-repair-r13-numpy-pins
 1798766040 HB alive
+1798766247 CKPT repro reproduced: 8 stale pins snapshot 5c65cc4d895a
