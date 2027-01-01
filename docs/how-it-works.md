@@ -753,8 +753,9 @@ Everything here is inert until configured or until evidence exists:
   frames, with a lead (default 20 minutes) so the loop is hot when they open;
   with hot water off or no frames it is left on.
   A pump, or a mixing valve the optimizer commands, that loses its command is told again,
-  at most six times a day. What you change by hand is left alone until the plan asks for
-  something else. A change by another automation is not: it is put back.
+  at most six times a day. What you change in Home Assistant yourself is left alone until the
+  plan asks for something else. A change on the device, in its maker's app or by an
+  automation looks the same as a lost command, and is put back.
   The space circulation pump pauses in provably idle, warm slots: no heat is
   planned and the heat curve is not being driven. Behind a mixing valve with an
   entered buffer tank of 100 litres or more that does not also make the hot
