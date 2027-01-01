@@ -8,7 +8,7 @@ for v in ('OMP', 'OPENBLAS', 'MKL', 'NUMEXPR', 'VECLIB_MAXIMUM'):
     os.environ.setdefault(v + '_NUM_THREADS' if v != 'VECLIB_MAXIMUM' else 'VECLIB_MAXIMUM_THREADS', '1')
 import asyncio, json, sys
 sys.path[:0] = ['tests', 'custom_components', 'dev/audit/rounds/round13/D6/s2', 'tools/audit']
-sys.argv = [sys.argv[0]]
+sys.argv0 = list(sys.argv); sys.argv = [sys.argv[0]]
 import types
 def load_flow_helpers():
     """tests/config_flow_steps.py runs its suite on import; take its definitions only."""
@@ -78,6 +78,27 @@ if __name__ == '__main__':
             for k in body.get('menu_options', {}):
                 if k in menus.get((fk, step), ()): ok += 1
                 else: miss.append((fk, step, 'menu', k))
+    if '--write' in sys.argv0:
+        # every label leaf production shows: on its own page, or the same key with the same text rendered on another page
+        import unitmap as U
+        bykey = {}
+        for (fk, step), r in seen.items():
+            b = S[fk]['step'].get(step, {})
+            for sec, k in r: bykey.setdefault(k, set()).add((b.get('sections', {}).get(sec, {}) if sec else b).get('data', {}).get(k))
+        ok_paths = set(); consts = {v for k, v in vars(const).items() if k.startswith('CONF_') and isinstance(v, str)}
+        for p, t in U.leaves(S):
+            q = '/'.join(p)
+            if not U.is_label(p) or p[0] not in ('config', 'options'): continue
+            fk, step = p[0], p[2] if len(p) > 2 else ''
+            shown = (fk, step) in seen or (fk, step) in menus
+            if p[-2] == 'menu_options': good = p[-1] in menus.get((fk, step), ()) or 'async_step_' + p[-1] in dir(config_flow.HeatPumpOptimizerOptionsFlow) + dir(config_flow.HeatPumpOptimizerConfigFlow)
+            elif p[-2] == 'data': good = t in bykey.get(p[-1], ()) or p[-1] in consts
+            elif p[-1] == 'name': good = p[-2] in {x for x, _ in seen.get((fk, step), {})}
+            else: good = shown or hasattr(config_flow.HeatPumpOptimizerConfigFlow if fk == 'config' else config_flow.HeatPumpOptimizerOptionsFlow, 'async_step_' + step)
+            if good: ok_paths.add(q)
+            else: print('notshown', q, t[:60])
+        open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rendered.txt'), 'w').write('\n'.join(sorted(ok_paths)))
+        print('RESULT label_paths_shown=%d count' % len(ok_paths))
     for m in miss: print('unrendered', *m)
     print('RESULT rendered_labels=%d count' % ok); print('RESULT unrendered_labels=%d count' % len(miss))
     # every form field and menu entry must carry a label

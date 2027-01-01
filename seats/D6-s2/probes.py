@@ -118,6 +118,52 @@ def notification_texts():
     out('alert_below_minimum_and_above_floor', int('below your' in text and 'above the floor' in text))
     out('notifications_blueprint_entry_id_filters', str(doc).count('entry_id') - doc['blueprint']['description'].count('entry_id'))
 
+@probe
+def page_names():
+    """options.error.freq_control_needs_modulating: 'set Compressor runs below min power, under House and heating system'."""
+    import labels
+    seen, menus, _ = asyncio.run(labels.render())
+    O = S['options']['step']; where = [st for (fk, st), r in seen.items() if fk == 'options' and any(k == 'compressor_modulation' for _, k in r)]
+    names = {t for b in O.values() for t in [b.get('title'), *b.get('menu_options', {}).values(), *[x.get('name') for x in b.get('sections', {}).values()]] if t}
+    out('pages_named_House_and_heating_system', sum(n.lower() == 'house and heating system' for n in names))
+    print('note field is on', where, [m['menu_options'][w] for w in where for m in O.values() if w in m.get('menu_options', {})])
+    out('pages_named_control_Thermal_model_(expert)', sum(n == 'Thermal model (expert)' for n in names))
+
+@probe
+def thermal_page_asked_in_setup():
+    """options.thermal_model.description: 'The raw numbers behind the thermal model, otherwise only asked during setup.'"""
+    import labels
+    seen, _, _ = asyncio.run(labels.render())
+    page = {k for _, k in seen[('options', 'thermal_model')]} - {'after_save'}; setup = {k for (fk, st), r in seen.items() if fk == 'config' for _, k in r}
+    print('note never asked', sorted(page - setup)); out('thermal_fields', len(page)); out('thermal_fields_never_asked_in_setup', len(page - setup))
+
+@probe
+def stale_screenshot():
+    """docs/img/card/options-hot-water-by-day.png against the page production renders. SHOT is the picture's text, read by eye."""
+    SHOT = {'dhw_windows': "Times hot water must be available, e.g. 06:00-08:30, 17:00-22:00. Different days can get different times with a day selector: 'weekdays 06:00-08:30, weekend 08:00-09:30', or specific days: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Without a selector the times apply every day.",
+            'dhw_windows_by_day': 'On: each weekday field below overrides both the holiday and the ordinary windows for its day. Off: the holiday windows apply on days the holiday calendar is on, the ordinary windows everywhere else. Precedence, in one line: weekday field, then holiday windows, then the ordinary windows.',
+            'holiday_dhw_windows': 'Same grammar as the ordinary windows. Used on days the holiday calendar is on, instead of weekday/weekend. Leave empty to keep the ordinary schedule.'}
+    now = S['options']['step']['hot_water']['sections']['schedule']['data_description']
+    n = lambda t: ' '.join(t.replace('"', "'").split())
+    miss = [x for k, t in SHOT.items() for x in n(now[k]).replace('. ', '.\n').split('\n') if x not in n(t)]
+    print('note shown by the page, absent from the picture:', miss); out('screenshot_sentences_missing', len(miss)); out('screenshot_fields_matching', sum(n(now[k]) == n(t) for k, t in SHOT.items()))
+    out('after_save_option_shown_as_menu', int('menu' in S['selector']['after_save']['options'].values()))
+
+@probe
+def stale_setup_screens():
+    """docs/img/setup/*.png: a sentence each picture shows, read by eye, looked up in the step production renders now."""
+    norm = lambda o: ' '.join(json.dumps(o, ensure_ascii=False).split())
+    T = S['config']['step']
+    SHOWN = {'01-first-screen': ('user', 'Tibber uses your API token. Entity reads a Home Assistant price sensor such as Nord Pool.'),
+             '03-menu': ('finish_setup', 'An entry is created only when this flow finishes.'),
+             '04-quick-setup': ('quick_setup', "The next screen offers to read a heat pump device's entities"),
+             '05-prefill-offer': ('device_prefill', 'A heat pump device in this install can answer several of these settings from its own entities.'),
+             '06-prefill-result': ('device_prefill', "Read from the pump's DHW normal setpoint register (0194H), times 0.1."),
+             '07-wizard-temperatures': ('temperature', 'Priced the same way as the minimum, and just as firm at any real price.')}
+    stale = [k for k, (st, t) in SHOWN.items() if t not in norm(T[st]).replace('\\"', '"')]
+    print('note sentence gone from the product:', stale); out('setup_screens_with_a_sentence_gone', len(stale)); out('setup_screens_still_matching', len(SHOWN) - len(stale))
+    out('02_switch_help_ends_with_restore_sentence_now', int('it is turned back on when Home Assistant stops' in norm(T['user_sensors'])))
+
 if __name__ == '__main__':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     for n in sys.argv[1:] or list(P):

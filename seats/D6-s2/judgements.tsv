@@ -1,0 +1,35 @@
+f92e9c169a	true	Default emitters: slab below, radiators above; the sentence describes the usual two-zone house.
+019d087b70	true	The same page records the wood picks and volume (quick_setup.derive); "its wood settings" read as those.
+b2e186aac2	true	Kept in a ring of 200, which the options text states.
+218ea5d501	true	An entity that rejects the call cannot generate data.
+6265d334d9	true	Price weighting is what the objective trades comfort against; narrow exceptions only.
+b85e5654e9	true	Learning presupposes a readable tank sensor; the page offers that field.
+4731fb898d	true	The next sentence of the same text states the 12 K refusal.
+8d92a152d8	true	The sentence itself says the margin shrinks to nothing as accuracy improves.
+67e8727893	true	Changes of 5 % or less are treated as the same setting; below what the sentence is about.
+b2c6836aea	true	As 67e8727893.
+1b8de20040	true	Arbiter text is a state vocabulary, no entity name or id.
+55dde4f68f	true	The weekend switch is its own setting and says so.
+dd113a1fb9	true	"Not from a reading of your unit" refers to the mapping of roles, which comes from definitions or names.
+b9114afd7c	true	The text lists what the page reads; the sentence refers to the house side.
+3335982a5e	true	"zones" and "tank's presence and type" cover the kept two_zone_mode and combi_store; the token belongs to the price source.
+87e25dbf50	true	Two refusals raise it; the single exception is an unavailable switch.
+0274e4258f	true	A write that did not read back is a write that did not take.
+93a8527d32	true	Rounding up of days.
+4bb7f7d89b	true	The 20-minute hold is stated on the option that turns it on.
+c05735bfd1	true	As 4bb7f7d89b.
+6cea85f981	true	"Typically stay within" is how a 90th percentile reads.
+d785e37788	true	Holds on the shipped emitters.
+2139b7dacd	true	Holds on the shipped emitters.
+c31b4ad4e1	true	The group ratios are the same learner's state.
+make_card_figures.mjs#b6e002756a	true	Caption describes the drawn plan; the card floors the edge wherever the tank is at or above the minimum.
+make_card_figures.mjs#dd60757df3	true	As b6e002756a.
+make_card_figures.mjs#0d9ee93123	unverifiable	Each lead bucket is its own average (accuracy.py), so widening is usual but not enforced; needs measured error histories.
+make_card_figures.mjs#422095a89e	true	The figure draws seven series; the eighth chip has no data in it.
+make_model_figures.py#456936c1b4	true	At the shipped idle minimum (20 °C, room temperature) nothing is required outside a frame.
+make_model_figures.py#8341146469	true	As 456936c1b4.
+make_model_figures.py#2cf5a9aae6	true	As 456936c1b4.
+make_model_figures.py#17203ac0cc	true	The curve is normalised per kWh injected.
+make_model_figures.py#ef861af009	true	The planner the figure draws (the LP) has no cap; only the greedy fallback has.
+43a272927f	true	A diagnostic insight into the forecast; it does not name the plan.
+67ae66d80d	true	The other states have their own reasons in the same list.

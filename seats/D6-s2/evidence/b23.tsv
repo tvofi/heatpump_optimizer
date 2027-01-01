@@ -1,0 +1,124 @@
+387fd1bbc1	agree	duty_ledger.py:231	verdict = "incomplete"	Emitted when the step was not covered.
+1bff307e86	agree	duty_ledger.py:234	else "unmeasured"	Emitted when what the pump did could not be read.
+e6ab7982fa	agree	duty_ledger.py:229	verdict = "baseline"	Emitted when no plan wanted anything for the step (planned is None).
+b299844b3f	agree	sensor.py:1452	_key, _attr_translation_key = "ecl110_displace", "ecl110_displace"	Publishes the ecl110_displace command value.
+ee15d7a7ed	agree	sensor.py:1466	"ecl110_effective_displace"	Publishes the modelled effective displace.
+6fa9789ab2	agree	sensor.py:1189	"floor_heating_return_temperature"	Publishes the floor return temperature reading.
+9c4d59b6d0	agree	sensor.py:941	"heat_pump_action"	State is the current action mode.
+98fed246c7	agree	optimizer.py:6164	mode = "boost"	boost is the top power band (>=0.9) or the boost mode.
+f72d5fc628	agree	coordinator.py:3192	MODE_COMFORT: {"mode": "comfort"	comfort is the action of comfort mode.
+4d3ca7f332	agree	optimizer.py:6157	elif p_norm < 0.4:	eco is a space step under 40 % power.
+dcae97b2a1	agree	optimizer.py:6156	mode = "hot_water"	hot_water when the pump is on with no space draw.
+cc1ebdd04e	agree	optimizer.py:6094	"mode": "idle",	idle is the do-nothing action.
+0ff62130ec	agree	optimizer.py:6159	elif p_norm < 0.7:	normal is 40-70 % power.
+d2ee1fcb31	agree	optimizer.py:6161	elif p_norm < 0.9:	pre_heat is 70-90 % power, named High output.
+c26e342f8e	agree	sysid.py:1798	"mode": "system_identification",	Set while the identification experiment commands heat.
+d5d566c9b6	agree	sensor.py:753	"room_average_temperature"	Payload rooms.average, the mean over readable rooms.
+b051ccda8e	agree	sensor.py:774	return room_history.separable_count	State counts the rooms the history can model apart.
+ce319931b7	agree	rooms.py:88	spread_c=warmest[0] - coldest[0],	Warmest less coldest readable room.
+d9a2207429	agree	sensor.py:724	"indoor_temperature_optimizer"	Publishes the payload indoor temperature, unavailable without the thermometer.
+35dfd10608	agree	sensor.py:929	"last_optimization"	Timestamp from last_optimization.
+b0834e11b2	agree	sensor.py:2434	"learning_comfort_weight"	Publishes the comfort weight in force.
+c3aaea96cb	agree	sensor.py:700	cop = payload_number(self.coordinator.thermal_model.compute_cop(outdoor_temp))	Modelled COP at the current outdoor temperature.
+13a3c93234	agree	sensor.py:1778	_payload_path = ("measured_cop",)	Publishes the measured COP latch; estimated inputs are refused.
+37803b7bf6	agree	sensor.py:1155	"lower_floor_temperature"	Publishes the lower floor reading.
+15b0d52412	agree	sensor.py:1753	"measured_power"	Publishes the measured power payload.
+88dcd52984	agree	sensor.py:916	"next_optimization"	Timestamp from next_optimization.
+f2b72a1903	agree	sensor.py:649	return _as_float(action.get("setpoint"))	The current plan action set-point.
+b9789ebce2	agree	sensor.py:457	"optimization_mode"	State is the optimizer mode.
+ac9041e768	agree	const.py:1865	OPERATION_MODES: Final = (MODE_AUTO	auto is the automatic planning mode.
+2da2851fff	agree	coordinator.py:3196	MODE_BOOST: {"mode": "boost", "power_normalized": 1.0	Boost mode commands full power.
+8d96338e05	agree	sensor.py:1047	"optimization_schedule"	State/attributes carry the solved schedule.
+9496171704	agree	sensor.py:1085	return plan_rows.horizon_of(self.coordinator.data).get("schedule_steps", 0)	Number of schedule steps.
+8cca1b1285	agree	sensor.py:473	return _as_str(self._data().get("optimization_status", "not_run"), "not_run")	The solver status.
+69a9adcdbf	agree	sensor.py:812	val, _source = effective_outdoor(self._data())	The outdoor value the optimizer uses.
+76eef21201	agree	sensor.py:537	return payload_number(row.get("savings_sek"))	State is the open month saving so far.
+6fc7861a17	agree	sensor.py:2681	"plan_narrative"	State is the leading narrative reason.
+ade458e0b1	agree	optimizer.py:2252	if prices[i] <= cheap_cut:	Tagged for steps at or under the 35th price percentile.
+bd7a4dad10	agree	optimizer.py:2239	if room <= temp_min_bounds[i] + 0.15:	Tagged when the room is within 0.15 K of the minimum.
+2b51cb5426	agree	optimizer.py:2322	reasons.append(REASON_DHW_PREHEAT)	Fallback for a hot water step outside a window, not ready or legionella.
+ebd1c80434	agree	optimizer.py:2316	if i < len(ready_temps) and ready_temps[i] > 0:	Tagged for steps with a readiness temperature.
+403f721daf	agree	optimizer.py:2319	if i < len(in_window) and in_window[i]:	Tagged for steps inside a demand window.
+545d1bc24a	agree	optimizer.py:2157	> _padded(floor, n) + 0.15] = REASON_IDLE_COASTING	Idle with temperature over the floor.
+7a985e37eb	agree	coordinator.py:4062	REASON_IDLE_CAPACITY,	Cap source from the learned capacity envelope.
+5d780e544d	agree	optimizer.py:2163	codes[_padded(prices, n) > np.max(used)] = REASON_IDLE_DEARER	Idle priced above every step that ran.
+13d2c140f5	agree	optimizer.py:2173	codes[_padded(caps, n) <= threshold] = REASON_IDLE_FUSE	Idle under a zero cap; other cap sources relabel it.
+0acdcaf7d2	agree	optimizer.py:2174	codes[_padded(other, n) > threshold] = REASON_IDLE_OTHER	Idle while the other channel draws.
+441e1513a9	agree	quiet_windows.py:564	own, REASON_IDLE_SILENT_MODE)	Cap source is a silent window.
+972fbd04bb	agree	optimizer.py:2172	codes[~(sp > 1e-6) & (nxt_sun < nxt_run)] = REASON_IDLE_SOLAR	Idle with surplus arriving before the next run.
+0430247a32	agree	optimizer.py:2314	reasons.append(REASON_LEGIONELLA)	Tagged for the disinfection run block.
+a4b006c67a	agree	optimizer.py:2446	out[i] = REASON_MANUAL	Forced-on steps of the manual plan.
+58f2d81218	partial	slot_drivers.py:88	factor[:m] = heat_loss_factors[:m]	Trigger is forecast heat need including wind/rain loss factors, so a windy or wet spell no colder also reads as colder weather (optimizer.py preheat branch).
+039832094f	agree	optimizer.py:2390	REASON_PUMP_MODE if reason in IDLE_REASONS else reason	Idle steps of a mode-blocked channel.
+5b49b035f3	agree	comfort_floor.py:66	REASON_ROOM_FLOOR if reason == REASON_COMFORT_FLOOR	Floor steps that only the room lift requires.
+6b5744e219	agree	slot_drivers.py:260	REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in why.steps else reason	Run without which a later minimum is missed.
+1d9df39770	agree	optimizer.py:2258	reasons.append(REASON_SCHEDULED)	Neutral fall-through for an ordinary step.
+001d2847af	agree	slot_drivers.py:59	out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5	Tagged when surplus covers at least half the draw; narrative books only the covered share as solar (narrative.py).
+b85c1c99b5	partial	optimizer.py:2245	if i >= n_steps - max(1, int(0.08 * n_steps)):	Assigned by position (last 8 % of the horizon) alone; that the step leaves the house warm is not checked.
+f249315dbf	agree	narrative.py:232	else REASON_UNTAGGED	Steps with no reason code.
+7eb57fd04f	partial	coordinator.py:7499	return compose_scores(	State is the mean of house envelope, machine health and operation grades, not a score of the plan or optimization.
+ac0ac96471	agree	sensor.py:505	"plan_predicted_savings"	Publishes predicted_savings.
+f7259429d4	agree	sensor.py:582	"plan_savings_percentage"	Publishes savings_percentage.
+c91838df57	partial	sensor.py:1986	"temperature_mae"	State is the mean absolute temperature error in degrees, where higher means less accurate.
+21decdde93	agree	sensor.py:1385	"predictive_optimization_insight"	State is the forecast insight.
+05c068bc90	partial	sensor.py:1392	return "no_forecast"	Returned when predictive_info is empty (no solved plan); a missing weather series still yields a non-empty dict (optimizer.py n == 0) and reads Normal.
+45e118d056	agree	sensor.py:1402	return "normal"	Fallback when neither threshold is crossed.
+43a272927f	contradict	sensor.py:1399	elif urgency > 0.5:	Urgency is computed from forecast wind, rain and solar only (optimizer.py pre_heat_urgency), never from whether the plan pre-heats.
+b161557010	agree	sensor.py:1397	if solar_red < 0.8:	Forecast sun lowers the solar reduction factor under 0.8.
+6359be556d	agree	sensor.py:671	return commanded_power_kw(self.coordinator.data.get("current_action"))	The commanded power.
+f462b44003	agree	sensor.py:2991	return float(gaps[0]["sek_per_month"])	Ranks empty sensor slots by monthly cost.
+8344273d5b	agree	sensor.py:894	"slab_temperature_estimated"	Modelled slab temperature.
+394c66eed9	agree	sensor.py:909	"slab_temperature_upper_estimated"	Modelled upper slab temperature.
+4d480b4fb0	agree	sensor.py:1202	_key, _attr_translation_key = "solar_heat_gain", "solar_heat_gain"	Publishes the computed solar gain.
+4c146f6ed3	agree	sensor.py:850	"solar_irradiance"	Publishes solar_radiation.
+ef1ca7cb8e	agree	sensor.py:2258	"forecast_surplus_kwh"	Forecast PV surplus energy.
+8a3ac548cd	agree	sensor.py:1938	_payload_path = ("space_cost",)	Never-reset space cost accumulator.
+bb472c8554	agree	sensor.py:1900	_payload_path = ("space_energy_kwh",)	Never-reset space energy accumulator.
+6d98eac965	agree	optimizer.py:2671	horizon_hours: float = 24.0	The plan horizon is 24 h.
+5145ee08a9	agree	sensor.py:2297	"state_of_charge_percent"	Battery state of charge in percent.
+55a50c4d33	agree	sensor.py:2322	"stored_energy_kwh"	Stored energy in kWh.
+9db06a92f9	agree	sensor.py:1916	_payload_path = ("total_energy_kwh",)	Total energy accumulator.
+3c7ef2306d	agree	sensor.py:716	"upper_floor_temperature"	The indoor thermometer reading taken as the upper floor.
+aa741c0d03	agree	sensor.py:2403	"valve_target_recommendation"	Recommended mixing valve target.
+5e083e779d	agree	sensor.py:3016	advice = ((self._data()).get("wood_fuel") or {}).get("night_advice")	Light/skip night advice.
+71b002c8e8	agree	sensor.py:3077	return refit if refit is not None else _as_float(advice.get("current_scale"))	Recommended restart scale.
+5cad70fc35	agree	sensor.py:2073	"learning_model_status"	Status of the learners.
+1016fcb2b4	agree	sensor.py:2082	return "learned" if data.get("house_heat_loss_learned") else "learning"	Learning until the heat-loss learner has evidence.
+1cf6d89836	agree	sensor.py:2082	return "learned" if data.get("house_heat_loss_learned") else "learning"	Learned follows the heat-loss learner flag.
+a126722ec0	agree	sensor.py:2081	return "attention"	COP health alarm.
+99448f2627	agree	draw_range.py:1426	return band(learned, "ceiling_probe", "measured_below_configured", learned)	The solve band maximum and its source.
+d14419b88c	agree	draw_range.py:1418	return band(cfg_max, "configured", "plan_writes_power")	configured means the configured maximum was booked.
+bfc9d52980	agree	draw_range.py:1426	return band(learned, "ceiling_probe", "measured_below_configured", learned)	The ceiling store median was booked.
+7f51c6b0c6	agree	draw_range.py:1372	"reason": self.reason,	Reason of the booked maximum.
+a595496d1f	agree	draw_range.py:1418	return band(cfg_max, "configured", "plan_writes_power")	Used when the plan writes a frequency.
+8cba1c2323	agree	draw_range.py:1422	return band(cfg_max, "configured", "awaiting_probe")	Fewer than the minimum ceiling samples.
+63b533e681	agree	draw_range.py:525	if not 0.0 <= now_s - newest <= CEILING_LAPSE_DAYS * 86400.0:	Newest sample older than the lapse window (or stamped in the future).
+3d53ec788c	agree	draw_range.py:991	return sum(1 for d, *_ in draw.ceiling if d > bound) >= CEILING_OVERDRAWS	Samples above the median show the house load bounded some.
+d4bb0aebd2	contradict	draw_range.py:1424	if learned >= (1.0 - AGREE_TOLERANCE) * cfg_max:	Also chosen when the measured maximum is far above the configured one, which does not agree with it.
+4cd1908397	agree	draw_range.py:1426	return band(learned, "ceiling_probe", "measured_below_configured", learned)	Reached only when learned is below (1 - tolerance) of configured.
+742a879260	agree	draw_range.py:1446	"min_source": "metered" if reason == "measured" else "configured"	The booked minimum and its source.
+8c3f3de547	agree	draw_range.py:1446	"min_source": "metered" if reason == "measured" else "configured"	configured unless the measured floor applies.
+db7d116d86	agree	draw_range.py:1446	"min_source": "metered" if reason == "measured" else "configured"	metered when the measured floor applies.
+ab107b7315	agree	draw_range.py:1446	"min_source": "metered" if reason == "measured" else "configured", "min_reason": reason,	Reason of the booked minimum.
+76d7e1e11f	agree	draw_range.py:1441	reason = "awaiting" if low is None else "unexceeded"	No low end yet from too few runs at the floor.
+6fce9a4bdd	agree	draw_range.py:1025	moved = low if low > (1.0 + AGREE_TOLERANCE) * cfg_min else None	No learned floor unless the low end clearly exceeds the configured minimum.
+b065d1abab	agree	draw_range.py:1443	reason = "measured" if applies_floor else "cycled"	Floor learned but levels are not clamped.
+6f7ff959ba	agree	draw_range.py:1025	moved = low if low > (1.0 + AGREE_TOLERANCE) * cfg_min else None	Floor learned only above (1 + tolerance) of configured minimum.
+d173e47bcb	agree	sensor.py:2034	value = _as_float(predicted_next_room_temp(self.coordinator))	Predicted next room temperature.
+805a16b537	agree	sensor.py:1007	"hybrid_source"	Status of the second heat source.
+a733b809d2	partial	hybrid_source.py:464	return STATE_ACTIVE if planned_source_kwh > 0.0 else STATE_STANDBY	Active means source heat is planned somewhere in the horizon, not that the source is running now.
+88a2d0bb88	agree	hybrid_source.py:464	return STATE_ACTIVE if planned_source_kwh > 0.0 else STATE_STANDBY	No source heat planned.
+8fa71c030c	agree	hybrid_source.py:463	return STATE_NO_COST	Returned when there is no cost.
+f4f4473df8	agree	hybrid_source.py:338	return REASON_DISABLED	The enable switch is off.
+b13cc14fb1	agree	hybrid_source.py:340	return REASON_MANUAL	The manual switch is on.
+12a5610e2d	agree	hybrid_source.py:342	return REASON_COOLING	Pump is cooling.
+72a28bc4c9	agree	hybrid_source.py:349	return None if state else REASON_OFF	The season switch entity reads off.
+692251a515	agree	hybrid_source.py:541	return STATE_AVAILABILITY_UNKNOWN if status == REASON_UNKNOWN else str(status)	Mapped availability entity has no reading.
+3474c990e8	agree	hybrid_source.py:346	return REASON_STALE	Availability reading is stale.
+b4f6caad42	partial	hybrid_source.py:190	return _LAYOUT_REFUSALS.get(layout) or (REFUSED_WITH_WOOD if wood_furnace_on(config) else None)	refused also covers the wood furnace group, which is not a layout.
+6bfd2c4e57	agree	hybrid_source.py:496	"refusal": refuse,	Refusal key published as attribute.
+df1dfafe8f	agree	hybrid_source.py:53	TOPOLOGY_NO_VALVE: "hybrid_needs_valve",	No throttling valve layout.
+10c1443371	agree	hybrid_source.py:54	TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: "hybrid_direct_slab",	Upper-valve, direct slab layout.
+c70d052fc0	agree	hybrid_source.py:55	TOPOLOGY_TWO_TANK_4WAY: "hybrid_two_tank",	Two-tank layout refused.
+2d70eabf15	agree	hybrid_source.py:56	TOPOLOGY_SLAB_SHUNT: "hybrid_slab_shunt",	Slab shunt refused.
+9c25c3d388	agree	hybrid_source.py:190	(REFUSED_WITH_WOOD if wood_furnace_on(config) else None)	Wood furnace refused.

@@ -1,0 +1,124 @@
+c595adb6d7	agree	setup_check.py:253	yield Verdict(*name, UNCHECKED, "too_few_runs")	Below MIN_RUNS.
+fc94d1d73e	agree	setup_check.py:215	yield Verdict("same_water", roles, UNCHECKED, "two_circuits")	Lower circuit beside valve.
+f39c6cb4b8	agree	setup_check.py:269	yield Verdict("loop_level", roles, UNCHECKED, "unblended_tank_water")	Untempered loop.
+fa03776ee6	agree	setup_check.py:304	def building(e: Evidence) -> Iterator[Verdict]:	Building rule compares learned with answered loss.
+ffdca8f79b	agree	setup_check.py:190	def hot_water_answer(e: Evidence) -> Iterator[Verdict]:	Rule tests response to hot water.
+c234a0b4e4	agree	setup_check.py:274	yield _median(e, "loop_level", roles, over, calm, lambda m: m > SLAB_SEED_MAX_ABOVE_ROOM_K)	Floor loop over room.
+0e61563427	agree	setup_check.py:158	yield _median(e, "order", roles, e.c[warm] - e.c[cool], mask, lambda m: m < -SENSORS_DIFFER_K)	Warm minus cool.
+8aab342d1e	agree	setup_check.py:243	def outlet_limit(e: Evidence) -> Iterator[Verdict]:	Outlet limit rule.
+bcdf0617f6	agree	setup_check.py:288	def power(e: Evidence) -> Iterator[Verdict]:	Power rule.
+68af2f59d4	contradict	setup_check.py:131	("buffer", "hot_water", not e.one_tank), ("indoor", "outdoor", True))	Rule also covers indoor/outdoor air sensors, not only waters.
+ecc4bfa27d	agree	setup_check.py:208	def same_water(e: Evidence) -> Iterator[Verdict]:	Same-water rule.
+75cfba755b	agree	setup_check.py:277	def tank_level(e: Evidence) -> Iterator[Verdict]:	Tank level rule.
+ac1b46c3e1	agree	config_flow.py:618	if options.get(CONF_COMBI_STORE) == COMBI_STORE_SEPARATE:	Separate means no combi store.
+86f787eabf	agree	thermal_model.py:1218	read_lower = combi_val in (const.COMBI_STORE_LAYERED, const.COMBI_STORE_UNASKED)	Layered reads the lower probe.
+02fcc8f50d	agree	repairs.py:187	charge_below = COMBI_CHARGE_BELOW_UNIFORM if choice == COMBI_STORE_UNIFORM else 0.0	Uniform handled.
+8d9897736c	agree	process_plant.py:209	if config.get(CONF_COMBI_STORE) == COMBI_STORE_TANK_IN_TANK:	Tank-in-tank type.
+c988a1131f	agree	issues.py:187	set_issue(hass, "price_feed_stale", True, placeholders=placeholders, translation_key=key, entry_id=entry_id)	Raised when a fetch fails and old prices still cover.
+4c3ef4c7c1	agree	coordinator.py:6594	translation_key="cop_degradation_no_cost" if cost_month is None else "cop_degradation",	Raised on COP shortfall.
+5574ae4a7e	agree	coordinator.py:6756	"accuracy_drift_rolled_back" if rolled_back else "accuracy_drift"	Drift alarm.
+ff332892e0	agree	coordinator.py:6735	self._apply_learner_payloads(snap.get("learners") or {})	Rolled back to a snapshot.
+5d1f12c2ce	agree	coordinator.py:7721	self.hass, "freq_watchdog", True, persistent=True, placeholders={"entity": entity_id},	Watchdog stand-down.
+00dd98a9dd	agree	issues.py:145	set_issue(hass, ISSUE_UNPLANNED, True, entry_id=gate.entry_id, placeholders={"name": title, "minutes": f"{minutes:g}"})	Raised with the minutes placeholder.
+52237ac059	agree	coordinator.py:562	"count": str(coord._solve_failures),	Raised after repeated failures.
+e0c5039251	agree	issues.py:223	if in_a_row == SHORTENED_NOTICE_AFTER:	48 shortened plans in a row.
+00d281c56e	agree	coordinator.py:1608	translation_key="solve_worker_fallback",	Raised when the worker route fails.
+8f1f7fa3bc	agree	notifier.py:231	if utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0:	Raised after 60 silent minutes.
+64ec2bbc35	agree	coordinator.py:3798	translation_key=f"pump_mode_unreadable_{(self._pump_mode_last_good or FULL_CAPABILITY).text_key}",	Raised when the mode reading expires.
+e133f7a151	agree	legionella.py:656	translation_key="dhw_disinfection_switch_lost",	Raised for a lost owned switch.
+3275bf92ee	agree	legionella_notices.py:225	"dhw_disinfection_write_failed",	Raised when a write fails.
+9cba0400bd	agree	legionella_notices.py:204	refused = switch.controlling and switch.unhonoured	Raised on revert or refused ON.
+ac6353350a	agree	legionella.py:941	and due < 0.0	Overdue and mode blocks hot water.
+649b8746a2	agree	legionella.py:109	return int(age_h // 24.0) if age_h > interval_days * 24.0 else None	Days since confirmation past the interval.
+5a0694d98f	agree	legionella.py:896	None if self.last_cycle else "dhw_legionella_overdue_never")	Variant when never confirmed.
+9b682901d0	agree	legionella_notices.py:192	translation_key="dhw_legionella_unreachable" + ("" if cause == "unshown" else f"_{cause}"),	Short of target.
+0b0d4aa25c	partial	running_cycle.py:116	return "stopped"	Cause is a tank that stopped climbing; no reading shows the heat pump stopped.
+ba8bedf034	agree	running_cycle.py:105	return "hand" if why == "hand" else "moved"	Ended before time.
+706ea1706b	agree	running_cycle.py:115	return "bound"	Still climbing at the bound.
+379dd431c4	agree	running_cycle.py:107	return "programme_off"	Switch went on then off.
+1a2767c137	agree	running_cycle.py:145	for limit_c, name in ((outlet_limit_c, "max_outlet"), (store_max_c, "store_max"))	Limit below the credit threshold.
+8d2089fd50	agree	running_cycle.py:145	for limit_c, name in ((outlet_limit_c, "max_outlet"), (store_max_c, "store_max"))	Store maximum below the threshold.
+4ccdf543e0	agree	legionella_notices.py:73	if write is not None and write.written_c < target - margin and write.written_c < write.above_c <= (	Target falls between steps.
+12ee849650	agree	running_cycle.py:183	return Verdict(stamp=True, set_peak=True, drop_hold=True, notice="unverified", log=(	No probe to verify.
+54740d362b	agree	legionella_notices.py:129	and legionella > setpoint	Disinfection above the charge limit.
+9cb85af4ca	agree	coordinator.py:2088	if declared is None or declared == resolve_currency(hass):	Raised when currencies differ.
+b465a83a7a	agree	coordinator.py:2069	if state is None or normalize_price_per_kwh(1.0, unit) is not None:	Raised on an unreadable unit.
+050a6123f5	agree	coordinator.py:5101	notices.report(self.hass, "grid_fee_magnitude", worst if worst > fee_bound(currency) else None, {	Above the plausibility bound.
+ca6a8c5b2a	agree	coordinator.py:5104	notices.report(self.hass, "grid_fee_sign", lowest if lowest < 0.0 else None, {	Negative fee.
+5a19957cfb	agree	coordinator.py:4286	state.lower_floor_temperature = state.room_temperature	Lower zone seeded from room sensor and then modelled.
+7a64530850	agree	mixing_valve.py:140	return target > comfort_ceiling	Target above ceiling.
+a480a26800	contradict	comfort_band.py:254	"day_window_empty",	The day_window_empty variant is about day start/end hours, not comfort temperatures.
+c53563d155	agree	setpoint_check.py:196	and pump < on_step_c - MIXING_VALVE_WRITE_EPSILON	Set-point below the configured floor.
+7c9efa8fff	agree	setpoint_check.py:204	data = {"entity_id": entity_id, "target": on_step_c, "value": value}	Fix writes a higher set-point.
+211cdf515f	agree	setpoint_check.py:204	data = {"entity_id": entity_id, "target": on_step_c, "value": value}	Target is what Fix writes.
+470f1875ee	agree	setpoint_check.py:229	bool(params.dhw_enabled) and top_c is not None and top_c < floor - MIXING_VALVE_WRITE_EPSILON,	Entity maximum below target.
+589c76c95e	agree	setpoint_check.py:244	readable = read_setpoint(hass, entity_id) is not None	Unreadable entity.
+fd66a34733	partial	fault_hold.py:107	issues.set_issue(hass, ISSUE, True, placeholders={"entity": str(latch.entity), "since": since})	Only actuation stops (coordinator.py:7736); the plan is still solved, so "plan is suspended" is loose.
+0ebcde4ebf	agree	supply_hold.py:241	elif mode is not None and asks_heat and not held.cooling_asked:	Cooling mode while asked for heat.
+5e99eeb453	agree	supply_hold.py:98	ISSUE_RETURN = "pump_mode_cooling_kept"	Raised when the select still reads cooling after a write.
+50f441ecf2	agree	pump_arbiter.py:1426	if held.miss(slot) > 1:	Raised after a resend is still not held.
+430a992586	contradict	store.py:465	"store_version", f"it was saved at version {old_major_version} and this release reads "	Raised for any store (manual plan, off-restore, debug, scenario offer too), not only stored learning.
+98d9b24dc2	agree	setpoint_check.py:163	silent_unenforceable(config, hass.states.get),	Silent rows cannot be held.
+f55f8f11cd	agree	setpoint_check.py:137	bool(params.dhw_enabled) and start is not None and floor > start,	Minimum above start temperature.
+324ea7542f	agree	plan_breach.py:36	ISSUES: Final = {"space": "plan_below_comfort_floor", "dhw": "plan_below_hot_water_floor"}	Comfort floor notice.
+78c5119219	agree	plan_breach.py:36	ISSUES: Final = {"space": "plan_below_comfort_floor", "dhw": "plan_below_hot_water_floor"}	Hot water floor notice.
+6f36a1e0b2	agree	scenario_offer.py:302	if offer["install_declined"] or offer["connect_declined"] or offer["connect_offered"]:	Offer raised once when installed and not opted in.
+40610885b7	agree	scenario_offer.py:42	ISSUE_EXTERNAL_OFFER: Final = "scenario_external_offer"	Flow title of that offer.
+b959eb3b9d	agree	repairs.py:118	options=["connect", "decline"],	Both actions offered.
+97c89a4d66	agree	repairs.py:116	vol.Required("offer_action", default=given.get("offer_action", "connect")): selector.SelectSelector(	Action field.
+2bec1c63cf.2	agree	repairs.py:126	): scenario_offer.entity_selector(self.hass, {CONF_SCENARIO_SOURCE: SCENARIO_SOURCE_EXTERNAL}),	Entity field.
+7faa3b0b4f.2	agree	repairs.py:127	vol.Optional(CONF_SCENARIO_CURRENCY_FACTOR, default=default_factor): scenario_offer.currency_factor_selector(),	Factor field.
+418919e92f	agree	scenario_offer.py:201	return {c.CONF_SCENARIO_ENTITY: "scenario_entity_required"}	Empty entity.
+b1ba440a2f.2	agree	scenario_offer.py:207	return {c.CONF_SCENARIO_ENTITY: "scenario_entity_not_price"}	Non-hypothetical or foreign entity.
+b54d9252dd	agree	scenario_savings.py:160	return declared is not None and declared != feed and f is not None and abs(f - 1.0) < 1e-12	Mismatch only at factor 1.0.
+6d058977e6	agree	repairs.py:91	if factor is None or not (0.001 <= factor <= 1000.0):	Bounds match.
+03891e9d38.2	agree	price_model.py:993	if raw in {"unknown", "unavailable", ""} and not (	Missing or unavailable.
+7a1374f38b.2	agree	price_model.py:990	return PriceFailure("Price entity is empty", ENTITY_EMPTY)	Raised for an entity without value.
+2a0be4b25e.2	agree	price_model.py:1005	return f"price_{parsed.kind}" if isinstance(parsed, PriceFailure) else None	No series failure.
+a570fd017f.2	contradict	scenario_offer.py:206	if entry is not None and getattr(entry, "platform", None) != EXTERNAL_INTEGRATION_DOMAIN:	This fix flow accepts only ha-nuclear-whatif entities (selector too), so a Nord Pool sensor is refused.
+ba79305800	agree	setup_check.py:317	if not low < e.loss_scale < high:	Learned scale at the end of its range.
+6b8fd574a2	agree	setup_check.py:204	wrong = mid < SENSORS_DIFFER_K if _FOLLOWS[role] else mid > ANSWER_K	Reaction contrary to place.
+6d9ebbbb21	agree	setup_check.py:274	yield _median(e, "loop_level", roles, over, calm, lambda m: m > SLAB_SEED_MAX_ABOVE_ROOM_K)	Loop too warm.
+857a24871c	agree	setup_check.py:158	yield _median(e, "order", roles, e.c[warm] - e.c[cool], mask, lambda m: m < -SENSORS_DIFFER_K)	Cool side warmer.
+2d731ecfdd	agree	setup_check.py:257	stops = np.median(short) > SENSORS_DIFFER_K and sum(t >= reached - SENSORS_DIFFER_K for t in top) >= MIN_RUNS	Runs end under set-point.
+9e2e855bd5	agree	setup_check.py:301	yield Verdict(*name, QUESTION if top > (1 + AGREE_TOLERANCE) * e.max_kw else FITS, value=top)	Draw above entered max.
+7bc317dae6	contradict	setup_check.py:131	("buffer", "hot_water", not e.one_tank), ("indoor", "outdoor", True))	Also raised for indoor = outdoor, which is two airs, not two waters.
+7fb9fca3dd	agree	setup_check.py:226	yield Verdict("same_water", roles, QUESTION if most <= SENSORS_DIFFER_K else FITS, value=most)	Returns track each other.
+884d57a536	agree	setup_check.py:283	lambda m: m < -TANK_BELOW_MIN_K)	Far under minimum.
+2b785b5144	agree	__init__.py:343	hass, "emitter_kind_unknown", bool(unknown), placeholders={"kinds": ", ".join(unknown)}, entry_id=entry.entry_id)	Unknown kind.
+2ca788ccae	agree	issues.py:209	bool(one_store and combi_store == COMBI_STORE_UNASKED),	Raised for an unasked combi store.
+e5706d50ef	nocode	-	-	Heading.
+260ef61d42	nocode	-	-	A question to the user; 10 degrees is a physics rule of thumb.
+5042b1554b	nocode	-	-	A question.
+5d3eae584a	agree	repairs.py:184	if choice not in COMBI_STORE_MODES:	Three modes.
+bbf77a74c9	agree	const.py:1871	DEFAULT_DEVICE_NAME: Final = "Heat Pump Optimizer"	Default device name.
+c614ba7c45	agree	climate.py:77	PRESET_AUTO = "auto"	Auto preset.
+7e8548c30f	agree	const.py:1843	MODE_ECONOMY: Final = "economy"	Economy mode.
+3467e9643f	agree	sensor.py:1238	_key, _attr_translation_key = "buffer_tank_temp", "buffer_tank_temperature_model"	Buffer temperature.
+7583bc2851	agree	sensor.py:2812	_payload_path = ("freq_control", "recommended_hz")	Recommended Hz.
+497eb5e3d3	agree	sensor.py:2774	_payload_path = ("insight", "compressor_starts", "lifetime")	Start counter.
+afac1b20b3	agree	sensor.py:615	_payload_path = ("baseline_cost",)	Baseline cost.
+9f587a17d0	agree	sensor.py:2461	_payload_path = ("contract_comparison", "load_profile_value_per_kwh")	Contract comparison figure.
+2d74bb144c	agree	sensor.py:630	_payload_path = ("current_price",)	Current price.
+035dd4d8f5	agree	sensor.py:2198	_payload_path = ("billed_peak_kw",)	Billed monthly peak.
+464d9c2007	agree	sensor.py:2508	_payload_path = ("power_headroom", "headroom_kw")	Headroom.
+1350d62fb4	agree	sensor.py:603	_payload_path = ("predicted_cost",)	Predicted cost.
+23cedb2f73	agree	sensor.py:1950	_payload_path = ("total_cost",)	Never-reset total accumulator.
+eb32e1ac45	agree	sensor.py:1944	_payload_path = ("dhw_cost",)	Accumulator.
+d7aebf29fc	agree	sensor.py:1908	_payload_path = ("dhw_energy_kwh",)	Accumulator.
+2fccca8728	agree	optimizer.py:2671	horizon_hours: float = 24.0	Figure covers the fixed 24 h horizon.
+93b65bfdf8	agree	optimizer.py:2671	horizon_hours: float = 24.0	Plan covers the fixed 24 h horizon.
+072f1a44b3	agree	sensor.py:1302	_key, _attr_translation_key = "dhw_schedule", "dhw_heating_schedule"	Planned schedule.
+60d44b0ba5	agree	sensor.py:2647	return max(values) if values else None	Largest p90 window demand.
+9406e99156	agree	sensor.py:2597	_payload_path = ("dhw_mixed", "litres_40c")	Litres at 40 C.
+1f710c15b8	agree	sensor.py:2549	_payload_path = ("dhw_advisor", "recommended_setpoint")	Recommended set-point.
+0f44524d49	agree	sensor.py:1267	_payload_path = ("dhw_temperature",)	Tank temperature.
+3a03cc5d98	agree	sensor.py:979	_key, _attr_translation_key = "duty_step", "duty_step"	Step verdict sensor.
+eea956cde8	agree	duty_ledger.py:212	return "delivered"	Plan matched.
+dcf00f37a7	agree	duty_ledger.py:210	return "no-rise"	Hot water with flat tank.
+6b96984e27	agree	duty_ledger.py:215	return f"{actual}-instead"	space-instead.
+2122c0e8f8	agree	duty_ledger.py:215	return f"{actual}-instead"	dhw-instead.
+4da0d9a670	agree	duty_ledger.py:215	return f"{actual}-instead"	idle-instead.
+b0a0a2ff56	agree	duty_ledger.py:178	return start is not None and tank is not None and float(tank) >= start	Tank above start temperature.
+5b614cc381	agree	duty_ledger.py:225	verdict = "device-fault"	Pump fault alarm.
+d06a15af46.1	agree	duty_ledger.py:227	verdict = "frost-hold"	Frost hold.
