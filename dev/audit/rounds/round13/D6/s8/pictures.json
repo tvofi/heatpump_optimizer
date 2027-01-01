@@ -1,0 +1,100 @@
+{
+ "tile": {
+  "sha256": {
+   "docs/img/card/tile-light.png": "440f41973c135e99",
+   "docs/img/card/tile-dark.png": "c49af39c7565d496"
+  },
+  "text": "mark and title, pill Heating space+DHW; tiles Price now, Planned heating, Plan cost, Indoor; Projected savings; Optimization score; folded Plan by reason and Why now with summaries; plan chart"
+ },
+ "weekly": {
+  "sha256": {
+   "docs/img/model/card-dhw-band-weekly.png": "290cad29ef5a8a23"
+  },
+  "text": "two days from midnight; estimated prices shaded on day two; tank lower edge flat near 45 on day two 19:00 to 21:00; lower edge near 42 on day one in the evening; lower edge above 45 on day one 07:30 to 08:30"
+ },
+ "plan-why": {
+  "sha256": {
+   "docs/img/card/plan-why-light.png": "ef46caeebe508374",
+   "docs/img/card/plan-why-dark.png": "78d4334cf23fb4b9"
+  },
+  "text": "04:00 PM values of eight series; Space heating and hot water off. Because: this hour is pricier than the hours the plan uses; the temperature is above the floor, so the plan is coasting"
+ },
+ "plan": {
+  "sha256": {
+   "docs/img/card/plan-light.png": "9702cc6860b26060",
+   "docs/img/card/plan-dark.png": "8e901148619d3931"
+  },
+  "text": "tabs, legend, tiles, Plan by reason, Why now, three chart panels, slot lanes; nothing under the lanes"
+ },
+ "savings": {
+  "sha256": {
+   "docs/img/card/savings-light.png": "1f40f71bb35dab67",
+   "docs/img/card/savings-dark.png": "7c9598f57dbe197c"
+  },
+  "text": "Month, Baseline, Actual, Savings with a bar per month, %"
+ },
+ "advisor": {
+  "sha256": {
+   "docs/img/card/advisor-light.png": "a6f9f0647c810cb4",
+   "docs/img/card/advisor-dark.png": "2604149a2f18a191"
+  },
+  "text": "headings Worth doing; More advice, once turned on; Sensors that would tighten the model; Not priced by this estimate. Buttons Try in what-if, Apply, Assign sensor, Open settings"
+ },
+ "health": {
+  "sha256": {
+   "docs/img/card/health-light.png": "38c9b4697c4344f0",
+   "docs/img/card/health-dark.png": "f9733155b86d49ba"
+  },
+  "text": "Solved 12 min ago, Next solve in 18 min, 96 steps, 1.4 s; Still learning; outdoor sensor stale 2 h 10 min, limit 1 h; 142 W/K not observable; window scale 1.15; 0.9 degC per hour; COP scale 0.97; 24 bars, peak around 18:00; Download diagnostics; Debug collection Start; six items, three ticked; Assign; Show"
+ },
+ "process-valves": {
+  "sha256": {
+   "docs/img/card/process-valves-light.png": "7ab1f4276df97517",
+   "docs/img/card/process-valves-dark.png": "59ca33692cd3c88c"
+  },
+  "text": "Diverter heating: AB and A filled, B outline; charging hot water: AB and B filled, A outline; 4-way: A, C, AB filled, B outline; pumps stopped: all outlines"
+ },
+ "process-card": {
+  "sha256": {
+   "docs/img/card/process-card-light.png": "400ed5166a5706f1",
+   "docs/img/card/process-card-dark.png": "4b9d296fa87b991f"
+  },
+  "text": "six figures Outdoor, Heat output, COP now, Stored, Hot water, Indoor; wood boiler, wood tank, 4-way valve, buffer tank, heat pump, diverter, hot water, house with two floors; temperature ramp, flow figures, legend"
+ },
+ "picker": {
+  "sha256": {
+   "docs/img/card/process-card-picker.png": "72bab81477e8b1c7"
+  },
+  "text": "search box heat pump; Heat Pump Optimizer Card; Heat Pump Optimizer Process Card; each with a preview"
+ },
+ "anatomy": {
+  "sha256": {
+   "docs/img/card/chart-anatomy.svg": "622bb5c343028f73"
+  },
+  "text": "seven series, now marker, slot lanes, time axis, numbered 1 to 11 with a key"
+ },
+ "dashed": {
+  "sha256": {
+   "docs/img/card/chart-dashed-lines.svg": "b0a9a3b466131f3e"
+  },
+  "text": "left: two floors dashed, whole house solid between them; right: one band widening with lead time; caption: floored at the window minimum inside a demand window"
+ },
+ "single-buffer": {
+  "sha256": {
+   "docs/img/model/hydronic-single-buffer.svg": "63ec0035822e4327"
+  },
+  "text": "solid black boxes joined by black shapes; no readable label"
+ },
+ "two-tank": {
+  "sha256": {
+   "docs/img/model/hydronic-two-tank.svg": "e4bae220207cd97f"
+  },
+  "text": "wood furnace tank to the 4-way valve, not to the heat pump tank; valve box with 2 optional inputs, the target and outlet sensors, folded"
+ },
+ "coil": {
+  "sha256": {
+   "docs/img/model/hydronic-coil.svg": "8d7335f1a56dc0b7"
+  },
+  "text": "wood furnace tank joined to the hot water tank by an accent pipe; spring sign in the wood tank's disc"
+ }
+}
