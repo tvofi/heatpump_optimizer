@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import ast
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -57,7 +58,8 @@ from typing import NamedTuple
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 LIST = "tools/ci/untested_refusals.json"
-COMMENT = ("Refusals of tools/ whose neutering leaves the tool's own self-test green, or was never driven, by file, each as `function: line`. "
+COMMENT = ("Refusals of tools/ whose neutering leaves the tool's own self-test green, or was never driven, by file, each as its function "
+           "and a digest of its line (`refusal_sites.py list` prints the lines). "
            "tools/ci/refusal_sites.py check refuses an entry the base does not have; an entry whose line is gone counts for "
            "nothing and `measure` drops it.")
 TEST_NAME = re.compile(r"self_?test|_test$|^test_|^_?assert|_control$|_fixture|_mutant", re.I)
@@ -166,6 +168,13 @@ def sites(path: str, src: str) -> dict[str, Site]:
         seen[key] += 1
         out[key if seen[key] == 1 else f"{key} #{seen[key]}"] = s
     return out
+
+
+def entry(key: str) -> str:
+    """A site as the list names it: its function and a digest of its line. The line itself would be a second
+    copy of a tool's text, which the scans of tracked text (a retired path, a host) then read as the list's own."""
+    where, _, line = key.partition(": ")
+    return f"{where}: {hashlib.sha256(line.encode()).hexdigest()[:10]}"
 
 
 def neutered(src: str, s: Site) -> str:
@@ -296,7 +305,7 @@ def check(root: Path, base: str, budget_s: float, jobs: int, clone: Callable[[Pa
     subjects = set(tools(root))
     work = [(p, k, s) for p in sorted(set(lines) & subjects) for k, s in sites(p, (root / p).read_text()).items() if s.line in lines[p]]
     got = drive(root, work, controls(root), jobs, budget_s, clone) if work else {}
-    here = {p: sites(p, (root / p).read_text()) for p in own if (root / p).is_file()}
+    here = {p: set(map(entry, sites(p, (root / p).read_text()))) for p in own if (root / p).is_file()}
     left = sum(k in here.get(p, ()) for p, ks in own.items() for k in ks)
     free = sum(v == NO_CONTROL for v in got.values())
     bad = [v for v in got.values() if v not in ("killed", NO_CONTROL)]
@@ -312,9 +321,9 @@ def measure(root: Path, only: list[str], jobs: int, clone: Callable[[Path, Path]
     work = [(p, k, s) for p in wanted for k, s in sites(p, (root / p).read_text()).items()]
     got = drive(root, work, ctl, jobs, float("inf"), clone)
     own = read_list((root / LIST).read_text() if (root / LIST).is_file() else None)
-    own = {p: [k for k in ks if k in sites(p, (root / p).read_text())] for p, ks in own.items() if p in subjects}
+    own = {p: [k for k in ks if k in map(entry, sites(p, (root / p).read_text()))] for p, ks in own.items() if p in subjects}
     for p in wanted:
-        own[p] = [k for (q, k), v in got.items() if q == p and v != "killed"]
+        own[p] = [entry(k) for (q, k), v in got.items() if q == p and v != "killed"]
     write_list(root, own)
     print(f"refusal_sites: {len(work)} site(s) of {len(wanted)} tool(s) driven, {sum(map(len, own.values()))} on the list")
     return 0
@@ -369,6 +378,7 @@ def self_test() -> int:
     tool = ("import sys\ndef main(a):\n    if a == ['bad']:\n        return 1\n    if a == ['odd']:\n        return 2\n    return 0\n"
             "if __name__ == '__main__':\n    if sys.argv[1:] == ['--self-test']:\n        sys.exit(0 if main(['bad']) == 1 else 1)\n"
             "    sys.exit(main(sys.argv[1:]))\n")
+    two = entry("main: return 2")
     wf = "jobs:\n  j:\n    steps:\n      - run: python3 -I tools/t.py --self-test\n"
     wiring = (ROOT / "tools/audit/seat/selftest_wiring.py").read_text()
     with tempfile.TemporaryDirectory() as d:
@@ -378,7 +388,7 @@ def self_test() -> int:
 
         def put(**files: str) -> None:
             for rel, body in {"tools/t.py": tool, ".github/workflows/w.yml": wf, "tools/audit/seat/selftest_wiring.py": wiring,
-                              LIST: json.dumps({"untested": {"tools/t.py": ["main: return 2"]}}), **files}.items():
+                              LIST: json.dumps({"untested": {"tools/t.py": [two]}}), **files}.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(body)
 
@@ -404,7 +414,7 @@ def self_test() -> int:
              0, "1 touched refusal(s), 1 held"),
             ("a new refusal no arm holds is refused", {"tools/t.py": tool.replace("    return 0\nif __name__", new)}, 60, 1, "SURVIVED"),
             ("an old untested refusal is refused once its line is edited", {"tools/t.py": tool.replace("return 2\n", "return 2  # x\n")}, 60, 1, "SURVIVED"),
-            ("a new entry on the list is refused", {LIST: json.dumps({"untested": {"tools/t.py": ["main: return 1", "main: return 2"]}})}, 60, 1, "RISE"),
+            ("a new entry on the list is refused", {LIST: json.dumps({"untested": {"tools/t.py": [entry("main: return 1"), two]}})}, 60, 1, "RISE"),
             ("an entry taken off the list passes (null control)", {LIST: json.dumps({"untested": {}})}, 60, 0, "0 old untested, 0 added"),
             ("a self-test that is red unedited leaves the site not driven, and refused",
              {"tools/t.py": tool.replace("return 1\n", "return 3\n")}, 60, 1, "NOT DRIVEN"),
@@ -420,7 +430,7 @@ def self_test() -> int:
             (root / LIST).unlink()
             measure(root, [], 2, lambda s, t: throwaway_git_clone(s, t, "-q", cwd=s))
         ck("a base git cannot read is refused", gone == 1)
-        ck("measure lists what no arm holds, and nothing else", read_list((root / LIST).read_text()) == {"tools/t.py": ["main: return 2"]},
+        ck("measure lists what no arm holds, and nothing else", read_list((root / LIST).read_text()) == {"tools/t.py": [two]},
            (root / LIST).read_text())
     ck("the committed list names tools that stand, sorted", (own := read_list((ROOT / LIST).read_text())) and all((ROOT / p).is_file() for p in own)
        and all(ks == sorted(set(ks)) for ks in own.values()))
@@ -447,10 +457,10 @@ def main(argv: list[str]) -> int:
         return check(ROOT, a.base, a.budget_s, a.jobs, scratch)
     if a.cmd == "measure":
         return measure(ROOT, a.paths, a.jobs, scratch)
-    own = read_list((ROOT / LIST).read_text())
+    own, ctl = read_list((ROOT / LIST).read_text()), controls(ROOT)
     for p in a.paths or tools(ROOT):
         for k, s in sites(p, (ROOT / p).read_text()).items():
-            print(f"{'untested' if k in own.get(p, ()) else 'held    '} {p}:{s.line} {k}")
+            print(f"{'no control' if p not in ctl else 'untested  ' if entry(k) in own.get(p, ()) else 'held      '} {p}:{s.line} {k}")
     return 0
 
 
