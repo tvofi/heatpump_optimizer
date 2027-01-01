@@ -1072,3 +1072,6 @@
 {"cell": "tools/audit/seat/bus.sh:1131:60 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/audit/seat/bus.sh:1134:70 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/audit/seat/bus.sh:1148:32 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1150:7 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1160:46 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/bus.sh:1161:19 @ cloud-dispatcher", "rc": 0, "n": 1, "tail": ""}

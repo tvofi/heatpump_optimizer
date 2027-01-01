@@ -64,6 +64,9 @@ clones = [os.path.join(cl, d) for d in sorted(os.listdir(cl)) if re.fullmatch(r'
 if 'base' not in done:
     r = dict(cell='base', **run(clones[0], 'empty', [], None)); done['base'] = r; open(OUT, 'a').write(json.dumps(r) + '\n'); print('base', r['rc'], r['sec'], r['last'], flush=True)
 base = set(done['base']['base'])
+if '--one' in A:  # '<arm> <file>:<job>' or 'prog <path>:all': run that cell, print its row (no split, nothing written)
+    arm, x = opt('--one').split(' '); u = [tuple(x.rsplit(':', 1))]; r = dict(cell=f'{arm} {x}', **run(clones[0], arm, u, base)); ok = 'ENTITY CHECKS' in r['last']
+    r['state'] = 'detected' if r['new'] or not ok and r['rc'] not in (-9, 124, 137, 247) else 'undetected' if ok else 'no verdict'; print(json.dumps(r)); sys.exit()
 units = [(os.path.basename(p), j) for p, w in inv.workflows() for j in w['jobs']]
 for arm in ([opt('--arm')] if '--arm' in A else ['empty', 'never']):
     if arm == 'prog':
