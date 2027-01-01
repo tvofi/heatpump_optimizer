@@ -6,3 +6,4 @@
 1798783417 HB load 3.91; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool running 6m lines=1 last=loop71_winter_typical-shoulder rc=0 237s
 1798783723 HB load 3.67; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool running 11m lines=7 last=loop71_flat-winter_cold rc=0 295s
 1798784021 HB alive
+1798784027 HB load 3.90; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool running 16m lines=8 last=loop74_winter_typical-winter_cold-two-zone-dhw-plain rc=0 154s
