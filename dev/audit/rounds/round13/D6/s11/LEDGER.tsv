@@ -3227,7 +3227,7 @@ custom_components/heatpump_optimizer/translations/nb.json#a490e3f6c3.2	0	claim	l
 custom_components/heatpump_optimizer/translations/nb.json#473dae32bb	0	claim	ledger.py label: key in production, figures and placeholders as en.json	key=issues.dhw_legionella_unreachable_bound.title found=True same=True	true	
 custom_components/heatpump_optimizer/translations/nb.json#22212688f1	0	claim	ledger.py anchor	custom_components/heatpump_optimizer/const.py:1217 DHW_LEGIONELLA_BOOST_MAX_HOURS: Final = 12.0	true	
 custom_components/heatpump_optimizer/translations/nb.json#6bfccf6a5d	0	claim	ledger.py anchor	custom_components/heatpump_optimizer/running_cycle.py:114 if not self.stalled(now):	true	
-custom_components/heatpump_optimizer/translations/nb.json#7b8b594c5d	0	claim	decide.py (evidence/decide.txt)	time to 58 C is 45 minutes without a draw and longer with one	true	
+custom_components/heatpump_optimizer/translations/nb.json#7b8b594c5d	0	claim	decide.py (evidence/decide.txt)	40 to 58 C takes 60, 75 and 105 minutes as the draw rises from none	true	
 custom_components/heatpump_optimizer/translations/nb.json#1486606b31	0	claim	ledger.py anchor	custom_components/heatpump_optimizer/legionella.py:847 return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h	true	
 custom_components/heatpump_optimizer/translations/nb.json#a490e3f6c3.3	0	claim	ledger.py anchor	custom_components/heatpump_optimizer/legionella.py:803 clear_issue(self.hass, "dhw_legionella_unreachable", self.entry_id)	true	
 custom_components/heatpump_optimizer/translations/nb.json#9859c3d21b	0	claim	ledger.py label: key in production, figures and placeholders as en.json	key=issues.dhw_legionella_unreachable_programme_off.title found=True same=True	true	

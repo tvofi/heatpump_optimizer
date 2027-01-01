@@ -54,7 +54,7 @@ TRUE = {"958.1": "probes.py curve_creeps_over_six_tenths: largest fall in 7 days
 DEC, WEB = "decide.py (evidence/decide.txt)", "web search, 2027-01-01"
 #: sid -> (command, result): settled by a run, a release's code or a source read for it
 SETTLED = {"1223.1": (DEC, "plans cut to the least work: all 96 steps, the same room and tank minima, 0.9 to 1.4 % dearer"), "1338.3": (DEC, "1 kW of unmeasured heat: the 6 h fall is 0.78 K, not 1.75, so the loss reads smaller"),
- "1254.2": (DEC, "time to 58 C is 45 minutes without a draw and longer with one"),
+ "1254.2": (DEC, "40 to 58 C takes 60, 75 and 105 minutes as the draw rises from none"),
  **{k: (DEC, "the default pump makes 5.2 kW at -25 C against 6.9 kW of loss, and 16.6 against 2.4 at +5 C") for k in ("1244.4", "1246.4")},
  "878.3": ("by definition", "a pump that feeds the loops directly has one circuit, so one return"), "189.3": (WEB, "developers.home-assistant.io entity-unavailable rule: a failed update makes the entities unavailable"),
  "188.2": (WEB, "trane.com and Canadian patent 1135968: defrost sends hot refrigerant to the outdoor coil and takes heat from indoors"), "49.2": (DEC, "prices times 1000: no step under the floor"), "98.2": (DEC, "mean drift at 5/10/20 falls in all six cells, e.g. 0.338/0.195/0.118 K"),

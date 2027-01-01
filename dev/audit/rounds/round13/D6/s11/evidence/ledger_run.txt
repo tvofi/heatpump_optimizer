@@ -7,6 +7,6 @@ RESULT anchor_gone=0
 RESULT label_mismatch=0
 RESULT unrowed_here=0
 RESULT sids_unused=0 []
-RESULT load1=0.84521484375
+RESULT load1=0.88427734375
 RESULT thread_factor=1.0
 RESULT swapins=0
