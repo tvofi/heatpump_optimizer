@@ -6,3 +6,4 @@
 1798780569 HB load 15.63; queue running 0m lines=0 last=; v1drive running 7m lines=2 last=fragments NEUTER=1 rc=0 33s load1=19.26; v1quick running 9m lines=1 last=rotabs0 rc=0 322s load1=19.88
 1798780876 HB load 15.82; queue running 5m lines=0 last=; v1drive running 12m lines=10 last=field_coverage NEUTER=1 rc=0 328s load1=14.58; v1quick running 14m lines=2 last=rotabs1 rc=0 387s load1=14.74
 1798781174 HB alive
+1798781180 HB load 37.91; queue running 10m lines=0 last=; queue2 running 4m lines=0 last=; v1drive running 17m lines=10 last=field_coverage NEUTER=1 rc=0 328s load1=14.58; v1quick running 19m lines=3 last=rotl0 rc=0 220s load1=14.03
