@@ -375,7 +375,8 @@ class _StoreProgram:
 
         def fill(temp: np.ndarray, ran_before: bool, tail: bool = False) -> tuple[np.ndarray, Any]:
             level, fills = self._to_ceiling(k, temp)
-            under, fills = level < floor - 1e-9, fills & (level <= self._held(k, level))
+            fills = fills & (level <= self._held(k, level))
+            under = level < floor - 1e-9
             fills = fills & (under & (level >= ctx.min_run_power) & ran_before if tail else ~under)
             return (
                 np.where(fills, self.ceilings[k] - _STORE_MARGIN_K, ctx.coast(self.draws, k, temp)),

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:steps_over CLAMP_DROP 34f8f4aa",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return max(0, -((PLAN_STEP - _LEAST_LEFT - into) // PLAN_STEP))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
