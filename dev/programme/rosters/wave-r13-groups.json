@@ -5388,7 +5388,7 @@
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #4753. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: All 3 members are closed (#4805, #4919, #4923, v12.0.0) and their named fields read as repaired, but one shape is live on another surface: the card passes the raw indoor state to the chart's \"now\" label with a fixed \u00b0C (heatpump-optimizer-card.js:23169); fed 62.2 \u00b0F it shows \"62.2 \u00b0C\" while the tile shows \"62.2 \u00b0F\". The chart's history traces (about line 11886) look the same in the code, not run. The class is open in bugclasses.json with no detector: figure_currency without adopted goes red in tests/entities.py, but the same call written currency.figure_currency, and a new card tile with a fixed \u00b0C, stay green. S for the label, M with a check. Owner to cut: R13-GOV-INSTRUMENTS."
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
@@ -5689,7 +5689,7 @@
     "Moved from R12-CLASS-CLOSE-PRODUCT (built, on main at ba7b69f92e): From special-case audit parts A2, A6 and A7, to reproduce or drop, failing test first: (8) a combi store with only a buffer probe never detects an unplanned charge (coordinator.py:857); (9) card, service and model disagree on layouts for a zone-group house (not settled) [read at main 3080188d92, none run]"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
@@ -10711,7 +10711,7 @@
    "reviewerModel": "opus",
    "gates_finders": false,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
