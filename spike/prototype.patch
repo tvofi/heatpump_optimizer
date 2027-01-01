@@ -121,7 +121,7 @@ index b17a1bb9b8..9bf68af105 100644
  
      def peek(self, now: Any) -> DefrostObservation:
 diff --git a/custom_components/heatpump_optimizer/dhw_learning.py b/custom_components/heatpump_optimizer/dhw_learning.py
-index f5262b8609..0e3f06d036 100644
+index f5262b8609..34d772db01 100644
 --- a/custom_components/heatpump_optimizer/dhw_learning.py
 +++ b/custom_components/heatpump_optimizer/dhw_learning.py
 @@ -40,7 +40,7 @@ from .const import (
@@ -143,7 +143,7 @@ index f5262b8609..0e3f06d036 100644
          try:
              self.apply(float(rate))
 -            self.samples = max(0, int(stored.get("cooling_samples", 0)))
-+            self.samples = max(0, int(stored["cooling_samples"]))
++            self.samples = max(0, int(stored.get("cooling_samples", 1)))
          except (TypeError, ValueError, OverflowError) as err:
              _LOGGER.debug("Could not load learned DHW cooling rate: %s", err)
              return
@@ -173,7 +173,7 @@ index f5262b8609..0e3f06d036 100644
                  self.standby.apply(float(rate))
              except (TypeError, ValueError):
 diff --git a/custom_components/heatpump_optimizer/fabric_learning.py b/custom_components/heatpump_optimizer/fabric_learning.py
-index 49d6fb042c..0565e6079b 100644
+index 49d6fb042c..2e57372edb 100644
 --- a/custom_components/heatpump_optimizer/fabric_learning.py
 +++ b/custom_components/heatpump_optimizer/fabric_learning.py
 @@ -13,7 +13,7 @@ import logging
@@ -322,8 +322,8 @@ index 49d6fb042c..0565e6079b 100644
  
  
 +def taught(count: Any) -> bool:
-+    """THE COUNT RULE: a stored value is evidence only with a sample count above 0; an absent count is none."""
-+    return bool(count) and count > 0
++    """THE COUNT RULE: a stored value whose sample count is 0 is no evidence. A value with no count beside it is kept (#5070), as one sample."""
++    return count is None or count > 0
 +
 +
  def learner_entities(config: Any) -> dict[str, str]:
@@ -523,7 +523,7 @@ index da2cad494b..33ba9353d6 100644
          self._dhw_seen |= shares[1] > 0.0
          if self._dhw_kwh is not None:
 diff --git a/custom_components/heatpump_optimizer/learning_freeze.py b/custom_components/heatpump_optimizer/learning_freeze.py
-index a170e8dbfb..55c081f346 100644
+index a170e8dbfb..162b795986 100644
 --- a/custom_components/heatpump_optimizer/learning_freeze.py
 +++ b/custom_components/heatpump_optimizer/learning_freeze.py
 @@ -29,6 +29,7 @@ REASON_VENTILATION = "ventilation"
@@ -553,16 +553,19 @@ index a170e8dbfb..55c081f346 100644
      #: ``draw_range``: the experiment's draw sat at the running floor in force
      at_running_floor: bool = False
      #: ``dhw_learning``: the interval starts or ends on a heated sample of an open charge
-@@ -172,6 +178,8 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
-     (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.STORE,
-                                          Sample.DELIVERED_RATIO}),
-      lambda f, e: e.unplanned_charge),
-+    (REASON_DUTY_MISSED, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.STORE,
-+                                    Sample.DELIVERED_RATIO}), lambda f, e: e.duty_missed),
+@@ -169,9 +175,8 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
+     (REASON_ROOM_SOURCE, _ROOM_SOURCE_KINDS,
+      lambda f, e: f.room_source_releasing and e.room_heat == ROOM_HEAT_UNSEEN),
+     # The delivered ratio reads the whole meter against a space ask: a tank charge is no derate (#3760).
+-    (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.STORE,
+-                                         Sample.DELIVERED_RATIO}),
+-     lambda f, e: e.unplanned_charge),
++    *((why, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.DELIVERED_RATIO}), stands) for why, stands in (
++        (REASON_UNPLANNED_CHARGE, lambda f, e: e.unplanned_charge), (REASON_DUTY_MISSED, lambda f, e: e.duty_missed))),
      (REASON_AT_RUNNING_FLOOR, frozenset({Sample.CEILING}), lambda f, e: e.at_running_floor),
      (REASON_CHARGE_OPEN, frozenset({Sample.TANK_DRAW}), lambda f, e: e.charge_open),
      (REASON_ASK_IGNORED, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: e.ask_ignored),
-@@ -200,6 +208,15 @@ def reason(
+@@ -200,6 +205,15 @@ def reason(
      )
  
  
@@ -578,7 +581,7 @@ index a170e8dbfb..55c081f346 100644
  def _unpumped(facts: Facts, sample: Sample) -> str | None:
      """Why the space pump refuses ``sample``. A store reads its own water, so it is refused only
      over a change: a stand is as good a window for it as a run."""
-@@ -232,7 +249,7 @@ def _shared(facts: Facts, keys: tuple[str, ...], sample: Sample) -> str | None:
+@@ -232,7 +246,7 @@ def _shared(facts: Facts, keys: tuple[str, ...], sample: Sample) -> str | None:
      # the cycle -- the interval's heat is negative while the learners
      # replay the commanded power as if it had flowed -- and happens
      # below the frost band too, where the COP learner's guard ends.
@@ -588,7 +591,7 @@ index a170e8dbfb..55c081f346 100644
      # An unusable input outranks ventilation deliberately: the heat-loss
      # learner treats "ventilation" as a pass-through to keep feeding
 diff --git a/custom_components/heatpump_optimizer/thermal_learning.py b/custom_components/heatpump_optimizer/thermal_learning.py
-index 4f9fdb1dc0..9fa9c1175a 100644
+index 4f9fdb1dc0..befd4cab64 100644
 --- a/custom_components/heatpump_optimizer/thermal_learning.py
 +++ b/custom_components/heatpump_optimizer/thermal_learning.py
 @@ -31,6 +31,7 @@ from .accuracy import (
@@ -628,12 +631,12 @@ index 4f9fdb1dc0..9fa9c1175a 100644
      if key is None or (value := stored.get(key)) is None:
          return None
      try:
--        apply(float(value))
-         count = _storable_sample_count(stored.get(samples, 0))
++        count = _storable_sample_count(stored.get(samples, 1))
 +        if not taught(count):
 +            start()
 +            return 0
-+        apply(float(value))
+         apply(float(value))
+-        count = _storable_sample_count(stored.get(samples, 0))
      except (TypeError, ValueError, OverflowError) as err:
          _LOGGER.debug("Could not load %s: %s", key, err)
          return None
@@ -714,7 +717,7 @@ index b8db11def5..496b91b1db 100644
          measured_power=bool(cfg.get(const.CONF_POWER_ENTITY)),
          frequency=bool(freq_entity or cfg.get(const.CONF_COMPRESSOR_FREQ_SENSOR)),
 diff --git a/custom_components/heatpump_optimizer/zone_learning.py b/custom_components/heatpump_optimizer/zone_learning.py
-index 1208edc3a6..4bf3be1a5b 100644
+index 1208edc3a6..15285a06bb 100644
 --- a/custom_components/heatpump_optimizer/zone_learning.py
 +++ b/custom_components/heatpump_optimizer/zone_learning.py
 @@ -33,7 +33,7 @@ from .const import (
@@ -726,11 +729,13 @@ index 1208edc3a6..4bf3be1a5b 100644
  )
  from .rooms import RoomReading
  from .thermal_model import (
-@@ -353,7 +353,7 @@ def stored_splits(stored: Mapping[str, Any], groups: Sequence[ZoneGroupSpec]) ->
+@@ -352,8 +352,8 @@ def stored_splits(stored: Mapping[str, Any], groups: Sequence[ZoneGroupSpec]) ->
+         return held if isinstance(held, Mapping) else {}
  
      def split(name: str) -> Split:
-         ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 0))
+-        ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 0))
 -        if ratio is None or count is None or not 0.0 <= count <= 2**31:
++        ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 1))
 +        if ratio is None or count is None or not taught(count) or not 0.0 <= count <= 2**31:
              return Split()
          return Split(clipped(ratio), int(count))

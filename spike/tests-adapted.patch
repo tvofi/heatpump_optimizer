@@ -1,8 +1,25 @@
 diff --git a/tests/features_model.py b/tests/features_model.py
-index 02f5b2a3f2..d8d7f0c69d 100644
+index 02f5b2a3f2..b9789faa89 100644
 --- a/tests/features_model.py
 +++ b/tests/features_model.py
-@@ -10201,7 +10201,8 @@ def _la_facts(**facts):
+@@ -9902,6 +9902,7 @@ async def _sg_seeded(route, learns):
+         c = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
+         learners_of(c).internal_gains_profile = [0.9] * 24
+         learners_of(c)._apply_house_scale(1.3)
++        learners_of(c).house_heat_loss_samples = 1
+         c._refresh_model_corrections()
+         if route in ("rollback", "reset", "started"):
+             await _sr_cm.async_arm_sysid(c)
+@@ -9911,7 +9912,7 @@ async def _sg_seeded(route, learns):
+                 await c.async_reset_heat_loss_learners()
+             else:
+                 c._apply_learner_payloads({"thermal_learning": {
+-                    **learners_of(c).payload(), "internal_gains_profile": [0.5] * 24, "house_heat_loss_scale": 1.1}})
++                    **learners_of(c).payload(), "internal_gains_profile": [0.5] * 24, "house_heat_loss_scale": 1.1, "house_heat_loss_samples": 1}})
+             c._refresh_model_corrections()
+         else:
+             await learners_of(c).async_save()
+@@ -10201,7 +10202,8 @@ def _la_facts(**facts):
  
  
  def _la_unplanned(on):
@@ -12,7 +29,7 @@ index 02f5b2a3f2..d8d7f0c69d 100644
  
  
  def _la_stale(key):
-@@ -10475,7 +10476,7 @@ _la_ids = _la_cm.learner_entities({_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in"})
+@@ -10475,7 +10477,7 @@ _la_ids = _la_cm.learner_entities({_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in"})
  _la_proof = [len(_la_fab.swapped_learners(w, _la_ids)) for w in (
      None, 3.0, {}, {_la_c.CONF_INDOOR_TEMP_ENTITY: None}, {_la_c.CONF_INDOOR_TEMP_ENTITY: 7.0}, _la_ids,
      {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: ""}, {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"})]
@@ -21,7 +38,7 @@ index 02f5b2a3f2..d8d7f0c69d 100644
  _la_was = {_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"}
  _la_doc = {"house_heat_loss_scale": 1.3, "vent_cusum": {"stat": 1.0}, "cop_scale": 1.2}
  R.check("... the heat-loss pair is left to its own void path, which re-anchors what remains", _la_cm.without_swapped(
-@@ -11480,7 +11481,7 @@ def _sf_joint(gains, true_scale=1.0, days=42, *, sigma=0.0, quantum=0.0, outdoor
+@@ -11480,7 +11482,7 @@ def _sf_joint(gains, true_scale=1.0, days=42, *, sigma=0.0, quantum=0.0, outdoor
                                         power, seen, (0.0, 0.0), 0.25, hour, float(plant.compute_cop(out[i])) * power)
              residual, folded = after - told.room_temperature, [profile]
              step = _sf_fl.fold_house_heat_loss_step(
@@ -30,7 +47,7 @@ index 02f5b2a3f2..d8d7f0c69d 100644
                  fallback=(lambda: folded.__setitem__(0, _sf_fl.fold_internal_gains(
                      folded[0], learner.params, at, residual, 0.25)), lambda: folded[0])) if abs(residual) <= 1.0 else None
              if step is not None:
-@@ -11657,7 +11658,7 @@ def _sf_cycle(minutes, gap_min):
+@@ -11657,7 +11659,7 @@ def _sf_cycle(minutes, gap_min):
      try:
          with _la_mock.patch.object(type(c), "_interval_space_power", lambda self: 1.0), _la_mock.patch.object(LEARNERS_CODE, '_replay_interval', replay), \
                  _la_mock.patch.object(_la_cm.draw_range, "space_draw_kw", lambda *a, **k: 1.0), \
