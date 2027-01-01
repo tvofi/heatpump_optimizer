@@ -16127,7 +16127,7 @@ check("without an indoor reading the corner now label is absent",
   const modelled = (read("thermal_learning.py").match(/if modelled_cop <= ([0-9.]+):\s*\n\s*return COP_REFUSED_MODELLED/) || [])[1];
   const quotes = (text, v) => text.includes(v) || text.includes(String(v).replace(".", ","));
   const copBad = langs.filter((l) =>
-    !tbl[l]["health.cop_reason_tracking_gate"].includes(`${Math.round(gate * 100)} %`)
+    !tbl[l]["health.cop_reason_tracking_gate"].includes(`${Math.round(gate * 100)}${l === "en" ? "" : " "}%`)
     || !quotes(tbl[l]["health.cop_reason_modelled_cop"], modelled));
   check("user text: the COP refusal reasons quote COP_TRACKING_ERROR_GATE and the modelled-COP floor, in every card language",
     Number.isFinite(gate) && modelled !== undefined && copBad.length === 0,
@@ -16180,7 +16180,7 @@ check("without an indoor reading the corner now label is absent",
       c.dialog.page = "advisor";
       c._render();
       const html = collect(c.shadowRoot).join("\n");
-      if (!html.includes(`±${b} %`) || !tbl[lang]["advisor.refit_detail"].includes("±{band} %")) bandBad.push(`${lang} band ${b}`);
+      if (!html.includes(`±${b}${lang === "en" ? "" : "\u00a0"}%`) || !tbl[lang]["advisor.refit_detail"].includes("±{band}")) bandBad.push(`${lang} band ${b}`);
     }
   }
   check("user text: the refit row states the band_percent the refit publishes, in every card language",
@@ -19580,7 +19580,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   for (const [where, call] of [["run", (w) => w.run()], ["save", (w) => w.onSaveSchedule({ preventDefault() {}, stopPropagation() {} })]]) {
     const en = await clashText("en", call);
     check(`quiet clash (${where}), en: names both windows and the day`,
-      /off window 05:00-07:00 overlaps the hot-water window 06:00-08:30 on Monday/i.test(en), en);
+      /off window 05:00\sAM-07:00\sAM overlaps the hot-water window 06:00\sAM-08:30\sAM on Monday/i.test(en), en);
     const sv = await clashText("sv", call);
     check(`quiet clash (${where}), sv: Swedish, with the day in Swedish`,
       /varmvatten/i.test(sv) && /måndag/.test(sv) && !/overlaps|Monday/i.test(sv), sv);
@@ -19955,11 +19955,11 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   const row = (text, id) => (text.match(new RegExp(`<div class="health-row model-row" data-model-row="${PLACE}${id}"[\\s\\S]*?</div>`)) || [""])[0];
   const health = html(card(byK(5), "health"));
   check("zone groups: every group has one learner row, under its name, with how often its rooms call for heat",
-    byK(5).zones.every((r) => row(health, r.group_id).includes(`>${r.label}<`)) && /Calls 42 %/.test(row(health, "g0")) && !/Calls/.test(row(health, "g2")));
+    byK(5).zones.every((r) => row(health, r.group_id).includes(`>${r.label}<`)) && /Calls 42%/.test(row(health, "g0")) && !/Calls/.test(row(health, "g2")));
   check("zone groups: a row says what its ratio is learned from or why it is held, once, and names the other zone",
     /learned as the house's\. Its heating can be told apart/.test(row(health, "g0"))
     && /at the same times as this zone: Ground floor/.test(row(health, "g1")) && !/Paused until its inputs/.test(row(health, "g1"))
-    && /Learning: 40 % of the samples it needs\. About 9 days/.test(row(health, "g2")) && /Nothing heats this zone/.test(row(health, "g2"))
+    && /Learning: 40% of the samples it needs\. About 9 days/.test(row(health, "g2")) && /Nothing heats this zone/.test(row(health, "g2"))
     && /its thermometer does not read/.test(row(health, "g3")) && !/the temperature is the model's/.test(row(health, "g3")), row(health, "g1"));
   check("zone groups: a held row gives its reason once, the first group's bar is the house's, and the hover says what the figure is",
     row(health, "g1").split('"fact-sub"')[1].split("at the same times as").length === 2 && /width:30%/.test(row(health, "g0"))
@@ -20021,15 +20021,20 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("failedCall: the reason stands in the line, whichever name the line gives its place",
     lines.every((t) => /the fuse blew/.test(t) && !/[{}]/.test(t)) && new Set(lines).size === 3, lines.join(" | "));
   const panel = fn("WhatIfPanel").prototype, steps = [], kept = { dhwWindows: ["a", "b", "c"], quietWindows: ["q"], woodSlots: ["w"] };
-  const drop = (index, key) => panel.removeRow && panel.removeRow.call(
-    { draft: () => { steps.push("draft"); return kept; }, host: { renderForced: () => steps.push("render") } },
-    { currentTarget: { getAttribute: () => index }, stopPropagation: () => steps.push("inside") }, () => steps.push("edits"), key);
+  const drop = (index, key) => panel.onRemoveRow && panel.onRemoveRow.call(
+    { draft: () => { steps.push("draft"); return kept; }, host: { renderForced: () => steps.push("render") },
+      onSlotEdit: () => steps.push("edits"), onWoodEdit: () => steps.push("wood edits") },
+    { currentTarget: { getAttribute: () => index }, stopPropagation: () => steps.push("inside") }, key);
   drop("1", "dhwWindows");
   const order = steps.join();
   drop("x", "quietWindows");
-  check("removeRow: the open fields are read first, then the one named row goes; no row, nothing goes",
-    order === "inside,edits,draft,render" && JSON.stringify(kept) === JSON.stringify({ dhwWindows: ["a", "c"], quietWindows: ["q"], woodSlots: ["w"] }),
-    `${order} ${JSON.stringify(kept)}`);
+  steps.length = 0;
+  drop("0", "woodSlots");
+  const wood = steps.join();
+  check("onRemoveRow: the open fields are read first, then the one named row goes; no row, nothing goes",
+    order === "inside,edits,draft,render" && JSON.stringify(kept) === JSON.stringify({ dhwWindows: ["a", "c"], quietWindows: ["q"], woodSlots: [] })
+    && wood === "inside,wood edits,draft,render",
+    `${order} ${wood} ${JSON.stringify(kept)}`);
 }
 
 // R12-MOVE-M5-CARD-SPLIT, part 4: a date, a line, the document and an open edit have one owner each.
@@ -20989,7 +20994,7 @@ const cardOwner = (name) => { try { return fn(name); } catch (_) { return () => 
     "a value held between two fixed ends": [/Math\.(?:min|max)\((?:-?[\d.]+|\w+_MAX), *Math\.(?:min|max)\(-?[\d.]+,/g, 0],
     "a time of day in words": [/hour: "2-digit"/g, 1],
     "a series that is on the chart": [/s\.visible && s\.hasData/g, 1],
-    "the power of a running step": [/[<>=,(]\s*0\.05\b/g, 1],
+    "the power of a running step": [/RUNNING_KW = 0\.1;|power[^;\n]*[<>]=?\s*0\.(?:05|1)\b/g, 1],
     "the length of a planning step": [/\b15 \* 60(?:000| \* 1000)\b|\b900000\b/g, 1],
     "a temperature in the process view": [/fmtTemp\(Math\.round\(/g, 1],
     "two spans that share a moment": [/end <= \w[\w.]* \|\| \w+(?:\.\w+)*\.start >=|end > \w+ && \w+(?:\.\w+)*\.start < /g, 1],

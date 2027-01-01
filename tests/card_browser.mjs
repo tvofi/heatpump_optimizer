@@ -519,6 +519,9 @@ async function themeMismatch({ browser, check, plan }) {
   // The Health page reads the fixture with a stale input and the model rows,
   // so its every row kind is drawn; every other page reads pageStates.
   const healthSt = healthPageStates(st, FROZEN);
+  const failedSt = structuredClone(st);
+  Object.assign(failedSt[DEFAULT_SPACE].attributes, { day_start_hour: 7, day_end_hour: 0 });
+  failedSt[DEFAULT_DHW].attributes.dhw_windows = "06:00-08:30, 17:00-22:00";
   const cases = [
     { name: "light theme variables, darkMode false", vars: THEMES.light, dark: false },
     { name: "dark theme variables, darkMode true", vars: THEMES.dark, dark: true },
@@ -539,7 +542,7 @@ async function themeMismatch({ browser, check, plan }) {
       await page.setContent("<!doctype html><html><head></head><body></body></html>");
       await page.addScriptTag({ path: CARD_SRC });
       await page.addScriptTag(contrastKitScript);
-      return page.evaluate(([vars, st, dark, view]) => {
+      return page.evaluate(async ([vars, st, dark, view]) => {
         const style = document.createElement("style");
         style.textContent = `html{${vars}} body{margin:0;padding:16px;background:var(--card-background-color)}` +
           `ha-card{display:block;background:var(--card-background-color);color:var(--primary-text-color)}` +
@@ -548,10 +551,20 @@ async function themeMismatch({ browser, check, plan }) {
         const card = document.createElement("heatpump-optimizer-card");
         document.body.appendChild(card);
         card.setConfig({ type: "custom:heatpump-optimizer-card" });
-        card.hass = { states: st, language: "en", themes: { darkMode: dark } };
+        card.hass = { states: st, language: "en", themes: { darkMode: dark },
+          ...(view === "failed" ? { callService: async () => { throw new Error("boom"); } } : {}) };
         const root = card.shadowRoot;
         let tabs = [];
-        if (view !== "tile") {
+        if (view === "failed") {
+          // The panel's status words: a refused save, a refused pin and a day with no end.
+          card._onCardClick({});
+          const start = root.querySelector(".wi-day-start");
+          start.value = "05:00";
+          start.dispatchEvent(new Event("change", { bubbles: true }));
+          for (let i = 0; i < 2; i++) root.querySelector(".wi-save").click();
+          await new Promise((r) => setTimeout(r, 25));
+          card.manual.slotResult("boom", "dearer");
+        } else if (view !== "tile") {
           card._onCardClick({});
           card.dialog.page = view;
           card._render();
@@ -561,22 +574,29 @@ async function themeMismatch({ browser, check, plan }) {
         const K = hpoContrastKit();
         const { rgba, ratio } = K;
         const { seen, runs, low } = K.sweep(scope, view, view === "tile");
-        // R9-UI-4: the chart's series and its in-panel text against the
-        // panel they are drawn on, whose fill comes from the same darkMode
-        // switch as their colours. Series as C4 reads them: the stroke where
-        // there is one, else the fill, at the element's opacity.
-        const chart = { seen: 0, low: [] };
-        const panel = view === "tile" ? root.querySelector("rect.panel") : null;
+        // R9-UI-4: the chart's series, its lines and every text of the drawing
+        // against the panel they are drawn on, whose fill comes from the same
+        // darkMode switch as their colours. The axis figures and lane labels
+        // stand beside the panels, so the drawing's own ground is held to the
+        // panel's (D4-s3-72). Series as C4 reads them: the stroke where there
+        // is one, else the fill, at the element's opacity times the paint's.
+        const chart = { seen: 0, low: [], axis: 0 };
+        const panel = view === "tile" || view === "plan" ? scope.querySelector("rect.panel") : null;
         const plotBg = panel ? rgba(getComputedStyle(panel).fill) : null;
         if (plotBg && plotBg.length >= 3) {
-          for (const el of root.querySelectorAll(".series[data-key], text.now-label, text.estimated-label, text.now-temp")) {
+          const svg = panel.closest("svg");
+          for (const [name, ground] of [["the drawing", K.bgOf(svg)], ...[...svg.querySelectorAll(".lane-label-plate")].map((p) => ["a lane label's plate", rgba(getComputedStyle(p).fill)])]) {
+            if (ratio(ground, plotBg) > 1.01) chart.low.push(`${name} ${ratio(ground, plotBg).toFixed(2)}:1 off the panel`);
+          }
+          for (const el of svg.querySelectorAll(".series[data-key], line.now, line.estimated-edge, text")) {
             if (!el.getClientRects().length) continue;
+            if (!el.classList.length) chart.axis++;
             const cs = getComputedStyle(el);
             const text = el.tagName.toLowerCase() === "text";
             const prop = !text && cs.stroke && cs.stroke !== "none" ? "stroke" : "fill";
             const fg = rgba(cs[prop]);
             if (fg.length < 3) continue;
-            const a = parseFloat(cs.opacity);
+            const a = parseFloat(cs.opacity) * (prop === "stroke" ? parseFloat(cs.strokeOpacity) : 1);
             const shown = fg.slice(0, 3).map((v, i) => v * a + plotBg[i] * (1 - a));
             const r = ratio(shown, plotBg);
             chart.seen++;
@@ -586,7 +606,7 @@ async function themeMismatch({ browser, check, plan }) {
         return { view, seen, runs, low, tabs, panel: !!panel, chart,
           tiles: root.querySelectorAll(".tile").length, stats: root.querySelectorAll(".hl-stat").length,
           idle: !!root.querySelector('.status-pill[data-status="idle"]') };
-      }, [c.vars, view === "health" ? healthSt : st, c.dark, view]);
+      }, [c.vars, { health: healthSt, failed: failedSt }[view] || st, c.dark, view]);
     };
     try {
       const tile = await mount("tile");
@@ -594,10 +614,17 @@ async function themeMismatch({ browser, check, plan }) {
         tile.idle && tile.tiles === 4 && tile.stats >= 2 && tile.seen >= 12 && tile.low.length === 0,
         `${tile.seen} text runs, ${tile.tiles} tiles, ${tile.stats} stats, idle pill ${tile.idle}; under 4.5: ${tile.low.slice(0, 6).join(", ")}`);
       check(`R9-UI-4 chart series clear 3:1 and in-panel text 4.5:1 on their panel with ${c.name}`,
-        tile.panel && tile.chart.seen >= 8 && tile.chart.low.length === 0,
-        `${tile.chart.seen} measured; under the floor: ${tile.chart.low.slice(0, 6).join(", ")}`);
+        tile.panel && tile.chart.seen >= 8 && tile.chart.axis >= 6 && tile.chart.low.length === 0,
+        `${tile.chart.seen} measured, ${tile.chart.axis} of them axis figures; under the floor: ${tile.chart.low.slice(0, 6).join(", ")}`);
       // The pages are the ones the dialog offers, read off its own tabs.
       const first = await mount("plan");
+      check(`D4-s3-72 the editor's chart, lane labels included, clears the same floors with ${c.name}`,
+        first.panel && first.chart.seen >= 12 && first.chart.low.length === 0,
+        `${first.chart.seen} measured; under the floor: ${first.chart.low.slice(0, 6).join(", ")}`);
+      const failed = await mount("failed");
+      check(`D4-s3-71 a refused save, a refused pin and a warning clear 4.5:1 with ${c.name}`,
+        Object.keys(failed.runs).filter((k) => /dearer|wi-warn/.test(k)).length >= 3 && failed.low.length === 0,
+        `${Object.keys(failed.runs).filter((k) => /dearer|wi-/.test(k)).join(" ")}; under 4.5: ${failed.low.slice(0, 6).join(", ")}`);
       const pages = [];
       for (const id of first.tabs) pages.push(id === "plan" ? first : await mount(id));
       const low = pages.flatMap((p) => p.low);
