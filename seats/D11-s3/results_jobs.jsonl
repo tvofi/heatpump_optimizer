@@ -134,3 +134,4 @@
 {"cell": "never validate.yml:validate-hacs @ tool:codeowners_gap", "rc": 0, "sec": 5.2, "fails": []}
 {"cell": "never validate.yml:validate-hacs @ tool:policy_lint", "rc": 0, "sec": 104.3, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
 {"cell": "base  @ tests/doc_claims.py", "rc": 0, "sec": 421.4, "fails": []}
+{"cell": "base  @ tests/harness_headers.py", "rc": 0, "sec": 243.6, "fails": []}

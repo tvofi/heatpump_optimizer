@@ -56,7 +56,7 @@ def main():
             for f in (N if p == 'ALL' else [] if p == 'base' else [p]):
                 b = neuter(f); open(os.path.join(c, f), 'w').write(b)
             t = time.time()
-            r = subprocess.run(['bash', os.path.join(HERE, 'sandbox.sh'), c, '1500', *cmd(k)], capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL, env=dict(os.environ, PATH=os.path.dirname(sys.executable) + ':' + os.environ['PATH']))
+            r = subprocess.run(['bash', os.path.join(HERE, 'sandbox.sh'), c, '5400', *cmd(k)], capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL, env=dict(os.environ, PATH=os.path.dirname(sys.executable) + ':' + os.environ['PATH']))
             fl = sorted({l.strip()[:260] for l in (r.stdout + r.stderr).split('\n') if 'FAIL' in l})[:40]
             row = dict(cell=f'{p} @ {k}', rc=r.returncode, sec=round(time.time() - t, 1), fails=fl, tail='' if not r.returncode else (r.stdout + r.stderr)[-400:])
             with lock: open(out, 'a').write(json.dumps(row) + '\n'); print(row['cell'], row['rc'], row['sec'], len(fl), flush=True)

@@ -94,7 +94,7 @@ def main():
             for p in {p for p, _ in x}:
                 f = os.path.join(c, p); s0 = open(f).read(); open(f, 'w').write(edit(s0, [j for q, j in x if q == p], a))
             t = time.time()
-            r = subprocess.run(['bash', os.path.join(HERE, 'sandbox.sh'), c, '1500', *cmd(n)], capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL, env=dict(os.environ, PATH=os.path.dirname(sys.executable) + ':' + os.environ['PATH']))
+            r = subprocess.run(['bash', os.path.join(HERE, 'sandbox.sh'), c, '5400', *cmd(n)], capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL, env=dict(os.environ, PATH=os.path.dirname(sys.executable) + ':' + os.environ['PATH']))
             fl = sorted({re.sub(r'\d+(\.\d+)?s\b|/tmp/\S+', '~', l.strip())[:260] for l in (r.stdout + r.stderr).split('\n') if re.search(r'\bFAIL|\berror\b|not ok|refus', l) and not re.search(r'^\s*(ok|PASS)\b', l)})
             row = dict(cell=f'{cell} @ {n}', rc=r.returncode, sec=round(time.time() - t, 1), fails=[l for l in fl if 'FAIL' in l][:80] or fl[:20])
             with lock: open(out, 'a').write(json.dumps(row) + '\n'); print(row['cell'], row['rc'], row['sec'], len(row['fails']), flush=True)

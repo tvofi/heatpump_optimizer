@@ -81,10 +81,19 @@ def same(b, rc, fl):
 def usable(b): return b and (b['rc'] == 0 or b['rc'] not in (124, 137, 97) and b.get('fails'))
 
 
-def run(c, cmd, lim):
-    t = time.time()
-    p = subprocess.run(['bash', os.path.join(HERE, 'sandbox.sh'), c, str(int(lim)), *cmd], capture_output=True, text=True, errors='replace', env=dict(os.environ, PATH=PATHENV), stdin=subprocess.DEVNULL)
-    return p.returncode, round(time.time() - t, 1), (p.stdout + p.stderr)[-700:], fails(p.stdout + '\n' + p.stderr)
+FAILRX = re.compile(r'\s*(FAIL|not ok|\u2717|x )')
+
+
+def run(c, cmd, lim, early=None):
+    """(rc, seconds, tail, failing lines); with <early>, the lines the unedited control may print as failing, the run ends at
+    the first failing line not among them: the control has gone red, and the rest of it cannot make it green"""
+    t = time.time(); buf = []; cut = None
+    p = subprocess.Popen(['bash', os.path.join(HERE, 'sandbox.sh'), c, str(int(lim)), *cmd], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', env=dict(os.environ, PATH=PATHENV), stdin=subprocess.DEVNULL)
+    for l in p.stdout:
+        buf.append(l)
+        if early is not None and FAILRX.match(l) and not set(fails(l)) <= early: cut = l; p.kill(); break
+    p.stdout.close(); rc = p.wait(); o = ''.join(buf)
+    return (1 if cut else rc), round(time.time() - t, 1), ('CUT AT: ' + cut if cut else o)[-700:], fails(o)
 
 
 def cells(T, base):
@@ -113,8 +122,8 @@ def main():
         if s is not None and p in reach and k not in reach[p] and not ONE:
             with open(OUT, 'a') as o: o.write(json.dumps(dict(cell=k, path=p, kind=T[p]['kind'], rc=0, sec=0, state='green', via='unreached', site=s[4], fn=s[6], line=inv.read(p).split('\n')[s[0] - 1].strip()[:200])) + '\n')
         else: q.append((base.get(p, {}).get('sec', 0), k, p, s))
-    # the longest controls start first, so no worker is left alone with one at the end
-    q.sort(key=lambda x: (-x[0], x[1])); Q = queue.Queue(); [Q.put(x) for x in q]
+    # the shortest controls first: a lost box loses the fewest cells
+    q.sort(key=lambda x: (x[0], x[1])); Q = queue.Queue(); [Q.put(x) for x in q]
     lock = threading.Lock(); out = sys.stdout if ONE else open(OUT, 'a'); n = [0]
     def work(c):
         while True:
@@ -124,11 +133,11 @@ def main():
             new = (src.rstrip('\n') + ('\n// null\n' if p.endswith('js') else '\n# null\n')).encode() if s is None else inv.mutate(src, s)
             open(fp, 'wb').write(new)
             lim = BUDGET if s is None else max(60, 4 * base[p]['sec'])
-            rc, sec, tail, fl = run(c, T[p]['own'], lim)
+            rc, sec, tail, fl = run(c, T[p]['own'], lim, None if s is None else set(base[p].get('fails') or ()))
             row = dict(cell=k, path=p, kind=T[p]['kind'], rc=rc, sec=sec, state='timeout' if rc in (124, 137) else 'green' if rc == 0 or s is not None and same(base[p], rc, fl) else 'red')
             if s is not None: row.update(site=s[4], fn=s[6], line=src.split('\n')[s[0] - 1].strip()[:200])
             if s is None or rc != 0: row['tail'] = tail[-400:]
-            if rc: row['fails'] = fl[:12]
+            if rc or fl: row['fails'] = fl[:12]
             with lock:
                 n[0] += 1; out.write(json.dumps(row) + '\n'); out.flush(); print(f"{n[0]}/{len(q)} {k} {row['state']} {sec}s", flush=True)
             restore(c)

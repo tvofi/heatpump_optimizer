@@ -1,0 +1,45 @@
+{"cell": "base @ step:agy-local-ports", "rc": 0, "sec": 2.9, "fails": [], "tail": ""}
+{"cell": "base @ step:app-approval", "rc": 0, "sec": 35.9, "fails": [], "tail": ""}
+{"cell": "base @ step:app-verdict-poster", "rc": 0, "sec": 12.3, "fails": [], "tail": ""}
+{"cell": "base @ step:bare-array-expansion", "rc": 0, "sec": 1.8, "fails": [], "tail": ""}
+{"cell": "base @ step:app-push", "rc": 0, "sec": 51.4, "fails": [], "tail": ""}
+{"cell": "base @ step:carry-check-and-the", "rc": 0, "sec": 1.4, "fails": ["ok   a pull request that is not open is a FAIL", "ok   a verdict that is not 40-hex is a FAIL, the train's queue wording", "ok   an unreadable pull request is a FAIL", "ok   and a 404 on it is a FAIL after exactly 1 read (no retry masks a refusal)"], "tail": ""}
+{"cell": "base @ step:ci-prelude", "rc": 0, "sec": 0.7, "fails": [], "tail": ""}
+{"cell": "base @ step:ci-probe-instrument", "rc": 0, "sec": 2.3, "fails": [], "tail": ""}
+{"cell": "base @ step:ci-watcher", "rc": 0, "sec": 2.9, "fails": [], "tail": ""}
+{"cell": "base @ step:cloud-dispatcher", "rc": 0, "sec": 16.4, "fails": [], "tail": ""}
+{"cell": "base @ step:body-patch", "rc": 0, "sec": 36.1, "fails": [], "tail": ""}
+{"cell": "base @ step:corpus-mirror", "rc": 0, "sec": 47.2, "fails": [], "tail": ""}
+{"cell": "base @ step:critical-path-and-flow", "rc": 0, "sec": 1.9, "fails": [], "tail": ""}
+{"cell": "base @ step:d14-gh-inputs", "rc": 0, "sec": 2.3, "fails": [], "tail": ""}
+{"cell": "base @ step:dev-controls", "rc": 0, "sec": 0.6, "fails": [], "tail": ""}
+{"cell": "base @ step:early-red-replay", "rc": 0, "sec": 0.7, "fails": [], "tail": ""}
+{"cell": "base @ step:failure-log-reader", "rc": 0, "sec": 0.7, "fails": [], "tail": ""}
+{"cell": "base @ step:gantt-and-verdict-audit", "rc": 0, "sec": 24.7, "fails": [], "tail": ""}
+{"cell": "base @ step:gate-sweep", "rc": 0, "sec": 0.6, "fails": [], "tail": ""}
+{"cell": "base @ step:gh-read-run", "rc": 0, "sec": 0.2, "fails": [], "tail": ""}
+{"cell": "base @ step:merge-main-bot", "rc": 0, "sec": 1.3, "fails": [], "tail": ""}
+{"cell": "base @ step:mutant-router", "rc": 0, "sec": 0.4, "fails": [], "tail": ""}
+{"cell": "base @ step:obligations-ledger", "rc": 0, "sec": 5.4, "fails": [], "tail": ""}
+{"cell": "base @ step:open-driver", "rc": 0, "sec": 2.2, "fails": [], "tail": ""}
+{"cell": "base @ step:orchestrator-tick", "rc": 0, "sec": 2.8, "fails": [], "tail": ""}
+{"cell": "base @ step:outside-intake", "rc": 0, "sec": 11.8, "fails": [], "tail": ""}
+{"cell": "base @ step:pin-rule", "rc": 0, "sec": 0.2, "fails": [], "tail": ""}
+{"cell": "base @ step:plan-page", "rc": 0, "sec": 1.3, "fails": [], "tail": ""}
+{"cell": "base @ step:cloud-relay", "rc": 0, "sec": 217.8, "fails": [], "tail": ""}
+{"cell": "base @ step:post-merge-bookkeeping", "rc": 0, "sec": 5.8, "fails": [], "tail": ""}
+{"cell": "base @ step:pr-merger", "rc": 0, "sec": 29.6, "fails": [], "tail": ""}
+{"cell": "base @ step:policy-lint-mutants", "rc": 134, "sec": 192.5, "fails": [], "tail": "etryOrFailSlowPath(int, v8::internal::AllocationType, v8::internal::AllocationOrigin, v8::internal::AllocationAlignment) [/opt/node22/bin/node]\n 6: 0x42644b9 v8::String::NewFromUtf8(v8::Isolate*, char const*, v8::NewStringType, int) [/opt/node22/bin/node]\n 7: 0x44e8728  [/opt/node22/bin/node]\n 8: 0x7fe1fffcf185 \nbash: line 1:    16 Aborted                 node tools/policy/policy_lint_mutants.mjs\n"}
+{"cell": "base @ step:programme-pulse", "rc": 0, "sec": 1.3, "fails": [], "tail": ""}
+{"cell": "base @ step:proof-watcher", "rc": 0, "sec": 0.5, "fails": [], "tail": ""}
+{"cell": "base @ step:push-names-the-host", "rc": 0, "sec": 20.4, "fails": [], "tail": ""}
+{"cell": "base @ step:push-script-decisions", "rc": 0, "sec": 1.6, "fails": ["ok   A QUERY THAT FAILED IS unknown, NOT none -- the shape the fix review blocked on"], "tail": ""}
+{"cell": "base @ step:record-row-generator", "rc": 0, "sec": 1.0, "fails": [], "tail": ""}
+{"cell": "base @ step:ref-pruner", "rc": 0, "sec": 2.1, "fails": ["PASS  a ref moved after the plan read is not deleted: delete-FAILED, its new tip stays", "PASS  receipts: a refused chunk is delete-FAILED and the later chunks are not tried", "PASS  receipts: chunk of 1 deletes both, no FAILED entry"], "tail": ""}
+{"cell": "base @ step:regret-oracle", "rc": 0, "sec": 40.8, "fails": [], "tail": ""}
+{"cell": "base @ step:review-packet", "rc": 0, "sec": 6.0, "fails": [], "tail": ""}
+{"cell": "base @ step:review-strength-enumerator", "rc": 0, "sec": 11.7, "fails": [], "tail": ""}
+{"cell": "base @ step:round-closeout", "rc": 0, "sec": 8.0, "fails": [], "tail": ""}
+{"cell": "base @ step:round-metrics", "rc": 0, "sec": 206.1, "fails": [], "tail": ""}
+{"cell": "base @ step:scorecard", "rc": 0, "sec": 7.1, "fails": [], "tail": ""}
+{"cell": "base @ step:seat-controls", "rc": 0, "sec": 7.1, "fails": ["ok   a checkout behind toolchain/stable by a commit under tools/pr refuses: one REMERGE FAILED line at fresh naming STALE CHECKOUT and the count, nothing merged or pushed", "ok   a refused push (detached worktree) exits non-zero and says REMERGE FAILED at push"], "tail": ""}

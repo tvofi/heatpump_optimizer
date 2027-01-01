@@ -33,7 +33,7 @@ if '--plant' in A:
     g(c, 'config', 'user.name', 'x'); g(c, 'config', 'user.email', 'x@example.invalid'); g(c, 'checkout', '-q', '-B', 'main', tip); g(c, 'checkout', '-q', '-b', 'b')
     open(c + '/custom_components/heatpump_optimizer/planted.py', 'w').write(''.join(f'X{i} = {i}\n' for i in range(LIM + 1)))
     g(c, 'add', '-A'); g(c, 'commit', '-qm', 'plant'); g(c, 'checkout', '-q', 'main'); g(c, 'merge', '-q', '--no-ff', '-m', 'Merge pull request #99999 from x/b', 'b')
-    repo, tip = c, g(c, 'rev-parse', 'HEAD')
+    repo, tip = c, g(c, 'rev-parse', 'HEAD'); W += 1  # the plant beside the same W merges, not in place of the oldest
 rows = count(repo, tip); big = [r for r in rows if r[0] > LIM]
 print('sizes: median', statistics.median(r[0] for r in rows), 'max', max(rows))
 print(f'RESULT production_merges={len(rows)} count'); print(f'RESULT over_{LIM}={len(big)} count')
