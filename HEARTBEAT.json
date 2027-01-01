@@ -1,0 +1,14 @@
+{
+ "seat": "r13-find-D0-s2-neon",
+ "ts": "2027-01-01T12:57:01Z",
+ "model": "gemini",
+ "state": "final",
+ "step": "done",
+ "examined": 1200,
+ "universe": 1200,
+ "last_cell": "954c6fea07b9b0748e32dc019ceb3464541ce88b",
+ "eta": null,
+ "notes_seen": 2,
+ "replies": {},
+ "question": null
+}
