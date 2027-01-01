@@ -8634,7 +8634,9 @@
    "classes": [],
    "adr": "ADR-R13-008",
    "design": "owed",
-   "carry": [],
+   "carry": [
+    "RCA-R13-1 (rca-r13-hotfixes, measured at 4989674191b5): two learned figures keep a stored value with 0 samples, the shape of #5070: the hot-water standby rate once its anchors are stored, and the house heat-loss scale. This group lists the first, not the second. Control: with samples stored both are weighed. Probe: probes/reach.py on refs/heads/probe/pre-t-rca-r13-hotfixes. Settle the house scale here or with R13-SEAM-LEARN-EVIDENCE."
+   ],
    "architect_note": "What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction. A return reading goes to the store of its own loop; the form asks which loop the sensor is in. Until then, by R13-FIX-LOOP-READING, it is not used where the lower floor has radiators and the upper a floor loop. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction. A return reading goes to the store of its own loop; the form asks which loop the sensor is in. Until then, by R13-FIX-LOOP-READING, it is not used where the lower floor has radiators and the upper a floor loop. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
    "fitness": [
@@ -11427,7 +11429,9 @@
    "classes": [],
    "adr": "ADR-R13-017",
    "design": "none",
-   "carry": [],
+   "carry": [
+    "RCA-R13-2 (rca-r13-hotfixes): six levels no finder brief varies, each behind one of seven released defects: D12 step 1 kinds of emitter on one floor (one, two); D16 step 4 entity step 0.1, 0.5 and 1 K; D16 step 3 a plan published after its first quarter and one with less than the shortest run left; D1 step 2 a stored learned value with 0 samples; D2 step 5 a first sample that agrees leaves the plan alone; D4 step 1 a limit named in a sentence where something raises it. About 13 probes of 1 to 13 s; do not cross them with the other levels. Control: silent at 4989674191b5. Policy text: approving review needed."
+   ],
    "architect_note": "The approved definition stands once. Before round 14's finders; the definitions are approved, with at most 10 medium faults a round as the limit for converged; the pull request carries them into the policy files.",
    "brief": "The approved definition stands once. Before round 14's finders; the definitions are approved, with at most 10 medium faults a round as the limit for converged; the pull request carries them into the policy files."
   },
