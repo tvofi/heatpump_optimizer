@@ -7,8 +7,8 @@ RUN     PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1/whole_dri
             --scripts tests/a.py tests/b.py [--jobs N] [--skip *.jsonl] [--only IDS] [--all-reaching]
 BASE    9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, Linux, 4 cores
 HOOKS   the package loader: the mutated module is compiled from the mutant's text in place of the file's,
-        so module-level constants are in force too. A script that starts another interpreter sees the
-        unmutated file there; disk_confirm.py covers that.
+        so module-level constants are in force too, and shim/sitecustomize.py does the same in every
+        interpreter the script starts. A check that reads the source as text sees the unmutated file.
 PERTURB the mutant. Null control: one child per script runs the original text (RESULT null_<script>).
 """
 import os
@@ -16,7 +16,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXP
     os.environ.setdefault(_v, "1")
 import argparse, contextlib, importlib._bootstrap_external as be, json, runpy, signal, sys, tempfile, time, traceback
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), "tests"]
-from fork_drive import killed_in, Mutator, PKG, ROOT, FUT
+from fork_drive import killed_in, worker_reset, Mutator, PKG, ROOT, FUT
 import numpy, scipy.optimize, scipy.linalg, scipy.interpolate, scipy.signal  # noqa: F401  (shared by every fork)
 with contextlib.redirect_stdout(sys.stderr):
     import mutation_table as mt
@@ -33,6 +33,7 @@ def child(script, mut, log, reach):
     os.setsid()
     fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_TRUNC); os.dup2(fd, 1); os.dup2(fd, 2)
     sys.modules.pop("mutation_table", None)
+    worker_reset(mut, reach and reach + ".w")
     if mut:
         full = os.path.join(ROOT, mut["file"]); orig = be.SourceLoader.get_code
         ls = open(full).read().split("\n"); assert ls[mut["line"] - 1] == mut["old"]; ls[mut["line"] - 1] = mut["new"]
@@ -59,6 +60,7 @@ def child(script, mut, log, reach):
     except BaseException:
         traceback.print_exc(); rc = 1
     sys.stdout.flush(); sys.stderr.flush()
+    if reach and os.path.exists(reach + ".w"): hit |= {l.strip() for l in open(reach + ".w") if l.count(":") == 1}
     if reach: json.dump(sorted(hit), open(reach, "w"))
     os._exit(rc & 255)
 
@@ -90,7 +92,8 @@ def main():
         hits = set(json.load(open(rf)))
         if a.reach_dir: json.dump({"script": script, "units": [["<whole>", sec, sorted(hits)]], "failures": n0, "rc": rc0}, open(f"{a.reach_dir}/{os.path.basename(script)[:-3]}.whole.json", "w"))
         os.unlink(rf)
-        todo = [i for i, s in enumerate(inv) if i not in dead and (want is None or i in want)
+        did = {q["i"] for q in map(json.loads, open(a.out)) if q.get("u") == script and q["v"] != "crash"}
+        todo = [i for i, s in enumerate(inv) if i not in dead and i not in did and (want is None or i in want)
                 and any(f"{s['file'][len(P):]}:{l}" in hits for l in mu.stmt_lines(s["file"], s["line"]))]
         run = {}
         def reap(block):

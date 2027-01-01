@@ -15,6 +15,10 @@ HOOKS   the functions of custom_components/heatpump_optimizer/{coordinator,optim
 PERTURB the mutant itself; the null control forks every driven section with recompiled ORIGINAL code
         and must report no failure (RESULT null_failures=0). A section whose null fails is not used.
 
+A section's solves run in the solve worker, a second interpreter: shim/sitecustomize.py puts the same
+mutant in force there, and each section starts a worker of its own. process_worker.py itself is that
+interpreter's script, which the shim does not reach: disk_confirm.py.
+
 Kills are sound (state up to the section is the real unmutated script's). "lives" here is a
 pre-screen: the caller re-runs it on disk with the unmodified scripts (disk_confirm.py).
 """
@@ -28,6 +32,20 @@ PKG = os.path.join(ROOT, "custom_components/heatpump_optimizer") + "/"
 import __future__
 FUT = __future__.annotations.compiler_flag
 TOOL = 3
+
+
+SHIM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shim")
+
+
+def worker_reset(mut=None, trace=None):
+    """The next solve starts a worker of its own, with the mutant (or the line trace) in force there."""
+    os.environ["PYTHONPATH"] = os.pathsep.join([SHIM] + [p for p in os.environ.get("PYTHONPATH", "").split(os.pathsep) if p and p != SHIM])
+    for k, v in (("D3S1_MUT", mut and json.dumps({"file": os.path.join(ROOT, mut["file"]), **{q: mut[q] for q in ("line", "old", "new")}})), ("D3S1_TRACE", trace)):
+        if v: os.environ[k] = v
+        else: os.environ.pop(k, None)
+    for m in list(sys.modules.values()):
+        d = getattr(m, "__dict__", None)
+        if isinstance(d, dict) and d.get("_PROCESS_WORKER") is not None: d["_PROCESS_WORKER"] = None
 
 
 def units_of(script):
@@ -106,9 +124,11 @@ def trace(script, out):
     header()
     rep.append(["<header>", 0.0, sorted(hit)])
     for u, run in us:
+        wf = f"{out}.worker"; open(wf, "w").close(); worker_reset(trace=wf)
         hit.clear(); mon.restart_events(); t = time.perf_counter()
         run()
-        rep.append([u, time.perf_counter() - t, sorted(hit)])
+        sec = time.perf_counter() - t; w = {l.strip() for l in open(wf) if l.count(":") == 1}
+        rep.append([u, sec, sorted(hit | w), len(w - hit)])
     json.dump({"script": script, "units": rep, "failures": getattr(ns.get("R"), "failures", None)}, open(out, "w"))
     print(f"RESULT traced_units={len(us)} units"); print(f"RESULT baseline_failures={getattr(ns.get('R'),'failures',None)} checks")
     sys.stdout.flush(); os._exit(0)
@@ -252,13 +272,13 @@ def killed_in(paths):
 
 def drive(a):
     reach = json.load(open(a.reach)); inv = json.load(open(a.inv)); mu = Mutator()
-    secs = {u: s for u, s, _ in reach["units"]}
-    lines = [(u, set(l)) for u, _s, l in reach["units"] if u != "<header>"]
-    dead = killed_in(a.skip)
+    secs = {u: s for u, s, *_ in reach["units"]}
+    lines = [(u, set(l)) for u, _s, l, *_ in reach["units"] if u != "<header>"]
+    dead = killed_in([*(a.skip or []), a.out])
     plan, need, ran = collections.defaultdict(list), {}, set()
     for l in open(a.out) if os.path.exists(a.out) else ():
         q = json.loads(l)
-        if q["i"] is not None and q["v"] == "lives": ran.add((q["i"], q["u"].split("::", 1)[1]))
+        if q["i"] is not None and q["v"] in ("lives", "disk", "timeout"): ran.add((q["i"], q["u"].split("::", 1)[1]))
     byl = collections.defaultdict(set)
     for u, ls in lines:
         for l in ls: byl[l].add(u)
@@ -298,6 +318,7 @@ def drive(a):
         why = mu.apply(s["file"], s["line"], s["new"] if i >= 0 else None, live)
         if why and i >= 0:
             rec(i=i, u=a.script + "::" + u, v="disk", why=why); os._exit(4)
+        worker_reset(s if i >= 0 else None)
         R = ns["R"]; base = R.check
         def check(name, cond, detail="", *x, **y):
             r = base(name, cond, detail, *x, **y)
@@ -340,7 +361,7 @@ def drive(a):
         if not pid:
             try: child(u, th, i)
             finally: os._exit(9)
-        forks += 1; run[pid] = (u, i, time.time() + max(25.0, 8 * secs.get(u, 1.0)))
+        forks += 1; run[pid] = (u, i, time.time() + max(90.0, 10 * secs.get(u, 1.0)))
     last = max((k for k, (u, _t) in enumerate(units) if plan.get(u)), default=-1)
     # The parent leaves out a section no driven one needs (tests/case_closures.json); the null control of
     # every driven section shows it if that ever were wrong.
@@ -354,7 +375,7 @@ def drive(a):
     for k, (u, th) in enumerate(units[:last + 1]):
         if u not in keep: continue
         if plan.get(u):
-            dead |= killed_in(a.skip)
+            dead |= killed_in([*(a.skip or []), a.out])
             live.clear(); live.update(mu.live())
             fork(u, th, -plan[u][0] - 1)
             for i in plan[u]: fork(u, th, i)
