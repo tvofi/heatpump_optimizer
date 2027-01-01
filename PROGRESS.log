@@ -41,3 +41,4 @@
 1798836429 CKPT slot owned by the pricing step; gate restarted on 9af6d210b8 snapshot e992d1381053
 1798836626 HB alive
 1798836684 HB waits for done-pin
+1798837000 CKPT class ratchet, types, structure clean; pins running snapshot cff05ff90094
