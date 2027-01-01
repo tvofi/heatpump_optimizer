@@ -1050,7 +1050,7 @@ class ThermalLearning:
         bias = self.flow_bias  # read first: an open window moves no measured heat
         heat_kw, cop, observed = bias.heat_output_kw, bias.cop_reading, bias.observed
         if self._ports.frozen(CONF_POWER_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_COP_ENTITY,
-                                 sample=learning_freeze.space_heat(observed or self._meter.counter),
+                                 sample=learning_freeze.cop_sample(observed or self._meter.counter),
                                  evidence=self.space_evidence(self._ports.commanded_split(), room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)):
             self.measured_cop.frozen_refusals += 1  # machine_evidence's tally
             return COP_REFUSED_FROZEN
@@ -1428,7 +1428,7 @@ class ThermalLearning:
         if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.several_zones:
             return
         # An unplanned charge runs the supply at the tank's charge temperature (#3760).
-        if self._ports.frozen(CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, since=since,
+        if self._ports.frozen(CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.PUMP_READING, since=since,
                                   evidence=self.space_evidence(split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)) is not None:
             return
         if heat_energy.dhw_share(a) > COP_CURVE_SHARE:

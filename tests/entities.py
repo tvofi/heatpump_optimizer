@@ -53940,7 +53940,7 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', 'ThermalLearning._fold_capacity'): ('guarded', ('p_max <= 0.1 or not (nameplate or heat_kw is not None)', 'heat_kw is None'), 'features.py', '_fold_capacity_envelope'),
     ('thermal_learning.py', 'ThermalLearning._fold_cop_evidence'): ('guarded', ('cop_sample', 'heat_kw', 'not cop_curve_dhw', 'dhw_share'), 'features.py', '_fold_cop_evidence'),
     ('thermal_learning.py', 'ThermalLearning._fold_gains'): ('guarded', ('_ports.frozen', 'sunlit'), 'features.py', '_fold_internal_gains'),
-    ('thermal_learning.py', 'ThermalLearning._fold_cop'): ('guarded', ('_ports.frozen', 'learning_freeze.space_heat', 'space_evidence'), 'features.py', '_fold_measured_cop'),
+    ('thermal_learning.py', 'ThermalLearning._fold_cop'): ('guarded', ('_ports.frozen', 'learning_freeze.cop_sample', 'space_evidence'), 'features.py', '_fold_measured_cop'),
     ('thermal_learning.py', 'ThermalLearning._fold_aperture'): ('guarded', ('SOLAR_APERTURE_MIN_IRRADIANCE', 'np.isfinite(y)', 'CONF_SOLAR_RADIATION_ENTITY'), 'features_model.py', 'D7-s2-04'),
     ('thermal_learning.py', 'ThermalLearning._anchors'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('thermal_learning.py', 'ThermalLearning._learn_cop'): ('routed', (('thermal_learning.py', 'ThermalLearning._fold_cop'),), 'gates on learns_cop and hands the interval to _fold_measured_cop'),

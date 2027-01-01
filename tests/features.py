@@ -34614,16 +34614,16 @@ R.section("R4 D7-03 (#944) — the defrost flag freezes the shared learner gate"
 # thermal learner consults has to read ``PumpSignals.defrosting`` itself. The
 # frost-band exclusion inside ``_learn_measured_cop`` cannot stand in for it —
 # defrosts happen below 0 °C too, where that band does not reach — and the
-# other three learners never had any guard at all. A defrost reverses the
-# cycle: the interval's delivered heat is negative while the learners replay
-# the commanded power as if it had flowed, so the residual is one-directional
-# and persists to disk.
+# other three learners never had any guard at all. What reads the pump at the
+# instant is refused; what replays the interval is not (#5347).
+from heatpump_optimizer import learning_freeze as _df_lf  # noqa: E402
+
 _df_gate = _t2_coord()
 _df_gate._pump_signals = PumpSignals(defrosting=True)
 R.check(
-    "a defrosting pump freezes the shared learner gate",
-    _df_gate._learning_frozen() == "defrosting",
-    f"got {_df_gate._learning_frozen()!r}: the interval's heat went backwards",
+    "a defrosting pump freezes what reads it at the instant",
+    _df_gate._learning_frozen(sample=_df_lf.Sample.STORE) == "defrosting",
+    f"got {_df_gate._learning_frozen(sample=_df_lf.Sample.STORE)!r}: the interval's heat went backwards",
 )
 R.check(
     "a false or absent defrost flag freezes nothing",
@@ -34655,13 +34655,12 @@ _df_house = _vent_coord()
 _df_house._pump_signals = PumpSignals(defrosting=True)
 _feed_residual(_df_house, -0.5, 2, _T4)
 R.check(
-    "a defrost interval teaches the heat-loss learner nothing",
-    learners_of(_df_house).house_heat_loss_scale == 1.0
-    and learners_of(_df_house).house_heat_loss_samples == 0
-    and _df_house._learner_freezes.last == "defrosting",
+    "a defrost interval teaches the heat-loss learner as a clean one does",
+    learners_of(_df_house).house_heat_loss_scale == learners_of(_df_clean).house_heat_loss_scale
+    and learners_of(_df_house).house_heat_loss_samples == learners_of(_df_clean).house_heat_loss_samples,
     f"scale {learners_of(_df_house).house_heat_loss_scale:.4f}, "
-    f"{learners_of(_df_house).house_heat_loss_samples} samples: a defrost pulls heat back "
-    "out of the circuit, so folding it walks the persisted scale one way",
+    f"{learners_of(_df_house).house_heat_loss_samples} samples: the replayed model's own "
+    "derate carries what a defrost takes",
 )
 
 # Below the frost band the bespoke COP exclusion does not reach — which is why
@@ -34723,10 +34722,9 @@ R.check(
     "estimator lives on exactly these intervals",
 )
 R.check(
-    "while the accuracy record refuses the same interval, like any contaminant",
-    not _df_derate._accuracy.samples,
-    f"{len(_df_derate._accuracy.samples)} samples: a defrost interval's "
-    "temperature miss is the derate's to explain, not model error",
+    "and the accuracy record takes the same interval, as it takes one whose defrost ended",
+    len(_df_derate._accuracy.samples) == 1,
+    f"{len(_df_derate._accuracy.samples)} samples",
 )
 
 
@@ -104221,11 +104219,11 @@ _LF_K = _lf.Sample
 _LF_ALL = tuple(_LF_K)
 # The nine shared reasons in today's order, each alone, and the kinds each refuses:
 # every kind but the delivered ratio, ventilation only the room-air ones, a defrost what reads the pump at the instant.
-_LF_ROOM = {_LF_K.ROOM_AIR, _LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.SPACE_HEAT, _LF_K.CEILING}
+_LF_ROOM = {_LF_K.ROOM_AIR, _LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.SPACE_HEAT, _LF_K.PUMP_READING, _LF_K.CEILING}
 _LF_SHARED = [
     (_lf.Facts(external_heat=True), "external_heat_source", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
     (_lf.Facts(signals="heat_pump_fault"), "heat_pump_fault", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
-    (_lf.Facts(defrosting=True), "defrosting", {_LF_K.METERED_SPACE_HEAT, _LF_K.STORE, _LF_K.CEILING, _LF_K.COMFORT}),
+    (_lf.Facts(defrosting=True), "defrosting", {_LF_K.METERED_SPACE_HEAT, _LF_K.PUMP_READING, _LF_K.STORE, _LF_K.CEILING, _LF_K.COMFORT}),
     (_lf.Facts(unusable={"k": "stale"}), "stale:k", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
     (_lf.Facts(ventilation=True), "ventilation", _LF_ROOM),
     (_lf.Facts(boost="boost_space"), "boost_space", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
@@ -104262,7 +104260,7 @@ _LF_ADD = [
     (_lf.Facts(away=True), _lf.NO_EVIDENCE, "away", {_LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.TANK_DRAW}),
     (_lf.Facts(away_recovery=True), _lf.NO_EVIDENCE, "away_recovery", {_LF_K.COMFORT}),
     (_lf.Facts(), _lf.Evidence(unplanned_charge=True), "unplanned_charge",
-     {_LF_K.SPACE_HEAT, _LF_K.METERED_SPACE_HEAT, _LF_K.STORE, _LF_K.DELIVERED_RATIO}),  # the whole meter vs a space ask, #3760
+     {_LF_K.SPACE_HEAT, _LF_K.PUMP_READING, _LF_K.METERED_SPACE_HEAT, _LF_K.STORE, _LF_K.DELIVERED_RATIO}),  # the whole meter vs a space ask, #3760
     (_lf.Facts(), _lf.Evidence(at_running_floor=True), "at_running_floor", {_LF_K.CEILING}),
     (_lf.Facts(), _lf.Evidence(charge_open=True), "charge_open", {_LF_K.TANK_DRAW}),
     (_lf.Facts(), _lf.Evidence(ask_ignored=True), "ask_ignored", {_LF_K.DELIVERED_RATIO}),

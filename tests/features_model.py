@@ -15231,7 +15231,7 @@ R.section("R12-OWNER-CIRCULATION-PLANNING: what a standing space pump keeps from
 
 from heatpump_optimizer import learning_freeze as _sp_lf  # noqa: E402
 
-_SP_ROOM = {_sp_lf.Sample.ROOM_AIR, _sp_lf.Sample.SPACE_HEAT, _sp_lf.Sample.METERED_SPACE_HEAT, _sp_lf.Sample.DELIVERED_RATIO,
+_SP_ROOM = {_sp_lf.Sample.ROOM_AIR, _sp_lf.Sample.SPACE_HEAT, _sp_lf.Sample.PUMP_READING, _sp_lf.Sample.METERED_SPACE_HEAT, _sp_lf.Sample.DELIVERED_RATIO,
             _sp_lf.Sample.COMFORT, _sp_lf.Sample.OCCUPANCY}
 _SP_TABLE = [(None, None, set()), ("still", "space_pump_still", _SP_ROOM), ("mixed", "space_pump_mixed", _SP_ROOM | {_sp_lf.Sample.STORE})]
 _sp_bad = [(fact, kind.value) for fact, want, kinds in _SP_TABLE for kind in _sp_lf.Sample
@@ -17027,14 +17027,31 @@ _le_named.update({"after a clock step": _le_seen(0, 525600, 10), "after a long r
 R.check("a charge the mode names keeps every span its figure, however late the counter tells of it",
         all(None not in spans and len(spans) >= (1 if name == "after a long rest" else 3) for name, spans in _le_named.items()), f"{_le_named}")
 
-_LE_SPACE = (_la_lf.Sample.SPACE_HEAT, _la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.STORE, _la_lf.Sample.DELIVERED_RATIO)
+_LE_SPACE = (_la_lf.Sample.SPACE_HEAT, _la_lf.Sample.PUMP_READING, _la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.STORE, _la_lf.Sample.DELIVERED_RATIO)
 _le_kinds = lambda facts, evidence=_la_lf.NO_EVIDENCE: {k for k in _la_lf.Sample if _la_lf.reason(facts, (), k, evidence) is not None}  # noqa: E731
 R.check("an interval nobody saw teaches no learner of space heat; null control, one the plan alone describes teaches them all",
         _le_kinds(_la_lf.Facts(), _la_lf.Evidence(duty_missed=True)) == set(_LE_SPACE) and _le_kinds(_la_lf.Facts()) == set())
-_LE_INSTANT = {_la_lf.Sample.STORE, _la_lf.Sample.CEILING, _la_lf.Sample.COMFORT}
+_LE_INSTANT = {_la_lf.Sample.STORE, _la_lf.Sample.PUMP_READING, _la_lf.Sample.CEILING, _la_lf.Sample.COMFORT}
 R.check("a defrost that stands refuses what reads the pump at the instant, metered heat with it; one just ended refuses the water, the draw and the "
         "room, and leaves metered heat, which holds what it cost",
         _le_kinds(_la_lf.Facts(defrosting=True)) == _LE_INSTANT | {_la_lf.Sample.METERED_SPACE_HEAT} and _le_kinds(_la_lf.Facts(defrosted=True)) == _LE_INSTANT)
+
+
+def _le_supply(**facts):
+    """Samples one closed half hour of steady space heat gives the heat curve's supply figure, its supply read at the cycle."""
+    c = _la_coord(entry_id="le_sup")
+    c._measured_power, learners_of(c).flow_bias.last_supply_c = 3.0, 38.0
+    before = learners_of(c).flow_bias.samples
+    with _la_facts(**facts), _la_mock.patch.object(_la_tl, "curve_supply_temp", lambda *_a: 40.0):
+        learners_of(c).fold_flow_lift((3.0, 0.0), _LA_T0)
+    return learners_of(c).flow_bias.samples - before
+
+
+from heatpump_optimizer import thermal_learning as _la_tl  # noqa: E402
+
+_le_sup = [_le_supply(**facts) for facts in ({}, {"defrosting": True}, {"defrosted": True}, {"ventilation": True}, {"room_source_releasing": True})]
+R.check("the supply read during a defrost or just after one is no figure of the heat curve; an open window refuses it as before and a stove that is accounted for "
+        "does not; null control, a clean half hour gives one", _le_sup == [1, 0, 0, 0, 1], f"{_le_sup}")
 
 
 def _le_stood(why, cycles, opened, saw=(), stands=(), every=30):
