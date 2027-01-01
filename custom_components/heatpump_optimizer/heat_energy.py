@@ -753,7 +753,7 @@ class HeatEnergyMeter:
             return
         # A counter that reports late shows in one step the heat made since its last one (#5132).
         since = self.heat.stepped_at or last_at
-        if heat_kwh <= last or _hours(at, since) > max(self._longest_h, _hours(at, last_at)):
+        if _hours(at, since) > max(self._longest_h, _hours(at, last_at)):
             since = last_at
         shares = self.dwell.shares(since, at)  # observed over a window of positive length
         if shares is None:

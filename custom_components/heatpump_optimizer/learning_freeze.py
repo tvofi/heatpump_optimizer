@@ -264,7 +264,7 @@ class Stood:
         opened, self._at = self._at, now
         stands = dict.fromkeys(standing, now)
         self._seen = {why: not_ahead(at, now) or now for why, at in self._seen.items()} | stands
-        self._flaps = {why: not_ahead(self._flaps.get(why), now) or now for why, at in self._seen.items()
+        self._flaps = {why: self._flaps.get(why, now) for why, at in self._seen.items()
                        if why not in stands and why != REASON_DEFROSTING and opened is not None and departed(((why, at),), opened)}
 
     def since(self, opened: datetime, now: datetime) -> frozenset[str]:

@@ -17001,30 +17001,31 @@ R.check("D12-s3-01: a charge under an idle plan is booked as hot water; null con
         [_la_he.dhw_share(a) for a in _le_idle] == [1.0, 0.0], f"{_le_idle}")
 
 
-def _le_late(excursion, late, every=5):
-    """The space figures of a 2 kW house whose counter shows its heat ``late`` minutes on; 4 minutes at 6 kW of hot water at 6:05."""
-    heat = lambda t: 100.0 + 2.0 * t / 60.0 + (4.0 * min(4, max(0, t - 126)) / 60.0 if excursion else 0.0)
-    return _le_meter((130,) if excursion else (), every, until=300, counter=lambda t: round(heat(t if not late else (max(0, t - late) // late) * late), 4))[1]
+def _le_late(ends, late, every=5):
+    """The space figures of a 2 kW house whose counter shows its heat ``late`` minutes on; 4 minutes at 6 kW of hot water to the minute ``ends``."""
+    heat = lambda t: 100.0 + 2.0 * t / 60.0 + (4.0 * min(4, max(0, t - ends + 4)) / 60.0 if ends else 0.0)  # noqa: E731
+    return _le_meter((ends,) if ends else (), every, until=300, counter=lambda t: round(heat(t if not late else (max(0, t - late) // late) * late), 4))[1]
 
 
-_le_spans = {(x, late): _le_late(x, late) for x in (False, True) for late in (0, 10, 15)}
+_le_spans = {(x, late): _le_late(x, late) for x in (0, *range(110, 230, 5)) for late in (0, 10, 15)}
 R.check("D12-s3-72: a counter that reports late taints the span its heat falls in; null control, without the charge every span has its figure",
-        all(None not in _le_spans[False, late] and len(_le_spans[False, late]) >= 3 and _le_spans[True, late].count(None) == 1 for late in (0, 10, 15)),
-        f"{_le_spans}")
+        all((spans.count(None) == 1) is bool(x) and (x or len(spans) >= 3) for (x, _), spans in _le_spans.items()),
+        f"{[(case, spans) for case, spans in _le_spans.items() if (spans.count(None) == 1) is not bool(case[0])]}")
 
 _le_back = [_le_by(excursions=range(13, 300, 30), back=back).by for back in (0, 525600)]
 R.check("a clock set back a year leaves a mode entity that flaps at every read as blind as it was", _le_back == ["asked", "asked"], f"{_le_back}")
 
 
-def _le_seen(late, back=0, every=5):
-    """The same house with 20 minutes of a 6 kW charge the mode names, 2 kW of space heat on either side."""
-    heat = lambda t: 100.0 + 2.0 * (t - min(20, max(0, t - 120))) / 60.0 + 6.0 * min(20, max(0, t - 120)) / 60.0  # noqa: E731
-    return _le_meter((), every, charge=(120, 140), back=back, counter=lambda t: round(heat(t if not late else (max(0, t - late) // late) * late), 4))[1]
+def _le_seen(late, back=0, begins=120, rest=0, every=5):
+    """The same house with 20 minutes of a 6 kW charge the mode names, 2 kW of space heat on either side, the pump at rest to ``rest``."""
+    heat = lambda t: 100.0 + 2.0 * max(0, t - rest - min(20, max(0, t - begins))) / 60.0 + 6.0 * min(20, max(0, t - begins)) / 60.0  # noqa: E731
+    return _le_meter((), every, charge=(begins, begins + 20), back=back, counter=lambda t: round(heat(t if not late else (max(0, t - late) // late) * late), 4))[1]
 
 
 _le_named = {(late, back): _le_seen(late, back) for late in (0, 10, 15) for back in (0, 525600)}
+_le_named.update({"after a clock step": _le_seen(0, 525600, 10), "after a long rest": _le_seen(0, 0, 200, 180)})
 R.check("a charge the mode names keeps every span its figure, however late the counter tells of it",
-        all(None not in spans and len(spans) >= 3 for spans in _le_named.values()), f"{_le_named}")
+        all(None not in spans and len(spans) >= (1 if name == "after a long rest" else 3) for name, spans in _le_named.items()), f"{_le_named}")
 
 _LE_SPACE = (_la_lf.Sample.SPACE_HEAT, _la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.STORE, _la_lf.Sample.DELIVERED_RATIO)
 _le_kinds = lambda facts, evidence=_la_lf.NO_EVIDENCE: {k for k in _la_lf.Sample if _la_lf.reason(facts, (), k, evidence) is not None}  # noqa: E731
