@@ -30,3 +30,12 @@ Running: heavy, hot water, buffer, two zones, radiators, valve, half-degree step
 - Arm `now`: while a run holds a level no writable value can lower, that level is the solve's lowest and the plan is runs; nothing else changes. Matrix of 17 rows running.
 - Trap found in the code: the solve's band is stamped on the plan and the arbiter aims at 1.1 times its low end, so the held level must go to the solver only, never into the stamped band.
 - Spike: `power_loop.py` with the loop's state and one frozen input record, on write door `cac7ac6edc`; 60 closed-loop cases, 7200 minutes, no written value differs.
+
+# 20:45Z
+- The held level must stand until the run stops or the pump comes down: cleared as soon as the plan took it up, the next solve asked 0.6 kW again. Fixed in the spike (`design/r13-power-loop-wip`).
+- On the spike's own code, 48 h, kWh over the plan: buffer 17.2 to 4.9, floor 8.6 to 1.6, heavy 9.7 to 1.2; cost -0.17, -0.09, 0.00 of about 40; starts equal. Finder's cells: 0.96 kW to 0.12 against the lowest level the next solve may book.
+- Runs committed at the configured minimum instead (heavy): 9.0, cost +0.06. Refused.
+- Score against the write door dS +0.0014, no structure row over its cap.
+- Learners: a window whose asks are 90 % copies of the draw reads as a pump that follows its ask. Such intervals must stay out of that window.
+- Running: the other houses, the null rows, the trap of stamping the held level.
+Next: the note on `design/r13-power-loop`.
