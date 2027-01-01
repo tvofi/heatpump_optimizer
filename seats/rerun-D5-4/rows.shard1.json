@@ -1,0 +1,294 @@
+[
+ {
+  "id": "D5-s4-01",
+  "harness": "dev/audit/rounds/round13/D5/s4/probes.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "zone_group_box_position_is_refused",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.6,
+  "reproduced": "by-hand",
+  "other": {
+   "save_overlap_refuses_untouched_day": "1",
+   "fmt_differs_from_grammar_at_24": "1",
+   "one_zone_draws_lower_floor": "1",
+   "dhw_gate_below_its_floor": "1",
+   "second_hour_below_peak_is_charged": "1",
+   "catalog_rows_are_not_four_at_15": "1",
+   "slow_cooling_uses_fast_alpha": "1",
+   "cop_alpha_is_faster": "1",
+   "unpadded_day_is_evicted_first": "1",
+   "single_zone_tank_loses_heat": "1",
+   "combi_need_c": "58.75",
+   "combi_written_c": "55.00",
+   "combi_target_written_under_the_need": "1",
+   "smooth_differs_with_two_tied_windows": "1",
+   "zone_box_drawn": "zone_g1",
+   "contradictions_total": "13",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.11",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-08",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_false_comments[payload.py]",
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 0.6,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "7",
+   "false_strings_total": "0",
+   "true_rows": "71",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.11",
+  "thread_factor": "1.02",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-14",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_false_comments[price_model.py]",
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 5.5,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "1",
+   "false_strings_total": "0",
+   "true_rows": "79",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.10",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-20",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_false_comments[pump_schedule.py]",
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "1",
+   "false_strings_total": "0",
+   "true_rows": "36",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.09",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-26",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_false_comments[setpoint_check.py]",
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "3",
+   "false_strings_total": "0",
+   "true_rows": "11",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.09",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-32",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_false_comments[slab_keep.py]",
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "1",
+   "false_strings_total": "0",
+   "true_rows": "9",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.09",
+  "thread_factor": "1.02",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-38",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_false_comments[sysid.py]",
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "12",
+   "false_strings_total": "0",
+   "true_rows": "231",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.16",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-44",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_false_comments[valve_store.py]",
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "4",
+   "false_strings_total": "0",
+   "true_rows": "79",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.16",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-50",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "c1_false_comments[draw_map_linearity.py]",
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "2",
+   "false_strings_total": "0",
+   "true_rows": "3",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.16",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s4-56",
+  "harness": "dev/audit/rounds/round13/D5/s4/c1.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "false_strings[store_schema.py]",
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 0.6,
+  "reproduced": "by-hand",
+  "other": {
+   "c1_false_comments_total": "4",
+   "false_strings_total": "3",
+   "true_rows": "160",
+   "true_rows_unanchored": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.16",
+  "thread_factor": "1.03",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ }
+]
