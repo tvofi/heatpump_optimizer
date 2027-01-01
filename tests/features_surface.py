@@ -15741,5 +15741,82 @@ R.check(
     f"span0={_r12s_vec_span0!r} m0={_r12s_vec_m0!r}",
 )
 
-sys.exit(R.close("FEATURE CHECKS (surface)"))
+# -- a home that used the removed set-up assistants updates (R13-ASSISTANT-REMOVAL) --
+# What both of them left behind is ordinary entry data: quick-setup answers, the
+# tuning values a review saved, and zone groups. Their staged review lived in
+# memory only. The checks: such an entry sets up with every stored key
+# unchanged, no menu or registry offers a removed action, nothing the package
+# ships calls one, and the documents say the two actions are gone.
+import re as _ar_re  # noqa: E402
 
+R.section("R13-ASSISTANT-REMOVAL: a home that used the assistants updates")
+_AR_GONE = ("export_tuning_brief", "suggest_settings")
+_ar_stored = {
+    **_ze_base,
+    _ze_c.CONF_TIBBER_TOKEN: "t",
+    _ze_c.CONF_BUFFER_TANK_VOLUME: 200.0,
+    _ze_c.CONF_DHW_DAILY_CONSUMPTION: 180.0,
+    _ze_c.CONF_DHW_COOLING_RATE: 0.35,
+    _ze_c.CONF_PRICE_WEIGHT: 2.5,
+    _ze_c.CONF_ZONE_GROUPS: _ze_held,
+}
+
+
+async def _ar_update() -> None:
+    hass = FakeHass()
+    entry = FakeEntry(data=dict(_ar_stored), options={_ze_c.CONF_COMFORT_WEIGHT: 7.5}, entry_id="ar")
+    before = _ad_state(entry)
+    migrated = await _fl_integ.async_migrate_entry(hass, entry)
+    ok = await _fl_setup_entry(_fl_integ, hass, entry)
+    after = _ad_state(entry)
+    R.check(
+        "an entry the assistants wrote migrates and sets up, and no stored key changes or goes",
+        migrated is True and ok is True and after[:2] == before[:2],
+        f"migrated={migrated!r} ok={ok!r} "
+        f"moved={sorted(k for i in (0, 1) for k in set(before[i]) | set(after[i]) if before[i].get(k) != after[i].get(k))}",
+    )
+    registered = set(hass.services.async_services()[_AD_DOMAIN])
+    R.check(
+        "neither removed action is registered after the update",
+        not registered & set(_AR_GONE),
+        str(sorted(registered & set(_AR_GONE))),
+    )
+    flow = _ze_cf.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
+    flow.hass = hass
+    flow.handler = entry.entry_id
+    menus, pending = [], [await flow.async_step_init()]
+    while pending:
+        shown = pending.pop()
+        for step in shown.get("menu_options", {}):
+            menus.append(step)
+            if step.startswith("menu_"):
+                pending.append(await getattr(flow, f"async_step_{step}")())
+    new_flow = _ze_cf.HeatPumpOptimizerConfigFlow()
+    new_flow.hass = FakeHass()
+    finish = list((await new_flow.async_step_finish_setup()).get("menu_options", {}))
+    R.check(
+        "no options menu and no finish-setup choice leads to a removed step",
+        len(menus) > 20 and finish
+        and not [s for s in (*menus, *finish) if "assistant" in s or not hasattr(new_flow if s in finish else flow, f"async_step_{s}")],
+        f"menus={menus} finish={finish}",
+    )
+    root = _fl_pathlib.Path(_ze_cf.__file__).resolve().parents[2]
+    shipped = [*(root / "custom_components").rglob("*.js"), *(root / "custom_components").rglob("*.yaml"),
+               *(root / "blueprints").rglob("*.yaml"), *(root / "custom_components").rglob("*.json"),
+               *(root / "custom_components").rglob("*.py")]
+    called = {f"{p.name}: {name}" for p in shipped for name in _AR_GONE if name in p.read_text(encoding="utf-8")}
+    R.check("nothing the package or a blueprint ships names a removed action", len(shipped) > 30 and not called,
+            str(sorted(called)))
+    said = {p.name: p.read_text(encoding="utf-8") for p in (root / "README.md", *sorted((root / "docs").glob("*.md")))}
+    note = _ar_re.search(r"`export_tuning_brief` and `suggest_settings` no longer exist\. Remove\s+them from any automation",
+                         said["configuration.md"])
+    elsewhere = sorted(n for n, text in said.items() if n != "configuration.md" and any(g in text for g in _AR_GONE))
+    R.check("the documents name the two removed actions once, to say they are gone",
+            note is not None and not elsewhere
+            and [said["configuration.md"].count(g) for g in _AR_GONE] == [1, 1],
+            f"note={bool(note)} elsewhere={elsewhere}")
+
+
+_ad_asyncio.run(_ar_update())
+
+sys.exit(R.close("FEATURE CHECKS (surface)"))
