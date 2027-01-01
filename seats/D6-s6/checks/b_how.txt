@@ -257,3 +257,4 @@ H299 ~ dhw_planner.py ~ if float(dhw_prices[idx]) <= float(
 H599 ~ sysid.py ~ rows.append([-delta, previous.power_kw, 1.0, since])
 H130 ~ const.py ~ DEFAULT_RADIATOR_POWER_FRACTION
 H426 ~ valve_store.py ~ return p.two_tank_modelled and state.wood_tank_temperature is not None
+H603 ~ @raw sysid.py ~ selection-biased UA (v4.0.5 review, measured ~+34%)
