@@ -894,9 +894,9 @@ def _on_asked_side(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now
     if out is None or rec.loop_c is None or now - rec.start < FEEDBACK_START_RUN:
         return out
     hyst, step = finite_float(getattr(inp.state, "space_start_hysteresis_k", None)), cast(SetpointGrid, _grid(inp, "space_setpoint")).step
-    least, gap = _feedback_bounds(rec, inp, -math.inf)[0], held.coarse_gap_k(hyst, step, now) if step > FEEDBACK_DOWN_K else 0.0
+    least, gap = _feedback_bounds(rec, inp, -math.inf)[0], held.coarse_gap_k(hyst, step) if step > FEEDBACK_DOWN_K else 0.0
     floor = cast(float, _bounded(inp, "space_setpoint", least, lo=least, hi=hi))
-    under = cast(float, _bounded(inp, "space_setpoint", rec.w_c, hi=level - FEEDBACK_GATE_CLEAR_K))
+    under = cast(float, _bounded(inp, "space_setpoint", rec.w_c, hi=level - FEEDBACK_GATE_CLEAR_K)) if held.steps_under(now) else out
     return rec.placed(out, under, floor, level, gap, short_kw, now)
 
 

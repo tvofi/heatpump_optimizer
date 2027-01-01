@@ -653,7 +653,7 @@ def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert
 
 
 def _sc_loop(*, step=1.0, sensor=1.0, plan=0.5, low=0.53, top=4.0, pmin=None, stop_k=2.0, start_k=2.0, supply=45.0, kw=1.5,
-             const=False, hours=3.0, load=None, outage=None, dark=(), k=2.5, cap=1.0, bias=0.0, flat=False, kill=None, reboot=None, hot=0, hyst=True, lift=None, barred=False):
+             const=False, hours=3.0, load=None, outage=None, dark=(), k=2.5, cap=1.0, bias=0.0, flat=False, kill=None, reboot=None, hot=0, hyst=True, lift=None, stopped=False, released=False):
     """A flow set-point pump, its water and the arbiter in a closed loop (#5064); one row a minute and the totals.
 
     Supply = water + ``k`` K per electrical kW (COP 4), lagged two minutes. The pump moves its power 0.4 kW per minute and
@@ -662,18 +662,19 @@ def _sc_loop(*, step=1.0, sensor=1.0, plan=0.5, low=0.53, top=4.0, pmin=None, st
     ``flat`` turns the option off, ``outage`` is the minutes the set-point entity is unavailable, ``dark`` those in which the meter reads 0 kW.
     ``kill`` stops the compressor once, ``reboot`` restarts Home Assistant (only the written record survives), and the first
     ``hot`` minutes are planned hot water, the compressor running on into the heating. A plan of 0 kW is heating that runs on
-    a refused hot-water step (#5079). ``hyst``: the pump's start hysteresis is read; ``lift`` is the configured one, K.
-    ``barred``: the pump has just stopped on a low target, so the law writes what the released version writes."""
+    a refused hot-water step (#5079). ``hyst``: the pump's start hysteresis is read, which says nothing on ``stop_k``; ``lift`` is
+    the configured one, K. ``stopped``: the pump has just stopped on a target under its water. ``released``: a start hysteresis
+    of 0.5 K is read, which no coarse step resolves, so the law writes what the released version writes."""
     pmin, rng = low if pmin is None else pmin, _fb_random.Random(7)
     c = _FbCoord(unit="flow", feedback=not flat, ceiling=55.0, plan_kw=plan, step=step, lift=start_k + 0.5 if lift is None else lift)
-    c._current_state.space_start_hysteresis_k = start_k if hyst else None
+    c._current_state.space_start_hysteresis_k = 0.5 if released else start_k if hyst else None
     c._optimization_result.power_schedule = [0.0] * (hot // 15) + [plan] * (24 - hot // 15)
     c._optimization_result.dhw_power_schedule = [2.0] * (hot // 15) + [0.0 if plan else 2.0] * (24 - hot // 15)
     c._thermal_model.params.min_electrical_power = c._thermal_params.min_electrical_power = low
     c._thermal_params.max_electrical_power = top
     st, held = c.hass.states.get(_FB_SET), _fb_pa.state_for(c)
     st.attributes.update(min=20, max=60)
-    held.loaded, held.low_stop = True, _FB_T0 if barred else None
+    held.loaded, held.low_stop = True, _FB_T0 if stopped else None
     water, sup, reg, on, off_min, prog = supply - k * kw, supply, supply, True, 9.0, 0.0
     load, starts, sent, seen, rows = 4.0 * max(plan, pmin) * 0.9 if load is None else load, 0, [], 0, []
     duty, serve = _fb_pa._step_duty, lambda *a: "space" if not plan and a[2] >= _FB_T0 + timedelta(minutes=hot) else duty(*a)

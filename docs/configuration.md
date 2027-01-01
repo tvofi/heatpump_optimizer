@@ -974,15 +974,17 @@ writes, at every 15-minute plan step:
   It goes no lower than 0.3 K below the controlled temperature (plus offset), no
   higher than the ceiling or controller limit, and never to the gate. On a step
   coarser than 0.3 K that rounding asks a pump over its level for no less, so
-  the loop's last value is held there, or the step under the water taken: at
+  the loop's last value is held there as the water rises past it. A draw 0.5 kW
+  or more over the level takes the step under the water instead. Either is at
   most 1 K under the water, or the heating start hysteresis less 0.5 K where
   `space_hysteresis_entity` is read (nothing where that hysteresis is no larger
   than the step or 1 K). In the first 3 minutes of a run the value is rounded up.
   A higher value there waits until it has been wanted for 8 minutes, unless the
   draw is over 0.3 kW under the level, so that a pump is not written to each
-  minute. A pump that stops less than 1 K over its set-point can stop and start
-  more often in low-power runs; giving *Heating start hysteresis (optional)*
-  avoids it. After one stop on such a low value the loop rounds up for 24 hours.
+  minute. After a stop on a value under the water the loop takes no step under
+  it for 24 hours, and only holds its last value. So a pump that stops less than
+  1 K over its set-point, or nearer it than the *Heating start hysteresis
+  (optional)* that is read, can stop once more in a low-power run.
   A stopped pump asks for the inlet-plus-lift start value for the first 5
   minutes of a run (the controller's start programme), then falls back to the
   open-loop value. A gap longer than 3 minutes starts the run over while

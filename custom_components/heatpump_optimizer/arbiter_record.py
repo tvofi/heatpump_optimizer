@@ -83,8 +83,11 @@ class LiveRead:
 SENSOR_STEP_K = 1.0
 #: A pump off this long has stopped: a meter that reads 0 kW for a pass has not, and a compressor stays off for minutes.
 STOPPED_FOR = timedelta(minutes=2)
-#: How long a stop on a target a coarse step put under the water keeps the loop from another.
+#: How long a stop on a target a coarse step put under the water keeps the loop from stepping under it again.
 LOW_STOP_FOR = timedelta(days=1)
+#: A draw this far over the plan takes the step under the water, kW. By the loop's own 1 K a kW (``FEEDBACK_K_PER_KW``) a whole
+#: degree asks for 1 kW less: for a draw less than half of that over, the value not under the water is the nearer of the two.
+STEP_UNDER_KW = 0.5
 #: A higher value on a coarse step is wanted this long before it is written, unless the draw is so far under the plan, kW. A
 #: draw that wavers about its plan asks for a whole step and back each minute, and each write goes to the pump.
 RAISE_AFTER, RAISE_KW = timedelta(minutes=8), 0.3
@@ -122,11 +125,12 @@ class FeedbackRun:
 
     def placed(self, out: float, under: float, floor: float, level: float, gap_k: float, short_kw: float, now: datetime) -> float:
         """The value to write for ``out``, the target rounded up. A coarse step rounds one under the water back to it and follows
-        the water up (#5064), so the loop's last value is kept then. Where that value is not under the water or is too deep, the
-        step ``under`` the water is taken, never deeper than ``gap_k``. The hard limits' ``floor`` outranks the side."""
+        the water up (#5064), so the loop's last value is kept as the water passes it. Where that value is not under the water or
+        is too deep, a draw :data:`STEP_UNDER_KW` over the plan takes the step ``under`` the water, if there is one to take. None
+        is deeper than ``gap_k``, and the hard limits' ``floor`` outranks the side."""
         last, deepest = cast(float, self.loop_c), level - gap_k
         if self.w_c < level <= out:
-            kept = max(floor, last if deepest <= last < level else under)
+            kept = max(floor, last if deepest <= last < level else under if -short_kw >= STEP_UNDER_KW else out)
             out = kept if deepest <= kept < level else out
         if not self.raises(gap_k > 0.0 and max(floor, deepest) <= last < out, short_kw, now):
             out = last
@@ -193,7 +197,7 @@ class ArbiterState:
     offset_k: float = 0.0
     #: The set-point the last heating pass with a planned level worked out, °C; never persisted.
     fitted_c: float | None = None
-    #: When the pump stopped on a :attr:`FeedbackRun.low` value with its hysteresis not read; persisted.
+    #: When the pump stopped on a :attr:`FeedbackRun.low` value; persisted.
     low_stop: datetime | None = None
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
@@ -228,16 +232,19 @@ class ArbiterState:
     #: :data:`OWN_VALUE_SLOTS` slot -> its reading before the first write; persisted.
     night_before: dict[str, Any] = field(default_factory=dict)
 
-    def coarse_gap_k(self, hyst_k: float | None, step_k: float, now: datetime) -> float:
+    def coarse_gap_k(self, hyst_k: float | None, step_k: float) -> float:
         """How far under the water a target on a coarse step may stand, K (#5064).
 
         Half a sensor step short of the start hysteresis read, which the pump is taken to stop at too, and 0 where step and
-        sensor cannot resolve it. Not read, it is 1 K, and 0 for a day after the pump stopped on such a target: the configured
-        lift is no reading of it, and a pump taken for a slacker one stops on every such target."""
+        sensor cannot resolve it. Not read, it is 1 K: the configured lift is no reading of it."""
         if hyst_k is None:
-            barred = self.low_stop is not None and timedelta(0) <= now - self.low_stop < LOW_STOP_FOR
-            return 0.0 if barred else SENSOR_STEP_K
+            return SENSOR_STEP_K
         return hyst_k - SENSOR_STEP_K / 2 if hyst_k > max(step_k, SENSOR_STEP_K) else 0.0
+
+    def steps_under(self, now: datetime) -> bool:
+        """Whether the loop may take a step under the water: not for a day after the pump stopped on a value under it. It may stop
+        nearer its set-point than it starts, and would stop on every such step. The value it has is still held as the water passes."""
+        return self.low_stop is None or not timedelta(0) <= now - self.low_stop < LOW_STOP_FOR
 
     def note_low_stop(self, rec: FeedbackRun, now: datetime) -> None:
         """Keep that the pump of ``rec``, off since ``rec.start``, stopped on a target a coarse step put under the water."""
