@@ -1,6 +1,6 @@
 #!/bin/bash
 # D0.M6 after chain.sh: one re-plan masking on every gap cell, then the closed loops, one job per line, four at a time.
-P=$HOME/venv-ci/bin/python3; H=dev/audit/rounds/round13/D0/s2; R=$H/results
+export PYTHONPATH=tests/hastub; P=$HOME/venv-ci/bin/python3; H=dev/audit/rounds/round13/D0/s2; R=$H/results
 while [ ! -f $R/chain.done ]; do sleep 10; done
 $P $H/analyse.py --top 0 --gap-cells $R/gap_cells.txt > /dev/null
 C=winter_cold/two-zone/dhw

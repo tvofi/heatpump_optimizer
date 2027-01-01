@@ -21,6 +21,10 @@ for nm, pat in (("winter", "dhw_[0-9].jsonl"), ("flat", "dhwflat_*.jsonl")):
     print(f"RESULT dhw_{nm}_rows={len(A)} cells raced={len(R)} skipped={sum('skipped' in r for r in A)} errors={sum('error' in r for r in A)}")
     print(f"RESULT dhw_{nm}_gap_cells={sum(map(gapped, R))} cells mean={g.mean():.4f} SEK max={g.max():.4f} mean_drop_best={g[:-1].mean():.4f} "
           f"bill_mean={np.mean(pc):.3f} pct step0_differs={sum(r['step0'] for r in R if gapped(r))}")
+    m = [r for r in R if r["dE"] > 0.05 and r["dE"] > 0.0025 * r["energy"]]  # the energy money alone, without the breach price
+    if m:
+        e = np.sort([r["dE"] for r in m])
+        print(f"RESULT dhw_{nm}_money_cells={len(m)} cells mean={e.mean():.3f} SEK median={np.median(e):.3f} max={e[-1]:.3f}")
     if nm == "winter":
         for i, ax in enumerate(("price", "weather", "zones", "dhw", "plant", "horizon")):
             by = collections.defaultdict(list)
