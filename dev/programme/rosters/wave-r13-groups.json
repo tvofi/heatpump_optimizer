@@ -2189,7 +2189,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": null,
     "commit": "5420958c86d800d4ef5b41aba8d931f875e7c0d2",
     "last_step": null,
