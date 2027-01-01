@@ -21,7 +21,7 @@ Closes #5065
 
 ## Head
 
-e8055b566f74d23b63285bcc9527363f4a7bfc03
+20957512e7bdebd43e19da6d48e842a208ad6b78
 
 ## Mutation proof
 
@@ -64,7 +64,7 @@ Closed loop, a 200 l tank cold at 44 °C at 17:00, window 17:00 to 21:00, 15-min
 - mutants, 23 pinned, 0 left: `python3 tests/mutation_table.py --scope changed --base <merge base> --pin-killed --scripts tests/guard_pins.py`
 - structure, no budget raised: `python3 tests/structure.py`
 
-The scoped gate selects 41 scripts. 40 were run here. `tests/stress.py` was not: it measures the machine and is left to CI, which also records its closure. `tests/typing_ruler.py` passes without its type census; with the census this box reads 29 errors in four files this change does not touch, and the same 29 on main. The red history of the commits between main and this head was not read here. No real heat pump or Home Assistant was used.
+The scoped gate selects 41 scripts and all 41 pass here with this production code, `tests/entities.py` and `tests/stress.py` included. `tests/typing_ruler.py` passes without its type census, which needs pinned packages this box does not have: with the census it reads 29 errors in four files this change does not touch, and the same 29 on main. The red history of the commits between main and this head was not read here. No real heat pump or Home Assistant was used.
 
 ## Architecture score
 
