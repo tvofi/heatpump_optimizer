@@ -1,0 +1,26 @@
+BROKEN docs/how-it-works.md 1710 ../dev/archive/backlog.md no file
+DUP [('docs/configuration.md', '### AI setup assistant via an entity'), ('docs/setup.md', '### AI setup assistant via an entity')]
+EXT 403 https://github.com/strutsfarm/ecl110 [('README.md', '37'), ('docs/heat-curve.md', '14')]
+EXT 403 https://github.com/strutsfarm/heatpump_optimizer [('README.md', '36'), ('README.md', '1198')]
+EXT 403 https://github.com/tvofi/esphome-heating-monitor [('README.md', '743'), ('docs/configuration.md', '701')]
+EXT 403 https://github.com/tvofi/ha-nuclear-whatif [('README.md', '75')]
+EXT 200 https://github.com/tvofi/heatpump_optimizer/blob/main/LICENSE [('README.md', '10')]
+EXT 200 https://github.com/tvofi/heatpump_optimizer/pull/3372#issuecomment-6756915104 [('docs/configuration.md', '942'), ('docs/configuration.md', '955'), ('docs/configuration.md', '993')]
+EXT 403 https://github.com/tvofi/tuya_heat_pump [('docs/configuration.md', '695')]
+EXT 200 https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml [('README.md', '833'), ('docs/automations.md', '188')]
+EXT 200 https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml [('README.md', '834'), ('docs/automations.md', '189')]
+EXT 200 https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml [('README.md', '836'), ('docs/automations.md', '191')]
+EXT 200 https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml [('README.md', '835'), ('docs/automations.md', '190')]
+EXT 200 https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_wood_cheaper_window.yaml [('README.md', '837'), ('docs/automations.md', '192')]
+EXT 200 https://tvofi.github.io/heatpump_optimizer/ [('README.md', '24'), ('README.md', '1156')]
+EXT 200 https://www.home-assistant.io [('README.md', '8')]
+RESULT external_bad=5 links of 14 distinct
+RESULT external_blocked_hosts=12 link rows
+RESULT outline_rows=495 rows {'document': 10, 'link': 246, 'heading': 239}
+RESULT broken_internal=1 links
+RESULT depth_skips=0 headings
+RESULT duplicate_paragraphs=1 hashes
+RESULT orphan_documents=0 documents
+RESULT thread_factor=1.02
+RESULT load1=0.12
+RESULT swapins=0

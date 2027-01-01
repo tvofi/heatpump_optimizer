@@ -1,0 +1,3202 @@
+{
+ "dimension": "D5",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D5/s6/REPORT.md",
+ "exposure": "The brief lists the open D5 findings by id, file and title. Comments in the cells cite earlier finding ids and issue numbers. Two helper searches over the whole tree returned lines from dev/audit/rounds (round 4 D6 claims.py); no earlier report was opened.",
+ "coverage": [
+  {
+   "step": "D5.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s6 --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C353",
+     "state": "not_reached"
+    },
+    {
+     "item": "C361",
+     "state": "not_reached"
+    },
+    {
+     "item": "C370",
+     "state": "not_reached"
+    },
+    {
+     "item": "C372",
+     "state": "not_reached"
+    },
+    {
+     "item": "C381",
+     "state": "not_reached"
+    },
+    {
+     "item": "C383",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "The enumerator prints nothing: the 119 cell files hold no document. The handed-over items concern docs/, which other seats hold."
+  },
+  {
+   "step": "D5.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s6 --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C384",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "The enumerator prints nothing for these cells."
+  },
+  {
+   "step": "D5.M3",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D5-s6 --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 13443,
+   "examined": 13443,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C4",
+     "state": "examined"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "examined"
+    },
+    {
+     "item": "C8",
+     "state": "examined"
+    },
+    {
+     "item": "C354",
+     "state": "not_reached"
+    },
+    {
+     "item": "C362",
+     "state": "not_reached"
+    },
+    {
+     "item": "C371",
+     "state": "not_reached"
+    },
+    {
+     "item": "C373",
+     "state": "not_reached"
+    },
+    {
+     "item": "C382",
+     "state": "not_reached"
+    },
+    {
+     "item": "C385",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "The units are string literals (15 are whole-file rows), no documentation paragraph among them. All were enumerated, and every cited path and every tool flag in them was resolved (669 flag citations with the comments, 0 unresolved). By size and place: 702 user-facing strings of 12+ words were each read beside the code (3 contradicted); 2422 test labels and fixtures and 10304 shorter strings explain no mechanism and had the mechanical checks only. C4, C7 and C8 are examined for the docstrings of these cells (they are D5.M4 units)."
+  },
+  {
+   "step": "D5.M4",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --seat D5-s6 --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 4314,
+   "examined": 4314,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    },
+    {
+     "item": "C212",
+     "state": "not_reached"
+    },
+    {
+     "item": "C213",
+     "state": "not_reached"
+    },
+    {
+     "item": "C214",
+     "state": "not_reached"
+    },
+    {
+     "item": "C215",
+     "state": "not_reached"
+    },
+    {
+     "item": "C216",
+     "state": "not_reached"
+    },
+    {
+     "item": "C217",
+     "state": "not_reached"
+    },
+    {
+     "item": "C218",
+     "state": "not_reached"
+    },
+    {
+     "item": "C219",
+     "state": "not_reached"
+    },
+    {
+     "item": "C220",
+     "state": "not_reached"
+    },
+    {
+     "item": "C221",
+     "state": "not_reached"
+    },
+    {
+     "item": "C222",
+     "state": "not_reached"
+    },
+    {
+     "item": "C223",
+     "state": "not_reached"
+    },
+    {
+     "item": "C224",
+     "state": "not_reached"
+    },
+    {
+     "item": "C225",
+     "state": "not_reached"
+    },
+    {
+     "item": "C226",
+     "state": "not_reached"
+    },
+    {
+     "item": "C227",
+     "state": "not_reached"
+    },
+    {
+     "item": "C228",
+     "state": "not_reached"
+    },
+    {
+     "item": "C229",
+     "state": "not_reached"
+    },
+    {
+     "item": "C230",
+     "state": "not_reached"
+    },
+    {
+     "item": "C231",
+     "state": "not_reached"
+    },
+    {
+     "item": "C232",
+     "state": "not_reached"
+    },
+    {
+     "item": "C233",
+     "state": "not_reached"
+    },
+    {
+     "item": "C234",
+     "state": "not_reached"
+    },
+    {
+     "item": "C235",
+     "state": "not_reached"
+    },
+    {
+     "item": "C236",
+     "state": "not_reached"
+    },
+    {
+     "item": "C237",
+     "state": "not_reached"
+    },
+    {
+     "item": "C238",
+     "state": "not_reached"
+    },
+    {
+     "item": "C239",
+     "state": "not_reached"
+    },
+    {
+     "item": "C240",
+     "state": "not_reached"
+    },
+    {
+     "item": "C241",
+     "state": "not_reached"
+    },
+    {
+     "item": "C242",
+     "state": "not_reached"
+    },
+    {
+     "item": "C243",
+     "state": "not_reached"
+    },
+    {
+     "item": "C244",
+     "state": "not_reached"
+    },
+    {
+     "item": "C245",
+     "state": "not_reached"
+    },
+    {
+     "item": "C246",
+     "state": "not_reached"
+    },
+    {
+     "item": "C247",
+     "state": "not_reached"
+    },
+    {
+     "item": "C248",
+     "state": "not_reached"
+    },
+    {
+     "item": "C249",
+     "state": "not_reached"
+    },
+    {
+     "item": "C250",
+     "state": "not_reached"
+    },
+    {
+     "item": "C251",
+     "state": "not_reached"
+    },
+    {
+     "item": "C252",
+     "state": "not_reached"
+    },
+    {
+     "item": "C253",
+     "state": "not_reached"
+    },
+    {
+     "item": "C254",
+     "state": "not_reached"
+    },
+    {
+     "item": "C255",
+     "state": "not_reached"
+    },
+    {
+     "item": "C256",
+     "state": "not_reached"
+    },
+    {
+     "item": "C257",
+     "state": "not_reached"
+    },
+    {
+     "item": "C258",
+     "state": "not_reached"
+    },
+    {
+     "item": "C259",
+     "state": "not_reached"
+    },
+    {
+     "item": "C260",
+     "state": "not_reached"
+    },
+    {
+     "item": "C261",
+     "state": "not_reached"
+    },
+    {
+     "item": "C262",
+     "state": "not_reached"
+    },
+    {
+     "item": "C263",
+     "state": "not_reached"
+    },
+    {
+     "item": "C264",
+     "state": "not_reached"
+    },
+    {
+     "item": "C265",
+     "state": "not_reached"
+    },
+    {
+     "item": "C266",
+     "state": "not_reached"
+    },
+    {
+     "item": "C267",
+     "state": "not_reached"
+    },
+    {
+     "item": "C268",
+     "state": "not_reached"
+    },
+    {
+     "item": "C269",
+     "state": "not_reached"
+    },
+    {
+     "item": "C270",
+     "state": "not_reached"
+    },
+    {
+     "item": "C271",
+     "state": "not_reached"
+    },
+    {
+     "item": "C272",
+     "state": "not_reached"
+    },
+    {
+     "item": "C273",
+     "state": "not_reached"
+    },
+    {
+     "item": "C274",
+     "state": "not_reached"
+    },
+    {
+     "item": "C275",
+     "state": "not_reached"
+    },
+    {
+     "item": "C276",
+     "state": "not_reached"
+    },
+    {
+     "item": "C277",
+     "state": "not_reached"
+    },
+    {
+     "item": "C278",
+     "state": "not_reached"
+    },
+    {
+     "item": "C279",
+     "state": "not_reached"
+    },
+    {
+     "item": "C280",
+     "state": "not_reached"
+    },
+    {
+     "item": "C281",
+     "state": "not_reached"
+    },
+    {
+     "item": "C282",
+     "state": "not_reached"
+    },
+    {
+     "item": "C283",
+     "state": "not_reached"
+    },
+    {
+     "item": "C284",
+     "state": "not_reached"
+    },
+    {
+     "item": "C285",
+     "state": "not_reached"
+    },
+    {
+     "item": "C286",
+     "state": "not_reached"
+    },
+    {
+     "item": "C287",
+     "state": "not_reached"
+    },
+    {
+     "item": "C288",
+     "state": "not_reached"
+    },
+    {
+     "item": "C289",
+     "state": "not_reached"
+    },
+    {
+     "item": "C290",
+     "state": "not_reached"
+    },
+    {
+     "item": "C291",
+     "state": "not_reached"
+    },
+    {
+     "item": "C292",
+     "state": "not_reached"
+    },
+    {
+     "item": "C293",
+     "state": "not_reached"
+    },
+    {
+     "item": "C294",
+     "state": "not_reached"
+    },
+    {
+     "item": "C295",
+     "state": "not_reached"
+    },
+    {
+     "item": "C296",
+     "state": "not_reached"
+    },
+    {
+     "item": "C297",
+     "state": "not_reached"
+    },
+    {
+     "item": "C298",
+     "state": "not_reached"
+    },
+    {
+     "item": "C299",
+     "state": "not_reached"
+    },
+    {
+     "item": "C300",
+     "state": "not_reached"
+    },
+    {
+     "item": "C301",
+     "state": "not_reached"
+    },
+    {
+     "item": "C302",
+     "state": "not_reached"
+    },
+    {
+     "item": "C303",
+     "state": "not_reached"
+    },
+    {
+     "item": "C304",
+     "state": "not_reached"
+    },
+    {
+     "item": "C305",
+     "state": "not_reached"
+    },
+    {
+     "item": "C306",
+     "state": "not_reached"
+    },
+    {
+     "item": "C307",
+     "state": "not_reached"
+    },
+    {
+     "item": "C308",
+     "state": "not_reached"
+    },
+    {
+     "item": "C309",
+     "state": "not_reached"
+    },
+    {
+     "item": "C310",
+     "state": "not_reached"
+    },
+    {
+     "item": "C311",
+     "state": "not_reached"
+    },
+    {
+     "item": "C312",
+     "state": "not_reached"
+    },
+    {
+     "item": "C313",
+     "state": "not_reached"
+    },
+    {
+     "item": "C314",
+     "state": "not_reached"
+    },
+    {
+     "item": "C315",
+     "state": "not_reached"
+    },
+    {
+     "item": "C316",
+     "state": "not_reached"
+    },
+    {
+     "item": "C317",
+     "state": "not_reached"
+    },
+    {
+     "item": "C318",
+     "state": "not_reached"
+    },
+    {
+     "item": "C319",
+     "state": "not_reached"
+    },
+    {
+     "item": "C320",
+     "state": "not_reached"
+    },
+    {
+     "item": "C321",
+     "state": "not_reached"
+    },
+    {
+     "item": "C322",
+     "state": "not_reached"
+    },
+    {
+     "item": "C323",
+     "state": "not_reached"
+    },
+    {
+     "item": "C324",
+     "state": "not_reached"
+    },
+    {
+     "item": "C325",
+     "state": "not_reached"
+    },
+    {
+     "item": "C326",
+     "state": "not_reached"
+    },
+    {
+     "item": "C327",
+     "state": "not_reached"
+    },
+    {
+     "item": "C328",
+     "state": "not_reached"
+    },
+    {
+     "item": "C329",
+     "state": "not_reached"
+    },
+    {
+     "item": "C330",
+     "state": "not_reached"
+    },
+    {
+     "item": "C331",
+     "state": "not_reached"
+    },
+    {
+     "item": "C332",
+     "state": "not_reached"
+    },
+    {
+     "item": "C333",
+     "state": "not_reached"
+    },
+    {
+     "item": "C334",
+     "state": "not_reached"
+    },
+    {
+     "item": "C335",
+     "state": "not_reached"
+    },
+    {
+     "item": "C336",
+     "state": "not_reached"
+    },
+    {
+     "item": "C337",
+     "state": "not_reached"
+    },
+    {
+     "item": "C338",
+     "state": "not_reached"
+    },
+    {
+     "item": "C339",
+     "state": "not_reached"
+    },
+    {
+     "item": "C340",
+     "state": "not_reached"
+    },
+    {
+     "item": "C341",
+     "state": "not_reached"
+    },
+    {
+     "item": "C342",
+     "state": "not_reached"
+    },
+    {
+     "item": "C343",
+     "state": "not_reached"
+    },
+    {
+     "item": "C344",
+     "state": "not_reached"
+    },
+    {
+     "item": "C345",
+     "state": "not_reached"
+    },
+    {
+     "item": "C346",
+     "state": "examined"
+    },
+    {
+     "item": "C347",
+     "state": "not_reached"
+    },
+    {
+     "item": "C348",
+     "state": "examined"
+    },
+    {
+     "item": "C349",
+     "state": "examined"
+    },
+    {
+     "item": "C350",
+     "state": "examined"
+    },
+    {
+     "item": "C351",
+     "state": "not_reached"
+    },
+    {
+     "item": "C352",
+     "state": "not_reached"
+    },
+    {
+     "item": "C355",
+     "state": "not_reached"
+    },
+    {
+     "item": "C356",
+     "state": "not_reached"
+    },
+    {
+     "item": "C357",
+     "state": "not_reached"
+    },
+    {
+     "item": "C358",
+     "state": "not_reached"
+    },
+    {
+     "item": "C359",
+     "state": "not_reached"
+    },
+    {
+     "item": "C360",
+     "state": "not_reached"
+    },
+    {
+     "item": "C363",
+     "state": "not_reached"
+    },
+    {
+     "item": "C364",
+     "state": "not_reached"
+    },
+    {
+     "item": "C365",
+     "state": "not_reached"
+    },
+    {
+     "item": "C366",
+     "state": "not_reached"
+    },
+    {
+     "item": "C367",
+     "state": "not_reached"
+    },
+    {
+     "item": "C368",
+     "state": "not_reached"
+    },
+    {
+     "item": "C369",
+     "state": "not_reached"
+    },
+    {
+     "item": "C374",
+     "state": "not_reached"
+    },
+    {
+     "item": "C375",
+     "state": "not_reached"
+    },
+    {
+     "item": "C376",
+     "state": "not_reached"
+    },
+    {
+     "item": "C377",
+     "state": "not_reached"
+    },
+    {
+     "item": "C378",
+     "state": "not_reached"
+    },
+    {
+     "item": "C379",
+     "state": "not_reached"
+    },
+    {
+     "item": "C380",
+     "state": "not_reached"
+    },
+    {
+     "item": "C386",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "LEDGER.tsv passes text_ledger.py check --plant (units=4314 rows=4314 unrowed=0 malformed=0 plant_refused=1): true=3694, false=54, unverifiable=133, no-claim=433. Known open D5-s6-08 met (long sentences). C346, C348, C349 and C350 are examined for the units in these cells only; every other item names files another seat holds."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D5.M4",
+   "what": "133 units are unverifiable: they rest on past measurements, GitHub records or the behaviour of outside programs."
+  },
+  {
+   "step": "D5.M4",
+   "what": "A true row says that one code anchor for the main claim matches, not that every sentence of a long unit was executed. Helper readers read each unit once; of 27 numbers falsified on purpose they caught 20, so some false units are likely still rowed true."
+  },
+  {
+   "step": "D5.M4",
+   "what": "C3 and C4 were judged by reading: 81 and 26 units were flagged. Three C3 units are confirmed by word overlap; no executed check exists for C4, so it gives no finding. Issue numbers were not resolved (no GitHub)."
+  },
+  {
+   "step": "D5.M3",
+   "what": "12726 short strings, test labels and fixtures had mechanical checks only; they were not judged one by one."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D5-s6-01",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "carry_audit.py: owner_corpus docstring omits the rca key; landed comment omits the brief it also accepts",
+   "severity": "low",
+   "claim": "2 comment unit(s) of tools/audit/carry_audit.py fail criterion C1 (or C2): line 983: owner_corpus also reads key 'rca'; line 2062: landed reads group_text, which includes the brief.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "carry_audit:owner_corpus",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/carry_audit.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of carry_audit.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/carry_audit.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/carry_audit.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/carry_audit.py; no code change."
+  },
+  {
+   "id": "D5-s6-02",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "enumerate.py: si_gate docstring lists gate kinds k1-k3 and k5; the function also handles k6",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/enumerate.py fail criterion C1 (or C2): line 728: si_gate branches on ['k1', 'k2', 'k3', 'k5', 'k6'].",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "enumerate:si_gate",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/enumerate.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of enumerate.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/enumerate.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/enumerate.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/enumerate.py; no code change."
+  },
+  {
+   "id": "D5-s6-03",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "fold_ledger.py: self-test comment says day 6 adds two non-round rows; the fixture writes three",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/fold_ledger.py fail criterion C1 (or C2): line 1154: the day-6 fixture writes [3, 3] rows.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "fold_ledger:non_round_instances",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/fold_ledger.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of fold_ledger.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/fold_ledger.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/fold_ledger.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/fold_ledger.py; no code change."
+  },
+  {
+   "id": "D5-s6-04",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "machinery_ratchet.py: load_target docstring promises an ancestor refusal the function does not make",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/machinery_ratchet.py fail criterion C1 (or C2): line 327: load_target returns a document whose anchor is no ancestor.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "machinery_ratchet:load_target",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/machinery_ratchet.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of machinery_ratchet.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/machinery_ratchet.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/machinery_ratchet.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/machinery_ratchet.py; no code change."
+  },
+  {
+   "id": "D5-s6-05",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "merge_throughput.py: two batches for three, ref patterns \"imported\" but literal, a rule said to be the last line",
+   "severity": "low",
+   "claim": "3 comment unit(s) of tools/audit/merge_throughput.py fail criterion C1 (or C2): line 411: the planted log holds 3 BATCH banners; line 1059: both ref patterns are literals in this function; line 673: the last line is 'sys.exit(main(sys.argv[1:]))'.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "merge_throughput:train_batches",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/merge_throughput.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of merge_throughput.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/merge_throughput.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/merge_throughput.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/merge_throughput.py; no code change."
+  },
+  {
+   "id": "D5-s6-06",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "prepare_baseline.sh: comment says BASELINE.md explains tracked deletions; the generated text never does",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/prepare_baseline.sh fail criterion C1 (or C2): line 352: the BASELINE.md text never mentions deletions or status.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "prepare_baseline.sh:BASELINE.md heredoc",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/prepare_baseline.sh",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of prepare_baseline.sh that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/prepare_baseline.sh states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/prepare_baseline.sh"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/prepare_baseline.sh; no code change."
+  },
+  {
+   "id": "D5-s6-07",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "product_reads.py: docstring cites STATE_TOKENS, which no code defines",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/product_reads.py fail criterion C1 (or C2): line 2: no code defines STATE_TOKENS.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "product_reads:<module>",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/product_reads.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of product_reads.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/product_reads.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/product_reads.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/product_reads.py; no code change."
+  },
+  {
+   "id": "D5-s6-08",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "plan_audit.py: docstring documents a --window option the parser refuses (coupling is fixed at 200)",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/seat/plan_audit.py fail criterion C1 (or C2): line 2: snapshot --window 5 exits 2: plan_audit.py: error: unrecognized arguments: --window 5.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "plan_audit:main",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/plan_audit.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of plan_audit.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/plan_audit.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/plan_audit.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/plan_audit.py; no code change."
+  },
+  {
+   "id": "D5-s6-09",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "plan_page.py: resolve_batches docstring says unnamed one-group batches stay unbatched; a pr batches them",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/seat/plan_page.py fail criterion C1 (or C2): line 284: a one-group batch with a pr and no name gives 1 batch.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "plan_page:resolve_batches",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/plan_page.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of plan_page.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/plan_page.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/plan_page.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/plan_page.py; no code change."
+  },
+  {
+   "id": "D5-s6-10",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "probe_bridge.py: docstring says ok lines else the table; the code always merges both",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/seat/probe_bridge.py fail criterion C1 (or C2): line 78: the table is merged under the ok lines, not used only without them.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "probe_bridge:<log reader>",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/probe_bridge.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of probe_bridge.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/probe_bridge.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/probe_bridge.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/probe_bridge.py; no code change."
+  },
+  {
+   "id": "D5-s6-11",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "prune_refs.py: classify and plan_topic docstrings and two comments state keep and refusal rules the code breaks",
+   "severity": "low",
+   "claim": "4 comment unit(s) of tools/audit/seat/prune_refs.py fail criterion C1 (or C2): line 423: a 60 s old ci-probe ref with no pull request is 'keep-young-tip'; line 784: a handoff-body tip with a '+' cherry line is planned archive-delete, not refused; line 813: a handoff-body tip with a '+' cherry line is planned archive-delete, not refused; line 1177: fix/n3 is moved before the call that pushes its tag.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "prune_refs:classify",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/prune_refs.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of prune_refs.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/prune_refs.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/prune_refs.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/prune_refs.py; no code change."
+  },
+  {
+   "id": "D5-s6-12",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "r10_deeplink_mutants.py: F1-F4 comment says every other plant is red; five others are expected green",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/seat/r10_deeplink_mutants.py fail criterion C1 (or C2): line 244: 5 other plants are expected green too.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "r10_deeplink_mutants:GREEN",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/r10_deeplink_mutants.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of r10_deeplink_mutants.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/r10_deeplink_mutants.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/r10_deeplink_mutants.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/r10_deeplink_mutants.py; no code change."
+  },
+  {
+   "id": "D5-s6-13",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "r9_rc_bus_fetchhead.sh: comments describe the retired delivery-row gate and FETCH_HEAD reads",
+   "severity": "low",
+   "claim": "3 comment unit(s) of tools/audit/seat/r9_rc_bus_fetchhead.sh fail criterion C1 (or C2): line 67: bus.sh's own self-test pins the opposite; line 187: the parent is the ls-remote answer; line 231: the body is read at the ls-remote sha.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "bus.sh:dispatch",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/r9_rc_bus_fetchhead.sh",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of r9_rc_bus_fetchhead.sh that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/r9_rc_bus_fetchhead.sh states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/r9_rc_bus_fetchhead.sh"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/r9_rc_bus_fetchhead.sh; no code change."
+  },
+  {
+   "id": "D5-s6-14",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "record_row.py: comments say titles go untouched and handoff_push.sh writes a row; neither holds",
+   "severity": "low",
+   "claim": "2 comment unit(s) of tools/audit/seat/record_row.py fail criterion C1 (or C2): line 1121: handoff_push.sh holds no row writer; line 1286: the title 'a | b' is written 'a / b'.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "handoff_push.sh:<script>",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/record_row.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of record_row.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/record_row.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/record_row.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/record_row.py; no code change."
+  },
+  {
+   "id": "D5-s6-15",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "review_packet.py: head_note_repair docstring says \"no command\"; it returns an update_pr.sh command",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/seat/review_packet.py fail criterion C1 (or C2): line 440: it returns an update_pr.sh command naming the branch.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "review_packet:head_note_repair",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/review_packet.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of review_packet.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/review_packet.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/review_packet.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/review_packet.py; no code change."
+  },
+  {
+   "id": "D5-s6-16",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "review_strength.py: docstring says PRs 16-18 (23 is the last) and a comment says \"one fewer\" where the count rises",
+   "severity": "low",
+   "claim": "2 comment unit(s) of tools/audit/seat/review_strength.py fail criterion C1 (or C2): line 998: it plants PRs [16, 17, 18, 19, 20, 21, 22, 23, 119, 219]; line 596: the pinned bookkeeping count goes 1 -> 2.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "review_strength:_self_test_seams",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/review_strength.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of review_strength.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/review_strength.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/review_strength.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/review_strength.py; no code change."
+  },
+  {
+   "id": "D5-s6-17",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "roster_edit.py: structural-op list omits set-field and move-finding; sink rule wrongly counts the brief",
+   "severity": "low",
+   "claim": "2 comment unit(s) of tools/audit/seat/roster_edit.py fail criterion C1 (or C2): line 2: STRUCTURAL_OPS also holds ['move-finding', 'set-field']; line 3061: a group WITH a brief and files [] is refused as a sink.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "roster_edit:STRUCTURAL_OPS",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/roster_edit.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of roster_edit.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/roster_edit.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/roster_edit.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/roster_edit.py; no code change."
+  },
+  {
+   "id": "D5-s6-18",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "roster_queue.py: FAILED-readback rule, unwired() return value and --batch fallback are misdescribed",
+   "severity": "low",
+   "claim": "3 comment unit(s) of tools/audit/seat/roster_queue.py fail criterion C1 (or C2): line 2: a carry that did not land reports \"G aaaaaaaaa n_carry=1 exact-match-index=[] last120='another'\", without FAILED; line 546: unwired returns ['ISSUE-UNLISTED #9']; line 1243: the batch refuses that line in place and batches the rest.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "roster_queue:readback",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/roster_queue.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of roster_queue.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/roster_queue.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/roster_queue.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/roster_queue.py; no code change."
+  },
+  {
+   "id": "D5-s6-19",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "roster_sync.py: docstring says rca-done is printed as skipped; a comment names a KeyError replan never raises",
+   "severity": "low",
+   "claim": "2 comment unit(s) of tools/audit/seat/roster_sync.py fail criterion C1 (or C2): line 2: rca-done is in DERIVABLE_STAGES and passes the skip report; line 1705: replan raises PlanError by name before any lookup.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "roster_sync:DERIVABLE_STAGES",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/roster_sync.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of roster_sync.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/roster_sync.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/roster_sync.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/roster_sync.py; no code change."
+  },
+  {
+   "id": "D5-s6-20",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "round_metrics.py: docstring limits git reads to windows and gate checks; the coverage read uses git too",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/seat/round_metrics.py fail criterion C1 (or C2): line 2: the coverage read lists and shows reports through git too.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "round_metrics:coverage_lines",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/round_metrics.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of round_metrics.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/round_metrics.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/round_metrics.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/round_metrics.py; no code change."
+  },
+  {
+   "id": "D5-s6-21",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "session_yield.py: cloud_counts docstring says one session; without an id it counts all of them",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/seat/session_yield.py fail criterion C1 (or C2): line 482: with no session id it counts every session as 'cloud-batch'.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "session_yield:cloud_counts",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/session_yield.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of session_yield.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/session_yield.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/session_yield.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/session_yield.py; no code change."
+  },
+  {
+   "id": "D5-s6-22",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "state_docs.py: beat_pass docstring says an unchanged pass costs one ls-remote; it makes two",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/seat/state_docs.py fail criterion C1 (or C2): line 386: an unchanged pass reads 2 remote tips.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "state_docs:beat_pass",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/state_docs.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of state_docs.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/state_docs.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/state_docs.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/state_docs.py; no code change."
+  },
+  {
+   "id": "D5-s6-23",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "tick_loop.sh: relay-holder comment gives a two-field .rc file; three fields are written",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/seat/tick_loop.sh fail criterion C1 (or C2): line 101: it writes three fields, the end epoch last.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tick_loop.sh:relay holder",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/tick_loop.sh",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of tick_loop.sh that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/tick_loop.sh states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/tick_loop.sh"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/tick_loop.sh; no code change."
+  },
+  {
+   "id": "D5-s6-24",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "train.sh: comment says all flags but --verdict-comment reach the train; three more are kept back",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/seat/train.sh fail criterion C1 (or C2): line 87: add also keeps back ['--priority', '--front', '--only'].",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "train.sh:add",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/train.sh",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of train.sh that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/train.sh states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/train.sh"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/train.sh; no code change."
+  },
+  {
+   "id": "D5-s6-25",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "wt_sync.sh: header names loop_effect.py as reader of its status file; no such file exists",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/audit/seat/wt_sync.sh fail criterion C1 (or C2): line 2: no loop_effect.py is in the tree.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "wt_sync.sh:<status>",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/seat/wt_sync.sh",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of wt_sync.sh that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/seat/wt_sync.sh states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/wt_sync.sh"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/seat/wt_sync.sh; no code change."
+  },
+  {
+   "id": "D5-s6-26",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "worktree_gc.sh: comments say every removal arm asks cwd_free and class A needs MERGED; code differs in both",
+   "severity": "low",
+   "claim": "3 comment unit(s) of tools/audit/worktree_gc.sh fail criterion C1 (or C2): line 578: the orphan-seat arm runs rm -rf and never calls cwd_free; line 765: the orphan-seat arm runs rm -rf and never calls cwd_free; line 951: a CLOSED fix/<topic> pull request frees the seat too.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "worktree_gc.sh:cwd_free",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/audit/worktree_gc.sh",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of worktree_gc.sh that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/audit/worktree_gc.sh states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/worktree_gc.sh"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/audit/worktree_gc.sh; no code change."
+  },
+  {
+   "id": "D5-s6-27",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "alert_list.py: fixture docstring says 422/400 for a SARIF read without Accept; it answers 404",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/ci/alert_list.py fail criterion C1 (or C2): line 176: that read is answered 404.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "alert_list:<fixture get>",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/ci/alert_list.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of alert_list.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/ci/alert_list.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/ci/alert_list.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/ci/alert_list.py; no code change."
+  },
+  {
+   "id": "D5-s6-28",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "ghapi.py: docstring says it is the only tools/ci module importing urllib; ha_typing_bump.py does too",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/ci/ghapi.py fail criterion C1 (or C2): line 2: urllib importers: ['ghapi.py', 'ha_typing_bump.py'].",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "ha_typing_bump:<imports>",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/ci/ghapi.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of ghapi.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/ci/ghapi.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/ci/ghapi.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/ci/ghapi.py; no code change."
+  },
+  {
+   "id": "D5-s6-29",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "ha_typing_bump.py: fetch_pypi_release docstring promises an sdist flag the result lacks",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/ci/ha_typing_bump.py fail criterion C1 (or C2): line 223: returned keys: ['any_yanked', 'available', 'has_py314', 'has_wheel', 'http_status', 'newest_upload_iso', 'requires_dist', 'sha256'].",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "ha_typing_bump:fetch_pypi_release",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/ci/ha_typing_bump.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of ha_typing_bump.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/ci/ha_typing_bump.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/ci/ha_typing_bump.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/ci/ha_typing_bump.py; no code change."
+  },
+  {
+   "id": "D5-s6-30",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "nightly_gate.py: docstring says five lanes; LANES holds six",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/ci/nightly_gate.py fail criterion C1 (or C2): line 170: LANES holds 6.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "nightly_gate:LANES",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/ci/nightly_gate.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of nightly_gate.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/ci/nightly_gate.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/ci/nightly_gate.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/ci/nightly_gate.py; no code change."
+  },
+  {
+   "id": "D5-s6-31",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "prelude.py: waits_on docstring omits runs whose title cannot be parsed",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/ci/prelude.py fail criterion C1 (or C2): line 373: a later run with an unreadable title is waited on too.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "prelude:waits_on",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/ci/prelude.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of prelude.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/ci/prelude.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/ci/prelude.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/ci/prelude.py; no code change."
+  },
+  {
+   "id": "D5-s6-32",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "ruleset_cutover.py: comment says --disable turns enforcement off; it only drops the status-check rule",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/ci/ruleset_cutover.py fail criterion C1 (or C2): line 813: enforcement stays active; only the status-check rule goes.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "ruleset_cutover:window_off",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/ci/ruleset_cutover.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of ruleset_cutover.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/ci/ruleset_cutover.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/ci/ruleset_cutover.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/ci/ruleset_cutover.py; no code change."
+  },
+  {
+   "id": "D5-s6-33",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "selftest_scope.py: docstring list of recorded kinds omits git",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/ci/selftest_scope.py fail criterion C1 (or C2): line 2: LIST_KINDS is ('files', 'probes', 'dirs', 'git').",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "selftest_scope:LIST_KINDS",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/ci/selftest_scope.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of selftest_scope.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/ci/selftest_scope.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/ci/selftest_scope.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/ci/selftest_scope.py; no code change."
+  },
+  {
+   "id": "D5-s6-34",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "sweep_selftest.py: own_completion docstring says the second sweep's posts; both sweeps' are returned",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/ci/sweep_selftest.py fail criterion C1 (or C2): line 100: two sweeps posting once each return [1, 2].",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "sweep_selftest:own_completion",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/ci/sweep_selftest.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of sweep_selftest.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/ci/sweep_selftest.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/ci/sweep_selftest.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/ci/sweep_selftest.py; no code change."
+  },
+  {
+   "id": "D5-s6-35",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "gen_device_fixtures.py: comment says three localtuya-shaped devices; the corpus holds four",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/devices/gen_device_fixtures.py fail criterion C1 (or C2): line 166: the corpus holds 4 hand-shaped localtuya devices.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "gen_device_fixtures:CORPUS",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/devices/gen_device_fixtures.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of gen_device_fixtures.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/devices/gen_device_fixtures.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/devices/gen_device_fixtures.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/devices/gen_device_fixtures.py; no code change."
+  },
+  {
+   "id": "D5-s6-36",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "d6_register.py: docstring says ledger_merge.py's self-test runs its cases; it never calls them",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/merge/d6_register.py fail criterion C1 (or C2): line 1: ledger_merge.self_test calls d6_register.self_test 0 times.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "ledger_merge:self_test",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/merge/d6_register.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of d6_register.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/merge/d6_register.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/merge/d6_register.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/merge/d6_register.py; no code change."
+  },
+  {
+   "id": "D5-s6-37",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "export.py: docstring says the recorder is named scheme://host/database; only its kind is named",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/replay/export.py fail criterion C1 (or C2): line 2: named 'MySQL/MariaDB database' / 'SQLite database'.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "export:MYSQL_LABEL",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/replay/export.py",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of export.py that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/replay/export.py states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/replay/export.py"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/replay/export.py; no code change."
+  },
+  {
+   "id": "D5-s6-38",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "build_docs.mjs: header says a third-party image fails the build; Markdown ones become words",
+   "severity": "low",
+   "claim": "1 comment unit(s) of tools/site/build_docs.mjs fail criterion C1 (or C2): line 1: any third-party Markdown image renders as its words; no error is pushed.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.03,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "build_docs.mjs:md.renderer.rules.image",
+   "perturbation": {
+    "change": "in memory, strike the false statement from the unit: comment_truth.py --fix tools/site/build_docs.mjs",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units of build_docs.mjs that state the quoted fact while the executed check of the code answers the opposite",
+   "phenomenon_property": "A comment in tools/site/build_docs.mjs states a fact its code contradicts.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/site/build_docs.mjs"
+   ],
+   "proposed_fix_scope": "Correct the named comment(s) in tools/site/build_docs.mjs; no code change."
+  },
+  {
+   "id": "D5-s6-39",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "106 comment units cite a bare \"carry N\" or \"P<nnn>\" that names no group",
+   "severity": "low",
+   "claim": "106 comment units in 23 files cite a carry index or P number with no group id, issue or decision in the unit, so a reader of the code cannot resolve it (criterion C5).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/mechanical.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/mechanical.py",
+    "value": 106,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.18,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:enumerate_units",
+   "perturbation": {
+    "change": "in memory, write the owning group before each index: mechanical.py --fix bare",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "comment units holding `carry <n>`, `P<nnn>` or `K<n> (x)` outside backticks and no group id, issue, decision or RCA name",
+   "phenomenon_property": "A carry index is relative to one group's list; a comment that omits the group cites nothing a reader can look up.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/mechanical.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/carry_audit.py",
+    "tools/audit/merge_throughput.py",
+    "tools/audit/seat/plan_page.py",
+    "tools/audit/seat/postmerge.py",
+    "tools/audit/seat/pr_args.sh",
+    "tools/audit/seat/queue_pre_flight.py",
+    "tools/audit/seat/ref_privacy.py",
+    "tools/audit/seat/remerge_main.sh",
+    "tools/audit/seat/review_carry.py",
+    "tools/audit/seat/review_packet.py",
+    "tools/audit/seat/roster_edit.py",
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/roster_queue.py",
+    "tools/audit/seat/seat_venv.sh",
+    "tools/audit/seat/sweep_gantt.py",
+    "tools/audit/seat/sweep_render.py",
+    "tools/audit/seat/toolchain.py",
+    "tools/audit/seat/toolchain_selftest.py",
+    "tools/audit/seat/train.sh",
+    "tools/audit/seat/verdict_audit.py",
+    "tools/audit/worktree_gc.sh",
+    "tools/ci/gate.py",
+    "tools/ci/ha_typing_bump.py"
+   ],
+   "proposed_fix_scope": "Name the group (R<N>-...) beside each index, or drop the citation where the sentence stands without it."
+  },
+  {
+   "id": "D5-s6-40",
+   "scope": "D5-s6",
+   "step": "D5.M4",
+   "title": "3 self-test comments only restate the check label under them",
+   "severity": "low",
+   "claim": "3 comment units (prune_refs.py:1612, resume_doc.py:192 and 205) hold no content word the next statement lacks (criterion C3).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/mechanical.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/mechanical.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.18,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/resume_doc.py:<self-test check labels>",
+   "perturbation": {
+    "change": "in memory, strike the three units: mechanical.py --fix restated",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "reader-flagged units whose every content word (stemmed) is in the adjacent statement",
+   "phenomenon_property": "Deleting the comment loses no fact.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/mechanical.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/prune_refs.py",
+    "tools/audit/seat/resume_doc.py"
+   ],
+   "proposed_fix_scope": "Delete the three comments."
+  },
+  {
+   "id": "D5-s6-41",
+   "scope": "D5-s6",
+   "step": "D5.M3",
+   "title": "record_row.py writes a dead path, `tools/audit/seat/row`, into the record pull request body",
+   "severity": "low",
+   "claim": "The record pull request body that record_row.py builds names `tools/audit/seat/row` as its generator; the tree has no such path.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/mechanical.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/mechanical.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.18,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/record_row.py:<body template>",
+   "perturbation": {
+    "change": "in memory, name record_row.py instead: mechanical.py --fix strings",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "backticked tools/audit/seat/ paths in record_row.py string literals that the tree at the ref lacks",
+   "phenomenon_property": "A shipped message names a file that does not exist.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/mechanical.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/record_row.py"
+   ],
+   "proposed_fix_scope": "Name tools/audit/seat/record_row.py in the template."
+  },
+  {
+   "id": "D5-s6-42",
+   "scope": "D5-s6",
+   "step": "D5.M3",
+   "title": "ref_privacy.py table says two modules run no git or subprocess; both call subprocess",
+   "severity": "low",
+   "claim": "The reason strings for session_yield.py ('the module runs no git') and gh_read.py ('the module runs no subprocess') are false: both modules call subprocess (session_yield.py:146 runs git ls-files; gh_read.py:144).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/mechanical.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "harness_path": "dev/audit/rounds/round13/D5/s6/mechanical.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux 6.18.44-fc-v5796 x86_64, cloud container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 1.18,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/ref_privacy.py:<reason table>",
+   "perturbation": {
+    "change": "in memory, drop the statement: mechanical.py --fix reasons",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "table entries saying a module runs no git or subprocess whose module has a subprocess call (AST)",
+   "phenomenon_property": "A table entry explains itself with a statement the named module contradicts. Both calls are reads, so only the wording is wrong.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/mechanical.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tools/audit/seat/ref_privacy.py"
+   ],
+   "proposed_fix_scope": "Say that the module runs reads only."
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every one of 3694 units rowed true has its code anchor in the code, comments blanked",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/ledger_anchors.py",
+   "value": "anchors_matched=3694 of 3694; against the next file instead: 68"
+  },
+  {
+   "claim": "No tool flag cited in a comment or string is unknown to the tool it is cited with",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/mechanical.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "value": "flags_checked=669 flags_unresolved=0"
+  },
+  {
+   "claim": "Null control: 8 true statements under the same kind of check are not reported",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/comment_truth.py --controls",
+   "value": "control_contradicted=0 of 8"
+  },
+  {
+   "claim": "known open D5-s6-08 still reproduces (sentences over 40 words)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s6/mechanical.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "value": "long_units=171 in 92 files (counted per unit, so not the same count as the record's 404 sentences)"
+  },
+  {
+   "claim": "ref_privacy.py:1165 \"this file states no footer of its own\" holds: attribution() over its own code finds none",
+   "command": "ref_privacy.attribution(code of ref_privacy.py), run once in this session",
+   "value": "[]"
+  },
+  {
+   "claim": "plan_page.group_track does use the prelude predicates its docstring names, through batch_build, which imports them",
+   "command": "read: batch_build.py:41 and 218",
+   "value": "holds"
+  },
+  {
+   "claim": "merge_pr.sh does run postmerge.py as its docstring says; a reader had reported the opposite",
+   "command": "read: merge_pr.sh:660",
+   "value": "holds"
+  },
+  {
+   "claim": "review_packet.py:724 is right that --diff-filter=a lists paths the base already had (lower case excludes added files)",
+   "command": "read: review_packet.py:730",
+   "value": "holds"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D5/s6/comment_truth.py",
+  "dev/audit/rounds/round13/D5/s6/mechanical.py",
+  "dev/audit/rounds/round13/D5/s6/ledger_anchors.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "tools/audit/worktree_gc.sh",
+   "symbol": "class C orphan-seat arm (lines 1037-1104)",
+   "what": "The arm runs rm -rf on an orphaned seat without calling cwd_free, which the other arms call to keep a directory a live process stands in. Whether that can remove a seat in use was not executed here."
+  }
+ ]
+}

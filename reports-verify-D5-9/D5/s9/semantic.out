@@ -1,0 +1,25 @@
+DIFF tests/lane_skip.py#986cfe509a | lane_skip:read_state on a JSON list | comment: None | executed: AttributeError
+DIFF tests/entities.py#aa9f0dc3ae | const:INPUT_MAX_AGE_MINUTES above the 600 min stale stamp | comment: 0 | executed: 5
+DIFF tests/entities.py#b72f72b80e | config_flow:_OPTION_PAGES | comment: 21 | executed: 31
+DIFF tests/entities.py#d68c280e81 | nightly_gate:LANES | comment: 5 | executed: 6
+DIFF tests/nightly_ha.py#e778ca42dd | golden config_flow.json _initial pages that are no menu | comment: 9 | executed: 14
+DIFF tests/profiles.py#fd6bb08e8b | profiles price ratio winter_moderate (stated range top) | comment: 0.25 | executed: 0.51
+DIFF tests/profiles.py#7b5766b9da | profiles price ratio winter_moderate | comment: 0.52 | executed: 0.51
+DIFF tests/plants.py#e1db85a908 | profiles winter_cold outdoor range | comment: -17..-3 | executed: -16..-8
+DIFF tests/entities.py#8044df7663 | harness:SHIPPED_LANGS plus strings.json | comment: 3 | executed: 7
+DIFF tests/ha_contract.py#efff6633be | ha_contract:INVENTORY divergent entries | comment: 9 | executed: 7
+DIFF tests/setup_outcomes.py#51b9deeaf5 | coordinator.py holds line 9514 | comment: True | executed: False
+DIFF tests/setup_outcomes.py#0c0390f8ed | valve_store.single_valve_rates | comment: True | executed: False
+DIFF tests/setup_check.py#a74a4cb924 | valve_store.wood_valve_position | comment: True | executed: False
+DIFF tests/wood_advisor.py#7dc0bdc253 | wood_fuel._force_float | comment: True | executed: False
+DIFF tests/open_meteo.py#2099801d9d | drift.py imports from the package | comment: 0 | executed: 1
+DIFF tests/stress.py#538cf3b1fd | stress_budgets.json rows with a ratio | comment: 51 | executed: 55
+DIFF tests/hastub/homeassistant/components/sensor.py#b12352a8b3 | hacs.json homeassistant floor | comment: 2025.2.0 | executed: 2025.6.0
+DIFF tests/hastub/homeassistant/util/dt.py#4cc9930602 | hastub dt.now() and utcnow() naive | comment: True | executed: False
+DIFF tests/stress.py#890ba04c40 | harness puts a relative tests path on sys.path | comment: True | executed: False
+DIFF tests/ha_contract.py#77f8edda56 | const.AI_TASK_* names | comment: True | executed: False
+RESULT cases=20 statements
+RESULT mismatches=20 statements
+RESULT thread_factor=1.00
+RESULT load1=0.58
+RESULT swapins=0 count
