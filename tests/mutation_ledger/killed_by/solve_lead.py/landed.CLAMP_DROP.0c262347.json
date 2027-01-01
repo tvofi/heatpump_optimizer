@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:landed CLAMP_DROP 0c262347",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            series[k] = max(series[k], min(level, room)) if level <= full[leg] + 1e-6 else series[k]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`series[k] = (series[k]) if level <= full[leg] + 1e-6 else series[k]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}
