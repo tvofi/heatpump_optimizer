@@ -139,4 +139,5 @@ def main(part):
     print(f"RESULT thread_factor={(time.process_time()-c0)/max(1e-9, time.thread_time()-t0):.2f}\nRESULT load1={os.getloadavg()[0]:.2f}")
 
 
-main(sys.argv[1])
+if __name__ == "__main__":
+    main(sys.argv[1])
