@@ -617,6 +617,9 @@
     "manual_plan_no_hot_water": {
       "message": "Der er ikke konfigureret varmt vand for {entry_ids}: der er ingen tank at køre tidsrummene på"
     },
+    "target_temperature_not_finite": {
+      "message": "Måltemperaturen er ikke et endeligt tal"
+    },
     "away_invalid_return_time": {
       "message": "Ugyldig return_time \"{return_time}\": ikke en dato og et tidspunkt"
     },
@@ -3015,27 +3018,27 @@
     },
     "plan_below_comfort_floor": {
       "title": "Planen lader huset falde under komfortbunden",
-      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Mere end én begrænsning holder varmepumpen tilbage, eller planen kan ikke afgøre hvilken. De begrænsninger, den kender, står i plansensorens attribut floor_breach_causes. Meddelelsen forsvinder, når planen retter sig."
+      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Bunden er din minimumstemperatur, eller højere hvor skimmelbeskyttelsen, et rum under sit mål eller marginen for prognosefejl har hævet den. Mere end én begrænsning holder varmepumpen tilbage, eller planen kan ikke afgøre hvilken. De begrænsninger, den kender, står i plansensorens attribut floor_breach_causes. Meddelelsen forsvinder, når planen retter sig."
     },
     "plan_below_comfort_floor_idle_fuse": {
       "title": "Planen lader huset falde under komfortbunden",
-      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Sikringsvagten holder varmepumpen tilbage: resten af huset efterlader for lidt af hovedsikringen. Flyt andre belastninger til andre timer, eller kontrollér hovedsikringens størrelse i indstillingerne. Meddelelsen forsvinder, når planen retter sig."
+      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Bunden er din minimumstemperatur, eller højere hvor skimmelbeskyttelsen, et rum under sit mål eller marginen for prognosefejl har hævet den. Sikringsvagten holder varmepumpen tilbage: resten af huset efterlader for lidt af hovedsikringen. Flyt andre belastninger til andre timer, eller kontrollér hovedsikringens størrelse i indstillingerne. Meddelelsen forsvinder, når planen retter sig."
     },
     "plan_below_comfort_floor_idle_silent_mode": {
       "title": "Planen lader huset falde under komfortbunden",
-      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Et lydsvagt tidsrum eller pumpens egen tidsplan for nattilstand holder varmepumpen tilbage. Forkort tidsrummet, eller hæv den effekt, der beholdes i lydsvag tilstand. Meddelelsen forsvinder, når planen retter sig."
+      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Bunden er din minimumstemperatur, eller højere hvor skimmelbeskyttelsen, et rum under sit mål eller marginen for prognosefejl har hævet den. Et lydsvagt tidsrum eller pumpens egen tidsplan for nattilstand holder varmepumpen tilbage. Forkort tidsrummet, eller hæv den effekt, der beholdes i lydsvag tilstand. Meddelelsen forsvinder, når planen retter sig."
     },
     "plan_below_comfort_floor_idle_capacity": {
       "title": "Planen lader huset falde under komfortbunden",
-      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Varmepumpens målte kapacitet holder planen tilbage: varmepumpen er ikke set levere mere i dette vejr. En anden varmekilde kan være nødvendig i de koldeste timer. Meddelelsen forsvinder, når planen retter sig."
+      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Bunden er din minimumstemperatur, eller højere hvor skimmelbeskyttelsen, et rum under sit mål eller marginen for prognosefejl har hævet den. Varmepumpens målte kapacitet holder planen tilbage: varmepumpen er ikke set levere mere i dette vejr. En anden varmekilde kan være nødvendig i de koldeste timer. Meddelelsen forsvinder, når planen retter sig."
     },
     "plan_below_comfort_floor_quiet_off": {
       "title": "Planen lader huset falde under komfortbunden",
-      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Et slukketidsrum holder varmepumpen tilbage. Forkort eller flyt tidsrummet. Meddelelsen forsvinder, når planen retter sig."
+      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Bunden er din minimumstemperatur, eller højere hvor skimmelbeskyttelsen, et rum under sit mål eller marginen for prognosefejl har hævet den. Et slukketidsrum holder varmepumpen tilbage. Forkort eller flyt tidsrummet. Meddelelsen forsvinder, når planen retter sig."
     },
     "plan_below_comfort_floor_pump_mode": {
       "title": "Planen lader huset falde under komfortbunden",
-      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Varmepumpens driftstilstand blokerer denne opvarmning. Skift driftstilstand på varmepumpen. Meddelelsen forsvinder, når planen retter sig."
+      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Bunden er din minimumstemperatur, eller højere hvor skimmelbeskyttelsen, et rum under sit mål eller marginen for prognosefejl har hævet den. Varmepumpens driftstilstand blokerer denne opvarmning. Skift driftstilstand på varmepumpen. Meddelelsen forsvinder, når planen retter sig."
     },
     "plan_below_hot_water_floor": {
       "title": "Planen lader det varme vand falde under sit minimum",

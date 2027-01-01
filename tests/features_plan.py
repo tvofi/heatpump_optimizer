@@ -13607,4 +13607,67 @@ R.check(
     f"neg_zero={_tb3_neg_zero!r} k0={_tb3_batch_k0!r} wf0={_tb3_wf0!r} wf2={_tb3_wf2!r}",
 )
 
+R.section("R13-HOTFIX-LIVE-1: why now names what raised the lower limit, and from which setting (#5066)")
+# The reported house: a lower limit of 19.5 C, a target of 21 C and a humidity whose mold floor is over the target.
+from heatpump_optimizer import zone_groups as _fr_zg  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _FrOpt, OptimizationConfig as _FrCfg  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _FrTM, ThermalParameters as _FrTP, ThermalState as _FrState  # noqa: E402
+from profiles import solve_inputs as _fr_inputs  # noqa: E402
+from heatpump_optimizer import whatif as _fr_wi  # noqa: E402
+from heatpump_optimizer.zone_solver import ZoneComfort as _FrZone  # noqa: E402
+
+_FR_HOME = dict(target_temp=21.0, min_temp=19.5, max_temp=23.0)
+_fr_mold = _fr_wi.capped_floors(_fr_wi.mold_floors_for(np.full(96, -6.0), 65.0, 20.6, 0.75), 21.0)
+
+
+_FR_T0 = datetime(2026, 1, 15, 14, 0, tzinfo=timezone.utc)
+_FR_HOUR = (14 + np.arange(96) / 4) % 24
+_FR_DEAR = np.where((_FR_HOUR >= 14) & (_FR_HOUR < 22), 3.0, np.where((_FR_HOUR >= 10) & (_FR_HOUR < 14), 2.1, 2.33))
+
+
+def _fr_floor(limits=None, cfg=_FR_HOME, **params):
+    opt = _FrOpt(_FrTM(_FrTP(max_electrical_power=1.9, **params)), _FrCfg(horizon_hours=24, time_step_minutes=15, **cfg))
+    res = opt.optimize(inputs=_fr_inputs(
+        initial_state=_FrState(room_temperature=20.6, upper_floor_temperature=20.6, lower_floor_temperature=20.8,
+                               slab_temperature=22.0, outdoor_temperature=-6.0, dhw_temperature=55.0),
+        prices=_FR_DEAR, outdoor_temps=np.full(96, -6.0), start_time=_FR_T0, **(limits or {})))
+    return opt.get_current_action(res, _FR_T0)["why_now"]["channels"][0].get("floor") or {}
+
+
+def _fr_said(floor):
+    return floor.get("limit_c"), floor.get("configured_c"), floor.get("raised_by")
+
+
+_fr_margin, _fr_lift = np.full(96, 0.4), np.full(96, 0.6)
+_fr_cases = {
+    "the mold guard holds the target": (dict(min_temp_floors=_fr_mold), (21.0, 19.5, "mold_guard")),
+    "null: the guard is off": ({}, (19.5, 19.5, "none")),
+    "null: a guard under the setting": (dict(min_temp_floors=np.full(96, 18.0)), (19.5, 19.5, "none")),
+    "the forecast margin": (dict(min_temp_margins=_fr_margin), (19.9, 19.5, "forecast_margin")),
+    "the room lift": (dict(min_temp_margins=_fr_lift, room_lifts=_fr_lift), (20.1, 19.5, "room_lift")),
+    "a margin under the guard: the guard sets the limit": (
+        dict(min_temp_margins=_fr_margin, min_temp_floors=_fr_mold), (21.0, 19.5, "mold_guard")),
+    "a guard under the margin: the margin sets the limit": (
+        dict(min_temp_margins=_fr_margin, min_temp_floors=np.full(96, 19.7)), (19.9, 19.5, "forecast_margin")),
+    "a margin and a larger lift: the lift": (
+        dict(min_temp_margins=_fr_margin + _fr_lift, room_lifts=_fr_lift), (20.5, 19.5, "room_lift")),
+}
+_fr_got = {(name, hot): _fr_said(_fr_floor(limits, dhw_enabled=hot)) for name, (limits, _) in _fr_cases.items() for hot in (False, True)}
+R.check("#5066: the limit a run is for carries the setting it was raised from and the one thing that set it, on both solve "
+        "paths; where nothing raised it, it says so", float(np.min(_fr_mold)) == 21.0 and all(
+            _fr_got[name, hot] == want for name, (_, want) in _fr_cases.items() for hot in (False, True)),
+        str({k: (v, _fr_cases[k[0]][1]) for k, v in _fr_got.items() if v != _fr_cases[k[0]][1]}))
+
+# A zone group answers for its own setting: the guard is cut at each group's own target. Here it raises one group only,
+# which is the first row in one house and the second in the other. The record's own arithmetic is pinned in guard_pins.py.
+_fr_groups = _fr_zg.legacy_zone_groups(_FrTP(two_zone_enabled=True))
+_fr_rows = {}
+for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
+    _fr_own = {_fr_warm: _FrZone(_fr_warm, min_c=19.0, day_c=21.0, night_c=21.0), _fr_cool: _FrZone(_fr_cool, min_c=15.0, day_c=16.0, night_c=16.0)}
+    _fr_f = _fr_floor(dict(min_temp_floors=_fr_mold), {**_FR_HOME, "zones": (_fr_own["upper"], _fr_own["lower"])},
+                      two_zone_enabled=True, zone_groups=_fr_groups)
+    _fr_rows[_fr_warm] = (_fr_f.get("zone"), *_fr_said(_fr_f))
+R.check("#5066: with zone groups the limit is the named group's own, raised from that group's own setting",
+        _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

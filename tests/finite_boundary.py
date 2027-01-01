@@ -2261,6 +2261,9 @@ def _a6_enrich(coord, t0) -> None:
     coord._price_learner.quarter_days_seen = {ld}
     for decile, kw in ((2, 3.0), (5, 5.5), (8, 8.0)):
         learners_of(coord).freq_map.observe(30.0 + 5 * decile, kw, 20.0, 100.0)
+    # Counts behind the learned ratios: one nothing was learned for gives way at the load (#5070), and no probe of it would land.
+    learners_of(coord).buffer_cooling_samples, learners_of(coord).cop_samples = 6, 7
+    learners_of(coord).solar_aperture["n"] = 8.0
     learners_of(coord).capacity_envelope[3] = [7.5, 2]
     learners_of(coord).cop_baseline[(4, False)] = [3.1, 5]
     learners_of(coord).cop_baseline[(4, True)] = [2.4, 3]

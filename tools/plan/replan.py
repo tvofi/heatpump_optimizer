@@ -223,7 +223,7 @@ def load_roster(repo: str, ref: str | None = None, path: str | None = None,
     same convention, which `tools/policy/agreement.mjs` refuses.
     """
     if file:
-        return json.loads(Path(file).read_text(encoding="utf-8")), file, ""
+        return roster_lib.load_roster_file(file), file, ""
     ref = roster_lib.reader_ref(repo, ref)
     try:
         path = roster_lib.roster_path(repo, ref, path)
