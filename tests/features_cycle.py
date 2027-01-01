@@ -2402,4 +2402,41 @@ R.check(
 )
 
 
+# The card's ask is refused without a plan and without prices, and one that a newer ask overtook solves nothing.
+async def _osb_queue():
+    bare, coord = _osb_coord(), _osb_coord()
+    held, solved, started, release = _osb_cm.whatif.state_for(coord), [], _osb_aio.Event(), _osb_aio.Event()
+
+    async def _slow(_hass, optimizer, _inputs):
+        solved.append(optimizer.config.target_temp)
+        started.set()
+        await release.wait()
+        raise RuntimeError("worker exploded")
+
+    errors = [(await bare.async_simulate({})).get("error")]
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _slow), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        bare._prices = []
+        errors.append((await bare.async_simulate({})).get("error"))
+        asks = []
+        for target in (20.0, 20.5, 22.0):
+            held.last_at = None  # a solve longer than the limiter's interval reopens the slot
+            asks.append(_osb_aio.ensure_future(coord.async_simulate({"target_temp": target})))
+            await (started.wait() if target == 20.0 else _osb_aio.sleep(0))
+        release.set()
+        return errors, [(await a)["rate_limited"] for a in asks], solved
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_queued = _osb_aio.run(_osb_queue())
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "the card's what-if answers no_plan before a plan and no_prices without prices; of three overlapping asks the one in the middle is overtaken and solves nothing",
+    _osb_queued == (["no_plan", "no_prices"], [False, True, False], [20.0, 22.0]),
+    repr(_osb_queued),
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))
