@@ -1,3 +1,4 @@
 1798774911 INIT r13-verify-D5-8
 1798775057 HB load 1.88
 1798775057 HB alive
+1798775360 HB load 0.84; v1 ended rc=0 lines=37 last=ALL-DONE; warn ended rc=1 lines=860 last=RESULT warnings=37 {'heatpump_optimizer.config_flow': 27, 'heatpump_optimizer.th
