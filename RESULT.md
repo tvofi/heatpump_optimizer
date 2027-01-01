@@ -1,0 +1,3 @@
+INCOMPLETE second review of R13-SOLVE-INPUTS at 0c8e99a87476d3416f0fde238f754f3c666aaaec (production code as 019d5f8f); one blocking finding sent to the fixer at 23:04Z
+B1 (proven, whole update cycle on both trees): an entry with a list or dict stored under heat_pump_capacity_limited_entity, heat_pump_power_entity, compressor_freq_entity or compressor_freq_sensor gets no plan at the head (coordinator.py:8127 -> quiet_windows.py:670, a set of raw slot values); main plans it. Against round 11's D1-s2-05.
+Reading goes on: the input table, the two-tick reads, the monthly pair, the slow-computer case, the stores.
