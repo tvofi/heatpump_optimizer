@@ -5,3 +5,4 @@
 1798803670 CKPT setup ready snapshot ea3c2e12c104
 1798803813 HB REPLY setup READY, watch up; extracting the 14 harness arms before the first shard
 1798803818 CKPT waiting on harness extraction snapshot 847cd53dcb4d
+1798803912 HB waits for never
