@@ -29,9 +29,9 @@ Instruments: F2 is the finder's (h_findings.py, sha1 7fb2fb46ef). The five scrip
 - First hour after updating: blocks pressed in v12.0.0, its stored data booted at base and at head. Floor 19 with the room at 17.0 or 16.0: head lets the heat on in the first cycle, the block keeps its stored end and ends on time. Floor 19 at 20.5 and at 15.1, floor 16 at 16.5, floor 14 at 15.5: every line identical to base. No error.
 - Restart in the middle of a hold-off: no error. The hold-off itself is not stored, at base as at head.
 - No block pressed, four houses, 6 hours: every write and every published action identical to base.
-- Fixer's mutation proof: the old line restored is red on the new check. My mutants: no 15 guard, no widening, last rail, lowest rail, air for floor, no margin, no resume margin: all killed. Each of the five unpinned sites of point 3 that I drove is killed (block_duty.py, guard_pins.py).
+- Fixer's mutation proof: the old line restored is killed. My mutants: no 15 guard, no widening, last rail, lowest rail, air for floor, no margin, no resume margin: all killed. These ran on block_duty.py and the no-indoor-reading, resume and #5108 sections of features_actuation.py cut into one file (8 checks, green unmutated); air for floor ran on the whole script.
 - Two survivors, both without effect on any value: `else 0.0` for the empty-rails fallback, and a plain subtraction for `widened_floor` (the outer `max` covers both).
-- Whole scripts green at head: features_actuation.py, block_duty.py, structure.py. Closures: no script whose closure holds boost.py lacks zone_solver.py, the one new import.
+- Whole scripts green at head: features_actuation.py, block_duty.py, structure.py. Closures: no script whose closure holds boost.py lacks zone_solver.py, the one new module import.
 - VERSION, manifest, notes heading, budgets and claim files: untouched. The two changed checks in features_actuation.py are named in the body.
 - Sibling places: the hot-water block reads the configured tank minimum; `ECONOMY_ABSOLUTE_FLOOR` has no other use as a release line.
 
@@ -43,5 +43,6 @@ Instruments: F2 is the finder's (h_findings.py, sha1 7fb2fb46ef). The five scrip
 
 ## Runs named as open in the builder's record
 
-- Scoped gate (35 scripts): running here.
-- Mutation table with the three rows removed: running here.
+- Scoped gate: 35 scripts selected. Run in part as one gate and the rest one by one at the same head, then the gate was ended as a repeat. All 35 pass: features.py (1654 s, the one the builder's run timed out on), entities.py (3533 checks), features_actuation.py, features_plan.py, arch_score.py, env_drift.py --all, golden.py in drift mode, card_drift.mjs, guard_pins.py, manual_plan.py, harness_headers.py and the others.
+- Mutation table: refused at the head as committed (point 3). With the three rows removed, `--pin-killed` limited to block_duty.py and guard_pins.py kills four of the five new sites. The fifth, boost.py:1164 CLAMP_DROP, is killed by features_actuation.py (the cut file above). The table over all 32 drivers was not finished.
+- Closures: not re-recorded; only the reading above.
