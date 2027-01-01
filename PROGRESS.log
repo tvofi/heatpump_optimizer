@@ -21,3 +21,4 @@
 1798800540 CKPT first cell done, 11 running four at a time
 1798800735 CKPT four cells running in parallel snapshot 3da4444cca31
 1798800740 HB waits for done-all
+1798801020 HB waits for done-all
