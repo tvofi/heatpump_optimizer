@@ -1,11 +1,8 @@
-Fix done: 622f26324e742902cf99f57f342de660d9579a85
+Fix done: ab2cf944614283c019851b0c43e588b33e08953a
 
-Written at this line on the coordinator's order, with these still open:
-
-- **Accepted by the coordinator as known, no more work on the rule:** the limit on the highest set-point fails in 24 of the 780 attack cells, worst 52 against 45; it is lower than main's in 208. `BODY.md` items 5 and 6 carry what is left to the design of round 13.
-- **The one-hour limit holds:** at most 1 start more than main in any one hour, in 33 of 780 cells; the limit is 2.
-- **The limit of 12 starts a day** holds over three days: worst 9 to 44 in three days, 11.7 a day.
-- **Pins:** the run over 32 sites goes on; they come as one commit on top.
-- **`tests/features_actuation.py` in full:** running. Its section for this change, with what it needs of the file, is green (18 checks), and so is `tests/structure.py`.
-- **Scoped gate:** `assistant`, `block_duty`, `arch_score_head` and `boost_duration` green so far; the rest runs on GitHub. The big houses grid was not run on this head.
-- `cells-over.tsv` and `gate-272447d1.txt` of the earlier record belong to an older shape and are removed here.
+- **The rule:** a value is kept only where the heating start hysteresis is read. Not read, all 153 rows equal main.
+- **#5540 is in this branch** (`6e0756b6259f`) and lands with it.
+- **Corrected:** the record for `622f26324e` said the limit of 2 starts more in an hour holds. It held in those 780 cells only; the reviewer found cells with a late or slow meter over it. With this rule no cell of the 216 and 370 is over it; the late meter over a day stays as a known row in `BODY.md`.
+- **Green:** `tests/features_actuation.py` in full at `b89565c372`; the 19 checks of the change and `tests/structure.py` at `f87753b572`; `tests/layout.py` and `tests/closure.py no-copies` at this head.
+- **Running:** `tests/features.py`, `tests/entities.py`, the pins over 33 mutants.
+- **Closures:** the test machine has no `strace`, so GitHub's job decides whether a recording is missing.
