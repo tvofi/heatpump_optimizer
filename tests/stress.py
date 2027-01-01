@@ -5821,7 +5821,8 @@ if __name__ == "__main__":
     _cost = {label: float(entry["ratio"]) for label, entry in load_budget_table().items() if label in _sweep_kinds}
 
     def _of(kind):
-        return sorted((lb for lb in _sweep_kinds if kind in _sweep_kinds[lb]), key=_cost.__getitem__)
+        # The recorded rows alone: a new scenario reaches --record-budgets below.
+        return sorted((lb for lb in _cost if kind in _sweep_kinds[lb]), key=_cost.__getitem__)
 
     def _slow_kinds_of(slow, factor, again=None, drop=()):
         base = {label: {"solve_cpu_ms": ms} for label, ms in _cost.items() if label not in drop}
@@ -5838,7 +5839,7 @@ if __name__ == "__main__":
         "a power tariff" in _slow_kinds_of(_taxed, 2.0)[0] and not solve_cpu_over_verdict(_sum_2x),
         f"{_slow_kinds_of(_taxed, 2.0)[0]}, the sweep's sum {_sum_2x:.2f}x",
     )
-    _every_house = sorted({names[0] for names in _sweep_kinds.values()})
+    _every_house = sorted({_sweep_kinds[lb][0] for lb in _cost})
     R.check(
         "1.79x the work at 1.40x the cost of each, both under their factors, fires for "
         "every kind of house it can fall on (D9-s3-76)",
