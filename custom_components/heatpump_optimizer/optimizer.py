@@ -2224,6 +2224,8 @@ def classify_space_steps(
     total = power if beside.other is None else power + beside.other
     power, other = _heating_draws(power, beside.other)
     cheap_cut, dearest = (float(np.percentile(prices, 35)), float(np.max(prices))) if len(prices) else (0.0, 0.0)
+    # On a flat price no step is cheap: the reason is another one.
+    cheap = [p <= cheap_cut < dearest for p in prices]
     harsher = slot_drivers.harsher_ahead(heat_loss_factors, outlook.outdoor, outlook.targets, n_steps, outlook.dt_hours)
     harsher &= slot_drivers.stores_heat(room_temps, n_steps)
     sunny = slot_drivers.solar_steps(surplus, total, n_steps)
@@ -2247,10 +2249,10 @@ def classify_space_steps(
             reasons.append(REASON_TERMINAL_VALUE)
             continue
         # Most nights are colder than the day before: a price below the day's explains such a step first.
-        if harsher[i] and not prices[i] <= cheap_cut < dearest:
+        if harsher[i] and not cheap[i]:
             reasons.append(REASON_PREHEAT_WEATHER)
             continue
-        if prices[i] <= cheap_cut:
+        if cheap[i]:
             reasons.append(REASON_CHEAP_PRICE)
             continue
         # Nothing more specific applies: an ordinary step keeping the house at

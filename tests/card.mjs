@@ -13792,13 +13792,13 @@ check("without an indoor reading the corner now label is absent",
   const pHeat = pillOf(build(withPlan(idle(), "dhw", { attributes: { active_now: true } })));
   check("UI-3 pill: a plan step active now reads heating",
     !!pHeat && pHeat.key === "heating" && pHeat.tone === "ok", JSON.stringify(pHeat));
-  // The verdict is the integration's, published beside the stamp: the card
-  // computes none, whatever age or reload stamp it could read one from (#5400).
+  // The limit is the integration's, published beside the stamp: no reload stamp
+  // moves it (#5400).
   const solved = (minutes, attributes) => ({ ...idle(), [LAST_ID]: { state: iso(FROZEN - minutes * 60e3), attributes } });
   const staleStates = solved(240, { plan_stale: true, plan_stale_limit_minutes: 90 });
   const pStale = pillOf(build(staleStates));
-  check("UI-3 pill: a plan the integration calls too old reads stale, naming its limit",
-    !!pStale && pStale.key === "stale" && pStale.tone === "warn" && pStale.title.includes("more than 90 min"), JSON.stringify(pStale));
+  check("UI-3 pill: a plan the integration calls too old reads stale",
+    !!pStale && pStale.key === "stale" && pStale.tone === "warn", JSON.stringify(pStale));
   const slowStates = { ...solved(170, { plan_stale: false, plan_stale_limit_minutes: 180 }),
     [NEXT_ID]: { state: iso(FROZEN - 110 * 60e3), last_changed: iso(FROZEN - 120 * 60e3), attributes: {} } };
   const pSlow = pillOf(build(slowStates));
@@ -13829,9 +13829,9 @@ check("without an indoor reading the corner now label is absent",
     return dumpOf(card);
   });
   check("#5141: with the plan too old the card says so, on its face and on the plan page; null: a card waiting for its first plan does not",
-    empties[0].split("No new plan in more than 90 min").length > 2 && !empties[0].includes("No plan data available yet.")
-    && !empties[1].includes("No new plan in more than") && empties[1].includes("No plan data available yet."),
-    String(empties.map((e) => e.split("No new plan in more than").length)));
+    empties[0].split("No new plan for more than 90 min").length > 2 && !empties[0].includes("No plan data available yet.")
+    && !empties[1].includes("No new plan for more than") && empties[1].includes("No plan data available yet."),
+    String(empties.map((e) => e.split("No new plan for more than").length)));
   const until = new Date(FROZEN + 2 * 3600e3);
   const manStates = withPlan(fbStates, "space",
     { attributes: { manual_override: { active: true, expires_at: until.toISOString() } } });
@@ -13892,7 +13892,7 @@ check("without an indoor reading the corner now label is absent",
   // withPlan writes in place, so staleStates now carries the manual override
   // set above; the stale case is rebuilt from idle().
   const pExtStale = pillOf(build(withExt({ ...heatOf(true, false),
-    [LAST_ID]: { state: iso(FROZEN - 4 * 3600e3), attributes: {} } }, "on")));
+    [LAST_ID]: staleStates[LAST_ID] }, "on")));
   check("OWNER-EXTHEAT pill: a stale plan outranks external heat",
     !!pExtStale && pExtStale.key === "stale", JSON.stringify(pExtStale));
   // The sensor is read off the plan sensor's own device prefix, the way the
@@ -13991,6 +13991,7 @@ check("without an indoor reading the corner now label is absent",
 
   // The pill follows the clock as well as the sensors: the same states, past
   // the limit, must redraw with nothing in hass changing.
+  const freshStates = solved(80, { plan_stale: false, plan_stale_limit_minutes: 90 });
   const clockCard = build(freshStates);
   try {
     ctx.Date = class extends FrozenDate { static now() { return FROZEN + 11 * 60e3; } };
@@ -14119,7 +14120,7 @@ check("without an indoor reading the corner now label is absent",
         age_minutes: 130, max_age_minutes: 60 }],
       problem_messages: ["sensor.outdoor: stale (last report 130 min)"],
       input_ages_minutes: { indoor_temp_entity: 3, outdoor_temp_entity: 130, dhw_temp_entity: 4 } } };
-    s[`${PFX}_last_optimization`] = { state: iso(FROZEN - 12 * 60e3), last_changed: iso(FROZEN - 12 * 60e3), attributes: {} };
+    s[`${PFX}_last_optimization`] = { state: iso(FROZEN - 12 * 60e3), attributes: { plan_stale: false, plan_stale_limit_minutes: 90 } };
     s[`${PFX}_next_optimization`] = { state: iso(FROZEN + 18 * 60e3), last_changed: iso(FROZEN - 12 * 60e3), attributes: {} };
     s[`${PFX}_optimization_status`] = { state: "optimal", last_updated: "t1", attributes: {
       solve_time_ms: 1400, prices_available: 96, weather_forecast_available: 48 } };

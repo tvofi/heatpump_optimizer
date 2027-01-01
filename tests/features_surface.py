@@ -6779,7 +6779,7 @@ R.check(
                            "slab_temperature", "pre_heat_urgency", "wind_anticipation_factor", "two_zone_enabled")]
     == [1.5, "optimal", True, 48.0, None, 0.3, None, False]
     and _ca_bare["dhw_enabled"] is False and _ca_bare["dhw_heating_cost"] == 0.0 and _ca_bare["current_price"] is None
-    and "pre_heat_urgency" not in _ca_bare and _ca_attributes(None) == {},
+    and "pre_heat_urgency" not in _ca_bare and _ca_attributes(None) == {"waiting_for": "indoor_temperature_reading"},
     f"{_ca_full}",
 )
 
@@ -15821,6 +15821,256 @@ R.check(
     and bool(np.isfinite(_r12s_vec_span0[0])) and float(_r12s_vec_span0[0]) == 0.0
     and bool(np.isfinite(_r12s_vec_m0[0])) and float(_r12s_vec_m0[0]) == 0.0,
     f"span0={_r12s_vec_span0!r} m0={_r12s_vec_m0!r}",
+)
+
+R.section("R13-SEAM-ENTITIES: one gate for an entity, one verdict on the plan's age")
+import asyncio as _sg_asyncio  # noqa: E402
+import importlib as _sg_importlib  # noqa: E402
+
+import golden as _sg_golden  # noqa: E402
+from homeassistant.helpers import entity_registry as _sg_er  # noqa: E402
+from homeassistant.util import dt as _sg_dt  # noqa: E402
+from heatpump_optimizer import entity as _sg_entity, sensor as _sg_sensor  # noqa: E402
+
+_sg_t0 = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
+_sg_platforms = [str(p) for p in _fl_integ.PLATFORM_LIST]
+
+
+def _sg_coord(config, states=None):
+    """A real coordinator over ``config``, fed by hand; nothing has run yet."""
+    hass = FakeHass()
+    for eid, value in {"sensor.indoor": "21.0", "sensor.outdoor": "-3.0", **(states or {})}.items():
+        hass.states.set(eid, FakeState(value, last_updated=_sg_t0))
+    entry = FakeEntry(data={k: v for k, v in config.items() if v is not None})
+    coord = entry.runtime_data = Coord(hass, entry)
+
+    async def _fed():
+        return None
+
+    coord._fetch_tibber_prices = coord._fetch_weather_forecast = coord._fetch_solar_forecast = _fed
+    coord._prices = [{"total": 0.6 + 0.05 * (h % 12), "level": "NORMAL",
+                      "starts_at": (_sg_t0 - timedelta(hours=6) + timedelta(hours=h)).isoformat()} for h in range(54)]
+    coord._weather_forecast = [{"datetime": (_sg_t0 + timedelta(hours=h)).isoformat(), "temperature": -3.0,
+                                "wind_speed": 3.0, "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
+    coord._solar_radiation_forecast = [0.0] * 48
+    return coord
+
+
+def _sg_entities(coord, *platforms):
+    """Every entity the platforms really add, keyed by entity id."""
+    added = []
+    for name in platforms or _sg_platforms:
+        module = _sg_importlib.import_module(f"heatpump_optimizer.{name}")
+        _sg_asyncio.run(module.async_setup_entry(coord.hass, coord.entry, added.extend))
+    for entity in added:
+        entity.hass = coord.hass
+    return {entity.entity_id: entity for entity in added}
+
+
+def _sg_silent(entities):
+    """The entities that are unavailable and name no reason."""
+    return sorted(i for i, e in entities.items()
+                  if not e.available and not (e.extra_state_attributes or {}).get("waiting_for"))
+
+
+_sg_probes = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}
+_sg_houses = {"finish setup now": {}, **_sg_golden.coordinator_scenarios()}
+_sg_extras = {"bare": {}, "probes": _sg_probes, "duty": {"pump_duty_mode": "observe"},
+              "hybrid": {"hybrid_source_enabled": True, "hybrid_source_cost": 0.9, "hybrid_source_capacity_kw": 10.0}}
+_sg_mute, _sg_shut = {}, 0
+_sg_dt.freeze(_sg_t0)
+try:
+    for _sg_house, _sg_base in _sg_houses.items():
+        for _sg_extra, _sg_more in _sg_extras.items():
+            _sg_c = _sg_coord({**_sg_base, **_sg_more})
+            _sg_asyncio.run(_sg_c._update_current_state())
+            _sg_c.data = _sg_c._build_data_dict()
+            _sg_all = _sg_entities(_sg_c)
+            _sg_shut += sum(not e.available for e in _sg_all.values())
+            if _sg_found := _sg_silent(_sg_all):
+                _sg_mute[f"{_sg_house}/{_sg_extra}"] = _sg_found
+finally:
+    _sg_dt.freeze(None)
+_sg_classes = {c for e in _sg_all.values() for c in type(e).__mro__
+               if c.__module__.startswith("heatpump_optimizer") and c is not _sg_entity.HeatPumpOptimizerEntity}
+_sg_second = sorted(c.__name__ for c in _sg_classes
+                    if {"available", "entity_registry_enabled_default"} & set(vars(c)))
+
+
+class _SgMute(_sg_sensor.CurrentPriceSensor):
+    """The null control: an entity that shuts itself and says nothing."""
+
+    available = False
+
+
+R.check(
+    "#5130: every entity that is unavailable names what it waits for, over every kind of house with and without "
+    "thermometers, pump duty and a second heat source; null: an entity that shuts itself is caught",
+    not _sg_mute and _sg_shut > len(_sg_houses) * len(_sg_extras)
+    and _sg_silent({"planted": _SgMute(_sg_c, _sg_c.entry)}) == ["planted"],
+    f"shut={_sg_shut} mute={_sg_mute}",
+)
+R.check(
+    "#5130: no entity class decides availability or its registry default beside the one gate",
+    len(_sg_classes) > 80 and not _sg_second, f"{len(_sg_classes)} classes; {_sg_second}",
+)
+
+# -- an input that comes later turns its sensors on ---------------------------
+_sg_later = {**_sg_probes, "mixing_valve_mode": "manual", "floor_return_temp_entity": "sensor.floor",
+             "ecl110_command_topic": "curve/set", "dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.tank"}
+
+
+def _sg_registry_after(config):
+    """(unique-id key -> disabled_by) after a set-up over a registry a first set-up without inputs left."""
+    first = _sg_coord(dict(_sg_probes))
+    first.data = first._build_data_dict()
+    rows = {e._attr_unique_id.removeprefix(first.entry.entry_id + "_"): (i, e.entity_registry_enabled_default)
+            for i, e in _sg_entities(first).items()}
+    coord = _sg_coord(config)
+    coord.data = coord._build_data_dict()
+    registry = _sg_er.async_get(coord.hass)
+    for key, (entity_id, on) in rows.items():
+        # Two entries a person turned off: one whose gate opens, one always on.
+        by = "user" if key in ("slab_temp", "current_price") else None if on else "integration"
+        registry.add(entity_id, unique_id=f"{coord.entry.entry_id}_{key}", platform="heatpump_optimizer", disabled_by=by)
+    _sg_entities(coord)
+    return {e.unique_id.removeprefix(coord.entry.entry_id + "_"): e.disabled_by for e in registry.entities.values()}
+
+
+_sg_before, _sg_after = _sg_registry_after(dict(_sg_probes)), _sg_registry_after(_sg_later)
+_sg_turned_on = {k for k in _sg_after if _sg_before[k] == "integration" and _sg_after[k] is None}
+R.check(
+    "#5128: an input added in Options turns on the sensors the integration had left off for want of it, on every platform",
+    {"valve_target_recommendation", "floor_return_temp", "ecl110_displace", "ecl110_effective_displace", "dhw_temperature",
+     "dhw_mixed_water", "dhw_schedule", "boost_dhw", "block_dhw"} <= _sg_turned_on,
+    f"{sorted(_sg_turned_on)}",
+)
+R.check(
+    "#5128 null: an entry a person turned off stays off though its gate opened, one that is off by default stays off, "
+    "and a set-up with nothing new turns nothing on",
+    _sg_after["slab_temp"] == _sg_after["current_price"] == "user"
+    and all(_sg_after[k] == "integration" for k in ("upper_floor_temp", "measured_power", "pv_surplus", "lower_floor_temp"))
+    and _sg_before["valve_target_recommendation"] == "integration",
+    f"{ {k: v for k, v in _sg_after.items() if v} }",
+)
+
+# -- a plan that is too old states nothing ------------------------------------
+_sg_solved = _sg_coord({**_sg_golden.coordinator_scenarios()["coord_dhw"], **_sg_later,
+                        "lower_floor_temp_entity": "sensor.floor", "heat_pump_power_entity": "sensor.power"},
+                       {"sensor.floor": "27.0", "sensor.tank": "48.0", "sensor.power": "2.1"})
+_sg_dt.freeze(_sg_t0)
+try:
+    for _ in range(2):  # the first refresh of an entry publishes before its plan is made
+        _sg_solved.data = _sg_asyncio.run(_sg_solved._async_update_data())
+    _sg_full = dict(_sg_solved._build_data_dict())
+    _sg_plan, _sg_solved._optimization_result = _sg_solved._optimization_result, None
+    _sg_bare = dict(_sg_solved._build_data_dict())
+    _sg_solved._optimization_result = _sg_plan
+    _sg_all = _sg_entities(_sg_solved)
+finally:
+    _sg_dt.freeze(None)
+#: What the payload says because of the plan: the keys that differ without one.
+_sg_keys = {k for k in {*_sg_full, *_sg_bare} if _sg_full.get(k) != _sg_bare.get(k)}
+
+
+def _sg_published(data):
+    """What Home Assistant would show of every entity over ``data``: nothing but the state of an unavailable one."""
+    _sg_solved.data = type(_sg_solved.data)(data)
+    return {i: (e.available, *((next((getattr(e, n) for n in ("native_value", "is_on", "hvac_mode")
+                                      if hasattr(type(e), n)), None), e.extra_state_attributes) if e.available else ()))
+            for i, e in _sg_all.items()}
+
+
+def _sg_follow_plan(stale):
+    """The entities whose publication changes when the plan's keys are taken out of the payload."""
+    with_plan = _sg_published({**_sg_full, "plan_stale": stale})
+    without = _sg_published({**{k: v for k, v in _sg_full.items() if k not in _sg_keys},
+                             **{k: v for k, v in _sg_bare.items() if k in _sg_keys}, "plan_stale": stale})
+    return {i.partition(".")[2].removeprefix("heat_pump_optimizer_") for i in with_plan if with_plan[i] != without[i]}
+
+
+#: The last solve's own outcome and limits, which its age does not undo: Last Optimization dates them.
+_SG_LAST_SOLVE = {"optimization_status", "optimizer_active", "learning_model_status", "heat_pump_optimizer"}
+_sg_fresh, _sg_stale = _sg_follow_plan(False), _sg_follow_plan(True)
+R.check(
+    "#5141: once the plan is too old no entity states anything of it but the last solve's own outcome; null: while it "
+    "is in force the same payload change moves the plan, its money and its schedules",
+    _sg_stale <= _SG_LAST_SOLVE <= _sg_fresh
+    and {"plan_space_heating", "plan_dhw_heating", "plan_predicted_savings", "plan_savings_percentage", "cost_predicted",
+         "cost_baseline", "dhw_heating_cost", "plan_narrative", "dhw_heating_schedule", "optimization_schedule",
+         "optimization_schedule_steps", "predictive_optimization_insight"} <= _sg_fresh - _sg_stale,
+    f"fresh={sorted(_sg_fresh)} stale={sorted(_sg_stale)}",
+)
+_sg_published({**_sg_full, "plan_stale": True})
+_sg_space = _sg_all["sensor.heat_pump_optimizer_plan_space_heating"]
+_sg_attrs, _sg_climate = _sg_space.extra_state_attributes, _sg_all["climate.heat_pump_optimizer"].extra_state_attributes
+_sg_last = _sg_all["sensor.heat_pump_optimizer_last_optimization"].extra_state_attributes
+_sg_kept = ("plan_kind", "setup_topology", "day_start_hour", "comfort_temp_day", "dhw_windows_spec", "manual_plan_window_hours")
+R.check(
+    "#5141: the plan sensors then read 'no plan' with the house's settings still on them for the card, the climate shows no "
+    "saving, and Last Optimization carries the verdict and its limit",
+    _sg_space.available and _sg_space.native_value == "no plan" and _sg_attrs["forecast"] == [] == _sg_attrs["slots"]
+    and _sg_attrs["total_cost"] is None and "why_now" not in _sg_attrs and "floor_breach_c" not in _sg_attrs
+    and all(_sg_attrs.get(k) is not None for k in _sg_kept)
+    and [_sg_climate[k] for k in ("predicted_savings", "savings_percentage", "dhw_heating_cost", "pre_heat_urgency")] == [None] * 4
+    and _sg_last == {"plan_stale": True, "plan_stale_limit_minutes": 90.0},
+    f"{_sg_space.native_value!r} {_sg_last} missing={[k for k in _sg_kept if _sg_attrs.get(k) is None]}",
+)
+_sg_published({**_sg_full, "plan_stale": False})
+R.check(
+    "#5141 null: with the plan in force the same sensors state it",
+    _sg_space.native_value != "no plan" and len(_sg_space.extra_state_attributes["forecast"]) > 90
+    and _sg_all["climate.heat_pump_optimizer"].extra_state_attributes["predicted_savings"] is not None
+    and _sg_all["sensor.heat_pump_optimizer_last_optimization"].extra_state_attributes["plan_stale"] is False,
+    f"{_sg_space.native_value!r}",
+)
+
+# -- one fact, one reader ------------------------------------------------------
+_sg_cop = _sg_all["sensor.heat_pump_optimizer_learning_observed_cop"]
+_sg_est = _sg_all["sensor.heat_pump_optimizer_learning_estimated_cop"]
+_sg_blind = {**_sg_full, "outdoor_temperature": 5.0, "reading_ok": {}, "outdoor_forecast_temperature": None}
+_sg_cops = []
+for _sg_data in (_sg_blind, {**_sg_blind, "outdoor_forecast_temperature": -7.0}, _sg_full):
+    _sg_published(_sg_data)
+    _sg_cops.append((_sg_cop.extra_state_attributes["modelled_cop"], _sg_est.native_value))
+R.check(
+    "#5125: the observed COP's modelled figure is the estimated COP's: unknown without an outdoor temperature, the "
+    "forecast's without a thermometer; null: with one, both state the same number",
+    _sg_cops[0] == (None, None) and all(a is not None and a == b for a, b in _sg_cops[1:]) and _sg_cops[1] != _sg_cops[2],
+    f"{_sg_cops}",
+)
+_sg_sched = _sg_all["sensor.heat_pump_optimizer_dhw_heating_schedule"]
+_sg_slots = _sg_full["dhw_plan"]["slots"]
+_sg_periods = []
+for _sg_n in (0, 1, 2):
+    _sg_published({**_sg_full, "dhw_plan": {**_sg_full["dhw_plan"], "slots": (_sg_slots * 2)[:_sg_n]}})
+    _sg_periods.append(_sg_sched.native_value)
+R.check(
+    "#5126: a hot-water plan with no period reads 'no schedule', not zero periods; null: one and two are counted",
+    _sg_periods == ["no schedule", "1 heating period", "2 heating periods"], f"{_sg_periods}",
+)
+
+from heatpump_optimizer import mixing_valve as _sg_mv, optimizer as _sg_opt, payload as _sg_payload  # noqa: E402
+
+
+def _sg_reasons(prices):
+    """The reasons of a day's steady heating at ``prices``."""
+    n = len(prices)
+    return _sg_opt.classify_space_steps(np.full(n, 2.0), np.array(prices, dtype=float), np.full(n + 1, 21.0),
+                                        np.full(n, 18.0), np.ones(n), None, n)
+
+
+_sg_flat, _sg_day = _sg_reasons([1.0] * 96), _sg_reasons([0.5] * 40 + [1.5] * 56)
+R.check(
+    "#5127: on a flat price no heating step is called cheap; null: the cheap hours of a priced day are",
+    _sg_payload.REASON_CHEAP_PRICE not in _sg_flat and _sg_payload.REASON_SCHEDULED in _sg_flat
+    and [r == _sg_payload.REASON_CHEAP_PRICE for r in _sg_day[:88]] == [True] * 40 + [False] * 48,
+    f"flat={sorted(set(_sg_flat))} day={sorted(set(_sg_day))}",
+)
+R.check(
+    "#5401: the valve's advice is one target with one reason, whatever the band",
+    [_sg_mv.recommend_target(c).target for c in (20.5, 23.0)] == [20.5, 23.0]
+    and _sg_mv.recommend_target(20.5).reason == _sg_mv.recommend_target(23.0).reason, "",
 )
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

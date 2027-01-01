@@ -239,14 +239,15 @@ class HeatPumpOptimizerClimate(HeatPumpOptimizerEntity, ClimateEntity):
         }
         for key, absent in _PUBLISHED_AS_IS.items():
             attrs[key] = data.get(key, absent)
+        too_old = plan_too_old(data)
         for key, absent in _PLAN_FIGURES.items():
-            attrs[key] = None if plan_too_old(data) else data.get(key, absent)
+            attrs[key] = None if too_old else data.get(key, absent)
         for key in _MEASURED_TEMPERATURES:
             attrs[key] = self._measured(key)
         predictive = data.get("predictive_info", {})
         if predictive:
             for key in _PREDICTIVE_INSIGHTS:
-                attrs[key] = predictive.get(key)
+                attrs[key] = None if too_old else predictive.get(key)
         return attrs
 
     async def _async_publish_displace_from_current_action(self, reason: str) -> None:

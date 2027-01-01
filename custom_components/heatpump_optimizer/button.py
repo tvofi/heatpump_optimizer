@@ -41,7 +41,7 @@ from .coordinator import (
 )
 from .services import not_run_error
 from .solve_gate import async_optimize_now
-from .entity import Gate, KeyedHeatPumpOptimizerEntity, off_the_action
+from .entity import KeyedHeatPumpOptimizerEntity, Gate, off_the_action
 
 _LOGGER = logging.getLogger(__name__)
 

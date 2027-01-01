@@ -3396,7 +3396,7 @@ R.check(
 )
 # And the null control: with the reading good, it is available as before, so
 # the gate is not simply switching the entity off.
-_mixed_ok = sensor.MixedHotWaterSensor(FakeCoordinator(DATA), ENTRY)
+_mixed_ok = sensor.MixedHotWaterSensor(FakeCoordinator(DATA, _config={const.CONF_DHW_TEMP_ENTITY: "sensor.tank"}), ENTRY)
 R.check(
     "and it is still available when the tank really is being read",
     _mixed_ok.available,
@@ -6914,7 +6914,7 @@ def _reading_key(entity) -> str:
     return next((g.reads[1] for g in entity._gates if g.reads[:1] == ("reading_ok",)), "")
 
 
-def _slots(entity) -> tuple:
+def _gate_slots(entity) -> tuple:
     """The config slots the entity's input gates ask."""
     return tuple(s for g in entity._gates if g.configured for s in g.reads)
 
@@ -7001,17 +7001,17 @@ R.check(
 )
 _probe_off = sorted(
     n for n, e in _fam_on.items()
-    if _slots(e) and registry_default(e)
+    if _gate_slots(e) and registry_default(e)
 )
 R.check(
     "a probe-keyed entity stays off by default until its probe is configured (#1335)",
-    not _probe_off and any(_slots(e) for e in _fam_on.values()),
+    not _probe_off and any(_gate_slots(e) for e in _fam_on.values()),
     f"on without the probe: {_probe_off}",
 )
 _slot_mismatch = sorted(
     n for n, e in _fam_on.items()
     if _READING_SOURCES.get(_reading_key(e), "").startswith("dhw_")
-    and _slots(e) != (_READING_SOURCES[_reading_key(e)],)
+    and _gate_slots(e) != (_READING_SOURCES[_reading_key(e)],)
 )
 R.check(
     "a hot-water entity reading a probe keys its default on that probe's slot",
@@ -15308,7 +15308,7 @@ R.check(
     not _stale_exc,
     f"stale: {_stale_exc}",
 )
-_input_members = [e for e in _input_population.values() if _slots(e) and not _gated(e, *_entity_base.HOT_WATER)]
+_input_members = [e for e in _input_population.values() if _gate_slots(e) and not _gated(e, *_entity_base.HOT_WATER)]
 _static_inputs = sorted(
     type(e).__name__ for e in _input_members
     if any("_attr_entity_registry_enabled_default" in k.__dict__ for k in type(e).__mro__)
@@ -15321,7 +15321,7 @@ R.check(
 _slot_bad = sorted(
     type(e).__name__ for e in _input_members
     if _reading_key(e)
-    and _READING_SOURCES.get(_reading_key(e)) not in _slots(e)
+    and _READING_SOURCES.get(_reading_key(e)) not in _gate_slots(e)
 )
 R.check(
     "an input-gated entity reading a probe is keyed on that probe's slot",
@@ -15338,7 +15338,7 @@ for _e in _input_members:
     if _bare.entity_registry_enabled_default or _bare.available:
         _off_wrong.append(_cls.__name__)
     _lit = _cls(
-        FakeCoordinator(DATA, _config={_slots(_e)[0]: "configured"}), ENTRY
+        FakeCoordinator(DATA, _config={_gate_slots(_e)[0]: "configured"}), ENTRY
     )
     if not (_lit.entity_registry_enabled_default and _lit.available):
         _on_wrong.append(_cls.__name__)
@@ -16172,6 +16172,10 @@ def _published_attr_keys(entities) -> dict[str, set[str]]:
         # AttributeError raised *inside* the property and would report a
         # broken publisher as one that publishes nothing.
         attrs = entity.extra_state_attributes
+        if not entity.available:
+            # A shut gate's reason is on every gated entity and never published:
+            # Home Assistant drops an unavailable entity's attributes.
+            attrs = {k: v for k, v in (attrs or {}).items() if k != "waiting_for"}
         if not attrs:
             continue
         name = type(entity).__name__
@@ -16194,7 +16198,6 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "hours_until_return", "recovery_active", "return_time", "source"
     }),
     "ComfortWeightSensor": frozenset({"configured", "learned", "overrides"}),
-    "DebugFinalizeButton": frozenset({"waiting_for"}),
     "CompressorStartsSensor": frozenset({
         "lifetime", "month", "wear_price_per_start"
     }),
@@ -16287,6 +16290,7 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
     "MixedHotWaterSensor": frozenset({
         "litres_40c", "shower_minutes", "tank_temperature"
     }),
+    "LastOptimizationSensor": frozenset({"plan_stale", "plan_stale_limit_minutes"}),
     "ModelRestartAdvisorSensor": frozenset({
         "current_scale", "drift_alarm", "refit", "restore"
     }),

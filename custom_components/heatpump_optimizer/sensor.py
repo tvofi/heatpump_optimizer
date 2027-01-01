@@ -1171,7 +1171,7 @@ class DHWTemperatureSensor(_PayloadNumberMixin, HeatPumpOptimizerSensorBase):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         if data := self.coordinator.data:
-            info = data.get("predictive_info", {})
+            info = {} if plan_too_old(data) else data.get("predictive_info", {})
             return {
                 "dhw_setpoint": data.get("dhw_setpoint"),
                 "dhw_min_temperature": data.get("dhw_min_temperature"),
@@ -1278,6 +1278,8 @@ class PredictiveInsightSensor(HeatPumpOptimizerSensorBase):
     - Pre-heat urgency (overall urgency to pre-heat)
     """
 
+    # The solve's own forecast analysis: no newer than its plan.
+    _gates = (PLAN_IN_FORCE,)
     # The forecast analysis's internal factors, not a plan quantity (#179).
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = list(PREDICTIVE_INSIGHT_STATES)
@@ -1543,7 +1545,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
         return {
             "plan_kind": self._plan_kind,
             "space_blocked": bool(data.get("heat_pump_signals", {}).get("space_blocked")),
-            **(plan_breach.breach_of(data, self._plan_kind) or {}),
+            **((not too_old and plan_breach.breach_of(data, self._plan_kind)) or {}),
             "forecast": plan_rows.FORECASTS[self._plan_key](horizon),
             "slots": slots,
             "slot_count": len(slots),
@@ -1614,7 +1616,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             # The currency the plan's costs are in (see the no-plan branch).
             "currency": self.coordinator.currency,
             "wood_fuel": data.get("wood_fuel"),
-            **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := data.get(k))},
+            **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := data.get(k)) and not (too_old and k == "why_now")},
         }
 
 

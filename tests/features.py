@@ -11707,7 +11707,7 @@ _r4f_parity(
 # A dumb valve needs a number to set. The recommendation is the top of the
 # comfort band: the building stores at room temperature for no COP penalty, so
 # it should fill first and the tank should take only the surplus.
-_rec = _mv.recommend_target(comfort_min=19.0, comfort_max=23.0)
+_rec = _mv.recommend_target(23.0)
 R.check(
     "a dumb valve is recommended the top of the comfort band",
     _rec.target == 23.0 and "surplus" in _rec.reason,

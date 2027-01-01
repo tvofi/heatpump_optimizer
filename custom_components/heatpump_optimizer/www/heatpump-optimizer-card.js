@@ -14148,13 +14148,15 @@ function tilesHtml(plan, cfg, indoor, now) {
 /** The last solve's age in minutes, whether its plan is too old to use, and the
  * age in minutes that makes one so, or null while the last-optimization sensor
  * has no time. The verdict and the limit are the integration's own, published on
- * that sensor: the plan sensors drop their plan on the same verdict. */
+ * that sensor: the plan sensors drop their plan on the same verdict. The clock
+ * answers between two updates, and for an integration that has stopped sending any. */
 function planAge(plan, now) {
   const last = plan.statEntity("_last_optimization");
   const at = last ? Date.parse(last.state) : NaN;
   if (!Number.isFinite(at)) return null;
-  const { plan_stale: stale, plan_stale_limit_minutes: limit } = attrsOf(last);
-  return { minutes: Math.max(0, (now - at) / 60000), stale: stale === true, limit: readNumber(limit) };
+  const minutes = Math.max(0, (now - at) / 60000);
+  const limit = readNumber(attrsOf(last).plan_stale_limit_minutes);
+  return { minutes, limit, stale: attrsOf(last).plan_stale === true || (limit !== null && minutes > limit) };
 }
 
 /** Why there is no plan to show, where the last one is too old; else "". */
@@ -14621,7 +14623,8 @@ function statusPillHtml(pill) {
     `${pill.title ? ` title="${esc(pill.title)}"` : ""}>${esc(pill.text)}</span>`;
 }
 
-/** The pill's contribution to the re-render signature: its key and its text. */
+/** The pill's contribution to the re-render signature: its key and its text,
+ * so a plan crossing the staleness limit redraws with no sensor changing. */
 function statusSignature(plan, now) {
   const pill = statusPill(plan, now);
   return pill ? `${pill.key}:${pill.text}` : "-";
