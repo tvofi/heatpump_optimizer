@@ -60,7 +60,9 @@ def main():
             with lock:
                 with log.open("a") as fh:
                     fh.write(json.dumps(dict(script=script, rc=run.rc, failing=n, seconds=round(run[2], 1),
-                                             fails=fails, err=run.stderr[-600:] if run.rc else "")) + "\n")
+                                             fails=fails, err=run.stderr[-600:] if run.rc else "",
+                                             checks=len(re.findall(r"(?m)^  (?:ok  |FAIL) ", run.stdout)),
+                                             end=run.stdout[-200:])) + "\n")
                 print("RESULT pool[%s] %s rc=%s failing=%d count (%.0f s)" % (spec["name"], script, run.rc, n, run[2]))
                 sys.stdout.flush()
 
