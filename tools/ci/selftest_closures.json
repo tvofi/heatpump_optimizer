@@ -24,6 +24,7 @@
     "tools/audit/seat/proof_watch.py",
     "tools/audit/seat/ref_privacy.py",
     "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/seat_name.sh",
     "tools/audit/seat/token_ledger.py",
     "tools/audit/seat/topic_grammar.py",
     "tools/ci/ghapi.py",
@@ -8529,6 +8530,7 @@
     "tools/audit/seat/delivery_row.sh",
     "tools/audit/seat/pr_args.sh",
     "tools/audit/seat/ref_privacy.py",
+    "tools/audit/seat/seat_name.sh",
     "tools/ci/ghapi.py",
     "tools/ci/seats.py"
    ],
@@ -10764,6 +10766,7 @@
     "tools/audit/seat/handoff_push.sh",
     "tools/audit/seat/pr_args.sh",
     "tools/audit/seat/ref_privacy.py",
+    "tools/audit/seat/seat_name.sh",
     "tools/audit/seat/topic_grammar.py",
     "tools/ci/ghapi.py",
     "tools/ci/seats.py",
@@ -11889,6 +11892,7 @@
     "tools/audit/seat/scorecard_selftest.py",
     "tools/audit/seat/seat_gen.py",
     "tools/audit/seat/seat_gen_selftest.py",
+    "tools/audit/seat/seat_name.sh",
     "tools/audit/seat/seat_venv.sh",
     "tools/audit/seat/selftest_absorb.py",
     "tools/audit/seat/selftest_mutants.py",
@@ -11924,6 +11928,8 @@
     "tools/ci/nightly_gate.py",
     "tools/ci/prelude.py",
     "tools/ci/ruleset_cutover.py",
+    "tools/ci/seats.py",
+    "tools/ci/seats_selftest.py",
     "tools/ci/selftest_scope.py",
     "tools/ci/selftest_scope_mutants.sh",
     "tools/ci/selftest_step.sh",
@@ -12008,7 +12014,7 @@
     "tools/audit/classes/.gitattributes",
     "tools/audit/round4/**",
     "tools/audit/seat",
-    "tools/ci/.gitattributes",
+    "tools/ci",
     "tools/coverage/.gitattributes",
     "tools/devices/.gitattributes",
     "tools/merge/.gitattributes",
@@ -12023,7 +12029,8 @@
     "tools/site/.gitattributes"
    ],
    "dirs": [
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/ci"
    ],
    "index": true,
    "objects": false,
@@ -14090,6 +14097,7 @@
     "tools/audit/seat/scorecard_selftest.py",
     "tools/audit/seat/seat_gen.py",
     "tools/audit/seat/seat_gen_selftest.py",
+    "tools/audit/seat/seat_name.sh",
     "tools/audit/seat/seat_venv.sh",
     "tools/audit/seat/selftest_absorb.py",
     "tools/audit/seat/selftest_mutants.py",
@@ -16773,7 +16781,10 @@
     "tools/audit/seat/r10_bash_kill_hook_drive.py",
     "tools/audit/seat/remerge_main.sh",
     "tools/audit/seat/remerge_main_selftest.py",
-    "tools/audit/seat/toolchain.py"
+    "tools/audit/seat/seat_name.sh",
+    "tools/audit/seat/toolchain.py",
+    "tools/ci/ghapi.py",
+    "tools/ci/seats.py"
    ],
    "probes": [],
    "dirs": [
@@ -16982,6 +16993,7 @@
     "tools/audit/seat/scorecard_selftest.py",
     "tools/audit/seat/seat_gen.py",
     "tools/audit/seat/seat_gen_selftest.py",
+    "tools/audit/seat/seat_name.sh",
     "tools/audit/seat/seat_venv.sh",
     "tools/audit/seat/selftest_absorb.py",
     "tools/audit/seat/selftest_mutants.py",
@@ -17052,6 +17064,7 @@
     "tools/policy/fixtures/policy-rot/prepr/upstream/**",
     "tools/policy/fragments_sync.mjs",
     "tools/policy/friction_issues.mjs",
+    "tools/policy/platform_antigravity.md",
     "tools/policy/policy_lint.mjs",
     "tools/policy/policy_lint_envmatrix.mjs",
     "tools/policy/policy_lint_mutants.mjs",
@@ -17091,9 +17104,12 @@
    "probes": [
     ".",
     "tools",
+    "tools/audit",
+    "tools/audit/seat",
     "tools/ci"
    ],
    "dirs": [
+    "tools/audit/seat",
     "tools/ci"
    ],
    "index": true,
@@ -20430,6 +20446,7 @@
     "tools/audit/seat/scorecard_selftest.py",
     "tools/audit/seat/seat_gen.py",
     "tools/audit/seat/seat_gen_selftest.py",
+    "tools/audit/seat/seat_name.sh",
     "tools/audit/seat/seat_venv.sh",
     "tools/audit/seat/selftest_absorb.py",
     "tools/audit/seat/selftest_mutants.py",
