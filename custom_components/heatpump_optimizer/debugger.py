@@ -674,7 +674,7 @@ class Recorded:
         stamps the state opening a span at the span's start, so its row is the last one written by then."""
         by_then = [at for written, at in self.reported.get(entity_id, ()) if written <= state.last_updated]
         live = self.live.get(entity_id)
-        seen = [getattr(state, "last_reported", None), *by_then[-1:]]
+        seen = [getattr(state, "last_reported", None), *by_then]  # an older row's report precedes the next row
         if newest and live is not None and live.state == state.state and live.last_updated <= state.last_updated:
             seen.append(live.last_reported)
         latest = max(filter(None, seen), default=state.last_updated, key=utc_instant)
