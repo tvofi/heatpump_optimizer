@@ -1,0 +1,4 @@
+RESULT no_copies_best=0.90 s (all 0.94 0.90 0.92 0.93 0.91)
+RESULT under_a_second=1 bool
+RESULT thread_factor=1.00
+RESULT load1=1.79

@@ -4,11 +4,13 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Counts only; no timing is c
 
 ## Result
 
-4225 units in 198 files: 2845 true, 267 false, 19 stale, 288 unverifiable, 806 without a claim. 77 findings, 14 non-findings.
+4225 units in 198 files: 2868 true, 268 false, 19 stale, 264 unverifiable, 806 without a claim. 77 findings, 20 non-findings.
 
 ## Method
 
 `units.tsv` is the enumerator's output for the seat. `checks/*.jsonl` holds one read-only command per claim and the pattern its output must show; `run_checks.py` runs them all and writes `LEDGER.tsv`. A command that does not show its pattern is rowed unverifiable, never decided. Helpers proposed the commands. The seat read every contradiction with its deciding line. Of the true rows it read all in the product modules, steward, web-fragments, most rule files and the first part of setup.md, and about a third in the handover, the rulings, dev/README.md and about forty instrument pages; the true rows of the other instrument pages, tests/README.md, INSTRUMENTS.md, sweep_template.md and archscore's ABOUT.md rest on their executed command and a helper's reading. It overruled contradictions that were only strict readings (`checks/zz_judge.jsonl`). The product modules' messages were judged by the seat alone.
+
+Part 2 took up the claims part 1 left undecided: it read Claude Code's published documentation (`DOCS.txt`) and Home Assistant's published packages (`HA_FACTS.txt`) and gh 2.98's source (`GH_FLAGS.txt`), tried the host-tool facts, ran every documented self-test under the repository's offline spy (`SELFTESTS.tsv`) and ran the archscore case part 1 stopped until it ran out of memory, twice (`HUB_NOFILTER.jsonl`). Findings 01 to 77 keep their ids.
 
 ## Findings
 
@@ -342,16 +344,17 @@ tools/audit/archscore/ABOUT.md states 25 facts that the deciding code, configura
 
 The open entries D6-s5-08, D6-s5-15 count 10 sentences in this file without naming them, so at least 15 of the 25 are new.
 
-### D6-s5-21 — tools/audit/seat/INSTRUMENTS.md: 8 statements the tree contradicts
+### D6-s5-21 — tools/audit/seat/INSTRUMENTS.md: 9 statements the tree contradicts
 
-tools/audit/seat/INSTRUMENTS.md states 8 facts that the deciding code, configuration or file contradicts.
+tools/audit/seat/INSTRUMENTS.md states 9 facts that the deciding code, configuration or file contradicts.
 
 - severity low, hygiene, class guess I5
-- value: 8 contradicted units
+- value: 9 contradicted units
 - command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/INSTRUMENTS.md`
 - perturbation: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/INSTRUMENTS.md --perturb: the contradicted sentences are dropped from the document in memory; changing the deciding line instead moves it too → 0
 - fix: Correct or cut the listed sentences; no code change.
 
+- line 3 (`b643da128e`, false): five self-tests call the real gh client or reach for the network, by offline_spy.py's count, the repository's own measure of offline: cloud_relay.sh 38 calls, merge_train.py 20, prepr.sh 10 (by the spy's 600 s limit), pulse.py 4, ci_probe.py 3 (SELFTESTS.tsv); all but prepr.sh, which ran out of time, pass because a refused call is tolerated
 - line 9 (`b2c8f6a88f`, false): fixer contract step 18 puts only a harness in dev/audit/harnesses/; a rerunnable driver or env recipe goes to tools/audit/seat/ (dev/governance/roles/fixer.md:253)
 - line 44 (`cdf13de714`, false): for an open PR the order is the reverse: the body is set and read back first, then pushed (tools/pr/push.sh:285-299, body_then_push); push-then-attach only when no PR exists
 - line 75 (`12e3e21ee3`, false): about 10 seat python scripts import gh_read, over 20 call gh without it (e.g. tools/audit/seat/resume_doc.py, pr_cap.py, ci_rerun.py, beat_jobs.py): direct calls are the majority, not 'some'
@@ -361,7 +364,7 @@ tools/audit/seat/INSTRUMENTS.md states 8 facts that the deciding code, configura
 - line 129 (`ec1bd5d6af`, false): with --plan (which the plan-beat uses) the commit also writes PLAN.html beside the four docs (tools/audit/seat/state_docs.py:624-625); not exactly their outputs
 - line 160 (`a720d26f7c`, false): not every worktree: the list drops the main checkout (grep -vxF "$R", tools/audit/seat/wt_sync.sh), so its unpushed or dirty state is never snapshotted
 
-The open entries D6-s5-06, D6-s5-16 count 6 sentences in this file without naming them, so at least 2 of the 8 are new.
+The open entries D6-s5-06, D6-s5-16 count 6 sentences in this file without naming them, so at least 3 of the 9 are new.
 
 ### D6-s5-22 — instruments/app_approve.sh.md: 1 statement the tree contradicts
 
@@ -1124,20 +1127,30 @@ The open entries D6-s5-39 count 6 sentences in this file without naming them, so
 - known open D6-s5-20 still reproduces: tools/audit/seat/instruments/bus.sh.md holds contradicted sentences (the entries name 4 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/instruments/bus.sh.md` → 4 contradicted units: 3b70c17d7a, dccdc0ae97, 1099218be7, 89eb4c379b
 - known open D6-s5-21 still reproduces: tools/audit/seat/instruments/ci_probe.py.md holds contradicted sentences (the entries name 1 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/instruments/ci_probe.py.md` → 1 contradicted units: fa6d13dccd
 - known open D6-s5-28 still reproduces: tools/audit/seat/instruments/mutant_run.py.md holds contradicted sentences (the entries name 1 in all and not which, so none here is claimed as new): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py --file tools/audit/seat/instruments/mutant_run.py.md` → 1 contradicted units: 9ac914a27a
-- every unit of the seat's cells is rowed, and a planted sentence is refused: `python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s5/LEDGER.tsv --plant --seat D6-s5 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894` → RESULT units=4225; RESULT rows=4225; RESULT claims=3419; RESULT false=267; RESULT stale=19; RESULT true=2845; RESULT unverifiable=288; RESULT unrowed=0; RESULT orphan=0; RESULT malformed=0; RESULT plant_refused=1 planted_units=1 in .claude/skills/steward/SKILL.md
-- claims that held: each row's command prints the deciding line: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py` → 2845 true units, 0 undecided checks
+- every unit of the seat's cells is rowed, and a planted sentence is refused: `python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s5/LEDGER.tsv --plant --seat D6-s5 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894` → RESULT units=4225; RESULT rows=4225; RESULT claims=3419; RESULT false=268; RESULT stale=19; RESULT true=2868; RESULT unverifiable=264; RESULT unrowed=0; RESULT orphan=0; RESULT malformed=0; RESULT plant_refused=1 planted_units=1 in .claude/skills/steward/SKILL.md
+- claims that held: each row's command prints the deciding line: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py` → 2868 true units, 0 undecided checks
 - relative links and #anchors of the seat's documents resolve: `python3 dev/audit/rounds/round13/D6/s5/links.py` → 0 dead of 176
 - install-dependent setup.md claims hold on the deciding levels of --population that the code branches on (two_zone_mode, mixing_valve_mode, tank sizes): `python3 tools/audit/check_scopes.py --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --population` → read from the deciding branches, not run on every level
 - archscore's recorded calibration verdicts, which ABOUT.md reports, all reproduce at the baseline: `python3 tools/audit/archscore/calibrate.py --jobs 3 (in a clone with history)` → rc 0, 'calibration pinned'; 108/137 labelled cases, red team 114/114 (pins/calibrate.log)
 - owner quotes of RULINGS.md stand in a second record of the tree or main's commit messages: `HPO_GIT=<clone> python3 dev/audit/rounds/round13/D6/s5/quotes.py` → 72 of 305 units; no contradicting copy was met
+- documented instruments whose --self-test makes no network or remote-git call; the exceptions are tools/audit/seat/ci_probe.py, tools/audit/seat/cloud_relay.sh, tools/audit/seat/merge_train.py, tools/audit/seat/pulse.py, tools/pr/prepr.sh: `python3 dev/audit/rounds/round13/D6/s5/selftests_offline.py --out <tsv>` → 126 of 131 files
+- host-tool facts of HANDOVER.md hold: a stash, a config key and a branch made in one worktree show in another; a pgrep loop matches itself: `python3 dev/audit/rounds/round13/D6/s5/part2_probes.py` → stash_shared=1 bool; config_shared=1 bool; refs_shared=1 bool; pgrep_self=1 bool
+- Home Assistant facts of HANDOVER.md and setup.md hold in the published packages: the _2 suffix, a section field's only label path, a new state stamped now: `python3 dev/audit/rounds/round13/D6/s5/ha_facts.py --ha <wheel> --fe <wheel>` → entity_id_suffix_2=1 bool; new_state_stamps_now=1 bool; met_hourly=1 bool; config_flow_label_paths=14 builds; label_without_step_fallback=1 bool
+- ABOUT.md line 239: hub_solve_writes with Engine._fits as shipped and keeping every value (seconds provisional): `python3 dev/audit/rounds/round13/D6/s5/hub_nofilter.py --out <jsonl> --tree <baseline without ._*.py>` → shipped: reading 0, 26.2 s; every_value: reading none, killed out of memory twice, the second time running alone, over 3061 s
+- the gh commands, flags and JSON fields web-fragments.md maps to are registered in gh 2.98's source: `python3 dev/audit/rounds/round13/D6/s5/gh_flags.py --src <module zip>` → 15 of 15 groups
+- the plan page's layout change dropped only the external font link: `python3 dev/audit/harnesses/r11_plan_page_inventory.py before.html after.html (PLANPAGE.txt says how each is rendered)` → missing=1, the font link
 
 ## Not finished
 
-- D6.M2: 288 claims stay undecided after a concrete attempt. Owner quotes: quotes.py searched every tracked file and every commit message of main for a second copy and found none; the source is an issue comment or a session, which this dimension may not read. The others were tried against main's full git history and need GitHub's state, a person's act, a third-party product or a host that is not here. Each is named in not_reached with its reason in LEDGER.tsv.
+- D6.M2: 264 claims stay undecided after a concrete attempt. Owner quotes: quotes.py searched every tracked file and every commit message of main for a second copy and found none; the source is an issue comment or a session, which this dimension may not read. The others were tried against main's full git history and need GitHub's state, a person's act, a third-party product or a host that is not here. Each is named in not_reached with its reason in LEDGER.tsv.
 - D6.M2: host blocked (developer.tibber.com): the HEAD check of each external link to these hosts; the orchestrator's note says the lead's request answered 200
 - D6.M2: host blocked (github.com): SECURITY.md's advisory form answers 403 without a login, so that one link is unread
 - D6.M2: How far a true row reaches: most rest on a grep of the deciding line, not on running it. Helpers proposed the commands. The seat read every contradiction with its deciding line. Of the true rows it read all in the product modules, steward, web-fragments, most rule files and the first part of setup.md, and about a third in the handover, the rulings, dev/README.md and about forty instrument pages; the true rows of the other instrument pages, tests/README.md, INSTRUMENTS.md, sweep_template.md and archscore's ABOUT.md rest on their executed command and a helper's reading.
 - D6.M2: No claim was checked in a live Home Assistant or a browser, and install-dependent claims were read on the deciding branches rather than run on every level of --population.
+- D6.M2: host blocked (docs.github.com): the names do not resolve under this box's network policy, so the claims on GitHub's behaviour have no published text to be read against
+- D6.M2: Objects named only on origin (11 round-13 branch heads, 757e164, study branch 624787ea) are absent from the local clone; fetching them is reading GitHub, which COMMON.md bars for D6. The orchestrator was asked and had not answered when this was written.
+- D6.M2: Four instrument sentences carry no verdict here: part of each falls under COMMON.md's owner-only rule (LEDGER.tsv names them).
+- D6.M2: The export holds 5 macOS sidecar files (custom_components/heatpump_optimizer/._*.py) that the baseline commit does not; tools that parse every .py stop on them, so the archscore run read a copy without them.
 - D6.M1: Redispatched items on en.json, the other translations, the card, the plan record and other modules lie outside this seat's cells and were not measured.
 
 ## Exposure
@@ -1152,4 +1165,10 @@ The task's list of known open D6 findings; dev/programme/HANDOVER.md, RULINGS.md
 - `dev/audit/rounds/round13/D6/s5/needs_lease_arg.py`
 - `dev/audit/rounds/round13/D6/s5/links.py`
 - `dev/audit/rounds/round13/D6/s5/quotes.py`
+- `dev/audit/rounds/round13/D6/s5/part2_probes.py`
+- `dev/audit/rounds/round13/D6/s5/selftests_offline.py`
+- `dev/audit/rounds/round13/D6/s5/ha_facts.py`
+- `dev/audit/rounds/round13/D6/s5/hub_nofilter.py`
+- `dev/audit/rounds/round13/D6/s5/nocopies_time.py`
+- `dev/audit/rounds/round13/D6/s5/gh_flags.py`
 - `dev/audit/rounds/round13/D6/s5/build_report.py`
