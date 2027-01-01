@@ -66,3 +66,4 @@
 1798810582 HB alive
 1798810585 HB load 0.06; s6 ended rc=0 lines=8 last=| D11-s6-06 | vacuous |  | 1 | by-hand | to_zero | 0 | moved | False | by-hand |
 1798810807 CKPT s6 rows done (6 of 11), s7a running snapshot c86d9cb2978c
+1798810811 HB waits for done-never
