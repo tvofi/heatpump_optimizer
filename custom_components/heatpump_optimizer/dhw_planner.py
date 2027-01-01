@@ -1967,12 +1967,10 @@ class DhwPlanner:
             ceiling = np.maximum(max_temp - 1.0, float(requirement[k]))
 
             def usable(j: int) -> bool:
-                if j <= blocked.get(k, -1):
-                    return False
-                if forced_off is not None and forced_off[j]:
-                    return False
                 return bool(
-                    plan[j] < p_dhw_max - 1e-6
+                    j > blocked.get(k, -1)
+                    and not (forced_off is not None and forced_off[j])
+                    and plan[j] < p_dhw_max - 1e-6
                     and temps[j + 1] < ceiling[j] - 0.1
                 )
 

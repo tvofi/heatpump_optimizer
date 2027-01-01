@@ -7783,7 +7783,7 @@ def _cr_loop_builds(row):
 _cr1 = _cr_solve()
 R.check("T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps",
         _cr1.ok[:2] == (True, True) and _cr_site(_cr1) == "_published_walk"
-        and _cr1.shipped.kept[1] is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None
+        and _cr1.shipped.requirement is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None
         and _cr1.store,
         f"{_cr1.ok[2]}; loops {len(_cr1.loops)}; buffer a store {_cr1.store}")
 _cr_ib = {"w": [], "a": [], "base": []}
@@ -7885,7 +7885,7 @@ _cr5_in = [(sp, d, out) for (d, out), (sp, _) in zip(_cr5.joints, _cr5.joint_spa
 _cr5_moved = max((float(np.max(np.abs(np.r_[_cr5.shipped.heat - sp, out[1] - d]))) for sp, d, out in _cr5_in), default=0.0)
 R.check("T5: on a clamped install the all-off arm's build is priced at the realised pair its walk reads",
         _cr5_moved > 1e-3 and _cr5.ok[:2] == (True, True) and _cr_site(_cr5) == "_published_walk"
-        and _cr5.shipped.kept[1] is _cr5.p.requirement,
+        and _cr5.shipped.requirement is _cr5.p.requirement,
         f"{_cr5.ok[2]}; max |W - (S, D)| {_cr5_moved:.4f} kW over {len(_cr5_in)} published joint(s)")
 
 # T6: the coil configured, its top wood probe stale or missing. external_heat.wood_mean_temperature returns None
