@@ -381,6 +381,9 @@ HA_CONVENTION_METHODS = {
     "async_turn_on",
     "async_turn_off",
     "is_on",
+    # CalendarEntity: HA asks the instance for its current event and a window's events.
+    "async_get_events",
+    "event",
     "native_current_temperature",
     "hvac_action",
     # ClimateEntity state HA reads off the instance (D7-s3-02: the member

@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from .drift import utc_elapsed_seconds, utc_shift
 from .ledger import month_key
+from .log_latch import log_held
 from .payload import FuseAdvisor
 
 if TYPE_CHECKING:
@@ -60,7 +61,7 @@ class FuseQuestion:
     steady_key: str
 
 
-@dataclass
+@dataclass(eq=False)  # hashable: ``log_held`` keys its latch on the object
 class FuseWatch:
     """The last verdict, and the instant the question is next due; only this object replaces them."""
 
@@ -88,10 +89,11 @@ class FuseWatch:
         self.due = utc_shift(ask.now, timedelta(days=1) if failed else EVERY)
         if failed:
             self.failed_in = month
-            _LOGGER.warning("Fuse advisor: the what-if for a %d A fuse failed (%s); asking again tomorrow",
-                            ask.smaller, answer.get("error", "the cap was not applied"))
+            log_held(self, "fuse_advisor_failed", True, "Fuse advisor: the what-if for a %d A fuse failed (%s); "
+                     "asking again tomorrow", ask.smaller, answer.get("error", "the cap was not applied"))
             if "candidate_kw" not in self.verdict:
                 self.verdict = {"month": month, "candidate_fuse_a": int(ask.smaller), "error": answer.get("error", "rate_limited")}
             return
         self.failed_in = None
+        log_held(self, "fuse_advisor_failed", False)
         self.verdict = fuse_advice(answer, month, ask.amps, ask.smaller, ask.candidate_kw, ask.steady_key)

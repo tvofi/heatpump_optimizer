@@ -13981,4 +13981,89 @@ for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
 R.check("#5066: with zone groups the limit is the named group's own, raised from that group's own setting",
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
 
+R.section("R13 calendar-and-small: plain data for the what-if, and a forecast row that is no mapping")
+import logging as _cs_logging  # noqa: E402
+from heatpump_optimizer import coordinator as _mus_cm  # noqa: E402
+from heatpump_optimizer import const as _cs_const  # noqa: E402
+from heatpump_optimizer import quiet_windows as _qw_mod  # noqa: E402
+from heatpump_optimizer.inputs import InputReader as _InReader  # noqa: E402
+
+_CS_NOW = datetime(2027, 1, 2, 12, 0, tzinfo=UTC)
+_CS_SILENT = {_cs_const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.silent", _cs_const.CONF_POWER_ENTITY: "sensor.kw",
+              _cs_const.CONF_SILENT_MODE_FRACTION: 0.9}
+
+from heatpump_optimizer import fuse_advisor as _cs_fuse  # noqa: E402
+from heatpump_optimizer.solve_gate import Turn as _CsTurn  # noqa: E402
+
+
+class _CsFragment:
+    """What Home Assistant caches on a State once it has been serialised: an ``orjson.Fragment``."""
+
+    def __reduce__(self):
+        raise TypeError("cannot pickle 'orjson.Fragment' object")
+
+
+_cs_live = {"switch.silent": FakeState("on"), "sensor.kw": FakeState("2.6", unit="kW", last_reported=_CS_NOW)}
+for _cs_state in _cs_live.values():
+    _cs_state._cache = {"json_fragment": _CsFragment()}
+
+
+def _cs_pinned():
+    # A paced turn (a slow machine) copies what it pins, so the snapshot must be plain data.
+    try:
+        return _CsTurn("fuse", None, True).pin("snapshot", lambda: _qw_mod.state_snapshot(_CS_SILENT, _cs_live.get))
+    except TypeError as err:
+        return err
+
+
+_cs_held = _cs_pinned()
+R.check("a paced turn can keep the what-if's snapshot of states Home Assistant has serialised", isinstance(_cs_held, dict), repr(_cs_held))
+_cs_caps = [
+    _qw_mod.silent_cap_kw(_CS_SILENT, get, 4.0, reader=_InReader(FakeHass(_cs_live), _CS_SILENT, now=lambda: _CS_NOW))
+    for get in (_cs_live.get, (_cs_held if isinstance(_cs_held, dict) else {}).get)
+]
+R.check("and the copy reads the same silent cap as the live states", _cs_caps == [2.6, 2.6], repr(_cs_caps))
+
+try:
+    _cs_rows = _mus_cm._forecast_in_model_units(
+        FakeState("cloudy", attributes={"temperature_unit": "°F"}), [None, "rain", 3, {"temperature": 32.0}])
+except Exception as _cs_err:  # noqa: BLE001
+    _cs_rows = _cs_err
+R.check("a forecast row that is no mapping is dropped, not raised, where units are converted", _cs_rows == [{"temperature": 0.0}], repr(_cs_rows))
+
+
+class _CsSeen(_cs_logging.Handler):
+    def __init__(self):
+        super().__init__(_cs_logging.DEBUG)
+        self.seen = []
+
+    def emit(self, record):
+        self.seen.append((record.levelno, record.getMessage()))
+
+
+def _cs_review(answer):
+    async def _none():
+        return None
+
+    async def _sim(cap, turn):
+        return dict(answer, overrides={"power_cap_kw": cap})
+
+    seen, log = _CsSeen(), _cs_logging.getLogger(_cs_fuse.__package__ + ".log_latch")
+    log.addHandler(seen)
+    level = log.level
+    log.setLevel(_cs_logging.DEBUG)
+    try:
+        _asyncio.run(_cs_fuse.FuseWatch().review(_cs_fuse.FuseQuestion(
+            now=_CS_NOW, amps=25.0, smaller=20.0, candidate_kw=13.8, stored=_none, take_turn=lambda: _CsTurn("fuse"),
+            baseline_kw=lambda: 1.0, simulate=_sim, steady_key="monthly_steady_cost_delta"), blocked=None))
+    finally:
+        log.removeHandler(seen)
+        log.setLevel(level)
+    return [m for lvl, m in seen.seen if lvl > _cs_logging.DEBUG]
+
+
+_cs_failed = _cs_review({"error": "boom"})
+R.check("a fuse advisor what-if that fails is logged above debug with its cause", len(_cs_failed) == 1 and "boom" in _cs_failed[0], repr(_cs_failed))
+R.check("null: one that answers logs nothing above debug", _cs_review({}) == [], repr(_cs_review({})))
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

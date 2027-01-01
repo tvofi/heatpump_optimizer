@@ -4174,6 +4174,11 @@ def _p2_registry(sources):
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
+                # R13: the what-if's snapshot copies both stamps for state_stamp to read.
+                "quiet_windows.py::_held":
+                    "copies a State's stamps into plain data a paced turn can "
+                    "keep; it decides no age, and the readers of the copy go "
+                    "through state_stamp as they do on a live state",
                  # R12-OWNER-CIRCULATION-PLANNING: whether the pump switched between two reads.
                  "circulation.py::_flow":
                      "compares the pump entity's last_changed with the one read a cycle earlier, equal or not; "
@@ -10599,17 +10604,16 @@ _adv_real_rank, _adv_reads = topology.rank_sensor_advisor, []
 topology.rank_sensor_advisor = lambda *a, **k: _adv_reads.append(1)
 try:
     _adv_read_attrs = [
-        cls(FakeCoordinator(_adv_cached, _config=dict(_adv_two_zone)), ENTRY)
+        sensor.SpaceHeatingPlanSensor(FakeCoordinator(_adv_cached, _config=dict(_adv_two_zone)), ENTRY)
         .extra_state_attributes.get("sensor_advisor")
-        for cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor)
     ]
 finally:
     topology.rank_sensor_advisor = _adv_real_rank
 R.check(
-    "D9-s2-01: both plan sensors publish the cycle's cached ranking without "
+    "D9-s2-01: the space plan sensor publishes the cycle's cached ranking without "
     "re-ranking it, and the cycle drops the series' holes as the sensor did",
     not _adv_reads
-    and _adv_read_attrs == [_adv_cached.get("sensor_advisor")] * 2
+    and _adv_read_attrs == [_adv_cached.get("sensor_advisor")]
     and _adv_cached.get("sensor_advisor")
     == topology.rank_sensor_advisor(_adv_two_zone, hp_kw=[3.0, 3.0]),
     f"re-ranked {len(_adv_reads)} time(s); published {_adv_read_attrs!r}",
@@ -16209,7 +16213,7 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "dhw_min_temperature_max", "dhw_setpoint", "dhw_windows",
         "dhw_windows_spec", "forecast", "horizon_hours", "manual_override",
         "manual_plan_window_hours", "next_slot_start", "plan_kind",
-        "projection", "sensor_advisor", "setup_topology", "slot_count", "slots",
+        "projection", "slot_count", "slots",
         "space_blocked", "total_cost",
         "total_energy_kwh", "wood_fuel"
     }),
@@ -16563,7 +16567,9 @@ _POPULATED_PLAN_ATTRS = frozenset({
     "total_cost", "total_energy_kwh",
     "wood_fuel",
 })
-for _plan_cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor):
+# The setup drawing and the sensor ranking are the space plan's alone.
+_HOUSE_ATTRS = frozenset({"sensor_advisor", "setup_topology"})
+for _plan_cls, _not_here in ((sensor.SpaceHeatingPlanSensor, frozenset()), (sensor.DHWHeatingPlanSensor, _HOUSE_ATTRS)):
     _empty_keys = frozenset(
         _plan_cls(_attr_base_coordinator, ENTRY).extra_state_attributes
     )
@@ -16574,11 +16580,11 @@ for _plan_cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor):
     R.check(
         f"{_plan_cls.__name__} publishes the first-solve markers, and only "
         "them, on top of the empty-plan key set",
-        _marker_keys == _EMPTY_PLAN_MARKER_ATTRS
+        _marker_keys == _EMPTY_PLAN_MARKER_ATTRS - _not_here
         and _marker_attrs["first_solve_pending_since"]
         == _attr_marker_coordinator.data["first_solve_pending_since"]
         and _marker_attrs["first_solve_pending_bound_s"] == 1800.0,
-        f"removed {sorted(_EMPTY_PLAN_MARKER_ATTRS - _marker_keys)}; "
+        f"removed {sorted(_EMPTY_PLAN_MARKER_ATTRS - _not_here - _marker_keys)}; "
         f"added {sorted(_marker_keys - _EMPTY_PLAN_MARKER_ATTRS)}",
     )
     _populated_keys = frozenset(
@@ -16587,15 +16593,15 @@ for _plan_cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor):
     R.check(
         f"{_plan_cls.__name__} publishes exactly the pinned EMPTY-plan key "
         "set (#395)",
-        _empty_keys == _EMPTY_PLAN_ATTRS,
-        f"removed {sorted(_EMPTY_PLAN_ATTRS - _empty_keys)}; "
+        _empty_keys == _EMPTY_PLAN_ATTRS - _not_here,
+        f"removed {sorted(_EMPTY_PLAN_ATTRS - _not_here - _empty_keys)}; "
         f"added {sorted(_empty_keys - _EMPTY_PLAN_ATTRS)}",
     )
     R.check(
         f"{_plan_cls.__name__} publishes exactly the pinned POPULATED-plan "
         "key set (#395)",
-        _populated_keys == _POPULATED_PLAN_ATTRS,
-        f"removed {sorted(_POPULATED_PLAN_ATTRS - _populated_keys)}; "
+        _populated_keys == _POPULATED_PLAN_ATTRS - _not_here,
+        f"removed {sorted(_POPULATED_PLAN_ATTRS - _not_here - _populated_keys)}; "
         f"added {sorted(_populated_keys - _POPULATED_PLAN_ATTRS)}",
     )
 
