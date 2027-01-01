@@ -18,3 +18,4 @@
 1798802061 CKPT batch done, perturbation and LOO runs started snapshot 75419ab8e3a6
 1798802065 HB waits for done-never
 1798802338 HB waits for done-never
+1798802360 HB load 0.97; batch ended rc=0 lines=25 last= 11:11:05 up 21 min,  0 user,  load average: 1.00, 1.02, 0.88; second running 4m lines=51 last=== pert 73
