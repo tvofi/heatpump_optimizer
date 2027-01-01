@@ -2324,7 +2324,9 @@ async def _cl_new_and_later():
     c._apply_learner_payloads({"comfort": _CL_OLD(5.0, 3.0)["comfort"]})  # a snapshot from before the update
     c._prices = [{"total": 0.2}]
     await _cl_co._async_restate_comfort(c)
-    return out, c._comfort_learner.learned_weight
+    learned = [c._comfort_learner.learned_weight]
+    c._apply_learner_payloads({"comfort": _CL_OLD(5.0, 3.0, per_currency=True)["comfort"]})  # and one from after it
+    return out, [*learned, c._comfort_learner.learned_weight]
 
 
 try:
@@ -2384,7 +2386,7 @@ R.check("#5184: a krona home is restated in one cycle and not in every one, and 
         _cl_krona == (True, 1.0, False), repr(_cl_krona))
 R.check("#5184: a weight set on the new scale is kept as typed; one an undone reset or an older snapshot brings back is "
         "restated once prices are held; a weight never stored stays unstored",
-        _cl_typed == ([(0.5, 0.5, 0.5, False)] * 2 + [((0.5, False), 5.0), False], 3.1), repr(_cl_typed))
+        _cl_typed == ([(0.5, 0.5, 0.5, False)] * 2 + [((0.5, False), 5.0), False], [3.1, 3.0]), repr(_cl_typed))
 
 
 async def _cl_before_the_read():
