@@ -17,3 +17,5 @@
 1798785829 HB alive
 1798785834 HB load 1.00; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool running 46m lines=46 last=v1_71_mpc rc=0 201s; pool2 running 20m lines=0 last=
 1798786137 HB load 1.07; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool running 51m lines=46 last=v1_71_mpc rc=0 201s; pool2 running 25m lines=0 last=
+1798786422 HB alive
+1798786422 HB load 1.95; lane1 ended rc=0 lines=4 last=rc=0 wall=122s; lane2 ended rc=0 lines=10 last=rc=0 wall=42s; lane3 ended rc=0 lines=4 last=rc=0 wall=99s; lane4 ended rc=0 lines=4 last=rc=0 wall=204s; pool ended rc=0 lines=48 last=v1_01_shard rc=143 1214s; pool2 running 30m lines=0 last=
