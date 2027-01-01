@@ -81,7 +81,7 @@ base 12.600 kWh over 5 houses; prototype 0.000 in each; pump naming its duty 0.0
 
 # Second round: base d162a52a against the final prototype
 
-Apart from counts.py and window.py these ran on the prototype one step before the last; the last step changed only the reading of a value without a count and the spelling of one set.
+Apart from counts.py and window.py these ran on the prototype one step before the last; the last steps changed only the reading of a value without a count or with an unreadable one, and the spelling of one set.
 
 ```
 ## heat counter and mode entity; tank warmed by something else (meter.py)

@@ -1,5 +1,5 @@
 diff --git a/tests/features_model.py b/tests/features_model.py
-index 02f5b2a3f2..b9789faa89 100644
+index 02f5b2a3f2..cf1c6b787c 100644
 --- a/tests/features_model.py
 +++ b/tests/features_model.py
 @@ -9902,6 +9902,7 @@ async def _sg_seeded(route, learns):
@@ -29,7 +29,15 @@ index 02f5b2a3f2..b9789faa89 100644
  
  
  def _la_stale(key):
-@@ -10475,7 +10477,7 @@ _la_ids = _la_cm.learner_entities({_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in"})
+@@ -10395,6 +10397,7 @@ def _la_teach(c):
+     d = c._dhw_learner
+     d.hourly_profile, d.draw_stats.reservoirs["06:00-09:00"] = d.normalize_profile([1.0] * 12 + [3.0] * 12), [2.5]
+     d.standby.apply(d.standby.rate * 1.4)
++    d.standby.samples = 60
+ 
+ 
+ def _la_known(c):
+@@ -10475,13 +10478,13 @@ _la_ids = _la_cm.learner_entities({_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in"})
  _la_proof = [len(_la_fab.swapped_learners(w, _la_ids)) for w in (
      None, 3.0, {}, {_la_c.CONF_INDOOR_TEMP_ENTITY: None}, {_la_c.CONF_INDOOR_TEMP_ENTITY: 7.0}, _la_ids,
      {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: ""}, {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"})]
@@ -38,7 +46,28 @@ index 02f5b2a3f2..b9789faa89 100644
  _la_was = {_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"}
  _la_doc = {"house_heat_loss_scale": 1.3, "vent_cusum": {"stat": 1.0}, "cop_scale": 1.2}
  R.check("... the heat-loss pair is left to its own void path, which re-anchors what remains", _la_cm.without_swapped(
-@@ -11480,7 +11482,7 @@ def _sf_joint(gains, true_scale=1.0, days=42, *, sigma=0.0, quantum=0.0, outdoor
+     _la_doc, _la_was, dict(_la_cm.learner_entities({}), **{_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.new"})) == {"house_heat_loss_scale": 1.3, "cop_scale": 1.2})
+ _la_pre = _la_coord(entry_id="la_pre")
+-_la_pre_doc = {k: v for k, v in _la_pre._dhw_learner.payload().items() if k != "tank_entity"} | {"cooling_rate": 0.4}
++_la_pre_doc = {k: v for k, v in _la_pre._dhw_learner.payload().items() if k != "tank_entity"} | {"cooling_rate": 0.4, "cooling_samples": 60}
+ _la_pre._dhw_learner.apply_payload(_la_pre_doc)
+ with _la_mock.patch("heatpump_optimizer.dhw_learning._LOGGER.warning") as _la_said:
+     _la_pre._dhw_learner.apply_payload({**_la_pre_doc, "tank_entity": "sensor.tank"})
+@@ -11277,11 +11280,11 @@ def _zk_restored(path, ratio, count):
+ 
+ _zk_unreadable = [(None, 400), ("warm", 400), (float("nan"), 400), ([0.7], 400), (0.7, None), (0.7, float("nan")), (0.7, "many"), (0.7, -1), (0.7, 2**31 + 1)]
+ _zk_damaged = {(path, str(bad)): _zk_restored(path, *bad) for path in ("store", "snapshot") for bad in _zk_unreadable}
+-_zk_readable = [_zk_restored(path, *good) for path in ("store", "snapshot") for good in ((0.7, 0), (0.7, 2**31))]
++_zk_readable = [_zk_restored(path, *good) for path in ("store", "snapshot") for good in ((0.7, 1), (0.7, 2**31))]
+ R.check("one group's unreadable ratio or count leaves that group unlearned; the next group keeps the loss it measured and the COP loads, from the store and from a snapshot; "
+         "null control, a count at either end of what a fold writes loads",
+         set(_zk_damaged.values()) == {((1.0, 0), (1.68, 400), 0.9)}
+-        and _zk_readable == [((0.7, n), (1.68, 400), 0.9) for _path in range(2) for n in (0, 2**31)], f"{_zk_damaged} {_zk_readable}")
++        and _zk_readable == [((0.7, n), (1.68, 400), 0.9) for _path in range(2) for n in (1, 2**31)], f"{_zk_damaged} {_zk_readable}")
+ _zk_heavier = _zk_reload(_zk_saved, _zk_groups(3, ua_share=[1.0, 2.0, 1.0]))
+ _zk_total = lambda scale, shares, ratios: scale * 0.2 * sum(u * r for u, r in zip(shares, ratios)) / sum(shares)  # noqa: E731
+ R.check("one group's configured loss doubled: at full evidence every group keeps the loss it measured",
+@@ -11480,7 +11483,7 @@ def _sf_joint(gains, true_scale=1.0, days=42, *, sigma=0.0, quantum=0.0, outdoor
                                         power, seen, (0.0, 0.0), 0.25, hour, float(plant.compute_cop(out[i])) * power)
              residual, folded = after - told.room_temperature, [profile]
              step = _sf_fl.fold_house_heat_loss_step(
@@ -47,7 +76,7 @@ index 02f5b2a3f2..b9789faa89 100644
                  fallback=(lambda: folded.__setitem__(0, _sf_fl.fold_internal_gains(
                      folded[0], learner.params, at, residual, 0.25)), lambda: folded[0])) if abs(residual) <= 1.0 else None
              if step is not None:
-@@ -11657,7 +11659,7 @@ def _sf_cycle(minutes, gap_min):
+@@ -11657,7 +11660,7 @@ def _sf_cycle(minutes, gap_min):
      try:
          with _la_mock.patch.object(type(c), "_interval_space_power", lambda self: 1.0), _la_mock.patch.object(LEARNERS_CODE, '_replay_interval', replay), \
                  _la_mock.patch.object(_la_cm.draw_range, "space_draw_kw", lambda *a, **k: 1.0), \
@@ -56,3 +85,32 @@ index 02f5b2a3f2..b9789faa89 100644
              _la_aio.run(learners_of(c)._propagated_slab(st, prior_at))
              slab = len(seen) == 1
              _la_cm._observe_heat_energy(c, _la_ns(read=lambda key: _la_ns(ok=False, value=None)), now)
+diff --git a/tests/features_surface.py b/tests/features_surface.py
+index e76bd324d7..950eabaf2b 100644
+--- a/tests/features_surface.py
++++ b/tests/features_surface.py
+@@ -1187,9 +1187,9 @@ def _bd_read_back(ratios, samples):
+ 
+ 
+ _br_table("a group's split comes back from the store within its bounds; an unreadable one, or a count no fold could write, starts unlearned",
+-          _bd_read_back, (({"r": 1.4}, {"r": 7}), (1.4, 7)), (({"r": 9.0}, {"r": 7}), (3.0, 7)), (({"r": 1.4}, {}), (1.4, 0)), (({"r": 1.4}, {"r": 0}), (1.4, 0)),
++          _bd_read_back, (({"r": 1.4}, {"r": 7}), (1.4, 7)), (({"r": 9.0}, {"r": 7}), (3.0, 7)), (({"r": 1.4}, {}), (1.4, 1)), (({"r": 1.4}, {"r": 0}), (1.0, 0)),
+           (({"r": 1.4}, {"r": 2**31}), (1.4, 2**31)), (({"r": 1.4}, {"r": 2**31 + 1}), (1.0, 0)), (({"r": 1.4}, {"r": -1}), (1.0, 0)),
+-          (({}, {"r": 7}), (1.0, 0)), ((None, {"r": 7}), (1.0, 0)), (({"r": 1.4}, [7]), (1.4, 0)), (({"r": "x"}, {"r": 7}), (1.0, 0)))
++          (({}, {"r": 7}), (1.0, 0)), ((None, {"r": 7}), (1.0, 0)), (({"r": 1.4}, [7]), (1.4, 1)), (({"r": "x"}, {"r": 7}), (1.0, 0)))
+ _bd_out = _br_const.CONF_OUTDOOR_TEMP_ENTITY
+ 
+ 
+diff --git a/tests/finite_boundary.py b/tests/finite_boundary.py
+index d558a18ffd..7a5e010cce 100644
+--- a/tests/finite_boundary.py
++++ b/tests/finite_boundary.py
+@@ -2263,6 +2263,8 @@ def _a6_enrich(coord, t0) -> None:
+         learners_of(coord).freq_map.observe(30.0 + 5 * decile, kw, 20.0, 100.0)
+     # Counts behind the learned ratios: one nothing was learned for gives way at the load (#5070), and no probe of it would land.
+     learners_of(coord).buffer_cooling_samples, learners_of(coord).cop_samples = 6, 7
++    learners_of(coord).house_heat_loss_samples, coord._dhw_learner.standby.samples = 5, 4
++    learners_of(coord).splits["lower floor"] = learners_of(coord).splits["lower floor"]._replace(samples=3)
+     learners_of(coord).solar_aperture["n"] = 8.0
+     learners_of(coord).capacity_envelope[3] = [7.5, 2]
+     learners_of(coord).cop_baseline[(4, False)] = [3.1, 5]

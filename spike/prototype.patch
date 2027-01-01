@@ -173,7 +173,7 @@ index f5262b8609..34d772db01 100644
                  self.standby.apply(float(rate))
              except (TypeError, ValueError):
 diff --git a/custom_components/heatpump_optimizer/fabric_learning.py b/custom_components/heatpump_optimizer/fabric_learning.py
-index 49d6fb042c..2e57372edb 100644
+index 49d6fb042c..b02d1a971e 100644
 --- a/custom_components/heatpump_optimizer/fabric_learning.py
 +++ b/custom_components/heatpump_optimizer/fabric_learning.py
 @@ -13,7 +13,7 @@ import logging
@@ -200,7 +200,15 @@ index 49d6fb042c..2e57372edb 100644
      CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
      CONF_INDOOR_TEMP_ENTITY,
      CONF_LOWER_FLOOR_TEMP_ENTITY,
-@@ -89,6 +97,8 @@ HOUSE_LOSS_MAX_STEP = 0.05
+@@ -39,6 +47,7 @@ from .const import (
+     INTERNAL_GAINS_MIN_UA_CONFIDENCE,
+     LOWER_FLOOR_LOSS_RATIO_MAX,
+     LOWER_FLOOR_LOSS_RATIO_MIN,
++    finite_float,
+ )
+ from .drift import utc_elapsed_seconds
+ from .thermal_model import (
+@@ -89,6 +98,8 @@ HOUSE_LOSS_MAX_STEP = 0.05
  # in UA is the same whether the learned value sits in the settings or in
  # the multiplier.
  LEARNER_TRUST_REGION = 0.5
@@ -209,7 +217,7 @@ index 49d6fb042c..2e57372edb 100644
  # Below this indoor/outdoor difference the residual says almost nothing about
  # UA and dividing by it amplifies sensor noise without limit.
  HOUSE_LOSS_MIN_DELTA = 6.0
-@@ -312,7 +322,7 @@ def fold_internal_gains(
+@@ -312,7 +323,7 @@ def fold_internal_gains(
  
  
  def fold_house_heat_loss(
@@ -218,7 +226,7 @@ index 49d6fb042c..2e57372edb 100644
  ) -> tuple[float, float] | None:
      """``(target scale, new scale)`` of one accepted residual, or ``None``.
  
-@@ -323,11 +333,19 @@ def fold_house_heat_loss(
+@@ -323,11 +334,19 @@ def fold_house_heat_loss(
      return learner_newton_step(
          scale,
          base_u, capacity, residual, delta_t, dt_h,
@@ -239,7 +247,7 @@ index 49d6fb042c..2e57372edb 100644
  #: Exponential forget factor for the joint ``(dT, z)`` OLS moments (#4667, #4668).
  #: Effective sample count is ``1 / (1 - decay) = 2000`` (~21 days at 15-min steps),
  #: spanning a multi-day weather swing while attenuating white sensor noise before
-@@ -453,7 +471,7 @@ def restored_gains_profile(stored: Any, held: list[float] | None) -> list[float]
+@@ -453,7 +472,7 @@ def restored_gains_profile(stored: Any, held: list[float] | None) -> list[float]
  
  
  def fold_house_heat_loss_step(
@@ -248,7 +256,7 @@ index 49d6fb042c..2e57372edb 100644
      scale: float,
      profile: list[float] | None,
      params: ThermalParameters,
-@@ -462,17 +480,17 @@ def fold_house_heat_loss_step(
+@@ -462,17 +481,17 @@ def fold_house_heat_loss_step(
      delta_t: float,
      dt_h: float,
      *,
@@ -269,7 +277,7 @@ index 49d6fb042c..2e57372edb 100644
      return None if step is None else (step[0], step[1], updated_profile)
  
  
-@@ -500,20 +518,49 @@ def house_heat_loss_anchor(params: ThermalParameters, ratio: float) -> float:
+@@ -500,20 +519,50 @@ def house_heat_loss_anchor(params: ThermalParameters, ratio: float) -> float:
  #: (R10-HOTFIX-LEARNER-INPUTS, D2-s3-04). Evidence fitted against one sensor
  #: says nothing about a sensor in another place. The hot-water stores carry
  #: their tank sensor themselves (``DhwProfileLearner``).
@@ -322,14 +330,15 @@ index 49d6fb042c..2e57372edb 100644
  
  
 +def taught(count: Any) -> bool:
-+    """THE COUNT RULE: a stored value whose sample count is 0 is no evidence. A value with no count beside it is kept (#5070), as one sample."""
-+    return count is None or count > 0
++    """THE COUNT RULE: a stored value whose sample count is 0 is no evidence. A value with no count beside it is kept (#5070), as one sample;
++    an unreadable count is the reader's own to refuse."""
++    return finite_float(count) != 0
 +
 +
  def learner_entities(config: Any) -> dict[str, str]:
      """The ``SENSOR_LEARNERS`` ids configured now, "" where unset."""
      cfg = config or {}
-@@ -552,7 +599,7 @@ def without_swapped(stored: Mapping[str, Any], was: Any, now: Mapping[str, Any])
+@@ -552,7 +601,7 @@ def without_swapped(stored: Mapping[str, Any], was: Any, now: Mapping[str, Any])
              kept[head] = {k: v for k, v in kept[head].items() if k != leaf}
          else:
              del kept[head]
