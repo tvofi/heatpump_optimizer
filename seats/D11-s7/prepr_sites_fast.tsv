@@ -114,3 +114,4 @@ tools/pr/prepr.sh:2128:26	step	no-row	merged_steps	step "merged structure" "$r" 
 tools/pr/prepr.sh:2157:6	exit	killed	full_optin_check	exit 2	FAIL (P806) blank PREPR_FULL refuses (exit 2) (got 0, wanted 2)
 tools/pr/prepr.sh:2300:24	return	killed	pipe_grep_q_sites	printf '%s\n' "$out"; return 1	FAIL and a planted early-exit grep site is found (null control) (got 0, wanted 1)
 tools/pr/prepr.sh:2320:4	return	killed	tmp_floor_check	return 3	FAIL a temp dir under the floor refuses with rc 3 (got 0, wanted 3)
+tools/pr/prepr.sh:1026:2	return	killed	closures_records_here	return 1	FAIL 6b leaves a scoped diff's recordings to CI off Linux by default, owing no recorder interpreter (got 1, wanted 3)

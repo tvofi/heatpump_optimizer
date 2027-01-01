@@ -39,9 +39,9 @@ CTL = ["bash tools/audit/seat/open_pr.sh --self-test", "bash tools/audit/seat/up
 if "--full" in A: CTL = [f"{py} tests/entities.py"]
 def one(c):
     p = subprocess.run(c, shell=True, cwd=t + "/t", env=dict(os.environ, PYTHONPATH="tests/hastub", TMPDIR=t), capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
-    return c, p.returncode, [x.strip()[:200] for x in p.stdout.splitlines() if re.match(r"\s*FAIL ", x)], (p.stdout + p.stderr).strip().splitlines()[-1:]
+    return c, p.returncode, [x.strip()[:200] for x in p.stdout.splitlines() if re.match(r"\s*FAIL (?!(a\d+|hb|pub):)|\d+ of \d+ .*FAILED|ALL \d+ ", x)], (p.stdout + p.stderr).strip().splitlines()[-1:]
 with cf.ThreadPoolExecutor(3) as ex: R = list(ex.map(one, CTL))
 subprocess.run(["git", "worktree", "remove", "--force", t + "/t"]); shutil.rmtree(t, ignore_errors=True)
-for c, rc, bad, tail in R: print(f"{'red  ' if rc else 'green'} {re.sub(r'(/[^ ]*)+/', '', c)[:90]} | {bad[:6]} | {str(tail)[:160]}")
+for c, rc, bad, tail in R: print(f"{'red  ' if rc else 'green'} {re.sub(r'(/[^ ]*)+/', '', c)[:90]} | {bad[:20]} | {str(tail)[:160]}")
 print(f"RESULT sites_deleted={sum(map(len, by.values()))} sites\nRESULT outside_noticed={sum(bool(r[1]) for r in R)} checks")
 print(f"RESULT load1={os.getloadavg()[0]:.2f}\nRESULT thread_factor=1.0\nRESULT swapins=0")
