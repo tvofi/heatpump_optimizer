@@ -41,7 +41,7 @@ class AwayReturnDateTime(HeatPumpOptimizerEntity, DateTimeEntity):
     def native_value(self) -> datetime | None:
         # The live override, not the payload's copy, which changes only after
         # the refresh the set call asks for has run its solve (v6.6.12).
-        return parse_return_time(self.coordinator.away_state.override_return_iso)
+        return parse_return_time(self.coordinator.away_state.return_iso(self.coordinator.away_wish))
 
     async def async_set_value(self, value: datetime) -> None:
         await self.coordinator.async_set_away(return_time=value, refresh=False)

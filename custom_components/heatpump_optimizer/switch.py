@@ -141,7 +141,7 @@ class AwaySwitch(_KeyedSwitch):
 
     @property
     def is_on(self) -> bool:
-        return bool(self.coordinator.away_state.override_active)
+        return bool(self.coordinator.away_wish)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self.coordinator.async_set_away(active=True, refresh=False)

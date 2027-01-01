@@ -638,7 +638,11 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
     action: CurrentAction = {**base} if base else {}
     overlay(action, held, specs)
     coord.adopt_action(action)
-    held.end.arm(held.book.next_end(), now, coord.hass, coord.entry, lambda: coord.tasks.spawn(coord.async_apply_held()))
+    if (first := held.book.next_end()) is None:
+        held.end.drop()
+    else:
+        due = coord.async_apply_held if first.kind in wishes.ON_THE_ACTION else coord.async_request_refresh
+        held.end.arm(first.until, now, coord.hass, coord.entry, lambda: coord.tasks.spawn(due()))
     if held.space_settle_until != tail:
         _schedule_persist(coord)
 
@@ -654,6 +658,7 @@ def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
 
 
 #: Each stored wish: its key in the document, its kind and its channel.
+AWAY_KEY = f"{wishes.AWAY}_{wishes.HOUSE}"
 _STORED = tuple((prefix + channel, kind, channel) for kind, prefix in ((wishes.BOOST, ""), (wishes.BLOCK, "block_")) for channel in CHANNELS)
 
 
@@ -687,8 +692,8 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
     return payload
 
 
-async def persist(coord: _BoostCoord) -> None:
-    await save_held(
+async def persist(coord: _BoostCoord) -> bool:
+    return await save_held(
         coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
     )
 
@@ -713,6 +718,9 @@ def _adopt_stored(held: BoostState, raw: Mapping[str, Any], now: datetime) -> No
         # Both sides through as_utc (#1299): a stored stamp may be naive.
         if end is not None and dt_util.as_utc(end) > dt_util.as_utc(now):
             held.restore_boost(channel, end, _restored_length(key, record), now, kind)
+    if isinstance(away := raw.get(AWAY_KEY), Mapping) and held.book.get(wishes.AWAY, wishes.HOUSE) is None:
+        held.book.put(wishes.Wish(wishes.AWAY, wishes.HOUSE, None, _parse_until(away.get("until"))))
+        held.book.lapse(now)
     held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
     held.cool_off = raw.get("block_cool_off") is True
     _restore_settle(held, raw, now)
@@ -852,7 +860,10 @@ async def restore_session(
     (#1739); the boost half keeps only the coordinator's public surface.
     """
     await away_mode.restore_override(coord, adopt_away, config, read_entity)
+    moved = held_for(coord).book.get(wishes.AWAY, wishes.HOUSE) is not None  # from away's own store, once
     await restore(coord)
+    if moved and await persist(coord):  # the record first: a stop between the two finds the switch in both
+        await away_mode.persist_override(coord, coord.away_state)
     await restore_pace(coord.hass, coord.entry.entry_id, solve_gate.gate_for(coord))
     if hybrid_source.configured(config):
         hybrid_source.adopt(coord, hybrid_source.flags_from(await load_mapping(_hybrid_store(coord), _HYBRID)))

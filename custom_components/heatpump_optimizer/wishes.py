@@ -13,11 +13,15 @@ from .drift import utc_elapsed_seconds, utc_shift
 
 BOOST = "boost"
 BLOCK = "block"
+AWAY = "away"
+HOUSE = "house"
+#: Laid on the action in hand; the end of any other kind needs a new plan.
+ON_THE_ACTION = (BOOST, BLOCK)
 
 
 @dataclass(frozen=True)
 class Wish:
-    """One wish. No ``until`` lasts until it is taken back; no ``start`` was not seen."""
+    """One wish. No ``until`` lasts until it is taken back. ``start`` belongs to a length pressed: an end given as a time of day has none, and no step of the clock moves it."""
 
     kind: str
     target: str
@@ -77,10 +81,9 @@ class Wishes:
     def take(self, kind: str, target: str) -> Wish | None:
         return self.held.pop((kind, target), None)
 
-    def next_end(self) -> datetime | None:
-        """The instant the one timer is set for."""
-        ends = [w.until for w in self.held.values() if w.until is not None]
-        return min(ends, key=lambda end: end.timestamp(), default=None)
+    def next_end(self) -> Wish | None:
+        """The wish the one timer is set for: the first to end."""
+        return min((w for w in self.held.values() if w.until is not None), key=lambda w: w.until.timestamp(), default=None)
 
 
 class EndTimer:

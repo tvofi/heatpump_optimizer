@@ -558,6 +558,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "boost": {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
         "block_dhw/until": _AT, "block_space/until": _AT,
+        "away_house/until": Domain("instant", ahead_h=10 * 366 * 24),
         # boost.supply_link's mark: the block wrote OFF over cooling.
         "block_cool_off": _FLAG,
         # The heat-source veto's owner override, written only while on.
