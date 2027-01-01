@@ -225,7 +225,7 @@ def _power_limit(ev: Evidence) -> list[Part]:
     return [part(SHOWN, "free", kw=room["headroom_kw"], limit=room["limit_kw"])]
 
 
-def _quiet(ev: Evidence) -> list[Part]:
+def _quiet_hours(ev: Evidence) -> list[Part]:
     if not ev("C.quiet_set"):
         return []
     return [part(LOOK, "quiet", kind=ev("C.quiet")) if ev("C.quiet") else part(SHOWN, "quiet_not_now")]
@@ -237,7 +237,7 @@ def holds(ev: Evidence) -> list[Part]:
         out.append(part(LOOK, "fault"))
     if (ev("V.early_cutoff") or {}).get("cut_this_cycle"):
         out.append(part(LOOK, "warm_enough"))
-    out += _quiet(ev) + _power_limit(ev)
+    out += _quiet_hours(ev) + _power_limit(ev)
     if ev("D.peak_tariff_enabled") and ev("D.billed_peak_kw"):
         out.append(part(SHOWN, "peak", kw=ev("D.billed_peak_kw")))
     return out or one(NOT, "none_set")
