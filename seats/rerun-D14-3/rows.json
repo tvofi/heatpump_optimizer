@@ -1,0 +1,265 @@
+[
+ {
+  "id": "D14-s2-01",
+  "harness": "dev/audit/rounds/round13/D14/s2/ratchet_slack.py",
+  "flags": [
+   "no thread_factor"
+  ],
+  "metric": "planted_accepted",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 83.9,
+  "reproduced": "by-hand",
+  "other": {
+   "base_rc": "0",
+   "classes_read": "27",
+   "recorded_slack": "13",
+   "classes_with_slack": "7",
+   "perturbed_accepted": "0"
+  },
+  "held": null,
+  "load1": "2.59",
+  "thread_factor": null,
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D14-s2-02",
+  "harness": "dev/audit/rounds/round13/D14/s2/livehead_pause_blind.py",
+  "flags": [
+   "load1 from batch",
+   "no thread_factor"
+  ],
+  "metric": "misread_as_class",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "pause_cancels": "1",
+   "null_bot": "0",
+   "perturbed_with_pause_record": "0"
+  },
+  "held": null,
+  "load1": "2.91",
+  "thread_factor": null,
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D14-s2-03",
+  "harness": "dev/audit/rounds/round13/D14/s2/step_grid_card_gap.py",
+  "flags": [
+   "no thread_factor"
+  ],
+  "metric": "missed_by_gate",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 692.5,
+  "reproduced": "by-hand",
+  "other": {
+   "flagged_by_full": "4",
+   "perturbed_missed": "0"
+  },
+  "held": null,
+  "load1": "1.05",
+  "thread_factor": null,
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D14-s2-04",
+  "harness": "dev/audit/rounds/round13/D14/s2/ledger_commands.py",
+  "flags": [
+   "load1 from batch",
+   "no thread_factor"
+  ],
+  "metric": "dead_commands",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 18.6,
+  "reproduced": "by-hand",
+  "other": {
+   "null_dead": "0",
+   "perturbed_dead": "3"
+  },
+  "held": null,
+  "load1": "1.50",
+  "thread_factor": null,
+  "direction": "down",
+  "perturbed": "3",
+  "perturbation": "not-moved",
+  "void": true,
+  "null_value": "0"
+ },
+ {
+  "id": "D14-s2-05",
+  "harness": "dev/audit/rounds/round13/D14/s2/p6_unread_modules.py",
+  "flags": [
+   "load1 from batch",
+   "no thread_factor"
+  ],
+  "metric": "planted_accepted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 15.7,
+  "reproduced": "by-hand",
+  "other": {
+   "judged_reads": "69",
+   "unjudged_reads": "2",
+   "unjudged_modules": "2",
+   "unproduced_unjudged": "0",
+   "null_accepted": "0",
+   "perturbed_accepted": "0"
+  },
+  "held": null,
+  "load1": "1.90",
+  "thread_factor": null,
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D14-s2-71",
+  "harness": "dev/audit/rounds/round13/D14/s2-twin/registry_leak_solve_gate.py",
+  "flags": [],
+  "metric": "torn_alive",
+  "expected": null,
+  "got": "5",
+  "rc": 0,
+  "seconds": 0.9,
+  "reproduced": "by-hand",
+  "other": {
+   "mode": "baseline",
+   "gates_remaining": "5",
+   "total_coordinators": "5",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.79",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D14-s2-72",
+  "harness": "dev/audit/rounds/round13/D14/s2-twin/order_coupling_co_optimize.py",
+  "flags": [],
+  "metric": "leaked_attrs",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.6,
+  "reproduced": "by-hand",
+  "other": {
+   "mode": "baseline",
+   "leaked_early_return": "1",
+   "leaked_exception": "2",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.001",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D14-s2-73",
+  "harness": "dev/audit/rounds/round13/D14/s2-twin/livehead_cancel_snapshot.py",
+  "flags": [],
+  "metric": "class_count",
+  "expected": null,
+  "got": "25",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "mode": "baseline",
+   "class_minutes_lost": "260.3",
+   "unattributed_live": "2",
+   "examined": "36",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D14-s2-74",
+  "harness": "dev/audit/rounds/round13/D14/s2-twin/ledger_ratchet_drift.py",
+  "flags": [],
+  "metric": "drift",
+  "expected": null,
+  "got": "8",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "fold_ledger_checks_class_ratchet": "0",
+   "open_but_ratcheted": "2",
+   "stale_count": "6",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.73",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D14-s2-75",
+  "harness": "dev/audit/rounds/round13/D14/s2-twin/p2_stale_plants.py",
+  "flags": [],
+  "metric": "stale_plants",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "plants_total": "5",
+   "control_rc": "1",
+   "void_families": "4",
+   "ratchet_timeout_s": "900",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.40",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ }
+]
