@@ -71,10 +71,9 @@ def _outside_dunders(t: ast.AST):
         todo.extend(ast.iter_child_nodes(n))
 
 
-def _dict_of(v: ast.AST) -> bool:
-    """``vars(x)`` or ``x.__dict__``."""
-    return (isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == "vars") or \
-        (isinstance(v, ast.Attribute) and v.attr == "__dict__")
+def _vars_of(v: ast.AST) -> bool:
+    """``vars(x)``."""
+    return isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == "vars"
 
 
 def _reflective(t: ast.Module) -> int:
@@ -82,7 +81,7 @@ def _reflective(t: ast.Module) -> int:
     for x in _outside_dunders(t):
         if isinstance(x, ast.Call):
             f = x.func
-            if isinstance(f, ast.Attribute) and (f.attr in DUNDER_WRITES or f.attr in C.MUTATORS and _dict_of(f.value)):
+            if isinstance(f, ast.Attribute) and (f.attr in DUNDER_WRITES or f.attr in C.MUTATORS and _vars_of(f.value)):
                 n += 1
             elif isinstance(f, ast.Name) and f.id in ("setattr", "delattr"):
                 n += 1
@@ -103,7 +102,7 @@ def _reflective(t: ast.Module) -> int:
         elif isinstance(x, (ast.AugAssign, ast.AnnAssign)):
             tg = [x.target]
         for s in tg:
-            if isinstance(s, ast.Subscript) and _dict_of(s.value):
+            if isinstance(s, ast.Subscript) and (_vars_of(s.value) or isinstance(s.value, ast.Attribute) and s.value.attr == "__dict__"):
                 n += 1
     return n
 
@@ -111,7 +110,7 @@ def _reflective(t: ast.Module) -> int:
 def reflective_writes(ts: dict[str, ast.Module]) -> int:
     """Writes and mutations spelled reflectively: explicit ``__setattr__``-family calls,
     ``setattr``/``delattr`` (any name), ``type(x).m(...)``, unbound builtin mutators
-    (``list.append(x, ..)``), ``vars(x)[k] =`` / ``x.__dict__[k] =`` and a mutator called on either, ``getattr(o, n)(..)`` and
+    (``list.append(x, ..)``), ``vars(x)[k] =`` / ``x.__dict__[k] =``, a mutator called on ``vars(x)``, ``getattr(o, n)(..)`` and
     ``operator.setitem``/``delitem``."""
     return sum(C.remembered(t, "reflective_writes", lambda: _reflective(t)) for t in ts.values())
 
