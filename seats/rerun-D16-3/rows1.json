@@ -1,0 +1,218 @@
+[
+ {
+  "id": "D16-s3-01",
+  "harness": "dev/audit/rounds/round13/D16/s3/h1_restore_names_entity.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "8",
+  "rc": 0,
+  "seconds": 2.4,
+  "reproduced": "by-hand",
+  "other": {
+   "left_live": "8",
+   "cells_live": "30",
+   "left_entities_live": "3",
+   "left_gone": "14",
+   "cells_gone": "30",
+   "null_same_entity": "0",
+   "space_rule_r_left": "0",
+   "wall": "1.6",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.32",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D16-s3-02",
+  "harness": "dev/audit/rounds/round13/D16/s3/h2_row_release.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "27",
+  "rc": 0,
+  "seconds": 1.1,
+  "reproduced": "by-hand",
+  "other": {
+   "sibling_left": "27",
+   "sibling_cells": "24",
+   "sibling_cell_min": "0",
+   "sibling_cell_max": "2",
+   "sibling_left_drop_most_favourable": "25",
+   "null_sibling_left": "0",
+   "retry_left": "2",
+   "null_retry_left": "0",
+   "wall": "0.5",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.38",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D16-s3-03",
+  "harness": "dev/audit/rounds/round13/D16/s3/h2_row_release.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 1.2,
+  "reproduced": "by-hand",
+  "other": {
+   "sibling_left": "27",
+   "sibling_cells": "24",
+   "sibling_cell_min": "0",
+   "sibling_cell_max": "2",
+   "sibling_left_drop_most_favourable": "25",
+   "null_sibling_left": "0",
+   "retry_left": "2",
+   "null_retry_left": "0",
+   "wall": "0.5",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.43",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D16-s3-04",
+  "harness": "dev/audit/rounds/round13/D16/s3/h4_frequency_standdown.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "24",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "stranded_cycles": "24",
+   "latched": "1",
+   "null_stranded_cycles": "0",
+   "wall": "0.2",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.43",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D16-s3-05",
+  "harness": "dev/audit/rounds/round13/D16/s3/h5_ledger_blind_holds.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "0",
+  "rc": 0,
+  "seconds": 3.9,
+  "reproduced": "by-hand",
+  "other": {
+   "recorded": "0",
+   "site_calls": "2294",
+   "blind_cells": "42",
+   "null_recorded_arbiter": "1353",
+   "script_error": "None",
+   "wall": "3.3",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.47",
+  "thread_factor": "1.00",
+  "direction": "up",
+  "perturbed": "2294",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "1353"
+ },
+ {
+  "id": "D16-s3-06",
+  "harness": "dev/audit/rounds/round13/D16/s3/h8_cooling_supply.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "24",
+  "rc": 0,
+  "seconds": 0.9,
+  "reproduced": "by-hand",
+  "other": {
+   "stranded_off_cycles": "24",
+   "notices": "0",
+   "null_running_step": "0",
+   "null_space_circuit_left": "0",
+   "setpoints_left": "10",
+   "wall": "0.3",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.55",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D16-s3-71",
+  "harness": "dev/audit/rounds/round13/D16/s3-twin/f71_deferred_row_fault_hold.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.6,
+  "reproduced": "by-hand",
+  "other": {
+   "unrestored_row_slots": "2",
+   "reload_row_still_armed": "1",
+   "perturbed_unrestored_row_slots": "0",
+   "perturbed_reload_row_still_armed": "0",
+   "unrestored_on_remove": "2",
+   "perturbed_unrestored_on_remove": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.59",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
