@@ -443,12 +443,12 @@ def next_trial(nxt: str, tags: list[str]) -> tuple[str | None, str | None]:
     return f"{nxt}-beta.{top[3] + 1 if target == top[:3] else 1}", None
 
 
-def trial_window_start(last_tag: str | None, tags: list[str]) -> str | None:
+def trial_window_start(last_tag: str, tags: list[str]) -> str:
     """Where a trial's notes start: the newest trial above the last stamp, or that
     stamp. HACS shows the notes of every version between the installed one and the
     offered one, so each trial names only what is new in it. A trial's parent is on
     main, so `<trial>..HEAD` is main's own line since it."""
-    floor = version_tuple(last_tag) if last_tag else (0, 0, 0)
+    floor = version_tuple(last_tag)
     trials = [t for t in tags if trial_tuple(t) and trial_tuple(t)[:3] > floor]
     return max(trials, key=trial_tuple, default=last_tag)
 
@@ -1229,6 +1229,15 @@ def _stamp_run_rows(check) -> None:
               doubles={"last_stamped_tag": lambda tags, at: None})
         trial("manifest behind VERSION", 6, "is not VERSION 1.2.3",
               change=lambda: (commit(manifest, '{"version": "0.0.1"}\n')(), trial_notes_for(1)))
+        def origin_ahead():
+            ahead = git("commit-tree", f"{base}^{{tree}}", "-p", base, "-m", "elsewhere").strip()
+            git("push", "-q", "origin", f"{ahead}:main")
+            git("update-ref", "refs/remotes/origin/main", base)
+        trial("a main that moved since the last fetch", 1, "is not origin/main", change=origin_ahead)
+        trial("a host path in the notes, read by the guard itself", "content", "host-path",
+              doubles={"push_via": lambda *a: 1 / 0},
+              change=lambda: trial_notes_for(1, "- work (#7), in " + "/".join(("", "Users", "exampleuser", "y"))),
+              **pushing)
         trial("held content", "content", "a host or a credential",
               doubles={"content_held": lambda c: ["h"], "push_via": lambda *a: 1 / 0}, **pushing)
         trial("a rejected push", "trial", "none was made here: rejected",
@@ -3442,87 +3451,6 @@ def undo_local_stamp(nxt: str, pre_head: str, runner=None, notes: Path = NOTES) 
     notes.write_bytes(kept)
 
 
-def publish_stamp(args, nxt: str, head: str, push_via=push_via, refresh_origin=refresh_origin,
-                  claims_selfcheck=claims_selfcheck, undo_local_stamp=undo_local_stamp,
-                  sh=sh, content_held=content_held) -> int:
-    """Everything after the stamp commit and tag exist locally.
-
-    The collaborators are parameters so --self-test can drive this path with
-    doubles and never push; their defaults are the real functions, under the
-    same names, so main's call is the production path unchanged."""
-    # The claims self-check runs first, on every stamp that made a commit and
-    # before anything leaves this checkout. A refused commit is discarded here,
-    # while it is still local, rather than found by main's push run.
-    passed, output = claims_selfcheck()
-    if not passed:
-        undo_local_stamp(nxt, head)
-        raise Refuse("claims", "the stamp commit fails `env_drift.py --claims-only "
-                               f"{CLAIMS_SELFCHECK_REF}`, the check main's push run applies; "
-                               f"nothing was pushed, the commit and tag v{nxt} were discarded "
-                               "and RELEASE_NOTES.md is kept. The check said:\n" + output)
-    print(f"claims self-check: {output.splitlines()[-1]}")
-    if args.push:
-        held = content_held()
-        if held:
-            undo_local_stamp(nxt, head)
-            raise Refuse("content", "the stamp commit would publish a host or a credential; nothing was pushed, "
-                                    f"the commit and tag v{nxt} were discarded: " + "; ".join(held))
-        # main moves between fetch and push when another session is merging.
-        # A rejected push must leave nothing behind: no local tag that would
-        # make the retry refuse under rule 3, no stamp commit off main.
-        try:
-            push_via("HEAD:main", args.push_key, args.known_hosts)
-        except subprocess.CalledProcessError as exc:
-            sh("git", "tag", "-d", f"v{nxt}")
-            sh("git", "reset", "--hard", "origin/main")
-            raise Refuse(1, "push to main was rejected (main moved, or the pushing identity was "
-                            "refused); the stamp commit and tag were "
-                            "discarded -- fetch, rewrite the notes for the new HEAD, run again: "
-                            + exc.stderr.strip().splitlines()[-1]) from exc
-        if args.push_key is not None:
-            warning = refresh_origin()
-            if warning:
-                print(f"WARNING: {warning}", file=sys.stderr)
-        # The tag push is the one step that can fail AFTER the commit is
-        # already public, and in some environments it always does: push
-        # credentials scoped to branches get 403 on refs/tags while
-        # refs/heads succeeds. Raising here left the stamp half-done and
-        # quiet -- the version commit on main, the tag local only, and so
-        # no GitHub Release at all, because release.yml triggers on the tag
-        # push. v6.3.10 and v6.3.11 both went missing exactly that way
-        # before anyone thought to look at the releases page.
-        #
-        # So this failure is reported rather than raised, and the caller is
-        # pointed at the recovery release.yml already documents for the
-        # branch-scoped case: dispatch it with the tag name and it creates
-        # the tag at the commit it runs on. Nothing is rolled back -- the
-        # commit belongs on main either way, and rule 3 refuses a second
-        # stamp of a version that is already there.
-        try:
-            push_via(f"v{nxt}", args.push_key, args.known_hosts)
-        except subprocess.CalledProcessError as exc:
-            why = (exc.stderr or "").strip().splitlines()
-            print(f"RESULT stamped=v{nxt} tag_pushed=false")
-            print(f"WARNING: v{nxt} is committed on main but its tag was NOT pushed: "
-                  + (why[-1] if why else "git push failed"), file=sys.stderr)
-            print(f"         There is no GitHub Release yet. Dispatch the Release "
-                  f"workflow with tag=v{nxt} at this commit -- it creates the tag "
-                  f"itself -- or push refs/tags/v{nxt} from a checkout whose "
-                  f"credentials allow it.", file=sys.stderr)
-            return 3
-    print(f"RESULT stamped=v{nxt} tag_pushed={'true' if args.push else 'false'}")
-    return 0
-
-
-# --- the stamp ---------------------------------------------------------------
-
-def stamp_message(nxt: str, title: str) -> str:
-    """The stamp commit's message: the subject alone. No attribution trailer of any
-    kind -- app_push's ref_privacy refuses a push whose commit carries one
-    (R10-FLY-NO-FOOTERS), which is why this is a function --self-test can drive."""
-    return f"v{nxt}: stamp {title}"
-
-
 def clean_main_head() -> str:
     """Rule 1, after the fetch: HEAD, which is origin/main, in a tree clean but for the notes."""
     head = sh("git", "rev-parse", "HEAD").strip()
@@ -3613,6 +3541,87 @@ def trial_run(args) -> int:
     sh("git", "tag", f"v{trial}", commit)
     print(f"RESULT trial=v{trial} tag_pushed={'true' if args.push else 'false'}")
     return 0
+
+
+def publish_stamp(args, nxt: str, head: str, push_via=push_via, refresh_origin=refresh_origin,
+                  claims_selfcheck=claims_selfcheck, undo_local_stamp=undo_local_stamp,
+                  sh=sh, content_held=content_held) -> int:
+    """Everything after the stamp commit and tag exist locally.
+
+    The collaborators are parameters so --self-test can drive this path with
+    doubles and never push; their defaults are the real functions, under the
+    same names, so main's call is the production path unchanged."""
+    # The claims self-check runs first, on every stamp that made a commit and
+    # before anything leaves this checkout. A refused commit is discarded here,
+    # while it is still local, rather than found by main's push run.
+    passed, output = claims_selfcheck()
+    if not passed:
+        undo_local_stamp(nxt, head)
+        raise Refuse("claims", "the stamp commit fails `env_drift.py --claims-only "
+                               f"{CLAIMS_SELFCHECK_REF}`, the check main's push run applies; "
+                               f"nothing was pushed, the commit and tag v{nxt} were discarded "
+                               "and RELEASE_NOTES.md is kept. The check said:\n" + output)
+    print(f"claims self-check: {output.splitlines()[-1]}")
+    if args.push:
+        held = content_held()
+        if held:
+            undo_local_stamp(nxt, head)
+            raise Refuse("content", "the stamp commit would publish a host or a credential; nothing was pushed, "
+                                    f"the commit and tag v{nxt} were discarded: " + "; ".join(held))
+        # main moves between fetch and push when another session is merging.
+        # A rejected push must leave nothing behind: no local tag that would
+        # make the retry refuse under rule 3, no stamp commit off main.
+        try:
+            push_via("HEAD:main", args.push_key, args.known_hosts)
+        except subprocess.CalledProcessError as exc:
+            sh("git", "tag", "-d", f"v{nxt}")
+            sh("git", "reset", "--hard", "origin/main")
+            raise Refuse(1, "push to main was rejected (main moved, or the pushing identity was "
+                            "refused); the stamp commit and tag were "
+                            "discarded -- fetch, rewrite the notes for the new HEAD, run again: "
+                            + exc.stderr.strip().splitlines()[-1]) from exc
+        if args.push_key is not None:
+            warning = refresh_origin()
+            if warning:
+                print(f"WARNING: {warning}", file=sys.stderr)
+        # The tag push is the one step that can fail AFTER the commit is
+        # already public, and in some environments it always does: push
+        # credentials scoped to branches get 403 on refs/tags while
+        # refs/heads succeeds. Raising here left the stamp half-done and
+        # quiet -- the version commit on main, the tag local only, and so
+        # no GitHub Release at all, because release.yml triggers on the tag
+        # push. v6.3.10 and v6.3.11 both went missing exactly that way
+        # before anyone thought to look at the releases page.
+        #
+        # So this failure is reported rather than raised, and the caller is
+        # pointed at the recovery release.yml already documents for the
+        # branch-scoped case: dispatch it with the tag name and it creates
+        # the tag at the commit it runs on. Nothing is rolled back -- the
+        # commit belongs on main either way, and rule 3 refuses a second
+        # stamp of a version that is already there.
+        try:
+            push_via(f"v{nxt}", args.push_key, args.known_hosts)
+        except subprocess.CalledProcessError as exc:
+            why = (exc.stderr or "").strip().splitlines()
+            print(f"RESULT stamped=v{nxt} tag_pushed=false")
+            print(f"WARNING: v{nxt} is committed on main but its tag was NOT pushed: "
+                  + (why[-1] if why else "git push failed"), file=sys.stderr)
+            print(f"         There is no GitHub Release yet. Dispatch the Release "
+                  f"workflow with tag=v{nxt} at this commit -- it creates the tag "
+                  f"itself -- or push refs/tags/v{nxt} from a checkout whose "
+                  f"credentials allow it.", file=sys.stderr)
+            return 3
+    print(f"RESULT stamped=v{nxt} tag_pushed={'true' if args.push else 'false'}")
+    return 0
+
+
+# --- the stamp ---------------------------------------------------------------
+
+def stamp_message(nxt: str, title: str) -> str:
+    """The stamp commit's message: the subject alone. No attribution trailer of any
+    kind -- app_push's ref_privacy refuses a push whose commit carries one
+    (R10-FLY-NO-FOOTERS), which is why this is a function --self-test can drive."""
+    return f"v{nxt}: stamp {title}"
 
 
 #: The ref a running stamp publishes (`STAMP_HOLD_REF` in merge_train.py): the

@@ -354,8 +354,8 @@ number ends in `-beta.` and a figure. You are offered one only if you ask for it
 
 To go back, turn the switch off, run the action `update.install` on the update
 entity with the last regular version, for example `version: v12.0.0`, and restart
-Home Assistant. An older version may not be able to read what a newer one has
-learned. That part then starts again, unless you restore the backup.
+Home Assistant. The regular version may not be able to read what the trial version
+has learned. That part then starts again, unless you restore the backup.
 
 ### Manual
 
