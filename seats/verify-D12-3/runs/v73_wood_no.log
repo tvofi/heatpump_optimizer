@@ -1,11 +1,11 @@
-RESULT furnace=False tank=False probes=False: (probe stored, reads back, model wood tank, layout)=(False, None, False, 'no_valve')
-RESULT furnace=False tank=False probes=True: (probe stored, reads back, model wood tank, layout)=(True, True, False, 'no_valve')
-RESULT furnace=False tank=True probes=False: (probe stored, reads back, model wood tank, layout)=(False, True, False, 'no_valve')
-RESULT furnace=False tank=True probes=True: (probe stored, reads back, model wood tank, layout)=(True, True, False, 'no_valve')
-RESULT furnace=True tank=False probes=False: (probe stored, reads back, model wood tank, layout)=(False, None, False, 'no_valve')
-RESULT furnace=True tank=False probes=True: (probe stored, reads back, model wood tank, layout)=(True, True, True, 'no_valve')
-RESULT furnace=True tank=True probes=False: (probe stored, reads back, model wood tank, layout)=(False, True, False, 'no_valve')
-RESULT furnace=True tank=True probes=True: (probe stored, reads back, model wood tank, layout)=(True, True, True, 'no_valve')
-RESULT switch a stored tank yes->no: (False, None, False, 'no_valve')
+RESULT furnace=False tank=False probes=False: (probe stored, reads back, model wood tank, layout)=(False, None, False, 'single_tank_valve')
+RESULT furnace=False tank=False probes=True: (probe stored, reads back, model wood tank, layout)=(True, True, False, 'single_tank_valve')
+RESULT furnace=False tank=True probes=False: (probe stored, reads back, model wood tank, layout)=(False, True, False, 'single_tank_valve')
+RESULT furnace=False tank=True probes=True: (probe stored, reads back, model wood tank, layout)=(True, True, False, 'single_tank_valve')
+RESULT furnace=True tank=False probes=False: (probe stored, reads back, model wood tank, layout)=(False, None, False, 'single_tank_valve')
+RESULT furnace=True tank=False probes=True: (probe stored, reads back, model wood tank, layout)=(True, True, True, 'two_tank_4way')
+RESULT furnace=True tank=True probes=False: (probe stored, reads back, model wood tank, layout)=(False, True, False, 'single_tank_valve')
+RESULT furnace=True tank=True probes=True: (probe stored, reads back, model wood tank, layout)=(True, True, True, 'two_tank_4way')
+RESULT switch a stored tank yes->no: (False, None, False, 'single_tank_valve')
 RESULT thread_factor=1.000
-RESULT load1=1.02
+RESULT load1=0.27
