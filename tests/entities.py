@@ -12944,7 +12944,7 @@ for _extra_flow, _extra_step in (("config", "quick_setup"), ("options", "setup_c
         _flow_fields.add((_extra_flow, _extra_step, (), _ek))
 for _row in config_flow._OPTION_FIELDS:
     _row_keys = (
-        list(_row.widget({})) if _row.default is config_flow._DYNAMIC else [_row.key]
+        list(_row.widget({})) if _row.default is config_flow.DYNAMIC else [_row.key]
     )
     for _k in _row_keys:
         _flow_fields.add(
@@ -18887,8 +18887,7 @@ _mig_class = {
     "flow": {
         r.key for r in config_flow._OPTION_FIELDS
         if isinstance(r.widget, _mig_selector.NumberSelector)
-        or (isinstance(r.widget, config_flow._ByHass)
-            and re.search(r"\b_(money|number)\(", _mig_inspect.getsource(r.widget.of)))
+        or isinstance(r.widget, config_flow._ByHass)
     },
     "questionnaire": {
         m.schema for m, w in config_flow._questionnaire_fields({}).items()
@@ -23489,7 +23488,7 @@ _a5_seed_missing = [
     if row.default
     not in (
         config_flow.STORED,
-        config_flow._DYNAMIC,
+        config_flow.DYNAMIC,
         config_flow._SUGGESTED,
     )
     and not isinstance(row.default, (config_flow._Computed, config_flow._Suggested))

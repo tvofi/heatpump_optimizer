@@ -4762,8 +4762,8 @@ def surface_sources(services: dict | None = None) -> list[dict]:
             continue  # the wood row's key, shown under the valve: one surface
         # A `_Suggested` default renders its stored value, else its literal fallback: the fallback is the default a
         # fresh entry shows, so its Default cell is compared like any literal's (carry from r10-min-power-floor).
-        d = f.default.fallback if isinstance(f.default, config_flow._Suggested) else f.default
-        value = d if isinstance(d, (bool, int, float, str)) and not isinstance(d, config_flow._Rule) else _COMPUTED
+        d = f.default.fallback if isinstance(f.default, config_flow.Suggested) else f.default
+        value = d if isinstance(d, (bool, int, float, str)) else _COMPUTED
         add("option", f.key or f"{f.step}[{f.group}]", fields(opt_steps.get(f.step, {})).get(f.key, ""), value,
             titles.get(f.step, f.step))
     for p in sorted(BLUEPRINTS_DIR.glob("*.yaml")):
@@ -4974,7 +4974,7 @@ def check_surface_coverage() -> None:
     # A `_Suggested` default's fallback is the default a fresh entry shows; read as <computed>, its Default cell
     # would be compared against nothing (fix review of r10-user-docs-verify, block 2).
     suggested = {f.key: f.default.fallback for f in config_flow._OPTION_FIELDS
-                 if isinstance(f.default, config_flow._Suggested) and f.default.fallback is not None}
+                 if isinstance(f.default, config_flow.Suggested) and f.default.fallback is not None}
     by_id = {r["id"]: r["value"] for r in rows if r["class"] == "option"}
     R.check("every _Suggested option enumerates its fallback as its default, never <computed> (anchor: one exists)",
             bool(suggested) and all(by_id.get(k) == v and v != _COMPUTED for k, v in suggested.items()),
