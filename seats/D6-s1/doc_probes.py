@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Statements of README.md, docs/configuration.md, ROADMAP.md and RELEASE_NOTES.md that production contradicts when driven.
+
+Metric: per document, the number of listed statements whose stated value differs from the value production delivers.
+Key: the delivered value (a flag, a written option, a price vector, a raised issue id), never the text of the document.
+Run: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py [--perturb NAME]
+--perturb NAME applies, in memory, the production change that would make statement NAME true; its document's count falls by one.
+Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; exact; cloud box B1, 4 cores.
+"""
+import os
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+import asyncio, json, re, sys, time
+import numpy as np
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+from unittest import mock
+sys.path[:0] = ["tests", "custom_components"]
+from harness import FakeEntry, FakeHass
+from heatpump_optimizer import config_flow as cf, const, modbus_prefill, settings_index, setup_check, setup_page, zone_answers
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
+from heatpump_optimizer.entry_config import EntryConfig
+from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState, WeatherSeries
+
+PERT = sys.argv[sys.argv.index("--perturb") + 1] if "--perturb" in sys.argv else None
+PROBES = []
+
+
+def probe(doc, name, line):
+    def deco(fn):
+        PROBES.append((doc, name, line, fn))
+        return fn
+    return deco
+
+
+LEARNERS = ("solar_aperture_learning_enabled", "internal_gains_learning_enabled", "comfort_learning_enabled", "curve_learning_enabled")
+
+
+@probe("README.md", "learners", "57-61")
+def learners():
+    """'The solar aperture, internal gains, revealed comfort preference, heat-curve correction are all estimated from your own house.'"""
+    cfg = EntryConfig.from_mapping(dict.fromkeys(LEARNERS, True) if PERT == "learners" else {})
+    off = [k for k in LEARNERS if not getattr(cfg, k)]
+    return bool(off), f"{len(off)} of 4 off on a default install: {', '.join(off)}"
+
+
+def _notice_missing(key_words):
+    titles = [v["title"].lower() for v in json.load(open("custom_components/heatpump_optimizer/translations/en.json"))["issues"].values()]
+    if PERT in ("return_shared", "return_hot"):
+        titles += ["the pump return and the floor loop return are the same sensor"] if PERT == "return_shared" else [
+            "the floor return sensor reads far warmer than any floor loop"]
+    return not any(key_words in t for t in titles)
+
+
+@probe("README.md", "return_shared", "1032")
+def return_shared():
+    """Repair notice 'The pump return and the floor loop return are the same sensor'."""
+    m = _notice_missing("the pump return and the floor loop return are the same sensor")
+    return m, f"shipped issue titles carrying it: {0 if m else 1}"
+
+
+@probe("README.md", "return_hot", "1033")
+def return_hot():
+    """Repair notice 'The floor return sensor reads far warmer than any floor loop'."""
+    m = _notice_missing("the floor return sensor reads far warmer than any floor loop")
+    return m, f"shipped issue titles carrying it: {0 if m else 1}"
+
+
+def _setup_check_writes():
+    hass, entry = FakeHass(), FakeEntry(data={"heat_pump_max_power": 5.0})
+    wrote = []
+    hass.config_entries.async_update_entry = lambda e, **kw: wrote.append(kw)
+    item = mock.Mock(key="heat_pump_max_power", why_refused="", measured=6.5)
+    flow = SimpleNamespace(hass=hass, _entry=entry)
+
+    async def menu(*_a, **_k):
+        return {}
+    with mock.patch.object(settings_index, "parent_menu", menu):
+        ctx = mock.patch.object(hass.config_entries, "async_update_entry", lambda *a, **k: None) if PERT in (
+            "check_readonly", "check_readonly_cfg") else mock.patch.object(setup_page, "APPLY_STEP", setup_page.APPLY_STEP)
+        with ctx:
+            asyncio.run(setup_page._confirm_apply(flow, (), lambda given, cur: ({}, given), item.key, (item,), dict(entry.data)))
+    return wrote
+
+
+@probe("README.md", "check_readonly", "892")
+def check_readonly():
+    """'three read-only pages (system overview, setup check, and all settings as text)'."""
+    w = _setup_check_writes()
+    return bool(w), f"confirming a suggested figure wrote options {w}"
+
+
+@probe("docs/configuration.md", "check_readonly_cfg", "386-388")
+def check_readonly_cfg():
+    """'Four of the pages save nothing - ... Set-up check ... are read-only'."""
+    return check_readonly()
+
+
+@probe("docs/configuration.md", "dhw_day_bit", "727")
+def dhw_day_bit():
+    """'only while the DHW schedule (02C7H) has a day set' - bit 0 is no day (modbus_prefill._DAY_BITS)."""
+    raw = 0 if PERT == "dhw_day_bit" else 1
+    days = bin(raw & modbus_prefill._DAY_BITS).count("1")
+    row = lambda v: ("sensor.x", str(v), 1.0)
+    got = modbus_prefill.infer({"r711": row(raw), "r712": row(6 * 256), "r713": row(8 * 256 + 30)}, {}).get(const.CONF_DHW_WINDOWS)
+    return days == 0 and got is not None, f"days set={days}, suggested window={got!r}"
+
+
+@probe("docs/configuration.md", "quick_order", "150")
+def quick_order():
+    """'After Quick setup ... this screen reads the heat pump's own entities' - and line 30 states the other order."""
+    flow = cf.HeatPumpOptimizerConfigFlow()
+    flow.hass, flow.context, flow._quick_path = FakeHass(), {"source": "user"}, PERT == "quick_order"
+    first = asyncio.run(flow.async_step_quick_setup(None))["step_id"]
+    return first == "device_prefill", f"first screen of Quick setup={first}"
+
+
+def _buffer_loss_effect(two_zone):
+    """K by which the planned buffer level after 24 h falls when its cooling rate is raised tenfold, no valve."""
+    ends, flat = [], np.zeros(96)
+    held = ThermalParameters.buffer_tank_heat_loss_coefficient
+    for rate in (0.3, 3.0):
+        par = ThermalParameters(two_zone_enabled=two_zone, mixing_valve_mode="none", buffer_tank_volume=500.0, buffer_cooling_rate=rate)
+        # the production change that would make the sentence true: no loss outside two zones
+        made = property(lambda self: held.fget(self) if self.two_zone_enabled else 0.0) if PERT == "zones_only" else held
+        with mock.patch.object(ThermalParameters, "buffer_tank_heat_loss_coefficient", made):
+            track = ThermalModel(par).simulate_trajectory(
+                ThermalState(buffer_tank_temperature=45.0), flat + 2.0, WeatherSeries(outdoor_temps=flat), dt_hours=0.25)[4]
+        ends.append(float(track[-1]))
+    return ends[0] - ends[1]
+
+
+@probe("topology.py", "zones_only", "800")
+def zones_only():
+    """Setup overview, No mixing valve: 'with a standing loss modelled for two zones only'."""
+    one, two = _buffer_loss_effect(False), _buffer_loss_effect(True)
+    return one > 0.05, f"buffer level lost to a tenfold cooling rate over 24 h: one zone {one:.3f} K, two zones {two:.3f} K"
+
+
+@probe("RELEASE_NOTES.md", "fee_gap", "326")
+def fee_gap():
+    """v11.0.8 (and still): grid fee entity unavailable -> 'no price is formed until it reads again'."""
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "grid_fee_mode": "entity", "grid_fee_entity": "sensor.fee", "grid_fee_fixed": 0.25}
+    coord = HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data=cfg))
+    now = datetime(2026, 1, 5, tzinfo=timezone.utc)
+    steps = [now + timedelta(minutes=15 * i) for i in range(4)]
+    from heatpump_optimizer.grid_fee import GridFeeSchedule
+    if PERT == "fee_gap":
+        with mock.patch.object(GridFeeSchedule, "fee_vector", lambda self, s, v=None: np.full(len(s), np.nan)):
+            vec = coord._fee_series(steps)
+    else:
+        vec = coord._fee_series(steps)
+    finite = [float(x) for x in vec if x == x]
+    return bool(finite), f"plan fee vector with the entity absent={finite}, published fee={coord._current_grid_fee(now)}"
+
+
+@probe("ROADMAP.md", "group_cap", "11-14")
+def group_cap():
+    """'a house can have as many as it needs'."""
+    zones = [{"label": f"z{i}", "emitter": "none", "rooms": [], "floor_area": 10, "comfort_day": 20} for i in range(33)]
+    with mock.patch.object(zone_answers, "ZONE_GROUPS_MAX", 10 ** 6 if PERT == "group_cap" else zone_answers.ZONE_GROUPS_MAX):
+        try:
+            zone_answers.suggested_answers(zones, {})
+            why = "accepted"
+        except ValueError as err:
+            why = str(err)
+        except Exception as err:
+            why = f"past the cap ({type(err).__name__})"
+    return "1 to 32" in why, why
+
+
+if __name__ == "__main__":
+    t0, c0 = time.process_time(), time.thread_time()
+    counts = {}
+    for doc, name, line, fn in PROBES:
+        false, got = fn()
+        counts[doc] = counts.get(doc, 0) + bool(false)
+        print("CONTRADICTED" if false else "HOLDS", doc, line, name, got, sep="\t", flush=True)
+    for doc, n in counts.items():
+        print(f"RESULT {re.sub(r'[^A-Za-z]+', '_', doc)}_contradicted={n} count")
+    print(f"RESULT thread_factor={(time.process_time() - t0) / max(time.thread_time() - c0, 1e-9):.2f} ratio")
+    print(f"RESULT load1={os.getloadavg()[0]:.2f} load")
+    print("RESULT swapins=" + next(l.split()[1] for l in open("/proc/vmstat") if l.startswith("pswpin")) + " count")

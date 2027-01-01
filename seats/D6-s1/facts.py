@@ -31,7 +31,10 @@ def entities():
                 unit = e.native_unit_of_measurement
             except Exception:
                 unit = None
-            rows.append((nm, unit, getattr(e, "entity_registry_enabled_default", None),
+            on = getattr(e, "_attr_entity_registry_enabled_default", None)
+            if on is None:
+                on = getattr(e, "entity_registry_enabled_default", True)
+            rows.append((nm, unit, True if on is None else bool(on),
                          str(getattr(e, "entity_category", None))))
         out[plat] = rows
     return out
@@ -51,11 +54,40 @@ def fields():
     return rows
 
 
+def readme_tables(ents):
+    """(entity, attribute, README, runtime) for every entity-table row that differs, and the disabled-by-default list."""
+    import re
+    text = open("README.md").read()
+    part = text.split("\n## Entities")[1].split("\n### Conditional hybrid entities")[0]
+    doc = {}
+    for l in part.splitlines():
+        c = [x.strip() for x in l.strip().strip("|").split("|")]
+        if l.startswith("| ") and len(c) >= 2 and c[0] not in ("Sensor", "Binary sensor", "Button", "Entity"):
+            doc[c[0]] = c[1]
+    run = {r[0]: (p, r) for p, rows in ents.items() for r in rows}
+    bad = [(n, "missing from README", "", "") for n in run if n not in doc] + [(n, "not created", "", "") for n in doc if n not in run]
+    for n, u in doc.items():
+        if n in run and run[n][0] == "sensor":
+            unit = (run[n][1][1] or "—").replace("SEK", "CUR")
+            if u != unit:
+                bad.append((n, "unit", u, unit))
+    listed = re.split(r",\s*|\s+and\s+", re.sub(r"\s+", " ", part.split("\nDisabled by default:")[1].split(".\n")[0]).strip())
+    no_probe = {r[0] for p in ("sensor", "binary_sensor") for r in ents[p] if not r[2]}
+    dhw = {"DHW Cost (lifetime)", "DHW Energy (lifetime)", "DHW Heating Cost (next 24 h)", "DHW Heating Schedule", "DHW Setpoint Advisor", "Plan DHW Heating (next 24 h)"}
+    bad += [(n, "disabled-by-default list", "listed" if n in listed else "absent", "disabled" if n in no_probe else "enabled")
+            for n in sorted(set(listed) ^ (no_probe - dhw))]
+    return doc, listed, bad
+
+
 if __name__ == "__main__":
     for plat, rows in entities().items():
         for r in rows:
             print("ENT", plat, *r, sep="\t")
         print(f"RESULT {plat}_entities={len(rows)} count")
+    doc, listed, bad = readme_tables(entities())
+    for b in bad:
+        print("DIFF", *b, sep="\t")
+    print(f"RESULT readme_entity_rows={len(doc)} count\nRESULT readme_disabled_listed={len(listed)} count\nRESULT readme_entity_differences={len(bad)} count")
     f = fields()
     for r in f:
         print("FIELD", *r, sep="\t")
