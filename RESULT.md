@@ -1,3 +1,1 @@
-INCOMPLETE
-
-Unit rerun-D5-8: setup.
+Rows done: 31 of 31
