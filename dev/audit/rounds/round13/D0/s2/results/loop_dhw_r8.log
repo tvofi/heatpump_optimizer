@@ -1,0 +1,17 @@
+RESULT realised_gap[winter_typical/winter_cold/single-zone/dhw/plain/24h]=-0.0231 SEK {'realised_pct': -0.017852804066681452}
+RESULT realised_gap[winter_typical/winter_mild/single-zone/dhw/plain/24h]=-0.0158 SEK {'realised_pct': -0.029473453250266676}
+RESULT realised_gap[winter_typical/shoulder/single-zone/dhw/plain/24h]=0.1381 SEK {'realised_pct': 0.6235514645223811}
+RESULT realised_gap[winter_extreme/winter_cold/single-zone/dhw/plain/24h]=0.0609 SEK {'realised_pct': 0.03314343838570165}
+RESULT realised_gap[winter_extreme/winter_mild/single-zone/dhw/plain/24h]=0.0001 SEK {'realised_pct': 9.585991465819866e-05}
+RESULT realised_gap[winter_extreme/shoulder/single-zone/dhw/plain/24h]=0.0210 SEK {'realised_pct': 0.05745870173070488}
+RESULT realised_gap[winter_moderate/winter_cold/single-zone/dhw/plain/24h]=-0.0313 SEK {'realised_pct': -0.02016667002502726}
+RESULT realised_gap[winter_moderate/winter_mild/single-zone/dhw/plain/24h]=-0.0223 SEK {'realised_pct': -0.031495362037471865}
+RESULT realised_gap[winter_moderate/shoulder/single-zone/dhw/plain/24h]=-0.0022 SEK {'realised_pct': -0.008448948653849686}
+RESULT realised_gap[winter_narrow/winter_cold/single-zone/dhw/plain/24h]=0.0000 SEK {'realised_pct': 8.488176513083705e-07}
+RESULT realised_gap[winter_narrow/winter_mild/single-zone/dhw/plain/24h]=-0.2797 SEK {'realised_pct': -0.28682008690760763}
+RESULT realised_gap[winter_narrow/shoulder/single-zone/dhw/plain/24h]=0.0183 SEK {'realised_pct': 0.054338365106502834}
+RESULT realised_gap[winter_extreme/winter_mild/two-zone/dhw/plain/24h]=-0.0037 SEK {'realised_pct': -0.003850353090437674}
+RESULT realised_gap[flat/winter_mild/single-zone/dhw/plain/24h]=0.0457 SEK {'realised_pct': 0.05756049999957694}
+RESULT thread_factor=1.000 ratio
+RESULT load1=4.84 load
+RESULT swapins=0 count

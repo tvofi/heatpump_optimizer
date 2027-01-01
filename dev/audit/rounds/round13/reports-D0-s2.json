@@ -1,0 +1,242 @@
+{
+  "box": "D0-s2",
+  "missing": [],
+  "reports": {
+    "D0-s2": {
+      "dimension": "D0",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D0/s2/REPORT.md",
+      "exposure": "Round 11 D0-s2 analyse.py and D0-s3 d0s3_lib.py (harness code left in the export) were read for reuse; no earlier report or register.",
+      "coverage": [
+        {
+          "step": "D0.M4",
+          "enumerator": "python3 tools/audit/enumerate.py d0-grid | grep '^winter_'",
+          "universe": 1200,
+          "examined": 1200,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C12",
+              "state": "examined"
+            }
+          ],
+          "evidence": "race.py over all 1200 winter cells plus the 20 winter coordinator captures, 0 errors; dhwmove.py over all 600 hot-water cells. D0-s3-02 (known open) needs negative prices and none of these profiles has one, so it was not met."
+        },
+        {
+          "step": "D0.M5",
+          "enumerator": "python3 tools/audit/enumerate.py d0-grid | grep '^winter_'",
+          "universe": 1200,
+          "examined": 1200,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C13",
+              "state": "examined"
+            }
+          ],
+          "evidence": "Every winter cell has its flat counterpart raced (300 distinct, plus 5 coordinator nulls); dhwmove.py's null on all 150 distinct hot-water counterparts."
+        },
+        {
+          "step": "D0.M6",
+          "enumerator": "python3 tools/audit/enumerate.py d0-grid | grep '^winter_'",
+          "universe": 1200,
+          "examined": 1200,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "not_reached"
+            },
+            {
+              "item": "C2",
+              "state": "not_reached"
+            },
+            {
+              "item": "C3",
+              "state": "not_reached"
+            },
+            {
+              "item": "C4",
+              "state": "not_reached"
+            },
+            {
+              "item": "C5",
+              "state": "not_reached"
+            },
+            {
+              "item": "C6",
+              "state": "not_reached"
+            },
+            {
+              "item": "C7",
+              "state": "not_reached"
+            },
+            {
+              "item": "C8",
+              "state": "not_reached"
+            },
+            {
+              "item": "C9",
+              "state": "not_reached"
+            },
+            {
+              "item": "C10",
+              "state": "not_reached"
+            },
+            {
+              "item": "C11",
+              "state": "examined"
+            },
+            {
+              "item": "C14",
+              "state": "examined"
+            }
+          ],
+          "evidence": "The step-0 read and the gap are on all 1200 cells; one re-plan on all 82 space gap cells. Of the 240 hot-water gap cells all have the step-0 read, 13 a closed loop. C1-C9 are summer, shoulder and flat cells, held by D0-s3. C10: see unfinished. C11: this seat's 20 coordinator cells hold no gap, so nothing was left to mask."
+        }
+      ],
+      "unfinished": [
+        {
+          "step": "D0.M6",
+          "what": "C10, depth: the 2-day loop, the 1.25 plant-error loop and the 30 min loop of the space challenger ran on 4 winter cells and 1 flat cell each, the 2 h one-day loop on 8 winter and 3 flat cells, not on all 82 gap cells. The valve-target harness limit is removed: mpc.py executes the plan's own valve_target_schedule."
+        },
+        {
+          "step": "D0.M6",
+          "what": "Closed loops of the hot-water exchange (D0-s2-01) ran on 13 winter cells and 1 flat cell, 24 h horizon and plain plant only; the 48 h horizon and the storage plants have the open-loop number and the step-0 read."
+        }
+      ],
+      "findings": [
+        {
+          "id": "D0-s2-01",
+          "scope": "D0-s2",
+          "step": "D0.M4",
+          "severity": "low",
+          "stop_rule_class": "bug",
+          "class_guess": "new",
+          "title": "Hot-water plan keeps minimum-level top-ups in the price peak that a cheaper hour could hold",
+          "claim": "In 240 of the 600 winter hot-water grid cells the shipped plan's energy costs 0.05 SEK and 0.25 % or more above the same plan with whole hot-water steps moved to cheaper hours, every requirement held; re-planned in closed loop the loss is not realised.",
+          "mechanism": "The linear program places fractional charges; _apply_dhw_min_run, _repair_dhw_floor and hold_to_the_hour each raise or add a whole 0.6 kW step, and no stage afterwards removes or moves a step that a later one made unnecessary. In the cited cell the program's hot water costs 10.42 SEK (fractional, not runnable as it is), the repair's 11.85 and the shipped plan's 12.94: the repair buys step 68 at 7.4 SEK/kWh, the hold then adds step 67 at the same price, and step 68 stays.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --cells winter_extreme/winter_mild/two-zone/dhw/plain/24h",
+            "harness_path": "dev/audit/rounds/round13/D0/s2/dhwmove.py",
+            "value": 1.02,
+            "unit": "SEK per 24 h plan",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "cloud container, 4 vCPU x86_64, 15 GB, Linux 6.18, Python venv-ci",
+            "cpu_or_wall": "n/a",
+            "contention_note": "money, not time; three other harness processes ran beside it",
+            "tolerance": "\u00b10.05 SEK",
+            "load1": 1.16,
+            "thread_factor": 1.001
+          },
+          "instrumented_symbol": "custom_components/heatpump_optimizer/optimizer.py:_played_plan",
+          "perturbation": {
+            "change": "--price flat (profiles.prices('flat')) in the same cell",
+            "expected_direction": "to_zero",
+            "observed_value": 0.0
+          },
+          "metric_definition": "V(shipped) - V(after greedy moves of whole hot-water steps to cheaper steps), V = _played_plan objective_value + dhw_breach_cost",
+          "phenomenon_property": "A shipped hot-water schedule holds no whole step that can move to a cheaper step while the planner's own walk keeps its requirement (within SHORTFALL_K), its set-point, its end temperature and the comfort band.",
+          "seam_rule": "python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --shard 0/1",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --price flat --shard 0/1",
+            "value": 0,
+            "note": "0 of the 150 flat-price counterparts has a gap (max 0.0000 SEK)."
+          },
+          "leave_one_out": {
+            "cells": 600,
+            "min": 0.0,
+            "max": 1.155,
+            "drop_most_favourable": 0.1315
+          },
+          "reproduction_steps": [
+            "Run evidence.command: 1.0200 SEK of a 44.1 SEK bill",
+            "Run it with --price flat: 0.0000",
+            "Run dev/audit/rounds/round13/D0/s2/dhwstage.py winter_extreme/winter_mild/two-zone/dhw/plain/24h: the schedule and its cost after each planner stage",
+            "Run dev/audit/rounds/round13/D0/s2/dhw_agg.py: the 600-cell aggregate from results/"
+          ],
+          "proposed_fix_scope": "One pass after ship_charges that tries each whole step at the cheaper steps (or drops it) on the planner's own walk and keeps the move only where the requirement, ceiling, start condition and pins hold. What it improves is the published plan and its predicted cost, not the bill a re-planned house pays.",
+          "files": [
+            "custom_components/heatpump_optimizer/dhw_planner.py",
+            "custom_components/heatpump_optimizer/dhw_charges.py"
+          ],
+          "expected_golden_drift": [
+            "plans with hot water at a non-flat price"
+          ]
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "No space-heating price gap is realised in closed loop: the challenger's gain is no smaller at the flat price, so it is the refused stop-tolerance effect (#1293, #2612), not price optimality",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/m6_agg.py",
+          "value": "2 h re-plan, 1 day: winter mean +0.244 SEK (n=8, -0.312 to +0.821), flat +0.458 SEK (n=3); 30 min: winter +0.297 (n=4, -0.731 to +1.098, best dropped +0.029), flat -0.073 (n=1)"
+        },
+        {
+          "claim": "Open loop, the space descent is near its best over the whole winter grid",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/analyse.py",
+          "value": "1200 cells: mean gap 0.0417 SEK with the best cell dropped (flat null 0.0317); 82 gap cells, 16 of whose flat counterparts also have one; 0 at the 6 h horizon; largest money gap 2.18 SEK"
+        },
+        {
+          "claim": "The 156.6 SEK gap of winter_typical/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/48h is not money: the two plans miss the tank requirement by amounts that differ by 0.04 K-steps, priced at shortfall_price, 3850 SEK per K and step here; energy differs by 0.29 SEK",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/race.py --cells winter_typical/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/48h",
+          "value": "gap 156.582 SEK of V 618.590, dE 0.29 SEK"
+        },
+        {
+          "claim": "A tighter stop alone closes four of the six ablated space gaps (ftol 1e-9, no new seed)",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/ablate.py --cells winter_moderate/winter_cold/two-zone/dhw/valve-storage/48h,winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h",
+          "value": "see results/ablate.log and REPORT.md: the stop, not the seed set, leaves them"
+        },
+        {
+          "claim": "One re-plan at 30 min closes or reverses most space gaps",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/m6_agg.py",
+          "value": "82 gap cells: median 0.340 SEK before, 0.000 after; 40 closed, 19 reversed, 23 left open; the step-0 action differs in 27"
+        },
+        {
+          "claim": "The hot-water gaps of D0-s2-01 are not realised in closed loop",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/m6_agg.py",
+          "value": "13 winter cells: mean -0.029 SEK at 30 min, -0.011 SEK at 2 h; no moved step lies before step 68 (17 h ahead) in any of the 240 cells"
+        },
+        {
+          "claim": "The coordinator captures hold no gap at the four winter prices",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/race.py --set coord",
+          "value": "20 of 20 cells, largest 0.034 SEK, 0 gap cells"
+        },
+        {
+          "claim": "The flow-setpoint-behind-valve plan leaves the minimum level where the price spread pays",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/plant_props.py",
+          "value": "110 heating cells, 0 never above minimum; share of on-steps above it 0.904 against 0.762 at the flat price"
+        },
+        {
+          "claim": "The manual-valve-buffer plan differs from the plan with no buffer",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/plant_props.py",
+          "value": "141 heating cells, 0 identical; median 4.66 kWh apart"
+        },
+        {
+          "claim": "Hot-water shortfalls in shipped plans are small",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/analyse.py",
+          "value": "168 of 600 cells carry a breach cost; at most 2.08 K summed over a plan's steps (in the cell inspected, the 55 C readiness step before a window)"
+        },
+        {
+          "claim": "Removing the challenger's seeds and tolerance removes the gap (harness control)",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/race.py --perturb noseeds --cells winter_moderate/winter_cold/two-zone/dhw/wood/24h",
+          "value": "0.0000 pct (1.72 pct with them)"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D0/s2/racelib.py",
+        "dev/audit/rounds/round13/D0/s2/race.py",
+        "dev/audit/rounds/round13/D0/s2/analyse.py",
+        "dev/audit/rounds/round13/D0/s2/dhwmove.py",
+        "dev/audit/rounds/round13/D0/s2/dhw_agg.py",
+        "dev/audit/rounds/round13/D0/s2/dhwstage.py",
+        "dev/audit/rounds/round13/D0/s2/mpc.py",
+        "dev/audit/rounds/round13/D0/s2/m6_agg.py",
+        "dev/audit/rounds/round13/D0/s2/ablate.py",
+        "dev/audit/rounds/round13/D0/s2/plant_props.py",
+        "dev/audit/rounds/round13/D0/s2/chain.sh",
+        "dev/audit/rounds/round13/D0/s2/chain2.sh"
+      ],
+      "leads": []
+    }
+  }
+}
