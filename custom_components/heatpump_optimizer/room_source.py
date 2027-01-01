@@ -621,13 +621,12 @@ def _fill_horizon(n_steps: int, dt_hours: float, cap_h: float, step_at: Any) -> 
     return out if bool(np.any(out > 0.0)) else None
 
 
-def _instant_forecast(st: SlotState, step_cap: float, n_steps: int, dt_hours: float) -> np.ndarray | None:
+def _instant_forecast(st: SlotState, n_steps: int, dt_hours: float) -> np.ndarray | None:
     if st.release_kw <= 0.0:
         return None
-    p_val = min(st.release_kw, step_cap) if step_cap > 0.0 else st.release_kw
     return _fill_horizon(
         n_steps, dt_hours, FORECAST_INSTANT_HOURS,
-        lambda t0, _t1: p_val * min(1.0, (FORECAST_INSTANT_HOURS - t0) / dt_hours),
+        lambda t0, _t1: st.release_kw * min(1.0, (FORECAST_INSTANT_HOURS - t0) / dt_hours),
     )
 
 
@@ -656,7 +655,7 @@ def slot_forecast(spec: RoomSpec, st: SlotState, n_steps: int, dt_hours: float) 
     if st.unknown or n_steps <= 0 or dt_hours <= 0.0:
         return None
     if not spec.stored:
-        return _instant_forecast(st, max(st.release_kw, spec.rated_kw), n_steps, dt_hours)
+        return _instant_forecast(st, n_steps, dt_hours)
     # A stored peak is bounded by the rating the household gave, by its own release without one.
     return _stored_forecast(spec, st, spec.rated_kw or st.release_kw, n_steps, dt_hours)
 

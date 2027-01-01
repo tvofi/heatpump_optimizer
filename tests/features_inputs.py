@@ -2940,7 +2940,7 @@ R.check(
     "a zero release is None even at a zero step",
     [float(v) for v in _rs_fh_a] == [1.0, 1.0, 1.0, 0.0, 0.0] and _rs_fh_calls == [(0, 1.0), (1.0, 2.0), (2.0, 2.5)]
     and _rs_mod._fill_horizon(3, 1.0, 3.0, lambda a, b: 0.0) is None
-    and _rs_try(_rs_mod._instant_forecast, _rs_mod.SlotState(release_kw=0.0), 0.0, 4, 0.0) is None,
+    and _rs_try(_rs_mod._instant_forecast, _rs_mod.SlotState(release_kw=0.0), 4, 0.0) is None,
     f"{_rs_fh_calls}",
 )
 
@@ -2969,12 +2969,11 @@ finally:
 _rs_nocap = _rs_mod.slot_forecast(replace(_rs_sp, rated_kw=0.0), _rs_SS(stored_kwh=8.0), 4, 0.25)
 _rs_lift = _rs_mod.slot_forecast(_rs_sp, _rs_SS(stored_kwh=40.0, release_kw=0.5), 4, 0.25)
 R.check(
-    "room-source forecast: the instant series is the release capped at the step cap (a zero cap is no cap) and ramps over a partial "
-    "last step; a per-step stored cap binds, a zero cap is no cap, rated power lifts a smaller release's cap, a spent 0.8*E budget stops "
+    "room-source forecast: the instant series is the release and ramps over a partial "
+    "last step; a per-step stored cap binds, a zero cap is no cap, the rated power is the cap, a spent 0.8*E budget stops "
     "the fill, a zero decay is clamped and a zero stored energy with an invalid size is None",
-    _rs_arr(_rs_mod._instant_forecast(_rs_SS(release_kw=4.0), 1.0, 4, 0.25)) == [1.0] * 4
-    and _rs_arr(_rs_mod._instant_forecast(_rs_SS(release_kw=2.0), 0.0, 4, 0.25)) == [2.0] * 4
-    and _rs_arr(_rs_mod._instant_forecast(_rs_SS(release_kw=2.0), 5.0, 5, 0.4)) == [2.0, 2.0, 1.0, 0.0, 0.0]
+    _rs_arr(_rs_mod._instant_forecast(_rs_SS(release_kw=2.0), 4, 0.25)) == [2.0] * 4
+    and _rs_arr(_rs_mod._instant_forecast(_rs_SS(release_kw=2.0), 5, 0.4)) == [2.0, 2.0, 1.0, 0.0, 0.0]
     and _rs_try(_rs_mod._stored_forecast, _rs_sp, _rs_SS(stored_kwh=0.0), 1.0, -1, 0.25) is None
     and _rs_arr(_rs_try(_rs_mod._stored_forecast, _rs_sp0, _rs_SS(stored_kwh=5.0), 10.0, 4, 0.25)) is not None
     and len(_rs_exps) == 2 * int(np.count_nonzero(_rs_budget))
@@ -7355,7 +7354,7 @@ import math as _sr_math  # noqa: E402
 from types import SimpleNamespace as _sr_NS  # noqa: E402
 from heatpump_optimizer import coordinator as _sr_cm, cycle_draw as _sr_cd, fault_hold as _sr_fh, flow_lift as _sr_fl  # noqa: E402
 from heatpump_optimizer import flow_meter as _sr_fm, inputs as _sr_in, pump_arbiter as _sr_pa, pv_forecast as _sr_pvf  # noqa: E402
-from heatpump_optimizer import room_source as _sr_rs, setup_slots as _sr_slots, slot_use as _sr_use  # noqa: E402
+from heatpump_optimizer import quiet_windows as _sr_quiet, room_source as _sr_rs, setup_slots as _sr_slots, slot_use as _sr_use  # noqa: E402
 from heatpump_optimizer.battery import VirtualBattery as _SrBattery  # noqa: E402
 from heatpump_optimizer.defrost import derate_from_duty as _sr_derate  # noqa: E402
 from heatpump_optimizer.dhw_schedule import overlap_fraction as _sr_overlap  # noqa: E402
@@ -7493,6 +7492,33 @@ R.check("null: no limit before a day has been heard, and one from a whole day on
 _sr_slow = [_sr_meter(_SR_W, "6399", days=4, gap_min=300, silent_h=h)[0] for h in (29.9, 30.1)]
 R.check("a meter that has rested five hours may rest six times that: refused past 30 h (less the last half minute), not before",
         _sr_slow == [None, "stale"], str(_sr_slow))
+
+
+def _sr_dead_watched():
+    """A meter that changed every ten minutes for two days and then died, read each half hour for the day after."""
+    hass, clock = FakeHass({}), [_FR_NOW]
+    reader = _InReader(hass, {_SR_W: "sensor.x"}, now=lambda: clock[0])
+    for i in range(289):
+        clock[0] = _FR_NOW + timedelta(minutes=10 * i)
+        hass.states.set("sensor.x", FakeState(str(6000 + i), unit="W", last_updated=clock[0], last_reported=clock[0]))
+        reader.read(_SR_W)
+    died, out = clock[0], []
+    for h in range(49):
+        clock[0] = died + timedelta(minutes=30 * h)
+        out.append(reader.read(_SR_W).ok)
+    return out
+
+
+_sr_watched = _sr_dead_watched()
+R.check("reading a dead meter again and again does not lengthen its limit: current for three hours, refused from then on",
+        _sr_watched == [True] * 7 + [False] * 42, str(_sr_watched))
+_sr_src = _sr_in._Source()
+for _sr_args in ((None, 5.0), (_FR_NOW, None), (_FR_NOW, -1.0)):
+    _sr_src.see(*_sr_args)
+_sr_unseen = (_sr_src.first, _sr_src.last, _sr_src.standing)
+_sr_src.see(_FR_NOW, 0.0)
+R.check("a state with no stamp, no age or a stamp ahead of the clock teaches nothing of its source; one read as it reports does",
+        _sr_unseen == (None, None, 0.0) and (_sr_src.first, _sr_src.last) == (_FR_NOW, _FR_NOW), str(_sr_unseen))
 R.check("the household's staleness scale stretches the limit", _sr_meter(_SR_W, "6399", scale=2.0)[1] == 360.0)
 R.check("null: a counter, a mode and a price may stand for ever, as before",
         {_sr_meter(k, "34.5", unit=None)[1] for k in (_in_const.CONF_ENERGY_ENTITY, _in_const.CONF_HEAT_PUMP_MODE_ENTITY, _in_const.CONF_GRID_FEE_ENTITY)} == {None})
@@ -7514,12 +7540,23 @@ finally:
 R.check("the arbiter's meter and the fault hold judge by Home Assistant's clock: a minute-old reading is fresh in a replay of last year",
         (_sr_kw, _sr_held) == (2.0, True), str((_sr_kw, _sr_held)))
 
+R.check("the silent ceiling asked without a cycle's reader still reads its meter, on the host's clock",
+        _sr_quiet._power_entity_kw("sensor.p", FakeHass({"sensor.p": FakeState("2", unit="kW")}).states.get) == 2.0)
+
 R.section("what a reading may be, and what a lost one leaves")
 _SR_TP = {_in_const.CONF_THERMAL_POWER_ENTITY: "sensor.h"}
 _sr_heat = {run: _sr_fm.read_heat_output_kw(_InReader(FakeHass({"sensor.h": FakeState("9", unit="kW")}), _SR_TP), _SR_TP, None, run)
             for run in (_sr_fm.RUN_UNSEEN, _sr_fm.RUN_METERED, _sr_fm.RUN_STOPPED, None)}
 R.check("a thermal power meter that does not see hot water gives no heat in a hot-water run, and its reading in every other (D17-s1-73)",
         _sr_heat == {"unseen": None, "metered": 9.0, "stopped": 9.0, None: 9.0}, str(_sr_heat))
+
+
+_SR_DUTY = heat_energy.Attribution
+_sr_store = [heat_energy.store_heat_kw(kw, _SR_DUTY(*duty)) for kw, duty in (
+    (None, (0.0, 1.0, True)), (3.0, (0.0, 1.0, True)), (None, (1.0, 1.0, True)), (3.0, (1.0, 0.0, False)),
+    (3.0, (0.0, 1.0, False)), (0.0, (0.0, 1.0, False)), (None, (1.0, 0.0, False)))]
+R.check("a run seen on hot water alone puts nothing into the store, read or not; a blend, and hot water only the plan names, stay unknown",
+        _sr_store == [0.0, 0.0, None, 3.0, None, 0.0, None], str(_sr_store))
 
 
 def _sr_bias(supply):

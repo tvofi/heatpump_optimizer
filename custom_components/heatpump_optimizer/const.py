@@ -1661,10 +1661,10 @@ def typed_number(value: Any) -> int | float | None:
 def clamp[N: float](value: N, low: N, high: N) -> N:
     """``value`` held inside ``low`` to ``high``; ``low`` where it is not a number.
 
-    The nesting of ``min`` and ``max`` decides what NaN becomes, and the two spellings answer it
+    The order of the arguments decides what NaN becomes, and the hand-written spellings answered it
     with opposite ends (D7-s3-79): an unknown efficiency read as a perfect one. ``low`` also wins where the ends cross.
     """
-    return max(low, high if value > high else value)
+    return max(low, min(value, high))
 
 
 def same_setting(stored: Any, posted: Any) -> bool:
