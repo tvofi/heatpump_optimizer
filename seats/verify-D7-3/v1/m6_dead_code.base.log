@@ -1,0 +1,29 @@
+# mode=baseline files_scanned=160
+ITEM unref_dataclass_fields: custom_components/heatpump_optimizer/optimizer.py:2512:OptimizationResult.store_flux
+ITEM unref_dataclass_fields: custom_components/heatpump_optimizer/optimizer.py:2551:OptimizationResult.space_drivers
+RESULT unref_dataclass_fields=2 count
+ITEM write_only_self_no_test: custom_components/heatpump_optimizer/emitter_learning.py:736:_last_separable (writes=2)
+RESULT write_only_self_no_test=1 count
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:2789:_last_store_below_refused (writes=2)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/sysid.py:1876:_slab_fit_used (writes=7)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:2786:_step_buffer_refused (writes=5)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:3220:_step_dhw_draw_kw (writes=1)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:3219:_step_dhw_floor_injected (writes=1)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:3219:_step_dhw_refused (writes=1)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:2788:_step_store_below_refused (writes=4)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:2787:_step_wood_refused (writes=3)
+RESULT write_only_self_test_only=8 count
+ITEM dead_locals: custom_components/heatpump_optimizer/ledger.py:302:_refilled.scenario
+ITEM dead_locals: custom_components/heatpump_optimizer/replay_doc.py:501:sanitise.pv_err
+ITEM dead_locals: custom_components/heatpump_optimizer/zone_physics.py:961:_step_valved_fast.held_limits
+RESULT dead_locals=3 count
+ITEM unused_ext_imports: custom_components/heatpump_optimizer/dhw_charges.py:22:dataclass
+ITEM unused_ext_imports: custom_components/heatpump_optimizer/emitter_learning.py:23:Callable
+RESULT unused_ext_imports=2 count
+RESULT dynamic_sentinels_live=4 count
+RESULT wasted_direct_limits_calls=1 count
+RESULT files_scanned=160 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=2.43 load
+RESULT swapins=0 count
+EXIT=0 LOAD=2.43

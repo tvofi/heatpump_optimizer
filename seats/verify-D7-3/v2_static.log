@@ -1,0 +1,121 @@
+== 07/74 write-only attributes: stored on self, never loaded as an attribute, never named by a string, in the package
+   _last_separable [('emitter_learning.py', 736, True), ('emitter_learning.py', 891, True)] test_tokens 0
+   _last_store_below_refused [('thermal_model.py', 2789, True), ('thermal_model.py', 3514, True)] test_tokens 4
+   _slab_fit_used [('sysid.py', 1876, True), ('sysid.py', 1930, True), ('sysid.py', 2650, True), ('sysid.py', 2657, True), ('sysid.py', 2679, True), ('sysid.py', 2265, True), ('sysid.py', 2275, True)] test_tokens 7
+   _step_buffer_refused [('thermal_model.py', 2786, True), ('thermal_model.py', 3363, True), ('zone_physics.py', 897, False), ('zone_physics.py', 921, False), ('zone_physics.py', 975, False)] test_tokens 16
+   _step_dhw_draw_kw [('thermal_model.py', 3220, True)] test_tokens 4
+   _step_dhw_floor_injected [('thermal_model.py', 3219, True)] test_tokens 5
+   _step_dhw_refused [('thermal_model.py', 3219, True)] test_tokens 6
+   _step_store_below_refused [('thermal_model.py', 2788, True), ('thermal_model.py', 3515, True), ('thermal_model.py', 3588, True), ('thermal_model.py', 3608, True)] test_tokens 4
+   _step_wood_refused [('thermal_model.py', 2787, True), ('thermal_model.py', 3364, True), ('zone_physics.py', 975, False)] test_tokens 6
+   next_at [('solve_pipeline.py', 57, True)] test_tokens 2
+   solved_at [('solve_pipeline.py', 51, True), ('solve_pipeline.py', 42, True)] test_tokens 2
+RESULT write_only_attrs=11 of_which_untested=1
+== 11 module-level functions with no resolving load
+   ('learning_freeze.py', 136, 'space_evidence', 'strings', 0, 'test_tokens', 10)
+RESULT orphan_functions=1
+== 73 annotated dataclass fields named nowhere else (attribute, keyword, string, tests)
+   ('optimizer.py', 2512, 'OptimizationResult', 'store_flux')
+   ('optimizer.py', 2551, 'OptimizationResult', 'space_drivers')
+RESULT unreferenced_fields=2
+== 75 locals stored, never loaded anywhere in the function's subtree (so closures count as use), not nonlocal/global/underscore/AugAssign
+== 08 parameters never loaded in the subtree; stub bodies, abstract methods, lambdas and _-names out
+   ('ledger.py', 302, '_refilled', 'scenario')
+   ('optimizer.py', 5529, '_solve_with_dhw', 'room_temps')
+   ('optimizer.py', 5529, '_solve_with_dhw', 'slab_temps')
+   ('optimizer.py', 5529, '_solve_with_dhw', 'upper_temps')
+   ('optimizer.py', 5529, '_solve_with_dhw', 'lower_temps')
+   ('replay_doc.py', 501, 'sanitise', 'pv_err')
+   ('zone_physics.py', 569, '_assemble_nzone_run', 'book')
+   ('zone_physics.py', 570, '_assemble_nzone_run', 'book')
+   ('zone_physics.py', 961, '_step_valved_fast', 'held_limits')
+RESULT dead_locals=9
+   ('__init__.py', 259, False, 'async_setup', 'config')
+   ('binary_sensor.py', 44, False, 'async_setup_entry', 'hass')
+   ('button.py', 58, False, 'async_setup_entry', 'hass')
+   ('climate.py', 83, False, 'async_setup_entry', 'hass')
+   ('config_flow.py', 3029, 'HeatPumpOptimizerConfigFlow', 'async_step_finish_setup', 'user_input')
+   ('config_flow.py', 3049, 'HeatPumpOptimizerConfigFlow', 'async_step_finish_now', 'user_input')
+   ('config_flow.py', 3140, 'HeatPumpOptimizerConfigFlow', 'async_step_building', 'user_input')
+   ('config_flow.py', 3383, 'HeatPumpOptimizerConfigFlow', 'async_step_reauth', 'entry_data')
+   ('datetime.py', 17, False, 'async_setup_entry', 'hass')
+   ('diagnostics.py', 455, False, 'async_get_config_entry_diagnostics', 'hass')
+   ('emitter_learning.py', 384, False, '_read_zone_vectors', 'cfg')
+   ('entry_config.py', 35, False, '_refused_number', 'default')
+   ('entry_config.py', 82, False, '_flag', 'default')
+   ('entry_config.py', 86, False, '_text', 'default')
+   ('entry_config.py', 90, False, '_entity', 'default')
+   ('entry_config.py', 95, False, '_entities', 'default')
+   ('entry_config.py', 110, False, '_zone_groups', 'default')
+   ('entry_config.py', 135, False, '_spec', 'default')
+   ('entry_config.py', 144, False, '_as_stored', 'default')
+   ('repairs.py', 213, False, 'async_create_fix_flow', 'hass')
+   ('repairs.py', 213, False, 'async_create_fix_flow', 'data')
+   ('room_source.py', 383, False, '_integrate_flag_stored', 'now')
+   ('sensor.py', 189, False, 'async_setup_entry', 'hass')
+   ('services.py', 612, False, 'handle_run_optimization', 'call')
+   ('settings_index.py', 94, False, 'step', 'user_input')
+   ('settings_index.py', 120, False, 'step', 'user_input')
+   ('setup_check.py', 119, False, '_median', 'e')
+   ('setup_history.py', 183, False, '_loss', 'params')
+   ('store.py', 446, 'QuarantiningStore', '_async_migrate_func', 'old_minor_version')
+   ('store.py', 446, 'QuarantiningStore', '_async_migrate_func', 'old_data')
+   ('switch.py', 51, False, 'async_setup_entry', 'hass')
+   ('thermal_model.py', 1608, False, '_configured', 'cap')
+   ('thermal_model.py', 3305, 'ThermalModel', 'simulate_step', 'house')
+   ('valve_store.py', 225, False, 'direct_limits', 'house')
+   ('zone_flow.py', 343, False, 'save_suggested', 'flow')
+   ('zone_flow.py', 343, False, 'save_suggested', 'step')
+   ('zone_flow.py', 113, 'ZoneEditor', 'extra', 'typed')
+   ('zone_flow.py', 273, '_SetupEditor', 'finish', 'user_input')
+RESULT unread_parameters=38
+== 76 module-level absolute imports never loaded in their module
+   ('dhw_charges.py', 22, 'dataclass', 'in_short_string', False)
+   ('emitter_learning.py', 23, 'Callable', 'in_short_string', False)
+RESULT unused_imports=2
+== 72 modules no test imports or names; schema_lib's users
+   no token in tests: ['schema_lib.py']
+   schema_lib importers: ['assistant_flow.py', 'config_flow.py', 'repairs.py', 'services.py', 'settings_index.py', 'setup_page.py', 'zone_flow.py']
+"""The schema library Home Assistant types its schemas with.
+
+Home Assistant types its schemas with the package ``probatio``. At run time
+Home Assistant >= 2026.x calls ``install_as_voluptuous()`` in
+``homeassistant/__init__.py``, so ``import voluptuous`` IS probatio there; on
+older supported Home Assistant (hacs.json floor 2025.6.0) it is the real
+voluptuous. So the type checker reads probatio and the run imports voluptuous.
+"""
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import probatio as vol
+else:
+    import voluptuous as vol
+
+__all__ = ["vol"]
+
+== 81 hasattr/getattr on HA names
+   __init__.py 403 getattr runtime_data
+   assistant_flow.py 297 getattr runtime_data
+   config_flow.py 3631 getattr runtime_data
+   coordinator.py 4537 hasattr async_start_reauth
+   currency.py 99 getattr runtime_data
+   debugger.py 648 getattr last_reported
+   diagnostics.py 344 getattr runtime_data
+   diagnostics.py 460 hasattr runtime_data
+   inputs.py 354 getattr last_reported
+   inputs.py 267 getattr last_reported
+   log_latch.py 90 getattr runtime_data
+   off_restore.py 726 getattr runtime_data
+   pump_arbiter.py 2205 getattr runtime_data
+   pump_arbiter.py 2226 getattr runtime_data
+   pump_arbiter.py 2295 getattr runtime_data
+   pump_arbiter.py 2318 getattr runtime_data
+   pump_arbiter.py 1914 getattr runtime_data
+   settings_index.py 406 getattr runtime_data
+   setup_history.py 285 getattr runtime_data
+   hacs {
+  "name": "Heat Pump Cost Optimizer",
+  "homeassistant": "2025.6.0",
+  "zip_release": true,
+  "filename": "heatpump_optimizer.zip"
+}

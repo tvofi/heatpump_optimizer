@@ -1,0 +1,3 @@
+RESULT 01 missent=4 of 21 [16: tile 15 -> 16; 16.5: tile 15.5 -> 16; 25.5: tile 24.5 -> 24; 26: tile 25 -> 24]; targets the slider cannot hold=4 [24.5,25,25.5,26]
+RESULT 03 card=0.05 python=0.1 powers 1..500 W judged differently=50
+RESULT 05 differ=1089 of 4537 (card early=1089, late=0) per interval {"45":42,"60":75,"90":132,"120":188,"180":278,"240":374}; null control without a reload=0

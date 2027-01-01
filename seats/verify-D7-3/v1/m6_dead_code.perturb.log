@@ -1,0 +1,23 @@
+# mode=perturbed files_scanned=160
+RESULT unref_dataclass_fields=0 count
+RESULT write_only_self_no_test=0 count
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:2789:_last_store_below_refused (writes=2)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/sysid.py:1876:_slab_fit_used (writes=7)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:2786:_step_buffer_refused (writes=5)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:3220:_step_dhw_draw_kw (writes=1)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:3219:_step_dhw_floor_injected (writes=1)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:3219:_step_dhw_refused (writes=1)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:2788:_step_store_below_refused (writes=4)
+ITEM write_only_self_test_only: custom_components/heatpump_optimizer/thermal_model.py:2787:_step_wood_refused (writes=3)
+RESULT write_only_self_test_only=8 count
+ITEM dead_locals: custom_components/heatpump_optimizer/ledger.py:302:_refilled.scenario
+ITEM dead_locals: custom_components/heatpump_optimizer/replay_doc.py:501:sanitise.pv_err
+RESULT dead_locals=2 count
+RESULT unused_ext_imports=0 count
+RESULT dynamic_sentinels_live=4 count
+RESULT wasted_direct_limits_calls=0 count
+RESULT files_scanned=160 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=3.06 load
+RESULT swapins=0 count
+EXIT=0 LOAD=3.06

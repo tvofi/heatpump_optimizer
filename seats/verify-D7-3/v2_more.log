@@ -1,0 +1,4 @@
+RESULT added: 22 of 31 modules in no backticked prose paragraph of 20+ words; module-map words median 13 min 8
+   documented: ['cycle_draw', 'legionella_notices', 'pump_slots', 'setup_history', 'setup_page', 'tank_memory', 'thermal_learning', 'zone_flow', 'zone_groups']
+RESULT older: 56 of 128 modules in no backticked prose paragraph of 20+ words; module-map words median 12.0 min 2
+RESULT importers that fail at import with schema_lib.vol=None: 3 of 7 [('config_flow', 'AttributeError'), ('services', 'AttributeError'), ('setup_page', 'AttributeError')]; test scripts naming one of config_flow/services/setup_page: 32

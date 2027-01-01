@@ -1,0 +1,23 @@
+CLAMP nan: defrost.derate_from_duty(nan)=0.55 (DERATE_MIN=0.55), battery.round_trip_efficiency(nan)=0.0, dhw_schedule.overlap_fraction(nan)=1.0
+DISAGREE leaf_sanitizer probe=1e300: entity._finite=1e+300 vs store._sanitize=None
+DISAGREE leaf_sanitizer probe=str_nan: entity._finite='NaN' vs store._sanitize=None
+DISAGREE leaf_sanitizer probe=str_1e300: entity._finite='1e300' vs store._sanitize=None
+DISAGREE leaf_sanitizer probe=dict_nan_key: entity._finite={nan: 1} vs store._sanitize={}
+# mode=perturbed
+RESULT seam_clamp_max_min=23 count
+RESULT seam_clamp_min_max=52 count
+RESULT seam_fromisoformat=7 count
+RESULT seam_isinstance_num_no_bool=21 count
+RESULT seam_leaf_sanitizer=6 count
+RESULT seam_numeric_coercion=51 count
+RESULT total_seam_sites=160 count
+RESULT disagree_numeric_coercion=2 count
+RESULT disagree_isinstance_bool=0 count
+RESULT disagree_clamp_nan_order=0 count
+RESULT disagree_leaf_sanitizers=4 count
+RESULT disagree_fromisoformat=0 count
+RESULT disagree_total=6 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=2.80 load
+RESULT swapins=0 count
+EXIT=0 LOAD=2.80

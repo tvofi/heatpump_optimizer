@@ -1,0 +1,15 @@
+SKIP winter_single_dhw IndexError list index out of range
+SKIP winter_single_no_dhw IndexError list index out of range
+SKIP summer_dhw_only IndexError list index out of range
+SKIP shoulder_two_zone IndexError list index out of range
+SKIP negative_prices IndexError list index out of range
+SKIP mild_windy_rain IndexError list index out of range
+SKIP legionella_due IndexError list index out of range
+SKIP legionella_due_low_setpoint IndexError list index out of range
+SKIP dhw_learned_windows IndexError list index out of range
+SKIP dhw_large_tank IndexError list index out of range
+SKIP start_above_band IndexError list index out of range
+SKIP wide_band IndexError list index out of range
+SKIP horizon_6h IndexError list index out of range
+SKIP capacity_tariff_15min IndexError list index out of range
+SKIP external_heat_active IndexError list index out of range

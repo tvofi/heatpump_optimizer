@@ -1,0 +1,55 @@
+== f02 -- weights 0.1..20 by 0.1 whose ZERO-evidence effective_weight differs from the configured one, learner driven directly
+RESULT weights_replaced=9 of 200, range (0.1, 0.9)
+off arm 0 of 12; default 5.0 -> 5.0 ; bounds 1.0 40.0
+== f04 -- share of readings 0.01..1.5 kW by 0.01 where kw>=meter_on_kw and running_kw>0 differ, default parameters, no learned idle
+min_power 0.5 meter_on threshold 0.25 running floor 0.25; differ 1 of 150 (0.25, 0.25)
+min_power 1.0 meter_on threshold 0.5 running floor 0.25; differ 24 of 150 (0.26, 0.49)
+min_power 1.5 meter_on threshold 0.75 running floor 0.25; differ 49 of 150 (0.26, 0.74)
+min_power 2.0 meter_on threshold 1.0 running floor 0.25; differ 74 of 150 (0.26, 0.99)
+== f06 -- factor() against my own four-corner blend: (a) 5000 random points after one learned bucket, (b) after a simulated winter's observations
+(self, t: 'int', h: 'int') -> 'tuple[str | None, float, int]'
+RESULT one_bucket wrong=496 of 5000 worst=(0.23617380864714232, 0.9577670210848126, 98.0412752932217) factor(2,85)=0.8580 blend=0.8580
+  climate mild maritime day 7 wrong 3.5% max overstated 0.148 mean 0.0045
+  climate mild maritime day 30 wrong 0.0% max overstated 0.000 mean 0.0000
+  climate mild maritime day 90 wrong 0.0% max overstated 0.000 mean 0.0000
+  climate continental day 7 wrong 0.0% max overstated 0.000 mean 0.0000
+  climate continental day 30 wrong 0.0% max overstated 0.000 mean 0.0000
+  climate continental day 90 wrong 0.0% max overstated 0.000 mean 0.0000
+  climate always humid near 0 day 7 wrong 0.1% max overstated 0.192 mean 0.0001
+  climate always humid near 0 day 30 wrong 0.1% max overstated 0.201 mean 0.0002
+  climate always humid near 0 day 90 wrong 0.1% max overstated 0.139 mean 0.0001
+== f09 -- recommend_target over 4,000 random inputs: distinct target-comfort_max
+RESULT distinct_targets=1 reasons=3
+== f77_78_79_80 -- own probes on the named functions; what reaches them
+  due True True | finite_float None
+  due False True | finite_float None
+  due -inf True | finite_float None
+  due nan False | finite_float None
+  due 10000000 OverflowError | finite_float None
+  due 1e400 False | finite_float None
+  due bad False | finite_float None
+  due None False | finite_float None
+  due 5 True | finite_float 5.0
+  observed state string True [None, None, None, None]
+  observed state string on [None, None, None, None]
+  observed state string 3 [3, 3, 3, 3]
+  observed state string nan [None, None, None, None]
+  observed state string inf [None, None, None, None]
+  observed state string 1e400 [None, None, None, None]
+  observed state string unavailable [None, None, None, None]
+  nan: derate 0.55 overlap 1.0 1.0
+  leaf 1.0 1.0 1.0
+  leaf None None None
+  leaf 'text' text text
+  leaf nan None None
+  leaf inf None None
+  leaf 1e+300 1e+300 None
+  leaf 'NaN' NaN None
+  leaf np.float32(nan) None nan
+  leaf np.float64(nan) None None
+  leaf np.float32(1.5) 1.5 1.5
+  float32 mentions in package {'published_plan.py': 1}
+== f03 -- planned steps with 0.05 < space+dhw kW <= 0.1 over every golden plan on disk
+   power_schedule [36, 4824]
+RESULT series_names=4 files=57
+RESULT load1=3.095703125 thread_factor=1.000

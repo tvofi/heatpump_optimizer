@@ -1,0 +1,8 @@
+SKIP winter_two_zone_dhw IndexError list index out of range
+SKIP winter_two_zone_no_dhw IndexError list index out of range
+SKIP shoulder IndexError list index out of range
+SKIP extreme_prices IndexError list index out of range
+SKIP flat_prices IndexError list index out of range
+SKIP cool_rainy_summer IndexError list index out of range
+SKIP legionella_off IndexError list index out of range
+SKIP dhw_schedule_off IndexError list index out of range

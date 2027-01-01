@@ -1,0 +1,44 @@
+# mode=baseline ha_floor=2025.6
+ITEM explicit_comment: __init__.py:112:# is only for platforms that set entities up. Naming it here raised
+ITEM explicit_comment: const.py:786:CONF_ECL110_COMMAND_TOPIC: Final = "ecl110_command_topic"  # legacy JSON command
+ITEM explicit_comment: const.py:837:# Thermal model parameters (legacy / general)
+ITEM explicit_comment: const.py:1609:# Scaling the legacy rate geometrically is the right *shape* but keeps its
+ITEM explicit_comment: coordinator.py:5022:# snow "fresh" forever — but credit new fall only for a bounded
+ITEM explicit_comment: duty_ledger.py:49:#: Legacy stored verdict names accepted on load and normalised to VERDICTS.
+ITEM explicit_comment: heat_curve.py:305:# Backward compatibility path: optional legacy JSON command topic.
+ITEM explicit_comment: payload.py:387:#: One code per score that is None, and only for those (#2258).
+ITEM explicit_comment: thermal_model.py:496:buffer_tank_heat_loss: float = DEFAULT_BUFFER_TANK_LOSS  # kW/°C, legacy
+ITEM explicit_comment: thermal_model.py:501:# over the legacy ``buffer_tank_heat_loss``.
+RESULT sc_explicit_comment=10 count
+RESULT sc_hasattr_branch=12 count
+RESULT sc_horizon_len_special=5 count
+RESULT sc_len_exact_n_branch=12 count
+ITEM pre_floor_ha_shim: coordinator.py:4537:async_start_reauth (in 2024.1 < floor 2025.6)
+ITEM pre_floor_ha_shim: debugger.py:648:last_reported (in 2024.3 < floor 2025.6)
+ITEM pre_floor_ha_shim: inputs.py:354:last_reported (in 2024.3 < floor 2025.6)
+ITEM pre_floor_ha_shim: inputs.py:267:last_reported (in 2024.3 < floor 2025.6)
+RESULT sc_pre_floor_ha_shim=4 count
+RESULT sc_step_grid_special=1 count
+RESULT sc_unloaded_runtime_data_guard=15 count
+ITEM vendor_branch: debugger.py:636:tibber
+RESULT sc_vendor_branch=1 count
+ITEM version_branch: __init__.py:183:entry.version > CONFIG_ENTRY_VERSION
+ITEM version_branch: __init__.py:194:entry.version < CONFIG_ENTRY_VERSION or minor < CONFIG_ENTRY_MINOR_VERSION
+ITEM version_branch: store.py:461:old_major_version > self._major
+ITEM version_branch: store.py:463:old_major_version != self._major
+ITEM version_branch: store.py:569:old_major_version == 1 and isinstance(old_data, dict)
+RESULT sc_version_branch=5 count
+ITEM zone_count_special: tariff.py:1115:k != 1
+ITEM zone_count_special: tariff.py:1072:k == 1
+ITEM zone_count_special: tariff.py:1095:k == 1
+ITEM zone_count_special: tariff.py:1110:k == 1
+ITEM zone_count_special: topology.py:894:len(zones) == 2
+ITEM zone_count_special: zone_physics.py:911:not plant.nzone_active and plant.k == 1
+RESULT sc_zone_count_special=6 count
+RESULT sc_total=71 count
+RESULT pre_floor_shim_last_reported_accepted=1 count
+RESULT pre_floor_shim_runtime_data_accepted=1 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=2.04 load
+RESULT swapins=0 count
+EXIT=0 LOAD=2.04

@@ -1,0 +1,35 @@
+DISAGREE numeric_coercion boost._due_inside_horizon probe=bool(True) -> True (owner expected=False)
+DISAGREE numeric_coercion pump_slots.observed probe=bool(True) -> 1 (owner finite=False)
+DISAGREE numeric_coercion boost._due_inside_horizon probe=bool(False) -> True (owner expected=False)
+DISAGREE numeric_coercion pump_slots.observed probe=bool(False) -> 0 (owner finite=False)
+DISAGREE numeric_coercion boost._due_inside_horizon probe=float(-inf) -> True (owner expected=False)
+DISAGREE numeric_coercion boost._due_inside_horizon probe=int(100000000000000000) -> EXC:OverflowError (owner finite=False)
+DISAGREE isinstance_bool tariff._stored_peaks: accepted bool (peaks=[(1.0, '2026-01-01')])
+DISAGREE isinstance_bool dhw_draws.DrawStats.from_dict: accepted bool (reservoirs={'w1': [1.0]})
+DISAGREE isinstance_bool diagnostics._over_age: accepted bool (over=True)
+DISAGREE isinstance_bool assistant._number_widget_spec: accepted bool (spec={'kind': 'number', 'minimum': None, 'maximum': None, 'step': 1.0, 'unit': None})
+DISAGREE isinstance_bool notifier._comfort: accepted bool (cmf={'comfort': Occurrence(event='heatpump_optimizer_comfort_at_risk', key='at_risk', data={'predicted_min_c': 1.0, 'at': '2026-01-01T00:00:00+00:00', 'floor_c': 18.0, 'peak_guard_suppressing': False, 'cause': 'x'})})
+CLAMP nan: defrost.derate_from_duty(nan)=0.55 (DERATE_MIN=0.55), battery.round_trip_efficiency(nan)=1.0, dhw_schedule.overlap_fraction(nan)=1.0
+DISAGREE leaf_sanitizer probe=1e300: entity._finite=1e+300 vs store._sanitize=None
+DISAGREE leaf_sanitizer probe=str_nan: entity._finite='NaN' vs store._sanitize=None
+DISAGREE leaf_sanitizer probe=str_1e300: entity._finite='1e300' vs store._sanitize=None
+DISAGREE leaf_sanitizer probe=np_f32_nan: entity._finite=None vs store._sanitize=np.float32(nan)
+DISAGREE leaf_sanitizer probe=dict_nan_key: entity._finite={nan: 1} vs store._sanitize={}
+# mode=baseline
+RESULT seam_clamp_max_min=23 count
+RESULT seam_clamp_min_max=52 count
+RESULT seam_fromisoformat=7 count
+RESULT seam_isinstance_num_no_bool=21 count
+RESULT seam_leaf_sanitizer=6 count
+RESULT seam_numeric_coercion=51 count
+RESULT total_seam_sites=160 count
+RESULT disagree_numeric_coercion=6 count
+RESULT disagree_isinstance_bool=5 count
+RESULT disagree_clamp_nan_order=1 count
+RESULT disagree_leaf_sanitizers=5 count
+RESULT disagree_fromisoformat=0 count
+RESULT disagree_total=17 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=2.43 load
+RESULT swapins=0 count
+EXIT=0 LOAD=2.43

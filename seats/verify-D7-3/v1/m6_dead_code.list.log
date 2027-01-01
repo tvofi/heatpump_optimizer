@@ -1,0 +1,3 @@
+usage: m6_dead_code.py [-h] [--perturb]
+m6_dead_code.py: error: unrecognized arguments: --list
+EXIT=2 LOAD=3.06

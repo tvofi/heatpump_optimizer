@@ -1,0 +1,72 @@
+explicit_comment	__init__.py:112:# is only for platforms that set entities up. Naming it here raised
+explicit_comment	const.py:786:CONF_ECL110_COMMAND_TOPIC: Final = "ecl110_command_topic"  # legacy JSON command
+explicit_comment	const.py:837:# Thermal model parameters (legacy / general)
+explicit_comment	const.py:1609:# Scaling the legacy rate geometrically is the right *shape* but keeps its
+explicit_comment	coordinator.py:5022:# snow "fresh" forever — but credit new fall only for a bounded
+explicit_comment	duty_ledger.py:49:#: Legacy stored verdict names accepted on load and normalised to VERDICTS.
+explicit_comment	heat_curve.py:305:# Backward compatibility path: optional legacy JSON command topic.
+explicit_comment	payload.py:387:#: One code per score that is None, and only for those (#2258).
+explicit_comment	thermal_model.py:496:buffer_tank_heat_loss: float = DEFAULT_BUFFER_TANK_LOSS  # kW/°C, legacy
+explicit_comment	thermal_model.py:501:# over the legacy ``buffer_tank_heat_loss``.
+hasattr_branch	config_flow.py:843:schema is None or not hasattr(schema, 'schema')
+hasattr_branch	config_flow.py:1268:states is None or not hasattr(states, 'keys')
+hasattr_branch	coordinator.py:4537:entry is None or not hasattr(entry, 'async_start_reauth')
+hasattr_branch	diagnostics.py:460:hasattr(entry, 'runtime_data')
+hasattr_branch	diagnostics.py:384:hasattr(coord, 'weather_stale_hours')
+hasattr_branch	entity.py:376:not hasattr(cls, name)
+hasattr_branch	frontend.py:110:hasattr(resources, 'loaded') and (not resources.loaded)
+hasattr_branch	frontend.py:121:hasattr(resources, 'async_items')
+hasattr_branch	frontend.py:123:hasattr(resources, 'data')
+hasattr_branch	frontend.py:153:item_id is None or not hasattr(resources, 'async_update_item')
+hasattr_branch	price_model.py:893:hasattr(start, 'isoformat')
+hasattr_branch	wood_fuel.py:354:hasattr(ts, 'isoformat')
+horizon_len_special	dhw_learning.py:526:isinstance(profile, list) and len(profile) == 24
+horizon_len_special	dhw_learning.py:572:isinstance(hourly, list) and len(hourly) == 24
+horizon_len_special	dhw_learning.py:595:isinstance(arr, list) and len(arr) == 24
+horizon_len_special	fabric_learning.py:447:not isinstance(stored, list) or len(stored) != 24
+horizon_len_special	thermal_model.py:1010:len(base) != 24
+len_exact_n_branch	dhw_schedule.py:135:len(parts) == 2
+len_exact_n_branch	dhw_schedule.py:152:len(days) == 7
+len_exact_n_branch	dhw_schedule.py:217:isinstance(item, (list, tuple)) and len(item) == 2
+len_exact_n_branch	duty_legs.py:300:len(pair) != 2
+len_exact_n_branch	entry_config.py:677:isinstance(raw, list) and len(raw) == 2 and all((isinstance(side, dict) for side
+len_exact_n_branch	fault_log.py:193:isinstance(opened, list) and len(opened) == 2
+len_exact_n_branch	price_model.py:119:not (isinstance(raw, list) and len(raw) == 2 and all((isinstance(s, list) and le
+len_exact_n_branch	price_model.py:137:not (isinstance(raw, list) and len(raw) == 2)
+len_exact_n_branch	thermal_model.py:3582:len(apart) == 9
+len_exact_n_branch	topology.py:894:len(zones) == 2
+len_exact_n_branch	valve_store.py:814:len(heats) == 2
+len_exact_n_branch	zone_groups.py:160:not isinstance(pair, (list, tuple)) or len(pair) != 2 or (not is_valid_group_id(
+pre_floor_ha_shim	coordinator.py:4537:async_start_reauth (in 2024.1 < floor 2025.6)
+pre_floor_ha_shim	debugger.py:648:last_reported (in 2024.3 < floor 2025.6)
+pre_floor_ha_shim	inputs.py:354:last_reported (in 2024.3 < floor 2025.6)
+pre_floor_ha_shim	inputs.py:267:last_reported (in 2024.3 < floor 2025.6)
+step_grid_special	optimizer.py:5813:day * dt >= 24.0 and targets not in day_kwh
+unloaded_runtime_data_guard	__init__.py:403:getattr(runtime_data)
+unloaded_runtime_data_guard	assistant_flow.py:297:getattr(runtime_data)
+unloaded_runtime_data_guard	config_flow.py:3631:getattr(runtime_data)
+unloaded_runtime_data_guard	currency.py:99:getattr(runtime_data)
+unloaded_runtime_data_guard	diagnostics.py:344:getattr(runtime_data)
+unloaded_runtime_data_guard	diagnostics.py:460:hasattr(runtime_data)
+unloaded_runtime_data_guard	log_latch.py:90:getattr(runtime_data)
+unloaded_runtime_data_guard	off_restore.py:726:getattr(runtime_data)
+unloaded_runtime_data_guard	pump_arbiter.py:2205:getattr(runtime_data)
+unloaded_runtime_data_guard	pump_arbiter.py:2226:getattr(runtime_data)
+unloaded_runtime_data_guard	pump_arbiter.py:2295:getattr(runtime_data)
+unloaded_runtime_data_guard	pump_arbiter.py:2318:getattr(runtime_data)
+unloaded_runtime_data_guard	pump_arbiter.py:1914:getattr(runtime_data)
+unloaded_runtime_data_guard	settings_index.py:406:getattr(runtime_data)
+unloaded_runtime_data_guard	setup_history.py:285:getattr(runtime_data)
+vendor_branch	debugger.py:636:tibber
+version_branch	__init__.py:183:entry.version > CONFIG_ENTRY_VERSION
+version_branch	__init__.py:194:entry.version < CONFIG_ENTRY_VERSION or minor < CONFIG_ENTRY_MINOR_VERSION
+version_branch	store.py:461:old_major_version > self._major
+version_branch	store.py:463:old_major_version != self._major
+version_branch	store.py:569:old_major_version == 1 and isinstance(old_data, dict)
+zone_count_special	tariff.py:1115:k != 1
+zone_count_special	tariff.py:1072:k == 1
+zone_count_special	tariff.py:1095:k == 1
+zone_count_special	tariff.py:1110:k == 1
+zone_count_special	topology.py:894:len(zones) == 2
+zone_count_special	zone_physics.py:911:not plant.nzone_active and plant.k == 1
+EXIT=0 LOAD=2.80
