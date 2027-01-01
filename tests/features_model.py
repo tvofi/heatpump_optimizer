@@ -16941,4 +16941,150 @@ HeatPumpOptimizer(_gwy_cap_m, OptimizationConfig(horizon_hours=12, time_step_min
 R.check("an outlet-capped store does not spin the greedy planner on a physically unreachable 0.1 K gap",
         _gwy_steps[0] < 3000, f"steps={_gwy_steps[0]}")
 
+R.section("R13-COP-LEARNER: the efficiency is learned on the heat ask and asked at the store the heat enters")
+from heatpump_optimizer import accuracy as _cl_acc, draw_range as _cl_dr  # noqa: E402
+from heatpump_optimizer import external_heat as _cl_eh, pump_signals as _cl_ps  # noqa: E402
+from heatpump_optimizer.thermal_model import delivered_heat_kw as _cl_heat, pump_heat_now_kw as _cl_now  # noqa: E402
+
+_CL_T0 = datetime(2026, 1, 5, tzinfo=UTC)
+
+
+def _cl_run(heat_led, gain, cycles, start=None):
+    """A plan that re-prices its ask on the learned COP each half hour, and a pump that delivers the heat
+    (``heat_led``) or draws the power it is asked for, its meter off by ``gain``. The coordinator after it."""
+    coord = _t2_coord(dhw_enabled=False, heat_pump_power_entity="sensor.kw")
+    learner, rng = learners_of(coord), np.random.default_rng(5)
+    if start is not None:
+        learner._apply_cop_scale(start)
+    for i in range(cycles):
+        cop = coord._thermal_model.compute_cop(8.0)
+        ask = rng.uniform(5.0, 14.0) / cop
+        drawn = gain * (ask * learner.cop_scale if heat_led else ask)
+        coord._current_state = ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=8.0)
+        coord._current_action, coord._measured_power = {"power": ask, "dhw_power": 0.0}, drawn
+        with mock.patch.object(_tr_dt, "now", lambda i=i: _CL_T0 + timedelta(minutes=30 * i)):
+            _cl_dr.fold(coord._accuracy.draw, drawn, (ask, 0.0), coord._thermal_params, frozen=False, distorted=False, defrost=False)
+            learner._learn_cop(coord._accuracy.draw)
+    return coord
+
+
+def _cl_end(coord):
+    learner = learners_of(coord)
+    return round(learner.cop_scale, 3), learner.measured_cop.scale_response, learner.cop_samples
+
+
+_cl_power = {gain: _cl_run(False, gain, 200) for gain in (0.9, 0.98, 1.1)}
+R.check("a pump that draws the power it is asked for teaches no COP, whatever its meter's gain: the configured scale stands (#5133)",
+        {_cl_end(c) for c in _cl_power.values()} == {(1.0, _cl_dr.ASK_IGNORED, 0)}
+        and {_cl_dr.ask_evidence(c._accuracy.draw) for c in _cl_power.values()} == {_cl_dr.ASK_FOLLOWS},
+        f"{ {g: _cl_end(c) for g, c in _cl_power.items()} }")
+_cl_led = {gain: _cl_end(_cl_run(True, gain, 400)) for gain in (0.9, 1.1)}
+R.check("... and a pump that delivers the heat learns its true scale and loses no interval (control)",
+        _cl_led == {0.9: (1.111, _cl_dr.ASK_FOLLOWS, 400), 1.1: (0.909, _cl_dr.ASK_FOLLOWS, 400)}, f"{_cl_led}")
+_cl_walked = {start: _cl_end(_cl_run(False, 0.95, 200, start))[:2] for start in (1.6, 1.3, 0.5)}
+R.check("a scale an earlier release walked away, to a clamp or on the way there, comes back to the configured one",
+        set(_cl_walked.values()) == {(1.0, _cl_dr.ASK_IGNORED)}, f"{_cl_walked}")
+_cl_fill = _cl_run(False, 0.95, 40)
+R.check("while the window fills an interval near its ask is held too, so its draw moves nothing it is judged against",
+        _cl_end(_cl_fill) == (1.0, _cl_dr.ASK_PENDING, 0) and len(learners_of(_cl_fill).measured_cop.held) == 40,
+        f"{_cl_end(_cl_fill)} {len(learners_of(_cl_fill).measured_cop.held)}")
+
+
+def _cl_row(asked, drawn, scale=1.0, hours=0.0):
+    return _cl_acc.CopInterval(asked, drawn, (3.0, False, None), scale, _CL_T0 + timedelta(hours=hours))
+
+
+_cl_p, _cl_near = _cl_fill._thermal_params, _cl_row(0.5, 0.55)
+_cl_rec = _cl_acc.MeasuredCop()
+_cl_rec.held.extend((_cl_near, _cl_row(0.5, 0.65)))
+R.check("an install that measures its heat does not hold an interval near its ask; held past the horizon, one near its ask "
+        "folds at any size and a small departure does not",
+        _cl_acc.MeasuredCop().judge_ratio(1.0, _cl_near, _cl_p, _cl_dr.DrawRange(), True) is None
+        and _cl_acc.MeasuredCop().judge_ratio(1.0, _cl_near, _cl_p, _cl_dr.DrawRange()) == _cl_acc.COP_REFUSED_NO_EVIDENCE
+        and _cl_rec.release(_cl_dr.DrawRange(), _cl_p, _CL_T0 + timedelta(days=8)) == [_cl_near])
+
+
+def _cl_pair(follows):
+    """One pair of rows a step apart in scale whose asks were re-priced to the same heat, drawn as asked."""
+    dither = _cl_acc.ScaleDither(pair=(0, 1), reading=(0, 1, False))
+    dither.take(_cl_row(2.0, 2.0, 1.15), follows)
+    dither.reading = (0, 1, True)
+    dither.take(_cl_row(2.3, 2.3, 1.0), follows)
+    return dither.contrasts
+
+
+R.check("a pair whose asks were re-priced to the same heat is void, but where the draw follows the electrical ask it reads 0: "
+        "drawn over asked did not move with the scale", (_cl_pair(False), _cl_pair(True)) == ([], [0.0]), f"{_cl_pair(False)} {_cl_pair(True)}")
+_cl_own = _cl_acc.MeasuredCop()
+_cl_own.probe.response = _cl_dr.ASK_IGNORED
+R.check("drawn over asked stays a delivery ratio on a pump that follows the electrical ask, and is none where it follows neither",
+        (_cl_own.sets_own_power(_cl_power[0.98]._accuracy.draw), _cl_own.sets_own_power(_cl_dr.DrawRange()),
+         _cl_acc.MeasuredCop().sets_own_power(_cl_dr.DrawRange())) == (False, True, False))
+
+_cl_carnot = _cm_model("-20 20\n20 7.32 9.99\n80 3.53 5.88\n", cop_flow_carnot=True)
+_cl_at = {(o, s): _cl_carnot.compute_cop(o, flow_temp=s) / _cm_law.carnot_cop(s, o) for o in (-25.0, -20.0, 0.0) for s in (40.0, 45.5, 79.0)}
+R.check("a map whose every point is under Carnot answers under it between them and past its cold edge (#5274)",
+        max(_cl_at.values()) <= 1.0 + 1e-12 and _cl_at[-25.0, 45.5] > 0.999, f"{_cl_at}")
+_cl_scaled = _cm_model("-7 7\n35 4.5 7.0\n55 3.2 4.3\n", cop_scale=1.6)
+R.check("... and under a learned scale: 4.5 x 1.6 at -7 C stands under 7.34, 7.0 x 1.6 at 7 C is cut to 11.01",
+        abs(_cl_scaled.compute_cop(-7.0) - 7.2) < 1e-9 and abs(_cl_scaled.compute_cop(7.0) - 308.15 / 28.0) < 1e-9,
+        f"{_cl_scaled.compute_cop(-7.0)} {_cl_scaled.compute_cop(7.0)}")
+_cl_wild = (np.nan, np.inf, -np.inf)
+_cl_hot = _cm_model(cop_flow_carnot=True)
+_cl_floor = {(o, f): _cl_hot.compute_cop(o, flow_temp=f) for o, f in [(x, 40.0) for x in _cl_wild] + [(2.0, np.inf), (np.inf, np.inf)]}
+R.check("a map asked at a missing or infinite temperature answers the resistive 1.0, as the nameplate does (#5116)",
+        set(_cl_floor.values()) == {1.0} and np.array_equal(_cm_law.map_cop(_cl_hot.params.cop_map, 2.0, np.array([35.0, np.nan]), 7.0), [3.0, 1.0]),
+        f"{_cl_floor}")
+_cl_tables = {t: _cm_law.map_errors(t, "f").get("f") for t in (
+    "-10 10\n35 2.0 3.0\n55 3.0 4.0", "-10 10\n35 2.0 3.0\n55 3.0 3.0", "-10 10\n35 3.0 2.0\n55 2.0 1.5", "-10 10\n35 2.0 3.0\n45 2.2 3.2\n55 1.5 2.0")}
+R.check("a map whose hottest row beats its coolest in every column is refused as upside down; one column, a colder "
+        "column above a warmer and a bump on the way are not",
+        list(_cl_tables.values()) == ["cop_map_inverted", None, None, None], f"{_cl_tables}")
+
+
+def _cl_house(**config):
+    coord = _t2_coord(heat_pump_max_power=6.0, heat_pump_min_power=1.0, buffer_tank_volume=200.0, dhw_tank_volume=200.0, **config)
+    coord._current_state = ThermalState(outdoor_temperature=7.0, buffer_tank_temperature=55.0, dhw_temperature=65.0)
+    return coord
+
+
+def _cl_rise(coord, tank, water):
+    p = coord._thermal_params
+    capacity = p.dhw_store.capacity_kwh_per_c if tank == "dhw" else p.buffer_tank_thermal_mass
+    return _cl_heat(p, coord._thermal_model.marginal_cop(7.0, tank, water), 6.0) / capacity
+
+
+_cl_valve, _cl_direct = _cl_house(mixing_valve_mode="smart_read"), _cl_house(mixing_valve_mode="none")
+_cl_plain = _cl_direct._thermal_model.compute_cop(7.0) * 6.0
+R.check("the fastest the pump alone can warm a tank is at the COP of that tank's water, and unchanged for a buffer on a direct plant (#5256)",
+        _cl_valve._max_pump_rise("buffer") == _cl_rise(_cl_valve, "buffer", 55.0) and _cl_direct._max_pump_rise("dhw") == _cl_rise(_cl_direct, "dhw", 65.0)
+        and _cl_valve._max_pump_rise("buffer") < 0.66 * _cl_plain / _cl_valve._thermal_params.buffer_tank_thermal_mass
+        and _cl_direct._max_pump_rise("buffer") == _cl_plain / _cl_direct._thermal_params.buffer_tank_thermal_mass)
+for _cl_i, (_cl_b, _cl_d) in enumerate(((30.0, 41.0), (55.0, 65.0), (None, None))):
+    _cl_valve._external_heat.update(_cl_eh.ExternalHeatObservation(now=_CL_T0 + timedelta(hours=_cl_i), buffer_temp=_cl_b, dhw_temp=_cl_d))
+    if _cl_i == 0:
+        _cl_first = _cl_valve._max_pump_rise("buffer"), _cl_valve._max_pump_rise("dhw")
+R.check("... the water the rise began from: the last reading taken, each tank its own, kept over a reading that failed",
+        _cl_first == (_cl_rise(_cl_valve, "buffer", 30.0), _cl_rise(_cl_valve, "dhw", 41.0))
+        and (_cl_valve._max_pump_rise("buffer"), _cl_valve._max_pump_rise("dhw")) == (_cl_rise(_cl_valve, "buffer", 55.0), _cl_rise(_cl_valve, "dhw", 65.0)))
+
+
+def _cl_element(element_kw, **config):
+    coord = _cl_house(heat_pump_power_entity="sensor.kw", dhw_enabled=False, **config)
+    coord._current_action, coord._measured_power = {"power": 3.0, "dhw_power": 0.0}, 3.0 + element_kw
+    coord._pump_signals = _cl_ps.PumpSignals(electric_heat=_cl_ps.PumpElectricHeat(backup_heater=element_kw > 0.0))
+    p, cop = coord._thermal_params, coord._thermal_model.marginal_cop(7.0, "buffer", 55.0)
+    return coord._interval_space_power(), _cl_heat(p, cop, 3.0) + element_kw, p, cop
+
+
+_cl_el = [_cl_element(0.8, mixing_valve_mode=valve, heat_pump_cop_partload_derate=derate) for valve in ("none", "smart_read") for derate in (0.0, 0.25)]
+R.check("with the element on, the replay's draw delivers the compressor's heat and the element's, at the buffer's lift and part load (#5257)",
+        all(abs(_cl_heat(p, cop, drawn) - heat) < 1e-9 for drawn, heat, p, cop in _cl_el), f"{[(r[0], _cl_heat(r[2], r[3], r[0]), r[1]) for r in _cl_el]}")
+R.check("... and with it off the metered draw stands to the bit, a part-load derate entered or not (control)",
+        [_cl_element(0.0, mixing_valve_mode="smart_read", heat_pump_cop_partload_derate=d)[0] for d in (0.0, 0.25)] == [3.0, 3.0])
+_cl_off = ThermalModel(replace(_cl_valve._thermal_params, charge_offset_space_k=6.0))
+R.check("the pump's heat now, into a buffer, is the step's own: at the outlet that charges it, not at the tank alone",
+        _cl_now(_cl_off, None, 7.0, 3.0, 50.0) == _cl_heat(_cl_off.params, _cl_off.compute_cop(7.0, flow_temp=56.0), 3.0)
+        < _cl_now(_cl_off, None, 7.0, 3.0))
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
