@@ -20,7 +20,7 @@
    "restated": "3"
   },
   "held": null,
-  "load1": "0.12",
+  "load1": "2.22",
   "thread_factor": null,
   "direction": "down",
   "perturbed": "2",
@@ -49,7 +49,7 @@
    "restated": "3"
   },
   "held": null,
-  "load1": "0.12",
+  "load1": "2.22",
   "thread_factor": null,
   "direction": "down",
   "perturbed": null,
@@ -66,7 +66,7 @@
   ],
   "metric": "dead_paths",
   "expected": null,
-  "got": "35",
+  "got": "32",
   "rc": 0,
   "seconds": 0.2,
   "reproduced": "by-hand",
@@ -75,10 +75,10 @@
    "resolvable_by_name": "27"
   },
   "held": null,
-  "load1": "0.35",
+  "load1": "2.22",
   "thread_factor": null,
   "direction": "up",
-  "perturbed": "36",
+  "perturbed": "33",
   "perturbation": "moved",
   "void": false,
   "null_value": "by-hand"
@@ -91,7 +91,7 @@
   "expected": null,
   "got": "9",
   "rc": 0,
-  "seconds": 8.5,
+  "seconds": 10.0,
   "reproduced": "by-hand",
   "other": {
    "critical_groups": "9",
@@ -108,7 +108,7 @@
    "swapins": "0"
   },
   "held": null,
-  "load1": "0.40",
+  "load1": "2.03",
   "thread_factor": "1.0",
   "direction": "to_zero",
   "perturbed": "0",
@@ -126,13 +126,13 @@
   "expected": null,
   "got": "3",
   "rc": 0,
-  "seconds": 8.2,
+  "seconds": 10.8,
   "reproduced": "by-hand",
   "other": {
    "lost_overlaps": "2"
   },
   "held": null,
-  "load1": "0.80",
+  "load1": "2.19",
   "thread_factor": null,
   "direction": "down",
   "perturbed": "2",
@@ -148,7 +148,7 @@
   "expected": null,
   "got": "1",
   "rc": 0,
-  "seconds": 8.5,
+  "seconds": 9.5,
   "reproduced": "by-hand",
   "other": {
    "critical_groups": "9",
@@ -165,7 +165,7 @@
    "swapins": "0"
   },
   "held": null,
-  "load1": "1.05",
+  "load1": "2.11",
   "thread_factor": "1.0",
   "direction": "to_zero",
   "perturbed": "0",
