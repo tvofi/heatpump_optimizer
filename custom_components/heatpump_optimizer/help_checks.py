@@ -1,0 +1,396 @@
+"""The help page's rows: why is the house cold or dear, or the pump still (ADR-R13-009).
+
+Pure over one evidence tree that ``help_page.gather`` fills, so no Home Assistant
+import, no solve and no write. Each row returns parts, and its result is its worst
+part. A Fine part names the keys that prove its reading was read (``proof``);
+:func:`run` turns it into Cannot tell when one is missing: ``D.x`` must not be None,
+``!D.x`` must be True, ``+D.x`` a count above zero or a list with something in it.
+What a coordinator holds before its first reading proves nothing. No number here is
+a limit: a verdict is the program's own, or a limit the owner set.
+
+Trees: D the payload, H each configured sensor, V the module views, C facts of the
+coordinator and settings, R what the program keeps for this page (None: not kept).
+"""
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from typing import Any, NamedTuple
+
+LOOK, CANNOT, SHOWN, FINE, NOT = "look_here", "cannot_tell", "shown", "fine", "not_in_this_house"
+#: A row's result is the first of these among its parts.
+ORDER = (LOOK, CANNOT, SHOWN, FINE, NOT)
+#: The symptoms the page is read by; ``help_page`` names them from the strings.
+SYMPTOMS = tuple("ABCDEFGHIJK")
+_PUMP_SENSORS = {"online": "heat_pump_online_entity", "fault": "heat_pump_fault_entity"}
+_TEST_PHASES = ("armed", "settling", "step", "relax")
+
+
+class Part(NamedTuple):
+    result: str
+    code: str
+    proof: tuple[str, ...]
+    where: Any  # an entity id or the pump's own words: for an administrator only
+    values: dict[str, Any]
+
+
+class Evidence:
+    """The evidence tree, read by dotted path; a missing step reads as None."""
+
+    def __init__(self, tree: Mapping[str, Any], symptom: str = "A") -> None:
+        self.tree, self.symptom = tree, symptom
+
+    def __call__(self, path: str) -> Any:
+        at: Any = self.tree
+        for step in path.lstrip("!+").split("."):
+            at = at.get(step) if isinstance(at, Mapping) else None
+        return at
+
+    def proved(self, path: str) -> bool:
+        value = self(path)
+        if path[0] == "!":
+            return value is True
+        return bool(value) if path[0] == "+" else value is not None
+
+
+Row = Callable[[Evidence], "list[Part]"]
+
+
+def part(result: str, code: str, proof: tuple[str, ...] = (), where: Any = None, **values: Any) -> Part:
+    assert (result == FINE) == bool(proof), code
+    shortened = {k: round(v, 2) if isinstance(v, float) else v for k, v in values.items()}
+    return Part(result, code, tuple(proof), where, shortened)
+
+
+def one(result: str, code: str, proof: tuple[str, ...] = (), **values: Any) -> list[Part]:
+    return [part(result, code, proof, **values)]
+
+
+def _no_tank(ev: Evidence) -> list[Part] | None:
+    return None if ev("D.dhw_enabled") else one(NOT, "no_tank")
+
+
+def _usable(ev: Evidence) -> list[str]:
+    return [name for name, how in (ev("C.paths") or {}).items() if how == "commanded"]
+
+
+#: Ways to the device that do not command the pump itself.
+_BESIDE_THE_PUMP = ("circulation", "mixing_valve", "disinfection")
+
+
+def run_pump(ev: Evidence) -> list[Part]:
+    if ev("D.mode") == "off":
+        return one(LOOK, "off")
+    paths = ev("C.paths")
+    if paths is None:
+        return one(CANNOT, "settings")
+    pump = [name for name in _usable(ev) if name not in _BESIDE_THE_PUMP]
+    if not pump:
+        watched = [name for name, how in paths.items() if how == "watched"]
+        return one(LOOK, "plans_only", watched=watched, others=_usable(ev))
+    if ev("D.plan_stale"):
+        return one(LOOK, "stale")
+    out = [part(CANNOT, "path_silent", path=n) for n in pump if ev(f"C.answers.{n}") is False]
+    out += [part(SHOWN, "path_unread", path=n) for n in pump if ev(f"C.answers.{n}") is None]
+    return out + [part(FINE, "commands", (f"!C.answers.{n}",), path=n) for n in pump if ev(f"C.answers.{n}")]
+
+
+def plan(ev: Evidence) -> list[Part]:
+    if ev("D.mode") not in ("auto", "economy"):
+        return one(NOT, "mode", mode=ev("D.mode"))
+    status, age = ev("D.optimization_status") or "not_run", ev("D.plan_age_minutes")
+    if status.startswith("failed") or ev("C.failures"):
+        return one(LOOK, "failed", n=ev("C.failures"))
+    if age is None or status == "not_run":
+        return one(CANNOT, "none", since=ev("R.since"))
+    if ev("D.plan_stale"):
+        return one(LOOK, "stale", age=age)
+    if ev("D.plan_shortened"):
+        return one(LOOK, "short")
+    if status == "optimal":
+        return one(FINE, "made", ("D.plan_age_minutes",), age=age)
+    return one(SHOWN, "rough", age=age)
+
+
+def sensors(ev: Evidence) -> list[Part]:
+    if ev("D.input_health") in (None, "unknown"):
+        return one(CANNOT, "unread")
+    problems = ev("D.input_problems") or []
+    bad = [
+        part(LOOK, "problem", where=p["entity_id"], role=p["input"], problem=p["problem"], age=p["age_minutes"])
+        for p in problems
+    ]
+    readings = {role: r for role, r in (ev("H") or {}).items() if r}
+    ok = [role for role, r in readings.items() if r["ok"]]
+    out = bad + [part(SHOWN, "quiet", role=role) for role, r in readings.items() if not r["ok"] and r["quiet"]]
+    named = {p["input"] for p in problems} | {p["entity_id"] for p in problems}
+    out += [
+        part(CANNOT, "no_answer", role=role)
+        for role, r in readings.items()
+        if not r["ok"] and not r["quiet"] and not {role, r.get("entity")} & named
+    ]
+    if ok and not bad:
+        out.append(part(FINE, "seen", tuple(f"!H.{role}.ok" for role in ok), n=len(ok)))
+    return out or one(NOT, "none")
+
+
+def why_heat(ev: Evidence) -> list[Part]:
+    if not ev("D.current_action"):
+        return one(CANNOT, "no_plan")
+    return one(SHOWN, "heat", reason=ev("D.current_action.space_reason"))
+
+
+def why_water(ev: Evidence) -> list[Part]:
+    if absent := _no_tank(ev):
+        return absent
+    if not ev("D.current_action"):
+        return one(CANNOT, "no_plan")
+    return one(
+        SHOWN, "water", reason=ev("D.current_action.dhw_reason"), hours=ev("D.dhw_next_window_in_hours")
+    )
+
+
+def obeyed(ev: Evidence) -> list[Part]:
+    if ev("C.paths") is not None and not _usable(ev):
+        return one(NOT, "plans_only")
+    duty = ev("V.pump_duty")
+    if not duty or duty["duty_mode"] == "off":
+        return one(CANNOT, "not_checked")
+    if duty["retrying"]:
+        return one(LOOK, "ignored", slots=duty["retrying"])
+    steps = [step["verdict"] for step in duty["ledger"]["steps"]]
+    missed = [v for v in steps if v in ("no-rise", "not-startable") or v.endswith("-instead")]
+    if missed:
+        return one(SHOWN, "missed", n=len(missed), m=len(steps), last=missed[-1], start=ev("C.dhw_start"))
+    if "delivered" not in steps:
+        return one(CANNOT, "unmeasured")
+    return one(FINE, "delivered", ("+V.pump_duty.ledger.steps",), n=steps.count("delivered"), m=len(steps))
+
+
+def _pump_signal(ev: Evidence, name: str, bad: bool) -> list[Part]:
+    health = ev(f"H.{_PUMP_SENSORS[name]}")
+    if not health:
+        return []
+    value = (ev("D.heat_pump_signals") or {}).get(name)
+    if not health["ok"] or value is None:
+        return [part(CANNOT, "silent", sensor=name)]
+    if value is bad:
+        return [part(LOOK, name, where=ev("C.fault_text") if name == "fault" else None)]
+    proof = (f"!H.{_PUMP_SENSORS[name]}.ok", f"D.heat_pump_signals.{name}")
+    return [part(FINE, f"{name}_ok", proof)]
+
+
+def _pump_mode(ev: Evidence) -> list[Part]:
+    if not ev("C.mode_sensor"):
+        return []
+    signals = ev("D.heat_pump_signals") or {}
+    if signals.get("mode_source") != "live":
+        return [part(CANNOT, "mode_silent")]
+    if signals.get("cooling"):
+        return [part(LOOK, "cooling")]
+    blocks = {"D": ("dhw_blocked",), "F": ("space_blocked", "dhw_blocked")}.get(ev.symptom, ("space_blocked",))
+    for block in blocks:
+        if signals.get(block):
+            return [part(LOOK, block)]
+    return [part(FINE, "mode_ok", ("C.mode_live",))]
+
+
+def pump(ev: Evidence) -> list[Part]:
+    out = _pump_signal(ev, "online", False) + _pump_signal(ev, "fault", True) + _pump_mode(ev)
+    return out or one(NOT, "no_sensor")
+
+
+def _frost(ev: Evidence) -> list[Part]:
+    frost = ev("V.frost_hold") or {}
+    if not (ev("C.switch") and frost.get("enabled")):
+        return []
+    # The hold keeps the pump ON: the answer to "why does it run", never to "why does it stand still".
+    if frost["holding"]:
+        code = "frost_no_reading" if frost["reading_c"] is None else "frost"
+        return [part(LOOK if ev.symptom in "BEG" else SHOWN, code)]
+    if frost["reading_c"] is None:
+        return [part(CANNOT, "frost_unread")]
+    return [part(FINE, "frost_off", ("V.frost_hold.reading_c",))]
+
+
+def _power_limit(ev: Evidence) -> list[Part]:
+    room = ev("D.power_headroom") or {}
+    if ev("D.peak_guard_suppressing"):
+        return [part(LOOK, "limit", limit=room.get("limit_kw"))]
+    if not room.get("available"):
+        return []
+    if room["limit_source"].endswith("no peak reference yet"):
+        return [part(SHOWN, "no_peak_yet")]
+    if room["baseline_source"].startswith("planned"):
+        return [part(CANNOT, "no_meter", limit=room["limit_kw"])]
+    return [part(SHOWN, "free", kw=room["headroom_kw"], limit=room["limit_kw"])]
+
+
+def _quiet(ev: Evidence) -> list[Part]:
+    if not ev("C.quiet_set"):
+        return []
+    return [part(LOOK, "quiet", kind=ev("C.quiet")) if ev("C.quiet") else part(SHOWN, "quiet_not_now")]
+
+
+def holds(ev: Evidence) -> list[Part]:
+    out = _frost(ev)
+    if (ev("V.fault_hold") or {}).get("holding"):
+        out.append(part(LOOK, "fault"))
+    if (ev("V.early_cutoff") or {}).get("cut_this_cycle"):
+        out.append(part(LOOK, "warm_enough"))
+    out += _quiet(ev) + _power_limit(ev)
+    if ev("D.peak_tariff_enabled") and ev("D.billed_peak_kw"):
+        out.append(part(SHOWN, "peak", kw=ev("D.billed_peak_kw")))
+    return out or one(NOT, "none_set")
+
+
+def your_choice(ev: Evidence) -> list[Part]:
+    """Every part is always there, so a part left out of a report does not show by its absence.
+
+    "Away is off", "idle" and an empty action are what a coordinator starts with, so
+    each is proved by a plan having been made with it.
+    """
+    if not ev("D.current_action"):
+        return one(CANNOT, "no_plan")
+    action, own = ev("D.current_action"), ev("D.manual_plan")
+    test = ev("D.system_identification.phase")
+    asking = ev.symptom in "JK"  # there "nothing is set" answers the question, so it is Shown
+
+    def calm(code: str) -> Part:
+        proof = () if asking else ("D.plan_age_minutes",)
+        return part(SHOWN if asking else FINE, code, proof, since=ev("R.since"))
+
+    asked = [k for k in ("boost_space", "boost_dhw") if action.get(k)]
+    asked += [k for k in ("space_reason", "dhw_reason") if action.get(k) == "block"]
+    return [
+        part(LOOK, "away", where=ev("C.away_kind")) if ev("D.away_active") else calm("no_away"),
+        part(LOOK, "own_plan", until=own.get("expires_at")) if own else calm("no_own_plan"),
+        part(LOOK, "asked", what=asked) if asked else calm("none_asked"),
+        part(LOOK, "test", phase=test) if test in _TEST_PHASES else calm("no_test"),
+    ]
+
+
+def _room_zone(ev: Evidence, key: str, zone: str) -> Part:
+    celsius, lowest = ev(f"D.{key}"), ev("C.room_floor")
+    if ev(f"D.reading_ok.{key}"):
+        low = lowest is not None and celsius < lowest
+        return part(
+            LOOK if low else SHOWN, "below" if low else "now",
+            zone=zone, c=celsius, lo=lowest, wanted=ev("D.comfort_temp_day"),
+        )
+    average = (ev("D.rooms") or {}).get("average")
+    if average is not None:
+        low = lowest is not None and average < lowest
+        return part(LOOK if low else SHOWN, "average", c=average, lo=lowest)
+    return part(CANNOT, "no_sensor" if not ev("H.indoor_temp_entity") else "silent")
+
+
+def rooms(ev: Evidence) -> list[Part]:
+    """Never Fine: "above your lowest limit" is no comfort to someone who is cold."""
+    two = ev("D.two_zone_enabled")
+    out = [_room_zone(ev, "upper_floor_temperature", "upper" if two else "house")]
+    if two and ev("D.reading_ok.lower_floor_temperature"):
+        out.append(_room_zone(ev, "lower_floor_temperature", "lower"))
+    per_room = (ev("D.rooms") or {}).get("per_room") or {}
+    for number, room in enumerate(per_room.values(), 1):
+        out.append(part(SHOWN, "room", n=number, c=room["temperature"], wanted=room["target"]))
+    return out
+
+
+def hot_water(ev: Evidence) -> list[Part]:
+    """Never Fine: warm now says nothing about the shower at seven."""
+    if absent := _no_tank(ev):
+        return absent
+    if not ev("C.tank_read"):  # the sensor the store itself reads, whichever setting it stands under
+        return one(CANNOT, "silent" if ev("C.tank_set") else "no_sensor")
+    celsius, need = ev("D.dhw_temperature"), ev("D.predictive_info.dhw_required_temperature_now")
+    low = need is not None and celsius < need
+    out = one(
+        LOOK if low else SHOWN, "below" if low else "now",
+        c=celsius, need=need, minutes=ev("D.dhw_mixed.shower_minutes"),
+    )
+    # KNOWN WEAKNESS of v12: this part and its text go with R12-OWNER-COMBI-LAYERED's repair.
+    if low and ev("D.two_zone_enabled") and ev("C.one_store"):
+        out.append(part(LOOK, "known_weakness"))
+    if ev("C.dhw_start") is not None:
+        out.append(part(SHOWN, "start", start=ev("C.dhw_start")))
+    seen = [w["p90_kwh"] for w in (ev("D.dhw_draw_stats") or {}).values() if w["p90_kwh"] is not None]
+    return out + ([part(SHOWN, "use", kwh=max(seen))] if seen else [])
+
+
+def start_read(ev: Evidence, kind: str) -> tuple[str, ...]:
+    """The proof keys: what was read when THIS plan was made (``plan_start``), never what answers now."""
+    if kind == "dhw":
+        return ("!C.plan_start.tank",)
+    lower = ("!C.plan_start.lower_floor",) if ev("D.two_zone_enabled") else ()
+    return ("!C.plan_start.house", *lower)
+
+
+def _plan_keeps(ev: Evidence, kind: str, figure: str, lowest: str, limit: str) -> list[Part]:
+    if ev("C.plan_start") is None or ev("D.mode") not in ("auto", "economy"):
+        return one(CANNOT, "no_plan")
+    gap = ev(f"D.predictive_info.{figure}")
+    causes = ev(f"D.predictive_info.{figure[:-2]}_causes")
+    groups = kind == "space" and ev("C.zone_groups")
+    if groups and not gap:
+        return one(CANNOT, "groups")  # the payload does not say which groups were read
+    read = () if groups else start_read(ev, kind)
+    # Both ways: a full tank whose sensor is dead is planned from a cold one, and "falls" far below.
+    if not all(map(ev.proved, read)):
+        if gap:
+            return one(CANNOT, "breach_calculated", gap=gap, causes=causes)
+        return one(CANNOT, "calculated")
+    if gap is None:
+        return one(SHOWN, "no_limit", low=ev(lowest), lo=ev(limit))
+    if gap == 0.0:
+        return one(FINE, "kept", (f"D.predictive_info.{figure}", *read))
+    return one(LOOK if gap > ev("C.notice_above_k") else SHOWN, "breach", gap=gap, causes=causes)
+
+
+def plan_cold(ev: Evidence) -> list[Part]:
+    out = _plan_keeps(ev, "space", "power_cap_breach_c", "C.low_room", "C.low_room_floor")
+    if ev("C.one_store") and ev.symptom == "A":
+        out.append(part(SHOWN, "combi_cooler"))
+    return out
+
+
+def plan_dhw(ev: Evidence) -> list[Part]:
+    return _no_tank(ev) or _plan_keeps(ev, "dhw", "dhw_floor_breach_c", "C.low_tank", "C.low_tank_floor")
+
+
+#: (row id, the symptoms it belongs to, the row), in the order the page lists them.
+ROWS: tuple[tuple[str, str, Row], ...] = (
+    ("run_pump", "ABDEFGJK", run_pump),
+    ("plan", "ABDFIK", plan),
+    ("sensors", "ABCDEFIK", sensors),
+    ("why_heat", "ABEFGK", why_heat),
+    ("why_water", "DEFGK", why_water),
+    ("obeyed", "ABDFGJK", obeyed),
+    ("pump", "ABDFK", pump),
+    ("holds", "ABDEFG", holds),
+    ("your_choice", "ABDEFGJK", your_choice),
+    ("rooms", "ABC", rooms),
+    ("hot_water", "DF", hot_water),
+    ("plan_cold", "AC", plan_cold),
+    ("plan_dhw", "D", plan_dhw),
+)
+
+
+def run(ev: Evidence) -> dict[str, tuple[str, list[Part]]]:
+    """``{row id: (result, parts)}``. A Fine part without its proof is Cannot tell.
+
+    A row that raises is Cannot tell on its own, and the page stands.
+    """
+    page: dict[str, tuple[str, list[Part]]] = {}
+    for row_id, _symptoms, judge in ROWS:
+        try:
+            parts = judge(ev)
+        except Exception as err:  # noqa: BLE001 - one row's fault must not lose the page
+            parts = one(CANNOT, "check_failed", error=type(err).__name__)
+        parts = [
+            p._replace(result=CANNOT, code="unproved")
+            if p.result == FINE and not all(map(ev.proved, p.proof))
+            else p
+            for p in parts
+        ]
+        page[row_id] = (min((p.result for p in parts), key=ORDER.index), parts)
+    return page
