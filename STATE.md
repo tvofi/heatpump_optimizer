@@ -17,5 +17,5 @@ Waiting for
 - refs/heads/handoff-wip/r13-card-drawings. When it is there and differs from 8946bc1f8b43: merge it, then run what the difference reaches, and the body check.
 
 Ruled out
-- A non-breaking blank between amount and currency: the receipt's cells take `white-space: nowrap`, as the issue asks.
+- `white-space: nowrap` on the receipt's figures, as the issue asks: it cuts the cost column on a phone in German and Finnish. The blank between amount and currency does not break instead.
 - The program's other limit, 0.05 kW for one circuit's share (CHANNEL_ACTIVE_KW): it grades a step's reason. What runs is graded above 0.1 kW for each circuit, as the arbiter does.

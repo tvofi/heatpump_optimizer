@@ -6,7 +6,7 @@ The dashboard card wrote numbers with a fixed point and clocks in the language's
 - **A step runs from 0.1 kW**, the program's own limit, and a test compares the two.
 - **Shared blocks**: one helper each for a button's name, the lane strip's position, the layout editor's open edit, the three remove buttons, and the number, span and object tests.
 
-Visible to an English reader without a profile format: amounts from 1,000 up are grouped, and the replay chart and the learned-gains text give the hour as `06:00 AM`.
+Visible to an English reader without a profile format: amounts from 1,000 up are grouped, and the learned-gains text gives the hour as `06:00 AM`, and the replay chart as `6 AM`.
 
 Cures the last live part of #4753, the chart's temperature unit. That issue rolls up a class and is closed by the roster, not by this change.
 
@@ -55,6 +55,7 @@ The finders' harnesses, main against this branch:
 | AM/PM texts with a 24-hour profile | 313 | 0 |
 | worst error of a hovered price in euro | 42.9 % | 1.2 % |
 | receipt amounts parted from their unit at 375 px | 20 of 96 | 0 |
+| receipt figures cut at a phone's edge, seven languages and currencies at 360, 375, 390 and 430 px | 0 | 0 |
 | percent styles in English, Swedish, German | 2 each | 1 each |
 | German nouns in lower case | 5 | 0 |
 | dashed lines under 3:1 | 8 | 0 |
