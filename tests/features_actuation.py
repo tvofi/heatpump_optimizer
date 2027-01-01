@@ -2323,7 +2323,7 @@ def _sw_legged(action):
     legs = _sw_ds._plan_legs(inp.plan, rule, _mr_pa.PLAN_STEP_MINUTES)
     return (_mr_pa._planned_duty(coord, inp, _SW_T0), _mr_pa._served(coord, inp, "dhw", _SW_T0),
             _mr_pa._share(coord, inp, "dhw", _SW_T0),
-            rule.dhw_min, _sw_ds._kept_minutes(legs[i:], inp.plan.timestamps[i], _SW_T0, "dhw"))
+            rule.dhw_min, _sw_ds._planned_minutes(legs[i:], inp.plan.timestamps[i], _SW_T0, "dhw"))
 
 
 _sw_leg_sweep = _sw_legged({**_sw_action("power_sweep"), "heat_pump_on": True})

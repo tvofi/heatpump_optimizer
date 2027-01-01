@@ -60,10 +60,12 @@ import contextvars
 import copy
 import logging
 import time
+from collections import deque
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace, field
 from datetime import UTC, datetime, timedelta
+from statistics import median_low
 from typing import Any
 from weakref import WeakKeyDictionary
 
@@ -73,6 +75,11 @@ from .payload import Payload
 from .worker_pipe import SolveDeadline
 
 _LOGGER = logging.getLogger(__name__)
+
+#: How many solve times :func:`expected_s` looks back on.
+LATELY_SOLVES = 3
+#: A solve shorter than this, seconds, loses too little of a step to plan for: 1/15 of one.
+SLOW_SOLVE_S = 60.0
 
 #: ``hass.data`` key, set when Home Assistant stops: a solve the reap breaks is
 #: neither a worker fault nor a solve failure (D1-s1-01).
@@ -157,6 +164,8 @@ class SolveGate:
     #: When the current main solve started, and the seconds the last one took.
     solve_began: float = 0.0
     plan_s: float = 0.0
+    #: The seconds of the last few, this one's first guess at its own.
+    lately_s: deque[float] = field(default_factory=lambda: deque(maxlen=LATELY_SOLVES))
     #: The mode the current main solve started in.
     entry_mode: str = ""
     #: A request landed during a solve or the refresh around it; one refresh follows, once that has published.
@@ -303,8 +312,19 @@ def end_solve(gate: SolveGate, mode: str) -> None:
     """End the main solve; clear a trailing request if a fixed mode superseded it."""
     gate.solving, gate.record = False, None
     gate.plan_s = time.monotonic() - gate.solve_began
+    gate.lately_s.append(gate.plan_s)
     if mode_superseded(gate, mode):
         gate.trailing = False
+
+
+def expected_s(gate: SolveGate) -> float:
+    """Seconds until the solve now starting lands: the middle one of the last few; 0 with none yet, or where they take seconds.
+
+    A guess too short loses a step's heat and one too long delays it a step, so neither one slow solve on a
+    quick machine nor one that failed at once on a slow machine may set it. Of two, the shorter.
+    """
+    middle = median_low(gate.lately_s or [0.0])
+    return middle if middle >= SLOW_SOLVE_S else 0.0
 
 
 def take_rerun(gate: SolveGate) -> bool:

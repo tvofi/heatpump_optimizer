@@ -47,6 +47,7 @@ episodes and an install that stops switching unlatches in a bounded time.
 """
 from __future__ import annotations
 
+import copy
 import math
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
@@ -57,11 +58,11 @@ from homeassistant.util import dt as dt_util
 
 from . import dhw_approach, dhw_start, duty_legs, pump_mode, pump_signals, running_signal
 from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, DOMAIN, finite_float
-from .plan_step import PLAN_STEP_MINUTES
+from .plan_step import PLAN_STEP_MINUTES, plan_step_index
 from .inputs import read_dhw_running, reads_back, source_polls
 from .drift import stored_instant, utc_elapsed_seconds
 from .store import QuarantiningStore, load_mapping, save_held
-from .thermal_model import planned_draw_runs
+from .thermal_model import plan_step_runs, planned_draw_runs
 
 
 #: The learned directions: the single duty switched from, then to.
@@ -509,6 +510,10 @@ class _Record:
     #: The observed duty and its start a pass's :func:`_kept_leg` kept, and
     #: that pass's time: what :func:`note_mode_write` records a write of it by.
     observed_keep: tuple[str, datetime, datetime] | None = None
+    #: The pass whose :func:`_kept_leg` last kept heating against the plan's hot water (``flow_anchor.asked_kw``).
+    kept_at: datetime | None = None
+    #: The hot-water level of the plan's charge last served, kW, and that pass's time (:func:`carried`).
+    charge_kw: tuple[float, datetime] | None = None
     #: The leg code the last solve started in (:func:`planner_fields`): its
     #: plan's step 0 has that on its left, for the arbiter as for the planner.
     solve_before: int = duty_legs.IDLE
@@ -741,16 +746,14 @@ def heating_level_kw(result: Any, i: int, rec: _Record | None = None, cfg: Any =
 
 
 def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetime, cfg: Any,
-               step_min: float, observed: tuple[str, datetime | None] | None = None,
-               late_min: float = 0.0) -> str | None:
+               step_min: float, observed: tuple[str, datetime | None] | None = None) -> str | None:
     """The duty plan step ``i`` of ``result`` serves at ``now``, ``duty`` being the step's.
 
     A both step serves its first leg for that leg's minutes, then its last,
     the legs being ``duty_legs.plan_legs`` under :func:`leg_rule`, decided
     once per step of ``step_min`` minutes (a record not loaded latches
     nothing). Then the minimum legs (:func:`_kept_leg`) may keep the leg the
-    pump is in, ``observed`` being the actual-duty role's duty and its start,
-    and ``late_min`` how long after a leg begins a pass may land (the arbiter's tick).
+    pump is in, ``observed`` being the actual-duty role's duty and its start.
     """
     start, rule = result.timestamps[i], leg_rule(rec, cfg)
     legs = _plan_legs(result, rule, step_min)
@@ -760,20 +763,61 @@ def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetim
         legs = (*legs[:i], rec.order[1], *legs[i + 1:])
     if duty == "both":
         duty = legs[i][0][0] if utc_elapsed_seconds(now, start) < legs[i][0][1] * 60.0 else legs[i][-1][0]
-    return _kept_leg(rec, duty, now, rule, legs[i:], start, observed, late_min)
+    shut = duty == "space" and _room_kw(result, i) == 0.0  # a limit or an order ends hot water, its minimum leg with it
+    served = duty if shut else _kept_leg(rec, duty, now, rule, legs[i:], start, observed)
+    if served == "dhw":
+        planned = sum((getattr(result, "dhw_power_schedule", None) or [])[i:i + 1])  # 0 where a minimum leg keeps the charge
+        rec.charge_kw = (planned or (rec.charge_kw or (0.0, now))[0], now)
+    return served
+
+
+def _room_kw(plan: Any, i: int) -> float | None:
+    """The most hot water may draw in step ``i`` under the bounds ``plan`` was solved with, kW; ``None`` with none given."""
+    room = getattr(plan, "dhw_room_kw", None) or ()
+    return float(room[i]) if i < len(room) else None
+
+
+def _going_kw(rec: _Record, plan: Any, i: int) -> float:
+    """The level the charge ``rec`` is in may go on at in step ``i`` of ``plan``, kW: its own, within the step's room; 0 with none."""
+    if rec.leg is None or rec.charge_kw is None or pump_mode.SINGLE_DUTY.get(rec.leg[0]) != "dhw" or rec.charge_kw[1] < rec.leg[1]:
+        return 0.0
+    return min(rec.charge_kw[0], _room_kw(plan, i) or 0.0)
+
+
+def carried(rec: _Record, plan: Any, now: datetime, cfg: Any, blocked: bool = False) -> Any:
+    """``plan`` with the charge that runs kept on through an idle step until its shortest run is over (#5079); else itself.
+
+    What the minimum leg is to a step planned as heating, for a plan that went idle under a charge: every reader of the
+    control's inputs, mode, set-points and supply alike, sees the charge. Only a charge the plan started is carried:
+    one a boost or a cycle entered ends with it. Nor is one carried past a limit or an order: it draws no more than the
+    step's own bounds leave hot water (:func:`_room_kw`), and ends where they leave none, or are not known. ``blocked``
+    is a person's block of hot water, which no plan sees.
+    """
+    i = None if plan is None or blocked else plan_step_index(plan, now)
+    if i is None or rec.leg is None or not (kw := _going_kw(rec, plan, i)):
+        return plan
+    dhw = list(plan.dhw_power_schedule or ())
+    if i >= len(dhw) or not 0.0 <= utc_elapsed_seconds(now, rec.leg[1]) < leg_rule(rec, cfg).dhw_min * 60.0 or plan_step_runs(plan, i):
+        return plan
+    kept = copy.copy(plan)
+    kept.dhw_power_schedule = [*dhw[:i], kw, *dhw[i + 1:]]
+    if runs := list(getattr(plan, "heat_pump_on_schedule", None) or ()):
+        kept.heat_pump_on_schedule = [*runs[:i], True, *runs[i + 1:]]
+    return kept
 
 
 def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.LegRule,
               legs: tuple[duty_legs.Legs, ...], start: datetime,
-              observed: tuple[str, datetime | None] | None = None, late_min: float = 0.0) -> str | None:
+              observed: tuple[str, datetime | None] | None = None) -> str | None:
     """``wanted``, or the single duty the pump is in while the minimum legs keep it.
 
     A hot-water leg is kept while younger than ``rule.dhw_min``, and a heating
     leg entered from hot water while younger than ``rule.heat_min``. Nor is
     the leg left for a duty the plan (``legs``, from the step starting at
-    ``start``) keeps for less than that duty's minimum, within
-    ``duty_legs.LEG_TOLERANCE_MINUTES``, counting up to ``late_min`` of it
-    already past (:func:`_kept_minutes`). A minimum of 0 keeps
+    ``start``) gives less than that duty's minimum, within
+    ``duty_legs.LEG_TOLERANCE_MINUTES`` (:func:`_planned_minutes`). A run the
+    plan made long enough is entered however late the plan or the pass came:
+    its minimum carries it into the next step (#5079). A minimum of 0 keeps
     nothing. Only a single duty is kept or entered: idle, both and the
     baseline pass through, and a leg whose age is unknowable (a stamp ahead
     of now) holds nothing. The leg is :func:`_current_leg`'s; one it takes
@@ -786,8 +830,9 @@ def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.L
     age_min = utc_elapsed_seconds(now, since) / 60.0
     keep = rule.dhw_min if current == "dhw" else rule.heat_min if previous == pump_mode.MODE_DHW else 0.0
     need = rule.dhw_min if wanted == "dhw" else rule.heat_min
-    if 0.0 <= age_min < keep or duty_legs.short_of(_kept_minutes(legs, start, now, wanted, late_min), need):
+    if 0.0 <= age_min < keep or duty_legs.short_of(_planned_minutes(legs, start, now, wanted), need):
         rec.observed_keep = (current, since, now) if seen else None
+        rec.kept_at = now if current == "space" else None
         return current
     return wanted
 
@@ -813,24 +858,18 @@ def _current_leg(rec: _Record, now: datetime, observed: tuple[str, datetime | No
     return duty, since, None, True
 
 
-def _kept_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str,
-                  late_min: float = 0.0) -> float:
-    """Minutes the plan keeps ``duty`` from ``now``, idle continuing it; unbounded past the plan's end.
+def _planned_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str) -> float:
+    """Minutes the plan gives the run of ``duty`` covering ``now``, idle continuing it; 0 with none, unbounded past the plan's end.
 
-    Up to ``late_min`` of the run already elapsed counts too, never before
-    ``start``, where ``legs`` begin. A pass lands up to one arbiter tick after
-    the leg it serves begins. A leg the plan sized exactly to its minimum
-    would otherwise read short by those seconds and never be entered (#4401).
-    A pass later than that is judged on what is left.
+    Its whole length from ``start``, where ``legs`` begin, and never what is left of it. A pass lands after the leg
+    it serves begins: by seconds (#4401), or by the minutes a cold tank or a slow solve came late (#5079).
     """
     elapsed, at, begun = utc_elapsed_seconds(now, start) / 60.0, 0.0, None
     for leg, minutes in (leg for step in legs for leg in step):
         if leg in (duty, "idle"):
             begun = at if begun is None else begun
         elif at + minutes > elapsed:
-            if at <= elapsed:
-                return 0.0
-            return at - elapsed + (0.0 if begun is None else min(max(elapsed - begun, 0.0), late_min))
+            return 0.0 if at <= elapsed or begun is None else at - begun
         else:
             begun = None
         at += minutes

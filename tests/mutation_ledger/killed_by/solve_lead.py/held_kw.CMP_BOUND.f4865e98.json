@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:held_kw CMP_BOUND f4865e98",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            on = np.asarray(pins, dtype=float)[:over.size] >= 0.5",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`on = np.asarray(pins, dtype=float)[:over.size] > 0.5`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
