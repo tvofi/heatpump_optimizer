@@ -158,8 +158,9 @@ the rule again.
    `RECOMMENDED` defaults, `batch`, one live train, detached; `train.sh add`
    loads a late verdict into the batch already running. **A merge goes through the
    train or `tools/audit/seat/merge_pr.sh`** (a joined batch, a blocked critical
-   path or a deadlock; `orchestrator.md` section 11), and by no other way: a
-   budget head, a policy head and a hotfix are reasons to batch. Both read `gate`
+   path or a deadlock; `orchestrator.md` section 11), and by no other way but
+   the lead's checked stand-in merge (section 11): a budget head, a policy head and
+   a hotfix are reasons to batch. Both read `gate`
    at the head by name and refuse without it. A refusal is
    reported and the head fixed, never landed another way. `--overlap` means the
    train does not wait on `main`'s gate between merges and each car's own CI

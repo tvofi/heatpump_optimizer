@@ -160,7 +160,7 @@ COMMON.md, The denominator:
   should always cover the full universe of that dimension. Rerunning on old
   ground can find new bugs"
 
-orchestrator.md section 14:
+orchestrator.md section 14, and section 5 for the check that needs macOS:
 
 - 2026-11-01: never propose or triage CI-capacity widening: runners, paid plan,
   second account (as recorded). 2026-11-13: "No" to raising the Actions
@@ -205,7 +205,7 @@ fix-review.md, an outside reviewer:
 - 2026-11-06, for every outside pull request either way: "For outside PRs, the
   reviewer needs to take extra care on code security".
 
-CLAUDE.md, Identity:
+CLAUDE.md, "Every seat":
 
 - 2026-10-22: "please have your seats not post claude code footers, especially
   not with direct links to sessions".
@@ -343,28 +343,14 @@ round 12 design:
   inherited red, `unread` red, `pending` checks, or `approval`. Implemented in
   PR 2.
 
-round 12 design; no tool on main reads such a receipt:
+round 12 design; no tool on main reads such a receipt, and the rulings of 2026-12-30 on `gate` supersede it:
 
 - 2026-12-22 (as recorded), `ciproxy` `PASS` receipt survival across
   `ci: re-record closures`: fail-closed diff-scope-unchanged (`selected(head) ⊆
   selected(anc)` and `MODE: FULL` did not appear anew, via
   `review_carry.py --mode ciproxy`). Implemented in PR 2.
 
-round 12 design:
-
-- 2026-12-22 (as recorded), P835 and P837 graduation: staged shadow-first
-  graduation approved (P835 early `ci-red` return after 20-dispatch shadow;
-  P837 carry-shadow routing after 1-week shadow; file-disjointness carry
-  remains refused). Implemented in PR 2.
-
-its entry is retired with it:
-
-- 2026-12-25 (correction of the record, not a ruling): "Implemented in PR 2" above
-  holds for the P837 shadow row alone. The P835 watcher was recorded as built and is
-  not in the tree: at `771c3df737` nothing under `tools/audit/seat/` returns a review
-  early on an owed red.
-
-round 12 design; no tool on main reads that key:
+round 12 design; no tool on main reads that key, and the rulings of 2026-12-30 on `gate` supersede it:
 
 - 2026-12-22 (as recorded), `probe/ci-*` trust/signing identity: dedicated
   `$HPO_IDENTITY_DIR/identity-ciproxy.pem` slot (fail-closed in code when

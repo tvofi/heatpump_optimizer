@@ -23,6 +23,7 @@ contract and the rules in full, and the instrument pages and
 ## 1. Verify before claiming
 
 **Nothing is asserted unmeasured; the measurement is the command, not its impression.**
+Before claiming, know what ran and what output falsifies it.
 Describing an unopened artifact is the same defect (`fixer.md` step 9). **Never chain past a
 check with `;`** — use `check && publish`.
 
@@ -30,8 +31,7 @@ check with `;`** — use `check && publish`.
 
 **Work a worker can do is dispatched, not performed.**
 
-The reason is **independence** (`fix-review.md` step 2). Work you perform needs a
-reviewer and you cannot be it, so every task you take yourself removes a check.
+The reason is **independence** (`fix-review.md` step 2).
 
 - Fixes, investigations, measurements, surveys, refutations, root-cause analyses: **dispatch.**
 - Record edits, cross-seat conflict resolution, merge order, frozen-head moves, owner-level decisions: **yours.**
@@ -64,9 +64,8 @@ instance by you counts toward the third. It runs in **its own seat**
 
 ## 4. The merge message is a second closing surface
 
-A pull request's closing references describe its **body**. The merge message is a separate artifact, written by you at merge
-time, and GitHub parses it too; since `main` took to merge commits (`docs/decisions/0010-merge-commits-on-main.md`) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. A pull request can show `[]` forever while its
-merge commit shuts an issue. **GitHub discards the negation**; only the keyword
+A pull request's closing references describe its **body**. You write the merge message at merge
+time, and GitHub parses it too; since `main` took to merge commits (`docs/decisions/0010-merge-commits-on-main.md`) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. **GitHub discards the negation**; only the keyword
 and the number matter.
 
 Check both surfaces, and write so the construction cannot arise: "**leaves #N
@@ -117,8 +116,8 @@ whenever you merge.
 - **Every brief names the identity** (decisions 0011, 0013): seats push refs (`tools/audit/seat/bus.sh`), never a pull request; every GitHub write is yours (`CLAUDE.md`, Identity). Verdicts post only on `bus.sh confirm`, signed by `hpo-approver`'s key; code-owned paths still need tvofi.
 - **Brief a seat its own roster group** (`jq`), and give a judgement-free turn
   (a relay, a delivery row) the cheapest model that does it. A fixer is a local
-  seat only where SendMessage steering is likely, else cloud (tvofi,
-  2026-11-15).
+  seat only where SendMessage steering is likely or a check needs macOS, else
+  cloud (tvofi, 2026-11-15).
 - **Concurrent fixes sharing a concern push only after an architect note**
   you dispatch into each group's roster brief (owning module, each fix's
   shape); it binds them (`fixer.md` 17). A serial chain orders groups whose
@@ -131,9 +130,8 @@ whenever you merge.
   back from `design-verdict/<group>`. The approved note is its architect note.
 - **Dispatch a fix's reviewer at green CI (early only on critical path)** (`fix-review.md`).
 - **Name its scratch directory ABSOLUTE, and its own worktree under it.** Seats
-  share one scratchpad, `/tmp` and process table, and a generic name at a root
-  has destroyed another seat's work. It stops only a PID it started, never by
-  pattern.
+  share one scratchpad, `/tmp` and process table. It stops only a PID it
+  started, never by pattern.
 
 ## 5b. Before dispatching a seat to a lane, read the ref, not the record
 
@@ -185,7 +183,8 @@ value set), and its merge commit is in the card's `merged`; an unmoved term reop
 Known failure shapes:
 
 - **Open-set checks miss merges**: merged PRs vanish from open listings.
-- **Self-scanning:** an issue cited in a scanned plan hides from `grep` checks.
+- **Self-scanning:** an issue cited in a scanned plan hides from `grep` checks;
+  measure from a fixed baseline (lower bound).
 - **A prose range (`#470–#500`) is no disposition.**
 
 ## 10. Carrying findings is your obligation twice over
@@ -206,7 +205,9 @@ Through the `roster-drain` queue; `roster_edit.py`'s lint gate binds.
 
 - `gate` passed at the head. Absent is not green: every merge tool reads it by
   name (`merge_train.py gate-at`) and refuses without it, and none switches a
-  ruleset off. A cloud test steers your work; it merges nothing.
+  ruleset off. Until `gate` reads a stand-in, the lead may carry a merge on
+  stand-in or cloud tests after checking that every relevant check was
+  completed; every review and owner approval stays owed (tvofi, 2026-12-30).
 - A `merge` verdict from a reviewer that measured **this** head, or a **carry**,
   with no reviewer turn (tvofi, 2026-10-01): `tools/pr/app_approve.sh --carry
   <verdict> <head>` reports carried, the files `git diff --name-only <verdict>
@@ -236,7 +237,7 @@ Through the `roster-drain` queue; `roster_edit.py`'s lint gate binds.
 ## 12. The gate lease
 
 Take it as `tests/gate_lock.py needs-lease` says (`stress.py` and `harness_headers.py`;
-`gate-scoping.md`). **Never clear a live lease**: several seats run at once.
+`gate-scoping.md`). **Never clear a live lease.**
 
 ## 13. Stamps, budgets, and the two things you may not decide alone
 

@@ -294,6 +294,17 @@ divergence"). Re-read on change after every compaction
   otherwise". (Orchestrator's reading: the releases ruling of 2026-12-31, under
   Round 13 rulings, narrows this on what lies between stamps.)
 
+## Round 12 readiness rulings, 2026-12-22
+
+- 2026-12-22 (as recorded), P835 and P837 graduation: staged shadow-first
+  graduation approved (P835 early `ci-red` return after 20-dispatch shadow;
+  P837 carry-shadow routing after 1-week shadow; file-disjointness carry
+  remains refused). Implemented in PR 2.
+- 2026-12-25 (correction of the record, not a ruling): "Implemented in PR 2" above
+  holds for the P837 shadow row alone. The P835 watcher was recorded as built and is
+  not in the tree: at `771c3df737` nothing under `tools/audit/seat/` returns a review
+  early on an owed red.
+
 ## Round 12 rulings, 2026-12-23 to 2026-12-25
 
 Text in parentheses before or after a quote says what it answers or binds.
