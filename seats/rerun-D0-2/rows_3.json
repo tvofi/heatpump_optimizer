@@ -1,0 +1,36 @@
+[
+ {
+  "id": "D0-s2-72",
+  "harness": "dev/audit/rounds/round13/D0/s2-twin/f2_commit_zero_floor.py",
+  "flags": [],
+  "metric": "max_gap_obj",
+  "expected": null,
+  "got": "0.096120",
+  "rc": 0,
+  "seconds": 135.0,
+  "reproduced": "by-hand",
+  "other": {
+   "cells": "20",
+   "errors": "0",
+   "nonflat_hits_gt_0_01": "3",
+   "flat_hits_gt_0_01": "0",
+   "step0_flips": "0",
+   "max_gap_pct": "0.5609",
+   "max_flat_gap_obj": "0.007287",
+   "max_pert_residual": "0.000000",
+   "loo_min_sum": "0.172728",
+   "out_path": "/root/work/tmp/f2_open_clean.jsonl",
+   "wall_s": "134.340",
+   "cpu_s": "132.512",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.07",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "0.007287"
+ }
+]
