@@ -7,3 +7,4 @@
 1798828031 HB waits for done-red
 1798828208 HB alive
 1798828254 CKPT fix and failing test written: red 1 of 765 on base, green on fix; controls harness in work snapshot 486dab0acbec
+1798828283 HB waits for done-features
