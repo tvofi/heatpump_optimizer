@@ -1,0 +1,3 @@
+cd @SCRATCH@
+scp -q an3.py @FIRSTHOST@:@ROOT@/work/; ssh @FIRSTHOST@ 'python3 @ROOT@/work/an3.py; sysctl kernel.unprivileged_userns_clone user.max_user_namespaces kernel.apparmor_restrict_unprivileged_userns; uname -r; mkdir -p @TREES@/ovt; cd @TREES@/ovt; mkdir -p l u w m ; unshare -Urm mount -t overlay o -o lowerdir=l,upperdir=u,workdir=w,userxattr m && echo overlay-ok'; ssh @SECONDHOST@ 'uname -r; mkdir -p @SECOND@/ovt; cd @SECOND@/ovt; mkdir -p l u w m; unshare -Urm mount -t overlay o -o lowerdir=l,upperdir=u,workdir=w,userxattr m && echo overlay-ok'
+cd src; B=9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; git -C @LOCALHOME@/heatpump_optimizer show ${B}:custom_components/heatpump_optimizer/coordinator.py > coordinator.py; sed -n 1290,1680p coordinator.py
