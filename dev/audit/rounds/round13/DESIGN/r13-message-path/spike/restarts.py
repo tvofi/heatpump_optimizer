@@ -31,14 +31,14 @@ async def main(root):
             self.hass = h = core.HomeAssistant(self.dir); loader.async_setup(h); h.config_entries = config_entries.ConfigEntries(h, {})
             await bootstrap.async_load_base_functionality(h); self.got = []
             h.bus.async_listen('heatpump_optimizer_message', core.callback(lambda e: self.got.append(e.data['message'].replace('\n', ' + '))))
-            self.n = notifier.Notifier(h, 'e1', h.async_create_task); await self.n.async_load(); self.n._born = 0.; self.t = 0.; self.born = clock[0]
+            self.n = notifier.Notifier(h, 'e1', h.async_create_task); await self.n.async_load(); self.n._born = 0.; self.n.heard = True; self.t = 0.; self.born = clock[0]
         async def cycle(self, minutes, data, *up, down=()):
             """``minutes`` into the run: a payload (None: only a registry event) and the notices its checks raise or clear."""
             clock[0] = self.born+dt.timedelta(minutes=minutes); self.n._born = self.hass.loop.time()-minutes*60
             for i in up: issues.set_issue(self.hass, i, True, entry_id='e1')
             for i in down: issues.clear_issue(self.hass, i, 'e1')
             if data: self.n.handle(data)
-            if data and 'indoor_temperature' in data: self.n.watch_cold(data, True)
+            if data and 'indoor_temperature' in data: self.n.watch_cold(data['indoor_temperature'], data['min_temperature'], True)
             self.n.tell(); await self.hass.async_block_till_done()
         def told(self): out, self.got = self.got, []; return out
 
