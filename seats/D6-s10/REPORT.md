@@ -4,9 +4,9 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 4217 text units in 44 files
 
 | verdict | units |
 |---|---|
-| true | 2265 |
+| true | 2279 |
 | false | 46 |
-| unverifiable | 97 |
+| unverifiable | 83 |
 | no claim | 1809 |
 
 `text_ledger.py check --plant` exits 0 with `unrowed=0`.
@@ -17,7 +17,7 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 4217 text units in 44 files
 
 ## Part 2
 
-A second session took up the 129 units part 1 left undecided and decided 32: 30 true, 2 false. It re-ran nothing part 1 measured. `EXTRA.tsv` and `HISTORY.tsv` hold its rows, `probes/p2.py` its probes. `gil_probe.py` measured the event loop beside a solve (at most 9.7 ms late, 2.9 ms idle; provisional); its unit stays undecided, because whether that is felt on a slow machine could not be measured here.
+A second session took up the 129 units part 1 left undecided and decided 46: 44 true, 2 false. 14 of the true ones rest on a published source, not on code. It re-ran nothing part 1 measured. `EXTRA.tsv` and `HISTORY.tsv` hold its rows, `probes/p2.py` its probes. `gil_probe.py` measured the event loop beside a solve (at most 9.7 ms late, 2.9 ms idle; provisional); its unit stays undecided, because whether that is felt on a slow machine could not be measured here.
 
 ## Method
 
@@ -128,14 +128,18 @@ A probe disagreed, but only on one reading of the wording. These units are unver
 
 ## Not finished
 
-- 97 units stay undecided, each with its obstacle in LEDGER.tsv: 75 where no code in the tree decides them (physics, law, markets, other products, one host the proxy refuses); 15 open to interpretation; 7 where a drive reached only half the sentence offline.
+- 83 units stay undecided, each with its obstacle in LEDGER.tsv: 61 where no code in the tree decides them (physics, law, markets, other products); web searches were run for the main measurable ones and settled 14 units; 15 open to interpretation; 7 where a drive reached only half the sentence offline.
 - A probe that holds can cover less than its whole sentence, above all in `b1` to `b6`.
-- Redispatched items: M1 9 examined, 198 not reached; M2 74 examined, 629 not reached; M3 0 examined, 1 not reached. Nearly all of the rest name files outside these cells. 9 name fi.json sentences that no longer exist at this baseline: C405, C430, C449, C483, C485, C489, C500, C513, C515.
+- Redispatched items: M1 9 examined, 198 not reached; M2 84 examined, 619 not reached; M3 0 examined, 1 not reached. Nearly all of the rest name files outside these cells. 9 name fi.json sentences that no longer exist at this baseline: C405, C430, C449, C483, C485, C489, C500, C513, C515.
 - Finding 01 may overlap the known open D6-s10-01, whose 67 texts the brief does not list.
+
+## Lead added in part 2
+
+- `grid_fee.py` `SWEDEN_CATALOG`: The row ellevio_villa_effekt_2026 offers a capacity charge that, by Swedish news reports (SVT, Vi Bilagare), Ellevio removed from 1 June 2026 and the regulator no longer requires. Not measured here.
 
 ## Exposure
 
-docs/architecture.md was read as an audited text. The task lists known open findings. No earlier report, ledger or register was opened.
+docs/architecture.md was read as an audited text. The task lists known open findings. Part 2 read this seat's own part 1 report and the git history, and ran web searches on outside facts. No other earlier report, ledger or register was opened.
 
 ## Token row
 

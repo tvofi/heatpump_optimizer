@@ -2,7 +2,7 @@
  "dimension": "D6",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D6/s10/REPORT.md",
- "exposure": "docs/architecture.md was read as an audited text; the task itself lists known open findings. No earlier report, ledger or register was opened. Part 2 read this seat's own part 1 report, and the repository's git history for the sentences about its past.",
+ "exposure": "docs/architecture.md was read as an audited text; the task itself lists known open findings. No earlier report, ledger or register was opened. Part 2 read this seat's own part 1 report, and the repository's git history for the sentences about its past. Web searches were run on outside facts (tariffs, products, physics), none on this project.",
  "coverage": [
   {
    "step": "D6.M1",
@@ -846,25 +846,21 @@
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s10 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4217,
-   "examined": 4120,
+   "examined": 4134,
    "not_reached": [
-    "fi.json#3277aba9a6: Tibber developer site; this container may not reach it",
     "fi.json#28f47baddf: open to interpretation: the price scale can be read as the size of the penalty, not as prices under which the floor holds",
-    "fi.json#b758511128: money and sleep advice",
+    "fi.json#b758511128: saving is supported; studies on sleep disagree",
     "fi.json#16f2d54a6d: preheat value: floor saves more one-zone, less two-zone; no metric decides",
-    "fi.json#e159947508: typical data-sheet COP values",
+    "fi.json#e159947508: sources disagree: brine units near 4.4-4.5, air-water 4.5 at A7/W35",
     "fi.json#bb468a864e: judgement of what defaults suit",
-    "fi.json#e159947508.1: physics, law, product fact or advice: no code in the tree decides it",
+    "fi.json#e159947508.1: sources disagree: brine units near 4.4-4.5, air-water 4.5 at A7/W35",
     "fi.json#fb1064e657: open to interpretation: a superlative (\"most effective knob\"); by plan cost over the full sliders price_weight moves the plan more",
-    "fi.json#9fc38f7104: typical glazing value",
-    "fi.json#ab1605bd14: shower temperature",
+    "fi.json#9fc38f7104: one table found gives 0.49 for the glass and 0.37 for the window; no source gives 0.6",
     "fi.json#4cebb6e10a: sensor versus forecast accuracy",
-    "fi.json#afd79a99c2: how often weather integrations publish irradiance",
     "fi.json#9faa630411: open to interpretation: true below the 12 K limit the same text states",
     "fi.json#eb8461f6cc: pump polling intervals",
     "fi.json#4662d98f94: LAN integration behaviour",
     "fi.json#4cebb6e10a.1: physics, law, product fact or advice: no code in the tree decides it",
-    "fi.json#afd79a99c2.1: physics, law, product fact or advice: no code in the tree decides it",
     "fi.json#9faa630411.1: open to interpretation: true below the 12 K limit the same text states",
     "fi.json#eb8461f6cc.1: physics, law, product fact or advice: no code in the tree decides it",
     "fi.json#4662d98f94.1: physics, law, product fact or advice: no code in the tree decides it",
@@ -875,57 +871,48 @@
     "fi.json#88cf6cfd55: requirements on third-party controller",
     "fi.json#9faa630411.2: open to interpretation: true below the 12 K limit the same text states",
     "fi.json#28f47baddf.1: physics, law, product fact or advice: no code in the tree decides it",
-    "fi.json#b758511128.1: money and sleep advice",
-    "fi.json#ab1605bd14.1: physics, law, product fact or advice: no code in the tree decides it",
-    "fi.json#037173b16a: station physics and manufacturer recommendation",
+    "fi.json#b758511128.1: saving is supported; studies on sleep disagree",
+    "fi.json#037173b16a: manuals differ: a 60 C limit on the tap side, up to 70 C or 95 C on the primary side",
     "fi.json#5bdc59d6fc: relative cost of detection errors; advice",
-    "fi.json#bd66f2c1fc: design-point spread guidance for heating circuits",
+    "fi.json#bd66f2c1fc: one commercial page gives 3-5 K and 7-10 K, then 10-15 K for radiators",
     "fi.json#a6e2140f76: physics of a stopped circulation pump",
     "fi.json#fb1064e657.1: open to interpretation: a superlative (\"most effective knob\"); by plan cost over the full sliders price_weight moves the plan more",
-    "fi.json#6323083e08: MQTT QoS recommendation",
     "fi.json#584cdb900a: rationale for an estimate from third-party controller figures",
     "fi.json#584cdb900a.1: rationale for an estimate from third-party controller figures",
     "fi.json#788987c020: forum estimate of radiator response times",
     "fi.json#16f2d54a6d.2: preheat value: floor saves more one-zone, less two-zone; no metric decides",
-    "fi.json#9fc38f7104.1: typical glazing value",
-    "fi.json#e159947508.2: typical datasheet COP ranges for real units",
+    "fi.json#9fc38f7104.1: one table found gives 0.49 for the glass and 0.37 for the window; no source gives 0.6",
+    "fi.json#e159947508.2: sources disagree: brine units near 4.4-4.5, air-water 4.5 at A7/W35",
     "fi.json#dc66bc359c: heat exchanger physics",
     "fi.json#fbd7298ded: open to interpretation: true of what the factor is learned from; a COP sensor alone also needs a power or heat meter, which the form enforces",
-    "fi.json#005f7c0fc9: Swedish grid tariffs",
-    "fi.json#99b892a36f: what Swedish tariffs average",
-    "fi.json#c7ada1b74e: what most tariffs use",
-    "fi.json#67d3b417a1: what some grid companies meter",
-    "fi.json#ba92c8d871: what Swedish tariffs bill",
+    "fi.json#005f7c0fc9: market fact that moved: from June 2026 no company must bill a capacity charge; Ellevio and Malarenergi dropped theirs, others paused (hurbra.se/effektavgift-2026)",
+    "fi.json#99b892a36f: market fact that moved: from June 2026 no company must bill a capacity charge; Ellevio and Malarenergi dropped theirs, others paused (hurbra.se/effektavgift-2026)",
+    "fi.json#67d3b417a1: market fact that moved: from June 2026 no company must bill a capacity charge; Ellevio and Malarenergi dropped theirs, others paused (hurbra.se/effektavgift-2026)",
+    "fi.json#ba92c8d871: market fact that moved: from June 2026 no company must bill a capacity charge; Ellevio and Malarenergi dropped theirs, others paused (hurbra.se/effektavgift-2026)",
     "fi.json#7c6b377a80: market economics of self-consumption",
-    "fi.json#c24b05b1fa: typical PV system efficiency",
     "fi.json#c03a903b7c: savings magnitude claim about heating systems",
     "fi.json#16f2d54a6d.3: preheat value: floor saves more one-zone, less two-zone; no metric decides",
-    "fi.json#d86ae39052: how a dead battery's sensor behaves in Home Assistant",
-    "fi.json#a17a0b1aec: market publication time of tomorrow's prices",
+    "fi.json#a17a0b1aec: the text names no time zone: Nord Pool publishes from 12:45 CET, 13:45 in Finland",
     "fi.json#7c65e5b20e: open to interpretation: unavailable/unknown are availability markers; wording",
-    "fi.json#afd79a99c2.2: physics, law, product fact or advice: no code in the tree decides it",
     "fi.json#75452f913d: open to interpretation: the set-point unit's own help states the 5 K shift of a Return temperature",
     "fi.json#6f33de4511: pump's own protection behaviour",
-    "fi.json#27814613af: Luxtronik register behaviour and template advice",
+    "fi.json#27814613af: no public register list found for input 10107",
     "fi.json#eb8461f6cc.2: physics, law, product fact or advice: no code in the tree decides it",
     "fi.json#4662d98f94.2: physics, law, product fact or advice: no code in the tree decides it",
     "fi.json#99cf493b40: advice on which installs benefit",
-    "fi.json#8ff7f334ef: fact about Swedish houses",
+    "fi.json#8ff7f334ef: only a forum post says it; no statistic found",
     "fi.json#f65e030c84: post-outage grid and neighbourhood behaviour",
     "fi.json#46febea91f: claim about installers",
     "fi.json#36d1e0d99b: physical diagnosis of why the immersion element runs",
-    "fi.json#037173b16a.1: physics, law, product fact or advice: no code in the tree decides it",
+    "fi.json#037173b16a.1: manuals differ: a 60 C limit on the tap side, up to 70 C or 95 C on the primary side",
     "fi.json#5bdc59d6fc.1: relative cost of detection errors; advice",
     "fi.json#fb1064e657.2: open to interpretation: a superlative (\"most effective knob\"); by plan cost over the full sliders price_weight moves the plan more",
-    "fi.json#9fc38f7104.2: typical glazing solar heat gain coefficient",
-    "fi.json#c24b05b1fa.1: typical PV system efficiency is a market figure",
-    "fi.json#a17a0b1aec.1: physics, law, product fact or advice: no code in the tree decides it",
+    "fi.json#9fc38f7104.2: one table found gives 0.49 for the glass and 0.37 for the window; no source gives 0.6",
+    "fi.json#a17a0b1aec.1: the text names no time zone: Nord Pool publishes from 12:45 CET, 13:45 in Finland",
     "fi.json#f65e030c84.1: grid behaviour after outages",
     "fi.json#36d1e0d99b.1: rationale: why an immersion element steps in",
     "fi.json#46febea91f.1: installers' habits",
     "fi.json#b6bf7ad398: open to interpretation: the Finnish text names the settings group the page is in",
-    "fi.json#edef25a1a2: usual fault causes of a pump",
-    "fi.json#edef25a1a2.1: usual fault causes of a pump",
     "fi.json#3785bd50c1: likely hardware causes",
     "fi.json#6ab058d636: slow-device timing",
     "fi.json#610dd39457: usual suspects, troubleshooting advice",
@@ -934,7 +921,6 @@
     "fi.json#cb5a143c4c: other pumps' behaviour",
     "fi.json#b23ce16b0b: drove combi at -25 C, 1 kW: plan still books 60 C; real pump priority",
     "fi.json#b23ce16b0b.1: combi tank in hard cold needs full simulation",
-    "fi.json#2144d134a1: heat pump physics",
     "fi.json#972b15913e: physics of reheating",
     "fi.json#00fc6b8926: open to interpretation: the product names compressor frequency apart from \"set-points\"; wording",
     "fi.json#a4c3cf3230: pump behaviour after power cut or reconnect",
@@ -1721,7 +1707,7 @@
     },
     {
      "item": "C394",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C395",
@@ -1777,7 +1763,7 @@
     },
     {
      "item": "C408",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C409",
@@ -1797,7 +1783,7 @@
     },
     {
      "item": "C413",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C414",
@@ -1825,7 +1811,7 @@
     },
     {
      "item": "C420",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C421",
@@ -1905,7 +1891,7 @@
     },
     {
      "item": "C440",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C441",
@@ -1993,7 +1979,7 @@
     },
     {
      "item": "C462",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C463",
@@ -2001,7 +1987,7 @@
     },
     {
      "item": "C464",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C465",
@@ -2013,7 +1999,7 @@
     },
     {
      "item": "C467",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C468",
@@ -2121,7 +2107,7 @@
     },
     {
      "item": "C494",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C495",
@@ -2137,7 +2123,7 @@
     },
     {
      "item": "C498",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C499",
@@ -3760,7 +3746,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "2265 true, 46 false, 97 unverifiable. 144 true rows rest on reading the code line that emits a log string (TRACES.tsv), 15 on git history and package metadata (HISTORY.tsv), the other 2106 on running production or reading a constant at run time (PROBES.tsv). The install levels of --population were driven only where a probe builds them."
+   "evidence": "2279 true, 46 false, 83 unverifiable. Of the true rows 144 rest on reading the code line that emits a log string (TRACES.tsv), 15 on git history and package metadata (HISTORY.tsv), 14 on a published web source (EXTRA.tsv), the other 2106 on running production or reading a constant at run time (PROBES.tsv). The install levels of --population were driven only where a probe builds them."
   },
   {
    "step": "D6.M3",
@@ -3780,7 +3766,7 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "97 units stay undecided, each with its obstacle in LEDGER.tsv: 75 where no code in the tree decides them (physics, law, markets, other products, one host the proxy refuses); 15 open to interpretation; 7 where a drive reached only half the sentence offline."
+   "what": "83 units stay undecided, each with its obstacle in LEDGER.tsv: 61 where no code in the tree decides them (physics, law, markets, other products); web searches were run for the main measurable ones and settled 14 units; 15 open to interpretation; 7 where a drive reached only half the sentence offline."
   }
  ],
  "findings": [
@@ -4221,6 +4207,12 @@
    "file": "custom_components/heatpump_optimizer/tank_memory.py",
    "symbol": "store_temp_for_tap",
    "what": "The export differs from the commit here (finding 04)."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/grid_fee.py",
+   "symbol": "SWEDEN_CATALOG",
+   "what": "The row ellevio_villa_effekt_2026 offers a capacity charge that, by Swedish news reports (SVT, Vi Bilagare), Ellevio removed from 1 June 2026 and the regulator no longer requires. Not measured here."
   }
  ]
 }
