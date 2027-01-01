@@ -13186,10 +13186,23 @@ def _sf_withdrawn(raised, **off):
     for issue_id in raised:
         _sf_issues.set_issue(coord.hass, issue_id, True, persistent=True, entry_id="off")
     _fl_aio.run(coord._legionella.async_track_cycle(None))
-    coord._learned.end_unfed_cop_watch()
+    _fl_aio.run(coord._learned.async_start())
     return _sf_up(coord.hass), coord._learned.cop_health_cusum.tripped
 
 
+def _sf_spawned():
+    """The loads and saves a coordinator starts when it is set up."""
+    names, real = [], _SfCoord._spawn
+    _SfCoord._spawn = lambda self, coro: (names.append(coro.__qualname__), coro.close())
+    try:
+        _sf_coord()
+    finally:
+        _SfCoord._spawn = real
+    return names
+
+
+R.check("D10-s2-02: a set-up starts the learners by the step that ends an unfed watch",
+        "ThermalLearning.async_start" in _sf_spawned(), f"{_sf_spawned()}")
 _SF_FEATURE = ("cop_degradation", "dhw_legionella_unreachable", "dhw_legionella_unverified")
 _sf_off_rows = {name: _sf_withdrawn(_SF_FEATURE, **off) for name, off in (
     ("as it was", {}), ("no disinfection", {"dhw_legionella_enabled": False}), ("no hot water", {"dhw_enabled": False}),

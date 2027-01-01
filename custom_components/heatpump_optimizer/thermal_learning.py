@@ -507,6 +507,11 @@ class ThermalLearning:
         """The longest gap that is still one cycle here, hours."""
         return longest_sample_hours(self._ports.config().optimization_interval, floor)
 
+    async def async_start(self) -> None:
+        """A set-up's load, and the end of a watch its configuration no longer feeds: a changed one is a new set-up."""
+        await self.async_load()
+        self.end_unfed_cop_watch()
+
     async def async_load(self) -> None:
         """Load the learned buffer cooling rate and house heat loss scale."""
         try:
@@ -526,7 +531,6 @@ class ThermalLearning:
         # payload, and each loader tolerates garbage on its own.
         self.vent_cusum.load(stored.get("vent_cusum"))
         self.cop_health_cusum.load(stored.get(COP_HEALTH_CUSUM_KEY))
-        self.end_unfed_cop_watch()  # a configuration without the readings is a reload
         self._ports.load_memory(stored)
         self._load_folds(stored)
         self._ports.refresh_corrections()  # published at the read like the scalars above; a restored fit is seeded from it

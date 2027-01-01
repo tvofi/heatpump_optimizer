@@ -2760,7 +2760,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._dhw_learner.async_load_draws,
             self._legionella.async_load,
             tanks.async_restore,
-            self._learned.async_load,
+            self._learned.async_start,
             self._async_load_price_model,
             self._async_load_accuracy,
             self._async_load_energy_totals,
