@@ -4256,8 +4256,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             indoor, rooms.readings_of(self), self._optimization_result,
             _ctx_of(self)._thermal_params.two_floors, dt_util.now(), state.room_temperature)
 
-        rooms.record_groups(self, seen := read_groups(reader, ctx._thermal_params.zone_groups, indoor))
-        self._learned.observe_groups(state, [c for c, _age in seen], rooms.readings_of(self))
+        self._learned.observe_groups(state, read_groups(reader, ctx._thermal_params.zone_groups, indoor), rooms.readings_of(self))
 
         outdoor = reader.read(CONF_OUTDOOR_TEMP_ENTITY)
         if outdoor.ok:
@@ -5668,7 +5667,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
         data = {
-            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **rooms.zones_published(ctx._thermal_params, ctx._current_state, ctx._opt_config, dt_util.now(), rooms.group_readings_of(self), room_record.report_of(self)), **_fold_away(self._away_state, ctx._opt_config),
+            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **rooms.zones_published(ctx._thermal_params, ctx._current_state, ctx._opt_config, dt_util.now(), self._learned.group_readings, room_record.report_of(self)), **_fold_away(self._away_state, ctx._opt_config),
             **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
             **hybrid_source.coordinator_payload(
                 ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),

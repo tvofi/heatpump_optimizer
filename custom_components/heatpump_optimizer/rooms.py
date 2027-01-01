@@ -135,20 +135,6 @@ def readings_of(owner: Any) -> tuple[RoomReading, ...]:
     return _READINGS.get(owner, ())
 
 
-#: Per owner, each zone group's own thermometer as last read: temperature (None where none reads) and its age.
-_GROUP_READINGS: WeakKeyDictionary[Any, tuple[tuple[float | None, float | None], ...]] = WeakKeyDictionary()
-
-
-def record_groups(owner: Any, seen: Sequence[tuple[float | None, float | None]]) -> None:
-    """Keep ``owner``'s zone thermometers of this cycle."""
-    _GROUP_READINGS[owner] = tuple(seen)
-
-
-def group_readings_of(owner: Any) -> tuple[tuple[float | None, float | None], ...]:
-    """``owner``'s last zone thermometers; () before the first cycle."""
-    return _GROUP_READINGS.get(owner, ())
-
-
 def zones_published(
     params: ThermalParameters, state: ThermalState, config: OptimizationConfig, now: datetime,
     seen: Sequence[tuple[float | None, float | None]], report: dict[str, Any] | None,
