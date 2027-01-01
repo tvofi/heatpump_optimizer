@@ -1,0 +1,34 @@
+[
+ {
+  "id": "D12-s1-74",
+  "harness": "dev/audit/rounds/round13/D12/s1-twin/h74_ha2026_mqtt_import.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_failed_modules",
+  "expected": null,
+  "got": "11",
+  "rc": 0,
+  "seconds": 5.3,
+  "reproduced": "by-hand",
+  "other": {
+   "modules_total": "159",
+   "perturbed_failed_modules": "0",
+   "null_control_failed_modules": "0",
+   "mqtt_in_after_deps": "1",
+   "mqtt_in_deps": "0",
+   "paho_in_reqs": "0",
+   "top_level_mqtt_imports": "1",
+   "top_level_after_dep_imports": "5",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.27",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ }
+]

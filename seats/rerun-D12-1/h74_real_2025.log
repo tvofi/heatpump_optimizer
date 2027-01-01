@@ -1,0 +1,17 @@
+DETAIL mode=real_ha_2025.6.0
+DETAIL manifest_ast={'mqtt_in_after_deps': True, 'mqtt_in_deps': False, 'paho_in_reqs': False, 'top_level_mqtt_imports': 1, 'top_level_after_dep_imports': ['coordinator.py:37:mqtt', 'scenario_offer.py:10:recorder', 'scenario_offer.py:11:recorder', 'setup_history.py:13:recorder', 'setup_history.py:14:recorder']}
+DETAIL baseline={'ha_version': '2025.6.0', 'total': 159, 'failed': 0, 'errors': {}}
+DETAIL perturbed={'ha_version': '2025.6.0', 'total': 159, 'failed': 0, 'errors': {}}
+DETAIL null_control={'ha_version': 'hastub', 'total': 159, 'failed': 0, 'errors': {}}
+RESULT modules_total=159 count
+RESULT baseline_failed_modules=0 count
+RESULT perturbed_failed_modules=0 count
+RESULT null_control_failed_modules=0 count
+RESULT mqtt_in_after_deps=1 bool
+RESULT mqtt_in_deps=0 bool
+RESULT paho_in_reqs=0 bool
+RESULT top_level_mqtt_imports=1 count
+RESULT top_level_after_dep_imports=5 count
+RESULT thread_factor=1.0000 ratio
+RESULT load1=0.36 load
+RESULT swapins=0 count
