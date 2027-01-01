@@ -17027,6 +17027,27 @@ _le_named.update({"after a clock step": _le_seen(0, 525600, 10), "after a long r
 R.check("a charge the mode names keeps every span its figure, however late the counter tells of it",
         all(None not in spans and len(spans) >= (1 if name == "after a long rest" else 3) for name, spans in _le_named.items()), f"{_le_named}")
 
+
+def _le_rested(rest_h, charge_kw, every):
+    """Space heat read over ten hours, kWh: 2 kW, then a rest the mode entity does not show, then an hour's charge it names, and so on."""
+    part = rest_h + 3.0
+    made = lambda h: 2.0 * min(2.0, h) + charge_kw * max(0.0, h - 2.0 - rest_h)  # noqa: E731
+    heat = lambda t: 100.0 + (t / 60.0 // part) * made(part) + made(t / 60.0 % part)  # noqa: E731
+    m, kwh, changed = _la_he.HeatEnergyMeter(), 0.0, -600
+    for t in range(0, 601, every):
+        on_tank = t / 60.0 % part >= 2.0 + rest_h
+        changed = max(changed, int((t / 60.0 // part) * part * 60), int(((t / 60.0 // part) * part + 2.0 + rest_h) * 60) if on_tank else -600)
+        m.observe_mode(_le_at(t), _la_he.MODE_DHW if on_tank else _la_he.MODE_HEAT, True, _le_at(changed))
+        m.observe_counters(_le_at(t), round(heat(t), 6), None, configured=True, cadence_h=every / 60.0, bounds_h=(0.2, 1.5), max_heat_kw=30.0)
+        close = _la_he.close_span(m, {"house": True, "lower": True, "cop": True}, (1.0, 0.0), "s", _le_at(t), 3.0, "u", lambda *a: "iv", "b")
+        kwh += 0.0 if close.space_kw is None else close.space_kw * m.closed.hours
+    return kwh
+
+
+_le_rest_kwh = {(rest, every): (round(_le_rested(rest, 5.0, every), 3), round(_le_rested(rest, 0.001, every), 3)) for rest in (0.0, 0.5, 1.0) for every in (15, 30)}
+R.check("a counter that stands still because the pump rests reports nothing late: the charge after a rest gives the house none of its heat; null control, no rest",
+        all(abs(charged - without) < 0.01 and charged > 8.0 for charged, without in _le_rest_kwh.values()), f"{_le_rest_kwh}")
+
 _LE_SPACE = (_la_lf.Sample.SPACE_HEAT, _la_lf.Sample.PUMP_READING, _la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.STORE, _la_lf.Sample.DELIVERED_RATIO)
 _le_kinds = lambda facts, evidence=_la_lf.NO_EVIDENCE: {k for k in _la_lf.Sample if _la_lf.reason(facts, (), k, evidence) is not None}  # noqa: E731
 R.check("an interval nobody saw teaches no learner of space heat; null control, one the plan alone describes teaches them all",

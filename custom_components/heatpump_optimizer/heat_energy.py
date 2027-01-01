@@ -755,14 +755,15 @@ class HeatEnergyMeter:
         last, last_at = self.heat.last, self.heat.last_at
         if heat_kwh is None or last is None or last_at is None or not open_span:
             return
-        # A counter that reports late shows in one step the heat made since its last one (#5132).
-        since = self.heat.stepped_at or last_at
-        if _hours(at, since) > max(self._longest_h, _hours(at, last_at)):
-            since = last_at
-        shares = self.dwell.shares(since, at)  # observed over a window of positive length
+        if heat_kwh > last:
+            # A counter that reports late shows in one step the heat made since its last one (#5132). The share below
+            # keeps to this read's own window: a counter stands still over a pump at rest too, which made no heat to split.
+            since = self.heat.stepped_at
+            late = since is not None and _hours(at, since) <= self._longest_h
+            self._unseen |= self.dwell.unseen_within(since if late and since is not None else last_at, at)
+        shares = self.dwell.shares(last_at, at)  # observed over a window of positive length
         if shares is None:
             self._dhw_kwh = None
-            self._unseen |= heat_kwh > last and self.dwell.unseen_within(since, at)
             return
         self._dhw_seen |= shares[1] > 0.0
         if self._dhw_kwh is not None:
