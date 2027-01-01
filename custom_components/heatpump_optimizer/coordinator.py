@@ -3851,8 +3851,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # actually happened, accumulate energy, and train the derate.
             # #1644 (D1-s2-91): each step owns its own failure.
             await _best_effort_cycle_step(self._record_accuracy, "Accuracy pairing skipped: %s")
-            await _best_effort_cycle_step(
-                lambda: self._learned.flow_bias.coupling.async_settle(functools.partial(_await_off_loop, self.hass)), "Coupling sample skipped: %s", hass=self.hass)
+            await _best_effort_cycle_step(functools.partial(  # a sample only ``fold_coupling``, behind its gates, has noted as due
+                self._learned.flow_bias.coupling.async_settle, functools.partial(_await_off_loop, self.hass)), "Coupling sample skipped: %s", hass=self.hass)
             await _best_effort_cycle_step(
                 self._track_realised_peak, "Realised-peak tracking skipped: %s"
             )
