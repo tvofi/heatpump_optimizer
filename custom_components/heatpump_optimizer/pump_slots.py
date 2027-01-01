@@ -13,13 +13,12 @@ from homeassistant.core import HomeAssistant
 
 from . import pump_mode, quiet_windows, write_door
 from .arbiter_record import NIGHT_KEYS
+from .const import SETPOINT_TOLERANCE as SETPOINT_TOLERANCE
 from .entry_config import EntryConfig
 from .inputs import parse_bool, read_setpoint, write_setpoint_c
 from .log_latch import log_held
 from .modbus_prefill import night_mode_write_ids, package_prefix
 
-#: A set-point reading this far from the value, K, still reads as the value.
-SETPOINT_TOLERANCE = 0.3
 
 def entities(config: Any) -> dict[str, Any]:
     """Slot -> the configured entity id.
