@@ -1,0 +1,246 @@
+[
+ {
+  "id": "D1-s3-01",
+  "harness": "dev/audit/rounds/round13/D1/s3/weather_unusable.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": null,
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 3.8,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "0.40",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s3-02",
+  "harness": "dev/audit/rounds/round13/D1/s3/cycle_faults.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "warn[circulation.command]",
+  "expected": null,
+  "got": null,
+  "rc": 0,
+  "seconds": 9.3,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.50",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": null
+ },
+ {
+  "id": "D1-s3-03",
+  "harness": "dev/audit/rounds/round13/D1/s3/repair_write.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "cleared_undelivered",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.4,
+  "reproduced": "by-hand",
+  "other": {
+   "wood_calls": "14",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.64",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "2"
+ },
+ {
+  "id": "D1-s3-71",
+  "harness": "dev/audit/rounds/round13/D1/s3-twin/m6_tibber_shape.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "crash_count",
+  "expected": "7",
+  "got": "7",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "yes",
+  "other": {
+   "tested_payloads": "7",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.64",
+  "thread_factor": "1.002",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s3-72",
+  "harness": "dev/audit/rounds/round13/D1/s3-twin/m6_tibber_token.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "misclassified_count",
+  "expected": "3",
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.9,
+  "reproduced": "yes",
+  "other": {
+   "tested_bodies": "4",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.64",
+  "thread_factor": "1.002",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s3-73",
+  "harness": "dev/audit/rounds/round13/D1/s3-twin/m6_assistant_inf.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "nonfinite_refused_count",
+  "expected": "2",
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "yes",
+  "other": {
+   "tested_payloads": "3",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.64",
+  "thread_factor": "1.001",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s3-74",
+  "harness": "dev/audit/rounds/round13/D1/s3-twin/m6_debugger_nan.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "nonfinite_bundles",
+  "expected": "2",
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.4,
+  "reproduced": "yes",
+  "other": {
+   "tested_stores": "3",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.64",
+  "thread_factor": "1.001",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s3-75",
+  "harness": "dev/audit/rounds/round13/D1/s3-twin/m6_pv_unbounded.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "admitted_implausible",
+  "expected": "1",
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "yes",
+  "other": {
+   "surplus_peak_kw": "1.000e+305",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.64",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s3-76",
+  "harness": "dev/audit/rounds/round13/D1/s3-twin/m6_emitter_bool.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "bool_matrices_accepted",
+  "expected": "1",
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "yes",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.67",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D1-s3-77",
+  "harness": "dev/audit/rounds/round13/D1/s3-twin/m5_overflow_guards.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "overflow_crashes",
+  "expected": "14",
+  "got": "14",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "yes",
+  "other": {
+   "tested_sites": "14",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.67",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]

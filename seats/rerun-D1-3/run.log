@@ -1,0 +1,427 @@
+| id | metric | expected | got | reproduced | direction | perturbed | perturbation | void | null_value | load1 | thread_factor | flags |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| D1-s3-01 |  |  |  | by-hand | to_zero |  | by-hand |  | by-hand | 0.40 | 1.000 | tree unchecked |
+| D1-s3-02 | warn[circulation.command] |  |  | by-hand | down |  | by-hand |  |  | 0.50 | 1.000 | tree unchecked |
+| D1-s3-03 | cleared_undelivered |  | 2 | by-hand | to_zero | 0 | moved | False | 2 | 0.64 | 1.000 | tree unchecked |
+| D1-s3-71 | crash_count | 7 | 7 | yes | to_zero | 0 | moved | False | by-hand | 0.64 | 1.002 | tree unchecked |
+| D1-s3-72 | misclassified_count | 3 | 3 | yes | to_zero | 0 | moved | False | by-hand | 0.64 | 1.002 | tree unchecked |
+| D1-s3-73 | nonfinite_refused_count | 2 | 2 | yes | to_zero | 0 | moved | False | by-hand | 0.64 | 1.001 | tree unchecked |
+| D1-s3-74 | nonfinite_bundles | 2 | 2 | yes | to_zero | 0 | moved | False | by-hand | 0.64 | 1.001 | tree unchecked |
+| D1-s3-75 | admitted_implausible | 1 | 1 | yes | to_zero | 0 | moved | False | by-hand | 0.64 | 1.000 | tree unchecked |
+| D1-s3-76 | bool_matrices_accepted | 1 | 1 | yes | to_zero | 0 | moved | False | by-hand | 0.67 | 1.000 | tree unchecked |
+| D1-s3-77 | overflow_crashes | 14 | 14 | yes | to_zero | 0 | moved | False | by-hand | 0.67 | 1.000 | tree unchecked |
+| id | metric | expected | got | reproduced | direction | perturbed | perturbation | void | null_value | load1 | thread_factor | flags |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| D1-s3-78 | silent_sub_failures | 1 | 1 | yes | to_zero | 0 | moved | False | by-hand | 0.67 | 1.003 | tree unchecked |
+| D1-s3-79 | unwarned_arm_failures | 2 | 2 | yes | to_zero | 0 | moved | False | by-hand | 0.67 | 1.001 | tree unchecked |
+| D1-s3-80 | pool_guard_gaps | 3 | 3 | yes | to_zero | 0 | moved | False | by-hand | 0.67 | 1.000 | tree unchecked |
+| D1-s3-81 | recurrence_warnings | 0 | 0 | yes | up | 1 | moved | False | by-hand | 0.70 | 1.005 | tree unchecked |
+| D1-s3-82 | stale_success_returned | 1 | 1 | yes | to_zero | 0 | moved | False | by-hand | 0.70 | 1.001 | tree unchecked |
+| D1-s3-83 | uncaught_keyerror | 1 | 1 | yes | to_zero | 0 | moved | False | by-hand | 0.70 | 1.000 | tree unchecked |
+| D1-s3-84 | stop_returned_within_cap | 0 | 0 | yes | up | 1 | moved | False | by-hand | 0.70 | 2.640 | tree unchecked; re-take: thread_factor > 1.05 |
+| D1-s3-85 | leaked_state_count | 3 | 3 | yes | to_zero | 0 | moved | False | by-hand | 0.72 | 1.001 | tree unchecked |
+| D1-s3-86 | overflow_crashes | 7 | 7 | yes | to_zero | 0 | moved | False | by-hand | 0.72 | 1.000 | tree unchecked |
+| D1-s3-87 | defect_count | 4 | 4 | yes | to_zero | 0 | moved | False | by-hand | 0.72 | 1.005 | tree unchecked |
+| D1-s3-88 | escaped_from_except | 1 | 1 | yes | to_zero | 0 | moved | False | by-hand | 0.72 | 1.000 | tree unchecked |
+=== D1-s3-01 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/weather_unusable.py
+RESULT healthy: rows=60 stale_h=None warn=0 outdoor n=96 min=-12.17 max=-3.00  []
+RESULT empty: rows=0 stale_h=0.0 warn=2 outdoor n=96 min=-3.00 max=-3.00  ['Empty forecast returned for weather.home. Plans continue on the last forecast, marked stale.']
+RESULT temp none: rows=60 stale_h=None warn=0 outdoor n=96 min=-3.00 max=4.85  []
+RESULT temp missing: rows=60 stale_h=None warn=0 outdoor n=96 min=-3.00 max=4.85  []
+RESULT temp str: rows=60 stale_h=None warn=0 outdoor n=96 min=-3.00 max=4.85  []
+RESULT temp nan: rows=60 stale_h=None warn=0 outdoor n=96 min=-3.00 max=4.85  []
+RESULT temp none after row 1: rows=60 stale_h=None warn=0 outdoor n=96 min=-3.00 max=10.93  []
+RESULT time none: rows=60 stale_h=None warn=0 outdoor n=96 min=-12.17 max=-3.00  []
+RESULT time garbage: rows=60 stale_h=None warn=0 outdoor n=96 min=-12.17 max=-3.00  []
+RESULT yesterday: rows=0 stale_h=0.0 warn=2 outdoor n=96 min=-3.00 max=-3.00  ['Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.']
+RESULT held_then[temp none] fix=0: worst_outdoor_error=17.01 K mean=12.35 K stale=None warn=0
+RESULT held_then[temp none after row 1] fix=0: worst_outdoor_error=17.30 K mean=15.53 K stale=None warn=0
+RESULT held_then[temp none] fix=1: worst_outdoor_error=0.00 K mean=0.00 K stale=0.0 warn=1
+RESULT held_then[temp none after row 1] fix=1: worst_outdoor_error=0.00 K mean=0.00 K stale=0.0 warn=1
+RESULT load1=0.72
+RESULT thread_factor=1.000
+RESULT swapins=0
+
+=== D1-s3-01 null rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/weather_unusable.py --plan
+RESULT plan[healthy] fix=0: predicted_cost=26.30 baseline_cost=43.05 SEK stale_h=None
+RESULT plan[temp none] fix=0: predicted_cost=8.46 baseline_cost=14.28 SEK stale_h=None
+RESULT plan[temp none] fix=1: predicted_cost=26.30 baseline_cost=43.05 SEK stale_h=0.0
+RESULT load1=0.82
+RESULT thread_factor=1.000
+RESULT swapins=0
+
+=== D1-s3-02 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/cycle_faults.py --cycles 6 --extra '{"vvc_pump_entity":"switch.dhw_pump","space_circulation_pump_entity":"switch.space_pump","grid_fee_mode":"rules","grid_fee_rules":"garbage"}'
+cycle 0 ok 1.4s calls=2
+cycle 1 ok 1.0s calls=4
+cycle 2 ok 1.0s calls=6
+cycle 3 ok 1.6s calls=8
+cycle 4 ok 1.5s calls=10
+cycle 5 ok 1.8s calls=12
+{('homeassistant', 'turn_on'), ('homeassistant', 'turn_off')}
+RESULT warn[circulation.command:121]=12 records/6cycles  e.g. Could not command pump switch.dhw_pump: injected: device offline
+RESULT warn[grid_fee.from_config:332]=7 records/6cycles  e.g. Invalid grid fee rules (Rule 'garbage' has no '= rate' part); pricing with no ToU fees
+RESULT warn[issues.note_price_outage:181]=1 records/6cycles  e.g. Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+RESULT warn[coordinator._weather_fetch_failed:4628]=1 records/6cycles  e.g. No weather entity configured. Plans continue on the last forecast, marked stale.
+RESULT warn[log_latch.log_held:72]=1 records/6cycles  e.g. No weather forecast available — using current conditions. Predictive optimization will be limited.
+RESULT load1=0.77
+RESULT thread_factor=1.000
+RESULT swapins=0
+
+=== D1-s3-02 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/cycle_faults.py --cycles 6 --extra '{"vvc_pump_entity":"switch.dhw_pump","space_circulation_pump_entity":"switch.space_pump","grid_fee_mode":"rules","grid_fee_rules":"garbage"}' --latch
+cycle 0 ok 1.2s calls=2
+cycle 1 ok 1.1s calls=4
+cycle 2 ok 1.0s calls=6
+cycle 3 ok 1.7s calls=8
+cycle 4 ok 1.6s calls=10
+cycle 5 ok 2.1s calls=12
+{('homeassistant', 'turn_on'), ('homeassistant', 'turn_off')}
+RESULT warn[log_latch.log_held:72]=4 records/6cycles  e.g. Invalid grid fee rules (Rule 'garbage' has no '= rate' part); pricing with no ToU fees
+RESULT warn[issues.note_price_outage:181]=1 records/6cycles  e.g. Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+RESULT warn[coordinator._weather_fetch_failed:4628]=1 records/6cycles  e.g. No weather entity configured. Plans continue on the last forecast, marked stale.
+RESULT load1=0.81
+RESULT thread_factor=1.000
+RESULT swapins=0
+
+=== D1-s3-02 null rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/cycle_faults.py --healthy --extra '{"vvc_pump_entity":"switch.dhw_pump","space_circulation_pump_entity":"switch.space_pump"}'
+cycle 0 ok 1.1s calls=2
+cycle 1 ok 1.0s calls=2
+cycle 2 ok 0.9s calls=2
+cycle 3 ok 1.6s calls=2
+cycle 4 ok 1.4s calls=2
+cycle 5 ok 1.7s calls=3
+{('homeassistant', 'turn_on'), ('homeassistant', 'turn_off')}
+RESULT warn[issues.note_price_outage:181]=1 records/6cycles  e.g. Unexpected error fetching prices: no HTTP session available in the test stub; planning on the last published prices
+RESULT warn[coordinator._weather_fetch_failed:4628]=1 records/6cycles  e.g. No weather entity configured. Plans continue on the last forecast, marked stale.
+RESULT warn[log_latch.log_held:72]=1 records/6cycles  e.g. No weather forecast available — using current conditions. Predictive optimization will be limited.
+RESULT load1=0.84
+RESULT thread_factor=1.000
+RESULT swapins=0
+
+=== D1-s3-03 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/repair_write.py
+RESULT healthy: calls=1 delivered=1 cleared=1 raised=0
+RESULT write_raises: calls=1 delivered=0 cleared=0 raised=HomeAssistantError
+RESULT unavailable: calls=1 delivered=0 cleared=1 raised=0
+RESULT missing: calls=1 delivered=0 cleared=1 raised=0
+RESULT cleared_undelivered=2
+wood wood_fuel_ready [] TypeError cannot use 'list' as a dict key (unhashable type: 'list')
+wood _wood_override_fuel [] TypeError cannot use 'list' as a dict key (unhashable type: 'list')
+wood wood_fuel_ready {} TypeError cannot use 'dict' as a dict key (unhashable type: 'dict')
+wood _wood_override_fuel {} TypeError cannot use 'dict' as a dict key (unhashable type: 'dict')
+RESULT wood_calls=14 wood_escapes=4  (overrides: 'dict[str, Any]', config: 'Mapping[str, Any]') -> 'tuple[str, str, float, float] | None'
+RESULT load1=0.84
+RESULT thread_factor=1.000
+RESULT swapins=0
+
+=== D1-s3-03 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/repair_write.py --guard
+RESULT healthy: calls=1 delivered=1 cleared=1 raised=0
+RESULT write_raises: calls=1 delivered=0 cleared=0 raised=HomeAssistantError
+RESULT unavailable: calls=0 delivered=0 cleared=0 raised=HomeAssistantError
+RESULT missing: calls=0 delivered=0 cleared=0 raised=HomeAssistantError
+RESULT cleared_undelivered=0
+wood wood_fuel_ready [] TypeError cannot use 'list' as a dict key (unhashable type: 'list')
+wood _wood_override_fuel [] TypeError cannot use 'list' as a dict key (unhashable type: 'list')
+wood wood_fuel_ready {} TypeError cannot use 'dict' as a dict key (unhashable type: 'dict')
+wood _wood_override_fuel {} TypeError cannot use 'dict' as a dict key (unhashable type: 'dict')
+RESULT wood_calls=14 wood_escapes=4  (overrides: 'dict[str, Any]', config: 'Mapping[str, Any]') -> 'tuple[str, str, float, float] | None'
+RESULT load1=0.84
+RESULT thread_factor=1.000
+RESULT swapins=0
+
+=== D1-s3-03 null rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/repair_write.py
+RESULT healthy: calls=1 delivered=1 cleared=1 raised=0
+RESULT write_raises: calls=1 delivered=0 cleared=0 raised=HomeAssistantError
+RESULT unavailable: calls=1 delivered=0 cleared=1 raised=0
+RESULT missing: calls=1 delivered=0 cleared=1 raised=0
+RESULT cleared_undelivered=2
+wood wood_fuel_ready [] TypeError cannot use 'list' as a dict key (unhashable type: 'list')
+wood _wood_override_fuel [] TypeError cannot use 'list' as a dict key (unhashable type: 'list')
+wood wood_fuel_ready {} TypeError cannot use 'dict' as a dict key (unhashable type: 'dict')
+wood _wood_override_fuel {} TypeError cannot use 'dict' as a dict key (unhashable type: 'dict')
+RESULT wood_calls=14 wood_escapes=4  (overrides: 'dict[str, Any]', config: 'Mapping[str, Any]') -> 'tuple[str, str, float, float] | None'
+RESULT load1=0.84
+RESULT thread_factor=1.000
+RESULT swapins=0
+
+=== D1-s3-71 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_tibber_shape.py
+CRASH data_null AttributeError: 'NoneType' object has no attribute 'get'
+CRASH viewer_null AttributeError: 'NoneType' object has no attribute 'get'
+CRASH homes_null_elem AttributeError: 'NoneType' object has no attribute 'get'
+CRASH homes_str AttributeError: 'str' object has no attribute 'get'
+CRASH priceInfo_str AttributeError: 'str' object has no attribute 'get'
+CRASH today_int TypeError: 'int' object is not iterable
+CRASH sub_str AttributeError: 'str' object has no attribute 'get'
+RESULT tested_payloads=7 count
+RESULT crash_count=7 count
+RESULT thread_factor=1.002 ratio
+RESULT load1=0.84 load
+RESULT swapins=0 count
+
+=== D1-s3-71 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_tibber_shape.py --perturb
+RESULT tested_payloads=7 count
+RESULT crash_count=0 count
+RESULT thread_factor=1.002 ratio
+RESULT load1=0.84 load
+RESULT swapins=0 count
+
+=== D1-s3-72 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_tibber_token.py
+MISCLASSIFIED empty_list body=[] verdict='ok'
+MISCLASSIFIED str_ok body='ok' verdict='ok'
+MISCLASSIFIED str_no_errors body='no errors' verdict='invalid_auth'
+RESULT tested_bodies=4 count
+RESULT misclassified_count=3 count
+RESULT thread_factor=1.002 ratio
+RESULT load1=0.84 load
+RESULT swapins=0 count
+
+=== D1-s3-72 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_tibber_token.py --perturb
+RESULT tested_bodies=4 count
+RESULT misclassified_count=0 count
+RESULT thread_factor=1.004 ratio
+RESULT load1=0.84 load
+RESULT swapins=0 count
+
+=== D1-s3-73 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_assistant_inf.py
+NONFINITE pos_overflow value=inf
+NONFINITE neg_overflow value=-inf
+RESULT tested_payloads=3 count
+RESULT nonfinite_refused_count=2 count
+RESULT thread_factor=1.001 ratio
+RESULT load1=0.84 load
+RESULT swapins=0 count
+
+=== D1-s3-73 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_assistant_inf.py --perturb
+RESULT tested_payloads=3 count
+RESULT nonfinite_refused_count=0 count
+RESULT thread_factor=1.008 ratio
+RESULT load1=0.84 load
+RESULT swapins=0 count
+
+=== D1-s3-74 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_debugger_nan.py
+NONFINITE_BUNDLE nan_store: Out of range float values are not JSON compliant: nan
+NONFINITE_BUNDLE inf_store: Out of range float values are not JSON compliant: inf
+RESULT tested_stores=3 count
+RESULT nonfinite_bundles=2 count
+RESULT thread_factor=1.001 ratio
+RESULT load1=0.84 load
+RESULT swapins=0 count
+
+=== D1-s3-74 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_debugger_nan.py --perturb
+RESULT tested_stores=3 count
+RESULT nonfinite_bundles=0 count
+RESULT thread_factor=1.001 ratio
+RESULT load1=0.85 load
+RESULT swapins=0 count
+
+=== D1-s3-75 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_pv_unbounded.py
+SURPLUS=[9.999999999999997e+304, 9.999999999999997e+304] SUMMARY={'forecast_production_kwh': 4.999999999999999e+304, 'forecast_surplus_kwh': 4.999999999999999e+304, 'surplus_hours': 0.5, 'peak_production_kw': 9.999999999999997e+304, 'export_price': 0
+RESULT admitted_implausible=1 count
+RESULT surplus_peak_kw=1.000e+305 kW
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.85 load
+RESULT swapins=0 count
+
+=== D1-s3-75 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_pv_unbounded.py --perturb
+RESULT admitted_implausible=0 count
+RESULT surplus_peak_kw=0.000e+00 kW
+RESULT thread_factor=1.020 ratio
+RESULT load1=0.85 load
+RESULT swapins=0 count
+
+=== D1-s3-76 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_emitter_bool.py
+LOADED count=5 A=[[1.0]] B=[0.0] scales=[0.1]
+RESULT bool_matrices_accepted=1 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.85 load
+RESULT swapins=0 count
+
+=== D1-s3-76 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_emitter_bool.py --perturb
+LOADED count=0 A=[[2.0408163265306127]] B=[2.0408163265306127] scales=[1.0]
+RESULT bool_matrices_accepted=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.85 load
+RESULT swapins=0 count
+
+=== D1-s3-77 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_overflow_guards.py
+OVERFLOW boost.py:1127 _due_inside_horizon: int too large to convert to float
+OVERFLOW config_flow.py:784 _widen_to_fit: int too large to convert to float
+OVERFLOW config_flow.py:2079 _peak_window_as_int: cannot convert float infinity to integer
+OVERFLOW coordinator.py:4677 _solar_location: int too large to convert to float
+OVERFLOW debugger.py:311 trace_cell: int too large to convert to float
+OVERFLOW dhw_learning.py:583 DhwProfileLearner.apply_payload: int too large to convert to float
+OVERFLOW dhw_planner.py:867 DhwPlanner._dhw_window_floors: int too large to convert to float
+OVERFLOW diagnosis.py:105 attribute: int too large to convert to float
+OVERFLOW duty_legs.py:298 priced_pair: int too large to convert to float
+OVERFLOW emitter_learning.py:285 seed_scales_from_evidence: int too large to convert to float
+OVERFLOW inputs.py:1320 InputReader.read: int too large to convert to float
+OVERFLOW scenario_offer.py:251 _finite_field: int too large to convert to float
+OVERFLOW thermal_model.py:286 ThermalParameters.clamp: int too large to convert to float
+OVERFLOW thermal_model.py:305 ThermalParameters.clamp: int too large to convert to float
+RESULT tested_sites=14 count
+RESULT overflow_crashes=14 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.85 load
+RESULT swapins=0 count
+
+=== D1-s3-77 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_overflow_guards.py --perturb
+RESULT tested_sites=14 count
+RESULT overflow_crashes=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.85 load
+RESULT swapins=0 count
+
+=== D1-s3-78 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_ecl110_sub.py
+LOGS=[('DEBUG', 'ECL110 MQTT state subscription not available: mqtt integration unavailable')]
+RESULT silent_sub_failures=1 count
+RESULT warning_or_error_logs=0 count
+RESULT thread_factor=1.002 ratio
+RESULT load1=0.85 load
+RESULT swapins=0 count
+
+=== D1-s3-78 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_ecl110_sub.py --perturb
+LOGS=[('WARNING', 'ECL110 MQTT state subscription failed: mqtt integration unavailable')]
+RESULT silent_sub_failures=0 count
+RESULT warning_or_error_logs=1 count
+RESULT thread_factor=1.002 ratio
+RESULT load1=0.85 load
+RESULT swapins=0 count
+
+=== D1-s3-79 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_open_meteo_fence.py
+FAILURES_COUNTER=0 WARNS=0 RECORDS=2
+RESULT unwarned_arm_failures=2 count
+RESULT consecutive_failures_counter=0 count
+RESULT thread_factor=1.001 ratio
+RESULT load1=0.85 load
+RESULT swapins=0 count
+
+=== D1-s3-79 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_open_meteo_fence.py --perturb
+FAILURES_COUNTER=0 WARNS=2 RECORDS=2
+RESULT unwarned_arm_failures=0 count
+RESULT consecutive_failures_counter=0 count
+RESULT thread_factor=1.001 ratio
+RESULT load1=0.85 load
+RESULT swapins=0 count
+
+=== D1-s3-80 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_shutdown_pool.py
+GAP shutdown_kill_oserror_escaped
+GAP shutdown_kill_unreaped wait_calls=1
+GAP load_err_unreaped
+RESULT pool_guard_gaps=3 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.86 load
+RESULT swapins=0 count
+
+=== D1-s3-80 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_shutdown_pool.py --perturb
+RESULT pool_guard_gaps=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.86 load
+RESULT swapins=0 count
+
+=== D1-s3-81 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_solar_latch.py
+LOGS=[('WARNING', "Ignoring malformed solar location {'latitude': 'bad', 'longitude': 18.0}"), ('DEBUG', "Still: Ignoring malformed solar location {'latitude': 'bad', 'longitude': 18.0}")]
+RESULT recurrence_warnings=0 count
+RESULT thread_factor=1.005 ratio
+RESULT load1=0.86 load
+RESULT swapins=0 count
+
+=== D1-s3-81 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_solar_latch.py --perturb
+LOGS=[('WARNING', "Ignoring malformed solar location {'latitude': 'bad', 'longitude': 18.0}"), ('INFO', 'Resolved: solar location'), ('WARNING', "Ignoring malformed solar location {'latitude': 'bad', 'longitude': 18.0}")]
+RESULT recurrence_warnings=1 count
+RESULT thread_factor=1.003 ratio
+RESULT load1=0.86 load
+RESULT swapins=0 count
+
+=== D1-s3-82 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_sim_stale_rl.py
+FIRST={'error': 'worker exploded', 'rate_limited': False}
+SECOND={'baseline_cost': 10.0, 'simulated_cost': 9.0, 'cost_delta': -1.0, 'rate_limited': True}
+RESULT stale_success_returned=1 count
+RESULT thread_factor=1.001 ratio
+RESULT load1=0.86 load
+RESULT swapins=0 count
+
+=== D1-s3-82 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_sim_stale_rl.py --perturb
+FIRST={'error': 'worker exploded', 'rate_limited': False}
+SECOND={'error': 'worker exploded', 'rate_limited': True}
+RESULT stale_success_returned=0 count
+RESULT thread_factor=1.001 ratio
+RESULT load1=0.86 load
+RESULT swapins=0 count
+
+=== D1-s3-83 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_diagnosis_when.py
+UNCAUGHT KeyError: 'when'
+RESULT uncaught_keyerror=1 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.86 load
+RESULT swapins=0 count
+
+=== D1-s3-83 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_diagnosis_when.py --perturb
+RESULT uncaught_keyerror=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.86 load
+RESULT swapins=0 count
+
+=== D1-s3-84 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_lockstep_wait.py
+STOP_ELAPSED_S=0.50
+RESULT stop_returned_within_cap=0 count
+RESULT thread_factor=1.853 ratio
+RESULT load1=0.79 load
+RESULT swapins=0 count
+
+=== D1-s3-84 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_lockstep_wait.py --perturb
+STOP_ELAPSED_S=0.10
+RESULT stop_returned_within_cap=1 count
+RESULT thread_factor=2.778 ratio
+RESULT load1=0.79 load
+RESULT swapins=0 count
+
+=== D1-s3-85 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_co_opt_leak.py
+RESULT leaked_state_count=3 count
+RESULT thread_factor=1.001 ratio
+RESULT load1=0.79 load
+RESULT swapins=0 count
+
+=== D1-s3-85 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_co_opt_leak.py --perturb
+RESULT leaked_state_count=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.79 load
+RESULT swapins=0 count
+
+=== D1-s3-86 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_rem_overflow.py
+RESULT overflow_crashes=7 count
+RESULT affected_sites=2 count
+RESULT thread_factor=1.001 ratio
+RESULT load1=0.79 load
+RESULT swapins=0 count
+
+=== D1-s3-86 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_rem_overflow.py --perturb
+RESULT overflow_crashes=0 count
+RESULT affected_sites=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.79 load
+RESULT swapins=0 count
+
+=== D1-s3-87 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_stored_learner.py
+RESULT defect_count=4 count
+RESULT survives_sanitize_mutations=3 count
+RESULT thread_factor=1.002 ratio
+RESULT load1=0.79 load
+RESULT swapins=0 count
+
+=== D1-s3-87 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_stored_learner.py --perturb
+RESULT defect_count=0 count
+RESULT survives_sanitize_mutations=0 count
+RESULT thread_factor=1.008 ratio
+RESULT load1=0.79 load
+RESULT swapins=0 count
+
+=== D1-s3-88 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_solve_space_except.py
+RESULT escaped_from_except=1 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.79 load
+RESULT swapins=0 count
+
+=== D1-s3-88 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_solve_space_except.py --perturb
+RESULT escaped_from_except=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.79 load
+RESULT swapins=0 count
+
