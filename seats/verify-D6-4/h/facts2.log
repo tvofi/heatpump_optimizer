@@ -1,0 +1,82 @@
+FALSE  D6-s8-01 | automatic modulation needs a set-point to read on/off
+FALSE  D6-s9-01 | automatic modulation needs a set-point to read on/off
+FALSE  D6-s10-01 | automatic modulation needs a set-point to read on/off
+FALSE  D6-s8-01 | a combi hot-water probe alone gives the fire its credit
+FALSE  D6-s9-01 | a combi hot-water probe alone gives the fire its credit
+FALSE  D6-s10-01 | a combi hot-water probe alone gives the fire its credit
+FALSE  D6-s8-01 | switch called 'Optimerare aktiv'
+FALSE  D6-s8-01 | sensor called 'Avtalsjämförelse' (case kept)
+FALSE  D6-s8-01 | only the top wood probe turns the two-tank model on
+FALSE  D6-s8-01 | every text but OK, normal, idle is stored as a fault code
+FALSE  D6-s8-01 | any manual hot-water run resets the legionella timer
+NOT-TRIED finder's run taken over, not repeated D6-s8-01 | 'no mapping or no value' is the only cause of the pre-fill message
+FALSE  D6-s9-01 | sensor called 'frihøjde-sensoren'
+FALSE  D6-s9-01 | field called 'effekten i stille tilstand'
+FALSE  D6-s9-01 | field called 'sensoren for den igangværende opgave'
+FALSE  D6-s9-01 | field called 'tilbagemelding fra elpatronen'
+FALSE  D6-s9-01 | 'fjerne posten' where HA refuses an unload (en: unload)
+Could not turn_on the disinfection switch switch.d: no
+   calls in 10 updates: 2
+FALSE  D6-s9-01 | the disinfection write is retried at every update
+   margin at trust 0,.25,.5 for sigma .4: [0.4, 0.30000000000000004, 0.2]
+FALSE  D6-s9-01 | floor rises by exactly the expected error
+FALSE  D6-s9-01 | 0.6 typical of modern triple glazing, against 0.3 in the same file
+   default 0.15 by era {'pre_1960': 0.217, '1960_1980': 0.161, '1980_2005': 0.112, 'post_2005': 0.077, 'low_energy': 0.049}
+FALSE  D6-s9-01 | the defaults fit a typical well-insulated house
+   bias -4.0
+FALSE  D6-s9-02 | bias is clamped well inside the configured range
+   off: [] comfort: [-1.0]
+FALSE  D6-s9-02 | the peak guard can override off
+   dwell read in {'_write_persistent_target'} set()
+FALSE  D6-s9-02 | every write waits the dwell
+FALSE  D6-s9-02 | removing the integration writes nothing
+Invalid peak tariff months '12,1,2,3' (Unknown month '12'); applying the tariff in every month
+   months unavailable: [4, 5, 6, 7, 8, 9, 10, 11] January: 0.0
+FALSE  D6-s9-03 | a tariff-only install is unavailable only while nothing bounds the house / reads 0.0 kW (3 sentences)
+   spot 1.0 VAT 1.25 surcharge .1 -> 1.35
+FALSE  D6-s9-03 | the price sensor is spot plus transfer fee
+   unit kW
+FALSE  D6-s9-03 | the headroom number can be written to a current entity
+FALSE  D6-s9-03 | every tracked input past its limit fires
+FALSE  D6-s9-03 | one event per channel for each release
+   same override held / back from unavailable: False True 
+FALSE  D6-s9-03 | the example fires again only for another override (real Home Assistant's Jinja)
+FALSE  D6-s9-04 | a new install learns solar aperture
+FALSE  D6-s9-04 | a new install learns internal gains
+FALSE  D6-s9-04 | a new install learns comfort preference
+FALSE  D6-s9-04 | a new install learns curve correction
+FALSE  D6-s9-04 | a new install learns heavy-day target
+FALSE  D6-s9-04 | a contract comparison settles the month three ways at the defaults
+   loss by structure {'timber_crawlspace': 0.112, 'timber_slab': 0.112, 'concrete_slab': 0.112, 'masonry': 0.112}
+FALSE  D6-s10-01 | the heat loss follows from area, era, foundation and structure
+   steps outside the band [0, 0]
+FALSE  D6-s10-01 | a target above the maximum leaves the plan in permanent violation of the band
+NOT-TRIED taken over from the finder's probe D6-s10-01 | buffer loss is learned whenever the probe is set
+   modules with no module-level import: 109 of which fail with it blocked: ['setpoint_check']
+FALSE  D6-s10-02 | every module outside the documented importers imports without Home Assistant (4 sentences)
+   client sessions opened in ['config_flow.py', 'coordinator.py', 'open_meteo.py']
+FALSE  D6-s10-02 | open_meteo.py owns the network client
+FALSE  D6-s10-02 | each outside service is reached through a Home Assistant entity or service
+FALSE  D6-s10-02 | snapshots reaches persistence through store.py
+   {False: 'not_measurable', True: 'sensor'}
+FALSE  D6-s10-02 | no measured heat reads 'not measurable'
+FALSE  D6-s10-02 | the switch row names every switch
+FALSE  D6-s8-02 | 'More advice, once turned on' heading (2 sentences + picture)
+FALSE  D6-s8-02 | 'Undo' button
+FALSE  D6-s8-02 | 'Press Enter to add a slot' label
+FALSE  D6-s8-02 | debug row for everyone
+ERROR ValueError('substring not found') D6-s8-02 | Planning… ranked after Comfort/Boost and Fallback
+FALSE  D6-s8-02 | only Simulate, Save and Apply reach Home Assistant
+FALSE  D6-s8-02 | the pressed pill reads Starting…
+   MODE storage | ERROR:homeassistant.helpers.config_validation:The 'mode' option has been removed, please remove it from your configuration
+FALSE  D6-s8-02 | the lovelace example registers the card (real Home Assistant schema)
+RESULT D6-s8-01 {'FALSE': 7, 'NOT-TRIED': 1}
+RESULT D6-s9-01 {'FALSE': 11}
+RESULT D6-s10-01 {'FALSE': 4, 'NOT-TRIED': 1}
+RESULT D6-s9-02 {'FALSE': 4}
+RESULT D6-s9-03 {'FALSE': 6}
+RESULT D6-s9-04 {'FALSE': 6}
+RESULT D6-s10-02 {'FALSE': 6}
+RESULT D6-s8-02 {'FALSE': 7, 'ERROR': 1}
+RESULT load1=5.86
+RESULT thread_factor=1.023

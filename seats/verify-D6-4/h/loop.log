@@ -1,0 +1,10 @@
+RESULT closed_loop weight=1 winter_extreme dip=3.47 K coldest=17.53 kWh=48.6
+RESULT closed_loop weight=5 winter_extreme dip=3.30 K coldest=17.69 kWh=49.8
+RESULT closed_loop weight=20 winter_extreme dip=2.47 K coldest=18.53 kWh=58.4
+RESULT closed_loop weight=1 winter_typical dip=3.43 K coldest=17.13 kWh=36.4
+RESULT closed_loop weight=5 winter_typical dip=2.74 K coldest=18.18 kWh=49.1
+RESULT closed_loop weight=20 winter_typical dip=1.38 K coldest=19.33 kWh=59.9
+RESULT closed_loop weight=1 flat dip=4.00 K coldest=17.00 kWh=56.7
+RESULT closed_loop weight=5 flat dip=3.93 K coldest=17.07 kWh=61.4
+RESULT closed_loop weight=20 flat dip=2.45 K coldest=18.55 kWh=67.1
+RESULT seconds=67 load1=6.86

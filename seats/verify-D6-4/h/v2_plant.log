@@ -1,0 +1,13 @@
+RESULT doc_claims_clean rc=1
+  FAIL the build exits 0 with no FAIL line  [docs/how-it-works.md: link to ../dev/archive/backlog.md resolves to dev/archive/backlog.md, which is not tracked]
+  FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE comment_ratchet: no ratchet base in this checkout (a shallow clone fails closed; fetch the
+RESULT doc_claims_number_word rc=1
+  FAIL the build exits 0 with no FAIL line  [docs/how-it-works.md: link to ../dev/archive/backlog.md resolves to dev/archive/backlog.md, which is not tracked]
+  FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE comment_ratchet: no ratchet base in this checkout (a shallow clone fails closed; fetch the
+RESULT doc_claims_sensors_switches_actions rc=1
+  FAIL the build exits 0 with no FAIL line  [docs/how-it-works.md: link to ../dev/archive/backlog.md resolves to dev/archive/backlog.md, which is not tracked]
+  FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE comment_ratchet: no ratchet base in this checkout (a shallow clone fails closed; fetch the
+RESULT doc_claims_control_99_services rc=1
+  FAIL the build exits 0 with no FAIL line  [docs/how-it-works.md: link to ../dev/archive/backlog.md resolves to dev/archive/backlog.md, which is not tracked]
+  FAIL every count of a tree-measurable set the reader corpus states is the tree's (15 counts over 13 shapes)  [architecture.md:537 services: documented=99 measured=18]
+  FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE comment_ratchet: no ratchet base in this checkout (a shallow clone fails closed; fetch the

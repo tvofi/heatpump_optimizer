@@ -1,0 +1,62 @@
+valve=manual layered      dhw=50.0 buf=None one_store=True active=True free_heat_kw=0.938 forecast_kwh=1.05
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual layered      dhw=50.0 buf=40.0 one_store=True active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual layered      dhw=None buf=40.0 one_store=True active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual uniform      dhw=50.0 buf=None one_store=True active=True free_heat_kw=0.938 forecast_kwh=1.05
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual uniform      dhw=50.0 buf=40.0 one_store=True active=True free_heat_kw=0.938 forecast_kwh=1.05
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual uniform      dhw=None buf=40.0 one_store=True active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual tank_in_tank dhw=50.0 buf=None one_store=True active=True free_heat_kw=0.938 forecast_kwh=1.05
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual tank_in_tank dhw=50.0 buf=40.0 one_store=True active=True free_heat_kw=0.938 forecast_kwh=1.05
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual tank_in_tank dhw=None buf=40.0 one_store=True active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual unasked      dhw=50.0 buf=None one_store=True active=True free_heat_kw=0.938 forecast_kwh=1.05
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual unasked      dhw=50.0 buf=40.0 one_store=True active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual unasked      dhw=None buf=40.0 one_store=True active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual separate     dhw=50.0 buf=None one_store=False active=True free_heat_kw=0.000 forecast_kwh=0.00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual separate     dhw=50.0 buf=40.0 one_store=False active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=manual separate     dhw=None buf=40.0 one_store=False active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none layered      dhw=50.0 buf=None one_store=False active=True free_heat_kw=0.000 forecast_kwh=0.00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none layered      dhw=50.0 buf=40.0 one_store=False active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none layered      dhw=None buf=40.0 one_store=False active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none uniform      dhw=50.0 buf=None one_store=False active=True free_heat_kw=0.000 forecast_kwh=0.00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none uniform      dhw=50.0 buf=40.0 one_store=False active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none uniform      dhw=None buf=40.0 one_store=False active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none tank_in_tank dhw=50.0 buf=None one_store=False active=True free_heat_kw=0.000 forecast_kwh=0.00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none tank_in_tank dhw=50.0 buf=40.0 one_store=False active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none tank_in_tank dhw=None buf=40.0 one_store=False active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none unasked      dhw=50.0 buf=None one_store=False active=True free_heat_kw=0.000 forecast_kwh=0.00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none unasked      dhw=50.0 buf=40.0 one_store=False active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none unasked      dhw=None buf=40.0 one_store=False active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none separate     dhw=50.0 buf=None one_store=False active=True free_heat_kw=0.000 forecast_kwh=0.00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none separate     dhw=50.0 buf=40.0 one_store=False active=True free_heat_kw=1.875 forecast_kwh=2.11
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-15T06:00:00+00:00
+valve=none separate     dhw=None buf=40.0 one_store=False active=True free_heat_kw=1.875 forecast_kwh=2.11
+RESULT combi_cells_without_credit=0 of 6
+RESULT load1=12.85009765625
+RESULT thread_factor=1.000

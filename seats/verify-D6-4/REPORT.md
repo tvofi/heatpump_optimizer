@@ -140,12 +140,12 @@ My harnesses are in `h/`, each with its command in the header; the finders' logs
 
 ## D6-s10-06: verify, low
 
-- My number: PENDING
-- Metric: wrong counts of tree-measured sets appended to docs/architecture.md that the whole of tests/doc_claims.py lets pass
+- My number: 4 of 4 wrong counts pass the scan; 0 new failures in the whole script
+- Metric: wrong counts of tree-measured sets appended to docs/architecture.md for which the whole of tests/doc_claims.py prints no FAIL line beyond the two the unplanted copy prints
 - Method: count_scan.py and optimizer_move.py with their perturbations, in a git checkout of the tree without the ._ files; h/v2_plant.sh, the whole script run on planted pages
 - Re-run (V1): 4 missed, perturbed 3 (down by one); optimizer split dS -1.0, 0 when restricted
-- Independent (V2): PENDING
-- Attacks: Null control: '99 services' must be refused. The change the suite misses is in docs/architecture.md, not in production code; the gap is in tests/doc_claims.py (_PROSE_COUNT_SHAPES), and the sentence that overstates it is the finding. Second half: moving 55 functions out of optimizer.py reads dS -1.0 WORSENS, moving 21 self-contained ones reads 0 NULL, so 'reads NULL' holds for some splits only. Developers alone meet it: a stale count stays unseen. Taken at load1 1.6 to 12.9, thread_factor 1.00 to 1.03; counts and temperatures, no timing.
+- Independent (V2): 0 failures beyond the unplanted copy's 2 for 99 sensors, 99 switches, 99 actions and for ninety-nine services; 1 new failure for the control, 99 services (documented=99 measured=18)
+- Attacks: Null control: '99 services' must be refused. My unplanted copy already fails 2 of 493 checks, for reasons of the copy (an archive file the export lacks; no merge base for the comment ratchet), so I compare failing checks and not exit codes; the finder's 'exits 0' could not be seen here. The change the suite misses is in docs/architecture.md, not in production code; the gap is in tests/doc_claims.py (_PROSE_COUNT_SHAPES), and the sentence that overstates it is the finding. Second half: moving 55 functions out of optimizer.py reads dS -1.0 WORSENS, moving 21 self-contained ones reads 0 NULL, so 'reads NULL' holds for some splits only. Developers alone meet it: a stale count stays unseen. Taken at load1 1.6 to 12.9, thread_factor 1.00 to 1.03; counts and temperatures, no timing.
 - Reachable: yes, as a check run on the repository; nothing runs in a house
 - Class: I5 (docs drift stale against the code); the scan itself is near N-structure-blind
 - Seam rule enumerates: no: the rule lists every false row of the page (15), not the instruments the page describes
