@@ -2237,37 +2237,39 @@ def judge_replanned_kinds(
     observed_ms: dict[str, float], baseline: dict[str, dict], kinds: dict[str, tuple[str, ...]],
     judged, remeasure,
 ) -> tuple[list[str], list[str], str]:
-    """``(slow kinds, kinds without a baseline, note)`` of the kinds no ``judged`` scenario speaks for.
+    """``(slow kinds, kinds without a baseline, note)`` of the kinds a branch re-planned a scenario of.
 
-    A branch that re-plans every scenario of a kind leaves kind_medians nothing
-    to read, and a kind nobody judged must not read as one that passed. Its
-    scenarios' solve CPU is then summed on both trees and held to the same
-    factor, whatever work the new plans took, as sweep_budget_verdict does for
-    the sweep. ``remeasure(labels)`` returns ``({label: (ms here, ms there)},
+    kind_medians reads only the ``judged`` scenarios, those with an unchanged
+    plan: where a change moves the heating day's plan, the summer day beside it
+    would speak for the kind alone. So a kind with any scenario re-planned is
+    also held, over all its scenarios, to its summed solve CPU at the same
+    factor, whatever work the new plans took, as sweep_budget_verdict holds the
+    sweep. ``remeasure(labels)`` returns ``({label: (ms here, ms there)},
     note)``, or None for the readings when it failed: the first then stand.
     """
-    open_kinds: dict[str, list[str]] = {}
-    for label, names in kinds.items():
-        for kind in names:
-            open_kinds.setdefault(kind, []).append(label)
     read = {label: (ms, float(baseline[label]["solve_cpu_ms"])) for label, ms in observed_ms.items()
             if float((baseline.get(label) or {}).get("solve_cpu_ms") or 0.0) > 0.0}
-    open_kinds = {kind: [label for label in labels if label in read]
-                  for kind, labels in sorted(open_kinds.items()) if not set(labels) & set(judged)}
+    members: dict[str, list[str]] = {}
+    for label, names in kinds.items():
+        for kind in names:
+            members.setdefault(kind, []).append(label)
+    moved = {kind: [lb for lb in labels if lb in read] for kind, labels in sorted(members.items())
+             if any(lb in read and lb not in judged for lb in labels)}
 
-    def grown(readings) -> dict[str, float]:
-        return {kind: sum(readings[lb][0] for lb in labels) / sum(readings[lb][1] for lb in labels)
-                for kind, labels in open_kinds.items() if labels}
+    def grown() -> dict[str, float]:
+        return {kind: sum(read[lb][0] for lb in labels) / sum(read[lb][1] for lb in labels)
+                for kind, labels in moved.items()}
 
-    doubt = sorted({lb for kind, ratio in grown(read).items() if solve_cpu_over_verdict(ratio) for lb in open_kinds[kind]})
-    note = "no re-planned kind over the factor"
+    doubt = sorted({lb for kind, ratio in grown().items() if solve_cpu_over_verdict(ratio)
+                    for lb in moved[kind] if solve_cpu_over_verdict(read[lb][0] / read[lb][1])})
+    note = "no kind with a re-planned scenario over the factor"
     if doubt:
         again, note = remeasure(doubt)
         read.update(again or {})
     return (
-        [f"{kind}: {ratio:.2f}x the solve CPU, every plan of it changed" for kind, ratio in grown(read).items()
-         if solve_cpu_over_verdict(ratio)],
-        [kind for kind, labels in open_kinds.items() if not labels],
+        [f"{kind}: {ratio:.2f}x the solve CPU over its {len(moved[kind])} scenario(s), a plan of it changed"
+         for kind, ratio in grown().items() if solve_cpu_over_verdict(ratio)],
+        [kind for kind, labels in sorted(members.items()) if not any(lb in read for lb in labels)],
         note,
     )
 
@@ -5765,25 +5767,29 @@ if __name__ == "__main__":
         and _cpu_judged([], lambda reading: 1 / 0)[1:] == ([], []),
         "the second look decides only what it measured",
     )
-    # A kind whose every plan the branch changed is judged on its whole solve
-    # CPU, and one the baseline never solved is named as not judged.
-    _tanked = [label for label, kinds in _sweep_kinds.items() if "two zones, a tank" in kinds]
+    # A kind with a re-planned scenario is judged on its whole solve CPU, also
+    # where a cheap scenario of it kept its plan, and one the baseline never
+    # solved is named as not judged. Costs are the recorded ones.
+    _cost = {label: float(entry["ratio"]) for label, entry in load_budget_table().items() if label in _sweep_kinds}
+    _tanked = sorted((lb for lb in _sweep_kinds if "two zones, a tank" in _sweep_kinds[lb]), key=_cost.__getitem__)
 
-    def _replanned(factor, again=None, drop=()):
-        base = {label: {"solve_cpu_ms": 100.0} for label in _sweep_kinds if label not in drop}
-        here = {label: 100.0 * (factor if label in _tanked else 1.0) for label in _sweep_kinds}
-        slow, unread, _ = judge_replanned_kinds(
-            here, base, _sweep_kinds, [lb for lb in _sweep_kinds if lb not in _tanked], lambda labels: (again, "stub"))
-        return [line.split(":")[0] for line in slow], unread
+    def _replanned(slow, factor, again=None, drop=()):
+        base = {label: {"solve_cpu_ms": ms} for label, ms in _cost.items() if label not in drop}
+        here = {label: ms * (factor if label in slow else 1.0) for label, ms in _cost.items()}
+        fired, unread, _ = judge_replanned_kinds(
+            here, base, _sweep_kinds, [lb for lb in _sweep_kinds if lb not in slow], lambda labels: (again, "stub"))
+        return [line.split(":")[0] for line in fired], unread
 
+    _heating = _tanked[1:]
     R.check(
-        "a kind whose every scenario was re-planned is judged on its whole solve CPU, "
-        "clears on a second look that reads it unchanged, and is named when the baseline has none",
-        _replanned(2.9) == (["two zones, a tank"], [])
-        and _replanned(1.0) == ([], [])
-        and _replanned(2.9, {lb: (100.0, 100.0) for lb in _tanked}) == ([], [])
-        and _replanned(2.9, drop=_tanked) == ([], ["two zones, a tank"]),
-        f"{_tanked}: {_replanned(2.9)}, {_replanned(1.0)}, {_replanned(2.9, drop=_tanked)}",
+        "a kind is judged on its whole solve CPU when a plan of it changed, all of them "
+        "or the heating day's alone; an equal cost and a cheap day's re-plan pass, a second "
+        "look clears it, and a kind the baseline never solved is named",
+        _replanned(_tanked, 2.9) == _replanned(_heating, 2.9) == (["two zones, a tank"], [])
+        and _replanned(_tanked, 1.0) == _replanned(_tanked[:1], 2.9) == ([], [])
+        and _replanned(_heating, 2.9, {lb: (1.0, 1.0) for lb in _heating}) == ([], [])
+        and _replanned(_tanked, 2.9, drop=_tanked) == ([], ["two zones, a tank"]),
+        f"{_tanked}: {_replanned(_tanked, 2.9)}, {_replanned(_heating, 2.9)}, {_replanned(_tanked, 2.9, drop=_tanked)}",
     )
     *_again_rows, _again_note = second_look(repository_root(), WORK_DRIFT_REF, [_probe_label], rounds=1)
     _again_ratios = second_ratios(*_again_rows)
