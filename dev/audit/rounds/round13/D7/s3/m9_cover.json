@@ -1,0 +1,642 @@
+{
+"seen": {
+"fd_gradient.py:267": [
+0,
+1
+],
+"fd_gradient.py:233": [
+421,
+46
+],
+"dhw_schedule.py:182": [
+400,
+0
+],
+"dhw_schedule.py:186": [
+400,
+0
+],
+"dhw_schedule.py:188": [
+400,
+0
+],
+"dhw_schedule.py:513": [
+51,
+0
+],
+"emitters.py:263": [
+11,
+0
+],
+"optimizer.py:4336": [
+47,
+3
+],
+"optimizer.py:2811": [
+9648,
+0
+],
+"thermal_model.py:3033": [
+47633,
+1212
+],
+"tariff.py:100": [
+0,
+106
+],
+"zone_physics.py:805": [
+51,
+0
+],
+"zone_physics.py:814": [
+50,
+0
+],
+"optimizer.py:3572": [
+4696,
+320
+],
+"optimizer.py:3575": [
+4536,
+480
+],
+"dhw_schedule.py:544": [
+22408,
+0
+],
+"thermal_model.py:1010": [
+40,
+0
+],
+"zone_physics.py:774": [
+60,
+0
+],
+"batchmath.py:52": [
+128092,
+3808
+],
+"thermal_model.py:3582": [
+0,
+94
+],
+"optimizer.py:1657": [
+1,
+61
+],
+"ledger.py:462": [
+104,
+0
+],
+"optimizer.py:2370": [
+325,
+247
+],
+"tariff.py:177": [
+48,
+0
+]
+},
+"base": {
+"winter_single_dhw": [
+69.87250152359648,
+0.0
+],
+"winter_two_zone_dhw": [
+87.87570860786515,
+0.0
+],
+"winter_single_no_dhw": [
+60.10049226423929,
+0.0
+],
+"winter_two_zone_no_dhw": [
+77.36171929196436,
+0.0
+],
+"summer_dhw_only": [
+6405.564888132287,
+0.0
+],
+"shoulder": [
+5.518893385665738,
+0.0
+],
+"shoulder_two_zone": [
+10.688336071784454,
+0.0
+],
+"extreme_prices": [
+98.92716811690964,
+0.0
+],
+"negative_prices": [
+6405.666738469781,
+0.0
+],
+"flat_prices": [
+91.42334567956496,
+0.0
+],
+"mild_windy_rain": [
+30.33468637628567,
+0.0
+],
+"cool_rainy_summer": [
+3.3708114332969465,
+0.0
+],
+"legionella_due": [
+69.90529105688665,
+0.0
+],
+"legionella_off": [
+69.9025448655817,
+0.0
+],
+"legionella_due_low_setpoint": [
+69.93832381146167,
+0.0
+],
+"dhw_schedule_off": [
+69.13933892067283,
+0.0
+],
+"dhw_learned_windows": [
+68.63584340469936,
+0.0
+],
+"dhw_cold_tank": [
+73.8071015010446,
+0.0
+],
+"dhw_large_tank": [
+70.86646289411527,
+0.0
+],
+"start_below_band": [
+5928.856964515849,
+0.0
+],
+"start_above_band": [
+399.42110020427833,
+0.0
+],
+"narrow_band": [
+94.17979353058396,
+0.0
+],
+"wide_band": [
+67.02743074009237,
+0.0
+],
+"horizon_48h": [
+132.15038565033421,
+0.0
+],
+"horizon_6h": [
+18.715241250369125,
+0.0
+],
+"capacity_tariff": [
+72.6016265071168,
+0.0
+],
+"capacity_tariff_15min": [
+73.62217497608937,
+0.0
+],
+"cycling_cost": [
+77.62628769449971,
+0.0
+],
+"external_heat_active": [
+68.02202481666282,
+0.0
+],
+"cop_scale_learned": [
+52.16818899276812,
+0.0
+],
+"away_setback": [
+91.17319678453457,
+0.0
+],
+"building_preset": [
+67.92052975736384,
+0.0
+],
+"valve_storage": [
+94.83132440959608,
+0.0
+],
+"valve_storage_low_target": [
+96.13761527555883,
+0.0
+],
+"valve_storage_flat_prices": [
+123.10444713935578,
+0.0
+],
+"valve_storage_small_tank": [
+77.23764309515386,
+0.0
+],
+"valve_storage_smart_write": [
+94.31385736926086,
+0.0
+],
+"wood_two_tank": [
+83.7773290715972,
+0.0
+],
+"wood_two_tank_smart_write": [
+83.10695520483792,
+0.0
+],
+"wood_coil": [
+92.56811054441377,
+0.0
+],
+"valve_upper_direct_slab": [
+94.63603224854424,
+0.0
+],
+"tariff_plus_two_zone": [
+92.01506675180389,
+0.0
+],
+"everything_on": [
+78.87774533381703,
+0.0
+],
+"peak_masked": [
+69.87250152359648,
+0.0
+],
+"price_risk": [
+75.03144271551032,
+0.0
+],
+"fuse_guard": [
+75.38946617052197,
+0.0
+],
+"capacity_curve": [
+70.49880499803697,
+0.0
+],
+"precip_snow": [
+29.626264880600118,
+0.0
+],
+"confidence_margins": [
+77.80500686397458,
+0.0
+],
+"direct_flow_carnot": [
+128091.0374337538,
+0.0
+]
+},
+"sites": [
+"__init__.py:183",
+"__init__.py:194",
+"__init__.py:214",
+"accuracy.py:1554",
+"accuracy.py:682",
+"assistant.py:520",
+"assistant.py:533",
+"away.py:278",
+"away.py:583",
+"away.py:763",
+"batchmath.py:52",
+"boost.py:688",
+"boost.py:760",
+"boost.py:766",
+"boost.py:782",
+"boost.py:950",
+"comfort_learning.py:188",
+"config_flow.py:3418",
+"config_flow.py:442",
+"coordinator.py:3248",
+"coordinator.py:3412",
+"coordinator.py:4196",
+"coordinator.py:4197",
+"coordinator.py:450",
+"coordinator.py:4507",
+"coordinator.py:4534",
+"coordinator.py:4689",
+"coordinator.py:4705",
+"coordinator.py:4714",
+"coordinator.py:4893",
+"coordinator.py:5171",
+"coordinator.py:5179",
+"coordinator.py:5353",
+"coordinator.py:5656",
+"coordinator.py:6184",
+"coordinator.py:6482",
+"coordinator.py:6530",
+"coordinator.py:6550",
+"coordinator.py:6969",
+"coordinator.py:7475",
+"coordinator.py:7478",
+"debugger.py:636",
+"debugger.py:650",
+"debugger.py:960",
+"defrost.py:380",
+"defrost.py:555",
+"dhw_learning.py:526",
+"dhw_learning.py:572",
+"dhw_learning.py:595",
+"dhw_learning.py:696",
+"dhw_learning.py:796",
+"dhw_learning.py:800",
+"dhw_planner.py:1441",
+"dhw_schedule.py:152",
+"dhw_schedule.py:167",
+"dhw_schedule.py:182",
+"dhw_schedule.py:186",
+"dhw_schedule.py:188",
+"dhw_schedule.py:513",
+"dhw_schedule.py:544",
+"diagnosis.py:120",
+"draw_range.py:652",
+"drift.py:186",
+"emitters.py:263",
+"fabric_learning.py:447",
+"fd_gradient.py:233",
+"fd_gradient.py:267",
+"fd_gradient.py:269",
+"flow_lift.py:463",
+"flow_lift.py:465",
+"freq_control.py:215",
+"heat_curve.py:205",
+"heat_curve.py:306",
+"heat_curve.py:308",
+"heat_curve.py:351",
+"inputs.py:925",
+"issued_forecasts.py:87",
+"ledger.py:462",
+"legionella.py:434",
+"legionella.py:491",
+"mixing_valve.py:195",
+"modbus_prefill.py:203",
+"narrative.py:301",
+"open_meteo.py:191",
+"open_meteo.py:401",
+"optimizer.py:1657",
+"optimizer.py:2370",
+"optimizer.py:2443",
+"optimizer.py:2811",
+"optimizer.py:3572",
+"optimizer.py:3575",
+"optimizer.py:4336",
+"optimizer.py:4604",
+"optimizer.py:5100",
+"optimizer.py:5813",
+"optimizer.py:6157",
+"optimizer.py:6159",
+"optimizer.py:6161",
+"price_model.py:1019",
+"price_model.py:1064",
+"price_model.py:1079",
+"price_model.py:184",
+"process_plant.py:135",
+"process_plant.py:141",
+"published_plan.py:166",
+"pump_signals.py:610",
+"quiet_windows.py:323",
+"repairs.py:91",
+"replay_doc.py:391",
+"scenario_offer.py:165",
+"scenario_offer.py:206",
+"scenario_offer.py:354",
+"scenario_savings.py:120",
+"sensor.py:1397",
+"sensor.py:1399",
+"sensor.py:278",
+"setup_check.py:460",
+"store.py:206",
+"store.py:461",
+"store.py:463",
+"store.py:569",
+"sysid.py:1127",
+"sysid.py:2328",
+"sysid.py:2357",
+"sysid.py:2447",
+"sysid.py:2546",
+"sysid.py:2550",
+"sysid.py:2581",
+"sysid.py:2591",
+"sysid.py:2602",
+"sysid.py:2616",
+"sysid.py:2621",
+"sysid.py:2660",
+"sysid.py:892",
+"sysid.py:933",
+"sysid.py:955",
+"tariff.py:100",
+"tariff.py:177",
+"thermal_learning.py:1099",
+"thermal_learning.py:1111",
+"thermal_learning.py:1212",
+"thermal_learning.py:1224",
+"thermal_learning.py:1226",
+"thermal_learning.py:1256",
+"thermal_model.py:1010",
+"thermal_model.py:1570",
+"thermal_model.py:1571",
+"thermal_model.py:1846",
+"thermal_model.py:3033",
+"thermal_model.py:3582",
+"topology.py:1162",
+"wood_fuel.py:188",
+"wood_fuel.py:302",
+"wood_fuel.py:334",
+"wood_fuel.py:342",
+"zone_physics.py:774",
+"zone_physics.py:805",
+"zone_physics.py:814"
+],
+"true_in": {
+"tariff.py:100": [
+"winter_single_dhw",
+"winter_two_zone_dhw",
+"winter_single_no_dhw",
+"winter_two_zone_no_dhw",
+"summer_dhw_only",
+"shoulder",
+"shoulder_two_zone",
+"extreme_prices",
+"negative_prices",
+"flat_prices",
+"mild_windy_rain",
+"cool_rainy_summer",
+"legionella_due",
+"legionella_off",
+"legionella_due_low_setpoint",
+"dhw_schedule_off",
+"dhw_learned_windows",
+"dhw_cold_tank",
+"dhw_large_tank",
+"start_below_band",
+"start_above_band",
+"narrow_band",
+"wide_band",
+"horizon_48h",
+"horizon_6h",
+"capacity_tariff",
+"capacity_tariff_15min",
+"cycling_cost",
+"external_heat_active",
+"cop_scale_learned",
+"away_setback",
+"building_preset",
+"valve_storage",
+"valve_storage_low_target",
+"valve_storage_flat_prices",
+"valve_storage_small_tank",
+"valve_storage_smart_write",
+"wood_two_tank",
+"wood_two_tank_smart_write",
+"wood_coil",
+"valve_upper_direct_slab",
+"tariff_plus_two_zone",
+"everything_on",
+"peak_masked",
+"price_risk",
+"fuse_guard",
+"capacity_curve",
+"precip_snow",
+"confidence_margins",
+"direct_flow_carnot"
+],
+"thermal_model.py:3582": [
+"winter_single_dhw",
+"winter_two_zone_dhw",
+"summer_dhw_only",
+"shoulder",
+"shoulder_two_zone",
+"extreme_prices",
+"negative_prices",
+"flat_prices",
+"mild_windy_rain",
+"cool_rainy_summer",
+"legionella_due",
+"legionella_off",
+"legionella_due_low_setpoint",
+"dhw_schedule_off",
+"dhw_learned_windows",
+"dhw_cold_tank",
+"dhw_large_tank",
+"start_below_band",
+"start_above_band",
+"narrow_band",
+"wide_band",
+"horizon_48h",
+"horizon_6h",
+"capacity_tariff",
+"capacity_tariff_15min",
+"cycling_cost",
+"external_heat_active",
+"cop_scale_learned",
+"away_setback",
+"building_preset",
+"tariff_plus_two_zone",
+"everything_on",
+"peak_masked",
+"price_risk",
+"fuse_guard",
+"capacity_curve",
+"precip_snow",
+"confidence_margins",
+"direct_flow_carnot"
+],
+"optimizer.py:1657": [
+"winter_single_dhw",
+"winter_two_zone_dhw",
+"winter_single_no_dhw",
+"winter_two_zone_no_dhw",
+"summer_dhw_only",
+"shoulder",
+"shoulder_two_zone",
+"extreme_prices",
+"negative_prices",
+"flat_prices",
+"mild_windy_rain",
+"cool_rainy_summer",
+"legionella_due",
+"legionella_off",
+"legionella_due_low_setpoint",
+"dhw_schedule_off",
+"dhw_learned_windows",
+"dhw_cold_tank",
+"dhw_large_tank",
+"start_below_band",
+"start_above_band",
+"narrow_band",
+"wide_band",
+"horizon_48h",
+"capacity_tariff",
+"capacity_tariff_15min",
+"cycling_cost",
+"external_heat_active",
+"cop_scale_learned",
+"away_setback",
+"building_preset",
+"valve_storage",
+"valve_storage_low_target",
+"valve_storage_flat_prices",
+"valve_storage_small_tank",
+"valve_storage_smart_write",
+"wood_two_tank",
+"wood_two_tank_smart_write",
+"wood_coil",
+"valve_upper_direct_slab",
+"tariff_plus_two_zone",
+"everything_on",
+"peak_masked",
+"price_risk",
+"fuse_guard",
+"capacity_curve",
+"precip_snow",
+"confidence_margins",
+"direct_flow_carnot"
+],
+"optimizer.py:3572": [
+"summer_dhw_only",
+"shoulder",
+"shoulder_two_zone",
+"negative_prices",
+"cool_rainy_summer"
+],
+"optimizer.py:3575": [
+"shoulder",
+"shoulder_two_zone",
+"mild_windy_rain",
+"cool_rainy_summer",
+"precip_snow"
+],
+"optimizer.py:4336": [
+"mild_windy_rain",
+"cool_rainy_summer",
+"precip_snow"
+],
+"thermal_model.py:3033": [
+"mild_windy_rain",
+"cool_rainy_summer",
+"precip_snow"
+],
+"batchmath.py:52": [
+"capacity_tariff",
+"tariff_plus_two_zone",
+"everything_on",
+"peak_masked"
+],
+"optimizer.py:2370": [
+"cycling_cost",
+"everything_on"
+]
+}
+}

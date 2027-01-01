@@ -1,0 +1,669 @@
+{
+  "box": "D7-s3",
+  "missing": [],
+  "reports": {
+    "D7-s3": {
+      "dimension": "D7",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D7/s3/REPORT.md",
+      "exposure": "The export is not identical to the pinned commit: `git hash-object` differs for comfort_band.py, defrost.py, dhw_draws.py, silent_mode.py and tank_memory.py, and each has a stray `._` file beside it. Found while explaining six red checks of tests/features.py, which D7-s3-06 rests on; the seat then read the diff of defrost.py and of no other file. Every number is the export's. Also read: round 11's D7/s3 m5_train.py, m5_mutants.json and m5_c2_mutants.json, which item C1 names (no report, no finding).",
+      "coverage": [
+        {
+          "step": "D7.M5",
+          "enumerator": "python3 tools/audit/check_scopes.py --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D7-s3",
+          "universe": 160,
+          "examined": 160,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "examined"
+            },
+            {
+              "item": "C2",
+              "state": "examined"
+            }
+          ],
+          "evidence": "34 scripts traced by function entry; every entered function deleted in at least one chunk that enters it, 4830 pinned. Of item C1's functions 196 are pinned now, 0 stay open and the rest are gone from the tree; the 18 C2 names were not in the task, so all functions of the seven groups' modules were driven. Docs and owner: m5_owner.py."
+        },
+        {
+          "step": "D7.M6",
+          "enumerator": "python3 tools/audit/check_scopes.py --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D7-s3",
+          "universe": 160,
+          "examined": 160,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C3",
+              "state": "examined"
+            }
+          ],
+          "evidence": "m6_dead.py and m6_orphans.py read all 160 modules; m6_sentinel.py and m6_params.py run what they list."
+        },
+        {
+          "step": "D7.M8",
+          "enumerator": "python3 dev/audit/rounds/round13/D7/s3/m8_enumerate.py",
+          "universe": 42,
+          "examined": 42,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C4",
+              "state": "examined"
+            }
+          ],
+          "evidence": "Every candidate read; the 49 numeric service fields, the card's rules and the Python pairs were then driven with the same probes (m8_ranges.py, m8_card.mjs, m8_rules.py)."
+        },
+        {
+          "step": "D7.M9",
+          "enumerator": "python3 dev/audit/rounds/round13/D7/s3/m9_enumerate.py",
+          "universe": 158,
+          "examined": 158,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C5",
+              "state": "examined"
+            }
+          ],
+          "evidence": "One verdict each in m9_ledger.py; the 24 branches a golden plan reaches were measured, the 11 ever true ablated one by one (m9_ablation.jsonl)."
+        }
+      ],
+      "unfinished": [],
+      "findings": [
+        {
+          "id": "D7-s3-01",
+          "scope": "D7-s3",
+          "step": "D7.M8",
+          "title": "The card limits the comfort what-if to 24 \u00b0C where the options allow 26 \u00b0C",
+          "severity": "medium",
+          "claim": "The card's what-if slider and its 'try a degree cooler' button stop at 24 \u00b0C, while the options page and the simulate_plan service accept a day comfort temperature up to 26 \u00b0C, so for targets of 25.5 and 26 \u00b0C the button seeds another temperature than the tile it belongs to priced.",
+          "mechanism": "The slider's markup and the try_degree click each write 16 and 24 themselves; config_flow's COMFORT_TEMP_DAY_SELECTOR (16 to 26), which services.py reads through option_range, owns the range.",
+          "evidence": {
+            "command": "node dev/audit/rounds/round13/D7/s3/m8_card.mjs",
+            "harness_path": "dev/audit/rounds/round13/D7/s3/m8_card.mjs",
+            "value": "2 of 19",
+            "unit": "comfort targets whose tile temperature is not the one seeded",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 cores, CPython 3.14.7",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs going; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 4.71,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:try_degree click handler",
+          "perturbation": {
+            "change": "the click clamps to 26 (--perturb)",
+            "expected_direction": "to_zero",
+            "observed_value": "0 of 19"
+          },
+          "metric_definition": "comfort targets 17..26 by 0.5 for which draft().comfort after the click differs from the tile's own target",
+          "phenomenon_property": "a setting's range has one owner, and every surface that edits or prices it accepts that range",
+          "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m8_ranges.py",
+          "stop_rule_class": "bug",
+          "class_guess": "N-duplicated-rule",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+            "custom_components/heatpump_optimizer/config_flow.py",
+            "custom_components/heatpump_optimizer/const.py"
+          ],
+          "proposed_fix_scope": "Publish the day comfort range on the plan sensor (as dhw_min_temperature_max is) and read it in both places.",
+          "reproduction_steps": [
+            "from the tree root run the evidence command",
+            "run it again with --perturb"
+          ]
+        },
+        {
+          "id": "D7-s3-02",
+          "scope": "D7-s3",
+          "step": "D7.M8",
+          "title": "Turning comfort learning on replaces a configured weight below 1 with 1",
+          "severity": "medium",
+          "claim": "With comfort learning on and no evidence recorded, a coordinator plans with weight 1.0 for every configured comfort weight below 1.0, although the options page offers 0.1 to 20; at the other end the learned weight reaches 40, twice the documented maximum.",
+          "mechanism": "comfort_learning clips to COMFORT_WEIGHT_MIN 1.0 and COMFORT_WEIGHT_MAX 40.0; the options table offers 0.1 to 20 and its text calls 20 the maximum. A weight of 0.1 is planned ten times as strict from the moment the switch is on.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m8_rules.py --no-plans",
+            "harness_path": "dev/audit/rounds/round13/D7/s3/m8_rules.py",
+            "value": "6 of 11",
+            "unit": "configured weights not planned with",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 cores, CPython 3.14.7",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs going; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 7.48,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator._comfort_weight",
+          "perturbation": {
+            "change": "COMFORT_WEIGHT_MIN is 0.1 (--perturb)",
+            "expected_direction": "to_zero",
+            "observed_value": "0 of 11"
+          },
+          "metric_definition": "of 11 weights the options offer, those for which _comfort_weight() with learning on and zero evidence differs from the configured one",
+          "phenomenon_property": "a learner without evidence returns the configured value, and learns only inside the range the setting has",
+          "seam_rule": "grep -n 'COMFORT_WEIGHT_M\\|CONF_COMFORT_WEIGHT' custom_components/heatpump_optimizer/*.py",
+          "stop_rule_class": "bug",
+          "class_guess": "N-duplicated-rule",
+          "files": [
+            "custom_components/heatpump_optimizer/comfort_learning.py",
+            "custom_components/heatpump_optimizer/config_flow.py",
+            "custom_components/heatpump_optimizer/store_schema.py"
+          ],
+          "proposed_fix_scope": "Take both bounds from option_range('comfort_weight'), in the learner and in the store's domain.",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m8_rules.py --no-plans",
+            "value": "0 of 11 with learning off",
+            "note": "the learning-off arm of the same coordinators plans with the configured weight in every case"
+          },
+          "reproduction_steps": [
+            "from the tree root run the evidence command",
+            "run it again with --perturb"
+          ]
+        },
+        {
+          "id": "D7-s3-03",
+          "scope": "D7-s3",
+          "step": "D7.M8",
+          "title": "The card calls a plan step running from 0.05 kW, the integration from 0.1 kW",
+          "severity": "low",
+          "claim": "A step planned between 0.05 and 0.1 kW is drawn and named as a run by the card, while the integration's own rule says the pump is off in it; golden plans hold such steps (5 of 1248 in the plans driven).",
+          "mechanism": "The card's RUNNING_KW is 0.05; Python's MIN_RUNNING_DRAW_KW is 0.1 and planned_draw_runs is documented as the plan's one running rule. The run editor, the 'next run' line and the shared-step note all use the card's.",
+          "evidence": {
+            "command": "node dev/audit/rounds/round13/D7/s3/m8_card.mjs",
+            "harness_path": "dev/audit/rounds/round13/D7/s3/m8_card.mjs",
+            "value": "5 of 10",
+            "unit": "step powers judged differently",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 cores, CPython 3.14.7",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs going; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 4.71,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:SlotModel.runsFrom",
+          "perturbation": {
+            "change": "RUNNING_KW is 0.1 (--perturb)",
+            "expected_direction": "to_zero",
+            "observed_value": "0 of 10"
+          },
+          "metric_definition": "of 10 step powers from 0.03 to 0.5 kW, those for which runsFrom and thermal_model.planned_draw_runs disagree",
+          "phenomenon_property": "whether a planned step runs is decided by planned_draw_runs, on every surface",
+          "seam_rule": "grep -n 'RUNNING_KW' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+          "stop_rule_class": "bug",
+          "class_guess": "N-duplicated-rule",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+            "custom_components/heatpump_optimizer/thermal_model.py",
+            "custom_components/heatpump_optimizer/const.py"
+          ],
+          "proposed_fix_scope": "Read the published heat_pump_on per step, or publish the threshold.",
+          "reproduction_steps": [
+            "from the tree root run the evidence command",
+            "run it again with --perturb"
+          ]
+        },
+        {
+          "id": "D7-s3-04",
+          "scope": "D7-s3",
+          "step": "D7.M8",
+          "title": "Two rules decide whether a metered draw is the compressor running",
+          "severity": "low",
+          "claim": "The start counter and the arbiter's ledger (meter_on_kw) and the heat bookkeeping (running_kw) disagree on the same reading in 38 of 200 combinations of configured minimum, learned idle draw and reading: heat is booked for a pump the counter calls stopped, and the reverse.",
+          "mechanism": "meter_on_kw starts from half the configured minimum power, floored at 0.1 kW; running_kw starts from a fixed 0.25 kW and does not read the minimum. With a 1.0 kW minimum a 0.4 kW reading is booked as heat and counted as off.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m8_rules.py --no-plans",
+            "harness_path": "dev/audit/rounds/round13/D7/s3/m8_rules.py",
+            "value": "38 of 200",
+            "unit": "readings judged differently",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 cores, CPython 3.14.7",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs going; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 7.48,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "draw_range:running_kw",
+          "perturbation": {
+            "change": "meter_on_kw starts from running_kw's own floor (--perturb)",
+            "expected_direction": "down",
+            "observed_value": "3 of 200"
+          },
+          "metric_definition": "of 200 (minimum, idle, reading) probes, those for which kw >= meter_on_kw(...) and running_kw(...) > 0 differ",
+          "phenomenon_property": "one function decides whether a metered draw is the compressor running",
+          "seam_rule": "grep -n 'meter_on_kw(\\|running_kw(\\|RUNNING_FLOOR_KW' custom_components/heatpump_optimizer/*.py",
+          "stop_rule_class": "bug",
+          "class_guess": "N-duplicated-rule",
+          "files": [
+            "custom_components/heatpump_optimizer/draw_range.py",
+            "custom_components/heatpump_optimizer/thermal_model.py"
+          ],
+          "proposed_fix_scope": "Give running_kw the parameters and let it ask meter_on_kw; keep the standby margin in one place.",
+          "reproduction_steps": [
+            "from the tree root run the evidence command",
+            "run it again with --perturb"
+          ]
+        },
+        {
+          "id": "D7-s3-05",
+          "scope": "D7-s3",
+          "step": "D7.M8",
+          "title": "After a reload the card calls a plan stale that the integration does not",
+          "severity": "low",
+          "claim": "With a 60-minute interval the card reports a plan of 100 to 170 minutes as stale once a reload has moved the next-optimization sensor's last_changed, while the integration's limit is 180 minutes.",
+          "mechanism": "planAge infers the interval as the sensor's state minus its last_changed, which holds only when the last change was a solve; coordinator.plan_stale_limit_minutes reads the configured interval. The user sees it when solves fail after a reload.",
+          "evidence": {
+            "command": "node dev/audit/rounds/round13/D7/s3/m8_card.mjs",
+            "harness_path": "dev/audit/rounds/round13/D7/s3/m8_card.mjs",
+            "value": "7 of 20",
+            "unit": "staleness verdicts that differ",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 cores, CPython 3.14.7",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs going; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 4.71,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:planAge",
+          "perturbation": {
+            "change": "planAge is given the configured interval (--perturb)",
+            "expected_direction": "to_zero",
+            "observed_value": "0 of 20"
+          },
+          "metric_definition": "of 20 (reload time, plan age) probes at a 60-minute interval, those for which planAge's verdict differs from the 3 x interval, 90-minute-floor rule",
+          "phenomenon_property": "the integration alone decides that its plan is stale",
+          "seam_rule": "grep -n 'PLAN_STALE' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js custom_components/heatpump_optimizer/coordinator.py",
+          "stop_rule_class": "bug",
+          "class_guess": "N-duplicated-rule",
+          "files": [
+            "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+            "custom_components/heatpump_optimizer/coordinator.py"
+          ],
+          "proposed_fix_scope": "Publish the limit or the verdict (plan_stale already exists in the payload) and drop the inference.",
+          "reproduction_steps": [
+            "from the tree root run the evidence command",
+            "run it again with --perturb"
+          ]
+        },
+        {
+          "id": "D7-s3-06",
+          "scope": "D7-s3",
+          "step": "D7.M5",
+          "title": "A learned defrost derate reads as none where the three nearest corners are unlearned",
+          "severity": "high",
+          "claim": "On the export, DefrostDerate.factor() returns 1.0 for weather whose warm, humid corner alone has a learned derate: after 61 observations of 0.75 at 2 \u00b0C and 85 % it answers 1.0000 instead of 0.9053, so the plan overstates the COP in frost weather and six checks of tests/features.py are red.",
+          "mechanism": "_factor_uncached's short cut for uniform surroundings compares f00, f10 and f01 and not f11. Measured on the round's export, whose defrost.py differs from the pinned commit. The commit's line already compares all four corners, so this holds for the export and not for 9b111749.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m5_defrost.py",
+            "harness_path": "dev/audit/rounds/round13/D7/s3/m5_defrost.py",
+            "value": "372 of 5040",
+            "unit": "weather points answered wrongly",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 cores, CPython 3.14.7",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs going; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 7.17,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "defrost:DefrostDerate.factor",
+          "perturbation": {
+            "change": "the short cut compares all four corners (--perturb)",
+            "expected_direction": "to_zero",
+            "observed_value": "0 of 5040"
+          },
+          "metric_definition": "of 420 weather points for each of 12 single-bucket learners, those where factor() differs from the four-corner bilinear blend",
+          "phenomenon_property": "a learned bucket changes every answer it is a corner of",
+          "seam_rule": "PYTHONPATH=tests/hastub python3 tests/features.py | grep FAIL",
+          "stop_rule_class": "bug",
+          "class_guess": "new",
+          "files": [
+            "custom_components/heatpump_optimizer/defrost.py"
+          ],
+          "proposed_fix_scope": "Compare all four corners, as the pinned commit does; first settle why the export differs.",
+          "reproduction_steps": [
+            "from the tree root run the evidence command",
+            "run it again with --perturb"
+          ]
+        },
+        {
+          "id": "D7-s3-07",
+          "scope": "D7-s3",
+          "step": "D7.M6",
+          "title": "Production writes state that only tests read",
+          "severity": "low",
+          "claim": "Twelve of the 19 watched attributes are never read by package code: the thermal model alone writes seven per-step figures, 134,939 times in seven golden captures, and nothing in the package reads one.",
+          "mechanism": "ThermalModel._step_*_refused, _step_dhw_floor_injected, _step_dhw_draw_kw, _last_store_below_refused and _step_house, and SystemIdentification._slab_fit_used, exist for assertions in tests. EmitterLearning._last_separable is read by neither. Four CONF_ names of const.py are likewise read by tests only. The ratchet counts none of these: it has no write-only-attribute metric.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m6_sentinel.py",
+            "harness_path": "dev/audit/rounds/round13/D7/s3/m6_sentinel.py",
+            "value": "12 count",
+            "unit": "attributes never read by the package",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 cores, CPython 3.14.7",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs going; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 7.41,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "thermal_model:ThermalModel.__setattr__",
+          "perturbation": {
+            "change": "a package-named frame reads the thermal model's names after each solve (--perturb)",
+            "expected_direction": "down",
+            "observed_value": "4 count"
+          },
+          "metric_definition": "watched attributes with no read from a package frame while seven golden captures run",
+          "phenomenon_property": "an attribute production writes is read by production",
+          "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m6_dead.py --list",
+          "stop_rule_class": "hygiene",
+          "class_guess": "N-structure-blind",
+          "files": [
+            "custom_components/heatpump_optimizer/thermal_model.py",
+            "custom_components/heatpump_optimizer/valve_store.py",
+            "custom_components/heatpump_optimizer/zone_physics.py",
+            "custom_components/heatpump_optimizer/sysid.py",
+            "custom_components/heatpump_optimizer/emitter_learning.py",
+            "custom_components/heatpump_optimizer/const.py"
+          ],
+          "proposed_fix_scope": "Return the figures from the step (StepLedger or the like) where a test needs them, delete the rest, and add the count to tests/structure.py.",
+          "reproduction_steps": [
+            "from the tree root run the evidence command",
+            "run it again with --perturb"
+          ]
+        },
+        {
+          "id": "D7-s3-08",
+          "scope": "D7-s3",
+          "step": "D7.M6",
+          "title": "Five functions take a parameter they never read",
+          "severity": "low",
+          "claim": "Five functions give the same answer when a parameter is an object that raises on any use, and seven call sites compute and pass one; three of them hand simulate_step a prepared house to reuse, which it ignores.",
+          "mechanism": "simulate_step(house), direct_limits(house), _integrate_flag_stored(now), _median(e) and _configured(cap). The house passed at optimizer.py:5893 and sysid.py:341 and :345 reads as a saved computation and saves none.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m6_params.py",
+            "harness_path": "dev/audit/rounds/round13/D7/s3/m6_params.py",
+            "value": "5 of 5",
+            "unit": "parameters ignored",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 cores, CPython 3.14.7",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs going; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 7.01,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "thermal_model:ThermalModel.simulate_step",
+          "perturbation": {
+            "change": "each function touches the parameter (--perturb)",
+            "expected_direction": "to_zero",
+            "observed_value": "0 of 5"
+          },
+          "metric_definition": "of five functions, those whose answer is unchanged when the named parameter is an object that raises on any use",
+          "phenomenon_property": "a parameter a function takes changes its answer, or a protocol requires it",
+          "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m6_dead.py --list | grep '^param'",
+          "stop_rule_class": "hygiene",
+          "class_guess": "N-dead-input",
+          "files": [
+            "custom_components/heatpump_optimizer/thermal_model.py",
+            "custom_components/heatpump_optimizer/valve_store.py",
+            "custom_components/heatpump_optimizer/room_source.py",
+            "custom_components/heatpump_optimizer/setup_check.py",
+            "custom_components/heatpump_optimizer/optimizer.py",
+            "custom_components/heatpump_optimizer/sysid.py"
+          ],
+          "proposed_fix_scope": "Use the house in simulate_step or drop it with its callers' arguments; drop the other four.",
+          "reproduction_steps": [
+            "from the tree root run the evidence command",
+            "run it again with --perturb"
+          ]
+        },
+        {
+          "id": "D7-s3-09",
+          "scope": "D7-s3",
+          "step": "D7.M9",
+          "title": "Three special cases have neither a general reason nor a gain",
+          "severity": "low",
+          "claim": "recommend_target's narrow-band and flat-price branches return the same target as the code after them (one distinct target over 75 probes, three sentences), and the two branches of _anticipatory_weights are worth 0.0167 objective of objective over the 6 count golden plans they shape, 0.0016 objective without the best one.",
+          "mechanism": "The valve's branches choose a sentence, not a target. The warm-start weights (0.5 kW, 1.1, 0.3, 0.6, 1.5, 8 h) only seed a descent that ends at the same plan in four of six cases.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m9_worth.py",
+            "harness_path": "dev/audit/rounds/round13/D7/s3/m9_worth.py",
+            "value": "1 count",
+            "unit": "distinct targets relative to the comfort ceiling",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 cores, CPython 3.14.7",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs going; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 7.04,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "mixing_valve:recommend_target",
+          "perturbation": {
+            "change": "the narrow-band branch returns the band's floor (--perturb)",
+            "expected_direction": "up",
+            "observed_value": "2 count"
+          },
+          "metric_definition": "distinct (target - comfort_max) over 3 floors, 5 bands and 5 price ratios, which take every branch",
+          "phenomenon_property": "a special case has a general reason and an objective gain, or it is removed",
+          "seam_rule": "python3 dev/audit/rounds/round13/D7/s3/m9_ledger.py | grep -v CELL",
+          "stop_rule_class": "hygiene",
+          "class_guess": "new",
+          "files": [
+            "custom_components/heatpump_optimizer/mixing_valve.py",
+            "custom_components/heatpump_optimizer/optimizer.py"
+          ],
+          "proposed_fix_scope": "Return one target with the sentence chosen beside it; remove the two warm-start branches if stress.py's evaluation counts do not rise.",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m9_worth.py",
+            "value": "0 count plans changed",
+            "note": "the same comparison with the method wrapped and unchanged"
+          },
+          "reproduction_steps": [
+            "from the tree root run the evidence command",
+            "run it again with --perturb"
+          ]
+        },
+        {
+          "id": "D7-s3-10",
+          "scope": "D7-s3",
+          "step": "D7.M5",
+          "title": "No test reads room source B: its three sensors can be swapped with A's unnoticed",
+          "severity": "medium",
+          "claim": "room_source._read_slot_b is entered by none of the 34 test scripts traced; with it replaced by slot A's reader every section that steps a room source stays green, so a wrong key there would feed room B's heat from room A's sensors silently.",
+          "mechanism": "_read_slot_a and _read_slot_b are copies that differ only in three CONF_ROOM_SOURCE_A/B keys, and the tests drive slot A alone. It is the only function of the package with a body that no script enters, beside protocol stubs, overloads, one __repr__ and the orphan of D7-s3-11.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m5_slot_b.py features_inputs",
+            "harness_path": "dev/audit/rounds/round13/D7/s3/m5_slot_b.py",
+            "value": "0 count",
+            "unit": "calls of slot B's reader",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 cores, CPython 3.14.7",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs going; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 4.21,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "room_source:_read_slot_b",
+          "perturbation": {
+            "change": "one configured slot B is stepped after the sections (--perturb, run on features_actuation)",
+            "expected_direction": "up",
+            "observed_value": "1 count"
+          },
+          "metric_definition": "calls of _read_slot_b while the script's room-source sections run, with it replaced by _read_slot_a (slot A's reader gets 16)",
+          "phenomenon_property": "each slot of a per-slot setting is driven by a test that would see another slot's key",
+          "seam_rule": "trace every tests/*.py with dev/audit/rounds/round13/D7/s3/m5_spans.py trace SCRIPT DIR, then python3 dev/audit/rounds/round13/D7/s3/m5_plan.py DIR none report | grep NEVER-ENTERED",
+          "stop_rule_class": "bug",
+          "class_guess": "I1",
+          "files": [
+            "custom_components/heatpump_optimizer/room_source.py",
+            "tests/features_inputs.py"
+          ],
+          "proposed_fix_scope": "One _read_slot that takes the slot's keys from a table, and the slot A checks run over both slots.",
+          "reproduction_steps": [
+            "from the tree root run the evidence command",
+            "run it again with --perturb"
+          ]
+        },
+        {
+          "id": "D7-s3-11",
+          "scope": "D7-s3",
+          "step": "D7.M6",
+          "title": "learning_freeze.space_evidence is dead and the ratchet counts it live",
+          "severity": "low",
+          "claim": "One module-level function of the package, learning_freeze.space_evidence, has no caller, while tests/structure.py's dead_top_level_symbols reads 0.",
+          "mechanism": "ThermalLearning.space_evidence took its place and passes the store's capacity, which the dead copy does not, so a caller of the old one would judge a combi store by the 200-litre threshold. The ratchet resolves by bare name, so the eleven uses of the method keep the function alive; tests/entities.py lists it as a deciding seam.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m6_orphans.py",
+            "harness_path": "dev/audit/rounds/round13/D7/s3/m6_orphans.py",
+            "value": "1 count",
+            "unit": "module-level functions no load resolves to",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64, 4 cores, CPython 3.14.7",
+            "cpu_or_wall": "count",
+            "contention_note": "shared box, other seat runs going; a count, not a timing",
+            "tolerance": "exact",
+            "load1": 4.14,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "learning_freeze:space_evidence",
+          "perturbation": {
+            "change": "each orphan is imported by another module, in memory (--perturb)",
+            "expected_direction": "to_zero",
+            "observed_value": "0 count"
+          },
+          "metric_definition": "top-level functions with no own-module name load, no from-import and no attribute load on their module, lazy loads included",
+          "phenomenon_property": "a function is live only when a load resolves to it",
+          "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m6_orphans.py",
+          "stop_rule_class": "hygiene",
+          "class_guess": "N-structure-blind",
+          "files": [
+            "custom_components/heatpump_optimizer/learning_freeze.py",
+            "custom_components/heatpump_optimizer/thermal_learning.py",
+            "tests/structure.py",
+            "tests/entities.py"
+          ],
+          "proposed_fix_scope": "Delete the function and its row in tests/entities.py; resolve top-level symbols by module in the ratchet.",
+          "reproduction_steps": [
+            "from the tree root run the evidence command",
+            "run it again with --perturb"
+          ]
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "every package module has a paragraph or table row in docs/ or the README, and a docstring",
+          "command": "python3 dev/audit/rounds/round13/D7/s3/m5_owner.py",
+          "value": "0 of 160 without a paragraph, 0 without a docstring; without docs/architecture.md 140 lack one"
+        },
+        {
+          "claim": "a public name in two modules is a module-level verb (attach, restore, view), not a second owner of a rule",
+          "command": "python3 dev/audit/rounds/round13/D7/s3/m5_owner.py",
+          "value": "61 names, each read"
+        },
+        {
+          "claim": "no branch on a constant and no statement after a jump",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m6_dead.py",
+          "value": "0 and 0"
+        },
+        {
+          "claim": "the widened night floor is one rule in two spellings that agree",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m8_rules.py --no-plans",
+          "value": "0 of 732"
+        },
+        {
+          "claim": "the overdue notice never precedes the countdown's due time with no attempt pending",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m8_rules.py --no-plans",
+          "value": "0 of 24"
+        },
+        {
+          "claim": "evidence learned under a weight below 1 survives a restart, though the store's domain starts at 1",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m8_rules.py --no-plans",
+          "value": "0 of 11"
+        },
+        {
+          "claim": "services.yaml, the service schemas and the options table agree on every numeric field but four: set_boost's two lengths and the wood price, which their handlers judge, and buffer_cooling_rate, whose schema takes 0.01 to 50 where the form offers 0.5 to 30",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m8_ranges.py",
+          "value": "4 count of 49 count fields differ"
+        },
+        {
+          "claim": "the predictive-insight word contradicts the plan it describes in one golden plan (shoulder_two_zone), too little for a finding",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m9_insight.py 0/3 (and 1/3, 2/3)",
+          "value": "1 of 50 plans, 5 with an insight"
+        },
+        {
+          "claim": "155 of the 158 special-cased branches have a general reason",
+          "command": "python3 dev/audit/rounds/round13/D7/s3/m9_ledger.py",
+          "value": "3 count without"
+        },
+        {
+          "claim": "the batch-size, pin and rain branches earn their place or change nothing",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m9_ablate.py ablate ...",
+          "value": "batchmath.py:52 +1504.4 objective when forced off, optimizer.py:2370 +0.0172, thermal_model.py:3033 is physics"
+        },
+        {
+          "claim": "every module has a pinning test: the deletion of at least one of its functions turns a check red (schema_lib.py holds no function)",
+          "command": "python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report",
+          "value": "0 of 160 without one"
+        },
+        {
+          "claim": "every function a script enters is pinned but one, lockstep._Lane._run, whose deletion hangs the script in each of the 24 chunks tried (a thread that never answers), so a gate sees it as a timeout",
+          "command": "python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report",
+          "value": "4830 of 4831 entered functions pinned (per function: out/m5_verdicts.tsv)"
+        },
+        {
+          "claim": "the null child, which deletes nothing, stays green (the exception is the section on the solve worker, which the forked child restarts)",
+          "command": "python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report",
+          "value": "1 of 934"
+        },
+        {
+          "claim": "tests/dst_checks.py's eight reds under a bare run are the missing HASTUB_TZ, which its header asks for",
+          "command": "HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests:tests/hastub python3 tests/dst_checks.py",
+          "value": "162 of 162 pass"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D7/s3/build_report.py",
+        "dev/audit/rounds/round13/D7/s3/m5_carried.py",
+        "dev/audit/rounds/round13/D7/s3/m5_defrost.py",
+        "dev/audit/rounds/round13/D7/s3/m5_owner.py",
+        "dev/audit/rounds/round13/D7/s3/m5_plan.py",
+        "dev/audit/rounds/round13/D7/s3/m5_slot_b.py",
+        "dev/audit/rounds/round13/D7/s3/m5_spans.py",
+        "dev/audit/rounds/round13/D7/s3/m6_dead.py",
+        "dev/audit/rounds/round13/D7/s3/m6_orphans.py",
+        "dev/audit/rounds/round13/D7/s3/m6_params.py",
+        "dev/audit/rounds/round13/D7/s3/m6_sentinel.py",
+        "dev/audit/rounds/round13/D7/s3/m8_card.mjs",
+        "dev/audit/rounds/round13/D7/s3/m8_enumerate.py",
+        "dev/audit/rounds/round13/D7/s3/m8_ranges.py",
+        "dev/audit/rounds/round13/D7/s3/m8_rules.py",
+        "dev/audit/rounds/round13/D7/s3/m9_ablate.py",
+        "dev/audit/rounds/round13/D7/s3/m9_enumerate.py",
+        "dev/audit/rounds/round13/D7/s3/m9_insight.py",
+        "dev/audit/rounds/round13/D7/s3/m9_ledger.py",
+        "dev/audit/rounds/round13/D7/s3/m9_worth.py"
+      ],
+      "leads": [
+        {
+          "owner_seat": "unknown",
+          "file": "custom_components/heatpump_optimizer/comfort_band.py",
+          "symbol": "module",
+          "what": "the export differs from commit 9b111749 in comfort_band.py, defrost.py, dhw_draws.py, silent_mode.py and tank_memory.py; whoever prepared it should say which is meant before a judge re-measures"
+        },
+        {
+          "owner_seat": "unknown",
+          "file": "custom_components/heatpump_optimizer/services.py",
+          "symbol": "SERVICE_SCHEMA_SET_THERMAL_PARAMS",
+          "what": "buffer_cooling_rate is accepted to 50 \u00b0C/h; the form and const.BUFFER_COOLING_RATE_MAX say 30"
+        }
+      ]
+    }
+  }
+}
