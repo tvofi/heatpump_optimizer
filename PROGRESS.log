@@ -50,3 +50,4 @@
 1798838526 HB waits for done-gate
 1798838714 HB alive
 1798839159 CKPT quick failures fixed, slow scripts running snapshot d8bc1f07ec0a
+1798839166 HB waits for done-slow
