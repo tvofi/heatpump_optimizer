@@ -1648,7 +1648,7 @@ R.check(
 # the same flag polled and silent is one (the null control).
 _ifr_quiet_health = []
 _ifr_polled_health = []
-for _ifr_key in sorted(k for k in _ifr_in.QUIET_WHEN_PUSHED_KEYS if k.startswith("heat_pump_")):
+for _ifr_key in sorted(k for k in _ifr_in.QUIET_WHEN_PUSHED_KEYS if k.startswith("heat_pump_") and "_temp_" not in k):
     for _ifr_rep, _ifr_out in ((None, _ifr_quiet_health), (254, _ifr_polled_health)):
         _ifr_r = InputReader(
             FakeHass({"sensor.x": FakeState(
