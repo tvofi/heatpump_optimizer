@@ -318,7 +318,7 @@ from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import FreezeRecord, learner_progress_view
 from . import pump_schedule
 from homeassistant.helpers import issue_registry as ir
-from .open_meteo import OpenMeteoSolar, overlay_humidity_snow
+from .open_meteo import OpenMeteoSolar, coordinate, overlay_humidity_snow
 from .wood_fuel import (
     WOOD_SOURCE,
     simulate_wood_slots,
@@ -4663,15 +4663,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         location = getattr(self, "_ctx", self)._config.solar_location
         if isinstance(location, dict):
-            lat, lon = finite_float(location.get("latitude")), finite_float(location.get("longitude"))
+            lat, lon = location.get("latitude"), location.get("longitude")
+            if (place := coordinate(lat, lon)) is not None:
+                return place
             if lat is not None and lon is not None:
-                return lat, lon
-            if location.get("latitude") is not None and location.get("longitude") is not None:
                 log_held(self, "solar_location", True, "Ignoring malformed solar location %s", location)
-
-        lat = finite_float(getattr(self.hass.config, "latitude", None))
-        lon = finite_float(getattr(self.hass.config, "longitude", None))
-        return None if lat is None or lon is None else (lat, lon)
+        return coordinate(getattr(self.hass.config, "latitude", None), getattr(self.hass.config, "longitude", None))
 
     async def _fetch_solar_forecast(self) -> None:
         """Refresh Open-Meteo irradiance when that source is selected."""

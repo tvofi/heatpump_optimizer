@@ -480,19 +480,17 @@ class FlowCurveBias:
         learner.charge_space.restore(data.get("charge_space", ()))
         learner.charge_dhw.restore(data.get("charge_dhw", ()))
         learner.coupling.restore(data.get("coupling", ()))
-        bias, samples = finite_float(data.get("bias_k", 0.0)), stored_count(data.get("samples", 0))
+        bias = finite_float(data.get("bias_k", 0.0))
+        samples = stored_count(data.get("samples")) or 0
         # Zero samples is the inert state, whatever the stored bias says: a
         # bias with no evidence behind it is exactly 0.0 (the class
         # docstring's promise, and what W1067-G3 is told it may rely on).
-        if bias is None or not samples:
-            return learner
-        # Re-clamped on load rather than trusted: a store written by a build
-        # with a wider clamp, or simply corrupt, must not reintroduce a bias
-        # this version would never have learned. No heating curve asks for
-        # water below 0 degC, so none learns a bias past the supply ceiling.
-        learner.bias_k = float(
-            np.clip(bias, -FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C)
-        )
-        learner.samples = samples
+        if bias is not None and samples:
+            # Re-clamped on load rather than trusted: a store written by a build
+            # with a wider clamp, or simply corrupt, must not reintroduce a bias
+            # this version would never have learned. No heating curve asks for
+            # water below 0 degC, so none learns a bias past the supply ceiling.
+            learner.bias_k = float(np.clip(bias, -FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C))
+            learner.samples = samples
         return learner
 

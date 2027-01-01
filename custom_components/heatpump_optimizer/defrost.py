@@ -241,6 +241,18 @@ class DefrostDerate:
             _bucket_index(finite_float(humidity, 60.0), HUMIDITY_EDGES),
         )
 
+    def _moved_cell(self, outdoor_temp: float, humidity: float | None) -> tuple[int, int] | None:
+        """The bucket an observation is about to move, or ``None`` without a readable outdoor temperature.
+
+        Every memoized answer stops being the answer then, so the memo goes: the next ask
+        recomputes from the new grids. A zero duty is a real observation and moves them too.
+        """
+        outdoor = finite_float(outdoor_temp)
+        if outdoor is None:
+            return None
+        self._factor_memo.clear()
+        return self._bucket(outdoor, humidity)
+
     @staticmethod
     def _trusted(raw: float, n: int) -> float | None:
         """One estimator's value, blended towards 1.0 while it is short of
@@ -374,13 +386,10 @@ class DefrostDerate:
         module docstring for why that cannot see a defrost and why its error
         is biased optimistic.
         """
-        outdoor, ratio = finite_float(outdoor_temp), finite_float(delivered_ratio)
-        if outdoor is None or ratio is None or ratio <= 0 or ratio > 3.0:
+        ratio = finite_float(delivered_ratio, 0.0)
+        if ratio <= 0 or ratio > 3.0 or (cell := self._moved_cell(outdoor_temp, humidity)) is None:
             return
-        t, h = self._bucket(outdoor, humidity)
-        # The grids are about to move, so every memoized answer stops being
-        # the answer; the next ask recomputes from the new grids.
-        self._factor_memo.clear()
+        t, h = cell
         target = min(max(ratio, DERATE_MIN), DERATE_MAX)
         current = self.factors[t][h]
         self.factors[t][h] = (1.0 - DERATE_ALPHA) * current + DERATE_ALPHA * target
@@ -401,14 +410,10 @@ class DefrostDerate:
         "no defrost happened in this hour at 3 °C" is exactly the evidence
         that stops a bucket carrying a derate it no longer earns.
         """
-        outdoor, share = finite_float(outdoor_temp), finite_float(duty)
-        if outdoor is None or share is None or not 0.0 <= share <= 1.0:
+        share = finite_float(duty, -1.0)
+        if not 0.0 <= share <= 1.0 or (cell := self._moved_cell(outdoor_temp, humidity)) is None:
             return
-        t, h = self._bucket(outdoor, humidity)
-        # As in observe(): the grids move here, so the memo is retired with
-        # them. A zero duty is a real observation and moves them like any
-        # other, so it invalidates too.
-        self._factor_memo.clear()
+        t, h = cell
         current = self.duty[t][h]
         was = self.duty_counts[t][h]
         self.duty[t][h] = (1.0 - DUTY_ALPHA) * current + DUTY_ALPHA * share
