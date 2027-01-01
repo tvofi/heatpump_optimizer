@@ -3853,7 +3853,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # #1644 (D1-s2-91): each step owns its own failure.
             await _best_effort_cycle_step(self._record_accuracy, "Accuracy pairing skipped: %s")
             await _best_effort_cycle_step(
-                lambda: self._learned.async_fold_coupling(functools.partial(_await_off_loop, self.hass)), "Coupling sample skipped: %s", hass=self.hass)
+                lambda: self._learned.flow_bias.coupling.async_settle(functools.partial(_await_off_loop, self.hass)), "Coupling sample skipped: %s", hass=self.hass)
             await _best_effort_cycle_step(
                 self._track_realised_peak, "Realised-peak tracking skipped: %s"
             )
@@ -6701,13 +6701,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._async_save_snapshots()
 
         day_before = self._snapshot_ring._last_day
-        changed = self._snapshot_ring.observe_bias(
-            now, self._accuracy.day_ahead_error(now), healthy
-        )
+        changed = self._snapshot_ring.observe_bias(now, self._accuracy.drift.closed_day_error(dt_util.as_local(now).date()), healthy)
         day_counted = self._snapshot_ring._last_day != day_before
         if day_counted:
-            # The counted day consumed the accumulator; the next day's
-            # verdict starts from this tick's health.
             self._snapshot_ring.start_day(reason_now)
         if not changed:
             if day_counted:
@@ -7042,8 +7038,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         actual_now = None if learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_floors)) else ctx._current_state.room_temperature
         indoor_frozen = self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, evidence=learning_freeze.ACCOUNTED_ROOM_EVIDENCE, since=opened)
         if actual_now is not None and indoor_frozen is None:
-            # A boost is no promise of the plan's: it settles the sigma as before, never the drift watch.
-            self._accuracy.score_lead_predictions(now, float(actual_now), window_hours=interval_h, drift=not boost.interval_boosted(pending or {}, self))
+            self._accuracy.score_lead_predictions(now, float(actual_now), window_hours=interval_h, watch=not boost.interval_boosted(pending or {}, self))
 
         # v5.2.0: and the same settlement for the hot-water tank, against
         # the measured probe. `_dhw_probe_temperature` carries the whole

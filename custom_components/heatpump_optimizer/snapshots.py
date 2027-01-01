@@ -159,7 +159,7 @@ class SnapshotRing:
 
         if self._bias_days == 0:
             self._drift_inputs_healthy = True
-            # The closed day's promises were made by the state of the day before it.
+            # ``bias`` is the day before's: the day that closed.
             self._streak_started = (now.date() - timedelta(days=1)).isoformat()
         self._bias_days += 1
         if not healthy:

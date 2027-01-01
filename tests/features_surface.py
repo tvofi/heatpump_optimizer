@@ -3062,8 +3062,14 @@ def _fab_near(got, want, tol=1e-9):
     return got is not None and all(abs(g - w) <= tol for g, w in zip(got, want, strict=True))
 
 
-_fab_up = _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS, longest_h=1.5)
-_fab_down = _fab.fold_buffer_cooling(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS, longest_h=1.5)
+def _fab_fold(rate, previous, now, dt_h, bounds):
+    """One interval on a fresh decay with the buffer's gates: a sensor never seen standing still."""
+    return _fab.StandbyDecay(_fab.BUFFER_COOLING_MIN_SAMPLE_HOURS, _fab.BUFFER_COOLING_MIN_DELTA).fold(
+        rate, previous, now, dt_h, bounds, 20.0)
+
+
+_fab_up = _fab_fold(6.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
+_fab_down = _fab_fold(20.0, 60.0, 50.0, 1.0, _FAB_BOUNDS)
 R.check(
     "fabric: the buffer envelope adopts a lower observation fast and a higher one slowly",
     _fab_near(_fab_up, (_FAB_OBSERVED, 0.98 * 6.0 + 0.02 * _FAB_OBSERVED))
@@ -3071,26 +3077,24 @@ R.check(
     f"up {_fab_up} down {_fab_down}",
 )
 _fab_gates = {
-    "dt at the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.15, (0.5, 60.0), longest_h=1.5),
-    "dt below the minimum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0), longest_h=1.5),
-    "dt at the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS, longest_h=3.0),
-    "dt above the maximum": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 3.0001, _FAB_BOUNDS, longest_h=3.0),
-    "dt not a number": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS, longest_h=1.5),
-    "tank level": _fab.fold_buffer_cooling(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0), longest_h=1.5),
-    "tank warmed": _fab.fold_buffer_cooling(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0), longest_h=1.5),
-    "end at the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS, longest_h=1.5),
-    "end below the useful difference": _fab.fold_buffer_cooling(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS, longest_h=1.5),
-    "observed at both bounds": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED), longest_h=1.5),
-    "observed under the low bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (7.2, 30.0), longest_h=1.5),
-    "observed over the high bound": _fab.fold_buffer_cooling(6.0, 60.0, 50.0, 1.0, (0.5, 7.19), longest_h=1.5),
+    "dt at the minimum": _fab_fold(6.0, 60.0, 50.0, 0.15, (0.5, 60.0)),
+    "dt below the minimum": _fab_fold(6.0, 60.0, 50.0, 0.1499, (0.5, 60.0)),
+    "dt of three hours": _fab_fold(6.0, 60.0, 50.0, 3.0, _FAB_BOUNDS),
+    "dt not a number": _fab_fold(6.0, 60.0, 50.0, float("nan"), _FAB_BOUNDS),
+    "tank level": _fab_fold(6.0, 50.0, 50.0, 1.0, (-1.0, 30.0)),
+    "tank warmed": _fab_fold(6.0, 50.0, 50.01, 1.0, (-1.0, 30.0)),
+    "end at the useful difference": _fab_fold(6.0, 30.0, 24.0, 1.0, _FAB_BOUNDS),
+    "end below the useful difference": _fab_fold(6.0, 30.0, 23.99, 1.0, _FAB_BOUNDS),
+    "observed at both bounds": _fab_fold(6.0, 60.0, 50.0, 1.0, (_FAB_OBSERVED, _FAB_OBSERVED)),
+    "observed under the low bound": _fab_fold(6.0, 60.0, 50.0, 1.0, (7.2, 30.0)),
+    "observed over the high bound": _fab_fold(6.0, 60.0, 50.0, 1.0, (0.5, 7.19)),
 }
 _FAB_GATES_WANT = {
     "dt at the minimum": (47.94701207529682, 6.838940241505936),
     "dt below the minimum": None,
-    "dt at the maximum": (2.3973506037648407, 5.0993376509412105),
-    "dt above the maximum": None,
+    "dt of three hours": (2.3973506037648407, 5.0993376509412105),
     "dt not a number": None,
-    "tank level": (0.0, 4.5),
+    "tank level": None,
     "tank warmed": None,
     "end at the useful difference": (22.907268296853875, 6.338145365937077),
     "end below the useful difference": None,
@@ -5051,9 +5055,9 @@ R.check(
 # The streak's first day is inside it: a snapshot taken that day carries the
 # day's drift, so during the alarm only an older one qualifies.
 _ms_first = _ms_ring()
-_ms_first.observe_bias(_MS_T + timedelta(days=1), 0.9, True)
+_ms_first.observe_bias(_MS_T + timedelta(days=2), 0.9, True)  # at the first tick after day 1 closed
 _ms_first.take(_MS_T + timedelta(days=1, hours=2), {"streak_day": True}, {"temperature_bias": 0.1}, True)
-for _ms_d in range(2, 2 + _ms.BIAS_TRIP_DAYS - 1):
+for _ms_d in range(3, 3 + _ms.BIAS_TRIP_DAYS - 1):
     _ms_first.observe_bias(_MS_T + timedelta(days=_ms_d), 0.9, True)
 _ms_first_pick = (_ms_first.best_restore() or {}).get("learners")
 R.check(
@@ -15821,6 +15825,316 @@ R.check(
     and bool(np.isfinite(_r12s_vec_m0[0])) and float(_r12s_vec_m0[0]) == 0.0,
     f"span0={_r12s_vec_span0!r} m0={_r12s_vec_m0!r}",
 )
+
+R.section("R13-LEARNER-LAWS: one running threshold, one floor, one standby decay, a day counted once, drift by lead")
+import asyncio as _ll_aio  # noqa: E402
+from dataclasses import replace as _ll_replace  # noqa: E402
+from copy import copy as _ll_copy  # noqa: E402
+from datetime import datetime as _ll_dt, timedelta as _ll_td, timezone as _ll_tz  # noqa: E402
+from types import SimpleNamespace as _LlNs  # noqa: E402
+
+import numpy as _ll_np  # noqa: E402
+from heatpump_optimizer import accuracy as _ll_acc, curve_learning as _ll_curve, dhw_learning as _ll_dhw  # noqa: E402
+from heatpump_optimizer import draw_range as _ll_dr, drift as _ll_drift, fabric_learning as _ll_fab  # noqa: E402
+from heatpump_optimizer import flow_lift as _ll_flow, quiet_windows as _ll_quiet, snapshots as _ll_snap  # noqa: E402
+from heatpump_optimizer import coordinator as _ll_coord, thermal_model as _ll_tm  # noqa: E402
+from plants import _t2_coord as _ll_t2, learners_of as _ll_learners  # noqa: E402
+
+
+def _ll_params(low, high=5.0):
+    return _LlNs(min_electrical_power=low, max_electrical_power=high)
+
+
+# D7-s3-04: the counter's threshold and the heat's are one, the unset minimum included.
+_ll_disagree = []
+for _ll_min in (0.0, 0.3, 0.5, 1.0, 1.5):
+    for _ll_idle in (None, 0.05, 0.15, 0.3, 2.0):
+        _ll_d = _ll_dr.DrawRange()
+        _ll_d.idle.extend([] if _ll_idle is None else [_ll_idle] * _ll_dr.MIN_IDLE)
+        for _ll_kw in (0.05, 0.12, 0.2, 0.25, 0.26, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 2.0):
+            _ll_on = _ll_kw >= _ll_dr.meter_on_kw(_ll_d, _ll_params(_ll_min))
+            if _ll_on != (_ll_dr.running_kw(_ll_d, _ll_kw, _ll_params(_ll_min)) > 0.0):
+                _ll_disagree.append((_ll_min, _ll_idle, _ll_kw))
+R.check("D7-s3-04: over 300 readings no draw is counted a run and booked as no heat, or the reverse",
+        _ll_disagree == [], f"{_ll_disagree[:4]}")
+R.check("D7-s3-04: with no minimum set a 0.2 kW standby heats nothing and a 0.25 kW draw runs",
+        (_ll_dr.running_kw(None, 0.2, _ll_params(0.0)), _ll_dr.running_kw(None, 0.25, _ll_params(0.0))) == (0.0, 0.25))
+
+# D2-s2-77: a frequency reading in standby is no silent ceiling, as a power reading is none.
+_LL_SILENT = {"heat_pump_capacity_limited_entity": "binary_sensor.silent", "compressor_freq_sensor": "sensor.hz",
+              "compressor_freq_max_hz": 100.0, "heat_pump_min_power": 1.0, "heat_pump_max_power": 6.0}
+
+
+def _ll_silent(hz):
+    states = {"binary_sensor.silent": _LlNs(state="on", attributes={}),
+              "sensor.hz": _LlNs(state=str(hz), attributes={"unit_of_measurement": "Hz"})}
+    return _ll_quiet.measured_ceiling_kw(_LL_SILENT, states.get, 6.0)
+
+
+_ll_hz = [_ll_silent(h) for h in (5, 8, 9, 60)]
+R.check("D2-s2-77: 5 and 8 Hz of 100 on a 6 kW pump are under the 0.5 kW threshold; null: 9 and 60 Hz measure",
+        _ll_hz[:2] == [None, None] and [round(v or 0.0, 9) for v in _ll_hz[2:]] == [0.54, 3.6], f"{_ll_hz}")
+
+# D2-s4-79: after a lift, the asks under the learned floor judge nothing.
+_ll_lift = _ll_dr.DrawRange()
+for _ in range(60):
+    _ll_lift.observe(1.6, 0.85, 0.8, 5.0)
+_ll_after = [(_ll_lift.floor_kw, _ll_dr.ask_evidence(_ll_lift))]
+for _ll_i in range(276):
+    _ll_ask = 1.6 + 2.1 * (_ll_i % 12) / 11.0
+    _ll_lift.observe(_ll_ask, _ll_ask, 0.8, 5.0)
+    if _ll_i in (46, 60, 275):
+        _ll_after.append((len(_ll_lift.samples), _ll_dr.ask_evidence(_ll_lift)))
+R.check("D2-s4-79: a floor lifted to 1.6 kW leaves the evidence pending, and 48 exact asks at it follow",
+        _ll_after == [(1.6, "pending"), (107, "pending"), (121, "follows"), (336, "follows")], f"{_ll_after}")
+_ll_stored = _ll_dr.DrawRange(config=(0.8, 5.0), floor_kw=1.60049, floor_since=336)
+for _ll_i in range(336):
+    _ll_ask = (1.6, 1.6, 2.4, 3.2)[_ll_i % 4]
+    _ll_stored.samples.append((_ll_ask, _ll_ask))
+_ll_deaf = _ll_dr.DrawRange(config=(0.8, 5.0), floor_kw=1.6, floor_since=336)
+_ll_deaf.samples.extend([(1.6, 0.85)] * 336)
+R.check("D2-s4-79: an ask stored to three decimals is an ask at the floor it was made from",
+        len(_ll_stored._run_asked(ask=(1.60049 - _ll_dr.ASK_ROUNDING_KW, 9.0))) == 336
+        and _ll_dr.ask_evidence(_ll_stored) == "follows", _ll_dr.ask_evidence(_ll_stored))
+R.check("D2-s4-79: a window refilled since the lift that holds no ask at the floor says it cannot tell",
+        _ll_dr.ask_evidence(_ll_deaf) == "unobtainable", _ll_dr.ask_evidence(_ll_deaf))
+
+# D2-s4-04: until the floor is taught, a ceiling draw near the configured minimum may be the floor.
+_ll_taught, _ll_high, _ll_low = (_ll_dr.DrawRange() for _ in range(3))
+for _ll_i in range(60):
+    _ll_taught.observe(1.0, 1.0, 1.0, 5.0)
+    _ll_high.observe(3.0, 3.0, 1.0, 5.0)
+    _ll_low.observe(1.3, 1.5, 1.0, 5.0)
+_ll_held = {name: [_ll_dr.at_running_floor(d, kw, 1.0) for kw in (1.1, 1.2, 1.5, 2.0, 2.01)]
+            for name, d in (("none", _ll_dr.DrawRange()), ("taught", _ll_taught), ("high", _ll_high), ("low", _ll_low))}
+R.check("D2-s4-04: an untaught floor may sit up to twice the minimum, or up to the run-asked low end; "
+        "null: a floor taught at the minimum refuses only 15 % above it",
+        _ll_held == {"none": [True, True, True, True, False], "taught": [True, False, False, False, False],
+                     "high": [True, True, True, True, False], "low": [True, True, False, False, False]}, f"{_ll_held}")
+R.check("D2-s4-04: no reading and no minimum are no floor",
+        not _ll_dr.at_running_floor(_ll_dr.DrawRange(), None, 1.0) and not _ll_dr.at_running_floor(_ll_dr.DrawRange(), 0.5, 0.0))
+_LL_CAP = _LlNs(plan_writes_power=lambda: False)
+
+
+def _ll_band(top_kw, floor_kw):
+    d = _ll_dr.DrawRange(config=(1.0, 5.0), floor_kw=floor_kw)
+    for i in range(12):
+        d.observe_ceiling(top_kw, 1.8e9 + 1800.0 * i)
+    b = _ll_dr.solve_band(d, _ll_params(1.0), _LL_CAP, 1.8e9 + 1800.0 * 12)
+    return b.max_kw, b.reason
+
+
+_ll_bands = [_ll_band(1.5, 1.5), _ll_band(1.5, None), _ll_band(3.0, 1.5), _ll_band(1.5 * 1.15, 1.5)]
+R.check("D2-s4-04: a store of draws at a floor learned since books the configured top; "
+        "null: without that floor, or 3 kW over it, the store's median stands",
+        _ll_bands == [(5.0, "contradicted"), (1.5, "measured_below_configured"),
+                      (3.0, "measured_below_configured"), (5.0, "contradicted")], f"{_ll_bands}")
+
+# D2-s4-02: one standby decay. A pure decay read in steps teaches its own rate.
+
+
+def _ll_decay(step_c, cadence_h, bounds, gates, true_rate, days=40):
+    decay, rate, temp, prev, tail = _ll_fab.StandbyDecay(*gates), true_rate, 55.0, None, []
+    for i in range(int(24 * days / cadence_h)):
+        read = round(temp / step_c) * step_c if step_c else temp
+        if prev is not None:
+            got = decay.fold(rate, prev, read, cadence_h, bounds, 20.0)
+            rate = rate if got is None else got[1]
+        else:
+            decay.interrupt()
+        prev, temp = read, 20.0 + (temp - 20.0) * _ll_np.exp(-true_rate / 25.0 * cadence_h)
+        if temp < 42.0:
+            temp, prev = 55.0, None
+        if i * cadence_h > 12.0 * days:
+            tail.append(rate)
+    return float(_ll_np.mean(tail)) / true_rate
+
+
+_LL_TANK = ((0.05, 3.0), (_ll_dhw.DHW_COOLING_MIN_SAMPLE_HOURS, _ll_dhw.DHW_COOLING_MIN_DELTA))
+_LL_BUFFER = ((0.5, 30.0), (_ll_fab.BUFFER_COOLING_MIN_SAMPLE_HOURS, _ll_fab.BUFFER_COOLING_MIN_DELTA))
+_ll_ratios = {(step, cad, rate): round(_ll_decay(step, cad, *gates, rate), 3)
+              for gates, rates in ((_LL_TANK, (0.2, 0.4)), (_LL_BUFFER, (1.0,)))
+              for rate in rates for step in (0.5, 1.0) for cad in (0.25, 0.5, 1.0)}
+R.check("D2-s4-02: a sensor reporting in 0.5 or 1 C steps teaches both tanks their rate within 20 %",
+        all(0.8 <= v <= 1.2 for v in _ll_ratios.values()), f"{_ll_ratios}")
+_ll_fine = [_ll_decay(0.0, cad, *_LL_TANK, 0.3) for cad in (0.25, 0.5, 1.0)]
+R.check("D2-s4-02 null: a sensor that moves every interval is measured interval by interval, to its rate",
+        all(abs(v - 1.0) < 1e-9 for v in _ll_fine), f"{_ll_fine}")
+
+
+def _ll_steps(readings, interrupt_at=()):
+    """Which intervals of half-hour ``readings`` a tank's decay makes an observation of."""
+    d = _ll_fab.StandbyDecay(*_LL_TANK[1])
+    out = []
+    for i, (a, b) in enumerate(zip(readings, readings[1:])):
+        if i in interrupt_at:
+            d.interrupt()
+        got = d.fold(0.3, a, b, 0.5, _LL_TANK[0], 20.0)
+        if got is not None:
+            out.append((i, round(got[0], 4)))
+    return out
+
+
+_ll_run = [50.0, 50.0, 49.5, 49.5, 49.0, 49.0, 48.5, 48.5, 48.0]
+_ll_seen = (_ll_steps(_ll_run), _ll_steps(_ll_run, (3,)), _ll_steps([50.0, 49.9, 49.8]),
+            _ll_steps(_ll_run[:5] + [49.5] + _ll_run[5:]), _ll_steps(_ll_run[:5] + [44.0, 44.0, 43.5, 43.5, 43.0]))
+R.check("D2-s4-02: three falls after the first make one observation, over their hours; after an "
+        "interrupted run, a rise or a draw the next fall only marks; null: a reading that never stood still is one per interval",
+        [[i for i, _ in s] for s in _ll_seen] == [[7], [], [0, 1], [8], []]
+        and abs(_ll_seen[0][0][1] + _ll_np.log(28.0 / 29.5) / 3.0 * 25.0) < 1e-3, f"{_ll_seen}")
+
+# D2-s4-73: a constant surplus has no slope.
+_ll_ap = _ll_t2(solar_aperture_learning_enabled=True)
+_ll_apl, _ll_aps = _ll_learners(_ll_ap), _ll_copy(_ll_ap._current_state)
+_ll_rng = _ll_np.random.default_rng(5)
+_ll_scales = []
+for _ in range(40):
+    _ll_aps.solar_radiation = float(_ll_rng.uniform(200.0, 800.0))
+    _ll_apl._fold_aperture(_ll_aps, -1.0 * 0.5 / _ll_ap._thermal_params.room_thermal_mass, 0.5)
+    _ll_scales.append(_ll_apl.solar_aperture["scale"])
+R.check("D2-s4-73: a constant -1 kW surplus leaves the sun's scale at 1", max(abs(s - 1.0) for s in _ll_scales) < 1e-9,
+        f"{_ll_scales[-1]}")
+
+# D2-s4-75: a released draw is taught whoever is home when it is released.
+
+
+def _ll_release(away_from, real=_ll_dhw.dt_util.now):
+    """Usage falls taught over a charge, a settling draw and two quiet hours; away from interval ``away_from`` on."""
+    learner = _ll_t2(dhw_enabled=True, dhw_temp_entity="sensor.tank")._dhw_learner
+    step, taught = [0], []
+
+    async def note(previous, drop, *_a, **_k):
+        taught.append(round(drop, 3))
+
+    async def quiet(*_a, **_k):
+        return None
+
+    learner.async_learn_usage, learner.async_save_profile, learner.async_save_draws = note, quiet, quiet
+    learner._heating_active = lambda: step[0] in (1, 2)
+    learner._frozen = lambda *_a, sample=None, **_k: (
+        "away" if sample is _ll_dhw.Sample.TANK_DRAW and step[0] >= away_from else None)
+    try:
+        for step[0], temp in enumerate((48.0, 48.0, 52.0, 52.0, 50.0, 49.9, 49.8)):
+            _ll_dhw.dt_util.now = lambda: _ll_dt(2026, 1, 5, 8, tzinfo=_ll_tz.utc) + _ll_td(minutes=15 * step[0])
+            _ll_aio.run(learner.async_learn_dynamics(temp))
+    finally:
+        _ll_dhw.dt_util.now = real
+    return taught
+
+
+_ll_taught_at = {k: _ll_release(k).count(2.0) for k in (99, 5, 4)}
+R.check("D2-s4-75: the 2 K fall deferred at home is taught once, the household home or away at its release; "
+        "null: a fall of the away period itself is never taught", _ll_taught_at == {99: 1, 5: 1, 4: 0}, f"{_ll_taught_at}")
+
+# D14-s1-75: a day is counted once, a clock stepped back over midnight included.
+_LL_OPENS = {("2026-12-11", ""): True, ("2026-12-11", "2026-12-10"): True, ("2026-12-11", "2026-12-11"): False,
+             ("2026-12-10", "2026-12-11"): False, ("2026-12-10", "2026-12-12"): True, ("2026-12-10", "garbled"): True,
+             ("2026-12-31", "2027-01-01"): False, ("2027-01-01", "2026-12-31"): True}
+R.check("D14-s1-75: a day opens once; one step back does not reopen it, and a stamp two days ahead holds nothing up",
+        {k: _ll_drift.opens_day(*k) for k in _LL_OPENS} == _LL_OPENS)
+_LL_D0 = _ll_dt(2026, 12, 10, 12, tzinfo=_ll_tz.utc)
+
+
+def _ll_flap(days):
+    """(curve days, bias days, hot-water days) after noon samples on the day offsets ``days``."""
+    curve, ring = _ll_curve.CurveLearner(), _ll_snap.SnapshotRing()
+    learner = _ll_t2(dhw_enabled=True, dhw_temp_entity="sensor.tank")._dhw_learner
+
+    async def quiet(*_a, **_k):
+        return None
+
+    learner.async_save_profile, real = quiet, _ll_dhw.dt_util.now
+    try:
+        for d in days:
+            now = _LL_D0 + _ll_td(days=d)
+            curve.observe(now, 1.0)
+            ring.observe_bias(now, 0.9, True)
+            _ll_dhw.dt_util.now = lambda now=now: now
+            _ll_aio.run(learner.async_learn_usage(50.0, 2.0, 0.5, 12, False))
+    finally:
+        _ll_dhw.dt_util.now = real
+    return curve.comfortable_days, curve.bias, ring._bias_days, ring.alarmed, learner.daytype_samples[0]
+
+
+_ll_flaps = (_ll_flap((0, 1, 0, 1, 0, 1)), _ll_flap((0, 1)))
+R.check("D14-s1-75: a clock flapping over one midnight counts two days in every daily count, as without the flap",
+        _ll_flaps[0] == _ll_flaps[1] == (1, 0.0, 2, False, 2), f"{_ll_flaps}")
+
+# D15-s2-04, D15-s2-05: each closed day is judged alone, on promises made half a day ahead.
+
+
+def _ll_watch(errors, boosted=(), stored_at=None):
+    """The alarm at the first tick after each day, whose 12 h promises miss by ``errors[day]``
+    and whose 1 h ones by a tenth of it (``None``: the room is not read)."""
+    acc, ring, out = _ll_acc.AccuracyTracker(), _ll_snap.SnapshotRing(), []
+    for d, err in enumerate(errors):
+        for h in range(24):
+            now = _ll_dt(2026, 2, 1, h, 30, tzinfo=_ll_tz.utc) + _ll_td(days=d)
+            if h == 0:
+                ring.observe_bias(now, acc.drift.closed_day_error(now.date()), True)
+                out.append(ring.alarmed)
+            if err is not None:
+                acc.note_lead_prediction(now, 12.0, 21.0 + err)
+                acc.note_lead_prediction(now, 1.0, 21.0 + 0.1 * err)
+                acc.score_lead_predictions(now, 21.0, watch=d not in boosted)
+        if d == stored_at:
+            acc = _ll_acc.AccuracyTracker.from_dict(acc.as_dict())
+    return out.index(True) if True in out else None, out
+
+
+_ll_alarm = {
+    "wrong from day 30": _ll_watch([0.0] * 30 + [0.8] * 8)[0],
+    "right again": _ll_watch([0.8] * 30 + [0.0] * 3)[1][-3:],
+    "four days": _ll_watch([0.8] * 4 + [0.0] * 4)[0],
+    "a day unread": _ll_watch([0.8] * 2 + [None] + [0.8] * 5)[0],
+    "boosted": _ll_watch([0.8] * 10, boosted=range(10))[0],
+    "small": _ll_watch([0.5] * 10)[0],
+    "restart": _ll_watch([0.8] * 8, stored_at=2)[0],
+}
+R.check("D15-s2-04/05: an error of 0.8 C half a day ahead (0.08 C an hour ahead) alarms after its fifth day, 30 good "
+        "days before it or none, and clears after one good day; a day unread is skipped; null: four days, boosted "
+        "days and 0.5 C raise nothing",
+        _ll_alarm == {"wrong from day 30": 35, "right again": [True, False, False], "four days": None,
+                      "a day unread": 6, "boosted": None, "small": None, "restart": 5}, f"{_ll_alarm}")
+_ll_few = _ll_drift.DriftDays({"2026-02-01": (4.0, 5), "2026-02-02": (4.8, 6)})
+R.check("D15-s2-04: five settled promises say nothing of a day, six do; a stored day without both cells is dropped",
+        _ll_few.closed_day_error(_ll_dt(2026, 2, 2).date()) is None
+        and abs(_ll_few.closed_day_error(_ll_dt(2026, 2, 3).date()) - 0.8) < 1e-9
+        and _ll_drift.DriftDays.from_dict({"2026-02-01": [1.5, 6], "x": [1.0, 6], "2026-02-02": [1.0], "2026-02-03": [1.0, 0],
+                                        "2026-02-04": [float("nan"), 6], "2026-02-05": None}).days == {"2026-02-01": (1.5, 6)}
+        and _ll_drift.DriftDays.from_dict([1]).days == {})
+
+# D14-s1-72: the joined tanks' model step leaves the event loop.
+_ll_jp = _ll_tm.ThermalParameters(
+    mixing_valve_mode="manual", buffer_tank_volume=200.0, two_zone_enabled=True, wood_tank_configured=True,
+    topology_layout_override="two_tank_4way", wood_tank_volume=500.0, tank_coupling="joined",
+    pump_inlet="joining_pipe", charge_offset_space_k=20.0)
+_ll_js = _ll_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                             buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+
+
+def _ll_couple(params):
+    """(samples right after the fold, calls handed off, samples after them, still due)."""
+    learner, state, calls = _ll_learners(_ll_t2()), _ll_copy(_ll_js), []
+    learner.flow_bias.coupling.rate = (0.05, 1.0)
+    learner.flow_bias.fold_coupling(0.0, 0.2, (params, _ll_tm.ThermalModel(params)), state, 2.0, 6.0,
+                                    _LlNs(heating=lambda: False))
+    before = list(learner.flow_bias.coupling.samples)
+    state.wood_tank_temperature = None  # the next cycle's state is not the sample's
+
+    async def run(fn, *args):
+        calls.append(fn.__name__)
+        return fn(*args)
+
+    for _ in range(2):
+        _ll_aio.run(learner.flow_bias.coupling.async_settle(run))
+    return before, calls, len(learner.flow_bias.coupling.samples), learner.flow_bias.coupling.due
+
+
+_ll_joined, _ll_apart = _ll_couple(_ll_jp), _ll_couple(_ll_replace(_ll_jp, tank_coupling="separate"))
+R.check("D14-s1-72: joined tanks' coupling sample is taken by the off-loop runner, once, at the closed interval's "
+        "state; null: separate tanks hand nothing over",
+        _ll_joined == ([], ["coupling_sample"], 1, None) and _ll_apart == ([], [], 0, None), f"{_ll_joined} {_ll_apart}")
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
 

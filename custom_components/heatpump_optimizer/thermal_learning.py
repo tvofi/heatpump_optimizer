@@ -55,7 +55,7 @@ from .fabric_learning import (
     loss_residual_rejected, opening_lower_interval, reset_joint_gains_moments, restored_gains_profile,
     slab_prior, without_swapped, zone_capacity as _zone_capacity,
 )
-from .flow_lift import COUPLING_ANCHOR_MAX_H, coupling_sample, curve_supply_temp, FlowCurveBias
+from .flow_lift import COUPLING_ANCHOR_MAX_H, curve_supply_temp, FlowCurveBias
 from .flow_meter import (
     cop_evidence, cop_scale_step, dhw_reference_temp, learns_cop, replay_freeze, space_reference_cop,
 )
@@ -1440,12 +1440,6 @@ class ThermalLearning:
             self.flow_bias.bias_k,
             self.flow_bias.samples,
         )
-
-    async def async_fold_coupling(self, run: Callable[..., Awaitable[float | None]]) -> None:
-        """Fold the closed interval's coupling-share sample, whose model step ``run`` takes off the loop (P10)."""
-        due, self.flow_bias.coupling.due = self.flow_bias.coupling.due, None
-        if due is not None:
-            self.flow_bias.coupling.observe_share(await run(coupling_sample, *due))
 
     def measured_heat_kw(self) -> float | None:
         """#2016, #2507: the measured heat kW for the interval a learner replays.

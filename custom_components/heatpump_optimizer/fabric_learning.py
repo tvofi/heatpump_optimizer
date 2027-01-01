@@ -28,7 +28,6 @@ from .const import (
     CONF_OUTDOOR_TEMP_ENTITY,
     CONF_WOOD_TANK_BOTTOM_ENTITY,
     CONF_WOOD_TANK_TOP_ENTITY,
-    DEFAULT_TANK_ROOM_TEMP,
     DHW_COOLING_REFERENCE_DELTA,
     HEAT_LOSS_LEARNERS,
     HOUSE_HEAT_LOSS_SCALE_MAX,
@@ -258,15 +257,15 @@ class StandbyDecay:
     min_delta: float
     #: The reading has held still over a quiet interval: it reports in steps.
     coarse: bool = False
-    #: The reading at the last fall of this quiet run, degC, or ``None``; the hours since.
-    mark_c: float | None = None
+    #: The reading at the last fall of this quiet run, K above the room, or ``None``; the hours since.
+    mark_k: float | None = None
     hours: float = 0.0
     #: Falls measured since the last observation: their summed log ratio, hours and count.
     pooled: tuple[float, float, int] = (0.0, 0.0, 0)
 
     def interrupt(self) -> None:
         """An interval the decay cannot be read over: heated, frozen or missing."""
-        self.mark_c, self.hours = None, 0.0
+        self.mark_k, self.hours = None, 0.0
 
     def fold(
         self, rate: float, previous_c: float, now_c: float, dt_h: float,
@@ -278,33 +277,37 @@ class StandbyDecay:
         is the plausible ``(low, high)``; an observation outside is refused,
         not clipped.
         """
-        if not now_c <= previous_c or now_c - room_c < self.min_delta or not dt_h > 0.0:
-            self.interrupt()
-            return None
-        self.hours += dt_h
-        if now_c == previous_c:
-            self.coarse = True
-            return None
-        start, hours = (self.mark_c, self.hours) if self.coarse else (previous_c, dt_h)
-        self.mark_c, self.hours = now_c, 0.0
-        if start is None or hours < self.min_hours:
-            return None
-        ratio = float(-np.log((now_c - room_c) / (start - room_c)))
-        low, high = bounds
-        if ratio / hours * DHW_COOLING_REFERENCE_DELTA > high:
-            self.mark_c = None  # a draw: where in a step it left the reading is unknown
-            return None
-        if self.coarse:
-            total, over, falls = self.pooled
-            ratio, hours, falls = total + ratio, over + hours, falls + 1
-            self.pooled = (ratio, hours, falls) if falls < COARSE_FALLS else (0.0, 0.0, 0)
-            if falls < COARSE_FALLS:
-                return None
-        observed = ratio / hours * DHW_COOLING_REFERENCE_DELTA
-        if not low <= observed <= high:
+        span = self._span(previous_c - room_c, now_c - room_c, dt_h, bounds[1])
+        if span is None or not bounds[0] <= (observed := span[0] / span[1] * DHW_COOLING_REFERENCE_DELTA) <= bounds[1]:
             return None
         alpha = COOLING_ALPHA_DOWN if observed < rate else COOLING_ALPHA_UP
         return observed, (1.0 - alpha) * rate + alpha * observed
+
+    def _span(self, previous_k: float, now_k: float, dt_h: float, high: float) -> tuple[float, float] | None:
+        """The fall one interval completes, ``(log ratio, hours)``, its readings K above the room; else ``None``."""
+        if not now_k <= previous_k or now_k < self.min_delta or not dt_h > 0.0:
+            self.interrupt()
+            return None
+        self.hours += dt_h
+        if now_k == previous_k:
+            self.coarse = True
+            return None
+        start_k, hours = (self.mark_k, self.hours) if self.coarse else (previous_k, dt_h)
+        self.mark_k, self.hours = now_k, 0.0
+        if start_k is None or hours < self.min_hours:
+            return None
+        ratio = float(-np.log(now_k / start_k))
+        if ratio / hours * DHW_COOLING_REFERENCE_DELTA > high:
+            self.mark_k = None  # a draw: where in a step it left the reading is unknown
+            return None
+        return self._pool(ratio, hours) if self.coarse else (ratio, hours)
+
+    def _pool(self, ratio: float, hours: float) -> tuple[float, float] | None:
+        """Add a stepped reading's fall; the pool, emptied, at ``COARSE_FALLS`` of them."""
+        pooled = (self.pooled[0] + ratio, self.pooled[1] + hours, self.pooled[2] + 1)
+        full = pooled[2] >= COARSE_FALLS
+        self.pooled = (0.0, 0.0, 0) if full else pooled
+        return pooled[:2] if full else None
 
 
 def _internal_gains_ceiling(params: ThermalParameters) -> float:

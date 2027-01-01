@@ -32,6 +32,7 @@ Kept free of Home Assistant imports so it can be unit-tested directly, like
 from __future__ import annotations
 
 import copy
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -258,7 +259,7 @@ class CouplingShare:
     #: The closing interval's ``(dt hours, wood K per hour)``, or None; not persisted.
     rate: tuple[float, float] | None = None
     #: The closed interval's ``coupling_sample`` arguments until the sample is
-    #: taken off the loop (``ThermalLearning.async_fold_coupling``); not persisted.
+    #: taken off the loop (:meth:`async_settle`); not persisted.
     due: tuple[Any, ...] | None = field(default=None, repr=False)
 
     def advance_wood(self, ts: float, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> tuple[float, float] | None:
@@ -278,6 +279,12 @@ class CouplingShare:
         """Fold one sample, clipped to [0, 1] (the median of clipped is the clipped median)."""
         if sample is not None and np.isfinite(sample):
             self.samples = (self.samples + [float(np.clip(sample, 0.0, 1.0))])[-CHARGE_OFFSET_WINDOW:]
+
+    async def async_settle(self, run: Callable[..., Awaitable[float | None]]) -> None:
+        """Fold the sample that is due, whose model step ``run`` takes off the event loop (P10)."""
+        due, self.due = self.due, None
+        if due is not None:
+            self.observe_share(await run(coupling_sample, *due))
 
     def phi(self) -> float | None:
         """The windowed median in [0, 1], or None until enough samples."""

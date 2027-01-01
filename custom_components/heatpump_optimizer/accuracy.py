@@ -26,7 +26,7 @@ import math
 import random
 from collections import deque
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any, Callable, Deque, Iterable, Sequence
 
 import numpy as np
@@ -60,7 +60,7 @@ from .draw_range import (
     follows_ask,
     power_floor_kw,
 )
-from .drift import stored_instant, utc_shift
+from .drift import DRIFT_LEAD_H, DriftDays, stored_instant, utc_shift
 from .drift import utc_elapsed_seconds as utc_elapsed_seconds  # re-export: moved to drift so drift itself can use it
 from .payload import Accuracy
 
@@ -73,12 +73,6 @@ PROMISE_HOUR = 0
 PROMISE_SPAN_H = 24.0
 #: Promises kept: today's, and yesterday's, which the replay compares.
 PROMISE_DAYS = 2
-#: The drift watch reads room promises made at least this many hours ahead. A
-#: house moves slowly, so a badly wrong heat loss is a small error one interval
-#: on and a large one over the horizon the plan is made for (D15-s2-05).
-DRIFT_LEAD_H = 6.0
-#: ... and judges a day on at least this many of them settling in it.
-DRIFT_MIN_PROMISES = 12
 
 
 @dataclass
@@ -205,10 +199,8 @@ class AccuracyTracker:
     #: R9-UX-6: the plan's day-ahead promise per local date
     #: (``plan_promise``'s shape), bounded at PROMISE_DAYS.
     promises: dict[str, dict[str, Any]] = field(default_factory=dict)
-    #: The drift watch's evidence, per local date, today's and the day before's:
-    #: the summed signed error, °C, of the ``DRIFT_LEAD_H`` promises settled
-    #: that day, and how many.
-    drift_days: dict[str, tuple[float, int]] = field(default_factory=dict)
+    #: The drift watch's evidence: each day's errors of the room promises.
+    drift: DriftDays = field(default_factory=DriftDays)
     #: The metered running draw beside the level the plan asked for: the
     #: same predicted-versus-realised power pair, kept over running intervals
     #: only, and the range it clamps the plan to (``draw_range``).
@@ -280,11 +272,11 @@ class AccuracyTracker:
         actual_temp: float,
         window_hours: float | None = None,
         *,
-        drift: bool = False,
+        watch: bool = False,
     ) -> None:
         """Settle every matured promise against the measured temperature.
 
-        ``drift``: the drift watch counts these errors (:meth:`day_ahead_error`).
+        ``watch``: the drift watch counts these errors (``drift``).
 
         ``window_hours`` is how long after its target a promise still
         counts — at least the default tolerance, and callers scoring on a
@@ -308,8 +300,8 @@ class AccuracyTracker:
                 continue
             if age_h <= window:
                 err = abs(float(actual_temp) - predicted)
-                if drift and lead >= DRIFT_LEAD_H:
-                    self._note_drift(now, predicted - float(actual_temp))
+                if watch and lead == DRIFT_LEAD_H:
+                    self.drift.note(dt_util.as_local(now).date(), predicted - float(actual_temp))
                 prev = self.lead_sigma.get(lead)
                 self.lead_sigma[lead] = (
                     err
@@ -321,24 +313,6 @@ class AccuracyTracker:
             # Matured entries never survive, scored or stale: a promise
             # that missed its measurement window is unverifiable.
         self.lead_pending = keep
-
-    def _note_drift(self, now: datetime, error_c: float) -> None:
-        day = dt_util.as_local(now).date().isoformat()
-        total, count = self.drift_days.get(day, (0.0, 0))
-        self.drift_days[day] = (total + error_c, count + 1)
-        for old in sorted(self.drift_days)[:-2]:
-            del self.drift_days[old]
-
-    def day_ahead_error(self, now: datetime) -> float | None:
-        """Yesterday's mean signed error of the promises made hours ahead, °C.
-
-        Each day stands alone, so neither its entry into nor its exit from the
-        drift band waits on older samples (D15-s2-04). ``None`` with fewer than
-        ``DRIFT_MIN_PROMISES`` settled: the day says nothing.
-        """
-        day = (dt_util.as_local(now).date() - timedelta(days=1)).isoformat()
-        total, count = self.drift_days.get(day, (0.0, 0))
-        return total / count if count >= DRIFT_MIN_PROMISES else None
 
     def void_pending(self) -> None:
         """Drop every unmatured prediction: the plan that made them stopped
@@ -511,7 +485,7 @@ class AccuracyTracker:
                 for t, lead, pred in self.lead_pending[-512:]
             ],
             "promises": dict(self.promises),
-            **({"drift_days": {d: [round(t, 3), n] for d, (t, n) in self.drift_days.items()}} if self.drift_days else {}),
+            **({"drift_days": self.drift.as_dict()} if self.drift.days else {}),
         }
 
     @classmethod
@@ -536,49 +510,11 @@ class AccuracyTracker:
                 "the other learned fields are unaffected",
                 type(raw_samples).__name__,
             )
-        raw_sigma = data.get("lead_sigma")
-        if isinstance(raw_sigma, dict):
-            for key, value in raw_sigma.items():
-                try:
-                    parsed = float(value)
-                except (TypeError, ValueError, OverflowError):
-                    continue
-                # max(0, NaN) is NaN — a poisoned sigma would reach the
-                # comfort bounds as a NaN margin.
-                if not np.isfinite(parsed):
-                    continue
-                try:
-                    tracker.lead_sigma[float(key)] = max(0.0, parsed)
-                except (TypeError, ValueError, OverflowError):
-                    continue
-        raw_counts = data.get("lead_counts")
-        if isinstance(raw_counts, dict):
-            for key, value in raw_counts.items():
-                try:
-                    if (count := int(value)) >= 1:  # a scored lead has one sample or more
-                        tracker.lead_counts[float(key)] = count
-                except (TypeError, ValueError, OverflowError):
-                    continue
-        raw_pending = data.get("lead_pending")
-        if isinstance(raw_pending, list):
-            for entry in raw_pending[-512:]:
-                try:
-                    when = stored_instant(str(entry[0]), naive_zone=None)
-                    lead = float(entry[1])
-                    predicted = float(entry[2])
-                except (TypeError, ValueError, OverflowError, IndexError, KeyError):
-                    continue
-                # A tz-naive timestamp raises on the first aware
-                # comparison and, because it raises BEFORE pruning, would
-                # brick every subsequent update until the store is hand-
-                # edited. This classmethod is the corruption barrier.
-                if when is None or when.tzinfo is None:
-                    continue
-                if not np.isfinite(lead) or not np.isfinite(predicted):
-                    continue
-                tracker.lead_pending.append((when, lead, predicted))
+        tracker.lead_sigma = _stored_leads(data.get("lead_sigma"), lambda v: max(0.0, float(v)))
+        tracker.lead_counts = {k: int(n) for k, n in _stored_leads(data.get("lead_counts"), int).items() if n >= 1}
+        tracker.lead_pending = _stored_pending(data.get("lead_pending"))
         tracker.promises = _stored_promises(data.get("promises"))
-        tracker.drift_days = _stored_drift_days(data.get("drift_days"))
+        tracker.drift = DriftDays.from_dict(data.get("drift_days"))
         tracker.draw = DrawRange.from_dict(data.get("draw"), now_min)
         since = data.get("evidence_since")
         if since:
@@ -586,20 +522,6 @@ class AccuracyTracker:
                 str(since), dt_util.DEFAULT_TIME_ZONE
             )
         return tracker
-
-
-def _stored_drift_days(raw: Any) -> dict[str, tuple[float, int]]:
-    """The readable days of a stored drift record; a bad one is dropped."""
-    out: dict[str, tuple[float, int]] = {}
-    for day, entry in raw.items() if isinstance(raw, dict) else ():
-        try:
-            date.fromisoformat(day)
-            total, count = float(entry[0]), int(entry[1])
-        except (TypeError, ValueError, OverflowError, IndexError, KeyError):
-            continue
-        if np.isfinite(total) and count >= 1:
-            out[day] = (total, count)
-    return out
 
 
 def plan_promise(
@@ -690,6 +612,40 @@ def _measured_cost(
     grid = np.arange(len(promise["cost"])) * promise["step_minutes"] / 60.0
     over = np.interp(end, grid, promise["cost"]) - np.interp(end - length, grid, promise["cost"])
     return spent, round(float(length.sum()), 3), round(float(over.sum()), 3)
+
+
+def _stored_leads(raw: Any, parse: Callable[[Any], float]) -> dict[float, float]:
+    """A stored per-lead table; an entry with an unreadable lead or a figure
+    that is no finite number is dropped: a NaN sigma would reach the comfort
+    bounds as a NaN margin."""
+    out: dict[float, float] = {}
+    for key, value in raw.items() if isinstance(raw, dict) else ():
+        try:
+            lead, parsed = float(key), parse(value)
+            if np.isfinite(float(value)):
+                out[lead] = parsed
+        except (TypeError, ValueError, OverflowError):
+            continue
+    return out
+
+
+def _stored_pending(raw: Any) -> list[tuple[datetime, float, float]]:
+    """The stored unmatured promises; an unreadable one is dropped.
+
+    A tz-naive timestamp raises on the first aware comparison and, because it
+    raises BEFORE pruning, would brick every subsequent update until the store
+    is hand-edited.
+    """
+    out: list[tuple[datetime, float, float]] = []
+    for entry in raw[-512:] if isinstance(raw, list) else ():
+        try:
+            when = stored_instant(str(entry[0]), naive_zone=None)
+            lead, predicted = float(entry[1]), float(entry[2])
+        except (TypeError, ValueError, OverflowError, IndexError, KeyError):
+            continue
+        if when is not None and when.tzinfo is not None and np.isfinite(lead) and np.isfinite(predicted):
+            out.append((when, lead, predicted))
+    return out
 
 
 def _stored_promises(raw: Any) -> dict[str, dict[str, Any]]:

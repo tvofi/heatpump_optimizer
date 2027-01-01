@@ -115,6 +115,58 @@ def opens_day(day: str, last_day: str) -> bool:
         return True  # an unreadable stamp has counted nothing
 
 
+#: The drift watch reads the room promises made this many hours ahead, one of
+#: ``LEAD_BUCKETS``. A house moves slowly, so a badly wrong heat loss is a small
+#: error one interval on (D15-s2-05); a day on, the forecast's error joins it
+#: (``dev/audit/harnesses/r13_learner_laws.py --drift``).
+DRIFT_LEAD_H = 12.0
+#: ... and judges a day on at least this many of them settling in it: half of
+#: what the longest planning interval, two hours, files.
+DRIFT_MIN_PROMISES = 6
+
+
+@dataclass
+class DriftDays:
+    """The summed signed error, °C, of the promises settled on a local date, and how many.
+
+    Today's and the day before's are kept. Each day stands alone, so neither
+    its entry into nor its exit from the drift band waits on older samples
+    (D15-s2-04).
+    """
+
+    days: dict[str, tuple[float, int]] = field(default_factory=dict)
+
+    def note(self, today: date, error_c: float) -> None:
+        """Add one settled promise's error, predicted less measured."""
+        total, count = self.days.get(day := today.isoformat(), (0.0, 0))
+        self.days[day] = (total + error_c, count + 1)
+        for old in sorted(self.days)[:-2]:
+            del self.days[old]
+
+    def closed_day_error(self, today: date) -> float | None:
+        """The mean error of the day before ``today``, °C, or ``None`` where
+        fewer than ``DRIFT_MIN_PROMISES`` settled: that day says nothing."""
+        total, count = self.days.get((today - timedelta(days=1)).isoformat(), (0.0, 0))
+        return total / count if count >= DRIFT_MIN_PROMISES else None
+
+    def as_dict(self) -> dict[str, list[float]]:
+        return {day: [round(total, 3), count] for day, (total, count) in self.days.items()}
+
+    @classmethod
+    def from_dict(cls, raw: Any) -> "DriftDays":
+        """The readable days of a stored record; a bad one is dropped."""
+        out = cls()
+        for day, entry in raw.items() if isinstance(raw, dict) else ():
+            try:
+                date.fromisoformat(day)
+                total, count = float(entry[0]), int(entry[1])
+            except (TypeError, ValueError, OverflowError, IndexError, KeyError):
+                continue
+            if np.isfinite(total) and count >= 1:
+                out.days[day] = (total, count)
+        return out
+
+
 def departed(marks: Iterable[tuple[str, datetime | None]], since: datetime | None) -> str | None:
     """The first of ``marks`` a sample opened at ``since`` reaches back over, or ``None``.
 

@@ -6314,7 +6314,7 @@ def _tc_fold(heating, share=0.0):
     st = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
                              buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
     b.fold_coupling(share, 0.2, (p, _hm_tm.ThermalModel(p)), st, 2.0, 6.0, _TcNs(heating=lambda: heating))
-    return b.coupling.samples
+    return [] if b.coupling.due is None else [_tc_fl.coupling_sample(*b.coupling.due)]
 
 
 R.check("fold_coupling samples a space interval with the detector idle, and nothing while it heats or past the share",
