@@ -44,7 +44,7 @@ import sys  # noqa: E402
 import tempfile  # noqa: E402
 import time  # noqa: E402
 from collections import Counter  # noqa: E402
-from collections.abc import Mapping  # noqa: E402
+from collections.abc import Callable, Mapping  # noqa: E402
 from dataclasses import replace  # noqa: E402
 from datetime import datetime  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -65,7 +65,7 @@ for _p in (str(TESTS_DIR / "hastub"), str(TESTS_DIR), str(CUSTOM_DIR)):
         sys.path.insert(0, _p)
 
 from harness import FakeEntry, FakeHass, Results  # noqa: E402
-from profiles import DT, house, prices, solve_inputs, weather  # noqa: E402
+from profiles import DT, SOLVE_SHAPES, house, prices, solve_inputs, weather  # noqa: E402
 
 from heatpump_optimizer import (  # noqa: E402
     comfort_band,
@@ -551,6 +551,15 @@ COMBI_PLANTS: dict[str, dict[str, Any]] = {
 }
 
 
+#: How each house of ``SOLVE_SHAPES`` must be planned to be the shape it is named for.
+SHAPE_PLANNED: dict[str, Callable[[ThermalParameters], bool]] = {
+    "zone-groups": lambda p: p.nzone_active and p.several_zones,
+    "valve-hold": mixing_valve.can_schedule_store,
+    "wood-coil": lambda p: p.dhw_coil_active,
+    "one-store": lambda p: p.one_store,
+}
+
+
 def combi_row_not_one_store(row: Mapping[str, str], params: ThermalParameters) -> str | None:
     """Why a row that names a combi tank is not run as one, or ``None``: with hot water, a real store and no wood coil it is one store."""
     able = params.dhw_enabled and params.buffer_is_store and not params.dhw_coil_active
@@ -647,10 +656,11 @@ def execute_row(
     plant: Mapping[str, Any] | None = None,
     since_h: float = 20.0,
     upgraded: bool = False,
+    planned: Callable[[ThermalParameters], bool] = lambda p: p.one_store,
 ) -> tuple[bool, str, bool]:
     """Execute one covering-array vector.
 
-    ``plant`` is laid over the row's config, an empty value removing its key.
+    ``plant`` is laid over the row's config, an empty value removing its key; the house must then be ``planned`` so.
     Returns ``(passed, detail, was_expected_refusal)``.
     """
     cfg = {k: v for k, v in {**row_to_config(row, obj_spec), **(plant or {})}.items() if v is not None}
@@ -772,8 +782,8 @@ def execute_row(
         opt_detail = f"{opt_detail} {store_detail}"
     if not ok_opt:
         return False, f"opt_fail:{opt_detail}", False
-    if plant is not None and not params.one_store:
-        return False, "plant_without_a_combi_store", False
+    if plant is not None and not planned(params):
+        return False, "plant_not_planned_as_named", False
 
     pw_sum = float(np.asarray(res.power_schedule, dtype=float).sum()) * (step_min / 60.0)
     mapped_slots = sum(1 for s in setup.get("slots", []) if s.get("entity"))
@@ -874,14 +884,23 @@ def run_matrix(
             else:
                 accepted += 1
 
-    combi_failed = 0
+    extra_failed = 0
     for name, plant, since, upgraded in combi_rows():
         try:
             ok, detail, refused = execute_row(0, {**combi_base, "two_zone_mode": plant[const.CONF_TWO_ZONE_MODE]}, obj_spec, horizon_h=FULL_HORIZON_H, step_min=FULL_STEP_MIN, plant=plant, since_h=since, upgraded=upgraded)
         except Exception as exc:
             ok, refused, detail = False, False, f"unhandled {type(exc).__name__}: {exc}"
         results.check(f"combi store, {name}", ok and not refused, detail)
-        combi_failed += not ok or refused
+        extra_failed += not ok or refused
+    for name, shape in SOLVE_SHAPES.items():
+        mode = const.TWO_ZONE_MODE_ON if shape["two_zone"] else const.TWO_ZONE_MODE_OFF
+        plain = {const.CONF_TOPOLOGY_LAYOUT: None, const.CONF_MIXING_VALVE_MODE: None, const.CONF_COMBI_STORE: None, const.CONF_DHW_COMBI_TANK_TYPE: None}
+        try:
+            ok, detail, refused = execute_row(0, {**{k: v for k, v in combi_base.items() if k != "combi_tank"}, "two_zone_mode": mode}, obj_spec, horizon_h=FULL_HORIZON_H, step_min=FULL_STEP_MIN, plant={**plain, **shape["config"]}, planned=SHAPE_PLANNED[name])
+        except Exception as exc:
+            ok, refused, detail = False, False, f"unhandled {type(exc).__name__}: {exc}"
+        results.check(f"solve shape, {name}", ok and not refused, detail)
+        extra_failed += not ok or refused
 
     passed_rows = [row for row, ok in zip(rows, row_ok) if ok]
     cov_lv, cov_pr, _, _ = verify_coverage(axes, passed_rows)
@@ -893,7 +912,7 @@ def run_matrix(
 
     elapsed = time.monotonic() - t0
     passed = sum(row_ok)
-    failed = len(row_ok) - passed + combi_failed
+    failed = len(row_ok) - passed + extra_failed
     print(
         f"RESULT generality_matrix rows={len(rows)} passed={passed} failed={failed} "
         f"accepted={accepted} expected_refused={expected_ref} "
