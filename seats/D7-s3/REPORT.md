@@ -4,7 +4,7 @@ Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Traces and mutants ran in a c
 
 ## Exposure
 
-The export is not identical to the pinned commit: `git hash-object` differs for comfort_band.py, defrost.py, dhw_draws.py, silent_mode.py and tank_memory.py, and each has a stray `._` file beside it. Found while explaining four red checks of tests/features.py, which D7-s3-06 rests on; the seat then read the diff of defrost.py and of no other file. Every number is the export's. Also read: round 11's D7/s3 m5_train.py, m5_mutants.json and m5_c2_mutants.json, which item C1 names (no report, no finding).
+The export is not identical to the pinned commit: `git hash-object` differs for comfort_band.py, defrost.py, dhw_draws.py, silent_mode.py and tank_memory.py, and each has a stray `._` file beside it. Found while explaining six red checks of tests/features.py, which D7-s3-06 rests on; the seat then read the diff of defrost.py and of no other file. Every number is the export's. Also read: round 11's D7/s3 m5_train.py, m5_mutants.json and m5_c2_mutants.json, which item C1 names (no report, no finding).
 
 ## Coverage
 
@@ -15,7 +15,7 @@ The export is not identical to the pinned commit: `git hash-object` differs for 
 | D7.M8 | 42 | 42 | 0 | C4 examined |
 | D7.M9 | 158 | 158 | 0 | C5 examined |
 
-- **D7.M5**: `python3 tools/audit/check_scopes.py --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D7-s3`. 34 scripts traced by function entry; every entered function deleted in at least one chunk that enters it, 4833 count pinned. Of item C1's functions 194 count are pinned now, 2 count stay open and the rest are gone from the tree; the 18 C2 names were not in the task, so all functions of the seven groups' modules were driven. Docs and owner: m5_owner.py.
+- **D7.M5**: `python3 tools/audit/check_scopes.py --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D7-s3`. 34 scripts traced by function entry; every entered function deleted in at least one chunk that enters it, 4830 pinned. Of item C1's functions 196 are pinned now, 0 stay open and the rest are gone from the tree; the 18 C2 names were not in the task, so all functions of the seven groups' modules were driven. Docs and owner: m5_owner.py.
 - **D7.M6**: `python3 tools/audit/check_scopes.py --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D7-s3`. m6_dead.py and m6_orphans.py read all 160 modules; m6_sentinel.py and m6_params.py run what they list.
 - **D7.M8**: `python3 dev/audit/rounds/round13/D7/s3/m8_enumerate.py`. Every candidate read; the 49 numeric service fields, the card's rules and the Python pairs were then driven with the same probes (m8_ranges.py, m8_card.mjs, m8_rules.py).
 - **D7.M9**: `python3 dev/audit/rounds/round13/D7/s3/m9_enumerate.py`. One verdict each in m9_ledger.py; the 24 branches a golden plan reaches were measured, the 11 ever true ablated one by one (m9_ablation.jsonl).
@@ -89,7 +89,7 @@ planAge infers the interval as the sensor's state minus its last_changed, which 
 
 ### D7-s3-06 (D7.M5, high, bug) A learned defrost derate reads as none where the three nearest corners are unlearned
 
-On the export, DefrostDerate.factor() returns 1.0 for weather whose warm, humid corner alone has a learned derate: after 61 observations of 0.75 at 2 °C and 85 % it answers 1.0000 instead of 0.9053, so the plan overstates the COP in frost weather and four checks of tests/features.py are red.
+On the export, DefrostDerate.factor() returns 1.0 for weather whose warm, humid corner alone has a learned derate: after 61 observations of 0.75 at 2 °C and 85 % it answers 1.0000 instead of 0.9053, so the plan overstates the COP in frost weather and six checks of tests/features.py are red.
 
 _factor_uncached's short cut for uniform surroundings compares f00, f10 and f01 and not f11. Measured on the round's export, whose defrost.py differs from the pinned commit. The commit's line already compares all four corners, so this holds for the export and not for 9b111749.
 
@@ -149,7 +149,7 @@ _read_slot_a and _read_slot_b are copies that differ only in three CONF_ROOM_SOU
 - hooks: `room_source:_read_slot_b`
 - perturbation: one configured slot B is stepped after the sections (--perturb, run on features_actuation); observed 1 count
 - property: each slot of a per-slot setting is driven by a test that would see another slot's key
-- seams: `python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report | grep NEVER-ENTERED`
+- seams: `trace every tests/*.py with dev/audit/rounds/round13/D7/s3/m5_spans.py trace SCRIPT DIR, then python3 dev/audit/rounds/round13/D7/s3/m5_plan.py DIR none report | grep NEVER-ENTERED`
 - fix: One _read_slot that takes the slot's keys from a table, and the slot A checks run over both slots.
 
 ### D7-s3-11 (D7.M6, low, hygiene) learning_freeze.space_evidence is dead and the ratchet counts it live
@@ -177,9 +177,9 @@ ThermalLearning.space_evidence took its place and passes the store's capacity, w
 - the predictive-insight word contradicts the plan it describes in one golden plan (shoulder_two_zone), too little for a finding: 1 of 50 plans, 5 with an insight (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m9_insight.py 0/3 (and 1/3, 2/3)`)
 - 155 of the 158 special-cased branches have a general reason: 3 count without (`python3 dev/audit/rounds/round13/D7/s3/m9_ledger.py`)
 - the batch-size, pin and rain branches earn their place or change nothing: batchmath.py:52 +1504.4 objective when forced off, optimizer.py:2370 +0.0172, thermal_model.py:3033 is physics (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m9_ablate.py ablate ...`)
-- every module has a pinning test: the deletion of at least one of its functions turns a check red (schema_lib.py holds no function): 0 count of 160 without one (`python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report`)
-- deletions no script notices are few: 31 count of 4831 count entered functions; named in out/m5_report.txt (`python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report`)
-- the null child, which deletes nothing, stays green (the exception is the section on the solve worker, which the forked child restarts): 1 count of 736 count (`python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report`)
+- every module has a pinning test: the deletion of at least one of its functions turns a check red (schema_lib.py holds no function): 0 of 160 without one (`python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report`)
+- every function a script enters is pinned but one, lockstep._Lane._run, whose deletion hangs the script in each of the 24 chunks tried (a thread that never answers), so a gate sees it as a timeout: 4830 of 4831 entered functions pinned (per function: out/m5_verdicts.tsv) (`python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report`)
+- the null child, which deletes nothing, stays green (the exception is the section on the solve worker, which the forked child restarts): 1 of 934 (`python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report`)
 - tests/dst_checks.py's eight reds under a bare run are the missing HASTUB_TZ, which its header asks for: 162 of 162 pass (`HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests:tests/hastub python3 tests/dst_checks.py`)
 
 ## Tables
@@ -191,9 +191,9 @@ RESULT modules=160 count
 RESULT modules_without_a_pinning_test=0 count
 RESULT functions=4876 count
 RESULT entered=4831 count
-RESULT pinned=4833 count
-RESULT entered_not_pinned=31 count
-RESULT null_children=736 count
+RESULT pinned=4830 count
+RESULT entered_not_pinned=1 count
+RESULT null_children=934 count
 RESULT null_not_green=1 count
 ```
 
@@ -201,9 +201,9 @@ RESULT null_not_green=1 count
 
 ```
 RESULT carried=209 count
-RESULT carried_pinned=194 count
-RESULT carried_open=2 count
-RESULT load1=3.62 load
+RESULT carried_pinned=196 count
+RESULT carried_open=0 count
+RESULT load1=1.03 load
 ```
 
 ### M5, defrost

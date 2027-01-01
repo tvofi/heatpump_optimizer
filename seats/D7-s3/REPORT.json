@@ -2,7 +2,7 @@
  "dimension": "D7",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D7/s3/REPORT.md",
- "exposure": "The export is not identical to the pinned commit: `git hash-object` differs for comfort_band.py, defrost.py, dhw_draws.py, silent_mode.py and tank_memory.py, and each has a stray `._` file beside it. Found while explaining four red checks of tests/features.py, which D7-s3-06 rests on; the seat then read the diff of defrost.py and of no other file. Every number is the export's. Also read: round 11's D7/s3 m5_train.py, m5_mutants.json and m5_c2_mutants.json, which item C1 names (no report, no finding).",
+ "exposure": "The export is not identical to the pinned commit: `git hash-object` differs for comfort_band.py, defrost.py, dhw_draws.py, silent_mode.py and tank_memory.py, and each has a stray `._` file beside it. Found while explaining six red checks of tests/features.py, which D7-s3-06 rests on; the seat then read the diff of defrost.py and of no other file. Every number is the export's. Also read: round 11's D7/s3 m5_train.py, m5_mutants.json and m5_c2_mutants.json, which item C1 names (no report, no finding).",
  "coverage": [
   {
    "step": "D7.M5",
@@ -20,7 +20,7 @@
      "state": "examined"
     }
    ],
-   "evidence": "34 scripts traced by function entry; every entered function deleted in at least one chunk that enters it, 4833 count pinned. Of item C1's functions 194 count are pinned now, 2 count stay open and the rest are gone from the tree; the 18 C2 names were not in the task, so all functions of the seven groups' modules were driven. Docs and owner: m5_owner.py."
+   "evidence": "34 scripts traced by function entry; every entered function deleted in at least one chunk that enters it, 4830 pinned. Of item C1's functions 196 are pinned now, 0 stay open and the rest are gone from the tree; the 18 C2 names were not in the task, so all functions of the seven groups' modules were driven. Docs and owner: m5_owner.py."
   },
   {
    "step": "D7.M6",
@@ -291,7 +291,7 @@
    "step": "D7.M5",
    "title": "A learned defrost derate reads as none where the three nearest corners are unlearned",
    "severity": "high",
-   "claim": "On the export, DefrostDerate.factor() returns 1.0 for weather whose warm, humid corner alone has a learned derate: after 61 observations of 0.75 at 2 °C and 85 % it answers 1.0000 instead of 0.9053, so the plan overstates the COP in frost weather and four checks of tests/features.py are red.",
+   "claim": "On the export, DefrostDerate.factor() returns 1.0 for weather whose warm, humid corner alone has a learned derate: after 61 observations of 0.75 at 2 °C and 85 % it answers 1.0000 instead of 0.9053, so the plan overstates the COP in frost weather and six checks of tests/features.py are red.",
    "mechanism": "_factor_uncached's short cut for uniform surroundings compares f00, f10 and f01 and not f11. Measured on the round's export, whose defrost.py differs from the pinned commit. The commit's line already compares all four corners, so this holds for the export and not for 9b111749.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m5_defrost.py",
@@ -494,7 +494,7 @@
    },
    "metric_definition": "calls of _read_slot_b while the script's room-source sections run, with it replaced by _read_slot_a (slot A's reader gets 16)",
    "phenomenon_property": "each slot of a per-slot setting is driven by a test that would see another slot's key",
-   "seam_rule": "python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report | grep NEVER-ENTERED",
+   "seam_rule": "trace every tests/*.py with dev/audit/rounds/round13/D7/s3/m5_spans.py trace SCRIPT DIR, then python3 dev/audit/rounds/round13/D7/s3/m5_plan.py DIR none report | grep NEVER-ENTERED",
    "stop_rule_class": "bug",
    "class_guess": "I1",
    "files": [
@@ -606,17 +606,17 @@
   {
    "claim": "every module has a pinning test: the deletion of at least one of its functions turns a check red (schema_lib.py holds no function)",
    "command": "python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report",
-   "value": "0 count of 160 without one"
+   "value": "0 of 160 without one"
   },
   {
-   "claim": "deletions no script notices are few",
+   "claim": "every function a script enters is pinned but one, lockstep._Lane._run, whose deletion hangs the script in each of the 24 chunks tried (a thread that never answers), so a gate sees it as a timeout",
    "command": "python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report",
-   "value": "31 count of 4831 count entered functions; named in out/m5_report.txt"
+   "value": "4830 of 4831 entered functions pinned (per function: out/m5_verdicts.tsv)"
   },
   {
    "claim": "the null child, which deletes nothing, stays green (the exception is the section on the solve worker, which the forked child restarts)",
    "command": "python3 dev/audit/rounds/round13/D7/s3/m5_plan.py TRACES 'RESULTS*' report",
-   "value": "1 count of 736 count"
+   "value": "1 of 934"
   },
   {
    "claim": "tests/dst_checks.py's eight reds under a bare run are the missing HASTUB_TZ, which its header asks for",

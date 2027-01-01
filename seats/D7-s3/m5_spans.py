@@ -5,12 +5,13 @@ METRIC   per function: 1 if raising on its entry ("deletion") adds a failing che
          test chunk that enters it, else 0.  Key: the check lines the script prints, never an attribute.
 COMMAND  (from the tree root)
   PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3/m5_spans.py trace  SCRIPT OUTDIR
-  PYTHONPATH=tests/hastub python3 .../m5_spans.py mutate SCRIPT OUTDIR PLAN.json RESULTS.jsonl [--to-end]
+  PYTHONPATH=tests/hastub python3 .../m5_spans.py mutate SCRIPT OUTDIR PLAN.json RESULTS.jsonl [--to-end] [--alone]
 EXPECTED REPORT.md, table M5.   BASELINE 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894   MACHINE linux x86_64, 4 cores, CPython 3.14
 A script is cut into chunks (its R.section spans; else 25 top-level statements; else the whole main()),
 all in one namespace. `trace` records per chunk the functions entered (sys.monitoring PY_START), its
 seconds and its failing lines. `mutate` forks at a chunk's start: the child arms the deletion, runs the
 chunk (with --to-end: every later chunk too) and compares its failing lines with the parent's own.
+--alone runs, before a planned chunk, only the header and the chunks the plan names with an empty list; the null child shows whether the chunk stands alone.
 Target "NULL:0" arms nothing: the null control, expected 0 new failing lines.
 """
 import os
@@ -144,7 +145,7 @@ def child(target, code, rest, ns, wfd, known):
     os._exit(0)
 
 
-def mutate(script, outdir, planfile, results, to_end):
+def mutate(script, outdir, planfile, results, to_end, alone=False):
     path = os.path.abspath(script); base = os.path.basename(script)
     tr = json.load(open(os.path.join(outdir, base + ".json")))
     plan = json.load(open(planfile)).get(base, {})
@@ -195,7 +196,7 @@ def mutate(script, outdir, planfile, results, to_end):
                    "new": new[:3], "crash": crash, "hits": got["hits"], "s": round(time.time() - t, 2)}
             res.write(json.dumps(row) + "\n"); res.flush()
             print("CELL %s %s %s %.1fs" % (base, target, v, row["s"]), file=log, flush=True)
-        if i < last:
+        if i < last and (not alone or i == 0 or name in plan):
             sys.stdout = sys.stderr = sink
             ended, crash = run(code, ns); sink.take()
             sys.stdout, sys.stderr = sys.__stdout__, sys.__stderr__
@@ -210,4 +211,4 @@ if __name__ == "__main__":
     if a[0] == "trace":
         trace(a[1], a[2])
     else:
-        mutate(a[1], a[2], a[3], a[4], "--to-end" in a)
+        mutate(a[1], a[2], a[3], a[4], "--to-end" in a, "--alone" in a)

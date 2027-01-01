@@ -1,7 +1,7 @@
 # Data of build_report.py (exec'd there): the seat's judgements beside the numbers its harnesses printed.
 DIFF5 = "comfort_band.py, defrost.py, dhw_draws.py, silent_mode.py and tank_memory.py"
 EXPOSURE = ("The export is not identical to the pinned commit: `git hash-object` differs for " + DIFF5 + ", and each has a stray `._` file beside it. "
-            "Found while explaining four red checks of tests/features.py, which D7-s3-06 rests on; the seat then read the diff of defrost.py and of no other file. "
+            "Found while explaining six red checks of tests/features.py, which D7-s3-06 rests on; the seat then read the diff of defrost.py and of no other file. "
             "Every number is the export's. Also read: round 11's D7/s3 m5_train.py, m5_mutants.json and m5_c2_mutants.json, which item C1 names (no report, no finding).")
 METHOD = ("Traces and mutants ran in a copy of the export without the `._` files, because tests that glob `*.py` raise UnicodeDecodeError on them; tests/entities.py ran in a second copy "
           "with a local git repository, which it needs. The box is shared and its clock read 2026-12-31. Every number is a count or a ratio; no timing is claimed.")
@@ -41,7 +41,7 @@ FINDINGS = [
   "of 20 (reload time, plan age) probes at a 60-minute interval, those for which planAge's verdict differs from the 3 x interval, 90-minute-floor rule", "the integration alone decides that its plan is stale",
   "grep -n 'PLAN_STALE' " + CARD + " " + P + "coordinator.py", "bug", "N-duplicated-rule", [CARD, P + "coordinator.py"], "Publish the limit or the verdict (plan_stale already exists in the payload) and drop the inference."),
  finding(6, "M5", "A learned defrost derate reads as none where the three nearest corners are unlearned", "high",
-  "On the export, DefrostDerate.factor() returns 1.0 for weather whose warm, humid corner alone has a learned derate: after 61 observations of 0.75 at 2 °C and 85 % it answers 1.0000 instead of 0.9053, so the plan overstates the COP in frost weather and four checks of tests/features.py are red.",
+  "On the export, DefrostDerate.factor() returns 1.0 for weather whose warm, humid corner alone has a learned derate: after 61 observations of 0.75 at 2 °C and 85 % it answers 1.0000 instead of 0.9053, so the plan overstates the COP in frost weather and six checks of tests/features.py are red.",
   "_factor_uncached's short cut for uniform surroundings compares f00, f10 and f01 and not f11. " + EXPORT % "defrost.py" + " The commit's line already compares all four corners, so this holds for the export and not for 9b111749.",
   "m5_defrost.py", "", ("m5_defrost", "points_lost"), "weather points answered wrongly", "defrost:DefrostDerate.factor", "the short cut compares all four corners (--perturb)", "to_zero", v("m5_defrost_p", "points_lost"),
   "of 420 weather points for each of 12 single-bucket learners, those where factor() differs from the four-corner bilinear blend", "a learned bucket changes every answer it is a corner of",
