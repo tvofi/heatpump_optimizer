@@ -60,20 +60,20 @@ start (`check_scopes.py --round <N> --open-cards`).
 ## The programme target
 
 A round's end-to-end `score.py --diff <fork SHA> <main after the last merge>`,
-at frozen weights, reads **dS >= +22.7** in round 12, **+22.2** from round 13
-(`public_unused` unscored): a 30% fall in the weighted geometric
-mean of (count + 1) over the scored metrics, log2(1/0.7) x the summed
-weights. Met only when all hold, whatever dS reads:
+at frozen weights, reads a 30% fall in the weighted geometric mean of
+(count + 1), log2(1/0.7) x the summed weights: **dS >= +22.2** in round 13, from
+round 14 over the scored metrics not zero at the fork, `duplication_copies` left
+out (tvofi, 2027-01-01). Met when all hold:
 
 - **admissible**: no scored metric and no gate-only tripwire
   worsens across the round, not only per pull request;
 - **read with the counters on**: a gain that appears only without them did not
-  happen (`tools/audit/archscore/`);
+  happen;
 - **attributed per planned move**: each merge's `## Architecture score` lines
   reconciled against its prediction; a dS no move explains is reviewed as
   `metric-gamed` (`fix-review.md` step 14), not banked;
 - **spread**: at least three scored classes improve, and no metric supplies
-  more than 40% of the dS;
+  more than 40% of it (round 13 excepted);
 - **checked against holdouts the score does not contain**, none regressing:
   the first five fitness functions step 7 names.
 

@@ -67,7 +67,7 @@ checkout has none at all. The two failures are silent in opposite directions.
 
 ## The countermeasure
 
-`.claude/workflows/policy_lint_envmatrix.mjs`, run by the `env-matrix` job.
+`tools/policy/policy_lint_envmatrix.mjs`, run by the `env-matrix` job.
 It builds the environment shapes this repository declares it supports — `pr`,
 `push-main`, `no-remote`, `shallow`, `no-rosters` — and requires each shape's
 declared outcome. That is the thing no author's single run can establish, which
