@@ -442,8 +442,8 @@
   ],
   "report_dir": "dev/audit/rounds/round13/D11/s7",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D11-3/w02run.sh",
-   "null": "bash $HOME/rerun-D11-3/w02null.sh",
+   "run": "bash $HOME/rerun-D11-3/s702_run.sh",
+   "null": "bash $HOME/rerun-D11-3/s702_null.sh",
    "metric": "free_sites",
    "tolerance": "exact"
   }
@@ -497,7 +497,7 @@
   ],
   "report_dir": "dev/audit/rounds/round13/D11/s7",
   "judge_batch": {
-   "run": "bash $HOME/rerun-D11-3/w03run.sh",
+   "run": "bash $HOME/rerun-D11-3/w03b.sh",
    "metric": "unnoticed",
    "tolerance": "exact"
   }
