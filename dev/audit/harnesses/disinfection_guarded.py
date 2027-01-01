@@ -160,7 +160,7 @@ def live(w, due_in, off, hours, seed=0, max_outlet=None, free=False):
             state = dataclasses.replace(state, **{ENDS[key]: float(got[i][2]) for i, key in enumerate(KEYS) if d.get(key) and got[i] is not None},
                                         **{ENDS[key]: d[key][2] for key in ("buffer", "wood") if d.get(key)}, outdoor_temperature=float(turn(series[0])[2]))
     from heatpump_optimizer import optimizer as O
-    from heatpump_optimizer.dhw_planner import hot_water_breach_cost
+    from heatpump_optimizer.optimizer import hot_water_breach_cost
     from heatpump_optimizer.thermal_model import ThermalModel
     model_end = ThermalModel(params)
     left = heat_held(params, state) - held0

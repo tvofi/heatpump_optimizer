@@ -9790,18 +9790,18 @@ def _instant_lookup_pins() -> dict[str, bool]:
 
 def _hot_water_gaps_pins() -> dict[str, bool]:
     """Pin hot_water_gaps dead-band boundary/clamp and hot_water_breach_cost clamp."""
-    from heatpump_optimizer import dhw_planner as dp
+    from heatpump_optimizer import dhw_charges as dc
     req = np.array([50.0, 0.05, 50.0, 45.0])
     tk = np.array([99.0, 49.96, 0.0, 49.94, 50.0])
-    band = dp.hot_water_gaps(req, tk)
-    raw = dp.hot_water_gaps(req, tk, dead_band=0.0)
+    band = dc.hot_water_gaps(req, tk)
+    raw = dc.hot_water_gaps(req, tk, dead_band=0.0)
     return {
         "SHORTFALL_K dead band zeroes 0.04 and 0.05, keeps 0.06 and -5.0": (
             band[0] == 0.0 and band[1] == 0.0 and abs(band[2] - 0.06) < 1e-9 and band[3] == -5.0),
         "dead_band=0.0 keeps raw positive gaps": abs(raw[0] - 0.04) < 1e-9 and raw[1] == 0.05,
         "breach cost sums positive gaps only and empty is zero": (
-            dp.hot_water_breach_cost([50.0, 50.0, 45.0], [99.0, 49.0, 49.96, 50.0], np.array([1.0, 1.0, 1.0])) == 2000.0
-            and dp.hot_water_breach_cost([], [], np.array([])) == 0.0),
+            dc.hot_water_breach_cost([50.0, 50.0, 45.0], [99.0, 49.0, 49.96, 50.0], np.array([1.0, 1.0, 1.0])) == 2000.0
+            and dc.hot_water_breach_cost([], [], np.array([])) == 0.0),
     }
 
 

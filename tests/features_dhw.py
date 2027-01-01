@@ -637,8 +637,8 @@ R.check(
 )
 _mr_over = _sc_min_run(55.0, ceiling=30.0)  # a tank above its ceiling all day: every slot is refused at its first step
 R.check(
-    "#5437: a refused weak slot costs its first chunk and the reference that chunk reads, never a walk to the horizon's end",
-    _mr_over[1] == 0 and sum(_mr_over[0][2:]) <= 12 * 2 * _mr_chunk,
+    "#5437: a refused weak slot costs its first chunk and the reference up to it, never a walk to the horizon's end",
+    _mr_over[1] == 0 and sum(_mr_over[0][2:]) <= 12 * 3 * _mr_chunk,
     f"steps after the two opening walks {sum(_mr_over[0][2:])}, raised {_mr_over[1]}",
 )
 

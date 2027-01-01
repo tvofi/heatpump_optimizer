@@ -16738,7 +16738,7 @@ def _gwy_far_missed(hour, start_c, mean_c, sun, config, prices):
         prices=np.array(prices), outdoor_temps=mean_c + 4.0 * np.sin(clock / 12 * np.pi), wind_speeds=np.zeros(48),
         precipitation=np.zeros(48), solar_radiation=np.maximum(0.0, sun * np.sin((clock - 6) / 12 * np.pi)),
         start_time=datetime(2026, 1, 15, hour)))
-    return float(np.sum(np.maximum(_gwy_dp.owed_gaps(res._dhw_requirement, res.dhw_temp_trajectory), 0.0)))
+    return float(np.sum(np.maximum(_r12_dc.owed_gaps(res._dhw_requirement, res.dhw_temp_trajectory), 0.0)))
 
 
 def _gwy_walked(solve):

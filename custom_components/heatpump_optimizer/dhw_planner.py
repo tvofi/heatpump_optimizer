@@ -33,7 +33,7 @@ from . import pv, solve_lead, work
 from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
     beside_series, ChargeRuns, forced_off_steps, forced_off_with, legionella_charge, legionella_off_mask,
-    place_legionella_step, refill_premium, run_levels, ship_charges, SHORTFALL_K, walk_beside,
+    hot_water_gaps, place_legionella_step, refill_premium, Requirement, run_levels, ship_charges, shortfall_price, SHORTFALL_K, walk_beside,
     whole_charges, with_placement_ban,
 )
 from .dhw_draws import window_label as draw_window_label
@@ -142,39 +142,6 @@ def _within_ceiling(requirement: Any, max_temp: Any) -> tuple[np.ndarray, np.nda
     was raised for it."""
     ceiling = np.asarray(max_temp, dtype=float)
     return np.minimum(np.asarray(requirement, dtype=float), ceiling), ceiling
-
-
-def shortfall_price(prices: np.ndarray) -> float:
-    """One kelvin of hot water short for one step, in ``prices``' currency: the cost LP's slack price."""
-    return 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
-
-
-def hot_water_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL_K) -> np.ndarray:
-    """How far the tank sits under each step's requirement, K: ``temps`` one longer leads with the
-    initial tank temperature, which is not a planned one and is dropped; gaps within ``dead_band`` read 0.0."""
-    req, planned = np.asarray(requirement, dtype=float), np.asarray(temps, dtype=float)
-    planned = planned[1:] if planned.size > req.size else planned
-    steps = min(planned.size, req.size)
-    return np.asarray(np.where((g := req[:steps] - planned[:steps]) <= dead_band, np.minimum(g, 0.0), g))
-
-
-class Requirement(np.ndarray):
-    """What a build asks the tank to hold at the end of each step, degC. ``owed`` is that less a disinfection cycle's run-up:
-    the way to the cycle, which each build places by itself, so no plan pays for the way, only for the cycle it misses and its hold."""
-
-    owed: np.ndarray
-
-
-def owed_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL_K) -> np.ndarray:
-    """``hot_water_gaps`` under what a plan pays for missing (``Requirement.owed``), a plain requirement as it stands."""
-    return hot_water_gaps(getattr(requirement, "owed", requirement), temps, dead_band=dead_band)
-
-
-def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> float:
-    """A walk's hot-water shortfall at ``shortfall_price``: each step short by more than
-    ``SHORTFALL_K`` pays its gap, K, as the cost LP's slack does; zero where every step holds."""
-    gaps = owed_gaps(requirement, temps)
-    return shortfall_price(prices) * float(np.sum(np.maximum(0.0, gaps))) if gaps.size else 0.0
 
 
 class _DhwLegionellaPlan(NamedTuple):

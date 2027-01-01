@@ -365,7 +365,7 @@ def followed(name: str, seed: int, loss: float, every: int, learn: int) -> tuple
     """The day's one number in the house that is not the plan's, its missed hot water and the plan's last loss scale."""
     import numpy as np
     from heatpump_optimizer import optimizer as om, thermal_model as tm, zone_solver as zs
-    from heatpump_optimizer.dhw_planner import hot_water_breach_cost
+    from heatpump_optimizer.optimizer import hot_water_breach_cost
 
     first, inputs = build(name, seed)
     p, config, day, hot = first.model.params, first.config, inputs.forecast, first.model.params.dhw_enabled

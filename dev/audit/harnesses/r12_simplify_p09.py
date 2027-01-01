@@ -194,7 +194,7 @@ def followed(name: str, seed: int, loss: float, every: int, learn: int) -> dict[
     """Follow a day at ``every`` minutes (30..120, multiple of 15) from a settled start under the 25 Dec single-number rule."""
     import numpy as np
     from heatpump_optimizer import optimizer as om, thermal_model as tm, zone_solver as zs
-    from heatpump_optimizer.dhw_planner import hot_water_breach_cost
+    from heatpump_optimizer.optimizer import hot_water_breach_cost
 
     if not 10 <= every <= 120 or every % 15:
         raise ValueError(f"interval {every} min outside allowed 10..120 min (multiple of 15)")

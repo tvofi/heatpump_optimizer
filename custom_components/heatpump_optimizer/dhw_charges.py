@@ -16,7 +16,7 @@ is passed in, never imported at run time.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 from functools import partial
 from typing import TYPE_CHECKING, Any, Callable, NamedTuple
@@ -48,6 +48,39 @@ _COP_KNOT_K = 1.0
 #: differ by about a thousandth of a kelvin along the fixtures' plans
 #: (``dev/audit/harnesses/r11_honest_dhw_runs.py``, ``stores``).
 _STORE_MARGIN_K = 0.02
+
+
+def shortfall_price(prices: np.ndarray) -> float:
+    """One kelvin of hot water short for one step, in ``prices``' currency: the cost LP's slack price."""
+    return 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
+
+
+def hot_water_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL_K) -> np.ndarray:
+    """How far the tank sits under each step's requirement, K: ``temps`` one longer leads with the
+    initial tank temperature, which is not a planned one and is dropped; gaps within ``dead_band`` read 0.0."""
+    req, planned = np.asarray(requirement, dtype=float), np.asarray(temps, dtype=float)
+    planned = planned[1:] if planned.size > req.size else planned
+    steps = min(planned.size, req.size)
+    return np.asarray(np.where((g := req[:steps] - planned[:steps]) <= dead_band, np.minimum(g, 0.0), g))
+
+
+class Requirement(np.ndarray):
+    """What a build asks the tank to hold at the end of each step, degC. ``owed`` is that less a disinfection cycle's run-up:
+    the way to the cycle, which each build places by itself, so no plan pays for the way, only for the cycle it misses and its hold."""
+
+    owed: np.ndarray
+
+
+def owed_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL_K) -> np.ndarray:
+    """``hot_water_gaps`` under what a plan pays for missing (``Requirement.owed``), a plain requirement as it stands."""
+    return hot_water_gaps(getattr(requirement, "owed", requirement), temps, dead_band=dead_band)
+
+
+def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> float:
+    """A walk's hot-water shortfall at ``shortfall_price``: each step short by more than
+    ``SHORTFALL_K`` pays its gap, K, as the cost LP's slack does; zero where every step holds."""
+    gaps = owed_gaps(requirement, temps)
+    return shortfall_price(prices) * float(np.sum(np.maximum(0.0, gaps))) if gaps.size else 0.0
 
 
 def charge_refusal(
@@ -454,6 +487,13 @@ class _StoreProgram:
         return None
 
 
+def run_cost(ctx: _DhwPlanContext, charge: ChargeRuns | None, floor: float, space: np.ndarray, plan: np.ndarray) -> float:
+    """What ``plan`` costs to run: its energy at the planning prices and, where runs are planned, the starts of the draw
+    it makes together with ``space``, so a charge beside a space run is no start."""
+    energy = float(np.sum(ctx.prices * plan) * ctx.dt)
+    return energy if charge is None else energy + charge.start_cost * runs.start_count(space + plan, floor, charge.running)
+
+
 def commit_charges(
     planner: DhwPlanner,
     plan: np.ndarray,
@@ -473,9 +513,8 @@ def commit_charges(
     The candidates are the store program's plan and the lifted plan (each
     step under the floor raised to it), each clamped to the rating and kept
     only if every charge runs (:func:`charges_run`) and
-    :func:`charge_refusal` passes it on its own walk. The cheapest ships:
-    its energy at the planning prices plus the starts of the combined draw,
-    so a charge beside a space run is no start. With no candidate, ``plan``,
+    :func:`charge_refusal` passes it on its own walk. The cheapest ships
+    (:func:`run_cost`). With no candidate, ``plan``,
     which ``place_startable`` already left startable. ``start_below`` and
     ``charge_running`` are the floor repair's: the start condition
     (``dhw_start.dhw_start_temps``) and whether a charge is under way at
@@ -501,16 +540,12 @@ def commit_charges(
             return "level", 0
         return charge_refusal(candidate, start_below, temps_of, held, charge_running) or candidate
 
-    def cost(candidate: np.ndarray) -> float:
-        starts = runs.start_count(space + candidate, floor, charge.running)
-        return float(np.sum(ctx.prices * candidate) * ctx.dt) + charge.start_cost * starts
-
     program = _StoreProgram(planner, ctx, plan, tank, (held, np.maximum(limits[1], walk[1:])), forced_off, space)
     proposed = (
         program.accepted(startable_steps(plan, walk, start_below, charge_running), fits),
         fits(np.where((plan > 0.0) & (plan < floor), floor, plan)),
     )
-    return min((c for c in proposed if isinstance(c, np.ndarray)), key=cost, default=plan)
+    return min((c for c in proposed if isinstance(c, np.ndarray)), key=partial(run_cost, ctx, charge, floor, space), default=plan)
 
 
 def tank_shared(model: ThermalModel) -> bool:
@@ -556,10 +591,11 @@ def ship_charges(
     limits: tuple[np.ndarray, np.ndarray], forced_off: np.ndarray | None, start_below: np.ndarray | None,
     space_demand: np.ndarray | None, charge_running: bool = True,
 ) -> np.ndarray:
-    """The planner's finished ``plan`` committed (:func:`commit_charges`) and held to the hour (:func:`hold_to_the_hour`).
+    """The planner's finished ``plan`` committed (:func:`commit_charges`), held to the hour (:func:`hold_to_the_hour`) and
+    settled (:func:`settle`).
 
     Held in every solve and for every store: the stages before only add heat or cut it, so none of them can make room
-    before a missed step."""
+    before a missed step. Settled last, because every stage before buys for the plan as it found it."""
     plan = commit_charges(planner, plan, store, limits, forced_off, start_below, space_demand, charge_running)
     ctx, ceiling = store[0], np.asarray(limits[1], dtype=float)
     plan, forced_off = plan if ctx.top_kw is None else np.minimum(plan, ctx.top_kw), ctx.off_or_held(forced_off)
@@ -578,11 +614,134 @@ def ship_charges(
         """Not on a tank too warm for the pump to start on."""
         return bool(startable_steps(trial, temps, start_below, charge_running)[hour])
 
-    return hold_to_the_hour(
+    plan = hold_to_the_hour(
         plan, walk, np.minimum(np.asarray(limits[0], dtype=float), ceiling), ceiling,
         block_kw, block_kw, may_charge,
         lambda trial: planner._clamp_dhw_to_capacity(
             trial, store[1], ctx.outdoor_temps, store[2], ctx.dt, ceiling, ctx.humidity), ctx.p_dhw_max, forced_off)
+    space = np.zeros(ctx.n_steps) if space_demand is None else np.clip(space_demand, 0.0, None)
+    return settle(
+        _Yardstick(planner, store, limits, space, start_below, charge_running),
+        plan, np.ones(ctx.n_steps, dtype=bool) if forced_off is None else ~forced_off)
+
+
+#: What bounds the work of :func:`settle`, never what it decides by: changes kept in one plan, charges tried elsewhere and
+#: the steps each is tried in, and how far ahead of a missed step heat for it is tried, steps.
+_SETTLE_ROUNDS, _MOVED, _MOVED_TO, _ADDED_AHEAD = 24, 4, 8, 16
+#: The least a change must save, in the prices' currency: under it two plans are one plan.
+_SAVING = 1e-4
+
+
+class _Judged(NamedTuple):
+    """A plan on its own tank walk."""
+
+    plan: np.ndarray
+    temps: np.ndarray
+    #: How far the tank ends under what it is asked, summed over the steps, K.
+    missed: float
+    #: :func:`run_cost` and the priced shortfall (:func:`hot_water_breach_cost`).
+    cost: float
+
+
+class _Yardstick:
+    """What :func:`settle` judges every plan of one solve by: the commit's own cost, and the limits no plan may break."""
+
+    def __init__(
+        self, planner: DhwPlanner, store: tuple[_DhwPlanContext, float, np.ndarray], limits: tuple[np.ndarray, np.ndarray],
+        space: np.ndarray, start_below: np.ndarray | None, charge_running: bool,
+    ) -> None:
+        self.ctx, self.tank, self.asked = store[0], store[1:], limits[0]
+        self.planner, self.start_below, self.running = planner, start_below, charge_running
+        self.ceiling = np.asarray(limits[1], dtype=float)
+        self.need = np.minimum(np.asarray(limits[0], dtype=float), self.ceiling)
+        charge = planner.charge_runs
+        floor = runs.floor_kw(planner.model.params.min_electrical_power)
+        self.lowest_kw, self.price_of = max(floor, self.ctx.min_run_power), partial(run_cost, self.ctx, charge, floor, space)
+
+    def judge(self, plan: np.ndarray, known: _Judged | None = None) -> _Judged:
+        """``plan`` walked, from the first step where it leaves ``known``."""
+        if known is None:
+            temps = self.planner._ctx_temps(self.ctx, *self.tank, plan)
+        else:
+            temps = known.temps.copy()
+            self.planner._dhw_extend_temps(
+                temps, int(np.argmax(plan != known.plan)), plan, self.ctx.outdoor_temps, self.tank[1], self.ctx.dt, self.ctx.humidity)
+        missed = float(np.sum(np.maximum(hot_water_gaps(self.need, temps), 0.0)))
+        return _Judged(plan, temps, missed, self.price_of(plan) + hot_water_breach_cost(self.asked, temps, self.ctx.prices))
+
+    def runs_whole(self, plan: np.ndarray) -> bool:
+        """Whether every charge is one the pump can run (:func:`charges_run`), on a solve that plans runs."""
+        charge = self.planner.charge_runs
+        return charge is None or charges_run(plan, self.lowest_kw, not charge.clamped)
+
+    def may_replace(self, trial: _Judged, kept: _Judged, top: np.ndarray) -> bool:
+        """Whether ``trial`` is no worse for the tap or the pump than ``kept``: no more missed, no step over ``top``, no
+        charge left a fragment, and every step it adds or raises one the pump would charge in."""
+        added = (trial.plan > 0.0) & (trial.plan != kept.plan)
+        return bool(
+            trial.missed <= kept.missed + 1e-6 and np.all(trial.temps[1:] <= top)
+            and (self.runs_whole(trial.plan) or not self.runs_whole(kept.plan))
+            and np.all(startable_steps(trial.plan, trial.temps, self.start_below, self.running)[added]))
+
+
+def _changes(rule: _Yardstick, kept: _Judged, free: np.ndarray, served: np.ndarray) -> Iterator[np.ndarray]:
+    """The plans one whole step away from ``kept``: a charge dropped, one of the dearest moved to a cheaper free step, and
+    heat added ahead of a step that misses a need ``served`` says some plan meets."""
+    plan, prices, highest = kept.plan, rule.ctx.prices, rule.ctx.p_dhw_max
+
+    def put(step: int, level: float, emptied: int | None = None) -> np.ndarray:
+        out = plan.copy()
+        if emptied is not None:
+            out[emptied] = 0.0
+        out[step] = level
+        return out
+
+    charges = sorted(np.flatnonzero((plan > 0.0) & free).tolist(), key=lambda i: -prices[i] * plan[i])
+    for i in charges:
+        yield put(i, 0.0)
+    idle = [k for k in np.argsort(prices, kind="stable").tolist() if free[k] and not plan[k] > 0.0]
+    for i in charges[:_MOVED]:
+        for k in [k for k in idle[:_MOVED_TO] if prices[k] < prices[i]]:
+            yield put(k, max(float(plan[i]), rule.lowest_kw), emptied=i)
+    short = np.flatnonzero((hot_water_gaps(rule.need, kept.temps) > 0.0) & served)
+    if short.size:
+        for k in range(max(0, int(short[0]) - _ADDED_AHEAD), int(short[-1]) + 1):
+            for level in (rule.lowest_kw, highest):
+                if free[k] and level > plan[k] + 1e-6:
+                    yield put(k, level)
+
+
+def settle(rule: _Yardstick, plan: np.ndarray, free: np.ndarray) -> np.ndarray:
+    """``plan`` after whole steps of it are dropped, moved or added while that is cheaper and the tap misses no more.
+
+    The stages before each add heat for a miss they found, at the pump's lowest level, and none of them takes back a step
+    that a later one made needless or that a cheaper hour could hold (#5327, #5330, #5333). Here each round tries every
+    such change (:func:`_changes`) on the plan as it ships and keeps the cheapest by ``rule``'s cost, in which missed hot
+    water outranks money. Heat is added only for a need that full power in every ``free`` step would meet: the shortfall's
+    price is so far above the power's that a need no plan can meet would buy power without end.
+    """
+    ctx = rule.ctx
+    if rule.lowest_kw > ctx.p_dhw_max:
+        return plan
+    kept = rule.judge(np.array(plan, dtype=float))
+    top = np.maximum(rule.ceiling, kept.temps[1:]) + 1e-6
+    served = np.zeros(ctx.n_steps, dtype=bool)
+    if kept.missed > 0.0:
+        most = rule.planner._ctx_temps(ctx, *rule.tank, np.where(free, ctx.p_dhw_max, kept.plan))
+        served = ~(hot_water_gaps(rule.need, most) > 0.0)
+    for _ in range(_SETTLE_ROUNDS):
+        best = None
+        for change in _changes(rule, kept, free, served):
+            under = kept.cost - _SAVING if best is None else best.cost
+            if rule.price_of(change) >= under:  # the walk can only add to it
+                continue
+            trial = rule.judge(change, kept)
+            if trial.cost < under and rule.may_replace(trial, kept, top):
+                best = trial
+        if best is None:
+            break
+        kept = best
+    return kept.plan
 
 
 #: Missed steps one plan makes room for (:func:`hold_to_the_hour`); a plan short of more has another cause.

@@ -142,7 +142,7 @@ def candidates() -> None:
     It prints the priced shortfall of its tank walk at the raw powers (``hot_water_breach_cost`` x
     ``price_weight``, the harness's own walk, the same for both sides). ``priced`` is the decision that
     sum makes; ``AGREES`` or ``DIFFERS`` compares it with what production did."""
-    from heatpump_optimizer.dhw_planner import hot_water_breach_cost
+    from heatpump_optimizer.optimizer import hot_water_breach_cost
     real = om.HeatPumpOptimizer._co_optimize
     log: list[str] = []
 
