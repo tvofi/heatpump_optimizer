@@ -2,8 +2,8 @@
 """Comment units of seat D5-s10 that the code contradicts, each re-tested against the live tree.
 
 Metric: units whose quoted wording still stands while the recorded code fact against it still holds (criteria C1, C2).
-Run:    PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py [--file F] [--kind K] [--perturb] [--list]
-Expect: contradicted_units equals the value printed at the baseline 9b111749 (+-0); --perturb prints 0. linux x86_64.
+Run:    PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py [--file F] [--kind K] [--unit RE] [--perturb] [--list]
+Expect: contradicted_units =332 at the baseline 9b111749 (+-0), the finding's own number under --file or --unit; --perturb prints 0. linux x86_64.
 Hooks:  tools/audit/text_ledger.py:units_of (the unit texts, D5 comments and D6 strings) over each file of facts.tsv, and the
         code each row names. facts.tsv: unit id, kind, wording, fact.
   name  an identifier the unit names occurs as code nowhere in the tree;
@@ -18,7 +18,7 @@ import argparse, collections, io, json, os, re, sys, time, tokenize
 T0, H0 = time.process_time(), time.thread_time()
 sys.path.insert(0, "tools/audit")
 import text_ledger as TL
-ap = argparse.ArgumentParser(); ap.add_argument("--file"); ap.add_argument("--kind"); ap.add_argument("--perturb", action="store_true"); ap.add_argument("--list", action="store_true")
+ap = argparse.ArgumentParser(); ap.add_argument("--file"); ap.add_argument("--kind"); ap.add_argument("--unit", help="regex over the unit id"); ap.add_argument("--perturb", action="store_true"); ap.add_argument("--list", action="store_true")
 a = ap.parse_args(); HERE = os.path.dirname(os.path.abspath(__file__))
 src = {}
 def lines(p):
@@ -63,7 +63,7 @@ def holds(kind, want, fact, t):
 per = collections.Counter(); kinds = collections.Counter(); total = 0; no = []
 for l in open(os.path.join(HERE, "facts.tsv"), encoding="utf-8"):
     uid, kind, want, fact = l.rstrip("\n").split("\t"); f = uid.removeprefix("S:").split("#")[0]
-    if (a.file and f != a.file) or (a.kind and kind != a.kind): continue
+    if (a.file and f != a.file) or (a.kind and kind != a.kind) or (a.unit and not re.search(a.unit, uid)): continue
     t = text_of(uid); ok = t is not None and holds(kind, want, fact, t); total += 1
     if ok: per[f] += 1; kinds[kind] += 1
     else: no.append((uid, kind, "unit gone" if t is None else "fact does not hold"))

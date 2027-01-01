@@ -61,7 +61,7 @@ In web-fix-wave.js, web-stamp.js and web-triage.js GH_WRITE says never together 
 
 The prompt interpolates ${GH_READ} ${GH_WRITE} ${GH_MERGE}, so the merging agent reads two orders it breaks by being dispatched.
 
-Value 6 units (3 files; 2 in each): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --kind code --file .claude/workflows/web-fix-wave.js`. Perturbation: claims.py --perturb: take the forbidding words out of the grant texts in memory -> 0.
+Value 6 units (3 files; 2 in each): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --unit "web-.*#(1524fb6a39|493890590e)"`. Perturbation: claims.py --perturb: take the forbidding words out of the grant texts in memory -> 0.
 
 ### D5-s10-06 (low, hygiene) guard_pins.py: 116 comment or message units the code contradicts (C1/C2)
 

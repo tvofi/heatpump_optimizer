@@ -1766,7 +1766,7 @@
    "claim": "In web-fix-wave.js, web-stamp.js and web-triage.js GH_WRITE says never together with the merge grant and GH_MERGE says do not hold the read grant here, yet mergePrompt opens with all three.",
    "mechanism": "The prompt interpolates ${GH_READ} ${GH_WRITE} ${GH_MERGE}, so the merging agent reads two orders it breaks by being dispatched.",
    "evidence": {
-    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --kind code --file .claude/workflows/web-fix-wave.js",
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --unit \"web-.*#(1524fb6a39|493890590e)\"",
     "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
     "value": 6,
     "unit": "units (3 files; 2 in each)",
