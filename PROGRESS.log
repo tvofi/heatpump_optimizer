@@ -24,3 +24,4 @@
 1798845446 HB waits for done-pin
 1798845483 INBOX acked through 1
 1798845606 HB alive
+1798845625 CKPT F1 of the live review repaired at 6027a2632f: the first figure's unit is back, the reviewer's probe keeps 0.11 and 0.14 in all four houses snapshot b28f69ea1f3a
