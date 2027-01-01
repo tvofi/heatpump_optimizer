@@ -6,15 +6,17 @@ Metric: ``houses`` prints, per house, a hash of the plan's own configuration, ho
     install row of ``tests/generality_matrix.py`` (zones, tanks, valve modes, hot water);
     ``dead`` kills every sensor of the same installs and prints how many they named as a problem;
     ``silence`` hears a meter that never repeats a value for two days, then nothing for a day, and prints per slot
-    whether its last value is still taken as current.
+    whether its last value is still taken as current;
+    ``switchback`` runs a hot-water cycle and then a heating one with the floor return reading 27 °C, and prints how far
+    the slab moved in the second.
 Source: the real coordinator and ``inputs.InputReader`` of ``--repo`` on ``tests/plants.py``'s injected series; no solve runs.
-Run: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_seam_readings.py houses|dead|silence [--repo DIR] [--perturb]
+Run: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_seam_readings.py houses|dead|silence|switchback [--repo DIR] [--perturb]
 Expect: every ``plan`` hash of ``houses`` is the same at the head and at 4989674191b5; the ``published`` ones differ where the
     export price of a house without panels, or the name a frequency or buffer-room reading is aged under, does. ``silence`` prints ``taken=0`` at the head and
-    ``taken=13`` there.
+    ``taken=13`` there; ``switchback`` prints 0 there and the loop's own merge at the head.
 Null control: ``silence`` also counts a meter that rests at 0, which stays taken at both ends (``resting_taken``).
     ``--perturb`` moves the indoor reading by 0.1 K (``houses``) or has the meter repeat a value (``silence``): every hash
-    moves, and ``taken`` is 0 at both ends.
+    moves, and ``taken`` is 0 at both ends. In ``switchback`` it heats in both cycles, and both ends move the slab alike.
 """
 from __future__ import annotations
 
@@ -33,7 +35,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
     os.environ.setdefault(_v, "1")
 
 args = argparse.ArgumentParser()
-args.add_argument("arm", choices=("houses", "dead", "silence"))
+args.add_argument("arm", choices=("houses", "dead", "silence", "switchback"))
 args.add_argument("--repo", default=str(Path(__file__).resolve().parents[3]))
 args.add_argument("--perturb", action="store_true")
 args.add_argument("--dump", default="", help="write each house's fields to this folder")
@@ -162,4 +164,21 @@ def silence() -> None:
     print(f"RESULT resting_taken={sum(taken(key, unit, '0') for key, unit in MOVING.items() if unit == 'kW')} count")
 
 
-{"houses": houses, "dead": dead, "silence": silence}[OPT.arm]()
+def switchback() -> None:
+    hass, _entry, coord = make("switchback", {const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.ret", const.CONF_HEAT_PUMP_MODE_ENTITY: "select.mode"})
+    slab = []
+
+    async def both():
+        for i, mode in enumerate(("heat" if OPT.perturb else "DHW", "heat")):
+            now = NOW + timedelta(minutes=30 * i)
+            dt_util.freeze(now)
+            hass.states.set("sensor.ret", FakeState("27.0", unit="°C", last_updated=now, last_reported=now))
+            hass.states.set("select.mode", FakeState(mode, attributes={"options": ["heat", "DHW"]}, last_updated=now, last_reported=now))
+            await coord._update_current_state()
+            slab.append(coord._ctx._current_state.slab_temperature)
+
+    asyncio.run(both())
+    print(f"RESULT slab_moved={slab[1] - slab[0]:.4f} K")
+
+
+{"houses": houses, "dead": dead, "silence": silence, "switchback": switchback}[OPT.arm]()
