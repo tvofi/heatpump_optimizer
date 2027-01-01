@@ -1628,7 +1628,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.services:SERVICE_SCHEMA_APPLY_TOPOLOGY",
@@ -1671,7 +1671,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.thermal_model:dhw_step_target_c",
@@ -1708,7 +1708,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._forecast_arrays",
@@ -1754,7 +1754,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.manual_plan:the code matched by this file's anchors in rows.jsonl",
@@ -1791,7 +1791,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.mixing_valve:the code matched by this file's anchors in rows.jsonl",
@@ -1828,7 +1828,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.narrative:the code matched by this file's anchors in rows.jsonl",
@@ -1865,7 +1865,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.notifier:the code matched by this file's anchors in rows.jsonl",
@@ -1902,7 +1902,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.payload:the code matched by this file's anchors in rows.jsonl",
@@ -1939,7 +1939,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.plan_rows:the code matched by this file's anchors in rows.jsonl",
@@ -1976,7 +1976,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.plan_slots:the code matched by this file's anchors in rows.jsonl",
@@ -2013,7 +2013,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.plan_step:the code matched by this file's anchors in rows.jsonl",
@@ -2050,7 +2050,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.prefill_offer:the code matched by this file's anchors in rows.jsonl",
@@ -2087,7 +2087,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.presets:the code matched by this file's anchors in rows.jsonl",
@@ -2124,7 +2124,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.price_model:_newest_days",
@@ -2161,7 +2161,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.process_plant:the code matched by this file's anchors in rows.jsonl",
@@ -2198,7 +2198,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.process_worker:the code matched by this file's anchors in rows.jsonl",
@@ -2235,7 +2235,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.published_plan:the code matched by this file's anchors in rows.jsonl",
@@ -2272,7 +2272,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.pump_arbiter:_dhw_gate_c",
@@ -2309,7 +2309,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.pump_mode:the code matched by this file's anchors in rows.jsonl",
@@ -2346,7 +2346,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.pump_schedule:the code matched by this file's anchors in rows.jsonl",
@@ -2383,7 +2383,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.pump_signals:the code matched by this file's anchors in rows.jsonl",
@@ -2420,7 +2420,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.quick_setup:the code matched by this file's anchors in rows.jsonl",
@@ -2457,7 +2457,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.quiet_windows:save_overlap",
@@ -2494,7 +2494,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:the code matched by this file's anchors in rows.jsonl",
@@ -2531,7 +2531,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.services:the code matched by this file's anchors in rows.jsonl",
@@ -2568,7 +2568,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.setpoint_check:the code matched by this file's anchors in rows.jsonl",
@@ -2605,7 +2605,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.settings_index:the code matched by this file's anchors in rows.jsonl",
@@ -2642,7 +2642,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.setup_check:the code matched by this file's anchors in rows.jsonl",
@@ -2679,7 +2679,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.setup_history:the code matched by this file's anchors in rows.jsonl",
@@ -2716,7 +2716,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.setup_page:the code matched by this file's anchors in rows.jsonl",
@@ -2753,7 +2753,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.setup_slots:the code matched by this file's anchors in rows.jsonl",
@@ -2790,7 +2790,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.slab_keep:the code matched by this file's anchors in rows.jsonl",
@@ -2827,7 +2827,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.snapshots:the code matched by this file's anchors in rows.jsonl",
@@ -2864,7 +2864,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.solve_pipeline:the code matched by this file's anchors in rows.jsonl",
@@ -2901,7 +2901,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.store_schema:the code matched by this file's anchors in rows.jsonl",
@@ -2938,7 +2938,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.supply_hold:the code matched by this file's anchors in rows.jsonl",
@@ -2975,7 +2975,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.switch:the code matched by this file's anchors in rows.jsonl",
@@ -3012,7 +3012,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.sysid:the code matched by this file's anchors in rows.jsonl",
@@ -3049,7 +3049,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.tank_memory:the code matched by this file's anchors in rows.jsonl",
@@ -3086,7 +3086,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.tariff:peak_cost_smooth",
@@ -3123,7 +3123,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.thermal_learning:the code matched by this file's anchors in rows.jsonl",
@@ -3160,7 +3160,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.thermal_model:dhw_step_target_c",
@@ -3197,7 +3197,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.topology:layout_edges",
@@ -3234,7 +3234,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.valve_store:the code matched by this file's anchors in rows.jsonl",
@@ -3271,7 +3271,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:PlanSource.awayStripHtml",
@@ -3308,7 +3308,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "dev.audit.harnesses.d15_bundle_reads:the code matched by this file's anchors in rows.jsonl",
@@ -3345,7 +3345,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "dev.audit.harnesses.dhw_duty_entity:the code matched by this file's anchors in rows.jsonl",
@@ -3382,7 +3382,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "dev.audit.harnesses.dhw_echoed_mode:the code matched by this file's anchors in rows.jsonl",
@@ -3419,7 +3419,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "dev.audit.harnesses.drain_admission_probe:the code matched by this file's anchors in rows.jsonl",
@@ -3456,7 +3456,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "dev.audit.harnesses.draw_map_linearity:the code matched by this file's anchors in rows.jsonl",
@@ -3493,7 +3493,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "dev.audit.harnesses.dual_path:the code matched by this file's anchors in rows.jsonl",
@@ -3530,7 +3530,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "dev.audit.harnesses.duty_switch_seeded_descent:the code matched by this file's anchors in rows.jsonl",
@@ -3567,7 +3567,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "dev.audit.harnesses.eg_b7_seam_hubs:the code matched by this file's anchors in rows.jsonl",
@@ -3604,7 +3604,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "dev.audit.harnesses.emitter_evidence_p1:the code matched by this file's anchors in rows.jsonl",
@@ -3641,7 +3641,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests.features_dhw:the code matched by this file's anchors in rows.jsonl",
@@ -3678,7 +3678,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.store_schema:the code matched by this file's anchors in rows.jsonl",
@@ -3715,7 +3715,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components.heatpump_optimizer.topology:layout_edges",
@@ -3752,7 +3752,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:PlanSource.awayStripHtml",
@@ -3789,7 +3789,7 @@
     "cpu_or_wall": "count",
     "contention_note": "shared box; counts and delivered values only",
     "tolerance": "exact",
-    "load1": 9.0,
+    "load1": 1.15,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tests.features_dhw:the code matched by this file's anchors in rows.jsonl",
