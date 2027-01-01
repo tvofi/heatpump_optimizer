@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D14-s2-neon-opus2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2026-12-31T23:33:14Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D14-s2-neon"
+  ],
+  "updated_at": "2027-01-01T02:08:52Z",
+  "note": "commit e215226e7c269db5fa8b4a3d8272151c87eb0362 atop 8f9278b; D14.M1=88/88, M2-M4=59/88 (29 D14-s1), M5=88/88; preserved D14-s2-71..75, new D14-s2-76 (mutation_stub_timeout_diag.py); doc_claims rc=0 'ALL 493 checks PASSED', features rc=124 'The value stored to restore for text is unusable (x): nothing is restored', stress rc=124 '', arch_score_head rc=0 'ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED', class_ratchet --self-test P2 rc=1 'timed out after 900 seconds', field_coverage --only census rc=0 'FIELD COVERAGE ok', field_coverage rc=0 'FIELD COVERAGE ok', closure record class_ratchet rc=0 'RESULT classes=27 controls_run=25 void=1 failed=0', mutation_table rc=0 'seed_pool_seconds).', closure selftest rc=0 'ALL 137 closure shrink pins PASSED', closure record arch_score_head rc=0 'ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED', closure check rc=0 'closure: committed closures cover every file this run touched', p2_fact_twice --fixture rc=0 'RESULT fixture.total=0', plan_view rc=0 'plan reason codes, price provenance and slot energy OK', card.mjs rc=null (600s parent limit) 'ALL CARD CHECKS PASSED', mutation_stub_timeout_diag rc=0 'RESULT swapins=0 count', --null rc=0 'RESULT swapins=0 count', --perturb rc=0 'RESULT swapins=0 count'; NOT RUN: unscoped stress.py, already-measured cells in 8f9278b, agreement_py.py --run (needs v6.5.0), 29 D14-s1 classes, quiet-window D14.M5 timings, -hb push"
 }
