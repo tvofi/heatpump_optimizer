@@ -305,6 +305,86 @@ def _finite_foreign(value: Any) -> Any:
     return value
 
 
+#: The properties Home Assistant reads to build a state write, on every
+#: platform this integration has. Every number it publishes leaves through
+#: one of them, which is why the plain-and-finite scrub is installed here
+#: rather than repeated per entity -- and why an entity added next year
+#: gets it without anyone remembering to ask for it.
+_PUBLISHED = (
+    "native_value",
+    "extra_state_attributes",
+    "native_current_temperature",
+    "native_target_temperature",
+)
+
+#: The pre-native spelling of each native member a platform base gained
+#: late. Home Assistant 2026.11 serves the climate temperatures under the
+#: native names and logs every class still defining the old ones; the
+#: supported floor reads only the old ones. Where no Home Assistant base
+#: of the class carries the native member, the old name is installed as
+#: the same member object, after the scrub, so the scrub covers whichever
+#: name the running core reads.
+_PRE_NATIVE = {
+    "native_current_temperature": "current_temperature",
+    "native_target_temperature": "target_temperature",
+    "_attr_native_temperature_unit": "_attr_temperature_unit",
+}
+
+
+def _scrub_published(cls: type) -> None:
+    """Wrap every subclass's published properties in the finite scrub.
+
+    The property scrubbed is the one Home Assistant reads: resolved
+    through the MRO, so a mixin whose runtime base is ``object`` (the
+    sensor platform's) is scrubbed on each entity that inherits it, where
+    keying on the class's own ``__dict__`` let its value through (D7-s2-51).
+    Only Home Assistant's own defaults are left as they are: they read
+    the ``_attr_*`` the integration set, and belong to its state machinery.
+    """
+    for name in _PUBLISHED:
+        prop = getattr(cls, name, None)
+        if not isinstance(prop, property) or prop.fget is None:
+            continue
+        if getattr(prop.fget, "_finite_scrubbed", False):
+            continue
+        owner = next(k for k in cls.__mro__ if name in vars(k))
+        if owner.__module__.partition(".")[0] == "homeassistant":
+            continue
+
+        def scrubbed(
+            self: HeatPumpOptimizerEntity,
+            _fget: Callable[[Any], Any] = prop.fget,
+            _named: bool = name == "extra_state_attributes",
+        ) -> Any:
+            value = _finite(_fget(self))
+            if _named and (missing := self._missing()) is not None:
+                return {"waiting_for": missing, **(value or {})}
+            return value
+
+        scrubbed.__name__ = name
+        scrubbed.__doc__ = prop.fget.__doc__
+        setattr(scrubbed, "_finite_scrubbed", True)
+        setattr(cls, name, property(scrubbed, prop.fset, prop.fdel))
+
+
+def _name_pre_native(cls: type) -> None:
+    """Install each native member under its old name where the running core reads that."""
+    for name, old in _PRE_NATIVE.items():
+        if not hasattr(cls, name):
+            continue
+        # Detected on the base, never on a version: a core whose platform
+        # base carries the native member reads it, and an old name here
+        # would be reported as deprecated.
+        member = name.removeprefix("_attr_")
+        if any(
+            member in vars(k)
+            for k in cls.__mro__
+            if k.__module__.partition(".")[0] == "homeassistant"
+        ):
+            continue
+        setattr(cls, old, getattr(cls, name))
+
+
 class Gate(NamedTuple):
     """One thing an entity needs before it answers, declared once (ADR-R13-011).
 
@@ -334,80 +414,11 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
     #: The platform the pinned ``entity_id`` is registered under.
     _platform_domain: str = ""
 
-    #: The properties Home Assistant reads to build a state write, on every
-    #: platform this integration has. Every number it publishes leaves through
-    #: one of them, which is why the plain-and-finite scrub is installed here
-    #: rather than repeated per entity -- and why an entity added next year
-    #: gets it without anyone remembering to ask for it.
-    _PUBLISHED = (
-        "native_value",
-        "extra_state_attributes",
-        "native_current_temperature",
-        "native_target_temperature",
-    )
-
-    #: The pre-native spelling of each native member a platform base gained
-    #: late. Home Assistant 2026.11 serves the climate temperatures under the
-    #: native names and logs every class still defining the old ones; the
-    #: supported floor reads only the old ones. Where no Home Assistant base
-    #: of the class carries the native member, the old name is installed as
-    #: the same member object, after the scrub, so the scrub covers whichever
-    #: name the running core reads.
-    _PRE_NATIVE = {
-        "native_current_temperature": "current_temperature",
-        "native_target_temperature": "target_temperature",
-        "_attr_native_temperature_unit": "_attr_temperature_unit",
-    }
-
     def __init_subclass__(cls, **kwargs: Any) -> None:
-        """Wrap every subclass's published properties in the finite scrub.
-
-        The property scrubbed is the one Home Assistant reads: resolved
-        through the MRO, so a mixin whose runtime base is ``object`` (the
-        sensor platform's) is scrubbed on each entity that inherits it, where
-        keying on the class's own ``__dict__`` let its value through (D7-s2-51).
-        Only Home Assistant's own defaults are left as they are: they read
-        the ``_attr_*`` the integration set, and belong to its state machinery.
-        """
+        """Scrub what every subclass publishes, and name it for the running core."""
         super().__init_subclass__(**kwargs)
-        for name in HeatPumpOptimizerEntity._PUBLISHED:
-            prop = getattr(cls, name, None)
-            if not isinstance(prop, property) or prop.fget is None:
-                continue
-            if getattr(prop.fget, "_finite_scrubbed", False):
-                continue
-            owner = next(k for k in cls.__mro__ if name in vars(k))
-            if owner.__module__.partition(".")[0] == "homeassistant":
-                continue
-
-            def scrubbed(
-                self: HeatPumpOptimizerEntity,
-                _fget: Callable[[Any], Any] = prop.fget,
-                _named: bool = name == "extra_state_attributes",
-            ) -> Any:
-                value = _finite(_fget(self))
-                if _named and (missing := self._missing()) is not None:
-                    return {"waiting_for": missing, **(value or {})}
-                return value
-
-            scrubbed.__name__ = name
-            scrubbed.__doc__ = prop.fget.__doc__
-            setattr(scrubbed, "_finite_scrubbed", True)
-            setattr(cls, name, property(scrubbed, prop.fset, prop.fdel))
-        for name, old in HeatPumpOptimizerEntity._PRE_NATIVE.items():
-            if not hasattr(cls, name):
-                continue
-            # Detected on the base, never on a version: a core whose platform
-            # base carries the native member reads it, and an old name here
-            # would be reported as deprecated.
-            member = name.removeprefix("_attr_")
-            if any(
-                member in vars(k)
-                for k in cls.__mro__
-                if k.__module__.partition(".")[0] == "homeassistant"
-            ):
-                continue
-            setattr(cls, old, getattr(cls, name))
+        _scrub_published(cls)
+        _name_pre_native(cls)
 
     #: What must hold for this entity to answer, in the order it is asked.
     _gates: tuple[Gate, ...] = ()
@@ -642,6 +653,15 @@ HOT_WATER = (
 def plan_too_old(data: Mapping[str, Any]) -> bool:
     """Whether the payload's plan is past its limit, as the coordinator judged it."""
     return bool(data.get("plan_stale"))
+
+
+#: What the payload says of the plan, as the entities that outlive it read it.
+_PLAN_KEYS = ("horizon", "predictive_info", "why_now", "predicted_savings", "savings_percentage", "dhw_heating_cost")
+
+
+def in_force(data: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The payload, its plan's facts ``None`` once the plan is too old to state any."""
+    return {**data, **dict.fromkeys(_PLAN_KEYS)} if plan_too_old(data) else data
 
 
 def enable_opened(hass: HomeAssistant, entities: Iterable[HeatPumpOptimizerEntity]) -> None:

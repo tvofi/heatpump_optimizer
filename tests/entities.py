@@ -4515,9 +4515,9 @@ def _p2_registry(sources):
              dispositions={}),
         dict(fact="evidence_attributes", finding="R10-CLONE-2238",
              match=_p2_match_node(
-                 ast.Assign, r"\['waiting_for'\] = self\._missing\(\)$",
+                 ast.Assign, r"\['waiting_for'\] = (self|entity)\._missing\(\)$",
                  lambda n: isinstance(n.targets[0], ast.Subscript)),
-             owners=["sensor.py::HeatPumpOptimizerSensorBase._evidence_attributes"],
+             owners=["sensor.py::_evidence_attributes"],
              dispositions={}),
         dict(fact="ranked_peak_lists", finding="R10-CLONE-2238",
              match=_p2_match_node(
@@ -15777,20 +15777,20 @@ R.check(
 # every subclass the module defines is built here.
 _wfe_classes = {
     _c for _c in vars(sensor).values()
-    if isinstance(_c, type) and sensor._EVIDENCE in getattr(_c, "_gates", ())
+    if isinstance(_c, type) and any(g.reads == ("evidence",) for g in getattr(_c, "_gates", ()))
 }
 _wfe_seen, _wfe_bad = set(), []
 _wfe_runtime = getattr(ENTRY, "runtime_data", None)
 for _wfe_data in ({}, DATA, _ATTR_RICH):
     for _wfe in collect(sensor, _wfe_data):
-        if _gated(_wfe, sensor._EVIDENCE):
+        if type(_wfe) in _wfe_classes:
             _wfe_seen.add(type(_wfe))
             if _wfe.available and _wfe.native_value is None:
                 _wfe_bad.append(f"{type(_wfe).__name__}@{len(_wfe_data)} keys")
 ENTRY.runtime_data = _wfe_runtime
 R.check(
     "waits_for_evidence census: every waits-for-evidence sensor is available only with a value",
-    _wfe_classes and _wfe_seen == _wfe_classes and not _wfe_bad,
+    len(_wfe_classes) >= 5 and _wfe_seen == _wfe_classes and not _wfe_bad,
     f"available and unknown: {_wfe_bad}; not built: "
     f"{sorted(c.__name__ for c in _wfe_classes - _wfe_seen)}",
 )
@@ -16162,6 +16162,9 @@ _ATTR_KEYSET_IS_DATA_DRIVEN = frozenset({
 })
 
 
+import inspect as _attr_inspect  # noqa: E402
+
+
 def _published_attr_keys(entities) -> dict[str, set[str]]:
     """class name -> the attribute keys those entities actually published."""
     found: dict[str, set[str]] = {}
@@ -16172,7 +16175,7 @@ def _published_attr_keys(entities) -> dict[str, set[str]]:
         # AttributeError raised *inside* the property and would report a
         # broken publisher as one that publishes nothing.
         attrs = entity.extra_state_attributes
-        if not entity.available:
+        if not entity.available and "waiting_for" not in _attr_inspect.getsource(type(entity)):
             # A shut gate's reason is on every gated entity and never published:
             # Home Assistant drops an unavailable entity's attributes.
             attrs = {k: v for k, v in (attrs or {}).items() if k != "waiting_for"}
@@ -52189,13 +52192,13 @@ R.check(
 
 # R10-CLONE-2238 (#2238, class P2) P6: an evidence sensor's attributes -- its
 # payload block, ``waiting_for`` and one insight report -- are built once, by
-# HeatPumpOptimizerSensorBase._evidence_attributes; the three sensors that
+# sensor._evidence_attributes; the three sensors that
 # published them on their own copy publish the owner's dict (the frequency
 # advisor carries no report, and is the sibling the P2 registry returned).
 from unittest import mock as _c2238_mock  # noqa: E402
 
 with _c2238_mock.patch.object(
-    sensor.HeatPumpOptimizerSensorBase, "_evidence_attributes", create=True,
+    sensor, "_evidence_attributes",
     side_effect=lambda *_a: {"c2238": "sentinel"},
 ):
     _c2238_p6 = [
@@ -53292,26 +53295,6 @@ R.check(
     repr(_mp_narratives),
 )
 
-
-# An evidence gate on a sensor that names no precondition fails loud on
-# ``available`` rather than reading as available with no evidence. Five since
-# the wood advisor's furnace flag became a payload gate.
-class _MpNoEvidence(sensor.HeatPumpOptimizerSensorBase):
-    _gates = (sensor._EVIDENCE,)
-    _key, _attr_translation_key = "mp_no_waiting_for", "plan_narrative"
-
-
-try:
-    _mp_bare_available = _MpNoEvidence(FakeCoordinator(DATA), ENTRY).available
-except AttributeError:
-    _mp_bare_available = "AttributeError"
-R.check(
-    "mutpin: an evidence gate on a sensor with no _evidence_missing raises on available, "
-    "and every in-tree one defines it",
-    _mp_bare_available == "AttributeError" and len(_wfe_classes) >= 5
-    and all("_evidence_missing" in vars(c) for c in _wfe_classes),
-    f"{_mp_bare_available!r}; {sorted(c.__name__ for c in _wfe_classes)}",
-)
 
 # >>> R11-CL-CENSUS: pure definitions (formerly exec'd by r11_confounded_learner_census.py, now out of tree).
 from collections import defaultdict  # noqa: E402

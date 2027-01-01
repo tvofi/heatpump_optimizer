@@ -32,7 +32,7 @@ from .const import (
 )
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, commanded_power_kw, publish_then_refresh
-from .entity import INDOOR_READING, dhw_setpoint, effective_outdoor, live_mode, payload_number, plan_too_old, zone_setpoint_attributes
+from .entity import INDOOR_READING, dhw_setpoint, effective_outdoor, live_mode, in_force, payload_number, zone_setpoint_attributes
 from .entity import published_displace, published_effective_displace
 from .entry_config import EntryConfig
 
@@ -49,14 +49,15 @@ PARALLEL_UPDATES = 1
 # temperatures shown only where something measured them, and the plan's own.
 _PUBLISHED_AS_IS: dict[str, Any] = {
     "current_price": None,
+    "predicted_savings": None,
+    "savings_percentage": None,
     "optimization_status": None,
     "ecl110_command_topic": None,
     "two_zone_enabled": False,
     "dhw_enabled": False,
     "dhw_heating_active": False,
+    "dhw_heating_cost": 0.0,
 }
-# The plan's own figures: ``None`` once it is too old, as their sensors are unavailable.
-_PLAN_FIGURES: dict[str, Any] = {"predicted_savings": None, "savings_percentage": None, "dhw_heating_cost": 0.0}
 _MEASURED_TEMPERATURES = (
     "slab_temperature", "upper_floor_temperature", "lower_floor_temperature",
     "floor_return_temperature", "dhw_temperature",
@@ -219,9 +220,9 @@ class HeatPumpOptimizerClimate(HeatPumpOptimizerEntity, ClimateEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return extra state attributes including two-zone info."""
-        data = self.coordinator.data
-        if not data:
+        if not self.coordinator.data:
             return {}
+        data = in_force(self.coordinator.data)
         action = data.get("current_action", {})
         config = self.coordinator.effective_config
         attrs = {
@@ -239,15 +240,14 @@ class HeatPumpOptimizerClimate(HeatPumpOptimizerEntity, ClimateEntity):
         }
         for key, absent in _PUBLISHED_AS_IS.items():
             attrs[key] = data.get(key, absent)
-        too_old = plan_too_old(data)
-        for key, absent in _PLAN_FIGURES.items():
-            attrs[key] = None if too_old else data.get(key, absent)
         for key in _MEASURED_TEMPERATURES:
             attrs[key] = self._measured(key)
         predictive = data.get("predictive_info", {})
+        if predictive is None:  # of a plan too old: the keys stay, unknown
+            attrs.update(dict.fromkeys(_PREDICTIVE_INSIGHTS))
         if predictive:
             for key in _PREDICTIVE_INSIGHTS:
-                attrs[key] = None if too_old else predictive.get(key)
+                attrs[key] = predictive.get(key)
         return attrs
 
     async def _async_publish_displace_from_current_action(self, reason: str) -> None:

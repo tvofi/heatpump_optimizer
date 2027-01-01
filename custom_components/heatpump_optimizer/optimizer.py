@@ -2224,8 +2224,8 @@ def classify_space_steps(
     total = power if beside.other is None else power + beside.other
     power, other = _heating_draws(power, beside.other)
     cheap_cut, dearest = (float(np.percentile(prices, 35)), float(np.max(prices))) if len(prices) else (0.0, 0.0)
-    # On a flat price no step is cheap: the reason is another one.
-    cheap = [p <= cheap_cut < dearest for p in prices]
+    # A step at the day's dearest price is not cheap, which on a flat day is every step.
+    cheap = (np.asarray(prices) <= cheap_cut) & (np.asarray(prices) < dearest)
     harsher = slot_drivers.harsher_ahead(heat_loss_factors, outlook.outdoor, outlook.targets, n_steps, outlook.dt_hours)
     harsher &= slot_drivers.stores_heat(room_temps, n_steps)
     sunny = slot_drivers.solar_steps(surplus, total, n_steps)

@@ -16060,11 +16060,13 @@ def _sg_reasons(prices):
                                         np.full(n, 18.0), np.ones(n), None, n)
 
 
-_sg_flat, _sg_day = _sg_reasons([1.0] * 96), _sg_reasons([0.5] * 40 + [1.5] * 56)
+_sg_flat, _sg_day, _sg_dip = (_sg_reasons(p) for p in ([1.0] * 96, [0.5] * 40 + [1.5] * 56, [0.5] * 4 + [1.5] * 92))
 R.check(
-    "#5127: on a flat price no heating step is called cheap; null: the cheap hours of a priced day are",
+    "#5127: on a flat price no heating step is called cheap; null: the cheap hours of a priced day are, and the one cheap "
+    "hour of an otherwise flat day",
     _sg_payload.REASON_CHEAP_PRICE not in _sg_flat and _sg_payload.REASON_SCHEDULED in _sg_flat
-    and [r == _sg_payload.REASON_CHEAP_PRICE for r in _sg_day[:88]] == [True] * 40 + [False] * 48,
+    and [[r == _sg_payload.REASON_CHEAP_PRICE for r in day[:88]] for day in (_sg_day, _sg_dip)]
+    == [[True] * 40 + [False] * 48, [True] * 4 + [False] * 84],
     f"flat={sorted(set(_sg_flat))} day={sorted(set(_sg_day))}",
 )
 R.check(
