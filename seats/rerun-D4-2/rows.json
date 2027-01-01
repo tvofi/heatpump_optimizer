@@ -1,0 +1,455 @@
+[
+ {
+  "id": "D4-s2-01",
+  "harness": "dev/audit/rounds/round13/D4/s2/quiet_drop.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "0/12",
+  "rc": 0,
+  "seconds": 3.9,
+  "reproduced": "by-hand",
+  "other": {
+   "receipts_fired": "12",
+   "receipts_sent_default": "0/12",
+   "receipts_sent_no_quiet": "12/12",
+   "phases_with_zero_sent": "5/5",
+   "day_long_input_alarm_never_sent": "9/24",
+   "day_long_plan_alarm_never_sent": "9/24",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.36",
+  "thread_factor": "1.000",
+  "direction": "up",
+  "perturbed": "12/12",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "12/12"
+ },
+ {
+  "id": "D4-s2-02",
+  "harness": "dev/audit/rounds/round13/D4/s2/inert.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "6/6",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "saved_inert": "6/6",
+   "live_when_filled": "6/6",
+   "refused_elsewhere": "4/4",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.41",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": "5/6",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "6/6"
+ },
+ {
+  "id": "D4-s2-03",
+  "harness": "dev/audit/rounds/round13/D4/s2/ev_cycle.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "11/36",
+  "rc": 0,
+  "seconds": 1.3,
+  "reproduced": "by-hand",
+  "other": {
+   "cells_started": "36/36",
+   "cells_cycling": "11/36",
+   "worst_switches_per_day": "48",
+   "control_0kW_cycling": "0",
+   "leave_one_out_share": "0.21,0.29,0.42,0.46,0.33,0.12",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.38",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0/25",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D4-s2-04",
+  "harness": "dev/audit/rounds/round13/D4/s2/peak_defaults.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "2/7",
+  "rc": 0,
+  "seconds": 1.4,
+  "reproduced": "by-hand",
+  "other": {
+   "days_switching_SEK": "2/7",
+   "days_switching_EUR": "1/7",
+   "days_switching_pct": "7/7",
+   "days_never_cheap_again_SEK": "5/7",
+   "days_entering_economy_and_staying": "1/7",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.38",
+  "thread_factor": "1.000",
+  "direction": "up",
+  "perturbed": "4/7",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "7/7"
+ },
+ {
+  "id": "D4-s2-05",
+  "harness": "dev/audit/rounds/round13/D4/s2/vat_kind.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "6/6",
+  "rc": 0,
+  "seconds": 1.1,
+  "reproduced": "by-hand",
+  "other": {
+   "rates_accepted": "6/6",
+   "worst_ratio": "0.19",
+   "zero_accepted": "0.0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.43",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0/6",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D4-s2-06",
+  "harness": "dev/audit/rounds/round13/D4/s2/manual_note.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "1/1",
+  "rc": 0,
+  "seconds": 1.2,
+  "reproduced": "by-hand",
+  "other": {
+   "false_heating_claim": "1/1",
+   "raw_utc_timestamp": "1/1",
+   "messages_for_one_plan_over_3_reloads": "4",
+   "messages_for_one_plan_no_reload": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.39",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0/1",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "1"
+ },
+ {
+  "id": "D4-s2-07",
+  "harness": "dev/audit/rounds/round13/D4/s2/splice.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "20",
+  "rc": 0,
+  "seconds": 5.0,
+  "reproduced": "by-hand",
+  "other": {
+   "worded_cells": "55",
+   "english_cells": "20",
+   "english_cells_sv": "4",
+   "english_cells_da": "4",
+   "english_cells_nb": "4",
+   "english_cells_fi": "4",
+   "english_cells_de": "4",
+   "placeholders_in_english": "refused_fields,stage_banner,summary",
+   "combi_note_languages": "da,de,en,fi,nb,sv",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.36",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": "18",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "35/55"
+ },
+ {
+  "id": "D4-s2-08",
+  "harness": "dev/audit/rounds/round13/D4/s2/places.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "6/6",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "dead_places": "6/6",
+   "layout_errors_without_control": "3/3",
+   "card_path_steps": "102",
+   "card_path_steps_dead": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.46",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": "5/6",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D4-s2-09",
+  "harness": "dev/audit/rounds/round13/D4/s2/register.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "62",
+  "rc": 0,
+  "seconds": 0.7,
+  "reproduced": "by-hand",
+  "other": {
+   "formal": "62",
+   "informal": "203",
+   "pages_with_both": "8",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.50",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": "61",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D4-s2-71",
+  "harness": "dev/audit/rounds/round13/D4/s2-twin/h_stale_page_refs.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "12",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "live_freq_error": "freq_control_needs_modulating",
+   "live_flow_error": "flow_meter_needs_probes",
+   "stale_error_page_refs_en": "2",
+   "stale_error_page_refs_all_langs": "12",
+   "perturbed_stale_error_page_refs_en": "1",
+   "perturbed_stale_error_page_refs_all_langs": "6",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.05",
+  "thread_factor": "1.0000",
+  "direction": "down",
+  "perturbed": "6",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D4-s2-72",
+  "harness": "dev/audit/rounds/round13/D4/s2-twin/h_assistant_untranslated.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "30",
+  "rc": 0,
+  "seconds": 1.7,
+  "reproduced": "by-hand",
+  "other": {
+   "non_en_langs": "5",
+   "ui_chrome_slots_per_lang": "6",
+   "english_ui_slots_non_en": "30",
+   "perturbed_english_ui_slots_non_en": "25",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.05",
+  "thread_factor": "1.0000",
+  "direction": "down",
+  "perturbed": "25",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D4-s2-73",
+  "harness": "dev/audit/rounds/round13/D4/s2-twin/h_assistant_brief_error.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.7,
+  "reproduced": "by-hand",
+  "other": {
+   "placeholder_dash_errors": "1",
+   "perturbed_placeholder_dash_errors": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.13",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D4-s2-74",
+  "harness": "dev/audit/rounds/round13/D4/s2-twin/h_blueprint_entry_id_claims.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "blueprints_checked": "5",
+   "unqualified_entry_id_blueprints": "3",
+   "perturbed_unqualified_entry_id_blueprints": "2",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.13",
+  "thread_factor": "0.9999",
+  "direction": "down",
+  "perturbed": "2",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D4-s2-75",
+  "harness": "dev/audit/rounds/round13/D4/s2-twin/h_services_select_translations.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "8",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "service_select_fields_total": "9",
+   "untranslated_service_select_fields": "8",
+   "perturbed_untranslated_service_select_fields": "7",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.13",
+  "thread_factor": "1.0000",
+  "direction": "down",
+  "perturbed": "7",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D4-s2-76",
+  "harness": "dev/audit/rounds/round13/D4/s2-twin/h_entities_section_grouping.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "12",
+  "rc": 0,
+  "seconds": 0.7,
+  "reproduced": "by-hand",
+  "other": {
+   "mislabelled_entities_fields": "12",
+   "perturbed_mislabelled_entities_fields": "9",
+   "flat_ungrouped_pages_ge12": "3",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.13",
+  "thread_factor": "1.0001",
+  "direction": "down",
+  "perturbed": "9",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D4-s2-77",
+  "harness": "dev/audit/rounds/round13/D4/s2-twin/h_nan_numeric_stub.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "v",
+  "expected": null,
+  "got": "175",
+  "rc": 0,
+  "seconds": 0.9,
+  "reproduced": "by-hand",
+  "other": {
+   "vol_range_rejects_nan": "1",
+   "number_selectors_total": "175",
+   "nan_accepted_fields": "175",
+   "nan_persisted_flows": "5",
+   "perturbed_nan_accepted_fields": "0",
+   "perturbed_nan_persisted_flows": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.20",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
