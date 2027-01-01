@@ -625,7 +625,8 @@ class _Judged(NamedTuple):
 
     plan: np.ndarray
     temps: np.ndarray
-    #: How far the tank ends under what it is asked, summed over the steps, K.
+    #: How far the tank ends under what it is asked, summed over the steps, K: without the planners' tolerance, which the
+    #: stages before may end inside and a saving may not spend.
     missed: float
     #: :func:`run_cost` and the priced shortfall (:func:`hot_water_breach_cost`).
     cost: float
@@ -654,7 +655,7 @@ class _Yardstick:
             temps = known.temps.copy()
             self.planner._dhw_extend_temps(
                 temps, int(np.argmax(plan != known.plan)), plan, self.ctx.outdoor_temps, self.tank[1], self.ctx.dt, self.ctx.humidity)
-        missed = float(np.sum(np.maximum(hot_water_gaps(self.need, temps), 0.0)))
+        missed = float(np.sum(np.maximum(self.need - temps[1:], 0.0)))
         return _Judged(plan, temps, missed, self.price_of(plan) + hot_water_breach_cost(self.asked, temps, self.ctx.prices))
 
     def runs_whole(self, plan: np.ndarray) -> bool:
@@ -719,7 +720,7 @@ def settle(rule: _Yardstick, plan: np.ndarray, free: np.ndarray) -> np.ndarray:
     kept = rule.judge(np.array(plan, dtype=float))
     top = np.maximum(rule.ceiling, kept.temps[1:]) + 1e-6
     served = np.zeros(ctx.n_steps, dtype=bool)
-    if kept.missed > 0.0:
+    if np.any(hot_water_gaps(rule.need, kept.temps) > 0.0):
         most = rule.planner._ctx_temps(ctx, *rule.tank, np.where(free, ctx.p_dhw_max, kept.plan))
         served = ~(hot_water_gaps(rule.need, most) > 0.0)
     for _ in range(_SETTLE_ROUNDS):

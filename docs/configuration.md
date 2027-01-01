@@ -1240,7 +1240,9 @@ writes, at every 15-minute plan step:
 ledger of the last 24 hours: per 15-minute step, the duty the plan wanted
 against what the pump did, and a verdict — *delivered*, *no-rise* (a hot-water
 run, read from the operating mode, on a tank that rose less than 0.5 °C from
-the step's start to its end), *space-instead*, *dhw-instead*, *idle-instead*,
+the step's start to its end, where the plan expected at least that rise and the
+tank is still that flat one step later; the Pump Duty Step sensor shows such a
+step 15 minutes after the others), *space-instead*, *dhw-instead*, *idle-instead*,
 *not-startable* (a hot-water step left idle on a tank at or above the pump's own start temperature), *device-fault* (a step in which the pump's fault alarm held actuation; the step in which a long fault began keeps its own verdict, because a row is closed when its step ends), *frost-hold*, *incomplete* (the optimizer did not
 watch the whole step: Home Assistant restarted, or the step's first or last
 reading is more than 2 minutes from its edge), *unmeasured* (sensor label
@@ -1307,7 +1309,8 @@ decide how well.
     select set to `optimistic`) is not taken as a sign either way: a
     hot-water step on which the pump ran then closes *unmeasured*, or *no-rise*
     when the **Hot water tank temperature sensor** read the tank at the
-    step's start and end and it did not rise, and its minutes are not
+    step's start and end, it did not rise, and the plan expected it to (see
+    *no-rise* above), and its minutes are not
     counted as hot-water minutes. Heating and idle steps are scored from
     the select as it shows.
   - An ESPHome select set to `optimistic` is not marked that way, so with no

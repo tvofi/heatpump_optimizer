@@ -115,7 +115,7 @@ def _dhw_next_window_hours(
 
 
 #: Steps the DHW min-run repair extends a raised slot by before it checks the
-#: tank against its ceiling again (``_dhw_raise_fits``): two hours at the
+#: tank against its ceiling again (``_apply_dhw_min_run``): two hours at the
 #: 15-minute step, so a refusal stops within that of its first breach.
 _DHW_MIN_RUN_CHUNK = 8
 

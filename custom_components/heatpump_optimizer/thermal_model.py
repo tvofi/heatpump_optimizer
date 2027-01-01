@@ -1909,7 +1909,7 @@ def dhw_step_target_c(params: ThermalParameters, cycle: bool, grid: Any = None) 
     disinfection switch is held on) the cycle's temperature (``dhw_cycle_temp``,
     the higher of the everyday set-point and the disinfection temperature) at
     or below the tank's hard maximum (``dhw_hard_max_temp``, that temperature
-    capped at 70 °C), which no write exceeds. On any other, and where no cycle
+    capped at 70 °C). On any other, and where no cycle
     is active, the everyday charge limit (``dhw_max_temp``): above it the
     tank would be held over the user's own limit for good. Holding the everyday set-point through a cycle stopped the
     pump's own thermostat short of the cycle's target (2026-11-01: 60 °C
@@ -1918,8 +1918,9 @@ def dhw_step_target_c(params: ThermalParameters, cycle: bool, grid: Any = None) 
     ``grid`` is the set-point entity's (``inputs.SetpointGrid``): the value
     goes on its step and never above the bound, which is rounded down (everyday
     58, step 5: 55, not 60; everyday 57, disinfection 50, step 5: a cycle
-    writes 55). Where the tap takes more of a combi store than the user's limit, that need is rounded up instead: a step
-    under it is a charge the pump ends before the plan's floor is met. With none, no entity is written and the target stands as it is.
+    writes 55). Where the tap takes more of a combi store than the user's limit, that need is rounded up instead, on a cycle
+    step too, and only the store's, the pump's and the entity's own maximum and 70 °C hold it: a step under the need is a
+    charge the pump ends before the plan's floor is met. With none, no entity is written and the target stands as it is.
     """
     target = params.dhw_cycle_temp if cycle else None
     value, limit = (
