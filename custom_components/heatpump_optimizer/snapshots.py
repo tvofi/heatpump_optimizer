@@ -139,7 +139,7 @@ class SnapshotRing:
     ) -> bool:
         """Fold one day's bias; True when the alarm state changed.
 
-        ``bias`` is the closed day's own (``AccuracyTracker.day_ahead_error``),
+        ``bias`` is the closed day's own (``DriftDays.closed_day_error``),
         read at the first tick of the next. Counted once per calendar day: the
         alarm is about *days* of one-sided error, and counting every 30-minute
         tick would trip it in an afternoon. A day without a bias neither
