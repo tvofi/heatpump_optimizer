@@ -1,8 +1,8 @@
-updated_utc=2027-01-01T01:20:21Z
+updated_utc=2027-01-01T01:29:40Z
 baseline_sha=9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
 step_D3_M1=1383/1383 (preserved from 9b82971)
-step_D3_M2_killed_by_total=552/1335 (full_script=435, features_block=117 [84 killed], raw_reverify=7/7)
+step_D3_M2_killed_by_total=587/1335 (full_script=449, features_block=138 [99 killed], raw_reverify=7/7)
 step_D3_M2_equiv_verified=35/35 (m2_equiv_verify.py: counterexamples=0, perturb=1)
 step_D3_M5_timed_new=20/28 (+features.py=3090.95s, entities.py=2989.20s profiled -> 36/42 total)
 confirmed_stale_killer_pins=['inputs.py:1253:RETURN_DEL:97563bda', 'entity.py:277:GUARD_OFF:d3caf364', 'inputs.py:552:GUARD_OFF:18e62c8d']
-active=wave4(2w,on_features_surface),fblock(1w,117/515),entities_map(1w)
+active=wave4(2w,end_of_features_surface),fblock(1w,138/515),entities_map(1w,near_done)
