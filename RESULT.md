@@ -11,7 +11,7 @@ R13-MESSAGE-PATH, third round, on b40ec0032e. The note: dev/audit/rounds/round13
    - three holiday dates at 16: 80 -> 1; away at 15: 1 -> 1; weekday absences at 16: 0 -> 0; absences and dates: 68 -> 0
    - first zone at 16.5: 100 -> 0, with dates and with away too; first zone at 22: 1 -> 4, where the pump cannot hold 22
    - room list over zones at 21 and 12: 100 -> 0
-   - dead pump found in 100 of 100 in every arm; median 10 to 20 h, longest 124 h; on the first holiday date median 25 h, longest 162 h (173 h with the room list)
+   - dead pump found in 100 of 100 in every arm; median 9 to 20 h, longest 124 h; on the first holiday date median 25 h, longest 162 h (173 h with the room list)
    - night offset of 3 K: 9 of 100 alarm, stated as a cost.
 3. Both notes are in "For the fixer", one line each, with the review's figures.
 Null controls: the five old events unchanged (764, same hash); restarts.py gives the same output as in the second round.
