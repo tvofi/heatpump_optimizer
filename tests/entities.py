@@ -10848,7 +10848,7 @@ for _step in _leaf_steps:
     if not _sresult.get("menu_options"):
         _odd_outcomes.append(f"{_step}: menu without menu_options")
         continue
-    if _step in ("setup_overview", "setup_check", "zone_groups", "factory_reset", "find_setting", "all_settings"):
+    if _step in ("setup_overview", "help_page", "setup_check", "zone_groups", "factory_reset", "find_setting", "all_settings"):
         # The read-only pages: back to the menu with nothing written. The
         # overview, and the find and text pages (#4244), whose empty submit
         # returns the first menu. And the factory reset (R10-FACTORY-RESET):
@@ -23574,7 +23574,7 @@ _a5_data = dict(_a5_seed["data"])
 _a5_walk = {**_a5_data, **_a5_opts}
 _a5_before_b = _nightly.stored_effective_bytes(_a5_data, _a5_opts)
 for _a5_step in _nightly.option_step_ids(config_flow._MENU_NODES):
-    if _a5_step in ("init", *_SUBMENU_IDS, "setup_overview"):
+    if _a5_step in ("init", *_SUBMENU_IDS, "setup_overview", "help_page"):
         continue
     _a5_flat = config_flow._flatten_section_input(
         config_flow._page_schema(_a5_step, _a5_walk, FakeHass())(
