@@ -2,9 +2,9 @@
 """Pins in tests/guard_pins.py whose named check cannot fail: the name says what is pinned, the value is a literal True.
 
 Metric: named pins whose truth is the literal True at the baseline, by assignment or because the production name the pin
-        guards with hasattr/getattr does not exist and the other branch is True.
+        guards with hasattr/getattr does not exist and the other branch is True (or the test's own figures).
 Run:    PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/vacuous_pins.py
-Expect: vacuous_pins as printed below (+-0), vacuous_after=0; baseline 9b111749, linux x86_64, 4 cpu.
+Expect: vacuous_pins=7 (+-0), vacuous_after=0; baseline 9b111749, linux x86_64, 4 cpu.
 Hooks:  tests/guard_pins.py (source AST) and each named production module's real attribute, by import.
 Perturbation: in memory, give every missing production name (setattr of a stub) and drop the literal True
         assignments: the guarded branches become the tested ones, and the count goes to zero.
@@ -41,15 +41,22 @@ def scan(missing, literal):
     found = []
     for fn in (f for f in ast.walk(tree) if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))):
         al = None; held = {}
+        # `f(...)` then `checks[name] = True` pins that the call does not raise: a real check, not counted.
+        driven = {id(b) for n in ast.walk(fn) for body in (getattr(n, "body", None), getattr(n, "orelse", None)) if isinstance(body, list)
+                  for a, b in zip(body, body[1:]) if isinstance(a, ast.Expr)}
         for s in ast.walk(fn):
             if isinstance(s, ast.Assign) and len(s.targets) == 1:
                 t = s.targets[0]
                 if isinstance(t, ast.Subscript) and isinstance(t.slice, ast.Constant) and isinstance(t.slice.value, str):
-                    if true(s.value) and literal: found.append((s.lineno, t.slice.value, "assigned True"))
+                    if true(s.value) and literal and id(s) not in driven: found.append((s.lineno, t.slice.value, "assigned True"))
                     if isinstance(s.value, ast.IfExp) and true(s.value.orelse):
                         al = al or aliases(fn)
                         gone = [(al.get(m), a) for m, a in probes(s.value.test) if al.get(m) and missing(al[m], a)]
                         if gone: found.append((s.lineno, t.slice.value, "no " + ".".join(gone[0])))
+                elif isinstance(t, ast.Tuple) and isinstance(s.value, ast.IfExp):
+                    al = al or aliases(fn)      # the other branch is literals, so the pin compares the test's own figures
+                    gone = [(al.get(m), a) for m, a in probes(s.value.test) if al.get(m) and missing(al[m], a)]
+                    if gone: found.append((s.lineno, "(" + ", ".join(ast.unparse(e) for e in t.elts) + ")", "no " + ".".join(gone[0]) + ", own fallback figures"))
                 elif isinstance(t, ast.Name): held.setdefault(t.id, []).append(s)
         for s in ast.walk(fn):       # x = getattr(mod, "n", None) ...; if x is not None: ... else: ok = True
             if isinstance(s, ast.If) and isinstance(s.test, ast.Compare) and isinstance(s.test.left, ast.Name) \
