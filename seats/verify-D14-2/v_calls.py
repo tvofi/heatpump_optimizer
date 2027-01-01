@@ -1,10 +1,12 @@
 """verify-D14-2 / D14-s3-06 (own harness): work per replayed cycle, by sys.monitoring (not cProfile), and where it grew.
 Metric: PY_START events in package code inside _async_update_data only (setup excluded), per cycle; and calls of simulate_step-level physics.
 Run: cd <audit tree>; PYTHONPATH=tests/hastub python3 $HOME/verify-D14-2/v_calls.py <old sha> <new sha> [<new sha> again = null control]
+V_CPU=1 reports process CPU ms per cycle instead (no tracer; one commit at a time; provisional).
 Each commit's own tree, the newest commit's fixture; counts exact, one process per commit."""
 import sys, os, subprocess, tempfile, pathlib, json, statistics as st
 CH = r'''
-import sys, json, pathlib, io, contextlib, collections
+import sys, json, pathlib, io, contextlib, collections, os, time
+CPU = os.environ.get('V_CPU')
 sys.path[:0] = ["tests", "custom_components", "."]
 with contextlib.redirect_stdout(io.StringIO()): import stress, replay
 import tracemalloc; tracemalloc.start = lambda *a: None; tracemalloc.stop = lambda: None; tracemalloc.get_traced_memory = lambda: (0, 0); sys.setprofile = lambda f: None
@@ -16,6 +18,10 @@ def start(code, off):
     n[code.co_name] += 1
 m.register_callback(4, m.events.PY_START, start); real = cm.HeatPumpOptimizerCoordinator._async_update_data
 async def upd(self):
+    if CPU:
+        t = time.process_time()
+        try: return await real(self)
+        finally: per.append(1000 * (time.process_time() - t))
     b = sum(n.values()); m.set_events(4, m.events.PY_START)
     try: return await real(self)
     finally: m.set_events(4, 0); per.append(sum(n.values()) - b)
@@ -31,6 +37,7 @@ if HRS:
 for c in sys.argv[1:]:
     d = pathlib.Path(tempfile.mkdtemp()); subprocess.run(f"git archive {c} custom_components tests tools | tar -x -C {d}", shell=True, check=True); (d / f"tests/replay/{FX}.json").write_bytes(fix)
     P.append((c, d, subprocess.Popen([sys.executable, "-c", CH, f"tests/replay/{FX}.json"], cwd=d, env=e, stderr=subprocess.PIPE, text=True)))
+    if os.environ.get('V_CPU'): P[-1][2].wait()
 O = []
 for c, d, p in P:
     err = p.communicate()[1]
