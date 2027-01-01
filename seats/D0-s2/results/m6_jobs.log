@@ -1,0 +1,2268 @@
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
+Traceback (most recent call last):
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/mpc.py", line 27, in <module>
+    import dhwmove, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/dhwmove.py", line 22, in <module>
+    import race, racelib as R  # noqa: E401,E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/race.py", line 21, in <module>
+    import racelib as R  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round13/D0/s2/racelib.py", line 20, in <module>
+    import d0s3_lib as L  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/dev/audit/rounds/round11/D0/s3/d0s3_lib.py", line 38, in <module>
+    from golden import make, START  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-D0-s2/tests/golden.py", line 50, in <module>
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+  File "/root/audit-r13-D0-s2/custom_components/heatpump_optimizer/__init__.py", line 22, in <module>
+    from homeassistant.config_entries import ConfigEntry
+ModuleNotFoundError: No module named 'homeassistant'
