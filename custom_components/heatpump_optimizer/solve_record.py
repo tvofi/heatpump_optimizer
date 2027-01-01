@@ -6,7 +6,7 @@ Pure over its arguments: the coordinator reads the hub and the clock and hands t
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
@@ -61,6 +61,8 @@ class SolveReadings:
     space_blocked: bool
     dhw_blocked: bool
     away_floor_drop_c: float | None
+    #: What economy and an open window each lower the comfort floor by, °C.
+    widen_by: tuple[float, ...]
     #: The configured comfort target, which no away setback lowers, °C.
     configured_c: float
     #: The target an ask moves from, °C: its solve's for a background ask, the configured one for the card.
@@ -73,6 +75,10 @@ class SolveReadings:
         as far as the ask moves its target."""
         asked = overrides.get("target_temp")
         return self.configured_c if asked is None else float(asked) + (self.configured_c - self.moved_from_c)
+
+    def lasting(self) -> SolveReadings:
+        """These without what ends within the horizon, for a solve whose cost is read as a month's: no manual pins, no heat of a fire."""
+        return replace(self, space_pins=None, dhw_pins=None, external_heat_kw=None, room_heat_kw=None)
 
 
 @dataclass(frozen=True)

@@ -9590,12 +9590,14 @@ _R12SC_QUIET = {
 #: Three more series only ``issued_forecasts`` records: the raw rain and sun, and
 #: the grid fee already inside ``prices``. The solve reads ``precipitation``,
 #: ``solar_radiation`` and ``prices`` instead, and a move of those re-solves.
-#: And the target a degree tile moves its own from: the live half asks for no target.
+#: And the target a degree tile moves its own from, and a floor's widening: the live half asks for neither.
+#: And what ends within the horizon (``SolveReadings.lasting``), which a month's figure is solved without.
 _R12SC_UNREAD = {
     "snapshot.dt_hours", "snapshot.horizon_hours", "horizon.snowfall", "state.dhw_charge_under_way",
     "horizon.raw_precipitation", "horizon.raw_solar_radiation", "horizon.grid_fee",
     "snapshot.taken_at",  # ages a measured silent cap alone, and this house meters no power
-    "snapshot.moved_from_c", "snapshot.source_reading",
+    "snapshot.moved_from_c", "snapshot.source_reading", "snapshot.widen_by",
+    "snapshot.space_pins", "snapshot.dhw_pins", "snapshot.external_heat_kw", "snapshot.room_heat_kw",
 }
 
 

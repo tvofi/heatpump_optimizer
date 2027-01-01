@@ -2302,19 +2302,49 @@ R.check(
     f"wood {[None if h is None else h[:10].round(2).tolist() for h in _osb_heat]}",
 )
 
-# A floor asked for while economy widens the plan's is widened alike; the absolute floor stops both.
-_osb_floor = {}
-for _osb_name, _osb_mode in (("economy", lambda c: setattr(c, "_mode", _osb_cm.MODE_ECONOMY)), ("home", None)):
-    _osb_c, _osb_rec, _osb_got = _osb_run({}, _osb_mode, lambda _r: [{"min_temp": v} for v in (19.0, 18.0, 15.5, 14.0)], (False,))
-    _osb_floor[_osb_name] = (_osb_cm._ctx_of(_osb_c)._opt_config.min_temp, _osb_rec.config.min_temp,
-                             [(c.min_temp, c.unwidened_min_temp) for c, _, _ in _osb_got])
-_osb_drop = _osb_floor["economy"][0] - _osb_floor["economy"][1]
+# A floor asked for is the one a house configured with it plans, whatever floor the 15 °C limit has already cut.
+def _osb_modes(*modes):
+    def state(c):
+        if "economy" in modes:
+            c._mode = _osb_cm.MODE_ECONOMY
+        c._learned.vent_cusum.tripped = "window" in modes
+    return state
+
+
+_osb_floor = []
+for _osb_mode in ((), ("economy",), ("window",), ("economy", "window")):
+    _osb_as = {v: _osb_run({"min_temperature": v, "open_window_relax_enabled": True}, _osb_modes(*_osb_mode), lambda _r: [
+        {"min_temp": a} for a in (16.0, 17.0, 20.0)]) for v in (16.0, 17.0, 20.0)}
+    _osb_floor += [(_osb_mode, had, ask, (job[0].min_temp, job[0].unwidened_min_temp), (_osb_as[ask][1].config.min_temp, _osb_as[ask][1].config.unwidened_min_temp))
+                   for had, (_, _, jobs) in _osb_as.items() for ask, job in zip((16.0, 17.0, 20.0) * 2, jobs)]
 R.check(
-    "a minimum temperature asked for in economy is widened as the plan's is, to no lower than the absolute floor; at home it is the one asked for (null)",
-    _osb_drop > 0.5
-    and _osb_floor["economy"][2] == [(19.0 - _osb_drop, 19.0), (18.0 - _osb_drop, 18.0), (15.0, 15.5), (14.0, 14.0)]
-    and _osb_floor["home"][2] == [(v, None) for v in (19.0, 18.0, 15.5, 14.0)],
-    repr(_osb_floor),
+    "a minimum temperature asked for is widened by economy and an open window as the same figure configured is, from any floor in force, for the card and for a background ask; with neither it is the one asked for (null)",
+    len(_osb_floor) == 72 and all(got == want for *_, got, want in _osb_floor)
+    and {got for mode, _, ask, got, _ in _osb_floor if ask == 20.0} == {(20.0, None), (18.5, 20.0), (19.0, 20.0), (17.5, 20.0)},
+    f"{[row for row in _osb_floor if row[3] != row[4]]} {sorted({row[3][0] for row in _osb_floor if row[2] == 20.0})}",
+)
+
+
+# A month's figure is solved without what ends within the horizon; the horizon's own figure is solved with it.
+def _osb_passing(c):
+    _osb_pins(c)
+    _osb_free_heat(c)
+    _OSB_ROOM.update(room=True)
+    c._measured_house_power = 8.0
+
+
+def _osb_fields(job):
+    limits, forecast = job[1].limits, job[1].forecast
+    return [v is not None for v in (limits.space_pins, limits.power_caps_extra, forecast.external_heat_kw, forecast.room_heat_kw)]
+
+
+_, _osb_rec, _ = _osb_run(_OSB_FUSE, _osb_passing, lambda _r: [])
+_osb_month = {held: _osb_fields(_osb_coord(_OSB_FUSE)._whatif_solve(
+    {}, _osb_rec.config, _osb_rec.params, _osb_rec.inputs.state, _osb_rec.horizon, _OSB_T0, held, _osb_rec.readings)) for held in (False, True)}
+R.check(
+    "the steady pair, whose difference is read as a month's, is solved without the manual pins, the free heat and the stove's, and with the fuse; the horizon's own ask has all four (null)",
+    _osb_month == {False: [True] * 4, True: [False, True, False, False]},
+    repr(_osb_month),
 )
 
 

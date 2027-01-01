@@ -61,11 +61,12 @@ from weakref import WeakKeyDictionary
 
 import numpy as np
 
-from .const import ECONOMY_ABSOLUTE_FLOOR, SIMULATE_MIN_INTERVAL_SECONDS
+from .const import SIMULATE_MIN_INTERVAL_SECONDS
 from .dhw_schedule import DHWWindowError, parse_weekly_windows, parse_windows
 from .drift import utc_elapsed_seconds
 from .plan_slots import plan_slots
 from .thermal_model import WeatherSeries
+from .zone_solver import widened_floor
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -127,7 +128,9 @@ class Ask:
     anchor: Any
 
 
-def scratch_copies(config: Any, params: Any, overrides: Mapping[str, Any]) -> tuple[Any, Any]:
+def scratch_copies(
+    config: Any, params: Any, overrides: Mapping[str, Any], widen_by: tuple[float, ...] = (),
+) -> tuple[Any, Any]:
     """Private copies of ``config`` and ``params`` with ``overrides`` applied.
 
     #240: ``replace`` copies scalars and shares the rest by reference, so the
@@ -138,10 +141,9 @@ def scratch_copies(config: Any, params: Any, overrides: Mapping[str, Any]) -> tu
     for key, cast in OVERRIDE_CONFIG_CASTS:
         if key in overrides:
             setattr(scratch_config, key, cast(overrides[key]))
-    if "min_temp" in overrides and config.unwidened_min_temp is not None:
-        # The ask moves the configured floor; economy or an open window lowers it as it lowers the plan's.
-        asked = scratch_config.unwidened_min_temp = scratch_config.min_temp
-        scratch_config.min_temp = min(asked, max(ECONOMY_ABSOLUTE_FLOOR, asked - (config.unwidened_min_temp - config.min_temp)))
+    if "min_temp" in overrides and widen_by:  # economy or an open window lowers an asked floor as it lowers the plan's
+        scratch_config.unwidened_min_temp = scratch_config.min_temp
+        scratch_config.min_temp = widened_floor(scratch_config.min_temp, widen_by)
     scratch_params = copy.deepcopy(params)
     # max_temp reaches the model's comfort ceiling: the valve's default
     # target follows it, so a simulated ceiling change moves both.

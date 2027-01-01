@@ -8079,7 +8079,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         snap: solve_record.SolveReadings,
     ) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
         """One what-if solve of ``overrides``, unsolved: scratch copies, inputs, and wood spend."""
-        scratch_config, scratch_params = whatif.scratch_copies(config, params, overrides)
+        if held_start:  # the steady pair, whose difference is a month's figure
+            snap = snap.lasting()
+        scratch_config, scratch_params = whatif.scratch_copies(config, params, overrides, snap.widen_by)
         wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, len(horizon.prices), snap.dt_hours, solve_at)
         if wood_err:
             raise whatif.Refused(wood_err)
@@ -8131,7 +8133,7 @@ def _solve_readings(
         draw=copy.deepcopy(coord._accuracy.draw), lift=rooms.lift_of(coord), margins=coord._confidence_margins(n),
         mold_floors=coord._mold_floor_series(horizon.outdoor_temps, np.inf),
         space_blocked=signals.space_blocked, dhw_blocked=signals.dhw_blocked,
-        away_floor_drop_c=away_mode.floor_drop_c(opt_config, coord._away_state),
+        away_floor_drop_c=away_mode.floor_drop_c(opt_config, coord._away_state), widen_by=coord._floor_widening(),
         configured_c=cfg.target_temperature, moved_from_c=moved_from_c, taken_at=dt_util.utcnow(),
     )
 
