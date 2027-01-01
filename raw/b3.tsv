@@ -1,0 +1,74 @@
+S504	equivalent	Annotation-only import; the module has the future-annotations import and nothing in the package resolves its annotations at run time.
+S505	equivalent	Speed only plus a last-bit change: both readers keep the same side of the bracket, the held level moves by under 1e-10 K or kW; 160 random plants gave the same settled floors to 8 decimals.
+S506	wrong	The reason only covers the inner 1e-6 floor; this mutant drops the whole min, so a light zone whose mass per step is under the conductance skips the ceiling law and takes heat the base refuses.
+S507	wrong	Value is the same, but a zone with heat share 0 now divides by zero and numpy emits a RuntimeWarning, which Home Assistant writes to its log; log only.
+S508	equivalent	Differs only at ua*dt equal to the mass, where mass/dt is ua within one rounding of a float; no decision reads that.
+S509	equivalent	At room 0 the factor is 0 either way; an infinite ceiling gives an infinite room on both arms.
+S510	equivalent	At over 0 the product is 0 with either truth value.
+S511	equivalent	The draw rises strictly between two kinks, so an exact hit only decides from which side the bracket closes; 1000 holds incl. needs set to the exact midpoint draw agree to 8 decimals (below 1e-12 K).
+S512	wrong	The reason itself says tests kill this outer arm. The store draw is negative when the tank is colder than the return water, drawn then equals bounded, and the mutant scales by that negative kW instead of 1.
+S513	wrong	Value is the same, but with no circuit drawing the guard is gone and 0/0 makes numpy emit a RuntimeWarning, which Home Assistant writes to its log; log only.
+S514	equivalent	Speed only: at equality the sub-step loop gives the same split; 400 random boiler plants incl. tanks exactly at the lift were bit-identical.
+S515	equivalent	Speed only: at equality the sub-step loop gives the same split; 400 random boiler plants incl. tanks exactly at the lift were bit-identical.
+S516	equivalent	Speed only: at equality the sub-step loop gives the same split; 400 random boiler plants incl. tanks exactly at the lift were bit-identical.
+S517	equivalent	Speed only: the loop has no side effect and above the lift gives all of the draw to the store; 400 random boiler plants were bit-identical.
+S518	equivalent	Speed only: falls into the same sub-step loop as the guard switched off; 400 random boiler plants were bit-identical.
+S519	equivalent	At t_cur equal to the lift, a falling tank gets f_hi 0 on both arms and a rising one is clamped back to the lift, so the split is the same.
+S520	equivalent	Speed only: with f_lo 0 everywhere the blend is 1*hot + 0*finite; safe_a keeps the division finite.
+S521	equivalent	Only at a exactly 1e-6, where the two formulas agree to about 1e-10 (rounding of expm1, not the 1e-12 claimed); times a sub-step's temperature change this reaches no decision.
+S522	equivalent	At total equal to the capacity the quotient is exactly 1.0; capacity is above 0 whenever a source step exists.
+S523	wrong	Value is the same, but with no circuit drawing the capacity is divided by 0 and numpy emits a RuntimeWarning, which Home Assistant writes to its log; log only.
+S524	equivalent	At a metered 0 the second test stops the same pass; otherwise it needs an error of exactly 1e-4 of the reading after float sums, and one more pass would then move delivery by at most that 1e-4.
+S525	equivalent	Metered 0 is stopped by the first test; for a positive reading the first drawing sub-step sees the same tank as the unforced pass, so delivery stays above 0; the reader never hands on a negative heat.
+S526	equivalent	At hp_temp equal to the curve with colder wood both regions give a wood share of 0.
+S527	wrong	The reason judges dropping the 0 floor, but the mutant keeps only the 0: the pump tank's share of the shortfall is always 0 and the wood share below the curve loses its blend. tests/setup_check.py w3 (0.25) would catch it.
+S528	gap-live	Live, not guarded: the tests/guard_pins.py store-backing and zero-step checks still pass under the mutant. A home would notice nothing in normal running (sub-steps are minutes long); only a step of 0 h would divide by zero in the wood tank's supply.
+S529	equivalent	A slab group always has a transfer above 0: _check_group refuses a stated 0 and the house's own is floored at 1e-6; groups without a slab are masked by is_slab.
+S530	equivalent	Needs a slab group with transfer 0, which _check_group refuses and the 1e-6 floor on the house's slab rules out.
+S531	equivalent	At conductance 0 with a positive transfer the series value is 0, the same as the other arm.
+S532	equivalent	Newton is exact on a linear balance: 678 of 700 random houses equal to 9 decimals. The 22 others have every circuit shut; both curves are then above 1e5 degC, nothing draws, and a flow write is clamped to the entity's maximum.
+S533	equivalent	A circuit whose water equals the node passes no heat at that state, so open or shut has the same steady solution and the same 0 in the sum.
+S534	equivalent	Speed only: zero excess gives a zero draw, backed part 1, and zeros of the same shape; the division is masked so there is no warning.
+S535	equivalent	The last statement of the function; falling off the end returns None too.
+S536	wrong	The reason overlooks a later clock step back: an expired shift with the outlet exactly on the curve is overwritten with 0 by the mutant, and the base's kept value becomes live again when the clock is set back.
+S537	equivalent	At equality max_flow minus curve is the same raw value within one rounding of a float.
+S173	equivalent	Annotation-only import; the module has the future-annotations import and nothing resolves its annotations at run time.
+S174	equivalent	Speed only: recorded every field the computation reads over 2304 house configurations and the key names them all, so a hit is never stale; the tuples are immutable.
+S175	equivalent	Speed only: recorded every field the computation reads over 2304 house configurations and the key names them all, so a hit is never stale; the tuples are immutable.
+S176	equivalent	The ledger's reason is wrong (a two-floor house now returns without the upper slab filled in), but every reader of that state fills the same room + 1 K itself: thermostat days and identification rollouts of two-slab houses were identical.
+S177	equivalent	with_upper_slab opens with the same three tests and returns the same state.
+S178	equivalent	With a total weight of 0 and nothing learned every branch of the loop appends 0; a negative total is refused when the groups are read.
+S179	equivalent	Speed only: with a total weight of 0 and nothing learned every branch of the loop appends 0.
+S180	equivalent	With zone groups told_entries names only radiators and floor heating, so no fan entity is read and the result is empty.
+S208	equivalent	The text None is no key of the power-unit table, so the lookup returns None as the guard did.
+S209	equivalent	The text None is no key of the flow-unit table, so the lookup returns None as the guard did.
+S210	equivalent	A missing state has no state attribute, finite_float(None) is None, and the next guard returns None.
+S211	gap-guarded	Live. A set-point entity that states step 0 would raise a division by zero and its target would never be written. Guarded now: tests/features_inputs.py, the #4720 check, calls setpoint_step and on_entity_grid with step 0; the same calls fail under the mutant.
+S212	equivalent	The texts true and false are in the yes and no tables and not among the ambiguous words, in strict mode too.
+S213	equivalent	text is None only where _begin has already set a problem; the text none parses to no flag and not_boolean does not outrank the set problem; the health record is made earlier.
+S214	equivalent	flag is None here and already the reading's default, so the fall-through assigns the same None and returns the same object.
+S353	equivalent	With no active slot the loop runs no time, states ends empty and a fresh empty dict is returned; the interval is sanitised, so reading it cannot raise.
+S354	equivalent	With no active slot the fall-through clears the already empty states and returns a fresh empty dict.
+S355	equivalent	The last statement of the function; falling off the end returns None too.
+S356	equivalent	With 0 steps the series is empty, has no positive entry, and the result is None as before.
+S357	equivalent	A direct call with a step of 0 h differs (the reason itself says a test kills it), but the one caller passes the plan's step, a fixed 15 min no option changes.
+S358	equivalent	With 0 steps the array is empty, each slot returns None and nothing is positive, so None as before.
+S311	equivalent	Annotation-only import; the module has the future-annotations import and nothing resolves its annotations at run time.
+S312	wrong	The written target is the same, as claimed, but the pass record is not: with the entity maximum exactly on the gate a boost is recorded with origin boost, band-top level and ceiling 25 instead of plan, its level and 55.
+S313	wrong	The reason is about the other comparison and itself says tests kill this one: an entity maximum of exactly 70 makes a boost fall back to the planned level.
+S314	wrong	The claim that sent_c never equals prev_c is false: a failed service call leaves prev_c, the next target can return to it, and a cut of exactly 0.3 K passes both tolerance tests by float rounding; the cut is then taken as the other bound.
+S315	equivalent	The value reaches only _write, which returns before a call when the slot has no entity; reading the windows has no side effect and baseline_row sets the slot to None anyway.
+S194	equivalent	Annotation-only import; the module has the future-annotations import and nothing resolves its annotations at run time.
+S195	equivalent	A reading that parses to 0 is healthy and returns earlier; tried 15 texts incl. -0, 1e-400 and non-Latin digits in both entity kinds.
+S196	wrong	The reason covers only the lower bound; this mutant is the upper one, and a register reading 4294967295 (all bits set) loses its code.
+S470	gap-guarded	Live. A COP reading of exactly 0.1 would be learned as real and pull the pump's efficiency down. Guarded now: tests/guard_pins.py _cop_observed_refusal_pins, boundary heat case, fails under the mutant.
+S471	gap-guarded	Live. An interval with no measured heat would be learned as a COP of 0 and the plan would think the pump is poor. Guarded now: tests/guard_pins.py _cop_observed_refusal_pins, four cases fail under the mutant.
+S472	equivalent	The last statement of the function; falling off the end returns None too.
+S204	equivalent	split() without a separator never yields an empty or blank word.
+S205	wrong	No setting changes, but the debug log line of a picked network tariff names catalogue v2 instead of v1; log text only, as the reason itself admits.
+S434	equivalent	Annotation-only import; the module has the future-annotations import and nothing resolves its annotations at run time.
+S435	equivalent	At the exact first start covering_index gives 0, the same entry; step starts are made in UTC, so an autumn clock change makes no duplicate, and a lone step spans 15 min.
+S030	equivalent	The last statement of the function; falling off the end returns None too.
+S202	equivalent	The last statement of the function, after the debug log; falling off the end returns None too.
+S301	equivalent	Annotation-only import; the module has the future-annotations import and nothing resolves its annotations at run time.
+S401	equivalent	Annotation-only import; the module has the future-annotations import and nothing resolves its annotations at run time.

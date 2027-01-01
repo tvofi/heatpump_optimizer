@@ -1,0 +1,73 @@
+S560	equivalent	typing.TYPE_CHECKING is False at run time and annotations are postponed, so the block is skipped in both arms; nothing calls get_type_hints on this module.
+S561	equivalent	Chunk length only; a row not yet parted holds the same floats as the row it copies. Speed only. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S562	gap-live	Line live. Arms differ only when pump heat equals the bound to the last bit in a zone with radiators beside a slab and very light air; a home would notice nothing. No test found that stands on the tie (nearest: features_surface.py, features_model.py); own fuzz does not separate it either.
+S563	equivalent	Moves only where a span is split; the span rebuild below still starts every row from identical floats. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S564	equivalent	A row parting exactly at the span end is walked one span earlier with the same values, speed only. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S565	equivalent	Differs only when the largest peak is 0; the loop then tests peaks[at] > 0 and skips the law anyway. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S566	equivalent	Keeping non-positive peaks changes nothing, the loop tests peaks[at] > 0 per step; NaN compares False in both arms. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S567	equivalent	At peak 0 the law is entered with 0 kW, whose excess is 0 even above the ceiling because room*(room>0) is 0. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S568	equivalent	At the tie _unvalved_flows repeats the test with the strict sign over heated nodes only, a bound never lower, so it refuses 0. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S569	equivalent	The loop then cools the tank by the same _stood law as stood_1d and writes the same track; unvalved pump heat ignores the tank (_nzone_pump_heat). Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S570	equivalent	With as many walked rows as schedules, `of` is 0..rows-1, so take copies the same array. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S571	equivalent	The reason is false: an unvalved walk records no wood track while woods exists, and the mutant then raises AttributeError (h_S571.py). Not reachable: the coordinator clears wood_tank_temperature unless two_tank_modelled, which needs a throttling valve, and no service or what-if changes the valve mode without a reload.
+S572	equivalent	Same identity index as the copy shortcut: equal row count means last_of is 0..rows-1. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S573	equivalent	The prefilled tank track is overwritten by each span's own record whenever a valve or store heat exists; column 0 is the start temperature either way. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S574	equivalent	Coefficient 0 makes each loss term exactly 0, so the tank float stays. Speed only. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S575	equivalent	All inputs of the kept answer are in the key or in params, which _prepared_plant deep-compares; recomputing gives the same floats. Speed only. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S576	equivalent	n_substeps has one caller, _step_valved_prep, reached only with a throttling valve, so the guard never fires. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S577	equivalent	Pure function of the key (loss bytes, step length); recomputed identically. Speed only. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S578	equivalent	eigh0 was taken from _eigh_modes on the same bytes, so the other branch returns the same arrays. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S579	equivalent	Only the cache size moves by one; entries are pure functions of their key. Speed only. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S580	equivalent	Only the cache size moves by one; limits depend on step length and params alone. Speed only. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S581	equivalent	At the bound the excess law gives 0 by its 1e-9 margin; the radiator-beside-slab exception named at S562 would need bit-exact equality of power*COP with the bound, never met in the fuzz. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S582	equivalent	zone_loss at wind 0 and rain 0 is how u0 was made, from params the plant compares, so the same bytes. Speed only. Fuzz of 400 random plants (batch and stepwise, half refusing heat) gave the same bits.
+S583	equivalent	The general step solves the same law; only last-bit differences. 400 random plants agree when rounded to 1e-9 K and kW, which reaches no decision.
+S584	equivalent	The reason is incomplete: with a zero-step horizon the mutant skips pinning the first room value (two floors 21.0 becomes 19.5, h_S584.py). No caller sends one: the coordinator skips without prices, forecasts are padded to the horizon, and optimize() raises on an empty horizon in both arms.
+S003	equivalent	Ran None, '', 0, 0.0, -0.0, False, [] and {}: str(raw) never parses as an instant, so None comes back either way.
+S004	gap-live	Line live, no test found that files a failed then a good plan in one midnight hour. A home would miss yesterday's promise-versus-result comparison after a first bad midnight plan (shown in h_gap.py).
+S005	equivalent	pred and act grow together, so an empty pair list sums to 0 and the |total| < 1e-6 test returns None.
+S006	gap-live	Line live; no test found with a one-step plan. Only a one-step promise would be dropped, so a home with a normal horizon would notice nothing.
+S007	gap-guarded	Line live. Inputs copied from tests/features.py (UX-6) and tests/features_model.py (#4722) have dhw length equal to steps and lose the promise under the mutant, so those checks should fail (scripts not run whole). A home with a hot-water tank would never get its day-ahead comparison.
+S008	gap-live	Line live; no test found with a zero-step plan or a short hot-water list. A home would see an empty or wrongly costed day-ahead promise (h_gap.py).
+S009	gap-live	Line live; no test found with a sample exactly at the promise start. A home would see one extra interval, from before the promise, counted in the day's measured cost.
+S010	gap-guarded	Line live. The ledger's fact is wrong: the UX-6 block of tests/features.py records a sample at exactly +24 h and checks 96 samples ending at 24.0; on those inputs the mutant gives 95 (h_gap.py; script not run whole). A home would lose the last interval of the day's measured cost.
+S011	equivalent	Ran None, numbers, text, lists and a bool: value['start'] raises TypeError inside the try, which returns None as the guard does.
+S012	gap-live	Line live; no test found that loads a valid two-point promise. Only a one-step promise would be lost at restart, which a normal horizon never stores.
+S013	equivalent	coin is always -1 or 1 (choice((-1, 1))), is not persisted, and is never 0.
+S014	equivalent	Scanned the 100 doubles around each threshold ratio for both coins: math.log never equals 0.5*log(1.15).
+S015	equivalent	The removed `return None` is the function's last statement; falling off the end returns None on the same path.
+S016	equivalent	Scanned the 100 doubles around 1.15 and 0.85: abs(ratio - 1.0) never equals the double 0.15, and ratios outside 0.5 to 2 are far from it.
+S541	equivalent	Empty prices or timestamps returned earlier and empty cops fall back to len(prices), so n is at least 1.
+S542	equivalent	n is at least 1 after the first guard, so the branch never runs.
+S543	equivalent	The removed `return None` is the function's last statement; falling off the end returns None on the same path.
+S544	equivalent	_wood_slots_error has already returned an error for any non-list, so this line never fires.
+S545	equivalent	Callers pass lists; with none the loop runs 0 times and the same empty list results.
+S546	wrong	With `if False` the cheaper hours are still counted but the cheaper windows and lighting time are never published. The reason measured `if True`, not this mutant. Proof h_S546.py.
+S547	equivalent	No result gives n = 0 and an empty list; a result without suppression gives zeros, since every detector update zeroes free_heat_kw unless active or fading, and zeros make no slot.
+S548	wrong	With `if False` a fire the detector sees publishes no detected wood slot. The reason measured `if True`, not this mutant. Proof h_S548.py.
+S346	wrong	Values are equal, but rooms with no common rows now divide 0 by 0 and numpy's RuntimeWarning is logged, where the original logs nothing. Proof h_S346.py. Log only.
+S347	equivalent	Row's operand can only matter when a variance equals the double 1e-12. Room shares cannot give it. The reason overlooks zone-group means (zone_learning), where an exact tie does exist, but it needs one room share of about 0.01 %, and a share is calling cycles over cycles in a half hour, so that takes hundreds of cycles per half hour.
+S348	wrong	The row's mutant (n > 3) drops a correlation over exactly three common rows: the report says no_response instead of collinear. The reason itself calls this operand killed and defends only the variance ones. Proof h_S348.py.
+S349	equivalent	Row's operand can only matter when a variance equals the double 1e-12. Room shares cannot give it. The reason overlooks zone-group means (zone_learning), where an exact tie does exist, but it needs one room share of about 0.01 %, and a share is calling cycles over cycles in a half hour, so that takes hundreds of cycles per half hour.
+S350	wrong	Values are equal, but a row where no room reports calling now divides 0 by 0 and logs a RuntimeWarning the original does not. Proof h_S350.py. Log only.
+S351	equivalent	Past the guards the spread is at least 0.25 over 144 or more finite rows, so the two-column fit has full rank and _fit cannot return None.
+S223	equivalent	typing.TYPE_CHECKING is False at run time and annotations are postponed, so the block is skipped in both arms; nothing calls get_type_hints on this module.
+S224	equivalent	At dt 0 both arms give 0.
+S225	equivalent	At q_hold 0 both arms add 0.
+S226	equivalent	At emitter_ua 1e-6 both arms give 1e-6.
+S227	equivalent	band is read only by band < 1.0, true for a negative band and for 0; NaN behaves alike.
+S170	equivalent	typing.TYPE_CHECKING is False at run time and annotations are postponed, so the block is skipped in both arms; nothing calls get_type_hints on this module.
+S171	wrong	The row's mutant (excess_weight >= 0) widens the published uncertainty of an emitter learner that has folded nothing yet. The reason itself calls this operand killed and defends only q_rad. Proof h_S171.py.
+S172	equivalent	At q_rad 0 the added term is 0 times a finite log (both log arguments are floored above 0), so the variance is unchanged.
+S390	equivalent	typing.TYPE_CHECKING is False at run time and annotations are postponed, so the block is skipped in both arms; nothing calls get_type_hints on this module.
+S391	equivalent	state_unit(None) is None and 'None' is no temperature unit, so NaN is returned either way.
+S392	equivalent	The removed `return None` is the function's last statement; falling off the end returns None on the same path.
+S168	equivalent	typing.TYPE_CHECKING is False at run time and annotations are postponed, so the block is skipped in both arms; nothing calls get_type_hints on this module.
+S169	equivalent	The removed `return None` is the function's last statement; falling off the end returns None on the same path.
+S344	equivalent	typing.TYPE_CHECKING is False at run time and annotations are postponed, so the block is skipped in both arms; nothing calls get_type_hints on this module.
+S345	equivalent	The fall-through returns the same ConfirmRepairFlow().
+S551	equivalent	typing.TYPE_CHECKING is False at run time and annotations are postponed, so the block is skipped in both arms; nothing calls get_type_hints on this module.
+S552	equivalent	The removed `return None` is the function's last statement; falling off the end returns None on the same path.
+S160	equivalent	side is set only at the two constructions, -1 and 1, and is neither stored nor loaded, so 0 never occurs.
+S228	equivalent	Differs only at capacity 0, which the truth test before it refuses.
+S359	equivalent	typing.TYPE_CHECKING is False at run time and annotations are postponed, so the block is skipped in both arms; nothing calls get_type_hints on this module.

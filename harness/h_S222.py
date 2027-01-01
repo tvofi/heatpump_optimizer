@@ -17,7 +17,7 @@ def scene(windows_a, windows_b):
             try: await st.async_load()
             except OSError: pass
         await st.async_save({}); await st.async_save({})
-        print("  A unloads (coordinator.async_shutdown -> forget_entry)")
+        print("  A unloads (coordinator release -> forget_entry)")
         log_latch.forget_entry(hass, a)
         await st.async_save({})
         print("  latches held:", sorted(log_latch._HELD_CONDITIONS.get(hass) or {}))
