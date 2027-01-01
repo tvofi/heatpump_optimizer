@@ -57,28 +57,25 @@ from .const import (
     CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, CONF_UPPER_FLOOR_THERMAL_MASS, CONF_LOWER_FLOOR_THERMAL_MASS,
     CONF_UPPER_FLOOR_HEAT_LOSS, CONF_LOWER_FLOOR_HEAT_LOSS, CONF_INTER_ZONE_TRANSFER,
     CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_BUFFER_TANK_VOLUME, COMBI_TANK_CUSTOM,
-    COMBI_TANK_PRESETS, CONF_COMBI_DHW_EFFECTIVENESS, COMBI_CHARGE_BELOW_UNIFORM, COMBI_STORE_MODES,
-    COMBI_STORE_SEPARATE, COMBI_STORE_UNASKED, COMBI_STORE_UNIFORM, CONF_COMBI_CHARGE_BELOW,
-    CONF_COMBI_POTABLE_VOLUME_L, CONF_COMBI_STORE, CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE,
-    CONF_WINDOW_AREA, CONF_SOLAR_ORIENTATION_FACTOR, CONF_SOLAR_HEAT_GAIN_COEFF, CONF_DHW_TANK_VOLUME,
-    CONF_DHW_SETPOINT, CONF_DHW_SETPOINT_ENTITY, CONF_DHW_MIN_TEMP, CONF_DHW_DAILY_CONSUMPTION,
-    CONF_DHW_COOLING_RATE, CONF_DHW_SCHEDULE_ENABLED, CONF_DHW_WINDOWS, CONF_DHW_WINDOWS_DAY,
-    CONF_DHW_IDLE_MIN_TEMP, CONF_DHW_LEGIONELLA_ENABLED, CONF_DHW_LEGIONELLA_TEMP,
-    CONF_DHW_LEGIONELLA_INTERVAL_DAYS, CONF_DHW_DISINFECTION_SWITCH_ENTITY, CONF_DHW_DISINFECTION_MODE,
-    CONF_SPACE_SETPOINT_ENTITY, CONF_SPACE_SETPOINT_UNIT, DEFAULT_SPACE_SETPOINT_UNIT, SPACE_SETPOINT_UNITS,
-    SPACE_SETPOINT_WATER_UNITS, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY, CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY,
-    CONF_WIND_SENSITIVITY, CONF_RAIN_HEAT_LOSS_MULTIPLIER, CONF_OPTIMIZATION_INTERVAL, CONF_PRICE_WEIGHT,
-    CONF_COMFORT_WEIGHT, DEFAULT_HEAT_PUMP_MAX_POWER, DEFAULT_HEAT_PUMP_MIN_POWER, DEFAULT_DHW_TANK_VOLUME,
-    DEFAULT_DHW_SETPOINT, DEFAULT_DHW_WINDOWS, DEFAULT_DHW_LEGIONELLA_ENABLED, DEFAULT_DHW_LEGIONELLA_TEMP,
-    DEFAULT_DHW_LEGIONELLA_INTERVAL_DAYS, CONF_HOUSE_POWER_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY,
-    CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_WOOD_FURNACE_ENABLED, CONF_WOOD_TYPE,
-    CONF_WOOD_PACKING, WOOD_TYPES, WOOD_PACKINGS, CONF_PEAK_TARIFF_WINDOW, DEFAULT_PEAK_TARIFF_WINDOW,
-    CONF_GRID_FEE_RULES, CONF_GRID_FEE_ENTITY, CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, CONF_PEAK_TARIFF_MONTHS,
-    CONF_PEAK_TARIFF_HOURS, CONF_SILENT_MODE_WINDOWS, CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX,
-    CONF_PREFILL_OFFER, DEFAULT_PREFILL_OFFER, CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION,
-    CONF_COMPRESSOR_FREQ_ENTITY, METER_SOURCE_AUTO, METER_SOURCE_ESTIMATE, METER_SOURCE_METER,
-    CONF_COMPRESSOR_FREQ_MIN_HZ, CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
-    DEFAULT_COMPRESSOR_FREQ_MAX_HZ, PUMP_DUTY_MODES, CONF_PV_ENABLED, CONF_PV_EXPORT_PRICE_ENTITY,
+    COMBI_TANK_PRESETS, CONF_COMBI_DHW_EFFECTIVENESS, COMBI_STORE_MODES, COMBI_STORE_SEPARATE,
+    COMBI_STORE_UNASKED, CONF_COMBI_CHARGE_BELOW, CONF_COMBI_POTABLE_VOLUME_L, CONF_COMBI_STORE,
+    CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, CONF_WINDOW_AREA, CONF_SOLAR_ORIENTATION_FACTOR,
+    CONF_SOLAR_HEAT_GAIN_COEFF, CONF_DHW_TANK_VOLUME, CONF_DHW_SETPOINT, CONF_DHW_SETPOINT_ENTITY,
+    CONF_DHW_MIN_TEMP, CONF_DHW_DAILY_CONSUMPTION, CONF_DHW_COOLING_RATE, CONF_DHW_SCHEDULE_ENABLED,
+    CONF_DHW_WINDOWS, CONF_DHW_WINDOWS_DAY, CONF_DHW_IDLE_MIN_TEMP, CONF_DHW_LEGIONELLA_ENABLED,
+    CONF_DHW_LEGIONELLA_TEMP, CONF_DHW_LEGIONELLA_INTERVAL_DAYS, CONF_SPACE_SETPOINT_ENTITY,
+    CONF_SPACE_SETPOINT_UNIT, DEFAULT_SPACE_SETPOINT_UNIT, SPACE_SETPOINT_UNITS, SPACE_SETPOINT_WATER_UNITS,
+    CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY, CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_WIND_SENSITIVITY,
+    CONF_RAIN_HEAT_LOSS_MULTIPLIER, CONF_OPTIMIZATION_INTERVAL, CONF_PRICE_WEIGHT, CONF_COMFORT_WEIGHT,
+    DEFAULT_DHW_TANK_VOLUME, DEFAULT_DHW_SETPOINT, DEFAULT_DHW_WINDOWS, DEFAULT_DHW_LEGIONELLA_ENABLED,
+    DEFAULT_DHW_LEGIONELLA_TEMP, DEFAULT_DHW_LEGIONELLA_INTERVAL_DAYS, CONF_HOUSE_POWER_ENTITY,
+    CONF_VALVE_OUTLET_TEMP_ENTITY, CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY,
+    CONF_WOOD_FURNACE_ENABLED, CONF_WOOD_TYPE, CONF_WOOD_PACKING, WOOD_TYPES, WOOD_PACKINGS,
+    CONF_PEAK_TARIFF_WINDOW, DEFAULT_PEAK_TARIFF_WINDOW, CONF_GRID_FEE_RULES, CONF_GRID_FEE_ENTITY,
+    CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, CONF_PEAK_TARIFF_MONTHS, CONF_PEAK_TARIFF_HOURS,
+    CONF_SILENT_MODE_WINDOWS, CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, CONF_PREFILL_OFFER,
+    DEFAULT_PREFILL_OFFER, CONF_SILENT_MODE_FRACTION, CONF_COMPRESSOR_FREQ_ENTITY, METER_SOURCE_AUTO,
+    METER_SOURCE_ESTIMATE, METER_SOURCE_METER, PUMP_DUTY_MODES, CONF_PV_ENABLED, CONF_PV_EXPORT_PRICE_ENTITY,
     CONF_PV_FORECAST_ENTITIES, DEFAULT_PV_ENABLED, COMPRESSOR_MODULATIONS, CONF_TWO_ZONE_MODE, TWO_ZONE_MODES,
     TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON, CONF_DHW_ENABLED, CONF_BUILDING_PRESET_ENABLED, CONF_BUILDING_STRUCTURE,
     CONF_BUILDING_ERA, CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
@@ -89,8 +86,8 @@ from .const import (
 from . import heat_curve
 from .inputs import live_price_errors, newly_read, number_reading
 from . import (
-    comfort_band, device_prefill, emitters, freq_control, grid_fee, mixing_valve, modbus_prefill, power_guard,
-    prefill_offer, presets, quick_setup, rooms, settings_index, setup_slots, topology, zone_flow,
+    comfort_band, device_prefill, emitters, grid_fee, mixing_valve, modbus_prefill, power_guard, prefill_offer,
+    presets, quick_setup, rooms, settings_index, setup_slots, topology, zone_flow,
 )
 from .schema_lib import vol
 from .wood_fuel import wood_furnace_on
@@ -111,7 +108,7 @@ from .thermal_model import (
     partload_derate_limit,
     two_zone_from_config,
 )
-from . import setting_ranges
+from . import setting_ranges, setting_rules
 from .setting_ranges import DYNAMIC, STORED, Computed, Follows, Suggested
 from .currency import ADOPTED_KEY, adopted_currency, figure_currency, money_scale
 from .price_model import price_feed, series_error
@@ -306,16 +303,6 @@ def _combi_store_shown(cur: Mapping[str, Any]) -> str | None:
     if val == COMBI_STORE_UNASKED:
         return None
     return val if val in COMBI_STORE_MODES else COMBI_STORE_SEPARATE
-
-
-def _combi_store_finish(cleaned: dict[str, Any]) -> dict[str, Any]:
-    """Write combi_charge_below to match combi_store (F4b); separate is stripped on merge."""
-    choice = cleaned.get(CONF_COMBI_STORE)
-    if choice == COMBI_STORE_UNIFORM:
-        cleaned[CONF_COMBI_CHARGE_BELOW] = COMBI_CHARGE_BELOW_UNIFORM
-    elif choice in COMBI_STORE_MODES:
-        cleaned[CONF_COMBI_CHARGE_BELOW] = 0.0
-    return cleaned
 
 
 def _combi_store_saved(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
@@ -598,7 +585,11 @@ class _StoredValuesAlwaysFit:
             forwarded["errors"] = shown
         if forwarded.get("errors") and data_schema is not None:
             # Named from the declared schema: the form now carries a widened range.
-            if named := settings_index.refused_fields(cast(Any, self), step_id, data_schema, forwarded["errors"]):
+            shown = {str(marker): values[0] for _section, marker, _widget in settings_index.fields(data_schema)
+                     if (values := _prefilled_values(marker))}
+            stored = getattr(self, "_current", None) or getattr(self, "_data", None) or {}
+            if named := settings_index.refused_fields(
+                    cast(Any, self), step_id, data_schema, forwarded["errors"], comfort_band.accepted({**stored, **shown})):
                 forwarded["description_placeholders"] = {**(description_placeholders or {}), **named}
             forwarded["data_schema"], forwarded["errors"] = _surface_section_errors(
                 forwarded["data_schema"], forwarded["errors"])
@@ -606,13 +597,8 @@ class _StoredValuesAlwaysFit:
         return parent.async_show_form(**forwarded)
 
 
-# Ordered (key, default) ranges. An inverted power floor inverts the solver's
-# bounds (min == max: fixed speed); an empty Hz range leaves
-# ``FrequencyMap.observe`` nothing to learn (#4417).
-_POWER_RANGE = ((CONF_HEAT_PUMP_MIN_POWER, DEFAULT_HEAT_PUMP_MIN_POWER), (CONF_HEAT_PUMP_MAX_POWER, DEFAULT_HEAT_PUMP_MAX_POWER))
-_FREQ_RANGE = ((CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ), (CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ))
-_power_errors = partial(comfort_band.range_errors, fields=_POWER_RANGE, code="min_power_above_max")
-_freq_range_errors = partial(comfort_band.range_errors, fields=_FREQ_RANGE, code="freq_min_not_below_max", strict=True)
+_power_errors = partial(comfort_band.range_errors, fields=comfort_band.POWER_RANGE, code="min_power_above_max")
+_freq_range_errors = partial(comfort_band.range_errors, fields=comfort_band.FREQ_RANGE, code="freq_min_not_below_max", strict=True)
 
 
 def _partload_errors(
@@ -622,7 +608,7 @@ def _partload_errors(
     fall with power at the top of the band (``partload_derate_limit``), and
     the model would refuse it to 0 unseen; the form says so on the field."""
     derate = comfort_band.effective(candidate, current, CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, 0.0)
-    limit = partload_derate_limit(*(comfort_band.effective(candidate, current, *field) for field in _POWER_RANGE))
+    limit = partload_derate_limit(*(comfort_band.effective(candidate, current, *field) for field in comfort_band.POWER_RANGE))
     if derate >= limit:  # the limit is positive, so 0 always passes
         return {CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: "partload_derate_above_limit"}
     return {}
@@ -861,6 +847,15 @@ def _derive_preset(answers: dict[str, Any], current: dict[str, Any]) -> dict[str
     return derived
 
 
+def _combi_fields(current: Mapping[str, Any]) -> dict[Any, Any]:
+    """Whether one tank serves the rooms and the taps, and for a yes the valve the plan needs to use it, where none is known."""
+    answer = current.get(CONF_COMBI_STORE, COMBI_STORE_SEPARATE)
+    fields = {vol.Optional(CONF_COMBI_STORE, default=answer): _prefill_row(CONF_COMBI_STORE).widget}
+    if answer in COMBI_STORE_MODES:
+        fields[_suggested_optional(dict(current), CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE)] = _prefill_row(CONF_MIXING_VALVE_MODE).widget
+    return fields
+
+
 def _quick_setup_schema(
     current: dict[str, Any],
     *,
@@ -902,6 +897,7 @@ def _quick_setup_schema(
     return vol.Schema(
         {
             **question_fields,
+            **({} if suggest_stored else _combi_fields(current)),
             _suggested_optional(current, CONF_WOOD_TANK_TOP_ENTITY): _prefill_row(CONF_WOOD_TANK_TOP_ENTITY).widget,
             _suggested_optional(
                 current, CONF_WOOD_TANK_BOTTOM_ENTITY
@@ -968,7 +964,7 @@ def _user_sensors_fields(hass: HomeAssistant) -> dict[Any, Any]:
 #: #824: setup rendered these fourteen pickers flat while the options flow
 #: split the very same keys into sections -- 0 groupings against 34 over the
 #: same ground. The groups here are the ones the registry already uses, so a
-#: user meets one vocabulary in both places: ``indoor`` and ``plant`` from the
+#: user meets one vocabulary in both places: ``temperatures`` and ``plant`` from the
 #: ``entities`` page, ``solar`` from ``entities_metering``.
 #:
 #: Nothing is collapsed. ``_page_schema`` collapses every section after the
@@ -978,7 +974,7 @@ def _user_sensors_fields(hass: HomeAssistant) -> dict[Any, Any]:
 #: hiding an optional field behind a closed disclosure on the mandatory path
 #: is how a sensor goes unconfigured.
 _USER_SENSORS_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("indoor", (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)),
+    ("temperatures", (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)),
     (
         "solar",
         (CONF_SOLAR_RADIATION_ENTITY, CONF_SOLAR_FORECAST_SOURCE, CONF_SOLAR_LOCATION),
@@ -1504,6 +1500,11 @@ def _prefill_fits(key: str, value: Any) -> bool:
 _PREFILL_PAIRED: Final = {CONF_SILENT_MODE_WINDOWS: CONF_SILENT_MODE_FRACTION}
 
 
+def _prefill_shown(keys: Iterable[str]) -> dict[str, None]:
+    """The fields a pre-fill page shows for ``keys``, each followed by its companion."""
+    return dict.fromkeys(name for key in keys for name in (key, _PREFILL_PAIRED.get(key)) if name is not None)
+
+
 def _prefill_fields(
     keys: Iterable[str], values: Mapping[str, Any], current: Mapping[str, Any]
 ) -> dict[Any, Any]:
@@ -1516,9 +1517,6 @@ def _prefill_fields(
     or else the value in force.
     """
     keys = tuple(keys)
-    shown = dict.fromkeys(
-        name for key in keys for name in (key, _PREFILL_PAIRED.get(key)) if name is not None
-    )
     in_force = {**_ABSENT_FALLBACKS, **current, **values}
     return {
         (
@@ -1526,7 +1524,7 @@ def _prefill_fields(
             if key in values or (key not in keys and key in in_force)
             else vol.Optional(key)
         ): _prefill_row(key).widget
-        for key in shown
+        for key in _prefill_shown(keys)
     }
 
 
@@ -1730,17 +1728,14 @@ def _written_entity_collision(merged: Mapping[str, Any]) -> dict[str, str]:
     return {}
 
 
-def _silent_schedule_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
-    """A kept night-mode schedule whose power fraction in force is 1.0 caps
-    nothing (D17-s2-04); one that caps under an on/off compressor's floor
-    leaves it nothing (``_silent_floor_errors``). The pre-fill page shows the
-    fraction beside it (``_PREFILL_PAIRED``), so either refusal lands there."""
-    fraction = comfort_band.effective(
-        saved, current, CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION
-    )
-    if saved.get(CONF_SILENT_MODE_WINDOWS) and fraction >= 1.0:
-        return {CONF_SILENT_MODE_FRACTION: "silent_mode_fraction_uncapped"}
-    return _silent_floor_errors(saved, current, CONF_SILENT_MODE_FRACTION)
+def _rule_errors(saved: Mapping[str, Any], current: Mapping[str, Any], shown: Collection[str]) -> dict[str, str]:
+    """``setting_rules.refusals`` of a save, each on its own field where the page shows it, else on the page."""
+    return {field if field in shown else "base": code for field, code in setting_rules.refusals(saved, current).items()}
+
+
+def _step_keys(step: str) -> set[str]:
+    """Every setting of one options page, whatever is shown now."""
+    return {row.key for row in _OPTION_FIELDS if row.step == step}
 
 
 def _silent_floor_errors(saved: Mapping[str, Any], current: Mapping[str, Any], field: str) -> dict[str, str]:
@@ -1765,7 +1760,7 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
     A pair rule is judged only when the save carries half of that pair, so a
     stored pair the pre-fill never touched cannot block it.
     """
-    errors: dict[str, str] = _off_window_errors(saved, current, explicit=True)
+    errors: dict[str, str] = {**_off_window_errors(saved, current, explicit=True), **_rule_errors(saved, current, _prefill_shown(saved))}
     # D12-01: the pre-fill save never passes through the guarded building page,
     # and a GCHV pump under water control offers a flow write target, so the
     # building page's two-zone rule must fire here too -- a flow target saved on
@@ -1783,17 +1778,17 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
         if problem is not None:
             errors[key] = problem
     if CONF_SILENT_MODE_WINDOWS not in errors:
-        errors.update(_silent_schedule_errors(saved, current))
+        errors.update(_silent_floor_errors(saved, current, CONF_SILENT_MODE_FRACTION))
     if {CONF_DHW_SETPOINT, CONF_DHW_MIN_TEMP} & saved.keys() and _dhw_min_too_close(
         saved, current
     ):
         errors["base"] = "dhw_min_too_close"
-    # Either half of the band moves the derate's limit, and the form shows
-    # neither the floor nor the derate, so each refusal lands on ``base``.
+    # An inverted band is shown on the half the form carries. Either half moves
+    # the derate's limit too, and the form never shows the derate.
     if {CONF_HEAT_PUMP_MIN_POWER, CONF_HEAT_PUMP_MAX_POWER} & saved.keys():
-        for problem in (
-            _power_errors(saved, current) or _partload_errors(saved, current)
-        ).values():
+        if problem := next(iter(_power_errors(saved, current).values()), None):
+            errors[CONF_HEAT_PUMP_MIN_POWER if CONF_HEAT_PUMP_MIN_POWER in saved else CONF_HEAT_PUMP_MAX_POWER] = problem
+        elif problem := next(iter(_partload_errors(saved, current).values()), None):
             errors["base"] = problem
     return errors or _written_entity_collision({**current, **saved})
 
@@ -1977,12 +1972,12 @@ async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dic
                          check: _PageCheck | None = None, finish: _PageFinish | None = None
                          ) -> tuple[dict[str, str], dict[str, Any]]:
     """Sequence (a), a registry page's (#597): null the emptied entity rows the
-    submit still shows (``_clear_absent``), refuse with ``check`` and the four
-    shared refusals, shape what is saved with ``finish``."""
+    submit still shows (``_clear_absent``), refuse with ``check``, the settings' own
+    rules and the shared refusals, shape what is saved with ``finish``."""
     merged = {**stored, **flat}
     cleaned = _clear_absent(flat, step, merged)
     errors = await check(flow, cleaned, stored) if check is not None else {}
-    if errors := errors or _written_entity_collision(merged) or needs_probes(cleaned, stored) or house_meter_refusal(
+    if errors := errors or _rule_errors(cleaned, stored, _step_keys(step)) or _written_entity_collision(merged) or needs_probes(cleaned, stored) or house_meter_refusal(
             cleaned, stored) or cop_entity_needs_power(cleaned, stored) or comfort_band.combi_store_errors(step, _combi_store_saved(cleaned, stored), stored):
         return errors, cleaned
     return {}, house_meter_page(cleaned if finish is None else finish(cleaned, merged, stored), stored)
@@ -1991,7 +1986,7 @@ async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dic
 def _thermal_check(flat: dict[str, Any], stored: dict[str, Any]) -> tuple[dict[str, str], dict[str, Any]]:
     """Sequence (b), pure: power, part-load, COP-map, silent-floor checks and preset disarm."""
     if errors := (_power_errors(flat, stored) or _partload_errors(flat, stored)
-                  or freq_control.modulation_errors(flat, stored)
+                  or _rule_errors(flat, stored, _step_keys("thermal_model"))
                   or cop_law.map_errors(flat.get(CONF_COP_MAP), CONF_COP_MAP)
                   or _silent_floor_errors(flat, stored, CONF_HEAT_PUMP_MIN_POWER)):
         return errors, flat
@@ -2175,8 +2170,15 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Optional entity pickers, after credentials (#198)."""
+        errors: dict[str, str] = {}
+        shown = _in_force(self._reconfigure_entry) if self._reconfigure_entry else {}
         if user_input is not None:
-            self._data.update(_flatten_section_input(dict(user_input)))
+            flat = _flatten_section_input(dict(user_input))
+            emptied = {key: None for _group, keys in _USER_SENSORS_GROUPS for key in keys}
+            errors = _rule_errors({**emptied, **flat}, shown, flat)
+            shown = {**shown, **emptied, **flat}
+        if user_input is not None and not errors:
+            self._data.update(flat)
             await self.async_set_unique_id(entry_identity(self._data))
             if (
                 self._reconfigure_entry is None
@@ -2194,23 +2196,17 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
                 return await self.async_step_device_prefill()
             return await self.async_step_finish_setup()
 
-        # Grouped on a FRESH setup only. On reconfigure the page is prefilled
+        # Grouped on a first showing only. On reconfigure, and after a refusal, the page is prefilled
         # through add_suggested_values_to_schema, which fills by top-level key:
         # against a sectioned schema every sensor came back None, so a user
         # reconfiguring would silently lose the pickers they had set. Measured,
         # not feared -- tests/config_flow_steps.py's reconfigure-prefill check
         # fails on the grouped schema and passes on the flat one (#824).
-        if self._reconfigure_entry is not None:
-            schema = self.add_suggested_values_to_schema(
-                vol.Schema(_user_sensors_fields(self.hass)),
-                _in_force(self._reconfigure_entry),
-            )
+        if self._reconfigure_entry is not None or errors:
+            schema = self.add_suggested_values_to_schema(vol.Schema(_user_sensors_fields(self.hass)), shown)
         else:
             schema = vol.Schema(_user_sensors_sections(self.hass))
-        return self.async_show_form(
-            step_id="user_sensors",
-            data_schema=schema,
-        )
+        return self.async_show_form(step_id="user_sensors", errors=errors, data_schema=schema)
 
     def _device_prefill_form(
         self, schema: vol.Schema, notes: dict[str, str], errors: dict[str, str]
@@ -2383,21 +2379,29 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
         given = user_input or {}
         proposed = quick_setup.proposed_answers({**self._data, **given})
         fresh = {field for field in proposed.keys() - self._proposed if not given.get(field)}
+        errors: dict[str, str] = {}
         if user_input is not None and not fresh:
-            return await self._keep_answers(user_input)
+            derived = quick_setup.derive(user_input, self._data)
+            if (fault := comfort_band.combi_store_fault({**self._data, **derived}, self._data)) is None:
+                return await self._keep_answers(derived)
+            errors = {CONF_COMBI_STORE: fault}
         self._proposed |= proposed.keys()
         return self.async_show_form(
             step_id="quick_setup",
+            errors=errors,
             data_schema=_quick_setup_schema(
                 {**self._data, **given},
                 suggested={**given, **dict.fromkeys(fresh, True)}),
-            description_placeholders={"proposed": await setup_page.proposals(self.hass, proposed)},
+            description_placeholders={
+                "proposed": await setup_page.proposals(self.hass, proposed),
+                **comfort_band.combi_store_text("en", {**self._data, **quick_setup.derive(given, self._data)}),
+            },
         )
 
-    async def _keep_answers(self, answers: dict[str, Any]) -> ConfigFlowResult:
+    async def _keep_answers(self, derived: dict[str, Any]) -> ConfigFlowResult:
         """Store the house answers, then offer what only they made fit, as the valve's write target needs two zones."""
         self._quick_path = False
-        self._data.update(quick_setup.derive(answers, self._data))
+        self._data.update(derived)
         snapshot, notes = self._device_read
         late = {key: value for key, value in _suggestions(snapshot, self._data).items() if key not in self._device_offered}
         return self._offer(late, notes) if late else await self.async_step_finish_setup()
@@ -2585,15 +2589,20 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
                 errors[CONF_DHW_WINDOWS] = window_problem
             elif _dhw_min_too_close(user_input, self._data):
                 errors[CONF_DHW_MIN_TEMP] = "dhw_min_too_close"
-            else:
+            # Hot water answered off leaves its settings unread (D17-s2-73): the
+            # page goes on, and a value it would refuse is left out, not stored.
+            unread = {field for field in errors if setting_rules.unread(field, user_input)}
+            if not errors.keys() - unread:
+                kept = {key: value for key, value in user_input.items() if key not in unread}
                 # A warning, not a block: the pair is legitimate, it just has
                 # a consequence worth naming. The coordinator turns the same
                 # judgement into the repair notice the user actually reads,
                 # from the parameters that end up in force — which also
                 # covers the set_thermal_parameters service, a path no form
                 # validator can see.
-                _warn_legionella_ceiling(user_input, self._data, None)
-                self._data.update(user_input)
+                if user_input.get(CONF_DHW_ENABLED) is not False:
+                    _warn_legionella_ceiling(kept, self._data, None)
+                self._data.update(kept)
                 return await self.async_step_weather_sensitivity()
 
         held = {**self._data, **(user_input or {})}
@@ -2951,7 +2960,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
     async_step_entities_metering = _registry_step("entities_metering")
 
     async def _metering_errors(self, submit: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
-        return {**_freq_range_errors(submit, current), **freq_control.mode_errors(submit, current)}
+        return _freq_range_errors(submit, current)
 
     async_step_entities_pump = _registry_step("entities_pump")
 
@@ -2985,20 +2994,6 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
 
     # Tank size, inlet water, advanced DHW learning and the pump's switch.
     async_step_hot_water_tank = _registry_step("hot_water_tank")
-
-    async def _disinfection_errors(
-        self, submit: dict[str, Any], current: dict[str, Any]
-    ) -> dict[str, str]:
-        """#1067: control writes the pump's disinfection switch, so it is refused
-        without one -- judged over what would be stored, so clearing the switch
-        under a stored control mode is refused too."""
-        errors: dict[str, str] = {}
-        merged = {**current, **submit}
-        if merged.get(CONF_DHW_DISINFECTION_MODE) == FREQ_MODE_CONTROL and not merged.get(
-            CONF_DHW_DISINFECTION_SWITCH_ENTITY
-        ):
-            errors[CONF_DHW_DISINFECTION_MODE] = "disinfection_control_needs_entity"
-        return errors
 
     async_step_hot_water_pumps = _registry_step("hot_water_pumps")
 
@@ -3034,7 +3029,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
     @staticmethod
     def _building_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: dict[str, Any]) -> dict[str, Any]:
         """The wood flag, then the combi and room-source preset pre-fills."""
-        filled = _combi_store_finish(_combi_preset_fill(HeatPumpOptimizerOptionsFlow._building_wood_flag(cleaned, merged), stored))
+        filled = _combi_preset_fill(HeatPumpOptimizerOptionsFlow._building_wood_flag(cleaned, merged), stored)
+        filled.update(comfort_band.combi_store_keys(filled.get(CONF_COMBI_STORE)))
         return _room_source_preset_fill(filled, stored)
 
     @staticmethod
@@ -3290,7 +3286,7 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "rooms": partial(_registry_save, check=_room_list_errors),
     "comfort": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._comfort_errors),
     "hot_water": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._hot_water_errors, finish=_hot_water_finish),
-    "hot_water_tank": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._disinfection_errors),
+    "hot_water_tank": _registry_save,
     "hot_water_pumps": _registry_save,
     "building": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._plumbing_errors, finish=HeatPumpOptimizerOptionsFlow._building_finish),
     "thermal_model": _thermal_save,

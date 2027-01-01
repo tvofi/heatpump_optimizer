@@ -184,12 +184,8 @@ class CombiStoreRepairFlow(RepairsFlow):
             if choice not in COMBI_STORE_MODES:
                 errors[CONF_COMBI_STORE] = "combi_store_invalid"
             else:
-                charge_below = COMBI_CHARGE_BELOW_UNIFORM if choice == COMBI_STORE_UNIFORM else 0.0
                 if entry is not None:
-                    await _save_and_reload(self.hass, entry, {
-                        CONF_COMBI_STORE: choice,
-                        CONF_COMBI_CHARGE_BELOW: charge_below,
-                    })
+                    await _save_and_reload(self.hass, entry, combi_store_keys(choice))
                 clear_issue(self.hass, ISSUE_COMBI_STORE_LAYERED, entry.entry_id if entry is not None else None)
                 return self.async_create_entry(data={})
         default = (user_input or {}).get(CONF_COMBI_STORE, COMBI_STORE_LAYERED)

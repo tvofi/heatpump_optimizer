@@ -249,37 +249,37 @@ SETUP_ROWS: Final[tuple[Row, ...]] = (
 #: Every field the options flow presents, in the order each page renders them.
 OPTION_ROWS: Final[tuple[Row, ...]] = (
     # -- entities
-    Row("entities", c.CONF_PRICE_ENTITY, STORED, Entity(("sensor",)), group="credentials"),
-    Row("entities", c.CONF_PRICE_VAT, c.DEFAULT_PRICE_VAT, Number(0.0, 2.0, 0.01), group="credentials"),
-    Row("entities", c.CONF_PRICE_SURCHARGE, c.DEFAULT_PRICE_SURCHARGE, Money(2, 0.01, "/kWh"), group="credentials"),
-    Row("entities", c.CONF_INDOOR_TEMP_ENTITY, STORED, Slot("temperature"), group="indoor"),
-    Row("entities", c.CONF_OUTDOOR_TEMP_ENTITY, STORED, Slot("temperature"), group="indoor"),
+    Row("entities", c.CONF_PRICE_ENTITY, STORED, Entity(("sensor",)), group="pricing"),
+    Row("entities", c.CONF_PRICE_VAT, c.DEFAULT_PRICE_VAT, Number(0.0, 2.0, 0.01), group="pricing"),
+    Row("entities", c.CONF_PRICE_SURCHARGE, c.DEFAULT_PRICE_SURCHARGE, Money(2, 0.01, "/kWh"), group="pricing"),
+    Row("entities", c.CONF_INDOOR_TEMP_ENTITY, STORED, Slot("temperature"), group="temperatures"),
+    Row("entities", c.CONF_OUTDOOR_TEMP_ENTITY, STORED, Slot("temperature"), group="temperatures"),
     Row("entities", c.CONF_HEAT_PUMP_SWITCH_ENTITY, STORED, Slot(), group="plant"),
     Row("entities", c.CONF_DHW_TEMP_ENTITY, STORED, Slot("temperature"), group="plant"),
     Row("entities", c.CONF_BUFFER_TANK_TEMP_ENTITY, STORED, Slot("temperature"), group="plant"),
     Row("entities", c.CONF_FLOOR_RETURN_TEMP_ENTITY, STORED, Slot("temperature"), group="plant"),
     Row("entities", c.CONF_LOWER_FLOOR_TEMP_ENTITY, STORED, Slot("temperature"), group="plant"),
-    Row("entities", c.CONF_SPACE_SETPOINT_ENTITY, STORED, Entity(("number", "input_number", "climate")), group="indoor"),
-    Row("entities", c.CONF_SPACE_SETPOINT_UNIT, c.DEFAULT_SPACE_SETPOINT_UNIT, Choice("space_setpoint_unit"), group="indoor"),
+    Row("entities", c.CONF_SPACE_SETPOINT_ENTITY, STORED, Entity(("number", "input_number", "climate")), group="space_setpoint"),
+    Row("entities", c.CONF_SPACE_SETPOINT_UNIT, c.DEFAULT_SPACE_SETPOINT_UNIT, Choice("space_setpoint_unit"), group="space_setpoint"),
     # The two ends of the heating flow the arbiter writes (#1955,
     # R10-SETPOINT-POWER), revealed once the entity is a water set-point:
     # the lift over the measured inlet at the modulation floor, and the
     # ceiling at full power. Their defaults are today's constants, so an
     # untouched page stores neither (``_ABSENT_FALLBACKS``).
-    Row("entities", c.CONF_FLOW_MIN_LIFT_K, c.DEFAULT_FLOW_MIN_LIFT_K, Number(0.5, 15, 0.5, "K"), shown_if="water_space_setpoint", group="indoor"),
+    Row("entities", c.CONF_FLOW_MIN_LIFT_K, c.DEFAULT_FLOW_MIN_LIFT_K, Number(0.5, 15, 0.5, "K"), shown_if="water_space_setpoint", group="space_setpoint"),
     # The ceiling's minimum sits above pump_arbiter.FLOW_GATE_C (25 °C): a
     # ceiling at the gate would write "off" on every heating step.
-    Row("entities", c.CONF_FLOW_HEAT_C, c.DEFAULT_FLOW_HEAT_C, WATER_LIMIT_C, shown_if="water_space_setpoint", group="indoor"),
+    Row("entities", c.CONF_FLOW_HEAT_C, c.DEFAULT_FLOW_HEAT_C, WATER_LIMIT_C, shown_if="water_space_setpoint", group="space_setpoint"),
     Row("entities", c.CONF_FROST_HOLD, c.DEFAULT_FROST_HOLD, SWITCH, shown_if="power_switch", group="frost"),
     Row("entities", c.CONF_FROST_HOLD_BELOW_C, c.DEFAULT_FROST_HOLD_BELOW_C, Number(-15, 10, 0.5, "°C"), shown_if="power_switch", group="frost"),
     # Closing that flow on the measured draw (R10-WATER-SETPOINT-FEEDBACK):
     # on by default, and it acts only where a power meter is configured too.
-    Row("entities", c.CONF_SPACE_SETPOINT_POWER_FEEDBACK, c.DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK, SWITCH, shown_if="water_space_setpoint", group="indoor"),
+    Row("entities", c.CONF_SPACE_SETPOINT_POWER_FEEDBACK, c.DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK, SWITCH, shown_if="water_space_setpoint", group="space_setpoint"),
     # The controller"s limits on that set-point where it publishes them (a Smart Home Interface"s
     # inputs 10104 and 10103), and the upper one typed by hand: space writes stay inside (flow_limit).
-    Row("entities", c.CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, STORED, Entity(("sensor",), "temperature"), shown_if="water_space_setpoint", group="indoor"),
-    Row("entities", c.CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY, STORED, Entity(("sensor",), "temperature"), shown_if="water_space_setpoint", group="indoor"),
-    Row("entities", c.CONF_SPACE_SETPOINT_HIGH_LIMIT_C, STORED, WATER_LIMIT_C, shown_if="water_space_setpoint", group="indoor"),
+    Row("entities", c.CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, STORED, Entity(("sensor",), "temperature"), shown_if="water_space_setpoint", group="space_setpoint"),
+    Row("entities", c.CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY, STORED, Entity(("sensor",), "temperature"), shown_if="water_space_setpoint", group="space_setpoint"),
+    Row("entities", c.CONF_SPACE_SETPOINT_HIGH_LIMIT_C, STORED, WATER_LIMIT_C, shown_if="water_space_setpoint", group="space_setpoint"),
     # -- entities_metering
     Row("entities_metering", c.CONF_SOLAR_RADIATION_ENTITY, STORED, Slot(), group="solar"),
     # An explicit source, never "Open-Meteo when no sensor": an external call is the user's decision.

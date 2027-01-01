@@ -1124,12 +1124,7 @@ def async_command(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, acti
     if collector is None or (action == "stop" and collector.final):
         if action == "status":
             return dict(_IDLE)
-        raise ServiceValidationError(
-            f"No debug collection is running for {entry.entry_id}",
-            translation_domain=DOMAIN,
-            translation_key="debug_collect_inactive",
-            translation_placeholders={"entry_id": entry.entry_id},
-        )
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="debug_collect_inactive", translation_placeholders={"entry_id": entry.entry_id})
     if action == "stop":
         collector.finalize(entry.runtime_data)
     elif action == "start" and collector.final:
