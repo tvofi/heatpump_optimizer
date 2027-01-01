@@ -7,3 +7,4 @@
 1798804013 HB alive
 1798804016 HB load 1.12; shards ended rc=0 lines=91 last=SHARD 7 done rc=0; shards2 ended rc=0 lines=91 last=SHARD 7 done rc=0; shards9 running 9m lines=13 last=SHARD 1 done rc=0
 1798804320 HB load 1.00; shards ended rc=0 lines=91 last=SHARD 7 done rc=0; shards2 ended rc=0 lines=91 last=SHARD 7 done rc=0; shards9 running 14m lines=26 last=SHARD 2 done rc=0
+1798804559 DONE returned
