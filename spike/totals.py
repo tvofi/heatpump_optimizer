@@ -17,6 +17,11 @@ HOUSES = {
     "no meter, frequency": dict(compressor_freq_sensor="sensor.hz", indoor_temp_entity="sensor.in"),
     "two floors, buffer, valve": dict(heat_pump_power_entity="sensor.p", two_zone_enabled=True, lower_floor_temp_entity="sensor.low", buffer_tank_temp_entity="sensor.buf", indoor_temp_entity="sensor.in", dhw_enabled=False),
     "solar cells, fee": dict(heat_pump_power_entity="sensor.p", grid_fee=0.45),
+    "wood stove and buffer": dict(heat_pump_power_entity="sensor.p", external_heat_entity="binary_sensor.stove", buffer_tank_temp_entity="sensor.buf", indoor_temp_entity="sensor.in"),
+    "mixing valve written": dict(heat_pump_power_entity="sensor.p", two_zone_enabled=True, mixing_valve_mode="smart_write", indoor_temp_entity="sensor.in"),
+    "no hot water": dict(heat_pump_power_entity="sensor.p", dhw_enabled=False, indoor_temp_entity="sensor.in"),
+    "capacity tariff": dict(heat_pump_power_entity="sensor.p", peak_tariff_enabled=True, peak_tariff_price=60.0),
+    "room list": dict(heat_pump_power_entity="sensor.p", room_temp_entities=["sensor.in"]),
 }
 
 def put(states, e, v):

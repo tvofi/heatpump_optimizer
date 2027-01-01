@@ -1,5 +1,5 @@
 diff --git a/custom_components/heatpump_optimizer/__init__.py b/custom_components/heatpump_optimizer/__init__.py
-index 9f6a8c0e34..e681bd6c6d 100644
+index 9f6a8c0e..e681bd6c 100644
 --- a/custom_components/heatpump_optimizer/__init__.py
 +++ b/custom_components/heatpump_optimizer/__init__.py
 @@ -441,7 +441,8 @@ async def async_unload_entry(
@@ -13,7 +13,7 @@ index 9f6a8c0e34..e681bd6c6d 100644
              coordinator, coordinator.effective_config, throttle=False,
          )
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 1168b2f093..e37e58e68b 100644
+index 1168b2f0..f33f16de 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
 @@ -213,7 +213,7 @@ from . import cop_law, cycle_draw
@@ -29,7 +29,7 @@ index 1168b2f093..e37e58e68b 100644
          module assigns the slot (#1739).
          """
          self._pipeline.hub.run_action(action)
-+        day_record.record_of(self).note_action(action, dt_util.now())
++        day_record.hear(self, day_record.DayRecord.note_action, action, dt_util.now())
  
      def arbiter_inputs(self) -> pump_arbiter.ArbiterInputs:
          """One pass's read-only inputs for the pump arbiter (#1739).
@@ -41,15 +41,15 @@ index 1168b2f093..e37e58e68b 100644
              await _best_effort_cycle_step(
                  self._track_realised_peak, "Realised-peak tracking skipped: %s"
              )
-@@ -7038,6 +7040,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
-         # whole room list (#2508) scores no room: none is its measurement; an EWMA poisoned persists weeks.
-         interval_h = ctx._config.optimization_interval / 60.0
-         actual_now = None if learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_floors)) else ctx._current_state.room_temperature
-+        day_record.record_of(self).note_read(_live_reader(self), actual_now, now)
-         indoor_frozen = self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, evidence=learning_freeze.ACCOUNTED_ROOM_EVIDENCE, since=opened)
-         if actual_now is not None and indoor_frozen is None:
-             self._accuracy.score_lead_predictions(now, float(actual_now), window_hours=interval_h)
-@@ -7275,17 +7278,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7266,7 +7268,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         when = pending.get("when") or dt_util.now()
+         actual = planned_space + planned_dhw if sample.actual_power_kw is None else sample.actual_power_kw
+         energy = max(0.0, actual * elapsed_hours)
+-        ctx = getattr(self, "_ctx", self)
+         snapshot = {**pending, "when": when, **hybrid_source.settled_snapshot(_ctx_of(self)._config, pending, hybrid_source.take_settled(self), elapsed_hours)}
+         parts = interval_parts(snapshot, elapsed_hours, _price_reads(self))
+ 
+@@ -7275,17 +7276,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              # The interval ``pending`` governed, read at this cycle's close: an
              # unplanned charge books as hot water (the whole-unit rule).
              dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)
@@ -60,48 +60,52 @@ index 1168b2f093..e37e58e68b 100644
              # T4a #11: resistive kWh are CARVED OUT of the spot line, not
              # booked on top of it: the lines must sum to the metered energy.
 -            metered = Metered(energy, dhw_energy, dhw_share, resistive_carve_out(
+-                self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=ctx._config.immersion_feedback_enabled,
+-                actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,
 +            metered = Metered(energy, energy * dhw_share, dhw_share, resistive_carve_out(
-                 self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=ctx._config.immersion_feedback_enabled,
-                 actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,
++                self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=_ctx_of(self)._config.immersion_feedback_enabled,
++                actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(_ctx_of(self)._thermal_params), hours=elapsed_hours,
              ) or ("", 0.0), actual)
++            for key, kwh in metered.totals().items():
++                self._energy_totals[key] += kwh
  
-+        day_record.record_of(self).note_settled(parts, metered, pending.get("pv_export_price"), sample.actual_power_kw is not None)
++        day_record.hear(self, day_record.DayRecord.note_settled, sample, parts, metered, pending.get("pv_export_price"), _live_reader(self))
          for part in parts:
              fraction = part.hours / elapsed_hours
              part_kwh = energy * fraction
-@@ -7303,8 +7303,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7298,7 +7298,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             # The månadsspot shadow column (#23) settles on the month's
+             # average spot, so idle intervals sample it too.
+             settled = self._ledger.observe_spot_and_settle_savings(part.when, spot, priced, part_kwh, part.hours)
+-            scenario_savings.maybe_book_interval(self._ledger, part.when, ctx._config, priced, part_kwh, part.hours, settled, clock=dt_util.utcnow)
++            scenario_savings.maybe_book_interval(self._ledger, part.when, _ctx_of(self)._config, priced, part_kwh, part.hours, settled, clock=dt_util.utcnow)
+             # T6 #65: the day book samples idle hours too, where the price was known. It grades
              # timing at the spot price: solar cover would flatter it against the flat buyer.
              self._fold_score_sample(part.when, part_kwh, part_kwh * spot, spot, part.hours, part.spot is not None)
-             if metered:
--                for key, sek in book_metered(self._ledger, part, metered, fraction, pending).items():
--                    self._energy_totals[key] += sek
-+                for key, booked in book_metered(self._ledger, part, metered, fraction, pending).items():
-+                    self._energy_totals[key] += booked
-         self._schedule_ledger_save()
- 
-     def _contract_comparison(self, month: str | None = None) -> ContractComparison:
 diff --git a/custom_components/heatpump_optimizer/day_record.py b/custom_components/heatpump_optimizer/day_record.py
 new file mode 100644
-index 0000000000..f0e828586b
+index 00000000..c4dd40a4
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/day_record.py
-@@ -0,0 +1,298 @@
+@@ -0,0 +1,304 @@
 +"""The day record: what the pump did, quarter by quarter, over the last two weeks.
 +
 +One fixed ring of :data:`QUARTERS` quarter hours. Each column is one array made
 +whole when the record is, so the record never grows. Its facts arrive from the
 +places that own them: the runs from ``running_signal``'s edges, the reason from
 +the action as it is adopted, energy and cost from the settlement, temperatures
-+from the cycle's read. Nothing here is read by the plan or a learner.
++from the cycle's read. Nothing here is read by the plan or a learner, and a
++fault in here stops at :func:`hear` or at the cycle step's own fence.
 +"""
 +from __future__ import annotations
 +
 +import logging
 +from array import array
 +from collections import deque
-+from collections.abc import Iterator, Mapping, Sequence
++from collections.abc import Callable, Iterator, Mapping, Sequence
 +from dataclasses import dataclass, field
 +from datetime import datetime
++from functools import partial
 +from typing import TYPE_CHECKING, Any
 +from weakref import WeakKeyDictionary
 +
@@ -110,11 +114,13 @@ index 0000000000..f0e828586b
 +from . import running_signal
 +from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, DOMAIN
 +from .ledger import Metered, SettledPart, drawn
++from .log_latch import log_held
 +from .plan_step import PLAN_STEP_MINUTES
 +from .room_history import pack, unpack
 +from .store import QuarantiningStore, save_held
 +
 +if TYPE_CHECKING:
++    from .accuracy import AccuracySample
 +    from .inputs import InputReader
 +
 +_LOGGER = logging.getLogger(__name__)
@@ -129,14 +135,11 @@ index 0000000000..f0e828586b
 +#: Every column of one kind shares one row here.
 +COLUMNS: dict[str, tuple[int, int, int]] = {
 +    name: bounds for names, bounds in (
-+        ("on", (1, 0, STEP_S)), ("metered", (1, 0, 1)), ("space dhw", (10_000, 0, 10**9)),
++        ("lap", (1, 0, 10**6)), ("on", (1, 0, STEP_S)), ("metered", (1, 0, 1)), ("space dhw", (10_000, 0, 10**9)),
 +        ("cost price", (100_000, NONE + 1, -NONE - 1)),
 +        ("room lower outdoor tank buffer", (100, -9000, 15000)), ("mode why_space why_dhw", (1, 0, 99)),
 +    ) for name in names.split()
 +}
-+#: The temperatures read from a sensor of their own.
-+SENSORS = {"lower": CONF_LOWER_FLOOR_TEMP_ENTITY, "outdoor": CONF_OUTDOOR_TEMP_ENTITY,
-+           "tank": CONF_DHW_TEMP_ENTITY, "buffer": CONF_BUFFER_TANK_TEMP_ENTITY}
 +#: A held value is read anew each cycle (two hours at most): one unheard for longer is not known to have held.
 +HELD_MAX_S = 3 * 3600.0
 +#: Facts waiting for the settlement that opens their rows: more than a day of them, whatever the interval.
@@ -150,28 +153,25 @@ index 0000000000..f0e828586b
 +
 +@dataclass
 +class Ring:
-+    """The quarters ``(last - QUARTERS, last]``, quarter ``q`` (epoch seconds over STEP_S) at ``q % QUARTERS``."""
++    """One row per quarter, ``q`` (epoch seconds over STEP_S) at ``q % QUARTERS``. Its ``lap`` cell, ``q // QUARTERS``,
++    says which quarter it holds, so a row out of date is known by itself and none is ever dropped in bulk."""
 +
-+    last: int = 0
 +    cells: dict[str, array[int]] = field(default_factory=_empty)
 +    codes: list[str] = field(default_factory=list)
++    #: The newest settled quarter, and the quarters a settlement may still add to.
++    last: int = 0
++    open: set[int] = field(default_factory=set)
 +
-+    def reach(self, q: int) -> bool:
-+        """Whether ``q`` has a row, opened (and every one skipped with it) when it is new."""
-+        for new in range(max(self.last + 1, q - QUARTERS + 1), q + 1):
-+            self._clear(new)
-+        self.last = max(self.last, q)
-+        return q > self.last - QUARTERS
++    def has(self, q: int) -> bool:
++        return self.cells["lap"][q % QUARTERS] == q // QUARTERS
 +
-+    def _clear(self, q: int) -> None:
-+        for cells in self.cells.values():
-+            cells[q % QUARTERS] = NONE
-+
-+    def end_at(self, q: int) -> None:
-+        """Drop the rows after ``q``: a clock that ran ahead stamped them."""
-+        for ahead in range(max(q + 1, self.last - QUARTERS + 1), self.last + 1):
-+            self._clear(ahead)
-+        self.last = min(self.last, q)
++    def begin(self, q: int) -> None:
++        """Make ``q`` writable: a quarter not open is begun anew in its place, and costs the one row there."""
++        if q not in self.open:
++            for cells in self.cells.values():
++                cells[q % QUARTERS] = NONE
++            self.cells["lap"][q % QUARTERS] = q // QUARTERS
++            self.open.add(q)
 +
 +    def put(self, name: str, q: int, value: float | None, add: bool = False) -> None:
 +        scale, lo, hi = COLUMNS[name]
@@ -206,8 +206,8 @@ index 0000000000..f0e828586b
 +
 +    value: Any = None
 +    at: float = 0.0
-+    #: The open quarter, and the longest stretch one value has held in it.
-+    best: tuple[int, float] = (0, 0.0)
++    #: The quarter being told, and how long each value has held in it.
++    tally: tuple[int, dict[Any, float]] = field(default_factory=lambda: (0, {}))
 +
 +    def until(self, now: float) -> list[tuple[int, float, Any]]:
 +        known = self.value is not None and now - self.at <= HELD_MAX_S
@@ -215,11 +215,13 @@ index 0000000000..f0e828586b
 +        self.at = now
 +        return spans
 +
-+    def longest(self, q: int, seconds: float) -> bool:
-+        if q == self.best[0] and seconds <= self.best[1]:
-+            return False
-+        self.best = (q, seconds)
-+        return True
++    def longest(self, q: int, seconds: float, value: Any) -> bool:
++        """Whether ``value`` has now held ``q`` longer than any other, its stretches summed."""
++        if q != self.tally[0]:
++            self.tally = (q, {})
++        held = self.tally[1]
++        held[value] = held.get(value, 0.0) + seconds
++        return all(held[value] > s for v, s in held.items() if v != value)
 +
 +
 +@dataclass
@@ -229,6 +231,7 @@ index 0000000000..f0e828586b
 +    run: Held = field(default_factory=Held)
 +    action: Held = field(default_factory=Held)
 +    waiting: deque[tuple[int, Any, float, Any]] = field(default_factory=lambda: deque(maxlen=WAITING))
++    settled: deque[tuple[Any, ...]] = field(default_factory=lambda: deque(maxlen=WAITING))
 +    loaded: bool = False
 +    saved_at: int = 0
 +
@@ -243,89 +246,86 @@ index 0000000000..f0e828586b
 +        if action is not None:
 +            self.action.value = (action.get("mode"), action.get("space_reason"), action.get("dhw_reason"))
 +
-+    def note_read(self, reader: InputReader, room_c: float | None, at: datetime) -> None:
-+        """The temperatures read at ``at``, in the quarter they were read in; an unread sensor's cell stays empty."""
-+        read = {"room": room_c, **{name: reader.read(key).ok_value for name, key in SENSORS.items()}}
-+        self.waiting.append((int(at.timestamp() // STEP_S), self._read, 0.0, read))
-+
 +    def _ran(self, q: int, seconds: float, on: bool) -> None:
 +        self.ring.put("on", q, seconds * on, add=True)
 +
 +    def _acted(self, q: int, seconds: float, codes: tuple[Any, ...]) -> None:
-+        if self.action.longest(q, seconds):  # a quarter keeps the action that held it longest
++        if self.action.longest(q, seconds, codes):  # a quarter keeps the action that held it longest
 +            for name, code in zip(WHY, codes):
 +                self.ring.cells[name][q % QUARTERS] = NONE
 +                self.ring.put(name, q, self.ring.code(code))
 +
-+    def _read(self, q: int, _seconds: float, read: Mapping[str, float | None]) -> None:
-+        for name, value in read.items():
-+            self.ring.put(name, q, value)
++    def note_settled(self, sample: AccuracySample, parts: Sequence[SettledPart], metered: Metered | None,
++                     export_price: float | None, reader: InputReader) -> None:
++        """One settled interval, as the ledger books it, with the temperatures read at its close. It waits for the cycle's step."""
++        temps = {"room": sample.actual_temp, **{name: reader.read(key).ok_value for name, key in (
++            ("lower", CONF_LOWER_FLOOR_TEMP_ENTITY), ("outdoor", CONF_OUTDOOR_TEMP_ENTITY),
++            ("tank", CONF_DHW_TEMP_ENTITY), ("buffer", CONF_BUFFER_TANK_TEMP_ENTITY))}}
++        self.settled.append((sample.actual_power_kw is not None, parts, metered, export_price, temps))
++
++    def take(self) -> None:
++        """Write what was heard; each settlement leaves the queue first, so a bad one is not met twice."""
++        while self.settled:
++            self._settle(*self.settled.popleft())
++
++    def _settle(self, measured: bool, parts: Sequence[SettledPart], metered: Metered | None,
++                export_price: float | None, temps: Mapping[str, float | None]) -> None:
++        """One interval over its quarters. A temperature read at its close stands for all of it."""
++        pieces = [(piece.start.timestamp(), piece, part.when) for part in parts for piece in part.pieces if piece.start]
++        if not pieces:
++            return
++        kw, share = (metered.draw_kw, metered.dhw_share) if metered else (0.0, 0.0)
++        for at, piece, when in pieces:
++            priced = SettledPart(when, piece.hours, piece.spot, piece.fee, None, (piece,)).priced()
++            paid = drawn(priced, export_price, kw)[0]
++            for q, seconds in quarters(at, at + piece.hours * 3600.0):
++                if seconds < 1e-3:
++                    continue
++                kwh = kw * seconds / 3600.0
++                self.ring.begin(q)
++                for name, value in (("space", kwh * (1.0 - share)), ("dhw", kwh * share), ("cost", kwh * paid)):
++                    self.ring.put(name, q, value, add=True)
++                for name, value in {"price": priced[0][1], "metered": float(measured), **temps}.items():
++                    self.ring.put(name, q, value)
++        end = int(max(at + p.hours * 3600.0 - 1.0 for at, p, _ in pieces) // STEP_S)
++        self._take_waiting(end)
++        self.ring.last, self.ring.open = end, {end}
 +
 +    def _take_waiting(self, end: int) -> None:
-+        """Write what waited into the rows up to ``end``; a fact stamped after it came from a clock that ran ahead,
-+        unless it is of the quarter now open, which waits on."""
++        """Write what waited into the rows up to ``end``, never over a row an earlier settlement closed. A fact stamped
++        later came from a clock that ran ahead, unless it is of the quarter now open, which waits on."""
 +        kept = []
 +        for q, write, seconds, value in self.waiting:
-+            if q <= end and self.ring.reach(q):
++            if q <= end and (q in self.ring.open or not self.ring.has(q)):
++                self.ring.begin(q)
 +                write(q, seconds, value)
 +            elif q == end + 1:
 +                kept.append((q, write, seconds, value))
 +        self.waiting.clear()
 +        self.waiting.extend(kept)
 +
-+    def note_settled(self, parts: Sequence[SettledPart], metered: Metered | None,
-+                     export_price: float | None, measured: bool) -> None:
-+        """What the ledger booked for one settled interval, spread over its quarters."""
-+        pieces = [(piece.start.timestamp(), piece, part) for part in parts for piece in part.pieces if piece.start]
-+        if not pieces:
-+            return
-+        end = int(max(at + p.hours * 3600.0 - 1.0 for at, p, _ in pieces) // STEP_S)
-+        self.ring.end_at(end)
-+        for at, piece, _part in pieces:
-+            kw = metered.draw_kw if metered else 0.0
-+            one = SettledPart(_part.when, piece.hours, piece.spot, piece.fee, None, (piece,))
-+            (_, price, _surplus), = one.priced()
-+            paid = drawn(one.priced(), export_price, kw)[0]
-+            share = metered.dhw_share if metered else 0.0
-+            for q, seconds in quarters(at, at + piece.hours * 3600.0):
-+                if seconds < 1e-3 or not self.ring.reach(q):
-+                    continue
-+                kwh = kw * seconds / 3600.0
-+                self.ring.put("space", q, kwh * (1.0 - share), add=True)
-+                self.ring.put("dhw", q, kwh * share, add=True)
-+                self.ring.put("cost", q, kwh * paid, add=True)
-+                self.ring.put("price", q, price)
-+                self.ring.put("metered", q, float(measured))
-+        self._take_waiting(end)
-+
 +
 +def stored(ring: Ring) -> dict[str, Any]:
-+    """The store document: from the first filled row to the last, one text per column."""
-+    rows = range(ring.last - QUARTERS + 1, ring.last + 1)
-+    filled = next((i for i, q in enumerate(rows) if any(c[q % QUARTERS] != NONE for c in ring.cells.values())), QUARTERS)
++    """The store document: one text per column, a cell per place of the ring."""
 +    return {"last": ring.last, "codes": list(ring.codes), "columns": {
-+        name: pack([None if (v := cells[q % QUARTERS]) == NONE else v for q in rows[filled:]])
-+        for name, cells in ring.cells.items()}}
++        name: pack([None if v == NONE else v for v in cells]) for name, cells in ring.cells.items()}}
 +
 +
 +def loaded(raw: Any) -> Ring:
-+    """The ring of a document; a column with a bad cell, or of another length than most, comes back empty."""
-+    ring = Ring()
-+    if not isinstance(raw, Mapping) or not isinstance(raw.get("last"), int) or raw["last"] < 0:
-+        return ring
-+    codes, columns = raw.get("codes"), raw.get("columns")
++    """The ring of a document; a column with a bad cell, or of another length, comes back empty."""
++    doc = raw if isinstance(raw, Mapping) else {}
++    last, codes, columns = doc.get("last"), doc.get("codes"), doc.get("columns")
 +    if not isinstance(columns, Mapping) or not isinstance(codes, list) or not all(isinstance(c, str) for c in codes):
-+        return ring
-+    ring.last, ring.codes = raw["last"], list(codes[:100])
++        return Ring()
++    ring = Ring(codes=codes[:100])
 +    for name, (_scale, lo, hi) in COLUMNS.items():
-+        text = columns.get(name)
-+        if not isinstance(text, str):
-+            continue
-+        width = min(QUARTERS, text.count(",") + 1)
-+        cells = unpack(text, (lo, len(ring.codes) - 1 if name in WHY else hi), width)
-+        for i, v in enumerate(cells or ()):
-+            if v is not None:
-+                ring.cells[name][(ring.last - width + 1 + i) % QUARTERS] = v
++        cells = unpack(columns.get(name), (lo, len(ring.codes) - 1 if name in WHY else hi), QUARTERS)
++        if cells is not None:
++            ring.cells[name] = array("i", [NONE if v is None else v for v in cells])
++        elif name == "lap":  # no row has a time
++            return Ring()
++    if isinstance(last, int) and last >= 0:
++        ring.last, ring.open = last, {last} if ring.has(last) else set()
 +    return ring
 +
 +
@@ -339,26 +339,31 @@ index 0000000000..f0e828586b
 +        rec = _RECORDS[coord] = DayRecord(QuarantiningStore(
 +            coord.hass, DAY_RECORD_STORE_VERSION, f"{DOMAIN}_{coord.entry.entry_id}_day_record"))
 +
-+        async def _stop(_event: Any, rec: DayRecord = rec) -> None:
-+            await _persist(rec)
++        async def _stop(_event: Any) -> None:
++            await async_flush(coord)
 +
 +        coord.entry.async_on_unload(coord.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
-+        running_signal.subscribe(running_signal.signal_for(coord), rec.note_run)
++        running_signal.subscribe(running_signal.signal_for(coord), partial(hear, coord, DayRecord.note_run))
 +    return rec
 +
 +
++def hear(coord: Any, note: Callable[..., None], *facts: Any) -> None:
++    """Hand the record one fact. The caller's work is done or goes on, whatever happens in here."""
++    try:
++        note(record_of(coord), *facts)
++    except Exception as err:  # noqa: BLE001 - the record only listens: its fault is never its teller's
++        log_held(coord, f"day_record.{note.__name__}", True, "Day record skipped a fact: %s", err)
++    else:
++        log_held(coord, f"day_record.{note.__name__}", False, "Day record hears again")
++
++
 +async def _load(rec: DayRecord) -> None:
-+    """The stored ring, with what was noted since the start laid on it."""
-+    fresh = rec.ring
++    """The stored ring. What was heard since the start waits until it is here."""
 +    try:
 +        ring = loaded(await rec.store.async_load())
 +    except Exception as err:  # noqa: BLE001 - an unreadable record is read again next cycle
 +        _LOGGER.debug("Could not load the day record: %s", err)
 +        return
-+    for q in range(max(fresh.last - QUARTERS + 1, 0), fresh.last + 1):
-+        for name, cells in fresh.cells.items():
-+            if (v := cells[q % QUARTERS]) != NONE and ring.reach(q):
-+                ring.cells[name][q % QUARTERS] = (ring.code(fresh.codes[v]) or 0) if name in WHY else v
 +    rec.ring, rec.loaded, rec.saved_at = ring, True, ring.last
 +
 +
@@ -369,23 +374,57 @@ index 0000000000..f0e828586b
 +
 +
 +async def async_note_cycle(coord: Any, now: datetime) -> None:
-+    """The cycle's step: the run and the action credited to now, and a save when one is due."""
++    """The cycle's step: the run and the action credited to now, what was heard written, and a save when one is due."""
 +    rec = record_of(coord)
-+    if not rec.loaded:
-+        await _load(rec)
 +    if (on := running_signal.running_now(running_signal.signal_for(coord))) is not None:
 +        rec.note_run((now, on))
 +    rec.note_action(None, now)
-+    if not 0 <= rec.ring.last - rec.saved_at < SAVE_EVERY:
-+        await _persist(rec)
++    if not rec.loaded:
++        await _load(rec)
++    if rec.loaded:
++        hear(coord, DayRecord.take)
++        if not 0 <= rec.ring.last - rec.saved_at < SAVE_EVERY:
++            await _persist(rec)
 +
 +
 +async def async_flush(coord: Any) -> None:
-+    """The unload's save."""
-+    if (rec := _RECORDS.get(coord)) is not None:
++    """The save at unload and at Home Assistant's stop, with what still waited."""
++    if (rec := _RECORDS.get(coord)) is not None and rec.loaded:
++        hear(coord, DayRecord.take)
 +        await _persist(rec)
+diff --git a/custom_components/heatpump_optimizer/debugger.py b/custom_components/heatpump_optimizer/debugger.py
+index 60cd2015..9d866259 100644
+--- a/custom_components/heatpump_optimizer/debugger.py
++++ b/custom_components/heatpump_optimizer/debugger.py
+@@ -76,7 +76,7 @@ from .issued_forecasts import TRACE_GAP
+ if TYPE_CHECKING:
+     from .coordinator import HeatPumpOptimizerConfigEntry
+ from .store import QuarantiningStore, load_mapping, quarantines, save_held
+-from .store_schema import DOMAINS, admitted, off_domain
++from .store_schema import DOMAINS, admitted, off_domain, store_name
+ 
+ DEBUG_STORE_VERSION = 1
+ BUNDLE_SCHEMA = "hpo-debug/3"
+@@ -125,6 +125,8 @@ _HEALTH = ("problem_inputs", "input_ages_minutes", "learners_frozen")
+ #: collector holds no reference back, or the entry would never be freed.
+ _COLLECTORS: WeakKeyDictionary[Any, DebugCollector] = WeakKeyDictionary()
+ 
++#: Stores the self-test judges and no bundle carries: two weeks of running and hot-water times tell when someone is home.
++WITHHELD = frozenset({"day_record"})
+ _IDLE = {"active": False, "final": False, "rows": 0, "bytes": 0, "started_at": None}
+ 
+ 
+@@ -1023,7 +1025,7 @@ class DebugCollector:
+             "lifecycle": list(self.lifecycle),
+             "cycle_rows": list(self.rows),
+             "payload_snapshots": [{**s, "data": _parsed(s["data"])} for s in self.snapshots],
+-            "stores": {key: data for key, (_v, data) in stores.items()},
++            "stores": {key: data for key, (_v, data) in stores.items() if store_name(key) not in WITHHELD},
+             "diagnostics": diagnostics,
+         }
+         if entry is None:
 diff --git a/custom_components/heatpump_optimizer/ledger.py b/custom_components/heatpump_optimizer/ledger.py
-index e16c63b9dd..cff7fbef71 100644
+index e16c63b9..04b3203c 100644
 --- a/custom_components/heatpump_optimizer/ledger.py
 +++ b/custom_components/heatpump_optimizer/ledger.py
 @@ -207,6 +207,7 @@ class Piece(NamedTuple):
@@ -396,7 +435,19 @@ index e16c63b9dd..cff7fbef71 100644
  
  
  #: (hours, price per kWh, PV surplus kW) stretches a draw is priced over.
-@@ -353,7 +354,7 @@ def interval_parts(
+@@ -259,6 +260,11 @@ class Metered(NamedTuple):
+     resistive: tuple[str, float]
+     draw_kw: float
+ 
++    def totals(self) -> dict[str, float]:
++        """The running kWh totals this interval adds to."""
++        return {"space_energy_kwh": self.energy_kwh - self.dhw_kwh, "dhw_energy_kwh": self.dhw_kwh,
++                "total_energy_kwh": self.energy_kwh}
++
+ 
+ def drawn(triples: Triples, export_price: float | None, draw_kw: float) -> tuple[float, float | None]:
+     """(paid price per kWh, covered share) of a constant draw over ``triples``.
+@@ -353,7 +359,7 @@ def interval_parts(
          when = utc_shift(start, timedelta(seconds=lo))
          values = [finite_float(v) for v in row[1:]]
          key = (month_key(when), *(v is None for v in values[:3]))
@@ -405,21 +456,8 @@ index e16c63b9dd..cff7fbef71 100644
      return [_part_of(pieces) for pieces in groups.values()]
  
  
-@@ -923,9 +924,10 @@ def book_metered(
-         ledger.add(when, resistive_line, kwh=resistive_kwh, sek=resistive_kwh * at_spot)
-     if share and part.spot is not None:
-         ledger.add(when, SURPLUS_LINE, kwh=energy * share, sek=energy * share * cast(float, export_price))
-+    kwh_booked = {"space_energy_kwh": space_kwh, "dhw_energy_kwh": dhw_kwh, "total_energy_kwh": space_kwh + dhw_kwh}
-     if not np.isfinite(price):
--        return {}
--    return {"space_cost": space_kwh * price, "dhw_cost": dhw_kwh * price,
-+        return kwh_booked
-+    return {**kwh_booked, "space_cost": space_kwh * price, "dhw_cost": dhw_kwh * price,
-             "total_cost": (space_kwh + dhw_kwh) * price}
- 
- 
 diff --git a/custom_components/heatpump_optimizer/room_history.py b/custom_components/heatpump_optimizer/room_history.py
-index ec93acae6c..736409b5cd 100644
+index ec93acae..736409b5 100644
 --- a/custom_components/heatpump_optimizer/room_history.py
 +++ b/custom_components/heatpump_optimizer/room_history.py
 @@ -196,20 +196,20 @@ def note(history: History, period: Period | None, now_min: int,
@@ -470,19 +508,20 @@ index ec93acae6c..736409b5cd 100644
              return None
          parsed[name] = column
 diff --git a/custom_components/heatpump_optimizer/store_schema.py b/custom_components/heatpump_optimizer/store_schema.py
-index 7c1924934f..1787482d68 100644
+index 7c192493..3ac089a1 100644
 --- a/custom_components/heatpump_optimizer/store_schema.py
 +++ b/custom_components/heatpump_optimizer/store_schema.py
-@@ -664,6 +664,15 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
+@@ -664,6 +664,16 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
          **{f"house/{f}": Domain("text", whole="a bad cell nulls the house columns")
             for f in ("outdoor", "return", "power", "space")},
      },
-+    # day_record.py: the newest quarter's number, the reason codes, a comma-joined column per field.
++    # day_record.py: the newest settled quarter's number, the reason codes, a comma-joined column per field.
 +    "day_record": {
-+        # Not an ``epoch_s``: bounding it would move every row; ``Ring.end_at`` drops rows ahead of the clock.
-+        "last": Domain("int", 0, whole="without its newest quarter no row has a time"),
-+        "codes/#": Domain("text", whole="a code is its place in the list"),
-+        **{f"columns/{name}": Domain("text", whole="a bad cell empties its column") for name in (
++        # Not an ``epoch_s``: a row ahead of the clock is out of the page's two weeks, and its quarter overwrites it.
++        "last": Domain("int", 0),
++        "codes/#": Domain("text", whole="a code is its place in the list, so a bad one empties the ring"),
++        "columns/lap": Domain("text", whole="without it no row has a time"),
++        **{f"columns/{name}": _TEXT for name in (
 +            "on", "space", "dhw", "cost", "price", "metered", "room", "lower", "outdoor", "tank", "buffer",
 +            "mode", "why_space", "why_dhw")},
 +    },

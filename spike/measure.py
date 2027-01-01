@@ -17,7 +17,14 @@ HOUSES = {
     "no meter, frequency": dict(compressor_freq_sensor="sensor.hz", indoor_temp_entity="sensor.in"),
     "two floors, buffer, valve": dict(heat_pump_power_entity="sensor.p", two_zone_enabled=True, lower_floor_temp_entity="sensor.low", buffer_tank_temp_entity="sensor.buf", indoor_temp_entity="sensor.in", dhw_enabled=False),
     "solar cells, fee": dict(heat_pump_power_entity="sensor.p", grid_fee=0.45),
+    "wood stove and buffer": dict(heat_pump_power_entity="sensor.p", external_heat_entity="binary_sensor.stove", buffer_tank_temp_entity="sensor.buf", indoor_temp_entity="sensor.in"),
+    "mixing valve written": dict(heat_pump_power_entity="sensor.p", two_zone_enabled=True, mixing_valve_mode="smart_write", indoor_temp_entity="sensor.in"),
+    "no hot water": dict(heat_pump_power_entity="sensor.p", dhw_enabled=False, indoor_temp_entity="sensor.in"),
+    "capacity tariff": dict(heat_pump_power_entity="sensor.p", peak_tariff_enabled=True, peak_tariff_price=60.0),
+    "room list": dict(heat_pump_power_entity="sensor.p", room_temp_entities=["sensor.in"]),
 }
+
+c_reader = SimpleNamespace(read=lambda key: SimpleNamespace(ok_value=20.0))
 
 def put(states, e, v):
     states.set(e, FakeState(str(v), unit="°C"))
@@ -103,7 +110,7 @@ def faulty(shift, label):
     mid = sum(v != dr.NONE for v in rec.ring.cells["space"])
     right = T0 + timedelta(days=2, minutes=30)
     part = ledger.interval_parts({"when": right, "spot_price": 1.0, "grid_fee": 0.0}, 0.5)
-    rec.note_settled(part, None, None, True)
+    rec.note_settled(SimpleNamespace(actual_power_kw=None, actual_temp=None), part, None, None, c_reader); rec.take()
     print(f"{label:34s} rows before {before}, while wrong {mid}, after one right interval {sum(v != dr.NONE for v in rec.ring.cells['space'])}; newest row right {rec.ring.last == int((right.timestamp() + 1799) // 900)}")
 faulty(timedelta(hours=-1), "one hour behind")
 faulty(timedelta(days=-20000), "boots in 1972")
@@ -129,8 +136,8 @@ ring = dr.DayRecord(None); run = [T0]
 def step():
     at = run[0]
     ring.note_action({"mode": "optimizing", "space_reason": "cheap_price", "dhw_reason": "idle"}, at)
-    ring.note_settled(ledger.interval_parts({"when": at, "spot_price": 1.234567, "grid_fee": 0.1}, 1 / 6), ledger.Metered(0.3, 0.1, 1 / 3, ("", 0.0), 1.9), None, True)
-    ring.note_run((at, True)); run[0] = at + timedelta(minutes=10)
+    ring.note_settled(SimpleNamespace(actual_power_kw=1.9, actual_temp=21.0), ledger.interval_parts({"when": at, "spot_price": 1.234567, "grid_fee": 0.1}, 1 / 6), ledger.Metered(0.3, 0.1, 1 / 3, ("", 0.0), 1.9), None, c_reader)
+    ring.take(); ring.note_run((at, True)); run[0] = at + timedelta(minutes=10)
 for _ in range(200): step()
 gc.collect(); tracemalloc.start(); step(); gc.collect(); m0 = tracemalloc.get_traced_memory()[0]
 t0 = time.perf_counter()
@@ -138,3 +145,10 @@ for _ in range(600): step()
 spent = (time.perf_counter() - t0) / 600; gc.collect()
 print("bytes per cycle", round((tracemalloc.get_traced_memory()[0] - m0) / 600, 2), "of 199;  ms per cycle (traced)", round(spent * 1e3, 3))
 tracemalloc.stop()
+
+print("== a price missing for one quarter")
+gap = dr.DayRecord(None)
+rows = [(T0, 1.0, 0.1, None, None), (T0 + timedelta(minutes=15), None, 0.1, None, None), (T0 + timedelta(minutes=30), 3.0, 0.1, None, None)]
+gap.note_settled(SimpleNamespace(actual_power_kw=2.0, actual_temp=21.0), ledger.interval_parts({"when": T0, "price_steps": rows}, 0.75), ledger.Metered(1.5, 0, 0, ("", 0.0), 2.0), None, c_reader); gap.take()
+q0 = int(T0.timestamp()) // 900
+print({n: [None if (v := gap.ring.cells[n][(q0 + i) % dr.QUARTERS]) == dr.NONE else v / dr.COLUMNS[n][0] for i in range(3)] for n in ("space", "price", "cost")})
