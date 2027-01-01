@@ -14652,6 +14652,17 @@ R.check("#5066: a guard exactly at the margined floor leaves the margin named, a
         and _fr_cf.raised_by(np.zeros(2), np.ones(2), np.ones(2), None, np.array([0.5, 0.25])).tolist() == ["forecast_margin", "room_lift"],
         f"{_fr_held}")
 
+# The account on hand-made plans: the setting is published to a tenth, a tank's floor is nobody's raise, and the one group
+# of a house with one is stacked too, with or without a lift.
+_fr_one = _fr_cf.FloorRaise(np.full(2, 19.46), np.array(["mold_guard"] * 2), np.array([0.1, 0.2]))
+_fr_held2 = lambda c: _why.PlanScore(1.0, {}, {z: (np.full(2, c), np.full(2, 21.0)) for z in ("house", "hot_water")})  # noqa: E731
+_fr_acc = {z: _why._missed_floor(z, _fr_held2(22.0), _fr_held2(20.0), [_WHY_T0] * 2, 0.25, _fr_one) for z in ("house", "hot_water")}
+_fr_stack = [_fr_cf.stacked_raises([r]) for r in (_fr_one, _fr_one._replace(room_lifts=None))]
+R.check("#5066: the setting is published to a tenth, hot water has no raise to name, and a single group stacks to one row",
+        _fr_said(_fr_acc["house"]) == (21.0, 19.5, "mold_guard") and _fr_said(_fr_acc["hot_water"]) == (21.0, None, None)
+        and _fr_stack[0].at(0, 1) == (19.46, "mold_guard") and _fr_stack[0].room_lifts.tolist() == [[0.1, 0.2]]
+        and _fr_stack[1].room_lifts is None, f"{_fr_acc} {_fr_stack}")
+
 # A pump too small for the coldest day: the kept plan misses the minimum too, and publishes by how much.
 _why_uopt, _why_under = _why_solve(_WHY_DEAR, -15.0, 19.0, two_zone_enabled=True, max_electrical_power=1.0)
 _why_ufl = _why_uopt.get_current_action(_why_under, _WHY_T0)["why_now"]["channels"][0]["floor"]
