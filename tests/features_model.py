@@ -17015,10 +17015,24 @@ def _cl_pair(follows):
 
 R.check("a pair whose asks were re-priced to the same heat is void, but where the draw follows the electrical ask it reads 0: "
         "drawn over asked did not move with the scale", (_cl_pair(False), _cl_pair(True)) == ([], [0.0]), f"{_cl_pair(False)} {_cl_pair(True)}")
+_cl_done = _cl_acc.ScaleProbe(base=1.1, dither=_cl_acc.ScaleDither(contrasts=[1.0] * 24))
+_cl_moved = _cl_acc.ScaleDither(pair=(0, 1), reading=(0, 1, True), first=_cl_row(2.0, 2.0, 1.15))
+_cl_moved.take(_cl_row(2.0, 2.0 / 1.15, 1.0))
+R.check("a probe that reads follows owes its base back, and a pair whose heat ask moved reads the draw's answer to it",
+        (_cl_done.admit(_cl_row(2.0, 2.0), True), _cl_done.owed, _cl_done.base) == (_cl_dr.ASK_FOLLOWS, 1.1, None)
+        and [round(c, 9) for c in _cl_moved.contrasts] == [1.0], f"{_cl_done} {_cl_moved.contrasts}")
 _cl_rest = _cl_acc.ScaleProbe(base=1.0, dither=_cl_acc.ScaleDither(contrasts=[0.4, 0.9], rows=_cl_dr.WINDOW - 1, pair=(2, 1)))
 _cl_rest.admit(_cl_row(2.0, 2.0), True)
 R.check("a probe that stops undecided keeps the pairs it has and counts its rows anew: a scattered draw needs more than one window of them",
         (_cl_rest.parked_at, _cl_rest.dither.contrasts, _cl_rest.dither.rows, _cl_rest.dither.pair) == (_CL_T0, [0.4, 0.9], 0, None))
+_cl_small, _cl_third = _cl_row(1.0, 1.25), _cl_p.nameplate_power_floor_kw
+_cl_latched = _cl_acc.MeasuredCop(probe=_cl_acc.ScaleProbe(response=_cl_dr.ASK_FOLLOWS))
+_cl_flat = _cl_dr.DrawRange()
+for _ in range(48):
+    _cl_flat.observe(1.25, 1.0, 1.0, 14.0)
+R.check("a small departure folds once the draw follows the heat ask, on asks that span or not; the nameplate third is inclusive",
+        all(_cl_latched.judge_ratio(1.2, _cl_small, _cl_p, w) is None for w in (_cl_power[0.98]._accuracy.draw, _cl_flat))
+        and [_cl_acc.MeasuredCop._base_folds(_cl_row(k, 2.0 * k), _cl_p) for k in (_cl_third, _cl_third - 1e-9)] == [True, False])
 _cl_own = _cl_acc.MeasuredCop()
 _cl_own.probe.response = _cl_dr.ASK_IGNORED
 R.check("drawn over asked stays a delivery ratio on a pump that follows the electrical ask, and is none where it follows neither",
@@ -17081,11 +17095,41 @@ def _cl_element(element_kw, **config):
     return coord._interval_space_power(), _cl_heat(p, cop, 3.0) + element_kw, p, cop
 
 
+_cl_derated = ThermalModel(replace(_cl_valve._thermal_params, cop_partload_derate=0.25))
 _cl_el = [_cl_element(0.8, mixing_valve_mode=valve, heat_pump_cop_partload_derate=derate) for valve in ("none", "smart_read") for derate in (0.0, 0.25)]
 R.check("with the element on, the replay's draw delivers the compressor's heat and the element's, at the buffer's lift and part load (#5257)",
         all(abs(_cl_heat(p, cop, drawn) - heat) < 1e-9 for drawn, heat, p, cop in _cl_el), f"{[(r[0], _cl_heat(r[2], r[3], r[0]), r[1]) for r in _cl_el]}")
 R.check("... and with it off the metered draw stands to the bit, a part-load derate entered or not (control)",
-        [_cl_element(0.0, mixing_valve_mode="smart_read", heat_pump_cop_partload_derate=d)[0] for d in (0.0, 0.25)] == [3.0, 3.0])
+        [_cl_element(0.0, mixing_valve_mode="smart_read", heat_pump_cop_partload_derate=d)[0] for d in (0.0, 0.25)] == [3.0, 3.0]
+        and all(_cl_valve._thermal_model.draw_with_element_kw(_cl_valve._current_state, kw, 0.0) == kw for kw in (1.37, 2.41, 4.83))
+        and all(_cl_derated.draw_with_element_kw(_cl_valve._current_state, kw, 0.0) == kw for kw in np.arange(1.03, 5.9, 0.17)))
+_cl_hours = []
+for _cl_gap in (0.01, _cl_eh.ExternalHeatConfig().min_sample_hours, 0.5, _cl_eh.ExternalHeatConfig().max_sample_hours, 30.0):
+    _cl_det = _cl_eh.ExternalHeatDetector(_cl_eh.ExternalHeatConfig(enabled=True))
+    for _cl_i, _cl_b in enumerate((40.0, 42.0)):
+        _cl_seen = _cl_det.update(_cl_eh.ExternalHeatObservation(now=_CL_T0 + _cl_i * timedelta(hours=_cl_gap), buffer_temp=_cl_b))
+    _cl_hours.append(_cl_seen.buffer_rise_c_per_h and round(_cl_seen.buffer_rise_c_per_h * _cl_gap, 6))
+R.check("a tank's rise is read over a sample gap from the shortest to the longest allowed, both included, and over no other",
+        _cl_hours == [None, 2.0, 2.0, 2.0, None], f"{_cl_hours}")
+_cl_heats, _cl_told = [], _cl_house(mixing_valve_mode="smart_read")
+with mock.patch.object(_pl_coord, "pump_heat_now_kw", lambda *at: _cl_heats.append(at[4:])), mock.patch.object(
+        _cl_told, "_external_heat_override", lambda _reader: None):
+    _cl_told._update_external_heat_detection(SimpleNamespace(
+        read=lambda key: SimpleNamespace(ok_value=47.5 if key == _tr_const.CONF_BUFFER_TANK_TEMP_ENTITY else None, ok=False, value=None, stale=False, problem="not_configured", entity_id=None, age_minutes=None),
+        read_bool=lambda *_a, **_k: SimpleNamespace(flag=None), read_state=lambda *_a, **_k: SimpleNamespace(ok=False, text=None)))
+with mock.patch.object(LEARNERS_CODE, "pump_heat_now_kw", lambda *at: _cl_heats.append(at[4:])):
+    learners_of(_cl_told).flow_bias.last_supply_c = 38.0
+    learners_of(_cl_told).fold_flow_lift((3.0, 0.0))
+R.check("the stove detector and the coupling learner ask the pump's heat at the buffer's own water", _cl_heats == [(47.5,), (55.0,)], f"{_cl_heats}")
+_cl_ratios = []
+for _cl_response, _cl_window in ((_cl_dr.ASK_IGNORED, _cl_power[0.98]._accuracy.draw), (_cl_dr.ASK_IGNORED, _cl_flat)):
+    _cl_frost = _t2_coord(heat_pump_power_entity="sensor.kw", dhw_enabled=False)
+    learners_of(_cl_frost).measured_cop.probe.response, _cl_frost._accuracy.draw = _cl_response, _cl_window
+    _cl_frost._learning_frozen = lambda *_k, evidence, **_kw: "ask_ignored" if evidence.ask_ignored else None
+    _cl_frost._defrost.observe = lambda *at: _cl_ratios.append(at[2])
+    _cl_frost._settle_defrost(_cl_acc.AccuracySample(when=_CL_T0, predicted_power_kw=3.0, actual_power_kw=2.4, outdoor_temp=1.0), SimpleNamespace(observed=False))
+R.check("frost's loss is still inferred on a pump that follows the electrical ask alone, and not on one that follows neither",
+        _cl_ratios == [1.25], f"{_cl_ratios}")
 _cl_off = ThermalModel(replace(_cl_valve._thermal_params, charge_offset_space_k=6.0))
 R.check("the pump's heat now, into a buffer, is the step's own: at the outlet that charges it, not at the tank alone",
         _cl_now(_cl_off, None, 7.0, 3.0, 50.0) == _cl_heat(_cl_off.params, _cl_off.compute_cop(7.0, flow_temp=56.0), 3.0)
