@@ -1,7 +1,8 @@
 """D0-s3-01 and D0-s3-73, independent, one run (they share the executed production loop).
 Cells: every price x weather at single-zone/dhw/plain, 24 h horizon. Executed day = own closed loop over 24 h.
 73 metric: regret_R = executed bill at re-plan interval R (0.5 h = the shipped default, 2 h = the finder's) - the cheapest schedule own
-  pairwise descent finds (energy moved from a dear step to a cheaper one, hot water fixed) that is no worse on the 17/23 C bounds,
+  pairwise descent finds from the executed plan or from a global
+  jump to the cheapest steps, whole or blended (energy moved from a dear step to a cheaper one, hot water fixed) that is no worse on the 17/23 C bounds,
   on every end store, AND on production's own 24 h objective. SEK/day.
 01 metric A (open loop): surplus_open = money saved by deleting single hot-water steps from the shipped 24 h plan while the tank's
   window minimum stays >= min(own, 45) - 0.05 C, less the lost end heat at the refill (P25) price / COP 2.5. SEK/day.
@@ -42,7 +43,20 @@ def descent(c, sp, d, obj):
     def sc(x):
         r = sim(c, x, d); room = np.asarray(r[0][1:])
         return DT * (np.maximum(0, 17 - room).sum() + np.maximum(0, room - 23).sum()), np.array([float(t[-1]) for t in r[:5]])
-    v0, e0 = sc(sp); o0 = float(obj(sp, d)); x = sp.copy(); n = 0
+    v0, e0 = sc(sp); o0 = float(obj(sp, d)); n = 0
+    def fits(y):
+        v, e = sc(y); return v <= v0 + 1e-6 and np.all(e >= e0 - 1e-6) and float(obj(y, d)) <= o0 + 1e-9
+    def fill(order, kwh):
+        y = np.zeros(96)
+        for i in order:
+            y[i] = min(pmax - d[i], kwh); kwh -= y[i]
+            if kwh <= 1e-9: break
+        return y
+    # global jumps: all the energy into the cheapest steps (earliest or latest first among equals), whole or blended in
+    k = np.arange(96); cands = [sp.copy()]
+    for g in (fill(np.lexsort((k, pr)), sp.sum()), fill(np.lexsort((-k, pr)), sp.sum())):
+        cands += [y for lam in (1.0, 0.75, 0.5, 0.25, 0.1) if fits(y := (1 - lam) * sp + lam * g)]
+    x = min(cands, key=c.bill).copy()
     for size in (6.0, 3.0, 1.5, 0.5):
         moved = True
         while moved and n < 6000:
