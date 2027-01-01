@@ -16,3 +16,4 @@
 1798801692 HB alive
 1798801696 HB alive
 1798801697 HB load 4.04; batch ended rc=0 lines=8 last=| D0-s1-74 | max_gap_non_flat |  | 2.956378 | by-hand | down | 0.000000 | moved ; grid running 5m lines=1 last=p2 rc=0
+1798801727 HB waits for done-grid
