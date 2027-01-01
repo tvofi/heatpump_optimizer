@@ -1,3 +1,4 @@
 1798773869 INIT r13-verify-D16-2
 1798774012 HB alive
 1798774012 HB load 2.14
+1798774316 HB load 1.31; v1 ended rc=0 lines=14 last=reader_fix rc=0 11s; v2 running 0m lines=0 last=; v3 ended rc=0 lines=9 last=seam03 rc=0 77s
