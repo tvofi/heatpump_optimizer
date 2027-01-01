@@ -43,3 +43,8 @@
 {"cell": "base @ step:round-metrics", "rc": 0, "sec": 206.1, "fails": [], "tail": ""}
 {"cell": "base @ step:scorecard", "rc": 0, "sec": 7.1, "fails": [], "tail": ""}
 {"cell": "base @ step:seat-controls", "rc": 0, "sec": 7.1, "fails": ["ok   a checkout behind toolchain/stable by a commit under tools/pr refuses: one REMERGE FAILED line at fresh naming STALE CHECKOUT and the count, nothing merged or pushed", "ok   a refused push (detached worktree) exits non-zero and says REMERGE FAILED at push"], "tail": ""}
+{"cell": "base @ step:self-tests-outside-seat", "rc": 0, "sec": 821.9, "fails": ["FAIL D1 mode=cells seats=3 universe=160 [s1:160f/107477loc, s2:160f/107477loc, s3:160f/107477loc]", "FAIL D2 mode=cells seats=4 universe=160 [s1:160f/107477loc, s2:160f/107477loc, s3:160f/107477loc, s4:160f/107477loc]"], "tail": ""}
+{"cell": "base @ step:selftest-absorb", "rc": 0, "sec": 3.8, "fails": [], "tail": ""}
+{"cell": "base @ step:state-doc-writer", "rc": 0, "sec": 26.2, "fails": [], "tail": ""}
+{"cell": "base @ step:survivor-list", "rc": 0, "sec": 0.4, "fails": [], "tail": ""}
+{"cell": "base @ step:sweep-driver", "rc": 0, "sec": 0.2, "fails": [], "tail": ""}
