@@ -20106,7 +20106,10 @@
   "test-record": {
    "run_sha": "0fa6278f950d2c3dd781a9d8912cf2b5a54adca7dff2cd4e9d85b89663ca97e6",
    "files": [
+    "dev/audit/config/scopes.json",
     "tests/throwaway_git.py",
+    "tools/audit/seat/content_guard.py",
+    "tools/audit/seat/ref_privacy.py",
     "tools/ci/gate.py",
     "tools/ci/ghapi.py",
     "tools/ci/prelude.py",
@@ -20122,10 +20125,13 @@
     "refs",
     "tests",
     "tools",
+    "tools/audit",
+    "tools/audit/seat",
     "tools/ci"
    ],
    "dirs": [
     "tests",
+    "tools/audit/seat",
     "tools/ci"
    ],
    "index": false,
