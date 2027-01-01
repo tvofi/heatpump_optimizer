@@ -75,6 +75,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from unittest import mock
 from zoneinfo import ZoneInfo
 
 for _t in (
@@ -3147,6 +3148,7 @@ def _domain_arm() -> None:
     )
     _overflow_sites()
     _finite_float_census()
+    _number_door_arm()
 
 
 def _overflow_sites() -> None:
@@ -3178,9 +3180,34 @@ def _overflow_sites() -> None:
     )
 
 
-#: Coercers the finite-float census returns that are not the owner, each with
-#: why it does not call it. An entry the census no longer returns is stale.
-_FINITE_FLOAT_DISPOSITIONS: dict[str, str] = {}
+_REPLAY_ALONE = "the export loads this file with no sibling, so it writes the owner's rule out (tests/debug_collect.py compares)"
+#: Hand-written reads of a number that are not the owners', each with its site
+#: count and why it is none of theirs to do. The count is part of the entry, so a
+#: second read in a listed function is a new one; an entry with no site is stale.
+_HAND_READ_DISPOSITIONS: dict[str, tuple[int, str]] = {
+    "assistant.py::_shown_value": (1, "a bit-length test on a value it prints"),
+    "cop_law.py::derated_cop": (2, "scalar or array: the solver's own numbers"),
+    "debugger.py::_arbiter_cell": (1, "a flag's trace cell is 1 or 0"),
+    "debugger.py::_finite": (1, "which leaves of an exported tree finite_float scrubs"),
+    "draw_range.py::_cell": (1, "how a cell of our own row is spelled"),
+    "entity.py::_finite_foreign": (1, "which leaves of a published tree are scrubbed"),
+    "heat_price.py::_finite": (1, "one pass over a series of plain floats; any other goes to finite_float"),
+    "lockstep.py::ranked_starts": (1, "the solver's own scores; the handler is the objective's"),
+    "replay_doc.py::_collect_strings": (1, _REPLAY_ALONE),
+    "replay_doc.py::_number": (1, _REPLAY_ALONE),
+    "replay_doc.py::_pv_value": (1, _REPLAY_ALONE),
+    "replay_doc.py::_scan_leaf": (1, _REPLAY_ALONE),
+    "replay_doc.py::clean_value": (1, _REPLAY_ALONE),
+    "replay_doc.py::json_decimal_places": (2, _REPLAY_ALONE),
+    "replay_doc.py::numeric": (2, _REPLAY_ALONE),
+    "replay_doc.py::text_ok": (1, _REPLAY_ALONE),
+    "room_history.py::_times": (1, "a column of whole numbers in text this module packed; int() of text only raises ValueError"),
+    "room_history.py::_unpack": (1, "a column of whole numbers in text this module packed; int() of text only raises ValueError"),
+    "store.py::_poisoned": (2, "the opposite question: whether text spells a number no writer stores"),
+    "store_schema.py::in_domain": (1, "a JSON key, always text, read by its declared kind"),
+    "thermal_model.py::partload_factor": (2, "scalar or array: the solver's own numbers"),
+    "zone_physics.py::_run_span": (1, "scalar or array: the solver's own numbers"),
+}
 #: Probe -> the owner's answer with default 1.5 (the round-10 bool policy:
 #: True is not a number; text is read when it is a finite number).
 _FINITE_FLOAT_PROBES = (
@@ -3191,66 +3218,150 @@ _FINITE_FLOAT_PROBES = (
 )
 
 
-def _finite_float_coercers(sources: dict[str, str]) -> set[str]:
-    """Every module-level function that coerces one value to a float itself.
+_NUMERIC = frozenset({"int", "float", "Real", "Number", "Integral", "Rational", "number", "floating", "integer"})
+_READS = frozenset({"float", "int", "asarray", "array", "float64", "fromiter", "isfinite"})
+_REFUSALS = frozenset({"TypeError", "ValueError", "OverflowError", "ArithmeticError"})
+_CATCH_ALL = frozenset({"Exception", "BaseException"})
 
-    The seam rule (D7-s2-58): at most two positional parameters, and a return
-    of ``float`` or ``float | None``. The builtin ``float()`` call sits
-    either inside a ``try`` catching ``ValueError`` or ``TypeError`` or under
-    an ``isinstance`` test, matching the two shapes the nine pre-owner
-    coercers took.
+
+def _last_name(node: ast.AST | None) -> str | None:
+    return node.attr if isinstance(node, ast.Attribute) else node.id if isinstance(node, ast.Name) else None
+
+
+def _names_in(node: ast.AST | None) -> set[str]:
+    return set() if node is None else {name for n in ast.walk(node) if (name := _last_name(n))}
+
+
+def _is_hand_read(node: ast.AST, numeric: set[str]) -> bool:
+    """Whether ``node`` decides by hand if a value is a number: the census's rule.
+
+    A conversion whose failure is caught here (``try`` or ``suppress``; under a handler of
+    everything only one that is a statement's whole value, as such a handler round a
+    service call or a solve guards no read), a test of a value's type against a numeric one, or a conversion straight
+    off an entity's state or a ``raw``/``stored``/``saved`` value, which raises.
     """
-    found = set()
-    for name, text in sources.items():
-        for fn in ast.parse(text).body:
-            if not isinstance(fn, ast.FunctionDef) or fn.args.vararg:
-                continue
-            ret = ast.unparse(fn.returns) if fn.returns else ""
-            if ret not in ("float", "float | None") or len(fn.args.args) > 2:
-                continue
+    def converts(body: list[ast.stmt]) -> bool:
+        # A builtin named but not called is handed on: ``map(float, raw)``, ``(int if whole else float)(raw)``.
+        return any(
+            (isinstance(n, ast.Call) and n.args and _last_name(n.func) in _READS)
+            or (isinstance(n, ast.Name) and n.id in ("float", "int") and isinstance(n.ctx, ast.Load))
+            for st in body for n in ast.walk(st))
 
-            def calls_float(node) -> bool:
-                return any(isinstance(c, ast.Call) and getattr(c.func, "id", None) == "float"
-                           for c in ast.walk(node))
-            guarded = any(
-                isinstance(n, ast.Try) and calls_float(ast.Module(body=n.body, type_ignores=[]))
-                and any(h.type is not None and any(e in ast.unparse(h.type)
-                                                   for e in ("ValueError", "TypeError"))
-                        for h in n.handlers)
-                for n in ast.walk(fn))
-            typed = any(
-                isinstance(n, (ast.If, ast.IfExp)) and "isinstance(" in ast.unparse(n.test)
-                and calls_float(n)
-                for n in ast.walk(fn))
-            if guarded or typed:
-                found.add(f"{name}::{fn.name}")
+    if isinstance(node, (ast.Try, ast.TryStar)):
+        caught = set().union(*(_names_in(h.type) if h.type else _CATCH_ALL for h in node.handlers))
+        whole = [st for st in node.body if isinstance(value := getattr(st, "value", None), ast.Call)
+                 and _last_name(value.func) in _READS]
+        return converts(node.body) if caught & _REFUSALS else bool(caught & _CATCH_ALL) and converts(whole)
+    if isinstance(node, (ast.With, ast.AsyncWith)):
+        quiet = set().union(*(_names_in(i.context_expr) for i in node.items))
+        return "suppress" in quiet and bool(quiet & (_REFUSALS | _CATCH_ALL)) and converts(node.body)
+    if isinstance(node, ast.Call) and _last_name(node.func) in ("isinstance", "issubclass") and len(node.args) == 2:
+        return bool(_names_in(node.args[1]) & numeric)
+    if isinstance(node, ast.Compare):
+        sides = [node.left, *node.comparators]
+        return (any(isinstance(s, ast.Call) and _last_name(s.func) == "type" for s in sides)
+                and any(_names_in(s) & numeric for s in sides if not isinstance(s, ast.Call)))
+    if isinstance(node, ast.MatchClass):
+        return _last_name(node.cls) in numeric
+    if isinstance(node, ast.Call) and _last_name(node.func) in ("float", "int") and node.args:
+        read = node.args[0].values[0] if isinstance(node.args[0], ast.BoolOp) else node.args[0]
+        source = read.func.value if isinstance(read, ast.Call) and _last_name(read.func) == "get" else read
+        source = source.value if isinstance(source, ast.Subscript) else source
+        return _last_name(source) in ("state", "attributes") and isinstance(source, ast.Attribute) or (
+            isinstance(source, ast.Name) and source.id in ("raw", "stored", "saved") and source is not read)
+    return False
+
+
+def _hand_reads(sources: dict[str, str]) -> Counter[str]:
+    """``module::function`` -> how many reads in it decide by hand what a number is."""
+    found: Counter[str] = Counter()
+    for name, text in sources.items():
+        tree = ast.parse(text)
+        # A module's own name for the numeric types counts as they do.
+        numeric = set(_NUMERIC) | {t.id for st in tree.body if isinstance(st, ast.Assign) and isinstance(st.value, ast.Tuple)
+                                   and _names_in(st.value) & _NUMERIC for t in st.targets if isinstance(t, ast.Name)}
+
+        def walk(node: ast.AST, where: str) -> None:
+            for child in ast.iter_child_nodes(node):
+                if _is_hand_read(child, numeric):
+                    found[f"{name}::{where or '<module>'}"] += 1
+                scope = isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                walk(child, f"{where}.{child.name}".lstrip(".") if scope else where)
+        walk(tree, "")
     return found
 
 
-def _finite_float_census() -> None:
-    """One finite-float coercion, ``const.finite_float`` (D7-s2-58, #2239).
+#: One hand-written read each, in every spelling the rule must see.
+_HAND_READ_PLANTS = (
+    "try:\n        x = float(v)\n    except ValueError:\n        x = None",
+    "try:\n        x = float(v)\n    except (TypeError, ValueError):\n        x = None",
+    "try:\n        x = int(v)\n    except (TypeError, ValueError, OverflowError) as err:\n        x = None",
+    "try:\n        x = [float(i) for i in v]\n    except TypeError:\n        x = None",
+    "try:\n        x = list(map(float, v))\n    except ValueError:\n        x = None",
+    "try:\n        x = (int if w else float)(v)\n    except ValueError:\n        x = None",
+    "try:\n        x = np.asarray(v, dtype=float)\n    except ValueError:\n        x = None",
+    "try:\n        x = math.isfinite(v)\n    except TypeError:\n        x = False",
+    "try:\n        x = float(v)\n    except ArithmeticError:\n        x = None",
+    "try:\n        x = float(v)\n    except Exception:\n        x = None",
+    "try:\n        x = float(v)\n    except:\n        x = None",
+    "try:\n        x = float(v)\n    except* ValueError:\n        x = None",
+    "with suppress(ValueError):\n        x = float(v)",
+    "with contextlib.suppress(TypeError, ValueError):\n        x = int(v)",
+    "x = v if isinstance(v, (int, float)) else None",
+    "x = v if isinstance(v, int | float) else None",
+    "x = v if isinstance(v, float) else None",
+    "x = v if isinstance(v, numbers.Real) else None",
+    "x = v if isinstance(v, np.floating) else None",
+    "x = v if isinstance(v, _PLAIN) else None",
+    "x = v if type(v) in (int, float) else None",
+    "x = v if type(v) is float else None",
+    "x = v if float is type(v) else None",
+    "x = v if issubclass(type(v), int) else None",
+    "match v:\n        case float():\n            x = v",
+    "x = float(v.state)",
+    "x = float(hass.states.get(v).state)",
+    "x = int(v.attributes.get('mode') or 0)",
+    "x = float(v.attributes['power'])",
+    "raw = v\n    x = float(raw['kw'])",
+    "stored = v\n    x = int(stored.get('n', 0))",
+)
+#: None of these decides what a number is.
+_HAND_READ_CLEAN = (
+    "x = finite_float(v)", "x = typed_number(v)", "x = finite_float(v.state)", "x = float(v)", "x = float(v.room_temperature)",
+    "x = isinstance(v, (str, dict))", "x = isinstance(v, bool)", "x = type(v) is dict",
+    "try:\n        x = date.fromisoformat(v)\n    except ValueError:\n        x = None",
+    "try:\n        x = float(v)\n    except KeyError:\n        x = None",
+    "try:\n        x = send(float(v))\n    except Exception:\n        x = None",
+    "with suppress(KeyError):\n        x = float(v)",
+)
 
-    Nine module-level coercers each answered "is this a finite number" with
-    its own bool, text, NaN and overflow policy. The census enumerates every
-    function the seam rule returns, refuses one that is neither the owner nor
-    dispositioned, refuses a stale disposition, and drives the owner on the
-    probe table. Its precondition is asserted: the rule must return the
-    owner, and must return a planted coercer (the rule's null control)."""
+
+def _finite_float_census() -> None:
+    """One door for a number from outside (D7-s2-58, #2239; round 13, ADR-R13-016).
+
+    ``const.finite_float`` and the readers built on it, ``typed_number``,
+    ``typed_int``, ``finite_floats`` and ``stored_count``, decide what a number is.
+    Sites that decided it by hand differed on a bool, text, NaN and an int past a
+    double. The census returns every such site (``_is_hand_read``), refuses one that
+    is no owner and has no disposition, refuses a stale or outgrown disposition, and
+    drives the owner on the probe table. Its preconditions are asserted: each
+    planted spelling is returned, and no clean one is."""
     from heatpump_optimizer.const import finite_float
-    sources = {p.name: p.read_text() for p in sorted(PKG.glob("*.py"))}
-    found = _finite_float_coercers(sources)
-    owner = "const.py::finite_float"
-    stray = sorted(found - {owner} - set(_FINITE_FLOAT_DISPOSITIONS))
-    stale = sorted(set(_FINITE_FLOAT_DISPOSITIONS) - found)
-    planted = _finite_float_coercers({**sources, "topology.py": sources["topology.py"] + (
-        "\n\ndef _ff_plant(v) -> float | None:\n    try:\n        return float(v)\n"
-        "    except (TypeError, ValueError):\n        return None\n")})
+    found = _hand_reads({p.name: p.read_text() for p in sorted(PKG.glob("*.py"))})
+    owners = {"const.py::finite_float", "const.py::typed_number", "const.py::typed_int"}
+    stray = {site: n for site, n in sorted(found.items()) if site not in owners and site not in _HAND_READ_DISPOSITIONS}
+    moved = {site: (n, found[site]) for site, (n, _why) in _HAND_READ_DISPOSITIONS.items() if found[site] != n}
+
+    def reads(body: str) -> int:
+        return _hand_reads({"m.py": f"_PLAIN = (int, float)\n\n\ndef plant(v, w=None):\n    {body}\n    return x\n"})["m.py::plant"]
+
+    missed = [body for body in _HAND_READ_PLANTS if reads(body) < 1]
+    extra = [body for body in _HAND_READ_CLEAN if reads(body)]
     R.check(
-        "every finite-float coercion is const.finite_float or a dispositioned site, "
-        "and the census reaches the owner and a planted sibling (D7-s2-58)",
-        not stray and not stale and owner in found and "topology.py::_ff_plant" in planted,
-        f"stray={stray} stale={stale} owner_found={owner in found} "
-        f"plant_found={'topology.py::_ff_plant' in planted}",
+        "every finite-float coercion is const.finite_float or a dispositioned site, in any "
+        "spelling: each planted one is found and no clean one is (D7-s2-58, ADR-R13-016)",
+        not stray and not moved and owners <= set(found) and not missed and not extra,
+        f"stray={stray} moved={moved} owners_missing={sorted(owners - set(found))} missed={missed} extra={extra}",
     )
     wrong = {}
     for probe, want in _FINITE_FLOAT_PROBES:
@@ -3263,7 +3374,185 @@ def _finite_float_census() -> None:
         not wrong and finite_float(None) is None,
         f"wrong={wrong}",
     )
-    print(f"RESULT finite_float_coercers={len(found)} count")
+    print(f"RESULT hand_written_number_reads={sum(found.values())} count")
+
+
+def _number_door_arm() -> None:
+    """What each place does with a number it cannot read (round 13, ADR-R13-016).
+
+    The door says what a number is; what its absence means is the place's own:
+    refused, the value in force kept, or the absent-data default. Each row drives the
+    production function with every unreadable value and one good one (null control)."""
+    from types import SimpleNamespace as NS
+    from heatpump_optimizer import (
+        accuracy, assistant, boost, config_flow, debugger, defrost, dhw_draws, dhw_learning, dhw_planner, diagnosis,
+        diagnostics, duty_legs, emitter_learning, grid_fee, inputs, notifier, pump_slots, scenario_offer, tariff,
+        thermal_learning, thermal_model, topology,
+    )
+    nan, inf = float("nan"), float("inf")
+    params = thermal_model.ThermalParameters.from_config({})
+    model = thermal_model.ThermalModel(params)
+    start = _dt.datetime(2026, 1, 10, tzinfo=_dt.timezone.utc)
+
+    def promise(**over):
+        plan = {"room": [20.0, 20.0], "space": [1.0], "dhw": [], "prices": [1.0], **over}
+        return accuracy.plan_promise(start, 0.25, plan["room"], plan["space"], plan["dhw"], plan["prices"]) is not None
+
+    def gains(hour, profile=(0.5,) * 24):
+        p = dataclasses.replace(params, internal_gains_profile=list(profile))
+        return thermal_model.ThermalModel(p).internal_gains_at(hour)
+
+    def mass(name):
+        def clamped(value):
+            p = thermal_model.ThermalParameters()
+            setattr(p, name, value)
+            p.clamp()
+            return getattr(p, name)
+        return clamped
+
+    def scalar(stored):
+        held = []
+        got = thermal_learning._stored_learner(stored, "cop_scale", "cop_samples", held.append)
+        return got, held
+
+    def cooling(stored):
+        held = dhw_learning.StandbyCooling(lambda: params, lambda **_k: None, lambda: None)
+        held.load({"cooling_rate": 0.5, "cooling_samples": 5, **stored})
+        return held.rate != held.configured, held.samples
+
+    def profile_rate(value):
+        learner = dhw_learning.DhwProfileLearner(
+            NS(), "e1", lambda: params, publish=lambda **_k: None, frozen=lambda *_a, **_k: None,
+            heating_active=lambda: False, external_heat_active=lambda: False)
+        was = learner.standby.rate
+        learner.apply_payload({"cooling_rate": value})
+        return learner.standby.rate != was
+
+    def matrices(value):
+        spec = emitter_learning.zone_specs(params)[0]
+        learner = emitter_learning.EmitterLearner()
+        emitter_learning._load_learner(learner, {
+            "zones": {spec.zone_id: {"fingerprint": list(spec.ua_fingerprint), "count": 5}},
+            "precision": [[value]], "rhs": [1.0], "prior_scales": [1.0], "pump_off_confirmed": True, "count": 5}, params)
+        return learner.count
+
+    def derate(ratio=0.85, outdoor=1.0):
+        held = defrost.DefrostDerate()
+        held.observe(outdoor, 85.0, ratio)
+        held.observe_duty(outdoor, 85.0, ratio)
+        return sum(map(sum, held.counts)) + sum(map(sum, held.duty_counts))
+
+    def humid(value):
+        held = defrost.DefrostDerate()
+        for _ in range(20):
+            held.observe(1.0, 85.0, 0.7)
+        return held.factor(1.0, value) == held.factor(1.0, None)
+
+    def ratio_of(value):
+        return accuracy.delivered_ratio(NS(predicted_power_kw=value, actual_power_kw=2.0))
+
+    def ready(value):
+        p = thermal_model.ThermalParameters.from_config({"dhw_enabled": True})
+        p.dhw_window_ready_energy = {"06:00-08:00": (value, 8)}
+        planner = dhw_planner.DhwPlanner(thermal_model.ThermalModel(p), NS(dt_hours=0.25))
+        floors = [planner._dhw_window_floors(q, [(6.0, 8.0)], np.array([6.0, 6.25]), None, 0.25, 2, None)
+                  for q in (p, dataclasses.replace(p, dhw_window_ready_energy=None))]
+        return repr(floors[0]) != repr(floors[1])
+
+    def input_state(value):
+        hass = FakeHass({"sensor.out": FakeState(value, last_updated=_dt_util.utcnow(), unit=None)})
+        got = inputs.InputReader(hass, {"outdoor_temp_entity": "sensor.out"}).read("outdoor_temp_entity")
+        return got.value, got.problem == "not_numeric"
+
+    def night(value):
+        with mock.patch.object(pump_slots, "slot_entity", lambda _c, _s: "number.x"):
+            return pump_slots.observed(NS(states=NS(get=lambda _e: NS(state=value))), {}, next(iter(pump_slots.NIGHT_KEYS)))
+
+    def place(value):
+        held = object.__new__(HeatPumpOptimizerCoordinator)
+        held._ctx = NS(_config=NS(solar_location={"latitude": value, "longitude": 18.0}))
+        held.hass = NS(config=NS(latitude=59.5, longitude=17.5), data={})
+        return held._solar_location()
+
+    def cold(value):
+        return bool(notifier._comfort({"min_temperature": 18.0, "horizon": {"t": ["x"], "room": [value], "space_reason": ["x"]}}))
+
+    number = config_flow.selector.NumberSelector(config_flow.selector.NumberSelectorConfig(min=0, max=10))
+    window = const.CONF_PEAK_TARIFF_WINDOW
+    hour_plan = {"electrical_power": 1.0, "outdoor_temp": 0.0, "dt_hours": 0.25}
+    state = thermal_model.ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=0.0, dhw_temperature=50.0)
+    number_bad = (10 ** 400, nan, inf, -inf, True, None, "x")
+    typed_bad = (*number_bad, "1")
+    rows: dict[str, tuple] = {  # name: (call, unreadable values, what they give, good value, what it gives)
+        "boost: a disinfection due time is no due time": (
+            lambda v: boost._due_inside_horizon(NS(data={"dhw_legionella_due_in_hours": v, "horizon_hours": 24.0})),
+            number_bad, False, 5, True),
+        "config form: a value stretches no bound": (
+            lambda v: config_flow._widen_to_fit(number, [v]) is not None, number_bad, False, 12, True),
+        "config form: a metering window is the default": (
+            lambda v: config_flow._peak_window_as_int({window: v}, {}, {})[window],
+            [v for v in number_bad if v is not None], const.DEFAULT_PEAK_TARIFF_WINDOW, "15", 15),
+        "grid page: a metering window shows the default": (
+            lambda v: grid_fee.peak_window_shown({window: v}), number_bad, str(const.DEFAULT_PEAK_TARIFF_WINDOW), 15.0, "15"),
+        "solar location: the home's place stands in": (place, number_bad, (59.5, 17.5), "60", (60.0, 18.0)),
+        "trace cell: a gap": (lambda v: debugger.trace_cell("sensor.t", v), number_bad, debugger.TRACE_GAP, "1.5", "1.5"),
+        "tank rate of a snapshot: the rate in force stays": (profile_rate, number_bad, False, 0.5, True),
+        "tank rate, its count unreadable: neither is taken": (
+            lambda v: cooling({"cooling_samples": v}), (10 ** 400, nan, "x", 10 ** 12, True, 2.5), (False, 0), 7, (True, 7)),
+        "learned scalar, its count unreadable: nothing is applied (D1-s3-87)": (
+            lambda v: scalar({"cop_scale": 1.25, "cop_samples": v}), ("bad", 10 ** 12, "3.5", nan, -1, True), (None, []), 5, (5, [1.25])),
+        "learned scalar, unreadable: nothing is applied": (
+            lambda v: scalar({"cop_scale": v, "cop_samples": 5}), ("nan", *number_bad), (None, []), 1.25, (5, [1.25])),
+        "hot-water window quantile: the profile mean stands": (ready, number_bad, False, 9.0, True),
+        "diagnosis: an unmeasured input blames nothing": (
+            lambda v: diagnosis.attribute(model, state, hour_plan, {"outdoor_temp": v}, 21.0)["contributions"] != {},
+            number_bad, False, 15.0, True),
+        "switch prices: that direction costs nothing": (
+            lambda v: duty_legs.priced_pair([v, 1.0]), number_bad, (0.0, 1.0), 2, (2.0, 1.0)),
+        "emitter evidence: no seed": (
+            lambda v: emitter_learning.seed_scales_from_evidence({"position": v}, params) is not None, number_bad, False, 0.5, True),
+        "emitter matrices: the learner starts afresh (D1-s3-76)": (matrices, (*typed_bad, False), 0, 2.0, 5),
+        "numeric entity: not numeric": (input_state, [v for v in number_bad if v is not None], (None, True), "4", (4.0, False)),
+        "scenario form: an error": (lambda v: scenario_offer._finite_field({}, {"x": v}, "x"), number_bad, None, "2", 2.0),
+        "thermal mass: the floor": (mass("room_thermal_mass"), number_bad, thermal_model.THERMAL_MASS_FLOOR, 9, 9.0),
+        "window area: the floor": (mass("window_area"), number_bad, thermal_model.POSITIVE_PARAM_FLOOR, 9, 9.0),
+        "plan promise, a room step: no promise": (lambda v: promise(room=[v, 20.0]), typed_bad, False, 21, True),
+        "plan promise, a price: no promise": (lambda v: promise(prices=[v]), typed_bad, False, 2, True),
+        "plan promise, a tank step: no promise": (lambda v: promise(dhw=[v]), typed_bad, False, 2, True),
+        "internal gains, no hour: the configured gain": (gains, (None, nan, inf, -inf, 10 ** 400), params.internal_gains, 7.5, 0.5),
+        "internal gains, no gain for the hour: the configured gain": (
+            lambda v: gains(3.0, [v] * 24), number_bad, params.internal_gains, 0.25, 0.25),
+        "delivered ratio: none (D2-s2-73)": (ratio_of, number_bad, None, 1.0, 0.5),
+        "defrost, no ratio or duty: nothing is folded": (derate, number_bad, 0, 0.85, 2),
+        "defrost, no outdoor reading: nothing is folded": (lambda v: derate(outdoor=v), number_bad, 0, 2, 2),
+        "defrost, no humidity: read as the dry bucket, as an absent one": (humid, number_bad, True, 85.0, False),
+        "peak list: no peak (D7-s3-78)": (lambda v: tariff._stored_peaks([v], None), typed_bad, [], 2, [(2.0, "")]),
+        "draw reservoir: no draw": (
+            lambda v: dhw_draws.DrawStats.from_dict({"reservoirs": {"w": [v]}}).reservoirs["w"], typed_bad, [], 2, [2.0]),
+        "input age past its limit: no verdict": (
+            lambda v: diagnostics._over_age({"problem": "p", "age_minutes": v, "max_age_minutes": 0}), typed_bad, False, 1, True),
+        "form field step: none": (lambda v: assistant._number_widget_spec({"step": v})["step"], typed_bad, None, 2, 2.0),
+        "cold notice, a room step: no warning": (cold, typed_bad, False, 17, True),
+        "night register: no reading": (night, number_bad, None, "7.0", 7),
+        "sensor advisor: a hole is dropped": (
+            lambda v: topology.rank_sensor_advisor({}, [v, 2.0]) == topology.rank_sensor_advisor({}, [2.0]), typed_bad, True, 9.0, False),
+        "store scrub: the leaf goes (D7-s3-80)": (
+            _sanitize, (10 ** 400, nan, inf, "nan", np.float32(nan), np.float64(inf), np.int64(10 ** 16)), None, np.float32(2.5), 2.5),
+    }
+
+    def said(call, value):
+        try:
+            return call(value)
+        except Exception as exc:  # noqa: BLE001 -- a raise is the defect
+            return type(exc).__name__
+
+    wrong = [f"{name}: {str(v)[:12]} -> {got!r}" for name, (call, bad, want, _g, _w) in rows.items()
+             for v in bad if (got := said(call, v)) != want]
+    lost = [f"{name}: {good!r} -> {got!r}" for name, (call, _b, _w, good, want) in rows.items() if (got := said(call, good)) != want]
+    R.check(
+        f"each of {len(rows)} places does its own thing with a number it cannot read, and raises nowhere (D1-s3-77, D1-s3-86)",
+        not wrong, "; ".join(wrong)[:1500])
+    R.check("... null control: the good value is read at every one of them", not lost, "; ".join(lost)[:1500])
 
 
 # ---------------------------------------------------------------------------

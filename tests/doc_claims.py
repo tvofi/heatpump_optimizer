@@ -1652,16 +1652,25 @@ _CONFIG_ENTRY_ATTRS = frozenset({
 
 
 def untyped_entry_params(trees: dict[str, ast.Module] | None = None) -> list[str]:
-    """Parameters named as an entry that no type says anything about (#4476, D10-s3-02).
+    """Parameters and class fields named as an entry that no type says anything about (#4476, D10-s3-02, D10-s3-01).
 
     ``Any`` or no annotation is a hit whatever the body does: most functions
     only hand the entry on, and reading no attribute hid them. ``object``
     says the value is unknown, so it is a hit only where the body reads a
-    ConfigEntry attribute off it.
+    ConfigEntry attribute off it. A class field is read by other functions, so
+    ``object`` is a hit there as ``Any`` is.
     """
     hits: list[str] = []
     for name, tree in (_PKG_TREES if trees is None else trees).items():
         for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef):
+                hits += [
+                    f"{name}:{field.lineno} {node.name}.{field.target.id}: {ast.unparse(field.annotation)}"
+                    for field in node.body
+                    if isinstance(field, ast.AnnAssign) and isinstance(field.target, ast.Name)
+                    and field.target.id in _ENTRY_PARAM_NAMES
+                    and {part.strip(" '\"") for part in ast.unparse(field.annotation).split("|")}
+                    & {"Any", "typing.Any", "object"}]
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
             a = node.args
@@ -1933,14 +1942,19 @@ def check_census_self_test() -> None:
         "def hands_on(_entry: Any):\n    return h(_entry)\n"
         "def other(entry: object):\n    return entry.title\n"
         "def row(entry: Mapping[str, Any]):\n    return entry['data']\n"
+        "class Held:\n    entry: Any = None\n    _entry: 'typing.Any | None'\n    config_entry: object\n    hass: Any\n"
+        "class Typed:\n    entry: HeatPumpOptimizerConfigEntry | None = None\n    config_entry: Mapping[str, Any]\n"
     )
     R.check(
-        "the untyped-entry-param census flags every Any or empty entry param, and an object one reading ConfigEntry attrs, and passes typed ones (null control)",
+        "the untyped-entry-param census flags every Any or empty entry param or class field, and an object one reading ConfigEntry attrs, and passes typed ones (null control)",
         untyped_entry_params(_ue_bad) == [
             "m.py:1 f(entry: Any)",
             "m.py:3 g(config_entry: <empty>)",
             "m.py:5 h(entry: object)",
             "m.py:9 hands_on(_entry: Any)",
+            "m.py:16 Held.entry: Any",
+            "m.py:17 Held._entry: 'typing.Any | None'",
+            "m.py:18 Held.config_entry: object",
         ],
         repr(untyped_entry_params(_ue_bad)),
     )
@@ -1988,7 +2002,7 @@ def check_quality_scale() -> None:
     )
     any_entry = untyped_entry_params()
     R.check(
-        "#4476, D10-s3-02: no entry parameter is typed Any or unannotated, nor object where its body reads ConfigEntry attrs",
+        "#4476, D10-s3-02: no entry parameter or class field is typed Any or unannotated, nor object where its body reads ConfigEntry attrs",
         not any_entry,
         f"untyped {len(any_entry)}: {any_entry}",
     )

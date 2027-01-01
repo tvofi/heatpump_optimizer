@@ -139,7 +139,7 @@ class CutoffInputs:
     inputs: Callable[[], ArbiterInputs]
     boosts: BoostState
     #: The config entry, which keys the fault latch (:mod:`fault_hold`).
-    entry: Any
+    entry: HeatPumpOptimizerConfigEntry
     #: The entry's :meth:`~.entry_tasks.EntryTasks.spawn`.
     spawn: Callable[..., Any]
     #: Whether a frost hold keeps the pump on instead (``frost_hold.take_off``).
@@ -370,7 +370,7 @@ def on_room_event(held: CutoffState, wiring: CutoffInputs, event: Any) -> None:
         "switching %s off until the next plan cycle",
         room, limit, MARGIN_K, switch,
     )
-    wiring.spawn(switch_supply(inp.hass, inp.entry, inp.config, switch, False, "early_cutoff"), stop=True)
+    wiring.spawn(switch_supply(inp.hass, wiring.entry, inp.config, switch, False, "early_cutoff"), stop=True)
 
 
 def diagnostics_view(held: CutoffState) -> dict[str, Any]:

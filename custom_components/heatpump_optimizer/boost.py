@@ -28,7 +28,7 @@ from functools import partial
 from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 from weakref import WeakKeyDictionary
 
 from .store import QuarantiningStore, load_mapping, save_held
@@ -56,6 +56,9 @@ from .dhw_schedule import hour_in_windows, windows_in_force
 from .drift import stored_instant
 from .entity import has_hot_water
 from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 BOOST_STORE_VERSION = 1
 #: The switch's boost length, and the length of a boost stored without one.
@@ -160,7 +163,7 @@ class BoostOverlay:
 
 class _BoostCoord(Protocol):
     hass: Any
-    entry: Any
+    entry: HeatPumpOptimizerConfigEntry
 
     def adopt_action(self, action: CurrentAction) -> None: ...
 

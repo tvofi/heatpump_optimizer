@@ -36,7 +36,7 @@ from typing import Any, Callable
 import numpy as np
 
 from .batchmath import row_sums
-from .const import HISTORY_LENGTH, finite_float, stored_count, typed_number
+from .const import HISTORY_LENGTH, finite_float, typed_number
 from .dhw_schedule import DHWWindowError, Window, hour_in_windows, parse_windows
 from .drift import utc_elapsed_seconds
 from .grid_fee import GridFeeError, parse_month_range
@@ -447,10 +447,10 @@ class PeakTracker:
             kw for kw, _ in _stored_peaks(data.get("closed_peaks"), None)
         ]
         tracker._window_key = str(data.get("window_key", ""))
-        # The sum and its count are one record: either unreadable, neither stands.
-        total, samples = finite_float(data.get("window_sum", 0.0)), stored_count(data.get("window_samples", 0))
-        if total is not None and samples is not None:
-            tracker._window_sum, tracker._window_samples = total, samples
+        # No readable count: the sum has nothing to be averaged over, so neither stands.
+        samples = finite_float(data.get("window_samples", 0))
+        if samples is not None:
+            tracker._window_sum, tracker._window_samples = finite_float(data.get("window_sum"), 0.0), int(samples)
         # Absent from pre-v4 payloads; 1.0 is the unmasked behaviour.
         tracker._window_factor = finite_float(data.get("window_factor"), 1.0)
         # A restart mid-window must not close that window on the unweighted mean:

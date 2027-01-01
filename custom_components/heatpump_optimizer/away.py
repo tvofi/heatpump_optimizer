@@ -145,7 +145,7 @@ class _SetbackThermal(Protocol):
 
 class _AwayCoord(Protocol):
     hass: Any
-    entry: Any
+    entry: HeatPumpOptimizerConfigEntry
 
 
 #: The coordinator's entity reader, passed in (#1739): the one

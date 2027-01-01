@@ -355,8 +355,8 @@ class ArbiterInputs:
     #: comfort-weight change publishes a new one (ADR-003), so one held across
     #: passes would judge on the old values. ``None`` only in a harness.
     opt_config: Any = None
-    #: The config entry, the key every off restore is armed on (:mod:`off_restore`).
-    entry: Any = None
+    #: The config entry, the key every off restore is armed on (:mod:`off_restore`); ``None`` only in a harness.
+    entry: HeatPumpOptimizerConfigEntry | None = None
     #: The running-draw window each pass record is handed to
     #: (``draw_range.note_pass``); ``None`` keeps none.
     draw: Any = None
