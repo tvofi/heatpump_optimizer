@@ -1,3 +1,3 @@
 INCOMPLETE
 
-The repair is committed on `handoff-wip/r13-hotfix-setpoint-climb`. Of the 35 scripts of the scoped gate, 32 were green at once; the three reds are repaired and rerun now, beside the mutation pins.
+The first review (B1, B2) is answered in the code and the second effect of #5079 is repaired; the commit on `handoff-wip/r13-hotfix-setpoint-climb` is 962ce085de. The whole scoped gate and the mutation pins run on it now.
