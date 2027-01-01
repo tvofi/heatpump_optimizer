@@ -72,7 +72,7 @@ def drive(d, only=None):
 def main():
     res = C.HERE / "gate_controls.json"
     for arm in sys.argv[1:]:
-        d = C.clone("g_" + arm)
+        d = C.clone("g_" + arm); subprocess.run(["git", "checkout", "-q", "."], cwd=d, check=True)
         n = 0
         if arm in ("bombs", "everything"):                       # crash the hand-only controls: green means no driver reaches them
             import hand_only as H

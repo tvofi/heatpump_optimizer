@@ -1,2 +1,3 @@
 tests/ci_ratchet.py
 tools/audit/enumerate.py
+tests/closure.py

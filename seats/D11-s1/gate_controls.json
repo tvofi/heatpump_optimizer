@@ -255,23 +255,23 @@
   }
  },
  "survivors": {
-  "sites": 90,
+  "sites": 286,
   "drivers": {
    "doc_claims": {
-    "rc": 0,
-    "secs": 349,
+    "rc": 1,
+    "secs": 327,
     "fails": [
+     "FAIL enumerate.py --self-test --production: the d#-installs arms, which the bare --self-test leaves out because they import the integration  [Traceback (most re",
+     "IndexError: list index out of range",
      "RuntimeError: planted solve failure",
      "Traceback (most recent call last):"
     ],
     "tail": "                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/d11s1/g_survivors/tests/doc_claims.py\", line 6122, in <genexpr>\n    coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError(\"planted solve failure\"))\nRuntimeError: planted solve failure\n",
-    "summary": [
-     "ALL 493 checks PASSED"
-    ]
+    "summary": []
    },
    "harness_headers": {
     "rc": 0,
-    "secs": 257,
+    "secs": 212,
     "fails": [],
     "tail": "arness contract refuses stale exemptions and new defect keys on grandfathered files\n  ok   harness contract passes a partial copy with no git that lacks an exempted file\n  ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout\n\nALL 120 HARNESS HEADER CHECKS PASSED\n",
     "summary": [
@@ -280,7 +280,7 @@
    },
    "closure": {
     "rc": 0,
-    "secs": 5,
+    "secs": 4,
     "fails": [],
     "tail": "T read of an excepted file as UNDER-SCOPED\n  ok   check passes once the closure lists it and inert_reads keeps only the INERT file (null control)\n  ok   merge of the same recording writes the excepted file into the closure and only the INERT one under inert_reads\n\nALL 137 closure shrink pins PASSED\n",
     "summary": [
@@ -298,7 +298,7 @@
    },
    "wave": {
     "rc": 0,
-    "secs": 7,
+    "secs": 4,
     "fails": [
      "FAIL (probe, expected) threw: deliberate"
     ],
@@ -309,9 +309,10 @@
    },
    "entities": {
     "rc": 1,
-    "secs": 1645,
+    "secs": 1315,
     "fails": [
      "AttributeError: 'FakeCoordinator' object has no attribute 'entry'",
+     "FAIL a one-script re-derive is refused unless it says it is partial  [the roster check must still fire on the full path, where it means 'a selectable script was",
      "FAIL a#:already_configured  [duplicate setup aborted as None]",
      "FAIL a#:bridged  [last_update_success=False price_feed_stale_raised=True unavailable=none]",
      "FAIL a#:bridged  [last_update_success=True price_feed_stale_raised=False unavailable=none]",
@@ -346,7 +347,7 @@
      "FAIL a#:pages_ok  [raised=[] missing=[] extra=[] not-save-or-menu=['learning:refused']]",
      "FAIL a#:recovered  [last_update_success=False stuck=none-published-before]",
      "FAIL a#:recovered  [last_update_success=True stuck=['button.heat_pump_optimizer_run_optimization', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer']]",
-     "FAIL a#:register_once  [# registered after two entries; catalog #; extra=['clear_manual_plan__dup', 'diagnose_interval__dup', 'factory_reset__dup']; missing=[]]",
+     "FAIL a#:register_once  [# registered after two entries; catalog #; extra=['debug_collect__dup', 'restore_learned_snapshot__dup', 'set_mode__dup']; missing=[]]",
      "FAIL a#:reload_loaded  [# of # reload(s) loaded (need #)]",
      "FAIL a#:roster  [# registered, # in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_e",
      "FAIL a#:roster_unchanged  [before=# after=# only_before=[] only_after=['sensor.b']]",
@@ -354,6 +355,7 @@
      "FAIL a#:service_examples  [# example(s) rejected: [\"set_mode: MultipleInvalid: value must be one of ['auto', 'boost', 'comfort', 'economy', 'off'] for dictionar",
      "FAIL a#:unavailable  [# still published: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]",
      "FAIL a#:unavailable  [# still published: []]",
+     "FAIL an INERT READS under-approximation is merged by the bot; its script's own failed recording still refuses  [inert=skip-not-under-scoped,True failed=skip-not",
      "FAIL and it asks whether or not the window posted a review, with the body and comment reads as the ledger's null control (##)  [empty window: {'error': 'no gith",
      "FAIL hb:changed_save  [max gap # ms over # tick(s), bound # ms; # dump(s); reloaded=False (want True)]",
      "FAIL hb:changed_save  [max gap # ms over # tick(s), bound # ms; # dump(s); reloaded=True (want False)]",
@@ -362,6 +364,7 @@
      "FAIL hb:positive_control  [a # ms spin read as # ms; dump names the spin: False; sampler rc=# names it: False; try # of # (at most #)]",
      "FAIL hb:positive_control  [a # ms spin read as # ms; dump names the spin: True; sampler rc=# names it: False; try # of # (at most #)]",
      "FAIL hb:positive_control  [a # ms spin read as # ms; dump names the spin: True; sampler rc=# names it: True; try # of # (at most #)]",
+     "FAIL inert_reads: the audit-hook record files LICENSE, the fold writes and clears per script, a --partial merge writes it, and check refuses a table missing it ",
      "FAIL pub:before_extra_solve  [plans held: []]",
      "FAIL pub:before_extra_solve  [plans held: [{'plan': #, 'wait': #, 'started': ['extra']}]]",
      "FAIL pub:before_next_solve  [plans held: []]",
@@ -377,7 +380,7 @@
      "FAIL the window reader asks the reviews endpoint and joins what it answers into its map (##)  [ledger has a reviews request=False; fetchWindow returned {'error'",
      "Traceback (most recent call last):"
     ],
-    "tail": "is integration does not read (legacy_probe_entity)\nreading the recorder: SQLite database /tmp/tmpbtz91wr0/home-assistant_v2.db\nreading the recorder: SQLite database /tmp/tmpb0qb9ozk/home-assistant_v2.db\nAccuracy store: ignoring non-list 'samples' field (str); the other learned fields are unaffected\n",
+    "tail": "is integration does not read (legacy_probe_entity)\nreading the recorder: SQLite database /tmp/tmpl857wy93/home-assistant_v2.db\nreading the recorder: SQLite database /tmp/tmpk81cj0gh/home-assistant_v2.db\nAccuracy store: ignoring non-list 'samples' field (str); the other learned fields are unaffected\n",
     "summary": [
      "release_speed self-test: 13 passed, 0 failed",
      "ok   release_speed: its self-test passes",
