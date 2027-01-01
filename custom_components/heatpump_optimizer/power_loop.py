@@ -33,8 +33,9 @@ FEEDBACK_DOWN_K = 0.3
 FEEDBACK_START_RUN = timedelta(minutes=3)
 #: The most a sensor and the pump's own reading are taken to differ, K.
 FEEDBACK_OFFSET_K = 1.5
-#: How far over its aim a draw counts as held: the share the metered range calls agreement (``draw_range.AGREE_TOLERANCE``).
-HELD_SHARE = 0.15
+#: How far over its aim a draw counts as held, and how far it may move and be the same level: the share the metered range
+#: calls agreement (``draw_range.AGREE_TOLERANCE``). A draw moving further in one plan step is still on its way.
+HELD_SHARE, HELD_AFTER = 0.15, timedelta(minutes=15)
 #: The coarsest supply sensor taken into account, K: whole degrees. A reading does not tell its own resolution.
 SENSOR_STEP_K = 1.0
 #: How long a stop on a value the loop kept gives the plain rounding up back: a pump that stops on such a value may stop on each.
@@ -78,8 +79,11 @@ class FeedbackRun:
     #: The loop's target of this pass where it is to be sent whatever the tolerance, and today's target beside it.
     due: float | None = None
     base_c: float | None = None
-    #: The draw where the step has no value under the water, down to :data:`FEEDBACK_DOWN_K`, and the draw is over the plan, kW. A plan that takes it
-    #: up asks for no less, so it stands until the pump stops or comes down.
+    #: The level the draw has kept within :data:`HELD_SHARE`, and since when.
+    near_kw: float = 0.0
+    near_at: datetime | None = None
+    #: That draw, kW, once the step had no value under the water, down to :data:`FEEDBACK_DOWN_K`, and it was over the plan. A plan
+    #: that takes it up asks for no less, so it stands until the pump stops or moves off it.
     held_kw: float | None = None
     #: Where the controller cut a loop write: the target never passes it.
     cut_lo_c: float | None = None
@@ -120,12 +124,10 @@ class LoopState:
     low_stop: datetime | None = None
 
     def held_kw(self, now: datetime) -> float | None:
-        """The level this run keeps until it stops, kW, or ``None``: past its start, as of the last pass. The entity's
+        """The level this run keeps until it stops, kW, or ``None``, as of the last pass. The entity's
         step has no value under the water then, and a pump over its plan stays at what it draws."""
         rec = self.run
-        if rec is None or utc_elapsed_seconds(now, rec.seen) > FEEDBACK_WINDOW.total_seconds() or now - rec.start < FEEDBACK_START_HOLD:
-            return None
-        return rec.held_kw
+        return None if rec is None or utc_elapsed_seconds(now, rec.seen) > FEEDBACK_WINDOW.total_seconds() else rec.held_kw
 
     def coarse_gap_k(self, hyst_k: float | None, step_k: float, now: datetime) -> float:
         """How far the water may rise over a value the loop keeps on a coarse step, K (#5064); 0 keeps none.
@@ -195,7 +197,7 @@ def _stopped(state: LoopState, rec: FeedbackRun, p: LoopPass) -> float:
         rec.start = p.now
     if rec.low:
         state.low_stop, rec.low = p.now, False
-    rec.sent_c = rec.loop_c = rec.due = rec.held_kw = None  # a start is an ordinary write: a cut of it is no limit of the loop's
+    rec.sent_c = rec.loop_c = rec.due = rec.held_kw = rec.near_at = None  # a start is an ordinary write: a cut of it is no limit of the loop's
     if p.start_c is None or utc_elapsed_seconds(p.now, rec.start) >= FEEDBACK_START_HOLD.total_seconds():
         return p.base_c
     return min(p.base_c, p.start_c if p.least_c is None else max(p.start_c, p.least_c))
@@ -209,17 +211,22 @@ def _running(state: LoopState, rec: FeedbackRun, p: LoopPass) -> float:
         rec.start = p.now
     floor = max(v for v in (rec.cut_lo_c, p.clear_c, p.least_c) if v is not None)
     hi = min(v for v in (*p.highs_c, rec.cut_hi_c if (rec.cut_hi_c or 0.0) >= p.lowest_c else None) if v is not None)
-    rec.w_c = min(max(level + FEEDBACK_K_PER_KW * short_kw, level - FEEDBACK_DOWN_K, floor), hi)
+    least = max(level - FEEDBACK_DOWN_K, floor)
+    rec.w_c = min(max(level + FEEDBACK_K_PER_KW * short_kw, least), hi)
     out = rec.loop_c = _on_step(state, rec, p, level, floor, hi, short_kw)
     wanted = rec.w_c - level
-    least = max(level - FEEDBACK_DOWN_K, floor)
-    if level <= min(out, p.grid.bounded(least, lo=least, hi=hi)) and p.draw_kw > (1 + HELD_SHARE) * p.aim_kw:
-        rec.held_kw = p.draw_kw
-    elif p.draw_kw < (1 - HELD_SHARE) * (rec.held_kw or 0.0):
-        rec.held_kw = None  # it came down after all
+    _note_level(rec, p, level <= min(out, p.grid.bounded(least, lo=least, hi=hi)))
     rec.ask_k = wanted if wanted * (out - level) > 0 and level >= p.clear_c else 0.0
     rec.due, rec.base_c = None if p.written_c == out else out, p.base_c
     return out
+
+
+def _note_level(rec: FeedbackRun, p: LoopPass, stuck: bool) -> None:
+    """Keep the level the draw stays at, held where it is over the plan and ``stuck``: no value asks the pump for less."""
+    if rec.near_at is None or abs(p.draw_kw - rec.near_kw) > HELD_SHARE * rec.near_kw:
+        rec.near_kw, rec.near_at, rec.held_kw = p.draw_kw, p.now, None
+    if stuck and p.draw_kw > (1 + HELD_SHARE) * p.aim_kw and p.now - rec.near_at >= HELD_AFTER:
+        rec.held_kw = p.draw_kw
 
 
 def _on_step(state: LoopState, rec: FeedbackRun, p: LoopPass, level: float, floor: float, hi: float, short_kw: float) -> float:
