@@ -1,0 +1,15 @@
+winter/1z/space clean (36134.0, 131024.0, 'ok') doubled (71851.0, 131024.0, 'ok') re-recorded doubled (71851.0, 54201.0, 'FAIL') admits x3.63
+winter/1z/dhw clean (40874.0, 135885.0, 'ok') doubled (81331.0, 135885.0, 'ok') re-recorded doubled (81331.0, 61311.0, 'FAIL') admits x3.32
+winter/2z/dhw clean (44781.0, 141518.0, 'ok') doubled (88995.0, 141518.0, 'ok') re-recorded doubled (88999.0, 67172.0, 'FAIL') admits x3.16
+heavy_old/shoulder clean (40644.0, 136854.0, 'ok') doubled (80869.0, 136854.0, 'ok') re-recorded doubled (80871.0, 60966.0, 'FAIL') admits x3.37
+winter/cycle clean (44781.0, 141518.0, 'ok') doubled (88997.0, 141518.0, 'ok') re-recorded doubled (88999.0, 67172.0, 'FAIL') admits x3.16
+RESULT scenarios=5 count
+RESULT doubled_accepted=5 count
+RESULT doubled_accepted_rerecorded=0 count
+RESULT clean_ok=10 count
+RESULT admitted_min=3.16 ratio
+RESULT admitted_max=3.63 ratio
+RESULT admitted_max_dropping_top=3.37 ratio
+RESULT thread_factor=1.08
+RESULT load1=16.66
+RESULT swapins=0

@@ -1,0 +1,64 @@
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+s1_01 winter/1z/space clean=36134 record=87349 limit=131024 clean/record=0.41 admits x3.63
+s1_01 winter/1z/dhw clean=40874 record=90590 limit=135885 clean/record=0.45 admits x3.32
+s1_01 winter/2z/dhw clean=44782 record=94345 limit=141518 clean/record=0.47 admits x3.16
+s1_01 heavy_old/shoulder clean=40644 record=91236 limit=136854 clean/record=0.45 admits x3.37
+s1_01 winter/cycle clean=44782 record=94345 limit=141518 clean/record=0.47 admits x3.16
+RESULT s1_01_scenarios=5
+RESULT s1_01_admit_double=5
+s1_01 channels: ['loop_calls', 'payload_b', 'retained_b_per_cycle', 'solves', 'yields']
+s1_01 limit/clean by channel: {'solves': [1.0, 1.0, 1.0, 1.0, 1.0], 'payload_b': [3.63, 3.32, 3.16, 3.37, 3.16], 'retained_b_per_cycle': [11.91, 20.48, 11.13, 11.38, 13.13], 'yields': [0.62, 0.59, 0.71, 0.62, 0.71], 'loop_calls': [1.11, 1.11, 1.11, 1.11, 1.11]}
+s1_03 cycle_lane verdict line:     if bad: |         print(f"FAILED {bad} of {total} checks")
+RESULT s1_03_cycle_lane_red_rc=1
+RESULT s1_03_cycle_lane_red_verdict_cut_rc=0
+s1_02 generality_matrix.py: lines=5 with_control=0
+    tests/run.sh 584 generality_matrix.py|house_plant.py|setup_outcomes.py) continue ;;
+    tests/run.sh 905 harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|zone_rows.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|c
+    tests/run.sh 584 generality_matrix.py|house_plant.py|setup_outcomes.py) continue ;;
+    tests/run.sh 905 harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|zone_rows.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|c
+    tests/setup_outcomes.py 7 - Uses ``tests/generality_matrix.py`` ``houses()`` (no axes or expected numbers
+s1_02 house_plant.py: lines=5 with_control=0
+    tests/run.sh 584 generality_matrix.py|house_plant.py|setup_outcomes.py) continue ;;
+    tests/run.sh 905 harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|zone_rows.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|c
+    tests/run.sh 584 generality_matrix.py|house_plant.py|setup_outcomes.py) continue ;;
+    tests/run.sh 905 harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|zone_rows.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|c
+    tests/setup_outcomes.py 6 - Imports ``tests/house_plant.py`` for settled starts (never copies ``Plant``).
+s1_02 host_probe.py: lines=12 with_control=0
+    .github/workflows/tests.yml 304 run: python3 tests/host_probe.py
+    .github/workflows/tests.yml 576 run: python3 tests/host_probe.py
+    .github/workflows/tests.yml 989 run: python3 tests/host_probe.py
+    .github/workflows/tests.yml 1027 probe_out=$(python3 tests/host_probe.py)
+    .github/workflows/tests.yml 1089 COV_DEADLINE_MIN=$(python3 tests/host_probe.py --deadline-minutes --base 80 --ceiling 130 --fallback 90 --py 3.13)
+    .github/workflows/tests.yml 2349 run: python3 tests/host_probe.py
+    tests/run.sh 562 host_probe.py) continue ;;
+    tests/run.sh 905 harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|zone_rows.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|c
+    tests/run.sh 562 host_probe.py) continue ;;
+s1_02 setup_outcomes.py: lines=7 with_control=0
+    .github/workflows/tests.yml 1674 python3 tests/setup_outcomes.py --select \
+    .github/workflows/nightly.yml 792 run: python3 tests/setup_outcomes.py --nightly --emit-reach "$RUNNER_TEMP/setup-outcomes-reach.json"
+    tests/run.sh 584 generality_matrix.py|house_plant.py|setup_outcomes.py) continue ;;
+    tests/run.sh 905 harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|zone_rows.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|c
+    tests/run.sh 584 generality_matrix.py|house_plant.py|setup_outcomes.py) continue ;;
+    tests/run.sh 905 harness.py|profiles.py|worker_deadlines.py|plants.py|solve_state.py|plant_cells.py|zone_rows.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|c
+    tests/house_plant.py 12 Designed to be imported (not copied) by ``tests/setup_outcomes.py``,
+s1_02 cycle_lane.py: lines=2 with_control=0
+    tests/run.sh 661 run "$PYTHON" tests/cycle_lane.py
+    tests/run.sh 661 run "$PYTHON" tests/cycle_lane.py
+RESULT load1 15.9990234375 
+RESULT thread_factor=1.0 (subprocess counts)
