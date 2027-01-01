@@ -7,3 +7,5 @@
 1798834945 HB alive
 1798835117 HB waits for done-mut
 1798835405 CKPT features_surface.py red at head: stub not moved; partial RESULT published snapshot 2d4b4fed58ae
+1798835569 HB alive
+1798835569 HB waits for done-gate
