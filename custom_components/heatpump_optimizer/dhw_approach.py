@@ -31,6 +31,7 @@ from fractions import Fraction
 from datetime import datetime, timedelta
 from typing import Any, NamedTuple
 
+from .const import typed_int, typed_number
 from .drift import utc_elapsed_seconds, utc_instant, utc_shift
 from .duty_legs import LEG_MIN_MAX_MINUTES
 
@@ -117,12 +118,12 @@ class Approach:
 
 
 def _tally(value: Any) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= _TALLY_MAX
+    return (count := typed_int(value)) is not None and 0 <= count <= _TALLY_MAX
 
 
 def _sample(row: Any) -> bool:
-    return (isinstance(row, list) and len(row) == 3 and isinstance(row[0], (int, float))
-            and not isinstance(row[0], bool) and math.isfinite(row[0]) and 0.0 < row[0] <= _MINUTES_MAX
+    return (isinstance(row, list) and len(row) == 3
+            and (minutes := typed_number(row[0])) is not None and 0.0 < minutes <= _MINUTES_MAX
             and isinstance(row[1], bool) and isinstance(row[2], bool))
 
 

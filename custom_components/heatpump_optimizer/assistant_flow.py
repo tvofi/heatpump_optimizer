@@ -19,7 +19,7 @@ from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 
 from . import assistant, diagnostics, settings_index
-from .const import AFTER_SAVE_CLOSE, CONF_AFTER_SAVE, CONF_ZONE_GROUPS
+from .const import AFTER_SAVE_CLOSE, CONF_AFTER_SAVE, CONF_ZONE_GROUPS, typed_int
 from .drift import utc_elapsed_seconds
 from .schema_lib import vol
 from .thermal_model import ThermalParameters, dhw_enabled_from_config, two_zone_from_config
@@ -72,7 +72,7 @@ def ai_task_entity_ids(hass: HomeAssistant) -> list[str]:
     return sorted(
         state.entity_id
         for state in hass.states.async_all(AI_TASK_DOMAIN)
-        if int(state.attributes.get("supported_features") or 0) & AI_TASK_FEATURE_GENERATE_DATA
+        if (typed_int(state.attributes.get("supported_features")) or 0) & AI_TASK_FEATURE_GENERATE_DATA
     )
 
 

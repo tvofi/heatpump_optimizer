@@ -188,12 +188,11 @@ _BRIEF_PATH_TABLE: Final[tuple[_BriefEntry, ...]] = (
 
 
 def _number_widget_spec(cfg: Mapping[str, Any]) -> dict[str, Any]:
-    raw_step = cfg.get("step")
-    step = float(raw_step) if isinstance(raw_step, (int, float)) and raw_step > 0 else None
+    step = finite_float(typed_number(cfg.get("step")), 0.0)
     minimum = float(cfg["min"]) if cfg.get("min") is not None else None
     maximum = float(cfg["max"]) if cfg.get("max") is not None else None
     unit = str(cfg["unit_of_measurement"]) if cfg.get("unit_of_measurement") else None
-    return {"kind": "number", "minimum": minimum, "maximum": maximum, "step": step, "unit": unit}
+    return {"kind": "number", "minimum": minimum, "maximum": maximum, "step": step if step > 0 else None, "unit": unit}
 
 
 def _select_widget_spec(cfg: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -617,13 +616,13 @@ def _check_scalar(val: Any, kind: str) -> Any:
             raise ValueError(f"Expected boolean brief leaf, got {type(val).__name__}")
         return val
     if kind == "int":
-        if isinstance(val, bool) or not isinstance(val, int):
+        if typed_int(val) is None:
             raise ValueError(f"Expected int brief leaf, got {type(val).__name__}")
         return val
     if kind == "number":
-        if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(float(val)):
+        if typed_number(val) is None:
             raise ValueError(f"Expected finite numeric brief leaf, got {val!r}")
-        return float(val) if isinstance(val, float) else val
+        return float(val) if typed_int(val) is None else val
     raise ValueError(f"Unknown brief leaf kind {kind!r}")
 
 
@@ -679,7 +678,7 @@ def _brief_config_block(
             ok, _cls, detail = _KIND_VALIDATORS[item.kind](item, raw_val)
             if not ok:
                 # Stored values outside bounds stay numeric if finite; reject strings on numeric slots.
-                if item.kind != "number" or isinstance(raw_val, bool) or not isinstance(raw_val, (int, float)) or not math.isfinite(float(raw_val)):
+                if item.kind != "number" or typed_number(raw_val) is None:
                     raise StoredValueError(detail, item.label, minimum=item.minimum, maximum=item.maximum,
                                            unit=item.unit, options=item.options)
             val: Any = raw_val

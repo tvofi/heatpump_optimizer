@@ -399,5 +399,5 @@ def writable(slot: str, value: Any) -> bool:
         return value is True or value is False
     if slot in NIGHT_KEYS:
         top = 23 if slot.endswith("_hour") else 59
-        return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= top
-    return slot in SLOTS and isinstance(value, (int, float)) and not isinstance(value, bool)
+        return (figure := typed_int(value)) is not None and 0 <= figure <= top
+    return slot in SLOTS and typed_number(value) is not None
