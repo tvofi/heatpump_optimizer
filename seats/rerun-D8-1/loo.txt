@@ -1,0 +1,6 @@
+LOO D8-s1-04 total=24 per={'coord_minimal': 4, 'coord_dhw': 4, 'coord_two_zone': 4, 'coord_grid_fee': 4, 'coord_all_features': 4, 'coord_pv_forecast_sensor': 4} dropped=coord_minimal rest=20
+LOO D8-s2-01 total=25 per={'sv': 7, 'nb': 7, 'da': 5, 'fi': 5, 'de': 1} dropped=sv rest=18
+LOO D8-s2-71 total=13 per={'da': 2, 'de': 2, 'en': 2, 'fi': 2, 'nb': 2, 'sv': 2} dropped=da rest=11
+LOO D8-s2-73 total=17 per={'da': 4, 'de': 1, 'en': 0, 'fi': 4, 'nb': 4, 'sv': 4} dropped=da rest=13
+LOO D8-s2-74 total=9 per={'da': 1, 'de': 1, 'en': 0, 'fi': 1, 'nb': 3, 'sv': 3} dropped=nb rest=6
+LOO D8-s2-72 total=6 per={'da': 1, 'de': 1, 'en': 1, 'fi': 1, 'nb': 1, 'sv': 1} dropped=da rest=5

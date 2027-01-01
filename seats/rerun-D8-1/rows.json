@@ -1,0 +1,437 @@
+[
+ {
+  "id": "D8-s1-01",
+  "harness": "dev/audit/rounds/round13/D8/s1/stale_plan.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "expired_published",
+  "expected": null,
+  "got": "576",
+  "rc": 0,
+  "seconds": 51.2,
+  "reproduced": "by-hand",
+  "other": {
+   "publications": "960",
+   "expired_auto": "0",
+   "expired_off": "144",
+   "expired_boost": "144",
+   "expired_comfort": "144",
+   "expired_failing": "144",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.30",
+  "thread_factor": "1.006",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D8-s1-02",
+  "harness": "dev/audit/rounds/round13/D8/s1/blocked_mode.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "space_heat_while_blocked",
+  "expected": null,
+  "got": "216",
+  "rc": 0,
+  "seconds": 19.4,
+  "reproduced": "by-hand",
+  "other": {
+   "publications": "576",
+   "control_auto": "0",
+   "control_heatdhw": "0",
+   "blocked_publications": "384",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "3.09",
+  "thread_factor": "1.043",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D8-s1-03",
+  "harness": "dev/audit/rounds/round13/D8/s1/wood_advisor.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "cold_tank_no_advice",
+  "expected": null,
+  "got": "16",
+  "rc": 0,
+  "seconds": 119.1,
+  "reproduced": "by-hand",
+  "other": {
+   "cells": "48",
+   "control_two_tank": "0",
+   "control_half_full_advice": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "3.20",
+  "thread_factor": "1.030",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D8-s1-04",
+  "harness": "dev/audit/rounds/round13/D8/s1/cop_outdoor.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "invented_cop_unknown",
+  "expected": null,
+  "got": "24",
+  "rc": 0,
+  "seconds": 64.5,
+  "reproduced": "by-hand",
+  "other": {
+   "invented_cop_nothing": "12",
+   "invented_cop_never": "12",
+   "invented_cop_thermometer": "0",
+   "invented_cop_forecast": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.89",
+  "thread_factor": "1.010",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D8-s1-71",
+  "harness": "dev/audit/rounds/round13/D8/s1-twin/h71_observed_modelled_cop.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "cop_gap_missing",
+  "expected": null,
+  "got": "0.87",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "modelled_cop_missing": "3.32",
+   "current_cop_missing": "2.45",
+   "modelled_cop_stale": "3.94",
+   "cop_gap_stale": "1.49",
+   "cop_gap_perturbed": "1.75",
+   "cop_gap_fixed_patch": "0.00",
+   "cop_gap_null": "0.00",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.43",
+  "thread_factor": "1.000",
+  "direction": "up",
+  "perturbed": "1.75",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D8-s1-72",
+  "harness": "dev/audit/rounds/round13/D8/s1-twin/h72_blocked_heat_pump_on.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "disagreeing_attrs",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "space_block_disagree": "2",
+   "dhw_block_disagree": "2",
+   "disagreeing_attrs_perturbed": "0",
+   "disagreeing_attrs_null": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.43",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D8-s1-73",
+  "harness": "dev/audit/rounds/round13/D8/s1-twin/h73_gap_advisor_zero_peak.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "gap_sek_at_zero",
+  "expected": null,
+  "got": "39.38",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "top_slot_at_zero": "house_power_entity",
+   "gap_sek_at_one": "0.88",
+   "top_slot_at_one": "house_power_entity",
+   "gap_sek_at_two": "1.75",
+   "gap_sek_at_45": "39.38",
+   "ratio_zero_over_one": "44.75",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.40",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": "0.88",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "1.75"
+ },
+ {
+  "id": "D8-s1-74",
+  "harness": "dev/audit/rounds/round13/D8/s1-twin/h74_dhw_schedule_zero_periods.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "mismatch_dhw_blocked",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 2.5,
+  "reproduced": "by-hand",
+  "other": {
+   "dhw_schedule_blocked": "0",
+   "dhw_plan_blocked": "no",
+   "dhw_slots_blocked": "0",
+   "dhw_slots_perturbed": "7",
+   "dhw_schedule_perturbed": "7",
+   "dhw_plan_perturbed": "7",
+   "mismatch_perturbed_both": "0",
+   "dhw_schedule_null": "no",
+   "mismatch_null_no_horizon": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.36",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D8-s1-75",
+  "harness": "dev/audit/rounds/round13/D8/s1-twin/h75_flat_price_cheap_reason.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "cheap_on_flat",
+  "expected": null,
+  "got": "46",
+  "rc": 0,
+  "seconds": 2.6,
+  "reproduced": "by-hand",
+  "other": {
+   "active_on_flat": "47",
+   "narrative_on_flat": "cheap_price",
+   "preheat_weather_hl100": "0",
+   "cheap_on_flat_hl135": "58",
+   "active_on_flat_hl135": "62",
+   "narrative_on_flat_hl135": "cheap_price",
+   "preheat_weather_hl135": "0",
+   "hook_hits": "1",
+   "cheap_on_flat_patched": "0",
+   "narrative_on_flat_patched": "later_floor",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.42",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D8-s2-01",
+  "harness": "dev/audit/rounds/round13/D8/s2/m3_names.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "limit_as_building_part",
+  "expected": null,
+  "got": "25",
+  "rc": 0,
+  "seconds": 1.3,
+  "reproduced": "by-hand",
+  "other": {
+   "limit_cells": "35",
+   "null_limit_worded_as_limit": "0",
+   "control_physical_floor_names_hit": "5",
+   "cells_examined": "1152",
+   "entities_built": "92",
+   "missing_label": "0",
+   "padded_label": "0",
+   "en_differs_from_strings": "0",
+   "same_as_english": "4",
+   "name_family_split": "0",
+   "id_family_split": "0",
+   "duplicate_name": "0",
+   "duplicate_state_label": "0",
+   "one_state_two_words": "0",
+   "options_vs_labels": "0",
+   "attr_label_without_code": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.0927734375",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D8-s2-71",
+  "harness": "dev/audit/rounds/round13/D8/s2-twin/h_heat_family_splits.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "total_splits",
+  "expected": null,
+  "got": "13",
+  "rc": 0,
+  "seconds": 0.9,
+  "reproduced": "by-hand",
+  "other": {
+   "full_splits": "6",
+   "custom_title_splits": "6",
+   "object_id_splits": "1",
+   "full_interlopers_en_heat": "27",
+   "full_interlopers_sv_heat": "89",
+   "custom_interlopers_en_heat": "24",
+   "custom_interlopers_sv_heat": "84",
+   "object_id_interlopers_heat": "30",
+   "null_control_default_shown_splits": "0",
+   "perturbed_total_splits": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.25",
+  "thread_factor": "1.0",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D8-s2-72",
+  "harness": "dev/audit/rounds/round13/D8/s2-twin/h_family_splits_instrument.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "missed_splits",
+  "expected": null,
+  "got": "6",
+  "rc": 0,
+  "seconds": 3.0,
+  "reproduced": "by-hand",
+  "other": {
+   "actual_shown_splits_zebra": "6",
+   "family_splits_value_zebra": "0",
+   "perturbed_family_splits_value": "6",
+   "perturbed_missed_splits": "0",
+   "null_control_missed_splits": "0",
+   "strings_only_rename_detected": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.0",
+  "thread_factor": "1.0",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D8-s2-73",
+  "harness": "dev/audit/rounds/round13/D8/s2-twin/h_ceiling_probe_terms.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "defective_strings",
+  "expected": null,
+  "got": "17",
+  "rc": 0,
+  "seconds": 0.7,
+  "reproduced": "by-hand",
+  "other": {
+   "nordic_roof_term": "16",
+   "nordic_physical_probe": "12",
+   "de_stutter": "1",
+   "null_control_en": "0",
+   "null_control_min_power": "0",
+   "perturbed_defective_strings": "0",
+   "exceptions_probe_roof_hits_lead": "8",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.39",
+  "thread_factor": "1.0",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D8-s2-74",
+  "harness": "dev/audit/rounds/round13/D8/s2-twin/h_floor_idiom_terms.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "defective_cells",
+  "expected": null,
+  "got": "9",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "room_floor": "4",
+   "idle_coasting": "2",
+   "mold_floor_breach": "3",
+   "sv_wrong_idiom": "1",
+   "null_control_siblings": "0",
+   "null_control_en": "0",
+   "perturbed_defective_cells": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.39",
+  "thread_factor": "0.9999",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ }
+]

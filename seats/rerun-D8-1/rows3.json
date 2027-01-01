@@ -1,0 +1,32 @@
+[
+ {
+  "id": "D8-s2-72",
+  "harness": "dev/audit/rounds/round13/D8/s2-twin/h_family_splits_instrument.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "missed_splits",
+  "expected": null,
+  "got": "6",
+  "rc": 0,
+  "seconds": 3.0,
+  "reproduced": "by-hand",
+  "other": {
+   "actual_shown_splits_zebra": "6",
+   "family_splits_value_zebra": "0",
+   "perturbed_family_splits_value": "6",
+   "perturbed_missed_splits": "0",
+   "null_control_missed_splits": "0",
+   "strings_only_rename_detected": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.0",
+  "thread_factor": "1.0",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ }
+]
