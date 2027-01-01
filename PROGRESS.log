@@ -16,3 +16,4 @@
 1798805327 HB waits for done-never
 1798805472 HB load 1.07; s6 running 20m lines=0 last=
 1798805601 HB alive
+1798805601 HB waits for done-never
