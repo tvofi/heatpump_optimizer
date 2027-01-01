@@ -1,0 +1,2 @@
+sent_utc	head	finding	blocking	settled_by	how_checked
+23:21Z	5258ae0883	F1 debugger.py:672-681 Recorded._reported walks every recorded report of the entity for every kept row, in each of the four windows: quadratic	blocking	open	probes/p1_reported.py at base and head
