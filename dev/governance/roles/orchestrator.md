@@ -65,7 +65,7 @@ instance by you counts toward the third. It runs in **its own seat**
 ## 4. The merge message is a second closing surface
 
 A pull request's closing references describe its **body**. The merge message is a separate artifact, written by you at merge
-time, and GitHub parses it too; since `main` took to merge commits (decision 0010) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. **GitHub discards the negation**; only the keyword
+time, and GitHub parses it too; since `main` took to merge commits (`dev/governance/decisions/0010-merge-commits-on-main.md`) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. **GitHub discards the negation**; only the keyword
 and the number matter.
 
 Check both surfaces, and write so the construction cannot arise: "**leaves #N
@@ -140,8 +140,6 @@ whenever you merge.
 opener, never a fresh implementer.
 
 ## 6. A conflict resolution is verified by reading the merged artifact
-
-Not by reading the diff.
 
 When both sides carry real content, **union rather than take a side**, and prove
 it: reconstruct both parents and read the merged result back for each side's
@@ -243,7 +241,7 @@ Take it as `tests/gate_lock.py needs-lease` says (`stress.py` and `harness_heade
 
 You stamp at your discretion, with `stamp.py --push --push-key ~/.zcode/stamp-deploy.key`,
 never by hand or in a branch; rule 4 binds you. A release that needs extra steps
-ships a migration script or opens its notes with them (tvofi, 2026-11-13).
+ships a migration script or opens its notes with them.
 
 **Programme instruments are tracked, self-tested files in `tools/`, never
 scratch or `~/` copies** (tvofi, 2026-10-03; 0013). Check the guide in
