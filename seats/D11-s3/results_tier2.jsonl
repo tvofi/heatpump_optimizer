@@ -364,8 +364,6 @@
 {"cell": "tools/pr/head_note.py [2] @ app-push", "rc": 1, "n": 2, "tail": "py push, and no second coverage reader is left here\nok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's\nok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem})\napp_push self-test: 261 checks, 2 failed\n"}
 {"cell": "tools/pr/prepr_receipt.py [1] @ app-push", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/pr/prepr_receipt.py [1] @ ref-pruner", "rc": 0, "n": 1, "tail": ""}
-{"cell": "tools/policy/budget_raise_gate.py [6] @ policy-lint-mutants", "rc": 137, "n": 6, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
-{"cell": "tools/policy/agreement_py.py [7] @ policy-lint-mutants", "rc": 137, "n": 7, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
 {"cell": "tools/pr/prepr_receipt.py [1] @ round-closeout", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/pr/push.sh [19] @ push-script-decisions", "rc": 0, "n": 19, "tail": ""}
 {"cell": "tools/pr/push.sh [19] @ bare-array-expansion", "rc": 0, "n": 19, "tail": ""}
@@ -807,16 +805,12 @@
 {"cell": "tools/audit/seat/remerge_main_selftest.py [1] @ seat-controls", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/audit/seat/postmerge.py [1] @ dev-controls", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/audit/seat/postmerge.py [1] @ post-merge-bookkeeping", "rc": 0, "n": 1, "tail": ""}
-{"cell": "tools/policy/friction_issues.mjs [2] @ policy-lint-mutants", "rc": 137, "n": 2, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
-{"cell": "tools/policy/rules_sync.mjs [7] @ policy-lint-mutants", "rc": 137, "n": 7, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
 {"cell": "tools/audit/seat/outside_intake.py [4] @ outside-intake", "rc": 0, "n": 4, "tail": ""}
 {"cell": "tools/audit/worktree_gc.sh [15] @ bare-array-expansion", "rc": 0, "n": 15, "tail": ""}
 {"cell": "tools/audit/worktree_gc.sh [15] @ dev-controls", "rc": 0, "n": 15, "tail": ""}
 {"cell": "tools/audit/worktree_gc.sh [15] @ mutant-driver-anchors", "rc": 0, "n": 15, "tail": ""}
-{"cell": "tools/release/stamp.py [3] @ policy-lint-mutants", "rc": 137, "n": 3, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
 {"cell": "tools/policy/policy_lint.mjs [46] @ agy-local-ports", "rc": 0, "n": 46, "tail": ""}
 {"cell": "tools/policy/policy_lint.mjs [46] @ app-verdict-poster", "rc": 0, "n": 46, "tail": ""}
-{"cell": "tools/policy/fragments_sync.mjs [8] @ policy-lint-mutants", "rc": 137, "n": 8, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
 {"cell": "tools/policy/policy_lint.mjs [46] @ critical-path-and-flow", "rc": 0, "n": 46, "tail": ""}
 {"cell": "tools/audit/seat/corpus_mirror.py [3] @ corpus-mirror", "rc": 0, "n": 3, "tail": ""}
 {"cell": "tools/policy/policy_lint.mjs [46] @ early-red-replay", "rc": 0, "n": 46, "tail": ""}
@@ -828,7 +822,6 @@
 {"cell": "tools/policy/policy_lint.mjs [46] @ loop-ledger", "rc": 0, "n": 46, "tail": ""}
 {"cell": "tools/policy/policy_lint.mjs [46] @ review-strength-enumerator", "rc": 0, "n": 46, "tail": ""}
 {"cell": "tools/policy/policy_lint.mjs [46] @ selftest-absorb", "rc": 0, "n": 46, "tail": ""}
-{"cell": "tools/policy/agreement.mjs [12] @ policy-lint-mutants", "rc": 137, "n": 12, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
 {"cell": "tools/policy/policy_lint.mjs [46] @ cloud-relay", "rc": 0, "n": 46, "tail": ""}
 {"cell": "tools/audit/seat/owner_only.py [2] @ owner-only-launcher", "rc": 0, "n": 2, "tail": ""}
 {"cell": "tools/audit/seat/round_metrics.py [1] @ loop-ledger", "rc": 0, "n": 1, "tail": ""}
@@ -841,8 +834,6 @@
 {"cell": "tools/pr/prepr.sh [45] @ push-names-the-host", "rc": 0, "n": 45, "tail": ""}
 {"cell": "tools/audit/seat/round_metrics.py [1] @ round-metrics", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/pr/prepr.sh [45] @ cloud-relay", "rc": 1, "n": 45, "tail": "ate\nledger: dispose wrote to /tmp/cloud_relay_st.fp1JOz, not the default home; the tick reads /tmp/cloud_relay_st.fp1JOz/state\nledger: dispose wrote to /tmp/cloud_relay_st.fp1JOz, not the default home; the tick reads /tmp/cloud_relay_st.fp1JOz/state\n"}
-{"cell": "tools/policy/field_coverage.mjs [15] @ policy-lint-mutants", "rc": 137, "n": 15, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
-{"cell": "tools/policy/policy_lint_mutants.mjs [1] @ policy-lint-mutants", "rc": 137, "n": 1, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
 {"cell": "GROUP 20 @ self-tests-outside-seat", "rc": 0, "n": 217, "tail": ""}
 {"cell": "tools/ci/ghapi.py:183:16 @ github-rest-client", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/ci/ghapi.py:190:4 @ github-rest-client", "rc": 0, "n": 1, "tail": ""}
@@ -955,3 +946,14 @@
 {"cell": "tools/plan/replan.py:2600:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/plan/replan.py:2613:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/plan/replan.py:2689:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2722:12 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2731:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2733:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2750:16 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:2753:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/plan/replan.py:4928:8 @ plan-page", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/policy/agreement_py.py [7] @ policy-lint-mutants", "rc": 0, "n": 7, "tail": ""}
+{"cell": "tools/policy/budget_raise_gate.py [6] @ policy-lint-mutants", "rc": 0, "n": 6, "tail": ""}
+{"cell": "tools/policy/agreement.mjs [12] @ policy-lint-mutants", "rc": 0, "n": 12, "tail": ""}
+{"cell": "tools/policy/field_coverage.mjs [15] @ policy-lint-mutants", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/policy/fragments_sync.mjs [8] @ policy-lint-mutants", "rc": 0, "n": 8, "tail": ""}

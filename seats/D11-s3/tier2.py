@@ -7,7 +7,7 @@ METRIC: unpinned = survivors of perturb.py (results_sites.jsonl, state green) th
 RUN: $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/tier2.py --clones DIR ; resumes; exact.
 SCOPE: steps whose trace opens over 40 % of the programs read text, not behaviour; orphans.py ran them once (`ALL`).
 """
-import collections, json, os, queue, re, subprocess, sys, threading
+import collections, contextlib, json, os, queue, re, subprocess, sys, threading
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); A = sys.argv
 import inventory as inv, controls as ctl
 opt = lambda n, d=None: A[A.index(n) + 1] if n in A else d
@@ -21,7 +21,7 @@ def main():
     for r in map(json.loads, open(os.path.join(HERE, 'results_sites.jsonl'))):
         if r['state'] == 'green': G[r['path']].append(r['cell'])
     done = {json.loads(l)['cell']: json.loads(l) for l in open(out)} if os.path.exists(out) else {}
-    lock = threading.Lock(); cl = opt('--clones'); clones = [os.path.join(cl, d) for d in sorted(os.listdir(cl)) if re.fullmatch(r'w\d+', d)]
+    lock = threading.Lock(); big1 = threading.Semaphore(1); cl = opt('--clones'); clones = [os.path.join(cl, d) for d in sorted(os.listdir(cl)) if re.fullmatch(r'w\d+', d)]
     def run(c, p, cells, step, lim='3000'):
         subprocess.run('git checkout -q -f -B main refs/remotes/origin/main; git clean -fdxq', shell=True, cwd=c, capture_output=True)
         for q in ([p] if isinstance(p, str) else p or []):
@@ -37,7 +37,9 @@ def main():
             while True:
                 try: k, p, cells, step = Q.get_nowait()
                 except queue.Empty: return
-                rc, tail = run(c, p, set(cells), step); r = dict(cell=k, rc=rc, n=len(cells), tail=tail if rc else '')
+                with (big1 if step in ('policy-lint-mutants', 'self-tests-outside-seat') else contextlib.nullcontext()): rc, tail = run(c, p, set(cells), step)  # gigabytes each: one at a time
+                if rc in (-9, 124, 137, 247): print('no verdict', k[:120], rc, flush=True); raise SystemExit('a run the box ended is no verdict: start again')
+                r = dict(cell=k, rc=rc, n=len(cells), tail=tail if rc else '')
                 with lock: done[k] = r; open(out, 'a').write(json.dumps(r) + '\n'); print(k[:150], rc, flush=True)
         W = [threading.Thread(target=w, args=(c,)) for c in clones]; [t.start() for t in W]; [t.join() for t in W]
     BIG = 'self-tests-outside-seat'  # one step that runs 23 programs' own self-tests, minutes long: read once, over all survivors
