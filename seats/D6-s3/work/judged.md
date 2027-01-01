@@ -1,0 +1,4 @@
+judged chunks: 00 01 03 04 05 08 09 11 12 13 14 (01 tail, 07, 10 pending; 02, 06 running)
+false candidates to prove: 253 296 1050(+issue twin) 1038 1067 1145 1344 1642? 1648 1652? 2388 2467 2472 2751 2834 3351 3506 3522 3681 3716? 3783 3792 3799/494? 3813 3814 540 4048 4061 4135 4141 4139
+known open met: D6-s6-05 (preheat/solar wording), D6-s6-11 (golvet), D6-s6-14 class
+interpretive true: 1164 2332 2496 2497 2871 3640 4122 4164
