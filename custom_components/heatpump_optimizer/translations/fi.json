@@ -758,6 +758,9 @@
     "tibber_fetch_failed_no_homes": {
       "message": "Sähkön hintoja ei voitu hakea: Tibber-tilillä ei ole kotia."
     },
+    "tibber_fetch_failed_several_homes": {
+      "message": "Sähkön hintoja ei voitu hakea: Tibber-tilin kodeilla {homes} on sopimus, mutta ensimmäisellä kodilla ei ole, joten kotia ei valittu. Hinnat vaihtelevat alueittain."
+    },
     "tibber_fetch_failed_network": {
       "message": "Sähkön hintoja ei voitu hakea: Tibberiin ei saatu yhteyttä verkon kautta."
     },
@@ -2759,6 +2762,10 @@
     "price_feed_stale_no_homes": {
       "title": "Sähkön hinnat ovat vanhentuneita",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-tilillä ei ole kotia. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
+    },
+    "price_feed_stale_several_homes": {
+      "title": "Sähkön hinnat ovat vanhentuneita",
+      "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-tilin kodeilla {homes} on sopimus, mutta ensimmäisellä kodilla ei ole, joten kotia ei valittu. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_network": {
       "title": "Sähkön hinnat ovat vanhentuneita",
