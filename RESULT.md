@@ -25,6 +25,15 @@ Carry: R13-HOTFIX-LIVE-1
 **F2. harness: a required check is red on the commit.** `tests/doc_claims.py`: 1 of 493 fails, "no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)": `tests/features_model.py`, long units 0 to 1, the docstring of `_oy_metered` ("15-minute cycles on a 5000 L store with a thermal power entity: ..."). The same check is green on the merge base. Split the sentence.
 Carry: R13-HOTFIX-LIVE-1
 
+## The head moved while this was written: c858fbcd068bab17e868144367ff993ae87b0d10
+
+The verdict above is for f47d9c04 and does not carry. What I measured on the new commit, whose production delta is the unit of old zone-group samples only:
+
+- F1 is repaired there: my group harness gives 1.000, 1.000, 0.837, 2.616, 1.024 and 1.005 for the six records above, the same as the conversion I tried.
+- The 128 records of houses without zone groups and the one-sample run over ten houses print the same as on f47d9c04, byte for byte.
+- F2 stands by reading: the docstring of `_oy_metered` is unchanged. `doc_claims.py` was not run on that commit.
+- The mutation pins of N4 were not checked there. What is left for a round 2: F2, the pins, the gate, the new check's mutants.
+
 ## The points
 
 1. **Fault reproduced and gone.** One sample that agrees with the plan, modelled heat at 31 degC, kW, and planned kWh of one day:
