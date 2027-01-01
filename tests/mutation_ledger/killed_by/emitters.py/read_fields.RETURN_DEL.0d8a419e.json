@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:read_fields RETURN_DEL 0d8a419e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return tuple(slab.field for slab in slabs(p) if slab.field == \"slab_temperature\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}
