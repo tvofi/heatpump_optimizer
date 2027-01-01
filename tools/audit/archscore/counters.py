@@ -12,7 +12,7 @@ C2  ``reflective_writes``, C2b ``computed_attr_access``  here; gate-only, weight
 C3  a clone window is any two statements of a block in order  ``gapped_clones``; replaces the shared
     census in the score's copy only (``vector.py``), so nothing interleaved splits a clone
 C4  the coordinator is its whole package class hierarchy  ``flatten``
-C5  a passthrough property is a reach, a view of a private path too  ``passthrough_properties``; applied to the
+C5  a passthrough property is a reach, a view of a private name too  ``passthrough_properties``; applied to the
     shared reach census by ``vector.py``
 C6  ``family_orphan_overrides``                          here; gate-only. C6b: an override's target
     is the first word of the entity's English name
@@ -71,12 +71,18 @@ def _outside_dunders(t: ast.AST):
         todo.extend(ast.iter_child_nodes(n))
 
 
+def _dict_of(v: ast.AST) -> bool:
+    """``vars(x)`` or ``x.__dict__``."""
+    return (isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == "vars") or \
+        (isinstance(v, ast.Attribute) and v.attr == "__dict__")
+
+
 def _reflective(t: ast.Module) -> int:
     n = 0
     for x in _outside_dunders(t):
         if isinstance(x, ast.Call):
             f = x.func
-            if isinstance(f, ast.Attribute) and f.attr in DUNDER_WRITES:
+            if isinstance(f, ast.Attribute) and (f.attr in DUNDER_WRITES or f.attr in C.MUTATORS and _dict_of(f.value)):
                 n += 1
             elif isinstance(f, ast.Name) and f.id in ("setattr", "delattr"):
                 n += 1
@@ -97,18 +103,15 @@ def _reflective(t: ast.Module) -> int:
         elif isinstance(x, (ast.AugAssign, ast.AnnAssign)):
             tg = [x.target]
         for s in tg:
-            if isinstance(s, ast.Subscript):
-                v = s.value
-                if (isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == "vars") or \
-                        (isinstance(v, ast.Attribute) and v.attr == "__dict__"):
-                    n += 1
+            if isinstance(s, ast.Subscript) and _dict_of(s.value):
+                n += 1
     return n
 
 
 def reflective_writes(ts: dict[str, ast.Module]) -> int:
     """Writes and mutations spelled reflectively: explicit ``__setattr__``-family calls,
     ``setattr``/``delattr`` (any name), ``type(x).m(...)``, unbound builtin mutators
-    (``list.append(x, ..)``), ``vars(x)[k] =`` / ``x.__dict__[k] =``, ``getattr(o, n)(..)`` and
+    (``list.append(x, ..)``), ``vars(x)[k] =`` / ``x.__dict__[k] =`` and a mutator called on either, ``getattr(o, n)(..)`` and
     ``operator.setitem``/``delitem``."""
     return sum(C.remembered(t, "reflective_writes", lambda: _reflective(t)) for t in ts.values())
 
@@ -241,24 +244,19 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
 
 
 # ---------------------------------------------------------------- C5
-def _private_root(path: ast.AST) -> str | None:
-    """``_a`` for the constant ``"_a"`` or ``"_a.b"``, else None."""
-    if isinstance(path, ast.Constant) and isinstance(path.value, str):
-        parts = path.value.split(".")
-        if all(part.isidentifier() for part in parts) and parts[0].startswith("_") and not parts[0].startswith("__"):
-            return parts[0]
-    return None
+def _private_name(e: ast.AST) -> str | None:
+    """``_a`` for the constant ``"_a"``, else None."""
+    name = e.value if isinstance(e, ast.Constant) else None
+    return name if isinstance(name, str) and name.isidentifier() and name.startswith("_") and not name.startswith("__") else None
 
 
 def _first_read(e: ast.AST | None, owner: str) -> str | None:
-    """The private attribute of ``owner`` that ``e`` hands on: ``owner._x``, ``owner._x.y`` or ``getattr(owner, "_x")``."""
-    while isinstance(e, ast.Attribute) and not isinstance(e.value, ast.Name):
-        e = e.value
-    if isinstance(e, ast.Attribute) and e.value.id == owner:
-        return _private_root(ast.Constant(e.attr))
+    """The private attribute of ``owner`` that ``e`` is: ``owner._x`` or ``getattr(owner, "_x")``."""
+    if isinstance(e, ast.Attribute) and isinstance(e.value, ast.Name) and e.value.id == owner:
+        return _private_name(ast.Constant(e.attr))
     if isinstance(e, ast.Call) and isinstance(e.func, ast.Name) and e.func.id == "getattr" and len(e.args) >= 2 \
             and isinstance(e.args[0], ast.Name) and e.args[0].id == owner:
-        return _private_root(e.args[1])
+        return _private_name(e.args[1])
     return None
 
 
@@ -266,9 +264,11 @@ def passthrough_properties(coord: ast.ClassDef) -> dict[str, str]:
     """name -> private attribute, for each public name of the coordinator that hands a private on: a public face on a
     private, so reading it is reading the private.
 
-    A ``@property`` whose body is just ``return self._x``, and a class-body name bound to a call given a private path
+    A ``@property`` whose body is just ``return self._x``, and a class-body name bound to a call given a private name
     or a lambda of one: ``mode = _view("_mode")``, ``property(attrgetter("_mode"))``, ``property(lambda s: s._mode)``
-    (D7-s4-71). A private name needs no row here: reading it is a reach already."""
+    (D7-s4-71). What lies inside a private collaborator (``self._sysid.active``, ``_view("_learned.measured_cop")``) is
+    that collaborator's own public value, in either spelling. A private name needs no row here: reading it is a reach
+    already."""
     out: dict[str, str | None] = {}
     for f in coord.body:
         if isinstance(f, ast.FunctionDef) and C.is_property(f):
@@ -276,7 +276,7 @@ def passthrough_properties(coord: ast.ClassDef) -> dict[str, str]:
             if len(body) == 1 and isinstance(body[0], ast.Return):
                 out[f.name] = _first_read(body[0].value, f.args.args[0].arg if f.args.args else "self")
         elif isinstance(f, (ast.Assign, ast.AnnAssign)) and isinstance(f.value, ast.Call):
-            reads = [_private_root(a) for n in ast.walk(f.value) if isinstance(n, ast.Call) for a in n.args]
+            reads = [_private_name(a) for n in ast.walk(f.value) if isinstance(n, ast.Call) for a in n.args]
             reads += [_first_read(n.body, n.args.args[0].arg) for n in ast.walk(f.value) if isinstance(n, ast.Lambda) and n.args.args]
             for t in f.targets if isinstance(f, ast.Assign) else [f.target]:
                 if isinstance(t, ast.Name):
