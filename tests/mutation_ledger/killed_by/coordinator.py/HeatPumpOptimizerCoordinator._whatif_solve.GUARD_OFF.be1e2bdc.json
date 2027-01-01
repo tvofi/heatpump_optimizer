@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._whatif_solve GUARD_OFF be1e2bdc",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if held_start:  # the steady pair, whose difference is a month's figure",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the steady pair, whose difference is a month's figure`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}
