@@ -1,0 +1,9 @@
+  nometer_restart: refused=None sensor 5.0 action boost heat_pump_on True
+RESULT nometer_restart_energy=5.0 kWh
+RESULT nometer_restart_cost=10.0 SEK
+RESULT nometer_restart_pump_state_changed=0 count
+   writes []
+RESULT thread_factor=1.002
+RESULT load1=3.84
+RESULT swapins=0
+rc=0

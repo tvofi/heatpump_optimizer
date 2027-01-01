@@ -1,0 +1,29 @@
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+heatpump_optimizer_e1_boost: stored instant 2027-01-01T04:47:35.768626+00:00 is ahead of the clock; bounded to 2026-12-31T09:00:00+00:00
+heatpump_optimizer_e1_boost: stored instant 2027-01-01T04:47:35.768626+00:00 is ahead of the clock; bounded to 2026-12-31T09:00:00+00:00
+heatpump_optimizer_e1_slab_state: stored instant 2027-01-01T02:47:35.795056+00:00 is ahead of the clock; bounded to 2026-12-31T01:00:00+00:00
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+heatpump_optimizer_e1_boost: stored instant 2027-01-01T04:47:35.838878+00:00 is ahead of the clock; bounded to 2026-12-31T09:00:00+00:00
+heatpump_optimizer_e1_boost: stored instant 2027-01-01T04:47:35.838878+00:00 is ahead of the clock; bounded to 2026-12-31T09:00:00+00:00
+heatpump_optimizer_e1_slab_state: stored instant 2027-01-01T02:47:35.864479+00:00 is ahead of the clock; bounded to 2026-12-31T01:00:00+00:00
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+FAIL: set_boost.block_all.sensor_44C: heat_pump_on=False dhw_held_off=None
+NOTE: set_thermal_parameters: tp.dhw_cooling_rate=0.4 learner.dhw_standby=0.4 learner.buffer=3.167038634829969
+NOTE: set_thermal_parameters.buffer_cooling_rate=0.05 accepted by schema (yaml rejects outside 0.5..30.0); learner=0.079
+NOTE: set_thermal_parameters.buffer_cooling_rate=40.0 accepted by schema (yaml rejects outside 0.5..30.0); learner=3.167
+NOTE: sysid.phase_after_arm=armed kind=ceiling_probe tick=no_tick_method
+NOTE: manual_plan_released mode_auto->off->auto count: before=1 after=2
+RESULT checks_passed=14 count
+RESULT failures=1 count
+RESULT perturbed_failures=1 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=4.80 load
+RESULT swapins=0 count
+rc=0

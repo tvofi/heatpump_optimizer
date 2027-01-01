@@ -1,0 +1,14 @@
+  flat -3: automatic 9.3 kWh, forced off 20 h 9.2 kWh in the first 4 h (power now 4.93 kW, flow set-point 39, room at 4 h 20.76); control forced off 4 h only: 0.0 kWh, coldest room 20.00
+  cheap now: automatic 9.9 kWh, forced off 20 h 9.9 kWh in the first 4 h (power now 4.99 kW, flow set-point 39, room at 4 h 20.82); control forced off 4 h only: 0.0 kWh, coldest room 20.00
+  flat -8: automatic 14.3 kWh, forced off 20 h 14.3 kWh in the first 4 h (power now 0.00 kW, flow set-point 25, room at 4 h 20.55); control forced off 4 h only: 0.0 kWh, coldest room 19.72
+  heavy house: automatic 1.6 kWh, forced off 20 h 1.6 kWh in the first 4 h (power now 0.00 kW, flow set-point 25, room at 4 h 20.42); control forced off 4 h only: 0.0 kWh, coldest room 20.40
+  floor 18: automatic 8.4 kWh, forced off 20 h 8.4 kWh in the first 4 h (power now 0.00 kW, flow set-point 25, room at 4 h 20.39); control forced off 4 h only: 0.0 kWh, coldest room 19.89
+  cheap now, mild: automatic 6.3 kWh, forced off 20 h 6.3 kWh in the first 4 h (power now 5.00 kW, flow set-point 55, room at 4 h 20.79); control forced off 4 h only: 0.0 kWh, coldest room 20.16
+RESULT f1_heat_while_forced_off_first_4h=8.264 kWh
+RESULT f1_cells_min=1.557 kWh
+RESULT f1_cells_max=14.279 kWh
+RESULT f1_drop_most_favourable=7.061 kWh
+RESULT thread_factor=1.000
+RESULT load1=3.90
+RESULT swapins=0
+rc=0

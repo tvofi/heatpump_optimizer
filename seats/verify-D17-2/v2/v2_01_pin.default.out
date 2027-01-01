@@ -1,0 +1,7 @@
+  no expires_at: 2026-01-15T08:07:00+00:00 now 2026-01-14 12:07:00+00:00 released 81 first heat h 1.0
+RESULT default_expiry_h=20.0 h
+RESULT default_first_heat_h=1.0 h
+RESULT thread_factor=1.002
+RESULT load1=3.57
+RESULT swapins=0
+rc=0

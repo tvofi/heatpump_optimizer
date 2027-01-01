@@ -1,0 +1,6 @@
+RESULT svc_auto_room_K_per_K=-0.001 K/K
+RESULT svc_auto_setpoint_shift=0.0 K
+RESULT thread_factor=1.001
+RESULT load1=4.26
+RESULT swapins=0
+rc=0

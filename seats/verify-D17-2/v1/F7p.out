@@ -1,0 +1,7 @@
+  target 19.5 -> day room 19.51; target 22.5 -> 21.09
+RESULT f7_planned_day_room_shift=1.58 K
+RESULT f7_control_comfort_temp_day_shift=1.58 K
+RESULT thread_factor=1.001
+RESULT load1=4.80
+RESULT swapins=0
+rc=0

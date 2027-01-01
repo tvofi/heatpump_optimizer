@@ -1,0 +1,12 @@
+  flat off 4 h: kWh inside 0.0, first heat at h 4.75, coldest 20.90, released slots 0, now 0.00 kW heat_pump_on False
+  flat off 8 h: kWh inside 0.0, first heat at h 9.0, coldest 19.87, released slots 0, now 0.00 kW heat_pump_on False
+  flat off 12 h: kWh inside 0.0, first heat at h 12.25, coldest 18.91, released slots 0, now 0.00 kW heat_pump_on False
+  flat off 16 h: kWh inside 17.1, first heat at h 2.5, coldest 19.40, released slots 65, now 0.00 kW heat_pump_on False
+  flat off 20 h: kWh inside 29.4, first heat at h 2.5, coldest 19.40, released slots 81, now 0.00 kW heat_pump_on False
+RESULT flat_longest_feasible_off_h=8.0 h
+RESULT flat_first_heat_when_off_20h=2.5 h
+RESULT flat_early_release_h=5.5 h
+RESULT thread_factor=1.000
+RESULT load1=3.82
+RESULT swapins=0
+rc=0

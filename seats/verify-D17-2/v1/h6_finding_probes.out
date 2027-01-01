@@ -1,0 +1,23 @@
+PROBE f71_dhw_floor: base=2 (no_sensor_still_on=True unavail_still_on=True) | pert=0 (no_sensor_still_on=False unavail_still_on=False)
+RESULT f71_dhw_floor_base=2 count
+RESULT f71_dhw_floor_perturbed=0 count
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+PROBE f72_mixed_zones: base=1 (was_2z=False now_2z=True wrote_both=True) | pert=0 (refused=house_thermal_mass rejected under post-call two-zone config)
+RESULT f72_mixed_zones_base=1 count
+RESULT f72_mixed_zones_perturbed=0 count
+PROBE f73_yaml_bounds: base=4 (set_thermal_parameters.buffer_cooling_rate.min:0.5!=0.01 set_thermal_parameters.buffer_cooling_rate.max:30.0!=50 simulate_plan.wood_price_sek_m3.min:1!=0 simulate_plan.wood_price_sek_m3.max:10000!=50000000 example_6_0_clipped=3.167) | pert=3 (set_thermal_parameters.buffer_cooling_rate.min:0.5!=0.01 simulate_plan.wood_price_sek_m3.min:1!=0 simulate_plan.wood_price_sek_m3.max:10000!=50000000 example_6_0_clipped=3.167)
+RESULT f73_yaml_bounds_base=4 count
+RESULT f73_yaml_bounds_perturbed=3 count
+PROBE f74_manual_rearm: base=1 (events_fired=2 rearms=1) | pert=0 (events_fired=1 rearms=0)
+RESULT f74_manual_rearm_base=1 count
+RESULT f74_manual_rearm_perturbed=0 count
+PROBE f75_bp_same_expiry: base=1 (engine=python-equiv notified=False suppressed=1) | pert=0 (engine=python-equiv notified=True suppressed=0)
+RESULT f75_bp_same_expiry_base=1 count
+RESULT f75_bp_same_expiry_perturbed=0 count
+PROBE f76_simulate_prevalidate: base=1 (refused=True calls=['entry_1']) | pert=0 (refused=True calls=[])
+RESULT f76_simulate_prevalidate_base=1 count
+RESULT f76_simulate_prevalidate_perturbed=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=4.76 load
+RESULT swapins=0 count
+rc=0

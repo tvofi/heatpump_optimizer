@@ -1,0 +1,58 @@
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+apply_manual_plan: expires_at 2027-01-02T08:00:00+00:00 is past the 20-hour window; the plan is pinned until 2027-01-01T22:47:41.255394+00:00
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+No heat-loss refit is on offer: it needs an active drift alarm and 3 settled days of evidence
+Learned house_heat_loss_scale reset to the configuration: reset on request
+No weather entity configured. Plans continue on the last forecast, marked stale.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (settings) applied; restore_learned_snapshot undoes it
+Factory reset (both) not applied: Home Assistant refused to unload the entry
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+apply_manual_plan: expires_at 2027-01-02T08:00:00+00:00 is past the 20-hour window; the plan is pinned until 2027-01-01T22:47:51.870864+00:00
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+No heat-loss refit is on offer: it needs an active drift alarm and 3 settled days of evidence
+Learned house_heat_loss_scale reset to the configuration: reset on request
+No weather entity configured. Plans continue on the last forecast, marked stale.
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (settings) applied; restore_learned_snapshot undoes it
+Factory reset (both) not applied: Home Assistant refused to unload the entry
+FAIL: set_thermal_parameters.auto_mixed_house_and_zone_refused: was_2z=False now_2z=True wrote_house=True wrote_upper=True
+FAIL: simulate_plan.multi_entry_prevalidate_overlap: entry_1 async_simulate ran 1 time(s) before entry_2 overlap check refused the call
+NOTE: set_away.past_return_with_active_true -> active=False ret=None
+NOTE: set_away.presence_not_home_override_off -> override=False away_active=False
+NOTE: set_thermal_parameters.auto_1z_with_upper_mass -> two_zone_before=False options_has=True
+NOTE: set_thermal_parameters.buffer_cooling_rate=6.0 (services.yaml example) -> opt=6.0 learner=3.167
+NOTE: simulate_plan.wood_price_0 accepted by schema & handler (services.yaml min=1)
+NOTE: apply_manual_plan.tankless_empty_dhw_slots -> []
+RESULT services_examined=18 count
+RESULT checks_passed=96 count
+RESULT failures=2 count
+RESULT perturbed_failures=3 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=4.54 load
+RESULT swapins=0 count
+rc=0

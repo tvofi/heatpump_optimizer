@@ -1,0 +1,7 @@
+  off: switch True binary False data False set-point 19.0->19.0 power 0.00->0.00 flow 35
+RESULT off_kwh_commanded_in_3h_away=0.0 kWh
+RESULT off_switch_on_sensor_off=1 count
+RESULT thread_factor=1.003
+RESULT load1=4.02
+RESULT swapins=0
+rc=0

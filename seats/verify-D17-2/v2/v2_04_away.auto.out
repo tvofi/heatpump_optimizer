@@ -1,0 +1,7 @@
+  auto: switch True binary True data True set-point 22.3->16.0 power 4.29->0.00 flow 25
+RESULT auto_kwh_commanded_in_3h_away=0.0 kWh
+RESULT auto_switch_on_sensor_off=0 count
+RESULT thread_factor=1.001
+RESULT load1=4.02
+RESULT swapins=0
+rc=0

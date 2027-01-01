@@ -1,0 +1,13 @@
+  comfort floor 18.0: economy floor 16.5, block released at 15.25 (the room is at the safety floor)
+  comfort floor 18.5: economy floor 17.0, block released at 15.25 (the room is at the safety floor)
+  comfort floor 19.0: economy floor 17.5, block released at 15.25 (the room is at the safety floor)
+  comfort floor 19.5: economy floor 18.0, block released at 15.25 (the room is at the safety floor)
+  comfort floor 20.0: economy floor 18.5, block released at 15.25 (the room is at the safety floor)
+RESULT f2_release_below_economy_floor=2.25 K
+RESULT f2_min=1.25 K
+RESULT f2_max=3.25 K
+RESULT f2_drop_most_favourable=2.0 K
+RESULT thread_factor=1.000
+RESULT load1=4.76
+RESULT swapins=0
+rc=0

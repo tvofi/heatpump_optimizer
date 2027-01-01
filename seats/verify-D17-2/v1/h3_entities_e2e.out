@@ -1,0 +1,19 @@
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Learned flow_bias/charge_dhw starts again: its temperature sensor changed
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Learned flow_bias/charge_dhw starts again: its temperature sensor changed
+FAIL: climate.invalid_preset_refused: silently set mode=auto instead of raising
+NOTE: datetime.away_return.naive_value -> stored=2027-01-01T16:47:34+00:00 native=2027-01-01 16:47:34+00:00
+NOTE: climate.async_turn_on_from_economy -> mode=auto (switch.optimizer_active preserves 'economy')
+NOTE: climate.set_hvac_mode_HEAT_from_economy -> mode=comfort
+NOTE: climate.real_payload_predictive_info_keys=[]
+RESULT entities_examined=18 count
+RESULT checks_passed=55 count
+RESULT failures=1 count
+RESULT perturbed_failures=3 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=4.80 load
+RESULT swapins=0 count
+rc=0

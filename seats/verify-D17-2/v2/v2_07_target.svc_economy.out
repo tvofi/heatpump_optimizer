@@ -1,0 +1,6 @@
+RESULT svc_economy_room_K_per_K=0.004 K/K
+RESULT svc_economy_setpoint_shift=0.0 K
+RESULT thread_factor=1.001
+RESULT load1=4.24
+RESULT swapins=0
+rc=0

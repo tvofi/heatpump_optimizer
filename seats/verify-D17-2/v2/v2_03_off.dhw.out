@@ -1,0 +1,9 @@
+  nometer_dhw: refused=None sensor 4.0 action hot_water heat_pump_on True
+RESULT nometer_dhw_energy=4.0 kWh
+RESULT nometer_dhw_cost=8.0 SEK
+RESULT nometer_dhw_pump_state_changed=0 count
+   writes []
+RESULT thread_factor=1.002
+RESULT load1=3.84
+RESULT swapins=0
+rc=0

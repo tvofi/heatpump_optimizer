@@ -1,0 +1,10 @@
+  floor 17.0 control: heat back at room 15.25 after 10 cycles, power 5.00 kW, on True, still on: True, the room is at the safety floor
+  floor 19.0 control: heat back at room 15.25 after 18 cycles, power 5.00 kW, on True, still on: True, the room is at the safety floor
+  floor 21.0 control: heat back at room 15.25 after 26 cycles, power 5.00 kW, on True, still on: False, the room is at the safety floor
+RESULT gap_min=0.25 K
+RESULT gap_max=4.25 K
+RESULT gap_mean=2.25 K
+RESULT thread_factor=1.000
+RESULT load1=2.49
+RESULT swapins=0
+rc=0

@@ -1,0 +1,7 @@
+RESULT f6_first_notification=1 count
+RESULT f6_null_no_reload=0 count
+RESULT f6_repeat_notifications_one_override=3 count
+RESULT thread_factor=1.001
+RESULT load1=4.60
+RESULT swapins=0
+rc=0

@@ -1,0 +1,9 @@
+  nometer: refused=None sensor 5.0 action boost heat_pump_on True
+RESULT nometer_energy=5.0 kWh
+RESULT nometer_cost=10.0 SEK
+RESULT nometer_pump_state_changed=0 count
+   writes []
+RESULT thread_factor=1.001
+RESULT load1=3.82
+RESULT swapins=0
+rc=0

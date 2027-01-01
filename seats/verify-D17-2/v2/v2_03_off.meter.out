@@ -1,0 +1,9 @@
+  meter_0.05kW: refused=None sensor 5.0 action boost heat_pump_on True
+RESULT meter_0.05kW_energy=0.075 kWh
+RESULT meter_0.05kW_cost=0.15 SEK
+RESULT meter_0.05kW_pump_state_changed=0 count
+   writes []
+RESULT thread_factor=1.002
+RESULT load1=3.84
+RESULT swapins=0
+rc=0

@@ -1,0 +1,8 @@
+  month of 2026-01: event fired ['01 00:07'], messages 1
+  month of 2026-02: event fired ['01 00:07'], messages 1
+  month of 2026-03: event fired ['01 00:15'], messages 1
+RESULT f5_receipts_fired_not_delivered=0 count
+RESULT thread_factor=1.000
+RESULT load1=3.66
+RESULT swapins=0
+rc=0

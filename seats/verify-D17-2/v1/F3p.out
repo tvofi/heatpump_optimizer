@@ -1,0 +1,20 @@
+  mode off, boost_space: power sensor 0.0 kW, action off, switch on True, pump writes 0
+RESULT f3_booked_energy=0.0 kWh
+RESULT f3_booked_cost=0.0 SEK
+RESULT f3_pump_writes=0 count
+  mode off, boost_dhw: power sensor 0.0 kW, action off, switch on True, pump writes 0
+RESULT f3_dhw_booked_energy=0.0 kWh
+RESULT f3_dhw_booked_cost=0.0 SEK
+RESULT f3_dhw_pump_writes=0 count
+  mode off, None: power sensor 0.0 kW, action off, switch on None, pump writes 0
+RESULT f3_null_no_boost_booked_energy=0.0 kWh
+RESULT f3_null_no_boost_booked_cost=0.0 SEK
+RESULT f3_null_no_boost_pump_writes=0 count
+  mode auto, boost_space: power sensor 5.0 kW, action boost, switch on True, pump writes 5
+RESULT f3_control_auto_booked_energy=10.0 kWh
+RESULT f3_control_auto_booked_cost=10.0 SEK
+RESULT f3_control_auto_pump_writes=5 count
+RESULT thread_factor=1.000
+RESULT load1=4.44
+RESULT swapins=0
+rc=0

@@ -1,0 +1,13 @@
+FAIL: manual_plan.same_expiry_different_slots_suppressed: blueprint compares expires_at only (if user replaces override with same expires_at, it will not notify)
+FAIL: notifier.manual_plan_missing_key_does_not_rearm: first_count=1 after_absent_key_count=2 (docstring: absent signal leaves state alone)
+NOTE: notifier._comfort with empty space_reason fired=0 (published_plan.column pads space_reason to n in solved payloads)
+NOTE: notifications.yaml:185 uses `data.age_minutes | round(0)` with no None guard; :119 uses `data.total_sek | round(0)` with no None guard
+NOTE: jinja2 not in venv-ci; run template render probe in venv-ha separately
+RESULT blueprints_examined=5 count
+RESULT checks_passed=25 count
+RESULT failures=2 count
+RESULT perturbed_failures=5 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=4.80 load
+RESULT swapins=0 count
+rc=0

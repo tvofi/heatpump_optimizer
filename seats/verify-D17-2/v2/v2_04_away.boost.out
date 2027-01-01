@@ -1,0 +1,7 @@
+  boost: switch True binary False data False set-point 23.0->23.0 power 5.00->5.00 flow 55
+RESULT boost_kwh_commanded_in_3h_away=15.0 kWh
+RESULT boost_switch_on_sensor_off=1 count
+RESULT thread_factor=1.003
+RESULT load1=3.93
+RESULT swapins=0
+rc=0

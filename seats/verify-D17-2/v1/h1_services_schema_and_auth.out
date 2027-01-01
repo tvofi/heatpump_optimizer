@@ -1,0 +1,14 @@
+MISMATCH: set_thermal_parameters.buffer_cooling_rate: min yaml=0.5 schema=0.01
+MISMATCH: set_thermal_parameters.buffer_cooling_rate: max yaml=30.0 schema=50
+MISMATCH: simulate_plan.wood_price_sek_m3: min yaml=1 schema=0
+MISMATCH: simulate_plan.wood_price_sek_m3: max yaml=10000 schema=50000000
+NOTE: set_boost.duration: yaml range=(15,480) schema_range=(None,None)
+NOTE: set_boost.extend: yaml range=(15,480) schema_range=(None,None)
+RESULT services_examined=18 count
+RESULT mismatches=4 count
+RESULT perturbed_mismatches=3 count
+RESULT notes=2 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=4.78 load
+RESULT swapins=0 count
+rc=0

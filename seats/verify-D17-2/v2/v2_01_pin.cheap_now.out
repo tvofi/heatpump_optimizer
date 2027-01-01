@@ -1,0 +1,12 @@
+  cheap_now off 4 h: kWh inside 0.0, first heat at h 4.25, coldest 20.90, released slots 0, now 0.00 kW heat_pump_on False
+  cheap_now off 8 h: kWh inside 0.0, first heat at h 12.0, coldest 19.87, released slots 0, now 0.00 kW heat_pump_on False
+  cheap_now off 12 h: kWh inside 0.0, first heat at h 12.25, coldest 18.91, released slots 0, now 0.00 kW heat_pump_on False
+  cheap_now off 16 h: kWh inside 17.1, first heat at h 1.0, coldest 19.36, released slots 65, now 0.00 kW heat_pump_on False
+  cheap_now off 20 h: kWh inside 33.9, first heat at h 1.0, coldest 19.36, released slots 81, now 0.00 kW heat_pump_on False
+RESULT cheap_now_longest_feasible_off_h=8.0 h
+RESULT cheap_now_first_heat_when_off_20h=1.0 h
+RESULT cheap_now_early_release_h=7.0 h
+RESULT thread_factor=1.000
+RESULT load1=3.82
+RESULT swapins=0
+rc=0

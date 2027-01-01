@@ -1,0 +1,9 @@
+  control_auto: refused=None sensor 5.0 action boost heat_pump_on True
+RESULT control_auto_energy=5.5 kWh
+RESULT control_auto_cost=11.0 SEK
+RESULT control_auto_pump_state_changed=1 count
+   writes [('number', 'set_value', {'entity_id': 'number.flow', 'value': 55}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('switch', 'turn_on', {'entity_id': 'switch.hp'})]
+RESULT thread_factor=1.000
+RESULT load1=4.26
+RESULT swapins=0
+rc=0

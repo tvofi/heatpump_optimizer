@@ -1,0 +1,6 @@
+RESULT comfort_mode_room_K_per_K=0.0 K/K
+RESULT comfort_mode_setpoint_shift=2.0 K
+RESULT thread_factor=1.003
+RESULT load1=4.24
+RESULT swapins=0
+rc=0
