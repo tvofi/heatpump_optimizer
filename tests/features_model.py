@@ -17032,6 +17032,7 @@ for _ in range(48):
     _cl_flat.observe(1.25, 1.0, 1.0, 14.0)
 R.check("a small departure folds once the draw follows the heat ask, on asks that span or not; the nameplate third is inclusive",
         all(_cl_latched.judge_ratio(1.2, _cl_small, _cl_p, w) is None for w in (_cl_power[0.98]._accuracy.draw, _cl_flat))
+        and _cl_acc.MeasuredCop().judge_ratio(1.2, _cl_small, _cl_p, _cl_power[0.98]._accuracy.draw, True) is None
         and [_cl_acc.MeasuredCop._base_folds(_cl_row(k, 2.0 * k), _cl_p) for k in (_cl_third, _cl_third - 1e-9)] == [True, False])
 _cl_own = _cl_acc.MeasuredCop()
 _cl_own.probe.response = _cl_dr.ASK_IGNORED
@@ -17042,7 +17043,7 @@ R.check("drawn over asked stays a delivery ratio on a pump that follows the elec
 _cl_carnot = _cm_model("-20 20\n20 7.32 9.99\n80 3.53 5.88\n", cop_flow_carnot=True)
 _cl_at = {(o, s): _cl_carnot.compute_cop(o, flow_temp=s) / _cm_law.carnot_cop(s, o) for o in (-25.0, -20.0, 0.0) for s in (40.0, 45.5, 79.0)}
 R.check("a map whose every point is under Carnot answers under it between them and past its cold edge (#5274)",
-        max(_cl_at.values()) <= 1.0 + 1e-12 and _cl_at[-25.0, 45.5] > 0.999, f"{_cl_at}")
+        max(_cl_at.values()) <= 1.0 + 1e-12 and _cl_at[-25.0, 45.5] > 0.999 and _cm_law.carnot_cop(30.5, 30.0) == 303.65 / 0.5, f"{_cl_at}")
 _cl_scaled = _cm_model("-7 7\n35 4.5 7.0\n55 3.2 4.3\n", cop_scale=1.6)
 R.check("... and under a learned scale: 4.5 x 1.6 at -7 C stands under 7.34, 7.0 x 1.6 at 7 C is cut to 11.01",
         abs(_cl_scaled.compute_cop(-7.0) - 7.2) < 1e-9 and abs(_cl_scaled.compute_cop(7.0) - 308.15 / 28.0) < 1e-9,
@@ -17087,9 +17088,9 @@ R.check("... the water the rise began from: the last reading taken, each tank it
         and (_cl_valve._max_pump_rise("buffer"), _cl_valve._max_pump_rise("dhw")) == (_cl_rise(_cl_valve, "buffer", 55.0), _cl_rise(_cl_valve, "dhw", 65.0)))
 
 
-def _cl_element(element_kw, **config):
+def _cl_element(element_kw, ask=3.0, **config):
     coord = _cl_house(heat_pump_power_entity="sensor.kw", dhw_enabled=False, **config)
-    coord._current_action, coord._measured_power = {"power": 3.0, "dhw_power": 0.0}, 3.0 + element_kw
+    coord._current_action, coord._measured_power = {"power": ask, "dhw_power": 0.0}, ask + element_kw
     coord._pump_signals = _cl_ps.PumpSignals(electric_heat=_cl_ps.PumpElectricHeat(backup_heater=element_kw > 0.0))
     p, cop = coord._thermal_params, coord._thermal_model.marginal_cop(7.0, "buffer", 55.0)
     return coord._interval_space_power(), _cl_heat(p, cop, 3.0) + element_kw, p, cop
@@ -17101,6 +17102,7 @@ R.check("with the element on, the replay's draw delivers the compressor's heat a
         all(abs(_cl_heat(p, cop, drawn) - heat) < 1e-9 for drawn, heat, p, cop in _cl_el), f"{[(r[0], _cl_heat(r[2], r[3], r[0]), r[1]) for r in _cl_el]}")
 R.check("... and with it off the metered draw stands to the bit, a part-load derate entered or not (control)",
         [_cl_element(0.0, mixing_valve_mode="smart_read", heat_pump_cop_partload_derate=d)[0] for d in (0.0, 0.25)] == [3.0, 3.0]
+        and _cl_element(0.0, 0.75)[0] == 0.75
         and all(_cl_valve._thermal_model.draw_with_element_kw(_cl_valve._current_state, kw, 0.0) == kw for kw in (1.37, 2.41, 4.83))
         and all(_cl_derated.draw_with_element_kw(_cl_valve._current_state, kw, 0.0) == kw for kw in np.arange(1.03, 5.9, 0.17)))
 _cl_hours = []

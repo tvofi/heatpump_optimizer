@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:MeasuredCop._judge_ratio CMP_BOUND ddeab582",
+  "old": "        if state == ASK_PENDING and not (measured_heat and abs(ratio - 1.0) <= COP_ASK_TOLERANCE):",
+  "reason": "Equivalent (CMP_BOUND, `<=` -> `<`): `abs(ratio - 1.0)` is the double 0.15 for no double ratio, as in MeasuredCop._base_folds; re-measured here on the 11 doubles around 1.15 and the 11 around 0.85: none equals 0.15.",
+  "verdict": "equivalent"
+}
