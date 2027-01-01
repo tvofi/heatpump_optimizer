@@ -1,0 +1,2 @@
+RESULT policy_lint_rc=1 count
+FIXTURE VACUOUS: the raise-justification arm on prepr/raise/bare-payments.md drew 0 error(s) (); budget_raise_gate.py refuses this body on its `Payments tried` clause, so pr-body must refuse it alone

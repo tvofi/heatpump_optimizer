@@ -1,0 +1,10 @@
+held   BAD TYPE: own settings rc=0; prepr rows off before=[] after=['bad-type']; acceptance rc=0; planted defect 1 -> 0
+held   UNREADABLE: own settings rc=0; prepr rows off before=[] after=['unreadable']; acceptance rc=0; planted defect 1 -> 0
+held   MATCHER BLIND: own settings rc=0; prepr rows off before=[] after=['bad-matcher', 'bash-under-edit-matcher']; acceptance rc=0; planted defect 1 -> 0
+held   MISSING: own settings rc=0; prepr rows off before=[] after=['missing']; acceptance rc=0; planted defect 1 -> 0
+held   SELF-TEST FAILED: own settings rc=0; prepr rows off before=[] after=['self-test-fails']; acceptance rc=0; planted defect 1 -> 0
+RESULT verdicts=5 count
+RESULT unheld_verdicts=0 count
+RESULT thread_factor=1.0
+RESULT load1=6.65
+RESULT swapins=0

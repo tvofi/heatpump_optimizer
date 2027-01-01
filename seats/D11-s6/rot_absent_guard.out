@@ -1,0 +1,30 @@
+live    body/missing-section asserts=1 present=1 absent=-1 | ERROR   [pr-body] tools/policy/fixtures/policy-rot/prepr/missing-section.md: no `## Friction` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+live    body/no-figures asserts=1 present=1 absent=-1 | ERROR   [pr-body] tools/policy/fixtures/policy-rot/prepr/no-figures.md: no `## Figures` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+live    body/empty-section asserts=1 present=1 absent=-1 | ERROR   [pr-body] tools/policy/fixtures/policy-rot/prepr/empty-section.md: `## Mutation proof` is empty. Write the evidence, or "n/a: <reason>" a reviewer can disagree with.
+live    body/wrong-head asserts=1 present=1 absent=-1 | ERROR   [pr-body] tools/policy/fixtures/policy-rot/prepr/wrong-head.md: `## Head` does not name 0000000, which is the head this ran on. Evidence measured at another head describes another tree. Nor is it an autofix repair on a hea
+live    body/dead-carry asserts=1 present=1 absent=-1 | ERROR   [pr-body] tools/policy/fixtures/policy-rot/prepr/dead-carry.md: `## Forward-carry` names `tools/audit/briefs/D99-never-existed.md`, which is not in the tree. A carry to a file that does not exist is not a carry.
+live    body/bad-friction asserts=1 present=1 absent=-1 | ERROR   [pr-body] tools/policy/fixtures/policy-rot/prepr/bad-friction.md: `## Friction` line does not parse: "the contracts were confusing in places". Write `none`, or `<policy file>: <unclear|contradiction|unenforced|stale|cost>:
+live    body/backtick-bad-event asserts=1 present=1 absent=-1 | ERROR   [pr-body] tools/policy/fixtures/policy-rot/prepr/backtick-bad-event.md: `## Friction` line does not parse: "`budgets`: `annoying`: the cap got in my way.". Write `none`, or `<policy file>: <unclear|contradiction|unenforced
+live    body/bare-na asserts=1 present=1 absent=-1 | ERROR   [pr-body] tools/policy/fixtures/policy-rot/prepr/bare-na.md: `## Mutation proof` is a bare "n/a". Say why it does not apply: "n/a: <reason>". `none` is an answer; `n/a` alone is a heading with the work left out. / ERROR   
+live    body/folded-entry asserts=1 present=1 absent=-1 | ERROR   [pr-body] tools/policy/fixtures/policy-rot/prepr/folded-entry.md: `## Friction` line does not parse: "index: Cost: the index check is noisy.". Write `none`, or `<policy file>: <unclear|contradiction|unenforced|stale|cost>:
+live    body/bullet-after-entry asserts=1 present=1 absent=-1 | ERROR   [pr-body] tools/policy/fixtures/policy-rot/prepr/bullet-after-entry.md: `## Friction` line does not parse: "- a second bullet with no label after a labelled o". Write `none`, or `<policy file>: <unclear|contradiction|unenf
+live    body/attribution asserts=1 present=1 absent=-1 | ERROR   [pr-body] tools/policy/fixtures/policy-rot/prepr/attribution.md: the body carries a tool's attribution (session-link, generated-footer). The owner bans it (2026-10-22): delete the footer, the session link and any trailer.
+live    hooks/missing asserts=1 present=1 absent=-1 | MISSING           PreToolUse    .claude/hooks/never-written.sh  the command names a file that is not in the tree / NOT WIRED         SessionStart  .claude/hooks/session-start.sh  tools/policy/fixtures/policy-rot/prepr/../hooks/mis
+live    hooks/empty asserts=1 present=1 absent=-1 | HOOKS: tools/policy/fixtures/policy-rot/prepr/../hooks/empty.json wires no hooks at all. A settings file with an empty `hooks` key reads exactly like one that works.
+live    hooks/unreadable asserts=1 present=1 absent=-1 | UNREADABLE        Stop          echo hello  no .claude/hooks/*.sh path in the command line / NOT WIRED         SessionStart  .claude/hooks/session-start.sh  tools/policy/fixtures/policy-rot/prepr/../hooks/unreadable.json wires no 
+live    hooks/broken asserts=1 present=1 absent=-1 | HOOKS: tools/policy/fixtures/policy-rot/prepr/../hooks/broken.json does not parse: Unexpected token '}', ...""Stop": [ }
+live    hooks/self-test-fails asserts=1 present=1 absent=-1 | SELF-TEST FAILED  Stop          .claude/hooks/always-fails.sh  0 passed, 1 failed / NOT WIRED         SessionStart  .claude/hooks/session-start.sh  tools/policy/fixtures/policy-rot/prepr/../hooks/self-test-fails.json wires no Sess
+live    hooks/bad-matcher asserts=1 present=1 absent=-1 | MATCHER BLIND     PreToolUse    .claude/hooks/pre-edit.sh  matcher "Bash" cannot fire on Edit, Write, MultiEdit, NotebookEdit, the tools .claude/hooks/pre-edit.sh judges, so it never sees one / NOT WIRED         SessionStart  .cla
+live    hooks/bad-type asserts=1 present=1 absent=-1 | BAD TYPE          Stop          bash "$CLAUDE_PROJECT_DIR/.claude/hooks/stop-selfcheck.sh"  type "prompt" is not "command", so this entry never runs / NOT WIRED         SessionStart  .claude/hooks/session-start.sh  tools/policy/fi
+live    hooks/bash-under-edit-matcher asserts=1 present=1 absent=-1 | MATCHER BLIND     PreToolUse    .claude/hooks/pre-bash.sh  matcher "Edit|Write|MultiEdit|NotebookEdit" cannot fire on Bash, the tools .claude/hooks/pre-bash.sh judges, so it never sees one / HOOKS REFUSED: 1 of 5 hook(s) checked i
+live    hooks/star-matcher asserts=0 present=0 absent=-1 | HOOKS ok: 4 wired hook(s) exist and pass their own --self-test
+live    hooks/no-matcher asserts=0 present=0 absent=-1 | HOOKS ok: 4 wired hook(s) exist and pass their own --self-test
+live    hooks/empty-matcher asserts=0 present=0 absent=-1 | HOOKS ok: 4 wired hook(s) exist and pass their own --self-test
+live    hooks/bash-matcher asserts=0 present=0 absent=-1 | HOOKS ok: 4 wired hook(s) exist and pass their own --self-test
+RESULT rows=23 count
+RESULT rows_held=23 count
+RESULT refusal_rows=19 count
+RESULT vacuous_rows=0 count
+RESULT thread_factor=1.0
+RESULT load1=20.38
+RESULT swapins=0
