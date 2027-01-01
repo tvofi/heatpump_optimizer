@@ -37,7 +37,7 @@ import copy
 import logging
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import astuple, dataclass, field, replace
+from dataclasses import dataclass, field, replace
 from functools import partial
 from typing import Any, NamedTuple, cast
 
@@ -3538,9 +3538,9 @@ class ThermalModel:
             Tuple of (room_temps, slab_temps, upper_temps, lower_temps, dhw_temps,
                        buffer_temps, wood_temps or None, source kW or None).
         """
-        # astuple: the arrays by reference, in the record's field order.
+        # In the record's field order, the arrays by reference: ``astuple`` would copy each of them.
         (outdoor_temps, wind_speeds, precipitation, solar_radiation,
-         humidity, external_heat_kw, _, room_kw, _, dhw_alone, _, _) = astuple(weather)
+         humidity, external_heat_kw, _, room_kw, _, dhw_alone, _, _) = vars(weather).values()
         n_steps = len(space_power_schedule)
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
         # The caller's step clock, never start + i * dt across a DST day (P7, #3786).

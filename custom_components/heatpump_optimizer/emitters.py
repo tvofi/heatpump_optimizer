@@ -146,8 +146,8 @@ def zone_ids(two_zone: bool) -> tuple[str, ...]:
 Told = tuple[tuple[Emitter, ...], ...]
 
 
-def told_entries(p: ThermalParameters) -> Told:
-    """What the house says each zone has: the configured list, else the one kind its floor's answer names.
+def zone_entries(p: ThermalParameters) -> Told:
+    """Each zone's emitters, which the model runs as told: the configured list, else the one kind its floor's answer names.
 
     A house that never answered for both floors has radiators above and floor heating
     below; one zone without an answer has floor heating. So has a house of zone
@@ -159,16 +159,6 @@ def told_entries(p: ThermalParameters) -> Told:
         kinds = p.upper_floor_emitter, p.lower_floor_emitter
     listed = dict(p.zone_emitters)
     return tuple([listed.get(zone) or (Emitter(kind),) for zone, kind in zip(zone_ids(p.two_zone_enabled), kinds)])
-
-
-def floor_kinds(told: Told) -> Told:
-    """What the model runs each zone on: every zone runs the emitters it is told."""
-    return told
-
-
-def zone_entries(p: ThermalParameters) -> Told:
-    """Each zone's emitters as the model runs them (:func:`floor_kinds`)."""
-    return floor_kinds(told_entries(p))
 
 
 def _form_places(two_zone: bool) -> dict[str, str]:
@@ -359,13 +349,6 @@ def heat_shares(p: ThermalParameters) -> tuple[float, ...]:
     return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction) if p.two_zone_enabled else (1.0,)
 
 
-def setup_heat_share(ratio: float, upper: str, lower: str) -> float:
-    """The share the setup stores for the upper floor with ``ratio`` of the area: its part of the heat where the
-    model runs both floors as told, else the radiators' part, as the model of before reads it."""
-    told = (Emitter(upper),), (Emitter(lower),)
-    return ratio if floor_kinds(told) == told else _radiators_part(ratio, (upper, lower))
-
-
 def _radiators_part(ratio: float, kinds: tuple[str | None, str | None]) -> float:
     return sum([part for part, kind in zip((ratio, 1.0 - ratio), kinds) if kind == EMITTER_RADIATORS], 0.0)
 
@@ -457,7 +440,7 @@ def nzone_first_ua(p: ThermalParameters, group: Any) -> float:
     total_loss = sum(g.ua_share for g in p.zone_groups) or 1.0
     is_slab = group.emitter_kind == "slab"
     law = LAWS[EMITTER_FLOOR if is_slab else EMITTER_RADIATORS]
-    want = (p.heat_loss_coefficient * group.ua_share / total_loss) * DESIGN_LIFT_K / law.design_k / float(steepening(law.design_k, law.bend))
+    want = (configured_loss(p) * group.ua_share / total_loss) * DESIGN_LIFT_K / law.design_k / float(steepening(law.design_k, law.bend))
     return _series_first(want, group.slab_transfer_kw_per_k) if is_slab and group.slab_transfer_kw_per_k > 0.0 else want
 
 

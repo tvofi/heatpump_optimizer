@@ -29,7 +29,7 @@ import numpy as np
 from .batchmath import rounded_hinge, row_sums
 from .comfort_floor import BAND_GAP_C, FloorRaise
 from .const import ECONOMY_ABSOLUTE_FLOOR
-from .emitters import circuit_nodes, floor_slabs, house_emitters, zone_heat
+from .emitters import floor_slabs, house_emitters, zone_heat
 from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
 
 if TYPE_CHECKING:
@@ -125,7 +125,7 @@ def own_figures(
     """The fields of ``config`` that the figures ``zone`` stores decide, and only those.
 
     ``config`` holds the house's figures before any mode. The group's figure
-    is kept inside its bounds. Its weekend figure and ``target_temp`` stand as
+    is kept inside its bounds, a night one down to its night floor. Its weekend figure and ``target_temp`` stand as
     far from the house's as its everyday figure does. A holiday figure never
     raises it. ``away_target`` then caps them all, and last ``widen_by`` lowers
     a stored minimum.
@@ -137,18 +137,21 @@ def own_figures(
     low, high = zone.min_c, zone.max_c
     bottom, top = _band_edges(config, zone)
 
-    def inside(value: float) -> float:
-        return min(max(value, bottom), top)
+    def inside(value: float, under: float = 0.0) -> float:
+        return min(max(value, bottom - under), top)
 
     out: dict[str, float] = {} if low is None else {"min_temp": low}
     house = schedule_targets(config)
-    for own, (everyday, weekend, holiday, *day_only) in ((zone.day_c, _DAY_TARGETS), (zone.night_c, _NIGHT_TARGETS)):
+    # The minimum a group states is the day's: its night floor lies the allowance under it (``get_temp_bounds``), and so may its night target.
+    night_under = 0.0 if low is None or zone.from_house else config.night_min_offset
+    for own, under, (everyday, weekend, holiday, *day_only) in (
+            (zone.day_c, 0.0, _DAY_TARGETS), (zone.night_c, night_under, _NIGHT_TARGETS)):
         if own is None:
             continue
         moved = own - house[everyday]
-        out[everyday] = inside(own)
+        out[everyday] = inside(own, under)
         if weekend in house:
-            out[weekend] = inside(house[weekend] + moved)
+            out[weekend] = inside(house[weekend] + moved, under)
         if holiday in house:
             out[holiday] = min(house[holiday], out[everyday])
         for name in day_only:
@@ -315,10 +318,10 @@ def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
                       for g, slab, ua, area, solar, near in zip(
                           groups, arrays.is_slab.tolist(), p.zone_heat_losses, arrays.area_share.tolist(), arrays.solar_share.tolist(), neighbours))
     else:
-        names, losses = (("upper", "lower"), (p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned)) if p.two_zone_enabled else (("room",), (p.heat_loss_coefficient,))
+        names = ("upper", "lower") if p.two_zone_enabled else ("room",)
         table = tuple(Zone(name, "room", slab.cap if slab is not None else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
                            slab.transfer if slab is not None else 1.0, ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, True, near)
-                      for name, g, slab, ua, near in zip(names, groups, floor_slabs(p), losses, neighbours))
+                      for name, g, slab, ua, near in zip(names, groups, floor_slabs(p), p.zone_heat_losses, neighbours))
     _ZONE_TABLE_MEMO[:] = [key, table]
     return table
 
@@ -329,12 +332,8 @@ def per_zone(target: Target, zones: Sequence[Zone]) -> tuple[float, ...]:
 
 def zone_state(p: ThermalParameters, state: ThermalState) -> tuple[list[float], list[float]]:
     """Each row's air and slab temperature in ``state``; a row without a slab repeats a figure nothing reads."""
-    if p.nzone_active:
-        air, slab = zone_temperatures(p, state)
-        return air.tolist(), slab.tolist()
-    air_c = [state.upper_floor_temperature, state.lower_floor_temperature] if p.two_zone_enabled else [state.room_temperature]
-    slabs = floor_slabs(p)
-    return air_c, list(circuit_nodes(slabs, state))
+    air, slab = zone_temperatures(p, state)
+    return air.tolist(), slab.tolist()
 
 
 def zone_room_heat(zones: Sequence[Zone], columns: Sequence[float]) -> tuple[float, ...]:

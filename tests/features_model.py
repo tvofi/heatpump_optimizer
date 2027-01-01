@@ -10873,8 +10873,8 @@ _zl_has = SimpleNamespace(lower_floor_temp_entity="sensor.lower")
 _zl_zones = _zl.split_zones(_zl_house, _zl_has)
 R.check("the lower floor is a measurable zone with two floors and its own thermometer, on its configured loss and mass; "
         "null controls, one zone or no thermometer has none",
-        [(z.zone_id, z.base_u, z.capacity) for z in _zl_zones]
-        == [(_zl.LOWER, _zl_house.lower_floor_heat_loss, _zl_house.lower_floor_thermal_mass)]
+        [(z.zone_id, z.place, z.base_u, z.capacity) for z in _zl_zones]
+        == [(_zl.LOWER, 1, _zl_house.lower_floor_heat_loss, _zl_house.lower_floor_thermal_mass)]
         and _zl.split_zones(_tr_tm.ThermalParameters(), _zl_has) == ()
         and _zl.split_zones(_zl_house, SimpleNamespace(lower_floor_temp_entity=None)) == (), f"{_zl_zones}")
 
@@ -10884,14 +10884,14 @@ def _zl_state(lower, outdoor=0.0, sun=0.0):
 
 
 _zl_open = {
-    "dark, 6 K": len(_zl.measurable(_zl_zones, _zl_state(6.0))), "dark, under 6 K": len(_zl.measurable(_zl_zones, _zl_state(5.99))),
-    "sunlit": len(_zl.measurable(_zl_zones, _zl_state(20.0, sun=200.0))), "dark, 20 K": len(_zl.measurable(_zl_zones, _zl_state(20.0)))}
+    "dark, 6 K": len(_zl.measurable(_zl_zones, _zl_house, _zl_state(6.0))), "dark, under 6 K": len(_zl.measurable(_zl_zones, _zl_house, _zl_state(5.99))),
+    "sunlit": len(_zl.measurable(_zl_zones, _zl_house, _zl_state(20.0, sun=200.0))), "dark, 20 K": len(_zl.measurable(_zl_zones, _zl_house, _zl_state(20.0)))}
 R.check("an interval teaches a zone in the dark, from 6 K above the outdoor temperature on",
         _zl_open == {"dark, 6 K": 1, "dark, under 6 K": 0, "sunlit": 0, "dark, 20 K": 1}, f"{_zl_open}")
 
 
 def _zl_fold(residual, held=_zl.Split(1.2, 5)):
-    return list(_zl.fold_splits(_zl_zones, {_zl.LOWER: held}, 1.0, _zl_state(20.0), _zl_state(20.0 + residual), _zl_state(20.0), 0.5))
+    return list(_zl.fold_splits(_zl_zones, {_zl.LOWER: held}, 1.0, _zl_house, _zl_state(20.0), _zl_state(20.0 + residual), _zl_state(20.0), 0.5))
 
 
 _zl_folds = {r: _zl_fold(r) for r in (-0.1, 0.0, 0.1, 1.0, 1.01, -1.01, float("nan"), float("inf"))}
@@ -11112,17 +11112,14 @@ R.check("a replay weighs each group's heat by its calling, and behind a valve ta
                         "none calls": ([3.0, 1.0], 1.0), "all call": ([3.0, 1.0], 1.0)}, f"{_zk_weighed}")
 
 _zk_open = _tr_tm.ThermalState(room_temperature=21.0, slab_temperature=25.0, zone_temperatures=(21.0, 19.0), zone_slab_temperatures=(26.0, 27.0))
-_zk_end = replace(_zk_open, zone_temperatures=(21.5, 19.5), zone_slab_temperatures=(26.5, 27.5))
+_zk_end = replace(_zk_open, slab_temperature=26.75, zone_temperatures=(21.5, 19.5), zone_slab_temperatures=(26.5, 27.5))
 _zk_carried = _zk_zl.carried(_zk_params, _zk_open, _zk_end, (True, False))
 _zk_dropped = _zk_zl.carried(_zk_params, _zk_open, None, (True, False))
-_zk_floor = replace(_zk_params, zone_groups=_zk_groups(
-    2, emitter_kind=["slab"] * 2, slab_mass_kwh_per_k=[3.0, 1.0], slab_transfer_kw_per_k=[1.0, 1.0]))
 R.check("the replay gives every slab and the air nothing reads; without a replay the slabs are the house's one again; "
-        "the house's slab is theirs by mass",
+        "the house's slab is the replay's",
         (_zk_carried.zone_temperatures, _zk_carried.zone_slab_temperatures) == ((21.0, 19.5), (26.5, 27.5))
         and (_zk_dropped.zone_temperatures, _zk_dropped.zone_slab_temperatures) == ((21.0, 19.0), None)
-        and _zk_zl.house_slab_c(_zk_floor, _zk_carried) == 26.75 and _zk_zl.house_slab_c(_zk_floor, _zk_dropped) is None
-        and _zk_zl.house_slab_c(_zk_params, _zk_carried) is None, f"{_zk_carried} {_zk_dropped}")
+        and (_zk_carried.slab_temperature, _zk_dropped.slab_temperature) == (26.75, 25.0), f"{_zk_carried} {_zk_dropped}")
 
 # The level's one figure.
 _zk_uneven = _tr_tm.ThermalParameters(
@@ -11162,8 +11159,8 @@ _zk_fit = _zk_zl.split_zones(_zk_four, None)
 _zk_cold = _tr_tm.ThermalState(outdoor_temperature=0.0, zone_temperatures=(21.0, 6.0, 5.99, 20.0))
 R.check("groups after the first with a thermometer are fitted on their own loss and mass, from 6 K above the outdoor temperature on, in the dark, unless held",
         [(z.zone_id, z.base_u, z.capacity, z.sensor_keys) for z in _zk_fit] == [(f"g{i}", 0.05, 2.0, ()) for i in (1, 2, 3)]
-        and [z.zone_id for z in _zk_zl.measurable(_zk_fit, _zk_cold, {"g3": "unread:g3"})] == ["g1"]
-        and _zk_zl.measurable(_zk_fit, replace(_zk_cold, solar_radiation=200.0)) == ()
+        and [z.zone_id for z in _zk_zl.measurable(_zk_fit, _zk_four, _zk_cold, {"g3": "unread:g3"})] == ["g1"]
+        and _zk_zl.measurable(_zk_fit, _zk_four, replace(_zk_cold, solar_radiation=200.0)) == ()
         and [z.zone_id for z in _zk_zl.split_zones(replace(_zk_four, zone_groups=_zk_groups(3, sensor_entity=["sensor.a", None, "sensor.c"])), None)]
         == ["g2"], f"{_zk_fit}")
 
@@ -11371,13 +11368,11 @@ R.check("... without an opening, past the longest cycle, at the same instant or 
         and [len([a for a in run["asked"] if a[0] == "Zone groups"]) for run in _zk_lost.values()] == [0, 0, 0, 1], f"{_zk_lost}")
 
 # A house without groups takes none of it.
-_zk_plain, _zk_floors_state = replace(_zk_params, zone_groups=(), zone_loss_ratios=()), replace(_zk_cold, lower_floor_temperature=19.0, zone_temperatures=(1.0, 2.0))
+_zk_plain = replace(_zk_params, zone_groups=(), zone_loss_ratios=())
 _zk_unwatched = replace(_zk_cold, zone_temperatures=None)
 _zk_zl.GroupWatch().observe(_zk_unwatched, _zk_plain, (), ())
-_zk_places = [_zk_zl.SplitZone("g", 0.1, 2.0, place=place).air_c(state) for place, state in (
-    (0, _zk_floors_state), (1, _zk_floors_state), (1, replace(_zk_floors_state, zone_temperatures=None)))]
-R.check("without groups the watch leaves the state alone, the carry gives nothing, and the lower floor's zone reads the lower floor",
-        _zk_unwatched.zone_temperatures is None and _zk_zl.carry(_zk_plain, _zk_cold, {}) == {} and _zk_places == [19.0, 2.0, 19.0], f"{_zk_unwatched} {_zk_places}")
+R.check("without groups the watch leaves the state alone, and the carry gives nothing",
+        _zk_unwatched.zone_temperatures is None and _zk_zl.carry(_zk_plain, _zk_cold, {}) == {}, f"{_zk_unwatched}")
 
 # The card's rows.
 _zk_snap = [{"taken_at": "2026-01-01T00:00:00+00:00", "learners": {"thermal_learning": {"zone_loss_samples": {"g1": 100}}}}]
@@ -13542,7 +13537,7 @@ R.check("the one list: which floor has a slab, under which name",
             (_FL_RAD, _FL_RAD): [], (_FL_RAD, _FL_FLOOR): [(1, "slab_temperature", "slab")],
             (_FL_FLOOR, _FL_RAD): [(0, "upper_slab_temperature", "upper_slab")],
             (_FL_FLOOR, _FL_FLOOR): [(0, "upper_slab_temperature", "upper_slab"), (1, "slab_temperature", "slab")]}
-        and [tuple(e.kind for zone in _oe_em.told_entries(_oe_P(two_zone_enabled=t, upper_floor_emitter=u, lower_floor_emitter=l)) for e in zone) for t, u, l in (
+        and [tuple(e.kind for zone in _oe_em.zone_entries(_oe_P(two_zone_enabled=t, upper_floor_emitter=u, lower_floor_emitter=l)) for e in zone) for t, u, l in (
             (True, None, None), (True, _FL_FLOOR, None), (True, None, _FL_RAD), (False, _FL_RAD, None), (False, None, _FL_RAD))]
         == [(_FL_RAD, _FL_FLOOR)] * 3 + [(_FL_FLOOR,), (_FL_RAD,)])
 R.check("the house as zone groups: each floor's own kind, and only a slab goes around the valve",
@@ -14290,8 +14285,7 @@ R.check("Ruling A deleted: floor/floor has two slabs, radiators/radiators has no
         and [s.cap for s in _oe_em.slabs(_p3_rr)] == []
         and _oe_em.evidence_stay(_p3_ff) is None
         and _oe_em.evidence_stay(_p3_rr) is None
-        and _oe_em.floor_kinds(_oe_em.told_entries(_p3_ff)) == _oe_em.told_entries(_p3_ff)
-        and _oe_em.floor_kinds(_oe_em.told_entries(_p3_rr)) == _oe_em.told_entries(_p3_rr),
+        and [[one.kind for one in zone] for house in (_p3_ff, _p3_rr) for zone in _oe_em.zone_entries(house)] == [[_FL_FLOOR]] * 2 + [[_FL_RAD]] * 2,
         f"{[s.cap for s in _oe_em.slabs(_p3_ff)]} {[s.cap for s in _oe_em.slabs(_p3_rr)]}")
 _p3_setup = {c: _fl_entry(*c) for c in ((_FL_FLOOR, _FL_FLOOR), (_FL_RAD, _FL_RAD))}
 R.check("setup stores the upper floor area share for one-kind two-floor houses, not 0 or 1",
@@ -14417,12 +14411,13 @@ R.check("extrapolating far from average learned excess widens published uncertai
         _sd_far > _sd_near, f"near={_sd_near:.4f} far={_sd_far:.4f}")
 
 # Quarter rule & closed-circuit replay (Carry 2 + Section 9).
-_p3_sz = _zk_zl.SplitZone("lower", 0.08, 6.0)
-_p3_st = _oe_State(upper_floor_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=-5.0)
+_p3_st = _oe_State(upper_floor_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=-5.0, buffer_tank_temperature=40.0)
+_p3_learned = _oe_replace(_p3_p, emitter_output=(("upper", 1.0), ("lower", 1.0)))
+_p3_gave = _oe_vs.zone_draws_kw(_p3_learned, _p3_st, 40.0)[1]
+_p3_lossy, _p3_tight = (_zk_zl.SplitZone(_zk_zl.LOWER, 1, _p3_gave * part / 26.0, 6.0) for part in (5.0, 3.0))
 R.check("quarter rule holds loss-ratio learning above 25% of zone loss behind a valve and allows below 25%",
-        not _zk_zl.emitter_under_quarter(_p3_p, _p3_sz, _p3_st, 0.60)
-        and _zk_zl.emitter_under_quarter(_p3_p, _p3_sz, _p3_st, 0.40)
-        and _zk_zl.emitter_under_quarter(_oe_replace(_p3_p, mixing_valve_mode="none"), _p3_sz, _p3_st, 5.0))
+        _p3_gave > 0.0 and _zk_zl.quarter_zones((_p3_lossy, _p3_tight), _p3_learned, _p3_st) == (_p3_lossy,)
+        and _zk_zl.quarter_zones((_p3_tight,), _oe_replace(_p3_learned, mixing_valve_mode="none"), _p3_st) == (_p3_tight,), f"{_p3_gave}")
 
 _p3_ng = _oe_replace(_zk_valve, emitter_output=(("g0", 1.2), ("g1", 0.8)))
 _p3_one_closed = _zk_zl.replay_params(_p3_ng, (1.0, 0.0))

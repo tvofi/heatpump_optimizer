@@ -43,7 +43,7 @@ from .fabric_learning import (
 from .payload import LearnerProgress
 from .thermal_model import ThermalParameters, ThermalState, is_sunlit_interval
 from .zone_groups import zone_place, zone_temperatures
-from .zone_learning import LOWER, inputs_set, split_keys
+from .zone_learning import LOWER, split_keys, split_zones
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -206,10 +206,11 @@ def learner_progress(learner: LearnerInputs, frozen: Freeze | None = None) -> Le
 
     ``frozen``: the answer the learners obey, ``None`` when nothing holds
     them. Ranked above the weather wait, below off: a frozen learner takes
-    nothing whatever the weather does.
+    nothing whatever the weather does. An off one keeps the reason as its
+    wait, so a zone without a thermometer can say so without promising a resume.
     """
     if not learner.enabled:
-        return _status("off", None, None, None, learner.samples, None)
+        return _status("off", None, frozen[0] if frozen else None, None, learner.samples, None)
     n = learner.samples
     # A rate of zero or below (a restore, a reset) is nothing counted.
     rate = learner.rate_per_day if (learner.rate_per_day or 0.0) > 0.0 else None
@@ -279,10 +280,10 @@ def _split_rows(
     splits: Mapping[str, tuple[int, str | None]], rates: Mapping[str, float | None],
 ) -> dict[str, tuple[LearnerInputs, Freeze | None]]:
     """The row of every zone in ``splits``, and what holds its ratio back; off where the house has no such zone or reads it nowhere."""
-    air = dict(zip(split_keys(params), zone_temperatures(params, state)[0][1:].tolist()))
+    air, sensed = dict(zip(split_keys(params), zone_temperatures(params, state)[0][1:].tolist())), {z.zone_id for z in split_zones(params, config)}
     return {
         name: (LearnerInputs(
-            key in air and inputs_set(key, config), count, None, house_loss_confidence,  # the same HOUSE_LOSS_ALPHA step
+            key in sensed, count, None, house_loss_confidence,  # the same HOUSE_LOSS_ALPHA step
             _loss_wait(state, air[key]) if key in air else None, rates[name]), (why, None) if why else None)
         for key, (count, why) in splits.items() for name in (_split_row(key),)}
 
