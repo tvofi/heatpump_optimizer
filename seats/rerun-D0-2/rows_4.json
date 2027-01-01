@@ -1,0 +1,33 @@
+[
+ {
+  "id": "D0-s2-73",
+  "harness": "dev/audit/rounds/round13/D0/s2-twin/f3_run_bounds_dhw_headroom.py",
+  "flags": [],
+  "metric": "max_gap_obj",
+  "expected": null,
+  "got": "0.040478",
+  "rc": 0,
+  "seconds": 23.3,
+  "reproduced": "by-hand",
+  "other": {
+   "cells": "2",
+   "nonflat_hits_gt_0_01": "1",
+   "flat_hits_gt_0_01": "1",
+   "max_gap_pct": "0.0304",
+   "max_gap_cell": "winter_narrow/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h",
+   "max_flat_gap_obj": "0.012100",
+   "out_path": "/root/work/tmp/f3_quick.jsonl",
+   "wall_s": "22.624",
+   "cpu_s": "22.204",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.03",
+  "thread_factor": "1.0004",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "0.012100"
+ }
+]
