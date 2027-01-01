@@ -240,8 +240,6 @@ class ArbiterState:
     again: bool = False
     #: Held around one re-cut and its tail, by cycle and tick alike.
     tail_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    #: :data:`OWN_VALUE_SLOTS` slot -> its reading before the first write; persisted.
-    night_before: dict[str, Any] = field(default_factory=dict)
 
     def coarse_gap_k(self, hyst_k: float | None, step_k: float, now: datetime) -> float:
         """How far the water may rise over a value the loop keeps on a coarse step, K (#5064); 0 keeps none.
@@ -261,19 +259,6 @@ class ArbiterState:
     def departed(self) -> datetime | None:
         """The last instant a write was held: now while one is."""
         return dt_util.utcnow() if self.supply_held else self.held_at
-
-    def keep_own(self, slot: str, reading: Any) -> None:
-        """Before the first write to one of :data:`OWN_VALUE_SLOTS`: keep what it reads, for the release to return
-        (D16-s3-01, D16-s3-05). An unread silent switch is kept as not silent, an unread register not at all."""
-        if slot in OWN_VALUE_SLOTS and slot not in self.written and slot not in self.night_before:
-            reading = False if reading is None and slot == "silent" else reading
-            if reading is not None:
-                self.night_before[slot] = reading
-
-    def returned(self, slot: str) -> None:
-        """``slot`` has its own value back: nothing is owed there and nothing held."""
-        del self.night_before[slot]
-        self.drop((slot,))
 
     def drop(self, slots: Iterable[str]) -> None:
         """Stop holding ``slots``: their write records go."""
@@ -322,8 +307,6 @@ NIGHT_KEYS = {
     "night_end_hour": "end_hour",
     "night_end_minute": "end_minute",
 }
-#: The slots a release returns to what each read before the first write (``ArbiterState.night_before``).
-OWN_VALUE_SLOTS = ("silent", *NIGHT_KEYS)
 
 
 def state_for(coord: Any) -> ArbiterState:
@@ -351,7 +334,6 @@ async def persist_record(held: ArbiterState, store: QuarantiningStore[dict[str, 
     await save_held(owner, "the pump duty record", lambda: store.async_save({
         "written": {k: [v, at.isoformat()] for k, (v, at) in held.written.items()},
         "dropped": dict(held.dropped),
-        "night_before": dict(held.night_before),
         "low_stop": held.low_stop and held.low_stop.isoformat(),
         "log": list(held.log),
     }))
@@ -380,10 +362,7 @@ async def load_record(
         if at is not None and writable(slot, value):
             held.written[slot] = (value, at)
     held.dropped = _restored_slots(raw.get("dropped"), (*SLOTS, *NIGHT_KEYS))
-    held.night_before = _restored_slots(raw.get("night_before"), OWN_VALUE_SLOTS)
     held.low_stop = stored_instant(raw.get("low_stop"), dt_util.DEFAULT_TIME_ZONE)
-    if "silent" in held.written:  # an earlier release wrote it and kept no own value: returned not silent
-        held.night_before.setdefault("silent", False)
     log = raw.get("log")
     rows = (duty_ledger.restored_row(r, f"log/{i}", store.bounded, dt_util.DEFAULT_TIME_ZONE)
             for i, r in enumerate(log if isinstance(log, list) else ()))

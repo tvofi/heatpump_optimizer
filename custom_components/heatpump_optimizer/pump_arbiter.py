@@ -111,20 +111,18 @@ both (:func:`_planned_duty`).
 
 **Off and unload hand everything back** (D16 owner ruling, tvofi,
 2026-11-15: each written entity is returned to its baseline once; ADR-004;
-the space set-point since tvofi, 2026-11-07, "Arbiter too"). The space
-set-point arms :data:`CONSUMER` before its first write, capturing the
-reading, persisted, as the person's baseline (:func:`_arm_space`); one a
-person sets while the optimizer is off is captured at the next arm, one set
-between writes is adopted within the entity's range (:func:`_edited`). The
-power switch arms :data:`SUPPLY` before an off write and is restored to on,
-on a stale plan and at Home Assistant's stop too. The hold ends when the
+the space set-point since tvofi, 2026-11-07, "Arbiter too"). Each slot is one
+hold of :mod:`off_restore` (:data:`HOLD_KEYS`), made before its first write and
+given back by itself; that module's table says on which exit. The space
+set-point goes back to the reading, the person's baseline (:func:`_arm_space`);
+one a person sets while the optimizer is off is captured at the next arm, one
+set between writes is adopted within the entity's range (:func:`_edited`). The
+power switch is held from an off write and goes back to on. That hold ends when the
 switch comes on, by the optimizer's write or anyone else's, so one a person then
-turns off is never switched on; the mode, the hot-water set-point and the silent switch
-arm :data:`ROW` before a write and are restored by :func:`_release_row`, the
-baseline row with the cycle flags cleared, the silent switch to what it read
-before the first write (D16-s3-05). The power switch registers first: the
-row is not written while it reads off. An unload defers the row by
-:mod:`off_restore`'s unload grace (:func:`_retakes`).
+turns off is never switched on. The mode goes back to Heating + DHW where the
+select offers it, the hot-water set-point to the everyday one, the silent switch
+and the night registers to what they read before the first write (D16-s3-05).
+None of these is written while the power switch reads off (:func:`_row_waits`).
 
 It acts at step boundaries: a one-minute tick (only while the option is not
 off) re-derives the step, since the solve runs every 30 minutes and a plan
@@ -142,12 +140,13 @@ restart; the last closed step is the duty step sensor's state
 ``delivered`` over the other verdicts: how often the pump already does what the plan wanted.
 
 **A latched fault suspends control** (:mod:`fault_hold`): while the pump's
-fault alarm holds, a pass writes nothing, an unload leaves the baseline row
-owed, and the ledger scores the step ``device-fault``.
+fault alarm holds, a pass writes nothing, an unload leaves the mode, the
+hot-water set-point and the silent mode held, and the ledger scores the step ``device-fault``.
 """
 from __future__ import annotations
 
 import copy
+import functools
 import logging
 import math
 from collections import Counter
@@ -209,8 +208,8 @@ from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
 from .tank_memory import store_probes
 from .pump_slots import (
-    SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
-    send as _send_slot, slot_entity as _slot_entity,
+    HOLD_KEYS as HOLD_KEYS, SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, as_held, cools, differs as _differs, entities as _entities,
+    observed, own_value, put, send as _send_slot, slot_entity as _slot_entity,
 )
 from .inputs import (
     InputReader, SetpointGrid, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
@@ -1481,28 +1480,24 @@ def _loop_landed(held: ArbiterState, slot: str, value: Any) -> None:
 
 async def _write(
     coord: Any, inp: ArbiterInputs, slot: str, value: Any, now: datetime, command: PumpCommand | None = None,
-    *, release: bool = False, reason: str = "step",
+    *, reason: str = "step",
 ) -> bool:
-    """Send one slot's value if changed; False while still owed (``release`` arms nothing; ``reason`` feeds ``_report_write``)."""
+    """Send one slot's value if changed; False where it did not land (``reason`` feeds ``_report_write``)."""
     held = state_for(coord)
     entity = _slot_entity(inp.config, slot)
-    state = inp.hass.states.get(entity) if entity else None
     # A night register's value on its entity's step: the record is the value sent (#3783).
     value = plain_number(on_entity_grid(inp.hass, entity, value)) if entity and value is not None and slot in _NIGHT_KEYS else value
     recorded = held.written.get(slot)
-    if value is None or entity is None or not _value_due(held, slot, recorded, value):
+    if value is None or entity is None or not _value_due(held, slot, recorded, value) or not delivers_to(inp.hass.states.get(entity)):
         return True
-    if not delivers_to(state):
-        return not release  # a step skips an unavailable entity; a release still owes it (D16-k3-2)
-    async with off_restore.writing(inp.hass, coord.entry, CONSUMER if slot == "space_setpoint" else ROW):  # one unit
-        if await _held_back(inp, coord.entry, held, slot, entity, now, release):
+    async with off_restore.writing(inp.hass, coord.entry, HOLD_KEYS[slot]):  # one unit
+        if await _held_back(inp, coord.entry, held, slot, entity, value, now):
             return slot not in held.retry
-        if not await _send_slot(inp.hass, coord.entry, slot, entity, state, value):
+        if not await _send_slot(inp.hass, coord.entry, slot, entity, value):
             return False
         _loop_landed(held, slot, value)
         held.written[slot] = (value, now)
-    _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command,
-                  "release" if release else reason)
+    _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command, reason)
     await _persist(coord)
     return True
 
@@ -1571,7 +1566,10 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
 
 
 async def _adopt(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, now: datetime) -> None:
-    """Adopt a person's space edit (:func:`_edited`) if settled and not switched on since the write; else clear ``space_before``."""
+    """Adopt a person's space edit (:func:`_edited`) if settled and not switched on since the write; else clear
+    ``space_before``. And the everyday hot-water set-point, which the options may have moved since its first write."""
+    if tank := _slot_entity(inp.config, "dhw_setpoint"):
+        await off_restore.async_rebaseline(inp.hass, entry, HOLD_KEYS["dhw_setpoint"], tank, _everyday_c(inp))
     record, age = held.written.get("space_setpoint"), switch_age(supply_switch(inp), now)
     if not _settled(inp, now) or (record is not None and age is not None and utc_elapsed_seconds(now, record[1]) > age.total_seconds()):
         held.space_before = None
@@ -1585,24 +1583,27 @@ async def _adopt(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: 
 
 
 async def _held_back(
-    inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, slot: str, entity: str, now: datetime,
-    release: bool = False,
+    inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, slot: str, entity: str, value: Any, now: datetime,
 ) -> bool:
     """A write that differs but is not sent this pass: its retry is not due, the
-    mode slot is read-only (D12-s2-02), or its off restore is not armed."""
+    mode slot is read-only (D12-s2-02), or its hold was refused."""
     if slot in held.retry and utc_elapsed_seconds(now, held.retry[slot]) < 0:
         return True
     if slot == "mode" and entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS:
         return True
     if slot == "space_setpoint":
-        return not await _arm_space(inp, entry, held, entity, now)
-    armed = release or await off_restore.async_arm(inp.hass, entry, inp.config, ROW)
-    if armed:
-        held.keep_own(slot, _observed(inp, slot))
-    return not armed
+        return not await _arm_space(inp, entry, held, entity, value, now)
+    return not await off_restore.async_arm(
+        inp.hass, entry, inp.config, HOLD_KEYS[slot], as_held(value), before=_everyday_c(inp) if slot == "dhw_setpoint" else None)
 
 
-async def _arm_space(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, entity: str, now: datetime) -> bool:
+def _everyday_c(inp: ArbiterInputs) -> float:
+    """The hot-water set-point outside a disinfection cycle, degC: what the slot goes back to, whatever ran when the
+    optimizer let go (D16-s3-03)."""
+    return dhw_step_target_c(inp.params, False, _grid(inp, "dhw_setpoint"))
+
+
+async def _arm_space(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, entity: str, value: Any, now: datetime) -> bool:
     """Arm the off restore before a space write; False holds the write.
 
     The first arm captures the entity's reading as the baseline off restores (:mod:`off_restore`), but
@@ -1612,7 +1613,7 @@ async def _arm_space(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, he
     the reading's change or the next tick starts a pass.
     """
     armed = await off_restore.async_armed_entry(inp.hass, entry, CONSUMER)
-    first, settled = armed is None or armed["entity_id"] != entity, _settled(inp, now)
+    first, settled = armed is None or armed.entity_id != entity, _settled(inp, now)
     reading = read_setpoint(inp.hass, entity)
     awake = settled or (supply_on(inp) and held.space_off is not None and _differs("space_setpoint", reading, held.space_off))
     if first and not awake:
@@ -1625,27 +1626,13 @@ async def _arm_space(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, he
         _LOGGER.info("Pump duty: %s reads %s, the optimizer's own last write; turning the "
                      "optimizer off restores %s instead", entity, reading, baseline)
     held.space_before, held.space_waking = reading if settled else None, not settled
-    return await off_restore.async_arm(inp.hass, entry, inp.config, CONSUMER, baseline_c=baseline)
+    return await off_restore.async_arm(inp.hass, entry, inp.config, CONSUMER, value, before=baseline)
 
 
-async def _command(
-    coord: Any, inp: ArbiterInputs, command: PumpCommand, now: datetime, *, release: bool = False,
-) -> bool:
-    """Write the row's slots; False while one of them is still owed."""
-    done = True
+async def _command(coord: Any, inp: ArbiterInputs, command: PumpCommand, now: datetime) -> None:
+    """Write the row's slots."""
     for slot in _SLOTS:
-        done = await _write(coord, inp, slot, getattr(command, slot), now, command, release=release) and done
-    return done
-
-
-async def _return_own(coord: Any, inp: ArbiterInputs, now: datetime) -> bool:
-    """Write each slot its own value back (``night_before``) and drop its record; False while one is still owed."""
-    held = state_for(coord)
-    for slot, before in list(held.night_before.items()):
-        if not await _write(coord, inp, slot, before, now, release=True):
-            return False
-        held.returned(slot)
-    return True
+        await _write(coord, inp, slot, getattr(command, slot), now, command)
 
 
 async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -> None:
@@ -1656,9 +1643,6 @@ async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -
     """
     held = state_for(coord)
     spec = EntryConfig.from_mapping(inp.config).quiet_silent_windows
-    if held.night_before and not quiet_windows.silent_rows(spec):
-        await _return_own(coord, inp, now)  # the windows were cleared: nothing holds the slots any more
-        await _persist(coord)
     if not spec or not quiet_windows.gchv_schedule_ready(
         inp.config, inp.hass.states.get
     ):
@@ -1734,7 +1718,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
                      faulted: bool = False) -> None:
     rec = duty_switch.record_for(coord)
     if not _controls(inp):
-        # Off writes nothing here: off_restore writes ROW and CONSUMER back at the mode change and
+        # Off writes nothing here: off_restore gives every slot back at the mode change and
         # from the cycle until they land (tvofi, 2026-11-15); the rest of the record is dropped here.
         if held.written or held.retry or held.space_before is not None:
             # A pending retry dies with control, and so does its warning.
@@ -1907,7 +1891,7 @@ async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: 
         return Sent.OWED
     try:
         async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it
-            if not await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY)):
+            if not await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY, 0.0)):
                 return Sent.HELD
             if sent := await _send_supply(hass, entity_id, on):
                 if on and switch_reads(hass, entity_id):  # the hold is over: a later off is not this one
@@ -2180,9 +2164,8 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
 async def release(coord: Any) -> None:
     """Unload: let go of the listeners and the supply wiring, and save the record; nothing is written.
 
-    The unload's restore (:mod:`off_restore`) has written the space set-point's
-    baseline back, and the row unless deferred or held by a latched fault
-    (:mod:`fault_hold`); the latch and its repair go here.
+    The unload's restore (:mod:`off_restore`) has given back what it does not hold for the grace or a latched
+    fault (:mod:`fault_hold`); the latch and its repair go here.
     """
     release_listeners(coord)
     held = state_for(coord)
@@ -2191,52 +2174,6 @@ async def release(coord: Any) -> None:
     fault_hold.release(coord.hass, coord.entry)
     if held.loaded:
         await _persist(coord)
-
-
-def baseline_row(coord: Any, inp: ArbiterInputs, now: datetime) -> PumpCommand:
-    """The row the pump is handed back on: no duty, the cycle flags cleared, no space set-point
-    and no silent switch, which :func:`_release_row` returns to its own value.
-
-    A disinfection hold or a booked cycle step is the live step's, not the
-    baseline's: the tank is handed back at the configured set-point,
-    whatever ran when the optimizer let go (D16-s3-03).
-    """
-    action = cast(CurrentAction, {k: v for k, v in (inp.action or {}).items() if k != "dhw_reason"})
-    return replace(desired(coord, replace(inp, disinfecting=False, action=action), None, now), space_setpoint=None, silent=None)
-
-
-async def _release_row(_hass: Any, entry: HeatPumpOptimizerConfigEntry, _config: Any, reason: str) -> bool:
-    """The off restore of :data:`ROW`: write the baseline row, then the own value of the silent
-    switch and of each GCHV night register (``night_before``); True once every slot took it.
-
-    While the power switch reads off the pump takes no write (:func:`_pump_off`),
-    so the row stays owed and the next cycle tries again. An unload has no next cycle
-    and writes regardless, but not into a latched fault (:mod:`fault_hold`), also when run
-    again after :func:`release`. Takes no arbiter lock: what a pass forgets is cleared here.
-    """
-    coord = getattr(entry, "runtime_data", None)
-    if coord is None or (reason == "unload" and fault_hold.unload_holds(coord.entry)):
-        return False
-    await _load(coord)  # a setup's hand-back runs before the new runtime's first pass
-    inp, held, now = coord.arbiter_inputs(), state_for(coord), dt_util.now()
-    if reason != "unload" and _pump_off(inp, held):
-        return False
-    if not await _command(coord, inp, baseline_row(coord, inp, now), now, release=True):
-        return False
-    if not await _return_own(coord, inp, now):
-        return False
-    for record in (held.written, held.misses, held.retry):
-        for slot in [s for s in record if s != "space_setpoint"]:
-            del record[slot]
-    if held.loaded:
-        await _persist(coord)
-    return True
-
-
-def _retakes(entry: HeatPumpOptimizerConfigEntry) -> bool:
-    """A setup in the unload grace keeps :data:`ROW` for its first plan where it :func:`_controls` (#3529)."""
-    coord = getattr(entry, "runtime_data", None)
-    return coord is not None and _controls(coord.arbiter_inputs())
 
 
 def release_listeners(coord: Any) -> None:
@@ -2284,22 +2221,31 @@ async def _persist(coord: Any) -> None:
 
 
 async def _load(coord: Any) -> None:
-    """Restore the coordinator's record once (:func:`~.arbiter_record.load_record`)."""
-    await arbiter_record.load_record(state_for(coord), lambda: _store(coord), coord.hass)
+    """Restore the coordinator's record once (:func:`~.arbiter_record.load_record`), less the writes whose entity was
+    given back with no coordinator there to drop them. The space set-point's stays, held or not (:func:`_arm_space`)."""
+    held, first = state_for(coord), not state_for(coord).loaded
+    await arbiter_record.load_record(held, lambda: _store(coord), coord.hass)
+    if first:
+        held.drop([slot for slot in held.written if slot != "space_setpoint"
+                   and await off_restore.async_armed_entry(coord.hass, coord.entry, HOLD_KEYS[slot]) is None])
 
 boost.bind_cold_lease(block_cold_lease)
 
-#: The off-restore keys: the power switch, the row's other slots, and the
-#: space set-point (R10-ARBITER-OFF-RESTORE), registered in that order.
+#: The holds of the power switch and of the space set-point; the others' are :data:`HOLD_KEYS`'.
 SUPPLY = "pump_arbiter_supply"
-ROW = "pump_arbiter_row"
-CONSUMER = "pump_arbiter_space"
+CONSUMER = HOLD_KEYS["space_setpoint"]
 
 
-def _supply_restorer(config: Any) -> off_restore.Restorer | None:
+def _supply_restorer(config: EntryConfig) -> off_restore.Restorer:
     """The power switch's restore: on, the pump's own thermostats in charge."""
-    entity = EntryConfig.from_mapping(config).heat_pump_switch_entity
-    return off_restore.Restorer(str(entity), _send_supply, neutral=1.0, restored=_supply_restored, switch=True) if entity else None
+    return off_restore.Restorer(
+        config.heat_pump_switch_entity or "", _send_supply, neutral=1.0, restored=_supply_restored, switch=True, waits=_blocked)
+
+
+def _blocked(_hass: Any, entry: HeatPumpOptimizerConfigEntry, _config: Any, reason: str) -> bool:
+    """A full block keeps the switch off in the cooling season too (``boost.supply_link``)."""
+    coord = getattr(entry, "runtime_data", None)
+    return reason == off_restore.COOLING and coord is not None and boost.held_for(coord).full_block(dt_util.now())
 
 
 def _supply_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value: float) -> None:
@@ -2311,13 +2257,43 @@ def _supply_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _valu
         held.end_hold()
 
 
-def _restorer(config: Any) -> off_restore.Restorer | None:
+def _restorer(config: EntryConfig) -> off_restore.Restorer:
     """The space set-point's restore: the reading captured before the first write, degC."""
-    entity = EntryConfig.from_mapping(config).space_setpoint_entity
-    if not entity:
-        return None
-    return off_restore.Restorer(entity, write_setpoint_c, baseline_of=read_setpoint,
-                                restored=_space_restored)
+    return off_restore.Restorer(config.space_setpoint_entity or "", write_setpoint_c, baseline_of=read_setpoint,
+                                restored=_space_restored, ours=duty_mode(config) == DUTY_CONTROL)
+
+
+def _slot_restorer(slot: str, config: EntryConfig) -> off_restore.Restorer:
+    """The restore of any other slot, to :func:`~.pump_slots.own_value`."""
+    silent = slot == "silent" or slot in _NIGHT_KEYS
+    return off_restore.Restorer(
+        _slot_entity(config, slot) or "", functools.partial(put, slot), baseline_of=functools.partial(own_value, slot),
+        restored=functools.partial(_slot_restored, slot), write_unread=True, same_stands=True, waits=_row_waits,
+        ours=duty_mode(config) == DUTY_CONTROL and (not silent or bool(quiet_windows.silent_rows(config.quiet_silent_windows))),
+        theirs=cools if slot == "mode" else None)
+
+
+def _row_waits(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str) -> bool:
+    """Whether the pump takes no write now: a latched fault (:mod:`fault_hold`), which Off does not wait for, or its power
+    switch reading off (:func:`_pump_off`). With the entry unloaded or removed there may be no next try, so only the fault counts."""
+    if reason != off_restore.OFF and fault_hold.stands(entry, hass, config):
+        return True
+    switch = EntryConfig.from_mapping(config).heat_pump_switch_entity
+    return reason not in (off_restore.UNLOAD, off_restore.REMOVE) and bool(switch) and switch_reads(hass, switch) is False
+
+
+def _slot_restored(slot: str, entry: HeatPumpOptimizerConfigEntry, entity: str, value: Any) -> None:
+    """The slot is the arbiter's no longer: its record goes, a mode's told to the duty ledger first."""
+    coord = getattr(entry, "runtime_data", None)
+    held = None if coord is None else _STATES.get(coord)
+    if coord is None or held is None or _slot_entity((inp := coord.arbiter_inputs()).config, slot) != entity:
+        return
+    if slot == "mode" and (recorded := held.written.get(slot)) is not None and recorded[0] != value:
+        now = dt_util.now()
+        held.written[slot] = (value, now)
+        _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, None, "release")
+    for record in (held.written, held.misses, held.retry):
+        record.pop(slot, None)
 
 
 def _space_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value: float) -> None:
@@ -2335,9 +2311,10 @@ def _space_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value
         held.feedback = None  # its prev_c is that record too (_note_sent)
 
 
-off_restore.register_consumer(SUPPLY, _supply_restorer, stale=True, stop=True)
-off_restore.register_release(ROW, _release_row, keeps=_retakes)
-off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint_c)
+off_restore.register_consumer(SUPPLY, _supply_restorer)
+off_restore.register_consumer(CONSUMER, _restorer)
+for _slot in HOLD_KEYS.keys() - {"space_setpoint"}:
+    off_restore.register_consumer(HOLD_KEYS[_slot], functools.partial(_slot_restorer, _slot))
 
 
 def diagnostics_view(coord: Any) -> dict[str, Any]:

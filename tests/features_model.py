@@ -6851,8 +6851,8 @@ def _w3_owed(make, entity, arm):
         answers.append(await real_publish(*args, **kw))
         return answers[-1]
 
-    async def lose(hass, entry, config, key, **kw):
-        done = await real_arm(hass, entry, config, key, **kw)
+    async def lose(hass, entry, config, key, *sent, **kw):
+        done = await real_arm(hass, entry, config, key, *sent, **kw)
         if key == _w3_hc.CONSUMER:
             hass.states.set(entity, FakeState("unavailable", unit=back.attributes.get("unit_of_measurement")))
         return done
