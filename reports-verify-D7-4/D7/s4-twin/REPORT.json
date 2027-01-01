@@ -1,0 +1,497 @@
+{
+  "dimension": "D7",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D7/s4-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D7.M7",
+      "enumerator": "python3 $REPO/tools/audit/check_scopes.py --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D7-s4",
+      "universe": 160,
+      "examined": 160,
+      "not_reached": [],
+      "redispatched": [
+        {"item": "C1", "state": "examined"},
+        {"item": "C2", "state": "examined"},
+        {"item": "C3", "state": "examined"},
+        {"item": "C4", "state": "examined"},
+        {"item": "C5", "state": "examined"},
+        {"item": "C6", "state": "examined"},
+        {"item": "C7", "state": "examined"},
+        {"item": "C8", "state": "examined"},
+        {"item": "C9", "state": "examined"},
+        {"item": "C10", "state": "examined"},
+        {"item": "C11", "state": "examined"},
+        {"item": "C12", "state": "examined"},
+        {"item": "C13", "state": "examined"},
+        {"item": "C14", "state": "examined"},
+        {"item": "C15", "state": "examined"},
+        {"item": "C16", "state": "examined"},
+        {"item": "C17", "state": "examined"},
+        {"item": "C18", "state": "examined"},
+        {"item": "C19", "state": "not_reached"}
+      ],
+      "evidence": "Measured full archscore vector with all counters on (weights.json sha256 verified OK) and all 18 tests/arch_score_head.py checks passed across all 160 custom_components/heatpump_optimizer/*.py modules. Reconciled C1..C18 against baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 via 8 standalone harnesses under dev/audit/rounds/round13/D7/s4-twin/ (all RC=0). C19 is unreached because round 12 archived reports are outside this read-only baseline export (finder wall)."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D7.M7",
+      "what": "C19: round 12 first-cut report archival check is outside this read-only baseline export (finder wall). In C18, the full golden.py/features.py/boost_drift_replay.py/stress.py/validate.py/rolling.py/env_drift.py/typing_ruler.py suites were not re-run because no production files were edited."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D7-s4-71",
+      "scope": "D7-s4",
+      "step": "D7.M7",
+      "title": "C5 passthrough_properties misses _view() descriptors, hiding 16 reads and passing mode = _view(\"_mode\")",
+      "severity": "medium",
+      "claim": "counters.passthrough_properties (C5) detects only @property defs returning self._x, missing all 7 public _view() descriptors (16 external reads) and letting mode = _view(\"_mode\") drop coordinator_private_reach from 2 to 0 (+1.5850 dS).",
+      "mechanism": "HeatPumpOptimizerCoordinator defines @property def mode(self): return self._mode alongside 7 public _view(\"_...\") descriptors built via property(attrgetter(name)) (thermal_params, thermal_model, away_state, mold_floor_series, accuracy, measured_cop, solve_failures). C5 inspects only ast.FunctionDef nodes decorated with @property returning self._x, ignoring _view() assignments and getattr(self, '_x') bodies. Rewriting mode as mode = _view('_mode') is runtime-equivalent yet scores +1.5850 IMPROVES (admissible) with zero decoupling; tests/structure.py already models _view() for StateFlow.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/c5_view_blindspot.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s4-twin/c5_view_blindspot.py",
+        "value": 2,
+        "unit": "reads",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared VM; deterministic static AST count (provisional load1 recorded)",
+        "tolerance": "exact",
+        "load1": 2.35,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tools/audit/archscore/counters.py:passthrough_properties",
+      "perturbation": {
+        "change": "Replace `@property def mode(self) -> str: return self._mode` with `mode = _view(\"_mode\")` in a temp copy of coordinator.py (runtime-equivalent property(attrgetter(\"_mode\"))).",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "External non-coordinator reads counted in coordinator_private_reach via counters.passthrough_properties (C5).",
+      "phenomenon_property": "Every public passthrough descriptor exposing a private coordinator attribute (def @property, _view(), property(attrgetter(...)), or return getattr(self, '_x')) is treated consistently by C5.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s4-twin/c5_view_blindspot.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/c5_view_blindspot.py",
+        "value": 18,
+        "note": "With passthrough_properties patched in memory to include _view('_...') descriptors, baseline reads 18 (2 mode + 16 _view reads) and stays 18 after rewriting mode = _view('_mode')."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/c5_view_blindspot.py from repo root.",
+        "Confirm RESULT baseline_private_reach=2, RESULT missed_view_reads=16, RESULT mode_view_rewrite_private_reach=0, RESULT mode_getattr_rewrite_private_reach=0, RESULT patched_c5_mode_view_private_reach=18."
+      ],
+      "proposed_fix_scope": "Extend tools/audit/archscore/counters.py:passthrough_properties (with calibration check and decision on deliberate public read-only views vs raw_* evasions) to recognize _view() and getattr(self, '_x') passthroughs.",
+      "files": [
+        "tools/audit/archscore/counters.py",
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-structure-blind"
+    },
+    {
+      "id": "D7-s4-72",
+      "scope": "D7-s4",
+      "step": "D7.M7",
+      "title": "literal_clones._local_specs inlines mutated lists and impure calls (7 false copies; 13 non-specs of 97)",
+      "severity": "medium",
+      "claim": "literal_clones._local_specs inlines single-assigned mutated containers and impure calls, inflating literal_clone_copies from 90 to 97 (+7 false copies), alongside 6 non-declaration clock/slice copies (13 of 97 total).",
+      "mechanism": "literal_clones._local_specs treats any single-assigned local satisfying is_spec(v, {}) as an immutable constant. Consequently, pred = [] / act = [] in accuracy.py:358-367 and rows = [] / targets = [] / row_dts = [] in sysid.py:2331-2362 (all appended to in loops) are rewritten as [], joining 5 unrelated np.asarray(..., dtype=float) calls into one class. Likewise began = time.monotonic() in debugger.py:531,557 is inlined into round((time.monotonic() - began) * 1000.0, 1) (2 copies). Separately, is_spec accepts runtime clock calls (__init__.py:163, store.py:384, coordinator.py:5688, dhw_learning.py:831; 4 copies) and numpy slice tuples (zone_physics.py:655-656; 2 copies).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/literal_clones_unsound_inline.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s4-twin/literal_clones_unsound_inline.py",
+        "value": 97,
+        "unit": "copies",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared VM; deterministic static AST count (provisional load1 recorded)",
+        "tolerance": "exact",
+        "load1": 2.34,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tools/audit/archscore/metrics/literal_clones.py:_local_specs",
+      "perturbation": {
+        "change": "Patch literal_clones._local_specs in memory via mock.patch.object to reject locals mutated by container mutator methods/subscript stores and locals whose RHS contains ast.Call.",
+        "expected_direction": "down",
+        "observed_value": 90
+      },
+      "metric_definition": "Total literal_clone_copies reported by literal_clones.specs(ROOT) before vs after excluding mutated and call-valued locals from _local_specs.",
+      "phenomenon_property": "Local constant propagation in literal_clones never substitutes a binding that is mutated after assignment or produced by an impure call, while still substituting immutable literal locals.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s4-twin/literal_clones_unsound_inline.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/literal_clones_unsound_inline.py",
+        "value": 2,
+        "note": "Synthetic immutable local hop (lo = 15; _number(lo, 28, 0.5, 'C') paired with _number(15, 28, 0.5, 'C')) stays detected (2 copies) under patched _local_specs."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/literal_clones_unsound_inline.py from repo root.",
+        "Verify RESULT baseline_total=97, RESULT patched_local_specs_total=90, RESULT non_declaration_total=13, RESULT control_local_hop_kept=1."
+      ],
+      "proposed_fix_scope": "Fix _local_specs (and consider excluding impure clock calls and ast.Slice subscripts in is_spec) in tools/audit/archscore/metrics/literal_clones.py, then re-verify red-team cases 42-43 and 58.",
+      "files": [
+        "tools/audit/archscore/metrics/literal_clones.py",
+        "custom_components/heatpump_optimizer/accuracy.py",
+        "custom_components/heatpump_optimizer/sysid.py",
+        "custom_components/heatpump_optimizer/debugger.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-structure-blind"
+    },
+    {
+      "id": "D7-s4-73",
+      "scope": "D7-s4",
+      "step": "D7.M7",
+      "title": "Two C3-only duplication_copies classes (3 copies, +17.8556 dS) invisible to tests/structure.py",
+      "severity": "medium",
+      "claim": "archscore.counters.gapped_clones reports 3 duplication_copies across 2 classes (sysid/valve_store and zone_physics) worth +17.8556 dS while tests/structure.py's adjacent-window census reports 0.",
+      "mechanism": "Non-adjacent statement pairs keep both classes below structure.py's adjacent-window ratchet (duplication_copies=0 in structure_budgets.json): (1) sysid.py:_held_groups (lines 271, 279) and valve_store.py:_nzone_top_equilibrium (lines 1031, 1042) duplicate the bent-emitter slab-series conductance assembly; (2) zone_physics.py:_step_unvalved_1z (884), _step_unvalved_fast (906), and _step_valved_fast (952) duplicate unvalved prep, held_limits computation (unused dead local in _step_valved_fast line 961), and slab writeback. Removing dead line 961 alone leaves duplication_copies=3 because lines 957 and 979 still pair.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/c3_duplication_census.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s4-twin/c3_duplication_census.py",
+        "value": 3,
+        "unit": "copies",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared VM; deterministic static AST count (provisional load1 recorded)",
+        "tolerance": "exact",
+        "load1": 3.16,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tools/audit/archscore/counters.py:gapped_clones",
+      "perturbation": {
+        "change": "Switch gapped_clones gap parameter from None (C3 gapped window) to 0 (adjacent-window census matching tests/structure.py).",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Total copies (sum of len(group) - 1) returned by archscore.counters.gapped_clones over custom_components/heatpump_optimizer/*.py.",
+      "phenomenon_property": "Duplicated physical equilibrium assembly and plant-step boilerplate share a single helper owner across sysid/valve_store and zone_physics rather than diverging across non-adjacent lines.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s4-twin/c3_duplication_census.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/c3_duplication_census.py",
+        "value": 3,
+        "note": "Removing only the dead held_limits assignment in zone_physics._step_valved_fast:961 leaves gapped_copies=3 (dS=0.0000), confirming the class rests on deeper shared step boilerplate (lines 957 and 979)."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/c3_duplication_census.py from repo root.",
+        "Confirm RESULT gapped_classes=2, RESULT gapped_copies=3, RESULT adjacent_copies=0, RESULT zone_physics_held_limits_dead=1, RESULT gapped_to_zero_dS=17.8556."
+      ],
+      "proposed_fix_scope": "Extract shared bent-emitter slab-series helper used by sysid._held_groups and valve_store._nzone_top_equilibrium, and unify shared zone_physics step setup/writeback (plus verify/remove dead held_limits in _step_valved_fast).",
+      "files": [
+        "custom_components/heatpump_optimizer/sysid.py",
+        "custom_components/heatpump_optimizer/valve_store.py",
+        "custom_components/heatpump_optimizer/zone_physics.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-duplicated-rule"
+    },
+    {
+      "id": "D7-s4-74",
+      "scope": "D7-s4",
+      "step": "D7.M7",
+      "title": "Sole layer_violations edge (setpoint_check 0 -> 2) is an untyped-hass rank-0 artifact",
+      "severity": "low",
+      "claim": "layering.measure reports setpoint_check (0 -> 2) as the sole layer violation solely because setpoint_check.py omits a direct homeassistant import while leaving hass untyped (13 rank-0 modules take hass/coord or TYPE_CHECKING HA imports).",
+      "mechanism": "All 6 other callers of issues.py (coordinator, legionella, notifier, repairs, scenario_offer, store) import homeassistant directly and receive rank 2. setpoint_check.py calls issues.set_issue/clear_issue and reads hass.states.get with hass: Any, and its only callers are coordinator and repairs (both rank 2; 0 pure callers). Adding `from homeassistant.core import HomeAssistant` and typing `hass: HomeAssistant` changes zero runtime dependencies yet clears layer_violations 1 -> 0 (+1.0000 dS).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/layering_rank0_glue.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s4-twin/layering_rank0_glue.py",
+        "value": 1,
+        "unit": "violations",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared VM; deterministic static import-graph count (provisional load1 recorded)",
+        "tolerance": "exact",
+        "load1": 3.56,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tools/audit/archscore/metrics/layering.py:measure",
+      "perturbation": {
+        "change": "Add `from homeassistant.core import HomeAssistant` and replace `hass: Any,` with `hass: HomeAssistant,` in a temp copy of setpoint_check.py (zero decoupling).",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of (module, reached_layer) violations reported by archscore.metrics.layering.measure.",
+      "phenomenon_property": "A glue module that takes HomeAssistant and calls issues.set_issue is accurately typed/classified rather than appearing as a pure-layer violation.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s4-twin/layering_rank0_glue.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/layering_rank0_glue.py",
+        "value": 0,
+        "note": "Genuinely pure module drift.py remains rank 0 with 0 violations."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/layering_rank0_glue.py from repo root.",
+        "Confirm RESULT layer_violations=1, RESULT typed_hass_layer_violations=0, RESULT setpoint_check_pure_callers=0, RESULT rank0_ha_like_modules=13."
+      ],
+      "proposed_fix_scope": "Document setpoint_check as rank-2 glue (or type hass: HomeAssistant only if explicitly accepted under layer-climb review; do not treat +1.0000 dS as decoupling). Note ABOUT.md attempt 60 covers the general layer-declaration limit.",
+      "files": [
+        "custom_components/heatpump_optimizer/setpoint_check.py",
+        "tools/audit/archscore/metrics/layering.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-leaf-imports-solver"
+    },
+    {
+      "id": "D7-s4-75",
+      "scope": "D7-s4",
+      "step": "D7.M7",
+      "title": "Sole private_cross_module crossing (manual_plan._pin_is_free, 2 sites) sits beside public PIN_* constants",
+      "severity": "low",
+      "claim": "Both remaining private_cross_module crossings (dhw_planner and optimizer, 7 call sites) import manual_plan._pin_is_free even though PIN_FREE, PIN_OFF, and PIN_ON are public API.",
+      "mechanism": "manual_plan.py exports PIN_FREE, PIN_OFF, and PIN_ON as public constants for the optimizer's pin encoding, yet the matching predicate _pin_is_free(pin) carries a leading underscore. dhw_planner.py:52 (1 call) and optimizer.py:79 (6 calls) import it privately. Renaming _pin_is_free to pin_is_free clears private_cross_module 2 -> 0 (+1.5850 dS); per ABOUT.md (attempt 59), renaming a private to public is this metric's cheapest move and should not be credited as decoupling.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/private_cross_census.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s4-twin/private_cross_census.py",
+        "value": 2,
+        "unit": "crossings",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared VM; deterministic static import count (provisional load1 recorded)",
+        "tolerance": "exact",
+        "load1": 4.19,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tools/audit/archscore/metrics/layering.py:measure",
+      "perturbation": {
+        "change": "Rename _pin_is_free to pin_is_free in manual_plan.py, dhw_planner.py, and optimizer.py in a temp copy.",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of distinct (importer -> target._name) private cross-module references reported by layering.measure.",
+      "phenomenon_property": "Helpers shared across modules alongside public constants carry public names rather than private underscores.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s4-twin/private_cross_census.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/private_cross_census.py",
+        "value": 7,
+        "note": "7 active call sites across dhw_planner (1) and optimizer (6) confirm the helper is genuinely shared API, not dead or internal."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/private_cross_census.py from repo root.",
+        "Confirm RESULT private_cross_module=2, RESULT pin_is_free_call_sites=7, RESULT renamed_private_cross_module=0, RESULT renamed_dS=1.5850."
+      ],
+      "proposed_fix_scope": "Rename manual_plan._pin_is_free to pin_is_free and update its 2 importers (dhw_planner.py, optimizer.py) plus tests if any.",
+      "files": [
+        "custom_components/heatpump_optimizer/manual_plan.py",
+        "custom_components/heatpump_optimizer/dhw_planner.py",
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-structure-blind"
+    },
+    {
+      "id": "D7-s4-76",
+      "scope": "D7-s4",
+      "step": "D7.M7",
+      "title": "Round-13 dS >= +22.2 target conflicts with 60.8% zeroed weight and 40% single-metric cap",
+      "severity": "medium",
+      "claim": "At baseline 9b111749, 7 of 16 scored metrics (60.8% of frozen weight) sit at 0, so a 30% fall on all 9 non-zero metrics gives only 6.6174 dS (150% = 9.9262), while eliminating duplication_copies yields 80.35% of the +22.2214 target against the 40% cap.",
+      "mechanism": "Decision 0015 / architect-planner.md sets round 13's target as log2(1/0.7) * sum(w) = 22.2214 over all 16 scored metrics (total weight 43.1841), with a 40% cap per metric. Four of the five weighted metrics (hub_solve_writes, shared_inplace_writes, untyped_payload_keys, family_splits) plus dead_members, import_cycle_modules, and card_dead_definitions already read 0 (26.2563 weight = 60.80%). Taking duplication_copies 3 -> 0 supplies +17.8556 dS (80.35% of target, requiring +26.7834 from floor metrics to stay <= 40%); even taking 3 -> 1 supplies +8.9278 dS (40.18% of target, requiring +13.3917 from floor metrics). Excluding coord_footprint and coordinator_multiassigned_attrs, zeroing all 6 remaining floor metrics yields at most 18.8774 dS (including non-removable literal/card clones).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/target_headroom.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s4-twin/target_headroom.py",
+        "value": 0.8035,
+        "unit": "ratio",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared VM; deterministic static formula over vector.measure (provisional load1 recorded)",
+        "tolerance": "exact",
+        "load1": 3.25,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tools/audit/archscore/score.py:weights",
+      "perturbation": {
+        "change": "Compare duplication_copies delta 3 -> 0 (dS=+17.8556, share 0.8035 of target) against 3 -> 1 (dS=+8.9278, share 0.4018) using score.delta.",
+        "expected_direction": "down",
+        "observed_value": 0.4018
+      },
+      "metric_definition": "duplication_copies dS contribution divided by the round-13 target (sum(w) * log2(1/0.7) = 22.2214) computed by score.weights and score.delta.",
+      "phenomenon_property": "The programme target and per-metric cap are computable from the remaining non-zero metrics at the round's baseline without requiring impossible cuts on already-zeroed or incidental floor metrics.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s4-twin/target_headroom.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/target_headroom.py",
+        "value": 0.0,
+        "note": "At baseline vs baseline (duplication_copies unchanged at 3), score.delta returns dS=0.0000 and share 0.0000."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/target_headroom.py from repo root.",
+        "Check RESULT zeroed_weight_share=0.6080, RESULT nonzero_30pct_dS=6.6174, RESULT dup_zero_share_of_target=0.8035, RESULT dup_one_share_of_target=0.4018, RESULT dup_one_non_dup_needed_for_40pct_cap=13.3917."
+      ],
+      "proposed_fix_scope": "Inform the round-13 architect plan / owner target review (decision 0015): either rebase target headroom to non-zero metrics (nonzero_30pct_dS=6.6174, 150%=9.9262) or explicitly note in plan/r13 that +22.2214 cannot be met without relaxing the 40% cap or making deep cuts in coord_footprint/multiassigned/literal_clones/card_clones.",
+      "files": [
+        "tools/audit/archscore/score.py",
+        "tools/audit/archscore/weights.json",
+        "dev/governance/roles/architect-planner.md"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "new"
+    },
+    {
+      "id": "D7-s4-77",
+      "scope": "D7-s4",
+      "step": "D7.M7",
+      "title": "55 of 97 literal_clone_copies are genuine repeated declarations across 7 modules",
+      "severity": "low",
+      "claim": "Of 97 literal_clone_copies in 36 classes at baseline 9b111749, 55 copies in 20 classes are genuine repeated declarations (config_flow 22, sysid 15, name_match 7, defrost 6, dhw_schedule 2, narrative 2, setup_page 1), while 13 are non-specs and 29 are distinct entries/idioms.",
+      "mechanism": "config_flow repeats TextSelectorConfig(TEXT) 7x, weekday/weekend/holiday _number(...) specs 12x, CONF_VALVE_OUTLET_TEMP_ENTITY _entity_of(...) 2x, and the confirm BooleanSelector schema (with setup_page:23) 2x. sysid repeats SysIdResult(completed=False, reason=...) across 5 error strings (13 copies) and (float('inf'), float('inf')) (2 copies). name_match repeats two Role(...) tuples (4+3). defrost repeats range(len(TEMP_EDGES)-1) (3) and range(len(HUMIDITY_EDGES)-1) (3). dhw_schedule repeats [0,1,2,3,4] (2). narrative repeats {'kwh':0.0,'sek':0.0,'hours':0.0} (2). The remaining 29 copies are distinct fields sharing selector ranges (11), dataclass cache field() flags (6), store_schema Domain declarations/collisions (7), const Fahrenheit aliases (3), and np.zeros((0,0)) (2).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/genuine_literal_clones.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s4-twin/genuine_literal_clones.py",
+        "value": 97,
+        "unit": "copies",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared VM; deterministic static AST count (provisional load1 recorded)",
+        "tolerance": "exact",
+        "load1": 3.13,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "tools/audit/archscore/metrics/literal_clones.py:specs",
+      "perturbation": {
+        "change": "Define N_TEMP_BUCKETS = len(TEMP_EDGES) - 1 and N_HUMIDITY_BUCKETS = len(HUMIDITY_EDGES) - 1 and replace all 6 repeated range(len(...)-1) expressions in a temp copy of defrost.py.",
+        "expected_direction": "down",
+        "observed_value": 91
+      },
+      "metric_definition": "Total literal_clone_copies returned by literal_clones.specs(ROOT), partitioned into genuine repeated declarations (55), non-specs (13), and distinct entries/idioms (29).",
+      "phenomenon_property": "Repeated identical selectors, role tuples, bucket counts, weekday lists, zero-accumulator dicts, and failure sentinel constructors each have one named owner constant or helper.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s4-twin/genuine_literal_clones.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/genuine_literal_clones.py",
+        "value": 29,
+        "note": "29 distinct-field/idiom/collision copies (including store_schema Domain('real', 0.3, 3.0) colliding two distinct constants) are preserved separately so fixes do not invent gratuitous indirection."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/genuine_literal_clones.py from repo root.",
+        "Confirm RESULT total_copies=97, RESULT genuine_copies=55, RESULT non_spec_copies=13, RESULT distinct_or_idiom_copies=29, RESULT defrost_dedup_total=91."
+      ],
+      "proposed_fix_scope": "Deduplicate the 55 genuine repeated declarations across config_flow.py, sysid.py, name_match.py, defrost.py, dhw_schedule.py, narrative.py, and setup_page.py (leaving distinct fields and idioms alone).",
+      "files": [
+        "custom_components/heatpump_optimizer/config_flow.py",
+        "custom_components/heatpump_optimizer/sysid.py",
+        "custom_components/heatpump_optimizer/name_match.py",
+        "custom_components/heatpump_optimizer/defrost.py",
+        "custom_components/heatpump_optimizer/dhw_schedule.py",
+        "custom_components/heatpump_optimizer/narrative.py",
+        "custom_components/heatpump_optimizer/setup_page.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-duplicated-rule"
+    },
+    {
+      "id": "D7-s4-78",
+      "scope": "D7-s4",
+      "step": "D7.M7",
+      "title": "archscore.gate.self_test() crashes (rc=128) in git-less audit exports due to unstubbed merge-base",
+      "severity": "low",
+      "claim": "archscore.gate.drive_main stubs vector_at to run gate.self_test() without git, yet gate.main() unconditionally runs `git -C score.REPO merge-base HEAD HEAD`, crashing tests/arch_score.py --stored inside every git-less audit export.",
+      "mechanism": "In tools/audit/archscore/gate.py, self_test() calls drive_main(flat_v, ...) which replaces vector_at with a stub generator and invokes main(['gate.py', '--base', 'HEAD', '--head', 'HEAD', ...]). Line 130 runs subprocess.run(['git', '-C', str(score.REPO), 'merge-base', ...], check=True) before calling vector_at, raising CalledProcessError (rc=128) whenever score.REPO has no .git directory (as in every read-only finder export).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/gate_selftest_no_git.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s4-twin/gate_selftest_no_git.py",
+        "value": 1,
+        "unit": "exceptions",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+        "cpu_or_wall": "count",
+        "contention_note": "shared VM; deterministic subprocess failure count (provisional load1 recorded)",
+        "tolerance": "exact",
+        "load1": 3.04,
+        "thread_factor": 1.0001
+      },
+      "instrumented_symbol": "tools/audit/archscore/gate.py:self_test",
+      "perturbation": {
+        "change": "Stub gate.subprocess.run to return a dummy CompletedProcess for git merge-base inside self_test() (matching the already-stubbed vector_at).",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of uncaught CalledProcessError exceptions raised when archscore.gate.self_test() executes with score.REPO pointing to a git-less directory.",
+      "phenomenon_property": "archscore.gate.self_test() runs hermetically without requiring a .git directory because it already stubs vector_at.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s4-twin/gate_selftest_no_git.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/gate_selftest_no_git.py",
+        "value": 10,
+        "note": "With subprocess.run stubbed, all 10 of 10 self_test() assertions pass."
+      },
+      "reproduction_steps": [
+        "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s4-twin/gate_selftest_no_git.py from repo root.",
+        "Confirm RESULT unpatched_raised=1, RESULT patched_cases=10, RESULT patched_passed=10, RESULT patched_failed=0."
+      ],
+      "proposed_fix_scope": "Stub subprocess.run (or extract merge_base helper stubbed alongside vector_at) inside gate.drive_main in tools/audit/archscore/gate.py.",
+      "files": [
+        "tools/audit/archscore/gate.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "weights.json matches its committed frozen sha256 pin.",
+      "command": "(cd tools/audit/archscore && sha256sum -c weights.sha256)",
+      "value": "weights.json: OK"
+    },
+    {
+      "claim": "All 18 live architecture-score head checks pass at baseline 9b111749 (including hub-write plant controls, AwayState payload C14 reach, C3 gap>=adjacent, params_over_10 table exact match, and parameter plant control).",
+      "command": "PYTHONPATH=tests/hastub python3 tests/arch_score_head.py",
+      "value": "RC=0, ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED"
+    },
+    {
+      "claim": "7 of 16 scored metrics sit at 0 at baseline 9b111749 (including 4 of 5 weighted register-class metrics): hub_solve_writes, shared_inplace_writes, untyped_payload_keys, family_splits, dead_members, import_cycle_modules, card_dead_definitions.",
+      "command": "PYTHONPATH=tests/hastub python3 tools/audit/archscore/vector.py .",
+      "value": "all 7 = 0"
+    },
+    {
+      "claim": "4 of 8 gate-only tripwires sit at 0 at baseline 9b111749: public_unused, family_orphan_overrides, unread_private_globals, unused_boundary_imports. The remaining 4 are reflective_writes=13, computed_attr_access=26, shape_copies=21 (6 classes), card_rule_copies=12 (5 classes).",
+      "command": "PYTHONPATH=tests/hastub python3 tools/audit/archscore/vector.py .",
+      "value": "0, 0, 0, 0 (nonzero: 13, 26, 21, 12)"
+    },
+    {
+      "claim": "Redispatched items C3 (comfort_band.py params_over_10), C5 (datetime.py private_cross_module), C11 (inputs.py duplication_copies), C14 (services.py literal_clone_copies), C17 (wood_fuel.py literal_clone_copies), and thermal_model.py duplication_copies (part of C16) are all 0 at baseline 9b111749.",
+      "command": "PYTHONPATH=tests/hastub python3 tools/audit/archscore/vector.py .",
+      "value": "0 in each named file/metric"
+    },
+    {
+      "claim": "All 6 params_over_10 functions at baseline 9b111749 (emitter_learning.make_sample, optimizer.HeatPumpOptimizer._build_result, thermal_learning.replay_step, thermal_model.ThermalModel.simulate_step, thermal_model.ThermalModel.simulate_trajectory_with_dhw, topology.rank_sensor_gaps) match tests/arch_score_head.py:PARAMS_OVER_10_LEFT exactly.",
+      "command": "PYTHONPATH=tests/hastub python3 tests/arch_score_head.py",
+      "value": "params_over_10=6 (exact match, no stale or unlisted row)"
+    },
+    {
+      "claim": "coord_footprint=2068 (188 charged functions totaling 640 statements) and coordinator_multiassigned_attrs=70 (matching structure_budgets.json=70) measured cleanly with no _inlined_bases (_inlined_bases=0) and zero metric errors.",
+      "command": "PYTHONPATH=tests/hastub python3 tools/audit/archscore/vector.py .",
+      "value": "coord_footprint=2068, coordinator_multiassigned_attrs=70, _inlined_bases=0"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D7/s4-twin/c5_view_blindspot.py",
+    "dev/audit/rounds/round13/D7/s4-twin/literal_clones_unsound_inline.py",
+    "dev/audit/rounds/round13/D7/s4-twin/c3_duplication_census.py",
+    "dev/audit/rounds/round13/D7/s4-twin/layering_rank0_glue.py",
+    "dev/audit/rounds/round13/D7/s4-twin/private_cross_census.py",
+    "dev/audit/rounds/round13/D7/s4-twin/target_headroom.py",
+    "dev/audit/rounds/round13/D7/s4-twin/genuine_literal_clones.py",
+    "dev/audit/rounds/round13/D7/s4-twin/gate_selftest_no_git.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D7-s3",
+      "file": "custom_components/heatpump_optimizer/zone_physics.py",
+      "symbol": "_step_valved_fast",
+      "what": "Local variable held_limits (line 961) is computed on every valved step and never read; verify whether limits should be forwarded to _valved_flows or removed as dead code."
+    },
+    {
+      "owner_seat": "D7-s3",
+      "file": "custom_components/heatpump_optimizer/coordinator.py",
+      "symbol": "HeatPumpOptimizerCoordinator.solve_failures",
+      "what": "Two-hop _view indirection: solve_failures = _view('_solve_failures') (line 2715) forwards through _solve_failures = _view('_pipeline.hub.failures') (line 2718); verify whether the extra alias is needed."
+    },
+    {
+      "owner_seat": "unknown",
+      "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+      "symbol": "barHtml, controlsHtml, feedbackRowHtml, healthPageHtml, pickerHtml, receiptHtml",
+      "what": "www/*.js is outside D7's universe (160 *.py files); card.py joins 6 HTML builders under card_clone_copies on repeated esc(L(S)) localization sequences because strings are normalized to S."
+    }
+  ]
+}

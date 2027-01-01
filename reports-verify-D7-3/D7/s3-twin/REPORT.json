@@ -1,0 +1,606 @@
+{
+  "dimension": "D7",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D7/s3-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D7.M5",
+      "enumerator": "git -C . diff --name-status --diff-filter=A 8178ae9f36 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 -- 'custom_components/*.py'",
+      "universe": 31,
+      "examined": 31,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "not_reached"
+        },
+        {
+          "item": "C2",
+          "state": "examined"
+        }
+      ],
+      "evidence": "All 31 modules added between v11.0.0 (8178ae9f36) and 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (including schema_lib.py, the 1 module added after v12.0.0 d04c3bef18) checked via dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py (rc=0, added_modules=31, no_direct_test_import=1, no_test_token=1, no_living_doc_prose=29, no_arch_map_entry=0, no_prod_importer=0, multi_importer_modules=19, no_closure=0). C1 remains not_reached because m5_train.py is absent from the stripped baseline export, the export has no .git for env_drift.py --all, and full mutant runs through tests/features.py exceed seat bounds."
+    },
+    {
+      "step": "D7.M6",
+      "enumerator": "python3 tools/audit/check_scopes.py --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D7-s3",
+      "universe": 160,
+      "examined": 160,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C3",
+          "state": "examined"
+        }
+      ],
+      "evidence": "All 160 modules in custom_components/heatpump_optimizer/*.py scanned by tests/structure.py (rc=0, dead_top_level_symbols=0, dead_methods=0, dead_nested_functions=0, dead_class_constants=4, name_kept_members=33, unloaded_package_imports=0) and dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py (rc=0, files_scanned=160, unref_dataclass_fields=2, write_only_self_no_test=1, write_only_self_test_only=8, dead_locals=3, unused_ext_imports=2, dynamic_sentinels_live=4, wasted_direct_limits_calls=1)."
+    },
+    {
+      "step": "D7.M8",
+      "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --list",
+      "universe": 160,
+      "examined": 160,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C4",
+          "state": "examined"
+        }
+      ],
+      "evidence": "AST seam enumerator covered all 160 modules and listed 160 seam sites across 5 rule families (numeric_coercion=51, isinstance_num_no_bool=21, clamp_min_max=52, clamp_max_min=23, fromisoformat=7, leaf_sanitizer=6); dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py (rc=0) probed representative production functions in each family and recorded disagree_total=17 (numeric_coercion=6, isinstance_bool=5, clamp_nan_order=1, leaf_sanitizers=5, fromisoformat=0)."
+    },
+    {
+      "step": "D7.M9",
+      "enumerator": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m9_special_cases.py --list",
+      "universe": 71,
+      "examined": 71,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C5",
+          "state": "examined"
+        }
+      ],
+      "evidence": "All 71 enumerated special-case sites across 160 modules inspected via dev/audit/rounds/round13/D7/s3-twin/m9_special_cases.py (rc=0, explicit_comment=10, hasattr_branch=12, horizon_len_special=5, len_exact_n_branch=12, pre_floor_ha_shim=4, step_grid_special=1, unloaded_runtime_data_guard=15, vendor_branch=1, version_branch=5, zone_count_special=6; pre_floor_shim_last_reported_accepted=1, pre_floor_shim_runtime_data_accepted=1)."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D7.M5",
+      "what": "C1 carried forward: function-level deletion mutants for 102 functions across 17 modules and 18 across 7 C2-group modules were not re-driven through the 70-96 s tier and long scripts (tests/features.py, finite_boundary.py, backtest.py, optimality.py, boost_drift_replay.py, manual_plan.py, dst_checks.py), and env_drift.py --all cannot run in a .git-less export. m5_train.py is stripped from the baseline export."
+    },
+    {
+      "step": "D7.M9",
+      "what": "audit/r12-special-cases-judge is not present in the local baseline checkout, so special-case classification used the standalone AST enumerator m9_special_cases.py and hacs.json floor (2025.6.0) without cross-checking prior round judge rulings."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D7-s3-71",
+      "scope": "D7-s3",
+      "step": "D7.M5",
+      "title": "29 of 31 modules added since v11.0.0 lack a living-doc prose paragraph",
+      "severity": "low",
+      "claim": "29 of the 31 production modules added between v11.0.0 (8178ae9f36) and 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 have no backticked prose paragraph in README.md or docs/*.md outside the 1-line module-map tree and bare HA-boundary import list in docs/architecture.md.",
+      "mechanism": "Each added module receives a single-line comment in docs/architecture.md's module map (and, if it imports homeassistant, a name in lines 389-394), leaving 29 modules with no prose paragraph explaining their contract or role. The remaining 2 matches (thermal_learning, zone_groups) are passing references to HA imports and seed_from_plant()'s parameter rather than dedicated module paragraphs.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py",
+        "value": 29,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count is contention-immune",
+        "tolerance": "exact",
+        "load1": 3.05,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.schema_lib:vol",
+      "perturbation": {
+        "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py --perturb (injects a backticked prose paragraph for schema_lib into the in-memory living-doc list)",
+        "expected_direction": "down",
+        "observed_value": 28
+      },
+      "metric_definition": "Count of modules added in 8178ae9f36..9b111749ab lacking a backticked prose paragraph in README.md or docs/*.md (excl. module-map tree and HA import list).",
+      "phenomenon_property": "Every production module added across a round has a prose paragraph in living docs describing its responsibility and owner, beyond a one-line directory listing.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py --list",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py --perturb"
+      ],
+      "proposed_fix_scope": "Add concise module prose paragraphs (or confirm the module-map line satisfies D7.M5 by contract) in docs/architecture.md.",
+      "files": [
+        "docs/architecture.md"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "new"
+    },
+    {
+      "id": "D7-s3-72",
+      "scope": "D7-s3",
+      "step": "D7.M5",
+      "title": "schema_lib.py (added after v12.0.0) has no direct test import or test reference",
+      "severity": "low",
+      "claim": "schema_lib.py, the sole production module added between v12.0.0 (d04c3bef18) and 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, has zero direct AST imports and zero token references across tests/*.{py,mjs,sh}.",
+      "mechanism": "schema_lib.py is a 16-line TYPE_CHECKING shim re-exporting probatio as vol for static typing and voluptuous as vol at runtime. It is imported by 7 production modules and reached indirectly by 32 closures, but no test directly imports or pins its runtime export or TYPE_CHECKING contract.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count is contention-immune",
+        "tolerance": "exact",
+        "load1": 3.05,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.schema_lib:vol",
+      "perturbation": {
+        "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py --perturb (registers a direct test import of schema_lib in memory)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of modules added in 8178ae9f36..9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 with no direct AST import in tests/*.py.",
+      "phenomenon_property": "Every added production module has a direct test import or assertion pinning its exported contract (or an explicit typed-shim exemption).",
+      "seam_rule": "dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py --list",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py --perturb"
+      ],
+      "proposed_fix_scope": "Add a pinning check for schema_lib.vol (runtime equality to voluptuous and __all__ == ['vol']) in an existing unit/entities check, or explicitly exempt pure TYPE_CHECKING shims.",
+      "files": [
+        "custom_components/heatpump_optimizer/schema_lib.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "new"
+    },
+    {
+      "id": "D7-s3-73",
+      "scope": "D7-s3",
+      "step": "D7.M6",
+      "title": "Two OptimizationResult dataclass fields (store_flux, space_drivers) have zero references",
+      "severity": "low",
+      "claim": "OptimizationResult.store_flux (optimizer.py:2512) and OptimizationResult.space_drivers (optimizer.py:2551) have zero AST loads, zero stores outside their class defaults, zero string-token hits, and zero test references across the entire repository.",
+      "mechanism": "tests/structure.py checks dead_top_level_symbols, dead_methods, dead_nested_functions, and dead_class_constants outside record classes, so unused fields on @dataclass OptimizationResult bypass every structural ratchet check.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count is contention-immune",
+        "tolerance": "exact",
+        "load1": 3.14,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.optimizer:OptimizationResult",
+      "perturbation": {
+        "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py --perturb (removes store_flux and space_drivers field definitions in memory before AST scan)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of dataclass fields across custom_components/heatpump_optimizer/*.py with zero AST loads, zero non-default stores, zero string tokens, and zero test tokens.",
+      "phenomenon_property": "No @dataclass in the package declares fields that nothing writes, reads, or references in production or tests.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py --perturb"
+      ],
+      "proposed_fix_scope": "Remove store_flux and space_drivers from OptimizationResult (and extend structure.py dead-field reachability if appropriate).",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-structure-blind"
+    },
+    {
+      "id": "D7-s3-74",
+      "scope": "D7-s3",
+      "step": "D7.M6",
+      "title": "EmitterLearner._last_separable is written on every observe() call and never read",
+      "severity": "low",
+      "claim": "EmitterLearner._last_separable (emitter_learning.py:736,891) is assigned twice in production and never read in production, string literals, or tests; 8 additional self attributes are write-only in production and read only by tests.",
+      "mechanism": "EmitterLearner._zone_diag_row reads _last_rooms_read and _last_calling_known but never reads _last_separable. Because tests/structure.py does not track write-only instance attributes, neither _last_separable nor the 8 test-only attributes (sysid._slab_fit_used and 7 ThermalModel._step_*/_last_store_below_refused attributes) trigger a dead-code error.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count is contention-immune",
+        "tolerance": "exact",
+        "load1": 3.14,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.emitter_learning:EmitterLearner._last_separable",
+      "perturbation": {
+        "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py --perturb (removes both assignments to self._last_separable in memory)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of non-_attr_ self.<attr> attributes with >=1 AST store, 0 AST loads, 0 string-token matches in production, and 0 token matches in tests/*.py.",
+      "phenomenon_property": "No instance attribute is written on every update cycle without a reader in production or tests.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py --perturb"
+      ],
+      "proposed_fix_scope": "Delete _last_separable from EmitterLearner.__init__ and EmitterLearner.observe (or expose it in _zone_diag_row if intended for diagnostics).",
+      "files": [
+        "custom_components/heatpump_optimizer/emitter_learning.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-structure-blind"
+    },
+    {
+      "id": "D7-s3-75",
+      "scope": "D7-s3",
+      "step": "D7.M6",
+      "title": "Three dead locals include held_limits, calling plant.direct_limits on every valved step",
+      "severity": "low",
+      "claim": "Three non-closure local variables are assigned and never read (zone_physics.py:961 _step_valved_fast.held_limits, ledger.py:302 _refilled.scenario, replay_doc.py:501 sanitise.pv_err), and held_limits invokes _PreparedPlant.direct_limits(dt_hours) on every unmeasured valved step.",
+      "mechanism": "_step_valved_fast appears to have retained the held_limits computation from _step_unvalved_fast while _valved_flows takes no limits parameter. Runtime spying confirms step_implicit_nzone calls _PreparedPlant.direct_limits once per unmeasured valved step solely for the discarded local.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+        "value": 3,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count is contention-immune",
+        "tolerance": "exact",
+        "load1": 3.14,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.zone_physics:_PreparedPlant.direct_limits",
+      "perturbation": {
+        "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py --perturb (removes held_limits assignment in memory and sets StepInput.measured_kw=3.0)",
+        "expected_direction": "down",
+        "observed_value": 2
+      },
+      "metric_definition": "Count of non-underscore, non-nonlocal/global, non-AugAssign local variables assigned with zero AST loads inside their enclosing function (plus wasted_direct_limits_calls=1->0).",
+      "phenomenon_property": "No local variable is computed and discarded, especially via a per-step helper call whose result is ignored.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py --perturb"
+      ],
+      "proposed_fix_scope": "Remove the dead held_limits line in zone_physics._step_valved_fast (after confirming with D2 that valved plants do not apply direct_limits) and replace unused unpacked names scenario/pv_err with _.",
+      "files": [
+        "custom_components/heatpump_optimizer/zone_physics.py",
+        "custom_components/heatpump_optimizer/ledger.py",
+        "custom_components/heatpump_optimizer/replay_doc.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-structure-blind"
+    },
+    {
+      "id": "D7-s3-76",
+      "scope": "D7-s3",
+      "step": "D7.M6",
+      "title": "Two unused external imports escape tests/structure.py's unloaded_package_imports check",
+      "severity": "low",
+      "claim": "dhw_charges.py:22 imports dataclass and emitter_learning.py:23 imports Callable without any runtime load, TYPE_CHECKING usage, or __all__ export in their modules.",
+      "mechanism": "tests/structure.py's unloaded_package_imports inspects only relative package imports (from .<mod> import), leaving unused stdlib/third-party imports invisible to the structural ratchet.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count is contention-immune",
+        "tolerance": "exact",
+        "load1": 3.14,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.dhw_charges:dataclass",
+      "perturbation": {
+        "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py --perturb (removes dataclass from dhw_charges.py and Callable from emitter_learning.py in memory)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of top-level non-relative imports (excluding __future__, TYPE_CHECKING, and __all__) with zero AST loads or string-token matches in the importing module.",
+      "phenomenon_property": "Every module-level import outside TYPE_CHECKING and __all__ is loaded by the module that imports it.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py --perturb"
+      ],
+      "proposed_fix_scope": "Delete the two unused imports.",
+      "files": [
+        "custom_components/heatpump_optimizer/dhw_charges.py",
+        "custom_components/heatpump_optimizer/emitter_learning.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-structure-blind"
+    },
+    {
+      "id": "D7-s3-77",
+      "scope": "D7-s3",
+      "step": "D7.M8",
+      "title": "Hand-rolled try/float coercions diverge from const.finite_float on bool, -inf, and OverflowError",
+      "severity": "medium",
+      "claim": "Across 51 hand-rolled try/float coercion sites outside const.finite_float, boost._due_inside_horizon accepts True, False, and -inf and raises uncaught OverflowError on 10**400, while pump_slots.observed returns 1/0 for bool True/False (6 total disagreements vs owner const.finite_float).",
+      "mechanism": "const.finite_float rejects bool, non-finite floats, and catches (TypeError, ValueError, OverflowError). Sibling sites hand-roll try: float(...) except (TypeError, ValueError) or omit bool/isfinite checks, causing divergent acceptance and uncaught OverflowError on oversized ints.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+        "value": 6,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count is contention-immune",
+        "tolerance": "exact",
+        "load1": 3.12,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.boost:_due_inside_horizon",
+      "perturbation": {
+        "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --perturb (routes boost._due_inside_horizon, grid_fee.peak_window_shown, and fault_log.flag_text through const.finite_float)",
+        "expected_direction": "down",
+        "observed_value": 2
+      },
+      "metric_definition": "Count of probe disagreements (different acceptance or uncaught exception) against owner const.finite_float across [True, False, nan, inf, -inf, '1e309', 10**400, '12.5', 'bad', None].",
+      "phenomenon_property": "Every numeric coercion from external/stored values routes through const.finite_float (rejecting bool, NaN, inf, and oversized ints without raising).",
+      "seam_rule": "dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --list",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --perturb"
+      ],
+      "proposed_fix_scope": "Replace hand-rolled try/float guards in boost._due_inside_horizon, pump_slots.observed, grid_fee.peak_window_shown, and fault_log.flag_text (and audit the remaining 47 sites listed by --list) with const.finite_float.",
+      "files": [
+        "custom_components/heatpump_optimizer/boost.py",
+        "custom_components/heatpump_optimizer/pump_slots.py",
+        "custom_components/heatpump_optimizer/grid_fee.py",
+        "custom_components/heatpump_optimizer/fault_log.py",
+        "custom_components/heatpump_optimizer/const.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-duplicated-rule"
+    },
+    {
+      "id": "D7-s3-78",
+      "scope": "D7-s3",
+      "step": "D7.M8",
+      "title": "21 isinstance(x, (int, float)) sites omit bool rejection and accept True/False as 1/0",
+      "severity": "medium",
+      "claim": "21 isinstance(x, (int, float)) checks omit bool exclusion unlike owner const.typed_number, and all 5 probed production helpers (tariff._stored_peaks, dhw_draws.DrawStats.from_dict, diagnostics._over_age, assistant._number_widget_spec, notifier._comfort) accept bool True/False as 1/0.",
+      "mechanism": "Because bool subclasses int in Python, omitting `and not isinstance(x, bool)` (or calling const.typed_number) lets booleans slip through numeric guards: True becomes a 1.0 kW peak in tariff._stored_peaks, a 1.0 kWh draw in DrawStats.from_dict, a 1.0 min age > False (0) in diagnostics._over_age, step=1.0 in assistant._number_widget_spec, and predicted_min_c=1.0 in notifier._comfort.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+        "value": 5,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count is contention-immune",
+        "tolerance": "exact",
+        "load1": 3.12,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.tariff:_stored_peaks",
+      "perturbation": {
+        "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --perturb (patches the 5 probed helpers in memory to reject bool inputs)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of probed isinstance(x, (int, float)) production helpers accepting bool True/False while owner const.typed_number returns None.",
+      "phenomenon_property": "Every numeric type check over external, stored, or payload values excludes bool by routing through const.typed_number.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --list",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --perturb"
+      ],
+      "proposed_fix_scope": "Replace raw isinstance(x, (int, float)) checks lacking bool exclusion across the 21 listed sites with const.typed_number(x) is not None.",
+      "files": [
+        "custom_components/heatpump_optimizer/tariff.py",
+        "custom_components/heatpump_optimizer/dhw_draws.py",
+        "custom_components/heatpump_optimizer/diagnostics.py",
+        "custom_components/heatpump_optimizer/assistant.py",
+        "custom_components/heatpump_optimizer/notifier.py",
+        "custom_components/heatpump_optimizer/const.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-duplicated-rule"
+    },
+    {
+      "id": "D7-s3-79",
+      "scope": "D7-s3",
+      "step": "D7.M8",
+      "title": "75 hand-rolled clamps split 52 min(max) vs 23 max(min) with opposite NaN outcomes",
+      "severity": "medium",
+      "claim": "Manual clamping has no single owner (52 min(max(x, lo), hi) vs 23 max(lo, min(hi, x))), so NaN yields the lower bound in defrost.derate_from_duty (0.55) but the upper bound 1.0 in battery.VirtualBattery.round_trip_efficiency and dhw_schedule.overlap_fraction.",
+      "mechanism": "In Python, max(lo, nan) returns lo and min(hi, nan) returns hi, so nesting order silently flips NaN handling from fail-low to fail-high (reporting 100% round-trip efficiency or 100% window overlap on NaN).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count is contention-immune",
+        "tolerance": "exact",
+        "load1": 3.12,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.battery:VirtualBattery.round_trip_efficiency",
+      "perturbation": {
+        "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --perturb (patches VirtualBattery.round_trip_efficiency to return 0.0 instead of 1.0 on NaN loss_kw_per_c)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Indicator (1/0) that NaN input produces opposite bound outcomes (1.0 vs lower bound) between battery.VirtualBattery.round_trip_efficiency and defrost.derate_from_duty.",
+      "phenomenon_property": "Clamping shares a single helper with defined non-finite behavior rather than mixing min(max) and max(min) orders.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --list",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --perturb"
+      ],
+      "proposed_fix_scope": "Introduce one shared clamp helper (or check finite inputs before clamping) in const.py and standardize battery.round_trip_efficiency, dhw_schedule.overlap_fraction, and defrost.derate_from_duty on it.",
+      "files": [
+        "custom_components/heatpump_optimizer/battery.py",
+        "custom_components/heatpump_optimizer/dhw_schedule.py",
+        "custom_components/heatpump_optimizer/defrost.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-duplicated-rule"
+    },
+    {
+      "id": "D7-s3-80",
+      "scope": "D7-s3",
+      "step": "D7.M8",
+      "title": "entity._finite and store._sanitize disagree on 5 of 9 probes including np.float32(nan)",
+      "severity": "low",
+      "claim": "Recursive leaf sanitizers entity._finite and store._sanitize disagree on 5 of 9 probes (1e300, 'NaN', '1e300', {nan: 1}, and np.float32(nan)), with store._sanitize passing np.float32(nan) through untouched.",
+      "mechanism": "entity._finite unwraps np.generic before checking isinstance(value, float), so np.float32(nan) becomes None, while store._poisoned checks isinstance(value, float) directly (False for np.float32) so np.float32(nan) passes untouched. Conversely, store._sanitize quarantines ABSURD magnitude, numeric strings, and poisoned dict keys while entity._finite passes them through.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+        "value": 5,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count is contention-immune",
+        "tolerance": "exact",
+        "load1": 3.12,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.store:_sanitize",
+      "perturbation": {
+        "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --perturb (scrubs np.float32(nan) to None in the store._sanitize comparison arm)",
+        "expected_direction": "down",
+        "observed_value": 4
+      },
+      "metric_definition": "Count of probes among 9 inputs where entity._finite and store._sanitize return unequal results (after normalizing dict-key length and np.float32 NaN).",
+      "phenomenon_property": "Recursive leaf sanitization unwraps numpy scalars (including float32) consistently and documents intentional differences (magnitude/string/key rules) against one shared scalar predicate.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --list",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py --perturb"
+      ],
+      "proposed_fix_scope": "Document the intentional boundary split (entity publish vs store persistence) and handle np.floating / Real in store._poisoned if numpy scalars can reach store saves.",
+      "files": [
+        "custom_components/heatpump_optimizer/entity.py",
+        "custom_components/heatpump_optimizer/store.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-duplicated-rule"
+    },
+    {
+      "id": "D7-s3-81",
+      "scope": "D7-s3",
+      "step": "D7.M9",
+      "title": "4 Home Assistant API guards target versions below hacs.json's 2025.6.0 floor",
+      "severity": "low",
+      "claim": "Four production guards check Home Assistant attributes introduced before the declared 2025.6.0 floor: coordinator.py:4537 (async_start_reauth, HA 2024.1), debugger.py:648 (last_reported, explicitly commented pre-2024.3), and inputs.py:267,354 (last_reported).",
+      "mechanism": "hacs.json declares homeassistant 2025.6.0, where ConfigEntry.async_start_reauth and State.last_reported are unconditionally defined. Keeping pre-2024.x hasattr/getattr shims adds dead fallback branches (distinct from the 15 runtime_data guards that handle unloaded ConfigEntry instances).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m9_special_cases.py",
+        "harness_path": "dev/audit/rounds/round13/D7/s3-twin/m9_special_cases.py",
+        "value": 4,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; count is contention-immune",
+        "tolerance": "exact",
+        "load1": 3.1,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.debugger:_record",
+      "perturbation": {
+        "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m9_special_cases.py --perturb (removes hasattr(entry, 'async_start_reauth') and getattr(state, 'last_reported', None) in memory)",
+        "expected_direction": "down",
+        "observed_value": 2
+      },
+      "metric_definition": "Count of hasattr/getattr checks guarding HA APIs introduced strictly before hacs.json's declared floor (2025.6.0), excluding unloaded-entry runtime_data guards.",
+      "phenomenon_property": "Compatibility guards target only APIs that may legitimately be absent at or above hacs.json's declared Home Assistant version floor.",
+      "seam_rule": "dev/audit/rounds/round13/D7/s3-twin/m9_special_cases.py --list",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m9_special_cases.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m9_special_cases.py --perturb"
+      ],
+      "proposed_fix_scope": "Remove pre-2025.6.0 hasattr/getattr guards after ensuring test stubs define async_start_reauth and last_reported, or document any retained test-stub tolerance explicitly.",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/debugger.py",
+        "custom_components/heatpump_optimizer/inputs.py"
+      ],
+      "stop_rule_class": "hygiene",
+      "class_guess": "new"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "All 31 modules added in 8178ae9f36..9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 appear in docs/architecture.md's module map, have >=1 production importer, and appear in >=1 measured test closure.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py",
+      "value": "no_arch_map_entry=0, no_prod_importer=0, no_closure=0"
+    },
+    {
+      "claim": "30 of 31 modules added in 8178ae9f36..9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 have direct AST imports in tests/*.py (only schema_lib.py lacks one).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py",
+      "value": "no_direct_test_import=1 (30/31 imported directly)"
+    },
+    {
+      "claim": "Structural ratchet passes at baseline with zero dead top-level symbols, zero dead methods, zero dead nested functions, zero unloaded relative package imports, zero import cycles, and zero AST window clones.",
+      "command": "PYTHONPATH=tests/hastub python3 tests/structure.py",
+      "value": "rc=0; dead_top_level_symbols=0, dead_methods=0, dead_nested_functions=0, unloaded_package_imports=0, import_cycle_modules=0, duplication_copies=0, in_function_copies=0"
+    },
+    {
+      "claim": "All 4 const.py DYNAMIC_REFERENCES entries are proven live at runtime by sentinel substitution into ThermalParameters.from_config.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+      "value": "dynamic_sentinels_live=4"
+    },
+    {
+      "claim": "The three probed ISO-8601 datetime parsers (drift.stored_instant, price_model._raw_start, replay_doc._pv_time) agree on accept/reject across all 6 test probes.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+      "value": "disagree_fromisoformat=0 (seam_fromisoformat=7)"
+    },
+    {
+      "claim": "Enumerated vendor branch (debugger.py:636 tibber) and version checks (__init__.py:183,194; store.py:461,463,569) have explicit product reasons (price_source selection and schema migration).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s3-twin/m9_special_cases.py",
+      "value": "sc_vendor_branch=1, sc_version_branch=5"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D7/s3-twin/m5_added_modules.py",
+    "dev/audit/rounds/round13/D7/s3-twin/m6_dead_code.py",
+    "dev/audit/rounds/round13/D7/s3-twin/m8_duplicated_shapes.py",
+    "dev/audit/rounds/round13/D7/s3-twin/m9_special_cases.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D6-s1",
+      "file": "docs/architecture.md",
+      "symbol": "The module map (lines 229 and 246)",
+      "what": "zone_learning.py is listed twice in the docs/architecture.md module-map tree with two different descriptions (line 229 and line 246)."
+    },
+    {
+      "owner_seat": "D2-s2",
+      "file": "custom_components/heatpump_optimizer/zone_physics.py",
+      "symbol": "_step_valved_fast",
+      "what": "Line 961 computes held_limits = (limits or plant.direct_limits(dt_hours)) when step.measured_kw is None, but never passes it to _valved_flows; verify whether valved plants should ignore direct_limits or enforce them."
+    },
+    {
+      "owner_seat": "unknown",
+      "file": "custom_components/heatpump_optimizer/zone_groups.py",
+      "symbol": "ZoneActuationSlot / ZoneGroupSpec.actuation_slot",
+      "what": "Parsed and validated in _read_actuation_slot (lines 140-152) and documented as 'acted on by nothing yet'; confirm whether this schema belongs in a future feature or is dead input."
+    }
+  ]
+}

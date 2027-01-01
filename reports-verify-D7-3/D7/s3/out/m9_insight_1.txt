@@ -1,0 +1,22 @@
+CELL winter_two_zone_dhw insight=normal first8h/mean=1.72 on_now=True contradiction=False
+CELL extreme_prices insight=normal first8h/mean=2.11 on_now=True contradiction=False
+CELL mild_windy_rain insight=pre_heating first8h/mean=2.35 on_now=False contradiction=False
+CELL legionella_off insight=normal first8h/mean=2.48 on_now=True contradiction=False
+CELL dhw_learned_windows insight=normal first8h/mean=2.47 on_now=True contradiction=False
+CELL start_below_band insight=normal first8h/mean=1.63 on_now=True contradiction=False
+CELL wide_band insight=normal first8h/mean=2.48 on_now=True contradiction=False
+CELL capacity_tariff insight=normal first8h/mean=2.37 on_now=True contradiction=False
+CELL external_heat_active insight=normal first8h/mean=2.50 on_now=True contradiction=False
+CELL building_preset insight=normal first8h/mean=2.48 on_now=True contradiction=False
+CELL valve_storage_flat_prices insight=normal first8h/mean=0.63 on_now=True contradiction=False
+CELL wood_two_tank insight=normal first8h/mean=1.76 on_now=True contradiction=False
+CELL valve_upper_direct_slab insight=normal first8h/mean=1.81 on_now=True contradiction=False
+CELL peak_masked insight=normal first8h/mean=2.48 on_now=True contradiction=False
+CELL capacity_curve insight=normal first8h/mean=2.65 on_now=True contradiction=False
+CELL direct_flow_carnot insight=normal first8h/mean=1.01 on_now=True contradiction=False
+RESULT plans=17 count
+RESULT plans_with_an_insight=1 count
+RESULT insight_against_plan=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.82 load
+RESULT swapins=0 count
