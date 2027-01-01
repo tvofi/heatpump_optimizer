@@ -1,0 +1,2 @@
+with message: str= English text key= k generated= False
+key only: key= k generated= True

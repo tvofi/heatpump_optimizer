@@ -1,0 +1,89 @@
+71 bare  'accuracy_drift' ['coordinator.py:6746']
+71 bare  'cop_degradation' ['coordinator.py:6587']
+71 bare  'dhw_disinfection_reverted' ['legionella_notices.py:207']
+71 bare  'dhw_disinfection_write_failed' ['legionella_notices.py:223']
+71 bare  'dhw_legionella_above_setpoint' ['legionella_notices.py:146']
+71 bare  'dhw_legionella_off_step' ['legionella_notices.py:85']
+71 bare  'dhw_legionella_unreachable' ['legionella_notices.py:187']
+71 bare  'dhw_legionella_unverified' ['legionella_notices.py:239']
+71 bare  'emitter_kind_unknown' ['__init__.py:342']
+71 bare  'freq_watchdog' ['coordinator.py:7720']
+71 bare  'price_currency' ['coordinator.py:2091']
+71 bare  'price_feed_stale' ['issues.py:187']
+71 bare  'pump_mode_unreadable' ['coordinator.py:3792']
+71 bare  'solve_failures' ['coordinator.py:555']
+71 bare  'solve_shortened' ['issues.py:224']
+71 bare  'solve_worker_fallback' ['coordinator.py:1599 NO-ENTRY']
+71 bare  ISSUE ['fault_hold.py:107 NO-ENTRY']
+71 bare  ISSUE_COMBI_STORE_LAYERED ['issues.py:206']
+71 bare  ISSUE_COOLING ['supply_hold.py:244']
+71 bare  ISSUE_DHW ['setpoint_check.py:210']
+71 bare  ISSUE_DHW_MAX ['setpoint_check.py:226']
+71 bare  ISSUE_DHW_START ['setpoint_check.py:134']
+71 bare  ISSUE_EXTERNAL_OFFER ['scenario_offer.py:304 NO-ENTRY']
+71 bare  ISSUE_FLOOR_RETURN_SILENT ['notifier.py:255']
+71 bare  ISSUE_IGNORED ['pump_arbiter.py:1461']
+71 bare  ISSUE_QUIET ['setpoint_check.py:160']
+71 bare  ISSUE_RETURN ['supply_hold.py:283']
+71 bare  ISSUE_SPACE ['setpoint_check.py:245', 'setpoint_check.py:242']
+71 bare  ISSUE_UNPLANNED ['issues.py:145']
+71 bare  f'dhw_disinfection_switch_lost_{entity_id}' ['legionella.py:647']
+71 bare  f'price_unit_{slot}' ['coordinator.py:2072']
+71 bare  f'store_version_{where}' ['store.py:479 NO-ENTRY']
+71 other f'{issue}_{entry.entry_id}' ['issues.py:130 NO-ENTRY']
+71 other f'{prefix}{verdict.key}{suffix}' ['setup_history.py:335 NO-ENTRY']
+71 other issue_id ['issues.py:94', 'issues.py:112', 'setpoint_check.py:83']
+71 bare  key ['legionella.py:906']
+RESULT distinct_issue_id_expressions=36 count
+RESULT bare_id_expressions=33 count
+RESULT bare_id_sites=34 count
+71 clear without entry arbiter_record.py 304 issues.clear_issue(hass, ISSUE_MANUAL)
+71 clear without entry fault_hold.py 118 issues.clear_issue(hass, ISSUE)
+71 clear without entry repairs.py 74 clear_issue(self.hass, ISSUE_DHW)
+71 clear without entry repairs.py 106 clear_issue(self.hass, scenario_offer.ISSUE_EXTERNAL_OFFER)
+71 clear without entry repairs.py 146 clear_issue(self.hass, scenario_offer.ISSUE_EXTERNAL_OFFER)
+71 clear without entry setup_history.py 317 issues.clear_issue(hass, f'{_ISSUE}{key}_{entry_id}')
+71 clear without entry setup_history.py 331 issues.clear_issue(hass, retired)
+71 clear without entry setup_history.py 333 issues.clear_issue(hass, f'{prefix}{key}{suffix}')
+73 differs button.py 148 | System identification is turned off for {} | System identification is turned off for {entry_ids}: turn on "Allow a one-off measurement experiment" in the o
+73 differs debugger.py 1122 | No debug collection is running for {} | No debug collection is running for Heat Pump Optimizer config entry "{entry_id}"
+RESULT message_and_key=42 count
+RESULT key_only=0 count
+RESULT message_same=30 count
+RESULT message_differs=2 count
+RESULT message_dynamic=10 count
+74 no table row: {'duty_step': 'Pump Duty Step', 'room_average_temperature': 'Room Average Temperature', 'room_separability': 'Room Separability', 'room_temperature_spread': 'Room Temperature Spread', 'slab_temperature_upper_estimated': 'Slab Temperature, Upper Floor (Estimated)'} | named in the section's prose: ['duty_step', 'room_average_temperature', 'room_temperature_spread'] | anywhere in docs: ['duty_step', 'room_average_temperature', 'room_separability', 'room_temperature_spread']
+RESULT strings_sensor_names=68 count
+RESULT readme_header=62 count
+RESULT sensors_without_row=5 count
+74 heading ### Sensors (62 total)
+74 heading ### Binary Sensors (6 total)
+74 heading ### Buttons (7 total)
+74 strings per platform {'climate': 1, 'sensor': 68, 'binary_sensor': 6, 'button': 7, 'switch': 9, 'datetime': 1}
+75 om README.md 427 **2 · Optional sensors.** Add indoor and outdoor temperature sensors, a heat pump on/off switch, and a solar irradiance sensor or Open-Meteo location. You can also add the floor-heating return temperature, a lower-floor 
+75 om docs/architecture.md 24 meteo["Open-Meteo<br/>15-minute irradiance<br/>+ satellite observation"]
+75 om docs/architecture.md 407 Tibber prices and the weather forecast, and refreshes Open-Meteo irradiance
+75 docs/automations.md 159 | `heatpump_optimizer_plan_stale` | the plan is older than three solve cycles (at least 90 minutes) | `entry_id`, `age_minutes` |
+75 docs/configuration.md 890 last running space-heating pass before the swap (up to 90 minutes old), else
+75 docs/configuration.md 1086 - **Rails.** A hot-water-only stretch lasts at most 90 minutes (30 below
+75 docs/configuration.md 1371 | How long to keep assuming it after it stops | 90 min | 15–360, 15 steps | After the evidence fades, the assumption decays over this window rather than clearing — re-planning a full charge the instant a fire burns down 
+75 docs/configuration.md 1420 **Room heat sources.** Up to two heat sources that warm room air directly outside the hydronic loop — a masonry or soapstone heater, wood stove, fireplace, air-to-air heat pump or electric panel. Stored kinds integrate f
+75 docs/configuration.md 1432 | Source A decay time constant | preset default, learned when empty | 0.1–48 h | Stored-heat decay constant `tau` (`10 h` for masonry, `1.5 h` for stove, `0.5 h` for fireplace). Left empty on a slot with both a surface a
+75 docs/configuration.md 1661 | Credit disinfection from any heat source | off | on/off | A wood boiler, solar coil or immersion heater that gets the tank to the anti-legionella temperature counts as a completed cycle either way. Off, it counts the m
+75 docs/configuration.md 1676 | Start circulation before a time frame | 20 min | 0–120, 5 steps | So the loop is already hot when the time frame opens. |
+75 om docs/configuration.md 1692 | Solar production forecast sensors | none | up to 8 sensors | Replaces the built-in irradiance forecast on covered steps with your own production forecast. State-only sensors are refused; missing, stale (over 1440 min) 
+75 om docs/configuration.md 1698 3. **Open-Meteo Solar Forecast** `watts` (`{ISO timestamp: W}`, instantaneous samples; only steps wholly inside `[first, last]` are covered).
+75 docs/configuration.md 1809 | Controller response time | 1.5 h | 0.25–6.0 | Roughly how long the controller takes to act on a new offset, so the optimizer does not ask for changes faster than the system can follow. |
+75 docs/dashboard-card.md 64 | **Plan stale** | No new plan for longer than three solve intervals, and never less than 90 minutes: the same rule the integration uses to stop acting on an old plan. |
+75 docs/heat-curve.md 127 | `ecl110_pid_time_constant_hours` (**Controller response time**) | 1.5 h | Roughly how long the controller takes to act on a new offset, 0.25–6 |
+75 docs/heat-curve.md 316 in 10 to 20 minutes (enpal.de *[forum]*). SG-Ready's 10-minute minimum
+75 om docs/how-it-works.md 69 Note over W: irradiance has three sources, in order:<br/>a local irradiance sensor, then Open-Meteo when<br/>selected (the only minutely_15 request),<br/>else this entity's own forecast
+75 docs/how-it-works.md 722 disinfection temperature for 20 minutes, so a momentary blip at 60 °C credits
+75 docs/how-it-works.md 725 after a restart, the 20 minutes start over.
+75 docs/how-it-works.md 753 frames, with a lead (default 20 minutes) so the loop is hot when they open;
+75 om docs/how-it-works.md 798 | `api.open-meteo.com/v1/forecast` | The planning horizon | Supports `minutely_15`, which matches the optimizer's 15-minute grid exactly |
+75 om docs/how-it-works.md 799 | `satellite-api.open-meteo.com/v1/archive` | Current irradiance | Observed rather than modelled, current to ~10 minutes, so the heat-loss learner trains against what actually happened |
+s3-01 ['away.py:144 _AwayCoord.entry: Any', 'boost.py:161 _BoostCoord.entry: Any', 'early_cutoff.py:142 CutoffInputs.entry: Any', 'pump_arbiter.py:370 ArbiterInputs.entry: Any']
+RESULT untyped_entry_fields=4 count
+RESULT load1=1.73 load
+RESULT thread_factor=1.000 ratio

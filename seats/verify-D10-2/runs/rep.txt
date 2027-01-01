@@ -1,0 +1,17 @@
+Process-solve worker unusable (RuntimeError: spawn_failed); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+RESULT scoped_issue_id_sites=2 count
+RESULT bare_issue_id_sites=35 count
+RESULT missing_entry_id_sites=6 count
+RESULT direct_ir_delete_sites=1 count
+RESULT overwritten_visible_issues=1 count
+RESULT distinct_registry_ids_two_entries=1 count
+RESULT clear_without_entry_id_wipes_peer=1 count
+RESULT unload_deleted_issues=4 count
+RESULT recreated_peer_issues=1 count
+RESULT config_entry_id_passed=0 count
+RESULT issues_json_count=91 count
+RESULT issues_tr_ph_mismatches=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.80 load
+RESULT swapins=0 count
+exit=0

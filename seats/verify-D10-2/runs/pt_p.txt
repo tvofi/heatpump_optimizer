@@ -1,0 +1,21 @@
+requirement: numpy>=1.24.0:installed=2.5.5,py_typed=True,types_pkg=None,stubs_pkg=None,lock_stubs=False
+missing_py_typed=[]
+missing_types_pkg=[]
+RESULT manifest_reqs_total=1 count
+RESULT manifest_reqs_missing_py_typed=0 count
+RESULT manifest_reqs_missing_types_pkg=0 count
+RESULT manifest_reqs_missing_any_stub_installed=0 count
+RESULT scipy_import_untyped_errors=0 count
+RESULT doc_claims_untyped_req_checks=0 count
+RESULT pkg_py_typed_files=1 count
+RESULT bare_entry_annotations=0 count
+RESULT untyped_entry_params=0 count
+RESULT untyped_coordinators=0 count
+RESULT inline_suppressions=0 count
+RESULT missing_func_annotations=0 count
+RESULT threadpoolctl_in_manifest=0 count
+RESULT threadpoolctl_pkg_imports=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=2.11 load
+RESULT swapins=0 count
+exit=0

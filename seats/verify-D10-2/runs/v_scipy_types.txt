@@ -1,0 +1,13 @@
+ARM a
+custom_components/heatpump_optimizer/dhw_planner.py:2078: error: Unexpected keyword argument "no_such_argument" for overloaded function "minimize"  [call-overload]
+custom_components/heatpump_optimizer/dhw_planner.py:2078: error: No overload variant of "minimize" matches argument types "int", "int"  [call-overload]
+Found 2 errors in 1 file (checked 163 source files)
+RESULT scipy_import_errors_a=0 count
+ARM b
+custom_components/heatpump_optimizer/dhw_planner.py:30: error: Library stubs not installed for "scipy.optimize"  [import-untyped]
+custom_components/heatpump_optimizer/dhw_planner.py:30: note: Hint: "python3 -m pip install scipy-stubs"
+custom_components/heatpump_optimizer/dhw_planner.py:2077: error: Library stubs not installed for "scipy"  [import-untyped]
+custom_components/heatpump_optimizer/optimizer.py:56: error: Library stubs not installed for "scipy.optimize"  [import-untyped]
+Found 734 errors in 115 files (checked 163 source files)
+RESULT scipy_import_errors_b=3 count
+RESULT load1=1.49 load

@@ -1,0 +1,14 @@
+raised: ['cop_degradation', 'dhw_legionella_unreachable', 'dhw_legionella_unverified', 'freq_watchdog', 'grid_fee_sign', 'solve_failures']
+after removal: ['cop_degradation', 'dhw_legionella_unreachable', 'dhw_legionella_unverified', 'freq_watchdog', 'grid_fee_sign', 'solve_failures']
+RESULT persistent_raised=6 count
+RESULT persistent_after_unload=6 count
+RESULT persistent_after_removal=6 count
+RESULT persistent_after_removal_perturbed=0 count
+left after its feature is off: {'dhw_legionella_unverified': True, 'dhw_legionella_unreachable': True, 'cop_degradation': True, 'grid_fee_sign': False, 'freq_watchdog': False}
+RESULT stale_after_feature_off=3 count
+RESULT control_freq_watchdog_left=0 count
+RESULT stale_after_feature_off_perturbed=1 count
+RESULT thread_factor=1.000 ratio
+RESULT swapins=0 count
+RESULT load1=1.98 load
+exit=0

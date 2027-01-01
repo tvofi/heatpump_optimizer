@@ -1,0 +1,12 @@
+UNTYPED away.py:144 _AwayCoord.entry: Any
+UNTYPED boost.py:161 _BoostCoord.entry: Any
+UNTYPED early_cutoff.py:142 CutoffInputs.entry: Any
+UNTYPED pump_arbiter.py:370 ArbiterInputs.entry: Any
+TYPED   approach.py:59 ApproachProfile.entry: list[Deque[float]]
+TYPED   coordinator.py:2703 HeatPumpOptimizerCoordinator.config_entry: HeatPumpOptimizerConfigEntry
+TYPED   runs.py:97 Approach.entry: np.ndarray
+RESULT untyped_entry_attributes=4 count
+RESULT thread_factor=1.000
+RESULT load1=1.86
+RESULT swapins=0 count
+exit=0

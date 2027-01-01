@@ -1,0 +1,16 @@
+unverified|disinf off,no tank              still up=True clear calls=0
+unverified|disinf off,tank 48              still up=True clear calls=0
+unreachable|disinf off,no tank             still up=True clear calls=0
+unreachable|disinf off,tank 48             still up=True clear calls=0
+unreachable|disinf off,tank 61             still up=False clear calls=1
+unverified|hot water off                   still up=True clear calls=0
+unreachable|hot water off                  still up=True clear calls=0
+cop|power entity removed                   still up=True clear calls=0
+CONTROL unreachable|disinf on,tank 61      still up=False clear calls=1
+CONTROL freq|back to observe               still up=False clear calls=1
+RESULT notices_stale_after_feature_off=3 count
+RESULT arms_stale=7 of 8
+RESULT controls_left=0 count
+full production cycles run: 10 errors: set()
+RESULT thread_factor=1.000 ratio
+RESULT load1=4.22 load

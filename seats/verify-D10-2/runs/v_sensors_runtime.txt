@@ -1,0 +1,9 @@
+RESULT sensors_tank=62 count
+RESULT disabled_tank=20 count
+RESULT sensors_no_tank=62 count
+RESULT disabled_no_tank=28 count
+conditional sensors (in strings, absent from a plain install): ['duty_step', 'hybrid_source', 'room_average_temperature', 'room_separability', 'room_temperature_spread', 'slab_temperature_upper_estimated']
+extra disabled without a tank: [('sensor', 'dhw_cost'), ('sensor', 'dhw_energy'), ('sensor', 'dhw_heating_cost'), ('sensor', 'dhw_heating_schedule'), ('sensor', 'dhw_setpoint_advisor'), ('sensor', 'plan_dhw_heating'), ('switch', 'block_dhw'), ('switch', 'dhw_boost')]
+RESULT extra_disabled_no_tank=8 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=3.96 load

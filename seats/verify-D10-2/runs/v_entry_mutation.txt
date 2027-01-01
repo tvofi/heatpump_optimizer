@@ -1,0 +1,5 @@
+RESULT mypy_shipped_mutated=0 count
+RESULT mypy_shipped_clean=0 count
+RESULT mypy_typed_mutated=1 count
+custom_components/heatpump_optimizer/away.py:527: error: "ConfigEntry[HeatPumpOptimizerCoordinator]" has no attribute "entry_idd"; maybe "entry_id"?  [attr-defined]
+RESULT load1=5.91 load
