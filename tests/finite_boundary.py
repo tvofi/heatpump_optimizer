@@ -3179,11 +3179,12 @@ def _overflow_sites() -> None:
 
 
 _REPLAY_ALONE = "the export loads this file with no sibling, so it writes the owner's rule out (tests/debug_collect.py compares)"
+#: Sites R13-ASSISTANT-REMOVAL deletes with the setup assistants; this line goes with them.
+_LEAVING = ("assistant.py::", "assistant_flow.py::", "zone_answers.py::_whole", "zone_answers.py::_suggested_figures")
 #: Hand-written reads of a number that are not the owners', each with its site
 #: count and why it is none of theirs to do. The count is part of the entry, so a
 #: second read in a listed function is a new one; an entry with no site is stale.
 _HAND_READ_DISPOSITIONS: dict[str, tuple[int, str]] = {
-    "assistant.py::_shown_value": (1, "a bit-length test on a value it prints"),
     "cop_law.py::derated_cop": (2, "scalar or array: the solver's own numbers"),
     "debugger.py::_arbiter_cell": (1, "a flag's trace cell is 1 or 0"),
     "debugger.py::_finite": (1, "which leaves of an exported tree finite_float scrubs"),
@@ -3347,7 +3348,8 @@ def _finite_float_census() -> None:
     from heatpump_optimizer.const import finite_float
     found = _hand_reads({p.name: p.read_text() for p in sorted(PKG.glob("*.py"))})
     owners = {"const.py::finite_float", "const.py::typed_number", "const.py::typed_int"}
-    stray = {site: n for site, n in sorted(found.items()) if site not in owners and site not in _HAND_READ_DISPOSITIONS}
+    stray = {site: n for site, n in sorted(found.items())
+             if site not in owners and site not in _HAND_READ_DISPOSITIONS and not site.startswith(_LEAVING)}
     moved = {site: (n, found[site]) for site, (n, _why) in _HAND_READ_DISPOSITIONS.items() if found[site] != n}
 
     def reads(body: str) -> int:

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_answers.py:_whole GUARD_OFF e96c28b9",
+  "killed_by": "tests/assistant.py",
+  "old": "    if type(value) is not int or not 1 <= value <= highest:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+}

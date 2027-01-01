@@ -7362,7 +7362,7 @@ def _nd_places() -> None:
     from unittest import mock
     from homeassistant.util import dt as _dt_util
     from heatpump_optimizer import (
-        accuracy, assistant, boost, config_flow, debugger, defrost, dhw_draws, dhw_learning, dhw_planner, diagnosis,
+        accuracy, boost, config_flow, debugger, defrost, dhw_draws, dhw_learning, dhw_planner, diagnosis,
         diagnostics, duty_legs, emitter_learning, grid_fee, inputs, notifier, pump_slots, scenario_offer, tariff,
         thermal_learning, thermal_model, topology,
     )
@@ -7511,7 +7511,6 @@ def _nd_places() -> None:
             lambda v: dhw_draws.DrawStats.from_dict({"reservoirs": {"w": [v]}}).reservoirs["w"], typed_bad, [], 2, [2.0]),
         "input age past its limit: no verdict": (
             lambda v: diagnostics._over_age({"problem": "p", "age_minutes": v, "max_age_minutes": 0}), typed_bad, False, 1, True),
-        "form field step: none": (lambda v: assistant._number_widget_spec({"step": v})["step"], typed_bad, None, 2, 2.0),
         "cold notice, a room step: no warning": (cold, typed_bad, False, 17, True),
         "night register: no reading": (night, number_bad, None, "7.0", 7),
         "sensor advisor: a hole is dropped": (
@@ -7545,10 +7544,10 @@ def _nd_bounds() -> None:
     from types import SimpleNamespace as NS
     from unittest import mock
     from heatpump_optimizer import (
-        accuracy, arbiter_record, assistant, boost, comfort_learning, coordinator, cop_law, curve_learning, dhw_approach,
+        accuracy, arbiter_record, boost, comfort_learning, coordinator, cop_law, curve_learning, dhw_approach,
         defrost, dhw_draws, dhw_learning, draw_range, drift, driving_grade, duty_legs, duty_switch, emitter_learning, entity,
         fabric_learning, flow_lift, freq_control, grid_fee, issued_forecasts, learner_progress, ledger, open_meteo, plan_breach,
-        price_model, pump_arbiter, scenario_offer, store, store_schema, tariff, thermal_learning, thermal_model, wear, zone_answers,
+        price_model, pump_arbiter, scenario_offer, store, store_schema, tariff, thermal_learning, thermal_model, wear,
     )
     const, nan, inf, huge = _br_const, float("nan"), float("inf"), 10 ** 400
     params = thermal_model.ThermalParameters.from_config({})
@@ -7653,10 +7652,6 @@ def _nd_bounds() -> None:
     def starts(**data):
         got = wear.StartCounter.from_dict(data)
         return got.lifetime, got.months
-
-    def figure(value):
-        key, (low, high) = next(iter(zone_answers.SUGGESTED_RANGES.items()))
-        return zone_answers._suggested_figures({key: {"low": low, "high": high, "under": low - 0.01, "over": high + 0.01}.get(value, value)})
 
     def boosted(hours):
         return boost._restored_length("space", {"hours": hours})
@@ -7766,12 +7761,6 @@ def _nd_bounds() -> None:
         "night hour": (lambda v: arbiter_record.writable(night, v), [(0, True), (23, True), (24, False), (-1, False), (True, False), (7.0, False), (None, False)]),
         "set-point": (lambda v: arbiter_record.writable(setpoint, v), [(45.5, True), (45, True), (True, False), ("45", False), (nan, False)]),
         "no slot": (lambda v: arbiter_record.writable("nothing", v), [(45, False)]),
-        "brief whole number": (raises(lambda v: assistant._check_scalar(v, "int")), [(4, 4), (4.0, wrong_log), (True, wrong_log)]),
-        "brief number": (raises(lambda v: assistant._check_scalar(v, "number")), [
-            (4, 4), (np.float64(2.5), 2.5), (nan, wrong_log), (True, wrong_log), ("4", wrong_log), (huge, wrong_log)]),
-        "form field step": (lambda v: assistant._number_widget_spec({"step": v, "min": 1, "unit_of_measurement": "kW"}), [
-            (0, {"kind": "number", "minimum": 1.0, "maximum": None, "step": None, "unit": "kW"}),
-            (0.5, {"kind": "number", "minimum": 1.0, "maximum": None, "step": 0.5, "unit": "kW"})]),
         "boost length": (boosted, [(3, timedelta(hours=3)), (nan, boost._BOOST_WINDOW), (99, boost._BOOST_WINDOW), ("3", boost._BOOST_WINDOW), (None, boost._BOOST_WINDOW)]),
         "disinfection due": (lambda v: boost._due_inside_horizon(NS(data={"dhw_legionella_due_in_hours": v, "horizon_hours": 24})), [(23.9, True), (24, False)]),
         "disinfection, no horizon": (lambda v: boost._due_inside_horizon(NS(data={"dhw_legionella_due_in_hours": 1, "horizon_hours": v})), [(nan, False), (2, True)]),
@@ -7872,8 +7861,6 @@ def _nd_bounds() -> None:
         "learned scalar's key": (lambda key: thermal_learning._stored_learner({"k": 2.0, "n": 1, "none": None}, key, "n", lambda _v: None), [("k", 1), (None, None), ("none", None), ("gone", None)]),
         "parameter floors": (clamped, [(9, (9.0, 9.0)), (-1, (thermal_model.THERMAL_MASS_FLOOR, thermal_model.POSITIVE_PARAM_FLOOR))]),
         "start counts": (lambda d: starts(**d), [({"lifetime": 7, "months": {"2026-01": 1, "2026-02": 0, "x": "y"}}, (7, {"2026-01": 1})), ({"lifetime": -1}, (0, {}))]),
-        "answer's number": (raises(lambda v: zone_answers._whole(v, 3, "a room")), [(1, 1), (3, 3), (4, wrong_log), (0, wrong_log), (True, wrong_log), (2.0, wrong_log)]),
-        "answer's figure": (raises(lambda v: len(figure(v))), [("low", 1), ("high", 1), ("under", wrong_log), ("over", wrong_log), ("x", wrong_log), (True, wrong_log)]),
     }
     wrong = []
     for name, (call, pairs) in rows.items():

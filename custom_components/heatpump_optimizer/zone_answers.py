@@ -18,9 +18,6 @@ from typing import TYPE_CHECKING, Any, Final, NamedTuple
 
 from .const import (
     ROOM_SOURCE_ZONE_BOTH,
-    finite_float,
-    typed_int,
-    typed_number,
 )
 from .entry_config import EntryConfig
 from .zone_groups import (
@@ -209,9 +206,9 @@ SUGGESTED_RANGES: Final = {
 
 
 def _whole(value: Any, highest: int, name: str) -> int:
-    if (number := typed_int(value)) is None or not 1 <= number <= highest:
+    if type(value) is not int or not 1 <= value <= highest:
         raise ValueError(f"{name} is not a number from 1 to {highest}")
-    return number
+    return value
 
 
 def _suggested_figures(item: Mapping[str, Any]) -> dict[str, float]:
@@ -219,10 +216,10 @@ def _suggested_figures(item: Mapping[str, Any]) -> dict[str, float]:
     for key, (low, high) in SUGGESTED_RANGES.items():
         if key not in item:
             continue
-        value = finite_float(typed_number(item[key]))
-        if value is None or not low <= value <= high:
+        value = item[key]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:
             raise ValueError(f"{key} is not a number from {low:g} to {high:g}")
-        figures[key] = value
+        figures[key] = float(value)
     return figures
 
 
