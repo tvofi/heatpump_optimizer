@@ -1,0 +1,124 @@
+[
+ {
+  "id": "D5-s1-01",
+  "harness": "dev/audit/rounds/round13/D5/s1/reader_paths.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "reader_troubles",
+  "expected": null,
+  "got": "12",
+  "rc": 0,
+  "seconds": 0.7,
+  "reproduced": "by-hand",
+  "other": {
+   "documents": "10",
+   "kind_contradiction": "7",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.63",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s1-52",
+  "harness": "dev/audit/rounds/round13/D5/s1/mech.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "long_sentence_units",
+  "expected": null,
+  "got": "183",
+  "rc": 0,
+  "seconds": 3.2,
+  "reproduced": "by-hand",
+  "other": {
+   "outline_rows": "495",
+   "broken_internal_links": "0",
+   "external_links": "24",
+   "heading_defects": "0",
+   "duplicate_paragraphs": "0",
+   "orphan_docs": "0",
+   "comment_blocks": "4303",
+   "dead_paths": "10",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.66",
+  "thread_factor": "1.000",
+  "direction": "up",
+  "perturbed": "184",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D5-s1-53",
+  "harness": "dev/audit/rounds/round13/D5/s1/concise.py",
+  "flags": [
+   "tree unchecked",
+   "load1 from batch",
+   "no thread_factor"
+  ],
+  "metric": "c3_fail",
+  "expected": null,
+  "got": "10",
+  "rc": 0,
+  "seconds": 5.1,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4313",
+   "c3_screen": "21",
+   "c4_screen": "368",
+   "c3_first_reading": "67",
+   "c4_first_reading": "7",
+   "c4_fail": "4",
+   "unjudged": "0"
+  },
+  "held": null,
+  "load1": "1.71",
+  "thread_factor": null,
+  "direction": "down",
+  "perturbed": "2",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "10"
+ },
+ {
+  "id": "D5-s1-54",
+  "harness": "dev/audit/rounds/round13/D5/s1/concise.py",
+  "flags": [
+   "tree unchecked",
+   "load1 from batch",
+   "no thread_factor"
+  ],
+  "metric": "c4_fail",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 5.0,
+  "reproduced": "by-hand",
+  "other": {
+   "units": "4313",
+   "c3_screen": "21",
+   "c4_screen": "368",
+   "c3_first_reading": "67",
+   "c4_first_reading": "7",
+   "c3_fail": "10",
+   "unjudged": "0"
+  },
+  "held": null,
+  "load1": "1.76",
+  "thread_factor": null,
+  "direction": "down",
+  "perturbed": "2",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "4"
+ }
+]
