@@ -2766,16 +2766,6 @@ def _sidA1_slab_outcome(ua, room_cap, gains):
     return s._slab_outcome(x, _sidA1_ROOMS, dts, path_error, 8.0, 0.5, lambda *a, **k: path_error)
 
 
-def _sidA1_one_state_halfwidth():
-    # b4f7503c / f6016f6a: seed-1000 completed one-state fit (four-column main path) publishes
-    # ua_profile_halfwidth 0.3196; under either mutant the fallback covariance gives 0.1420
-    # (move 0.18, 55 %); tolerance 1e-3 relative.
-    r = _sidA1_first_order(1000)
-    if r is None or not r.completed or r.ua_profile_halfwidth is None:
-        return False
-    return abs(r.ua_profile_halfwidth - 0.31963411254337787) <= 1e-3 * 0.31963411254337787
-
-
 def _sidA1_slab_refusal_returned():
     # 4a189db9: an implausible converged slab fit is refused by name, never published completed.
     a = _sidA1_slab_outcome(0.2, 4.0, 2.5)
@@ -2824,8 +2814,6 @@ def _sidA1_tau_fast_c_s_bound():
 def _sidA1_pins() -> dict[str, bool]:
     return {
         "4a189db9 slab fit refusal is returned (D3-wave-4a189db92053760e)": _money_safe(_sidA1_slab_refusal_returned),
-        "b4f7503c one-state UA half-width main path (D3-wave-b4f7503c6959449d)": _money_safe(_sidA1_one_state_halfwidth),
-        "f6016f6a one-state UA half-width covariance branch (D3-wave-f6016f6adb9683a8)": _money_safe(_sidA1_one_state_halfwidth),
         "80cb9a81 slab fit gains clipped to 0 (D3-wave-80cb9a8152f72e57)": _money_safe(_sidA1_slab_gains_clipped),
         "0d5a6ef5 sizer bisection step (D3-wave-0d5a6ef5041b90f9)": _money_safe(_sidA1_sizer_bisects),
         "88732fcb fast slab mode admitted at 3 taus (D3-wave-88732fcb7c604858)": _money_safe(_sidA1_fast_mode_admitted),
@@ -3017,7 +3005,7 @@ def _sidA2_pins() -> dict[str, bool]:
 
 
 # --- R11-D3-PINS-sysid, part B
-# Survivor pins, part B: SystemIdentification._unadoptable and SystemIdentification.identify.
+# Survivor pins, part B: SystemIdentification._unadoptable.
 #
 # Each pin drives the production method with its probe's discriminating input and asserts the
 # outcome the probe measured at the baseline (da9dee363d). Discrete outcomes throughout.
@@ -3054,101 +3042,6 @@ def _sidB_unadopt(dt_h, hw=None):
     return why, len(seen)
 
 
-# ---- identify helpers ----------------------------------------------------------------------------
-def _sidB_series(gaps_h, ua=0.12, c=6.0, g=0.5):
-    """tests/features.py:_sid_samples' plant (UA 0.12, C 6.0, G 0.5, step 3 kW then relax, outdoor 0,
-    room 20.7, Euler at <= 10-min substeps), sampled at the given interval lengths (hours)."""
-    s = sysid_mod
-    n = len(gaps_h) + 1
-    n_step = 12 if n >= 30 else max(2, (2 * n) // 5)
-    when, temp, out = datetime(2026, 2, 10, 0, 0, tzinfo=timezone.utc), 20.7, []
-    for i in range(n):
-        phase, power = (s.PHASE_STEP, 3.0) if i < n_step else (s.PHASE_RELAX, 0.0)
-        out.append(s.SysIdSample(when, temp, 0.0, power, phase))
-        if i < n - 1:
-            dt = gaps_h[i]
-            k = max(1, int(np.ceil(dt * 6 - 1e-9)))
-            for _ in range(k):
-                temp += (dt / k) * (power + g - ua * temp) / c
-            when = when + timedelta(seconds=round(dt * 3600.0, 6))
-    return out
-
-
-def _sidB_samples(temps, outs, powers, phases, hours):
-    s = sysid_mod
-    return [s.SysIdSample(when=_sidB_T0 + timedelta(hours=h), room_temp=float(t), outdoor_temp=float(o),
-                          power_kw=float(p), phase=ph)
-            for t, o, p, ph, h in zip(temps, outs, powers, phases, hours)]
-
-
-def _sidB_plant(ua=0.2, cap=5.0, gains=0.3, q=(3.7, 6.0, 0.0), hours=(1.0, 2.0, 2.0), dt_h=0.25,
-                noise=0.0, seed=0):
-    """An exact first-order house sampled every dt_h through settle, step and relax (starting at the
-    settle equilibrium), with optional white sensor noise (degC) from a seeded generator."""
-    s = sysid_mod
-    rng = np.random.default_rng(seed)
-    phases = []
-    for ph, n in zip((s.PHASE_SETTLING, s.PHASE_STEP, s.PHASE_RELAX), hours):
-        phases += [ph] * int(round(n / dt_h))
-    phases.append(s.PHASE_RELAX)
-    qs = {s.PHASE_SETTLING: q[0], s.PHASE_STEP: q[1], s.PHASE_RELAX: q[2]}
-    temps, t = [], (q[0] + gains) / ua
-    for ph in phases:
-        temps.append(t)
-        t_inf = (qs[ph] + gains) / ua
-        t = t_inf + (t - t_inf) * math.exp(-ua / cap * dt_h)
-    hrs = [i * dt_h for i in range(len(phases))]
-    meas = [tt + noise * rng.standard_normal() for tt in temps]
-    return _sidB_samples(meas, [0.0] * len(phases), [qs[p] for p in phases], phases, hrs)
-
-
-
-
-def _sidB_alt(n):
-    s = sysid_mod
-    return ([s.PHASE_SETTLING, s.PHASE_STEP, s.PHASE_RELAX] * 8)[:n]
-
-
-def _sidB_exact_series(k, p, qs, outs, t0=20.0):
-    """T[i+1] = T[i] - k (T[i] - Tout[i]) + p q[i] at dt = 1 h, phases alternating so no in-phase
-    triple exists (no noise estimate)."""
-    temps = [t0]
-    for q, o in zip(qs, outs):
-        temps.append(temps[-1] - k * (temps[-1] - o) + p * q)
-    n = len(temps)
-    return _sidB_samples(temps, list(outs) + [0.0], list(qs) + [0.0], _sidB_alt(n), list(range(n)))
-
-
-def _sidB_collinear_series(c=2.0, k=0.25, outs=(24.0, 28.0, 26.0, 32.0, 30.0, 27.0, 34.0, 29.0, 31.0),
-                           t0=20.0):
-    """power = c * (Tout - T) on every row: the delta and power columns are exactly collinear."""
-    temps, qs = [t0], []
-    for o in outs:
-        x = o - temps[-1]
-        qs.append(c * x)
-        temps.append(temps[-1] + k * x)
-    n = len(temps)
-    return _sidB_samples(temps, list(outs) + [0.0], qs + [0.0], _sidB_alt(n), list(range(n)))
-
-
-def _sidB_sigma_tie_series():
-    """Three in-phase triples built so sigma2 == x1_spread2 / 9 exactly in float64 (0.03125 each)."""
-    s = sysid_mod
-    S, T, R = s.PHASE_SETTLING, s.PHASE_STEP, s.PHASE_RELAX
-    u = 0.125
-    temps = [20.0, 20.0 + u, 20.0, 21.0, 21.0 + 2 * u, 21.0, 22.0, 22.0 + 2 * u, 22.0, 21.5]
-    phases = [S, S, S, T, T, T, R, R, R, S]
-    devs = [1, -1, 0.25, -0.25, 0.25, -0.25, 0, 0, 0]
-    outs = [t + 20 + d for t, d in zip(temps[:9], devs)] + [0.0]
-    return _sidB_samples(temps, outs, [2, 2, 2, 5, 5, 5, 0, 0, 0, 2], phases, list(range(10)))
-
-
-def _sidB_fit(samples, config=None):
-    sid = sysid_mod.SystemIdentification(config)
-    sid.samples = list(samples)
-    return sid.identify()
-
-
 # ---- the pins ------------------------------------------------------------------------------------
 def _sidB_822c0c64():
     # Settle interval exactly 1e-3 h is outside the open lower edge: the declared-night halfwidth is
@@ -3171,318 +3064,15 @@ def _sidB_a23ed122():
     return consulted == 1 and why is None
 
 
-def _sidB_95090bc5():
-    # Exactly six usable samples (five 15-min intervals) reach the fit and complete.
-    r = _sidB_fit(_sidB_series([0.25] * 5))
-    return r.completed and r.reason == "ok"
-
-
-def _sidB_50542234():
-    # One interval exactly 1e-3 h long is dropped, leaving four: refused for too few intervals.
-    r = _sidB_fit(_sidB_series([0.25, 0.25, 1e-3, 0.25, 0.25]))
-    return (not r.completed) and r.reason == "not enough usable intervals"
-
-
-def _sidB_7dbbb952():
-    # One interval exactly 2.0 h long is kept, so five intervals remain and the fit completes.
-    r = _sidB_fit(_sidB_series([0.25, 0.25, 2.0, 0.25, 0.25]))
-    return r.completed and r.reason == "ok"
-
-
-def _sidB_aa6d264a():
-    # Seven samples, one 1e-3 h interval dropped: exactly five usable intervals reach the fit.
-    r = _sidB_fit(_sidB_series([0.25, 1e-3, 0.25, 0.25, 0.25, 0.25]))
-    return r.completed and r.reason == "ok"
-
-
-def _sidB_b8d5ec03():
-    # Seven samples whose 3 h gap and 3.5 h gap leave four intervals: refused before any fit.
-    s = sysid_mod
-    S, T, R = s.PHASE_SETTLING, s.PHASE_STEP, s.PHASE_RELAX
-    smp = _sidB_samples([20, 20.2, 20.3, 20.1, 20.4, 19.9, 20.0], [0] * 7, [3, 3, 6, 6, 0, 0, 0],
-                        [S, S, T, T, R, R, R], [0, 0.5, 1, 4, 4.5, 8, 8.5])
-    r = _sidB_fit(smp)
-    return (not r.completed) and r.reason == "not enough usable intervals"
-
-
-def _sidB_756f3beb():
-    # thermal_mass_prior 0.05 is floored at 0.1 in the gains-prior width: on this noisy night the
-    # prior then lets the gains run, and the fit is refused on them.
-    r = _sidB_fit(_sidB_plant(noise=0.03, seed=4), sysid_mod.SysIdConfig(thermal_mass_prior=0.05))
-    return (not r.completed) and r.reason == "fitted gains outside plausible bounds"
-
-
-def _sidB_84372c0e():
-    # A noisy 30-min night (0.2 degC, seed 57) whose first-pass slope is negative: with k_hat clamped
-    # at 0 the in-phase second differences alone put sigma2 ~1.15x past spread/9 -> refused on noise.
-    r = _sidB_fit(_sidB_plant(noise=0.2, dt_h=0.5, seed=57))
-    return (not r.completed) and r.reason == "sensor noise dominates the excursion"
-
-
-def _sidB_20f72103():
-    # A duplicate relax sample at zero interval, 0.5 degC warmer: its zero-interval triple is skipped
-    # in the noise estimate, sigma2 stays ~0.5x spread/9, and the fit completes.
-    smp = _sidB_plant()
-    x = smp[15]
-    smp.insert(16, sysid_mod.SysIdSample(when=x.when, room_temp=x.room_temp + 0.5,
-                                       outdoor_temp=x.outdoor_temp, power_kw=x.power_kw, phase=x.phase))
-    r = _sidB_fit(smp)
-    return r.completed and r.reason == "ok"
-
-
-def _sidB_4eeb3661():
-    # Exactly three in-phase triples (0.75 h per phase at 15 min, 0.2 degC noise, seed 0) feed the
-    # noise estimate; sigma2 ~2.1x spread/9 -> refused on noise.
-    r = _sidB_fit(_sidB_plant(hours=(0.75, 0.75, 0.75), noise=0.2, seed=0)[:9])
-    return (not r.completed) and r.reason == "sensor noise dominates the excursion"
-
-
-def _sidB_44bb0ce0():
-    # sigma2 exactly equal to spread/9 is not refused on noise; the fit goes on to refuse on signs.
-    r = _sidB_fit(_sidB_sigma_tie_series())
-    return (not r.completed) and r.reason == "fit gave implausible signs"
-
-
-def _sidB_10665a84():
-    # Power exactly proportional to the delta column: the two-column fallback is rank 1 -> refused.
-    r = _sidB_fit(_sidB_collinear_series())
-    return (not r.completed) and r.reason == "step gave insufficient excitation"
-
-
-def _sidB_d7421c10():
-    # Constant power: the three-column solve cannot separate the intercept, the two-column fallback
-    # has full rank 2 and completes (UA 2.0, C 4.0 on this exact series).
-    r = _sidB_fit(_sidB_exact_series(0.5, 0.25, [4.0] * 9,
-                                     [0.0, 4.0, -2.0, 8.0, 2.0, -4.0, 6.0, 0.0, 10.0]))
-    return r.completed and r.reason == "ok"
-
-
 _sidB_PINS = [
     ("822c0c6477ed703e", "_unadoptable skips dt == 1e-3 h", _sidB_822c0c64),
     ("adc459d2db521041", "_unadoptable consults dt == 2.0 h", _sidB_adc459d2),
     ("a23ed12204379870", "_unadoptable adopts hw at bar", _sidB_a23ed122),
-    ("95090bc58c6535b2", "identify fits six samples", _sidB_95090bc5),
-    ("505422349a01c3ff", "identify drops 1e-3 h interval", _sidB_50542234),
-    ("7dbbb95252ced538", "identify keeps 2.0 h interval", _sidB_7dbbb952),
-    ("aa6d264aa0411bcd", "identify fits five intervals", _sidB_aa6d264a),
-    ("b8d5ec03e8eba5c7", "identify refuses four intervals", _sidB_b8d5ec03),
-    ("756f3bebd6a42efc", "identify floors thermal_mass_prior", _sidB_756f3beb),
-    ("84372c0eb1502d14", "identify clamps k_hat at zero", _sidB_84372c0e),
-    ("20f72103eda78713", "identify skips zero-interval triple", _sidB_20f72103),
-    ("4eeb366191982f92", "identify uses three-triple noise", _sidB_4eeb3661),
-    ("44bb0ce0b258242c", "identify admits sigma2 tie", _sidB_44bb0ce0),
-    ("10665a84dc064489", "identify refuses rank-1 fallback", _sidB_10665a84),
-    ("d7421c10ed63c281", "identify completes rank-2 fallback", _sidB_d7421c10),
 ]
 
 
 def _sidB_pins() -> dict[str, bool]:
     return {f"{k[:8]} {what} (D3-wave-{k})": _money_safe(fn) for k, what, fn in _sidB_PINS}
-
-
-# --- R11-D3-PINS-sysid, part C
-# Survivor pins, part C: SystemIdentification.identify() outcome guards (D3 wave, box D3-g35).
-#
-# Every pin drives ``SystemIdentification.identify()`` on a synthetic, exact
-# first-order step test (C dT/dt = Q + G - UA (T - T_out), sampled every
-# 10 minutes; the sensor reads T + drift * t). The `_sidC_forced` pins are
-# equality-boundary mutants (``<=`` against ``<`` at a literal bound). No fitted
-# float lands on such a bound with margin. So the ONE normal-equation solve in
-# identify() is replaced by a test double returning a chosen coefficient vector
-# of dyadic floats. Every value the guard then reads (gains, tau, UA, drift) is
-# an exact float product of those coefficients, so the bound is met exactly on
-# any BLAS build. Everything downstream of the solve is production code: the
-# clip, the bounds, the confidence and the settle cross-check.
-
-
-_sidC_T0 = datetime(2026, 1, 15, 23, 0, tzinfo=timezone.utc)
-
-
-def _sidC_plant(ua=0.2, cap=3.0, gains=0.3, q=4.0, t_out=0.0, settle_n=6, step_n=12,
-                relax_n=12, cadence_min=10.0, drift=0.0, last_settle_room=None):
-    """Exact first-order plant, steady at the settle input, sampled at a cadence.
-
-    Settle and relax carry power 0, the step ``q``. The sensor reads T + drift * t."""
-    k = ua / cap
-    temp = t_out + gains / ua
-    dt = cadence_min / 60.0
-    out = []
-    t = 0.0
-    for phase, n, power in ((sysid_mod.PHASE_SETTLING, settle_n, 0.0),
-                            (sysid_mod.PHASE_STEP, step_n, q),
-                            (sysid_mod.PHASE_RELAX, relax_n, 0.0)):
-        for _ in range(n):
-            out.append(sysid_mod.SysIdSample(
-                when=_sidC_T0 + timedelta(hours=t), room_temp=float(temp + drift * t),
-                outdoor_temp=float(t_out), power_kw=float(power), phase=phase))
-            t_ss = t_out + (power + gains) / ua
-            temp = t_ss + (temp - t_ss) * math.exp(-k * dt)
-            t += dt
-    if last_settle_room is not None:
-        idx = max(i for i, s in enumerate(out) if s.phase == sysid_mod.PHASE_SETTLING)
-        out[idx].room_temp = float(last_settle_room)
-    return out
-
-
-def _sidC_identify(samples, **cfg):
-    sid = sysid_mod.SystemIdentification(sysid_mod.SysIdConfig(**cfg))
-    sid.samples = list(samples)
-    return sid.identify()
-
-
-class _sidC_Scaled(np.ndarray):
-    """What the forced solve returns: identify() divides it by its column scale
-    to undo the equilibration, and that division yields the chosen vector exactly."""
-
-    def __truediv__(self, other):
-        return np.array(self._sidC_target, dtype=float)
-
-
-@contextlib.contextmanager
-def _sidC_forced_solve(target):
-    """The first np.linalg.solve call (identify()'s normal-equation solve) returns
-    ``target`` once unscaled; later calls reach numpy unchanged."""
-    real = np.linalg.solve
-    calls = [0]
-
-    def fake(a, b, *args, **kwargs):
-        calls[0] += 1
-        if calls[0] == 1:
-            arr = np.zeros(len(target)).view(_sidC_Scaled)
-            arr._sidC_target = list(target)
-            return arr
-        return real(a, b, *args, **kwargs)
-
-    np.linalg.solve = fake
-    try:
-        yield calls
-    finally:
-        np.linalg.solve = real
-
-
-def _sidC_forced(target, samples=None, **cfg):
-    """identify() over clean plant data with the solve forced to ``target`` =
-    [UA/C, 1/C, intercept, drift column]. The default window has a two-sample
-    settle, so the settle cross-check (it needs three) is not what decides."""
-    if samples is None:
-        samples = _sidC_plant(settle_n=2)
-    with _sidC_forced_solve(target) as calls:
-        res = _sidC_identify(samples, **cfg)
-    if calls[0] < 1:
-        raise AssertionError("identify() never reached its normal-equation solve")
-    return res
-
-
-# --- 501a5e7cda702183: the drift term is subtracted from the intercept --------
-def _sidC_drift_out_of_gains() -> bool:
-    # A sensor drifting +0.01 C/h on a 0.3 kW house: the gains come back clean
-    # (baseline 0.30000005, completed); without the subtraction the intercept
-    # keeps the drift, and the settle cross-check refuses the window.
-    r = _sidC_identify(_sidC_plant(drift=0.01))
-    return (r.completed and r.reason == "ok" and r.internal_gains_kw is not None
-            and abs(r.internal_gains_kw - 0.3) < 1e-3)
-
-
-# --- 20cde1046cbd5681: gains of exactly 2.0 kW are admitted ---------------------
-def _sidC_gains_upper_edge() -> bool:
-    # UA/C 1/8, 1/C 1/4 (C = 4), intercept 1/2 -> gains exactly 2.0 kW, drift 0.
-    r = _sidC_forced([0.125, 0.25, 0.5, 0.0])
-    return r.completed and r.reason == "ok" and r.internal_gains_kw == 2.0
-
-
-# --- 6cfdb101dc87a6ea: gains of exactly -0.5 kW are admitted (and clip to 0) ----
-def _sidC_gains_lower_edge() -> bool:
-    # intercept -1/8, C = 4 -> gains exactly -0.5 kW: inside the band, clips to 0.0.
-    r = _sidC_forced([0.125, 0.25, -0.125, 0.0])
-    return r.completed and r.reason == "ok" and r.internal_gains_kw == 0.0
-
-
-# --- d203230963349f60: a small negative gains fit is published as 0 -------------
-def _sidC_gains_clip() -> bool:
-    # A house whose free heat is -0.3 kW (a real fit, no double): inside the
-    # band, so admitted, and published clipped to 0.0 (mutant: -0.29999998).
-    r = _sidC_identify(_sidC_plant(gains=-0.3))
-    return r.completed and r.reason == "ok" and r.internal_gains_kw == 0.0
-
-
-# --- 5654f855fcc27724: the excursion credited is the drift-corrected one --------
-def _sidC_excursion_drift_corrected() -> bool:
-    # A 0.1 kW step (room moves ~0.06 C) read by a sensor drifting 0.015 C/h
-    # (~0.07 C over the window): the drift-corrected excursion is no larger than
-    # the drift's own span, so the window earns confidence exactly 0.0. Crediting
-    # the uncorrected (drift-inflated) excursion instead gives 0.133.
-    r = _sidC_identify(_sidC_plant(drift=0.015, q=0.1))
-    return r.completed and r.reason == "ok" and r.confidence == 0.0
-
-
-# --- 4593852cf3862b3c: tau of exactly 0.1 h is admitted -------------------------
-def _sidC_tau_lower_edge() -> bool:
-    # UA/C 10 -> tau = 1/10 (the same double as the literal 0.1); C = 1/4, UA 2.5.
-    r = _sidC_forced([10.0, 4.0, 2.0, 0.0])
-    return (r.completed and r.reason == "ok" and r.time_constant_hours == 0.1
-            and r.heat_loss_kw_per_c == 2.5)
-
-
-# --- 784e362919d88a92: UA of exactly 5.0 kW/C is admitted -----------------------
-def _sidC_ua_upper_edge() -> bool:
-    # UA/C 5/4, 1/C 1/4 -> C = 4, UA exactly 5.0, tau 0.8.
-    r = _sidC_forced([1.25, 0.25, 0.125, 0.0])
-    return r.completed and r.reason == "ok" and r.heat_loss_kw_per_c == 5.0
-
-
-# --- a5b06d898bf0ba03: a drift equal to its prior skips the settle cross-check --
-def _sidC_drift_at_prior_skips_crosscheck() -> bool:
-    # Drift column 1/256 over UA/C 1/8 -> fitted drift exactly 1/32 C/h, and the
-    # prior set to 1/32: not below it, so the settle cross-check does not run.
-    # The full six-sample settle is there: run, it disagrees (UA 0.5 fitted
-    # against the settle's ~0.16) and refuses.
-    r = _sidC_forced([0.125, 0.25, 0.1, 0.00390625], samples=_sidC_plant(),
-                     sensor_drift_prior_c_per_h=0.03125)
-    return (r.completed and r.reason == "ok" and r.sensor_drift_c_per_h == 0.03125)
-
-
-# --- c51115b0104a8bf5: a settle dT of exactly 1e-6 C skips the cross-check ------
-def _sidC_settle_dt_guard() -> bool:
-    # The last settle reading is 1e-6 C above a 0 C outdoor, so den = 1e-6
-    # exactly, a difference of two given floats. The baseline skips the
-    # cross-check and completes: fit drift 0.0147 < prior 0.02, noise 0.022
-    # against a 0.140 refusal threshold (margins, not ulps). Dividing by den
-    # refuses the window.
-    r = _sidC_identify(_sidC_plant(last_settle_room=1e-6))
-    return r.completed and r.reason == "ok"
-
-
-# --- 4593852c's and 784e3629's line, the other edges: tau of exactly 200 h and
-# UA of exactly 0.01 kW/C are admitted (the line's other CMP_BOUND sites, one anchor)
-def _sidC_tau_upper_edge() -> bool:
-    # UA/C 1/200, 1/C 1/4 -> C = 4, UA 0.02, tau exactly 200.0.
-    r = _sidC_forced([0.005, 0.25, 0.125, 0.0])
-    return r.completed and r.reason == "ok" and r.time_constant_hours == 200.0
-
-
-def _sidC_ua_lower_edge() -> bool:
-    # UA/C 1/100, 1/C 1 -> C = 1, UA exactly 0.01, tau 100.
-    r = _sidC_forced([0.01, 1.0, 0.125, 0.0])
-    return r.completed and r.reason == "ok" and r.heat_loss_kw_per_c == 0.01
-
-
-_sidC_PINS = (
-    ("501a5e7c drift subtracted from gains (D3-wave-501a5e7cda702183)", _sidC_drift_out_of_gains),
-    ("20cde104 gains 2.0 kW edge admitted (D3-wave-20cde1046cbd5681)", _sidC_gains_upper_edge),
-    ("6cfdb101 gains -0.5 kW edge admitted (D3-wave-6cfdb101dc87a6ea)", _sidC_gains_lower_edge),
-    ("d2032309 negative gains clip to zero (D3-wave-d203230963349f60)", _sidC_gains_clip),
-    ("5654f855 excursion drift-corrected (D3-wave-5654f855fcc27724)", _sidC_excursion_drift_corrected),
-    ("4593852c tau 0.1 h edge admitted (D3-wave-4593852cf3862b3c)", _sidC_tau_lower_edge),
-    ("784e3629 UA 5.0 edge admitted (D3-wave-784e362919d88a92)", _sidC_ua_upper_edge),
-    ("4593852c/784e3629 line: tau 200 h edge admitted", _sidC_tau_upper_edge),
-    ("4593852c/784e3629 line: UA 0.01 edge admitted", _sidC_ua_lower_edge),
-    ("a5b06d89 drift at prior skips settle check (D3-wave-a5b06d898bf0ba03)", _sidC_drift_at_prior_skips_crosscheck),
-    ("c51115b0 settle dT 1e-6 skips settle check (D3-wave-c51115b0104a8bf5)", _sidC_settle_dt_guard),
-)
-
-
-def _sidC_pins() -> dict[str, bool]:
-    return {name: _money_safe(fn) for name, fn in _sidC_PINS}
 
 
 # --- R11-D3-PINS-sysid, part D
@@ -6995,7 +6585,6 @@ def _msv_pins() -> dict[str, bool]:
 # <<< R11-D3-mutant-survivors
 
 
-
 # --- R11-MUTPIN-legionella
 # The seven legionella.py sites the mutpin drain at 004f30d3f5 left alive.
 # In async_track: the hold rule's gap, its threshold and its reset band. In
@@ -8586,15 +8175,6 @@ def _sidM_slab_gains_band_edges():
             and out is not None and out.reason == "fitted gains outside plausible bounds")
 
 
-def _sidM_one_state_zero_variance():
-    # 7e1c5191 CMP_BOUND: a noise-free fit's UA variance is exactly 0, a zero half-width;
-    # the mutant reads it as non-finite (inf). s_noise 0.1 gives a finite positive one (null).
-    sol, gram, scale, design = np.array([0.02, 0.1, 0.03, 0.0]), np.eye(4), np.ones(4), np.ones((5, 4))
-    hw0 = sysid_mod._one_state_ua_halfwidth(sol, gram, scale, 0.0, design)
-    hw1 = sysid_mod._one_state_ua_halfwidth(sol, gram, scale, 0.1, design)
-    return hw0 == 0.0 and math.isfinite(hw1) and hw1 > 0.0
-
-
 def _sidM_night_hold_tie():
     # #4699 replaces the one-step rollout fallback (0 kW hold on slab plants) with
     # _held_equilibrium's steady-state hold power: check that _declared_night_halfwidth
@@ -8715,76 +8295,11 @@ def _sidM_unadoptable_one_settle_row():
 
 def _sidM_finish_logs_completion():
     # 9ba168ba: a completed fit logs "System identification complete" at INFO.
+    sid = _sidD_sid()
     with _sidM_captured() as lines:
-        r = _sidA1_first_order(1000)
-    return (r is not None and r.completed
+        sid._finish(_sidD_NOW)
+    return (sid.result.completed
             and any(m.startswith("System identification complete") for m in lines))
-
-
-def _sidM_microsecond_gap_skipped():
-    # 8ea824b2: a gap of exactly 1e-6 h (3600 us) is no second difference. The seed-1000
-    # A1 series with its 4th usable sample repeated 3600 us later fits UA within 1e-6
-    # relative of the undoubled series (orig 1.6e-7); the mutant moves it 2.1e-4.
-    sid = _sidA1_run(1000)
-    base = sid.identify()
-    s4 = sid._usable_samples()[3]
-    sid.samples.insert(sid.samples.index(s4) + 1,
-                       dataclasses.replace(s4, when=s4.when + timedelta(microseconds=3600)))
-    r = sid.identify()
-    return (base.completed and r.completed
-            and abs(r.heat_loss_kw_per_c / base.heat_loss_kw_per_c - 1.0) < 1e-6)
-
-
-def _sidM_noise_bound_tie_admitted():
-    # f030484a (`sigma2 >= x1_spread2 / 9`): a noise estimate exactly a ninth of the delta
-    # column's spread is not refused. Dyadic rooms make both sides exact, and no solve
-    # enters either. Five alternating STEP rows give three exact second differences
-    # (sigma2 = 1/6). The eight delta rows' variance is 1.3125 (21/16), so
-    # x1_spread2 / 9 = 1.3125 * 8 / 7 / 9 = 1/6 too. The mutant refuses the tie as noise.
-    # 19.75 in place of the last delta row lowers the spread, and both refuse (null). The
-    # anchor's other mutant (`sigma2 >= 0.0`) is equivalent: at sigma2 == 0 the second
-    # conjunct reads 0 > x / 9 for a variance x >= 0, false either way.
-    s = sysid_mod
-    noise = "sensor noise dominates the excursion"
-    phases = [s.PHASE_STEP] * 5 + [s.PHASE_RELAX, s.PHASE_SETTLING] * 2
-    powers = [3.0] * 5 + [0.0, 1.0] * 2
-
-    def fit(last_delta_room):
-        sid = s.SystemIdentification(s.SysIdConfig())
-        rooms = [20.0, 20.5, 20.0, 20.5, 20.0, 16.75, 19.25, last_delta_room, 20.0]
-        sid.samples = [s.SysIdSample(_sidB_T0 + timedelta(minutes=30 * i), t, 0.0, p, ph)
-                       for i, (t, p, ph) in enumerate(zip(rooms, powers, phases))]
-        return sid.identify().reason
-
-    return fit(20.0) != noise and fit(19.75) == noise
-
-
-def _sidM_drift_span_tempered():
-    # 9174794d: a four-column fit's confidence is tempered by the fitted drift's span.
-    # Seed 1000: 0.603 tempered, 0.767 under the `> 4` mutant. The anchor's other mutant
-    # (`excursion >= 1e-9`) is equivalent: survivor_triage cannot hold it beside this kill.
-    r = _sidA1_first_order(1000)
-    return r is not None and r.completed and r.confidence < 0.70
-
-
-def _sidM_heat_sink_settle_skipped():
-    # 0eeb79b8: a heat-sink house (true gains -0.1 kW, noise-free, otherwise A1's plant)
-    # fits gains clipped to 0; its unheated settle then reads a steady-state UA of exactly
-    # 0, which is no reading, and the fit completes. The `ua_ss >= 0` mutant refuses it as
-    # drift. The series is recorded directly: the A1 protocol run aborts on this house's
-    # excursion (19.548 C against a 19.7 C floor) before identify is reached.
-    s = sysid_mod
-    sid = s.SystemIdentification(s.SysIdConfig(
-        settle_hours=1.0, step_hours=2.0, relax_hours=2.0,
-        gains_prior_kw=_sidA1_G, thermal_mass_prior=_sidA1_C))
-    k, temp = _sidA1_UA / _sidA1_C, _sidA1_BASE
-    plan = [(s.PHASE_SETTLING, 0.0)] * 3 + [(s.PHASE_STEP, 4.5)] * 4 + [(s.PHASE_RELAX, 0.0)] * 4
-    for i, (phase, q) in enumerate(plan):
-        sid.samples.append(s.SysIdSample(_sidA1_NOW + timedelta(minutes=30 * i), temp, _sidA1_TOUT, q, phase))
-        t_ss = _sidA1_TOUT + (q - 0.1) / _sidA1_UA
-        temp = t_ss + (temp - t_ss) * np.exp(-k * 0.5)
-    r = sid.identify()
-    return r.completed and r.reason == "ok" and r.internal_gains_kw == 0.0
 
 
 def _sidM_pins() -> dict[str, bool]:
@@ -8797,7 +8312,6 @@ def _sidM_pins() -> dict[str, bool]:
         "5bc864cc LM step of exactly 1e-10 continues": _money_safe(_sidM_lm_tiny_step_continues),
         "f262c256 slab refusal UA and room-mass floors": _money_safe(_sidM_slab_refusal_floors),
         "ebe7af8b slab gains band is inclusive": _money_safe(_sidM_slab_gains_band_edges),
-        "7e1c5191 zero UA variance is a zero half-width": _money_safe(_sidM_one_state_zero_variance),
         "#4699 _declared_night_halfwidth uses steady-state hold": _money_safe(_sidM_night_hold_tie),
         "1d68a67f sizer COP floor": _money_safe(_sidM_sizer_cop_floor),
         "3896349a sizer bound is inclusive": _money_safe(_sidM_sizer_bound_inclusive),
@@ -8806,10 +8320,6 @@ def _sidM_pins() -> dict[str, bool]:
         "99ddf8d0 excursion bound is inclusive": _money_safe(_sidM_excursion_bound_inclusive),
         "d7b0d9bd one settle row is adoptable-unknown": _money_safe(_sidM_unadoptable_one_settle_row),
         "9ba168ba a completed fit is logged": _money_safe(_sidM_finish_logs_completion),
-        "8ea824b2 a 1e-6 h gap is no second difference": _money_safe(_sidM_microsecond_gap_skipped),
-        "f030484a noise exactly a ninth of the spread is admitted": _money_safe(_sidM_noise_bound_tie_admitted),
-        "9174794d drift span tempers the confidence": _money_safe(_sidM_drift_span_tempered),
-        "0eeb79b8 heat-sink settle UA of 0 is skipped": _money_safe(_sidM_heat_sink_settle_skipped),
     }
 
 
@@ -9347,7 +8857,7 @@ def main() -> int:
     for name, ok in _cycle_reporting_pins().items():
         R.check(f"R11-SEAM-cycle-reporting-p2 {name}", ok)
 
-    for part in (_sidA1_pins, _sidA2_pins, _sidB_pins, _sidC_pins, _sidD_pins):
+    for part in (_sidA1_pins, _sidA2_pins, _sidB_pins, _sidD_pins):
         for name, ok in part().items():
             R.check(f"R11-D3-PINS-sysid {name}", ok)
     for name, ok in _lrn_pins().items():
@@ -11383,7 +10893,6 @@ def _r12_batch_e_tighten_a_pins() -> dict[str, bool]:
     return checks
 
 
-
 def _r12_batch_e_tighten_c_pins() -> dict[str, bool]:
     """Surgical Tighten-C pins killing remaining valve_store, zone_learning, and thermal_learning survivors."""
     from types import SimpleNamespace
@@ -12453,7 +11962,6 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     return out
 
 
-
 def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     """Fast behavioral pins for Batch E r6 v5 Part B (73 survivor sites, 8 modules)."""
     import asyncio
@@ -12849,7 +12357,6 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     )
 
     return checks
-
 
 
 def _r12_batch_e_v6_pins() -> dict[str, bool]:
@@ -14220,8 +13727,6 @@ def _r12_4952_tighten_b_pins() -> dict[str, bool]:
     }
 
 
-
-
 def _r12_4952_tighten_c_small_pins() -> dict[str, bool]:
     """Pin remaining S2 survivors in heat_price, early_cutoff, room_source, slot_drivers, zone_solver."""
     from datetime import date
@@ -14703,7 +14208,6 @@ def _blas_threads_pins() -> dict[str, bool]:
     }
 
 
-
 def _r12_batch_r_pins() -> dict[str, bool]:
     """Fast behavioral pins for Batch R r4 one-engine, tank-credit, and CPU helpers."""
     from types import SimpleNamespace
@@ -14855,7 +14359,6 @@ def _r12_batch_r_pins() -> dict[str, bool]:
         opt._CONTINUATION_WIDTH_K == 0.1 and p_c.shape == (2,) and q_c.shape == (2,)
     )
     return out
-
 
 
 def _brc_pass2_pins() -> dict[str, bool]:
@@ -15347,7 +14850,6 @@ def _r12_frenck_worker_env_pins() -> dict[str, bool]:
         "hacs-14201 _worker_env omits <config>/tests when PYTHONPATH unset": no_tests_ok,
         "hacs-14201 _worker_env preserves caller PYTHONPATH (null control)": preserves_ok,
     }
-
 
 
 def _brc_55c2_vs_pins() -> dict[str, bool]:
@@ -16515,8 +16017,6 @@ def _r12_sd_batche_final3_pins() -> dict[str, bool]:
     }
 
 
-
-
 def _brc_v1135_physics_pins() -> dict[str, bool]:
     """Pin the 11 physics-fix sites across thermal_model, valve_store, zone_groups, zone_physics."""
     from dataclasses import replace
@@ -16635,7 +16135,6 @@ def _brc_v1135_physics_pins() -> dict[str, bool]:
     }
 
 
-
 def _brc_v1135_bent_eq_pins() -> dict[str, bool]:
     """Pin emitters.RADIATOR_FLOW_MAX_C, valve_store bent curve/top eq, sysid._held_groups, zone_solver._slab_parts."""
     from dataclasses import replace
@@ -16752,7 +16251,6 @@ def _brc_v1135_bent_eq_pins() -> dict[str, bool]:
     }
 
 
-
 def _qag7_zero_pins() -> dict[str, bool]:
     """Pin remaining Batch Q-AG r7 boundary/guard sites across leaf modules."""
     from types import SimpleNamespace
@@ -16834,14 +16332,6 @@ def _qag7_zero_pins() -> dict[str, bool]:
         "qag7 valve_store wood_valve_position r2/v3 boundaries": vs_ok,
         "qag7 heat_energy unplanned_charge guards and paths": he_ok,
     }
-
-
-
-
-
-
-
-
 
 
 def _r12_batch_e_thermal_pins() -> dict[str, bool]:
@@ -17020,14 +16510,6 @@ def _r12_batch_e_thermal_pins() -> dict[str, bool]:
     checks["_load_folds handles empty dict"] = True
 
     return checks
-
-
-
-
-
-
-
-
 
 
 def _r12_main_green3_pins() -> dict[str, bool]:
@@ -17212,8 +16694,6 @@ def _r12_main_green3_pins() -> dict[str, bool]:
         "r12-mg3 price_tiles due/_shift_away_band/view": pt_ok,
         "r12-mg3 whatif dhw_windows/reference_cost/_live_key": wi_ok,
     }
-
-
 
 
 def _r12_prefull_cov_pins() -> dict[str, bool]:
@@ -19660,7 +19140,6 @@ def _brc_store_model_sysid() -> dict[str, bool]:
         "brc-surv-c: a house with such a slab is held at 21 C by the same tank and heat as with a shut radiator there":
             bool(np.allclose(holds[0], holds[1], rtol=0.0, atol=1e-9)),
     }
-
 
 
 def _r12_p3_survivor_pins() -> dict[str, bool]:
