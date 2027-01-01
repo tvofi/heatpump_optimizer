@@ -828,13 +828,13 @@
       "message": "Varmepumpens kostnader i {month}: {total} {currency}, {saving} mer enn med en vanlig termostat."
     },
     "message_receipt_wood_estimated": {
-      "message": "En anslått kostnad for ved er trukket fra besparelsen."
+      "message": "Besparelsen trekker fra en anslått vedkostnad."
     },
     "message_receipt_wood_not_counted": {
-      "message": "Kostnaden for ved er ikke regnet med: prisen eller en sensor for å anslå den mangler."
+      "message": "Besparelsen inkluderer varme fra ved. Vedens kostnad er ikke regnet med: prisen eller sensorene som anslår den mangler."
     },
     "message_receipt_below_meter": {
-      "message": "Ingen besparelse oppgis: sammenligningen brukte under halvparten av energien måleren registrerte, så den kan ikke stemme."
+      "message": "Ingen besparelse oppgis for en måned der referansen brukte under halvparten av energien måleren registrerte: en så lav referanse er en feil, ikke en besparelse."
     },
     "message_button_repairs": {
       "message": "Åpne Reparasjoner"

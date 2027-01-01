@@ -16358,7 +16358,7 @@ class _MpHome:
         self.config = {"indoor_temp_entity": "sensor.indoor", **config}
         self.issues, self.ticks = [], 0.0
 
-    async def start(self, state=_MpState.running, keep=False):
+    async def start(self, state=_MpState.running, keep=False, told=True):
         """Set the entry up. A notice that is not persistent is gone from Repairs until its check raises it."""
         self.hass, self.entry = FakeHass(), FakeEntry(entry_id=self.entry_id)
         self.entry.title = "Home"
@@ -16368,6 +16368,8 @@ class _MpHome:
         self.entry.async_create_background_task = lambda hass, coro, name, eager_start=True: self.saves.append(coro)
         await _mp_no.async_setup_notifier(self.hass, self.entry, self.coord)
         await self.settle()
+        if told and state is _MpState.running:
+            await self.timer()
         return self
 
     async def settle(self):
@@ -16470,7 +16472,7 @@ async def _mp_lives():
         h.say("price_feed_stale")
         early = [await h.cycle(room=15.0) for _ in range(12)], sorted(_mp_no._NOTIFIERS[h.coord]._outbox.told), await h.timer()
         h.hass.at_started.pop()(h.hass)
-        out["late"] = early, await h.timer(), h.told()
+        out["late"] = early, await h.timer(), h.told(), await h.timer(), h.told()
         out["reload"] = [(await h.start(keep=True)).told(), await h.cycle(0.1, room=15.0)]
         h = await home("mp_stopped").start(_MpState.starting)
         h.say("price_feed_stale")
@@ -16573,8 +16575,8 @@ R.check(
 )
 R.check("a cycle whose reading did not come raises none", _mp["unread"] == ([], []), f"{_mp['unread']}")
 R.check(
-    "before Home Assistant has started nothing is fired and nothing marked told; 60 s after it, both are; a reload repeats nothing",
-    _mp["late"] == (([[]] * 12, [], []), [60.0], ["house_cold", "price_feed_stale"]) and _mp["reload"] == [[], []],
+    "before Home Assistant has started nothing is fired and nothing marked told; 60 s and the gathering after it, both are; a reload repeats nothing",
+    _mp["late"] == (([[]] * 12, [], []), [60.0], [], [10.0], ["house_cold", "price_feed_stale"]) and _mp["reload"] == [[], []],
     f"{_mp['late']} {_mp['reload']}",
 )
 R.check("an unload drops the listeners, the wait for the start and the timer",
@@ -16637,9 +16639,11 @@ R.check("every event's message in English",
             "saving": ["The heat pump's costs in 2026-12: 612 SEK, 148 SEK (19 %) less than with a plain thermostat."],
             "dearer": ["The heat pump's costs in 2026-12: 612 SEK, 20 SEK more than with a plain thermostat."],
             "cost": ["The heat pump's costs in 2026-12: 612 SEK."],
-            "wood": ["The heat pump's costs in 2026-12: 612 SEK, 148 SEK less than with a plain thermostat. An estimated cost of firewood is subtracted from the saving."],
-            "meter": ["The heat pump's costs in 2026-12: 612 SEK. No saving is given: the comparison used less than half the energy that the meter recorded, so it cannot be right."],
-            "unpriced": ["The heat pump's costs in 2026-12: 612 SEK. The cost of firewood is not counted: its price, or a sensor to estimate it, is missing."],
+            "wood": ["The heat pump's costs in 2026-12: 612 SEK, 148 SEK less than with a plain thermostat. The saving subtracts an estimated firewood cost."],
+            "meter": ["The heat pump's costs in 2026-12: 612 SEK. No saving is stated for a month whose baseline used under half the energy the meter recorded: "
+                      "a baseline that low is a fault, not a saving."],
+            "unpriced": ["The heat pump's costs in 2026-12: 612 SEK. The saving includes heat from wood. Firewood's cost is not counted: its price or the "
+                         "sensors that estimate it are missing."],
             "stale": ["Hall has sent nothing new for 190 minutes."], "ahead": ["sensor.gone reports a time that is ahead of the clock."],
             "plan": ["The heating plan is 95 minutes old, and no new one has been made."],
             "manual": ["Safety rules have released part of your manual heating plan. Steps released: 2.\n"

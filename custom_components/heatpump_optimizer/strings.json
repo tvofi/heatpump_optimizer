@@ -828,13 +828,13 @@
       "message": "The heat pump's costs in {month}: {total} {currency}, {saving} more than with a plain thermostat."
     },
     "message_receipt_wood_estimated": {
-      "message": "An estimated cost of firewood is subtracted from the saving."
+      "message": "The saving subtracts an estimated firewood cost."
     },
     "message_receipt_wood_not_counted": {
-      "message": "The cost of firewood is not counted: its price, or a sensor to estimate it, is missing."
+      "message": "The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing."
     },
     "message_receipt_below_meter": {
-      "message": "No saving is given: the comparison used less than half the energy that the meter recorded, so it cannot be right."
+      "message": "No saving is stated for a month whose baseline used under half the energy the meter recorded: a baseline that low is a fault, not a saving."
     },
     "message_button_repairs": {
       "message": "Open Repairs"

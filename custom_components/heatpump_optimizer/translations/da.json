@@ -828,13 +828,13 @@
       "message": "Varmepumpens udgifter i {month}: {total} {currency}, {saving} mere end med en almindelig termostat."
     },
     "message_receipt_wood_estimated": {
-      "message": "En anslået udgift til brænde er trukket fra besparelsen."
+      "message": "Besparelsen fratrækker en anslået brændeomkostning."
     },
     "message_receipt_wood_not_counted": {
-      "message": "Udgiften til brænde er ikke talt med: prisen eller en sensor til at anslå den mangler."
+      "message": "Besparelsen omfatter varme fra brænde. Brændets omkostning er ikke medregnet: prisen eller sensorerne, der anslår den, mangler."
     },
     "message_receipt_below_meter": {
-      "message": "Der angives ingen besparelse: sammenligningen brugte under halvdelen af den energi, måleren registrerede, så den kan ikke passe."
+      "message": "Der angives ingen besparelse for en måned, hvor baselinen brugte under halvdelen af den energi, måleren registrerede: en så lav baseline er en fejl, ikke en besparelse."
     },
     "message_button_repairs": {
       "message": "Åbn Reparationer"

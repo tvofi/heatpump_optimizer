@@ -828,13 +828,13 @@
       "message": "Lämpöpumpun kustannukset, {month}: {total} {currency}, {saving} enemmän kuin tavallisella termostaatilla."
     },
     "message_receipt_wood_estimated": {
-      "message": "Säästöstä on vähennetty arvioitu polttopuiden kustannus."
+      "message": "Säästöstä vähennetään arvioitu polttopuukustannus."
     },
     "message_receipt_wood_not_counted": {
-      "message": "Polttopuiden kustannusta ei ole laskettu mukaan: hinta tai anturi sen arvioimiseen puuttuu."
+      "message": "Säästö sisältää puusta saadun lämmön. Polttopuun kustannusta ei lasketa: sen hinta tai sitä arvioivat anturit puuttuvat."
     },
     "message_receipt_below_meter": {
-      "message": "Säästöä ei ilmoiteta: vertailussa oli alle puolet mittarin mittaamasta energiasta, joten se ei voi pitää paikkaansa."
+      "message": "Säästöä ei ilmoiteta kuukaudelle, jonka vertailukohta käytti alle puolet mittarin kirjaamasta energiasta: näin alhainen vertailukohta on vika, ei säästö."
     },
     "message_button_repairs": {
       "message": "Avaa Korjaukset"

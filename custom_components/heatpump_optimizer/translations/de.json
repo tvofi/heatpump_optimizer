@@ -828,13 +828,13 @@
       "message": "Kosten der Wärmepumpe im Monat {month}: {total} {currency}, {saving} mehr als mit einem einfachen Thermostat."
     },
     "message_receipt_wood_estimated": {
-      "message": "Geschätzte Kosten für Brennholz sind von der Ersparnis abgezogen."
+      "message": "Die Einsparung zieht geschätzte Brennholzkosten ab."
     },
     "message_receipt_wood_not_counted": {
-      "message": "Die Kosten für Brennholz sind nicht mitgerechnet: Der Preis oder ein Sensor zum Schätzen fehlt."
+      "message": "Die Einsparung enthält Wärme aus Holz. Die Kosten für das Brennholz sind nicht berücksichtigt: Preis oder Sensoren für die Schätzung fehlen."
     },
     "message_receipt_below_meter": {
-      "message": "Es wird keine Ersparnis genannt: Der Vergleich kam auf weniger als die Hälfte der gemessenen Energie und kann daher nicht stimmen."
+      "message": "Für einen Monat, dessen Referenz weniger als die Hälfte der vom Zähler erfassten Energie verbraucht hat, wird keine Einsparung angegeben: Eine so niedrige Referenz ist ein Fehler, keine Einsparung."
     },
     "message_button_repairs": {
       "message": "Reparaturen öffnen"

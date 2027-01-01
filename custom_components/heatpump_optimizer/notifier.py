@@ -374,7 +374,8 @@ class Told(NamedTuple):
     def load(cls, raw: Any) -> Told | None:
         """What :meth:`dump` wrote; None for anything else, which costs a repeat."""
         try:
-            return cls(str(raw["key"]), stored_instant(raw["at"]), max(1, int(raw["times"])))
+            key, times = raw["key"], max(1, int(raw["times"]))
+            return cls(key, stored_instant(raw["at"]), times) if isinstance(key, str) else None
         except (KeyError, TypeError, ValueError):
             return None
 
@@ -635,7 +636,7 @@ async def async_setup_notifier(
 
     def _heard() -> None:
         notifier.heard = True
-        notifier.tell()
+        notifier.tell_soon()
 
     @callback
     def _on_registry(event: Event[Any]) -> None:
