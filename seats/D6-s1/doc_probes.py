@@ -115,6 +115,34 @@ def quick_order():
     return first == "device_prefill", f"first screen of Quick setup={first}"
 
 
+@probe("docs/configuration.md", "page_isolation", "391")
+def page_isolation():
+    """'Each page saves on its own, so changing one setting never touches another page's values.'"""
+    stored = {const.CONF_BUILDING_PRESET_ENABLED: True, const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.15}
+    flat = {const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT: 0.2}
+    hold = mock.patch.object(cf, "_disarm_preset_on_derived_edit", lambda saved, stored: None) if PERT == "page_isolation" else mock.patch.object(cf, "PERT", 0, create=True)
+    with hold:
+        errors, saved = cf._thermal_check(flat, stored)
+    owner = {r.key: r.step for r in cf._OPTION_FIELDS}
+    other = {k: v for k, v in saved.items() if k not in flat and owner.get(k) != "thermal_model"}
+    return not errors and bool(other), f"saving the heat loss on thermal_model also writes {[(owner.get(k), k, v) for k, v in other.items()]}"
+
+
+@probe("docs/configuration.md", "solar_ratio", "1602")
+def solar_ratio():
+    """'Upper floor area ratio ... Splits the solar gain between the floors.'"""
+    gains = []
+    for ratio in (0.1, 0.9):
+        cfg = {"two_zone_mode": "on", "upper_floor_area_ratio": ratio}
+        if PERT == "solar_ratio":  # the production change that would make it true: the split follows the ratio
+            cfg["solar_upper_fraction"] = ratio
+        model = ThermalModel(ThermalParameters.from_config(cfg))
+        sun, dark = (model.simulate_step(ThermalState(), 0.0, 0.0, solar_radiation=w, dt_hours=1.0) for w in (600.0, 0.0))
+        gains.append((sun.upper_floor_temperature - dark.upper_floor_temperature, sun.lower_floor_temperature - dark.lower_floor_temperature))
+    (u1, l1), (u9, l9) = gains
+    return abs(u9 - u1) < 1e-3, f"solar rise upstairs/downstairs at ratio 0.1: {u1:.4f}/{l1:.4f} K, at 0.9: {u9:.4f}/{l9:.4f} K"
+
+
 def _buffer_loss_effect(two_zone):
     """K by which the planned buffer level after 24 h falls when its cooling rate is raised tenfold, no valve."""
     ends, flat = [], np.zeros(96)
