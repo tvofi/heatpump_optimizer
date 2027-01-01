@@ -13551,7 +13551,7 @@ async def _sf_log_counts():
 async def _sf_stand_down():
     """The watchdog's notice after a commanded 45 Hz the entity never follows."""
     coord = _sf_failing()[1]
-    coord._commanded_split = lambda: (2.0, 0.0)
+    coord._current_action = {"power": 2.0}
     coord._freq_last_write = None  # the boot stamp blocks the first five minutes
     learners_of(coord).freq_map.recommend = lambda *_a: 45.0
     await coord._command_frequency()
