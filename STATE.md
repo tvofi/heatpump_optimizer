@@ -1,3 +1,1 @@
-INCOMPLETE
-
-R13-HONEST-SAVING, second design review of 891bd3afc2.
+Done: verdict in RESULT.md. R13-HONEST-SAVING, 891bd3afc2.

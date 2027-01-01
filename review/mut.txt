@@ -1,0 +1,6 @@
+min(comfort_sek, max(fewer_kwh + stored_sek, 0.0))      exit 0 FAIL 0
+max(fewer_kwh + stored_sek, 0.0)                        exit 1 FAIL 1
+min(comfort_sek, fewer_kwh + stored_sek)                exit 1 FAIL 1
+min(comfort_sek, max(fewer_kwh, 0.0))                   exit 1 FAIL 2
+min(comfort_sek, max(fewer_kwh - stored_sek, 0.0))      exit 1 FAIL 2
+comfort_sek                                             exit 1 FAIL 1

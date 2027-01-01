@@ -1,0 +1,4 @@
+day 1: thermostat 82.16 kWh (max 3.42 kW), plan rooms 64.64 + hot water 7.36 = 72.00 (max 3.00 kW); pump limit None; target 21.0; room 21.0 -> 10.0; base parts None
+day 5: thermostat 82.16 kWh (max 3.42 kW), plan rooms 63.59 + hot water 8.41 = 72.00 (max 3.00 kW); pump limit None; target 21.0; room 1.6 -> 0.7; base parts None
+day 25: thermostat 82.16 kWh (max 3.42 kW), plan rooms 63.59 + hot water 8.41 = 72.00 (max 3.00 kW); pump limit None; target 21.0; room -0.4 -> -0.4; base parts None
+day 26: thermostat 82.16 kWh (max 3.42 kW), plan rooms 63.59 + hot water 8.41 = 72.00 (max 3.00 kW); pump limit None; target 21.0; room -0.4 -> -0.4; base parts None

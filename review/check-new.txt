@@ -1,0 +1,4 @@
+ok   warming up after an absence, heat stored        saved  14.00 | hours 0.00 less -18.00 cooler 12.00 (want 12.00) stored 20.00
+ok   the same hours, no heat stored                  saved  12.00 | hours 0.00 less 0.00 cooler 12.00 (want 12.00) stored 0.00
+ok   pump too small, heat taken from the house       saved -17.00 | hours 0.00 less 3.00 cooler 0.00 (want 0.00) stored -20.00
+ok   null: the pump draws what the thermostat would  saved   0.00 | hours 0.00 less 0.00 cooler 0.00 (want 0.00) stored 0.00
