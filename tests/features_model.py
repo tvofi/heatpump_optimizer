@@ -13930,9 +13930,9 @@ R.check("the sensor advisor compares the upper slab too, where there is one",
 _SH_NAMES_A_SLAB = {
     "coordinator.py": {"_slab_view"}, "emitters.py": {"circuit_nodes", "floor_slabs", "house_emitters", "slab_temp"}, "slab_seed.py": {"above_room_limit"}, "sysid.py": {"told"},
     "thermal_model.py": {"simulate_trajectory_with_dhw", "update_slab_from_return_temp"},
-    "zone_groups.py": {"zone_temperatures", "with_zone_temperatures"},
+    "zone_groups.py": {"zone_readings", "with_zone_temperatures"}, "zone_learning.py": {"carried"},
     "topology.py": {"_advisor_temps"},
-    "zone_physics.py": {"house_tracks", "_state_tuples", "_step_unvalved_1z"},
+    "zone_physics.py": {"house_tracks", "_step_unvalved_1z"},
     "zone_solver.py": {"zone_table"}}
 
 

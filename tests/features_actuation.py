@@ -7276,7 +7276,7 @@ R.check("a house whose groups store thermostats and valves writes to the heat pu
         and _zr_reached == _zr_plain, str(_zr_reached))
 
 # Zones saved by the setup form, read by the coordinator, solved for real: one plan published, one cycle written.
-from heatpump_optimizer import config_flow as _zf_cf, zone_flow as _zf_zf  # noqa: E402
+from heatpump_optimizer import config_flow as _zf_cf, plan_rows as _zf_rows, zone_flow as _zf_zf  # noqa: E402
 
 _ZF_ROOMS = ["sensor.zf_kitchen", "sensor.zf_bed"]
 
@@ -7309,7 +7309,7 @@ R.check("zones saved by the setup form are read, planned each on its own track, 
         and [(g.label, g.emitter_kind, g.from_house) for g in _zf_groups] == [("Kitchen", "slab", True), ("Bedroom", "direct", True)]
         and set(_zf_plan.zone_temps) == {g.group_id for g in _zf_groups}
         and all(len(track) == len(_zf_plan.power_schedule) + 1 for track in _zf_plan.zone_temps.values())
-        and not _zf_plan.status.startswith("failed") and _zf_data.get("schedule_steps") == len(_zf_plan.power_schedule)
+        and not _zf_plan.status.startswith("failed") and _zf_rows.horizon_of(_zf_data)["schedule_steps"] == len(_zf_plan.power_schedule)
         and any("switch.hp" in str(call) for call in _zf_calls),
         f"{_zf_plan and _zf_plan.status} {sorted(_zf_data)[:60]} {_zf_calls}")
 
