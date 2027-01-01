@@ -4738,7 +4738,7 @@
     "`dev/governance/roles/orchestrator.md` tells the merge step without naming `gate`. Carry: R13-GATE-writer-reviewer"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "in-review",
     "branch": "",
     "commit": null,
     "last_step": "",
