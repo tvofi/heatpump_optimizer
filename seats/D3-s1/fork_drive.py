@@ -40,7 +40,7 @@ SHIM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shim")
 def worker_reset(mut=None, trace=None):
     """The next solve starts a worker of its own, with the mutant (or the line trace) in force there."""
     os.environ["PYTHONPATH"] = os.pathsep.join([SHIM] + [p for p in os.environ.get("PYTHONPATH", "").split(os.pathsep) if p and p != SHIM])
-    for k, v in (("D3S1_MUT", mut and json.dumps({"file": os.path.join(ROOT, mut["file"]), **{q: mut[q] for q in ("line", "old", "new")}})), ("D3S1_TRACE", trace)):
+    for k, v in (("D3S1_MUT", mut and json.dumps([{"file": os.path.join(ROOT, x["file"]), **{q: x[q] for q in ("line", "old", "new")}} for x in ([mut] if isinstance(mut, dict) else mut)])), ("D3S1_TRACE", trace)):
         if v: os.environ[k] = v
         else: os.environ.pop(k, None)
     for m in list(sys.modules.values()):

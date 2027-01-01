@@ -7,6 +7,12 @@ KEY     one verdict per (mutant, script): no stop at a kill by another script.
 RUN     PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1/suffix_drive.py SCRIPT INV.json OUT.jsonl [--jobs N] [--only IDS]
         --section ID (a part of its title) drives one R.section alone: the sections it needs run first, and a
         fork ends where the section ends. Its rows read SCRIPT::ID and belong in fork_drive.py's file.
+        --group N puts up to N mutants, each of another function, in force together: a green fork reads `lives`
+        for all of them (rows carry g), a red one is halved until the single mutant that fails is found. One
+        mutant can hide another in a group, so a candidate is confirmed on its own (disk_confirm.py).
+        --reach FILE (fork_drive.py trace) names what the section reaches: every group forks at its start.
+        --each-section (with --group and --reach) walks the whole script, every group forked at a section's start
+        and ended at its end; --done FILES: cells and kills other drives already hold are not driven again.
         a second start skips the mutants OUT.jsonl already holds.
 BASE    9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, Linux, 4 cores
 HOOKS   the functions of custom_components/heatpump_optimizer/*.py (fork_drive.py:Mutator), in this process and,
@@ -42,7 +48,7 @@ def steps(script, section=None):
     body = list(tree.body); last = body[-1]; lo, sid = 0, None
     if section:
         import case_select
-        head, _, spans, _t = case_select.split(src, tree); me = [x for x in spans if section in x.id]; assert len(me) == 1, [x.id for x in me]
+        head, _, spans, _t = case_select.split(src, tree); me = [x for x in spans if x.id == section] or [x for x in spans if section in x.id]; assert len(me) == 1, [x.id for x in me]
         tab = json.load(open("tests/case_closures.json"))["scripts"][script]["spans"]; sid = me[0].id; keep, todo = set(), [sid]
         while todo:
             u = todo.pop()
@@ -91,18 +97,122 @@ def trace(script, out, section):
     json.dump({"rc": rc, "steps": rep}, open(out, "w")); os._exit(0)
 
 
+def drain(k, end, ids, sec, a, inv, mu, ns, st, live, rec):
+    """Group testing at one fork point, statements k to end: returns (forks, whether the null control held)."""
+    bad = set()
+    def where(i):
+        s = inv[i]; f, top = mu.file(s["file"]); n = next((n for a_, b_, n in top if a_ <= s["line"] <= b_), None)
+        if isinstance(n, ast.ClassDef): n = next((m for m in n.body if m.lineno <= s["line"] <= m.end_lineno), n)
+        return s["file"], getattr(n, "lineno", 0)
+    def groups(ids):
+        gs = []
+        for i in ids:
+            g = next((g for g in gs if len(g) < a.group and where(i) not in {where(x) for x in g}), None)
+            g.append(i) if g else gs.append([i])
+        return gs
+    def child_group(k, g):
+        os.setsid(); signal.signal(signal.SIGTERM, signal.SIG_DFL); quiet(); gc.freeze(); on = []
+        for i in g:
+            s = inv[i if i >= 0 else -i - 1]
+            why = mu.apply(s["file"], s["line"], s["new"] if i >= 0 else None, live)
+            if why and i >= 0: rec(i=i, v="disk", why=why)
+            else: on.append(i)
+        if not on: os._exit(4)
+        worker_reset([inv[i] for i in on if i >= 0] or None); R = ns["R"]; base = R.check
+        def red(by):
+            if len(on) == 1: rec(i=on[0], v="killed", by=by[:160], k=k)
+            os._exit(3)
+        def check(nm, cond, detail="", *x, **y):
+            if not cond: red(str(nm))
+            return base(nm, cond, detail, *x, **y)
+        R.check = check
+        try:
+            for c in st[k:end]: exec(c, ns)
+        except BaseException as e: red(f"raise {type(e).__name__}: {e}")
+        for i in on: rec(i=i, v="lives", k=k, **({"g": on} if len(on) > 1 else {}))
+        os._exit(0)
+    todo, act = [[-ids[0] - 1]] + sorted(groups(ids), key=len, reverse=True), {}; n = 0
+    while todo or act:
+        while todo and len(act) < a.jobs:
+            g = todo.pop(0); pid = os.fork()
+            if not pid:
+                try: child_group(k, g)
+                finally: os._exit(9)
+            n += 1; act[pid] = (g, time.time() + max(90.0, min(10 * sec, 300 + 4 * sec)))
+        big = swarms(act); time.sleep(0.05)
+        for pid, (g, dl) in list(act.items()):
+            p, x = os.waitpid(pid, os.WNOHANG); rc = os.waitstatus_to_exitcode(x) if p else None
+            if not p and (time.time() > dl or pid in big):
+                try: os.killpg(pid, signal.SIGKILL)
+                except ProcessLookupError: pass
+                os.waitpid(pid, 0); rc = "hung"
+            if rc is None: continue
+            try: os.killpg(pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError): pass
+            del act[pid]
+            if g[0] < 0:
+                if rc != 0: bad.add(k); todo.clear(); rec(i=None, v="nullbad", k=k)
+            elif rc in (0, 4): pass
+            elif len(g) > 1: h = len(g) // 2; todo[:0] = [g[:h], g[h:]]
+            elif rc != 3: rec(i=g[0], v="timeout" if rc == "hung" else "crash", why="processes" if pid in big else str(rc), k=k)
+    return n, not bad
+
+
+def each_section(a, inv, mu):
+    import case_select, glob
+    path = os.path.abspath(a.script); src = open(path).read(); tree = ast.parse(src); R = {u: (s, set(l)) for u, s, l, *_ in json.load(open(a.reach))["units"]}
+    ns, st, _lo, _s = steps(a.script); head, _, spans, _t = case_select.split(src, tree); nodes = {(n.lineno, n.col_offset): k for k, n in enumerate(tree.body)}
+    at = {}
+    for x in spans: ks = [nodes[n.lineno, n.col_offset] for n in x.stmts]; at[min(ks)] = (x.id, max(ks) + 1)
+    out = open(a.out, "a", buffering=1); ofd = out.fileno(); live, n, nb = {}, 0, []
+    want = {int(x) for x in open(a.only).read().split()}
+    need = {i: {f"{inv[i]['file'][len(P):]}:{l}" for l in mu.stmt_lines(inv[i]["file"], inv[i]["line"])} | mu.users(inv[i]["file"], inv[i]["line"]) for i in want}
+    def held():
+        from fork_drive import killed_in
+        fs = [f for g in [*a.done, a.out] for f in glob.glob(g)]; cells, badu = set(), set()
+        for f in fs:
+            for l in open(f):
+                try: q = json.loads(l)
+                except ValueError: continue
+                if q.get("i") is None: continue
+                if q["i"] < 0 and q["v"] != "lives": badu.add(q["u"])
+                elif q["i"] >= 0 and q["v"] != "crash": cells.add((q["u"], q["i"]))
+        return killed_in(fs), cells, badu
+    so = os.dup(1)
+    for k, c in enumerate(st):
+        if k in at:
+            u, end = at[k]; uu = f"{a.script}::{u}"; dead, cells, badu = held()
+            ids = sorted(i for i in want - dead if u in R and need[i] & R[u][1] and (uu, i) not in cells)
+            if ids and uu not in badu:
+                def rec(**q): os.write(ofd, (json.dumps(dict(u=uu, **q)) + "\n").encode())
+                gc.collect(); live.clear(); live.update(mu.live()); t = time.time()
+                f, ok = drain(k, end, ids, R[u][0], a, inv, mu, ns, st, live, rec); n += f
+                if not ok: nb.append(u)
+                os.write(so, f"{time.time() - t:.0f} s, {len(ids)} mutants, {f} forks, {u[:70]}\n".encode())
+        quiet(a.out + ".parent.log")
+        try: exec(c, ns)
+        except SystemExit: break
+        finally: sys.stdout.flush()
+    os.write(so, f"RESULT forks={n} runs\nRESULT null_failures={len(nb)} sections {nb}\n".encode()); os._exit(0)
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("script"); ap.add_argument("inv"); ap.add_argument("out")
-    ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--only"); ap.add_argument("--at-import", action="store_true"); ap.add_argument("--section"); a = ap.parse_args()
+    ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--only"); ap.add_argument("--at-import", action="store_true"); ap.add_argument("--section"); ap.add_argument("--group", type=int, default=1); ap.add_argument("--reach"); ap.add_argument("--each-section", action="store_true"); ap.add_argument("--done", nargs="*", default=[]); a = ap.parse_args()
     inv = json.load(open(a.inv)); mu = Mutator(); name = os.path.basename(a.script)[:-3]; rf = a.out + (".sec-" + "".join(c for c in a.section if c.isalnum())[:40] if a.section else "") + ".reach.json"
-    if not os.path.exists(rf):
+    if a.each_section: return each_section(a, inv, mu)
+    if not a.reach and not os.path.exists(rf):
         sys.stdout.flush(); pid = os.fork()
         if not pid:
             os.setsid(); quiet(a.out + ".trace.log"); trace(a.script, rf, a.section)
         os.waitpid(pid, 0)
-    rep = json.load(open(rf)); print(f"RESULT baseline_rc_{name}={rep['rc']}", flush=True)
+    if a.reach:
+        ns, st, lo, sid = steps(a.script, a.section); _u, sec, ls, *_ = next(u for u in json.load(open(a.reach))["units"] if u[0] == sid)
+        rep = {"rc": 0, "steps": [[0.0, []]] * lo + [[sec, ls]] + [[0.0, []]] * (len(st) - lo - 1)}
+    else: rep = json.load(open(rf))
+    print(f"RESULT baseline_rc_{name}={rep['rc']}", flush=True)
     if rep["rc"] != 0: sys.exit("the script is red unmutated: not driven")
-    ns, st, lo, sid = steps(a.script, a.section); uu = a.script + (f"::{sid}" if sid else "")
+    assert a.group == 1 or a.section; ns, st, lo, sid = (ns, st, lo, sid) if a.reach else steps(a.script, a.section); uu = a.script + (f"::{sid}" if sid else "")
     first = {}
     for k, (_s, ls) in enumerate(rep["steps"]):
         for l in ls if k >= lo else (): first.setdefault(l, k)
@@ -168,7 +278,8 @@ def main():
     for k, c in enumerate(st):
         if plan.get(k):
             sys.stdout.flush(); sys.stderr.flush(); gc.collect(); live.clear(); live.update(mu.live())
-            for i in [-plan[k][0] - 1, *plan[k]]:
+            if a.group > 1: n += drain(k, len(st), plan[k], rest[k], a, inv, mu, ns, st, live, rec)[0]
+            for i in [-plan[k][0] - 1, *plan[k]] if a.group == 1 else ():
                 while len(run) >= a.jobs: reap(True)
                 pid = os.fork()
                 if not pid:
