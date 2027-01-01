@@ -4,8 +4,8 @@
 The coordinator's own cycle on a simulated clock: it reads the sensors, solves for
 real, and the answer lands ``--solve`` minutes later. Until then the plan in force
 runs, a step at a time, as the arbiter's minute tick runs it. The house and the tank
-are the package's own thermal model, so the plan and the plant agree and what is
-lost is lost to the clock alone. The next cycle starts one interval after the last
+are a copy of the package's own thermal model taken at the start, so the plan and the plant agree
+but for what the coordinator learns on the way, and what is lost is lost to the clock alone. The next cycle starts one interval after the last
 ended, as Home Assistant schedules it.
 
 Each row is one solve time and one phase (minutes past the quarter of the cycle that
@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import copy
 import dataclasses
 import logging
 import os
@@ -65,6 +66,7 @@ class Loop:
         self._freeze()
         self.hass, _entry, self.coord = _r9f13_make(name, {**OPTIONS, **options})
         self.tank, self.room, self.state = 50.0, 21.0, None
+        self.house: object = None
         self.track: list[tuple[float, float]] = []
         self.lost = np.zeros(2)
         self.starts, self._charging = 0, False  # hot-water charges begun in the window
@@ -88,7 +90,8 @@ class Loop:
         end = self.at + minutes
         while self.at < end - 1e-9:
             dt_min = min(1.0, end - self.at)
-            model = self.coord._thermal_model
+            # One house for the whole run: the coordinator may learn the cold reading as a tap, the plant must not draw it.
+            self.house = model = self.house or copy.deepcopy(self.coord._thermal_model)
             if self.state is None:
                 self.state = self.coord._current_state
             self.state = dataclasses.replace(self.state, dhw_temperature=self.tank)
