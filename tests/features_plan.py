@@ -13609,11 +13609,11 @@ R.check(
 
 R.section("R13-HOTFIX-LIVE-1: why now names what raised the lower limit, and from which setting (#5066)")
 # The reported house: a lower limit of 19.5 C, a target of 21 C and a humidity whose mold floor is over the target.
-from heatpump_optimizer import slot_drivers as _fr_sd, zone_groups as _fr_zg  # noqa: E402
+from heatpump_optimizer import zone_groups as _fr_zg  # noqa: E402
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _FrOpt, OptimizationConfig as _FrCfg  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalModel as _FrTM, ThermalParameters as _FrTP, ThermalState as _FrState  # noqa: E402
 from profiles import solve_inputs as _fr_inputs  # noqa: E402
-from heatpump_optimizer import comfort_floor as _fr_cf, whatif as _fr_wi  # noqa: E402
+from heatpump_optimizer import whatif as _fr_wi  # noqa: E402
 from heatpump_optimizer.zone_solver import ZoneComfort as _FrZone  # noqa: E402
 
 _FR_HOME = dict(target_temp=21.0, min_temp=19.5, max_temp=23.0)
@@ -13659,7 +13659,7 @@ R.check("#5066: the limit a run is for carries the setting it was raised from an
         str({k: (v, _fr_cases[k[0]][1]) for k, v in _fr_got.items() if v != _fr_cases[k[0]][1]}))
 
 # A zone group answers for its own setting: the guard is cut at each group's own target. Here it raises one group only,
-# which is the first row in one house and the second in the other.
+# which is the first row in one house and the second in the other. The record's own arithmetic is pinned in guard_pins.py.
 _fr_groups = _fr_zg.legacy_zone_groups(_FrTP(two_zone_enabled=True))
 _fr_rows = {}
 for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
@@ -13669,34 +13669,5 @@ for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
     _fr_rows[_fr_warm] = (_fr_f.get("zone"), *_fr_said(_fr_f))
 R.check("#5066: with zone groups the limit is the named group's own, raised from that group's own setting",
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
-
-# The per-step answer, on the floor's own arrays: a raise the ceiling clips keeps its source, and a band closed to under
-# its setting is not raised.
-_fr_low, _fr_high, _fr_m = np.full(4, 19.5), np.array([23.0, 23.0, 20.5, 19.8]), np.array([0.4, 0.0, 2.0, 0.4])
-_fr_held, _fr_com, _fr_mo = _fr_cf.raised_floor(_fr_low, _fr_high, _fr_m, np.array([19.9, 19.6]), 4)
-R.check("#5066: a guard exactly at the margined floor leaves the margin named, a clipped raise keeps its source, a floor the "
-        "ceiling pushes under the setting is raised by nothing, and equal margin and lift name the margin",
-        _fr_cf.raised_by(_fr_low, _fr_held, _fr_com, _fr_mo, _fr_m).tolist()
-        == ["forecast_margin", "mold_guard", "forecast_margin", "none"]
-        and _fr_cf.raised_by(np.zeros(2), np.ones(2), np.ones(2), None, np.array([0.5, 0.25])).tolist() == ["forecast_margin", "room_lift"],
-        f"{_fr_held}")
-
-# The lift's share of the floor is what the floor would lose without it: whole, cut by a guard standing between, or none
-# under the ceiling.
-_fr_share = _fr_cf.solve_floor(np.full(3, 19.5), np.array([23.0, 23.0, 20.2]), np.full(3, 0.9), np.full(3, 0.4), np.array([-np.inf, 20.2, -np.inf]), 3)
-R.check("#5066: the room lift's share is the floor less the one without it, and none without a lift",
-        np.allclose(_fr_share[0], [20.4, 20.4, 19.7]) and np.allclose(_fr_share[1].room_lifts, [0.5, 0.2, 0.0])
-        and _fr_cf.solve_floor(np.full(1, 19.5), np.full(1, 23.0), np.full(1, 0.4), None, None, 1)[1].room_lifts is None, str(_fr_share))
-
-# The account on hand-made plans: the setting is published to a tenth, a tank's floor is nobody's raise, and the one group
-# of a house with one is stacked too, with or without a lift.
-_fr_one = _fr_cf.FloorRaise(np.full(2, 19.46), np.array(["mold_guard"] * 2), np.array([0.1, 0.2]))
-_fr_held2 = lambda c: _fr_sd.PlanScore(1.0, {}, {z: (np.full(2, c), np.full(2, 21.0)) for z in ("house", "hot_water")})  # noqa: E731
-_fr_acc = {z: _fr_sd._missed_floor(z, _fr_held2(22.0), _fr_held2(20.0), [_FR_T0] * 2, 0.25, _fr_one) for z in ("house", "hot_water")}
-_fr_stack = [_fr_cf.stacked_raises([r]) for r in (_fr_one, _fr_one._replace(room_lifts=None))]
-R.check("#5066: the setting is published to a tenth, hot water has no raise to name, and a single group stacks to one row",
-        _fr_said(_fr_acc["house"]) == (21.0, 19.5, "mold_guard") and _fr_said(_fr_acc["hot_water"]) == (21.0, None, None)
-        and _fr_stack[0].at(0, 1) == (19.46, "mold_guard") and _fr_stack[0].room_lifts.tolist() == [[0.1, 0.2]]
-        and _fr_stack[1].room_lifts is None, f"{_fr_acc} {_fr_stack}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
