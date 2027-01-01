@@ -4,3 +4,4 @@
 1798827301 CKPT fix committed snapshot cb65b58d95ed
 1798827478 HB alive
 1798827690 CKPT code pushed, harness green, gate running snapshot ea042f104843
+1798827714 HB waits for done-gate
