@@ -48,6 +48,10 @@ NO_HEAT = "no_heat"
 #: The stretch of an unseen excursion (:meth:`ModeDwell.observe`): unobserved
 #: like ``None``, but known to have left the duty read at both its ends.
 UNSEEN = "unseen"
+#: ``Attribution.by``
+SEEN, TANK, ASKED, MISSED = "seen", "tank", "asked", "missed"
+#: How long a duty reading that fell silent still marks the time as missed; then the plan's word is all there is.
+MISSED_MAX_H = 3.0
 
 #: Refresh drift tolerated in the close: Home Assistant schedules a refresh
 #: after the previous one ends, so the cadence is the interval plus the
@@ -104,6 +108,8 @@ class CounterDelta:
     last: float | None = None
     last_at: datetime | None = None
     quantum: float | None = None
+    #: The instant of the last positive step (the first read before any).
+    stepped_at: datetime | None = None
     #: This cycle's step from the read before it, kWh; ``None`` unread, first or backwards.
     step: float | None = None
     #: The last cycle's instant, read or not.
@@ -117,13 +123,15 @@ class CounterDelta:
         """
         seen, self.seen_at = self.seen_at, at
         if _set_back(seen, at):
-            self.start = self.start_at = None
+            self.start = self.start_at = self.stepped_at = None
         self.step = None if kwh is None or self.last is None or kwh < self.last else kwh - self.last
         if kwh is None:
             return
         if self.last is not None and kwh > self.last:
             step = kwh - self.last
             self.quantum = step if self.quantum is None else min(self.quantum, step)
+        if self.last is None or self.stepped_at is None or kwh != self.last:
+            self.stepped_at = at
         self.last, self.last_at = kwh, at
         if self.start is None:
             self.rebase()
@@ -202,8 +210,10 @@ class ModeDwell:
 
     segments: list[Segment] = field(default_factory=list)
     seen_at: datetime | None = None
+    #: The last read that named a duty.
+    named_at: datetime | None = None
 
-    def observe(self, at: datetime, duty: str | None, changed_at: datetime | None) -> None:
+    def observe(self, at: datetime, duty: str | None, changed_at: datetime | None, silent: bool = False) -> None:
         """Fold one cycle's mode read; ``changed_at`` ahead of the read is the read.
         A read before the last one drops the history."""
         seen, self.seen_at = self.seen_at, at
@@ -211,6 +221,10 @@ class ModeDwell:
             self.segments.clear()
         if changed_at is not None and _after(changed_at, at):
             changed_at = at
+        if duty is not None:
+            self.named_at = at
+        elif silent and self.named_at is not None and 0.0 <= _hours(at, self.named_at) <= MISSED_MAX_H:
+            duty, changed_at = UNSEEN, None  # the reading that names the duty fell silent: missed, not "the plan's word"
         if not self.segments or seen is None:
             self.segments.append(Segment(changed_at or at, duty))
             return
@@ -283,12 +297,15 @@ class Attribution(NamedTuple):
     space: float
     dhw: float
     observed: bool
+    #: What says so: :data:`SEEN` the dwell, :data:`TANK` the tank's own rise, :data:`ASKED` the plan
+    #: alone, :data:`MISSED` nobody, in a house whose duty reading sees other intervals.
+    by: str = "asked"
 
 
 def attribution(shares: tuple[float, float] | None, plan_split: tuple[float, float]) -> Attribution:
     """The dwell's shares when observed, else the plan's split: the one owner of the choice."""
     if shares is not None:
-        return Attribution(shares[0], shares[1], True)
+        return Attribution(shares[0], shares[1], True, SEEN)
     return Attribution(float(plan_split[0]), float(plan_split[1]), False)
 
 
@@ -374,7 +391,7 @@ def unplanned_charge(
     tank thermometer, reads ``False``: the plan split stands, as before.
     """
     return (
-        not a.observed and a.dhw <= 0.0 < a.space
+        not a.observed and a.dhw <= 0.0
         and tank_rise_k is not None and tank_rise_k > unplanned_charge_rise_k(capacity_kwh_per_c)
     )
 
@@ -515,6 +532,7 @@ class HeatEnergyMeter:
     #: per-cycle attribution splits.
     cycle: tuple[datetime | None, datetime | None] = (None, None)
     _opened: bool = False
+    _longest_h: float = 0.0
     _anchor: tuple[Any, datetime] | None = None
     _dhw_kwh: float | None = 0.0
     _dhw_seen: bool = False
@@ -537,7 +555,8 @@ class HeatEnergyMeter:
     ) -> None:
         """Fold this cycle's duty into the dwell (:func:`observed_duty`): the actual-duty role's
         ``served`` since ``served_since`` where it read, else the mode's key, read live or not, since ``changed_at``."""
-        self.dwell.observe(at, observed_duty(mode_key, live, served), changed_at if served is None else served_since)
+        self.dwell.observe(at, observed_duty(mode_key, live, served), changed_at if served is None else served_since,
+                           silent=served is None and not live)
 
     def observe_cycle(
         self, at: datetime, signals: Any, heat: Any, elec_kwh: float | None, cadence_min: float,
@@ -600,10 +619,7 @@ class HeatEnergyMeter:
         self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None
     ) -> bool:
         """This cycle's interval, on ``plan_split``, was a charge the plan never asked for."""
-        prev, now = self.tank_c
-        rise = None if prev is None or now is None else now - prev
-        cap = self._store_cap if capacity_kwh_per_c is None else capacity_kwh_per_c
-        return unplanned_charge(self.attribution(plan_split), rise, cap)
+        return self.attribution(plan_split).by == TANK
 
     def booked_dhw_share(
         self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None
@@ -653,7 +669,15 @@ class HeatEnergyMeter:
 
     def attribution(self, plan_split: tuple[float, float]) -> Attribution:
         """This cycle's interval, split by the dwell where observed, else by ``plan_split``."""
-        return attribution(self.dwell.shares(*self.cycle), plan_split)
+        a = attribution(self.dwell.shares(*self.cycle), plan_split)
+        if a.observed:
+            return a
+        prev, now = self.tank_c
+        if unplanned_charge(a, None if prev is None or now is None else now - prev, self._store_cap):
+            return Attribution(0.0, 1.0, False, TANK)
+        since, at = self.cycle
+        missed = since is not None and at is not None and self.dwell.unseen_within(since, at)
+        return a._replace(by=MISSED) if missed else a
 
     def observe_counters(
         self,
@@ -676,6 +700,7 @@ class HeatEnergyMeter:
         leaves the instants in order and cannot be seen from them.
         """
         self.closed = self.refusal = None
+        self._longest_h = bounds_h[1]
         previous = self.cycle[1]
         set_back = _set_back(previous, at)
         self.counter, self.cycle = configured, (None if set_back else previous, at)
@@ -695,6 +720,9 @@ class HeatEnergyMeter:
         keep, opened_at = self.cycle[0], self.heat.start_at if start_at is None else start_at
         if opened_at is not None and (keep is None or _after(keep, opened_at)):
             keep = opened_at
+        stepped = self.heat.stepped_at
+        if keep is not None and stepped is not None and _after(keep, stepped) and _hours(at, stepped) <= bounds_h[1]:
+            keep = stepped
         if keep is not None:
             self.dwell.prune(keep)
 
@@ -726,10 +754,14 @@ class HeatEnergyMeter:
         last, last_at = self.heat.last, self.heat.last_at
         if heat_kwh is None or last is None or last_at is None or not open_span:
             return
-        shares = self.dwell.shares(last_at, at)  # observed over a window of positive length
+        # A counter that reports late shows in one step the heat made since its last one (#5132).
+        since = self.heat.stepped_at or last_at
+        if heat_kwh <= last or _hours(at, since) > max(self._longest_h, _hours(at, last_at)):
+            since = last_at
+        shares = self.dwell.shares(since, at)  # observed over a window of positive length
         if shares is None:
             self._dhw_kwh = None
-            self._unseen |= heat_kwh > last and self.dwell.unseen_within(last_at, at)
+            self._unseen |= heat_kwh > last and self.dwell.unseen_within(since, at)
             return
         self._dhw_seen |= shares[1] > 0.0
         if self._dhw_kwh is not None:

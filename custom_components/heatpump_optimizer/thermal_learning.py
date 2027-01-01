@@ -52,7 +52,7 @@ from .fabric_learning import (
     fold_internal_gains, heat_loss_anchors, internal_gains_gate_open, joint_gains_moments,
     learned_zone_temperature as _learned_zone_temperature, learner_entities, longest_sample_hours,
     loss_residual_rejected, opening_lower_interval, reset_joint_gains_moments, restored_gains_profile,
-    slab_prior, without_swapped, zone_capacity as _zone_capacity,
+    loss_trust, slab_prior, without_swapped, zone_capacity as _zone_capacity,
 )
 from .flow_lift import COUPLING_ANCHOR_MAX_H, curve_supply_temp, FlowCurveBias
 from .flow_meter import (
@@ -750,7 +750,7 @@ class ThermalLearning:
         # private ``SolveRecord`` copy), so every vacation, and its recovery,
         # would read as a comfort miss and wipe the learned bias: the comfort kind's own reasons. Same for
         # a tripped window detector, a stale indoor sensor or none bar a whole room list (#2508): no evidence.
-        if (self._ports.frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT, since=self._last_house_sample_time)
+        if (self._ports.frozen(CONF_INDOOR_TEMP_ENTITY, *((CONF_LOWER_FLOOR_TEMP_ENTITY,) if ctx_params.two_floors else ()), sample=learning_freeze.Sample.COMFORT, since=self._last_house_sample_time)
                 or learner_room_unread(ctx_config, self._ports.rooms_whole_since(ctx_params.two_floors))) is not None:
             return False
         try:
@@ -989,6 +989,7 @@ class ThermalLearning:
             joint_enabled=ctx_config.internal_gains_learning_enabled and self._ports.frozen(
                 CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.OCCUPANCY,
                 evidence=room_source.occupancy_evidence(self._ports.room_sources())) is None,
+            trust=loss_trust(self.house_heat_loss_samples, dt_h),
             fallback=(lambda: self._fold_gains(previous_time, previous_state, residual, dt_h),
                       lambda: self.internal_gains_profile),
         )
@@ -1512,7 +1513,7 @@ class ThermalLearning:
         self, split: tuple[float, float], *, room_heat: str = learning_freeze.ROOM_HEAT_UNSEEN,
     ) -> learning_freeze.Evidence:
         """A space-heat ask's evidence for the interval ``split`` planned (#3760, D12-s3-03)."""
-        return learning_freeze.Evidence(unplanned_charge=self._meter.unplanned_charge(split, self._ports.params().dhw_store.capacity_kwh_per_c), room_heat=room_heat)
+        return learning_freeze.Evidence(unplanned_charge=(by := self._meter.attribution(split).by) == heat_energy.TANK, duty_missed=by == heat_energy.MISSED, room_heat=room_heat)
 
     def _store_admitted(self, split: tuple[float, float], since: datetime | None, *keys: str) -> bool:
         """Whether the interval ``split`` planned may teach a learner of a charged store read through ``keys``."""

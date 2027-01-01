@@ -3555,7 +3555,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         unplanned charge (#3760), leaves the reading and the ask no space figure.
         """
         commanded_space, dhw_share = self._commanded_split()
-        if heat_energy.ran_hot_water((m := heat_energy.meter_of(self)).attribution(split := (commanded_space, dhw_share))) or m.unplanned_charge(split, getattr(self, "_ctx", self)._thermal_params.dhw_store.capacity_kwh_per_c):
+        if heat_energy.ran_hot_water((m := heat_energy.meter_of(self)).attribution(split := (commanded_space, dhw_share))) or m.unplanned_charge(split):
             return None
         if not getattr(self, "_ctx", self)._config.heat_pump_power_entity:
             return commanded_space
@@ -6663,9 +6663,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _inputs_unhealthy(self) -> str | None:
         """Why the snapshot inputs are unhealthy this tick, or ``None``; a room list standing in for the indoor sensor is that sensor."""
         room = learner_room_unread((ctx := _ctx_of(self))._config, rooms.whole_since(self, ctx._thermal_params.two_floors))
-        return self._learning_frozen(
-            CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY,
-            evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE,
+        return learning_freeze.sensors_unsound(
+            _freeze_facts(self), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY)
         ) or (room if room == ROOMS_PARTIAL_FREEZE else None)
 
     async def _async_watch_learning_drift(self) -> None:
@@ -6896,6 +6895,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         # The await lets async_set_away write the live state; never revert its write.
         if self._away_state is written:
+            if bool(written.active) != bool(resolved.active):
+                self._dhw_accuracy.void_pending()  # promises filed for the other kind of day (#5349)
             self._away_state = away_mode.with_tank_recovery(replace(resolved, migrated_helpers=written.migrated_helpers), self._thermal_model, ctx._current_state, written)
 
     def _adopt_away_override(self, payload: dict[str, Any]) -> away_mode.AwayState:
@@ -7095,7 +7096,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # can support, while the learners are not frozen for some
             # other reason — "defrosting" alone is exempted, because
             # that interval is the derate's own evidence (#944).
-            if power_frozen in (None, "defrosting"):
+            if power_frozen in (None, "defrosting") and CONF_OUTDOOR_TEMP_ENTITY not in _freeze_facts(self).unusable:
                 self._settle_defrost(sample, defrost_window, unplanned)
 
         self._pending_prediction = {
