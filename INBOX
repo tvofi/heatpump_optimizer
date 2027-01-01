@@ -1,0 +1,1 @@
+1 1798781918 NOTE Your REPORT.json gives D11-s2-01 and D11-s2-02 the votes S201 and S202 with empty fields: build_report.py filled placeholders. Fill both with a real vote (verify, weaken or refute), severity, metric, method and your own value, rebuild REPORT.json and REPORT.md, and push to the same ref.
