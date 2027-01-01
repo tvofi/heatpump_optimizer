@@ -4064,7 +4064,7 @@ async def _ad_drive(label: str, data: dict) -> None:
 def _ad_registry_census() -> None:
     """The gated set, read off what registration hands the registry."""
     hass = FakeHass()
-    _ad_services.async_register_services(hass)
+    _ad_services.async_setup_services(hass)
     registered = hass.services.async_services()[_AD_DOMAIN]
     gated = {
         name for name, handler in registered.items()

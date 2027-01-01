@@ -1044,7 +1044,7 @@ async def test_hand_edit_equality_and_staging():
     h_reg = FakeHass()
     h_reg.services.async_register = _rec_pub
     with patch.object(services, "async_register_admin_service", _rec_admin):
-        services.async_register_services(h_reg)
+        services.async_setup_services(h_reg)
     R.check(
         "export_tuning_brief and suggest_settings registered as SupportsResponse.ONLY admin services",
         c.SERVICE_EXPORT_TUNING_BRIEF in reg_admin

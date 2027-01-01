@@ -13141,7 +13141,7 @@ def _ut_dict_schema(schema):
 
 
 class _UtRegistry:
-    """A stand-in for hass.services that records what async_register_services registers, so the schemas read
+    """A stand-in for hass.services that records what async_setup_services registers, so the schemas read
     are the ones production hands Home Assistant, not a name-matched guess."""
 
     def __init__(self) -> None:
@@ -13154,7 +13154,7 @@ class _UtRegistry:
 
 
 _ut_registry = _UtRegistry()
-_ut_services.async_register_services(_ut_registry)
+_ut_services.async_setup_services(_ut_registry)
 _UT_SCHEMAS = {service: _ut_dict_schema(schema) for service, schema in _ut_registry.schemas.items()}
 
 

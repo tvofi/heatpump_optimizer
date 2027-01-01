@@ -2406,7 +2406,7 @@ def registered_service_fields() -> dict[str, set[str]]:
     from heatpump_optimizer import services
 
     hass = FakeHass()
-    services.async_register_services(hass)
+    services.async_setup_services(hass)
     out: dict[str, set[str]] = {}
     for (_, name), schema in hass.services._schemas.items():
         while schema is not None and not hasattr(schema, "schema"):

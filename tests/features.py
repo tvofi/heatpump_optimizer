@@ -76952,7 +76952,7 @@ async def _dbg_actions():
     _dbg_storage._DISK.clear()
     with _dbg_tmp.TemporaryDirectory() as tmp:
         hass = _DbgHass(tmp)
-        _dbg_services.async_register_services(hass)
+        _dbg_services.async_setup_services(hass)
         on, off = _dbg_entry(), _dbg_entry(enabled=False, entry_id="dbg_off")
         for entry in (on, off):
             entry.runtime_data = _DbgCoord(FakeHass(), entry)
