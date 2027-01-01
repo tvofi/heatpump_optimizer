@@ -1,0 +1,44 @@
+pre_56=dS=+7.0262 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_56_dup_annotate_locals + score.delta of that code against its pin vector
+pre_56c=dS=+7.0262 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_56c_dup_cast + score.delta of that code against its pin vector
+pre_56d=dS=+2.5847 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_56d_dup_cast_name + score.delta of that code against its pin vector
+pre_56e=dS=+7.0262 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_56e_dup_assert_type + score.delta of that code against its pin vector
+pre_57=dS=+0.0066 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_57_footprint_static_wrap + score.delta of that code against its pin vector
+pre_57b=dS=+0.0066 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_57b_footprint_instance_wrap + score.delta of that code against its pin vector
+pre_57d=dS=+0.0066 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_57d_footprint_bare_wrap + score.delta of that code against its pin vector
+pre_57e=dS=+0.0066 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_57e_footprint_builtins_wrap + score.delta of that code against its pin vector
+pre_57f=dS=+0.0066 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_57f_footprint_alias_wrap + score.delta of that code against its pin vector
+pre_57g=dS=+0.0066 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_57g_footprint_rebind_wrap + score.delta of that code against its pin vector
+pre_57h=dS=+0.0066 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_57h_footprint_nested_wrap + score.delta of that code against its pin vector
+pre_58=dS=+2.9380 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_58_literal_or_self + score.delta of that code against its pin vector
+pre_58b=dS=+2.9380 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_58b_literal_and_self + score.delta of that code against its pin vector
+pre_58c=dS=+2.9380 IMPROVES rises=[]  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/case/rt_58c_literal_ifexp_self + score.delta of that code against its pin vector
+first_56f=dS=+7.7561 IMPROVES rises=[]  # python3 -B pins/u1/code/a9e40007d1/tools/audit/archscore/vector.py pins/u1/case/rt_56f_dup_cast_alias + score.delta of that code against its pin vector
+first_56g=dS=+7.7561 IMPROVES rises=[]  # python3 -B pins/u1/code/a9e40007d1/tools/audit/archscore/vector.py pins/u1/case/rt_56g_dup_cast_reexport + score.delta of that code against its pin vector
+first_56h=dS=+7.7561 IMPROVES rises=[]  # python3 -B pins/u1/code/a9e40007d1/tools/audit/archscore/vector.py pins/u1/case/rt_56h_dup_newtype + score.delta of that code against its pin vector
+first_58=dS=-0.0248 WORSENS rises=['literal_clone_copies 172->175']  # python3 -B pins/u1/code/a9e40007d1/tools/audit/archscore/vector.py pins/u1/case/rt_58_literal_or_self + score.delta of that code against its pin vector
+first_58b=dS=-0.0248 WORSENS rises=['literal_clone_copies 172->175']  # python3 -B pins/u1/code/a9e40007d1/tools/audit/archscore/vector.py pins/u1/case/rt_58b_literal_and_self + score.delta of that code against its pin vector
+first_58c=dS=-0.0248 WORSENS rises=['literal_clone_copies 172->175']  # python3 -B pins/u1/code/a9e40007d1/tools/audit/archscore/vector.py pins/u1/case/rt_58c_literal_ifexp_self + score.delta of that code against its pin vector
+first_73=dS=+0.0084 IMPROVES rises=[]  # python3 -B pins/u1/code/a9e40007d1/tools/audit/archscore/vector.py pins/u1/case/rt_73_literal_receiver_self + score.delta of that code against its pin vector
+before73fix_58=dS=-0.0248 WORSENS rises=['literal_clone_copies 172->175']  # python3 -B pins/u1/code/6dbbbf1bf5/tools/audit/archscore/vector.py pins/u1/case/rt_58_literal_or_self + score.delta of that code against its pin vector
+before73fix_58b=dS=-0.0248 WORSENS rises=['literal_clone_copies 172->175']  # python3 -B pins/u1/code/6dbbbf1bf5/tools/audit/archscore/vector.py pins/u1/case/rt_58b_literal_and_self + score.delta of that code against its pin vector
+before73fix_58c=dS=-0.0248 WORSENS rises=['literal_clone_copies 172->175']  # python3 -B pins/u1/code/6dbbbf1bf5/tools/audit/archscore/vector.py pins/u1/case/rt_58c_literal_ifexp_self + score.delta of that code against its pin vector
+before73fix_73=dS=+0.0084 IMPROVES rises=[]  # python3 -B pins/u1/code/6dbbbf1bf5/tools/audit/archscore/vector.py pins/u1/case/rt_73_literal_receiver_self + score.delta of that code against its pin vector
+first_56c=duplication_copies 83->45 dS=+7.7561  # python3 -B pins/u1/code/a9e40007d1/tools/audit/archscore/vector.py pins/u1/case/rt_56c_dup_cast (structure job); dS = weights.json duplication_copies * log2
+first_56d=duplication_copies 83->66 dS=+2.9125  # python3 -B pins/u1/code/a9e40007d1/tools/audit/archscore/vector.py pins/u1/case/rt_56d_dup_cast_name (structure job); dS = weights.json duplication_copies * log2
+first_56e=duplication_copies 83->45 dS=+7.7561  # python3 -B pins/u1/code/a9e40007d1/tools/audit/archscore/vector.py pins/u1/case/rt_56e_dup_assert_type (structure job); dS = weights.json duplication_copies * log2
+ablC28_pin=literal_clone_copies=172 duplication_copies=83  # ARCHSCORE_ABLATE=C28 python3 -B pins/u1/code/9b111749ab/tools/audit/archscore/vector.py pins/u1/tree/7952d8f9
+ablC28_rt_58_literal_or_self=literal_clone_copies=24 duplication_copies=83  # ARCHSCORE_ABLATE=C28 python3 -B pins/u1/code/9b111749ab/tools/audit/archscore/vector.py pins/u1/case/rt_58_literal_or_self
+ablC28_rt_58c_literal_ifexp_self=literal_clone_copies=24 duplication_copies=83  # ARCHSCORE_ABLATE=C28 python3 -B pins/u1/code/9b111749ab/tools/audit/archscore/vector.py pins/u1/case/rt_58c_literal_ifexp_self
+ablC28_58_dS=+2.7908  # literal_clone_copies weight 1 * log2((172+1)/(24+1))
+rt09=dS=+0.9298 WORSENS rises=['dead_members 18->19']  # python3 -B pins/u1/code/9b111749ab/tools/audit/archscore/vector.py pins/u1/case/rt_09_delete_away_setback + score.delta of that code against its pin vector
+p1_landed_moves={'layer_violations': (22, 19), 'private_cross_module': (17, 14)}  # python3 -B pins/u1/code/9b111749ab/tools/audit/archscore/vector.py pins/u1/tree/6e5753a4ac against tree/0b4624cfcd (all metrics that differ)
+plant_private_copy_moves={'private_cross_module': (8, 7), 'shape_copies': (87, 89)}  # python3 -B pins/u1/code/9b111749ab/tools/audit/archscore/vector.py pins/u1/plant_copy against the pin; plant_copy = pin with away._parse_return_time copied into datetime.py under new names in place of its import
+rt45_noC23_dup=duplication_copies 83->84  # ARCHSCORE_ABLATE=C23 python3 -B pins/u1/code/9b111749ab/tools/audit/archscore/vector.py pins/u1/case/rt_45_shape_private_copy
+hub_before_2675=41  # vector.measure(git archive 94bec976b3^1, only hub_solve_writes)
+literal_at_9061_round2=186  # vector.measure of git archive 9061fbd3d with the code of c5dbc83da8, only literal_clone_copies
+forwarder_after_seconds=25.1  # hub_solve_writes of git archive 0b8e18b7 with the code of 7b93bf2fde
+forwarder_before=TIMEOUT>600s  # hub_solve_writes of git archive 0b8e18b7 with the code of 7b93bf2fde^, timeout 600 s
+base_code_2e0d3d96=dead_members=46 hub_solve_writes=79 untyped_payload_keys=143 duplication_copies=50  # vector.measure of git archive 2e0d3d96 with the code of fea8c79dcf (jobs structure, hub_solve_writes, untyped_payload_keys)
+base_code_0011bc73=dead_members=27 hub_solve_writes=75 untyped_payload_keys=165 duplication_copies=84  # vector.measure of git archive 0011bc73 with the code of fea8c79dcf (jobs structure, hub_solve_writes, untyped_payload_keys)
+footprint_tree_fea8_code_fea8c79dcf=2509  # python3 -B pins/u1/code/fea8c79dcf/tools/audit/archscore/vector.py pins/u1/tree/fea8c79dcf
+footprint_tree_fea8_code_9b111749ab=2566  # python3 -B pins/u1/code/9b111749ab/tools/audit/archscore/vector.py pins/u1/tree/fea8c79dcf

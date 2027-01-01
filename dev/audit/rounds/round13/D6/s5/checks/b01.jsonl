@@ -1,0 +1,115 @@
+{"u": ".claude/skills/steward/SKILL.md#ef1877d87e", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#df167c572f", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#b7ac131257", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#0e66bec9ce", "k": "claim", "v": "unverifiable", "why": "Compares the file with a session's default rules (the general rules), which are the harness's own and outside the tree", "ext": 1}
+{"u": ".claude/skills/steward/SKILL.md#35c896abc9", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#355c9af73e", "k": "claim", "cmd": "grep -n -m1 'INHERITED CLAIMS: ' tests/env_drift.py; grep -n -m1 'UNDER-SCOPED' tests/closure.py; grep -n -E '^  (closures-autofix|claims-autofix|mutation-autofix):' .github/workflows/tests.yml", "want": "INHERITED CLAIMS.*UNDER-SCOPED.*closures-autofix.*claims-autofix.*mutation-autofix", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#bf6fff5dba", "k": "claim", "cmd": "sed -n '2747,2750p;2835,2836p' tests/closure.py; grep -n -F '\"changed\", \"skip-clean\"' tests/closure.py", "want": "AUTOFIX_QUIET.*changed.*skip-clean.*return \\(status not in AUTOFIX_QUIET", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#aa8b357bf4", "k": "claim", "cmd": "grep -n -E 'No commit will be pushed|if not autofix_repair_failed|does not apply once the bot has reported|\"yourself does not apply' tests/closure.py", "want": "if not autofix_repair_failed.*No commit will be pushed.*yourself does not apply", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#23e6f1da61", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#2104ddf2ef", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#4caffaed6b", "k": "claim", "v": "unverifiable", "why": "Whether GitHub runs workflows for a conflicted (DIRTY) pull request is GitHub's behaviour", "ext": 1}
+{"u": ".claude/skills/steward/SKILL.md#539fb708af", "k": "claim", "v": "unverifiable", "why": "Whether GitHub fired any workflow for a DIRTY pull request is GitHub's behaviour and state", "ext": 1}
+{"u": ".claude/skills/steward/SKILL.md#fe962cab81", "k": "claim", "cmd": "grep -n -E 'add_argument\\(\"--install-merge-driver\"|\"--install-merge-driver\"' -m2 tests/env_drift.py; grep -n -x 'git merge-tree --write-tree origin/main HEAD' dev/governance/rules/claim-files.md; grep -n 'merge=claimnotes' .gitattributes", "want": "install-merge-driver.*merge-tree.*merge=claimnotes", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#47ff67327a", "k": "claim", "v": "unverifiable", "why": "Mergeability flips are GitHub's (an uninstalled clone) computation on live pull requests", "ext": 1}
+{"u": ".claude/skills/steward/SKILL.md#dd62d2b1d8", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#9b02c8df6c", "k": "claim", "cmd": "grep -n -F '**Versions are assigned after the merge' CLAUDE.md; grep -n -F 'Key on the mode line, never the count' CLAUDE.md", "want": "Key on the mode line", "v": "true", "why": "", "ptr": 1}
+{"u": ".claude/skills/steward/SKILL.md#3771a7ea61", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#6f65684e17", "k": "claim", "cmd": "grep -n -F '4. **Versions are assigned after the merge' CLAUDE.md", "want": "4\\. \\*\\*Versions", "v": "true", "why": "", "ptr": 1}
+{"u": ".claude/skills/steward/SKILL.md#5d940996b6", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#8c2d9dad57", "k": "claim", "cmd": "grep -n -F 'a branch that claims nothing leaves both claim' CLAUDE.md; grep -n -F 'So a branch that claims nothing does not touch the claim files' dev/governance/rules/claim-files.md", "want": "claims nothing.*claims nothing", "v": "true", "why": "", "ptr": 1}
+{"u": ".claude/skills/steward/SKILL.md#c9d3325605", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#d3ebd7b089", "k": "claim", "cmd": "grep -n -F 'MACHINE_MEASURING = ' tests/gate_lock.py; grep -n -E 'gate_lock.py (needs-lease|auto-lease|flock-wrap)' tests/run.sh", "want": "stress\\.py.*harness_headers\\.py.*needs-lease.*flock-wrap.*auto-lease", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#412d34c2a2", "k": "claim", "cmd": "grep -n -F 'gate_lock.py take|renew|release --label' .claude/rules/gate-scoping.md; grep -n -F 'tests/gate_lock.py' dev/README.md", "want": "take\\|renew\\|release.*gate_lock", "v": "true", "why": "", "ptr": 1}
+{"u": ".claude/skills/steward/SKILL.md#26a4c9e0a9", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#e33a57894e", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#2c1a95f054", "k": "claim", "v": "unverifiable", "why": "What a rebase does to SHAs and existing checkouts is git behaviour, not anything in the tree", "ext": 1}
+{"u": ".claude/skills/steward/SKILL.md#77e30a7ed8", "k": "claim", "cmd": "grep -n -A1 'name: List the red checks at this head' .github/workflows/pr-contract.yml; grep -n -F 'sort -u /tmp/pr-reds-api.txt /tmp/pr-alerts.txt' .github/workflows/pr-contract.yml; grep -n -F -e '--red' .github/workflows/pr-contract.yml", "want": "List the red checks.*pr-alerts.*--red", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#640a231a35", "k": "claim", "cmd": "grep -n '^## Enforcement' dev/governance/rules/defect-root-cause.md; grep -n '^11\\. ' dev/governance/roles/fix-review.md", "want": "Enforcement.*11\\.", "v": "true", "why": "", "ptr": 1}
+{"u": ".claude/skills/steward/SKILL.md#1df355cdb5", "k": "claim", "cmd": "sed -n '108,110p' tools/ci/gate.py; grep -n -E 'for name in REQUIRED\\[event_class|\"pr\": _names' tools/ci/gate.py; grep -n -F 'never required' tools/ci/prelude.py; grep -n -E '^  (kernel-points|arch-score):' .github/workflows/ci.yml", "want": "REQUIRED\\[event_class.*kernel-points", "v": "false", "why": "gate grades only REQUIRED[event class] (gate.py:213): the kernel-points unit is never required and arch-score is not required on a PR outside custom_components (gate.py:101-105), so gate is not red whenever a unit is"}
+{"u": ".claude/skills/steward/SKILL.md#0f737c37f9", "k": "claim", "cmd": "grep -n -A2 '\"contexts\"' tools/policy/fixtures/required-contexts.json; grep -n -F 'NOT_GATING = ' tools/audit/seat/merge_train.py", "want": "\"gate\"\\s.*NOT_GATING = .*delivery-status", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#b83151386d", "k": "claim", "cmd": "sed -n '398,399p' tests/delivery_status.py; grep -n -F 'only OVERDUE means a batch has stopped' tests/delivery_status.py", "want": "OVERDUE if overdue.*only OVERDUE", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#86ebe7be06", "k": "claim", "cmd": "grep -n -E 'add_argument\\(\"--emit\"|args\\.emit' -m3 tests/delivery_status.py", "want": "add_argument\\(\"--emit\".*args\\.emit", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#b36e63ad41", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#a395b9b5b1", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#dc28e14f7e", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#7b22c4ae4b", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#17a94ee1c3", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#9570133876", "k": "claim", "cmd": "grep -n -F 'needs: [prelude, tests, codeql, governance' .github/workflows/ci.yml; grep -n -F 'BODY=$(python3' .github/workflows/pr-contract.yml", "want": "needs: \\[prelude, tests.*BODY=.*pulls/.*\\.body", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#d2ce8e234d", "k": "claim", "cmd": "grep -n -F 'types: [opened, synchronize, reopened, edited, labeled]' .github/workflows/ci.yml; grep -n -F 'BODY=$(python3' .github/workflows/pr-contract.yml; grep -n -E '^  (group|cancel-in-progress):' .github/workflows/ci.yml", "want": "synchronize, reopened, edited.*BODY=.*group: .*synchronize.*CI-pr-", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#ea8bef9753", "k": "claim", "cmd": "grep -n -F 'types: [opened, synchronize, reopened, edited, labeled]' .github/workflows/ci.yml; grep -n -F 'BODY=$(python3' .github/workflows/pr-contract.yml; grep -n -E '^  (group|cancel-in-progress):' .github/workflows/ci.yml", "want": "synchronize, reopened, edited.*BODY=.*group: .*synchronize.*CI-pr-", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#fa05dfcf53", "k": "claim", "cmd": "grep -n -F 'types: [opened, synchronize, reopened, edited, labeled]' .github/workflows/ci.yml; grep -n -F 'BODY=$(python3' .github/workflows/pr-contract.yml; grep -n -E '^  (group|cancel-in-progress):' .github/workflows/ci.yml", "want": "synchronize, reopened, edited.*BODY=.*group: .*synchronize.*CI-pr-", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#75cfdf45c4", "k": "claim", "cmd": "grep -n -F 'types: [opened, synchronize, reopened, edited, labeled]' .github/workflows/ci.yml; grep -n -F 'BODY=$(python3' .github/workflows/pr-contract.yml; grep -n -E '^  (group|cancel-in-progress):' .github/workflows/ci.yml", "want": "synchronize, reopened, edited.*BODY=.*group: .*synchronize.*CI-pr-", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#b4f7f61acf", "k": "claim", "v": "unverifiable", "why": "When git assigns a commit SHA is git behaviour, not anything in the tree", "ext": 1}
+{"u": ".claude/skills/steward/SKILL.md#917e2ccb27", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#7ee2c59742", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#7bed7438f0", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#0560e6a7c3", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#ff26adbe4e", "k": "claim", "cmd": "grep -n -F \"github.event.sender.login != 'github-actions[bot]'\" .github/workflows/ci.yml; grep -n -F 'carried = None if chain.base else carriedHead(head, names)' tools/policy/policy_lint.mjs; grep -n -F 'const chain = autofixChain(head, names)' tools/policy/policy_lint.mjs", "want": "synchronize.*github-actions\\[bot\\].*autofixChain", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#a69a1dc9f3", "k": "claim", "cmd": "grep -n -A3 -F 'if (chain.base) {' tools/policy/policy_lint.mjs | head -4", "want": "chain\\.base.*accepted autofix commit", "v": "true", "why": ""}
+{"u": ".claude/skills/steward/SKILL.md#d41ab009ac", "k": "no-claim", "v": "-"}
+{"u": ".claude/skills/steward/SKILL.md#04c0854113", "k": "no-claim", "v": "-"}
+{"u": ".claude/workflows/web-fragments.md#145c643552", "k": "no-claim", "v": "-"}
+{"u": ".claude/workflows/web-fragments.md#cb80f63d60", "k": "claim", "cmd": "ls -1 .claude/workflows/web-*.js", "want": "web-fix-wave\\.js.*web-stamp\\.js.*web-triage\\.js", "v": "false", "why": ".claude/workflows/ holds 3 web-*.js (web-fix-wave.js, web-stamp.js, web-triage.js), not 4"}
+{"u": ".claude/workflows/web-fragments.md#db80cf1b75", "k": "claim", "cmd": "grep -n -E 'first differs at line|process\\.exit\\(' tools/policy/fragments_sync.mjs", "want": "first differs at line.*process\\.exit", "v": "true", "why": ""}
+{"u": ".claude/workflows/web-fragments.md#28fa0376e8", "k": "claim", "cmd": "sed -n '3435,3440p' tests/closure.py; grep -n -E 'elif \\[ \"\\$GATE_SCOPE\" != \"full\" \\]' tests/run.sh", "want": "MODE: FULL -- every test script runs.*MODE: SCOPED", "v": "false", "why": "The block says MODE: FULL prints ZERO selected scripts; the FULL arm prints no count at all, only the SCOPED arm does (tests/closure.py:3435-3440)"}
+{"u": ".claude/workflows/web-fragments.md#755a6e5752", "k": "no-claim", "v": "-"}
+{"u": ".claude/workflows/web-fragments.md#d27bf26342", "k": "claim", "v": "unverifiable", "why": "Describes a Mac session outside the repository; what it must substitute is a fact about that host", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#be2c1fb155", "k": "claim", "v": "unverifiable", "why": "gh CLI behaviour or the host's installed gh and account, third party and outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#24ed7c94bf", "k": "no-claim", "v": "-"}
+{"u": ".claude/workflows/web-fragments.md#fe38c2dfbb", "k": "no-claim", "v": "-"}
+{"u": ".claude/workflows/web-fragments.md#00c5abf39b", "k": "claim", "v": "unverifiable", "why": "gh CLI behaviour or the host's installed gh and account, third party and outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#bd9349409c", "k": "claim", "v": "unverifiable", "why": "gh CLI behaviour or the host's installed gh and account, third party and outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#47853fe4ab", "k": "claim", "v": "unverifiable", "why": "gh CLI behaviour or the host's installed gh and account, third party and outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#d081cf121a", "k": "claim", "v": "unverifiable", "why": "gh CLI behaviour or the host's installed gh and account, third party and outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#15de12b238", "k": "claim", "v": "unverifiable", "why": "gh CLI behaviour and the seat token's grant on a live host, outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#5922538053", "k": "claim", "v": "unverifiable", "why": "gh CLI behaviour or the host's installed gh and account, third party and outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#9ab1603da5", "k": "claim", "v": "unverifiable", "why": "gh CLI behaviour or the host's installed gh and account, third party and outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#151107846f", "k": "claim", "v": "unverifiable", "why": "gh CLI behaviour or the host's installed gh and account, third party and outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#d9866114f9", "k": "claim", "v": "unverifiable", "why": "gh CLI behaviour or the host's installed gh and account, third party and outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#3f6fabc682", "k": "claim", "v": "unverifiable", "why": "gh CLI behaviour or the host's installed gh and account, third party and outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#f97bd516fb", "k": "claim", "v": "unverifiable", "why": "gh CLI behaviour or the host's installed gh and account, third party and outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#aa1b680fc8", "k": "claim", "cmd": "grep -n -F '/home/user/wt/' .claude/workflows/web-fix-wave.js | head -3", "want": "/home/user/wt/", "v": "unverifiable", "why": "Container root is in web-fix-wave.js; that the Mac uses ~/wt/ is a fact about a person's host, outside the tree", "ext": 1}
+{"u": ".claude/workflows/web-fragments.md#df6b32c34f", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#f18f884df8", "k": "claim", "cmd": "grep -n -E '^const (REQUIRED_H2|FRICTION_EVENTS) = ' tools/policy/policy_lint.mjs; grep -n -F 'is a bare \"n/a\"' tools/policy/policy_lint.mjs | head -1; grep -n -F \"const LICENCE_H2 = 'Contribution licence'\" tools/policy/policy_lint.mjs", "want": "Head.*Friction.*unclear.*contradiction.*unenforced.*stale.*cost.*n/a.*Contribution licence", "v": "true", "why": ""}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#62d5d77605", "k": "claim", "cmd": "grep -n -E '^if \\[ \"\\$\\{1:-\\}\" = \"--body-check\" \\]|^BODY=\"\\$\\{1:-\\}\"' tools/pr/prepr.sh", "want": "--body-check.*BODY=", "v": "true", "why": ""}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#cdfdef6ad5", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#7002ee2cca", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#2b9fbb602e", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#17663f3ea1", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#1eab6c6741", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#0a6fcb0417", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#a9e22eae58", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#4f3f6f9c84", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#0e34d41b87", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#851068230e", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#9fa6dbb7cd", "k": "claim", "cmd": "grep -n -E 'figure_lint.mjs --pr-body|figure_block.py (verify|render)' .github/workflows/pr-contract.yml; grep -n -F 'is not a git command here' tools/policy/figure_lint.mjs; grep -n -E 'execFileSync\\(' tools/policy/figure_lint.mjs", "want": "figure_lint.*figure_block\\.py verify.*figure_block\\.py render.*GH, \\['--version'\\].*\\['--list-cmds", "v": "true", "why": ""}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#5432553c6f", "k": "claim", "cmd": "grep -n 'JUSTIFICATION_HEADING = ' tools/policy/budget_raise_gate.py", "want": "JUSTIFICATION_HEADING = \"## Raise justification\"", "v": "false", "why": "the heading is '## Raise justification' (tools/policy/budget_raise_gate.py:158); tools/policy/policy_lint.mjs:7203 REQUIRED_H2 has no '## Architecture score' heading"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#9ff6c63065", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#f115ad138f", "k": "claim", "cmd": "grep -n -F 'code-scanning alert {a[' tools/ci/alert_list.py; grep -n -F 'sort -u /tmp/pr-reds-api.txt /tmp/pr-alerts.txt' .github/workflows/pr-contract.yml", "want": "code-scanning alert .*rule.*pr-alerts", "v": "true", "why": ""}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#5fda01a922", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#9a76f74aac", "k": "claim", "cmd": "grep -n -F 'names no destination file' tools/policy/policy_lint.mjs; grep -n -F 'if (resolvePathToken(tok)) continue' tools/policy/policy_lint.mjs", "want": "names no destination file.*resolvePathToken", "v": "true", "why": ""}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#e02d229bb1", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#2bf31fd07c", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#55661c9e37", "k": "no-claim", "v": "-"}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#5524a43160", "k": "claim", "cmd": "sed -n '34,43p' docs/CONTRIBUTING.md; grep -n -F \"box is unticked\" tools/policy/policy_lint.mjs | head -1", "want": "you wrote the change.*you license it.*someone else's work.*unticked", "v": "true", "why": ""}
+{"u": ".github/PULL_REQUEST_TEMPLATE.md#e8c1964a30", "k": "claim", "cmd": "grep -n -F 'if (!tp || !tp[1]) msgs.push' tools/policy/policy_lint.mjs", "want": "Third-party.*or none", "v": "true", "why": ""}
+{"u": "AGENTS.md#4def89d580", "k": "no-claim", "v": "-"}
+{"u": "AGENTS.md#6d1c11c9d2", "k": "claim", "v": "unverifiable", "why": "Which file a third-party harness auto-loads is that product's behaviour", "ext": 1}
+{"u": "AGENTS.md#b93d1b872d", "k": "claim", "cmd": "grep -n -F 'binds a harness that auto-loads that name' -A1 CLAUDE.md", "want": "AGENTS\\.md", "v": "true", "why": "", "ptr": 1}
+{"u": "AGENTS.md#94c63d5cbe", "k": "claim", "cmd": "grep -n -E 'syncFile\\(root, `\\.(claude|cursor|agents)/|process\\.exit\\(drift \\? 1 : 0\\)|ORPHAN \\.(claude|cursor|agents)' tools/policy/rules_sync.mjs", "want": "\\.claude/rules/.*\\.cursor/rules/.*\\.agents/skills/.*ORPHAN.*process\\.exit\\(drift", "v": "true", "why": ""}
+{"u": "CLAUDE.md#ab6acf26f1", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#2498835923", "k": "claim", "v": "unverifiable", "why": "Automatic loading of CLAUDE.md is the harness's behaviour; the in-tree half (every rule, role and dimension file is named) holds", "ext": 1}
+{"u": "CLAUDE.md#ed62ab7b70", "k": "claim", "v": "unverifiable", "why": "Loading a rule when a read matches its paths: globs is the harness's behaviour", "ext": 1}
+{"u": "CLAUDE.md#28af877a81", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#80e0387f01", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#14fab9fc1b", "k": "claim", "cmd": "sed -n '222,225p' tests/run.sh; grep -n -F 'closures = json.loads(CLOSURES.read_text())[\"closures\"]' tests/closure.py; grep -n -E '^CLOSURES = ' tests/closure.py", "want": "closure\\.py select.*scope\\.run.*closures\\.json|closure\\.py select.*closures", "v": "true", "why": ""}
+{"u": "CLAUDE.md#d987809d9a", "k": "claim", "cmd": "grep -n -E '^(NEVER_LIGHT|PRODUCTION_PREFIXES|PRODUCTION_FILES) = ' tools/ci/prelude.py; grep -n -A1 -F 'if light(rng[1]):' tools/ci/prelude.py; grep -n -F 'GATE_SCOPE: ${{ inputs.gate_scope' .github/workflows/tests.yml", "want": "custom_components/.*\\.github/.*if light.*auto.*\\|\\| 'full'", "v": "true", "why": ""}
+{"u": "CLAUDE.md#14a1d7af54", "k": "claim", "cmd": "grep -n 'MODE: FULL -- every test script runs' tests/closure.py", "want": "3436:.*every test script runs, nothing is scoped out", "v": "false", "why": "MODE: FULL line (tests/closure.py:3436) prints no script count; only MODE: SCOPED (tests/closure.py:3439) prints a count, so FULL does not print zero"}
+{"u": "CLAUDE.md#5b8ba4c646", "k": "claim", "cmd": "grep -n -E 'gate_lock.py take|derive_closures' dev/governance/rules/gate-scoping.md | head -6", "want": "gate_lock\\.py take.*derive_closures|derive_closures.*gate_lock\\.py take", "v": "true", "why": "", "ptr": 1}
+{"u": "CLAUDE.md#f454fd77ac", "k": "claim", "cmd": "grep -n -E 'if k != .recorded_at.' tests/structure.py; grep -n -F 'counting rules hold' tests/structure.py", "want": "recorded_at.*counting rules hold|counting rules hold.*recorded_at", "v": "true", "why": ""}
+{"u": "CLAUDE.md#9757246636", "k": "claim", "cmd": "grep -n -E ': 0,?$' tests/structure_budgets.json; grep -n -E 'elif (value|now) > |if (value|now) > (cap|budget|limit)|> budget' tests/structure.py | head -3", "want": "dead_methods.*duplication_copies", "v": "true", "why": "Counts capped at 0 cannot have headroom (a count is non-negative); all 25 rows measured equal to their cap in a one-off 40 s run"}
+{"u": "CLAUDE.md#53e8026552", "k": "no-claim", "v": "-"}
+{"u": "CLAUDE.md#f9c156ca13", "k": "claim", "cmd": "grep -n -E '^SUFFIX = |def approval_carries|return True, f\"\\{OWNER_LOGIN\\} approved this head' tools/policy/budget_raise_gate.py", "want": "_budgets\\.json.*approval_carries.*approved this head", "v": "true", "why": ""}
+{"u": "CLAUDE.md#80bc44c240", "k": "claim", "cmd": "grep -n -E '^MANDATE_COVERS_RAISE = ' tools/policy/budget_raise_gate.py", "want": "budget-raise.*all", "v": "true", "why": ""}
+{"u": "CLAUDE.md#e90a596090", "k": "claim", "cmd": "grep -n -E '^JUSTIFICATION_(HEADING|PAID|SCORE) = |Architecture score: dS \\(|mandated approval|def justified' tools/policy/budget_raise_gate.py | head -8", "want": "Raise justification.*Payments tried.*Architecture score: dS", "v": "true", "why": ""}

@@ -1,0 +1,64 @@
+  flow unit 'L/min': logged=True returned=0.03326666666666667 expected kg/s=0.0332667
+  flow unit 'L/s': logged=True returned=1.996 expected kg/s=1.996
+  flow unit 'L/h': logged=True returned=0.0005544444444444444 expected kg/s=0.000554444
+  flow unit 'm³/h': logged=True returned=0.5544444444444444 expected kg/s=0.554444
+  flow unit 'm³/s': logged=True returned=1996.0 expected kg/s=1996
+  flow unit 'kg/s': logged=True returned=2.0 expected kg/s=2
+  flow unit 'kg/min': logged=True returned=0.03333333333333333 expected kg/s=0.0333333
+  flow unit 'kg/h': logged=True returned=0.0005555555555555556 expected kg/s=0.000555556
+RESULT flow_units_denied=8 units
+RESULT null_control_celsius_logs=0 logs
+  budget 4: record holds 3 writes; log: Heat-curve entity number.curve: 4 writes a day reached, refused until tomorrow
+RESULT budget_overstatement[4]=1 writes
+  budget 8: record holds 7 writes; log: Heat-curve entity number.curve: 8 writes a day reached, refused until tomorrow
+RESULT budget_overstatement[8]=1 writes
+  budget 12: record holds 11 writes; log: Heat-curve entity number.curve: 12 writes a day reached, refused until tomorrow
+RESULT budget_overstatement[12]=1 writes
+RESULT thread_factor=1.00
+RESULT load1=1.20
+RESULT swapins=0
+fuse_kw at the default=None
+RESULT fuse_guards_armed_by_default=0 guards
+RESULT null_control_16A=11.04 kW
+RESULT thread_factor=1.00
+RESULT load1=1.20
+RESULT swapins=0
+  tests/assistant.py: answers 'slot', the gate's call answers 'none'
+  tests/block_duty.py: answers 'slot', the gate's call answers 'none'
+  tests/boost_duration.py: answers 'slot', the gate's call answers 'none'
+  tests/card_drift.mjs: answers 'slot', the gate's call answers 'none'
+  tests/debug_collect.py: answers 'slot', the gate's call answers 'none'
+  tests/deployment_shape.py: answers 'slot', the gate's call answers 'none'
+  tests/dst_checks.py: answers 'slot', the gate's call answers 'none'
+  tests/edge.py: answers 'slot', the gate's call answers 'none'
+  tests/entities.py: answers 'lease', the gate's call answers 'slot'
+  tests/env_drift.py: answers 'slot', the gate's call answers 'none'
+  tests/features_cycle.py: answers 'slot', the gate's call answers 'none'
+  tests/frontend.py: answers 'slot', the gate's call answers 'none'
+  tests/golden.py: answers 'slot', the gate's call answers 'none'
+  tests/guard_pins.py: answers 'slot', the gate's call answers 'none'
+  tests/ha_contract.py: answers 'slot', the gate's call answers 'none'
+  tests/layout.py: answers 'slot', the gate's call answers 'none'
+  tests/manual_plan.py: answers 'slot', the gate's call answers 'none'
+  tests/md_tables.mjs: answers 'slot', the gate's call answers 'none'
+  tests/open_meteo.py: answers 'slot', the gate's call answers 'none'
+  tests/plan_view.py: answers 'slot', the gate's call answers 'none'
+  tests/solar_alignment.py: answers 'slot', the gate's call answers 'none'
+  tests/structure.py: answers 'slot', the gate's call answers 'none'
+  tests/typing_ruler.py: answers 'slot', the gate's call answers 'none'
+  tests/validate.py: answers 'slot', the gate's call answers 'none'
+  tests/wood_advisor.py: answers 'slot', the gate's call answers 'none'
+RESULT scripts=47 scripts
+RESULT wrong_answers=25 scripts
+RESULT thread_factor=1.00
+RESULT load1=1.20
+RESULT swapins=0
+RESULT relative_links=176 links
+RESULT dead_relative=0 links
+  403 https://github.com/tvofi/heatpump_optimizer/security/advisories/new <- SECURITY.md
+RESULT external_urls=1 urls
+RESULT dead_external=0 urls
+RESULT unread_external=1 urls
+RESULT thread_factor=1.02
+RESULT load1=1.20
+RESULT swapins=0
