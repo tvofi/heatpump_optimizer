@@ -9384,6 +9384,8 @@ def main() -> int:
         R.check(f"R12-MUTATION scenario_offer {name}", ok)
     for name, ok in _hot_water_gaps_pins().items():
         R.check(f"R12-MUTATION hot_water_gaps {name}", ok)
+    for name, ok in {**_hot_water_settle_pins(), **_hot_water_step_pins(), **_hot_water_row_pins()}.items():
+        R.check(f"R13-HOT-WATER-STEP {name}", ok)
     for name, ok in _r12_pr4962_pins().items():
         R.check(f"R12-MUTATION pr4962 {name}", ok)
     for name, ok in _r12_batch_e_valve_pins().items():
@@ -9804,6 +9806,198 @@ def _hot_water_gaps_pins() -> dict[str, bool]:
         "breach cost sums positive gaps only and empty is zero": (
             dc.hot_water_breach_cost([50.0, 50.0, 45.0], [99.0, 49.0, 49.96, 50.0], np.array([1.0, 1.0, 1.0])) == 2000.0
             and dc.hot_water_breach_cost([], [], np.array([])) == 0.0),
+    }
+
+
+def _hot_water_settle_pins() -> dict[str, bool]:
+    """Pin the last pass over the hot-water plan on a tank that one kW warms one kelvin a step, and a draw cools."""
+    from heatpump_optimizer import dhw_charges as dc
+
+    walked: list[int] = []
+
+    def extend(temps, pos, plan, _out, draws, _dt, _hum):
+        walked.append(len(plan) - pos)
+        for i in range(pos, len(plan)):
+            temps[i + 1] = temps[i] + plan[i] - draws[i]
+
+    def whole(_ctx, start, draws, plan):
+        temps = np.full(len(plan) + 1, float(start))
+        extend(temps, 0, plan, None, draws, 1.0, None)
+        return temps
+
+    def rule(prices, need, *, start=50.0, ceiling=90.0, charge=None, least=0.5, highest=4.0, below=None, running=False, draws=None):
+        n = len(prices)
+        planner = SimpleNamespace(
+            charge_runs=charge, _ctx_temps=whole, _dhw_extend_temps=extend,
+            model=SimpleNamespace(params=SimpleNamespace(min_electrical_power=1.0)))
+        ctx = SimpleNamespace(prices=np.asarray(prices, dtype=float), dt=1.0, n_steps=n, p_dhw_max=highest, min_run_power=least,
+                              outdoor_temps=None, humidity=None)
+        return dc._Yardstick(planner, (ctx, start, np.zeros(n) if draws is None else np.asarray(draws, dtype=float)),
+                             (np.asarray(need, dtype=float), np.full(n, ceiling)), np.zeros(n), below, running)
+
+    def settled(r, plan, free=None):
+        return dc.settle(r, np.asarray(plan, dtype=float), np.ones(len(plan), dtype=bool) if free is None else free).tolist()
+
+    runs_ = dc.ChargeRuns(5.0, False, True)
+    flat, out = np.ones(3), {}
+    out["a plan costs its energy, and its starts where they have a price"] = (
+        dc.run_cost(SimpleNamespace(prices=flat, dt=0.5), None, 1.0, np.zeros(3), np.array([2.0, 0.0, 2.0])) == 2.0
+        and dc.run_cost(SimpleNamespace(prices=flat, dt=0.5), runs_, 1.0, np.zeros(3), np.array([2.0, 0.0, 2.0])) == 12.0
+        and dc.run_cost(SimpleNamespace(prices=flat, dt=0.5), runs_, 1.0, np.array([0.0, 2.0, 0.0]), np.array([2.0, 0.0, 2.0])) == 7.0)
+    low = rule([1.0, 1.0], [95.0, 40.0])
+    out["a need over the ceiling is asked up to it, and the lowest level is the larger of the pump's and the block's"] = (
+        low.need.tolist() == [90.0, 40.0] and low.lowest_kw == 1.0 and rule([1.0], [40.0], least=2.0).lowest_kw == 2.0)
+    short = rule([1.0, 1.0], [52.0, 50.04])
+    got = short.judge(np.zeros(2))
+    out["missed counts a step over the tolerance whole and one inside it not at all"] = got.missed == 2.0 and got.cost == 4000.0
+    # A trial walks from where it leaves the plan, a stretch at a time, and stops where it misses more or passes the top.
+    long = rule(np.ones(20), np.full(20, 50.0))
+    kept, top = long.judge(np.r_[1.0, np.zeros(19)]), np.full(20, 51.0)
+    strict = rule(np.ones(20), np.full(20, 51.0))
+    strict_kept = strict.judge(np.r_[1.0, np.zeros(19)])
+    walked.clear()
+    gone = strict.tried(np.zeros(20), strict_kept, top)
+    steps_gone = list(walked)
+    walked.clear()
+    held = long.tried(np.zeros(20), kept, top)
+    out["a trial that misses more is left after the first stretch; one that misses no more is walked to the end"] = (
+        gone is None and steps_gone == [8] and held is not None and list(walked) == [8, 8, 4] and held.temps.tolist() == [50.0] * 21)
+    warm = np.r_[1.0, 1.0, np.zeros(18)]
+    out["a trial may stand on the top and not over it"] = (
+        long.tried(warm, kept, np.full(20, 52.0)) is not None and long.tried(warm, kept, np.full(20, 51.99)) is None)
+    tie = rule([1.0, 1.0, 1.0], [52.0, 52.0, 50.0], draws=[0.0, 0.0, 0.0])
+    tie_kept = tie.judge(np.array([1.0, 0.0, 0.0]))
+    out["a trial that misses as much as the plan does is walked to its end, and judged with the plan's own figures"] = (
+        (one := tie.tried(np.array([0.0, 2.0, 0.0]), tie_kept, np.full(3, 90.0))) is not None and one.missed == tie_kept.missed == 2.0
+        and one.cost == 2.0 + 4000.0)
+    clamped = rule(np.ones(3), np.zeros(3), charge=runs_)
+    out["a charge under the pump's floor is a fragment where runs are planned, and only there"] = (
+        not clamped.runs_whole(np.array([0.5, 0.0, 0.0])) and clamped.runs_whole(np.array([1.0, 0.0, 0.0]))
+        and long.runs_whole(np.array([0.5, 0.0, 0.0])))
+    lazy = rule(np.ones(4), np.zeros(4), below=np.full(4, 50.5))
+    out["the pump stands idle in a charge that opens on a warm tank; a step without one is no such step"] = (
+        lazy.idle_steps(lazy.judge(np.array([1.0, 0.0, 1.0, 1.0]))).tolist() == [False, False, True, True]
+        and lazy.idle_steps(lazy.judge(np.array([1.0, 1.0, 1.0, 0.0]))).tolist() == [False] * 4)
+    split, run = lazy.judge(np.array([1.0, 0.0, 1.0, 0.0])), lazy.judge(np.array([1.0, 1.0, 1.0, 0.0]))
+    out["a trial that idles the pump in a step the plan ran is refused; an idle step the plan already had is not held against it"] = (
+        not lazy.may_replace(split, run) and lazy.may_replace(run, split) and lazy.may_replace(split, split)
+        and not clamped.may_replace(clamped.judge(np.array([0.5, 0.0, 0.0])), clamped.judge(np.array([1.0, 0.0, 0.0])))
+        and clamped.may_replace(clamped.judge(np.array([0.5, 0.0, 0.0])), clamped.judge(np.array([0.5, 1.0, 0.0]))))
+    # Every change tried on a plan: drops, dearest first; moves to cheaper free steps; heat ahead of a served miss.
+    def tried_changes(prices, plan, need=(0.0,) * 4, free=(True,) * 4, served=(True,) * 4):
+        r = rule(prices, need, highest=3.0)
+        return [c.tolist() for c in dc._changes(r, r.judge(np.asarray(plan, dtype=float)), np.array(free), np.array(served))]
+    drops = [[0.0, 0.0, 0.0, 2.0], [0.0, 1.5, 0.0, 0.0]]
+    out["charges are dropped dearest first, and moved only to cheaper idle steps, at the lowest level or more"] = (
+        tried_changes([1.0, 3.0, 3.0, 2.0], [0.0, 1.5, 0.0, 2.0]) == drops + [[1.5, 0.0, 0.0, 2.0], [2.0, 1.5, 0.0, 0.0]]
+        and tried_changes([1.0, 3.0, 3.0, 2.0], [0.0, 0.5, 0.0, 0.0]) == [[0.0] * 4, [1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0]])
+    out["a step that is not free is neither emptied nor filled"] = tried_changes(
+        [1.0, 3.0, 3.0, 2.0], [0.0, 1.5, 0.0, 2.0], free=(False, True, True, False)) == [[0.0, 0.0, 0.0, 2.0]]
+    out["heat is tried ahead of a miss at both levels, over what stands there, and not where no plan serves it"] = (
+        tried_changes([1.0] * 4, [0.0, 1.0, 0.0, 0.0], need=(0.0, 0.0, 53.0, 0.0))[1:]
+        == [[1.0, 1.0, 0.0, 0.0], [3.0, 1.0, 0.0, 0.0], [0.0, 3.0, 0.0, 0.0], [0.0, 1.0, 1.0, 0.0], [0.0, 1.0, 3.0, 0.0]]
+        and tried_changes([1.0] * 4, [0.0, 1.0, 0.0, 0.0], need=(0.0, 0.0, 53.0, 0.0), served=(True, True, False, True)) == [[0.0] * 4])
+    far = rule(np.ones(40), np.where(np.arange(40) == 30, 55.0, 0.0))
+    ahead = [int(np.argmax(c)) for c in dc._changes(far, far.judge(np.zeros(40)), np.ones(40, dtype=bool), np.ones(40, dtype=bool))]
+    many = rule(np.arange(20.0), np.zeros(20))
+    moves = list(dc._changes(many, many.judge(np.r_[np.zeros(12), np.ones(8)]), np.ones(20, dtype=bool), np.ones(20, dtype=bool)))
+    out["the work is bounded: sixteen steps ahead of a miss, and the four dearest charges each to the eight cheapest steps"] = (
+        min(ahead) == 14 and max(ahead) == 30 and len(moves) == 8 + 4 * 8)
+    # The pass itself.
+    out["a saving of a ten-thousandth is none, one of two is"] = (
+        settled(rule([1.0 - 0.9e-4, 1.0], [0.0, 51.0]), [0.0, 1.0]) == [0.0, 1.0]
+        and settled(rule([1.0 - 2e-4, 1.0], [0.0, 51.0]), [0.0, 1.0]) == [1.0, 0.0])
+    out["a block the run power cannot reach leaves the plan, one it just reaches does not"] = (
+        settled(rule([1.0, 2.0], [0.0, 51.0], highest=0.9), [0.0, 1.0]) == [0.0, 1.0]
+        and settled(rule([1.0, 2.0], [0.0, 51.0], highest=1.0), [0.0, 1.0]) == [1.0, 0.0])
+    out["the ceiling holds a move back, but not under the tank the plan already had"] = (
+        settled(rule([1.0, 2.0, 2.0], [0.0, 0.0, 50.0], ceiling=50.5, draws=[0.0, 1.0, 0.0]), [0.0, 1.0, 0.0]) == [0.0, 1.0, 0.0]
+        and settled(rule([1.0, 2.0], [0.0, 50.0], start=60.0, ceiling=50.5), [0.0, 1.0]) == [0.0, 0.0])
+    out["a miss full power can end is heated for, one it cannot is left, and of two changes the cheaper is kept"] = (
+        settled(rule([2.0, 1.0, 3.0], [0.0, 0.0, 54.0]), [0.0, 0.0, 0.0]) == [0.0, 4.0, 0.0]
+        and settled(rule([1.0, 1.0], [0.0, 99.0], ceiling=99.0), [0.0, 0.0]) == [0.0, 0.0])
+    out["round follows round until nothing is left to save"] = settled(rule([1.0, 5.0, 4.0, 3.0], [0.0] * 4), [0.0, 1.0, 1.0, 1.0]) == [0.0] * 4
+    return out
+
+
+def _hot_water_step_pins() -> dict[str, bool]:
+    """Pin the one charge and the one tank step, for one tank and for a row of them."""
+    from heatpump_optimizer import thermal_model as tm
+
+    p = ThermalParameters(dhw_enabled=True, one_store=True, dhw_charge_below=0.7, dhw_effectiveness=0.85, pump_max_outlet_c=55.0,
+                          min_electrical_power=0.6, max_electrical_power=4.0, cop_partload_derate=0.3, charge_offset_dhw_k=5.0)
+    model, store = ThermalModel(p), p.dhw_store
+    temps, rows = [5.0, 30.0, 54.9, 56.0, store.rating_max_temp - 0.1, store.rating_max_temp + 3.0], {}
+    out: dict[str, bool] = {}
+    for name, heat, draw in (("charged", 30.0, 0.5), ("drawn", 0.0, 900.0), ("idle", 0.0, 0.0)):
+        one = np.array([tm.store_step(store, t, heat, draw, 8.0, 0.25) for t in temps])
+        rows[name] = np.allclose(np.array(tm.store_step(store, np.array(temps), heat, draw, 8.0, 0.25)).T, one, rtol=0, atol=1e-12)
+    out["a row of tanks takes each tank's own step"] = all(rows.values())
+    full = tm.store_step(store, store.rating_max_temp, 30.0, 0.0, store.rating_max_temp, 0.25)
+    dry = tm.store_step(store, 20.0, 0.0, 900.0, 8.0, 0.25)
+    over = tm.store_step(store, store.rating_max_temp + 3.0, 0.0, 0.0, store.rating_max_temp + 3.0, 0.25)
+    out["a full tank refuses what it cannot take, an empty one stops at its floor, and both are booked"] = (
+        full[0] == store.rating_max_temp and abs(full[1] - 30.0) < 1e-9 and dry[0] == min(store.inlet_c, 8.0) and dry[2] > 0.0
+        and over[0] == store.rating_max_temp + 3.0 and over[1] == 0.0 and abs(over[2]) < 1e-12)
+    row = np.array(temps)
+    charge = tm.dhw_charge_kw(model, row, 2.0, -5.0, 80.0, 3.0)
+    out["a row's charge is each tank's own, held to the outlet limit, and nothing over it"] = (
+        np.allclose(charge, [tm.dhw_charge_kw(model, t, 2.0, -5.0, 80.0, 3.0) for t in temps], rtol=0, atol=1e-12) and charge[3] == 0.0
+        and type(tm.dhw_charge_kw(model, 30.0, 2.0, -5.0)) is float
+        and abs(tm.dhw_charge_kw(model, 54.9, 4.0, 10.0, None, None, 1.0)) <= 0.1 * store.capacity_kwh_per_c + 1e-9)
+    open_p = replace(p, pump_max_outlet_c=None)
+    out["with no outlet limit the heat passes as it is"] = tm.outlet_bounded_kw(open_p, store, 7.0, 99.0, 0.25) == 7.0
+    weather = tm.WeatherSeries(outdoor_temps=np.full(4, -5.0))
+    plan, space = np.array([1.0, 0.0, 1.0, 0.0]), np.array([[0.0] * 4, [2.0] * 4])
+    both = tm.dhw_charges_kw(model, (40.0, np.zeros(4)), plan, weather, space, 0.25)
+    alone = tm.dhw_charges_kw(model, (40.0, np.zeros(4)), plan, replace(weather, dhw_alone=True), space, 0.25)
+    out["a plan's charges: a row per space schedule at a derate, one row without, nothing in an idle step or for an empty plan"] = (
+        both.shape == (2, 4) and alone.shape == (4,) and np.array_equal(both[0], alone) and both[1, 0] < both[0, 0]
+        and np.flatnonzero(alone).tolist() == [0, 2] and not np.any(tm.dhw_charges_kw(model, (40.0, np.zeros(4)), np.zeros(4), weather, None, 0.25)))
+    carnot = ThermalModel(replace(p, cop_flow_carnot=True))
+    flows, ref = np.array([10.0, carnot.params.cop_flow_reference_temp, 60.0]), carnot.params.cop_flow_reference_temp
+    lift = carnot.flow_lift_factor(-5.0, flows)
+    out["the lift of a row of flows is each flow's own, and 1 up to the reference"] = (
+        lift[:2].tolist() == [1.0, 1.0] and lift[2] == carnot.flow_lift_factor(-5.0, 60.0) < 1.0 and carnot.flow_lift_factor(-5.0, ref) == 1.0
+        and np.array_equal(carnot.compute_cop_dhw(-5.0, flows), [carnot.compute_cop_dhw(-5.0, float(f)) for f in flows])
+        and float(ThermalModel(replace(p, cop_nominal=1.1)).compute_cop_dhw(-30.0, 60.0)) == 1.0)
+    grid = SimpleNamespace(bounded=lambda v, rounding="nearest", hi=99.0: min({"up": np.ceil, "nearest": np.round}[rounding](v / 5) * 5, hi // 5 * 5))
+    tap = replace(p, pump_max_outlet_c=None, dhw_setpoint=50.0, dhw_min_temp=45.0, buffer_max_temp=70.0, dhw_legionella_enabled=False)
+    out["a combi store's tap need is written rounded up, the user's own limit down"] = (
+        tm.dhw_step_target_c(tap, False, grid) == 60.0 and tm.dhw_step_target_c(replace(tap, one_store=False, dhw_effectiveness=1.0), False, grid) == 50.0
+        and tm.dhw_step_target_c(replace(tap, dhw_setpoint=58.0), False, grid) == 55.0)
+    return out
+
+
+def _hot_water_row_pins() -> dict[str, bool]:
+    """Pin how a closed ledger row waits for its tank, at the edges of the wait."""
+    from heatpump_optimizer import duty_ledger as dl
+    t0 = datetime(2026, 11, 28, 21, 30, tzinfo=UTC)
+    plan = SimpleNamespace(timestamps=[t0, t0 + timedelta(minutes=15)], dhw_temp_trajectory=[45.0, 47.0, 47.0])
+    flat = {"start": t0.isoformat(), "planned": "dhw", "actual": "dhw", "verdict": "no-rise", "tank_open": 45.0, "tank_close": 45.0, "writes": []}
+
+    def judged(curve, **over):
+        return dl._judged({"start": t0, "plan": SimpleNamespace(timestamps=plan.timestamps, dhw_temp_trajectory=curve)}, {**flat, **over})
+
+    def after(minutes, tank, seconds=0, **over):
+        held = SimpleNamespace(closing=[dl.Closing({**flat, **over}, t0 + timedelta(minutes=30))], log=[])
+        got = dl._settled(held, t0 + timedelta(minutes=minutes, seconds=seconds), tank)
+        return (None if got is None else got["verdict"], len(held.closing), len(held.log))
+
+    wait = judged([45.0, 47.0, 47.0])
+    return {
+        "a row waits two steps from its start where the plan's tank rises enough, and not where it does not or is not known": (
+            wait.until == t0 + timedelta(minutes=30) and judged([45.0, 45.5, 46.0]).until is not None
+            and judged([45.0, 45.4, 46.0]) == dl.Closing({k: v for k, v in flat.items() if k != "writes"} | {"verdict": "delivered"})
+            and judged([45.0]).until is None and judged(None) == dl.Closing(flat) and judged([45.0, 45.0], verdict="idle-instead").row["verdict"] == "idle-instead"),
+        "a step the plan keeps flat whose run nobody read is unmeasured": judged([45.0, 45.0], actual=None).row["verdict"] == "unmeasured",
+        "the wait ends at a rise, at its end, or with nothing read by the end of its grace": (
+            after(20, 45.0) == (None, 1, 0) and after(20, 45.4) == (None, 1, 0) and after(20, 45.5) == ("delivered", 0, 1)
+            and after(30, 45.0) == ("no-rise", 0, 1) and after(30, None) == (None, 1, 0) and after(32, 45.0) == ("no-rise", 0, 1)
+            and after(32, 45.0, 1) == ("delivered", 0, 1) and after(32, None, 1, actual=None) == ("unmeasured", 0, 1)),
+        "a row that waits for nothing joins the log at once, and with none there is none": (
+            dl._settled(held := SimpleNamespace(closing=[dl.Closing(flat)], log=[]), t0, None) == flat and held.log == [flat] and held.closing == []
+            and dl._settled(SimpleNamespace(closing=[], log=[]), t0, 45.0) is None),
     }
 
 
