@@ -4066,7 +4066,7 @@
           "description": "Begræns til én konfigurationspost. Lad stå tomt for alle varmepumper."
         },
         "symptom": {
-          "name": "Symptom",
+          "name": "Det, der er galt",
           "description": "Det, du ser, som ikke er som ventet."
         },
         "language": {

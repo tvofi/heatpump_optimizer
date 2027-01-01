@@ -4066,7 +4066,7 @@
           "description": "Begrens til én oppføring. La stå tomt for alle varmepumper."
         },
         "symptom": {
-          "name": "Symptom",
+          "name": "Tegn",
           "description": "Det du ser som ikke er som ventet."
         },
         "language": {

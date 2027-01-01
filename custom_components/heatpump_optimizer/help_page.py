@@ -25,8 +25,10 @@ from . import (
     quiet_windows,
     rooms,
 )
+from .entry_config import EntryConfig
 from .help_checks import PAGE_ROWS, SYMPTOMS, Evidence, Part, judge_page
 from .plan_step import PLAN_STEP_MINUTES
+from .schema_lib import vol
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerCoordinator
@@ -37,7 +39,7 @@ _HOW = {"control": "commanded", "smart_write": "commanded", "observe": "watched"
 _UNREAD = ("unavailable", "unknown")
 
 
-def paths(cfg: Mapping[str, Any]) -> tuple[dict[str, str], dict[str, str]]:
+def paths(cfg: EntryConfig, mixing_valve_mode: str) -> tuple[dict[str, str], dict[str, str]]:
     """Each way to the device: commanded or watched, and the entity or topic it goes to.
 
     A way that is not set up is absent. Pump control is one way of six.
@@ -45,39 +47,21 @@ def paths(cfg: Mapping[str, Any]) -> tuple[dict[str, str], dict[str, str]]:
     how: dict[str, str] = {}
     to: dict[str, str] = {}
 
-    def add(name: str, target: Any, mode: str | None = "commanded") -> None:
+    def add(name: str, target: str | None, mode: str | None = "commanded") -> None:
         if target and mode:
             how[name], to[name] = mode, target
 
-    add("power_switch", cfg.get(const.CONF_HEAT_PUMP_SWITCH_ENTITY))
+    add("power_switch", cfg.heat_pump_switch_entity)
     add(
         "heat_curve",
-        cfg.get(const.CONF_HEAT_CURVE_DISPLACE_ENTITY)
-        or cfg.get(const.CONF_ECL110_DISPLACE_SET_TOPIC)
-        or cfg.get(const.CONF_ECL110_COMMAND_TOPIC),
+        cfg.heat_curve_displace_entity or cfg.ecl110_displace_set_topic or cfg.ecl110_command_topic,
     )
-    duty = _HOW.get(cfg.get(const.CONF_PUMP_DUTY_MODE, pump_arbiter.DUTY_OFF))
     slots = [entity for entity in pump_slots.entities(cfg).values() if entity]
-    add("pump_control", slots[0] if slots else None, duty)
-    add(
-        "compressor_speed",
-        cfg.get(const.CONF_COMPRESSOR_FREQ_ENTITY),
-        _HOW.get(cfg.get(const.CONF_FREQ_CONTROL_MODE, const.FREQ_MODE_OBSERVE)),
-    )
-    add(
-        "mixing_valve",
-        cfg.get(const.CONF_MIXING_VALVE_WRITE_ENTITY),
-        _HOW.get(cfg.get(const.CONF_MIXING_VALVE_MODE)),
-    )
-    add(
-        "circulation",
-        cfg.get(const.CONF_SPACE_PUMP_ENTITY) or cfg.get(const.CONF_VVC_PUMP_ENTITY),
-    )
-    add(
-        "disinfection",
-        cfg.get(const.CONF_DHW_DISINFECTION_SWITCH_ENTITY),
-        _HOW.get(cfg.get(const.CONF_DHW_DISINFECTION_MODE, const.FREQ_MODE_OBSERVE)),
-    )
+    add("pump_control", slots[0] if slots else None, _HOW.get(cfg.pump_duty_mode))
+    add("compressor_speed", cfg.compressor_freq_entity, _HOW.get(cfg.freq_control_mode))
+    add("mixing_valve", cfg.mixing_valve_write_entity, _HOW.get(mixing_valve_mode))
+    add("circulation", cfg.space_circulation_pump_entity or cfg.vvc_pump_entity)
+    add("disinfection", cfg.dhw_disinfection_switch_entity, _HOW.get(cfg.dhw_disinfection_mode))
     return how, to
 
 
@@ -110,8 +94,9 @@ def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
     inputs = coord.arbiter_inputs()
     cfg = {**coord.entry.data, **coord.entry.options}
     params, config, now = coord.thermal_params, inputs.config, dt_util.now()
+    stored = EntryConfig.from_mapping(cfg)
     result, health = coord.plan_result, coord.input_health
-    ways, targets = paths(cfg)
+    ways, targets = paths(stored, params.mixing_valve_mode)
     start = coord.plan_read
     reads = plan_start.of(health, config, params, rooms.readings_of(coord))
     trajectory = getattr(result, "dhw_temp_trajectory", None)
@@ -122,8 +107,8 @@ def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
         "tank_set": plan_start.tank_key(config, params) is not None,
         "paths": ways,
         "answers": {name: _has_state(coord, target) for name, target in targets.items()},
-        "switch": bool(cfg.get(const.CONF_HEAT_PUMP_SWITCH_ENTITY)),
-        "quiet_set": bool(cfg.get(const.CONF_QUIET_OFF_WINDOWS) or cfg.get(const.CONF_QUIET_SILENT_WINDOWS)),
+        "switch": bool(stored.heat_pump_switch_entity),
+        "quiet_set": bool(stored.quiet_off_windows or stored.quiet_silent_windows),
         "quiet": quiet_windows.quiet_reason(cfg, now),
         "failures": coord.solve_failures,
         "dhw_start": pump_arbiter.next_charge_start_c(inputs),
@@ -136,7 +121,7 @@ def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
         "one_store": params.one_store,
         "zone_groups": bool(params.zone_groups),
         "unanswered": [q for q in quick_setup.FIELD_QUESTIONS if q not in quick_setup.stored_answers(cfg)],
-        "mode_sensor": bool(cfg.get(const.CONF_HEAT_PUMP_MODE_ENTITY)),
+        "mode_sensor": bool(stored.heat_pump_mode_entity),
         "mode_live": True if signals.get("mode_source") == "live" else None,
         **_lowest_point(inputs.opt_config, coord.data or {}, result, now),
     }
@@ -253,4 +238,6 @@ async def options_step(flow: Any, user_input: dict[str, Any] | None = None) -> A
     if (coord := getattr(flow._entry, "runtime_data", None)) is None:
         return flow.async_abort(reason="help_page_not_loaded")
     answer = await troubleshoot(coord, "a", flow.hass.config.language, True)
-    return flow.async_show_form(step_id="help_page", description_placeholders={"page": answer["text"]})
+    return flow.async_show_form(
+        step_id="help_page", data_schema=vol.Schema({}), description_placeholders={"page": answer["text"]}
+    )

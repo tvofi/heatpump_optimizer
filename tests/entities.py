@@ -20430,6 +20430,13 @@ R.check(
     "which read live parameters and the interval record off the loop",
 )
 
+_svc_help = _svc_call(const.SERVICE_TROUBLESHOOT, {"symptom": "a"})
+R.check(
+    "troubleshoot answers one page per entry, with every row",
+    len(_svc_help["help"][_svc_entry.entry_id]["rows"]) == 13,
+    f"{_svc_help}"[:300],
+)
+
 _svc_registered = set(
     _svc_hass.services.async_services().get(const.DOMAIN, {})
 )
@@ -20447,6 +20454,7 @@ _svc_covered = {
     const.SERVICE_CLEAR_MANUAL_PLAN,
     const.SERVICE_RESTORE_SNAPSHOT,
     const.SERVICE_DIAGNOSE_INTERVAL,
+    const.SERVICE_TROUBLESHOOT,
     const.SERVICE_DEBUG_COLLECT,
     const.SERVICE_RESET_HEAT_LOSS,
     const.SERVICE_FACTORY_RESET,

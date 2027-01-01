@@ -2678,7 +2678,7 @@
         "plan_cold_breach_calculated": "Sie kann bis zu {gap} °C darunter fallen, wegen {causes}. Das ist nicht sicher: Der Plan ging von einer berechneten Raumtemperatur aus.",
         "plan_cold_groups": "Nicht beurteilt: Das Programm sagt nicht, welche Ihrer Zonengruppen gelesen wurden.",
         "plan_cold_calculated": "Der Plan ging von einer berechneten Temperatur aus: Beim Erstellen wurde kein Raumsensor gelesen oder nicht auf jedem Stockwerk.",
-        "plan_cold_combi_cooler": "Mit einem Kombispeicher werden die Räume etwas kühler geplant als vor Version 12. Erhöhen Sie dazu \"Kälteste annehmbare Temperatur\" oder senken Sie \"Erlaubte Absenkung unter das Minimum nachts\".",
+        "plan_cold_combi_cooler": "Mit einem Kombispeicher werden die Räume etwas kühler geplant als vor Version 12. Erhöhen Sie dazu „Kälteste annehmbare Temperatur“ oder senken Sie „Erlaubte Absenkung unter das Minimum nachts“.",
         "plan_dhw_no_limit": "Keine Grenze bremst die Pumpe in diesem Plan. Der tiefste Speicherwert ist {low} °C; außerhalb Ihrer Warmwasserzeiten darf er auf {lo} °C fallen.",
         "plan_dhw_kept": "Ja, in jedem Schritt, obwohl eine Grenze gilt.",
         "plan_dhw_breach": "Nein: bis zu {gap} °C darunter, wegen {causes}.",
@@ -4066,7 +4066,7 @@
           "description": "Auf einen Eintrag beschränken. Leer lassen für alle Wärmepumpen."
         },
         "symptom": {
-          "name": "Symptom",
+          "name": "Anzeichen",
           "description": "Was nicht wie erwartet ist."
         },
         "language": {

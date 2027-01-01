@@ -16103,14 +16103,15 @@ _HP_LIVE_PAGE = _hp_page_of(_hp_live)
 R.check("null: with the sensors live the plan rows are not calculated and no row fails",
         not any(code in ("unproved", "check_failed", "calculated") for parts in _HP_LIVE_PAGE.values() for _r, code in parts),
         f"{_HP_LIVE_PAGE}")
-_HP_MODES = _hp_page.paths({"heat_pump_switch_entity": "switch.a", "heat_curve_displace_entity": "number.c",
-                            "pump_duty_mode": "observe", "heat_pump_mode_entity": "select.m", "compressor_freq_entity": "number.f",
-                            "freq_control_mode": "control", "mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.v",
-                            "space_circulation_pump_entity": "switch.s", "dhw_disinfection_switch_entity": "switch.d"})
+_HP_MODES = _hp_page.paths(_hp_page.EntryConfig.from_mapping(
+    {"heat_pump_switch_entity": "switch.a", "heat_curve_displace_entity": "number.c",
+     "pump_duty_mode": "observe", "heat_pump_mode_entity": "select.m", "compressor_freq_entity": "number.f",
+     "freq_control_mode": "control", "mixing_valve_write_entity": "number.v",
+     "space_circulation_pump_entity": "switch.s", "dhw_disinfection_switch_entity": "switch.d"}), "smart_write")
 R.check("each way to the device is listed as commanded or watched with its target; one not set up is absent",
         _HP_MODES[0] == {"power_switch": "commanded", "heat_curve": "commanded", "pump_control": "watched", "compressor_speed": "commanded",
                          "mixing_valve": "commanded", "circulation": "commanded", "disinfection": "watched"}
-        and _HP_MODES[1]["pump_control"] == "select.m" and _hp_page.paths({}) == ({}, {}), f"{_HP_MODES}")
+        and _HP_MODES[1]["pump_control"] == "select.m" and _hp_page.paths(_hp_page.EntryConfig.from_mapping({}), "none") == ({}, {}), f"{_HP_MODES}")
 R.check("an MQTT topic has no state to read; an entity answers only with a value",
         [_hp_page._has_state(_hp_live, t) for t in ("home/pump/set", "sensor.in", "sensor.none")] == [None, True, False]
         and _hp_page._has_state(_hp_dead, "sensor.in") is False, "")
@@ -16133,7 +16134,6 @@ R.check("a text names a plan reason and a setting in words, joins a list, dashes
          _hp_say.say("holds", _hp_checks.part("look_here", "asked", what=["a", "b"]), False),
          _hp_say.say("x", _hp_checks.part("shown", "y"), False),
          _hp_say.label("other")] == ["Cheap", "Indoor: - (sensor.in)", "U", "a, b", "{missing}", "other"], "")
-_hp_live.hass.data.setdefault("x", None)
 _hp_entry = _hp_live.entry
 _hp_entry.runtime_data = _hp_live
 with _hp_patch(_hp_services, "_manual_targets", lambda hass, entry_id: [(_hp_entry.entry_id, _hp_live)]):

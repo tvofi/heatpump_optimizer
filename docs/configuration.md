@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 30 options pages in a three-level menu
+- [Changing settings later](#changing-settings-later) — the 31 options pages in a three-level menu
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -364,11 +364,11 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **30 pages** in a three-level menu whose first level has seven
+There are **31 pages** in a three-level menu whose first level has seven
 entries: six groups and *Find a setting*. A group opens a menu of its pages,
 and three groups hold a further group, so a page can sit two levels down; every
-menu below the first ends with a *Back* entry. Four of the pages save
-nothing — *Your system, as configured*, *Set-up check* and *All settings as text* are
+menu below the first ends with a *Back* entry. Five of the pages save
+nothing — *Your system, as configured*, *Set-up check*, *Why is it not as expected?* and *All settings as text* are
 read-only, and *Find a setting* only opens another page — and one more,
 *Reset to factory defaults*, is an action behind a confirmation rather than
 settings. Each page saves on its own, so changing one setting never touches
@@ -385,6 +385,7 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 |---|---|
 | Your system, as configured | A read-only picture of your setup, drawn from the same description the card's setup tab uses |
 | Set-up check | What ten days of your sensors' history say about what is entered: what does not fit, what fits, and what cannot be judged and why |
+| Why is it not as expected? | Thirteen checks of why the house is cold or dear, or the pump still, with what each one found; nothing is recalculated and nothing is sent |
 | Quick setup | The one-page house questions from [initial setup](#initial-setup), pre-filled with this entry's own answers: change one and submit to re-derive the thermal model; untouched, nothing is written |
 | Pre-fill from a heat pump device | Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved |
 | All settings as text | Every current setting, one line each, to read or copy |
@@ -439,6 +440,15 @@ the tanks, the valve, and every sensor slot with what is assigned to it. Empty
 slots are shown as empty on purpose — the point is to reveal what is missing.
 An entity assigned to a setting the picture has no slot for is listed after it,
 under *Also assigned*.
+
+### Why is it not as expected?
+
+A page with no fields: one line per check, each saying *Look here*, *Cannot
+tell*, *Shown*, *Fine* or *Not in this house*, and why. It reads what the
+integration already holds and changes nothing. A check says *Fine* only when the
+value it rests on was read; the two checks of whether the plan keeps your lowest
+temperatures go by what was read when that plan was made. The same answer is
+available to every signed-in member through the `troubleshoot` action.
 
 ### Set-up check
 
@@ -1928,14 +1938,14 @@ its typical value and sends only the answers you change, with **Save plumbing**.
 
 ## Services
 
-16 services are registered under the `heatpump_optimizer` domain. The twelve
+17 services are registered under the `heatpump_optimizer` domain. The thirteen
 that act on a specific config entry also accept an `entry_id`: optional on
-eleven, where omitting it applies the call to every loaded entry, and required
-on `factory_reset`. Of those twelve,
+twelve, where omitting it applies the call to every loaded entry, and required
+on `factory_reset`. Of those thirteen,
 `assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect`,
 `factory_reset` and `set_thermal_parameters` write configuration back into the entry —
 `debug_collect`'s start turns the collection option on, which reloads the
-entry — and the other six
+entry — and the other seven
 act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
 `simulate_plan` always act on every loaded entry.
 
@@ -2157,6 +2167,13 @@ surface coefficient and decay time when the indoor sensor changes.
 [Reset to factory defaults](#reset-to-factory-defaults) does, and answers with
 the entry and the scope; if Home Assistant refuses to unload the entry, the call
 fails and nothing is changed. Within a week of it, `restore_learned_snapshot` undoes it.
+**`troubleshoot`** answers why the house is cold or dear, or the pump still:
+the same checks as the *Why is it not as expected?* page, returned as the
+response. It takes `symptom` (`a`–`k`, default `a`), `language` (default Home
+Assistant's) and an optional `entry_id`. It only reads. Every signed-in member
+may call it; entity ids and the pump's fault text are returned to administrators
+alone.
+
 **`diagnose_interval`** attributes the last interval's temperature error
 input by input and publishes the result on the Prediction Accuracy sensor.
 **`debug_collect`** takes `action`: `start`, `stop` or `status`. Collect a week of debug data is the **Self-learning and diagnostics** page's option that turns the collection on. `start` turns
