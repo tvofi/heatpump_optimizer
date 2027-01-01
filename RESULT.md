@@ -25,6 +25,19 @@ minutes can end before such a meter shows it.
 
 One prompt-meter case, hot water and restarts, 2 K step, pump 2 / 0.5 K: starts a day 2, 33 on main and 31, 30 on the head.
 
+## Block 2: limits (c), (d) and (e), #3380's house with a prompt meter
+
+`house3380_cloud.py`, 3 days, plan 32.98 kWh, mild, hysteresis not read, no events. kWh / highest / starts, main -> head:
+
+- 1 K step: 50.61 -> 68.63 / 36 -> 40 / 9 -> 12. House loss varied over five values: 5 of 5 use more than 3 % more, mean
+  59.1 -> 69.3 kWh. On day 1 three of the five have two starts more.
+- 0.5 K step: 48.39 -> 52.04 / 40 -> 40 / 9 -> 10. Loss varied: 3 of 5 over 3 %, mean 51.1 -> 52.0. With events
+  46.08 -> 56.61 kWh, 11 -> 15 starts.
+
+Cold: total energy within 3 % in all ten. Hysteresis read, 0.1, 0.5 and 1 K: starts equal, energy within 0.1 kWh in all 12.
+0.1 K step without events: the same writes as main.
+`house3380v.py` holds the varied houses.
+
 ## Checked
 
 - (a) Reporting house, 3 days, highest: exact 45 (main 45), +0.5 K 45 (55), +0.8 K 46 (55). No climb.
@@ -35,7 +48,7 @@ One prompt-meter case, hot water and restarts, 2 K step, pump 2 / 0.5 K: starts 
 
 ## Not finished
 
-- (e) with the hysteresis read, and the three-day rows, of which only the first part has run.
+- The three-day rows, of which only the first part has run.
 - BODY.md for this head was not found: the newest on the fixer's ref is older than the head.
 
 ## Notes
