@@ -84,7 +84,7 @@ index 1168b2f0..f33f16de 100644
              self._fold_score_sample(part.when, part_kwh, part_kwh * spot, spot, part.hours, part.spot is not None)
 diff --git a/custom_components/heatpump_optimizer/day_record.py b/custom_components/heatpump_optimizer/day_record.py
 new file mode 100644
-index 00000000..c4dd40a4
+index 00000000..3630f90f
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/day_record.py
 @@ -0,0 +1,304 @@
@@ -293,13 +293,13 @@ index 00000000..c4dd40a4
 +
 +    def _take_waiting(self, end: int) -> None:
 +        """Write what waited into the rows up to ``end``, never over a row an earlier settlement closed. A fact stamped
-+        later came from a clock that ran ahead, unless it is of the quarter now open, which waits on."""
++        later came from a clock that ran ahead, unless it is of the quarter now open or of a settlement still to take."""
 +        kept = []
 +        for q, write, seconds, value in self.waiting:
 +            if q <= end and (q in self.ring.open or not self.ring.has(q)):
 +                self.ring.begin(q)
 +                write(q, seconds, value)
-+            elif q == end + 1:
++            elif q == end + 1 or self.settled:
 +                kept.append((q, write, seconds, value))
 +        self.waiting.clear()
 +        self.waiting.extend(kept)

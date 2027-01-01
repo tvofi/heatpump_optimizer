@@ -99,6 +99,16 @@ a, ra, _ = house("meter, one zone, hot water", 30, days=1)
 b, rb, _ = house("meter, one zone, hot water", 30, start=T0 + timedelta(days=1), days=1, fresh=False)
 print("quarters with energy", sum(v != dr.NONE for v in rb.ring.cells["space"]), "of 192; kWh", round(total(rb, "space") + total(rb, "dhw"), 3))
 
+print("== the file cannot be read for the first six hours")
+real = dr.loaded; calls = [0]
+def late(raw):
+    calls[0] += 1
+    if calls[0] <= 12: raise OSError("not yet")
+    return real(raw)
+dr.loaded = late
+c, rec, run = house("meter, one zone, hot water", 30); dr.loaded = real
+print("kWh", round(total(rec, "space") + total(rec, "dhw"), 3), "of", round(c._energy_totals["total_energy_kwh"], 3), "; run s", round(total(rec, "on")), "of", run, "; reasons", sum(v != dr.NONE for v in rec.ring.cells["why_space"]), "of 192")
+
 print("== clock faults")
 def faulty(shift, label):
     c, rec, _ = house("meter, one zone, hot water", 30, days=2)
