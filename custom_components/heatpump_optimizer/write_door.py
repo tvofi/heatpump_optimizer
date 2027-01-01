@@ -33,14 +33,14 @@ if TYPE_CHECKING:
 #: The calls that raise, per entity or topic in 24 h, that are sent again on the next minute: one plan step's minutes.
 RETRIES_PER_DAY = 15
 #: ``hass`` -> entity or topic -> when its calls raised in the last 24 h.
-_RAISED: WeakKeyDictionary[Any, dict[str, deque[float]]] = WeakKeyDictionary()
+_RAISED_CALLS: WeakKeyDictionary[Any, dict[str, deque[float]]] = WeakKeyDictionary()
 #: Config entry -> the entities :func:`watch_person` listens to.
 _WATCHED: WeakKeyDictionary[Any, set[str]] = WeakKeyDictionary()
 
 
 def _raised(hass: Any, target: str) -> deque[float]:
     """When ``target``'s calls raised in the last 24 h."""
-    stamps, now = _RAISED.setdefault(hass, {}).setdefault(target, deque()), dt_util.utcnow().timestamp()
+    stamps, now = _RAISED_CALLS.setdefault(hass, {}).setdefault(target, deque()), dt_util.utcnow().timestamp()
     while stamps and now - stamps[0] > DAY_S:
         stamps.popleft()
     return stamps
