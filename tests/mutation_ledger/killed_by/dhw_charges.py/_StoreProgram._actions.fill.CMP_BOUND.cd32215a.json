@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_StoreProgram._actions.fill CMP_BOUND cd32215a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            fills = fills & (level <= self._held(k, level))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`fills = fills & (level < self._held(k, level))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
