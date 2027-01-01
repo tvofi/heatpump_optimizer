@@ -1,7 +1,4 @@
-INCOMPLETE: review of f18e685fe34e39622ea273a71079d103f9166a6f; points 1-9 settled, scoped gate and mutation table running
+INCOMPLETE: review of f18e685fe34e39622ea273a71079d103f9166a6f; one red found, the rest of the scoped gate still running
 
-1. Finder's harness, both ends: clobbered_savers 10 at f7caa76e, 2 at the head; the 2 left are also 2 at both ends with the load finished before the save starts.
-2. Reviewer's race probe: 11 savers lose stored state at the base, 0 at the head.
-3. Restart in the middle, unload with reads that never end, reads that raise: disk intact at the head, nothing hangs.
-4. Documents saved by v12.0.0, five refreshes over the first hour, unload, next boot: base and head equal.
-5. 17 reviewer's mutants: 16 killed by tests/features_cycle.py, 1 survivor (boost.persist's own lambda).
+RED: tests/mutation_table.py is REFUSED at the head and passes at the base f7caa76e: the ledger row TankMemory.async_note.GUARD_OFF.81fa2203.json pins a tank_memory.py line this diff rewrote. mutation-autofix cannot repair it (--pin-killed is refused the same way). With that row deleted, --pin-killed pins the new site (591ccf7b, killed by tests/features_dhw.py), 0 left unpinned.
+Production code: no fault found so far.
