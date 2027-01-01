@@ -40,3 +40,4 @@
 1798840628 HB alive
 1798840748 INBOX acked through 5
 1798840772 CKPT finding 4 repaired at ebf1e485ba; gate scripts run snapshot 4dc62fc59ba2
+1798840784 HB waits for done-gA
