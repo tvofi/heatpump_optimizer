@@ -2,4 +2,4 @@ sent	head	finding	class	settled by	check
 2027-01-01T21:42:49Z	50a33d7c0bf	no swept house has a small tank behind a valve	blocking	f50c3a26555	read: two rows of nine sub-steps, a kind of their own (own run of nsub.py pending)
 2027-01-01T21:43:59Z	50a33d7c0bf	a kind of house with no covered scenario passes the per-kind check in silence	blocking	f50c3a26555	partly: the whole-kind case is judged by judge_replanned_kinds; the partly re-planned kind is finding 3
 2027-01-01T21:51:47Z	f50c3a26555	a partly re-planned kind is judged on its untouched summer row alone	blocking	51b264a9104	read: a kind with any re-planned row is held to its summed CPU; own run of partial.py queued
-2027-01-01T21:54:32Z	f50c3a26555	a solver that does less work on the same plan is judged slower	blocking	open	-
+2027-01-01T21:54:32Z	f50c3a26555	a solver that does less work on the same plan is judged slower	blocking	ebf1e485ba6	read: vouched work never under 1, hot-water steps counted apart; own run of fewer.py queued
