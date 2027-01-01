@@ -8,7 +8,8 @@ The dashboard card wrote numbers with a fixed point and clocks in the language's
 
 Visible to an English reader without a profile format: amounts from 1,000 up are grouped, and the replay chart and the learned-gains text give the hour as `06:00 AM`.
 
-Closes #4753
+Cures the last live part of #4753, the chart's temperature unit. That issue rolls up a class and is closed by the roster, not by this change.
+
 Closes #5123
 Closes #5281
 Closes #5288
@@ -19,3 +20,72 @@ Closes #5302
 Closes #5305
 Closes #5398
 Closes #5409
+
+Includes R13-CARD-DRAWINGS, which goes first.
+
+## Head
+
+@HEAD@
+
+## Mutation proof
+
+With main's card, the first seven of the new checks in `tests/card.mjs` go red and the block then stops at the formatter main does not have. So do the chart and status-word checks of `tests/card_browser.mjs` in the pairings of theme and dark mode where the finders measured them. 27 hand mutants of the changed lines, one at a time, each turn a check red; the unmutated card passes. Three examples:
+
+```
+number format ignored          FAIL  D4-s1-02: each number and clock choice of the Home Assistant profile is followed
+history left in °F             FAIL  #4753: the recorded past of a °F household is drawn in the plan's °C, and a hole stays a hole
+dearer without its own ground  FAIL  D4-s3-71: every status word of the what-if panel brings the ground of its own role
+```
+
+`const RUNNING_KW = 0.05;` put back turns `tests/features_surface.py` red: "the card calls a step running from the program's own least draw".
+
+## Null control
+
+- The shared blocks alone (the first commit) move 49 drawn states, by blanks between attributes and nothing else.
+- 992 houses from `tests/plant_cells.py`, in three views each, for an English reader, with this group's change alone: 2976 of 2976 are as on main, beside the style sheet, those blanks and the chart's declared colours. The same comparison with a Swedish reader moves, so it can see a change.
+- In a matched theme every text and mark passed before and passes now.
+
+## Figures
+
+The finders' harnesses, main against this branch:
+
+| finding | main | here |
+|---|---|---|
+| texts with a decimal point in Danish, German, Finnish, Norwegian, Swedish | 223 each | 2, 2, 0, 0, 0 |
+| AM/PM texts with a 24-hour profile | 313 | 0 |
+| worst error of a hovered price in euro | 42.9 % | 1.2 % |
+| receipt amounts parted from their unit at 375 px | 20 of 96 | 0 |
+| percent styles in English, Swedish, German | 2 each | 1 each |
+| German nouns in lower case | 5 | 0 |
+| dashed lines under 3:1 | 8 | 0 |
+| what-if status words under 4.5:1, lowest | 4, 2.39 | 0 |
+| chart marks under their floor, lowest | 11, 1.06 | 0 |
+| step powers the card and the program judge differently | 5 of 10 | 0 |
+
+The 2 left in Danish and German are `1.238 kWh`: a point that groups thousands, as those languages write it.
+
+- Card copies: `python3 tools/audit/archscore/score.py --diff origin/main HEAD`
+- Drawn states that move: `node tests/card_drift.mjs origin/main`
+
+## Architecture score
+
+@SCORE@
+
+`card_clone_copies` falls from 38 to 18 and `card_rule_copies` from 12 to 3; both caps are lowered to those values.
+
+## Red checks
+
+none
+
+## Forward-carry
+
+none
+
+## Friction
+
+none
+
+## Contribution licence
+
+- [ ] I certify the three points of the contributing guide's licence section.
+Third-party: none

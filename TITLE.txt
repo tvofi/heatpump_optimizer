@@ -1,0 +1,1 @@
+Card: numbers, prices and clocks in the reader's own format, and text with its ground from one switch
