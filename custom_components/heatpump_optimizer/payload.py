@@ -181,6 +181,13 @@ class WhyNowDriver(TypedDict):
     cost: float  # what the objective's term rises by without the run
 
 
+#: What set a raised comfort floor (``comfort_floor.raised_by``, #5066).
+RAISED_BY_NOTHING = "none"
+RAISED_BY_FORECAST_MARGIN = "forecast_margin"
+RAISED_BY_ROOM_LIFT = "room_lift"
+RAISED_BY_MOLD_GUARD = "mold_guard"
+
+
 class WhyNowFloor(TypedDict):
     """The minimum a run is for, where its absence would miss it most."""
 
@@ -189,6 +196,9 @@ class WhyNowFloor(TypedDict):
     with_c: float  # the kept plan's own temperature then, under limit_c where it misses the minimum too
     without_c: float
     at: str
+    # A room's floor only: the one in the settings then, and what raised it to ``limit_c`` (``RAISED_BY_*``).
+    configured_c: NotRequired[float]
+    raised_by: NotRequired[str]
 
 
 class WhyNowChannel(TypedDict):

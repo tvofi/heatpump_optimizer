@@ -14486,10 +14486,10 @@ _why_bad, _why_seen, _why_whole = {}, set(), set()
 for _why_name, _why_p, _why_l, _why_c in _why_cells:
     _why_calls = []
 
-    def _why_spy(score, kept, space, dhw, times, dt_hours, _real=_why.judge_runs, _into=_why_calls):
+    def _why_spy(score, kept, space, dhw, times, dt_hours, raises, _real=_why.judge_runs, _into=_why_calls):
         with _why_mock.patch.object(_WhyTM, "simulate_trajectory_with_dhw", autospec=True,
                                     side_effect=_WhyTM.simulate_trajectory_with_dhw) as whole:
-            out = _real(score, kept, space, dhw, times, dt_hours)
+            out = _real(score, kept, space, dhw, times, dt_hours, raises)
         _why_whole.update([_why_name] if whole.called else [])
         _into.append((score, kept, space, dhw, out))
         return out
@@ -14590,6 +14590,67 @@ _why_ken = next(r for r in _why_kch["drivers"] if r["code"] == "energy")
 R.check("in a two-zone house in the cold the run's energy, a cost under 0.5 % of the rows, points to idle and not to nothing",
         _why_ken["direction"] == "idle" and _why_ken["cost"] < -100.0 and abs(_why_ken["weight"]) < 0.5
         and _why_kch["floor"]["with_c"] >= _why_kch["floor"]["limit_c"], str((_why_ken, _why_kch["floor"])))
+
+# R13-HOTFIX-LIVE-1 (#5066): the limit the account names can be higher than the setting, and it says what raised it and
+# from what. The reported house: a lower limit of 19.5 C, a target of 21 C and a humidity whose mold floor is over the target.
+from heatpump_optimizer import comfort_floor as _fr_cf, whatif as _fr_wi  # noqa: E402
+from heatpump_optimizer.zone_solver import ZoneComfort as _FrZone  # noqa: E402
+
+_FR_HOME = dict(target_temp=21.0, min_temp=19.5, max_temp=23.0)
+_fr_mold = _fr_wi.capped_floors(_fr_wi.mold_floors_for(np.full(96, -6.0), 65.0, 20.6, 0.75), 21.0)
+
+
+def _fr_floor(limits=None, cfg=_FR_HOME, room=20.6, **params):
+    opt, res = _why_solve(_WHY_DEAR, -6.0, room, cfg, limits=limits, max_electrical_power=1.9, **params)
+    return opt.get_current_action(res, _WHY_T0)["why_now"]["channels"][0].get("floor") or {}
+
+
+def _fr_said(floor):
+    return floor.get("limit_c"), floor.get("configured_c"), floor.get("raised_by")
+
+
+_fr_margin, _fr_lift = np.full(96, 0.4), np.full(96, 0.6)
+_fr_cases = {
+    "the mold guard holds the target": (dict(min_temp_floors=_fr_mold), (21.0, 19.5, "mold_guard")),
+    "null: the guard is off": ({}, (19.5, 19.5, "none")),
+    "null: a guard under the setting": (dict(min_temp_floors=np.full(96, 18.0)), (19.5, 19.5, "none")),
+    "the forecast margin": (dict(min_temp_margins=_fr_margin), (19.9, 19.5, "forecast_margin")),
+    "the room lift": (dict(min_temp_margins=_fr_lift, room_lifts=_fr_lift), (20.1, 19.5, "room_lift")),
+    "a margin under the guard: the guard sets the limit": (
+        dict(min_temp_margins=_fr_margin, min_temp_floors=_fr_mold), (21.0, 19.5, "mold_guard")),
+    "a guard under the margin: the margin sets the limit": (
+        dict(min_temp_margins=_fr_margin, min_temp_floors=np.full(96, 19.7)), (19.9, 19.5, "forecast_margin")),
+    "a margin and a larger lift: the lift": (
+        dict(min_temp_margins=_fr_margin + _fr_lift, room_lifts=_fr_lift), (20.5, 19.5, "room_lift")),
+}
+_fr_got = {(name, hot): _fr_said(_fr_floor(limits, dhw_enabled=hot)) for name, (limits, _) in _fr_cases.items() for hot in (False, True)}
+R.check("#5066: the limit a run is for carries the setting it was raised from and the one thing that set it, on both solve "
+        "paths; where nothing raised it, it says so", float(np.min(_fr_mold)) == 21.0 and all(
+            _fr_got[name, hot] == want for name, (_, want) in _fr_cases.items() for hot in (False, True)),
+        str({k: (v, _fr_cases[k[0]][1]) for k, v in _fr_got.items() if v != _fr_cases[k[0]][1]}))
+
+# A zone group answers for its own setting: the guard is cut at each group's own target, so here it raises one group and
+# leaves the other, whose row is the first in one house and the second in the other.
+_fr_groups = _why_zg.legacy_zone_groups(_WhyTP(two_zone_enabled=True))
+_fr_rows = {}
+for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
+    _fr_own = {_fr_warm: _FrZone(_fr_warm, min_c=19.0, day_c=21.0, night_c=21.0), _fr_cool: _FrZone(_fr_cool, min_c=15.0, day_c=16.0, night_c=16.0)}
+    _fr_f = _fr_floor(dict(min_temp_floors=_fr_mold), {**_FR_HOME, "zones": (_fr_own["upper"], _fr_own["lower"])},
+                      two_zone_enabled=True, zone_groups=_fr_groups)
+    _fr_rows[_fr_warm] = (_fr_f.get("zone"), *_fr_said(_fr_f))
+R.check("#5066: with zone groups the limit is the named group's own, raised from that group's own setting",
+        _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
+
+# The per-step answer, on the floor's own arrays: a raise the ceiling clips keeps its source, and a band closed to under
+# its setting is not raised.
+_fr_low, _fr_high, _fr_m = np.full(4, 19.5), np.array([23.0, 23.0, 20.5, 19.8]), np.array([0.4, 0.0, 2.0, 0.4])
+_fr_held, _fr_com, _fr_mo = _fr_cf.raised_floor(_fr_low, _fr_high, _fr_m, np.array([19.9, 19.6]), 4)
+R.check("#5066: a guard exactly at the margined floor leaves the margin named, a clipped raise keeps its source, a floor the "
+        "ceiling pushes under the setting is raised by nothing, and equal margin and lift name the margin",
+        _fr_cf.raised_by(_fr_low, _fr_held, _fr_com, _fr_mo, _fr_m).tolist()
+        == ["forecast_margin", "mold_guard", "forecast_margin", "none"]
+        and _fr_cf.raised_by(np.zeros(2), np.ones(2), np.ones(2), None, np.array([0.5, 0.25])).tolist() == ["forecast_margin", "room_lift"],
+        f"{_fr_held}")
 
 # A pump too small for the coldest day: the kept plan misses the minimum too, and publishes by how much.
 _why_uopt, _why_under = _why_solve(_WHY_DEAR, -15.0, 19.0, two_zone_enabled=True, max_electrical_power=1.0)

@@ -3,13 +3,18 @@
 Both are the bound build's own arithmetic: ``optimizer.py``'s
 ``_build_comfort_bounds`` calls them. T5 (#16 #54) raises the configured floor
 by the model's margins and the mold guard, under the ceiling. #3616 names the
-steps that the room lift's share of that floor holds.
+steps that the room lift's share of that floor holds, and #5066 what raised it.
 """
 from __future__ import annotations
 
+from typing import NamedTuple
+
 import numpy as np
 
-from .payload import REASON_COMFORT_FLOOR, REASON_ROOM_FLOOR
+from .payload import (
+    RAISED_BY_FORECAST_MARGIN, RAISED_BY_MOLD_GUARD, RAISED_BY_NOTHING, RAISED_BY_ROOM_LIFT,
+    REASON_COMFORT_FLOOR, REASON_ROOM_FLOOR,
+)
 
 #: How far under its ceiling a floor is held, °C, so that a band never closes.
 BAND_GAP_C = 0.5
@@ -47,12 +52,40 @@ def raised_floor(
     return held, comfort, mold
 
 
+class FloorRaise(NamedTuple):
+    """What one solve's floor was raised from, and by what, per step; ``[K, n]`` with zone groups."""
+
+    configured: np.ndarray  # °C, the band's own floor before any raise
+    raised_by: np.ndarray  # ``payload.RAISED_BY_*``
+    room_lifts: np.ndarray | None  # °C of the floor the room lift alone raised (#3616); None without a lift
+
+    def at(self, row: int, step: int) -> tuple[float, str]:
+        """The configured floor and its raise at ``step``, of group ``row`` where each has its own."""
+        where = (row, step) if self.configured.ndim > 1 else step
+        return float(self.configured[where]), str(self.raised_by[where])
+
+
+def raised_by(
+    low: np.ndarray, held: np.ndarray, comfort: np.ndarray, mold: np.ndarray | None, margins: np.ndarray | None,
+) -> np.ndarray:
+    """What set each step of the ``held`` floor, from :func:`raised_floor`'s own
+    arrays and the ``margins`` less the room lift. The mold guard sets it where
+    its floor is the higher one; the margin and the lift add up, so the larger
+    of the two is named (#5066)."""
+    raised = comfort - low
+    margin = np.zeros_like(low) if margins is None else margins
+    by = np.where(raised - margin > margin, RAISED_BY_ROOM_LIFT, RAISED_BY_FORECAST_MARGIN)
+    if mold is not None:
+        by = np.where(mold > comfort, RAISED_BY_MOLD_GUARD, by)
+    return np.where(held > low, by, RAISED_BY_NOTHING)
+
+
 def mark_room_floor(
     reasons: list[str], room_temps: np.ndarray, temp_min_bounds: np.ndarray,
     room_lifts: np.ndarray | None,
 ) -> list[str]:
     """Relabel a ``comfort_floor`` step ``room_floor`` where the floor less
-    ``room_lifts`` (``_Horizon.room_lifts``) would not hold it (#3616).
+    ``room_lifts`` (``FloorRaise.room_lifts``) would not hold it (#3616).
 
     The same 0.15 K test ``classify_space_steps`` puts a step at the floor
     with, against the floor the solve held without the room lift: the step

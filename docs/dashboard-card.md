@@ -224,7 +224,7 @@ The row also carries **Why now**, read from the space-heating plan sensor's
 `why_now` attribute. After each solve the optimizer takes the run going on (or
 the next one) out of the plan, plays the rest again without solving, and
 compares the two on every point the plan is judged by. Room heating and hot
-water are judged apart, each with its own reason. Where the run keeps a zone or tank above its floor, a line says how cold it would get without the run and when. Where the plan itself misses that floor (as with an undersized pump on the coldest day), the reason says it falls less far below, not that it stays above. Then one line per point, largest first: **Minimum
+water are judged apart, each with its own reason. Where the run keeps a zone or tank above its floor, a line says how cold it would get without the run and when. Where that floor is higher than your minimum temperature, the line also names what raised it (the mold guard, a room below its target, or the margin for forecast error) and the value it was raised from. In the attribute these are `raised_by` (`mold_guard`, `room_lift`, `forecast_margin` or `none`) and `configured_c`, beside `limit_c`. Where the plan itself misses that floor (as with an undersized pump on the coldest day), the reason says it falls less far below, not that it stays above. Then one line per point, largest first: **Minimum
 temperature** (one per zone, and one for the hot water), **Closeness to the
 target**, **Too warm**, **Heat left at the end**, **Starts and peaks** and
 **Energy cost**. The arrow is ↑ where the plan would be worse off without the

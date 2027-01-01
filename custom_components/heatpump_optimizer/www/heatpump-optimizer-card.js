@@ -1153,6 +1153,9 @@ const STRINGS = {
     "whynow.later_floor": "Heating now so {zone} stays above {limit} °C at {when}.",
     "whynow.later_floor_short": "Heating now so {zone} falls less far below {limit} °C at {when}.",
     "whynow.without": "Without this run {zone} would be at {without} °C at {when}, and its minimum is {limit} °C.",
+    "whynow.raised_mold_guard": "The mold guard has raised that minimum from {configured} °C.",
+    "whynow.raised_forecast_margin": "The margin for forecast error has raised that minimum from {configured} °C.",
+    "whynow.raised_room_lift": "A room below its target has raised that minimum from {configured} °C.",
     "whynow.zone_house": "the house",
     "whynow.zone_upper": "the upper floor",
     "whynow.zone_lower": "the lower floor",
@@ -2285,6 +2288,9 @@ const STRINGS = {
     "whynow.later_floor_short": "Värmer nu för att {zone} inte ska falla lika långt under {limit} °C kl. {when}.",
     "whynow.without":
       "Utan den här körningen skulle {zone} ligga på {without} °C kl. {when}, och lägsta tillåtna är {limit} °C.",
+    "whynow.raised_mold_guard": "Mögelvakten har höjt den gränsen från {configured} °C.",
+    "whynow.raised_forecast_margin": "Marginalen för prognosfel har höjt den gränsen från {configured} °C.",
+    "whynow.raised_room_lift": "Ett rum under sin måltemperatur har höjt den gränsen från {configured} °C.",
     "whynow.zone_house": "huset",
     "whynow.zone_upper": "övre plan",
     "whynow.zone_lower": "nedre plan",
@@ -3248,6 +3254,9 @@ const STRINGS = {
     "whynow.later_floor": "Heizt jetzt, damit {zone} um {when} über {limit} °C bleibt.",
     "whynow.later_floor_short": "Heizt jetzt, damit {zone} um {when} weniger weit unter {limit} °C fällt.",
     "whynow.without": "Ohne diesen Lauf läge {zone} um {when} bei {without} °C, und das Minimum ist {limit} °C.",
+    "whynow.raised_mold_guard": "Der Schimmelschutz hat dieses Minimum von {configured} °C angehoben.",
+    "whynow.raised_forecast_margin": "Die Marge für Prognosefehler hat dieses Minimum von {configured} °C angehoben.",
+    "whynow.raised_room_lift": "Ein Raum unter seiner Zieltemperatur hat dieses Minimum von {configured} °C angehoben.",
     "whynow.zone_house": "das Haus",
     "whynow.zone_upper": "das Obergeschoss",
     "whynow.zone_lower": "das Untergeschoss",
@@ -4197,6 +4206,9 @@ const STRINGS = {
     "whynow.later_floor": "Lämmitetään nyt, jotta {zone} pysyy yli {limit} °C:n lämpötilassa ({when}).",
     "whynow.later_floor_short": "Lämmitetään nyt, jotta {zone} putoaa vähemmän alle {limit} °C:n ({when}).",
     "whynow.without": "Ilman tätä jaksoa {zone} olisi {without} °C:ssa ({when}), ja alaraja on {limit} °C.",
+    "whynow.raised_mold_guard": "Homesuoja on nostanut alarajaa {configured} °C:sta.",
+    "whynow.raised_forecast_margin": "Ennustevirheen marginaali on nostanut alarajaa {configured} °C:sta.",
+    "whynow.raised_room_lift": "Tavoitteensa alapuolella oleva huone on nostanut alarajaa {configured} °C:sta.",
     "whynow.zone_house": "talo",
     "whynow.zone_upper": "yläkerta",
     "whynow.zone_lower": "alakerta",
@@ -5147,6 +5159,9 @@ const STRINGS = {
     "whynow.later_floor_short": "Varmer nå for at {zone} skal falle mindre under {limit} °C kl. {when}.",
     "whynow.without":
       "Uten denne kjøringen ville {zone} ligget på {without} °C kl. {when}, og laveste tillatte er {limit} °C.",
+    "whynow.raised_mold_guard": "Muggvernet har hevet den grensen fra {configured} °C.",
+    "whynow.raised_forecast_margin": "Marginen for prognosefeil har hevet den grensen fra {configured} °C.",
+    "whynow.raised_room_lift": "Et rom under sin måltemperatur har hevet den grensen fra {configured} °C.",
     "whynow.zone_house": "huset",
     "whynow.zone_upper": "øvre etasje",
     "whynow.zone_lower": "nedre etasje",
@@ -6096,6 +6111,9 @@ const STRINGS = {
     "whynow.later_floor_short": "Varmer nu, så {zone} falder mindre under {limit} °C kl. {when}.",
     "whynow.without":
       "Uden denne kørsel ville {zone} være {without} °C kl. {when}, og det laveste tilladte er {limit} °C.",
+    "whynow.raised_mold_guard": "Skimmelbeskyttelsen har hævet den grænse fra {configured} °C.",
+    "whynow.raised_forecast_margin": "Marginen for prognosefejl har hævet den grænse fra {configured} °C.",
+    "whynow.raised_room_lift": "Et rum under sit mål har hævet den grænse fra {configured} °C.",
     "whynow.zone_house": "huset",
     "whynow.zone_upper": "øverste etage",
     "whynow.zone_lower": "underetagen",
@@ -14725,6 +14743,10 @@ function whyNowParts(plan) {
   const zone = (z) => L(`whynow.zone_${z}`);
   const floorText = (key, f) => L(key, { zone: zone(f.zone), limit: fmtTemp(Number(f.limit_c)),
     without: fmtTemp(Number(f.without_c)), when: fmtExpiry(new Date(f.at), "time.today") });
+  // What raised the minimum over the setting, in the solver's own words (#5066); nothing where both read the same.
+  const raisedText = (f) => (knownCodes([{ code: f.raised_by }], "whynow.raised_").length
+    && fmtTemp(Number(f.configured_c)) !== fmtTemp(Number(f.limit_c))
+    ? ` ${L(`whynow.raised_${f.raised_by}`, { configured: fmtTemp(Number(f.configured_c)) })}` : "");
   // The plan itself can miss the minimum (a pump too small for the day): then
   // the run only makes the miss smaller, and the sentence says so.
   const reasonOf = (ch) => (ch.reason === "later_floor" && ch.floor
@@ -14748,7 +14770,7 @@ function whyNowParts(plan) {
       channels.length > 1 ? `<div class="sb-head"><span class="sb-name">${
         esc(L(ch.channel === "space" ? "errors.diag_space" : "errors.diag_dhw"))}</span></div>` : "",
       text(reasonOf(ch)),
-      ch.floor ? text(floorText("whynow.without", ch.floor)) : "",
+      ch.floor ? text(floorText("whynow.without", ch.floor) + raisedText(ch.floor)) : "",
       ...(drivers.length && drivers.every((d) => d.direction === "neutral")
         ? [text(L("whynow.all_neutral"))] : drivers.map(row)),
     ].join("");

@@ -13223,6 +13223,7 @@ def _r12_4952_zone_solver_pins() -> dict[str, bool]:
     """Pin zone_solver.py bands, away/mold, tables, demand, shortfall, held_zones, binding views."""
     from dataclasses import dataclass
     from heatpump_optimizer import zone_solver as zs
+    from heatpump_optimizer.comfort_floor import FloorRaise
     from heatpump_optimizer.thermal_model import ThermalState
     from heatpump_optimizer.zone_groups import ZoneGroupSpec
 
@@ -13274,12 +13275,14 @@ def _r12_4952_zone_solver_pins() -> dict[str, bool]:
         temp_max_bounds: np.ndarray
         comfort_targets: np.ndarray
         comfort_band: np.ndarray
-        room_lifts: np.ndarray | None
+        floor_raise: FloorRaise | None
         away_floor_drops: np.ndarray | None
 
     bv = zs.binding_view(
         _HView(np.full((2, 2), 19.0), np.full((2, 2), 23.0), np.array([[21.0, 21.0], [20.0, 20.0]]),
-               np.full((2, 2), 2.0), np.array([[0.1, 0.2], [0.3, 0.4]]), None),
+               np.full((2, 2), 2.0), FloorRaise(
+                   np.array([[20.5, 20.5], [19.5, 19.5]]), np.array([["none", "mold_guard"], ["room_lift", "none"]]),
+                   np.array([[0.1, 0.2], [0.3, 0.4]])), None),
         np.array([[21.0, 21.0, 18.0], [20.0, 18.0, 21.0]]),
     )
     return {
@@ -13321,7 +13324,8 @@ def _r12_4952_zone_solver_pins() -> dict[str, bool]:
             and zs.held_zones(m_1z, st_nz, (0.0, 0.0, 0.0, 0.0), 21.0).room_temperature == 21.0
             and zs.steady_loss_kw(p_nz, (21.0, 20.0), 0.0) > 0.0 and zs.steady_loss_kw(p_1z, 21.0, 0.0) > 0.0
             and abs(zs.ua_mean(p_nz, (21.0, 20.0)) - 20.6) < 1e-9 and zs.ua_mean(p_1z, 21.0) == 21.0
-            and np.allclose(br_t, [20.0, 18.0, 18.0]) and np.allclose(bv.room_lifts, [0.3, 0.2])
+            and np.allclose(br_t, [20.0, 18.0, 18.0]) and np.allclose(bv.floor_raise.room_lifts, [0.3, 0.2])
+            and bv.floor_raise.configured.tolist() == [19.5, 20.5] and bv.floor_raise.raised_by.tolist() == ["room_lift", "mold_guard"]
         ),
     }
 

@@ -104878,6 +104878,8 @@ _r3_tight = _MbOpt(ThermalModel(ThermalParameters.from_config(_mb_profiles.house
                    _MbCfg(horizon_hours=1, min_temp=22.8, max_temp=23.0))
 _r3_tight_none = _r3_tight._build_comfort_bounds(_cb_hours, 2, None, None)[1]
 _r3_tight_zero = _r3_tight._build_comfort_bounds(_cb_hours, 2, np.zeros(2), None)[1]
+_r3_cb_fl, _r3_cb_mold, _r3_cb_clip, _r3_cb_none = (
+    _r.room_lifts for _r in (_r3_cb_fl, _r3_cb_mold, _r3_cb_clip, _r3_cb_none))
 R.check(
     "R11-OUTSIDE-ROOMS-3B: the solve's room lifts are the held floor less the floor without the lift (0.5 "
     "on the open band), 0 where the mold floor (22.0) or the ceiling clip (19 + 4.1 and 19 + 3.6 both past 22.5) covers the lift, and "
@@ -104894,11 +104896,11 @@ R.check(
 )
 # The margins less the lift are clipped at zero, so a lift the margins do not
 # carry is not attributed to the room (the residual review/3838 fc7ae551 found).
-_r3_cb_short = _cb_opt._build_comfort_bounds(_cb_hours, 2, np.array([0.2, 0.0]), None, room_lifts=_r3_cb_lift)[3]
-_r3_cb_bare = _cb_opt._build_comfort_bounds(_cb_hours, 2, None, None, room_lifts=_r3_cb_lift)[3]
+_r3_cb_short = _cb_opt._build_comfort_bounds(_cb_hours, 2, np.array([0.2, 0.0]), None, room_lifts=_r3_cb_lift)[3].room_lifts
+_r3_cb_bare = _cb_opt._build_comfort_bounds(_cb_hours, 2, None, None, room_lifts=_r3_cb_lift)[3].room_lifts
 # A lift array longer than the horizon is cut to it, as the margins are.
 _r3_cb_long = _cb_opt._build_comfort_bounds(
-    _cb_hours, 2, _r3_cb_lift, None, room_lifts=np.array([0.5, 0.5, 0.5]))[3]
+    _cb_hours, 2, _r3_cb_lift, None, room_lifts=np.array([0.5, 0.5, 0.5]))[3].room_lifts
 R.check(
     "R11-OUTSIDE-ROOMS-3B: the room lifts never exceed the margins that carry them (0.2 and 0 of a 0.5 K lift "
     "over margins 0.2 and 0; 0 with no margins), and a lift longer than the horizon is cut to it; null "
