@@ -185,6 +185,19 @@ def limited_answer(held: WhatIfState, now: datetime) -> dict[str, Any] | None:
     return None
 
 
+def spend(slot: WhatIfState | None, now: datetime | None) -> None:
+    """Spend the user's ``slot`` as a solve starts (#1448, #1753); None for a background ask, which has none."""
+    if slot is not None:
+        slot.last_at = now
+
+
+def keep(slot: WhatIfState | None, now: datetime, answer: dict[str, Any]) -> dict[str, Any]:
+    """``answer``, held in the ``slot`` it spent at ``now``, a failure too; a refused ask spent none and is not held."""
+    if slot is not None and slot.last_at is now:
+        slot.answer = answer
+    return answer
+
+
 def slot_counts(simulated: Any, dt_hours: float) -> dict[str, int]:
     """How many runs each channel of the simulated plan has, as the plan view cuts them."""
     space, dhw = list(simulated.power_schedule), list(simulated.dhw_power_schedule or [])

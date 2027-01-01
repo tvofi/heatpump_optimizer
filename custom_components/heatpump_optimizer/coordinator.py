@@ -7981,14 +7981,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # One set of readings for slot stamps, live inputs, and the shadow solve (#463, #4479).
             against = (config, params, state, horizon, plan_step_start(now), _capture_whatif(self, horizon, params))
 
-            def _spend() -> None:
-                if limited:  # the slot is spent when a solve starts (#1448, #1753)
-                    held.last_at = now
-
-            answer = await self._price_ask(overrides, against, result, solve_gate.Turn(), result, steady, _spend)
-            if limited and held.last_at is now:  # a refused ask spent nothing
-                held.answer = answer
-            return answer
+            slot = held if limited else None
+            answer = await self._price_ask(
+                overrides, against, result, solve_gate.Turn(), result, steady, functools.partial(whatif.spend, slot, now))
+            return whatif.keep(slot, now, answer)
 
     async def _simulate_against(
         self, overrides: dict[str, Any], *, base: solve_record.SolveRecord, steady: bool = False,
@@ -8008,7 +8004,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if result is None:
                 return {"error": "no_plan", "rate_limited": False}
             against = (base.config, base.params, base.inputs.state, base.horizon, base.inputs.start_time, base.readings)
-            return await self._price_ask(overrides, against, result, part, base, steady, lambda: None)
+            return await self._price_ask(overrides, against, result, part, base, steady, functools.partial(whatif.spend, None, None))
 
     async def _price_ask(
         self, overrides: dict[str, Any], against: tuple[Any, ...], result: OptimizationResult,
