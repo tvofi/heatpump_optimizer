@@ -755,11 +755,17 @@ def _place_home(place: str, *, two_tank: bool) -> str:
 #: its only reader, and the card's rejection line labels places from its own
 #: translation keys. A drawn box missing from this set now needs a box that
 #: holds no slots, which ``tests/features.py`` refuses.
+#: A zone group's box holds none: :data:`ZONE_POSITION` admits those.
 POSITION_PLACES: frozenset[str] = frozenset(
     _place_home(place, two_tank=two_tank)
     for _key, place, _label, _domains, _class in _SLOTS
     for two_tank in (False, True)
 )
+
+#: The place of a zone group's box (``zone_groups.zone_place``), with its group-id
+#: slug. Any id, not only a stored one: the card sends every position it holds, a
+#: removed group's too, and one refused key refuses the whole save (#546).
+ZONE_POSITION = r"\Azone_[a-z0-9][a-z0-9_-]{0,31}\Z"
 
 # ---------------------------------------------------------------------------
 # The layout catalog (v3.16.0, issue #40)

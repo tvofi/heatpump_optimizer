@@ -140,6 +140,10 @@ def plan_horizon(
     }
     if "heat_source_price" in source_field:
         horizon["heat_source_price"] = source_field["heat_source_price"]
+    if result.zone_temps:
+        horizon["zone_temps"] = {
+            group_id: [None if v is None else round(float(v), 2) for v in column(air, 1)]
+            for group_id, air in result.zone_temps.items()}
     return horizon
 
 
