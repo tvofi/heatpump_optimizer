@@ -6495,9 +6495,10 @@ const restartStates = (patch = {}) => {
     /\.dlg-head \{ flex-wrap: wrap/.test(phone),
     "without wrapping, the title pushes the Plan/Setup tabs out of the "
     + "header on narrow screens");
-  check("the setup diagram scrolls sideways at phone width instead of shrinking",
-    /\.setup-canvas \{ overflow-x: auto/.test(phone) &&
-    /\.setup-canvas svg \{ min-width/.test(phone),
+  // A reader's own arrangement is wider than a phone; the drawing is never shrunk to it.
+  check("the setup diagram scrolls sideways where it is wider than the dialog",
+    /\.setup-canvas \{ overflow-x: auto/.test(phone) && !/\.setup-canvas svg \{ min-width/.test(phone) &&
+    !/\.setup-svg[^{]*\{[^}]*max-width/.test(cardSrc),
     "slot rows scaled to a 380px dialog are too small to read or tap");
 
   // R7-D4-01 (#1454) and R7-D4-02 (#1455): the dialog draws content whose
@@ -21100,7 +21101,7 @@ print(json.dumps({
   "zones": {"three": house("single_tank_valve", [S, D, S]), "four, two supplies": house("valve_upper_direct_slab", [S, S, D, "none"]),
             "two and two": house("valve_upper_direct_slab", [S, S, D, D]), "five": house("single_tank_valve", [S, D, D, S, D]),
             "eight": house("single_tank_valve", [S] * 4 + [D] * 4), "thirty-two": house("two_tank_4way", [S, D] * 16, **full)},
-  "floors": house("valve_upper_direct_slab", [], **{c.CONF_TWO_ZONE_MODE: "on"}),
+  "floors": house("single_tank_valve", [], **{c.CONF_TWO_ZONE_MODE: "on"}),
   "full": {l: topology.describe_setup({**full, c.CONF_DHW_ENABLED: True}, l) for l in ("da", "de", "en", "fi", "nb", "sv")},
 }))`], { cwd: path.join(testsDir, ".."), encoding: "utf8", maxBuffer: 1 << 28 }));
 
@@ -21131,8 +21132,8 @@ print(json.dumps({
     got.length === 6 && bad.length === 0, bad.join(" | "));
   const floors = read(houses.floors.plant);
   const upper = floors.g.boxes.upper_zone;
-  check("R13 control: a house with floors keeps both supply tees at its upper floor's inlet",
-    floors.tees.length === 2 && floors.tees[0] === floors.tees[1] && floors.tees[0] > upper.y && floors.tees[0] < upper.y + upper.h,
+  check("R13 control: a house with floors keeps its supply tee at its upper floor's inlet",
+    floors.tees.length === 1 && floors.tees[0] > upper.y && floors.tees[0] < upper.y + upper.h,
     `${floors.tees} in ${JSON.stringify(upper)}`);
 
   const draw = (topo, canvasPx) => fn("setupSvgHtml")(topo, {

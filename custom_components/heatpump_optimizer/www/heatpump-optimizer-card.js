@@ -16045,7 +16045,7 @@ function promiseAt(values, stepH, h) {
 }
 
 /** The replay drawing's width in units that are CSS px: its wrapper's, never past 600; 600 unmeasured. */
-const replayWidth = (px) => (px > 0 ? Math.min(600, Math.max(240, Math.floor(px))) : 600);
+const replayWidth = (px) => (px > 0 ? clampNum(Math.floor(px), 240, 600) : 600);
 
 /** One concept-A panel: a dashed promise and a solid measurement, one colour. */
 function replayPanel(W, y0, series, colour, title, unit) {
