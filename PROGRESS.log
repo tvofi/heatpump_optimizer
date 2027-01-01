@@ -50,3 +50,4 @@
 1798770552 HB waits for done-pin
 1798770633 CKPT 23 mutants pinned; final gate and body next snapshot cc8e6fc2caeb
 1798770955 CKPT code final; entities, plan suite, then stress snapshot 8bf5cd1996e5
+1798770959 HB waits for done-g2
