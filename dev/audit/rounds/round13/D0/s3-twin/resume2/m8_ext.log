@@ -1,2 +1,2 @@
-/home/antigravity/.local/state/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-5ke9ueud', '/mp-qr4gt5vc', '/mp-7uomxb17', '/mp-tljrq3wr', '/mp-96k_ijpf'}
+<path>:475: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-5ke9ueud', '/mp-qr4gt5vc', '/mp-7uomxb17', '/mp-tljrq3wr', '/mp-96k_ijpf'}
   warnings.warn(
