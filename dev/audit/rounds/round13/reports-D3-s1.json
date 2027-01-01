@@ -1,0 +1,861 @@
+{
+  "box": "D3-s1",
+  "missing": [],
+  "reports": {
+    "D3-s1": {
+      "dimension": "D3",
+      "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+      "report_path": "dev/audit/rounds/round13/D3/s1/REPORT.md",
+      "exposure": "Ledger reasons and code comments that cite earlier finding ids were read as context.",
+      "coverage": [
+        {
+          "step": "D3.M1",
+          "enumerator": "python3 tools/audit/enumerate.py d3-sites | grep -E 'heatpump_optimizer/(coordinator|optimizer|thermal_model|sysid|defrost|flow_lift|process_worker|batchmath|price_model|tariff|grid_fee|dhw_planner)\\.py:'",
+          "universe": 3270,
+          "examined": 3270,
+          "not_reached": [],
+          "redispatched": [
+            {
+              "item": "C24",
+              "state": "examined"
+            }
+          ],
+          "evidence": "dev/audit/rounds/round13/D3/s1/inventory.json lists all 3270 sites with their recorded disposition; order of driving: recorded gaps and lines with several mutants first. 3130 ledger rows cover them, 124 rows cover 264 mutants. Known open D3-s1-01 (weather fetch) met here, not re-driven to a number."
+        },
+        {
+          "step": "D3.M2",
+          "enumerator": "python3 tools/audit/enumerate.py d3-sites | grep -E 'heatpump_optimizer/(coordinator|optimizer|thermal_model|sysid|defrost|flow_lift|process_worker|batchmath|price_model|tariff|grid_fee|dhw_planner)\\.py:'",
+          "universe": 3270,
+          "examined": 3138,
+          "not_reached": [
+            "custom_components/heatpump_optimizer/batchmath.py:27 CONST killed",
+            "custom_components/heatpump_optimizer/batchmath.py:47 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/coordinator.py:372 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:450 BOOLOP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:450 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/coordinator.py:479 CONST killed",
+            "custom_components/heatpump_optimizer/coordinator.py:490 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/coordinator.py:709 CONST killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1310 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1323 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1440 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1443 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1457 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1476 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1596 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1622 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3385 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3425 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3602 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3989 BOOLOP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3989 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:6126 BOOLOP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:6559 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/coordinator.py:6875 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:8047 BOOLOP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:8109 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:83 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:105 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:108 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:120 CONST killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:144 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:748 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:876 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:1467 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:1602 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/flow_lift.py:138 CONST killed",
+            "custom_components/heatpump_optimizer/flow_lift.py:139 CONST killed",
+            "custom_components/heatpump_optimizer/optimizer.py:223 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:324 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:324 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:349 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:349 CLAMP_DROP killed #2",
+            "custom_components/heatpump_optimizer/optimizer.py:352 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:405 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:409 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:435 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:441 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:456 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:456 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:459 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:515 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:515 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:525 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:545 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:580 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:602 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:602 CMP_BOUND killed #2",
+            "custom_components/heatpump_optimizer/optimizer.py:602 CMP_BOUND killed #3",
+            "custom_components/heatpump_optimizer/optimizer.py:605 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:605 CLAMP_DROP killed #2",
+            "custom_components/heatpump_optimizer/optimizer.py:606 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:673 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:731 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:1341 CONST killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2147 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2157 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2160 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2161 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2168 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2169 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2172 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2172 CMP_BOUND killed #2",
+            "custom_components/heatpump_optimizer/optimizer.py:2173 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2174 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2316 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2319 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2759 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2759 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2883 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3110 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3112 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3115 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3122 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3122 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3149 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3153 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:4061 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:4078 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:4853 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:4968 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5132 BOOLOP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5136 BOOLOP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5136 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5803 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5804 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5813 BOOLOP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5813 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5813 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5817 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/process_worker.py:90 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/sysid.py:814 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/sysid.py:895 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/sysid.py:967 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/sysid.py:968 CLAMP_DROP killed #2",
+            "custom_components/heatpump_optimizer/sysid.py:994 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/sysid.py:1247 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/sysid.py:2107 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/tariff.py:100 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/tariff.py:100 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/tariff.py:574 CLAMP_DROP killed #2",
+            "custom_components/heatpump_optimizer/thermal_model.py:737 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:784 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:867 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:870 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:1010 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:1306 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:1499 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2310 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2310 CMP_BOUND killed #2",
+            "custom_components/heatpump_optimizer/thermal_model.py:2310 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2328 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2510 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2634 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2645 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3186 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3186 CMP_BOUND killed #2",
+            "custom_components/heatpump_optimizer/thermal_model.py:3186 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3429 BOOLOP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3449 BOOLOP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3449 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3610 BOOLOP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3659 GUARD_OFF killed"
+          ],
+          "redispatched": [
+            {
+              "item": "C1",
+              "state": "not_reached"
+            },
+            {
+              "item": "C2",
+              "state": "not_reached"
+            },
+            {
+              "item": "C3",
+              "state": "not_reached"
+            },
+            {
+              "item": "C4",
+              "state": "not_reached"
+            },
+            {
+              "item": "C5",
+              "state": "not_reached"
+            },
+            {
+              "item": "C6",
+              "state": "not_reached"
+            },
+            {
+              "item": "C7",
+              "state": "not_reached"
+            },
+            {
+              "item": "C8",
+              "state": "not_reached"
+            },
+            {
+              "item": "C9",
+              "state": "not_reached"
+            },
+            {
+              "item": "C10",
+              "state": "not_reached"
+            },
+            {
+              "item": "C11",
+              "state": "not_reached"
+            },
+            {
+              "item": "C12",
+              "state": "not_reached"
+            },
+            {
+              "item": "C13",
+              "state": "not_reached"
+            },
+            {
+              "item": "C14",
+              "state": "not_reached"
+            },
+            {
+              "item": "C15",
+              "state": "not_reached"
+            },
+            {
+              "item": "C16",
+              "state": "not_reached"
+            },
+            {
+              "item": "C17",
+              "state": "not_reached"
+            },
+            {
+              "item": "C25",
+              "state": "examined"
+            }
+          ],
+          "evidence": "3138 of 3270 mutants have a verdict: 2925 caught by a named check, 213 noticed by none of the sections driven (189 of these are triaged rows, driven on the cheaper sections that reach them, in memory). The 132 not reached still have expensive sections of their recorded script unrun, or need a whole-script run on disk: two drives of features.py ended with status 137 (out of memory) and were re-run alone, a third run was cut by time. Verdicts: dev/audit/rounds/round13/D3/s1/verdicts.json. The golden drift gate was compared leaf by leaf in the same process against env_drift.py's own cached baseline (57 fixtures, 0 unmutated differences). C1-C14 name files in other seats' cells. C15-C17 name harnesses absent from this export."
+        },
+        {
+          "step": "D3.M3",
+          "enumerator": "python3 tools/audit/enumerate.py d3-sites | grep -E 'heatpump_optimizer/(coordinator|optimizer|thermal_model|sysid|defrost|flow_lift|process_worker|batchmath|price_model|tariff|grid_fee|dhw_planner)\\.py:'",
+          "universe": 3270,
+          "examined": 3138,
+          "not_reached": [
+            "custom_components/heatpump_optimizer/batchmath.py:27 CONST killed",
+            "custom_components/heatpump_optimizer/batchmath.py:47 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/coordinator.py:372 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:450 BOOLOP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:450 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/coordinator.py:479 CONST killed",
+            "custom_components/heatpump_optimizer/coordinator.py:490 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/coordinator.py:709 CONST killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1310 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1323 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1440 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1443 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1457 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1476 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1596 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1622 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3385 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3425 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3602 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3989 BOOLOP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3989 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:6126 BOOLOP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:6559 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/coordinator.py:6875 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:8047 BOOLOP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:8109 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:83 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:105 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:108 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:120 CONST killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:144 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:748 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:876 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:1467 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:1602 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/flow_lift.py:138 CONST killed",
+            "custom_components/heatpump_optimizer/flow_lift.py:139 CONST killed",
+            "custom_components/heatpump_optimizer/optimizer.py:223 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:324 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:324 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:349 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:349 CLAMP_DROP killed #2",
+            "custom_components/heatpump_optimizer/optimizer.py:352 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:405 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:409 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:435 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:441 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:456 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:456 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:459 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:515 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:515 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:525 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:545 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:580 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:602 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:602 CMP_BOUND killed #2",
+            "custom_components/heatpump_optimizer/optimizer.py:602 CMP_BOUND killed #3",
+            "custom_components/heatpump_optimizer/optimizer.py:605 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:605 CLAMP_DROP killed #2",
+            "custom_components/heatpump_optimizer/optimizer.py:606 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:673 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:731 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:1341 CONST killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2147 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2157 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2160 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2161 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2168 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2169 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2172 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2172 CMP_BOUND killed #2",
+            "custom_components/heatpump_optimizer/optimizer.py:2173 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2174 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2316 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2319 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2759 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2759 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2883 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3110 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3112 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3115 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3122 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3122 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3149 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3153 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:4061 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:4078 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:4853 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:4968 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5132 BOOLOP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5136 BOOLOP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5136 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5803 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5804 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5813 BOOLOP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5813 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5813 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5817 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/process_worker.py:90 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/sysid.py:814 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/sysid.py:895 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/sysid.py:967 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/sysid.py:968 CLAMP_DROP killed #2",
+            "custom_components/heatpump_optimizer/sysid.py:994 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/sysid.py:1247 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/sysid.py:2107 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/tariff.py:100 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/tariff.py:100 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/tariff.py:574 CLAMP_DROP killed #2",
+            "custom_components/heatpump_optimizer/thermal_model.py:737 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:784 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:867 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:870 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:1010 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:1306 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:1499 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2310 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2310 CMP_BOUND killed #2",
+            "custom_components/heatpump_optimizer/thermal_model.py:2310 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2328 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2510 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2634 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2645 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3186 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3186 CMP_BOUND killed #2",
+            "custom_components/heatpump_optimizer/thermal_model.py:3186 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3429 BOOLOP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3449 BOOLOP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3449 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3610 BOOLOP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3659 GUARD_OFF killed"
+          ],
+          "redispatched": [
+            {
+              "item": "C18",
+              "state": "not_reached"
+            },
+            {
+              "item": "C19",
+              "state": "not_reached"
+            },
+            {
+              "item": "C20",
+              "state": "not_reached"
+            },
+            {
+              "item": "C26",
+              "state": "examined"
+            }
+          ],
+          "evidence": "The prescreened list is the rows of dev/audit/rounds/round13/D3/s1/verdicts.json with verdict \"unnoticed\". The full GATE_SCOPE=full GOLDEN_MODE=drift gate is the quiet window's, for D3-s1-02 and -03 (ids 396, 2175) first. C18 and C20 are that gate; C19 is the orchestrator's."
+        },
+        {
+          "step": "D3.M4",
+          "enumerator": "python3 tools/audit/enumerate.py d3-sites | grep -E 'heatpump_optimizer/(coordinator|optimizer|thermal_model|sysid|defrost|flow_lift|process_worker|batchmath|price_model|tariff|grid_fee|dhw_planner)\\.py:'",
+          "universe": 3270,
+          "examined": 3138,
+          "not_reached": [
+            "custom_components/heatpump_optimizer/batchmath.py:27 CONST killed",
+            "custom_components/heatpump_optimizer/batchmath.py:47 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/coordinator.py:372 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:450 BOOLOP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:450 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/coordinator.py:479 CONST killed",
+            "custom_components/heatpump_optimizer/coordinator.py:490 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/coordinator.py:709 CONST killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1310 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1323 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1440 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1443 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1457 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1476 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1596 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:1622 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3385 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3425 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3602 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3989 BOOLOP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:3989 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:6126 BOOLOP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:6559 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/coordinator.py:6875 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/coordinator.py:8047 BOOLOP killed",
+            "custom_components/heatpump_optimizer/coordinator.py:8109 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:83 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:105 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:108 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:120 CONST killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:144 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:748 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:876 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:1467 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/dhw_planner.py:1602 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/flow_lift.py:138 CONST killed",
+            "custom_components/heatpump_optimizer/flow_lift.py:139 CONST killed",
+            "custom_components/heatpump_optimizer/optimizer.py:223 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:324 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:324 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:349 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:349 CLAMP_DROP killed #2",
+            "custom_components/heatpump_optimizer/optimizer.py:352 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:405 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:409 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:435 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:441 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:456 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:456 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:459 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:515 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:515 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:525 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:545 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:580 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:602 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:602 CMP_BOUND killed #2",
+            "custom_components/heatpump_optimizer/optimizer.py:602 CMP_BOUND killed #3",
+            "custom_components/heatpump_optimizer/optimizer.py:605 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:605 CLAMP_DROP killed #2",
+            "custom_components/heatpump_optimizer/optimizer.py:606 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:673 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:731 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:1341 CONST killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2147 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2157 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2160 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2161 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2168 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2169 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2172 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2172 CMP_BOUND killed #2",
+            "custom_components/heatpump_optimizer/optimizer.py:2173 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2174 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2316 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2319 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2759 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2759 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:2883 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3110 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3112 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3115 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3122 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3122 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3149 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:3153 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/optimizer.py:4061 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:4078 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:4853 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:4968 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5132 BOOLOP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5136 BOOLOP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5136 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5803 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5804 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5813 BOOLOP killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5813 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5813 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/optimizer.py:5817 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/process_worker.py:90 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/sysid.py:814 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/sysid.py:895 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/sysid.py:967 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/sysid.py:968 CLAMP_DROP killed #2",
+            "custom_components/heatpump_optimizer/sysid.py:994 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/sysid.py:1247 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/sysid.py:2107 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/tariff.py:100 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/tariff.py:100 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/tariff.py:574 CLAMP_DROP killed #2",
+            "custom_components/heatpump_optimizer/thermal_model.py:737 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:784 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:867 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:870 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:1010 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:1306 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:1499 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2310 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2310 CMP_BOUND killed #2",
+            "custom_components/heatpump_optimizer/thermal_model.py:2310 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2328 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2510 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2634 CLAMP_DROP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:2645 RETURN_DEL killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3186 CMP_BOUND killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3186 CMP_BOUND killed #2",
+            "custom_components/heatpump_optimizer/thermal_model.py:3186 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3429 BOOLOP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3449 BOOLOP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3449 GUARD_OFF killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3610 BOOLOP killed",
+            "custom_components/heatpump_optimizer/thermal_model.py:3659 GUARD_OFF killed"
+          ],
+          "redispatched": [
+            {
+              "item": "C27",
+              "state": "examined"
+            }
+          ],
+          "evidence": "Each verdicts.json row names file, line and edit, and for an unnoticed one the recorded script that should have failed (state[1]); findings 02 and 03 name the check."
+        },
+        {
+          "step": "D3.M5",
+          "enumerator": "python3 tools/audit/enumerate.py d3-sites | grep -E 'heatpump_optimizer/(coordinator|optimizer|thermal_model|sysid|defrost|flow_lift|process_worker|batchmath|price_model|tariff|grid_fee|dhw_planner)\\.py:'",
+          "universe": 3270,
+          "examined": 0,
+          "not_reached": [
+            "custom_components/heatpump_optimizer/batchmath.py",
+            "custom_components/heatpump_optimizer/coordinator.py",
+            "custom_components/heatpump_optimizer/defrost.py",
+            "custom_components/heatpump_optimizer/dhw_planner.py",
+            "custom_components/heatpump_optimizer/flow_lift.py",
+            "custom_components/heatpump_optimizer/grid_fee.py",
+            "custom_components/heatpump_optimizer/optimizer.py",
+            "custom_components/heatpump_optimizer/price_model.py",
+            "custom_components/heatpump_optimizer/process_worker.py",
+            "custom_components/heatpump_optimizer/sysid.py",
+            "custom_components/heatpump_optimizer/tariff.py",
+            "custom_components/heatpump_optimizer/thermal_model.py"
+          ],
+          "redispatched": [
+            {
+              "item": "C21",
+              "state": "not_reached"
+            },
+            {
+              "item": "C22",
+              "state": "not_reached"
+            },
+            {
+              "item": "C23",
+              "state": "not_reached"
+            },
+            {
+              "item": "C28",
+              "state": "not_reached"
+            }
+          ],
+          "evidence": "The per-site part of this step, which scripts kill the same mutant, was not taken: every drive stopped at a mutant's first kill. Taken per script instead: solves, checks and CPU per section (dev/audit/rounds/round13/D3/s1/m5_table.py) and the span measure behind D3-s1-04. C21: stress.py is for the quiet window."
+        }
+      ],
+      "unfinished": [
+        {
+          "step": "D3.M2",
+          "what": "132 mutants without a verdict, listed in not_reached; resume with fork_drive.py drive tests/features.py (--jobs 1, sections up to 411 s, about 1 GB each) or disk_confirm.py."
+        },
+        {
+          "step": "D3.M2",
+          "what": "A solver mutant that no section noticed in memory is not proven unnoticed: checks that solve in the worker process read the unmutated file from disk. Id 1853 was caught on disk only. disk_confirm.py settles such a row."
+        },
+        {
+          "step": "D3.M3",
+          "what": "The same mutants, and the quiet-window full gate for ids 396 and 2175."
+        },
+        {
+          "step": "D3.M4",
+          "what": "The same mutants."
+        },
+        {
+          "step": "D3.M5",
+          "what": "Kill overlap between scripts (every closure script on every mutant, no early stop); stress.py; quiet re-take of all CPU and wall numbers."
+        }
+      ],
+      "findings": [
+        {
+          "id": "D3-s1-01",
+          "scope": "D3-s1",
+          "step": "D3.M2",
+          "title": "32 mutants are recorded killed by a check script that stays green on them",
+          "severity": "medium",
+          "claim": "On 32 mutants of this seat's files the script named by their own killed_by row exits as it does unmutated, when run whole on disk; no check this seat ran notices 20 of them.",
+          "mechanism": "mutation_table.py:disposition_matches accepts a killed_by row while the line text is unchanged and never re-drives the named script; and a row is keyed by line (anchor), so on a line with two mutants one kill stands for both. Later edits to a check or its surroundings leave the row standing. A lane that trusts the ledger counts these as covered.",
+          "evidence": {
+            "command": "python3 dev/audit/rounds/round13/D3/s1/tally.py",
+            "harness_path": "dev/audit/rounds/round13/D3/s1/tally.py",
+            "value": 32,
+            "unit": "mutants",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux cloud container, 4 cores, 16 GB",
+            "cpu_or_wall": "count",
+            "contention_note": "shared with this seat's other drives; the number is a count, contention-immune",
+            "tolerance": "exact",
+            "load1": 1.7,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tests/mutation_table.py:disposition_matches",
+          "perturbation": {
+            "change": "tally.py --perturb: one row's killed_by is corrected in memory to another script",
+            "expected_direction": "down",
+            "observed_value": 31
+          },
+          "metric_definition": "disk-confirmed mutants whose own killed_by script stays green, rows whose reason sets the mutant apart left out",
+          "phenomenon_property": "A killed_by row is true of every mutant it covers at the head that carries it: the named script fails on each.",
+          "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D3/s1/disk_confirm.py dev/audit/rounds/round13/D3/s1/inventory.json OUT.jsonl --scripts <killed_by> --ids <i>, over every killed_by row",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/disk_confirm.py dev/audit/rounds/round13/D3/s1/inventory.json OUT.jsonl --scripts tests/guard_pins.py --ids 1544,1560 --jobs 1",
+            "value": "1 of 2 survives",
+            "note": "id 1560, which guard_pins.py does catch, reads killed (12 checks fail); id 1544 stays green. Unmutated baselines: 0 failing checks."
+          },
+          "reproduction_steps": [
+            "python3 dev/audit/rounds/round13/D3/s1/tally.py lists every mutant with its script",
+            "disk_confirm.py re-runs any row whole, on disk, in a throw-away worktree"
+          ],
+          "proposed_fix_scope": "Re-drive recorded rows on a rotation and key a row per mutant, not per line; correct or pin the listed rows.",
+          "files": [
+            "tests/mutation_table.py",
+            "tests/mutation_ledger/killed_by"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "hygiene",
+          "class_guess": "R9-ROW-STALE"
+        },
+        {
+          "id": "D3-s1-02",
+          "scope": "D3-s1",
+          "step": "D3.M3",
+          "title": "No check notices when a refused price token stops opening the sign-in flow",
+          "severity": "medium",
+          "claim": "With `if auth:` at coordinator.py:4511 switched off, one refused token starts the sign-in flow 0 times instead of 1 from _tibber_fetch_failed, and no check script run here fails.",
+          "mechanism": "tests/entities.py calls _tibber_start_reauth directly and tests/features_plan.py stubs it, so the only production call of it is asserted nowhere. ConfigEntryAuthFailed is still raised after it, and real Home Assistant may open the flow on that; the hastub does not model this, so the user effect may be masked there.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/effects.py",
+            "harness_path": "dev/audit/rounds/round13/D3/s1/effects.py",
+            "value": 0,
+            "unit": "sign-in flows started with the mutant (1 without)",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux cloud container, 4 cores, 16 GB",
+            "cpu_or_wall": "count",
+            "contention_note": "shared with this seat's other drives; the number is a count, contention-immune",
+            "tolerance": "exact",
+            "load1": 1.7,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator._tibber_fetch_failed",
+          "perturbation": {
+            "change": "coordinator.py:4511 `if auth:` -> `if False:`",
+            "expected_direction": "to_zero",
+            "observed_value": 0
+          },
+          "metric_definition": "calls of the config entry's async_start_reauth made by one _tibber_fetch_failed(auth=True)",
+          "phenomenon_property": "A refused token reaches the sign-in flow through the production fetch path, and a check fails when it does not.",
+          "seam_rule": "grep -n '_tibber_start_reauth' custom_components/heatpump_optimizer/coordinator.py tests/*.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/effects.py",
+            "value": 1,
+            "note": "recompiled original code: refused_token_starts_sign_in_null=1"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/effects.py",
+            "on disk, green: features.py, and the scripts named in REPORT.md; in memory: every section that runs the line in ten scripts"
+          ],
+          "proposed_fix_scope": "One check in tests/entities.py's reauthentication section driving _tibber_fetch_failed(auth=True) (or a 401 fetch) and counting the flow.",
+          "files": [
+            "custom_components/heatpump_optimizer/coordinator.py",
+            "tests/entities.py"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "hygiene",
+          "class_guess": "new"
+        },
+        {
+          "id": "D3-s1-03",
+          "scope": "D3-s1",
+          "step": "D3.M3",
+          "title": "The non-finite price-row guard has no check: the test uses inf, which the size bound also drops",
+          "severity": "medium",
+          "claim": "With `if not np.isfinite(total):` at price_model.py:927 switched off, apply_price_adjustments keeps a NaN price row (2 rows instead of 1) and no check script run here fails.",
+          "mechanism": "The check \"a bad row is dropped not zeroed\" (tests/features.py) feeds inf and text. inf is also dropped by _keep_plausible_rows (abs > bound) and text by the except arm; abs(nan) > bound is False, so NaN is the one value only this guard stops, and no check feeds it.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/effects.py",
+            "harness_path": "dev/audit/rounds/round13/D3/s1/effects.py",
+            "value": 2,
+            "unit": "price rows kept with the mutant (1 without)",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux cloud container, 4 cores, 16 GB",
+            "cpu_or_wall": "count",
+            "contention_note": "shared with this seat's other drives; the number is a count, contention-immune",
+            "tolerance": "exact",
+            "load1": 1.7,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "price_model:apply_price_adjustments",
+          "perturbation": {
+            "change": "price_model.py:927 `if not np.isfinite(total):` -> `if False:`",
+            "expected_direction": "up",
+            "observed_value": 2
+          },
+          "metric_definition": "rows apply_price_adjustments returns for one NaN row and one good row",
+          "phenomenon_property": "A guard is checked with an input that only it stops.",
+          "seam_rule": "grep -n 'apply_price_adjustments(' tests/*.py custom_components/heatpump_optimizer/*.py",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/effects.py",
+            "value": 1,
+            "note": "recompiled original code: price_rows_kept_nan_null=1"
+          },
+          "reproduction_steps": [
+            "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/effects.py",
+            "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/disk_confirm.py dev/audit/rounds/round13/D3/s1/inventory.json OUT.jsonl --scripts tests/features.py --ids 2175 --jobs 1"
+          ],
+          "proposed_fix_scope": "Add a NaN row to the existing check in tests/features.py.",
+          "files": [
+            "custom_components/heatpump_optimizer/price_model.py",
+            "tests/features.py"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "hygiene",
+          "class_guess": "new"
+        },
+        {
+          "id": "D3-s1-04",
+          "scope": "D3-s1",
+          "step": "D3.M5",
+          "title": "One case span is 15,503 lines and 78.5 % of entities.py's recorded time, forced by every file here",
+          "severity": "low",
+          "claim": "tests/case_select.py cuts tests/entities.py:33723-49225 as one span; a change to any of this seat's 12 files selects it, 1094 of the script's 1394 recorded seconds, for 512 mostly unrelated check sites.",
+          "mechanism": "The span opens at R.section(\"#558 D6 numeric schedule companion\") and no later check opens a section for 15,503 lines, so nightly, workflow and schedule checks share one span whose `files` is the union of 568 files. Case selection cannot leave any of it out.",
+          "evidence": {
+            "command": "python3 dev/audit/rounds/round13/D3/s1/m5_span.py",
+            "harness_path": "dev/audit/rounds/round13/D3/s1/m5_span.py",
+            "value": 15503,
+            "unit": "source lines in the largest span",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "Linux cloud container, 4 cores, 16 GB",
+            "cpu_or_wall": "count",
+            "contention_note": "shared with this seat's other drives; the number is a count, contention-immune",
+            "tolerance": "exact",
+            "load1": 1.7,
+            "thread_factor": 1.0
+          },
+          "instrumented_symbol": "tests/case_select.py:split",
+          "perturbation": {
+            "change": "one R.section(...) line inserted in memory inside the span",
+            "expected_direction": "down",
+            "observed_value": 15350
+          },
+          "metric_definition": "source lines of the largest span case_select.split cuts from tests/entities.py",
+          "phenomenon_property": "A case span holds the checks its title names, so selection pays only for what a diff reaches.",
+          "seam_rule": "python3 tests/case_select.py split tests/entities.py (and each script in case_select.SCRIPTS)",
+          "null_control": {
+            "command": "python3 dev/audit/rounds/round13/D3/s1/m5_span.py",
+            "value": 15504,
+            "note": "a comment inserted at the same place splits nothing (one line longer)"
+          },
+          "reproduction_steps": [
+            "python3 dev/audit/rounds/round13/D3/s1/m5_span.py"
+          ],
+          "proposed_fix_scope": "Open sections where the subject changes inside the span and re-record the case closures on Linux.",
+          "files": [
+            "tests/entities.py",
+            "tests/case_closures.json"
+          ],
+          "expected_golden_drift": [],
+          "stop_rule_class": "hygiene",
+          "class_guess": "new"
+        }
+      ],
+      "non_findings": [
+        {
+          "claim": "The driver does not itself cause failures: recompiled original code in each driven section",
+          "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/fork_drive.py drive <script> REACH.json dev/audit/rounds/round13/D3/s1/inventory.json OUT.jsonl",
+          "value": "0 failures in all but 3 sections (golden coord_minimal, entities \"#558 D6 numeric schedule companion\", features \"#511\"); kills in those 3 are not counted"
+        },
+        {
+          "claim": "Most of the seat's mutants are caught by a named check",
+          "command": "python3 dev/audit/rounds/round13/D3/s1/tally.py",
+          "value": "2925 of 3270"
+        },
+        {
+          "claim": "Recorded gaps: some are caught today, the rest still go unnoticed in the sections driven",
+          "command": "python3 dev/audit/rounds/round13/D3/s1/tally.py",
+          "value": "25 of 33 still unnoticed, 8 caught"
+        },
+        {
+          "claim": "Rows triaged equivalent: most are not caught; the caught ones share a line with an equivalent twin or are out of date",
+          "command": "python3 dev/audit/rounds/round13/D3/s1/tally.py",
+          "value": "20 of 184 caught"
+        },
+        {
+          "claim": "Dropping the return of _realize_draw (1274) ruins on/off-compressor plans with hot water, and features_plan.py catches it",
+          "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/plan_effects.py dev/audit/rounds/round13/D3/s1/inventory.json 1274,1330,1020",
+          "value": "5 of 8 installs change, cost up to +391.91 %; null 0 of 8; caught"
+        },
+        {
+          "claim": "_better_arrived ranking plans by arrived heat (1544) is protected, though not by the script its row names",
+          "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/effects.py",
+          "value": "refused heat 0.0 -> 4.0 kWh with the mutant; caught by features_plan.py"
+        },
+        {
+          "claim": "The horizon clamp to the shorter of prices and weather (1804) is protected, though not by structure.py as recorded",
+          "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/effects.py",
+          "value": "48 steps -> IndexError with the mutant; caught by features.py"
+        },
+        {
+          "claim": "The published cause of a comfort breach (1853) is protected",
+          "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/disk_confirm.py dev/audit/rounds/round13/D3/s1/inventory.json OUT.jsonl --scripts tests/features_surface.py --ids 1853",
+          "value": "caught on disk (4 checks fail); the in-memory drive missed it because that solve runs in the worker process"
+        },
+        {
+          "claim": "ChargeOffset.observe's missing-reading guard (1133) has no check but is redundant in production: its one caller tests for None first",
+          "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D3/s1/effects.py",
+          "value": "TypeError with the mutant only when called directly"
+        }
+      ],
+      "harnesses": [
+        "dev/audit/rounds/round13/D3/s1/fork_drive.py",
+        "dev/audit/rounds/round13/D3/s1/whole_drive.py",
+        "dev/audit/rounds/round13/D3/s1/disk_confirm.py",
+        "dev/audit/rounds/round13/D3/s1/effects.py",
+        "dev/audit/rounds/round13/D3/s1/plan_effects.py",
+        "dev/audit/rounds/round13/D3/s1/tally.py",
+        "dev/audit/rounds/round13/D3/s1/m5_table.py",
+        "dev/audit/rounds/round13/D3/s1/m5_span.py"
+      ],
+      "leads": []
+    }
+  }
+}
