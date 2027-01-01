@@ -109,7 +109,7 @@ if "--drop-inherited" in sys.argv and os.environ.get("DRV_DIRTY"): open("a", "a"
     && [ "$(git -C "$t/wt$i/fix-h" rev-list --parents -n 1 HEAD | wc -w | tr -d ' ')" = 3 ]
   ck "the update's merge names this session's hash as author and committer" $?
   # The commit that drops inherited claims, on both paths; then the null, a shell without a session id.
-  named() { git -C "$t/wt$i/fix-$1" log -1 --format='%an|%cn|%s' | grep -qxF "$2|$2|claims: drop the claims main already carries after the main merge"; }
+  named() { [ "$(git -C "$t/wt$i/fix-$1" log -1 --format='%an|%cn|%s')" = "$2|$2|claims: drop the claims main already carries after the main merge" ]; }
   MERGE_MAIN=--merge-main DRV_DIRTY=1 run open; named g "$seat"
   ck "the open path's claims commit names this session's hash" $?
   DRV_DIRTY=1 run update; named h "$seat"

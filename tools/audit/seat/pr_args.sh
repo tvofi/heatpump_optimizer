@@ -2241,7 +2241,7 @@ STUB
   ck "update_pr: a head under this seat's name passes, with a session id and without one" $?
   ! nm tvofi && ! nm "tvofi 000000000000" && ! nm Other && ! nm "hpo-fixer ${who#tvofi }"
   ck "update_pr: a head under the bare name, another session's or another person's is refused" $?
-  git -C "$t/s$i/pr/upd-fix-x" log --merges --format=%an | grep -qxF "$who"
+  grep -qxF "$who" <<< "$(git -C "$t/s$i/pr/upd-fix-x" log --merges --format=%an)"
   ck "update_pr: its merge of the code head names this session's hash as author" $?
   ( HPO_SEATS_PY=$t/none; export HPO_SEATS_PY; . "$seat/pr_args.sh"; merge_main_with_drivers "$t/nm" main -q ) >/dev/null 2>&1; [ $? = 1 ]
   ck "merge_main_with_drivers: a seats.py that cannot run stops the merge" $?
