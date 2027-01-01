@@ -440,7 +440,7 @@ def nzone_first_ua(p: ThermalParameters, group: Any) -> float:
     total_loss = sum(g.ua_share for g in p.zone_groups) or 1.0
     is_slab = group.emitter_kind == "slab"
     law = LAWS[EMITTER_FLOOR if is_slab else EMITTER_RADIATORS]
-    want = (configured_loss(p) * group.ua_share / total_loss) * DESIGN_LIFT_K / law.design_k / float(steepening(law.design_k, law.bend))
+    want = (p.heat_loss_coefficient * group.ua_share / total_loss) * DESIGN_LIFT_K / law.design_k / float(steepening(law.design_k, law.bend))
     return _series_first(want, group.slab_transfer_kw_per_k) if is_slab and group.slab_transfer_kw_per_k > 0.0 else want
 
 

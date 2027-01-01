@@ -17063,13 +17063,15 @@ R.check("a zone whose loss is set to 0 leaves the house the loss it measured; nu
         _oz_kept == {zones: (0.3, frozenset()) for zones in _oz_kept}
         and _oz_house(0.2, (0.0, 0.1), ratios=(2.9, 1.0)) == (0.49, frozenset()), f"{_oz_kept}")
 
-# Zone groups divide the loss the house runs on, and the emitters' first figure is sized on the same.
+# Zone groups divide the loss the house runs on, and the emitter learner books each group's use on the same. What a
+# strength is a multiple of stays: another unit would void every strength a house has learned (`_sync_specs`).
 _oz_groups = tuple(_oz_zg.ZoneGroupSpec(f"g{k}", f"g{k}", ua_share=ua) for k, ua in enumerate((1.0, 3.0)))
 _oz_plants = {two: _oz_tm.ThermalParameters(
     two_zone_enabled=two, heat_loss_coefficient=0.9, upper_floor_heat_loss=0.1, lower_floor_heat_loss=0.3, zone_groups=_oz_groups) for two in (False, True)}
-R.check("zone groups' emitters are sized on the loss the engine gives each group, two floors under them or one zone",
-        all([spec.configured_loss_kw_per_k for spec in _oz_el.zone_specs(p)] == list(p.zone_loss_bases) for p in _oz_plants.values())
-        and abs(_oz_em.nzone_first_ua(_oz_plants[True], _oz_groups[1]) / _oz_em.nzone_first_ua(_oz_plants[False], _oz_groups[1]) - 0.4 / 0.9) < 1e-12,
+_oz_specs = {two: _oz_el.zone_specs(p) for two, p in _oz_plants.items()}
+R.check("the emitter learner books each zone group's loss as the engine gives it, two floors under them or one zone, on the strengths' old unit",
+        all([spec.configured_loss_kw_per_k for spec in _oz_specs[two]] == list(p.zone_loss_bases) for two, p in _oz_plants.items())
+        and [s.ua_fingerprint for s in _oz_specs[True]] == [s.ua_fingerprint for s in _oz_specs[False]],
         f"{[p.zone_loss_bases for p in _oz_plants.values()]}")
 
 # A conductance one group declares and one both declare: the learner's sample carries the engine's.
