@@ -2509,8 +2509,6 @@ class OptimizationResult:
     # ``_ranked_dhw_breach_cost`` holds the ``dhw_alone`` shortfall under a derate for ``_better_objective``.
     dhw_breach_cost: float = 0.0
     _ranked_dhw_breach_cost: float | None = None
-    #: The hot water's net heat into a combi store along this plan's own walk, kW per step; ``None`` off a combi store.
-    store_flux: np.ndarray | None = None
     # Two-zone trajectories
     # Two-zone trajectories; the upper slab's only where that floor has one
     upper_slab_temp_trajectory: list[float] = field(default_factory=list)
@@ -2549,7 +2547,6 @@ class OptimizationResult:
     dhw_reasons: list[str] = field(default_factory=list)
     #: Circuit -> what its first run is worth to the plan (``slot_drivers.judge_runs``).
     run_why: dict[str, slot_drivers.RunWhy] = field(default_factory=dict)
-    space_drivers: dict[str, list[float]] = field(default_factory=dict)
 
     # --- Price provenance (item 7) -------------------------------------
     #: True where the price came from the published market data, False where

@@ -53896,7 +53896,6 @@ _R11_CL_REGISTRY = {
     ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'learned_note'): ('non_parameter', 'options-page display helper reading learner state; writes no model parameter'),
-    ('learning_freeze.py', 'space_evidence'): ('non_parameter', 'decides whether space-learning evidence is admitted; writes no model parameter'),
     ('setup_history.py', 'async_check_inputs'): ('non_parameter', 'reads recorder history for the setup check; writes no model parameter'),
     ('setup_history.py', 'async_evidence'): ('non_parameter', 'builds read-only setup-check evidence from recorder history; writes no model parameter'),
     ('setup_history.py', 'async_repairs'): ('non_parameter', 'publishes setup-check repair issues from read-only evidence; writes no model parameter'),

@@ -4906,6 +4906,11 @@ def const_names_read(tree: ast.Module, const_public_names: set[str] | None = Non
 
 #: Members no package code reads that stay, each with its reason; ``unread_members`` refuses an entry that is read.
 UNREAD_ON_PURPOSE: dict[tuple[str, str, str], str] = {
+    ("fd_gradient", "_ThreadHandle", "library"): "holds the loaded library, whose functions the handle calls",
+    **dict.fromkeys((("thermal_model", "ThermalModel", name) for name in (
+        "_last_store_below_refused", "_step_buffer_refused", "_step_dhw_draw_kw", "_step_dhw_floor_injected",
+        "_step_dhw_refused", "_step_store_below_refused", "_step_wood_refused")),
+        "the step's own heat ledger: the energy-balance tests close the step on it"),
 }
 
 
@@ -7610,6 +7615,128 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
         )
 
     run_ok("D7-k1-30: const_names_read handles absolute, import-as, and star imports", check_const_spellings)
+
+    # -- Round 13: each counter reads what it claims (R13-MEASURES-HONEST)
+    def package(**mods: str) -> Package:
+        return Package([(PACKAGE_DIR / f"{name}.py", ast.parse(src)) for name, src in mods.items()])
+
+    def trees_of(**mods: str) -> list[tuple[Path, ast.Module]]:
+        return [(PACKAGE_DIR / f"{name}.py", ast.parse(src)) for name, src in mods.items()]
+
+    def check_const_whole() -> bool:
+        pub = {"A", "B", "UNUSED"}
+        read = {line: const_names_read(ast.parse(f"from . import const\nX = {line}\n"), pub) for line in (
+            "vars(const)", "dir(const)", "const.__dict__", "getattr(const, n)", "getattr(const, 'A')", "vars(other)", "const.A")}
+        return read == {**dict.fromkeys(("vars(const)", "dir(const)", "const.__dict__", "getattr(const, n)"), pub),
+                        **dict.fromkeys(("getattr(const, 'A')", "const.A"), {"A"}), "vars(other)": set()}
+
+    run_ok("D7-s1-74: a module that looks at the whole of const reads every name of it", check_const_whole)
+
+    beside = ("class {c}:\n    def __init__(self): self._a = View.of(self)\n"
+              "class View:\n    {table}\n    @staticmethod\n    def _read(c, path, k=None): return attrgetter(path)(c)\n"
+              "    @classmethod\n    def of(cls, owner):\n        {line}\n")
+
+    def check_path_reads() -> bool:
+        def reach(line: str, table: str = "x = 1") -> list[tuple[str, str]]:
+            roles = CoordinatorRoles(package(coordinator=beside.format(c=COORDINATOR_CLASS_NAME, line=line, table=table)))
+            return [(m, fn) for _r, _l, m, _k, fn in module_reach_sites(roles)]
+        table = "T = {'x': attrgetter('_a.b'), 'y': attrgetter('_c'), 'z': attrgetter('open._d')}"
+        loop = "return [read(owner) for _n, read in cls.T.items()]"
+        return (reach("return cls._read(owner, '_a.b.c')") == [("_a", "_read")]
+                and reach("return View._read(path='_a', c=owner)") == [("_a", "_read")]
+                and not reach("return cls._read(owner, 'a._b')") and not reach("return cls._read(cls, '_a')")
+                and not reach("return cls._read(owner, cls.p)")
+                and reach(loop, table) == [("_a", "of"), ("_c", "of")]
+                and not reach(loop.replace("read(owner)", "read(cls)"), table))
+
+    run_ok("D7-s1-01: a constant path handed with the coordinator, or a table of getters called on it, is a reach", check_path_reads)
+
+    def check_static_callee() -> bool:
+        src = (f"class {COORDINATOR_CLASS_NAME}:\n    def tick(self): Side().go(self, object())\n"
+               "class Side:\n    @staticmethod\n    def _touch(c, other):\n        c._secret = 1\n        other._benign = 2\n"
+               "    def go(self, c, other): self._touch(c, other)\n")
+        sites = module_reach_sites(CoordinatorRoles(package(coordinator=src)))
+        return [(m, k) for _r, _l, m, k, _f in sites] == [("_secret", "write")]
+
+    run_ok("D7-s1-72: a static method called through self binds its first argument first", check_static_callee)
+
+    def check_writers() -> bool:
+        def writes(line: str) -> bool:
+            pkg = package(coordinator=f"class {COORDINATOR_CLASS_NAME}:\n    def __init__(self):\n"
+                          f"        self._a = []\n        self._g = Guard()\n    def tick(self):\n        {line}\n",
+                          guard="x = 1\n") if "Guard" not in line else None
+            pkg = pkg or package(coordinator=f"from .guard import Guard\nclass {COORDINATOR_CLASS_NAME}:\n"
+                                 f"    def __init__(self):\n        self._a = []\n        self._g = Guard()\n"
+                                 f"    def tick(self):\n        {line.replace('Guard:', '')}\n",
+                                 guard="class Guard:\n    def update(self, x): pass\n")
+            return any(w.endswith(".tick") for w in set().union(*coordinator_writers(CoordinatorRoles(pkg)).values()))
+        return (all(map(writes, ("self._a = 1", "self._a.b = 1", "self._a[0] = 1", "self._a[0] += 1", "self._a.append(1)", "del self._a[0]")))
+                and not any(map(writes, ("return self._a", "return self._a.b", "return self._a.index(1)", "Guard:self._g.update(1)"))))
+
+    run_ok("D7-s1-75: a change in place is a write, a package class's own update() is not", check_writers)
+
+    def check_dotted_views() -> bool:
+        def cut(views: str, body: str) -> int:
+            cls = ast.parse(f"class {COORDINATOR_CLASS_NAME}:\n{views}    def __init__(self):\n        self._p = 0\n"
+                            f"    def tick(self):\n        return {body}\n").body[0]
+            return seam_metrics(cls, {"__init__": "core", "tick": "fetch"}, {})["seam_cut_total"]
+        direct = cut("", "self._p")
+        return direct > 0 and direct == cut("    seen = _view('_p.hub.at')\n", "self.seen") \
+            == cut("    _v = _view('_p.hub.at')\n    seen = _view('_v')\n", "self.seen")
+
+    run_ok("D7-s1-73: a dotted or chained view reads the member its path starts at", check_dotted_views)
+
+    def check_protocol_kept() -> bool:
+        trees = trees_of(use="from typing import Protocol\nclass View(Protocol):\n    def used(self): ...\n    def idle(self): ...\n"
+                             "class Real:\n    def used(self): ...\n    def idle(self): ...\n"
+                             "def f(v: View, x): return v.used, x.idle\nprint(f(Real(), Real()))\n")
+        pkg = Package(trees)
+        _ds, _dm, kept, _dc, _dn = live_census(trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset())
+        return {(c, m) for _r, c, m in kept} == {("Real", "used"), ("Real", "idle"), ("View", "idle")}
+
+    run_ok("D7-s1-02: a use through a protocol is its declaration's, by type", check_protocol_kept)
+
+    def check_symbols_by_module() -> bool:
+        def dead(use: str) -> set[str]:
+            trees = trees_of(law="def fold(): return 1\n", use=f"class M:\n    def fold(self): return 2\n{use}\n")
+            pkg = Package(trees)
+            return {n for _r, _l, n in live_census(trees, pkg, ReceiverTypes(pkg), ha_loaded=frozenset())[0]}
+        return ("fold" in dead("def g(x): return x.fold()\ng(M())")
+                and not any("fold" in dead(use) for use in (
+                    "from . import law\nlaw.fold()", "from .law import fold\nfold()", "def g():\n    from . import law\n    return law.fold()\ng()",
+                    "from . import law\ndef g(x): return x.fold()\ng(law)", "def g(x): return x.fold()\ng(_lazy('law'))")))
+
+    run_ok("D7-s3-11: a like-named method's use keeps no module-level function alive", check_symbols_by_module)
+
+    def check_external_imports() -> bool:
+        def unused(src: str) -> set[str]:
+            return {b for _r, _l, b in unloaded_package_imports(trees_of(m=src))}
+        return (unused("from __future__ import annotations\nimport os\nfrom typing import Any, Callable\nx: Any = 1\n") == {"os", "Callable"}
+                and not unused("import os.path\nfrom typing import Any\n__all__ = ['Any']\nos.path\n")
+                and unused("def f():\n    import json\n") == {"json"})
+
+    run_ok("D7-s3-76: an import from outside the package that nothing reads is unused", check_external_imports)
+
+    def check_unread_members() -> bool:
+        src = ("@dataclass\nclass R:\n    read: int\n    lost: int\n    K: ClassVar[int] = 1\n"
+               "class P(NamedTuple):\n    a: int\nclass C:\n    def go(self):\n        self.kept = self._attr_x = 1\n        self.gone = 2\n"
+               "def f(r, c): return r.read, getattr(c, 'kept.x')\n")
+        got = {(c, m) for _r, _l, c, m in unread_members(trees_of(m=src))}
+        allowed = unread_members(trees_of(m=src), {("m", "C", "gone"), ("m", "R", "read")})
+        return got == {("R", "lost"), ("C", "gone")} and [(r.startswith("stale"), c, m) for r, _l, c, m in allowed] == [
+            (False, "R", "lost"), (True, "R", "read")]
+
+    run_ok("D7-s1-03: a field or attribute nothing loads is a row, and a stale exemption too", check_unread_members)
+
+    def check_foreign_private() -> bool:
+        def sites(use: str) -> int:
+            return len(foreign_private_sites(trees_of(
+                home="class Home:\n    def _own(self): return self._own\n    def _both(self): ...\n    def _set(self): ...\n",
+                use=f"class Near:\n    def _both(self): ...\n    def go(self, h):\n        h._set = 1\n        {use}\n")))
+        return sites("h._own()") == sites("return h.x._own") == 1 and not any(
+            map(sites, ("self._own()", "super()._own()", "h._both()", "h._set()", "h._other()")))
+
+    run_ok("D7-s1-04: another module's class's private method is a foreign reach", check_foreign_private)
 
     # -- D7-k1-31: normalized_window folds AnnAssign to Assign & drops bare AnnAssign
     def check_ann_assign_clone() -> bool:
