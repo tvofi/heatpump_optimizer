@@ -19,7 +19,7 @@ pins and closure recordings.
 
 - (a) Reporting house, +0.8 K, 4 h: highest 46 (base 55). Reports on change over 0.01, 0.05, 0.1 kW: 47, 48, 48. Every 2 and 3
   min: 46, 47. Every 4 and 5 min: 51, a partial cure.
-- (b) 72 four-hour cells: starts 282 -> 291, kWh 249.8 -> 239.4, none over. 180 day-long cells and 8 more with it read:
+- (b) 72 four-hour cells: starts 282 -> 291, kWh 249.8 -> 239.4, none over. 180 day-long cells (totals with the reporting house's 8, unread and equal):
   starts 1174 -> 1205, kWh 5575 -> 5493. Known rows over: 5 min late with the lowest draw 0.45 kW over the plan, 20 -> 42
   starts; lowest draw 0.45 kW over, up to 7 more in one hour for 3 in the day.
 - (c) None reaches 55 where the base does not; 6 of 188 are higher, at most 5 steps of 0.5 K.
