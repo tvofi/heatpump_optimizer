@@ -11,3 +11,4 @@
 1798841603 INBOX acked through 1
 1798841606 CKPT round three built; state published snapshot 45132d1501e1
 1798841744 HB alive
+1798841965 CKPT harness in place; flapping signal costs 7 folds of 60 snapshot d6dfaf19280b
