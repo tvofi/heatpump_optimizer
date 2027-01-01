@@ -1,4 +1,4 @@
-INCOMPLETE (6 of 11 in)
+INCOMPLETE (7 of 11 in)
 
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; finder files at a469efffa30f60efe9fc37e73c67123ad31da528; interpreter: the CI pin set; four cells at a time, one clone each (313:2 ran alone first).
 Rows are in rows.jsonl as perturb.py printed them, except that box home and temporary path prefixes read <box>.
@@ -6,6 +6,7 @@ Rows are in rows.jsonl as perturb.py printed them, except that box home and temp
 | cell | state | rc | seconds | load average (1, 5, 15 min) at start and end |
 |---|---|---|---|---|
 | tools/pr/prepr.sh:313:2 | red | 1 | 3065.3 | load_start=1.14 0.53 0.20 load_end=1.19 1.06 1.01 |
+| tools/pr/prepr.sh:416:4 | red | 1 | 3207.2 | load_start=0.77 0.98 0.99 load_end=3.69 4.07 4.35 |
 | tools/pr/prepr.sh:611:100 | red | 1 | 3183.9 | load_start=0.77 0.98 0.99 load_end=3.97 4.14 4.38 |
 | tools/pr/prepr.sh:855:2 | red | 1 | 688.5 | load_start=0.77 0.98 0.99 load_end=4.15 5.23 3.62 |
 | tools/pr/prepr.sh:1094:27 | red | 1 | 3196.1 | load_start=0.77 0.98 0.99 load_end=3.81 4.11 4.36 |
