@@ -54,7 +54,7 @@ The join's own changes are tests and ledger rows (`e82e1c4075`, `f296f21b37`, `5
 
 ## Head
 
-5a84ca0d97c8a9a8ca8dc6d6e253eee7f96f5965, with `origin/main` at 33fe6194ce. Mutation pins are pushed on top of it later and touch ledger rows only.
+c30f79a4c5020cd7af2eb1f7c7b33f1435351133, with `origin/main` at 33fe6194ce. Its last commit, `ci: pin killed mutants`, adds nine ledger rows on 5a84ca0d97c8a9a8ca8dc6d6e253eee7f96f5965 and nothing else; the other figures were read at that parent.
 
 ## Mutation proof
 
@@ -62,7 +62,7 @@ The join's own changes are tests and ledger rows (`e82e1c4075`, `f296f21b37`, `5
 - #5143: the reviewer drew 17 mutants, 16 killed by the saver checks; the survivor changes no reachable path.
 - #5108: `PROOF`, the release line put back at the constant 15, killed by `tests/features_actuation.py`, green on the head and on an inert edit.
 - #5176: the reviewer's 11 mutants of the three changed lines are all killed by `tests/features_model.py` or `tests/guard_pins.py`.
-- The joined diff: `tests/mutation_table.py --scope changed --base origin/main --max 0` at this head names 9 unpinned sites, in `price_model.py` and `tank_memory.py`; they are being driven.
+- The joined diff: `tests/mutation_table.py --scope changed --base origin/main --max 0` at this head passes, 0 unpinned; `--pin-killed` recorded nine sites in `price_model.py` and `tank_memory.py`, each killed by `tests/features.py` or `tests/features_dhw.py`.
 
 ## Null control
 
@@ -75,7 +75,7 @@ Per repair above. On the joined tree, no claim file is moved.
 
 ## Red checks
 
-none. There is no pull request yet, so no CI run exists, and the red history of main was not read here. The orchestrator reports the whole suite passing at this head; this seat did not run it at this head.
+none. There is no pull request yet, so no CI run exists, and the red history of main was not read here. The orchestrator reports the whole suite passing at 5a84ca0d97c8; this seat did not run it at that head.
 
 ## Forward-carry
 
