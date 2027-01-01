@@ -2,10 +2,10 @@
 """D6-s3: LEDGER.tsv, one row per text unit, each claim decided by an executed check.
 
 Metric: rows by verdict; `anchor_missing` is the number of claim rows whose quoted deciding code is not in the named
-baseline file (must be 0). A `false` row takes its result from ui_claims.py's output; any other claim row re-reads its
+baseline file (must be 0). A `false` row takes its result from the output of ui_claims.py or more_claims.py; any other claim row re-reads its
 deciding line (rows/dNN.tsv: index, kind, status, site, code, note, located by helpers and judged by the seat).
 
-Run:  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py UI_CLAIMS_LOG [--control]
+Run:  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py ui_claims.log more_claims.log (both with their path) [--control]
 Expected (exact): anchor_missing=0. --control shuffles the quotes among the claim rows (seed 3) and writes no ledger.
 Baseline: 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Machine: cloud box B3, 4 cores, Linux.
 """
@@ -22,9 +22,9 @@ one = lambda t: norm(t).replace("\t", " ")
 first = {}
 origin = [first.setdefault(norm(u[3]), i) for i, u in enumerate(units)]
 false = {}
-for l in Path(sys.argv[1]).read_text().splitlines():
+for log, l in [(a, l) for a in sys.argv[1:] if a.endswith(".log") for l in Path(a).read_text().splitlines()]:
     m = re.match(r'FALSE (\S+) \[(.*?)\] "(.*?)" -- (.*)', l)
-    if m: false.setdefault((m[1], m[3]), (m[2], m[4]))
+    if m: false.setdefault((m[1], m[3]), (f"{Path(log).stem}.py [{m[2]}]", m[4]))
 rows, bad_rows = {}, []
 for f in sorted((HERE / "rows").glob("d*.tsv")):
     for l in f.read_text().splitlines():
@@ -72,7 +72,7 @@ for i, u in enumerate(units):
         out.append(f"{uid}\t{line}\tno-claim\ttext_ledger.py units\tno user-visible prose in the file\t-\t"); count["no-claim"] += 1; continue
     if hit:
         used.add(hit); sym, got = false[hit]
-        out.append("\t".join([uid, str(line), "claim", f"ui_claims.py [{sym}]", one(got)[:400], "false", one(got)[:400]])); count["false"] += 1; continue
+        out.append("\t".join([uid, str(line), "claim", sym, one(got)[:400], "false", one(got)[:400]])); count["false"] += 1; continue
     r = rows.get(i) or rows.get(o)
     if r is None: bad_rows.append((uid, "no row")); continue
     k, status, site, code, note = r

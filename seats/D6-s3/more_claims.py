@@ -9,6 +9,7 @@ the delivered value contradicts it, so an honest text fix or a code fix lowers t
 Run:  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py [--perturb] [name ...]
 Expected (exact counts): see more_claims.log. --perturb patches the default heat loss to the preset's own figure for a
 house built after 2005 and the COP reference point to -7 C; the two sentences stop being contradicted.
+Leave-one-out for the knob: with any one cell dropped the setting is the strongest in at most 1 of 9 cells.
 Baseline: 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Machine: cloud box B3, 4 cores, Linux.
 Walls (cpu_contention) are provisional.
 """
@@ -38,7 +39,7 @@ def defaults_house():
     """The untouched defaults against the program's own building table."""
     loss = 0.55 * C.DEFAULT_HEATED_AREA / 1000 if PERTURB else T.ThermalParameters().heat_loss_coefficient
     table = {e: P.derive(P.BuildingPreset(era=e, lower_emitter="floor_heating" if "floor_heating" in P.EMITTERS else P.EMITTERS[0]))["house_heat_loss_coefficient"] for e in P.ERAS}
-    worse = [e for e in ("1980_2005", "post_2005", "low_energy") if loss > table[e] * 1.05]
+    worse = [e for e in ("1980_2005", "post_2005") if loss > table[e] * 1.05]
     return bool(worse), f"default {loss:.3f} kW/K on the default {C.DEFAULT_HEATED_AREA:.0f} m2; the building table gives {table}; leakier than {worse}"
 
 
@@ -80,16 +81,16 @@ def knob():
     for j, k in enumerate(sweep):
         a = np.array([row[3 * j:3 * j + 3] for row in g])
         res[k] = [np.ptp(a[:, :, 0], axis=1), np.ptp(a[:, :, 1], axis=1)]
-    w = res["comfort_weight"]; b = res["comfort_temp_day+night"]
-    wins = int(np.sum((b[0] > w[0]) & (b[1] > w[1])))
     for k, v in res.items(): print(f"    {k}: cost spread per cell {np.round(v[0], 1).tolist()}, mean room spread {np.round(v[1], 2).tolist()}", flush=True)
-    return wins == len(CELLS), f"over their offered ranges the comfort temperatures move both cost and room more in {wins} of {len(CELLS)} price and weather cells: median cost spread {np.median(b[0]):.1f} against {np.median(w[0]):.1f}, room {np.median(b[1]):.2f} K against {np.median(w[1]):.2f} K"
+    top = [sum(all(res["comfort_weight"][m][c] >= res[k][m][c] for k in res) and res["comfort_weight"][m][c] > 0 for c in range(len(CELLS))) for m in (0, 1)]
+    med = {k: (round(float(np.median(v[0])), 1), round(float(np.median(v[1])), 2)) for k, v in res.items()}
+    return max(top) < len(CELLS) / 2, f"swept over its offered range, this setting moves the day's cost most in {top[0]} of {len(CELLS)} price and weather cells and the mean room most in {top[1]}; median spread (cost, K): {med}"
 
 
 def night():
     g = _grid([{"comfort_temp_day": 21.0, "comfort_temp_night": x} for x in (21.0, 20.0, 19.0)])
     s = [round(100 * (1 - r[2][0] / r[0][0]), 1) for r in g]
-    return min(s) <= 0, f"cost saved by 19 C instead of 21 C at night, percent by cell (last two: flat price): {s}"
+    return min(s) < 0 or float(np.median(s)) <= 0, f"cost saved by 19 C instead of 21 C at night, percent by cell (last two: flat price; 0.0 where the pump runs at full power all day): {s}"
 
 
 def combi():
@@ -172,6 +173,14 @@ def insight():
     return not (r["autotune"] > r["none"] == r["wear price only"] == r["tiles"]), f"planned start cost by const.py's insight block (T6), one switch at a time: {r}"
 
 
+def loop_warm():
+    S = M("slab_seed"); sig = N(mode=N(dhw=False, space_heat=True), mode_observed=True, defrosting=None); d = []
+    for read in (27.0, 32.0):  # the loop's own water, and the pump's 5 K warmer
+        m = T.ThermalModel(T.ThermalParameters()); s = T.ThermalState(room_temperature=21.0, slab_temperature=25.0, outdoor_temperature=0.0)
+        S.seed(m, s, read, sig); d.append(round(float(s.slab_temperature), 2))
+    return not d[1] > d[0], f"slab the plan starts from with the loop reading 27 C: {d[0]} C, with water 5 K warmer: {d[1]} C"
+
+
 def _burn(stop):
     while not stop.is_set(): sum(range(2000))
 
@@ -202,6 +211,7 @@ CHECKS = {  # name: (sentence, symbol, check); "false" when the check says so
     "exchanger": ("Larger heat flows need larger temperature differences across the heat exchangers.", "thermal_model:ThermalModel.simulate_step", exchanger),
     "dwell": ("60 minutes is about three response times of a radiator system", "presets:response_hours", dwell),
     "insight": ("This is the only insight feature that changes plans.", "coordinator:_effective_cycling_cost", insight),
+    "loop_warm": ("Then the plan reads the loop as warmer than it is.", "slab_seed:seed", loop_warm),
     "cpu": ("Other heavy work on the same computer, or a slow memory card, can be the cause", "tests/stress:reference_solve", cpu),
 }
 

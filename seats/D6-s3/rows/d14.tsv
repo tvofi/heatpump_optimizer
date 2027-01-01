@@ -14,8 +14,8 @@
 4161	claim	external	-	-	schedule tool is third-party; no cron expression in any in-tree code; guard.sh outside tree
 4162	claim	external	-	-	define_subagent/invoke_subagent/send_message are Antigravity tools
 4163	no-claim	-	-	-	fragment of 4162: example seat names
-4164	claim	mismatch	tools/audit/seat/agy_cloud_dispatch.py:94	"opus": "pro",	only in-tree map sends opus to pro, not inherit (cloud dispatcher; row does not say it is local-only); haiku, sonnet, fable match
-4165	claim	notfound	-	-	no code caps concurrent local subagents at 5
+4164	instruction	mismatch	tools/audit/seat/agy_cloud_dispatch.py:94	"opus": "pro",	tells the seat which model to pick or what load to avoid; states no fact
+4165	instruction	notfound	-	-	tells the seat which model to pick or what load to avoid; states no fact
 4166	claim	partial	tools/audit/seat/agy_cloud_dispatch.py:193	if not proj or not env_id:	CreateConversation (line 370) and fail-closed match; {plugin_root}/scripts/ not installed by anything in tree; script lives in tools/audit/seat/
 4167	claim	partial	tools/audit/seat/agy_dispatch_brief.py:189	mode = "inspect"	command as written only inspects (needs HPO_REPO[_DIR]); local-fallback brief needs --mode subagent; {plugin_root}/scripts/ not installed by anything in tree; script lives in tools/audit/seat/
 4168	claim	partial	tools/audit/seat/agy_compact_done.sh:140	AGY_MARKER="$AGY_STATE_DIR/compact-owed"	separate marker as stated; {plugin_root}/scripts/ not installed by anything in tree; script lives in tools/audit/seat/

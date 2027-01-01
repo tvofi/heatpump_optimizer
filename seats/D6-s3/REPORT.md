@@ -5,7 +5,7 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`, box B3. 39 files: `translat
 | step | universe | examined | not reached |
 |---|---|---|---|
 | D6.M1 | 4177 | 4177 | 0 |
-| D6.M2 | 4177 | 4091 | 86 |
+| D6.M2 | 4177 | 4126 | 51 |
 | D6.M3 | 4177 | 4177 | 0 |
 
 ## Method
@@ -13,6 +13,8 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`, box B3. 39 files: `translat
 Every unit has a row in `LEDGER.tsv`. Read-only helper agents located the deciding line for each distinct sentence (`located/HELPER.md`, `rows/`); the seat read each claim beside that line and judged it. Every sentence that looked wrong was then driven in production (`ui_claims.py`). A row is `false` only where the delivered value contradicts the sentence on a state the sentence covers.
 
 `build_ledger.py` re-reads each deciding line; with the quotes shuffled among the rows, 2344 fail to resolve, against 0 as recorded.
+
+Part 2 took up the 86 rows part 1 left undecided. Driving production (`more_claims.py`, `combi_grid.py`) and web searches decided 33 of them, 8 false and 25 true. Two are instructions, now no-claim rows. The other 51 stay undecided.
 
 ## Findings
 
@@ -84,30 +86,50 @@ Measured: 2 sentences; 1 under `--perturb` (In memory (--perturb): render_policy
 
 Fix scope: Name platform_antigravity.md as the source in the generated header, and move the hard-coded sentence into this file.
 
+### D6-s3-05 (low, hygiene) en.json: four pieces of settings advice disagree with the program or with the makers' sheets
+
+Four distinct sentences of en.json (8 ledger rows with repeats) give advice that the model contradicts: the defaults suit a well-insulated house, an air-to-water COP of 3 to 4 is typical, 0.3 is typical for triple glazing, and comfort weight is the most effective setting.
+
+Measured: 4 sentences; 2 under `--perturb` (In memory (--perturb): the default heat loss becomes the building table's figure for a house built after 2005, and the COP reference point moves to -7 C). Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py`.
+
+- "Default values work for a typical well-insulated Scandinavian house with slab floor heatin" -- [presets:derive] default 0.150 kW/K on the default 140 m2; the building table gives {'pre_1960': 0.217, '1960_1980': 0.161, '1980_2005': 0.112, 'post_2005': 0.077, 'low_energy': 0.049}; leakier than ['1980_2005', 'post_2005']
+- "Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source." -- [thermal_model:ThermalModel._cop_law] the setting is the COP at 7 C air / 35 C water (model returns it there: True); 9 of 9 makers' A7/W35 figures lie outside 3 to 4: 4.48 to 5.72
+- "Typical values: 0.3 (triple low-e) to 0.8 (single clear)." -- [thermal_model:ThermalModel.compute_solar_gain] the settings page calls 0.6 typical of the same glazing; gain at 500 W/m2 2.10 kW against 1.05 kW
+- "The counterweight to the setting above, and the most effective knob you have." -- [optimizer:HeatPumpOptimizer.optimize] swept over its offered range, this setting moves the day's cost most in 1 of 10 price and weather cells and the mean room most in 0; median spread (cost, K): {'comfort_weight': (9.4, 1.13), 'price_weight': (14.2, 1.26), 'comfort_temp_day+night': (6.0, 1.58)}
+
+Flat-price cells are among the ten of the last line; with any one cell dropped the setting is the strongest in at most 1 of 9. The COP figures are quoted from search results (Bosch, Panasonic, Stiebel Eltron, Bulex, Wolf, Viessmann, a KEYMARK example, a sheet on camdocs.camden.gov.uk), not from opened sheets. For glazing, published figures for triple units run from 0.25 to 0.64, so the fault is the disagreement of the two texts.
+
+Fix scope: Lower the default heat loss or describe the house it fits; say that the COP field means air at 7 C and water at 35 C and give the range for it; give one glazing range in both texts; drop "the most effective knob you have". Same in strings.json and the translations.
+
 ## Non-findings
 
 - text_ledger.py check --plant refuses a skipped unit and finds none: unrowed=0 orphan=0 malformed=0 plant_refused=1 (`python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s3/LEDGER.tsv --plant --seat D6-s3 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`)
 - Six meter-dependent sentence rules hold on every one of 432 installs (power, heat, COP sensor and their flags): 0 violations each; the seventh is the heat_meter_sees_dhw sentence of D6-s3-01 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/capability_grid.py`)
-- 2524 claim rows agree with their deciding line, experiment or source: rows_true=2524 anchor_missing=0; control with the quotes shuffled among rows (--control): 2344 missing (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py dev/audit/rounds/round13/D6/s3/ui_claims.log`)
+- 2549 claim rows agree with their deciding line, experiment or source: rows_true=2549 anchor_missing=0; control with the quotes shuffled among rows (--control): 2344 missing (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py dev/audit/rounds/round13/D6/s3/ui_claims.log dev/audit/rounds/round13/D6/s3/more_claims.log`)
 - Disproved lead: the learned internal-gains ceiling exceeds 3 times the configured value below 0.05 kW: default 0.3 kW is the only value; ceiling is exactly 3 times (`config_flow._F and const have no internal_gains setting`)
 - Disproved lead: solve_failures says "until recently acting on" while the plan is still followed: 3 failures at the default 30 min interval = 90 min = the stale limit (`coordinator constants`)
 - Physical or outcome sentences hold when the model or solver is driven (mass, loss, zones, sun, snow, comfort weight, evening coast, ...): 13 of 13 hold (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/physics.py`)
 - known open D6-s6-05 still reproduces: 1: steps tagged before colder weather at a constant 0 C with rising wind (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/known_open.py`)
 - known open D6-s6-11 still reproduces: 1 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/known_open.py`)
+- With the staleness limit off a dead indoor sensor corrupts the learned heat loss, and a restart keeps it, as en.json says: scale 1.064 to 1.346 in one day, healthy 1.068, limit on 1.089; equal after a restart (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py flatline`)
+- A lower night temperature saves money, as en.json says: 0.0 to 12.4 % over ten price and weather cells; 0.0 in the three where the pump runs at full power (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py night`)
+- Six more sentences hold when driven or timed (stale reading, exchanger, response time, insight switch, loop seed, busy computer): 6 of 6 hold; the busy-computer wall is provisional (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py dead_battery exchanger dwell insight loop_warm cpu`)
+- Not reproduced, not disproved: hard cold keeps a combi store's due cycle from completing: 0 of 24 installs in the plan; the harness has no real plant behind the plan, so the two rows stay undecided (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/combi_grid.py`)
 
 ## Not finished
 
-- D6.M2: 86 claim rows stay undecided: behaviour of third-party devices, opinions, sensor placement, sources on GitHub (barred to this dimension) or antigravity.google (does not resolve here), and the orchestrator host's state directory and plugin install. LEDGER.tsv names the obstacle for each.
-- D6.M2: Of the 2524 true rows most rest on the deciding line of code, located by read-only helper agents and read by the seat beside the sentence; they were not each driven. Where a sentence leaves out a condition but states nothing false, the row says so under [limits: ...].
+- D6.M2: 51 claim rows stay undecided: behaviour of third-party devices, opinions, sensor placement, sources on GitHub (barred to this dimension) or antigravity.google (cannot be opened here), and the orchestrator host's state directory and plugin install. LEDGER.tsv names the obstacle for each.
+- D6.M2: Of the 2549 true rows most rest on the deciding line of code, located by read-only helper agents and read by the seat beside the sentence; they were not each driven. Where a sentence leaves out a condition but states nothing false, the row says so under [limits: ...].
 - D6.M2: Meter-dependent claims ran on every combination of the meter levels; the other axes of --population (28425 pairs) were used only where a claim names them.
 
 ## Leads
 
 - D6-s2: `custom_components/heatpump_optimizer/strings.json`: strings.json carries every en.json sentence of D6-s3-01 verbatim
+- D6-s2: `custom_components/heatpump_optimizer/strings.json`: strings.json is the source text of the four en.json sentences of D6-s3-05
 
 ## Exposure
 
-Read: the known-open list in the seat brief. Public web pages were searched for market and vendor claims; two search results listed GitHub pages, none was opened there except a documentation file of the P1P2MQTT project fetched from raw.githubusercontent.com, which holds no record of this repository. The docs/ tree, this repository on GitHub and earlier reports were not read.
+Read: the known-open list in the seat brief. Public web pages were searched for market and vendor claims; two search results listed GitHub pages, none was opened there except a documentation file of the P1P2MQTT project fetched from raw.githubusercontent.com, which holds no record of this repository. The docs/ tree, this repository on GitHub and earlier reports were not read. Part 2: web searches only; the pages themselves could not be opened from this box. One search result quoted pull requests of this repository on GitHub (the Luxtronik search); none was opened and no row rests on them.
 
 ## Harnesses
 
@@ -116,3 +138,5 @@ Read: the known-open list in the seat brief. Public web pages were searched for 
 - `dev/audit/rounds/round13/D6/s3/capability_grid.py`
 - `dev/audit/rounds/round13/D6/s3/build_ledger.py`
 - `dev/audit/rounds/round13/D6/s3/known_open.py`
+- `dev/audit/rounds/round13/D6/s3/more_claims.py`
+- `dev/audit/rounds/round13/D6/s3/combi_grid.py`
