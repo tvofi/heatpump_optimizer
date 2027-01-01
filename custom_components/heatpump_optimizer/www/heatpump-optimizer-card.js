@@ -16065,6 +16065,12 @@ const RECEIPT_CSS = `
 }
 .receipt-bar .rb-fill { display: block; height: 100%; background: var(--hpo-accent, #026aa8); }
 .receipt-bar .rb-val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Its figures hold together with their units, so on a phone the cells give up half their sides,
+   and on the narrowest a long line name breaks before a cost is cut. */
+@media (max-width: 600px) {
+  .receipt-table th, .receipt-table td { padding-left: var(--hpo-space-1, 4px); padding-right: var(--hpo-space-1, 4px); }
+}
+@media (max-width: 340px) { .receipt-table td:first-child { overflow-wrap: anywhere; } }
 .replay { margin: 0.5em 0 1em; }
 .replay-leg {
   display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0;

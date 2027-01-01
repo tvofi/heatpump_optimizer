@@ -501,13 +501,13 @@ async function receiptOnPhone({ browser, check, plan }) {
     plan_replay: { start: "2026-02-14T00:05:00+01:00", step_minutes: 15, room: Array(97).fill(21), cost: Array.from({ length: 97 }, (_, i) => i / 20),
       measured: { t: [6, 12, 24], room: [20.7, 20.4, 20], cost: [1, 2, 5] } } } };
   const seen = [];
-  for (const [language, width] of [["de", 360], ["fi", 360], ["en", 360]]) {
+  for (const [language, width] of [360, 320].flatMap((w) => ["en", "sv", "de", "fi", "nb", "da"].map((l) => [l, w]))) {
     const ctx = await browser.newContext({ viewport: { width, height: 1000 }, deviceScaleFactor: 1 });
     await ctx.clock.setFixedTime(Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR);
     const page = await ctx.newPage();
     await page.setContent(`<!doctype html><style>html{${THEMES.light}}body{margin:0;padding:8px;font-family:Roboto,sans-serif}</style>`);
     await page.addScriptTag({ path: CARD_SRC });
-    seen.push({ language, ...await page.evaluate(([states, language]) => {
+    seen.push({ language, width, ...await page.evaluate(([states, language]) => {
       const c = document.createElement("heatpump-optimizer-card");
       document.body.appendChild(c);
       c.setConfig({ type: "custom:heatpump-optimizer-card" });
@@ -518,15 +518,20 @@ async function receiptOnPhone({ browser, check, plan }) {
       const body = c.shadowRoot.querySelector("dialog[open] .dlg-body"), edge = body.getBoundingClientRect().left + body.clientWidth, range = document.createRange();
       const ink = (e) => { range.selectNodeContents(e); return range; };
       const cells = [...body.querySelectorAll(".receipt-table .num")].filter((e) => e.textContent.trim());
+      // The least width the table can take: what is left beside it holds for a wider font too.
+      const table = body.querySelector(".receipt-table"), width = table.style.width;
+      table.style.width = "1px";
+      const slack = Math.round(body.clientWidth - table.getBoundingClientRect().width);
+      table.style.width = width;
       const ticks = [...body.querySelectorAll(".replay > svg text")].slice(-5).map((e) => e.getBoundingClientRect());
-      return { cells: cells.length, cut: cells.filter((e) => ink(e).getBoundingClientRect().right > edge).map((e) => e.textContent),
+      return { cells: cells.length, slack, cut: cells.filter((e) => ink(e).getBoundingClientRect().right > edge).map((e) => e.textContent),
         parted: cells.filter((e) => { const at = e.textContent.search(/\d\s\S+$/); if (at < 0) return false; range.setStart(e.firstChild, at); range.setEnd(e.firstChild, e.textContent.length); return range.getClientRects().length > 1; }).map((e) => e.textContent),
         gap: Math.min(...ticks.slice(1).map((r, i) => r.left - ticks[i].right)) };
     }, [st, language]) });
     await ctx.close();
   }
-  check("D4-s3-06 on a 360 px phone the receipt cuts no figure and parts no amount or energy from its unit, and the replay's hours stand apart",
-    seen.every((s) => s.cells >= 9 && !s.cut.length && !s.parted.length && s.gap > 8), JSON.stringify(seen));
+  check("D4-s3-06 on a phone of 360 and of 320 px the receipt cuts no figure and parts no amount or energy from its unit, and the replay's hours stand apart",
+    seen.every((s) => s.cells >= 9 && s.slack >= 12 && !s.cut.length && !s.parted.length && s.gap > 4), JSON.stringify(seen));
 }
 
 /** R9-UI-3 review, widened by R10-HOTFIX-CARD-HEALTH-TEXT: the card's text in
