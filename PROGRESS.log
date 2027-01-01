@@ -17,3 +17,4 @@
 1798802080 HB alive
 1798802082 HB load 0.01; shard1 ended rc=0 lines=11 last=| D8-s1-75 | cheap_on_flat |  | 46 | by-hand | to_zero | 0 | moved | False | 0 |; shard2 ended rc=0 lines=7 last=| D8-s2-74 | defective_cells |  | 9 | by-hand | to_zero | 0 | moved | False | 0 
 1798802139 HB waits for never
+1798802388 HB load 0.00; shard1 ended rc=0 lines=11 last=| D8-s1-75 | cheap_on_flat |  | 46 | by-hand | to_zero | 0 | moved | False | 0 |; shard2 ended rc=0 lines=7 last=| D8-s2-74 | defective_cells |  | 9 | by-hand | to_zero | 0 | moved | False | 0 ; shard3 ended rc=0 lines=3 last=| D8-s2-72 | missed_splits |  | 6 | by-hand | to_zero | 0 | moved | False | 0 | 
