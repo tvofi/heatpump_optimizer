@@ -1,0 +1,495 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 1168b2f093..cde2d9e22a 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -7396,12 +7396,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """#40: restate the capacity lines, then freeze closed months.
+ 
+         The capacity line is booked every settlement, the closed month's
+-        final statement (its last window included, #2230) beside the open
+-        month's running one, before ``roll_receipts`` freezes what it kept
+-        (R9-UX-6).
++        final statement beside the open month's running one, every window that
++        ended by ``when`` included, before the receipts freeze (#2230, R9-UX-6).
+         """
+         tariff = self._capacity_tariff()
+         if tariff.enabled:
++            self._peak_tracker.close_ended(tariff, when)
+             for month, peak_kw in self._peak_tracker.billing_statements(tariff):
+                 self._ledger.book_capacity(month, peak_kw, tariff.price_per_kw)
+         self._month_reports, closed = roll_receipts(
+diff --git a/custom_components/heatpump_optimizer/dhw_learning.py b/custom_components/heatpump_optimizer/dhw_learning.py
+index f5262b8609..275ac715c3 100644
+--- a/custom_components/heatpump_optimizer/dhw_learning.py
++++ b/custom_components/heatpump_optimizer/dhw_learning.py
+@@ -46,6 +46,7 @@ from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
+ from .heat_energy import SPAN_CLOSE_ALLOWANCE_H, HeatStep
+ from .inputs import plausible_c
+ from .payload import DhwAdvisor, DhwCandidate
++from .price_tiles import MONTH_DAYS
+ from .thermal_model import ThermalModel, ThermalParameters, power_for_heat_kw
+ from .learning_freeze import Evidence, Sample
+ 
+@@ -904,6 +905,7 @@ def setpoint_sweep(
+         entry: DhwCandidate = {
+             "setpoint": setpoint,
+             "cost_per_day": round(cost_day, 2),
++            "cost_per_month": round(cost_day * MONTH_DAYS, 2),
+             "meets_heaviest_window": meets,
+         }
+         candidates.append(entry)
+diff --git a/custom_components/heatpump_optimizer/ledger.py b/custom_components/heatpump_optimizer/ledger.py
+index e16c63b9dd..640166267e 100644
+--- a/custom_components/heatpump_optimizer/ledger.py
++++ b/custom_components/heatpump_optimizer/ledger.py
+@@ -916,8 +916,8 @@ def book_metered(
+         ledger.add(when, f"reason:{reason}", kwh=kwh, sek=kwh * at_spot)
+     bought = energy * (1.0 - share)
+     if part.fee is not None and part.fee != 0.0 and bought > 0:
+-        # Covered: what is paid over the spot line, as fee and cover vary together.
+-        fee_sek = energy * (price - at_spot) if share and part.spot is not None else bought * part.fee
++        fees = tuple((p.hours, cast(float, p.fee), p.surplus) for p in part.pieces)
++        fee_sek = energy * drawn(fees, 0.0, metered.draw_kw)[0]
+         ledger.add(when, "grid_fee", kwh=bought, sek=fee_sek)
+     if resistive_line:
+         ledger.add(when, resistive_line, kwh=resistive_kwh, sek=resistive_kwh * at_spot)
+@@ -943,7 +943,7 @@ def build_savings_row(
+ ) -> SavingsMonth | None:
+     """Compose one published ``SavingsMonth`` row from a ledger month dict.
+ 
+-    ``N11``: ``stored_sek`` and ``_fuel_columns`` scale by ``fuel_factor = factor``
++    ``N11``: ``stored_sek`` and ``_fuel_columns`` scale by ``factor``
+     alone, while electricity lines scale by ``line_factor = factor * line_factor_scale``.
+     """
+     month = ledger.months[key]
+@@ -962,16 +962,24 @@ def build_savings_row(
+     if factor is None:
+         return None
+     line_factor = factor * line_factor_scale
+-    fuel_factor = factor
+-    baseline_sek = round(ledger.line(key, baseline_name)["sek"] * scale * line_factor + stored_sek * fuel_factor, 2)
++    baseline_sek = round(ledger.line(key, baseline_name)["sek"] * scale * line_factor + stored_sek * factor, 2)
+     actual_sek = round(actual["sek"] * line_factor, 2)
+-    stored_sek, comfort_sek = stored_sek * fuel_factor, comfort_sek * line_factor
+-    fuel_sek, unpriced, extra = ledger._fuel_columns(key, fuel_factor, wood, hybrid)
++    stored_sek, comfort_sek = stored_sek * factor, comfort_sek * line_factor
++    fuel_sek, unpriced, extra = ledger._fuel_columns(key, factor, wood, hybrid)
+     saved = round(baseline_sek - actual_sek - fuel_sek, 2)
+     old_basis = ledger.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
+     below_floor = not old_basis and below_meter_floor(
+         ledger.line(key, baseline_name)["kwh"], actual["kwh"])
+     stated = None if old_basis or below_floor or unpriced else saved
++    stored_sek, comfort_sek = round(stored_sek, 2), round(comfort_sek, 2)
++    if stated is not None:
++        baseline = ledger.line(key, baseline_name)
++        hours = actual["kwh"] * baseline["sek"] / baseline["kwh"] - actual["sek"] if baseline["kwh"] > 0 else 0.0
++        extra["cheaper_hours_sek"] = round(hours * line_factor, 2)
++        fewer_kwh = stated - stored_sek - extra["cheaper_hours_sek"] + sum(extra.get("fuel_sek", {}).values())
++        # A pump too small for the day leaves the thermostat cold as well: no more than the kWh not bought.
++        extra["cooler_rooms_sek"] = round(min(comfort_sek, max(fewer_kwh, 0.0)), 2)
++        extra["less_energy_sek"] = round(fewer_kwh - extra["cooler_rooms_sek"], 2)
+     return {
+         "month": key,
+         "baseline_sek": baseline_sek,
+@@ -983,8 +991,8 @@ def build_savings_row(
+         "estimated": estimated,
+         "meter_calibration": None if calibration is None else round(calibration, 3),
+         "calibration_basis": calibration_basis,
+-        "stored_heat_sek": round(stored_sek, 2),
+-        "comfort_sek": round(comfort_sek, 2),
++        "stored_heat_sek": stored_sek,
++        "comfort_sek": comfort_sek,
+         **extra,
+     }
+ 
+diff --git a/custom_components/heatpump_optimizer/payload.py b/custom_components/heatpump_optimizer/payload.py
+index 82efad3e7a..d8ae6cf676 100644
+--- a/custom_components/heatpump_optimizer/payload.py
++++ b/custom_components/heatpump_optimizer/payload.py
+@@ -358,6 +358,12 @@ class SavingsMonth(TypedDict, total=False):
+     # What the plan saved by delivering less comfort than the schedule:
+     # published beside ``savings_sek``, not netted out of it.
+     comfort_sek: float
++    # ``savings_sek`` in parts, on rows that state one: these, ``stored_heat_sek``
++    # and less ``fuel_sek``. The metered kWh at the thermostat's mean price less at
++    # their own; ``comfort_sek``, no more than the kWh not bought; the rest of those.
++    cheaper_hours_sek: NotRequired[float]
++    cooler_rooms_sek: NotRequired[float]
++    less_energy_sek: NotRequired[float]
+     # Per heat source, its estimated fuel cost subtracted from ``savings_sek``
+     # (``ledger.FUEL_LINE_PREFIX``); absent where the month booked none.
+     fuel_sek: NotRequired[dict[str, float]]
+@@ -760,6 +766,7 @@ class Pv(TypedDict, total=False):
+ class DhwCandidate(TypedDict):
+     setpoint: int
+     cost_per_day: float
++    cost_per_month: float
+     meets_heaviest_window: bool
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/price_tiles.py b/custom_components/heatpump_optimizer/price_tiles.py
+index ba319fac3b..af7e9034c0 100644
+--- a/custom_components/heatpump_optimizer/price_tiles.py
++++ b/custom_components/heatpump_optimizer/price_tiles.py
+@@ -85,8 +85,9 @@ from .zone_solver import schedule_targets
+ #: The owner's horizon (#2257 item 6): "a 30-day rolling average".
+ HORIZON_DAYS = 30
+ 
+-#: Hours in the month a what-if is scaled to: 30.4 days, the mean month.
+-MONTH_HOURS = 30.4 * 24.0
++#: The mean month every per-month estimate is scaled to.
++MONTH_DAYS = 30.4
++MONTH_HOURS = MONTH_DAYS * 24.0
+ 
+ #: A schedule ask's steady figure once more, at the what-if plan's own average
+ #: purchase price. Present, None where that price is unusable, exactly when
+diff --git a/custom_components/heatpump_optimizer/sensor.py b/custom_components/heatpump_optimizer/sensor.py
+index 2d37557d71..5c1da7a831 100644
+--- a/custom_components/heatpump_optimizer/sensor.py
++++ b/custom_components/heatpump_optimizer/sensor.py
+@@ -54,6 +54,7 @@ from .emitters import slabs
+ from .entry_config import EntryConfig
+ from .heat_curve import COMMAND_SLOTS
+ from . import plan_rows
++from .price_tiles import MONTH_DAYS, MONTH_HOURS
+ from .payload import Payload, PlanHorizon
+ from .silent_mode import held_fraction
+ from .ledger import savings_wait_reason
+@@ -2921,22 +2922,18 @@ def _gap_probe_terms(
+         return terms
+     # The COP miss: the pump's mean observed load, standing for a month of
+     # the duty cycle the window shows.
+-    duty = (
+-        sum(1 for value in hp_vals if value > 0.0) / len(hp_vals)
+-        if hp_vals
+-        else 0.0
+-    )
++    duty = sum(value > 0.0 for value in hp_vals) / max(len(hp_vals), 1)
+     # The DHW-coast miss: one reheat of the tank's usable band a day, over a
+     # month, at the same resolved rate.
+     volume = EntryConfig.from_mapping(config).dhw_tank_volume
+     band = float(DEFAULT_DHW_SETPOINT) - float(DEFAULT_DHW_MIN_TEMP)
+     terms["outdoor_load_kw"] = sum(hp_vals) / len(hp_vals) if hp_vals else 0.0
+-    terms["outdoor_hours"] = 24.0 * 30.0 * duty
++    terms["outdoor_hours"] = MONTH_HOURS * duty
+     terms["outdoor_price"] = rate
+     # An install with no hot water has no tank to coast (D8-s1-01): the
+     # model's own answer, so the default volume is never priced for it.
+     if dhw_enabled_from_config(config):
+-        terms["dhw_extra_kwh"] = volume * band * WATER_SPECIFIC_HEAT * 30.0
++        terms["dhw_extra_kwh"] = volume * band * WATER_SPECIFIC_HEAT * MONTH_DAYS
+     terms["dhw_price"] = rate
+     return terms
+ 
+diff --git a/custom_components/heatpump_optimizer/store_schema.py b/custom_components/heatpump_optimizer/store_schema.py
+index 7c1924934f..22dcdfe6fb 100644
+--- a/custom_components/heatpump_optimizer/store_schema.py
++++ b/custom_components/heatpump_optimizer/store_schema.py
+@@ -437,9 +437,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
+         "defrost/duty_events/#/#": _COUNT,
+         "peaks/month": Domain("month", null=True),
+         "peaks/peaks/#": _Z._replace(order_free=_PEAKS),
+-        "peaks/peak_days/#": _DAY0, "peaks/window_key": Domain("text", null=True),
++        "peaks/peak_days/#": _DAY0, "peaks/closed_days/#": _DAY0, "peaks/window_key": Domain("text", null=True),
+         "peaks/closed_month": Domain("month", null=True),
+-        "peaks/closed_peaks/#": _Z._replace(order_free="the closed month's billed-peak mean ranks its peaks"),
++        "peaks/closed_peaks/#": _Z._replace(order_free="the closed month's billed-peak mean ranks its peaks, zipped with `closed_days`"),
+         **{f"peaks/{k}": _Z._replace(whole=_WINDOW) for k in ("window_sum", "window_wsum", "window_weight")},
+         "peaks/window_samples": _COUNT._replace(whole=_WINDOW),
+         "peaks/window_factor": Domain("real", 0.0, 1.0, whole=_WINDOW),
+diff --git a/custom_components/heatpump_optimizer/tariff.py b/custom_components/heatpump_optimizer/tariff.py
+index 004c7fe453..513ce2b8fd 100644
+--- a/custom_components/heatpump_optimizer/tariff.py
++++ b/custom_components/heatpump_optimizer/tariff.py
+@@ -39,7 +39,7 @@ import numpy as np
+ from .batchmath import row_sums
+ from .const import HISTORY_LENGTH
+ from .dhw_schedule import DHWWindowError, Window, hour_in_windows, parse_windows
+-from .drift import utc_elapsed_seconds
++from .drift import stored_instant, utc_elapsed_seconds
+ from .grid_fee import GridFeeError, parse_month_range
+ from .payload import PeakTariff
+ 
+@@ -223,6 +223,7 @@ class PeakTracker:
+     #: restart between the two does not lose it -- until the next rollover.
+     closed_month: str = ""
+     closed_peaks: list[float] = field(default_factory=list)
++    closed_days: list[str] = field(default_factory=list)
+     #: The measured whole-house readings behind ``peaks``, newest last, one
+     #: per CYCLE and bounded at `const.HISTORY_LENGTH` like the pump's own
+     #: window -- the payload's ``house_power_series`` (#1460). A live
+@@ -281,17 +282,11 @@ class PeakTracker:
+             # month starts with a clean slate; last month's peaks constrain
+             # nothing in it.
+             self._close_window(tariff)
++            self._clear_window()
++            held = (self.closed_peaks, self.closed_days) if month == self.closed_month else ([], [])
+             if self.month:
+-                self.closed_month, self.closed_peaks = self.month, self.peaks
+-            self.month = month
+-            self.peaks = []
+-            self.peak_days = []
+-            self._window_key = ""
+-            self._window_sum = 0.0
+-            self._window_samples = 0
+-            self._window_factor = 1.0
+-            self._window_wsum = 0.0
+-            self._window_weight = 0.0
++                self.closed_month, self.closed_peaks, self.closed_days = self.month, self.peaks, self.peak_days
++            self.month, (self.peaks, self.peak_days) = month, held
+ 
+         window = max(1, int(tariff.window_minutes))
+         slot = _window_slot(when, window)
+@@ -299,11 +294,8 @@ class PeakTracker:
+ 
+         if key != self._window_key:
+             self._close_window(tariff)
++            self._clear_window()
+             self._window_key = key
+-            self._window_sum = 0.0
+-            self._window_samples = 0
+-            self._window_wsum = 0.0
+-            self._window_weight = 0.0
+             # The whole window bills at one rate, so the factor is the
+             # window's, not each sample's: a window straddling the 19:00
+             # peak-hour boundary is billed by where it starts, exactly as
+@@ -316,6 +308,10 @@ class PeakTracker:
+             self._window_wsum += float(house_power_kw) * float(dt_hours)
+             self._window_weight += float(dt_hours)
+ 
++    def _clear_window(self) -> None:
++        self._window_key, self._window_factor, self._window_samples = "", 1.0, 0
++        self._window_sum = self._window_wsum = self._window_weight = 0.0
++
+     def _window_mean(self) -> float | None:
+         """The open window's running average, weighted where possible."""
+         if self._window_weight > 0:
+@@ -378,6 +374,15 @@ class PeakTracker:
+         """The peak level the bill is currently based on, in kW."""
+         return _billed_peak_kw(self.peaks, tariff)
+ 
++    def close_ended(self, tariff: CapacityTariff, when: datetime) -> None:
++        """Close the open window if it ended by ``when``, so that a settlement
++        bills it whether or not a later reading has come."""
++        opened = stored_instant(self._window_key.partition("|")[0], when.tzinfo)
++        slot = _window_slot(when, tariff.window_minutes)
++        if opened is not None and utc_elapsed_seconds(slot, opened) > 0:
++            self._close_window(tariff)
++            self._clear_window()
++
+     def billing_statements(self, tariff: CapacityTariff) -> list[tuple[str, float]]:
+         """(month, billed peak kW) for the closed month, if any, then this one.
+ 
+@@ -428,6 +433,7 @@ class PeakTracker:
+             "peak_days": list(self.peak_days),
+             "closed_month": self.closed_month,
+             "closed_peaks": [round(p, 3) for p in self.closed_peaks],
++            "closed_days": list(self.closed_days),
+             "window_key": self._window_key,
+             "window_sum": self._window_sum,
+             "window_samples": self._window_samples,
+@@ -444,9 +450,8 @@ class PeakTracker:
+         tracker.month = str(data.get("month", ""))
+         tracker._keep_ranked(_stored_peaks(data.get("peaks"), data.get("peak_days")))
+         tracker.closed_month = str(data.get("closed_month", ""))
+-        tracker.closed_peaks = [
+-            kw for kw, _ in _stored_peaks(data.get("closed_peaks"), None)
+-        ]
++        closed = _stored_peaks(data.get("closed_peaks"), data.get("closed_days"))
++        tracker.closed_peaks, tracker.closed_days = [kw for kw, _ in closed], [day for _, day in closed]
+         tracker._window_key = str(data.get("window_key", ""))
+         try:
+             tracker._window_sum = float(data.get("window_sum", 0.0))
+@@ -501,12 +506,7 @@ class PeakTracker:
+                 "Persisted capacity-tariff window is outside what the tracker "
+                 "writes; restarting that window empty"
+             )
+-            tracker._window_key = ""
+-            tracker._window_sum = 0.0
+-            tracker._window_samples = 0
+-            tracker._window_factor = 1.0
+-            tracker._window_wsum = 0.0
+-            tracker._window_weight = 0.0
++            tracker._clear_window()
+         return tracker
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index 0c1ba2a4aa..5f2e148469 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -464,6 +464,15 @@ const STRINGS = {
+     "setup.assistant_result_refused": "Suggestions: {n}, refused: {m} — review them below, then press Apply.",
+     "setup.assistant_none_usable": "No usable suggestion: all {m} were refused (listed below).",
+     "setup.assistant_no_items": "The answer proposed no settings.",
++    "savings.parts_title": "Where the saving of {month} comes from",
++    "savings.part_hours": "Cheaper hours",
++    "savings.part_energy": "Less electricity",
++    "savings.part_cooler": "Cooler rooms",
++    "savings.part_warmer": "Warmer rooms",
++    "savings.part_left": "Heat left in the house",
++    "savings.part_taken": "Heat taken from the house",
++    "savings.part_wood": "Wood",
++    "savings.part_hybrid": "Second heat source",
+     "savings.col_month": "Month",
+     "savings.col_baseline": "Baseline",
+     "savings.col_actual": "Actual",
+@@ -1644,6 +1653,15 @@ const STRINGS = {
+     "setup.assistant_result_refused": "Förslag: {n}, avvisade: {m} — granska dem nedan och tryck sedan på Använd.",
+     "setup.assistant_none_usable": "Inget användbart förslag: alla {m} avvisades (listade nedan).",
+     "setup.assistant_no_items": "Svaret föreslog inga inställningar.",
++    "savings.parts_title": "Varifrån besparingen {month} kommer",
++    "savings.part_hours": "Billigare timmar",
++    "savings.part_energy": "Mindre el",
++    "savings.part_cooler": "Svalare rum",
++    "savings.part_warmer": "Varmare rum",
++    "savings.part_left": "Värme kvar i huset",
++    "savings.part_taken": "Värme tagen ur huset",
++    "savings.part_wood": "Ved",
++    "savings.part_hybrid": "Andra värmekällan",
+     "savings.col_month": "Månad",
+     "savings.col_baseline": "Referens",
+     "savings.col_actual": "Faktisk",
+@@ -2763,6 +2781,15 @@ const STRINGS = {
+     "setup.assistant_result_refused": "Vorschläge: {n}, abgelehnt: {m} — prüfen Sie sie unten und drücken Sie dann Übernehmen.",
+     "setup.assistant_none_usable": "Kein verwendbarer Vorschlag: alle {m} wurden abgelehnt (unten aufgeführt).",
+     "setup.assistant_no_items": "Die Antwort schlug keine Einstellungen vor.",
++    "savings.parts_title": "Woher die Ersparnis {month} kommt",
++    "savings.part_hours": "Günstigere Stunden",
++    "savings.part_energy": "Weniger Strom",
++    "savings.part_cooler": "Kühlere Räume",
++    "savings.part_warmer": "Wärmere Räume",
++    "savings.part_left": "Wärme im Haus verblieben",
++    "savings.part_taken": "Wärme dem Haus entnommen",
++    "savings.part_wood": "Holz",
++    "savings.part_hybrid": "Zweite Wärmequelle",
+     "savings.col_month": "Monat",
+     "savings.col_baseline": "Referenz",
+     "savings.col_actual": "Tatsächlich",
+@@ -3717,6 +3744,15 @@ const STRINGS = {
+     "setup.assistant_result_refused": "Ehdotuksia: {n}, hylätty: {m} — tarkista ne alta ja paina sitten Käytä.",
+     "setup.assistant_none_usable": "Ei käyttökelpoista ehdotusta: kaikki {m} hylättiin (lueteltu alla).",
+     "setup.assistant_no_items": "Vastaus ei ehdottanut asetuksia.",
++    "savings.parts_title": "Mistä säästö {month} tulee",
++    "savings.part_hours": "Halvemmat tunnit",
++    "savings.part_energy": "Vähemmän sähköä",
++    "savings.part_cooler": "Viileämmät huoneet",
++    "savings.part_warmer": "Lämpimämmät huoneet",
++    "savings.part_left": "Taloon jäänyt lämpö",
++    "savings.part_taken": "Talosta otettu lämpö",
++    "savings.part_wood": "Puu",
++    "savings.part_hybrid": "Toinen lämmönlähde",
+     "savings.col_month": "Kuukausi",
+     "savings.col_baseline": "Vertailukohta",
+     "savings.col_actual": "Toteutunut",
+@@ -4669,6 +4705,15 @@ const STRINGS = {
+     "setup.assistant_result_refused": "Forslag: {n}, avvist: {m} — se gjennom dem nedenfor, og trykk deretter Bruk.",
+     "setup.assistant_none_usable": "Ingen brukbare forslag: alle {m} ble avvist (oppført nedenfor).",
+     "setup.assistant_no_items": "Svaret foreslo ingen innstillinger.",
++    "savings.parts_title": "Hvor besparelsen {month} kommer fra",
++    "savings.part_hours": "Billigere timer",
++    "savings.part_energy": "Mindre strøm",
++    "savings.part_cooler": "Kjøligere rom",
++    "savings.part_warmer": "Varmere rom",
++    "savings.part_left": "Varme igjen i huset",
++    "savings.part_taken": "Varme tatt fra huset",
++    "savings.part_wood": "Ved",
++    "savings.part_hybrid": "Andre varmekilde",
+     "savings.col_month": "Måned",
+     "savings.col_baseline": "Referanse",
+     "savings.col_actual": "Faktisk",
+@@ -5621,6 +5666,15 @@ const STRINGS = {
+     "setup.assistant_result_refused": "Forslag: {n}, afvist: {m} — gennemgå dem nedenfor, og tryk derefter på Anvend.",
+     "setup.assistant_none_usable": "Intet brugbart forslag: alle {m} blev afvist (vist nedenfor).",
+     "setup.assistant_no_items": "Svaret foreslog ingen indstillinger.",
++    "savings.parts_title": "Hvor besparelsen {month} kommer fra",
++    "savings.part_hours": "Billigere timer",
++    "savings.part_energy": "Mindre strøm",
++    "savings.part_cooler": "Køligere rum",
++    "savings.part_warmer": "Varmere rum",
++    "savings.part_left": "Varme tilbage i huset",
++    "savings.part_taken": "Varme taget fra huset",
++    "savings.part_wood": "Brænde",
++    "savings.part_hybrid": "Anden varmekilde",
+     "savings.col_month": "Måned",
+     "savings.col_baseline": "Baseline",
+     "savings.col_actual": "Faktisk",
+@@ -15001,7 +15055,6 @@ const ADVISOR_OPT_IN = {
+     configured: (topo) => (topoSlot(topo, "compressor_freq_sensor") || {}).entity },
+ };
+ const SETTINGS_PATH = "/config/integrations/integration/heatpump_optimizer";
+-const DAYS_PER_MONTH = 30;
+ 
+ function advisorSignature(plan) {
+   return Object.values(ADVISOR_SUFFIXES).map((sfx) => stateSignature(plan.statEntity(sfx))).join("|");
+@@ -15093,9 +15146,9 @@ function degreeRow(tiles, currency) {
+ }
+ 
+ /** Linear cost per day at an off-grid setpoint, clamped to the swept range. */
+-function dhwCostPerDay(candidates, setpoint) {
++function dhwCostPerMonth(candidates, setpoint) {
+   const pts = (candidates || [])
+-    .map((c) => [Number(c.setpoint), Number(c.cost_per_day)])
++    .map((c) => [Number(c.setpoint), Number(c.cost_per_month)])
+     .filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y))
+     .sort((p, q) => p[0] - q[0]);
+   if (!pts.length) return NaN;
+@@ -15155,13 +15208,13 @@ function advisorRows(host) {
+     advisorRow(plan, "dhw", (to, attrs) => {
+       const from = readNumber(attrs.current_setpoint);
+       if (!Number.isFinite(to) || from === null || to === from) return null;
+-      const perDay = dhwCostPerDay(attrs.candidates, from) - dhwCostPerDay(attrs.candidates, to);
++      const perMonth = dhwCostPerMonth(attrs.candidates, from) - dhwCostPerMonth(attrs.candidates, to);
+       // The money is interpolated off the sweep. The write is the recommended
+       // setpoint the sensor publishes, never that interpolation.
+       const recommended = readNumber(attrs.recommended_setpoint);
+       const write = recommended !== null ? recommended : to;
+       return {
+-        value: perDay > 0 ? perDay * DAYS_PER_MONTH : null,
++        value: perMonth > 0 ? perMonth : null,
+         act: "apply_dhw", target: write,
+         title: L("advisor.dhw_title", { from, to: write }),
+         detail: L(attrs.covers_heaviest_window === false ? "advisor.dhw_detail_uncovered" : "advisor.dhw_detail"),
+@@ -15934,6 +15987,21 @@ function sourceNoteKey(row, source) {
+   return cost === "estimated" ? `savings.${source}_estimated` : cost === "not_counted" ? `savings.${source}_note` : "";
+ }
+ 
++/** The newest month that states a saving, in the parts that sum to it. */
++function savingsPartsHtml(rows, cur) {
++  const row = rows.filter((r) => r && finiteNum(r.cheaper_hours_sek) && finiteNum(r.less_energy_sek)).pop();
++  if (!row) return "";
++  const line = (key, sek) => `<tr><td>${esc(L(`savings.part_${key}`))}</td><td class="num">${sek.toFixed(2)}</td></tr>`;
++  const fuel = Object.entries(row.fuel_sek || {}).map(([source, sek]) => line(source, -sek)).join("");
++  return `<table class="savings-table savings-parts">
++    <thead><tr><th>${esc(L("savings.parts_title", { month: row.month }))}</th><th class="num">${esc(cur)}</th></tr></thead>
++    <tbody>${line("hours", row.cheaper_hours_sek)}${line("energy", row.less_energy_sek)}${
++      line(row.cooler_rooms_sek < 0 ? "warmer" : "cooler", row.cooler_rooms_sek)}${
++      line(row.stored_heat_sek < 0 ? "taken" : "left", row.stored_heat_sek)}${fuel}</tbody>
++    <tfoot><tr><th>${esc(L("savings.col_savings"))}</th><th class="num">${row.savings_sek.toFixed(2)}</th></tr></tfoot>
++  </table>`;
++}
++
+ /** The latest receipt's lines, its total and where its spot money went. */
+ function receiptHtml(st, rows, cur) {
+   const list = Array.isArray(st.attributes.receipts) ? st.attributes.receipts : [];
+@@ -23384,7 +23452,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+         <th class="num">${esc(L("savings.col_pct"))}</th>${scenTh}
+       </tr></thead>
+       <tbody>${rows.map(tr).join("")}</tbody>
+-    </table>${fuelNotes}${floorNote}${scenNote}`;
++    </table>${fuelNotes}${floorNote}${savingsPartsHtml(rows, cur)}${scenNote}`;
+   }
+ 
+   // The sensor advisor page's renderer and wiring live at module level
+diff --git a/tests/entities.py b/tests/entities.py
+index 297a622d60..24485cdae3 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -53922,6 +53922,7 @@ _R11_CL_REGISTRY = {
+     ('sysid.py', 'SystemIdentification.identify_slab'): ('non_parameter', _R11_CL_WHY["sysid"]),
+     ('sysid.py', 'SystemIdentification.step'): ('non_parameter', _R11_CL_WHY["sysid"]),
+     ('power_guard.py', 'GuardState.update'): ('non_parameter', _R11_CL_WHY["ledger"]),
++    ('tariff.py', 'PeakTracker._clear_window'): ('non_parameter', _R11_CL_WHY["ledger"]),
+     ('tariff.py', 'PeakTracker._keep_ranked'): ('non_parameter', _R11_CL_WHY["ledger"]),
+     ('tariff.py', 'PeakTracker.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
+     ('tariff.py', 'PeakTracker.observe'): ('non_parameter', 'billing peak-power tariff tracker; learns no physical parameter'),
