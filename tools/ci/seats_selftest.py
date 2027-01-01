@@ -140,6 +140,7 @@ def github(pr, pages, comments, fail=None):
             return 200, {}, comments
         if "/compare/" in path:
             n = params["page"]
+            assert n <= len(pages) or "total" in pr, f"page {n} asked after the last"
             assert path.endswith(f"compare/{pr['from']}...{h(9)}"), path
             return 200, {}, {"total_commits": pr.get("total", sum(map(len, pages))), "commits": pages[n - 1] if n <= len(pages) else []}
         if "/commits/" in path:
@@ -240,6 +241,14 @@ def report_cases(m, d, heads):
         (totals.get("unread"), sum(totals.values())), (2, 9)
     yield "report, an older commit beside a named one is said", \
         [ln for ln in lines if "; 1 older commit(s) not counted" in ln][:1], [ln for ln in lines if ln.startswith("SEATS 3 ")]
+    yield "report, no older commit is not said", [ln for ln in lines if "; 0 older" in ln], []
+    yield "report, a merge that names no pull request is named by ten digits of its hash", \
+        [len(ln.split()[1]) for ln in lines if "names no pull request" in ln], [10]
+    try:
+        got = m.git(Path(d), "log", "no-such-ref")
+    except m.Unread as e:
+        got = str(e)[:8]
+    yield "a git read that fails is unread", got, "git log:"
     yield "report, its last line", lines[-1], \
         "REPORT 2000-01-01 merges=9 fork=1 missing=1 none=1 older=1 pass=1 same=2 unread=2"
 
@@ -353,6 +362,44 @@ def tools():
             if f and not f.endswith((".md", ".json")) and f != "tools/ci/seats_selftest.py" and (ROOT / f).is_file()}
 
 
+def command_cases(m):
+    """(label, got, want) of `ask` and `report` from the command line, with no network."""
+    def call(*argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                rc = m.main(list(argv))
+            except SystemExit as e:
+                rc = e.code
+        return rc, out.getvalue().splitlines()
+    tokens = {k: os.environ.pop(k) for k in ("GITHUB_TOKEN", "GH_TOKEN") if k in os.environ}
+    path, was = os.environ["PATH"], (m.ask, m.report)
+    asked = []
+    try:
+        with tempfile.TemporaryDirectory() as bindir:
+            gh = Path(bindir, "gh")
+            gh.write_text("#!/bin/sh\n[ \"$*\" = \"auth token\" ] && echo from-gh\n")
+            gh.chmod(0o755)
+            os.environ["PATH"] = f"{bindir}{os.pathsep}{path}"
+            m.ask = lambda pr: asked.append(os.environ.get("GH_TOKEN")) or ("pass", f"read {pr}")
+            m.report = lambda since: asked.append((since, os.environ.get("GH_TOKEN")))
+            yield "`ask` prints a line per pull request", call("ask", "7", "8"), (0, ["SEATS 7 pass: read 7", "SEATS 8 pass: read 8"])
+            yield "`ask` reads with the token `gh` holds", list(asked), ["from-gh"] * 2
+            del os.environ["GH_TOKEN"]
+            asked.clear()
+            yield "`report` counts from the time given, with that token", (call("report", "--since", "2026-01-01"), list(asked)), \
+                ((0, []), [("2026-01-01", "from-gh")])
+            os.environ["GH_TOKEN"] = "set"
+            asked.clear()
+            call("ask", "7")
+            yield "a token that is set stays", list(asked), ["set"]
+            yield "`report` without a time is a usage error", call("report")[0], 2
+    finally:
+        m.ask, m.report = was
+        os.environ.pop("GH_TOKEN", None)
+        os.environ.update(tokens, PATH=path)
+
+
 def cli_cases():
     """(label, got, want) of the program as a seat runs it."""
     def run(*args, **env):
@@ -387,7 +434,7 @@ def grade(repo):
     found, unused = bare_names(tools())
     rows.append(("no tool gives a commit a seat's name without the hash", found, []))
     rows.append(("every allowed line is there", unused, []))
-    rows += cli_cases()
+    rows += [*cli_cases(), *command_cases(live)]
     bad += [f"{label}: got {got!r}, want {want!r}" for label, got, want in rows if got != want]
     print(*(f"FAIL {b}" for b in bad), sep="\n", end="\n" if bad else "")
     print(f"seats self-test: {checks + len(rows)} checks, {len(bad)} failed")
