@@ -1,0 +1,73 @@
+S052	gap-guarded	Line live. tests/features_actuation.py check D3-k1-8 sends displace exactly -20 and +20 through _async_handle_ecl110_state_message and expects both taken. A home would see the heat-curve controller's report at its lowest setting ignored (read, suite not run on the mutant).
+S053	gap-guarded	Line live. Same check D3-k1-8 in tests/features_actuation.py expects exactly +20 to be taken. A home would see the controller's report at its highest setting ignored (read, suite not run on the mutant).
+S054	undecided	The reason's 'index 0 at the tie' is false when the first two rows share a timestamp: h_S054.py gives row 1 (or None with only two rows) at base and row 0 on the mutant. It needs a doubled first stamp and a clock read on that exact microsecond; no caller rounds the clock, so nothing forbids it but I found no realistic path that produces it.
+S055	equivalent	Last statement of the function; falling off the end returns the same None.
+S056	wrong	For a wind or precipitation unit outside the tables the DEBUG line 'Unknown ... assuming the metric default' disappears; the returned factor stays 1.0. Log only.
+S057	equivalent	None raises TypeError into the same continue; True/False become 1.0/0.0, which lie inside all six windows of _FORECAST_FIELD_RANGE, so the row is untouched either way.
+S058	equivalent	Last statement of the except arm with nothing after the try: the coroutine returns None either way.
+S059	wrong	With a channel blocked by the pump's mode the INFO line 'Heat pump reports mode ...: planning without ...' is never written; the plan itself is unchanged. Log only.
+S060	equivalent	Last statement of the method; None is returned either way.
+S061	gap-live	Line live; the view's checks in tests/features.py use samples at -2, +1, +5 and +200 h, none on the edge. Needs a sample stamped exactly at the clock's microsecond (h_S061.py): the irradiance attribute would lose the interval just ending.
+S062	gap-live	Line live; tests/features.py has no sample exactly on the horizon. Needs a sample exactly 48 h ahead to the microsecond (h_S061.py): the irradiance attribute would lose its last hour.
+S063	equivalent	With all snow zero the liquid fraction is (p-0)/p = 1.0 or the literal 1.0, and p*1.0 is p; rain is finite because the rows are bounded and _as_float maps non-finite values.
+S064	equivalent	throttled, _capacity_tariff and _fuse_kw only read; the throwaway reader finds no state and returns None before _guard_last_fold or the tracker is written.
+S065	equivalent	damp is 1 - trust, a multiple of 2**-53 when small, and 1e-9 is not such a multiple, so the tie cannot occur.
+S066	equivalent	An empty or None slot falls to the same falsy config value, _begin marks not_configured before any state lookup, and the health record belongs to a reader built for this call and dropped.
+S067	equivalent	getattr(None, ...) yields {} and None, so (None, {}) is returned either way.
+S068	equivalent	_weather_forecast is only ever assigned lists; an empty one runs no iteration, best stays None and None is returned.
+S069	equivalent	Last statement of the method; None is returned either way.
+S070	equivalent	The trajectory comes from _float_list or the [] default, never None; with length 0 no index satisfies 0 < idx < 0.
+S071	equivalent	time_step_minutes is the fixed default 15.0; from_mapping does not set it and nothing in the package assigns it, so the floor of 1.0 never acts.
+S072	equivalent	For an empty trajectory received_schedule and paid_prices only compute, plan_promise returns None before storing (steps < 1), and the lead loop files nothing.
+S088	equivalent	At equal length a zero-length array is appended: same values, a copy instead of a view. The callers in dhw_planner.py only read or rebind the mask.
+S089	equivalent	share == 0 gives a fill level of 0 kW: refused in a run (0 is under the floor) and as a tail because min_run_power is at least min(0.1, LEAST_HOT_WATER_KW) > 0 from run_levels.
+S090	equivalent	At share == 1 the fill is the run-power charge the at(level) action already offers, to the same temperature and price; at most the last bit of the level could differ.
+S091	equivalent	Differs only for a level exactly equal to floor - 1e-9; the level is a quotient of continuous tank temperatures and COP, and no rounded setting lands on that number.
+S092	equivalent	Differs only for a fill level bit-equal to the minimum run power; the level is computed from room, COP and losses, not from a rounded setting. The ledger's bisection steps 26 ulps past it; I found no input that lands on it.
+S093	equivalent	The reason itself says this operand is killed by tests and claims equivalence only for another operand of the line, so no false claim; this operand does behave differently. (j <= width: ledger names the 'grid ends at its top knot' check.) The claimed operand j > 0 is equivalent: lo is at least 1 K under every floor, so j == 0 always fails the first test.
+S094	equivalent	The reason itself says this operand is killed by tests and claims equivalence only for another operand of the line, so no false claim; this operand does behave differently. (t > floor bound: ledger names the 'coasts exactly onto its floor bound' check.) The claimed operand j > 0 is equivalent: j == 0 always fails the first test.
+S095	equivalent	lo is floor(min(initial, floors)) - 1 K, so a temperature passing the floor test has j of at least 4; j == 0 is already excluded and its clipped index is unchanged.
+S096	equivalent	A cell outside the grid has infinite extra cost, and runs.advance filters with isfinite before it uses j as an index.
+S097	equivalent	All uses of end are slices that stop at the array length; requirement has n and temps n+1 entries, so the lengths match, and start = end still leaves the loop. walked() gets len(plan[:end]), the same.
+S098	equivalent	Last statement of the function; None is returned either way.
+S099	equivalent	The reason itself says this operand is killed by tests and claims equivalence only for another operand of the line, so no false claim; this operand does behave differently. (plan >= 0 lifts idle steps to the floor.) The claimed operand plan <= floor is equivalent: it writes floor where floor already stands.
+S100	equivalent	Only steps already equal to the floor are added, and they are overwritten with the floor.
+S101	equivalent	Without the derate the level prices nothing: over 80 cases (single/two zone, one-store tank with and without charge below, wood coil, outlet limit on/off, charge offset) the re-walked tank equals the plan's own bit for bit (h_S101.py, 0 K). Costs time only.
+S102	equivalent	The reason overlooks that an added hour would use one of the 8 slots of [:_HELD_HOURS], which could push out a real missed hour; but need - tank is a difference of numbers near 45 (multiples of 2**-47 or so) and 0.05 is not, so the exact tie cannot occur at tank temperatures.
+S360	equivalent	Ages start at 0 or at a positive age_h and only grow (_received_row maps age_h <= 0 to None), so the floor at 0 never acts.
+S361	equivalent	Extra bins start at or after age+dt, so their overlap is not positive and is skipped; rounding could admit an overlap of about 1e-16 h, below any decision.
+S362	equivalent	overlap == 0 adds a finite excess times 0; stored bins are filtered finite and metered samples pass the readers' finite coercion.
+S363	gap-live	Line live, no check found with an all-zero price and a plan under the floor. With every price 0 and no start price, commit runs all 96 steps (26.4 kWh) instead of 48 (13.2 kWh) for a plan of half the floor (h_S363.py): in a day of free power the candidate plan would run the pump all day for twice the asked heat.
+S364	equivalent	Differs only for an end balance bit-equal to half a floor step plus 1e-9; the 1e-9 slack keeps balances that sit on the edge inside both forms, and no setting lands on edge plus slack.
+S365	equivalent	Differs only for a balance bit-equal to the band edge plus 1e-9; balances on the edge itself pass both forms thanks to the slack, and no setting lands on edge plus slack.
+S366	equivalent	At an entry of 0 the lambda adds 0.0 to balance and price, the same numbers as _shift.
+S367	equivalent	entry_kwh is a sum of values clipped at 0 times a positive bin width, or 0.0, so it is never negative or NaN; at 0 the lambda equals _shift.
+S302	equivalent	Every bin is at least 0.024 (weight 0.12 x clipped minimum 0.2), far above 1e-6, and the stored shape is brought into its range on load, so the floor never acts.
+S303	equivalent	Every factor is clipped positive on learning and on load, so a row's mean is far above 1e-6.
+S304	equivalent	At trust 0 the return is 1.0 + (finite - 1.0) * 0 = 1.0.
+S305	equivalent	Stored day counts are floored at 0 so trust is never negative; at 0 the formula gives exactly 1.0.
+S306	equivalent	At variance 0 the product is 0; with a negative price level it is -0.0, which equals 0 and adds nothing in the only reader (the risk premium, held non-negative).
+S307	equivalent	Variance is an average of squares and is floored at 0 on load; at 0 the product is 0 (or -0.0 with a negative level, which changes no price).
+S308	equivalent	For None the raw text is empty and attributes are None, so the next test returns the same failure text and kind.
+S047	equivalent	Speed only: a plain float passes the slower tests and float(value) returns it unchanged, with the same finite check.
+S048	equivalent	The reason itself says this operand is killed by tests and claims equivalence only for another operand of the line, so no false claim; this operand does behave differently. (area < 0 lets a tank volume that is not a number through.) The claimed operand capacity < 0 is equivalent: capacity is at least 1e-6 times a positive constant.
+S049	equivalent	capacity is max(volume, 1e-6) times a positive constant, never 0; for NaN the area test returns first.
+S050	equivalent	The reason itself says this operand is killed by tests and claims equivalence only for another operand of the line, so no false claim; this operand does behave differently. (area < 0 lets a tank volume that is not a number through.) The claimed operand capacity < 0 is equivalent: capacity is at least 1e-6 times a positive constant.
+S051	equivalent	capacity is max(volume, 1e-6) times a positive constant, never 0; for NaN the area test returns first.
+S585	equivalent	TYPE_CHECKING is False at run time and annotations are deferred, so the imports are skipped either way.
+S586	equivalent	Speed only: chunk size 1 works row by row; row_sums gives each row the same bits whatever the batch, and a skipped chunk adds exactly 0.
+S587	equivalent	Differs only for n == 0, where 12288 // 0 would raise (the reason's 'empty output either way' is wrong there); the horizon is a fixed 24 h of 15 min steps, 96, never 0.
+S588	equivalent	At b == -half the rounded corner is 0 squared and the linear part max(0, -width) is 0, so the block adds exactly 0; also with width 0.
+S589	equivalent	Same as the floor side: at b == -half the hinge is exactly 0 and adds nothing.
+S398	equivalent	A bool is an int of size 0 or 1, far below the limit, so False is returned either way.
+S399	equivalent	Both callers use the answer only as a truth value (a comprehension filter and a conditional), where None acts as False.
+S400	gap-live	Line live; no test passes a tuple (tests/finite_boundary.py probes lists and keys only). h_S400.py shows a NaN in a tuple passing unscrubbed, but stored JSON comes back as lists, so a home would notice nothing unless a payload were handed over from memory with a tuple in it.
+S190	wrong	When no zone group's thermometer was read, the mutant divides 0.0 by 0.0: same NaN, but numpy emits 'RuntimeWarning: invalid value encountered in scalar divide', which the base avoids. Log only.
+S191	equivalent	At the tie both weights give the standing rate back, apart from about one last bit (relative 1e-16), which reaches no decision.
+S388	wrong	The reason checks x[i-2:i], not the listed mutant x[0:i]. With x[0:i] the finite check covers the whole earlier history, so one unread sample discards every later hot-water run and the wiring verdict becomes too_few_runs.
+S389	equivalent	The function returns earlier unless cand differs from entered by more than a positive tolerance, so they are never equal here; a NaN gives 'down' in both.
+S558	wrong	The reason argues another mutant ('if True'). With the listed 'if False' a house with zone groups is replayed with the configured heat split instead of the one by which groups called for heat.
+S559	wrong	Where no room of a group has a value the mutant divides 0 by 0: same NaN, but numpy emits 'RuntimeWarning: invalid value encountered in divide', which the where= mask avoids. Log only.
+S181	equivalent	Speed only: a plain dict reaches _finite_foreign, which rebuilds it in the same key order with _finite on each value; leaves come back unchanged.
+S229	equivalent	TYPE_CHECKING is False at run time and annotations are deferred, so the import is skipped either way.
+S381	equivalent	TYPE_CHECKING is False at run time, so the else arm imports voluptuous either way.

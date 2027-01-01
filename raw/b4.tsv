@@ -1,0 +1,54 @@
+S403	equivalent	Arm runs only with house_emitters (no zone groups), where is_slab zones take floor_slabs' transfer, max(...,1e-6) for the upper slab and slab_heat_transfer_floored for the other; k_slab is never 0 on a slab, so > and >= mask the same zones.
+S404	equivalent	Same bound: on a slab zone k_slab >= 1e-6 and ua_slab >= 0, so the sum is positive and the mask is the same either way.
+S411	equivalent	samples is rooms.size from _slab_series, which returns None under 5 intervals, so samples >= 6 and samples - 3 >= 3; the max never binds.
+S414	equivalent	cov[0,0] can only go negative by rounding when log UA is not identified; there the profiled cost at the bar is flat and the function has already returned inf two lines up. A singular Gram raises on both arms.
+S419	equivalent	At cost3 == 0 the mutant goes on, but f_eff = (0 - cost4)/positive * non-negative <= 0, so it returns the same 0.0 (speed only).
+S420	equivalent	_lm_solve only accepts a candidate with a finite lower cost and the ridge turns a non-finite rollout into 1e12, so x4 is finite whenever cost3 was; if it were not, err4 and cost4 are non-finite and the next guard returns the same 0.0.
+S421	equivalent	Differs only where a computed F statistic equals the double 3.8414588 exactly; it comes out of a least-squares solve on measured temperatures, no config step or rounded reading lands it there.
+S424	equivalent	Last statement after the loop; falling off the end returns None too.
+S426	equivalent	After abort() the phase is ABORTED, so the PHASE_STEP and PHASE_RELAX branches are skipped and the final return None is reached; no side effect between.
+S427	equivalent	len(rows) < 5 is refused above and every row has 4 columns, so len(rows) - 4 >= 1.
+S428	equivalent	n_rows >= 5 after the same refusal, so n_rows - 1 >= 4.
+S429	equivalent	At sigma2 == 0 the mutant subtracts exact zeros (col_scale >= 1e-12, dt > 1e-3 so 1/dt is finite); same floats.
+S430	equivalent	Differs only if a solved and rescaled coefficient is the double 1e-6 exactly, and then only in the refusal text. No rounded input produces that, and identify() is not reached in production, which always arms with a declared plant.
+S431	equivalent	Same as the other operand: needs the solved UA/C to be the double 1e-6 exactly, changes only the refusal text, on a path production does not enter.
+S432	equivalent	The solution has 4 entries (main path) or 2 (fallback), never 3.
+S433	equivalent	drift_c_per_h is set exactly when the solution kept 4 entries and is None exactly when a was cut to 2 columns, so both operands are always equal.
+S331	equivalent	With 0 steps the mutant builds an empty array, np.any is False and it returns None as well.
+S332	equivalent	EntryConfig coerces the spec to str for both pump_arbiter callers; an empty or blank one parses to no window, step_actions returns None and the result is the same False.
+S333	equivalent	start == end cannot occur: _normalize merges touching windows, so a rejoined wrap has start > end strictly and every other window start < end. 27130 random accepted specs gave no equal pair.
+S334	equivalent	begin is yesterday at a start below 24:00 (a 24:00 start is dropped by _split_wrapping), now is on today's date in the same zone, so now == begin cannot happen.
+S335	equivalent	Equal pairs are skipped by _whole_day just above and never come out of _normalize anyway, so < and <= agree.
+S336	equivalent	Last statement of the function; falls off the end to None.
+S337	equivalent	Empty segments: segs is [], no wrap, out is []; the same new empty list.
+S338	equivalent	Last statement of the function; falls off the end to None.
+S339	equivalent	With both specs empty: optimizer off gives the same record (bool(spec) False); on, _silent_plan_spec returns (None, False) and step_actions None, so the same record with the caller's own arrays is returned.
+S340	equivalent	With actions None, None == ACTION_x is False, so no mask and no cap is built and actions=None is returned: the same record.
+S341	equivalent	cap equals the floor only at 0 on a modulating pump (a cap is at least CAPACITY_FLOOR_FRACTION of a positive nameplate) or at the minimum power less 1e-9 kW on an on/off one, which no meter, Hz ratio or configured step gives.
+S343	equivalent	parse_windows and parse_weekly_windows give [] and None for None and '', exactly what the guard appends.
+S374	equivalent	Near 1.0 the subtraction is exact and a multiple of 2**-53, which the double 1e-12 is not (checked); elsewhere the distance is >= 0.5. The bound is never hit.
+S375	equivalent	For None the getattr defaults give state '' and attributes None, so the next guard returns the same pair; nothing in between has a side effect.
+S376	equivalent	Without a non-empty dict of attributes _entity_price_check returns the same pair on its first line, before any latch or log. Home Assistant's attributes are a dict subclass, so the isinstance agrees.
+S377	equivalent	covering_index on an empty list bisects to -1 and returns None, and the next line returns the same pair; the row latch ran before the guard on both arms.
+S378	equivalent	Same exactness argument as currency_mismatch: abs(alpha - 1.0) is never the double 1e-12.
+S379	equivalent	Differs only at cov == 1.0, where 1.0 / cov is 1.0.
+S380	equivalent	book_interval repeats both conditions before any write, and the only caller passes a dict for pending and dt_util.utcnow as the clock: one spare clock read, no value.
+S554	equivalent	TYPE_CHECKING is False at run time; the import is skipped on both arms.
+S555	equivalent	Differs only at lin == 0, where both forms give the same root to the last bit or so (relative 1e-16, in a stored scale; no decision). 0/0 needs a zero house total, which zone_anchor_pair refuses at 1e-9.
+S556	equivalent	The general branch sums the same products in the same order; 20000 random rows were bit-identical and every 1-D caller takes float() of the result.
+S557	equivalent	With one zone the mutant allocates a buffer and loops over an empty range; same total (speed only).
+S317	equivalent	At lead 0 the chain 0 < until <= 0 is unsatisfiable, and lead_h is clamped to >= 0.
+S318	equivalent	until is 0 only inside a window, which returned True above on the same hour expression; otherwise the entries are filtered strictly after now.
+S020	equivalent	Last statement; falls off the end to None.
+S021	equivalent	json.loads('') raises JSONDecodeError, a ValueError, caught into the same return.
+S221	equivalent	TYPE_CHECKING is False at run time; the import is skipped on both arms.
+S502	equivalent	An empty list becomes a size-0 array, metering_windows returns it unchanged and the next guard gives the same 0.0.
+S503	equivalent	Reached only with a non-empty series, for which metering_windows always returns at least one window.
+S045	equivalent	TYPE_CHECKING is False at run time; the import is skipped on both arms.
+S203	equivalent	TYPE_CHECKING is False at run time; the import is skipped on both arms.
+S316	equivalent	_fold(None) is 'none' (checked), which is neither an alias nor in the strict set, so the lookup returns None.
+S538	equivalent	At cost 0 the mutant returns 0.0 / max(1, rated) = 0.0; the caller already passes int(rated), so no new exception.
+S405	wrong	Not equivalent since the direct-plant flow limit: the base passes the heat as external_heat_kw, which _direct_q_list never caps, the mutant as pump draw, which it caps at the emitters' conductance times (flow ceiling - store). Unvalved houses get another probe length and fit step.
+S342	wrong	At a measured silent draw equal to the nameplate the mutant hands the solve a ceiling array instead of None, so power_cap_breach_c is published and a cold room raises a false comfort-floor repair; the power plan itself is unchanged.
+S319	wrong	Exactly one lead time before a window the base runs the loop and the mutant does not. The ledger's own reason says this operand is live and killed, so only the 'equivalent' label is wrong, not the reason.
+S222	wrong	The mutant also collects the empty string. Store latches have no colon, so their subject is '', and a house whose config holds '' drops another loaded house's latch when it unloads; that warning is logged again.
