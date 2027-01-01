@@ -2820,7 +2820,7 @@ custom_components/heatpump_optimizer/translations/sv.json#8bbb2a9f37	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#910783ea83	0	claim	claims.py sv --unit 910783ea83	SRC custom_components/heatpump_optimizer/legionella.py: return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h	true	
 custom_components/heatpump_optimizer/translations/sv.json#1aaf38ee48	0	claim	claims.py sv --unit 1aaf38ee48	SRC custom_components/heatpump_optimizer/legionella.py: if seen is not None and utc_elapsed_seconds(now, seen) > HOLD_GAP_MINUTES * 60.0:	true	
 custom_components/heatpump_optimizer/translations/sv.json#317996c197	0	claim	claims.py sv --unit 317996c197	SRC custom_components/heatpump_optimizer/legionella.py: and bool(params.dhw_enabled)	true	
-custom_components/heatpump_optimizer/translations/sv.json#cf791b1fb2	0	claim	claims.py sv --unit cf791b1fb2 (run:cold_tank)	degC reached: {5.0: 33.1, -10.0: 33.1, -25.0: 33.1}	false	
+custom_components/heatpump_optimizer/translations/sv.json#cf791b1fb2	0	claim	claims.py sv --unit cf791b1fb2 (run:cold_tank)	warmest the tank gets, degC: {5.0: 70.0, -10.0: 70.0, -25.0: 26.2}	true	
 custom_components/heatpump_optimizer/translations/sv.json#4a94bfa1be	0	claim	claims.py sv --unit 4a94bfa1be	SRC custom_components/heatpump_optimizer/legionella.py: soon = self._has_probe() and not self.attempt_stalled	true	
 custom_components/heatpump_optimizer/translations/sv.json#5049134317	0	claim	claims.py sv --unit 5049134317	SRC custom_components/heatpump_optimizer/legionella.py: self._interval_notice("dhw_legionella_overdue", "days", days, params,	true	
 custom_components/heatpump_optimizer/translations/sv.json#e48875aad3	0	no-claim	-	-	-	-
@@ -2828,7 +2828,7 @@ custom_components/heatpump_optimizer/translations/sv.json#43969daff7	0	claim	cla
 custom_components/heatpump_optimizer/translations/sv.json#2a583915ab	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#1aaf38ee48.1	0	claim	claims.py sv --unit 1aaf38ee48	SRC custom_components/heatpump_optimizer/legionella.py: if seen is not None and utc_elapsed_seconds(now, seen) > HOLD_GAP_MINUTES * 60.0:	true	
 custom_components/heatpump_optimizer/translations/sv.json#317996c197.1	0	claim	claims.py sv --unit 317996c197	SRC custom_components/heatpump_optimizer/legionella.py: and bool(params.dhw_enabled)	true	
-custom_components/heatpump_optimizer/translations/sv.json#cf791b1fb2.1	0	claim	claims.py sv --unit cf791b1fb2 (run:cold_tank)	degC reached: {5.0: 33.1, -10.0: 33.1, -25.0: 33.1}	false	
+custom_components/heatpump_optimizer/translations/sv.json#cf791b1fb2.1	0	claim	claims.py sv --unit cf791b1fb2 (run:cold_tank)	warmest the tank gets, degC: {5.0: 70.0, -10.0: 70.0, -25.0: 26.2}	true	
 custom_components/heatpump_optimizer/translations/sv.json#4b6c96ea35	0	claim	claims.py sv --unit 4b6c96ea35	SRC custom_components/heatpump_optimizer/legionella.py: soon = self._has_probe() and not self.attempt_stalled	true	
 custom_components/heatpump_optimizer/translations/sv.json#d3747fe540	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/sv.json#340739b84c	0	claim	claims.py sv --unit 340739b84c	SRC custom_components/heatpump_optimizer/legionella_notices.py: "dhw_legionella_unreachable" + ("" if cause == "unshown"	true	

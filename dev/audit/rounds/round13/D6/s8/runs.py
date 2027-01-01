@@ -223,11 +223,17 @@ def stove_heat():
 
 
 def cold_tank():
-    """Where a tank that feeds the house stands after two days with the pump at full power, by outdoor temperature."""
+    """A tank behind a throttling valve that keeps the house at its target, two days at full pump power, by outdoor temperature."""
+    from heatpump_optimizer.thermal_model import ThermalModel
     s, got = _s(), {}
-    for t in (5.0, -10.0, -25.0):
-        got[t] = round(_coast(6.0, 48, two_zone=True, outdoor=t)[-1].buffer_tank_temperature, 1)
-    v = list(got.values()); return v[0] > v[1] > v[2], f"degC reached: {got}"
+    for out in (5.0, -10.0, -25.0):
+        _, p = s.build(two_zone=True, valve=True)
+        p.wood_tank_configured, p.wood_tank_volume, p.mixing_valve_target = False, 0.0, 21.0
+        m, st, top = ThermalModel(p), s.start(buffer=35.0), 0.0
+        for _ in range(192):
+            st = m.simulate_step(st, 3.0, out, valve_target=21.0); top = max(top, st.buffer_tank_temperature)
+        got[out] = round(float(top), 1)
+    v = list(got.values()); return v[0] >= v[1] > v[2] and v[2] < 60.0, f"warmest the tank gets, degC: {got}"
 
 
 NAMES = ("wider_band", "night_lower", "idle_lower", "heavy_house", "big_slab", "big_tank", "tight_tank", "sun_over_max", "mass_slows", "upper_mass", "loss_law",

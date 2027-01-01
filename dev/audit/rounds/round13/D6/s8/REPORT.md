@@ -12,8 +12,8 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. Steps D6.M1, D6.M2, D6.M3. 
 
 | file | true | false | undecided | no claim |
 |---|---|---|---|---|
-| sv.json, units | 2075 | 20 | 46 | 1600 |
-| card document, units | 630 | 23 | 2 | 81 |
+| sv.json, units | 2102 | 20 | 19 | 1600 |
+| card document, units | 632 | 23 | 0 | 81 |
 
 Distinct sentences false: 12 and 23. Under `--perturb`: 11 and 22.
 
@@ -80,7 +80,7 @@ The drawing docs/dashboard-card.md shows as the setup schematic for a single buf
 
 ## Non-findings
 
-- Every text unit of the two files has a ledger row, and a planted false row is refused: units=4477 rows=4477 claims=2796 true=2705 false=43 stale=0 unverifiable=48 unrowed=0 orphan=0 malformed=0 plant_refused=1, exit 0 (`python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s8/LEDGER.tsv --plant --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`)
+- Every text unit of the two files has a ledger row, and a planted false row is refused: units=4477 rows=4477 claims=2796 true=2734 false=43 stale=0 unverifiable=19 unrowed=0 orphan=0 malformed=0 plant_refused=1, exit 0 (`python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s8/LEDGER.tsv --plant --seat D6-s8 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`)
 - No true row has lost the executable statement it names; comments and docstrings do not count: sv_drift=0 card_drift=0 sv_gone=0 card_gone=0 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py`)
 - The learned curve bias falls at most 0.6 K in a week, as sv.json says: largest fall in any 7 days 0.60 K (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py sv`)
 - A zero-width comfort band is drawn as the document says: probe zero_band holds (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py card`)
@@ -89,7 +89,7 @@ The drawing docs/dashboard-card.md shows as the setup schematic for a single buf
 - With solar surplus the lower end follows what the plan pays and the average-price end does not (card document): day-1 at 01:00: average-price end -56.0 with and without surplus; own-price end -26.2 without, -14.5 with (`dev/audit/harnesses/r10_advisor_steady_seams.py pv`)
 - A few degrees on the hot water set-point can read as a saving at one hour and a cost at another (card document): 55 to 60: -8.6 a month asked at 01:00, +30.0 at 17:00 (`dev/audit/harnesses/r10_advisor_steady_seams.py pair`)
 - Hour by hour, the two-plan figure moves as the card document says: comfort weight -82.2 to +0.1; a hot water window +16.4 to +49.3; wood +231.8 to +352.2, one sign; the same window sent back 0.0 at every hour (`dev/audit/harnesses/r11_advisor_measures.py alone, with EndedTask supplied`)
-- The physical statements of the setup texts hold in the model (20 runs: heat store, loss, slab, tank, night setting, interval, drift): 20 of 20 move as the texts say; for example 0.25 kW/K at 20 K difference is 5.00 kW (`PYTHONPATH=tests/hastub:tests:custom_components:dev/audit/harnesses python3 dev/audit/rounds/round13/D6/s8/runs.py`)
+- The physical statements of the setup texts hold in the model (22 runs: heat store, loss, slab, tank, night setting, interval, drift): 22 of 22 move as the texts say; for example 0.25 kW/K at 20 K difference is 5.00 kW (`PYTHONPATH=tests/hastub:tests:custom_components:dev/audit/harnesses python3 dev/audit/rounds/round13/D6/s8/runs.py`)
 - The enlarged view has room for every idle reason; a small card drops them (card document): 0 of 53 steps trimmed at three window sizes; 53 of 53 trimmed on a 400 px card (`HPO_PLANDATA=<plan_view.py payload> node dev/audit/rounds/round13/D6/s8/tooltip_fit.mjs`)
 
 ## Harnesses
@@ -104,8 +104,8 @@ Run from the export root with `PYTHONPATH=tests/hastub`. `HA_PYTHON`, an interpr
 
 ## Not finished
 
-- 28 distinct claims (48 units) stay undecided after a search or a run was tried: they speak of other makers' pumps and controllers, cloud services, an iPhone, tariffs and building rules. The ledger row of each names the obstacle. boverket.se could not be reached; two integrations are documented only on GitHub, which this dimension does not read.
-- Of the 2086 distinct true claims, 55 rest on a probe that runs or reads the thing itself, 28 on a recorded outside fact or longer run (sources.json) and 2003 on the deciding statement named in evidence.tsv, which claims.py finds in executable code. Helper agents located most of those statements and the seat judged from their notes; it did not read each one. The harness shows that the statement is there, not that the whole sentence follows from it.
+- 14 distinct claims (19 units) stay undecided after a search or a run was tried: they speak of other makers' pumps and controllers, cloud services, an iPhone, tariffs and building rules. The ledger row of each names the obstacle. boverket.se could not be reached; two integrations are documented only on GitHub, which this dimension does not read.
+- Of the 2100 distinct true claims, 57 rest on a probe that runs or reads the thing itself, 38 on a recorded outside fact or longer run (sources.json) and 2005 on the deciding statement named in evidence.tsv, which claims.py finds in executable code. Helper agents located most of those statements and the seat judged from their notes; it did not read each one. The harness shows that the statement is there, not that the whole sentence follows from it.
 - Facts from the web were taken from search summaries; the pages were not opened. Pictures were read by eye; pages.py compares the captions with that reading and with the file's hash.
 - 98 of those claims were traced as narrower or wider than the code, and judged true by the seat because the sentence holds in the case it is about. evidence.tsv has the note for each. A stricter reader could call some of them false.
 - Card claims ran on the DOM stub of tests/card_rig.mjs, not in a browser or a live Home Assistant. Install-dependent claims were not run on every level check_scopes.py --population prints.
