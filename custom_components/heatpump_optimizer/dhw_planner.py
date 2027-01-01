@@ -1803,11 +1803,13 @@ class DhwPlanner:
         whichever is higher — raising a slot has to make nothing worse, which
         is the question this repair is actually asking.
 
-        Each weak slot's check extends the current trajectory from the
-        slot's own start state rather than replaying the horizon from t=0
-        (#1230): the candidate's prefix is the current plan's prefix, so the
-        same step function in the same order yields bit-identical decisions
-        and plans.
+        Each weak slot's check extends the current trajectory from the slot's
+        own start state, ``_DHW_MIN_RUN_CHUNK`` steps at a time, and stops at
+        the first chunk above the limit. The reference is walked only as far as
+        a check reads (#5437): a refused slot leaves it stale past the slot, and
+        the next one refreshes what it needs. The same step function runs on
+        the same values in the same order, so every decision is the one a full
+        replay of the horizon takes.
         """
         plan = np.array(plan, dtype=float)
         weak = np.where((plan > 1e-6) & (plan < min_run_power))[0]
@@ -1819,75 +1821,48 @@ class DhwPlanner:
         # held to the first step's ceiling exactly as the flat test did.
         ceiling = np.asarray(max_temp, dtype=float)
         ceiling = np.concatenate([ceiling[:1], ceiling]) + 0.5
+        size, run_power = plan.size, min(min_run_power, p_dhw_max)
 
-        run_power = min(min_run_power, p_dhw_max)
+        def refused(temps: np.ndarray, base: np.ndarray, lo: int, hi: int) -> bool:
+            return not bool(np.all(temps[lo:hi] <= np.maximum(ceiling[lo:hi], base[lo:hi]) + 1e-9))
+
+        def walk(temps: np.ndarray, pos: int, end: int, trial: np.ndarray) -> None:
+            self._dhw_extend_temps(temps, pos, trial[:end], outdoor_temps, draw_rates, dt, humidity)
+
         base = self._dhw_plan_temps(plan, initial_temp, outdoor_temps, draw_rates, dt, humidity)
         joint = plan.copy()
         joint[weak] = run_power
-        joint_temps = self._dhw_plan_temps(joint, initial_temp, outdoor_temps, draw_rates, dt, humidity)
-        joint_limit = np.maximum(
-            ceiling[: joint_temps.size], base[: joint_temps.size]
-        )
-        if bool(np.all(joint_temps <= joint_limit + 1e-9)):
+        if not refused(self._dhw_plan_temps(joint, initial_temp, outdoor_temps, draw_rates, dt, humidity), base, 0, size + 1):
             jointly_raised: np.ndarray = np.clip(joint, 0.0, p_dhw_max)
             return jointly_raised
 
-        for i in weak:
-            slot = int(i)
-            # The candidate is the current plan with this one slot raised, and
-            # a raise at `slot` cannot change any state before it, so its
-            # trajectory shares the current one's prefix exactly. Extending
-            # from the state at the slot's own start — instead of replaying
-            # the horizon from t=0 per weak slot (#1230) — runs the same step
-            # function in the same order on the same values, so every
-            # decision and the plan it produces are bit-identical to the full
-            # replay's; only the skipped prefix work differs.
-            plan[slot] = run_power
-            candidate = base.copy()
-            if self._dhw_raise_fits(
-                    candidate, base, ceiling, slot, plan, outdoor_temps, draw_rates, dt, humidity):
-                base = candidate
+        known = size  # the step up to which ``base`` is ``plan``'s own walk
+
+        def read_to(end: int) -> None:
+            nonlocal known
+            if end > known:
+                walk(base, known, end, plan)
+                known = end
+
+        for slot in map(int, weak):
+            read_to(slot)
+            trial, candidate, pos = plan.copy(), base.copy(), slot
+            trial[slot] = run_power
+            while pos < size:
+                end = min(pos + _DHW_MIN_RUN_CHUNK, size)
+                read_to(end)
+                walk(candidate, pos, end, trial)
+                if refused(candidate, base, pos + 1, end + 1):
+                    break
+                pos = end
+            if pos == size:
+                plan, base, known = trial, candidate, size
             else:
-                plan[slot] = 0.0
                 # Zeroing a slot only lowers the trajectory, so the reference
-                # is refreshed rather than left describing a plan that no
-                # longer exists — from the slot, for the same prefix-reuse
-                # reason as the check itself.
-                self._dhw_extend_temps(base, slot, plan, outdoor_temps, draw_rates, dt, humidity)
+                # past it describes a plan that no longer exists.
+                plan[slot], known = 0.0, min(known, slot)
         repaired: np.ndarray = np.clip(plan, 0.0, p_dhw_max)
         return repaired
-
-    def _dhw_raise_fits(
-        self,
-        candidate: np.ndarray,
-        base: np.ndarray,
-        ceiling: np.ndarray,
-        slot: int,
-        plan: np.ndarray,
-        outdoor_temps: np.ndarray,
-        draw_rates: np.ndarray,
-        dt: float,
-        humidity: np.ndarray | None,
-    ) -> bool:
-        """Extend ``candidate`` from ``slot`` and say whether it stays in bounds.
-
-        The extension runs ``_DHW_MIN_RUN_CHUNK`` steps at a time and stops at
-        the first chunk with a step above ``max(ceiling, base)``: a raise that
-        breaches at once used to be simulated to the horizon anyway, 12-23 %
-        of a single-zone DHW solve (R9 D9-s1-04). The same step function runs
-        on the same values in the same order, so every decision is the whole
-        suffix's; a refused candidate is discarded, never read past its stop.
-        """
-        size = plan.size
-        pos = slot
-        while pos < size:
-            end = pos + _DHW_MIN_RUN_CHUNK
-            self._dhw_extend_temps(candidate, pos, plan[:end], outdoor_temps, draw_rates, dt, humidity)
-            limit = np.maximum(ceiling[pos + 1: end + 1], base[pos + 1: end + 1])
-            if not bool(np.all(candidate[pos + 1: end + 1] <= limit + 1e-9)):
-                return False
-            pos = end
-        return True
 
     def _plan_dhw_cheapest_first(
         self,

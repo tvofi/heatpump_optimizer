@@ -5150,16 +5150,6 @@ def _pin_72882f2a():
     return over.tolist() == prices.tolist() and under[0] < 1.95
 
 
-def _pin_a21e5757():
-    """_dhw_raise_fits: a trajectory exactly on its limit + 1e-9 fits; a kelvin over does not (a21e5757)."""
-    pl, _p = _sve_planner(lossless=True)
-
-    def fits(ceiling):
-        return pl._dhw_raise_fits(  # an idle lossless tank holds 50 + 1e-9 C exactly
-            np.full(5, 50.0 + 1e-9), np.zeros(5), np.full(5, ceiling), 0, np.zeros(4), np.zeros(4), np.zeros(4), 1.0, None)
-    return fits(50.0) is True and fits(49.0) is False
-
-
 def _pin_41000bf5():
     """_effective_dhw_windows: shoulder hours between 1.0 and the 60th percentile stay out of the learned window (41000bf5)."""
     return _sve_windows([0.518] * 11 + [1.1] * 3 + [1.5] * 10) == ([(14.0, 24.0)], True)
@@ -5223,7 +5213,6 @@ def _solver_pins_E() -> dict[str, bool]:
         "7640e80a deadline at horizon end is outside": _pin_7640e80a,
         "8fc6a207 1e-6 kW surplus discounts nothing": _pin_8fc6a207,
         "72882f2a surplus net of space demand floors at zero": _pin_72882f2a,
-        "a21e5757 raise fits on limit + 1e-9": _pin_a21e5757,
         "41000bf5 learned window uses the 60th percentile": _pin_41000bf5,
         "88d911d7 threshold plateau is busy": _pin_88d911d7,
         "3ec31b99 no busy hour falls back to the full day": _pin_3ec31b99,

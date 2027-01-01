@@ -551,64 +551,95 @@ R.check(
 )
 
 
-def _sc_min_run(initial_temp):
-    """``(extend calls, per-slot checks, raised slots)`` for twelve weak slots."""
-    planner = _sc_planner()
-    model = planner.model
-    plan = np.zeros(_SC_N)
+def _sc_min_run(initial_temp, ceiling=55.0):
+    """``(steps of each walk, raised slots)`` for twelve weak slots."""
+    planner, plan, steps = _sc_planner(), np.zeros(_SC_N), []
     plan[4::8] = 0.05
-    calls = {"extend": 0, "fits": 0}
-    extend, fits = model.extend_dhw_temps, planner._dhw_raise_fits
+    extend = planner.model.extend_dhw_temps
 
-    def extend_spy(*args, **kwargs):
-        calls["extend"] += 1
-        return extend(*args, **kwargs)
+    def extend_spy(temps, from_step, power, *args, **kwargs):
+        steps.append(len(power) - from_step)
+        return extend(temps, from_step, power, *args, **kwargs)
 
-    def fits_spy(*args, **kwargs):
-        calls["fits"] += 1
-        return fits(*args, **kwargs)
-
-    model.extend_dhw_temps, planner._dhw_raise_fits = extend_spy, fits_spy
+    planner.model.extend_dhw_temps = extend_spy
     out = planner._apply_dhw_min_run(
         plan, initial_temp, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25, 3.0, 0.5,
-        np.full(_SC_N, 55.0))
-    return calls["extend"], calls["fits"], int(np.sum(out == 0.5))
+        np.full(_SC_N, ceiling))
+    return steps, int(np.sum(out == 0.5))
 
 
 _sc_cold = _sc_min_run(20.0)
 R.check(
     "#4724: when raising every weak slot at once fits, the repair simulates the plan "
     "and the joint raise and checks no slot alone",
-    _sc_cold == (2, 0, 12), f"(extends, slot checks, raised)={_sc_cold}",
+    _sc_cold == ([_SC_N, _SC_N], 12), f"(walks, raised)={_sc_cold}",
 )
 _sc_warm = _sc_min_run(55.0)
 R.check(
-    "#4724 null control: a tank at its ceiling takes the per-slot loop, one check per weak slot",
-    _sc_warm[1] == 12 and _sc_warm[0] > 2 and _sc_warm[2] < 12,
-    f"(extends, slot checks, raised)={_sc_warm}",
+    "#4724 null control: a tank at its ceiling takes the per-slot loop, at least one check per weak slot",
+    len(_sc_warm[0]) >= 2 + 12 and _sc_warm[1] < 12,
+    f"(walks, raised)={_sc_warm}",
 )
 
-_ed_weak = _sc_planner()
-_ed_weak_plan, _ed_stale = np.zeros(_SC_N), []
-_ed_weak_plan[4::8] = 0.05
-_ed_asked, _ed_fits = _ed_weak_plan.copy(), _ed_weak._dhw_raise_fits
+
+# #5437: the least-run stage decides as one that replays the whole horizon for every slot, and walks less of it. The
+# scenarios step the ceiling down after a boost window and hold first breaches on both sides of a check's first chunk.
+def _mr_scenario(seed, n=96):
+    """A plan with weak slots, its tank, weather, draws and stepped ceiling."""
+    rng = np.random.default_rng(seed)
+    cap = np.full(n, 50.0 + rng.integers(0, 4))
+    w0, wl = int(rng.integers(4, n - 30)), int(rng.integers(4, 24))
+    cap[w0:w0 + wl] = 60.0 + rng.integers(0, 3)
+    plan = np.zeros(n)
+    plan[w0:w0 + wl] = rng.uniform(0.0, 3.0, wl) * (rng.random(wl) < 0.6)
+    weak = rng.choice(n, int(rng.integers(8, 30)), replace=False)
+    plan[weak] = rng.uniform(0.02, 0.55, weak.size)
+    draws = np.zeros(n)
+    d0 = int(rng.integers(0, n - 8))
+    draws[d0:d0 + int(rng.integers(2, 12))] = rng.uniform(0.5, 3.0)
+    return plan, float(rng.uniform(40, 52)), rng.uniform(-10, 10, n), draws, cap
 
 
-def _ed_fits_spy(candidate, base, ceiling, slot, plan, *args, **kwargs):
-    held = plan.copy()
-    held[slot] = _ed_asked[slot]
-    walk = _ed_weak._dhw_plan_temps(held, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25)
-    _ed_stale.append(float(np.max(np.abs(walk - base))))
-    return _ed_fits(candidate, base, ceiling, slot, plan, *args, **kwargs)
+def _mr_replayed(planner, plan, t0, outdoor, draws, cap, breaches, least=0.6, most=3.0):
+    """Each weak slot raised where the whole day then stays under its limit, else dropped; every walk from the start."""
+    plan, limit = plan.copy(), np.r_[cap[:1], cap] + 0.5
+
+    def walk(trial):
+        return planner._dhw_plan_temps(trial, t0, outdoor, draws, 0.25)
+
+    weak, before = np.flatnonzero((plan > 1e-6) & (plan < least)), walk(plan)
+    joint = plan.copy()
+    joint[weak] = least
+    if np.all(walk(joint) <= np.maximum(limit, before) + 1e-9):
+        return np.clip(joint, 0.0, most)
+    for slot in weak:
+        trial, before = plan.copy(), walk(plan)
+        trial[slot] = least
+        over = np.flatnonzero(walk(trial)[slot + 1:] > np.maximum(limit, before)[slot + 1:] + 1e-9)
+        if over.size:
+            breaches.append(int(over[0]) + 1)
+        plan[slot] = 0.0 if over.size else least
+    return np.clip(plan, 0.0, most)
 
 
-_ed_weak._dhw_raise_fits = _ed_fits_spy
-_ed_weak._apply_dhw_min_run(_ed_weak_plan, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25, 3.0, 0.5,
-                            np.full(_SC_N, 55.0))
+_mr_moved, _mr_breaches = [], []
+for _mr_seed in range(120):
+    _mr_case, _mr_pl = _mr_scenario(_mr_seed), _sc_planner()
+    _mr_plan, _mr_t0, _mr_out, _mr_draw, _mr_cap = _mr_case
+    _mr_got = _mr_pl._apply_dhw_min_run(_mr_plan, _mr_t0, _mr_out, _mr_draw, 0.25, 3.0, 0.6, _mr_cap)
+    if _mr_got.tobytes() != _mr_replayed(_mr_pl, *_mr_case, _mr_breaches).tobytes():
+        _mr_moved.append(_mr_seed)
+_mr_chunk = _sc_dp._DHW_MIN_RUN_CHUNK
 R.check(
-    "a refused raise is walked back out of the reference track before the next slot is judged",
-    len(_ed_stale) == 12 and max(_ed_stale) <= 1e-9,
-    f"worst {max(_ed_stale, default=0.0):.6f} K",
+    "every least-run decision is the one a replay of the whole day takes, to the last bit, with breaches on both sides of a chunk",
+    not _mr_moved and _mr_chunk in _mr_breaches and _mr_chunk + 1 in _mr_breaches,
+    f"seeds that moved {_mr_moved[:6]} of {len(_mr_moved)}; at the boundary {_mr_breaches.count(_mr_chunk)}, {_mr_breaches.count(_mr_chunk + 1)}",
+)
+_mr_over = _sc_min_run(55.0, ceiling=30.0)  # a tank above its ceiling all day: every slot is refused at its first step
+R.check(
+    "#5437: a refused weak slot costs its first chunk and the reference that chunk reads, never a walk to the horizon's end",
+    _mr_over[1] == 0 and sum(_mr_over[0][2:]) <= 12 * 2 * _mr_chunk,
+    f"steps after the two opening walks {sum(_mr_over[0][2:])}, raised {_mr_over[1]}",
 )
 
 # --- #4437: a set-back solve plans no hot-water draws -----------------------
