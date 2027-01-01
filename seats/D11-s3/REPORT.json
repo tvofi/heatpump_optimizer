@@ -444,7 +444,7 @@
   },
   {
    "step": "D11.M4",
-   "what": "308 surviving refusals whose program's group changed the verdict of another self-test step are not yet run there one by one (unpinned.py, open)"
+   "what": "295 surviving refusals whose program's group changed the verdict of another self-test step are not yet run there one by one (unpinned.py, open)"
   }
  ],
  "findings": [
@@ -593,14 +593,14 @@
    "id": "D11-s3-04",
    "scope": "D11-s3",
    "step": "D11.M4",
-   "title": "At least 945 refusals of the governance programs can be emptied with every control green",
+   "title": "At least 958 refusals of the governance programs can be emptied with every control green",
    "severity": "medium",
-   "claim": "Of 2965 refusal statements (a nonzero exit or return, a raise, a die, an appended error) driven one at a time in the programs that have a self-test, 945 in 142 programs can be emptied without that self-test or any other CI self-test step that reads the program by name changing its verdict; 761 of them are never executed by their own self-test.",
-   "mechanism": "The self-tests drive the answers a tool gives and seldom the reads that fail: an unread API page, a missing tool, an unresolvable ref. A further 308 survivors are held open until each is run alone at a step that saw its program's group. Among the unpinned: app_approve.sh's check that the posted review reads back as APPROVED at the head (line 827), ruleset_cutover.py's check that the ruleset did not change before the PUT (282, 423), content_guard.py's five unread-object refusals. Many are environment arms (no mktemp, no repository root) whose loss costs little, which is why this is one finding and not one per tool.",
+   "claim": "Of 2965 refusal statements (a nonzero exit or return, a raise, a die, an appended error) driven one at a time in the programs that have a self-test, 958 in 143 programs can be emptied without that self-test or any other CI self-test step that reads the program by name changing its verdict; 772 of them are never executed by their own self-test.",
+   "mechanism": "The self-tests drive the answers a tool gives and seldom the reads that fail: an unread API page, a missing tool, an unresolvable ref. A further 295 survivors are held open until each is run alone at a step that saw its program's group. Among the unpinned: app_approve.sh's check that the posted review reads back as APPROVED at the head (line 827), ruleset_cutover.py's check that the ruleset did not change before the PUT (282, 423), content_guard.py's five unread-object refusals. Many are environment arms (no mktemp, no repository root) whose loss costs little, which is why this is one finding and not one per tool.",
    "evidence": {
     "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/unpinned.py",
     "harness_path": "dev/audit/rounds/round13/D11/s3/unpinned.py",
-    "value": 945,
+    "value": 958,
     "unit": "refusals of 2965",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud box B7, 4 vCPU, 15 GB, Linux 6.18, Python 3.14.7, Node 22.24",
@@ -673,6 +673,7 @@
     "tools/audit/seat/ci_rerun.py",
     "tools/audit/seat/ci_supersede.sh",
     "tools/audit/seat/closeout.py",
+    "tools/audit/seat/cloud_dispatch.py",
     "tools/audit/seat/cloud_relay.sh",
     "tools/audit/seat/corpus_mirror.py",
     "tools/audit/seat/daemonize.py",
@@ -688,8 +689,7 @@
     "tools/audit/seat/merge_pr.sh",
     "tools/audit/seat/mutant_run.py",
     "tools/audit/seat/offline_spy.py",
-    "tools/audit/seat/open_pr.sh",
-    "tools/audit/seat/orchestrator_tick.py"
+    "tools/audit/seat/open_pr.sh"
    ],
    "expected_golden_drift": [],
    "stop_rule_class": "bug",

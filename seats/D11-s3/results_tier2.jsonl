@@ -1130,3 +1130,10 @@
 {"cell": "tools/audit/seat/cloud_dispatch.py:2644:12 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/audit/seat/cloud_dispatch.py:2650:16 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/audit/seat/content_guard.py:85:8 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:551:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/content_guard.py:103:8 @ push-names-the-host", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/cloud_dispatch.py:565:8 @ token-ledger", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:192:8 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:221:8 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:230:16 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/ledger.py:261:8 @ ci-probe-instrument", "rc": 0, "n": 1, "tail": ""}
