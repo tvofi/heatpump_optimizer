@@ -6487,6 +6487,8 @@ def _self_test() -> int:
                     return 0, ""
                 return 0, "\n".join(f for f in (stdin or "").split() if f in ("CLAUDE.md", "AGENTS.md", "dev/governance/roles/fixer.md"))
             if argv[:2] == ["gh", "api"] and "/pulls/" in a and "/reviews" in a:
+                if world.get("reviews", []) is None:
+                    return 1, "gh: Server Error (HTTP 500)"
                 return 0, _jl(world.get("reviews", []))
             if argv[:2] == ["gh", "api"] and "/issues/comments/" in a:
                 return (0, json.dumps(world["mandate"])) if world.get("mandate") \
@@ -7099,6 +7101,20 @@ def _self_test() -> int:
     check("a mandate whose window has passed behaves as no mandate (expiry arm)",
           rc == 1 and "policy:" in lines[-1] and "expired" in lines[-1]
           and not merged(calls) and no_app())
+    # An owner approval that LINKS its mandate is the owner's own to `approval`, which then reads no window: what
+    # refuses it is policy_gate's own read of the mandate, and a read that raises (#5795).
+    linked = dict(owner_review(H0, NOW), body=f"Approved: https://github.com/{_mandate_gate().DEFAULT_REPO}/issues/201#issuecomment-{MID}")
+    rc, lines, calls = go({**POL, "reviews": [linked], "mandate": mandate(NOW)})
+    check("an owner approval that links a mandate in force lands the policy head (null control)", rc == 0 and merged(calls))
+    rc, lines, calls = go({**POL, "reviews": [linked], "mandate": mandate(NOW, until_min=-1)})
+    check("an owner approval that links an expired mandate does not", rc == 1 and "policy:" in lines[-1]
+          and "expired" in lines[-1] and not merged(calls) and no_app())
+    rc, lines, calls = go({**POL, "reviews": [linked], "mandate": [mandate(NOW)]})
+    check("a linked mandate whose read breaks grants nothing", rc == 1 and "policy read failed" in lines[-1]
+          and not merged(calls) and no_app())
+    rc, lines, calls = go({**POL, "reviews": None, "mandate": mandate(NOW)})
+    check("reviews that cannot be read stop the policy head, named as that", rc == 1
+          and "the reviews could not be read" in lines[-1] and not merged(calls) and no_app())
     rc, lines, calls = go({**POL, "reviews": [owner_review(H0, NOW)], "mandate": mandate(NOW),
                            "thread": [revoke()]})
     check("a revoked mandate refuses the policy head, named as revoked",

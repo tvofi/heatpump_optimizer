@@ -40,7 +40,9 @@ def line(check: str, why: str, count: int) -> str:
 def tally(state: Path, key: str, unread: bool) -> int:
     """The consecutive unread count of <key> after this result, kept in the JSON
     file <state>: an unread result adds one, a read resets it to 0. A state file
-    that cannot be read restarts the count at this result, never above it."""
+    that cannot be read restarts the count at this result, never above it. One
+    that cannot be written escalates at once: a count nobody keeps would read 1
+    at every unread result and never reach the third (#5464)."""
     try:
         counts = json.loads(state.read_text())
         counts = counts if isinstance(counts, dict) else {}
@@ -54,5 +56,5 @@ def tally(state: Path, key: str, unread: bool) -> int:
         state.parent.mkdir(parents=True, exist_ok=True)
         state.write_text(json.dumps(counts, sort_keys=True) + "\n")
     except OSError:
-        pass
+        return max(n, ESCALATE_AFTER) if unread else n
     return n

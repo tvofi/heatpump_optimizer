@@ -183,9 +183,10 @@ def sweep(label_tag: str, mode: str):
     sweep_trip = int(sweep_ratio > stress.SWEEP_BUDGET_RATIO)
     work, flipped = [], []
     if HAS_DRIFT and PLAIN_ROWS:
+        # no simulate and no kernel readings: the evaluation channel is this harness's metric
         verdict = stress.work_drift_compare(
-            {n: r["evals"] for n, r in rows.items()},
-            {n: r["obj"] for n, r in rows.items()},
+            {n: r["evals"] for n, r in rows.items()}, dict.fromkeys(rows, 0),
+            {n: r["obj"] for n, r in rows.items()}, dict.fromkeys(rows, 0.0),
             {n: {"evals": r["evals"], "objective": r["obj"]}
              for n, r in PLAIN_ROWS.items()},
         )
@@ -242,8 +243,8 @@ if HAS_DRIFT:
     # work verdict is taken against itself: the null control, and it must
     # be empty by construction or the comparison is not one.
     _null = stress.work_drift_compare(
-        {n: r["evals"] for n, r in plain.items()},
-        {n: r["obj"] for n, r in plain.items()},
+        {n: r["evals"] for n, r in plain.items()}, dict.fromkeys(plain, 0),
+        {n: r["obj"] for n, r in plain.items()}, dict.fromkeys(plain, 0.0),
         {n: {"evals": r["evals"], "objective": r["obj"]}
          for n, r in plain.items()},
     )

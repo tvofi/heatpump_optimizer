@@ -3,7 +3,8 @@
 Definition (the enumerator of dev/audit/rca/RCA-BULK-4.md,
 with the declaration production now carries). Over every entity name each
 shipped catalogue publishes (``translations/*.json`` ->
-``entity.<platform>.<translation_key>.name``, all platforms in one list, the
+``entity.<platform>.<translation_key>.name``, or the device's name for an
+entity class that says ``_attr_name = None``; all platforms in one list, the
 way the entity registry's default view sorts), a FAMILY is the set of
 entities sharing the first underscore token of the translation_key (the one
 in-code family declaration: ``entity_id = <platform>.heat_pump_optimizer_<key>``),
@@ -253,13 +254,31 @@ def load_langs(root: Path) -> list[str]:
     return sorted(p.stem for p in d.glob("*.json"))
 
 
+def device_named(root: Path) -> set[tuple[str, str]]:
+    """(platform, translation_key) of each entity class that sets ``_attr_name = None``: Home Assistant shows it
+    under the device's own name and never reads its catalogue name (#5216)."""
+    out = set()
+    for p in sorted((Path(root) / C.PKG_REL).glob("*.py")):
+        for cls in (n for n in C.walk(C.parsed(p, Path(root))) if isinstance(n, ast.ClassDef)):
+            said = {t.id: s.value.value for s in cls.body if isinstance(s, (ast.Assign, ast.AnnAssign)) and isinstance(s.value, ast.Constant)
+                    for t in (s.targets if isinstance(s, ast.Assign) else [s.target]) if isinstance(t, ast.Name)}
+            if "_attr_name" in said and said["_attr_name"] is None and "_attr_translation_key" in said:
+                out.add((p.stem, said["_attr_translation_key"]))
+    return out
+
+
 def load_catalogue(root: Path) -> tuple[list[str], list[tuple[str, str, dict[str, str]]]]:
     d = Path(root) / C.PKG_REL / "translations"
     langs = load_langs(root)
-    tables = {lang: json.loads((d / f"{lang}.json").read_text())["entity"] for lang in langs}
-    en = tables["en"]
+    whole = {lang: json.loads((d / f"{lang}.json").read_text()) for lang in langs}
+    tables = {lang: whole[lang]["entity"] for lang in langs}
+    en, by_device = tables["en"], device_named(root)
+
+    def shown(lang: str, plat: str, key: str) -> str:
+        own = tables[lang].get(plat, {}).get(key, {}).get("name", "~" + key)
+        return whole[lang].get("device", {}).get(key, {}).get("name", own) if (plat, key) in by_device else own
     rows = [
-        (plat, key, {lang: tables[lang].get(plat, {}).get(key, {}).get("name", "~" + key) for lang in langs})
+        (plat, key, {lang: shown(lang, plat, key) for lang in langs})
         for plat, ents in en.items()
         for key in ents
     ]

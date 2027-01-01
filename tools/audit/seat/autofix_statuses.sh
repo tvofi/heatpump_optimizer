@@ -42,7 +42,7 @@ PY
     '{"id":11,"name":"tests / mutation-autofix","conclusion":"success"}' \
     '{"id":12,"name":"tests / closures-autofix","conclusion":"success"}' \
     '{"id":13,"name":"tests / closures","conclusion":"failure"}' \
-    '{"id":14,"name":"tests / fast (3.14)","conclusion":"success"}' > "$w/jobs.json"
+    '{"id":14,"name":"tests / typing","conclusion":"success"}' > "$w/jobs.json"
   echo 'x AUTOFIX: changed' > "$w/11.log"; echo 'x AUTOFIX: skip-merge-failed' > "$w/12.log"; echo 'UNDER-SCOPED: a' > "$w/13.log"
   run() { FIX=$w PATH="$w/bin:$PATH" bash "$self" "$w/$1" "${@:2}" 2>&1; }
   out=$(run a 2)

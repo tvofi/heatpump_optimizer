@@ -93,6 +93,7 @@ tallied_step() { # <script>: the step itself, in a shell that holds these functi
   python3() { tallied python3 "$@"; }
   node() { tallied node "$@"; }
   bash() { tallied bash "$@"; }
+  sh() { tallied sh "$@"; }
   # a waiter reads the status of a program --as has run, and judged, already
   if grep -Eq '^[[:space:]]*bg_wait ' "$1"; then echo waiter >> "$TALLIES"; fi
   set +e # a subshell of its own, so that a step's `exit 0` still meets the line after it

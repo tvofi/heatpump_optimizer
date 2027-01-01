@@ -39706,7 +39706,7 @@ _MM_NULL = {
         "      - name: Dispatch the checks a token push leaves holding\n", 1),
     "missing existing-ci step": _MM_TEXT.replace("      - name: Skip dispatch where", "      - name: Disabled check", 1),
     "existing-ci ignores ci-present.txt": _MM_TEXT.replace("ci-present.txt", "ignored-present.txt"),
-    "approval recorded for any workflow": _MM_TEXT.replace('[ "$name" != CI ] || echo', 'echo', 1),
+    "approvals not taken from the approver": _MM_TEXT.replace('bash tools/pr/approve_bot_runs.sh "$RUNNER_TEMP/approved.txt"', 'true', 1),
     "ref guard": _MM_TEXT.replace("    if: github.ref == 'refs/heads/main'\n", ""),
     "four dispatches": _MM_TEXT.replace(
         'gh workflow run ci.yml --ref "$branch"',
@@ -44369,7 +44369,7 @@ R.check(
 )
 
 # The measure step's status is the BASE program's own summary line, never the
-# ledger diff alone: a red baseline prints INCONCLUSIVE with rc 0 and pins
+# ledger diff alone: a red baseline prints INCONCLUSIVE and pins
 # nothing, which a diff reads as "every site survived" and grades green -- the
 # #523 class, measured on this job by the #1599 review.
 _MS_REF = "MUTATION TABLE REFUSED -- 2 unpinned site(s) against abc at the ratchet base\n"
@@ -44471,8 +44471,7 @@ R.check(
     and _closure.AUTOFIX_SURVIVOR_GRADED[_MA] == ("changed", "skip-nothing-killed"),
     f"merged={_SV_MERGED} absent={_SV_NONE}",
 )
-# R10-PIN-DRIVE-INCONCLUSIVE: a pin drive whose lazy baseline refused (rc 0 at
-# --scope changed) returns before `pin_results` is written, so no `PIN KILLED:`
+# R10-PIN-DRIVE-INCONCLUSIVE: a pin drive whose lazy baseline refused returns before `pin_results` is written, so no `PIN KILLED:`
 # summary -- the one line `measurement()` grades by -- can describe sites a red
 # baseline kept from being judged as if they had survived. Order, not wording:
 # `LazyBaselines.killed` reads every run after the stop as no kill.
@@ -46678,17 +46677,12 @@ R.check(
     "runner resolves as a missing version (round 9's closure proof, 2026-10-12)",
 )
 
-# --- a red baseline is the nightly's refusal, not the pull request's (#RCA) --
+# --- a red baseline fails the lane, pull request and nightly alike ------------
 #
 # Every red `mutation` job in the RCA's retained window (2026-09-11..17) was
-# this arm -- the baseline guard -- and none was a surviving mutant, so a red
-# baseline costs a reviewer round and carries no mutation information: the
-# table evaluated nothing. `mutation` is not a required context and `fast` is.
-#
-# The baseline's drivers are those whose closure reaches a file the diff wrote
-# code in, a subset of the scoped gate's selection; `baseline_refusal`'s
-# docstring says how to re-derive that. The NIGHTLY keeps the refusal: nothing
-# else reports that lane's baseline per commit.
+# this arm -- the baseline guard -- and none was a surviving mutant. The lane
+# still fails on it (#5794): the table evaluated nothing, `mutation` is a
+# required context like `fast`, and a timeout is red nowhere else.
 #
 # Driven as a function rather than through `main()`, which clones the tree and
 # runs real scripts; the fixtures below carry the shape `run_script` returns.
@@ -46739,28 +46733,25 @@ _MUT_GREEN = {s: _mut_run(0, 0, secs, "  ok   a passing check\n"
 # still inline in `main()` this file must FAIL these four checks, not die on an
 # AttributeError before reaching the rest of the suite.
 _mut_refuse = getattr(_mut, "baseline_refusal",
-                      lambda _baseline, _scope: "no baseline_refusal")
+                      lambda _baseline: "no baseline_refusal")
 
 
-def _mut_baseline(baseline: dict, scope: str) -> tuple[object, str]:
+def _mut_baseline(baseline: dict) -> tuple[object, str]:
     """(return value, printed text) of the baseline guard."""
     _buf = _mutb_io.StringIO()
     with _mutb_contextlib.redirect_stdout(_buf):
-        _rc = _mut_refuse(baseline, scope)
+        _rc = _mut_refuse(baseline)
     return _rc, _buf.getvalue()
 
 
-_MUT_PR_RC, _MUT_PR_OUT = _mut_baseline(_MUT_RED, "changed")
-_MUT_NIGHT_RC, _MUT_NIGHT_OUT = _mut_baseline(_MUT_RED, "full")
-_MUT_OK_RC, _MUT_OK_OUT = _mut_baseline(_MUT_GREEN, "changed")
+_MUT_PR_RC, _MUT_PR_OUT = _mut_baseline(_MUT_RED)
+_MUT_OK_RC, _MUT_OK_OUT = _mut_baseline(_MUT_GREEN)
 
 R.check(
-    "a red baseline on the pull-request scope is INCONCLUSIVE, not a failure",
-    _MUT_PR_RC == 0 and "MUTATION TABLE INCONCLUSIVE" in _MUT_PR_OUT
+    "a red baseline is INCONCLUSIVE and fails the lane: it evaluated no mutant (#5794)",
+    _MUT_PR_RC == 1 and "MUTATION TABLE INCONCLUSIVE" in _MUT_PR_OUT
     and "MUTATION TABLE BREACHED" not in _MUT_PR_OUT,
-    f"rc={_MUT_PR_RC!r}, printed {_MUT_PR_OUT.strip()!r} -- the table "
-    f"evaluated no mutant, so this lane reports nothing a required check does "
-    f"not already carry or a required detector does not already cover",
+    f"rc={_MUT_PR_RC!r}, printed {_MUT_PR_OUT.strip()!r}",
 )
 R.check(
     "and it names the red script, because the report is useless without it",
@@ -46784,34 +46775,22 @@ R.check(
 # invented for it.
 _MUT_NOFAIL = {"tests/plan_view.py": _mut_run(
     1, 0, 3.0, "PLAN VIEW ISSUES:\n  - slot energy short\n")}
-_MUT_NF_RC, _MUT_NF_OUT = _mut_baseline(_MUT_NOFAIL, "changed")
+_MUT_NF_RC, _MUT_NF_OUT = _mut_baseline(_MUT_NOFAIL)
 R.check(
     "a red script whose output has no FAIL line still names its reason",
-    _MUT_NF_RC == 0 and "tests/plan_view.py" in _MUT_NF_OUT
+    _MUT_NF_RC == 1 and "tests/plan_view.py" in _MUT_NF_OUT
     and "slot energy short" in _MUT_NF_OUT,
     f"printed {_MUT_NF_OUT.strip()!r} -- plan_view.py and validate.py print "
     "`ISSUES:` bullets rather than harness FAIL lines, so the refusal falls "
     "back to the last line of that output, never to the script alone",
 )
-# The null control on the weakening: the nightly is the only per-commit report
-# of a full-scope baseline, so its refusal must survive this change unchanged.
-R.check(
-    "the nightly scope still refuses with exit 1 on the same baseline",
-    _MUT_NIGHT_RC == 1 and "MUTATION TABLE INCONCLUSIVE" in _MUT_NIGHT_OUT,
-    f"rc={_MUT_NIGHT_RC!r} -- `--scope full` runs only on schedule, where no "
-    f"other check reports the baseline",
-)
 # The null control on the green arm: a guard that returns a verdict on a GREEN
 # baseline would make the lane pass by never reaching the table at all, which
 # is the silent-green shape this file keeps finding.
 R.check(
-    "a green baseline takes no verdict at either scope; the table proceeds",
-    _mut_refuse(_MUT_GREEN, "changed") is None
-    and _mut_refuse(_MUT_GREEN, "full") is None
-    and _MUT_OK_OUT == "",
-    f"changed={_mut_refuse(_MUT_GREEN, 'changed')!r}, "
-    f"full={_mut_refuse(_MUT_GREEN, 'full')!r}, "
-    f"printed {_MUT_OK_OUT!r}",
+    "a green baseline takes no verdict; the table proceeds",
+    _MUT_OK_RC is None and _MUT_OK_OUT == "",
+    f"rc={_MUT_OK_RC!r}, printed {_MUT_OK_OUT!r}",
 )
 
 # #1134 pinned at the CAPTURE, not only at the guard: the fixtures above are
@@ -47566,30 +47545,23 @@ R.check(
 # Item 1: a baseline TIMEOUT against a green committed recording must NOT read as
 # "fix the suite first" -- the suite was green (`fast` ran it rc 0); the lane was
 # judging its own bound. `baseline_refusal` gained an optional `recorded` param,
-# so on the unfixed 2-arg tree this falls back and the timeout reads as a generic
-# red, which is exactly the defect the check refuses.
+# which its caller leaves out.
 _mut_br2 = getattr(_mut, "baseline_refusal", None)
-_rca_arity = getattr(getattr(_mut_br2, "__code__", None), "co_argcount", 0)
 _RCA_TO_RUN = _mut.ScriptRun(
     _mut.TIMEOUT_RC, 0, 2401.0, "",
     "tests/boost_drift_replay.py: timed out after 2401s", True)
 _RCA_TO_REC = {"tests/boost_drift_replay.py": {"seconds": 800.2, "rc": 0}}
 
 
-def _rca_br(baseline, scope, recorded):
+def _rca_br(baseline, recorded):
     _buf = _mutb_io.StringIO()
     with _mutb_contextlib.redirect_stdout(_buf):
-        if _mut_br2 is None:
-            _rc = None
-        elif _rca_arity >= 3:
-            _rc = _mut_br2(baseline, scope, recorded)
-        else:
-            _rc = _mut_br2(baseline, scope)
+        _rc = None if _mut_br2 is None else _mut_br2(baseline, recorded)
     return _rc, _buf.getvalue()
 
 
 _RCA_TO_RC, _RCA_TO_OUT = _rca_br(
-    {"tests/boost_drift_replay.py": _RCA_TO_RUN}, "full", _RCA_TO_REC)
+    {"tests/boost_drift_replay.py": _RCA_TO_RUN}, _RCA_TO_REC)
 R.check(
     "RCA-1565: a baseline that TIMED OUT against a green committed recording "
     "names the stale recording and the bound, not 'fix the suite first'",
@@ -47608,12 +47580,12 @@ _RCA_RED_RUN = _mut.ScriptRun(1, 2, 41.0,
                               "  FAIL payroll rounding\n"
                               "  2 of 3 ENTITY CHECKS FAILED\n")
 _RCA_RED_RC, _RCA_RED_OUT = _rca_br(
-    {"tests/entities.py": _RCA_RED_RUN}, "changed",
+    {"tests/entities.py": _RCA_RED_RUN},
     {"tests/entities.py": {"seconds": 259.6, "rc": 0}})
 R.check(
     "RCA-1565 null control: a real red baseline (a failing check, not a timeout) "
     "still says 'fix the suite first' and names the check",
-    _RCA_RED_RC == 0 and "Fix the suite first" in _RCA_RED_OUT
+    _RCA_RED_RC == 1 and "Fix the suite first" in _RCA_RED_OUT
     and "payroll rounding" in _RCA_RED_OUT
     and "TIMED OUT" not in _RCA_RED_OUT,
     f"rc={_RCA_RED_RC!r} out={_RCA_RED_OUT.strip()!r}",
