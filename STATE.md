@@ -1,2 +1,2 @@
 # State
-Code complete; every mutant site of the diff is pinned. Left: scoped gate, archscore rerun, the null control over houses, squash, body and result.
+Head pushed with review finding F1 repaired (one bisect a row; pinned by a count of looks a row). Left: the long checks again at this head, then the result.
