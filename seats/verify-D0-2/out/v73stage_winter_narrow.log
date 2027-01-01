@@ -1,0 +1,11 @@
+ROW {"cell": "winter_narrow/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h", "calls": 8, "dhw_steps": 11, "gains": 0, "losses": 0, "best": 0.00023097666502280845, "worst": -0.00014843764427041606, "last": 0.00023097666502280845}
+ROW {"cell": "winter_narrow/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h", "calls": 8, "dhw_steps": 14, "gains": 4, "losses": 4, "best": 0.005499673880336786, "worst": -0.17613501732878944, "last": 0.0020298219669712125}
+ROW {"cell": "winter_narrow/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h", "calls": 1, "dhw_steps": 15, "gains": 0, "losses": 0, "best": 0.0, "worst": 0.0, "last": 0.0}
+ROW {"cell": "winter_narrow/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/24h", "calls": 8, "dhw_steps": 15, "gains": 0, "losses": 0, "best": 0.0009726383090935542, "worst": -1.8829303925826935e-05, "last": 0.0009726383090935542}
+ROW {"cell": "winter_narrow/shoulder/single-zone/dhw/flow-setpoint-behind-valve/24h", "calls": 1, "dhw_steps": 10, "gains": 0, "losses": 0, "best": 0.0, "worst": 0.0, "last": 0.0}
+ROW {"cell": "winter_narrow/shoulder/two-zone/dhw/flow-setpoint-behind-valve/24h", "calls": 1, "dhw_steps": 10, "gains": 0, "losses": 0, "best": 0.0, "worst": 0.0, "last": 0.0}
+RESULT wall_s=80.220 s
+RESULT cpu_s=34.072 s
+RESULT thread_factor=1.0001 ratio
+RESULT load1=6.67 load
+RESULT swapins=0 count
