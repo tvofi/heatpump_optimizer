@@ -1,0 +1,80 @@
+base-FI                      tests/features_inputs.py rc=0 46s fails=0
+
+base-GP                      tests/guard_pins.py rc=0 36s fails=0
+
+base-FA                      tests/features_actuation.py rc=0 234s fails=0
+
+base-FI-oldtests             tests/features_inputs.py rc=0 46s fails=0
+
+flow-lower-bound             tests/features_inputs.py rc=1 43s fails=6
+      FAIL the guard table: metered under 0.02 kg/s is None and no_flow, at or over it the drop rule; stopped is 0.0 at any flow (n3: idle at 0.3 reads 0.0)
+      FAIL observe_water resolves the run from the compressor's class, this cycle's mode read and the meter's side: running on heat at 0 flow is no_flow, st
+      FAIL a hot-water run on a space-side meter at zero flow reads None and no problem; with the meter declared to see hot water the same flow is the no_fl
+      FAIL #4501: energy, power, flow and price conversions refuse a finite input that overflows to inf; the same number in the model unit is energy that pa
+      FAIL flow_meter_entity: a flow of zero and one at the ceiling both stand  [[(None, 'implausible', 'implausible'), (15.0, None, None)]]
+      FAIL house_flow_meter_entity: a flow of zero and one at the ceiling both stand  [[(None, 'implausible', 'implausible'), (15.0, None, None)]]
+
+flow-upper-bound             tests/features_inputs.py rc=1 43s fails=2
+      FAIL flow_meter_entity: a flow of zero and one at the ceiling both stand  [[(0.0, None, None), (None, 'implausible', 'implausible')]]
+      FAIL house_flow_meter_entity: a flow of zero and one at the ceiling both stand  [[(0.0, None, None), (None, 'implausible', 'implausible')]]
+
+plausible-bound              tests/features_inputs.py rc=1 44s fails=1
+      FAIL a power reading exactly at its ceiling stands
+
+flow-lower-bound@old         tests/features_inputs.py rc=1 44s fails=4
+      FAIL the guard table: metered under 0.02 kg/s is None and no_flow, at or over it the drop rule; stopped is 0.0 at any flow (n3: idle at 0.3 reads 0.0)
+      FAIL observe_water resolves the run from the compressor's class, this cycle's mode read and the meter's side: running on heat at 0 flow is no_flow, st
+      FAIL a hot-water run on a space-side meter at zero flow reads None and no problem; with the meter declared to see hot water the same flow is the no_fl
+      FAIL #4501: energy, power, flow and price conversions refuse a finite input that overflows to inf; the same number in the model unit is energy that pa
+
+flow-upper-bound@old         tests/features_inputs.py rc=0 44s fails=0
+
+plausible-bound@old          tests/features_inputs.py rc=0 44s fails=0
+
+flow-guard-off               tests/features_inputs.py rc=1 45s fails=3
+      FAIL #4501: energy, power, flow and price conversions refuse a finite input that overflows to inf; the same number in the model unit is energy that pa
+      FAIL flow_meter_entity: a flow past the ceiling is implausible, with no value  [[(1090.0655, None, None), (18.16775833333333, None, None)]]
+      FAIL house_flow_meter_entity: a flow past the ceiling is implausible, with no value  [[(1090.0655, None, None), (18.16775833333333, None, None)]]
+
+power-boolop                 tests/features_inputs.py rc=1 23s fails=7
+      FAIL the thermal entity and the counter each outrank the flow meter and answer alone (an unread thermal entity is None, never the flow's figure); one 
+      FAIL the coordinator's cycle read weighs the sensor's readings into the counter span through observe_water: its close publishes 4.5 by the power readi
+      FAIL a reading past its age limit is stale, keeps its value, and its ok_value is None, on every key the coordinator reads ok_value from (R11-D3-PINS-o
+      FAIL null control: a fresh reading on the same keys is ok and its ok_value equals its value  [{'dhw_temp_entity': (None, 45.0, 45.0), 'buffer_tank_tem
+      FAIL instant kinds compute factor * power (measured) or rated_kw (estimated), power taking precedence when both set  [{'power': SlotState(release_kw=0
+      FAIL B1/B2/B4 forecast bounds: stored <= 0.8*E and zero beyond 24h, instant stops at 1h, cooling gives None  [stored_e=32.000 inst=None]
+      FAIL D12 matrix: 168 rows (kind x input x furnace x emitter x learned on/off) learn exactly where the coefficient or tau is identifiable, and entered 
+
+power-guard-off              tests/features_inputs.py rc=1 42s fails=5
+      FAIL #4501: energy, power, flow and price conversions refuse a finite input that overflows to inf; the same number in the model unit is energy that pa
+      FAIL heat_pump_thermal_power_entity: a reading past the ceiling is implausible, with no value  [[(4294967.295, None, None), (6000.0, None, None)]]
+      FAIL heat_pump_power_entity: a reading past the ceiling is implausible, with no value  [[(65.535, None, None), (2000.0, None, None)]]
+      FAIL room_source_a_power_entity: a reading past the ceiling is implausible, with no value  [[(65.535, None, None), (1000.0, None, None)]]
+      FAIL room_source_b_power_entity: a reading past the ceiling is implausible, with no value  [[(65.535, None, None), (1000.0, None, None)]]
+
+power-return-del             tests/features_inputs.py rc=1 4s fails=0
+
+plausible-return-del         tests/guard_pins.py rc=1 32s fails=5
+      FAIL R11-D3-PINS-fabric b2837799 900 s meter spacing is weighted
+      FAIL R11-D3-PINS-fabric 25fb4eaf factor-0 window never guards
+      FAIL R11-D3-PINS-inputs 002980a1 metered production replaces step 0
+      FAIL R11-D3-PINS-inputs 1785780a metered production is published
+      FAIL R11-MUTPIN-coordinator ff55e496 the power fold's spacing bounds
+
+state-power-return-del       tests/guard_pins.py rc=1 32s fails=5
+      FAIL R11-D3-PINS-fabric b2837799 900 s meter spacing is weighted
+      FAIL R11-D3-PINS-fabric 25fb4eaf factor-0 window never guards
+      FAIL R11-D3-PINS-inputs 002980a1 metered production replaces step 0
+      FAIL R11-D3-PINS-inputs 1785780a metered production is published
+      FAIL R11-MUTPIN-coordinator ff55e496 the power fold's spacing bounds
+
+weekly-return-del            tests/guard_pins.py rc=1 33s fails=2
+      FAIL #1913 GCHV fits
+      FAIL #1913 GCHV weekday_sat
+
+target-guard-off             tests/features_actuation.py rc=1 224s fails=1
+      FAIL a non-finite thermostat target is refused and leaves learner, store and options as they were  [(refusal key, held state unchanged) = {'nan': (Non
+
+UNRELATED flow-min-bound     tests/features_inputs.py rc=1 44s fails=1
+      FAIL the guard table: metered under 0.02 kg/s is None and no_flow, at or over it the drop rule; stopped is 0.0 at any flow (n3: idle at 0.3 reads 0.0)
+

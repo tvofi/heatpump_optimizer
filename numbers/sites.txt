@@ -1,0 +1,17 @@
+A coordinator.py:HeatPumpOptimizerCoordinator.async_set_target_temperature GUARD_OFF cc0996f2 | line occurrences at head: 1
+D dhw_schedule.py:parse_weekly_windows GUARD_OFF 38e28ac6 | line occurrences at head: 0
+D dhw_schedule.py:parse_weekly_windows RETURN_DEL 0b850e4f | line occurrences at head: 0
+A dhw_schedule.py:parse_weekly_windows RETURN_DEL d132855a | line occurrences at head: 1
+D inputs.py:InputReader.read_flow_kg_s CMP_BOUND 099039b3 | line occurrences at head: 0
+A inputs.py:InputReader.read_flow_kg_s CMP_BOUND 259d62e2 | line occurrences at head: 1
+D inputs.py:InputReader.read_flow_kg_s GUARD_OFF 099039b3 | line occurrences at head: 0
+A inputs.py:InputReader.read_flow_kg_s GUARD_OFF 259d62e2 | line occurrences at head: 1
+A inputs.py:InputReader.read_power_kw BOOLOP a2ecc026 | line occurrences at head: 1
+A inputs.py:InputReader.read_power_kw GUARD_OFF a2ecc026 | line occurrences at head: 1
+D inputs.py:InputReader.read_power_kw RETURN_DEL 70b5c694 | line occurrences at head: 0
+A inputs.py:InputReader.read_power_kw RETURN_DEL 95e13237 | line occurrences at head: 4
+D inputs.py:InputReader.read_state_power_kw RETURN_DEL 3dc489d8 | line occurrences at head: 0
+A inputs.py:InputReader.read_state_power_kw RETURN_DEL c5b997e0 | line occurrences at head: 1
+A inputs.py:plausible_kw CMP_BOUND 2f4a7ff5 | line occurrences at head: 1
+A inputs.py:plausible_kw RETURN_DEL 2f4a7ff5 | line occurrences at head: 1
+removed 6 added 10 modified 0
