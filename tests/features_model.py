@@ -17020,7 +17020,7 @@ for _sk_m in _sk_plants:
                                  buffer_tank_temperature=float(_sk_rng.uniform(18.0, 50.0)))
         _sk_out, _sk_pump = float(_sk_rng.uniform(-15.0, 5.0)), float(_sk_rng.uniform(0.0, 3.0)) * (_sk_rng.random() < 0.5)
         _sk_hold, _sk_row = (None, 45.0)[int(_sk_rng.integers(2))], []
-        for _sk_cap in (None, 0.001, 0.05, 0.5, 2.0, 5.0, 12.0):
+        for _sk_cap in (None, 0.0, 0.05, 0.5, 2.0, 5.0, 12.0):
             _sk_row.append(_sk_given(_sk_m, _sk_state, _sk_pump, _sk_out, None if _sk_cap is None else _hm_vs.SourceStep(_sk_cap, _sk_hold, 5.0)))
         _sk_lifted += _sk_row[2][1] > 0.0
         if any((kw < _sk_row[0][0] - 1e-9).any() for kw, _ in _sk_row):

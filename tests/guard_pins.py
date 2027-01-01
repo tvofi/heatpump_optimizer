@@ -19881,6 +19881,7 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
                                 np.array([[0.5, 2.0]]), np.array([True, True]))
         warm = vs._at_one_water(had, np.zeros((2, 1)), np.array([[27.0], [30.0]]), 27.0, np.zeros((2, 6)), np.array([True] * 6))
     lifts = [vs.series_lift([(2.0, 24.0)], 35.0, 26.0, None, vs.SourceStep(kw, None, 5.0), 15.0) for kw in (0.5, 4.0)]
+    dark, unlit = vs.series_lift([(2.0, 30.0), (1.0, 20.0)], 35.0, 40.0, None, vs.SourceStep(0.0, None, 5.0), 5.0)
     shut_slab = tuple(zg.ZoneGroupSpec(name, name, emitter_kind="slab", slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=kw) for name, kw in (("a", 0.5), ("b", 0.0)))
     with mock.patch.object(vs, "zone_conductances", return_value=[0.5, 0.5]):
         curve = vs._curve_circuits(replace(ThermalParameters(), zone_groups=shut_slab))
@@ -19911,6 +19912,8 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
         "valve_store.direct_limits: sure by the lightest thing a circuit heats, one with no share asking nothing": np.isclose(sure, 0.2 / 2.0, rtol=1e-6),
         "valve_store.series_lift: a source under its need heats the circuits, one over it the store beside them": (
             np.allclose([float(one[0][0]) for one in lifts], [0.0, -2.0]) and np.allclose([float(one[1][0]) for one in lifts], [0.5, 4.0])),
+        "valve_store.series_lift: a source of 0 kW is off, and a tank over the lift gives all": (
+            [float(kw) for kw in (*dark, *unlit)] == [2.0, 1.0, 0.0, 0.0]),
         "valve_store._at_one_water: the heat goes where one water brings it, and no circuit under what the tank alone gave it": (
             np.allclose(one.stores + one.source, [[3.0, 7.0, 2.0, 1.0, 1.5, 0.0], [0.0, 1.0, 0.0, 3.0, 1.5, 0.0]])
             and np.allclose(one.source.sum(axis=0), had.source.sum(axis=0)) and np.array_equal(one.stores[:, 4], had.stores[:, 4])
