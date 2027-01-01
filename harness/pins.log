@@ -1,0 +1,34 @@
+SURVIVOR no-upper [guard_pins rc=0] custom_components/heatpump_optimizer/emitter_learning.py:_start_scale CLAMP_DROP e93ad13c
+   return (max(nameplate / first, START_MIN))
+   tests/features_model.py rc=0 427s fails=0
+      tail: Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+SURVIVOR no-lower [guard_pins rc=0] custom_components/heatpump_optimizer/emitter_learning.py:_start_scale CLAMP_DROP e93ad13c
+   return min((nameplate / first), START_MAX)
+   tests/features_model.py rc=1 429s fails=3
+      FAIL zone groups start at the conductances the plan has for them, and learn by the straight line it runs them on  [[nan, nan, nan] [0.8166666666666667, 0.3500000000000000
+      FAIL a zone told to take no heat, one with no first value and one with neither start where the plan has them
+      2 of 1224 FEATURE CHECKS (MODEL SEAM) FAILED
+      tail: Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+clean [guard_pins rc=0] 
+   
+   tests/features_model.py rc=0 429s fails=0
+      tail: Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+PIN custom_components/heatpump_optimizer/heat_energy.py:store_heat_kw GUARD_OFF 80bb99f8
+   if False:
+   tests/guard_pins.py rc=1 27s fails=2
+      FAIL r12-late-5016-3b ThermalLearning requires meter or running signal for pump-off
+      1 of 1206 GUARD PIN CHECKS FAILED
+      tail: DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+PIN custom_components/heatpump_optimizer/thermal_learning.py:_emitter_record_trust BOOLOP f831dd51
+   return {"metered": install.measured_power or install.measured_heat, "duty_unseen": install.measured_heat or not install.duty_named}
+   tests/features_model.py rc=1 398s fails=4
+      FAIL a store from before #5067 comes out at the plan's figure after one agreeing sample, part of the way after one low one, and at the learned figure after many; a second
+      FAIL a heat meter's record from before the update is dropped only where no entity named the pump's duty, and the new record never is (#5067)
+      FAIL a store seeded from the earlier evidence keeps its seed as the start, its bend whole  [() 0.0]
+      tail: Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+PIN custom_components/heatpump_optimizer/emitter_learning.py:_moved_start GUARD_OFF 79a1d70c
+   if False:
+   tests/features_model.py rc=1 418s fails=2
+      FAIL a store from before #5067 comes out at the plan's figure after one agreeing sample, part of the way after one low one, and at the learned figure after many; a second
+      1 of 1224 FEATURE CHECKS (MODEL SEAM) FAILED
+      tail: Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub

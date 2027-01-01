@@ -1,0 +1,42 @@
+
+## two-zone radiators/radiators, radiator_power_fraction 0.0: start [1.0, 7.264]
+  head            n=13/1 start=[1.0, 7.264] strengths=[1.0, 0.5241] ev=0.9997090559712113
+      reload n=13/1 start=[1.0, 7.264] strengths=[1.0, 0.5241] ev=0.9997090559712113
+  start:no-upper  n=13/1 start=[1.0, 7.264] strengths=[1.0, 0.5241] ev=0.9997090559712113
+      reload n=13/1 start=[1.0, 7.264] strengths=[1.0, 0.5241] ev=0.9997090559712113
+  start:no-lower  n=13/1 start=[1.0, 7.264] strengths=[1.0, 0.5241] ev=0.9997090559712113
+      reload n=13/1 start=[1.0, 7.264] strengths=[1.0, 0.5241] ev=0.9997090559712113
+  parse:>MIN      n=13/1 start=[1.0, 7.264] strengths=[1.0, 0.5241] ev=0.9997090559712113
+      reload n=13/1 start=[1.0, 7.264] strengths=[1.0, 0.5241] ev=0.9997090559712113
+  parse:<MAX      n=13/1 start=[1.0, 7.264] strengths=[1.0, 0.5241] ev=0.9997090559712113
+      reload n=13/1 start=[1.0, 7.264] strengths=[1.0, 0.5241] ev=0.9997090559712113
+  evid:no-max     n=13/1 start=[1.0, 7.264] strengths=[1.0, 0.5241] ev=0.9997090559712113
+      reload n=13/1 start=[1.0, 7.264] strengths=[1.0, 0.5241] ev=0.9997090559712113
+
+## two-zone radiators/floor, radiator_power_fraction 1.0: start [7.264, 1.0]
+  head            n=13/1 start=[7.264, 1.0] strengths=[0.5275, 1.0] ev=0.9997048046232238
+      reload n=13/1 start=[7.264, 1.0] strengths=[0.5275, 1.0] ev=0.9997048046232238
+  start:no-upper  n=13/1 start=[7.264, 1.0] strengths=[0.5275, 1.0] ev=0.9997048046232238
+      reload n=13/1 start=[7.264, 1.0] strengths=[0.5275, 1.0] ev=0.9997048046232238
+  start:no-lower  n=13/1 start=[7.264, 1.0] strengths=[0.5275, 1.0] ev=0.9997048046232238
+      reload n=13/1 start=[7.264, 1.0] strengths=[0.5275, 1.0] ev=0.9997048046232238
+  parse:>MIN      n=13/1 start=[7.264, 1.0] strengths=[0.5275, 1.0] ev=0.9997048046232238
+      reload n=13/1 start=[7.264, 1.0] strengths=[0.5275, 1.0] ev=0.9997048046232238
+  parse:<MAX      n=13/1 start=[7.264, 1.0] strengths=[0.5275, 1.0] ev=0.9997048046232238
+      reload n=13/1 start=[7.264, 1.0] strengths=[0.5275, 1.0] ev=0.9997048046232238
+  evid:no-max     n=13/1 start=[7.264, 1.0] strengths=[0.5275, 1.0] ev=0.9997048046232238
+      reload n=13/1 start=[7.264, 1.0] strengths=[0.5275, 1.0] ev=0.9997048046232238
+
+## zone groups, b without an emitter (zone_answers.py:160): start [15.25, 0.001]
+  head            n=13/2 start=[15.25, 0.001] strengths=[1.092, 0.001] ev=0.9997253473277201
+      reload n=13/2 start=[15.25, 0.001] strengths=[1.092, 0.001] ev=0.9997253473277201
+  start:no-upper  n=13/2 start=[15.25, 0.001] strengths=[1.092, 0.001] ev=0.9997253473277201
+      reload n=13/2 start=[15.25, 0.001] strengths=[1.092, 0.001] ev=0.9997253473277201
+  start:no-lower  n=13/2 start=[15.25, 0.0] strengths=[nan, nan] ev=0.0
+      reload n=0/0 start=[15.25, 0.0] strengths=[] ev=0.0
+  parse:>MIN      n=13/2 start=[15.25, 0.001] strengths=[1.092, 0.001] ev=0.9997253473277201
+      reload n=0/0 start=[15.25, 0.001] strengths=[] ev=0.0
+  parse:<MAX      n=13/2 start=[15.25, 0.001] strengths=[1.092, 0.001] ev=0.9997253473277201
+      reload n=13/2 start=[15.25, 0.001] strengths=[1.092, 0.001] ev=0.9997253473277201
+  evid:no-max     n=13/2 start=[15.25, 0.001] strengths=[1.092, 0.001] ev=0.9997253473277201
+      reload n=13/2 start=[15.25, 0.001] strengths=[1.092, 0.001] ev=0.9997253473277201

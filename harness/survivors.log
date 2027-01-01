@@ -1,0 +1,119 @@
+
+## one-zone radiators {}: first=[0.18356453992030924] start=[7.263566993451853]
+  head            n=13/1 start=[7.264] strengths=[0.5293] ev=0.9996999251289438
+      reload n=13/1 start=[7.264] strengths=[0.5293] ev=0.9996999251289438
+  start:no-upper  n=13/1 start=[7.264] strengths=[0.5293] ev=0.9996999251289438
+      reload n=13/1 start=[7.264] strengths=[0.5293] ev=0.9996999251289438
+  start:no-lower  n=13/1 start=[7.264] strengths=[0.5293] ev=0.9996999251289438
+      reload n=13/1 start=[7.264] strengths=[0.5293] ev=0.9996999251289438
+  parse:>MIN      n=13/1 start=[7.264] strengths=[0.5293] ev=0.9996999251289438
+      reload n=13/1 start=[7.264] strengths=[0.5293] ev=0.9996999251289438
+  parse:<MAX      n=13/1 start=[7.264] strengths=[0.5293] ev=0.9996999251289438
+      reload n=13/1 start=[7.264] strengths=[0.5293] ev=0.9996999251289438
+  evid:no-max     n=13/1 start=[7.264] strengths=[0.5293] ev=0.9996999251289438
+      reload n=13/1 start=[7.264] strengths=[0.5293] ev=0.9996999251289438
+
+## one-zone radiators {'max_electrical_power': 0.0}: first=[0.18356453992030924] start=[0.001]
+  head            n=13/1 start=[0.001] strengths=[0.001051] ev=0.00010842594060878064
+      reload n=13/1 start=[0.001] strengths=[0.001051] ev=0.00010842594060878064
+  start:no-upper  n=13/1 start=[0.001] strengths=[0.001051] ev=0.00010842594060878064
+      reload n=13/1 start=[0.001] strengths=[0.001051] ev=0.00010842594060878064
+  start:no-lower  n=13/1 start=[0.0] strengths=[nan] ev=nan
+      reload n=0/0 start=[0.0] strengths=[] ev=0.0
+  parse:>MIN      n=13/1 start=[0.001] strengths=[0.001051] ev=0.00010842594060878064
+      reload n=0/0 start=[0.001] strengths=[] ev=0.0
+  parse:<MAX      n=13/1 start=[0.001] strengths=[0.001051] ev=0.00010842594060878064
+      reload n=13/1 start=[0.001] strengths=[0.001051] ev=0.00010842594060878064
+  evid:no-max     n=13/1 start=[0.001] strengths=[0.001051] ev=0.00010842594060878064
+      reload n=13/1 start=[0.001] strengths=[0.001051] ev=0.00010842594060878064
+
+## two-zone radiators/floor {'max_electrical_power': 0.0}: first=[0.0734258159681237, 0.4253829321663019] start=[0.001, 0.001]
+  head            n=13/2 start=[0.001, 0.001] strengths=[0.001021, 0.001125] ev=0.0006468185116262903
+      reload n=13/2 start=[0.001, 0.001] strengths=[0.001021, 0.001125] ev=0.0006468185116262903
+  start:no-upper  n=13/2 start=[0.001, 0.001] strengths=[0.001021, 0.001125] ev=0.0006468185116262903
+      reload n=13/2 start=[0.001, 0.001] strengths=[0.001021, 0.001125] ev=0.0006468185116262903
+  start:no-lower  n=13/2 start=[0.0, 0.0] strengths=[nan, nan] ev=0.0
+      reload n=0/0 start=[0.0, 0.0] strengths=[] ev=0.0
+  parse:>MIN      n=13/2 start=[0.001, 0.001] strengths=[0.001021, 0.001125] ev=0.0006468185116262903
+      reload n=0/0 start=[0.001, 0.001] strengths=[] ev=0.0
+  parse:<MAX      n=13/2 start=[0.001, 0.001] strengths=[0.001021, 0.001125] ev=0.0006468185116262903
+      reload n=13/2 start=[0.001, 0.001] strengths=[0.001021, 0.001125] ev=0.0006468185116262903
+  evid:no-max     n=13/2 start=[0.001, 0.001] strengths=[0.001021, 0.001125] ev=0.0006468185116262903
+      reload n=13/2 start=[0.001, 0.001] strengths=[0.001021, 0.001125] ev=0.0006468185116262903
+
+## one-zone radiators {'max_electrical_power': 1000000.0}: first=[0.18356453992030924] start=[1000.0]
+  head            n=13/1 start=[1000.0] strengths=[0.5469] ev=0.9999999802279167
+      reload n=13/1 start=[1000.0] strengths=[0.5469] ev=0.9999999802279167
+  start:no-upper  n=13/1 start=[1453000.0] strengths=[0.5552] ev=0.9999999999999896
+      reload n=0/0 start=[1453000.0] strengths=[] ev=0.0
+  start:no-lower  n=13/1 start=[1000.0] strengths=[0.5469] ev=0.9999999802279167
+      reload n=13/1 start=[1000.0] strengths=[0.5469] ev=0.9999999802279167
+  parse:>MIN      n=13/1 start=[1000.0] strengths=[0.5469] ev=0.9999999802279167
+      reload n=13/1 start=[1000.0] strengths=[0.5469] ev=0.9999999802279167
+  parse:<MAX      n=13/1 start=[1000.0] strengths=[0.5469] ev=0.9999999802279167
+      reload n=0/0 start=[1000.0] strengths=[] ev=0.0
+  evid:no-max     n=13/1 start=[1000.0] strengths=[0.5469] ev=0.9999999802279167
+      reload n=13/1 start=[1000.0] strengths=[0.5469] ev=0.9999999802279167
+
+## one-zone radiators {'heat_loss_coefficient': 1e-05}: first=[1.0198029995572737e-05] start=[1000.0]
+  head            n=13/0 start=[1000.0] strengths=[2875.0] ev=0.2500933121404769
+      reload n=13/0 start=[1000.0] strengths=[2875.0] ev=0.2500933121404769
+  start:no-upper  n=13/0 start=[130700.0] strengths=[9428.0] ev=0.9997001160923504
+      reload n=0/0 start=[130700.0] strengths=[] ev=0.0
+  start:no-lower  n=13/0 start=[1000.0] strengths=[2875.0] ev=0.2500933121404769
+      reload n=13/0 start=[1000.0] strengths=[2875.0] ev=0.2500933121404769
+  parse:>MIN      n=13/0 start=[1000.0] strengths=[2875.0] ev=0.2500933121404769
+      reload n=13/0 start=[1000.0] strengths=[2875.0] ev=0.2500933121404769
+  parse:<MAX      n=13/0 start=[1000.0] strengths=[2875.0] ev=0.2500933121404769
+      reload n=0/0 start=[1000.0] strengths=[] ev=0.0
+  evid:no-max     n=13/0 start=[1000.0] strengths=[2875.0] ev=0.2500933121404769
+      reload n=13/0 start=[1000.0] strengths=[2875.0] ev=0.2500933121404769
+
+## one-zone radiators {'heat_loss_coefficient': 0.0}: first=[0.0] start=[1000.0]
+  head            n=13/0 start=[1000.0] strengths=[1000.0] ev=0.0
+      reload n=13/0 start=[1000.0] strengths=[1000.0] ev=0.0
+  start:no-upper  n=13/0 start=[1000.0] strengths=[1000.0] ev=0.0
+      reload n=13/0 start=[1000.0] strengths=[1000.0] ev=0.0
+  start:no-lower  n=13/0 start=[1000.0] strengths=[1000.0] ev=0.0
+      reload n=13/0 start=[1000.0] strengths=[1000.0] ev=0.0
+  parse:>MIN      n=13/0 start=[1000.0] strengths=[1000.0] ev=0.0
+      reload n=13/0 start=[1000.0] strengths=[1000.0] ev=0.0
+  parse:<MAX      n=13/0 start=[1000.0] strengths=[1000.0] ev=0.0
+      reload n=0/0 start=[1000.0] strengths=[] ev=0.0
+  evid:no-max     n=13/0 start=[1000.0] strengths=[1000.0] ev=-2.220446049250313e-16
+      reload n=13/0 start=[1000.0] strengths=[1000.0] ev=-2.220446049250313e-16
+
+## two-zone radiators/radiators {'upper_floor_heat_loss': 0.0}: first=[0.03263369598583275, 0.04895054397874913] start=[16.34302573526667, 16.34302573526667]
+  head            n=13/1 start=[16.34, 16.34] strengths=[0.2083, 1.882] ev=0.99935073078239
+      reload n=13/1 start=[16.34, 16.34] strengths=[0.2083, 1.882] ev=0.99935073078239
+  start:no-upper  n=13/1 start=[16.34, 16.34] strengths=[0.2083, 1.882] ev=0.99935073078239
+      reload n=13/1 start=[16.34, 16.34] strengths=[0.2083, 1.882] ev=0.99935073078239
+  start:no-lower  n=13/1 start=[16.34, 16.34] strengths=[0.2083, 1.882] ev=0.99935073078239
+      reload n=13/1 start=[16.34, 16.34] strengths=[0.2083, 1.882] ev=0.99935073078239
+  parse:>MIN      n=13/1 start=[16.34, 16.34] strengths=[0.2083, 1.882] ev=0.99935073078239
+      reload n=13/1 start=[16.34, 16.34] strengths=[0.2083, 1.882] ev=0.99935073078239
+  parse:<MAX      n=13/1 start=[16.34, 16.34] strengths=[0.2083, 1.882] ev=0.99935073078239
+      reload n=13/1 start=[16.34, 16.34] strengths=[0.2083, 1.882] ev=0.99935073078239
+  evid:no-max     n=13/1 start=[16.34, 16.34] strengths=[0.2083, 1.882] ev=0.99935073078239
+      reload n=13/1 start=[16.34, 16.34] strengths=[0.2083, 1.882] ev=0.99935073078239
+
+## records of v12.0.0, no sample and 1e-9 of one; and one put exactly on the old prior
+one-zone radiators writer's precision [[2.040816]] exact 2.0408163265306127
+  written head       n=0/0 start=[7.264] strengths=[] ev=0.0
+  written moved:>=   n=0/0 start=[7.264] strengths=[] ev=0.0
+  exact   head       n=0/0 start=[7.264] strengths=[] ev=0.0
+  exact   moved:>=   RAISES ZeroDivisionError: division by zero
+two-zone radiators/floor writer's precision [[2.040816, 0.0], [0.0, 2.040816]] exact 2.0408163265306127
+  written head       n=0/0 start=[7.264, 1.881] strengths=[] ev=0.0
+  written moved:>=   n=0/0 start=[7.264, 1.881] strengths=[] ev=0.0
+  exact   head       n=0/0 start=[7.264, 1.881] strengths=[] ev=0.0
+  exact   moved:>=   RAISES ZeroDivisionError: division by zero
+two-zone floor/floor writer's precision [[2.040816, 0.0], [0.0, 2.040816]] exact 2.0408163265306127
+  written head       n=0/0 start=[2.119, 1.881] strengths=[] ev=0.0
+  written moved:>=   n=0/0 start=[2.119, 1.881] strengths=[] ev=0.0
+  exact   head       n=0/0 start=[2.119, 1.881] strengths=[] ev=0.0
+  exact   moved:>=   RAISES ZeroDivisionError: division by zero
+
+## evidence over old and new records: least value seen
+  head         records 450 least 0.0 below zero 0
+  evid:no-max  records 450 least -8.441576148099372e-06 below zero 265
