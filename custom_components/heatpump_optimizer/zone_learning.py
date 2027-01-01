@@ -411,18 +411,14 @@ QUARTER_EMITTER_SHARE = 0.25
 
 
 def quarter_zones(zones: Sequence[SplitZone], params: ThermalParameters, state: ThermalState) -> tuple[SplitZone, ...]:
-    """Those of ``zones`` whose emitters gave under ``QUARTER_EMITTER_SHARE`` of the zone's loss at ``state``.
+    """Those of ``zones``, all ``measurable`` at ``state``, whose emitters gave under ``QUARTER_EMITTER_SHARE`` of the zone's loss there.
 
     All of them where the rule does not apply: nothing learned of the emitters, no valve, or a single zone."""
     if not params.emitter_output or not mixing_valve.is_throttling(params.mixing_valve_mode) or len(params.zones) <= 1:
         return tuple(zones)
     given, air = zone_draws_kw(params, state, state.buffer_tank_temperature), zone_temperatures(params, state)[0]
-
-    def learns(zone: SplitZone) -> bool:
-        loss_kw = zone.base_u * params.house_heat_loss_scale * max(0.0, float(air[zone.place]) - state.outdoor_temperature)
-        return loss_kw <= 1e-9 or bool(given[zone.place] < QUARTER_EMITTER_SHARE * loss_kw)
-
-    return tuple(zone for zone in zones if learns(zone))
+    return tuple(zone for zone in zones if given[zone.place] < QUARTER_EMITTER_SHARE * zone.base_u * params.house_heat_loss_scale * (
+        air[zone.place] - state.outdoor_temperature))
 
 
 def separable_zones(owner: Any, params: ThermalParameters) -> tuple[bool, ...]:

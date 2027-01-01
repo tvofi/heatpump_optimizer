@@ -11434,13 +11434,12 @@ def _r12_batch_e_tighten_c_pins() -> dict[str, bool]:
     )
     # A zone whose loss is exactly four times what its emitters gave: a quarter is not under a quarter.
     kw_lo = tc_vs.zone_draws_kw(p_v2, st_warm, 45.0)[1]
-    (at_quarter, over, under), cold = (sz_lo._replace(base_u=kw_lo * part / 20.0) for part in (4.0, 3.99, 4.01)), dataclasses.replace(st_warm, outdoor_temperature=20.0)
+    at_quarter, over, under = (sz_lo._replace(base_u=kw_lo * part / 20.0) for part in (4.0, 3.99, 4.01))
     checks["zone_learning quarter_zones exact boundaries, and where the rule does not apply"] = (
         tc_zl.quarter_zones((at_quarter, over, under), p_v2, st_warm) == (under,)
         and tc_zl.quarter_zones((over,), dataclasses.replace(p_v2, emitter_output=()), st_warm) == (over,)
         and tc_zl.quarter_zones((over,), dataclasses.replace(p_v2, mixing_valve_mode="none"), st_warm) == (over,)
         and tc_zl.quarter_zones((over,), dataclasses.replace(p_v2, two_zone_enabled=False), st_warm) == (over,)
-        and tc_zl.quarter_zones((over,), p_v2, cold) == (over,)
     )
     checks["zone_learning quarter_zones filters when emitter_output set"] = (
         tc_zl.quarter_zones((sz_lo,), ThermalParameters(mixing_valve_mode=tc_mv.MODE_MANUAL), st_warm) == (sz_lo,)
@@ -12965,15 +12964,13 @@ def _r12_batch_e_v6_pins() -> dict[str, bool]:
     sf_nz = em.still_fans(SimpleNamespace(read_bool=lambda _k: SimpleNamespace(ok=True, flag=False)), p_nz0)
     p_2z_mv = _dc_replace(p_2sl, emitter_output=(("upper", 1.0), ("lower", 1.0)))
     sz_up = zl.SplitZone("upper", 0, 0.12, 4.0)
-    st_warm = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=20.0, buffer_tank_temperature=40.0)
     st_cold = tm.ThermalState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, outdoor_temperature=-5.0, buffer_tank_temperature=40.0)
     euq_1z = zl.quarter_zones((sz_up,), _dc_replace(p_1z, mixing_valve_mode=mv.MODE_MANUAL, emitter_output=(("house", 1.0),)), st_cold)
-    euq_0loss = zl.quarter_zones((sz_up,), p_2z_mv, st_warm)
     qz_no_eo = zl.quarter_zones((sz_up,), _dc_replace(p_2z_mv, emitter_output=()), st_cold)
     qz_with_eo = zl.quarter_zones((sz_up,), p_2z_mv, st_cold)
     out["emitters L644/L679 & zone_learning L425/L428/L442/L466"] = (
         zc_zero == [0.0, 0.0] and sf_nz == ()
-        and euq_1z == (sz_up,) and euq_0loss == (sz_up,)
+        and euq_1z == (sz_up,)
         and qz_no_eo == (sz_up,) and qz_with_eo == ()
     )
 
@@ -18900,12 +18897,6 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     rdr_fan = SimpleNamespace(read_bool=lambda _e: SimpleNamespace(ok=True, flag=False))
     em_679 = em.still_fans(rdr_fan, p_nz_fan) == ()
 
-    # --- 3. zone_learning.py:428 CMP_BOUND ---
-    p_zl = ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", house_heat_loss_scale=1.0, emitter_output=(("upper", 1.0), ("lower", 1.0)))
-    z_zl = zl.SplitZone("lower", 1, 1e-9, 2.0)
-    st_zl = ThermalState(room_temperature=21.0, lower_floor_temperature=21.0, outdoor_temperature=20.0)
-    zl_428 = zl.quarter_zones((z_zl,), p_zl, st_zl) == (z_zl,)
-
     # --- 4. thermal_model.py:3699 GUARD_OFF & 3865 CLAMP_DROP ---
     p_2slab = ThermalParameters(
         two_zone_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=200.0,
@@ -19078,7 +19069,6 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         "batch-e-36 emitter_learning L829 empty covariance guard": el_829,
         "batch-e-36 emitter_learning L853-854 var clamp & zero excess_weight": el_853 and el_854,
         "batch-e-36 emitters L679 still_fans nzone guard": em_679,
-        "batch-e-36 zone_learning L428 exact 1e-9 loss_kw": zl_428,
         "batch-e-36 thermal_model L3699 upper slab filled in & L3865 stiff step exact": tm_3699 and tm_3865,
         "batch-e-36 sysid L290 bent clamp & L757 identifiability bounds": sid_290 and sid_757,
         "batch-e-36 sensor L280 UpperSlabTempSensor 1 vs 2 slabs": sens_280,
