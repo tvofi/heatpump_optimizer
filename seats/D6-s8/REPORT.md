@@ -107,7 +107,7 @@ Run from the export root with `PYTHONPATH=tests/hastub`. `HA_PYTHON`, an interpr
 
 ## Not finished
 
-- 5 distinct claims (7 units) stay undecided after up to five searches each. What decides them stands on GitHub, which this dimension does not read, or on hosts this session's network policy refuses (boverket.se, rinfo.boverket.se, insu.se, the vendor manual's host, tariff pages). not_reached names the obstacle of each.
+- 5 distinct claims (7 units) stay undecided after up to six searches each. What decides them stands on GitHub, which this dimension does not read, or on hosts this session's network policy refuses (boverket.se, rinfo.boverket.se, insu.se, the vendor manual's host, tariff pages). not_reached names the obstacle of each.
 - Of the 2106 distinct true claims, 57 rest on a probe that runs or reads the thing itself, 44 on a recorded outside fact or longer run (sources.json) and 2005 on the deciding statement named in evidence.tsv, which claims.py finds in executable code. Helper agents located most of those statements and the seat judged from their notes; it did not read each one. The harness shows that the statement is there, not that the whole sentence follows from it.
 - Facts from the web were taken from search summaries; no page could be opened. Two of the false sentences (pump efficiency, 60 °C limit) and six true ones rest on them. Pictures were read by eye; pages.py compares the captions with that reading and with the file's hash.
 - 98 of those claims were traced as narrower or wider than the code, and judged true by the seat because the sentence holds in the case it is about. evidence.tsv has the note for each. A stricter reader could call some of them false.
@@ -115,11 +115,11 @@ Run from the export root with `PYTHONPATH=tests/hastub`. `HA_PYTHON`, an interpr
 
 Undecided:
 
-- config/step/device_prefill/description: 2 units undecided (6120eb37d5), register 601 of the GCHV pumps is described only in a package on GitHub, which this dimension does not read; four searches, npm and PyPI hold no table of it
-- options/step/entities/sections/indoor/data_description/space_setpoint_power_feedback: 1 unit undecided (ba8aab9128), the timeout, hysteresis and restart behaviour stand in vendor manual 83026900, whose host the network policy refuses
-- options/step/comfort/sections/mold/data_description/thermal_bridge_frsi: 1 unit undecided (fd729c07ae), searches show no fRsi in Boverket's editions, but absence needs the full text and boverket.se, rinfo.boverket.se and insu.se are refused
-- options/step/grid/data_description/peak_tariff_peaks_averaged: 1 unit undecided (b1ec1161e5), sources name companies averaging one, two, three or five hours and contradict each other; no full list found, pages refused
-- issues/pump_mode_cooling_cool/description: 2 units undecided (586d69a3d6), five searches found pumps that resume the last mode or start in heating after a power cut, none that ends up in cooling
+- config/step/device_prefill/description: 2 units undecided (6120eb37d5), register 601 of the GCHV pumps is described only in a package on GitHub, which this dimension does not read; four searches, npm and PyPI hold no table of it. Obstacle, tried on 2027-01-01: a further search for the GCHV register table found none (gchv pages and device.report named, rotenso.com answers 403 at the session's proxy).
+- options/step/entities/sections/indoor/data_description/space_setpoint_power_feedback: 1 unit undecided (ba8aab9128), the timeout, hysteresis and restart behaviour stand in vendor manual 83026900, whose host the network policy refuses. Obstacle, tried on 2027-01-01: a further search found no text on the 600 s timeout; mw.ait-group.net, api.library.loxone.com and haustechnikdialog.de answer 403 at the session's proxy.
+- options/step/comfort/sections/mold/data_description/thermal_bridge_frsi: 1 unit undecided (fd729c07ae), searches show no fRsi in Boverket's editions, but absence needs the full text and boverket.se, rinfo.boverket.se and insu.se are refused. Obstacle, tried on 2027-01-01: a further search found 0.75 for Switzerland and the United Kingdom and nothing for Sweden; boverket.se, docplayer.se and web.archive.org answer 403 at the session's proxy.
+- options/step/grid/data_description/peak_tariff_peaks_averaged: 1 unit undecided (b1ec1161e5), sources name companies averaging one, two, three or five hours and contradict each other; no full list found, pages refused. Obstacle, tried on 2027-01-01: a further search found "most companies use the 2-3 highest hours" and "three to five", no count; ei.se answers 403 at the session's proxy.
+- issues/pump_mode_cooling_cool/description: 2 units undecided (586d69a3d6), five searches found pumps that resume the last mode or start in heating after a power cut, none that ends up in cooling. Obstacle, tried on 2027-01-01: a further search over Rotenso and Tuya pumps found restore settings, none naming cooling; the behaviour needs such a pump or its service manual.
 
 ## Leads
 
