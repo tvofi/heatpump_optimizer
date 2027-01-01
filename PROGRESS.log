@@ -3,3 +3,4 @@
 1798762613 CKPT read code, design chosen snapshot 9ce46be2bc62
 1798762939 HB alive
 1798763172 CKPT fix committed, tests running snapshot bf74b20837a3
+1798763331 HB waits for done-gate
