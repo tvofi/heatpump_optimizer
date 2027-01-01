@@ -1,0 +1,54 @@
+id	verdict	mech	into	reason
+D2-s4-01	keep	cop-fold-fixed-point		accuracy.py MeasuredCop._judge_ratio returns None on ASK_FOLLOWS or inside COP_ASK_TOLERANCE without the scale probe; target is scale x asked/drawn, which has no fixed point on a power-led draw. Independent of the other mechs; high
+D1-s3-86	keep	one-number-reader		Same rule as D1-s3-77 at two inner sites (accuracy.py:580, thermal_model.py:3089); judge: no outside input reaches them
+D1-s3-77	keep	one-number-reader		const.finite_float (const.py:1636) is already the declared one coercion; these sites kept hand-written try/float
+D7-s2-03	keep	interval-freeze		_freeze_facts (coordinator.py:2574) reads signals.defrosting now; only the supply departures (frost_hold.departures) carry interval memory. Must follow D15-s2-72
+D15-s2-72	keep	snapshot-sensor-health		_inputs_unhealthy (coordinator.py:6663) asks the learner freeze, whose reasons include defrost, boost, tail. Lands BEFORE D7-s2-03, which adds more frozen cycles
+D14-s1-72	keep	coupling-off-loop		flow_lift.py:238 still steps the model in the fold; judge measured 0.88 ms a cycle, so lowest priority
+D14-s1-75	keep	forward-day-counter		curve_learning.observe/record_day, SnapshotRing.observe_bias and dhw async_learn_usage each compare day != last
+D7-s3-76	keep	ratchet-resolves-loads		Both imports still at HEAD (dhw_charges.py:22, emitter_learning.py)
+D2-s4-75	keep	dhw-release-on-every-exit		dhw_learning.async_learn_dynamics: falls are released at each exit by _learn_released, due is dropped at the occupied exit
+D1-s2-71	keep	save-takes-a-builder		store.async_save (store.py:486) waits after the payload was built; its docstring claims the property it does not hold
+D2-s4-02	keep	one-standby-fold		StandbyCooling.async_learn and fold_buffer_cooling are two copies of one law with the same one-cycle divisor and minimum gate
+D0-s1-01	keep	dhw-prune-after-repairs		Same stage list as D0-s3-01; a prune cures the blocks bought by rounding, not the trickle seed; the seed half belongs to R13-HOT-WATER-STEP
+D0-s2-01	merge	dhw-prune-after-repairs	D0-s3-01	Same place (after ship_charges), same cell, same redundant step 68
+D0-s3-01	keep	dhw-prune-after-repairs		No stage after ship_charges/hold_to_the_hour (dhw_charges.py:552) takes a step back
+D2-s4-79	keep	running-draw-owner		_run_asked filters by config[0] (draw_range.py:590). Filter in ask_evidence only: floor_evidence needs asks down to 0.85 x the floor in force or the floor can never come down
+D2-s4-04	keep	running-draw-owner		at_running_floor trusts the configured minimum as the floor before one is learned
+D7-s3-04	keep	running-draw-owner		meter_on_kw (draw_range.py:755) and running_kw (:778) start from different floors
+D1-s3-76	keep	one-number-reader		_parse_matrices still np.array(raw, dtype=float) after #5081; drift._finite_floats already does it right
+D15-s2-78	done	heat-attribution		PR #5081 (#5067): heat_energy.store_heat_kw (heat_energy.py:311) returns None for plan-only hot water, build_cycle_sample passes it, _skip_unmetered_store drops the window; _trusted_record refuses records taught before
+D17-s2-01	keep	loop-reading-store		emitters.read_fields (emitters.py:345) returns the only slab whichever floor it is on
+D2-s4-74	keep	learner-declaration		fabric_learning.SENSOR_LEARNERS still without emitter_output, accuracy, comfort and eight sensor keys
+D15-s1-76	keep	learner-declaration		An unchanged id cannot be detected as moved; the same table gives the owner one action 'this sensor was moved' plus a guide line. Alternative: text only
+D12-s3-72	keep	heat-attribution		heat_energy.py:720 gates _unseen on heat_kwh > last in the same cycle
+D12-s3-01	keep	heat-attribution		heat_energy.unplanned_charge (heat_energy.py:366) needs a.space > 0, so an idle plan hides a charge; dhw_share then gives all to space
+D7-s3-11	keep	ratchet-resolves-loads		learning_freeze.py:136 has no caller; the method in thermal_learning.py:1511 replaced it
+D10-s2-02	keep	feature-off-withdraws		legionella._close_disabled (legionella.py:276) clears the cycle, not the two notices; the efficiency notice has no off path
+D16-s2-72	keep	effective-plan		pump_arbiter._effective zeroes dhw only, and the supply half never asks it. Arbiter seam: hand to that owner (R12-SEAM-actuation-feedback-P2 / live hotfix group)
+D2-s4-71	keep	sysid-same-plant		Field comment (sysid.py:582) promises a COP axis _slab_ua_told_halfwidth lacks. Judge: the plan divides by the same wrong COP, so correct the promise rather than widen the gate, unless measured
+D7-s2-01	keep	sysid-same-plant		SysIdSample carries no wind or rain and _valve_drive steps without them; the passive learner replays with weather
+D7-s4-01	keep	one-steady-house		Still sysid.py:241,279, valve_store.py:833,1043,1045; also :843 and emitters.through_slabs spell it
+D1-s3-87	keep	one-number-reader		thermal_learning._stored_learner applies before it parses the count
+D2-s4-73	keep	aperture-seed		_fold_aperture's means start at 0; judge: seeding on the first sample gives 1.000 on every day
+D15-s2-79	done	learner-declaration		PR #5075 (#5070): thermal_learning._gives_way, used by _buffer_load_key, gives a rate with 0 samples back to the default
+D7-s2-75	keep	learner-declaration		track_comfort passes only CONF_INDOOR_TEMP_ENTITY but aggregates three zones (thermal_learning.py:753); coordinator stands the room in for a stale lower floor
+D7-s2-02	keep	vent-provisional-folds		Folds stand while vent_cusum builds. Holding them back cures a tripped opening only: x1.75 never trips (0 of 8), so the detector's sensitivity must be designed too
+D12-s3-71	keep	install-asks-owner		probe_install still tests the raw mode (thermal_model.py:1536) beside freq_control.mode_in_force
+D12-s1-71	keep	feature-off-withdraws		legionella_cycle_active (thermal_model.py:348) lacks dhw_enabled; six callers add it, six do not
+D7-s3-08	keep	ratchet-resolves-loads		simulate_step(house), direct_limits(house), _integrate_flag_stored(now), _median(e), _configured(cap) still unread
+D7-s3-07	keep	ratchet-resolves-loads		Step figures written on the model for tests; a returned step record would carry them
+D2-s1-71	keep	series-lift-bound		valve_store.series_lift: stores may go negative when the tank is under the return
+D2-s1-76	keep	coupling-text		Judge: hygiene, the docstring of coupling_flux_kw promises more than the bound gives under draw; text only
+D12-s2-04	keep	one-steady-house		_settled_groups hands per-circuit ua to _nzone_steady, which adds per-zone arrays. High: no plan at all; first slice ships as its own fix
+D7-s3-03	keep	card-reads-running		Card RUNNING_KW 0.05 (card js:8201) against MIN_RUNNING_DRAW_KW 0.1 (const.py:2136)
+D2-s1-01	keep	one-step-state		zone_groups.house_temperatures returns (c*T)/c for a single group
+D7-s3-75	keep	ratchet-resolves-loads		held_limits still computed and dropped in zone_physics._step_valved_fast; also ledger.py:302, replay_doc.py:501
+D9-s1-02	keep	valved-step-cost		_run_span walks every sub-step in the interpreter; #5045/#5058 touched the single step and plant build, not this walk
+D14-s3-06	keep	valved-step-cost		Not shown cured: #5045 and #5058 cut plant lookup and build since; re-run cycle_calls.py at HEAD before any work
+D9-s3-04	keep	valved-step-cost		tests/stress_budgets.json row still 1.54 at HEAD; re-record only after the kernel work
+D7-s1-74	keep	ratchet-resolves-loads		tests/structure.py const_names_read unchanged at HEAD
+D7-s1-04	keep	ratchet-resolves-loads		Private-reach row counts the coordinator only; record today's number as a new row
+D7-s1-03	keep	ratchet-resolves-loads		live_census has no node for fields and self attributes
+D7-s4-72	keep	archscore-literal-clones		tools/audit/archscore only; changes the score's baseline, so land it apart from any score claim
+D15-s2-02	keep	replay-one-id-map		replay half renamed by replay_doc.mask_ids, stores half by the diagnostics pass; learner_entities then compares two namings

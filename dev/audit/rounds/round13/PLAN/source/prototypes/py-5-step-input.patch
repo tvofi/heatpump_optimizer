@@ -1,0 +1,666 @@
+From a56bc977fdc1b1dd344d276943883504dd5577ad Mon Sep 17 00:00:00 2001
+From: proto <proto@localhost>
+Date: Fri, 1 Jan 2027 15:06:52 +0000
+Subject: [PATCH] proto: step-input
+
+---
+ custom_components/heatpump_optimizer/away.py  |  3 +-
+ .../heatpump_optimizer/coordinator.py         |  7 +-
+ .../heatpump_optimizer/dhw_planner.py         |  6 +-
+ .../heatpump_optimizer/diagnosis.py           | 23 ++---
+ .../heatpump_optimizer/flow_lift.py           |  3 +-
+ .../heatpump_optimizer/hybrid_source.py       |  4 +-
+ .../heatpump_optimizer/optimizer.py           | 21 ++---
+ custom_components/heatpump_optimizer/sysid.py | 22 +++--
+ .../heatpump_optimizer/thermal_learning.py    | 53 +++++-------
+ .../heatpump_optimizer/thermal_model.py       | 85 +++++--------------
+ .../heatpump_optimizer/topology.py            |  3 +-
+ .../heatpump_optimizer/zone_physics.py        | 47 +++++-----
+ 12 files changed, 112 insertions(+), 165 deletions(-)
+
+diff --git a/custom_components/heatpump_optimizer/away.py b/custom_components/heatpump_optimizer/away.py
+index 06a95de742..8f39dd3944 100644
+--- a/custom_components/heatpump_optimizer/away.py
++++ b/custom_components/heatpump_optimizer/away.py
+@@ -40,6 +40,7 @@ from .inputs import parse_bool
+ from .payload import AwayView
+ from .store import QuarantiningStore, load_mapping, save_held
+ from .thermal_model import charge_below_kw, power_for_heat_kw
++from .zone_physics import StepInput
+ from .zone_solver import ZoneComfort, own_figures, widened_floor, with_house_band, zone_configs
+ 
+ if TYPE_CHECKING:
+@@ -288,7 +289,7 @@ def estimate_recovery_hours(
+         if sim.room_temperature >= target_temp:
+             return i * step_hours
+         sim = model.simulate_step(
+-            sim, max_power, outdoor_temp, dt_hours=step_hours
++            sim, StepInput(max_power, outdoor_temp), step_hours
+         )
+     return MAX_RECOVERY_HOURS
+ 
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 5fca3fe8dc..411783a6ae 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -824,10 +824,9 @@ async def _hybrid_replayed(coord: Any, interval: thermal_learning.FabricInterval
+     return cast(tuple[float, float] | None, await async_call_held(
+         coord, "replay_failed:hybrid_source", "Hybrid source learning simulation failed: %s",
+         lambda: _await_off_loop(
+-            coord.hass, _hybrid_replay, coord._learned.replay_model(interval), interval.state, interval.power,
+-            interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
+-            interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._learned.flow_bias.house_heat_kw, step,
+-            *((room_kw,) if room_kw is not None else ()),
++            coord.hass, _hybrid_replay, coord._learned.replay_model(interval), interval.state,
++            interval.conditions(coord._current_weather(), heat_kw, room_kw, step), interval.dt_h,
++            coord._learned.flow_bias.house_heat_kw,
+         ),
+     ))
+ 
+diff --git a/custom_components/heatpump_optimizer/dhw_planner.py b/custom_components/heatpump_optimizer/dhw_planner.py
+index c0377f0df1..76dc444546 100644
+--- a/custom_components/heatpump_optimizer/dhw_planner.py
++++ b/custom_components/heatpump_optimizer/dhw_planner.py
+@@ -50,6 +50,7 @@ from .dhw_schedule import (
+ )
+ from .dhw_start import dhw_start_temps, place_startable, startable_steps
+ from .manual_plan import pinned_off, pinned_on
++from .zone_physics import DhwWalk
+ from .thermal_model import (
+     DhwStore,
+     ThermalModel,
+@@ -765,10 +766,7 @@ class DhwPlanner:
+                 else np.asarray(dhw_power, dtype=float)[:n]
+             ),
+             WeatherSeries.from_horizon(h),
+-            step_hours=h.step_hours,
+-            dt_hours=h.dt,
+-            dhw_draw_rates=raw,
+-            valve_targets=h.valve_targets,
++            DhwWalk(h.step_hours, h.dt, raw, h.valve_targets),
+             coil_wood_read=read,
+         )[6]
+         return None if wood is None else read
+diff --git a/custom_components/heatpump_optimizer/diagnosis.py b/custom_components/heatpump_optimizer/diagnosis.py
+index a0565c917a..69ffca8f7f 100644
+--- a/custom_components/heatpump_optimizer/diagnosis.py
++++ b/custom_components/heatpump_optimizer/diagnosis.py
+@@ -35,11 +35,12 @@ import numpy as np
+ 
+ from .payload import DiagnosisReport
+ from .thermal_model import ThermalModel, ThermalParameters, ThermalState
++from .zone_physics import StepInput
+ 
+ _LOGGER = logging.getLogger(__name__)
+ 
+ #: The inputs a swap can attribute, in publication order. Each maps to a
+-#: ``simulate_step`` keyword; power is positional and handled by name too.
++#: ``StepInput`` field (:func:`_room_after`); power is positional and handled by name too.
+ SWAPPABLE = (
+     "electrical_power",
+     "outdoor_temp",
+@@ -55,15 +56,17 @@ def _room_after(
+     """The indoor temperature one step ahead under one input set."""
+     after = model.simulate_step(
+         replace(state),
+-        electrical_power=float(inputs.get("electrical_power") or 0.0),
+-        outdoor_temp=float(inputs.get("outdoor_temp") or 0.0),
+-        wind_speed=float(inputs.get("wind_speed") or 0.0),
+-        precipitation=float(inputs.get("precipitation") or 0.0),
+-        solar_radiation=float(inputs.get("solar_radiation") or 0.0),
+-        dt_hours=float(inputs.get("dt_hours") or 0.25),
+-        external_heat_kw=float(inputs.get("external_heat_kw") or 0.0),
+-        humidity=inputs.get("humidity"),
+-        hour_of_day=inputs.get("hour_of_day"),
++        StepInput(
++            electrical_power=float(inputs.get("electrical_power") or 0.0),
++            outdoor=float(inputs.get("outdoor_temp") or 0.0),
++            wind=float(inputs.get("wind_speed") or 0.0),
++            rain=float(inputs.get("precipitation") or 0.0),
++            sun=float(inputs.get("solar_radiation") or 0.0),
++            ext_kw=float(inputs.get("external_heat_kw") or 0.0),
++            humidity=inputs.get("humidity"),
++            hour_of_day=inputs.get("hour_of_day"),
++        ),
++        float(inputs.get("dt_hours") or 0.25),
+     )
+     # Two-zone installs read the indoor sensor upstairs, and zone groups in the
+     # first of them, which the upper floor's reading is; the residual being
+diff --git a/custom_components/heatpump_optimizer/flow_lift.py b/custom_components/heatpump_optimizer/flow_lift.py
+index 8be552e6e0..5d254b9bce 100644
+--- a/custom_components/heatpump_optimizer/flow_lift.py
++++ b/custom_components/heatpump_optimizer/flow_lift.py
+@@ -42,6 +42,7 @@ from .const import (
+     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
+ )
+ from .valve_store import CHARGE_OFFSET_MIN_K, COUPLING_SPREAD_PRIOR_K, charging_outlet_c, tanks_coupled
++from .zone_physics import StepInput
+ 
+ if TYPE_CHECKING:
+     from datetime import datetime
+@@ -235,7 +236,7 @@ def coupling_sample(
+         return None
+     dt_h, d_wood = wood_rate
+     probe = copy.copy(model)  # the step's scratch figures stay off the live model
+-    probe.simulate_step(state, power_kw, state.outdoor_temperature, dt_hours=dt_h, measured_heat_kw=heat_kw)
++    probe.simulate_step(state, StepInput(power_kw, state.outdoor_temperature, measured_kw=heat_kw), dt_h)
+     offset = p.charge_offset_space_k
+     return coupling_phi_sample(
+         p.wood_tank_thermal_mass, d_wood, probe._step_wood_loss_kw, probe._step_wood_draw_kw, heat_kw,
+diff --git a/custom_components/heatpump_optimizer/hybrid_source.py b/custom_components/heatpump_optimizer/hybrid_source.py
+index aac1acb17c..bae563a701 100644
+--- a/custom_components/heatpump_optimizer/hybrid_source.py
++++ b/custom_components/heatpump_optimizer/hybrid_source.py
+@@ -314,10 +314,10 @@ def settled_snapshot(
+ 
+ def replay_kwh(step: Callable[..., Any], model: Any, *args: Any) -> tuple[float, float]:
+     """The interval replay with the source (``step(model, *args)``, the coordinator's
+-    ``_replay_step``, ``args[4]`` the hours): its source kWh and the kWh it charged into the
++    ``replay_step``, ``args[2]`` the hours): its source kWh and the kWh it charged into the
+     store, where the emitters drew less than it gave (D2's negative store share)."""
+     step(model, *args)
+-    source_kwh = model._step_source_kw * args[4]
++    source_kwh = model._step_source_kw * args[2]
+     return source_kwh, max(0.0, source_kwh - model._step_emitter_kwh)
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 05d00eb1dd..d120380a62 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -102,7 +102,7 @@ from .payload import (
+     mark_cap_reasons,
+ )
+ from .wood_fuel import WOOD_SOURCE
+-from .zone_physics import WalkTrail, end_state
++from .zone_physics import DhwWalk, StepInput, WalkTrail, end_state
+ from .zone_solver import (
+     Target, ZoneComfort, binding_room, binding_view, comfort_terms, held_zones, named_tracks,
+     own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean,
+@@ -1776,9 +1776,8 @@ def _walked_breach(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, space:
+     space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, p.min_electrical_power, p.max_electrical_power)
+     work.current().walked(len(space))
+     tank = opt.model.simulate_trajectory_with_dhw(
+-        initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, dt_hours=h.dt,
+-        weather=WeatherSeries.from_horizon(h), step_hours=h.step_hours, dhw_draw_rates=draw_rates,
+-        valve_targets=h.valve_targets)[4]
++        h.initial_state, space, dhw, WeatherSeries.from_horizon(h),
++        DhwWalk(h.step_hours, h.dt, draw_rates, h.valve_targets))[4]
+     return hot_water_breach_cost(requirement, tank, h.prices) * opt.config.price_weight
+ 
+ 
+@@ -1957,14 +1956,13 @@ def _played_plan(
+     draw_rates: np.ndarray, space: np.ndarray, dhw: np.ndarray, heat: np.ndarray, whole: bool = True,
+ ) -> SimpleNamespace:
+     """A plan's score, and its published walk where played ``whole``."""
+-    trail = WalkTrail()
++    trail, stepped = WalkTrail(), DhwWalk(h.step_hours, h.dt, draw_rates, h.valve_targets)
+     walk_of = partial(
+         opt.model.simulate_trajectory_with_dhw, initial_state=h.initial_state, space_power_schedule=heat,
+-        dhw_power_schedule=dhw, weather=weather, step_hours=h.step_hours, dt_hours=h.dt,
+-        dhw_draw_rates=draw_rates, valve_targets=h.valve_targets)
++        dhw_power_schedule=dhw, weather=weather, walk=stepped)
+     if whole:
+         work.current().walked(h.n_steps)
+-    walk: Any = walk_of(trail=trail) if whole else None
++    walk: Any = walk_of(walk=stepped._replace(trail=trail)) if whole else None
+     tank = planned_tank(opt.model, walk, walk_of, dhw, weather, h.initial_state.dhw_temperature, draw_rates, h.dt)
+     score = slot_drivers.scored(objective, space, dhw, opt._space_avail)
+     breach = hot_water_breach_cost(opt._dhw_requirement, tank, h.prices) * opt.config.price_weight
+@@ -5862,7 +5860,7 @@ class HeatPumpOptimizer:
+         hums = [None] * n_steps if humidity is None else np.asarray(humidity, float).tolist()
+         state = start if start is not None else _thermostat_held_state(
+             self.model, initial_state, weather, targets[0], dt)
+-        house, state = opened_house(p, state)
++        _, state = opened_house(p, state)
+ 
+         for i in range(n_steps):
+             target = targets[i]
+@@ -5880,10 +5878,7 @@ class HeatPumpOptimizer:
+             baseline_power[i] = power
+ 
+             state = self.model.simulate_step(
+-                state, power, outdoor_temps[i],
+-                wind_speeds[i], precipitation[i], solar_radiation[i], dt,
+-                humidity=hum_i, house=house,
+-            )
++                state, StepInput(power, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], hum_i), dt)
+ 
+         return baseline_power, state
+ 
+diff --git a/custom_components/heatpump_optimizer/sysid.py b/custom_components/heatpump_optimizer/sysid.py
+index 4f69cd8b31..4e1f71bdce 100644
+--- a/custom_components/heatpump_optimizer/sysid.py
++++ b/custom_components/heatpump_optimizer/sysid.py
+@@ -57,9 +57,10 @@ from .thermal_model import (
+     planned_draw_runs,
+     power_for_heat_kw,
+ )
+-from .emitters import zone_heat, house_emitters, House, opened_house, slabs, zone_conductances
++from .emitters import zone_heat, house_emitters, opened_house, slabs, zone_conductances
+ from .valve_store import node_draw, slab_at_rest, slab_series
+ from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
++from .zone_physics import StepInput
+ 
+ _LOGGER = logging.getLogger(__name__)
+ 
+@@ -320,7 +321,7 @@ def _valve_regulates(
+ 
+ def _valve_drive(
+     model: ThermalModel, state: ThermalState, q: float, outdoor: float, dt: float,
+-    measured: bool = False, house: House | None = None,
++    measured: bool = False,
+ ) -> ThermalState:
+     """One step of recorded thermal power ``q`` into the candidate plant.
+ 
+@@ -333,13 +334,10 @@ def _valve_drive(
+     """
+     if not is_throttling(model.params.mixing_valve_mode):
+         return model.simulate_step(
+-            state, electrical_power=0.0, outdoor_temp=outdoor, dt_hours=dt,
+-            external_heat_kw=q, house=house,
+-        )
++            state, StepInput(0.0, outdoor, ext_kw=q), dt)
+     return model.simulate_step(
+-        state, electrical_power=power_for_heat_kw(model.params, model.compute_cop(outdoor), q),
+-        outdoor_temp=outdoor, dt_hours=dt, measured_heat_kw=q if measured else None, house=house,
+-    )
++        state, StepInput(
++            power_for_heat_kw(model.params, model.compute_cop(outdoor), q), outdoor, measured_kw=q if measured else None), dt)
+ 
+ 
+ def _predict_step_excursion_plant(
+@@ -377,7 +375,7 @@ def _predict_step_excursion_plant(
+         model = _sizing_model(
+             ua, capacity, gains, slab_thermal_mass, slab_heat_transfer
+         )
+-    house, state = opened_house(model.params, _held_state(model, baseline, outdoor))
++    _, state = opened_house(model.params, _held_state(model, baseline, outdoor))
+     held = state.zone_temperatures or (baseline,)
+ 
+     def off() -> float:
+@@ -387,7 +385,7 @@ def _predict_step_excursion_plant(
+     for q, remaining in ((step_thermal_kw, step_hours), (0.0, relax_hours)):
+         while remaining > 1e-12:
+             dt = min(dt_hours, remaining)
+-            state = _valve_drive(model, state, q, outdoor, dt, house=house)
++            state = _valve_drive(model, state, q, outdoor, dt)
+             peak = max(peak, off())
+             remaining -= dt
+     return peak, off()
+@@ -801,13 +799,13 @@ def _simulate_slab_path(
+     flags the entries of ``thermal_kw`` that are metered heat (:func:`_valve_drive`).
+     """
+     model = _candidate_model(ua, room_cap, gains, *slab_pair, two_zone)
+-    house, state = opened_house(model.params, _held_state(model, first_room_c, float(outdoor_c[0])))
++    _, state = opened_house(model.params, _held_state(model, first_room_c, float(outdoor_c[0])))
+     rooms = [state.upper_floor_temperature]
+     flags = np.zeros(len(thermal_kw), dtype=bool) if measured is None else measured
+     for q, out, dt, flag in zip(thermal_kw, outdoor_c, dt_hours, flags):
+         n_sub = max(1, int(np.ceil(float(dt) / SYSID_ROLLOUT_STEP_HOURS - 1e-9)))
+         for _ in range(n_sub):
+-            state = _valve_drive(model, state, float(q), float(out), float(dt) / n_sub, bool(flag), house)
++            state = _valve_drive(model, state, float(q), float(out), float(dt) / n_sub, bool(flag))
+         rooms.append(state.upper_floor_temperature)
+     return np.asarray(rooms)
+ 
+diff --git a/custom_components/heatpump_optimizer/thermal_learning.py b/custom_components/heatpump_optimizer/thermal_learning.py
+index 4f9fdb1dc0..b5318f8f95 100644
+--- a/custom_components/heatpump_optimizer/thermal_learning.py
++++ b/custom_components/heatpump_optimizer/thermal_learning.py
+@@ -70,6 +70,7 @@ from .thermal_model import (
+ )
+ from .valve_store import charging_outlet_c
+ from .zone_learning import LOWER
++from .zone_physics import StepInput
+ 
+ _LOGGER = logging.getLogger(__name__)
+ # The learned scale's store key and published attribute are this config key.
+@@ -322,41 +323,15 @@ def _refuses_non_finite(method: Callable[..., None]) -> Callable[..., None]:
+ def replay_step(
+     model: ThermalModel,
+     state: ThermalState,
+-    power: float,
+-    outdoor: float,
+-    weather: tuple[float, float],
++    step: StepInput,
+     dt_h: float,
+-    hour_of_day: float,
+-    measured_heat_kw: float | None,
+     house_heat_kw: float | None = None,
+-    source: Any = None,
+-    room_heat_kw: tuple[float, float] | None = None,
+ ) -> ThermalState:
+-    """The interval replay's model step: the worker's job, shipped by name (P10).
++    """The interval replay's model step: the worker's job, shipped by name (P10), under ``FabricInterval.conditions``.
+ 
+     ``house_heat_kw`` is the house circuit's metered heat, the emitter node's
+-    delivery on a valved step (``ThermalModel.simulate_step``); ``source`` the
+-    hybrid source's ``SourceStep``, ``room_heat_kw`` room-source ``(upper, lower)`` kW."""
+-    wind_speed, precipitation = weather
+-    return model.simulate_step(
+-        state,
+-        power,
+-        outdoor,
+-        wind_speed=wind_speed,
+-        precipitation=precipitation,
+-        solar_radiation=state.solar_radiation,
+-        dt_hours=dt_h,
+-        # #53: the replay must predict with the learned per-hour profile,
+-        # or its residuals never re-centre and the gains learner becomes
+-        # an open-loop integrator converging to α/ridge times the true
+-        # correction. None-profile (flag off, nothing learned) makes this
+-        # byte-inert.
+-        hour_of_day=hour_of_day,
+-        measured_heat_kw=measured_heat_kw,
+-        house_heat_kw=house_heat_kw,
+-        source=source,
+-        room_heat_kw=room_heat_kw,
+-    )
++    delivery on a valved step (``ThermalModel.simulate_step``)."""
++    return model.simulate_step(state, step, dt_h, house_heat_kw=house_heat_kw)
+ 
+ 
+ class FabricInterval(NamedTuple):
+@@ -376,6 +351,19 @@ class FabricInterval(NamedTuple):
+     #: With zone groups, what the carry's replay of it gave; the learners read that one.
+     replayed: ThermalState | None = None
+ 
++    def conditions(
++        self, weather: tuple[float, float], heat_kw: float | None, room_kw: tuple[float, float] | None, source: Any = None,
++    ) -> StepInput:
++        """What the interval ran under, for its replay: ``weather`` its wind and rain, ``heat_kw`` the pump's metered heat,
++        ``source`` the hybrid source's ``SourceStep``, ``room_kw`` room-source ``(upper, lower)`` kW.
++
++        The hour is the interval's own (#53): the replay must predict with the learned per-hour profile, or its residuals
++        never re-centre and the gains learner becomes an open-loop integrator converging to alpha/ridge times the true
++        correction. Without a profile it changes nothing."""
++        return StepInput(
++            self.power, self.state.outdoor_temperature, *weather, self.state.solar_radiation, source=source,
++            room_heat_kw=room_kw, measured_kw=heat_kw, hour_of_day=self.start.hour + self.start.minute / 60.0)
++
+ 
+ def _emitter_pump_state(
+     model: ThermalModel, heat_out: float | None, outdoor_c: float,
+@@ -1454,9 +1442,8 @@ class ThermalLearning:
+         The port builds the arguments inside its latch: a replay whose arguments cannot be built has failed too."""
+         room_kw = room_source.interval_kw(self._ports.room_sources(), self._ports.config(), self._ports.params())
+         return await self._ports.replay(label, lambda: (
+-            self.replay_model(interval), interval.state, interval.power, interval.state.outdoor_temperature, self._ports.weather(),
+-            interval.dt_h, interval.start.hour + interval.start.minute / 60.0, heat_kw, self.flow_bias.house_heat_kw,
+-            *((None, room_kw) if room_kw is not None else ())))
++            self.replay_model(interval), interval.state, interval.conditions(self._ports.weather(), heat_kw, room_kw),
++            interval.dt_h, self.flow_bias.house_heat_kw))
+ 
+     async def _closed_interval(self) -> FabricInterval | None:
+         """``_close_interval``, the new baseline's unmeasured zones the model's: a lower floor without a sensor, or zone groups.
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+index b8db11def5..ff8a32352c 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -49,10 +49,10 @@ from . import mixing_valve
+ from . import presets
+ from .emitters import (
+     floor_slabs,
+-    House, THERMAL_MASS_FLOOR, ZoneEmitters, emitter_setup, read_fields,
++    THERMAL_MASS_FLOOR, ZoneEmitters, emitter_setup, read_fields,
+ )
+ from .valve_store import (
+-    MeteredStep, SecondSource, SourceStep, StepLimits, buffer_charged,
++    MeteredStep, SecondSource, StepLimits, buffer_charged,
+     dhw_coil_debit, direct_limits, metered_step, source_steps, source_track,
+     charging_outlet_c, dhw_heat_cap_kw, PLUMBING_ANSWERS,
+     nzone_flow_set, zone_bypasses_valve,
+@@ -3306,58 +3306,23 @@ class ThermalModel:
+     def simulate_step(
+         self,
+         state: ThermalState,
+-        electrical_power: float,
+-        outdoor_temp: float,
+-        wind_speed: float = 0.0,
+-        precipitation: float = 0.0,
+-        solar_radiation: float = 0.0,
++        step: StepInput,
+         dt_hours: float = 0.25,
+-        external_heat_kw: float = 0.0,
+-        valve_target: float | None = None,
+-        humidity: float | None = None,
+-        hour_of_day: float | None = None,
+-        measured_heat_kw: float | None = None,
+-        source: SourceStep | None = None,
++        *,
+         house_heat_kw: float | None = None,
+-        room_heat_kw: tuple[float, float] | None = None,
+-        level_kw: float | None = None,
+-        limits: StepLimits | None = None, house: House | None = None,
++        limits: StepLimits | None = None,
+     ) -> ThermalState:
+-        """Simulate one time step (dispatches to single or two-zone).
+-
+-        ``valve_target`` overrides the configured mixing-valve target for this
+-        step, in either zoning.
+-        ``humidity`` is the step's forecast relative humidity (#21) for the
+-        defrost derate; ``hour_of_day`` selects the learned internal-gains
+-        hour (#53). ``None`` for either falls back to the single configured
+-        value, which is byte-for-byte the previous behaviour.
+-
+-        ``measured_heat_kw`` is the pump's thermal output for this step as a
+-        meter read it (#2016), and it stands in for the
+-        ``delivered_heat_kw`` both zone steps would otherwise infer; free
+-        external heat joins it exactly as before. ``None`` -- the default, and
+-        what every planning call passes, a horizon holding no measurement --
+-        leaves Q_hp inferred, byte-for-byte the previous behaviour. Trusted
+-        rather than validated, like ``electrical_power``: its producer
+-        (``flow_meter.read_heat_output_kw``) refuses a reading that is stale,
+-        negative, of an unknown unit or no warmer than the return, and only
+-        the two interval learners, which replay one elapsed step, ever have
+-        one to pass. ``source`` is
+-        ``WeatherSeries.second_source``'s step (``valve_store.SourceStep``):
+-        a priced source in series on a valve's flow, its heat booked on
+-        ``_step_source_kw``; ``None`` or no capacity is the step without one.
++        """Simulate one time step of the house under ``step``, whatever its zoning.
++
+         ``house_heat_kw`` is the house circuit's metered heat for an elapsed
+         interval (``flow_meter.read_house_heat_kw``), the emitters' delivery
+         on a valved step (``valve_store.metered_step``); ``None`` is today's.
+-        ``limits`` is ``valve_store.direct_limits`` and ``house``
+-        ``emitters.house_emitters``, which a trajectory takes once for all its
+-        steps, its first state opened with them; ``None`` takes them here.
++        ``limits`` is ``valve_store.direct_limits``, which a trajectory takes
++        once for all its steps; ``None`` takes them here.
+         """
+         if house_heat_kw is not None:
+             return metered_step(self, house_heat_kw, dt_hours, partial(
+-                self.simulate_step, state, electrical_power, outdoor_temp, wind_speed, precipitation,
+-                solar_radiation, dt_hours, external_heat_kw, valve_target, humidity, hour_of_day,
+-                measured_heat_kw, source, room_heat_kw=room_heat_kw, level_kw=level_kw, limits=limits))
++                self.simulate_step, state, step, dt_hours, limits=limits))
+         # Only a throttled step books the buffer cap, so the scratch would
+         # otherwise carry a stale value from an earlier step. The wood
+         # ledger likewise: only the two-zone step can book it.
+@@ -3366,11 +3331,7 @@ class ThermalModel:
+         self._step_source_kw = 0.0
+         self._step_emitter_kwh = 0.0
+         return step_implicit_nzone(
+-            self, state, StepInput(
+-                float(electrical_power), float(outdoor_temp), float(wind_speed), float(precipitation),
+-                float(solar_radiation), humidity, max(0.0, float(external_heat_kw)), source, room_heat_kw,
+-                level_kw, measured_heat_kw, valve_target, hour_of_day,
+-            ), dt_hours, limits)
++            self, state, StepInput(*map(float, step[:5]), step.humidity, max(0.0, float(step.ext_kw)), *step[7:]), dt_hours, limits)
+ 
+     def lower_zone_at_rest(self, state: ThermalState, wind_speed: float, precipitation: float, hour_of_day: float) -> float:
+         """Lower-floor temperature (°C) whose rate is zero with ``state`` at rest (R11-D12-TWOZONE-LEARNER-P2)."""
+@@ -3516,21 +3477,17 @@ class ThermalModel:
+ 
+     def simulate_trajectory_with_dhw(
+         self, initial_state: ThermalState, space_power_schedule: np.ndarray, dhw_power_schedule: np.ndarray,
+-        weather: WeatherSeries, *, step_hours: np.ndarray | None = None, dt_hours: float = 0.25,
+-        dhw_draw_rates: np.ndarray | None = None, valve_targets: np.ndarray | None = None,
+-        coil_wood_read: np.ndarray | None = None, trail: WalkTrail | None = None,
++        weather: WeatherSeries, walk: DhwWalk = DhwWalk(), *, coil_wood_read: np.ndarray | None = None,
+         end_state: list[ThermalState] | None = None,
+     ) -> DhwTracks:
+         """Simulate full trajectory with coordinated space + DHW heating.
+ 
+         Args:
+-            dhw_draw_rates: Optional pre-computed per-step DHW draw power (kW),
+-                the planner's own series; None derives it from the pattern.
+             coil_wood_read: Optional length-``n_steps`` array, filled with the
+                 wood temperature each step's coil reduction reads: after that
+                 step's space update, before the coil's drain -- a temperature
+                 neither ``wood_temps[i]`` nor ``wood_temps[i + 1]`` is.
+-            trail: Optional earlier walk of the same day (``WalkTrail``), or a new one: taken up at the first step whose powers
++            walk: Its ``trail`` is an optional earlier walk of the same day (``WalkTrail``), or a new one: taken up at the first step whose powers
+                 changed, and left with every state of this walk. The last is the trajectory's end (every store, the coil's
+                 wood debit included), which a settle-up reads.
+ 
+@@ -3543,10 +3500,10 @@ class ThermalModel:
+          humidity, external_heat_kw, _, room_kw, _, dhw_alone, _, _) = astuple(weather)
+         n_steps = len(space_power_schedule)
+         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
++        dt_hours, trail = walk.dt_hours, walk.trail
+         # The caller's step clock, never start + i * dt across a DST day (P7, #3786).
+-        hours = dhw_clock_hours(n_steps, dt_hours, step_hours)
+-        if dhw_draw_rates is None:
+-            dhw_draw_rates = self.dhw_draw_rates(hours)
++        hours = dhw_clock_hours(n_steps, dt_hours, walk.step_hours)
++        dhw_draw_rates = self.dhw_draw_rates(hours) if walk.draw_rates is None else walk.draw_rates
+ 
+         store, limits = self.params.dhw_store, direct_limits(self.params, dt_hours)
+         room_temps, slab_temps, upper_temps, lower_temps, buffer_temps = (
+@@ -3576,10 +3533,10 @@ class ThermalModel:
+         apart = uncoupled_dhw_tracks(
+             self, initial_state, (space_power_schedule, dhw_power_schedule), replace(
+                 weather, wind_speeds=wind_speeds, precipitation=precipitation, solar_radiation=solar_radiation),
+-            DhwWalk(hours, dt_hours, dhw_draw_rates, valve_targets, trail), (coupled_below, coil), dhw_charge_kw)
++            walk._replace(step_hours=hours, draw_rates=dhw_draw_rates), (coupled_below, coil), dhw_charge_kw)
+         if apart is not None:
+             return DhwTracks(*apart) if len(apart) == 9 else cast(DhwTracks, apart)
+-        ext_kw, targets, rooms = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None), _step_floats(n_steps, room_kw, None)
++        ext_kw, targets, rooms = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, walk.valve_targets, None), _step_floats(n_steps, room_kw, None)
+         tracks = [room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, source_kw, *(() if wood_temps is None else (wood_temps,))]
+         trail = trail or WalkTrail()
+         first = trail.taken_up(space_power_schedule, dhw_power_schedule, tracks, initial_state)
+@@ -3596,9 +3553,9 @@ class ThermalModel:
+             if self.params.pump_max_outlet_c is not None:
+                 charge = outlet_bounded_kw(self.params, store, charge, state.dhw_temperature, dt_hours)
+             state = self.simulate_step(
+-                state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
+-                ext_kw[i], targets[i], hum_i, hr_i, source=lift[i], room_heat_kw=rooms[i],
+-                level_kw=level, limits=limits)
++                state, StepInput(
++                    sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], hum_i, ext_kw[i],
++                    lift[i], rooms[i], level, None, targets[i], hr_i), dt_hours, limits=limits)
+             source_kw[i] = self._step_source_kw
+             if self.params.dhw_charge_below:
+                 warmed, over = buffer_charged(
+diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
+index 145066e26a..e93bcf523a 100644
+--- a/custom_components/heatpump_optimizer/topology.py
++++ b/custom_components/heatpump_optimizer/topology.py
+@@ -65,6 +65,7 @@ from .const import (
+ from .setup_slots import SLOTS as _SLOTS, slot_driven
+ from .thermal_model import ThermalModel, ThermalParameters, ThermalState, dhw_enabled_from_config
+ from .zone_groups import ZoneGroupSpec, zone_place
++from .zone_physics import StepInput
+ 
+ 
+ #: Swedish text for everything ``describe_setup`` and ``render_text_summary``
+@@ -1565,7 +1566,7 @@ def _advisor_replay(
+     state = ThermalState()
+     for _ in range(_ADVISOR_REPLAY_STEPS):
+         state = model.simulate_step(
+-            state, electrical_power, state.outdoor_temperature
++            state, StepInput(electrical_power, state.outdoor_temperature)
+         )
+     return state
+ 
+diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
+index d451b71318..e5912ba736 100644
+--- a/custom_components/heatpump_optimizer/zone_physics.py
++++ b/custom_components/heatpump_optimizer/zone_physics.py
+@@ -659,13 +659,14 @@ def end_state(start: ThermalState, run: Mapping[str, Any], weather: WeatherSerie
+ 
+ 
+ class DhwWalk(NamedTuple):
+-    """Timing, draws, valve targets and trail for :func:`uncoupled_dhw_tracks`."""
++    """How a coupled walk is stepped: its clock, the tank's draw (kW per step; ``None`` the pattern's own), the valve's
++    targets, and an earlier walk of the same day to take up (``WalkTrail``)."""
+ 
+-    hours: np.ndarray
+-    dt_hours: float
+-    draw_rates: np.ndarray
+-    valve_targets: np.ndarray | None
+-    trail: WalkTrail | None
++    step_hours: np.ndarray | None = None
++    dt_hours: float = 0.25
++    draw_rates: Any = None
++    valve_targets: np.ndarray | None = None
++    trail: WalkTrail | None = None
+ 
+ 
+ def uncoupled_dhw_tracks(
+@@ -680,17 +681,18 @@ def uncoupled_dhw_tracks(
+     store, coil = coupling
+     if store is not None or coil:
+         return None
++    hours = np.asarray(walk.step_hours, dtype=float)
+     space, dhw = (np.asarray(plan, dtype=float) for plan in plans)
+     run = model.simulate_trajectory_batch(
+         start, space[None], replace(weather, dhw_power_kw=dhw), dt_hours=walk.dt_hours,
+-        valve_targets=walk.valve_targets, step_hours=walk.hours)
++        valve_targets=walk.valve_targets, step_hours=hours)
+     temps = np.zeros(len(space) + 1)
+     temps[0] = temp = start.dhw_temperature
+     humidity = weather.humidity
+     for i, (dw_i, level) in enumerate(zip(dhw.tolist(), (dhw if weather.dhw_alone else space + dhw).tolist())):
+         hum_i = None if humidity is None else float(humidity[i])
+         temps[i + 1] = temp = model.simulate_dhw_step(
+-            dhw_temp=temp, hour_of_day=float(walk.hours[i]), dt_hours=walk.dt_hours, draw_power=float(walk.draw_rates[i]),
++            dhw_temp=temp, hour_of_day=float(hours[i]), dt_hours=walk.dt_hours, draw_power=float(walk.draw_rates[i]),
+             dhw_power_thermal=charge_kw(model, temp, dw_i, weather.outdoor_temps[i], hum_i, level))
+     if walk.trail is not None:
+         walk.trail.states = [replace(end_state(start, run, weather), dhw_temperature=temp)]
+@@ -699,21 +701,26 @@ def uncoupled_dhw_tracks(
+ 
+ 
+ class StepInput(NamedTuple):
+-    """Scalar inputs for one prepared single step."""
++    """What one step is run under: the pump's electrical power, the weather, and what else heats or holds the house.
++
++    ``None`` is the model's own: ``humidity`` (#21) and ``hour_of_day`` (#53) the configured values, ``valve_target`` the
++    configured set-point, ``level_kw`` the power itself. ``measured_kw`` is the pump's metered heat (#2016), in place of the
++    inferred one; its producer (``flow_meter.read_heat_output_kw``) refuses a reading that is stale or impossible. ``source``
++    is ``WeatherSeries.second_source``'s step."""
+ 
+     electrical_power: float
+     outdoor: float
+-    wind: float
+-    rain: float
+-    sun: float
+-    humidity: float | None
+-    ext_kw: float
+-    source: SourceStep | None
+-    room_heat_kw: tuple[float, ...] | None
+-    level_kw: float | None
+-    measured_kw: float | None
+-    valve_target: float | None
+-    hour_of_day: float | None
++    wind: float = 0.0
++    rain: float = 0.0
++    sun: float = 0.0
++    humidity: float | None = None
++    ext_kw: float = 0.0
++    source: SourceStep | None = None
++    room_heat_kw: tuple[float, ...] | None = None
++    level_kw: float | None = None
++    measured_kw: float | None = None
++    valve_target: float | None = None
++    hour_of_day: float | None = None
+ 
+ 
+ def assign_dropping_stamp(params: object, name: str, value: Any) -> None:
+-- 
+2.47.3
+

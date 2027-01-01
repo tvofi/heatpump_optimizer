@@ -1,0 +1,145 @@
+From 22e8fe930a3020696fc7c1109904b46c5b75a9f0 Mon Sep 17 00:00:00 2001
+From: proto <proto@localhost>
+Date: Fri, 1 Jan 2027 15:00:30 +0000
+Subject: [PATCH] prototype: gestures
+
+---
+ .../www/heatpump-optimizer-card.js            | 60 +++++++++----------
+ 1 file changed, 29 insertions(+), 31 deletions(-)
+
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index 0c1ba2a4aa..07fc7a5180 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -17665,14 +17665,14 @@ class LaneEditor {
+     const svgs = chartSvgs(root);
+     if (!svgs.length) return;
+ 
+-    // The lane or slot under the pointer and the time there; `at` is null off the lanes.
+-    const laneHit = (svg, ev) => {
++    // A pointer gesture on a lane or slot: `run(svg, ev, data, at)` with what lies under the pointer and
++    // the time there; off the lanes nothing runs.
++    const onLane = (run) => (svg, ev) => {
+       const data = pressedData(ev);
+-      return { data, at: data.channel ? timeUnder(this.host, svg, ev.clientX) : null };
++      const at = data.channel ? timeUnder(this.host, svg, ev.clientX) : null;
++      if (at !== null) run(svg, ev, data, at);
+     };
+-    const onDown = (svg, ev) => {
+-      const { data, at } = laneHit(svg, ev);
+-      if (at === null) return;
++    const onDown = onLane((svg, ev, data, at) => {
+       const channel = data.channel;
+       const runs = this.host.manual.draft()[channel] || [];
+       const members = targetMembers(data);
+@@ -17733,7 +17733,7 @@ class LaneEditor {
+       // Remembered so `disconnect` can take them off again (#137).
+       this.gesture = { move: winMove, up: winUp };
+       consume(ev);
+-    };
++    });
+ 
+     const svgAt = (index) => {
+       // Auto-pan re-renders, replacing the svg the gesture started on; the
+@@ -17861,14 +17861,12 @@ class LaneEditor {
+       }
+     };
+ 
+-    const onContext = (svg, ev) => {
+-      const { data, at } = laneHit(svg, ev);
+-      if (at === null) return;
++    const onContext = onLane((svg, ev, data, at) => {
+       consume(ev);
+       this.openMenu(
+         data.channel, at, ev.clientX, ev.clientY, svg, false, targetMembers(data)
+       );
+-    };
++    });
+ 
+     // The keyboard equivalent of the pointer gestures, delegated on the svg
+     // like everything else here (the rects are rebuilt on every refresh).
+@@ -21846,11 +21844,19 @@ class LayoutEditor {
+     // Where the last drawing put each box, in viewBox units, so a drop can be
+     // tested against real geometry instead of guessing from the event target.
+     this.boxes = [];
+-    this.onDown = this.onDown.bind(this);
+-    this.onMove = this.onMove.bind(this);
+-    this.onUp = this.onUp.bind(this);
+-    this.onClick = this.onClick.bind(this);
+-    this.onKeyDown = this.onKeyDown.bind(this);
++    this.onDown = this.whileEditing(this.onDown);
++    this.onMove = this.whileEditing(this.onMove);
++    this.onUp = this.whileEditing(this.onUp);
++    this.onClick = this.whileEditing(this.onClick);
++    this.onKeyDown = this.whileEditing(this.onKeyDown);
++  }
++
++  /** A gesture's listener: `run(edit, ev)` on the edit in progress, nothing while the editor is closed. */
++  whileEditing(run) {
++    return (ev) => {
++      const ed = this.openEdit();
++      if (ed) run.call(this, ed, ev);
++    };
+   }
+ 
+   /** True while the layout editor is open. */
+@@ -22204,9 +22210,7 @@ class LayoutEditor {
+     return null;
+   }
+ 
+-  onDown(ev) {
+-    const ed = this.openEdit();
+-    if (!ed) return;
++  onDown(ed, ev) {
+     const pt = this.point(ev);
+     if (!pt) return;
+     // A new gesture cancels any click still owed from the last one. The click
+@@ -22241,9 +22245,8 @@ class LayoutEditor {
+     consume(ev);
+   }
+ 
+-  onMove(ev) {
+-    const ed = this.openEdit();
+-    if (!ed || !ed.drag) return;
++  onMove(ed, ev) {
++    if (!ed.drag) return;
+     const pt = this.point(ev);
+     if (!pt) return;
+     ed.drag.moved = true;
+@@ -22262,9 +22265,8 @@ class LayoutEditor {
+     this.refresh();
+   }
+ 
+-  onUp(ev) {
+-    const ed = this.openEdit();
+-    if (!ed || !ed.drag) return;
++  onUp(ed, ev) {
++    if (!ed.drag) return;
+     const drag = ed.drag;
+     ed.drag = null;
+     if (drag.kind === "edge") {
+@@ -22284,9 +22286,7 @@ class LayoutEditor {
+     this.refresh();
+   }
+ 
+-  onClick(ev) {
+-    const ed = this.openEdit();
+-    if (!ed) return;
++  onClick(ed, ev) {
+     if (ed.suppressClick) {
+       ed.suppressClick = false;
+       stop(ev);
+@@ -22310,9 +22310,7 @@ class LayoutEditor {
+    * Enter on the armed box a second time, or Escape, disarms it without
+    * connecting anything.
+    */
+-  onKeyDown(ev) {
+-    const ed = this.openEdit();
+-    if (!ed) return;
++  onKeyDown(ed, ev) {
+     const target = ev.target;
+     const data = (target && target.dataset) || {};
+     if (data.edge) {
+-- 
+2.47.3
+

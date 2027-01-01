@@ -1,0 +1,483 @@
+From a637a467a5e955f0d1c1481ec578696c0324df4e Mon Sep 17 00:00:00 2001
+From: proto <proto@localhost>
+Date: Fri, 1 Jan 2027 15:06:41 +0000
+Subject: [PATCH] prototype: onestate
+
+---
+ custom_components/heatpump_optimizer/sysid.py | 402 +-----------------
+ 1 file changed, 2 insertions(+), 400 deletions(-)
+
+diff --git a/custom_components/heatpump_optimizer/sysid.py b/custom_components/heatpump_optimizer/sysid.py
+index 24eb4719fc..786c3f4d91 100644
+--- a/custom_components/heatpump_optimizer/sysid.py
++++ b/custom_components/heatpump_optimizer/sysid.py
+@@ -1102,43 +1102,6 @@ def _slab_ua_profile_halfwidth(
+     return _Z_975 * se
+ 
+ 
+-def _one_state_ua_halfwidth(
+-    solution: np.ndarray,
+-    gram: np.ndarray,
+-    col_scale: np.ndarray,
+-    s_noise: float,
+-    design: np.ndarray,
+-) -> float:
+-    """95 % interval half-width of UA for the one-state (linear) fit.
+-
+-    UA = beta1 / beta2 with beta1 = UA/C (``solution[0]``) and
+-    beta2 = 1/C (``solution[1]``). The one-state model is linear, so its
+-    profile-likelihood interval coincides with the linearized (Wald)
+-    interval: z_0.975 times the delta-method relative standard error. On
+-    the main path (``solution`` carries the drift column) the covariance is
+-    the full normal-equation inverse (ridged and EIV-corrected), unscaled;
+-    on the two-column fallback it is the plain least-squares inverse of the
+-    fallback design.
+-    """
+-    beta1 = float(solution[0])
+-    beta2 = float(solution[1])
+-    if beta2 <= 1e-12:
+-        return float("inf")
+-    if solution.shape[0] >= 4:
+-        cov_s = np.linalg.inv(gram)
+-        cov = cov_s[:2, :2] * (s_noise ** 2) / np.outer(
+-            col_scale[:2], col_scale[:2]
+-        )
+-    else:
+-        design2 = design[:, :2]
+-        cov = np.linalg.inv(design2.T @ design2) * (s_noise ** 2)
+-    g = np.array([1.0 / beta2, -beta1 / (beta2 ** 2)])
+-    var_ua = float(g @ cov @ g)
+-    if not np.isfinite(var_ua) or var_ua < 0.0:
+-        return float("inf")
+-    return _Z_975 * float(np.sqrt(var_ua) / abs(beta1 / beta2))
+-
+-
+ def _slab_ua_prior_halfwidth(
+     x_hat: np.ndarray, error: _PathError, prior_g: float, width_kw: float
+ ) -> float:
+@@ -1873,7 +1836,6 @@ class SystemIdentification:
+         self._slab_prior: tuple[float, float] | None = None
+         #: Whether the finished experiment's result came from
+         #: :meth:`identify_slab` — the routing pin the wave's test reads.
+-        self._slab_fit_used: bool = False
+         #: The declared plant when it is two-zone (#1524): the sizer and the
+         #: slab fit then model the upper zone the sensor reads, lower hidden.
+         self._two_zone_plant: ThermalParameters | None = None
+@@ -1927,7 +1889,6 @@ class SystemIdentification:
+     def seed_from_plant(self, kind: str, plant: ThermalParameters | None) -> str | None:
+         """Seed an experiment of ``kind`` from ``plant``, or answer why its fit cannot run on it."""
+         self._slab_pair = self._slab_prior = None
+-        self._slab_fit_used = False
+         self._two_zone_plant = replace(plant) if plant is not None and (plant.two_zone_enabled or plant.several_zones) else None
+         if plant is None or kind != KIND_FIT:
+             return None
+@@ -2253,17 +2214,8 @@ class SystemIdentification:
+             self.result = SysIdResult(completed=False, reason=_run_reason(self, now))
+             return
+         self.last_run = now
+-        # An experiment armed on a declared plant is fitted in the two-state
+-        # form (#942). The one-state branch is HARNESS-ONLY (#1395): production
+-        # always declares its plant, and one that fails the arm-time gate never
+-        # finishes, so ``identify()`` is reached only by a harness that drives
+-        # the state machine without one (pinned in ``tests/features.py``).
+         try:
+-            if self._slab_pair is not None:
+-                self.result = self.identify_slab()
+-            else:
+-                self._slab_fit_used = False
+-                self.result = self.identify()
++            self.result = self.identify_slab()
+         except Exception as err:  # noqa: BLE001 - the fit must fail alone
+             # A fit that raises must not fail the coordinator's whole update
+             # cycle (R6 D7-03 #1396): the armed night is discarded and a
+@@ -2272,7 +2224,6 @@ class SystemIdentification:
+             # OverflowError before it reaches here; this is the seam guard for
+             # whatever shape the divergence takes next.
+             _LOGGER.exception("System identification fit raised: %s", err)
+-            self._slab_fit_used = False
+             self.result = SysIdResult(completed=False, reason="fit raised")
+         if self.result.completed:
+             _LOGGER.info(
+@@ -2286,13 +2237,6 @@ class SystemIdentification:
+ 
+     # -- fitting ------------------------------------------------------------
+ 
+-    # HARNESS-ONLY (#1395, #1330). The coordinator always arms with a declared
+-    # plant, so ``_finish`` routes finished fit experiments to
+-    # ``identify_slab`` (probes and sweeps finish before any fit) and enters ``identify`` zero
+-    # times. A harness driving the state machine with no declared plant reaches
+-    # it, which is why it is retained; ``tests/features.py`` pins both halves.
+-    # The pin is BEHAVIOURAL: ``_finish`` names ``identify``, so
+-    # ``tests/structure.py``'s ``dead_methods`` census correctly reads 0.
+     def _usable_samples(self) -> list[Any]:
+         """The samples both fits read: settling, step and relax, never the
+         phases before the experiment holds its setpoint."""
+@@ -2302,340 +2246,6 @@ class SystemIdentification:
+             if s.phase in (PHASE_SETTLING, PHASE_STEP, PHASE_RELAX)
+         ]
+ 
+-    def identify(self) -> SysIdResult:
+-        """Fit a first-order model to the recorded step response.
+-
+-        During the experiment the room obeys
+-
+-            C·dT/dt = Q + G - UA·(T - T_out)
+-
+-        with G the constant free heat (occupancy, appliances, residual
+-        solar). Regressing dT/dt on (T - T_out), Q and a constant gives
+-        UA/C, 1/C and G/C directly, which is a plain least-squares problem.
+-        It is solved over settle, step and relax: settle is a known-input
+-        hour the step used to throw away; relax carries UA (no input to
+-        confound it); the step carries C.
+-
+-        The intercept column is not decoration. Relax-phase samples carry
+-        ``power_kw = 0`` while the gains keep heating the room, so a fit
+-        without it pushed G into the other two coefficients and biased both
+-        UA and C — the exact parameters the experiment exists to pin. When
+-        the data cannot support three columns (rank < 3) the fit degrades
+-        to the historical two-column form rather than failing outright,
+-        and reports no gains figure. Harness-only: see the note above (#1395).
+-        """
+-        usable = self._usable_samples()
+-        if len(usable) < 6:
+-            return SysIdResult(completed=False, reason="not enough samples")
+-
+-        rows = []
+-        targets = []
+-        row_dts = []
+-        t_zero = usable[0].when
+-        for previous, current in zip(usable, usable[1:]):
+-            dt_h = utc_elapsed_seconds(current.when, previous.when) / 3600.0
+-            if dt_h <= 1e-3 or dt_h > 2.0:
+-                continue
+-            rate = (current.room_temp - previous.room_temp) / dt_h
+-            delta = previous.room_temp - previous.outdoor_temp
+-            since = utc_elapsed_seconds(previous.when, t_zero) / 3600.0
+-            # D2-07: the fourth column is elapsed time, and it is there to
+-            # catch a drifting ROOM SENSOR. A sensor ageing at d °C/h adds
+-            # d·t to every reading, which enters the regression twice — the
+-            # rate gains a constant d, the ΔT column gains a ramp d·t — and
+-            # the identity
+-            #     rate = -(UA/C)·Δ + Q/C + (G/C + d) + (UA/C)·d·t
+-            # shows the ramp has nowhere to go in a three-column fit but
+-            # into UA. Estimating d as a nuisance parameter costs one degree
+-            # of freedom and leaves UA alone. On an undrifting sensor the
+-            # column fits zero, so this is inert where there is nothing to
+-            # correct.
+-            rows.append([-delta, previous.power_kw, 1.0, since])
+-            targets.append(rate)
+-            row_dts.append(dt_h)
+-
+-        if len(rows) < 5:
+-            return SysIdResult(completed=False, reason="not enough usable intervals")
+-
+-        a = np.asarray(rows, dtype=float)
+-        b = np.asarray(targets, dtype=float)
+-        dts = np.asarray(row_dts, dtype=float)
+-        # Centre the drift column: uncentred it is strongly correlated with
+-        # the intercept, and the ΔT/intercept pair is already the collinear
+-        # one this fit has to survive. The centring is undone in the
+-        # coefficient algebra below.
+-        t_mean = float(np.mean(a[:, 3]))
+-        a[:, 3] -= t_mean
+-        gains_kw: float | None = None
+-        drift_c_per_h: float | None = None
+-        # The comfort constraint bounds the room's excursion, which keeps the
+-        # ΔT column nearly constant — near-collinear with the intercept — so
+-        # with realistic sensor noise the unregularized three-column fit is
+-        # ill-conditioned: it either fails the outcome guards on almost every
+-        # night (the feature silently dead) or the survivors carry a
+-        # selection-biased UA (v4.0.5 review, measured ~+34%). A ridge pulls
+-        # the intercept toward the CONFIGURED gains — a genuine prior, not
+-        # zero — entered below as one pseudo-observation weighted by
+-        # ``s_noise / prior_sd``, so a clean night still moves it.
+-        prior_icpt = self.config.gains_prior_kw / max(
+-            self.config.thermal_mass_prior, 0.1
+-        )
+-        # Bayesian weighting, calibrated by the data's own residual noise: a
+-        # first unregularized pass measures the scatter s, and the prior
+-        # then enters as ONE pseudo-observation whose uncertainty is a
+-        # generous ±0.5 kW on the gains. Clean data (s → 0) out-weighs the
+-        # prior and recovers the truth exactly; a noisy night leans on the
+-        # prior instead of handing the collinear intercept the noise.
+-        prior_sd = 0.5 / max(self.config.thermal_mass_prior, 0.1)
+-        n_cols = a.shape[1]
+-        try:
+-            pass1, *_ = np.linalg.lstsq(a, b, rcond=None)
+-            resid = b - a @ pass1
+-            dof = max(len(rows) - n_cols, 1)
+-            s_noise = float(np.sqrt(np.sum(resid**2) / dof))
+-        except np.linalg.LinAlgError:
+-            return SysIdResult(completed=False, reason="fit failed")
+-        # --- D2-01: errors-in-variables correction -------------------------
+-        # The previous room reading (``usable[i - 1].room_temp``) sits on BOTH
+-        # sides of the regression -- in the rate (divided by dt) and in the
+-        # delta column -- so sensor noise covaries the two and biases the UA/C
+-        # slope UPWARD (the audit measured +44 % at 0.05 °C noise, +108 % at
+-        # 0.10 °C, and biased fits cleared the 0.3 adoption gate). The noise
+-        # variance is estimated from the room series itself and the KNOWN bias
+-        # terms are subtracted from the normal equations: the delta column's
+-        # own noise inflates X'X by n*sigma^2 (so we subtract it), and the rate/regressor noise
+-        # covariance shifts X'y by sigma^2 * sum(1/dt). Clean data estimates
+-        # sigma^2 ~ 0 and the correction vanishes; a window whose noise exceeds
+-        # a third of the delta column's spread is refused outright -- there is
+-        # no honest fit to be had there.
+-        #
+-        # sigma^2 from second differences WITHIN a phase only: the step->
+-        # relax transition is a genuine kink in the signal (power drops to
+-        # zero), and one boundary second difference would swamp a whole
+-        # night of sensor noise.
+-        #
+-        # D2-07: the plant's OWN curvature is removed first. A second
+-        # difference of a smooth exponential is h^2*T'', not zero, and
+-        # within a phase Q is constant so T'' = -(UA/C)*T' -- a quantity the
+-        # first pass already estimated. Left in, that curvature is read as
+-        # sensor noise: it triggered the errors-in-variables correction on
+-        # perfectly clean data (measured: the noise-free UA null moved from
+-        # +0.0000 to -0.0002) and, on a house whose response is genuinely
+-        # curved, it is what the refusal gate would fire on.
+-        k_hat = max(float(pass1[0]), 0.0)
+-        sigma2 = 0.0
+-        d2_all = []
+-        for i in range(1, len(usable) - 1):
+-            if usable[i - 1].phase == usable[i].phase == usable[i + 1].phase:
+-                h_prev = utc_elapsed_seconds(
+-                    usable[i].when, usable[i - 1].when
+-                ) / 3600.0
+-                if h_prev <= 1e-6:
+-                    continue
+-                curvature = (
+-                    -k_hat
+-                    * h_prev
+-                    * (usable[i + 1].room_temp - usable[i - 1].room_temp)
+-                    / 2.0
+-                )
+-                d2_all.append(
+-                    usable[i + 1].room_temp
+-                    - 2.0 * usable[i].room_temp
+-                    + usable[i - 1].room_temp
+-                    - curvature
+-                )
+-        if len(d2_all) >= 3:
+-            sigma2 = float(
+-                np.sum(np.square(d2_all)) / (6.0 * len(d2_all))
+-            )
+-        n_rows = float(len(rows))
+-        x1_spread2 = float(np.var(a[:, 0])) * n_rows / max(n_rows - 1.0, 1.0)
+-        if sigma2 > 0.0 and sigma2 > x1_spread2 / 9.0:
+-            return SysIdResult(
+-                completed=False,
+-                reason="sensor noise dominates the excursion",
+-            )
+-        # --- end correction; solve via normal equations ---------------------
+-        # Column equilibration before the normal-equation solve: the columns
+-        # live at wildly different scales (delta ~20, power ~10, constant 1,
+-        # elapsed hours ~2), and an explicit Gram of that is needlessly
+-        # ill-conditioned in float64. Normalising each column by its own
+-        # norm keeps the solve honest; the correction and prior terms are
+-        # applied in the SAME scaled units.
+-        #
+-        # D2-07: the data weight enters only as a ratio against the prior's
+-        # weight, so the solve carries the RATIO s_noise/prior_sd: clean data
+-        # out-weighs the prior and recovers the truth exactly, with no floor on
+-        # s_noise (a 1e-3 floor moved a noise-free window's UA by -1.58 %) and
+-        # no 1e9 to make the solve singular.
+-        col_scale = np.maximum(
+-            np.sqrt(np.mean(np.square(a), axis=0)), 1e-12
+-        )
+-        a_s = a / col_scale
+-        gram = a_s.T @ a_s
+-        rhs = a_s.T @ b
+-        if sigma2 > 0.0:
+-            gram[0, 0] -= n_rows * sigma2 / (col_scale[0] ** 2)
+-            rhs[0] -= sigma2 * float(np.sum(1.0 / dts)) / col_scale[0]
+-        # The prior enters as its own pseudo-observation, exactly as the
+-        # stacked row did -- same algebra, normal-equation form, weighed
+-        # against the data through ``prior_rel = s_noise / prior_sd`` below.
+-        #
+-        # D2-07: the right-hand side term had one factor of col_scale[2] too
+-        # many, which is not a scaling nicety -- it made the prior pull the
+-        # intercept toward prior_icpt/col_scale[2], i.e. toward ZERO gains,
+-        # the exact thing the comment above says it exists not to do. On the
+-        # D7-01 harness's first-order positive control that alone moved the
+-        # identified UA from -8.06 % to -16.21 %.
+-        prior_rel = s_noise / prior_sd
+-        gram[2, 2] += (prior_rel / col_scale[2]) ** 2
+-        rhs[2] += (prior_rel / col_scale[2]) * prior_rel * prior_icpt
+-        # The drift column's own shrinkage prior, mean zero. Its coefficient
+-        # is (UA/C)·d, so the width in coefficient units is the configured
+-        # drift width times the slope the first pass already found (clamped
+-        # to the plausible time-constant band, because a wild first pass must
+-        # shrink the drift harder, never less).
+-        k_prior = float(np.clip(k_hat, 1.0 / 200.0, 1.0 / 0.1))
+-        drift_sd = k_prior * max(
+-            self.config.sensor_drift_prior_c_per_h, 1e-6
+-        )
+-        drift_rel = s_noise / drift_sd
+-        gram[3, 3] += (drift_rel / col_scale[3]) ** 2
+-        try:
+-            solution = np.linalg.solve(gram, rhs)
+-            rank = n_cols
+-        except np.linalg.LinAlgError:
+-            solution = None
+-        if solution is not None:
+-            # Undo the column scaling on the coefficients.
+-            solution = solution / col_scale
+-        if solution is None or not np.all(np.isfinite(solution)) or rank < n_cols:
+-            # The constant cannot be separated (e.g. ΔT barely moved, so
+-            # the delta column is itself nearly constant). Fall back to
+-            # the two-column fit rather than discarding the experiment.
+-            a = a[:, :2]
+-            try:
+-                solution, _, rank, _ = np.linalg.lstsq(
+-                    a, b, rcond=None
+-                )
+-            except np.linalg.LinAlgError:
+-                return SysIdResult(completed=False, reason="fit failed")
+-            if rank < 2:
+-                # Both regressors moved together, so they cannot be
+-                # separated. This is exactly the ambiguity the experiment
+-                # exists to break: the step was too small or too short.
+-                return SysIdResult(
+-                    completed=False,
+-                    reason="step gave insufficient excitation",
+-                )
+-            gains_kw = None
+-            drift_c_per_h = None
+-
+-        ua_over_c, one_over_c = float(solution[0]), float(solution[1])
+-        if one_over_c <= 1e-6 or ua_over_c <= 1e-6:
+-            return SysIdResult(completed=False, reason="fit gave implausible signs")
+-
+-        capacity = 1.0 / one_over_c
+-        ua = ua_over_c * capacity
+-        tau = 1.0 / ua_over_c
+-        # #1410: the adopted parameter's own interval; the one-state model is
+-        # linear, so the profile interval coincides with the linearized one.
+-        ua_profile_halfwidth = _one_state_ua_halfwidth(
+-            solution, gram, col_scale, s_noise, a
+-        )
+-        if solution.shape[0] >= 4:
+-            # rate carries (UA/C)·d on the centred elapsed column, so the
+-            # sensor's drift falls straight out of the ratio.
+-            drift_c_per_h = float(solution[3]) / ua_over_c
+-        if solution.shape[0] >= 3:
+-            # The intercept holds G/C + d·(1 + (UA/C)·t̄) once the elapsed
+-            # column is centred at t̄; the free heat is what is left of it
+-            # after the sensor's own drift is taken back out.
+-            gains_over_c = float(solution[2])
+-            if drift_c_per_h is not None:
+-                gains_over_c -= drift_c_per_h * (1.0 + ua_over_c * t_mean)
+-            gains_kw = gains_over_c * capacity
+-            # Sanity bound: a hair of negative gains is regression noise and
+-            # clips to zero; far outside the band means the "constant" was a
+-            # drifting contaminant (sun through a window, a door), and a fit
+-            # whose intercept is absorbing an unmodelled input has no claim
+-            # on the other two coefficients either.
+-            if not (-0.5 <= gains_kw <= 2.0):
+-                # Rejecting, not clipping: a triple whose intercept was
+-                # clipped no longer satisfies the regression it came from,
+-                # so UA and C would carry the unclipped intercept's bias.
+-                return SysIdResult(
+-                    completed=False,
+-                    reason="fitted gains outside plausible bounds",
+-                )
+-            gains_kw = float(np.clip(gains_kw, 0.0, 2.0))
+-
+-        # Confidence from how well the fit explains the data, tempered by how
+-        # much data there was.
+-        confidence, _ = _r2_confidence(b - a @ solution, b, len(rows))
+-        # The intercept's identifiability scales with how far ΔT actually
+-        # moved, which R² cannot see (a flat fit explains flat data well):
+-        # the excursion, with the fitted drift's own ramp taken out, over the
+-        # default comfort allowance that caps it (DEFAULT_MAX_EXCURSION_C).
+-        deltas = -a[:, 0]
+-        if drift_c_per_h is not None and a.shape[1] >= 4:
+-            deltas = deltas - drift_c_per_h * a[:, 3]
+-        excursion = float(np.max(deltas) - np.min(deltas)) if len(deltas) else 0.0
+-        confidence *= _excursion_weight(excursion)
+-        # D2-03: the drift ridge (sensor_drift_prior_c_per_h) pulls the fitted
+-        # drift short of a real ramp once 0.02 °C of sensor noise is present,
+-        # so `excursion` is part plant, part uncorrected drift. A window cannot
+-        # separate them where the drift's own span is a large share of that
+-        # movement, so the weight is tempered by the share. The settle
+-        # cross-check below skips exactly these fits (D2-14).
+-        if drift_c_per_h is not None and a.shape[1] >= 4 and excursion > 1e-9:
+-            t_span = float(np.max(a[:, 3]) - np.min(a[:, 3]))
+-            drift_span = abs(float(drift_c_per_h)) * t_span
+-            confidence *= float(np.clip(
+-                (excursion - drift_span) / excursion, 0.0, 1.0
+-            ))
+-        # D2-01's gate half: the residual noise against the rate signal, the
+-        # spread of the target column, since a noisy window can still look
+-        # self-consistent to R². SNR ≥ 4 earns full weight; SNR ≤ 1 none.
+-        confidence *= _snr_weight(b, s_noise)
+-
+-        if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):
+-            return SysIdResult(
+-                completed=False, reason="fitted parameters outside plausible bounds"
+-            )
+-
+-        # R3-D2-03: a drift the ridge shrank to ~0 leaves its ramp in UA
+-        # under clean rate residuals. The tell is a settle of three rows or
+-        # more whose own (Q+G)/ΔT disagrees with the fit.
+-        if (
+-            drift_c_per_h is not None
+-            and abs(drift_c_per_h) < self.config.sensor_drift_prior_c_per_h
+-            and gains_kw is not None
+-        ):
+-            settle = [s for s in usable if s.phase == PHASE_SETTLING]
+-            if len(settle) >= 3:
+-                last = settle[-1]
+-                den = last.room_temp - last.outdoor_temp
+-                if abs(den) > 1e-6:
+-                    ua_ss = (last.power_kw + gains_kw) / den
+-                    if ua_ss > 0.0 and abs(ua_ss - ua) / ua > 0.10:
+-                        return SysIdResult(
+-                            completed=False,
+-                            reason="the settle's own heat loss disagrees with the fit",
+-                        )
+-
+-        return SysIdResult(
+-            completed=True,
+-            time_constant_hours=tau,
+-            heat_loss_kw_per_c=ua,
+-            thermal_mass_kwh_per_c=capacity,
+-            internal_gains_kw=gains_kw,
+-            sensor_drift_c_per_h=drift_c_per_h,
+-            ua_profile_halfwidth=ua_profile_halfwidth,
+-            confidence=confidence,
+-            reason="ok",
+-        )
+-
+     def identify_slab(self) -> SysIdResult:
+         """Fit the two-state plant ``(UA, C_r, G)`` with the declared slab pair ``(C_s, k_s)`` trusted.
+ 
+@@ -2647,15 +2257,8 @@ class SystemIdentification:
+         A house of radiators alone has no slab: the pair is 0, the rollout is one state, and
+         the capacity is ``C_r``. One sensor cannot tell two slabs apart: they share the told pair's factors.
+         """
+-        self._slab_fit_used = True
+         if self._slab_pair is None or self._slab_prior is None:
+-            # Called without an arm-time plant (a harness replaying samples
+-            # directly): the one-state regression is what the pre-wave tree
+-            # ran on that path, and it stays what runs there. This is the other
+-            # harness-only route to ``identify()`` (#1395): production cannot
+-            # arrive without a plant, so neither branch is a production path.
+-            self._slab_fit_used = False
+-            return self.identify()
++            return SysIdResult(completed=False, reason="no declared house")
+         usable = self._usable_samples()
+         if len(usable) < 6:
+             return SysIdResult(completed=False, reason="not enough samples")
+@@ -2676,7 +2279,6 @@ class SystemIdentification:
+             # two-state plant was adopted at +7.29 % UA bias (#1330). The
+             # predicate check stays FIRST (#942); the path it admits is also
+             # refused with a message naming the cadence gap and two-state rollout.
+-            self._slab_fit_used = False
+             one_state_ok, one_state_why = slab_mode_one_state_identifiability(
+                 float(cr0), float(slab_mass), float(slab_transfer), self.config
+             )
+-- 
+2.47.3
+

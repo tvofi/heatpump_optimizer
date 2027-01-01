@@ -1,0 +1,51 @@
+id	verdict	mech	into	reason
+D7-s3-77	keep	number-door		const.finite_float (const.py:1636) has the rule; boost.py:1109 and pump_slots still coerce by hand; low reach
+D1-s3-02	keep	log-latch		circulation.py:118 and grid_fee.py:332 call _LOGGER.warning directly; grid_fee is rebuilt uncached at coordinator.py:4396
+D14-s1-02	keep	constant-one-owner		copies read at boost.py:138, manual_plan.py:50, ledger.py:135, scenario_savings.py:41; leave the chance equals (MODE_NONE, KEEP_MONTHS, _SLACK) and the pinned PRICE_SOURCE_ENTITY
+D15-s2-05	keep	drift-by-lead		coordinator.py:6703 feeds temperature_bias, the one-interval error; lead errors exist but unsigned (accuracy.py:296)
+D15-s2-04	keep	drift-by-lead		the same call hands a whole-history mean to a per-day count (snapshots.py observe_bias)
+D14-s2-71	keep	gate-lives-with-coordinator		solve_gate.py:217 holds the gate in a module WeakKeyDictionary whose value refers to its key through extras
+D14-s3-71	keep	period-close		coordinator.py:3854 runs _record_accuracy (rolls the month) before _track_realised_peak closes the window
+D8-s1-03	keep	wood-probe-read		coordinator.py:4334 reads the probes only when two_tank_modelled; wood_fuel_ready (wood_fuel.py:166) asks only for a configured probe
+D2-s2-73	keep	number-door		accuracy.py:682 and defrost.py:380 test with <=, which NaN passes; no reading reaches it today (judge)
+D9-s1-76	keep	hot-water-min-run		dhw_planner.py:1889 re-walks base to the horizon end after every refused slot; the judge halves the count
+D17-s1-01	keep	hybrid-dhw-plan		hybrid_source.py:379 is the option's only way out and ends in the learning freeze; no planner reads it
+D2-s3-77	keep	fee-piecewise		ledger.py book_metered multiplies two means when spot is None
+D10-s3-71	keep	stub-statement		quality_scale.yaml:199 should name the pinned scipy-stubs; status itself stands (judge); a text and a check, no product change
+D7-s4-04	keep	pins-one-owner		manual_plan._pin_is_free read at optimizer.py:2367, 2443, 4601, 5097, 5113, 5155 and dhw_planner.py:1439
+D7-s3-09	keep	valve-one-reason		mixing_valve.py:185-212: three returns, one target; the warm-start half did not hold for the judge, leave _anticipatory_weights
+D0-s1-02	keep	candidates-by-score		optimizer.py:1983 and 2028 are two hand-made seed lists; no single seed closes it
+D0-s1-71	keep	one-descent-stage		optimizer.py:261 _descend moves starts only with zone groups; _solve_space_only (5355) has _with_continuation
+D0-s1-72	keep	candidates-by-score		optimizer.py:564 and 734: two masks get levels; only where a start has a price
+D0-s1-73	keep	one-descent-stage		_multi_start_minimize (optimizer.py:1630) scores candidates as handed in; clip them there once
+D0-s1-74	keep	one-descent-stage		_descent_pair (optimizer.py:242) returns the sharp pair when unengaged, so DESCENT_HINGE_KW is never used
+D0-s2-71	keep	candidates-by-score		optimizer.py:4965 derives the hold from charging already in the fixed-target plan
+D0-s3-71	keep	one-stored-heat-price		optimizer.py:3300 has no floor at 0; both readers inherit it; rare at the 24 h horizon
+D0-s3-72	keep	one-stored-heat-price		_buffer_survival is applied in _terminal_cost only, not in _deferred_energy_cost (optimizer.py:5703)
+D1-s3-85	keep	solve-returns-one-record		optimizer.py:4071-4088: two exits skip the restore; the judge found the values left equal
+D1-s3-88	keep	solve-returns-one-record		optimizer.py:4913 scores again inside the except; slot_drivers.scored does not guard either; no effect on the house
+D17-s3-01	keep	pins-one-owner		_expand_off_blocks (optimizer.py:5146) frees the whole block back to now
+D2-s1-72	keep	one-tank-charge		optimizer.py:1708-1713 prices the charge at one midpoint temperature; thermal_model.py:3595-3605 at the live one with the outlet bound
+D2-s3-76	keep	solve-returns-one-record		optimizer.py:5390 replays optimal_power while the walk takes heat_space
+D7-s2-72	keep	one-objective-row		scalar objective (optimizer.py:5223) drops the ninth track and calls terminal_cost without it
+D9-s1-03	keep	resolve-from-incumbent		_first_solve_branches runs three descended arms; _BOTH already holds the other two arms' descents
+D9-s1-77	keep	resolve-from-incumbent		_repair_throttled_buffer_caps (optimizer.py:5028) calls the whole _solve again with two more starts
+D12-s2-01	keep	one-reference-house		_thermostat_held_state starts at the target; _baseline_dhw_economics adds the tank's draw over pump maximum (dhw_planner.py:363)
+D0-s2-72	keep	candidates-by-score		_run_plans (optimizer.py:583) has no plan with the sub-floor steps off
+D8-s1-75	keep	flat-price-one-test		optimizer.py:2249 tests cheap_cut < dearest, 2252 does not
+D7-s4-03	keep	solve-returns-one-record		plan.reported is an untyped dict spread into _build_result; the topology half is a separate small type
+D15-s3-77	keep	resolve-from-incumbent		PR 5045 and 5058 made a step cheaper since the baseline; the count of descents is unchanged, so not done; re-measure first
+D2-s3-01	keep	comfort-in-money		optimizer.py:1235 and 1242, constants times comfort_weight carry no currency; CLAMPED_DEFAULT_START_PRICE (2639) neither; currency.money_scale gives EUR and SEK both 1
+D14-s2-72	merge	solve-returns-one-record	D1-s3-85	the same two attributes at the same two exits of _co_optimize
+D2-s3-71	keep	price-row-once		entity_rows (price_model.py:933) appends four blocks without removing equal starts; covering_index then reads span 0
+D1-s3-71	keep	tibber-one-client		price_model.py:859 chains .get on unchecked values; the caller's broad except already gives the same outage
+D2-s3-72	keep	sigma-unsigned		price_model.py:377 multiplies by a signed level; the one consumer clips at 0, so no plan changes
+D12-s2-03	keep	tibber-one-client		price_model.py:862 reads homes[0] only
+D10-s1-02	keep	tibber-one-client		pull_prices knows 401 and 403 only; validate_tibber_token calls any errors payload invalid_auth
+D9-s1-04	keep	background-by-cost		solve_gate.py:456 admits once a cycle and looks at wall time only; the main solve is the larger breach (judge)
+D1-s1-73	keep	one-commit-check		solve_pipeline.py:170-175 checks after run_solver only
+D1-s1-01	keep	one-commit-check		end_solve (solve_gate.py:302) clears the trailing refresh whether or not the fixed mode was adopted
+D2-s3-74	keep	one-objective-row		tariff.py:1086 and its batch twin (1061) both take the gap from the peak; seldom reached in a 24 to 48 h plan
+D14-s1-73	keep	period-close		tariff.py:277 compares month with !=, so a step back in time rolls it
+D7-s3-78	keep	number-door		const.typed_number (const.py:1656) has the rule; tariff.py:549, diagnostics.py:196, notifier.py:136 do not use it
+D9-s3-01	keep	stress-from-matrix		tests/stress.py:3783 lists the scenarios by hand; no zone group, no writable valve, no coil

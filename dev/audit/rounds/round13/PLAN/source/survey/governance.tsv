@@ -1,0 +1,102 @@
+id	verdict	mech	into	reason
+D11-s7-03	keep	no-work-no-green		jobs are code-owned, so low; one table in tests/entities.py, required job to the command its text must run
+D11-s3-03	keep	selftest-one-runner		these steps believe an exit status and ask for no tally; selftest_step.sh already wraps every step of the job, so the rule has one place to live
+D11-s7-04	keep	policy-one-place		governance.yml 2391 to 2401: continue-on-error stands beside text that says a refusal fails the job
+D11-s7-01	keep	no-work-no-green		nightly.yml 110 to 115: decide piped to tee, no pipefail and no shell: bash on the step; same pipe at 887 to 891 and tests.yml 2098
+D13-s3-04	keep	ci-time		five pull requests hold 48 % of the seconds (judge); measure inside R13-OWNER-CI-TIME, no group of its own
+D11-s7-05	keep	held-run-one-script		tools/pr/approve_held_runs.sh is tested and called by no workflow; the workflows carry copies
+D11-s2-04	keep	policy-one-place		COMMON.md 9 holds the sentence, CLAUDE.md does not; move it, leave a pointer
+D10-s2-74	keep	user-docs		README 643 says six more disabled, eight with the two boost switches; the 62 in the header is right (judge), do not touch it
+D10-s2-75	keep	user-docs		no text found in README or docs for the 20 min refresh and 90 min age; one paragraph
+D14-s2-04	keep	class-ledger-checked		the recorded command should be the runnable one; three entries
+D14-s2-74	keep	class-ledger-checked		only the two open entries are real drift (judge); the fold_ledger check compares the two files
+D14-s1-03	keep	merged-tree-check		floor of 7 heads, causes not established; no build proposed, a scoped run before every recarry costs more than is shown to be saved
+D14-s2-03	keep	lists-read-from-code		read each slider's own min in the #3783 check (tests/card.mjs 21070) instead of 16, 35, 0.6
+D9-s3-75	keep	retire-dead-tools		h8_single_scenario.py 186 and h9_basin_coverage.py 160 call work_drift_compare with the old arguments; they fail loudly, nothing starts them
+D14-s2-73	merge	cancel-cause	D14-s2-02	the same 25 cancels and 260.3 minutes, read by the same detector that cannot tell the train's own pause
+D14-s2-02	keep	cancel-cause		ci_pause.py keeps its record local to the train host; the detector must subtract it or say not known
+D15-s1-75	keep	bundle-one-loader		r10_scores_envelope.py grades a bundle without its configuration
+D13-s3-02	keep	runs-one-reader		dora_keys.merge_state (287) counts a cancelled run with a red job as failed; cfr_ci divides by cancelled heads too
+D13-s3-05	keep	runs-one-reader		bound the head reading by mergedAt
+D11-s2-10	keep	decisions-linted		decision 0001 line 2 reads accepted, line 4 superseded-by is empty
+D11-s2-07	keep	decisions-linted		policy_lint citations reports none of the 32 dead paths in dev/governance/decisions
+D11-s3-07	keep	policy-one-place		the 400 lines stand in prose only; say what is done, build no reader
+D11-s2-03	keep	policy-one-place		HANDOVER.md 161 and orchestrator.md 205 still stand; since #5040 every merge call left reads a green gate, so the text may now be right and the old rulings spent
+D11-s2-05	keep	policy-one-place		three sentences in orchestrator.md: who may halt all, one incident line on the record issue, the fallback
+D11-s2-06	keep	policy-one-place		closeout drops spent and restated entries; no lint
+D11-s2-08	keep	critical-path-live		critical-path.json still names four R11 groups; roster_lib.critical_path_read never compares them with the roster, so dispatch_rank ranks none
+D11-s2-09	keep	critical-path-live		strings.js still in wave-r13-groups.json 670, 693, 985; brief_lint warns on a files entry not in the tree
+D7-s3-71	keep	user-docs		44 % of the older modules have no paragraph either (judge); the module map line is enough, say so in D7.M5 and close
+D4-s3-10	keep	asked-is-answered		card_drift.mjs 278 and 536 skip silently when the element is absent; throw instead
+D14-s2-01	keep	record-follows-reading		class_ratchet.py 45 returns True below the record
+D11-s1-03	keep	exit-status-driven		five verdict lines, two of them in required jobs (prelude.py, codescan_wait.py)
+D11-s1-01	keep	record-follows-reading		cycle_budgets.json payload_b 87349 to 94345 is over twice the reading (finding); cycle_lane.py refuses only above 1.5 times the record
+D14-s2-05	keep	lists-read-from-code		tests/entities.py 5932 P6_CONSUMER_MODULES is a hand list, read at 6004 and 6022
+D8-s3-02	keep	lists-read-from-code		entities.py 15355 reads HEADLINE_SUFFIXES only; the card also builds ids from ADVISOR_SUFFIXES and ADVISOR_OPT_IN (card 14981, 14996)
+D12-s1-72	keep	matrix-reads		generality_matrix.py 113 writes one level to two options; line 556 of the same file has the right mapping
+D11-s3-06	keep	no-work-no-green		mutation_table.py 4386: INCONCLUSIVE ends 0 although a timed-out baseline is red nowhere else
+D14-s3-04	keep	replay-checks-read-home		replay.py 306 inv_no_default compares raw readings with published degrees C
+D14-s3-77	keep	replay-checks-read-home		replay.py 214 to 217 asks only for three letters
+D14-s3-78	keep	replay-checks-read-home		replay.py 3624 closes every task but restore_session, and its docstring says so (judge); count the dropped tasks by name, do not run them
+D15-s2-06	keep	replay-checks-read-home		a setting that never changes is a candidate for frozen; drop keys that are options
+D15-s3-74	keep	bundle-one-loader		where prices end before the horizon the replay must say so; one line, no invented price
+D9-s3-02	keep	stress-per-family		SWEEP_SOLVE_CPU_FACTOR (stress.py 2114) is judged over the whole sweep only
+D9-s3-71	merge	stress-per-family	D9-s3-02	the same whole-sweep median hides the same minority of scenarios
+D9-s3-72	keep	stress-per-family		no kernel file refers to a warm start (judge), so such a slowdown has no place to live; state the limit, no code
+D9-s3-73	keep	stress-per-family		one row per unreached solver path that an install can take; five of the 15 are wrappers round the same solve (judge)
+D9-s3-74	keep	stress-per-family		meter the hot-water kernel apart; the claimed size did not reproduce (1.31 and 1.15), the direction did
+D9-s3-76	keep	stress-per-family		no production line found that gives both growths (judge); state the limit, no code
+D7-s1-02	keep	structure-counts		24 of 33 rows cannot be paid as the row tells you to; the count goes down, no raise
+D7-s1-72	keep	structure-counts		structure.py 2916 returns item, 1 also for a static method
+D7-s1-75	keep	structure-counts		structure.py 4011 counts only Store; the sibling _reach_sites counts in-place writes too; one rule or a stated reason
+D10-s1-78	keep	small-tool-batch		typing_ruler.check_pins reads the requirement lines, not the environment; one check
+D7-s4-78	keep	small-tool-batch		archscore/gate.py 130 runs git before the stub; loud failure, only in an export without git
+D8-s2-72	keep	small-tool-batch		family_splits never reads the device name
+D7-s4-76	keep	score-target		the target can be met but is dear (judge); it is the owner's figure, so a line in the plan and a question, no tool change
+D14-s2-75	keep	class-ledger-checked		p2_fact_twice.py: three of five anchors are gone, so its control stops; the 900 s half was not upheld
+D1-s1-74	keep	audit-universe		the enumerator states a narrower rule than the step asks (judge); widen it or rename the term
+D16-s1-78	keep	audit-universe		enumerate.py 73 names weather only and resolves no constant
+D14-s3-01	keep	class-ledger-checked		no JUDGE.json of round 12 on main; check must refuse a closed round without one
+D12-s2-05	keep	audit-universe		42 levels no run can witness; give them a key or take them out of the universe
+D16-s1-04	keep	audit-universe		282 of 1022 cells can be witnessed by no run; record the state or cut the cells
+D16-s1-05	keep	audit-universe		product_reads.py 173 imports harness; _Hook (143) patches a module only as it executes, so one already loaded is never patched
+D16-s2-03	keep	audit-universe		a pass opens only around pump_arbiter.apply; supply, frequency and tail writes fall outside
+D15-s3-71	keep	bundle-one-loader		regret_oracle.read_bundle (366) parses the file itself instead of debug_ingest.load_bundle (74), which unwraps it
+D13-s3-03	keep	runs-one-reader		governance_cost.py 161: one member off the first-parent line voids the whole main row
+D13-s3-01	keep	runs-one-reader		GOV (governance_cost.py 83) against MACHINERY_JOBS (gate.py 331)
+D11-s4-02	merge	retire-dead-tools	D11-s4-04	a1_dispatch_arms.sh 67 takes steps[2]; nothing calls the tool, deleting it cures both
+D11-s4-04	keep	retire-dead-tools		three of the five have no caller and no page; delete them, give the other two a stubbed self-test
+D11-s4-01	done	merge-origin-check		#5040 deleted tools/audit/seat/agy_cloud_admin_merge.py (ea4b22cacc8); the file is absent at 080843615d9 and its governance.yml step is gone
+D11-s2-01	keep	merge-origin-check		#5040 took the tool away; nothing on origin checks a merge afterwards yet: F5 of R13-GATE-no-admin
+D11-s4-03	keep	selftest-own-checkout		beatd.py 770 to 776 starts the shipped program without --once, so fresh() at 427 and 459 acts on the real checkout; file unchanged since the baseline
+D11-s4-06	merge	retire-dead-tools	D11-s4-04	ci_predict_replay.sh has no caller; deleting it cures both
+D11-s4-05	keep	refusal-floor		381 of 909 sites; do not backfill, hold the floor on touched sites
+D11-s3-02	keep	refusal-floor		merge_train.py policy_gate (3390); three arms, each guards a merge: write these now
+D11-s5-03	keep	retire-dead-tools		one-shot tools nobody starts; verify_eight.py is named in closure.py 670, 740 and entities.py 42146 to 42176, which change with it
+D11-s5-01	keep	exit-status-driven		67 exit sites; review_packet.py first, bus.sh acts on it
+D13-s2-02	keep	verdicts-one-reader		review_strength.py 120 REAL_CATCH lacks code-defect
+D13-s2-01	keep	verdicts-one-reader		batch_build.py 49 VERDICT_REF knows where verdicts live; review_strength and policy_lint --stats do not
+D11-s5-02	keep	refusal-floor		74 of 114 failed-read refusals; one shared failing-command case per reader
+D11-s5-05	merge	retire-dead-tools	D11-s5-03	falls away with row_position.py
+D11-s1-04	keep	refusal-floor		260 of 986; weakened to low; the floor, not a backfill
+D11-s1-02	keep	selftest-one-runner		selftest_wiring.py reads tools/ and the dev/ paths tools name, never tests/; cycle_lane.py spells it --self-check
+D11-s5-07	done	refusal-floor		#5038: arm 15 of train.sh's self-test (548 to 565) runs a live train and asks for the text "a live train holds"; read, not run
+D11-s5-06	keep	small-tool-batch		unread.py 55 to 57 passes over the failed write; return the escalating count
+D11-s5-04	merge	retire-dead-tools	D11-s5-03	falls away with verify_eight.py
+D11-s7-02	keep	refusal-floor		237 of 612; only the sites that guard a write in app_approve.sh, push.sh and ruleset_cutover.py are worth rows now
+D11-s6-06	keep	small-tool-batch		agreement.mjs 1424: the value of --only is never compared with the two arms
+D11-s6-01	keep	exit-status-driven		the shape exists: entryExitControl, policy_lint_mutants.mjs 239
+D11-s6-02	keep	refusal-floor		one fixture per rule named; the floor keeps the rest
+D11-s6-05	keep	refusal-says-why		policy-rot/citations.md names a metric the budget file dropped
+D13-s1-02	keep	verdicts-one-reader		policy_lint keeps one pull request per commit; carried ones need a row that names the carrier
+D13-s1-01	merge	verdicts-one-reader	D13-s2-01	the same readers miss the same verdict refs; both sit in policy_lint fetchWindow
+D11-s6-03	keep	refusal-says-why		each hook fixture fails on NOT WIRED whatever its own fault does
+D11-s2-02	keep	approval-needs-verdict		the approved design refuses a merge without a standing review at the merge call and in gate; 4 to 6 real cases (judge)
+D14-s1-04	merge	verdict-posted-once	D13-s1-03	the same poster, app_comment.sh, which reads nothing before it posts
+D13-s1-03	keep	verdict-posted-once		app_comment.sh reads the thread first; the counter drops a repeat at the same head
+D11-s6-04	keep	refusal-says-why		the loops in prepr.sh ask for the status alone, so a missing fixture is a pass
+D15-s2-76	keep	bundle-one-loader		dbg_bundle_gen.py repeats the day but not the dates in the price lists
+D15-s1-74	keep	bundle-one-loader		debug_ingest.py 253: a missing replay half becomes an empty dict and every check on it passes
+D15-s3-04	keep	bundle-one-loader		child_env with the home's zone is used only in debug_replay.py's own check (299); its siblings use it for the run
+D15-s2-81	keep	asked-is-answered		install_replay.py 552 returns 0 once a single row compared, unless a bundle's settings went unread
+D9-s3-03	keep	asked-is-answered		release_speed.py 178 reads zero evaluations as zero solves

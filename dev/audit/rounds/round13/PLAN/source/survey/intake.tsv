@@ -1,0 +1,852 @@
+kind	key	home	state	reason
+carry	R12-SEAM-solver-objective#0	solver	done	Tagged implemented 9021428bab; text names no pull request
+carry	R12-SEAM-solver-objective#1	solver	done	Tagged implemented 386216eff3; text names no pull request
+carry	R12-SEAM-solver-objective#2	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-SEAM-solver-objective#3	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-SEAM-solver-objective#4	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-SEAM-solver-objective#5	solver	obsolete	Dismissed in the carry text
+carry	R12-SEAM-solver-objective#6	solver	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-SEAM-solver-objective#7	solver	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-SEAM-solver-objective#8	solver	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-TEXT-product-strings#0	text-strings	done	Tagged implemented af4129b851; text names no pull request
+carry	R12-TEXT-product-strings#1	text-strings	done	Tagged implemented 8fa82d2dd2; text names no pull request
+carry	R12-TEXT-product-strings#2	text-strings	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-TEXT-product-strings#3	text-strings	done	Tagged implemented 8fa82d2dd2; text names no pull request
+carry	R12-TEXT-product-strings#4	text-strings	done	Tagged implemented f00b78feaf; text names no pull request
+carry	R12-TEXT-product-strings#5	text-strings	done	Tagged implemented 438b07a4a8; text names no pull request
+carry	R12-TEXT-product-strings#6	text-strings	done	Tagged implemented 8fa82d2dd2; text names no pull request
+carry	R12-TEXT-product-strings#7	text-strings	done	Tagged implemented 8fa82d2dd2; text names no pull request
+carry	R12-TEXT-product-strings#8	text-strings	done	Tagged implemented 8fa82d2dd2; text names no pull request
+carry	R12-TEXT-product-strings#9	text-strings	done	Tagged implemented f00b78feaf; text names no pull request
+carry	R12-TEXT-product-strings#10	text-strings	done	Tagged implemented f00b78feaf; text names no pull request
+carry	R12-TEXT-product-strings#11	text-strings	done	Tagged implemented 8fa82d2dd2; text names no pull request
+carry	R12-TEXT-product-strings#12	text-strings	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-TEXT-product-strings#13	text-strings	done	Tagged implemented 8fa82d2dd2; text names no pull request
+carry	R12-TEXT-comments-production#0	text-package	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-TEXT-comments-production#1	text-package	done	Tagged implemented f00b78feaf; text names no pull request
+carry	R12-TEXT-comments-production#2	text-package	obsolete	Dismissed in the carry text
+carry	R12-TEXT-comments-production#3	text-package	obsolete	Dismissed in the carry text
+carry	R12-TEXT-comments-production#4	text-package	obsolete	Dismissed in the carry text
+carry	R12-TEXT-comments-production#5	text-package	obsolete	Dismissed in the carry text
+carry	R12-TEXT-comments-production#6	text-package	done	Tagged implemented 20fc724ee4; text names no pull request
+carry	R12-TEXT-comments-production#7	text-package	obsolete	Dismissed in the carry text
+carry	R12-TEXT-comments-production#8	text-package	done	Tagged implemented 3f9e9cb71b; text names no pull request
+carry	R12-TEXT-comments-production#9	text-package	done	Tagged implemented e17c3910b5; text names no pull request
+carry	R12-TEXT-comments-production#10	text-package	done	Tagged implemented e17c3910b5; text names no pull request
+carry	R12-TEXT-comments-production#11	text-package	done	Tagged implemented 9eb038d0b8; text names no pull request
+carry	R12-TEXT-comments-production#12	text-package	done	Tagged implemented 5ea502bc87; text names no pull request
+carry	R12-TEXT-comments-production#13	text-package	done	Tagged implemented 3f9e9cb71b; text names no pull request
+carry	R12-TEXT-comments-production#14	text-package	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-TEXT-comments-production#15	text-package	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-TEXT-comments-tooling#0	text-tools	live	Finding ids placed here without a findings-list row
+carry	R12-TEXT-dev-docs#0	text-dev	obsolete	Moved to R12-TEXT-verify-dev; the copy there is counted
+carry	R12-TEXT-dev-docs#1	text-dev	done	Tagged implemented a3524eab85; text names no pull request
+carry	R12-TEXT-dev-docs#2	text-dev	obsolete	Dismissed in the carry text
+carry	R12-TEXT-dev-docs#3	text-dev	done	Tagged implemented da9e22602b; text names no pull request
+carry	R12-TEXT-dev-docs#4	text-dev	obsolete	Moved to R12-TEXT-verify-dev; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#0	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#1	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#2	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#3	cycle	done	Tagged implemented 7e886439e7e; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#4	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#5	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#6	cycle	done	Tagged implemented 238dd63f; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#7	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#8	cycle	done	Tagged implemented 01c4a99ce84; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#9	cycle	done	Tagged implemented f52e700df1d2; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#10	cycle	done	Tagged implemented c1787e58908; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#11	cycle	done	Tagged implemented ad0fd1c257a; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#12	cycle	obsolete	Dismissed in the carry text
+carry	R12-CLASS-CLOSE-PRODUCT#13	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#14	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#15	cycle	live	Finding ids not shown built after batch A
+carry	R12-CLASS-CLOSE-PRODUCT#16	cycle	done	Tagged implemented 222f2bd3ad7; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#17	cycle	live	Finding carried as unbuilt; no R13 id of same root seen
+carry	R12-CLASS-CLOSE-PRODUCT#18	cycle	live	Finding carried as unbuilt; no R13 id of same root seen
+carry	R12-CLASS-CLOSE-PRODUCT#19	plant	joins	D1-s3-77: narrow except guards omit OverflowError
+carry	R12-CLASS-CLOSE-PRODUCT#20	cycle	live	Finding carried as unbuilt; no R13 id of same root seen
+carry	R12-CLASS-CLOSE-PRODUCT#21	cycle	live	Finding carried as unbuilt; no R13 id of same root seen
+carry	R12-CLASS-CLOSE-PRODUCT#22	cycle	live	Finding carried as unbuilt; no R13 id of same root seen
+carry	R12-CLASS-CLOSE-PRODUCT#23	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#24	cycle	done	Tagged implemented 6f7ec1d16af; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#25	cycle	done	Tagged implemented 9021428bab5d; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#26	cycle	done	Tagged implemented eacf481480c; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#27	cycle	done	Tagged implemented 3e0d92eee2; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#28	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#29	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#30	surface	live	D10-s1-03 unbuilt
+carry	R12-CLASS-CLOSE-PRODUCT#31	combi	obsolete	Moved to R13-COMBI-QUICK-SETUP; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#32	cycle	done	Tagged implemented 9d15551c2eb; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#33	cycle	done	Tagged implemented 3b83a55e449; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#34	cycle	done	Tagged implemented 84346736a3e; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#35	cycle	done	Tagged implemented 554e1989a40; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#36	cycle	done	Tagged implemented 84346736a3e; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#37	cycle	done	Tagged implemented de8bd1ed576; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#38	surface	obsolete	Same id as carry R12-CLASS-CLOSE-PRODUCT#30
+carry	R12-CLASS-CLOSE-PRODUCT#39	cycle	done	Tagged implemented 3b83a55e449; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#40	cycle	done	Tagged implemented 14343a95426; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#41	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#42	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#43	cycle	done	Tagged implemented 229a1056c12; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#44	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#45	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#46	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#47	cycle	done	Tagged implemented ab8602d745a; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#48	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#49	cycle	done	Tagged implemented 8ffb9b25d09; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#50	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#51	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#52	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#53	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#54	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#55	cycle	obsolete	Dismissed in the carry text
+carry	R12-CLASS-CLOSE-PRODUCT#56	cycle	done	Tagged implemented 3e0d92eee2; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#57	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#58	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#59	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#60	cycle	done	Tagged implemented 4a8cea92508; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#61	cycle	done	Tagged implemented 4a8cea92508; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#62	cycle	done	Tagged implemented 9b4f4fb45d4; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#63	cycle	done	Tagged implemented ba7b69f92ef; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#64	cycle	done	Tagged implemented ab8602d745a; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#65	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#66	cycle	done	Tagged implemented ba7b69f92ef; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#67	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#68	cycle	obsolete	Dismissed in the carry text
+carry	R12-CLASS-CLOSE-PRODUCT#69	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#70	cycle	done	Tagged implemented 428e7e43dd4; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#71	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#72	cycle	done	Tagged implemented 9b4f4fb45d4; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#73	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#74	cycle	done	Tagged implemented 4a8cea92508; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#75	cycle	done	Tagged implemented 428e7e43dd4; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#76	cycle	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-PRODUCT#77	cycle	done	Tagged implemented 9b4f4fb45d4; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#78	cycle	done	Tagged implemented ba7b69f92ef; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#79	cycle	done	Tagged implemented ba7b69f92ef; text names no pull request
+carry	R12-CLASS-CLOSE-PRODUCT#80	cycle	done	Tagged implemented ba7b69f92ef; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#0	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#1	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#2	gov-tools	obsolete	Dismissed in the carry text
+carry	R12-CLASS-CLOSE-GOV#3	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#4	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#5	gov-tools	obsolete	Dismissed in the carry text
+carry	R12-CLASS-CLOSE-GOV#6	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#7	gov-tools	obsolete	Dismissed in the carry text
+carry	R12-CLASS-CLOSE-GOV#8	gov-tools	done	Tagged implemented a9e40007d1; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#9	gov-tools	obsolete	Dismissed in the carry text
+carry	R12-CLASS-CLOSE-GOV#10	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#11	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#12	gov-tools	done	Tagged implemented da9e22602b; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#13	gov-tools	done	Tagged implemented da9e22602b; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#14	gov-tools	done	Tagged implemented da9e22602b; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#15	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#16	gov-tools	done	Tagged implemented 1fea468a31; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#17	gov-tools	done	Tagged implemented 1fea468a31; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#18	gov-tools	done	Tagged implemented 1fea468a31; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#19	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#20	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#21	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#22	gov-tools	done	Tagged implemented 1fea468a31; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#23	gov-tools	done	Tagged implemented 1fea468a31; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#24	gov-tools	done	Tagged implemented da9e22602b; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#25	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#26	gov-tools	done	Tagged implemented da9e22602b; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#27	gov-tools	done	Tagged implemented da9e22602b; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#28	gov-tools	obsolete	Dismissed in the carry text
+carry	R12-CLASS-CLOSE-GOV#29	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#30	gov-tools	done	Tagged implemented da9e22602b; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#31	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#32	gov-tools	done	Tagged implemented da9e22602b; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#33	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#34	gov-tools	done	Tagged implemented 7d02d97e93; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#35	ci	obsolete	Moved to R13-GATE-no-admin; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#36	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#37	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#38	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#39	gov-tools	done	Tagged implemented da9e22602b; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#40	gov-tools	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-CLASS-CLOSE-GOV#41	gov-tools	done	Tagged implemented da9e22602b; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#42	gov-tools	obsolete	Dismissed in the carry text
+carry	R12-CLASS-CLOSE-GOV#43	gov-tools	done	Tagged implemented 1500eb78e9; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#44	gov-tools	done	Tagged implemented da9e22602b; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#45	gov-tools	done	Tagged implemented 839ab04177; text names no pull request
+carry	R12-CLASS-CLOSE-GOV#46	gov-tools	obsolete	Dismissed in the carry text
+carry	R12-CLASS-CLOSE-GOV#47	gov-tools	done	Tagged implemented 46c7e720e5; text names no pull request
+carry	R12-LEDGERED-SURVIVORS#0	gov-tests	done	Tagged implemented 84a7e7baab; text names no pull request
+carry	R12-LEDGERED-SURVIVORS#1	gov-tests	done	Tagged implemented f4eb135aaa; text names no pull request
+carry	R12-LEDGERED-SURVIVORS#2	gov-tests	done	Tagged implemented 24e881b964; text names no pull request
+carry	R12-LEDGERED-SURVIVORS#3	gov-tests	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-LEDGERED-SURVIVORS#4	gov-tests	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-LEDGERED-SURVIVORS#5	gov-tests	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-LEDGERED-SURVIVORS#6	gov-tests	obsolete	Dismissed in the carry text
+carry	R12-LEDGERED-SURVIVORS#7	gov-tests	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-LEDGERED-SURVIVORS#8	gov-tests	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-LEDGERED-SURVIVORS#9	gov-tests	done	Tagged implemented 24e881b964; text names no pull request
+carry	R12-LEDGERED-SURVIVORS#10	gov-tests	done	Tagged implemented 8ce61c0af3; text names no pull request
+carry	R12-LEDGERED-SURVIVORS#11	gov-tests	done	Tagged implemented 84a7e7baab; text names no pull request
+carry	R12-LEDGERED-SURVIVORS#12	gov-tests	done	Tagged implemented 84a7e7baab; text names no pull request
+carry	R12-LEDGERED-SURVIVORS#13	gov-tests	done	Tagged implemented 8ce61c0af3; text names no pull request
+carry	R12-LEDGERED-SURVIVORS#14	gov-tests	obsolete	Dismissed in the carry text
+carry	R12-LEDGERED-SURVIVORS#15	gov-tests	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-LEDGERED-SURVIVORS#16	gov-tests	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-NZONE-CYCLE-SURFACE#0	nzone	done	Tagged implemented f4eb135aaa; text names no pull request
+carry	R12-NZONE-CYCLE-SURFACE#1	nzone	obsolete	Dismissed in the carry text
+carry	R12-NZONE-CYCLE-SURFACE#2	nzone	obsolete	Dismissed in the carry text
+carry	R12-NZONE-CYCLE-SURFACE#3	nzone	done	Tagged implemented 528b11f3c8; text names no pull request
+carry	R12-NZONE-CYCLE-SURFACE#4	nzone	done	Tagged implemented 528b11f3c8; text names no pull request
+carry	R12-NZONE-CYCLE-SURFACE#5	nzone	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-NZONE-CYCLE-SURFACE#6	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-NZONE-CYCLE-SURFACE#7	nzone	done	Tagged implemented 528b11f3c8; text names no pull request
+carry	R12-NZONE-CONFIG-FLOW#0	nzone	obsolete	Dismissed in the carry text
+carry	R12-NZONE-CONFIG-FLOW#1	nzone	done	Tagged implemented 1bf4693942; text names no pull request
+carry	R12-NZONE-CONFIG-FLOW#2	nzone	done	Tagged implemented 196fb71515; text names no pull request
+carry	R12-NZONE-CONFIG-FLOW#3	nzone	obsolete	Dismissed in the carry text
+carry	R12-NZONE-CONFIG-FLOW#4	nzone	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-NZONE-CONFIG-FLOW#5	nzone	done	Tagged implemented 1bf4693942; text names no pull request
+carry	R12-NZONE-CONFIG-FLOW#6	nzone	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-NZONE-CONFIG-FLOW#7	nzone	obsolete	Dismissed in the carry text
+carry	R12-NZONE-CONFIG-FLOW#8	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-NZONE-CONFIG-FLOW#9	surface	obsolete	Moved to R13-ASSISTANT-REMOVAL; the copy there is counted
+carry	R12-NZONE-CONFIG-FLOW#10	card	obsolete	Moved to R13-SETUP-BOX-SPACE; the copy there is counted
+carry	R12-NZONE-CARD-DOCS#0	nzone	done	Tagged implemented 528b11f3c8; text names no pull request
+carry	R12-NZONE-CARD-DOCS#1	nzone	obsolete	Dismissed in the carry text
+carry	R12-NZONE-CARD-DOCS#2	nzone	done	Tagged implemented a077656d12; text names no pull request
+carry	R12-NZONE-CARD-DOCS#3	nzone	done	Tagged implemented 528b11f3c8; text names no pull request
+carry	R12-GOV-merge-classes#0	gov-tools	obsolete	Moved to R12-CLASS-CLOSE-GOV; the copy there is counted
+carry	R12-GOV-merge-classes#1	gov-policy	obsolete	Moved to R13-POLICY-standin; the copy there is counted
+carry	R12-TEXT-verify-strings#0	text-docs	obsolete	Moved to R12-TEXT-verify-docs; the copy there is counted
+carry	R12-TEXT-verify-comments#0	text-package	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-TEXT-card#0	text-card	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-TEXT-verify-docs#0	text-docs	live	Issue #4379 long-sentence rewrite lost in a merge
+carry	R12-TEXT-verify-docs#1	text-docs	live	Standing text rule to verify on docs
+carry	R12-TEXT-verify-card#0	text-card	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-TEXT-verify-dev#0	gov-policy	live	Development text still to state the tree
+carry	R12-TEXT-verify-dev#1	gov-policy	live	Development text still to state the tree
+carry	R12-TEXT-verify-dev#2	text-dev	live	Development text still to state the tree
+carry	R12-TEXT-verify-dev#3	text-dev	live	Development text still to state the tree
+carry	R12-TEXT-verify-dev#4	text-dev	live	Development text still to state the tree
+carry	R12-TEXT-verify-dev#5	text-dev	live	Development text still to state the tree
+carry	R12-TEXT-verify-dev#6	text-dev	live	Development text still to state the tree
+carry	R12-TEXT-verify-dev#7	text-dev	live	Development text still to state the tree
+carry	R12-TEXT-verify-dev#8	text-dev	live	Development text still to state the tree
+carry	R12-TEXT-verify-dev#9	text-dev	live	Development text still to state the tree
+carry	R12-SEAM-solver-tank-credit#0	solver	done	Tagged implemented e693d46722; text names no pull request
+carry	R12-SEAM-solver-tank-credit#1	solver	done	Tagged implemented 386216eff3; text names no pull request
+carry	R12-SEAM-solver-tank-credit#2	solver	done	Tagged implemented d04c3bef18; text names no pull request
+carry	R12-SEAM-solver-tank-credit#3	solver	done	Tagged implemented b42056ea7e; text names no pull request
+carry	R12-SEAM-solver-tank-credit#4	solver	done	Tagged implemented 4b6107abd8; text names no pull request
+carry	R12-OWNER-DISINFECTION-CYCLE#0	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-OWNER-DISINFECTION-CYCLE#1	combi	obsolete	Dismissed in the carry text
+carry	R12-OWNER-DISINFECTION-CYCLE#2	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-OWNER-DISINFECTION-CYCLE#3	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-OWNER-COMBI-LAYERED#0	combi	obsolete	Moved to R13-COMBI-QUICK-SETUP; the copy there is counted
+carry	R12-OWNER-COMBI-LAYERED#1	combi	done	Tagged implemented d04c3bef18; text names no pull request
+carry	R12-OWNER-COMBI-LAYERED#2	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-OWNER-COMBI-LAYERED#3	combi	done	Tagged implemented d04c3bef18; text names no pull request
+carry	R12-OWNER-COMBI-LAYERED#4	combi	done	Tagged implemented d04c3bef18; text names no pull request
+carry	R12-OWNER-COMBI-LAYERED#5	combi	done	Tagged implemented 3e0d92eee2; text names no pull request
+carry	R12-OWNER-COMBI-LAYERED#6	combi	obsolete	Dismissed in the carry text
+carry	R12-OWNER-COMBI-LAYERED#7	card	obsolete	Moved to R13-PROCESS-VIEW-LOOSE-PIPE; the copy there is counted
+carry	R12-OWNER-COMBI-LAYERED#8	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-OWNER-COMBI-LAYERED#9	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-OWNER-COMBI-LAYERED#10	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-OWNER-STATELESS-DOCS#0	gov-policy	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-OWNER-STATELESS-DOCS#1	gov-policy	done	Tagged implemented e5f88abab7; text names no pull request
+carry	R12-OWNER-STATELESS-DOCS#2	gov-policy	done	Tagged implemented 0b2e025be743; text names no pull request
+carry	R12-OWNER-STATELESS-DOCS#3	text-dev	obsolete	Moved to R12-TEXT-verify-dev; the copy there is counted
+carry	R12-OWNER-STATELESS-DOCS#4	gov-policy	obsolete	Dismissed in the carry text
+carry	R12-OWNER-ASSISTANT-GUIDE#0	surface	obsolete	Moved to R13-ASSISTANT-REMOVAL; the copy there is counted
+carry	R12-OWNER-ASSISTANT-GUIDE#1	surface	obsolete	Moved to R13-ASSISTANT-REMOVAL; the copy there is counted
+carry	R12-OWNER-ASSISTANT-GUIDE#2	surface	obsolete	Moved to R13-ASSISTANT-REMOVAL; the copy there is counted
+carry	R12-OWNER-ASSISTANT-GUIDE#3	surface	obsolete	Moved to R13-ASSISTANT-REMOVAL; the copy there is counted
+carry	R12-OWNER-ASSISTANT-GUIDE#4	combi	obsolete	Moved to R13-COMBI-QUICK-SETUP; the copy there is counted
+carry	R12-OWNER-ASSISTANT-GUIDE#5	surface	obsolete	Moved to R13-ASSISTANT-REMOVAL; the copy there is counted
+carry	R12-OWNER-ASSISTANT-GUIDE#6	surface	done	Tagged implemented 6d7f331eac; text names no pull request
+carry	R12-OWNER-ASSISTANT-GUIDE#7	surface	done	Tagged implemented 6d7f331eac; text names no pull request
+carry	R12-SIMPLIFY-P08#0	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-SIMPLIFY-P11#0	plant	done	Tagged implemented 0cb9e028e7; text names no pull request
+carry	R12-SIMPLIFY-P05#0	cycle	done	Tagged implemented d04c3bef18; text names no pull request
+carry	R12-SIMPLIFY-P09#0	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-SIMPLIFY-P17#0	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-SIMPLIFY-P17#1	card	done	Tagged implemented ba7b69f92e; text names no pull request
+carry	R12-SIMPLIFY-P17#2	card	done	Tagged implemented b65df290b4; text names no pull request
+carry	R12-ONE-ENGINE-CPU#0	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-ONE-ENGINE-CPU#1	solver	done	Tagged implemented 3e0d92eee2; text names no pull request
+carry	R12-ONE-ENGINE-CPU#2	solver	obsolete	Moved to R13-HOT-WATER-STEP; the copy there is counted
+carry	R12-ONE-ENGINE-CPU#3	solver	done	Tagged implemented 0fc6dd3e20; text names no pull request
+carry	R12-SEAM-actuation-feedback-P2#0	actuation	done	Tagged implemented 5b48fd6a6b; text names no pull request
+carry	R12-SEAM-actuation-feedback-P2#1	actuation	done	Tagged implemented 07530ed6f9; text names no pull request
+carry	R12-SEAM-actuation-feedback-P2#2	actuation	obsolete	Dismissed in the carry text
+carry	R12-SEAM-actuation-feedback-P2#3	actuation	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-SEAM-actuation-feedback-P2#4	actuation	done	Tagged implemented 1397b4ebcb; text names no pull request
+carry	R12-SEAM-actuation-feedback-P2#5	actuation	done	Tagged implemented 1397b4ebcb; text names no pull request
+carry	R12-SEAM-actuation-feedback-P2#6	actuation	done	Tagged implemented d03a88e86f; text names no pull request
+carry	R12-SEAM-actuation-feedback-P2#7	actuation	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-SEAM-actuation-feedback-P2#8	actuation	done	Tagged implemented d03a88e86f; text names no pull request
+carry	R12-SEAM-actuation-feedback-P2#9	actuation	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-SEAM-actuation-feedback-P2#10	actuation	done	Tagged implemented 0a62438dcd; text names no pull request
+carry	R12-SEAM-actuation-feedback-P2#11	actuation	done	Tagged implemented 0a62438dcd; text names no pull request
+carry	R12-SEAM-actuation-feedback-P2#12	actuation	done	Tagged implemented 1397b4ebcb; text names no pull request
+carry	R12-ONE-ENGINE#0	plant	done	Tagged implemented 2a49ac99d8; text names no pull request
+carry	R12-ONE-ENGINE#1	plant	done	Tagged implemented 77fbf7443a; text names no pull request
+carry	R12-ONE-ENGINE#2	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-ONE-ENGINE#3	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-ONE-ENGINE#4	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-ONE-ENGINE#5	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-ONE-ENGINE#6	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-ONE-ENGINE#7	nzone	obsolete	Moved to R13-NZONE-FULL-MODEL; the copy there is counted
+carry	R12-OWNER-BUG-CAUSE#0	gov-tools	done	Tagged implemented 8eb4a0f4f7; text names no pull request
+carry	R12-OWNER-SETUP-TESTS#0	gov-tests	done	Tagged implemented 7ac9786796; text names no pull request
+carry	R12-OWNER-SETUP-TESTS#1	gov-tests	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-OWNER-SETUP-TESTS#2	gov-tests	obsolete	Moved to R13-INTAKE-R12-RESIDUE; the copy there is counted
+carry	R12-OWNER-SETUP-TESTS#3	gov-tests	done	Tagged implemented 7ac9786796; text names no pull request
+carry	R13-INTAKE-R12-RESIDUE#0	text-docs	live	Register finding still listed; text-docs surface
+carry	R13-INTAKE-R12-RESIDUE#1	text-docs	live	Register finding still listed; text-docs surface
+carry	R13-INTAKE-R12-RESIDUE#2	text-docs	live	Register finding still listed; text-docs surface
+carry	R13-INTAKE-R12-RESIDUE#3	text-docs	live	configuration.md or README sentence still to correct
+carry	R13-INTAKE-R12-RESIDUE#4	text-docs	live	configuration.md or README sentence still to correct
+carry	R13-INTAKE-R12-RESIDUE#5	text-docs	live	Finding ids placed here without a findings-list row
+carry	R13-INTAKE-R12-RESIDUE#6	text-docs	live	configuration.md or README sentence still to correct
+carry	R13-INTAKE-R12-RESIDUE#7	text-docs	live	User pages still state old facts
+carry	R13-INTAKE-R12-RESIDUE#8	text-docs	live	Register docs finding, not shown repaired
+carry	R13-INTAKE-R12-RESIDUE#9	text-docs	live	Register docs finding, not shown repaired
+carry	R13-INTAKE-R12-RESIDUE#10	text-docs	live	Register docs finding, not shown repaired
+carry	R13-INTAKE-R12-RESIDUE#11	text-docs	live	Register docs finding, not shown repaired
+carry	R13-INTAKE-R12-RESIDUE#12	text-docs	live	Register docs finding, not shown repaired
+carry	R13-INTAKE-R12-RESIDUE#13	text-docs	live	Finding ids placed here without a findings-list row
+carry	R13-INTAKE-R12-RESIDUE#14	text-docs	live	User pages still state old facts
+carry	R13-INTAKE-R12-RESIDUE#15	text-docs	obsolete	Routing rule for a finished group; findings stay with text groups
+carry	R13-INTAKE-R12-RESIDUE#16	surface	obsolete	Design notes for a finished group's fixer
+carry	R13-INTAKE-R12-RESIDUE#17	gov-tools	live	Claims harness reads three true claims false
+carry	R13-INTAKE-R12-RESIDUE#18	solver	obsolete	Design notes for a finished group's fixer
+carry	R13-INTAKE-R12-RESIDUE#19	nzone	live	Owner order: per-zone emitter learners; part 2 not complete
+carry	R13-INTAKE-R12-RESIDUE#20	gov-tests	obsolete	Standing matrix rule for finished group; gap carried at residue #117
+carry	R13-INTAKE-R12-RESIDUE#21	plant	live	Constraint: one sample moves one learner
+carry	R13-INTAKE-R12-RESIDUE#22	nzone	live	Emitter learner per zone group not built
+carry	R13-INTAKE-R12-RESIDUE#23	nzone	live	Constraint: zone learner separability gate stays
+carry	R13-INTAKE-R12-RESIDUE#24	plant	live	Design point N12 still to read
+carry	R13-INTAKE-R12-RESIDUE#25	plant	obsolete	Review block of an earlier head, repair job named
+carry	R13-INTAKE-R12-RESIDUE#26	gov-tests	obsolete	Standing matrix rule for finished group; gap carried at residue #117
+carry	R13-INTAKE-R12-RESIDUE#27	actuation	obsolete	Merge coordination for a head since merged
+carry	R13-INTAKE-R12-RESIDUE#28	actuation	obsolete	Merge coordination for a head since merged
+carry	R13-INTAKE-R12-RESIDUE#29	actuation	obsolete	Merge coordination for a head since merged
+carry	R13-INTAKE-R12-RESIDUE#30	actuation	obsolete	Merge coordination for a head since merged
+carry	R13-INTAKE-R12-RESIDUE#31	gov-tests	obsolete	Standing matrix rule for finished group; gap carried at residue #117
+carry	R13-INTAKE-R12-RESIDUE#32	card	obsolete	Clarification for a finished card-module group
+carry	R13-INTAKE-R12-RESIDUE#33	text-docs	obsolete	Routing rule for a finished group; findings stay with text groups
+carry	R13-INTAKE-R12-RESIDUE#34	card	obsolete	P2 notes of finished card-module group
+carry	R13-INTAKE-R12-RESIDUE#35	card	obsolete	P2 notes of finished card-module group
+carry	R13-INTAKE-R12-RESIDUE#36	card	obsolete	P2 notes of finished card-module group
+carry	R13-INTAKE-R12-RESIDUE#37	card	obsolete	P2 notes of finished card-module group
+carry	R13-INTAKE-R12-RESIDUE#38	solver	obsolete	Handoff status note
+carry	R13-INTAKE-R12-RESIDUE#39	cycle	obsolete	Edge ruling for a finished move
+carry	R13-INTAKE-R12-RESIDUE#40	plant	obsolete	Learned-edit defects #4926 to #4928 are closed on GitHub
+carry	R13-INTAKE-R12-RESIDUE#41	gov-tools	obsolete	Merge conflict note for a finished group
+carry	R13-INTAKE-R12-RESIDUE#42	nzone	obsolete	Design condition for a built part
+carry	R13-INTAKE-R12-RESIDUE#43	combi	obsolete	Background note for a finished part
+carry	R13-INTAKE-R12-RESIDUE#44	card	live	Card should draw combi store as one tank
+carry	R13-INTAKE-R12-RESIDUE#45	combi	obsolete	Landing-order note; assistant leaves this round
+carry	R13-INTAKE-R12-RESIDUE#46	cycle	obsolete	Review block superseded by repair job
+carry	R13-INTAKE-R12-RESIDUE#47	nzone	live	Replay must close circuit; check per group
+carry	R13-INTAKE-R12-RESIDUE#48	nzone	live	One-kind condition to delete in emitter part 3
+carry	R13-INTAKE-R12-RESIDUE#49	nzone	obsolete	Design-review conditions for a built part
+carry	R13-INTAKE-R12-RESIDUE#50	nzone	obsolete	Design-review conditions for a built part
+carry	R13-INTAKE-R12-RESIDUE#51	cycle	live	Held-hour matrix reading owed
+carry	R13-INTAKE-R12-RESIDUE#52	gov-tools	live	Enumerator blind spots still stand
+carry	R13-INTAKE-R12-RESIDUE#53	gov-tools	live	Enumerator blind spots still stand
+carry	R13-INTAKE-R12-RESIDUE#54	surface	live	Class issue closing with sweep as proof still owed
+carry	R13-INTAKE-R12-RESIDUE#55	cycle	live	Age-comparison counts to re-read at build base
+carry	R13-INTAKE-R12-RESIDUE#56	cycle	joins	D1-s2-74: future-stamped ages clamp to zero after clock step back
+carry	R13-INTAKE-R12-RESIDUE#57	actuation	live	Pause books no start it causes
+carry	R13-INTAKE-R12-RESIDUE#58	gov-tools	live	D14-s1-03 has no text; read or close
+carry	R13-INTAKE-R12-RESIDUE#59	solver	live	solve_time_ms omits repair rounds
+carry	R13-INTAKE-R12-RESIDUE#60	cycle	live	Log prints savings at full float precision
+carry	R13-INTAKE-R12-RESIDUE#61	cycle	joins	D1-s2-74: same clamp of future-stamped age to zero
+carry	R13-INTAKE-R12-RESIDUE#62	ci	live	stress.py ratio over budget when last read
+carry	R13-INTAKE-R12-RESIDUE#63	solver	live	displacement_bias lead still owed
+carry	R13-INTAKE-R12-RESIDUE#64	cycle	joins	D1-s2-74: same clamp of future-stamped age to zero
+carry	R13-INTAKE-R12-RESIDUE#65	plant	live	Folded COP and energy use one reading a cycle
+carry	R13-INTAKE-R12-RESIDUE#66	surface	live	Gap advisor sets mean against reading peak
+carry	R13-INTAKE-R12-RESIDUE#67	card	live	Disinfection release shown as safety reason
+carry	R13-INTAKE-R12-RESIDUE#68	surface	live	Price check omits VAT; flat prices publish a saving
+carry	R13-INTAKE-R12-RESIDUE#69	cycle	live	Unreadable grid fee: shown and planned prices differ
+carry	R13-INTAKE-R12-RESIDUE#70	surface	live	Recovery line names Tibber for price entity
+carry	R13-INTAKE-R12-RESIDUE#71	combi	live	Combi buffer probe never detects unplanned charge; layouts disagree
+carry	R13-INTAKE-R12-RESIDUE#72	gov-tools	live	Class enumerator counts not read after issue closed
+carry	R13-INTAKE-R12-RESIDUE#73	gov-tools	live	Class enumerator counts not read after issue closed
+carry	R13-INTAKE-R12-RESIDUE#74	gov-tools	live	Class enumerator counts not read after issue closed
+carry	R13-INTAKE-R12-RESIDUE#75	cycle	live	Next-room prediction made during experiment
+carry	R13-INTAKE-R12-RESIDUE#76	gov-tests	live	Matrix settings not built by coordinator's function
+carry	R13-INTAKE-R12-RESIDUE#77	gov-tools	live	Why-now matrix has no hot-water run
+carry	R13-INTAKE-R12-RESIDUE#78	plant	live	COP slope default 0 against text's 0.05 to 0.15
+carry	R13-INTAKE-R12-RESIDUE#79	gov-tests	live	No test lives a plan on a colder day
+carry	R13-INTAKE-R12-RESIDUE#80	gov-tools	live	Class issues need enumerator reading, repair or closing
+carry	R13-INTAKE-R12-RESIDUE#81	gov-tools	live	Merge train main mirror never built
+carry	R13-INTAKE-R12-RESIDUE#82	plant	live	Two live-bundle figures still unmeasured
+carry	R13-INTAKE-R12-RESIDUE#83	gov-policy	live	Proposed errexit bug class neither minted nor refused
+carry	R13-INTAKE-R12-RESIDUE#84	cycle	live	First refresh after set-point change shows old plan
+carry	R13-INTAKE-R12-RESIDUE#85	gov-tools	live	Harness imports unpinned jsonschema
+carry	R13-INTAKE-R12-RESIDUE#86	gov-tools	live	Orchestrator tick or orphan signal fault
+carry	R13-INTAKE-R12-RESIDUE#87	gov-tools	live	Orchestrator tick or orphan signal fault
+carry	R13-INTAKE-R12-RESIDUE#88	gov-tools	live	Orchestrator tick or orphan signal fault
+carry	R13-INTAKE-R12-RESIDUE#89	gov-tools	live	Body check or red-check rule not shared
+carry	R13-INTAKE-R12-RESIDUE#90	gov-tools	live	Body check or red-check rule not shared
+carry	R13-INTAKE-R12-RESIDUE#91	solver	live	Hot-water LP uses single secant
+carry	R13-INTAKE-R12-RESIDUE#92	plant	live	Learns from unconfirmed self-modulating readings
+carry	R13-INTAKE-R12-RESIDUE#93	gov-tests	live	Defrost-flag check misses a copied flag
+carry	R13-INTAKE-R12-RESIDUE#94	plant	live	House learner accepts nothing with resting draw
+carry	R13-INTAKE-R12-RESIDUE#95	gov-tests	live	throwaway_git lacks how-to-test sentence
+carry	R13-INTAKE-R12-RESIDUE#96	ci	live	Field census trigger never decided
+carry	R13-INTAKE-R12-RESIDUE#97	gov-tools	live	Seat tool gap; build or refuse
+carry	R13-INTAKE-R12-RESIDUE#98	ci	live	Decision card P9 parts unbuilt, undecided
+carry	R13-INTAKE-R12-RESIDUE#99	gov-tools	live	Seat tool gap; build or refuse
+carry	R13-INTAKE-R12-RESIDUE#100	gov-tools	live	Seat tool gap; build or refuse
+carry	R13-INTAKE-R12-RESIDUE#101	gov-tools	live	Seat tool gap; build or refuse
+carry	R13-INTAKE-R12-RESIDUE#102	gov-tools	live	Seat tool gap; build or refuse
+carry	R13-INTAKE-R12-RESIDUE#103	gov-tools	live	Seat tool gap; build or refuse
+carry	R13-INTAKE-R12-RESIDUE#104	surface	joins	D10-s2-73: positional English message beside translation_key
+carry	R13-INTAKE-R12-RESIDUE#105	text-strings	joins	D8-s2-01: limit published as floor or roof in translations
+carry	R13-INTAKE-R12-RESIDUE#106	surface	live	Six error texts give no figure (issue #4423)
+carry	R13-INTAKE-R12-RESIDUE#107	text-strings	live	Three wrong strings (issue #4531)
+carry	R13-INTAKE-R12-RESIDUE#108	text-strings	live	One-zone tank loss text wrong (issue #4544)
+carry	R13-INTAKE-R12-RESIDUE#109	text-package	live	Reset reasons and attribute texts (issue #4545)
+carry	R13-INTAKE-R12-RESIDUE#110	text-package	live	Long comment sentences (issue #4389)
+carry	R13-INTAKE-R12-RESIDUE#111	text-package	live	Production comments contradict code
+carry	R13-INTAKE-R12-RESIDUE#112	text-card	live	Card heading comments per subject not written
+carry	R13-INTAKE-R12-RESIDUE#113	text-package	live	Production comments contradict code
+carry	R13-INTAKE-R12-RESIDUE#114	text-package	live	Production comments contradict code
+carry	R13-INTAKE-R12-RESIDUE#115	text-package	live	Long comment sentences (issue #4389)
+carry	R13-INTAKE-R12-RESIDUE#116	text-card	live	Machine-grade card text (issue #4527)
+carry	R13-INTAKE-R12-RESIDUE#117	gov-tests	live	Per-row before and after of setup matrix not found
+carry	R13-INTAKE-R12-RESIDUE#118	gov-tests	live	No test runs flow-saved zone groups through coordinator
+carry	R13-INTAKE-R12-RESIDUE#119	gov-tests	live	Zone-group rows missing from D12 matrix
+carry	R13-INTAKE-R12-RESIDUE#120	gov-policy	live	Stateless-docs rulings: move superseded pages
+carry	R13-INTAKE-R12-RESIDUE#121	gov-tests	joins	D9-s3-74: slow hot-water step passes stress
+carry	R13-INTAKE-R12-RESIDUE#122	gov-tests	live	Named mutation or swap check still missing
+carry	R13-INTAKE-R12-RESIDUE#123	gov-tests	live	Cycle-lane house ruling not landed
+carry	R13-INTAKE-R12-RESIDUE#124	gov-tests	live	Named mutation or swap check still missing
+carry	R13-INTAKE-R12-RESIDUE#125	gov-tests	live	D3-s3-04 and -05 have no text
+carry	R13-INTAKE-R12-RESIDUE#126	gov-tests	live	Unjudged test leads to read
+carry	R13-INTAKE-R12-RESIDUE#127	gov-tests	live	Cycle memory floor passes a doubled leak
+carry	R13-INTAKE-R12-RESIDUE#128	gov-tests	live	Service double differs from Home Assistant on unavailable entities
+carry	R13-INTAKE-R12-RESIDUE#129	gov-tools	live	Architecture scorer misses a form
+carry	R13-INTAKE-R12-RESIDUE#130	gov-tools	joins	D7-s3-11: dead code counted live by ratchet
+carry	R13-INTAKE-R12-RESIDUE#131	gov-tools	live	Architecture scorer misses a form
+carry	R13-INTAKE-R12-RESIDUE#132	gov-tools	live	Scorer still misses update spellings (issue #4677)
+carry	R13-INTAKE-R12-RESIDUE#133	gov-tools	live	Architecture scorer misses a form
+carry	R13-INTAKE-R12-RESIDUE#134	cycle	live	One silent error handler shape open
+carry	R13-INTAKE-R12-RESIDUE#135	gov-tests	live	Named mutation or swap check still missing
+carry	R13-INTAKE-R12-RESIDUE#136	gov-tests	live	Proposal: nightly traceback count includes dumps
+carry	R13-INTAKE-R12-RESIDUE#137	gov-tools	joins	D15-s3-71: regret oracle rejects or misreads real downloads
+carry	R13-INTAKE-R12-RESIDUE#138	gov-tools	live	Audit harness broken or budget straddling
+carry	R13-INTAKE-R12-RESIDUE#139	gov-tools	live	Friction or instrument finding left open
+carry	R13-INTAKE-R12-RESIDUE#140	gov-tools	live	Friction or instrument finding left open
+carry	R13-INTAKE-R12-RESIDUE#141	gov-tools	live	Friction or instrument finding left open
+carry	R13-INTAKE-R12-RESIDUE#142	gov-tools	live	Friction or instrument finding left open
+carry	R13-INTAKE-R12-RESIDUE#143	gov-tools	live	Friction or instrument finding left open
+carry	R13-INTAKE-R12-RESIDUE#144	gov-tools	joins	D11-s7-02: refusals deletable with self-test green
+carry	R13-INTAKE-R12-RESIDUE#145	gov-tools	live	Self-test or ledger check arm missing
+carry	R13-INTAKE-R12-RESIDUE#146	gov-policy	live	Issue #4625 left for the owner
+carry	R13-INTAKE-R12-RESIDUE#147	gov-tools	live	Audit harness broken or budget straddling
+carry	R13-INTAKE-R12-RESIDUE#148	gov-tools	joins	D15-s1-74: bundle check passes empty replay
+carry	R13-INTAKE-R12-RESIDUE#149	gov-tools	live	Self-test or ledger check arm missing
+carry	R13-INTAKE-R12-RESIDUE#150	gov-tools	live	Self-test or ledger check arm missing
+carry	R13-INTAKE-R12-RESIDUE#151	ci	live	No workflow runs live scope check
+carry	R13-INTAKE-R12-RESIDUE#152	gov-policy	live	Two owner clarifications not in policy text
+carry	R13-INTAKE-R12-RESIDUE#153	text-dev	live	Comment class roll-up members still open
+carry	R13-INTAKE-R12-RESIDUE#154	text-dev	live	Comment class roll-up members still open
+carry	R13-INTAKE-R12-RESIDUE#155	gov-tools	joins	D11-s7-03: jobs and steps can be emptied green
+carry	R13-INTAKE-R12-RESIDUE#156	gov-tools	live	Three duplicated rule copies remain (issue #4734)
+carry	R13-INTAKE-R12-RESIDUE#157	gov-tools	live	Governance class roll-up remainder
+carry	R13-INTAKE-R12-RESIDUE#158	gov-tools	live	Governance class roll-up remainder
+carry	R13-INTAKE-R12-RESIDUE#159	gov-tools	live	Detector blind-spot class unregistered
+carry	R13-INTAKE-R12-RESIDUE#160	card	live	Card shows Fahrenheit value with fixed Celsius
+carry	R13-INTAKE-R12-RESIDUE#161	text-dev	live	Stale path citations untriaged
+carry	R13-INTAKE-R12-RESIDUE#162	gov-tools	live	Architecture scorer misses a form
+carry	R13-INTAKE-R12-RESIDUE#163	solver	live	Solver objective carry: #4451, #4590, #4658
+carry	R13-INTAKE-R12-RESIDUE#164	solver	live	Solver objective carry: #4451, #4590, #4658
+carry	R13-INTAKE-R12-RESIDUE#165	solver	live	Solver objective carry: #4451, #4590, #4658
+carry	R13-INTAKE-R12-RESIDUE#166	solver	live	Solver objective carry: #4451, #4590, #4658
+carry	R13-INTAKE-R12-RESIDUE#167	actuation	live	Power loop matrix rows; worse Flow rows await owner
+carry	R13-INTAKE-R12-RESIDUE#168	actuation	live	Power loop case or test still owed
+carry	R13-INTAKE-R12-RESIDUE#169	actuation	live	Power loop case or test still owed
+carry	R13-INTAKE-R12-RESIDUE#170	plant	live	Valve shift false reading without pump entity
+carry	R13-INTAKE-R12-RESIDUE#171	gov-tests	live	Setup-outcome reader hides lost or uncovered rows
+carry	R13-INTAKE-R12-RESIDUE#172	gov-tests	live	Setup-outcome reader hides lost or uncovered rows
+carry	R13-INTAKE-R12-RESIDUE#173	plant	live	Removed SIMPLIFY-P11 code still on main
+carry	R13-INTAKE-R12-RESIDUE#174	actuation	live	Three postponed circulation parts: plan or refuse
+carry	R13-INTAKE-R12-RESIDUE#175	actuation	live	Two power-loop leads not carried over
+carry	R13-INTAKE-R12-RESIDUE#176	solver	live	Away hot water draws and reheat caps
+carry	R13-INTAKE-R12-RESIDUE#177	solver	live	Away hot water draws and reheat caps
+carry	R13-INTAKE-R12-RESIDUE#178	cycle	live	Accepted trade of expired-forecast repair
+carry	R13-INTAKE-R12-RESIDUE#179	cycle	live	Accepted trade of expired-forecast repair
+carry	R13-INTAKE-R12-RESIDUE#180	cycle	live	Accepted trade of expired-forecast repair
+carry	R13-INTAKE-R12-RESIDUE#181	gov-tests	live	Swap case E lacks re-record step
+carry	R13-INTAKE-R12-RESIDUE#182	gov-tests	live	Service double differs from Home Assistant on unavailable entities
+carry	R13-INTAKE-R12-RESIDUE#183	gov-tests	live	Service double differs from Home Assistant on unavailable entities
+carry	R13-ARCHITECT-PLAN#0	surface	live	Plan must order R13-HA-DEPS first
+carry	R13-OWNER-CI-TIME#0	ci	live	Open round 13 group carry
+carry	R13-OWNER-CI-TIME#1	ci	live	Rows per diff in minutes; whole set nightly
+carry	R13-GATE-writer-reviewer#0	ci	live	Open round 13 group carry
+carry	R13-GATE-writer-reviewer#1	ci	live	Open round 13 group carry
+carry	R13-GATE-writer-reviewer#2	ci	live	Open round 13 group carry
+carry	R13-GATE-writer-reviewer#3	ci	live	Open round 13 group carry
+carry	R13-GATE-no-admin#0	ci	live	Open round 13 group carry
+carry	R13-ROSTER-derived-done#0	gov-tools	live	Open round 13 group carry
+carry	R13-ROSTER-derived-done#1	gov-tools	live	Open round 13 group carry
+carry	R13-ROSTER-derived-done#2	gov-tools	live	Open round 13 group carry
+carry	R13-POLICY-standin#0	gov-policy	live	Open round 13 group carry
+carry	R13-POLICY-standin#1	gov-policy	live	Open round 13 group carry
+carry	R13-POLICY-full-universe#0	gov-policy	live	Open round 13 group carry
+carry	R13-POLICY-full-universe#1	gov-policy	live	Open round 13 group carry
+carry	R13-ASSISTANT-REMOVAL#0	surface	live	Open round 13 group carry
+carry	R13-ASSISTANT-REMOVAL#1	surface	live	Audit faults to reproduce or drop
+carry	R13-ASSISTANT-REMOVAL#2	surface	live	Open round 13 group carry
+carry	R13-ASSISTANT-REMOVAL#3	surface	live	Open round 13 group carry
+carry	R13-ASSISTANT-REMOVAL#4	surface	live	Open round 13 group carry
+carry	R13-ASSISTANT-REMOVAL#5	surface	live	Open round 13 group carry
+carry	R13-ASSISTANT-REMOVAL#6	surface	live	Open round 13 group carry
+carry	R13-CARD-HOUSE#0	card	live	Open round 13 group carry
+carry	R13-PROCESS-VIEW-LOOSE-PIPE#0	card	live	Open round 13 group carry
+carry	R13-SETUP-BOX-SPACE#0	card	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#0	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#1	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#2	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#3	nzone	live	Release condition on zone setup flow
+carry	R13-NZONE-FULL-MODEL#4	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#5	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#6	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#7	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#8	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#9	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#10	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#11	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#12	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#13	nzone	live	Open round 13 group carry
+carry	R13-NZONE-FULL-MODEL#14	nzone	live	Open round 13 group carry
+carry	R13-ONE-ZONE-EXPERIMENT-SIZE#0	plant	live	Open round 13 group carry
+carry	R13-ONE-ZONE-EXPERIMENT-SIZE#1	plant	live	Open round 13 group carry
+carry	R13-ONE-ZONE-EXPERIMENT-SIZE#2	plant	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#0	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#1	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#2	combi	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#3	combi	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#4	combi	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#5	combi	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#6	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#7	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#8	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#9	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#10	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#11	combi	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#12	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#13	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#14	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#15	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#16	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#17	solver	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#18	combi	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#19	combi	live	Open round 13 group carry
+carry	R13-HOT-WATER-STEP#20	combi	live	Unanswered mixed combi tank planned as layered
+carry	R13-HOT-WATER-STEP#21	combi	live	Open round 13 group carry
+carry	R13-COMBI-QUICK-SETUP#0	combi	live	Open round 13 group carry
+carry	R13-COMBI-QUICK-SETUP#1	combi	live	Open round 13 group carry
+carry	R13-COMBI-QUICK-SETUP#2	combi	live	Open round 13 group carry
+carry	R13-CLOSEOUT-CLEANUP#0	closeout	live	Open round 13 group carry
+issue	3313	gov-tools	live	Friction reading or ruling still owed
+issue	3314	gov-tools	done	Closed as completed on GitHub
+issue	3369	gov-tools	live	Friction reading or ruling still owed
+issue	3637	gov-tools	done	Closed as completed on GitHub
+issue	3656	gov-policy	live	Needs a ruling on proposed early return
+issue	3706	gov-tools	obsolete	Closed as not planned on GitHub
+issue	3744	cycle	live	30 divergent-predicate instances
+issue	3746	text-dev	obsolete	Duplicate of #4730; closed on GitHub
+issue	3747	gov-tools	obsolete	Duplicate of #4735; closed on GitHub
+issue	3748	cycle	live	Five last-known-value instances
+issue	3749	cycle	done	Closed as completed on GitHub
+issue	3755	gov-tools	obsolete	Duplicate of #4731; closed on GitHub
+issue	3756	ci	obsolete	Duplicate of #4737; closed on GitHub
+issue	3757	cycle	live	66 input-boundary places listed
+issue	3758	gov-tools	joins	D15-s1-74: bundle check passes empty replay
+issue	3761	ci	done	Closed as completed on GitHub
+issue	3762	surface	live	Settings without reader unchecked
+issue	3764	actuation	joins	D16-s2-01: command cut by last cycle's mode
+issue	3768	cycle	done	Delivered by #3738
+issue	3774	cycle	done	Closed as completed on GitHub
+issue	3777	gov-tools	obsolete	Duplicate of #4759; closed on GitHub
+issue	3778	text-dev	obsolete	Duplicate of #4739; closed on GitHub
+issue	3783	surface	done	Closed as completed on GitHub
+issue	3784	cycle	live	53 failures logged low or not at all
+issue	3785	solver	done	Closed as completed on GitHub
+issue	3787	gov-tools	obsolete	Duplicate of #4734; closed on GitHub
+issue	3789	cycle	done	Delivered by #3724
+issue	3790	cycle	done	Delivered by #3897
+issue	3794	solver	done	Closed as completed on GitHub
+issue	3796	surface	done	Closed as completed on GitHub
+issue	3800	gov-tests	live	Service double calls unavailable entity
+issue	3922	gov-tools	done	Closed as completed on GitHub
+issue	3961	gov-tools	live	Friction reading or ruling still owed
+issue	4379	text-docs	live	Docs long sentences remain
+issue	4381	surface	done	Closed as completed on GitHub
+issue	4382	text-tools	live	Tooling comments still wrong or long
+issue	4383	text-tools	live	Tooling comments still wrong or long
+issue	4384	text-tests	live	Test comments still wrong or long
+issue	4385	text-tools	live	Tooling comments still wrong or long
+issue	4386	text-tools	live	Tooling comments still wrong or long
+issue	4387	text-package	live	Production comments still wrong or long
+issue	4388	text-package	live	Production comments still wrong or long
+issue	4389	text-package	live	Production comments still wrong or long
+issue	4390	text-tools	live	Tooling comments still wrong or long
+issue	4391	text-tools	live	Tooling comments still wrong or long
+issue	4392	text-tools	live	Tooling comments still wrong or long
+issue	4393	text-tests	live	Test comments still wrong or long
+issue	4394	text-tests	live	Test comments still wrong or long
+issue	4395	text-tests	live	Test comments still wrong or long
+issue	4396	text-tools	live	Tooling comments still wrong or long
+issue	4397	text-tools	live	Tooling comments still wrong or long
+issue	4402	actuation	done	Closed as completed on GitHub
+issue	4403	actuation	done	Closed as completed on GitHub
+issue	4423	surface	live	Six error texts give no figure; code and strings
+issue	4425	text-strings	done	Closed as completed on GitHub
+issue	4450	solver	done	Closed as completed on GitHub
+issue	4451	solver	live	Rooms sink before day ends
+issue	4477	text-dev	done	Closed as completed on GitHub
+issue	4524	text-dev	done	Closed as completed on GitHub
+issue	4527	text-card	live	Machine-grade text omits COP sensor route
+issue	4530	text-dev	done	Closed as completed on GitHub
+issue	4531	text-strings	live	Product text still wrong
+issue	4532	text-strings	done	Closed as completed on GitHub
+issue	4538	text-dev	live	Development text still states a repaired or wrong fact
+issue	4539	text-dev	live	Development text still states a repaired or wrong fact
+issue	4540	text-dev	live	tests/README states two wrong facts
+issue	4541	text-dev	live	Development text still states a repaired or wrong fact
+issue	4542	text-dev	done	Closed as completed on GitHub
+issue	4543	text-dev	live	Development text still states a repaired or wrong fact
+issue	4544	text-strings	live	Product text still wrong
+issue	4545	text-strings	live	Product text still wrong
+issue	4546	gov-policy	done	Closed as completed on GitHub
+issue	4547	text-strings	done	Closed as completed on GitHub
+issue	4560	gov-tools	live	Governance self-test or register gap remains
+issue	4570	solver	done	Closed as completed on GitHub
+issue	4586	solver	done	Closed as completed on GitHub
+issue	4590	solver	done	Closed as completed on GitHub
+issue	4607	text-dev	live	Development text still states a repaired or wrong fact
+issue	4611	ci	obsolete	Closed as not planned on GitHub
+issue	4616	gov-tools	done	Delivered by #4954
+issue	4621	gov-tools	done	Delivered by #4954
+issue	4622	gov-tools	done	Delivered by #4954
+issue	4623	gov-tools	live	Governance self-test or register gap remains
+issue	4624	gov-tools	done	Delivered by #4954
+issue	4625	gov-policy	live	Left for the owner
+issue	4626	gov-tools	done	Delivered by #4954
+issue	4627	gov-tools	done	Delivered by #4870, #4954
+issue	4628	gov-tools	done	Delivered by #4954
+issue	4629	gov-tools	done	Delivered by #4954
+issue	4631	gov-tools	done	Delivered by #4954
+issue	4632	gov-tools	done	Delivered by #4963
+issue	4633	gov-tools	live	Governance self-test or register gap remains
+issue	4635	gov-tools	done	Closed as completed on GitHub
+issue	4636	gov-tools	done	Closed as completed on GitHub
+issue	4639	ci	live	No workflow runs live scope check
+issue	4645	ci	done	Closed as completed on GitHub
+issue	4654	actuation	done	Closed as completed on GitHub
+issue	4658	solver	live	Terminal credit too low on comfort floor
+issue	4677	gov-tools	live	Architecture scorer still misses forms
+issue	4690	solver	done	Closed as completed on GitHub
+issue	4700	gov-tests	done	Closed as completed on GitHub
+issue	4713	solver	done	Closed as completed on GitHub
+issue	4730	text-dev	live	22 drift members open
+issue	4731	gov-tools	live	Governance self-test or register gap remains
+issue	4732	cycle	obsolete	Duplicate of #3744; closed on GitHub
+issue	4733	gov-tools	live	Architecture scorer still misses forms
+issue	4734	gov-tools	live	Three duplicated-rule copies remain
+issue	4735	gov-tools	live	Agreement and decision-status gaps remain
+issue	4736	cycle	obsolete	Duplicate of #3757; closed on GitHub
+issue	4737	gov-tools	live	Governance self-test or register gap remains
+issue	4738	gov-tools	live	Class has no register entry or check
+issue	4739	text-dev	live	Long sentences remain in all six members
+issue	4740	surface	live	No check covers whole entity-metadata class
+issue	4742	cycle	obsolete	Duplicate of #3748; closed on GitHub
+issue	4743	cycle	obsolete	Duplicate of #3784; closed on GitHub
+issue	4745	cycle	obsolete	Duplicate of #3762; closed on GitHub
+issue	4746	cycle	joins	D1-s3-02: warnings repeating every cycle
+issue	4747	actuation	done	Closed as completed on GitHub
+issue	4749	solver	live	Learner-and-scope class; prework found live rows
+issue	4750	plant	live	Class of three; prework found live rows
+issue	4751	cycle	joins	D1-s2-71: restore races stored state
+issue	4753	card	live	Chart now label shows fixed Celsius
+issue	4755	surface	live	No feature-hardware class check
+issue	4759	text-dev	live	Stale-path guard reads added lines only
+issue	4761	cycle	joins	D1-s1-72: live mutable history crosses executor boundary
+issue	4763	cycle	obsolete	Duplicate of #3764; closed on GitHub
+issue	4766	solver	done	Closed as completed on GitHub
+issue	4767	cycle	live	Three zoned date shifts to show or route
+issue	4770	solver	live	Ceiling priced below floor; with #4451
+issue	4772	surface	live	Reset leaves chosen entities unread
+issue	4929	plant	done	Closed as completed on GitHub
+issue	4930	surface	done	Closed as completed on GitHub
+issue	4932	combi	done	Closed on GitHub; rest carried at R13-HOT-WATER-STEP#20
+issue	4941	combi	done	Closed as completed on GitHub
+issue	4942	combi	done	Closed as completed on GitHub
+issue	4978	gov-policy	live	Friction over threshold, no disposition
+issue	4979	gov-policy	live	Friction over threshold, no disposition
+issue	4980	gov-policy	live	Friction over threshold, no disposition
+issue	5064	actuation	live	Open; R13 hotfix group in progress
+issue	5065	solver	live	Open; R13 hotfix group in progress
+issue	5066	card	done	Closed as completed on GitHub
+issue	5067	plant	done	Closed as completed on GitHub
+issue	5070	plant	done	Closed as completed on GitHub
+prework	prework-learner-and-scope.md:1	solver	done	Away tank-recovery patch 65651c194e is in main
+prework	prework-learner-and-scope.md:2	solver	live	Rooms return only to lowest temperature
+prework	prework-learner-and-scope.md:3	plant	live	Learned heat loss absorbs unknown gains
+prework	prework-learner-and-scope.md:4	cycle	live	Interval draw booked at mean price
+prework	prework-learner-and-scope.md:5	cycle	live	Tomorrow holiday unknown until midnight
+prework	prework-learner-and-scope.md:6	nzone	live	Zone set to zero loses measured loss; also NZONE carry
+prework	prework-learner-and-scope.md:7	solver	live	One day type for whole plan; no harm measured
+prework	prework-learner-and-scope.md:8	surface	live	Savings back-fill uses weekday comfort on weekends
+prework	prework-learner-and-scope.md:9	solver	live	Recovery estimate holds present outdoor temperature
+prework	prework-stale-and-restore.md:1	cycle	done	Expired-forecast repair; forecast-day fix 7d91f77b2e is in main
+prework	prework-stale-and-restore.md:2	cycle	done	Mode-choice patch ab997709 is in main
+prework	prework-stale-and-restore.md:3	cycle	live	Never-repeating meter has no age limit
+prework	prework-stale-and-restore.md:4	surface	live	Dead weather feed gives no notice
+prework	prework-stale-and-restore.md:5	cycle	joins	D1-s2-71: first cycle and savers do not wait for stores
+prework	prework-stale-and-restore.md:6	actuation	live	Record marked loaded before read
+prework	prework-stale-and-restore.md:7	cycle	live	Settings rewrite can lose an options save
+prework	prework-stale-and-restore.md:8	surface	live	Dead tank sensor value held in payload
+prework	prework-stale-and-restore.md:9	plant	live	Humidity row of any age used
+prework	prework-stale-and-restore.md:10	actuation	live	ECL110 readback has no age
+prework	prework-stale-and-restore.md:11	cycle	live	Fan flags have no age table row
+carry	late-review-carries.md:5	nzone	live	Zone group shown by internal id
+carry	late-review-carries.md:6	plant	live	Five removals back on main
+carry	late-review-carries.md:7	text-docs	live	Two zone sentences
+carry	late-review-carries.md:8	surface	obsolete	Assistant pre-fill leaves with the assistant
+carry	late-review-carries.md:9	surface	live	Emptied number returns after refused form
+carry	late-review-carries.md:10	gov-tests	live	Two-zone plan_view variant fails; CI never runs it
+carry	late-review-carries.md:13	plant	obsolete	Due before the v12.0.0 tag via late repairs
+carry	late-review-carries.md:14	nzone	live	Two-emitter floor stays at nameplate
+carry	late-review-carries.md:15	gov-tools	live	Ratchet counted blank lines as savings
+carry	late-review-carries.md:18	text-strings	obsolete	Due before the v12.0.0 tag via late repairs
+carry	late-review-carries.md:19	text-docs	joins	Issue #4379: lost docs rewrite, counted as that issue
+carry	late-review-carries.md:20	text-card	live	Card comments do not read as sentences
+carry	late-review-carries.md:25	cycle	obsolete	Optional small items for late repairs
+carry	late-review-carries.md:26	gov-tools	live	Slow-device harness names missing attributes
+carry	late-review-carries.md:27	text-docs	joins	Issue #4379: lost docs rewrite, counted as that issue
+carry	late-review-carries.md:28	gov-tests	live	27 guard pins gone; ask why
+carry	late-review-carries.md:31	card	live	Refused download leads nowhere for non-admins
+carry	late-review-carries.md:32	card	live	iPhone download fix unproven on a phone
+carry	late-review-carries.md:33	text-tests	live	requirements-ci comment out of date
+carry	late-review-carries.md:36	plant	obsolete	Sent to late repairs; circulation group finished
+carry	late-review-carries.md:38	gov-tests	live	Setup-outcomes books time wrong
+carry	late-review-carries.md:41	plant	live	Edited tank keeps old standing loss
+carry	late-review-carries.md:42	plant	joins	Issue #4929: floor return ignored, closed; confirm at main
+carry	late-review-carries.md:43	gov-tests	obsolete	Cured by features_model patch
+carry	late-review-carries.md:46	gov-tests	live	No check drives escaping-exception path
+carry	late-review-carries.md:47	solver	obsolete	Price note for a merge since completed
+carry	late-review-carries.md:53	gov-tests	live	Guard-pin check names to compare
+carry	late-review-carries.md:54	solver	obsolete	Blocked a big-batch merge since shipped
+carry	late-review-carries.md:57	closeout	obsolete	Round 12 roster edit
+carry	late-review-carries.md:58	gov-tools	obsolete	Round 12 rest items moved to groups
+carry	late-review-carries.md:59	solver	live	walk_to_shortfall back on main
+carry	late-review-carries.md:62	gov-tests	obsolete	Review scope of a merged big batch
+carry	late-review-carries.md:63	gov-tests	obsolete	Review scope of a merged big batch
+carry	late-review-carries.md:64	gov-tests	obsolete	Review scope of a merged big batch
+carry	late-review-carries.md:67	gov-tests	joins	Issue #3800: service double, counted there
+carry	late-review-carries.md:68	gov-tests	live	Named checks missing from old branch
+carry	late-review-carries.md:69	gov-tools	live	Mutant file names text gone from main
+carry	late-review-carries.md:70	text-docs	joins	Issue #4379: lost docs rewrite, counted as that issue
+carry	late-review-carries.md:71	actuation	live	Circulation part 2: build or refuse
+carry	late-review-carries.md:72	gov-tools	obsolete	Items routed into merges
+carry	late-review-carries.md:75	gov-tools	obsolete	Items routed into merges
+carry	late-review-carries.md:76	nzone	live	Zone night offset ignored
+carry	late-review-carries.md:77	actuation	live	Circulation part 2: build or refuse
+carry	late-review-carries.md:78	gov-tests	live	Six curated houses to rewrite
+carry	late-review-carries.md:79	gov-tools	live	Harness live mode and diagnostics items
+carry	late-review-carries.md:80	surface	obsolete	Assistant leaves this round; help page must not repeat
+carry	late-review-carries.md:81	gov-tests	live	Seven survivors without tests
+carry	late-review-carries.md:84	gov-policy	obsolete	Root cause recorded; nothing else built
+carry	late-review-carries.md:85	ci	live	One gate group must name script removal
+carry	late-review-carries.md:86	ci	obsolete	Refused by the cost test
+carry	late-review-carries.md:87	gov-tools	live	Root-cause file to classify
+carry	late-review-carries.md:90	gov-tests	obsolete	Repaired in #5030
+carry	late-review-carries.md:91	gov-tests	live	dead_band has no test
+carry	late-review-carries.md:92	gov-tests	live	Idle sub order unchecked
+carry	late-review-carries.md:93	gov-policy	obsolete	Record for the root cause only
+carry	late-review-carries.md:96	gov-tests	live	Reach tracer fails open under coverage
+carry	late-review-carries.md:97	gov-tests	live	Reach tracer fails open under coverage
+carry	late-review-carries.md:100	gov-tools	live	Twelve self-tests red on Mac
+carry	late-review-carries.md:103	gov-tests	live	Deleted zone-write check
+carry	late-review-carries.md:104	gov-tests	live	Removed hot-water limit check
+carry	late-review-carries.md:105	nzone	live	ZoneActuationSlot came back
+carry	late-review-carries.md:106	nzone	obsolete	Only if the big batch missed v12.0.0
+carry	late-review-carries.md:109	combi	obsolete	Release-decision note for v12.0.0
+carry	late-review-carries.md:110	combi	obsolete	Release-decision note for v12.0.0
+carry	late-review-carries.md:113	solver	obsolete	Repair went with the big batch
+carry	late-review-carries.md:114	solver	obsolete	Repair went with the big batch
+carry	late-review-carries.md:115	solver	live	outlet_bounded_kw omits standing loss
+carry	late-review-carries.md:116	solver	obsolete	Round 4 conditions of a merged batch
+carry	late-review-carries.md:119	combi	live	Combi slab store cannot reach 60 C
+carry	late-review-carries.md:120	gov-tools	obsolete	P14 run equal; group done at dfbf802919
+carry	late-review-carries.md:124	closeout	live	Record line on moved disinfection work
+carry	late-review-carries.md:127	plant	live	Valve shift false reading, as residue #170
+carry	late-review-carries.md:128	gov-tests	joins	Issue #3800: service double, counted there
+carry	late-review-carries.md:129	gov-tests	live	Setup matrix timeout near limit
+carry	late-review-carries.md:130	gov-tools	live	Wrong recorded reason for finding 54 item
+carry	late-review-carries.md:131	gov-tests	obsolete	Mutation scan of a merged batch
+carry	late-review-carries.md:158	gov-tests	live	HW start check passes only on stand-in value
+carry	late-review-carries.md:159	gov-tools	obsolete	Join method for a finished merge
+carry	late-review-carries.md:160	gov-tests	live	Guard pins must not vanish unnamed
+carry	late-review-carries.md:177	closeout	obsolete	Round 12 release steps
+carry	late-review-carries.md:178	closeout	obsolete	Round 12 release steps
+carry	late-review-carries.md:179	closeout	obsolete	Round 12 closeout steps
+carry	late-review-carries.md:180	closeout	live	Issues without a home; prune step
+carry	late-review-carries.md:181	gov-tests	obsolete	Structure caps of a merged batch
+carry	late-review-carries.md:184	solver	obsolete	Verdict retired in a merged batch
+carry	late-review-carries.md:185	solver	live	Softplus costs evaluations; remove or widen
+carry	late-review-carries.md:186	solver	live	Cheaper plan reachable, shoulder tariff case
+carry	late-review-carries.md:189	gov-tests	live	Emitter store meter test has no pin
+carry	late-review-carries.md:190	text-strings	live	Wood-tank probe and Danish texts wrong
+carry	late-review-carries.md:191	closeout	obsolete	Round 12 closeout moves
+carry	late-review-carries.md:192	gov-tests	live	List unjudged valve-hybrid scenario
+carry	late-review-carries.md:195	solver	live	Long solves or misses in wood or small stores
+carry	late-review-carries.md:196	solver	live	Long solves or misses in wood or small stores
+carry	late-review-carries.md:197	closeout	obsolete	Release-note figures for v12.0.0
+carry	late-review-carries.md:200	solver	obsolete	Decision: stays out of v12
+carry	late-review-carries.md:201	solver	obsolete	Decision: no migration
+carry	late-review-carries.md:203	gov-tests	live	features_model check red on macOS arm64
+carry	late-review-carries.md:205	combi	live	hold_steps dead branch
+carry	late-review-carries.md:207	gov-tests	live	Setup-outcomes patch to land
+carry	late-review-carries.md:209	gov-tools	live	prepr self-test too slow; relay retries
+carry	late-review-carries.md:210	ci	live	Red governance job leaves gate green
+carry	late-review-carries.md:211	solver	live	Step time goal not met everywhere
+carry	late-review-carries.md:212	gov-tools	live	Cause owners to record on roster
+carry	late-review-carries.md:213	gov-tools	done	Ruled as P883 to P902
+carry	late-review-carries.md:214	gov-tools	live	Workflow trial record or token ledger gap
+carry	late-review-carries.md:215	gov-tools	live	Workflow trial record or token ledger gap
+carry	late-review-carries.md:216	gov-tools	live	Workflow trial record or token ledger gap
+carry	late-review-carries.md:217	gov-tools	live	Workflow trial record or token ledger gap
+carry	late-review-carries.md:218	gov-tools	live	Workflow trial record or token ledger gap
+carry	late-review-carries.md:219	gov-tools	live	Workflow trial record or token ledger gap
+carry	late-review-carries.md:224	gov-tools	live	Workflow trial record or token ledger gap
+carry	late-review-carries.md:227	combi	live	Combi slab store cannot reach 60 C
+carry	late-review-carries.md:228	gov-tools	obsolete	P14 run equal; group done at dfbf802919
+carry	r12-missed-proposals.md:P883	gov-tools	live	Accepted to R13-LOOPS-end
+carry	r12-missed-proposals.md:P884	ci	live	Accepted to R13-OWNER-CI-TIME
+carry	r12-missed-proposals.md:P885	ci	live	Accepted: grade register on merged tree
+carry	r12-missed-proposals.md:P886	gov-tools	live	Accepted: content guard limit
+carry	r12-missed-proposals.md:P887	gov-tools	live	Deferred to roster group
+carry	r12-missed-proposals.md:P888	gov-tools	live	Deferred to loops group
+carry	r12-missed-proposals.md:P889	ci	live	Deferred to gate groups
+carry	r12-missed-proposals.md:P890	gov-tools	live	Deferred to loops group
+carry	r12-missed-proposals.md:P891	gov-tools	live	Deferred to one-date group
+carry	r12-missed-proposals.md:P892	ci	live	Deferred to CI-time group
+carry	r12-missed-proposals.md:P893	gov-tools	obsolete	Logged: already on main or ruled
+carry	r12-missed-proposals.md:P894	ci	live	Deferred pending a recount
+carry	r12-missed-proposals.md:P895	gov-tools	obsolete	Logged only
+carry	r12-missed-proposals.md:P896	gov-tools	live	Deferred until after P884
+carry	r12-missed-proposals.md:P897	gov-tools	obsolete	Rejected
+carry	r12-missed-proposals.md:P898	gov-tools	live	Deferred
+carry	r12-missed-proposals.md:P899	gov-tools	obsolete	Rejected
+carry	r12-missed-proposals.md:P900	gov-tools	obsolete	Logged single events
+carry	r12-missed-proposals.md:P901	ci	live	Deferred: merge bot switched off
+carry	r12-missed-proposals.md:P902	gov-policy	live	One item deferred to lead exam

@@ -1,0 +1,67 @@
+id	verdict	mech	into	reason
+D4-s2-03	keep	bp-own-load		headroom excludes nothing the charger draws; the stop trigger reads the charger's own load (charge_ev yaml trigger 2)
+D4-s2-74	keep	bp-entity-id-note		three notes lack the first-entry and _2 wording economy_mode_on_price_peak.yaml already has
+D12-s2-77	keep	bp-price-level		fixed max 10 in both selectors; gone if the trigger reads the day's own level, else scale the cap
+D4-s2-04	keep	bp-price-level		absolute 0.4/0.25 defaults and crossing-only triggers
+D17-s3-05	keep	bp-receipt-hold		receipt fires at the first cycle after midnight and the blueprint drops it on 'not quiet'
+D17-s3-06	merge	bp-override-identity	D4-s2-06	same condition[1], same unguarded from_state; D4-s2-06 already holds the reload repeat
+D17-s3-75	keep	bp-override-identity		expires_at is used as the override's identity; created_at is stored (manual_plan.py:335) but not published by state_at
+D4-s2-06	keep	bp-override-identity		same condition, plus the message never names the pinned channel and prints the raw instant
+D17-s1-71	keep	assistant-removed		cured by deletion if R13-ASSISTANT-REMOVAL lands; otherwise one line at assistant_flow.py _render_assistant_export
+D2-s3-78	keep	price-unit-vocab		const.py:281 lists no cent sign; price_per_kwh then keeps the raw number
+D1-s2-01	keep	weather-feed		fallback sits in the except arm only (coordinator.py:4611-4621); #5071 repeats the last day past the end but still ignores the entity's live temperature
+D1-s2-03	keep	held-reading-expiry		coordinator.py:4293-4295 publishes only when ok, never the configured value back
+D1-s3-01	keep	weather-feed		forecast_reply_problem (639) asks only for a covering row; the 5.0 default is at 636 and 4823
+D1-s3-78	keep	held-latch		coordinator.py:3264 logs DEBUG, called once at setup
+D1-s3-80	keep	worker-reap		coordinator.py:1372 kill() without reap and 1471 load-err without reap, beside worker_pipe.reap_killed which does both
+D1-s3-82	keep	whatif-answer-key		the kept answer carries no key of what was asked, so any later ask gets it, after a failure or not
+D12-s2-71	keep	slot-active		coordinator.py:2062 audits three price slots with no feature gate; _pv_config reads the export price with PV off
+D15-s3-75	keep	entry-last-save		_pending_prediction is in memory only and nothing settles it at unload or stop
+D2-s2-74	keep	cop-at-store		coordinator.py:3613 compute_cop(outdoor) with no water temperature
+D2-s2-75	keep	cop-at-store		coordinator.py:3585 same call for the element's share
+D7-s2-74	keep	freeze-row		weakened: a stale sensor is replaced by the forecast at 4265, so the bucket error is small; the gate still omits the key
+D7-s2-76	keep	freeze-row		one probe gate (7136) serves two consumers of different sample kinds
+D7-s2-77	keep	ctx-publish-fresh		weakened: no production path holds an old context over an await today; publish still rebinds from self, not from the coordinator (1814-1825)
+D7-s3-81	keep	ha-floor-shims		coordinator.py:4537, debugger.py:648, inputs.py:271 and 375 guard names present at the 2025.6.0 floor; recorder rows need a check before the debugger one goes
+D16-s3-75	merge	freq-trip-restores	D16-s3-04	same unrestored register; the rest of the claim is the documented manual re-arm. Carry its second part: watch_active does not rest under fault_hold (7690)
+D16-s3-04	keep	freq-trip-restores		the trip sets _freq_fallback and saves; no restore of FREQUENCY_RESTORE follows (from 7698)
+D15-s1-04	keep	store-field-table		_async_save_ledger writes fuse_advisor, _async_load_ledger never installs it; only FuseWatch.review reads it, later
+D1-s1-02	keep	start-order		fourteen loads and set-ups are spawned inside __init__ (from 2784); the ledger's asks for a refresh before _input_returns exists
+D2-s1-73	keep	slab-one-verdict		seed at 4276 reads last cycle's pump signals, judge at 4425 this cycle's
+D2-s2-71	keep	cop-map-law		weakened: needs a map rated at Carnot; the scale after the map is unbounded by it
+D2-s2-72	keep	cop-map-law		np.maximum(nan, 1.0) is nan, so the 1.0 floor at cop_law.py:291 does not hold
+D1-s2-02	keep	cycle-draw-coverage		CycleDraw.close replaces a good mean by None when the closing read fails
+D1-s1-03	keep	debug-selftest-resume		finalize spawns the tests as a background task the unload cancels; async_setup_debugger never restarts them
+D1-s3-74	keep	debug-one-parser		_read_stores parses without _finite, _parsed beside it has it
+D15-s1-72	keep	entry-last-save		no stop listener; saved hourly and at unload only
+D15-s3-08	keep	debug-cycle-id		observe keys on 'data is self._seen'; async_publish and _publish_uncycled hand new dicts for one plan
+D15-s3-03	keep	replay-doc-complete		'options' is on ATTRIBUTE_KEYS, but the recorder never stores a select's options (setup_history._declared says so) and _options cuts labels holding a digit; the live list must be added
+D1-s3-83	keep	diagnose-guard		diagnosis.py reads record['when'] after the try
+D1-s1-75	keep	entry-left-prune		_LEFT is filled in end_soon and emptied only by settled()
+D2-s2-78	keep	plausible-windows		flow_lift.observe checks only the upper end; the reader admits it because WATER_RANGE_C starts at -20 (const.py:2085)
+D17-s1-73	keep	heat-run-gate		read_heat_output_kw returns the thermal meter before looking at run
+D12-s2-73	keep	slot-active		one read under one key for two slots (inputs.py:1584)
+D12-s2-72	keep	slot-active		weakened: some of the slots still feed a shown value when live, so the predicate is 'read by something', not 'feature on'
+D10-s1-76	keep	dependency-exception		quality_scale.yaml:68 says done while manifest.json:25-28 gives >= ranges
+D1-s3-79	keep	held-latch		_fenced and _get_json log DEBUG; one good arm resets _failures for both
+D9-s1-75	keep	irradiance-bisect		weakened: linear scan at open_meteo.py mean_over and latest_before over a sorted tuple
+D16-s1-79	keep	space-pump-curve		a displace schedule exists on every install, so displace_value drives curve_driven where no curve is commanded; heat_pump_on is the second half
+D2-s2-77	keep	running-level		the power branch asks on_threshold_kw, the frequency branch asks only hz > 0
+D1-s3-03	keep	setpoint-write-delivers		repairs.py:73 ignores the result and write_setpoint does not ask delivers_to
+D15-s1-73	keep	replay-doc-complete		_entry_shape drops any string with whitespace and no list of dropped keys is written
+D1-s3-75	keep	plausible-windows		#5072's power ceilings (inputs.py INPUT_POWER_MAX_KW) do not cover forecast rows; _pv_value has no upper end
+D1-s1-72	keep	room-history-snapshot		live History handed to the executor, and the result stored under the key read before the await
+D17-s1-72	keep	room-rated-peak		max(st.release_kw, spec.rated_kw) never bounds a stored release; tests/features_inputs.py pins the max, so text or law must be chosen
+D7-s3-10	keep	room-slot-table		_read_slot_a and _read_slot_b are copies differing in three keys
+D17-s1-03	keep	zone-measured-temp		rooms.resolve subtracts zone_temps from the model; read_groups gives None for every group past the first without sensor_entity
+D12-s2-78	keep	slot-active		setpoint_check._dhw lacks the dhw_enabled gate both siblings have
+D7-s4-74	keep	layer-declared		setpoint_check reads hass through an Any, so its layer is inferred wrong; type it, claim no score for it
+D15-s2-77	keep	replay-doc-complete		async_history asks get_significant_states, whose rows carry no last report; tools/replay/export.py:401 reads the column
+D15-s3-09	keep	entry-last-save		slab_keep.async_flush runs at unload only; its own docstring states the loss
+D1-s2-72	keep	store-reads-counted		weakened: _Reads.latest is one slot; nothing produces two loads of a key today
+D14-s3-03	keep	replay-real-home-assistant		run_fixture sets states and calls no listener, so the fallback path is what is graded
+D7-s1-01	keep	census-dotted-views		the census takes only a single identifier as a member name
+D7-s1-73	keep	census-dotted-views		_const_name (tests/structure.py:1869) refuses a dotted string
+D7-s4-71	keep	census-dotted-views		passthrough_properties (counters.py:244) sees only a def, not a _view assignment
+D12-s3-76	keep	product-reads-list-slot		data[k] = switch['to'] writes text into a list slot
+D15-s3-01	keep	replay-real-home-assistant		the patched async_create_task returns None (debug_replay.py:163); EntryTasks.spawn calls add_done_callback on it

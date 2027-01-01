@@ -1,0 +1,315 @@
+"""The architect's decisions for round 13, as data. compose.py renders them.
+
+G(id, wave, size, seam, adr, files, mech=[survey slugs], ids=[finding ids], absorbs=[open groups],
+  items=[owner items], facts=[two-owner facts], cards=[...], after=[...], metrics={}, fitness=[...],
+  design="owed|adr|approved: where|none", kind, sev, note)
+"""
+GROUPS = []
+K = "K"  # kept open group: the live roster's own entry is carried into the draft
+
+
+def G(id, wave, size, seam, adr, files, note, **k):
+    GROUPS.append(dict(group=id, wave=wave, size=size, seam=seam, adr=adr, files=files.split(), note=note, **k))
+
+
+BASE = ["structure budgets", "gate-only tripwires", "behaviour inventory", "mutation kill rate", "change coupling"]
+
+# ------------------------------------------------------------------ wave 0: first, nothing waits for them
+G("R13-FIX-TWO-FLOOR-VALVE", 0, "S", "physics", "ADR-R13-006", "~/valve_store.py ~/emitters.py tests/features_model.py",
+  "Two floors behind a mixing valve, one of them with two kinds of emitter: every solve crashes and the house gets no plan. `_settled_groups` sums its circuits by zone. Ships alone as a hotfix, with a solve test of that house. R13-SEAM-STEP-KERNEL then deletes the two sibling copies.",
+  mech=["one-steady-house"], only=["D12-s2-04"], design="none", kind="bugfix", sev="high")
+G("R13-STRESS-GUARD", 0, "M", "test guards", "ADR-R13-007", "tests/stress.py tests/generality_matrix.py",
+  "The speed check that the solver work is judged by: zone groups and one plant per solve shape come from the setup matrix, time is judged per kind of house as well as over the sweep, hot-water kernel metered apart, `combi_tank` rows run as the house they name. Show the added gate seconds (R13-OWNER-CI-TIME). D9-s3-72 and D9-s3-76 are settled by a sentence.",
+  mech=["stress-per-family", "stress-from-matrix", "matrix-reads"], design="none", kind="defect")
+G("R13-MEASURES-HONEST", 0, "L", "test guards", "ADR-R13-014", "tests/structure.py tests/structure_budgets.json tools/audit/archscore/counters.py tests/class_ratchet.py tests/cycle_lane.py tests/entities.py",
+  "The counters read what they claim: dotted and `_view` reads of private names, loads resolved to their module, protocol declarations not counted, a reading below its record refused. Dead members named by the census are deleted here, except those a product group deletes. No move of this plan takes credit for a counter that moves here. New rows are first values; an existing row that rises needs the owner's word (`## Raise justification`).",
+  mech=["ratchet-resolves-loads", "census-dotted-views", "structure-counts", "record-follows-reading", "lists-read-from-code", "archscore-literal-clones"], minus=["D7-s3-75", "D7-s3-07", "D7-s3-08"], design="adr", kind="instrument", issues=[4677, 4733])
+G("R13-CHECKS-SAY-RED", 0, "L", "governance checks", "ADR-R13-015", ".github/workflows/nightly.yml .github/workflows/tests.yml tools/policy/policy_lint_mutants.mjs tools/ci/selftest_step.sh tools/audit/seat/selftest_wiring.py tools/pr/prepr.sh tools/audit/seat/selftest_mutants.py tools/policy/brief_lint.mjs",
+  "A check that did nothing, or lost its verdict, is not green. Order: delete six dead tools; pipefail and a named decision for every required job; one runner that refuses a self-test without its tally; a refusal test names its reason; exit status driven by one table. Second part: on a pull request, only the refusal sites its diff touches are neutered (about 950 old ones are not backfilled).",
+  mech=["retire-dead-tools", "no-work-no-green", "selftest-one-runner", "refusal-says-why", "exit-status-driven", "refusal-floor", "small-tool-batch", "merged-tree-check", "held-run-one-script"], ids=["D5-s10-03"], design="adr", kind="instrument", issues=[4731, 4633, 4623, 4639, 4560, 4737])
+G("R13-REPLAY-HOME", 0, "L", "evidence", "ADR-R13-015", "~/replay_doc.py ~/debugger.py ~/setup_history.py tests/harness.py tests/replay.py tools/replay/debug_ingest.py tools/replay/debug_replay.py tools/replay/install_replay.py tests/card_drift.mjs",
+  "One way to read a home's download, and a replay that behaves as Home Assistant does: the task double returns a task, rows are delivered between cycles, one id map, units and options of the install, nothing dropped without a name. It is the proof other groups use, so it goes first. Structured settings are re-serialised from their parsed value, never passed as text (privacy). E13-BUNDLE closes with one local run.",
+  mech=["bundle-one-loader", "replay-checks-read-home", "asked-is-answered", "replay-real-home-assistant", "replay-doc-complete", "replay-one-id-map", "debug-selftest-resume", "debug-one-parser", "debug-cycle-id", "diagnose-guard"], cards=["E13-BUNDLE"], design="adr", kind="defect", issues=[3758])
+G("R13-ASSISTANT-REMOVAL", 0, "M", "setup", "ADR-R13-009", "~/assistant.py ~/assistant_flow.py ~/config_flow.py ~/zone_answers.py ~/services.yaml ~/strings.json docs/configuration.md",
+  "The old assistant goes as designed (697059b1e8): two modules, its services, texts and docs. Five findings and one false document go with it. First of the setup changes, because it takes lines out of every file they edit.",
+  mech=["assistant-removal", "assistant-removed"], ids=["D5-s1-06"], absorbs=["R13-ASSISTANT-REMOVAL"], items=["owner:assistant-removal"], design="approved: 697059b1e8", kind="feature")
+G("R13-CARD-HELPERS", 0, "L", "card", "ADR-R13-012", "~/www/heatpump-optimizer-card.js tests/card.mjs",
+  "What the new card would otherwise copy again: one place for an icon button's name, the lane strip's position, the open edit of the layout editor, one remove handler, patch pD, one formatter for numbers, money and clock in the reader's own locale, and text with its ground colour from one switch. The locale replaces the decimal point house.md C6 chose: tell the owner. Chart readings carry their own unit (#4753).",
+  mech=["card-helpers", "card-locale", "card-colour-pairs", "card-reads-running"], items=[], facts=["step-counts-as-running"], design="adr", kind="refactor",
+  metrics={"card_clone_copies": 1.0375}, fitness=["card_drift: same markup from the same inputs", "no function leaves the census by losing its braces"], issues=[4753])
+G("R13-CARD-DRAWINGS", 0, "M", "card", "ADR-R13-012", "~/www/heatpump-optimizer-card.js tests/card.mjs",
+  "The pipe that leads nowhere (`processTagRouting`, `teeAt`; the trial diff in house.md clears all seven test houses), the empty space below the setup boxes, a box as wide as its widest row in the language, and one frame that draws from the measured width.",
+  mech=["card-svg-frame", "card-setup-rows"], absorbs=["R13-PROCESS-VIEW-LOOSE-PIPE", "R13-SETUP-BOX-SPACE", "R12-SIMPLIFY-P17"], items=["owner:loose-pipe", "owner:setup-box-space"], design="approved: r13 card house, Known faults", kind="defect")
+G("R13-DAY-RECORD", 0, "M", "evidence", "ADR-R13-011", "~/day_record.py ~/store_schema.py ~/coordinator.py",
+  "The recorder half of look-back: runs, temperatures, price and the reason at the time, two weeks, bounded. Early, so that it has data when the page comes. Budgets B4 and B6 of D9-criteria.md hold; size and privacy are the design.",
+  design="owed", kind="feature", items=[])
+G("R13-CALENDAR-AND-SMALL", 0, "S", "surface", "ADR-R13-011", "~/calendar.py ~/__init__.py ~/coordinator.py ~/sensor.py ~/strings.json",
+  "The plan as a calendar, off from the start; the forecast row that is no mapping; the fuse advisor that cannot pickle a JSON fragment and then is silent (reproduce first); the plan sensor's attribute size.",
+  items=["idea:plan-calendar", "plan:forecast-row-guard", "plan:fuse-advisor-pickle", "plan:plan-sensor-size"], mech=["series-not-recorded"], design="none", kind="feature")
+G("R13-BLUEPRINTS", 0, "M", "surface", "ADR-R13-011", "blueprints/automation/ ~/manual_plan.py ~/payload.py docs/automations.md",
+  "Each blueprint reads what the integration publishes instead of guessing: the override's own identity, the day's price level, the house's own load, the receipt held. Users must import them again: first in the notes.",
+  mech=["bp-override-identity", "bp-price-level", "bp-own-load", "bp-receipt-hold", "bp-entity-id-note"], ids=["D6-s2-04"], design="none", kind="defect")
+
+# ------------------------------------------------------------------ the solver's chain
+G("R13-SEAM-STEP-KERNEL", 1, "L", "physics", "ADR-R13-006", "~/zone_physics.py ~/valve_store.py ~/sysid.py ~/zone_groups.py ~/thermal_model.py",
+  "One step drive and one steady house. New helpers (unvalved drive, direct heat list, state after a step) replace the three spellings in the step functions; new ones for slabs in series, a slab at rest and a node's draw replace the loops in `sysid._held_groups` and `_nzone_top_equilibrium`. The dead limits computed on every valved step go. The direct circuits' limits take their certainty by circuit, which closes a gap the code records itself. Hot-file order: rebase on R13-FIX-TWO-FLOOR-VALVE.",
+  mech=["one-steady-house", "one-step-state", "series-lift-bound", "coupling-text"], minus=["D12-s2-04"], ids=["D7-s3-75"], items=["plan:valve-sure-by-circuit"], design="adr", kind="refactor", issues=[4734],
+  metrics={"duplication_copies": 17.8556}, fitness=["held and top states equal to the last bit over the plant matrix", "step time not up (R13-STRESS-GUARD)", "`k_slab / (ua + k_slab)` spelled only in valve_store"])
+G("R13-SEAM-SPEED", 1, "L", "solver", "ADR-R13-007", "~/zone_physics.py ~/optimizer.py ~/work.py ~/solve_gate.py",
+  "First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation, a solve after a changed bound that descends from the plan in hand, and one quick solve (`from today's plan, one start`) that the what-if page, the wish's answer and the room ceilings all use. One limit: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes.",
+  mech=["valved-step-cost", "resolve-from-incumbent", "background-by-cost"], absorbs=["R12-ONE-ENGINE-CPU"], after=["R13-SEAM-STEP-KERNEL", "R13-STRESS-GUARD"], design="owed", kind="defect", hot=True)
+G("R13-SEAM-SOLVE-RECORD", 1, "L", "solver", "ADR-R13-005", "~/optimizer.py ~/tariff.py ~/duty_legs.py ~/topology.py ~/dhw_charges.py ~/emitter_learning.py",
+  "One objective row and one frozen solve record. The scalar objective becomes row 0 of the batch; plan, status, score, walk and end state come back together, so no stage saves and restores attributes. The rest of the removals P08 and P09 go in the same branch, because they delete lines every later solver change would edit.",
+  mech=["one-objective-row", "solve-returns-one-record"], absorbs=["R12-SIMPLIFY-P08", "R12-SIMPLIFY-P09"], after=["R13-STRESS-GUARD"], design="adr", kind="refactor",
+  metrics={"params_over_10": 0.8074}, fitness=["no `**` of a mapping into a package function", "every golden plan equal, or claimed with its direction"])
+G("R13-SEAM-PINS", 1, "M", "overrides", "ADR-R13-005", "~/manual_plan.py ~/optimizer.py ~/dhw_planner.py",
+  "A pin answers for itself: is it on, is it off, and what to release for a given breach. A release frees the run-up a breach needs, latest steps first, not the whole block. Not the finder's rename of the private name, which the scorer's own list calls a game.",
+  mech=["pins-one-owner"], after=["R13-SEAM-SOLVE-RECORD"], design="adr", kind="defect",
+  metrics={"private_cross_module": 1.585}, fitness=["no comparison of a pin with 0.5 outside manual_plan"])
+G("R13-SEAM-OBJECTIVE", 1, "L", "solver", "ADR-R13-005", "~/optimizer.py ~/heat_price.py ~/zone_solver.py ~/currency.py ~/dhw_planner.py",
+  "Plans move here, once. One price for heat left in any store, one reference price per currency under the comfort terms, one descent stage for both solve paths, one reference house under the pump's own limit, and the two open issues on the day temperature and the end of the plan. The price level of the end credit failed two backtests before: it is a part of its own, tried last. Every house without SEK changes plan: release note.",
+  mech=["one-stored-heat-price", "comfort-in-money", "one-descent-stage", "one-reference-house"], absorbs=["R12-SEAM-solver-objective", "R12-SEAM-solver-tank-credit"], after=["R13-SEAM-SOLVE-RECORD", "R13-SEAM-SPEED"], design="owed", kind="defect", issues=[4451, 4658, 4770, 4932])
+G("R13-HOT-WATER-STEP", 1, "L", "hot water", "ADR-R13-005", "~/dhw_planner.py ~/dhw_charges.py ~/thermal_model.py ~/duty_ledger.py ~/heat_energy.py",
+  "One charge function (COP, outlet bound, share below), candidates by score, needless steps taken back, a verdict that waits until the heat can arrive. Layered stores: a need above the outlet limit, and the cold two-zone houses whose cause is not found yet; commit 49f6d69ba0's bound is taken only if that measurement asks for it. Control: 68 houses with a tank of their own at three price seeds, nobody misses more.",
+  mech=["dhw-prune-after-repairs", "one-tank-charge", "candidates-by-score", "hot-water-min-run"], absorbs=["R13-HOT-WATER-STEP", "R12-OWNER-COMBI-LAYERED"],
+  items=["plan:combi-need-above-outlet", "plan:combi-two-zones-cold", "plan:store-over-need", "plan:dhw-no-rise-too-early"], after=["R13-SEAM-SOLVE-RECORD", "R13-SEAM-SPEED"], design="owed", kind="defect")
+G("R13-HYBRID-SOURCE", 1, "M", "hot water", "ADR-R13-005", "~/hybrid_source.py ~/wood_fuel.py ~/topology.py",
+  "One answer to `does the other source make the hot water now`, read by planner, arbiter and comparison; the wood advisor reads its probes itself.",
+  mech=["hybrid-dhw-plan", "wood-probe-read"], design="owed", kind="defect")
+
+# ------------------------------------------------------------------ everything that writes to the pump
+G("R13-SEAM-WRITE-DOOR", 1, "L", "other writes", "ADR-R13-001", "~/write_door.py ~/heat_curve.py ~/mixing_valve.py ~/circulation.py ~/freq_control.py ~/disinfection.py ~/pump_arbiter.py ~/inputs.py ~/coordinator.py",
+  "One `send` puts a value on the entity's grid inside the band, asks whether it can arrive, calls, and only then records it; it answers landed, held or owed and sends again within a bound. Two pull requests: valve, frequency, circulation, heat curve and MQTT; then arbiter, power switch, modes and disinfection. Grace stays per device; no second send on a missing reading; the heat curve keeps its daily budget in front of the door. A tree check refuses a service call outside it. After both hotfixes on main.",
+  mech=["write-door", "setpoint-write-delivers"], after=["R13-HOTFIX-LIVE-1"], design="adr", kind="defect", hot=True, issues=[3800])
+G("R13-SEAM-HOLD-LEDGER", 1, "L", "other writes", "ADR-R13-001", "~/off_restore.py ~/arbiter_record.py ~/pump_arbiter.py ~/fault_hold.py ~/supply_hold.py ~/number_restore.py ~/store_schema.py",
+  "Every hold is one entry: entity, value before, value written. One table says which exit gives which back. Five registration tables, `night_before` and `_RELEASED_HOLDING` go. Needs a store migration; an entity deleted for good ends with a repair after a bounded time.",
+  mech=["hold-ledger", "freq-trip-restores"], after=["R13-SEAM-WRITE-DOOR"], design="adr", kind="defect")
+G("R13-SEAM-STEP-PASS", 2, "L", "pump duty", "ADR-R13-002", "~/pump_arbiter.py ~/pump_schedule.py ~/pump_signals.py ~/legionella.py ~/disinfection.py ~/coordinator.py",
+  "One ticker in the cycle's own order, and one frozen record of what this house can do (hot water, a switch, its modes, a driven curve) that every row function reads. The started disinfection finishes (the owner's order of 25 December) inside the same pass. Learners share `_commanded_split`: a control of their own.",
+  mech=["one-step-pass", "house-reach", "effective-plan", "space-pump-curve"], absorbs=["R12-OWNER-DISINFECTION-CYCLE"], after=["R13-SEAM-HOLD-LEDGER"], design="adr", kind="defect")
+G("R13-SEAM-POWER-LOOP", 2, "L", "pump duty", "ADR-R13-002", "~/pump_arbiter.py ~/arbiter_record.py ~/freq_control.py",
+  "A pump over its plan is brought down to it, the designed half of #5064. The loop moves into a module of its own first. Safe default: tell the planner the lowest level this pump holds on its step, so the plan stops asking for less; a write one step under the water only where the stop hysteresis is read and wider. Four notes have failed: the design is timeboxed to two reviews, then the default alone is built.",
+  mech=["pump-down-to-plan"], absorbs=["R12-SEAM-actuation-feedback-P2"], items=["plan:pump-down-to-plan"], after=["R13-SEAM-WRITE-DOOR"], design="owed", kind="defect", issues=[5064])
+G("R13-SAFE-STOP", 2, "M", "pump duty", "ADR-R13-001", "~/setup_check.py ~/pump_arbiter.py ~/off_restore.py docs/setup.md .github/ISSUE_TEMPLATE/",
+  "Heat returns if Home Assistant stops. Part 1: a check row, and recipes per relay and per make of pump (the form and the example of #4243, with its author's consent). Part 2: an off order that expires and is renewed each tick.",
+  items=["idea:safe-if-stopped", "idea:pump-recipes"], after=["R13-SEAM-HOLD-LEDGER"], design="owed", kind="feature")
+
+# ------------------------------------------------------------------ overrides and wishes
+G("R13-TIMED-WISH", 1, "L", "overrides", "ADR-R13-003", "~/wishes.py ~/boost.py ~/coordinator.py ~/services.py ~/switch.py ~/supply_hold.py",
+  "One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the end, settled at load. Carries pause. The action published, booked and written comes from one overlay: nothing in Off, nothing a pump mode blocks. Blocks and boosts respect the plan's own floors. The frost floor ends a pause.",
+  mech=["timed-wish", "boost-one-truth", "measured-floors", "away-in-fixed-modes"], items=["idea:pause"], facts=["boost-hours"], design="owed", kind="feature")
+G("R13-THERMOSTAT", 2, "L", "comfort bounds", "ADR-R13-004", "~/climate.py ~/zone_solver.py ~/solve_record.py ~/comfort_learning.py ~/rooms.py ~/button.py ~/strings.json",
+  "Turning the thermostat moves the floor and the target of that zone, per step, for a chosen time; never the comfort weight. With the buttons too cold and too warm. The array is zone by step from the first day, as the n-zone model needs. The savings reference holds the same wish. An old stored value stays quiet at the update. The field's text is corrected first, as its own small change.",
+  mech=["target-means-one-thing"], items=["idea:thermostat", "idea:feel-buttons"], after=["R13-TIMED-WISH", "R13-SEAM-SOLVE-RECORD", "R13-HONEST-SAVING"], design="owed", kind="feature")
+G("R13-HOT-WATER-WISH", 2, "L", "hot water", "ADR-R13-003", "~/dhw_schedule.py ~/dhw_planner.py ~/water_heater.py ~/__init__.py",
+  "Hot water by a chosen time is one extra demand window with its own temperature (#4242); the water heater entity is a face on the wish, boost and away, and holds nothing itself.",
+  items=["idea:hot-water-by", "idea:hot-water-device"], after=["R13-TIMED-WISH", "R13-HOT-WATER-STEP"], design="owed", kind="feature")
+
+# ------------------------------------------------------------------ learners
+G("R13-COP-LEARNER", 1, "M", "pump behaviour", "ADR-R13-008", "~/accuracy.py ~/cop_law.py ~/thermal_model.py ~/coordinator.py",
+  "An electrical ask that follows no longer stands in for a heat ask that follows; the efficiency is asked at the store the heat goes into, never from the outdoor temperature alone; a finite floor and a cap at Carnot. Measure the external-heat threshold on a real charge: it falls by a third at a hot tank.",
+  mech=["cop-fold-fixed-point", "cop-at-store", "cop-map-law"], design="adr", kind="defect", sev="high")
+G("R13-SEAM-LEARN-EVIDENCE", 1, "L", "house learning", "ADR-R13-008", "~/heat_energy.py ~/learning_freeze.py ~/fabric_learning.py ~/thermal_learning.py ~/coordinator.py ~/store_schema.py ~/snapshots.py",
+  "One row per learner names its keys, sensors, anchor and count; one answer per interval says seen, asked by the plan, or nobody knows, and the plan's word is never taken as a measurement. Snapshot health before the interval marks, or still fewer snapshots remain usable. Provisional folds under an open window need a design.",
+  mech=["learner-declaration", "heat-attribution", "snapshot-sensor-health", "interval-freeze", "vent-provisional-folds", "freeze-row", "install-asks-owner"], items=["plan:plan-word-as-measurement", "prework:learner-rows"], design="owed", kind="defect", issues=[4749, 4750])
+G("R13-LEARNER-LAWS", 1, "L", "house learning", "ADR-R13-008", "~/draw_range.py ~/dhw_learning.py ~/fabric_learning.py ~/thermal_learning.py ~/drift.py ~/flow_lift.py ~/accuracy.py ~/quiet_windows.py ~/defrost.py",
+  "The learners' arithmetic: one running threshold and one floor with its source, one standby decay, one release of a deferred draw, a seed on the first sample, a day counted once, drift judged on promises made hours ahead. D2-s2-01 is re-run first: the code at the baseline seems to compare all four corners already; if it does not reproduce it goes back to the judge.",
+  mech=["running-draw-owner", "one-standby-fold", "dhw-release-on-every-exit", "aperture-seed", "forward-day-counter", "drift-by-lead", "running-level", "coupling-off-loop", "loop-reading-store"], ids=["D2-s2-01"], design="adr", kind="defect")
+G("R13-EMITTER-KNOWN", 1, "L", "physics", "ADR-R13-008", "~/emitters.py ~/emitter_learning.py ~/thermal_learning.py ~/valve_store.py ~/store_schema.py",
+  "What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction.",
+  items=["plan:no-samples-gives-way", "plan:emitter-first-figure", "plan:supply-floor"], after=["R13-HOTFIX-LIVE-1"], design="owed", kind="feature")
+G("R13-SENSOR-PLACEMENT", 2, "L", "house learning", "ADR-R13-008", "~/room_trust.py ~/room_history.py ~/learning_freeze.py ~/emitter_learning.py ~/zone_learning.py ~/issues.py",
+  "One judgement, per sensor and time, of whether a room reading is the room. It decides the placement warning and what every learner leaves out, so the two cannot disagree. Silent for a boost, airing, a stove, strong sun and a light house.",
+  items=["owner:sensor-placement"], after=["R13-SEAM-LEARN-EVIDENCE", "R13-MESSAGE-PATH"], design="owed", kind="feature")
+G("R13-SYSID-ONE-FIT", 1, "M", "house learning", "ADR-R13-006", "~/sysid.py tests/features.py tests/guard_pins.py tests/dst_checks.py",
+  "The fit only the test harness enters leaves production (about 400 lines), and the experiment carries wind and rain as the plan does. Each lost check is named: dead with its code, or moved to `identify_slab`. The size of the one-zone experiment is decided here.",
+  mech=["sysid-same-plant"], ids=["D7-s3-07"], absorbs=["R13-ONE-ZONE-EXPERIMENT-SIZE"], after=["R13-SEAM-STEP-KERNEL"], design="adr", kind="refactor",
+  metrics={"literal_clone_copies": 0.3265}, fitness=["no reader of `_slab_fit_used` or `.identify()` remains", "every removed check is listed by name"])
+G("R13-STEP-INPUT", 2, "L", "physics", "ADR-R13-006", "~/zone_physics.py ~/thermal_model.py ~/thermal_learning.py ~/coordinator.py ~/hybrid_source.py ~/flow_lift.py",
+  "The step takes the record it builds inside today and returns its side results as one, in place of `model._step_*` written by two modules and read by two others. The dead `house` parameter goes. About 250 test call sites move with it.",
+  ids=["D7-s3-08"], after=["R13-SEAM-SPEED", "R13-SYSID-ONE-FIT"], design="adr", kind="refactor",
+  metrics={"params_over_10": 2.0}, fitness=["no parameter a function never reads", "no wrapper that keeps the old signature", "step time not up"])
+
+# ------------------------------------------------------------------ cycle, feeds, store
+G("R13-SEAM-READINGS", 1, "L", "readings", "ADR-R13-010", "~/inputs.py ~/room_source.py ~/rooms.py ~/flow_meter.py ~/cycle_draw.py ~/slab_seed.py ~/fault_hold.py ~/pump_arbiter.py ~/setpoint_check.py",
+  "One table says when anything reads an optional slot, and one reader answers with the value, its age and whether it can be true. A dead meter that never repeats a value gets an age limit. D12-s2-78 (one line, medium) ships first. A wrong row hides a real sensor: every row is tested both ways.",
+  mech=["slot-active", "plausible-windows", "heat-run-gate", "held-reading-expiry", "one-reader", "slab-one-verdict", "room-slot-table", "room-rated-peak", "zone-measured-temp", "cycle-draw-coverage", "one-clamp"], items=["prework:stale-rows"], after=["R13-REPLAY-HOME"], design="adr", kind="defect", issues=[3748, 3762, 4740, 4755, 4772])
+G("R13-NUMBER-DOOR", 1, "M", "settings", "ADR-R13-016", "~/const.py ~/inputs.py ~/boost.py ~/diagnosis.py ~/accuracy.py ~/dhw_learning.py ~/entity.py ~/store.py",
+  "Every outside number goes through `finite_float` or `typed_number`, and a check refuses a new hand-written one. Wide and shallow: it closes the class by the check, not by the list.",
+  mech=["one-number-reader", "number-door", "finite-leaf", "typed-entry"], design="none", kind="defect", issues=[3757])
+G("R13-SEAM-FEEDS", 1, "L", "hub", "ADR-R13-010", "~/weather_feed.py ~/tibber.py ~/event_watch.py ~/coordinator.py ~/price_model.py ~/open_meteo.py ~/config_flow.py",
+  "The feeds leave the coordinator: one object per feed holds the rows, when they went stale and the single answer to what the plan stands on now; no reader invents 5 degrees. One Tibber client for setup and cycle. The detectors of snow, heater and outage hold the eleven attributes the coordinator writes from several places. A dead weather feed raises a notice and has a stand-in.",
+  mech=["weather-feed", "held-latch", "tibber-one-client", "tibber-account", "constant-one-owner", "price-row-once", "sigma-unsigned", "price-unit-vocab", "irradiance-bisect", "log-latch"], design="adr", kind="refactor",
+  metrics={"coordinator_multiassigned_attrs": 0.2429, "coord_footprint": 0.0267}, fitness=["no assignment to a detector's field from outside its module", "shared_inplace_writes stays 0"])
+G("R13-PRICE-SOURCES", 2, "M", "money", "ADR-R13-010", "~/price_model.py ~/inputs.py ~/config_flow.py ~/strings.json",
+  "Home Assistant's own Nord Pool, whose tomorrow comes only through an action. A price entity without a unit in öre is settled here (owner's question P3).",
+  items=["idea:price-sources"], after=["R13-SEAM-FEEDS"], design="none", kind="feature")
+G("R13-SEAM-LIFECYCLE", 1, "L", "install services", "ADR-R13-010", "~/store.py ~/entry_tasks.py ~/solve_pipeline.py ~/solve_gate.py ~/coordinator.py ~/__init__.py ~/worker_pipe.py ~/room_record.py ~/snapshots.py",
+  "A store saves by asking for its document after the read has landed, each module's last save runs once at unload and at stop, loads start after construction, and an await of the cycle returns only if the entry lives and the mode is the one it began in. Energy is saved after the last interval is settled. P05's rest goes here.",
+  mech=["entry-last-save", "entry-left-prune", "save-takes-a-builder", "store-field-table", "store-reads-counted", "start-order", "tick-in-entry-tasks", "gate-lives-with-coordinator", "worker-reap", "room-history-snapshot", "one-commit-check", "ctx-publish-fresh"], absorbs=["R12-SIMPLIFY-P05"], after=["R13-REPLAY-HOME"], design="adr", kind="defect", issues=[3784, 3744, 4767])
+G("R13-HUB-SPLIT", 2, "M", "hub", "ADR-R13-010", "~/coordinator.py ~/worker_pipe.py ~/solve_record.py ~/entry_config.py ~/rooms.py",
+  "The process worker leaves the coordinator (about 400 lines and seven globals), yes/no questions about the installation move to entry_config, and room readings stop loading solver arithmetic. No finding: it opens the layers the n-zone model and the feeds need.",
+  after=["R13-SEAM-FEEDS", "R13-SEAM-LIFECYCLE", "R13-SOLVE-INPUTS"], design="adr", kind="refactor")
+G("R13-SOLVE-INPUTS", 1, "L", "solve run", "ADR-R13-005", "~/solve_record.py ~/whatif.py ~/coordinator.py ~/fuse_advisor.py ~/price_tiles.py",
+  "One function builds the limits of the plan and of every what-if, from readings taken once. Today the what-if leaves out manual pins, the fuse, the learned capacity, free heat and room sources. Control: an ask that changes nothing answers 0 in every house. Comes before the page that multiplies its callers.",
+  mech=["whatif-answer-key"], facts=["whatif-limits-vs-solve-record"], design="adr", kind="defect")
+G("R13-CAPS-AND-FLOORS", 2, "M", "solve run", "ADR-R13-005", "~/comfort_floor.py ~/whatif.py ~/coordinator.py ~/solve_record.py ~/inputs.py ~/power_guard.py",
+  "One list of ceilings and floors, each with its reason: the power limit other automations can set, and the mold guard with each humidity beside its own temperature, a slow mean over days, and the setting explained. Steady humidity and one sensor give the same floor as today.",
+  items=["idea:power-limit", "plan:mold-guard"], facts=["raised-floor-reason"], after=["R13-SOLVE-INPUTS"], design="owed", kind="feature")
+G("R13-HONEST-SAVING", 1, "L", "money", "ADR-R13-011", "~/ledger.py ~/scenario_savings.py ~/payload.py ~/sensor.py ~/tariff.py ~/www/heatpump-optimizer-card.js",
+  "The saving in parts that sum to today's total to the cent: cheaper hours, cooler rooms, stored heat. One length of a month, published. A peak window closes by the clock, whatever the call order.",
+  mech=["period-close", "fee-piecewise"], items=["idea:honest-saving"], design="owed", kind="feature")
+G("R13-BACKUP-HEATER", 2, "S", "money", "ADR-R13-011", "~/ledger.py ~/pump_signals.py ~/sensor.py",
+  "What the electric heater costs, as one line of the same settlement and one row of the message table. No signal, no line.",
+  items=["idea:backup-heater"], after=["R13-HONEST-SAVING", "R13-MESSAGE-PATH"], design="none", kind="feature")
+
+# ------------------------------------------------------------------ what a person meets
+G("R13-SEAM-NOTICES", 1, "L", "install services", "ADR-R13-011", "~/issues.py ~/repairs.py ~/setpoint_check.py ~/notifier.py ~/legionella.py ~/legionella_notices.py ~/__init__.py",
+  "A notice is raised with its entry, kept over a reload, and cleared by the first settled cycle that does not raise it again. Checks return findings and never touch the registry. A feature switched off withdraws what it said. Reverses D6-s6-03's repair: its test stays and must hold.",
+  mech=["issue-lifecycle", "notice-per-entry", "feature-off-withdraws", "absent-signal", "layer-declared", "age-not-ahead", "event-saved"], design="adr", kind="defect",
+  metrics={"layer_violations": 1.0, "coord_footprint": 0.0007}, fitness=["setpoint_check imports neither homeassistant nor issues and names no hass"], issues=[4746])
+G("R13-MESSAGE-PATH", 1, "L", "surface", "ADR-R13-011", "~/notifier.py ~/issues.py ~/plan_breach.py ~/cold_watch.py ~/config_flow.py ~/strings.json blueprints/automation/notifications.yaml",
+  "One table: event or notice, urgency (act now, look, log), group, text, button. Phone messages, trouble first; the cold alarm; fewer notices. Quiet hours queue instead of drop. A healthy year replayed gives no cold alarm.",
+  items=["idea:phone-messages", "idea:cold-alarm", "idea:fewer-notices"], after=["R13-SEAM-NOTICES"], design="owed", kind="feature")
+G("R13-ALL-WELL", 2, "M", "surface", "ADR-R13-011", "~/all_well.py ~/sensor.py ~/www/heatpump-optimizer-card.js",
+  "One line, one sensor, one place that writes the sentence; the card prints it. With `still learning`. A stale input gives `cannot see`, never `well`. The score moves to the health page.",
+  items=["idea:all-well", "idea:still-learning"], after=["R13-MESSAGE-PATH", "R13-CARD-HOUSE"], design="owed", kind="feature")
+G("R13-SEAM-ENTITIES", 1, "L", "surface", "ADR-R13-011", "~/entity.py ~/sensor.py ~/climate.py ~/plan_rows.py ~/coordinator.py ~/www/heatpump-optimizer-card.js",
+  "An entity's gate is one declaration, from which availability, default and reason follow; five mixins become one. Every plan sensor and the card read one published `plan is too old`. New entities appear after the update, and plan sensors go unavailable in Off: release note.",
+  mech=["entity-gate", "entity-fact-reader", "plan-in-force", "flat-price-one-test", "valve-one-reason"], design="adr", kind="defect")
+G("R13-SETTINGS-TABLE", 1, "L", "setup", "ADR-R13-009", "~/setting_ranges.py ~/config_flow.py ~/services.py ~/services.yaml ~/quick_setup.py ~/comfort_learning.py ~/strings.json ~/settings_index.py",
+  "One table of settings as data: range, unit, default, page, who switches it off, which companion it needs. Form, services, learners and store read it; one judge checks the configuration a save would leave, on every door, and only the pair the save touches. Combi store in quick setup comes with it.",
+  mech=["settings-save-judge", "setting-row-owner", "services-form-from-schema", "services-judge-first", "refusal-by-key", "names-from-keys", "quick-setup-off-answer"], absorbs=["R13-COMBI-QUICK-SETUP", "R12-NZONE-CONFIG-FLOW"], after=["R13-ASSISTANT-REMOVAL"], design="adr", kind="defect", issues=[4423],
+  facts=["day-comfort-max", "wood-price-min", "quiet-step", "hot-water-min-35", "card-fallback-hours-and-comfort"],
+  metrics={"literal_clone_copies": 0.3109}, fitness=["all 293 option rows equal: key, order, default, widget, group"])
+G("R13-INPUT-RANKING", 2, "L", "setup", "ADR-R13-009", "~/input_rank.py ~/topology.py ~/thermal_model.py ~/sensor.py ~/config_flow.py ~/setup_slots.py ~/device_prefill.py ~/strings.json ~/www/heatpump-optimizer-card.js",
+  "One function gives every optional input with rank, gain, what is lost without it, and whether that is measured or estimated. First setup, last page, overview, card and entity read it; the three rankings and the typed `recommended` go. The order is measured over the setup matrix (cloud). Mandatory and optional are marked alike on every page.",
+  mech=["gap-window-terms", "prefill-one-resolver"], items=["idea:clear-first-setup"], facts=["next-sensor"], after=["R13-SETTINGS-TABLE"], design="owed", kind="feature")
+G("R13-FIRST-HOUR", 3, "M", "setup", "ADR-R13-009", "~/config_flow.py ~/setup_page.py ~/www/heatpump-optimizer-card.js ~/strings.json",
+  "The last page of setup and three steps on the card, both from the ranking. A dashboard the user made is never changed.",
+  items=["idea:first-hour"], after=["R13-INPUT-RANKING", "R13-CARD-HOUSE"], design="owed", kind="feature")
+G("R13-HELP-PAGE", 1, "L", "setup", "ADR-R13-009", "~/help_checks.py ~/help_page.py ~/plan_start.py ~/config_flow.py ~/solve_pipeline.py ~/strings.json",
+  "The approved page without AI, 28 rows, in its own four steps. The AI box only if its test passes. The owner still owes who may read it.",
+  items=["owner:help-page"], absorbs=["R13-HELP-PAGE", "R12-OWNER-ASSISTANT-GUIDE"], after=["R13-ASSISTANT-REMOVAL"], design="approved: 1670858cb9", kind="feature")
+G("R13-CARD-HOUSE", 1, "XL", "card", "ADR-R13-012", "~/www/heatpump-optimizer-card.js tests/card.mjs tests/card_browser.mjs docs/dashboard-card.md",
+  "The card as approved, in house.md's own steps, each shipping alone: 1 to 4, 7, then 6, for one zone and two floors. Step 2 first: it cures four findings outright and carries the shared blocks, the control rule and the aligned time fields.",
+  mech=["card-shared-blocks", "card-control-rule"], absorbs=["R13-CARD-HOUSE"], items=["owner:card-house", "owner:time-inputs-aligned"], after=["R13-CARD-HELPERS"], design="approved: house.md 5ca22c83, REVIEW-3", kind="feature")
+G("R13-CARD-HOUSE-ZONES", 2, "L", "card", "ADR-R13-012", "~/www/heatpump-optimizer-card.js tests/card.mjs",
+  "Steps 5, 8, 9 and 10: the house for zone groups, with each group's name, temperature and line.",
+  absorbs=["R12-NZONE-CARD-DOCS"], after=["R13-CARD-HOUSE", "R13-NZONE-PUBLISH"], design="approved: house.md", kind="feature")
+G("R13-FAMILY-VIEW", 3, "S", "card", "ADR-R13-012", "~/www/heatpump-optimizer-card.js",
+  "A setting of the same card, never a second card: the house, the line, and the buttons this house has.",
+  items=["idea:family-view"], after=["R13-ALL-WELL", "R13-THERMOSTAT", "R13-HOT-WATER-WISH"], design="owed", kind="feature")
+G("R13-WHAT-IF-PAGE", 3, "L", "card", "ADR-R13-012", "~/www/heatpump-optimizer-card.js ~/whatif.py ~/services.py",
+  "Seven sliders, the quick plan at once and the full plan after it; cost and coldest room always together. The three comfort choices are three ready positions of the page. The two sliders on the Plan tab go (owner's question).",
+  items=["owner:what-if-page", "idea:comfort-choice"], after=["R13-SOLVE-INPUTS", "R13-SEAM-SPEED", "R13-CARD-HOUSE", "R13-THERMOSTAT"], design="owed", kind="feature")
+G("R13-LOOK-BACK", 3, "M", "card", "ADR-R13-012", "~/www/heatpump-optimizer-card.js ~/services.py",
+  "The page that reads the day record.",
+  items=["idea:look-back"], after=["R13-DAY-RECORD", "R13-CARD-HOUSE"], design="owed", kind="feature")
+
+# ------------------------------------------------------------------ zones
+G("R13-NZONE-PUBLISH", 1, "M", "plan form", "ADR-R13-013", "~/payload.py ~/published_plan.py ~/topology.py ~/rooms.py tests/zone_rows.py",
+  "`zones` and `zone_forecast` get their writer: limits, age and whether measured, within 16,384 bytes at 32 zones. The card's test fixture is shown to be the real shape. A box the diagram draws can be moved.",
+  ids=["D5-s4-01"], absorbs=["R12-NZONE-CYCLE-SURFACE"], facts=["zone-names-and-traces"], design="approved: design/r13-per-room-r5", kind="feature")
+G("R13-ONE-ENGINE-END", 1, "L", "physics", "ADR-R13-013", "~/zone_physics.py ~/zone_solver.py ~/optimizer.py ~/room_alloc.py ~/zone_learning.py",
+  "What is left of one engine: lower-floor special cases, `SplitZone.air_c`, `house_slab_c`, one continuation, a zone's own night limit, a loss set to 0 that keeps the measured one. P11's list is checked once and closed.",
+  absorbs=["R12-ONE-ENGINE", "R12-SIMPLIFY-P11"], after=["R13-SEAM-STEP-KERNEL"], design="approved: round 12 design", kind="refactor")
+G("R13-NZONE-ROOM-LAW", 2, "L", "solver", "ADR-R13-013", "~/room_alloc.py ~/zone_solver.py ~/solve_record.py ~/emitters.py",
+  "Part 1 of the approved design: thermostat law, circuit supply, ceilings per room, one judge. Shadow only, writes nothing. Its extra solves are the quick solve.",
+  absorbs=["R13-NZONE-FULL-MODEL"], items=["owner:nzone-full"], after=["R13-SEAM-SPEED", "R13-ONE-ENGINE-END", "R13-EMITTER-KNOWN"], design="approved: design/r13-per-room-r5", kind="feature")
+G("R13-NZONE-ACTUATION", 3, "L", "other writes", "ADR-R13-013", "~/room_actuation.py ~/rooms.py ~/heat_curve.py ~/wishes.py ~/coordinator.py",
+  "Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house.",
+  after=["R13-NZONE-ROOM-LAW", "R13-TIMED-WISH", "R13-SEAM-STEP-PASS"], design="approved: design/r13-per-room-r5", kind="feature")
+G("R13-NZONE-FORM", 3, "M", "setup", "ADR-R13-013", "~/zone_flow.py ~/config_flow.py ~/www/heatpump-optimizer-card.js ~/strings.json",
+  "Part 3: the choice per room in the form and its row on the card. Opens control to users, behind a choice that is off.",
+  after=["R13-NZONE-ACTUATION", "R13-CARD-HOUSE-ZONES", "R13-SETTINGS-TABLE"], design="approved: design/r13-per-room-r5", kind="feature")
+G("R13-NZONE-VALVE-HOUSES", 3, "L", "solver", "ADR-R13-013", "~/room_alloc.py ~/emitter_learning.py ~/zone_learning.py",
+  "Houses behind a mixing valve, where the zone's emitters are learned. No second learner: main's has the source already. What is missing is the proof: five cells at 30 minutes over the full weather set.",
+  after=["R13-NZONE-ROOM-LAW"], design="owed", kind="feature")
+
+# ------------------------------------------------------------------ one fact, one owner; small rules
+G("R13-ONE-FACT-ONE-OWNER", 2, "M", "settings", "ADR-R13-016", "~/const.py ~/optimizer.py ~/name_match.py ~/defrost.py ~/store_schema.py ~/narrative.py ~/services.yaml ~/strings.json tests/features_surface.py",
+  "The facts of the one-source study that have no comparing check, and the repeated rows that are one fact. Python owns; card, services and texts are compared by the test #5063 began. Nine solver defaults read const. D7-s3-01 is cured by #5063: its harness is run and it closes here. Predict from the counter after R13-MEASURES-HONEST.",
+  ids=["D7-s3-01"], facts=["nine-solver-defaults", "manual-plan-window", "modes-and-channels", "room-limit-32", "solar-gain-range", "open-window-relief", "retry-five-minutes"], after=["R13-SETTINGS-TABLE", "R13-SYSID-ONE-FIT", "R13-MEASURES-HONEST"], design="adr", kind="refactor", items=["prework:two-rules"],
+  metrics={"literal_clone_copies": 0.9773}, fitness=["a name is added only for one fact, never for equal values", "the comparing test fails when either side moves"])
+G("R13-HA-RULES", 1, "S", "surface", "ADR-R13-016", "~/quality_scale.yaml ~/manifest.json ~/entity_shims.py",
+  "Three quality rules are deliberately not met: say so, each with its reason. The stub's package named right; the shims below the lowest Home Assistant go.",
+  mech=["ha-rule-record", "dependency-exception", "stub-statement", "ha-floor-shims"], design="none", kind="defect")
+
+# ------------------------------------------------------------------ records, audit, policy
+G("R13-RECORDS-ONE-READER", 1, "M", "governance records", "ADR-R13-015", "tools/audit/seat/batch_build.py tools/audit/seat/review_strength.py tools/audit/seat/round_metrics.py tools/pr/app_comment.sh tools/audit/seat/ci_pause.py",
+  "Merges, runs and verdicts are each read in one place; a verdict is posted once; a cancelled run names its cause. First-verdict yield is 0.698, not 0.852.",
+  mech=["verdicts-one-reader", "verdict-posted-once", "runs-one-reader", "cancel-cause"], cards=["E13-ROUND-METRICS-CLOSED", "E13-MERGE-GROUP-LINK", "E13-ROLE-CLAUSES"], after=["R13-PLAN-one-date"], design="adr", kind="instrument")
+G("R13-AUDIT-UNIVERSE", 2, "M", "governance records", "ADR-R13-015", "tools/audit/product_reads.py tools/audit/enumerate.py tools/audit/fold_ledger.py dev/audit/config/bugclasses.json dev/audit/config/objective.json",
+  "What round 14's finders count with: no unreachable cell in the universe, ledgers that agree with each other. The six ledgers of D12 and D16 are merged and read. `band_model_gap` is set to 0.2, as the owner accepted.",
+  mech=["audit-universe", "class-ledger-checked", "product-reads-list-slot", "objective-axes"], cards=["E13-T-band_model_gap", "E13-D12-LEDGER", "E13-D16-LEDGER", "E13-RULE-LINK"], after=["R13-FINDER-RECORDS"], design="none", kind="instrument", issues=[4738])
+G("R13-FINDER-RECORDS", 0, "S", "governance records", "ADR-R13-015", "dev/audit/rounds/round12/ dev/audit/rounds/round13/",
+  "Round 12's finder reports and one judge record land, round 13's with them, without which three terms of the objective cannot be read. Coverage is read per step from round 13's reports and each short step is named.",
+  cards=["E13-FINDER-RECORDS", "E13-COVERAGE-SHORT"], design="none", kind="record")
+G("R13-HELD-OUT", 0, "S", "governance records", "ADR-R13-015", "tools/audit/seat/plant_recall.py tools/audit/seat/finder_overlap.py",
+  "Known faults nobody was told of: the finder half is counted after the judge, the reviewer half needs five of them in this round's fix branches, so it starts before the first fix is reviewed. What they are stays with the orchestrator.",
+  cards=["E13-HELD-OUT-CHECKS"], design="none", kind="instrument")
+G("R13-SEVERITY-TEXT", 1, "S", "policy", "ADR-R13-017", "dev/governance/roles/COMMON.md dev/governance/dimensions/D11.md dev/governance/dimensions/D13.md dev/governance/roles/verifier.md",
+  "The approved definition stands once. Before round 14's finders; the owner approves the text.",
+  items=["owner:severity-definition"], design="none", kind="policy")
+G("R13-AUDIT-PLAN-PERMANENT", 1, "S", "governance checks", "ADR-R13-017", ".claude/workflows/audit-plan.js .claude/workflows/audit-verify.js tools/audit/seat/p3/",
+  "The updated workflow lands with its checker, its tests and the roster path of audit-verify.js. The architect's copy and its list of changes are with the orchestrator.",
+  items=["owner:audit-plan-permanent", "intake:script-trial"], after=["R13-CHECKS-SAY-RED"], design="none", kind="instrument")
+G("R13-BETA-CHANNEL", 1, "S", "release", "ADR-R13-017", "tools/release/stamp.py hacs.json README.md",
+  "Trial versions between the three minor releases, at most ten, each from a green main; stamp.py ignores them today. Only if the owner takes the channel.",
+  items=["owner:release-pace"], design="adr", kind="instrument")
+G("R13-ONE-RECORD", 2, "M", "governance records", "ADR-R13-017", "tools/audit/seat/bus.sh tools/audit/seat/roster_edit.py",
+  "One record and one writer for claims, messages, results and verdicts, one queue, an archive of finished records. No database.",
+  items=["owner:one-record"], after=["R13-GATE-writer-reviewer", "R13-LOOPS-end", "R13-ROSTER-derived-done"], design="owed", kind="instrument")
+
+# ------------------------------------------------------------------ text
+G("R13-TEXT-DOCS", 4, "M", "text", "ADR-R13-018", "README.md docs/ blueprints/",
+  "README and docs: 40 judged sentences and the sentences lost in a merge (#4379). Each product group already corrects what it makes false (R13-DOCS-CHANGE-FIRST), so this is the rest.",
+  pack=["text-docs"], mech=["user-docs"], after="PRODUCT-TAIL", design="none", kind="text")
+G("R12-TEXT-product-strings", 4, "M", "text", "ADR-R13-018", "~/strings.json ~/translations/",
+  "Every string after the last change that moves one, with one table of writing rules per language checked beside sentence case.",
+  pack=["text-strings"], mech=["catalogue-lint"], absorbs=["R12-TEXT-product-strings"], after="PRODUCT-TAIL", design="none", kind="text")
+G("R12-TEXT-comments-production", 4, "L", "text", "ADR-R13-018", "~/",
+  "Comments of the package and the card that contradict the code. First strike out what the refactorings deleted.",
+  pack=["text-package", "text-card"], absorbs=["R12-TEXT-comments-production", "R12-TEXT-card"], after="PRODUCT-TAIL", design="none", kind="text")
+G("R12-TEXT-comments-tooling", 1, "L", "text", "ADR-R13-018", "tools/ .claude/workflows/ .github/",
+  "202 judged units in the tools; no product group touches them. In four parallel lanes by folder, after the dead tools are deleted.",
+  pack=["text-tools"], absorbs=["R12-TEXT-comments-tooling"], after=["R13-CHECKS-SAY-RED"], design="none", kind="text")
+G("R12-TEXT-dev-docs", 1, "L", "text", "ADR-R13-018", "dev/ CLAUDE.md SECURITY.md ROADMAP.md RELEASE_NOTES.md",
+  "The development record states the tree. 101 judged units, none behind a product group. Dead and stale policy documents go with it (the owner's order of 25 December).",
+  pack=["text-dev"], absorbs=["R12-TEXT-dev-docs", "R12-OWNER-STATELESS-DOCS"], after=[], design="none", kind="text")
+G("R12-TEXT-comments-tests", 4, "L", "text", "ADR-R13-018", "tests/",
+  "Comments of the test suite and tests/README.md, with the 77 unlanded lines of the readme branch, each checked again.",
+  pack=["text-tests"], absorbs=["R12-TEXT-comments-tests", "R12-TEXT-tests-readme"], items=["intake:tests-readme-branch"], after="PRODUCT-TAIL", design="none", kind="text")
+G("R13-TEXT-VERIFY", 5, "M", "text", "ADR-R13-018", "docs/ ~/strings.json tests/README.md",
+  "One last check of every surface, in parallel readers: each text finding again against the code as it ends. Replaces six verify groups.",
+  absorbs=["R12-TEXT-verify-strings", "R12-TEXT-verify-comments", "R12-TEXT-verify-docs", "R12-TEXT-verify-card", "R12-TEXT-verify-dev"], items=["intake:text-issues"],
+  after=["R13-TEXT-DOCS", "R12-TEXT-product-strings", "R12-TEXT-comments-production", "R12-TEXT-comments-tests", "R12-TEXT-comments-tooling", "R12-TEXT-dev-docs"], design="none", kind="text")
+
+# ------------------------------------------------------------------ open groups that stay as they are (the live entry, plus what joins)
+KEEP = {
+    "R13-HOTFIX-LIVE-1": dict(wave=0, adr="ADR-R13-001", ids=["D15-s2-78", "D15-s2-79"], note2="D15-s2-78 and D15-s2-79 are cured by #5081 and #5075: run their harness and close."),
+    "R13-OWNER-CI-TIME": dict(wave=0, adr="ADR-R13-015", mech=["ci-time"], items=["owner:ci-time"]),
+    "R13-GATE-one-door": dict(wave=0, adr="ADR-R13-015", cards=["E13-GATE-RED-CAUSE"]),
+    "R13-GATE-test-box": dict(wave=0, adr="ADR-R13-015"),
+    "R13-GATE-writer-reviewer": dict(wave=0, adr="ADR-R13-015", mech=["approval-needs-verdict"]),
+    "R13-GATE-no-admin": dict(wave=1, adr="ADR-R13-015", mech=["merge-origin-check"], ids=["D11-s4-01"]),
+    "R13-ROSTER-derived-done": dict(wave=0, adr="ADR-R13-015", mech=["critical-path-live"]),
+    "R13-POLICY-standin": dict(wave=1, adr="ADR-R13-017", mech=["policy-one-place", "decisions-linted", "score-target"], cards=["E13-CARD-AFTER"], items=["owner:convergence"], issues=[3656, 4625, 4735, 4978, 4979, 4980]),
+    "R13-POLICY-full-universe": dict(wave=0, adr="ADR-R13-017"),
+    "R13-PLAN-one-date": dict(wave=0, adr="ADR-R13-017"),
+    "R13-LOOPS-end": dict(wave=0, adr="ADR-R13-015", mech=["selftest-own-checkout"], ids=["D11-s5-07"]),
+    "R13-LEAD-exam": dict(wave=1, adr="ADR-R13-015"),
+    "R13-HA-DEPS": dict(wave=0, adr="ADR-R13-016"),
+    "R13-DOCS-CHANGE-FIRST": dict(wave=0, adr="ADR-R13-018", items=["owner:docs-change-first"]),
+    "R12-LEDGERED-SURVIVORS": dict(wave=1, adr="ADR-R13-014"),
+    "R12-OWNER-BUG-CAUSE": dict(wave=1, adr="ADR-R13-015", cards=["E13-ESCAPE-FIELDS", "E13-CAUSE-PER-BUG"]),
+    "R12-OWNER-SETUP-TESTS": dict(wave=1, adr="ADR-R13-014"),
+    "R12-CLASS-CLOSE-PRODUCT": dict(wave=4, adr="ADR-R13-018", items=["intake:kept-issues"], after="PRODUCT-TAIL"),
+    "R12-CLASS-CLOSE-GOV": dict(wave=4, adr="ADR-R13-018", items=["intake:mac-selftests", "intake:carries-r10-r11"], absorbs=["R12-GOV-merge-classes"], after=["R13-CHECKS-SAY-RED", "R13-RECORDS-ONE-READER", "R13-AUDIT-UNIVERSE", "R13-POLICY-standin"], issues=[3313, 3369, 3961]),
+    "R13-CLOSEOUT-CLEANUP": dict(wave=5, adr="ADR-R13-018", cards=["E13-TOKEN-LEDGER", "E13-OPEN-AT-BASELINE"], absorbs=["R13-INTAKE-R12-RESIDUE"], items=["intake:late-review-carries"], after="ALL"),
+    "R13-STAMP-ROUND-MAJOR": dict(wave=5, adr="ADR-R13-017"),
+}
+DONE_GROUPS = {"R13-ARCHITECT-PLAN": "This plan. It closes at the owner's approval and takes no time in the projection."}
+# Product groups nothing else of the product waits for: the text groups follow them.
+SEAM_OF_KEEP = "governance"

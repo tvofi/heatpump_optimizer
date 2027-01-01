@@ -1,0 +1,552 @@
+From 9ecadc02e23cc21985c735e456e4d64b962ee725 Mon Sep 17 00:00:00 2001
+From: proto <proto@localhost>
+Date: Fri, 1 Jan 2027 15:18:05 +0000
+Subject: [PATCH] proto: event-detectors
+
+---
+ .../heatpump_optimizer/coordinator.py         | 173 +++++-------------
+ .../heatpump_optimizer/event_watch.py         | 126 +++++++++++++
+ .../heatpump_optimizer/pump_signals.py        |   6 -
+ 3 files changed, 167 insertions(+), 138 deletions(-)
+ create mode 100644 custom_components/heatpump_optimizer/event_watch.py
+
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index b09661576d..8d37392957 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -149,9 +149,7 @@ from .const import (
+     COP_BASELINE_MIN_SAMPLES,
+     COP_HEALTH_THRESHOLD,
+     SNOW_CM_PER_MM_WATER,
+-    SNOW_HEAVY_CM,
+     SNOW_ROOF_DAMPING,
+-    SNOW_ROOF_DAYS,
+     CAPACITY_MIN_SAMPLES,
+     CAPACITY_FLOOR_FRACTION,
+     SOLAR_APERTURE_MIN_SAMPLES,
+@@ -284,7 +282,8 @@ from .disinfection import DisinfectionSwitch
+ from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
+ from .emitters import slab_reading_flags, slabs
+ from .drift import not_ahead, utc_shift
+-from .drift import EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
++from .event_watch import FeedOutage, ImmersionWatch, RoofSnow
++from .drift import comparable_ts, departed, stored_instant, utc_step_starts
+ from .ledger import (
+     SETTLEMENT_KEYS,
+     Metered,
+@@ -391,13 +390,6 @@ _WIND_UNIT_TO_MS = {
+ }
+ 
+ 
+-def _stored_isoformat(raw: Any, kept: datetime | None) -> datetime | None:
+-    """A stored ISO instant: ``kept`` where none is stored, None where it does not parse."""
+-    if not isinstance(raw, str):
+-        return kept
+-    return stored_instant(raw, naive_zone=None)
+-
+-
+ def _parse_ecl110_state(
+     payload: Any, displace_window: tuple[float, float] | None = None
+ ) -> tuple[float | None, float | None]:
+@@ -792,7 +784,7 @@ def _cop_fold_blocked(coord: Any) -> bool:
+     # ``Any`` returned from a ``-> bool`` function -- which is what the typing
+     # ruler reports as ``no-any-return``, at a recorded error count of zero.
+     return bool(
+-        coord._immersion_active
++        coord._immersion.active
+         or coord._pump_signals.electric_heat.compressor_draw_distorted
+     )
+ 
+@@ -855,7 +847,7 @@ def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
+     heat_energy.meter_of(coord).observe_cycle(
+         at, coord._pump_signals, heat, coord._measured_energy, ctx._config.optimization_interval,
+         (thermal_learning.HOUSE_LOSS_MIN_SAMPLE_HOURS, _longest_h(coord)), ctx._thermal_params, tank.value if tank.ok else None,
+-        probe_install(ctx._config).heat_sees_dhw and not (coord._immersion_active or coord._pump_signals.electric_heat.resistive_heat),
++        probe_install(ctx._config).heat_sees_dhw and not (coord._immersion.active or coord._pump_signals.electric_heat.resistive_heat),
+     )
+ 
+ 
+@@ -1876,8 +1868,8 @@ class CoordinatorDiagnostics:
+                 _LOGGER.debug("%s summary unavailable", name, exc_info=True)
+                 summaries[name] = "summary unavailable"
+         return cls(
+-            tibber_outage_cycles=getattr(coord, "_tibber_outage_cycles", None),
+-            tibber_reauth_started=getattr(coord, "_tibber_reauth_started", None),
++            tibber_outage_cycles=cls._read(coord, "_tibber_outage.cycles"),
++            tibber_reauth_started=cls._read(coord, "_tibber_outage.reauth_asked"),
+             solve_failures=getattr(coord, "_solve_failures", None),
+             mode=mode,
+             cop_scale=cls._read(coord, "_learned.cop_scale"),
+@@ -2610,7 +2602,7 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
+         frozen=lambda *keys, **asked: coord._learning_frozen(*keys, **asked), freezes=lambda: coord._learner_freezes,
+         signals=lambda: coord._pump_signals, measured_power=lambda: coord._measured_power,
+         mean_power=lambda: cycle_draw.mean_kw(coord, coord._measured_power),
+-        immersion_active=lambda: coord._immersion_active, draw_distorted=lambda: _cop_fold_blocked(coord),
++        immersion_active=lambda: coord._immersion.active, draw_distorted=lambda: _cop_fold_blocked(coord),
+         commanded_split=lambda: coord._commanded_split(), commanded_power=lambda: coord._commanded_power(),
+         space_power=lambda: coord._interval_space_power(), action=lambda: coord._current_action,
+         draw=lambda: coord._accuracy.draw, defrost_window=lambda: coord._defrost_window,
+@@ -2640,20 +2632,9 @@ def _advance_interval(coord: Any, two_zone: bool, previous_time: datetime | None
+ def _event_memory(coord: Any) -> dict[str, Any]:
+     """What the learners' document also carries for the coordinator's detectors."""
+     return {
+-        "immersion_events": list(coord._immersion_events),
+-        # T4b #30: roof-snow memory, so a restart mid-snow does not
+-        # brighten the roof. Weather memory riding the nearest store.
+-        "snow_accum_cm": round(coord._snow_accum_cm, 3),
+-        "snow_accum_last": (
+-            coord._snow_accum_last.isoformat()
+-            if coord._snow_accum_last is not None
+-            else None
+-        ),
+-        "last_heavy_snow": (
+-            coord._last_heavy_snow.isoformat()
+-            if coord._last_heavy_snow is not None
+-            else None
+-        ),
++        "immersion_events": list(coord._immersion.events),
++        # T4b #30: roof-snow memory, riding the nearest store.
++        **coord._roof_snow.stored(),
+         # T7 #61: the watchdog's stand-down latch, a safety fact no rollback touches.
+         "freq_fallback": bool(coord._freq_fallback),
+     }
+@@ -2663,13 +2644,8 @@ def _load_event_memory(coord: Any, stored: Mapping[str, Any]) -> None:
+     """The detectors' part of the document, read at the store's load alone, never at a rollback."""
+     raw_events = stored.get("immersion_events")
+     if isinstance(raw_events, list):
+-        coord._immersion_events = _aware_instant_iso(raw_events)
+-    coord._snow_accum_cm = max(0.0, finite_float(stored.get("snow_accum_cm"), 0.0))
+-    coord._last_heavy_snow = _stored_isoformat(stored.get("last_heavy_snow"), coord._last_heavy_snow)
+-    # The accumulator's clock persists too: without it a restart after
+-    # a multi-day outage skipped the decay and stale accumulation
+-    # could re-trip the roof-snow damping.
+-    coord._snow_accum_last = _stored_isoformat(stored.get("snow_accum_last"), coord._snow_accum_last)
++        coord._immersion.restore(_aware_instant_iso(raw_events))
++    coord._roof_snow.restore(stored)
+     # T7 #61: the watchdog's stand-down latch, parsed HERE and not in
+     # the shared learner parser on purpose — a learner rollback must
+     # not re-arm a controller that stood down over a hardware fault;
+@@ -2773,7 +2749,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # every duty mode, by the start counter ``_init_grid`` subscribed.
+         cycle_draw.attach(self, hass, config)
+         running_signal.attach(running_signal.signal_for(self), *running_signal.source(hass, config, lambda: draw_range.meter_on_kw(self._accuracy.draw, self._ctx._thermal_params), lambda kw: (
+-            self._immersion_active or immersion_over(kw, self._ctx._thermal_params, self._commanded_power()))))
++            self._immersion.active or immersion_over(kw, self._ctx._thermal_params, self._commanded_power()))))
+         # Deferred: MQTT may not be up yet, and the stores are on disk.
+         # Tracked (D1-02): an untracked task still runs against whatever
+         # hass becomes after unload; tracking costs one set entry.
+@@ -2801,7 +2777,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             self, self._spawn, self._adopt_away_override, config, self._entity_state
+         )
+         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
+-        pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, lambda at: pump_signals.record_immersion(self._immersion_events, at))
++        pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, self._immersion.record)
+         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
+             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
+         watch_tank(hass, entry, self._legionella, lambda: pump_arbiter.state_for(self).tail_lock, self.async_request_refresh)
+@@ -2850,11 +2826,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # #11: the immersion element announces itself as measured power
+         # beyond what the compressor can draw. 2/2 hysteresis, like every
+         # event detector in this integration.
+-        self._immersion_active: bool = False
+-        self._immersion_over_count: int = 0
+-        self._immersion_clear_count: int = 0
+-        self._immersion_log = EvidenceLog()
+-        self._immersion_events: list[str] = []
++        self._immersion = ImmersionWatch()
+         # #42: the weekly ring of learner snapshots.
+         self._snapshot_ring = SnapshotRing()
+         self._snapshot_store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
+@@ -2865,13 +2837,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # the first cycle snapshots half-loaded learners into an empty
+         # ring and saves that over eight weeks of insurance.
+         self._snapshots_loaded: bool = False
+-        # T4b #30: the roof-snow memory — a decaying accumulator of
+-        # snowfall and the instant it last crossed "heavy". Weather
+-        # memory, not learning; persisted so a restart mid-snow does not
+-        # brighten the roof.
+-        self._snow_accum_cm: float = 0.0
+-        self._snow_accum_last: datetime | None = None
+-        self._last_heavy_snow: datetime | None = None
++        self._roof_snow = RoofSnow()
+ 
+     def _init_model(self, config: EntryConfig) -> tuple[ThermalParameters, OptimizationConfig]:
+         """The live thermal model and the configuration; each solve builds its own optimizer."""
+@@ -2897,16 +2863,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # Weather staleness (M2): a failed or empty fetch marks the forecast
+         # stale from that moment; the payload publishes the age so a plan
+         # built on stale weather can say so. None means fresh.
+-        self._weather_stale_since: datetime | None = None
+-        self._weather_outage_cycles: int = 0
++        self._weather_outage = FeedOutage()
+         # The lifecycle seam (#236, #237): one latch for "this entry is gone",
+         # and the refresh handle shutdown cancels -- HA cancels an entry's
+         # BACKGROUND tasks, and the scheduled refresh may not be one.
+         self._entry_released = False
+         self._refresh_task: Any = None
+-        self._tibber_outage_cycles: int = 0
+-        # One reauth flow per auth outage (D10-08): re-armed on recovery.
+-        self._tibber_reauth_started: bool = False
++        self._tibber_outage = FeedOutage()
+         # Solar irradiance and the floor return temperature sensor.
+         self._solar_radiation: float | None = 0.0
+         self._floor_return_temp: float | None = None
+@@ -3563,7 +3526,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # compressor draws exactly what the meter says, and skipping it would
+         # starve the heat-loss learner of every night for nothing (#1067).
+         element = self._pump_signals.electric_heat
+-        if self._measured_power is None or (self._immersion_active and not element.resistive_heat):
++        if self._measured_power is None or (self._immersion.active and not element.resistive_heat):
+             return None
+         if self._pump_signals.mode_observed and not self._pump_signals.space_heat:
+             # v5.3.0: a mode heating no rooms sent the reading elsewhere; a
+@@ -4502,8 +4465,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+ 
+     def _tibber_fetch_failed(self, reason: PriceFailure, *, exc_info: bool = False, auth: bool = False) -> None:
+         """Record a failed price fetch: ``issues.note_price_outage`` logs and bridges it, else its error is raised."""
+-        self._tibber_outage_cycles += 1
+-        if not issues.note_price_outage(self.hass, reason, self._tibber_outage_cycles, exc_info,
++        if not issues.note_price_outage(self.hass, reason, self._tibber_outage.failed(dt_util.now()), exc_info,
+                                         not auth and self._known_prices_for([plan_step_start(dt_util.now())]),
+                                         (f"price_feed_stale{reason.price_suffix}", reason.price_placeholders()),
+                                         self.entry.entry_id):
+@@ -4514,11 +4476,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+ 
+     def _tibber_fetch_recovered(self) -> int:
+         """Clear the outage latch after a successful fetch; return the failed cycle count."""
+-        cycles = self._tibber_outage_cycles
++        cycles = self._tibber_outage.recovered()
+         if cycles:
+             issues.clear_issue(self.hass, "price_feed_stale", self.entry.entry_id)
+-        self._tibber_outage_cycles = 0
+-        self._tibber_reauth_started = False
+         return cycles
+ 
+     def _tibber_start_reauth(self) -> None:
+@@ -4530,12 +4490,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         because a refused token fails every cycle until fixed: the flow
+         is only started once per auth outage.
+         """
+-        if self._tibber_reauth_started:
++        if self._tibber_outage.reauth_asked:
+             return
+         entry = getattr(self, "config_entry", None)
+         if entry is None or not hasattr(entry, "async_start_reauth"):
+             return
+-        self._tibber_reauth_started = True
++        self._tibber_outage.ask_reauth()
+         entry.async_start_reauth(self.hass)
+         _LOGGER.debug(
+             "Tibber refused the configured token; reauthentication is "
+@@ -4559,7 +4519,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         as real data and cost +41.9 % realized on the verification
+         panel's cold-front scenario, and an empty result used to keep a
+         stale forecast forever with no signal at all. Failures now mark
+-        the forecast stale (``_weather_stale_since``, published as
++        the forecast stale (``_weather_outage``, published as
+         ``weather_forecast_stale_hours``) and the outage logs once, not
+         per cycle. The fabricated constant trajectory, stale from birth, is
+         built only from an entity temperature on a first failure (#4492).
+@@ -4623,25 +4583,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+ 
+     def _weather_fetch_failed(self, reason: str) -> None:
+         """Latch one failed weather fetch: log once, mark the data stale."""
+-        if not self._weather_outage_cycles:
++        if self._weather_outage.failed(dt_util.now()) < 2:
+             _LOGGER.warning(
+                 "%s. Plans continue on the last forecast, marked stale.", reason
+             )
+         else:
+             _LOGGER.debug("Weather forecast still failing (%s)", reason)
+-        self._weather_outage_cycles += 1
+-        if self._weather_stale_since is None:
+-            self._weather_stale_since = dt_util.now()
+ 
+     def _weather_fetch_recovered(self) -> None:
+         """Clear the outage and the staleness after a successful fetch."""
+-        if self._weather_outage_cycles:
+-            _LOGGER.info(
+-                "Weather forecast recovered after %d failed cycle(s)",
+-                self._weather_outage_cycles,
+-            )
+-        self._weather_outage_cycles = 0
+-        self._weather_stale_since = None
++        if cycles := self._weather_outage.recovered():
++            _LOGGER.info("Weather forecast recovered after %d failed cycle(s)", cycles)
+ 
+     def weather_stale_hours(self) -> float | None:
+         """How long the forecast has been stale, in hours; None when fresh.
+@@ -4650,9 +4602,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         can disclose it -- the whole point of M2 is that a plan built on
+         stale weather must be able to say so.
+         """
+-        if self._weather_stale_since is None:
++        if self._weather_outage.since is None:
+             return None
+-        stale_s = _utc_age_seconds(dt_util.now(), self._weather_stale_since)
++        stale_s = _utc_age_seconds(dt_util.now(), self._weather_outage.since)
+         return max(0.0, round(stale_s / 3600.0, 1))
+ 
+     def _solar_forecast_source(self) -> str:
+@@ -5005,24 +4957,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """
+         if not getattr(self, "_ctx", self)._config.snow_roof_factor_enabled:
+             return False
+-        rate_now = float(snow_array[0]) if snow_array.size else 0.0
+-        last = self._snow_accum_last
+-        if last is not None:
+-            dt_true = max(0.0, utc_elapsed_seconds(now, last) / 3600.0)
+-            # Decay over the FULL gap — clamping it would keep two-day-old
+-            # snow "fresh" forever — but credit new fall only for a bounded
+-            # window, so a long outage cannot book a blizzard from one rate
+-            # sample.
+-            self._snow_accum_cm *= math.exp(-dt_true / 24.0)
+-            self._snow_accum_cm += rate_now * min(dt_true, 6.0)
+-        self._snow_accum_last = now
+-        if self._snow_accum_cm >= SNOW_HEAVY_CM:
+-            self._last_heavy_snow = now
+-        if self._last_heavy_snow is None:
+-            return False
+-        return utc_elapsed_seconds(now, self._last_heavy_snow) < (
+-            SNOW_ROOF_DAYS * 86400.0
+-        )
++        return self._roof_snow.observe(now, float(snow_array[0]) if snow_array.size else 0.0)
+ 
+     def _get_current_price(self) -> float | None:
+         """The current price of a consumed kWh: spot plus the DSO fee.
+@@ -5464,8 +5399,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             # T4a: the detectors and the insurance, all additive.
+             "ventilation_active": self._learned.vent_cusum.tripped,
+             "ventilation_evidence": list(self._learned.vent_cusum.evidence),
+-            "immersion_active": self._immersion_active,
+-            "immersion_evidence": list(self._immersion_log.evidence),
++            "immersion_active": self._immersion.active,
++            "immersion_evidence": list(self._immersion.log.evidence),
+             "cop_health": {
+                 "watched_buckets": _watched_cop_buckets(self._learned.cop_baseline),
+                 "alarm": self._learned.cop_health_cusum.tripped,
+@@ -6389,47 +6324,21 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """#11: notice the immersion element wearing the pump's meter.
+ 
+         Measured draw beyond ``nameplate × IMMERSION_FACTOR`` while the
+-        plan commands heat cannot be the compressor. Two agreeing samples
+-        latch, two clear ones release — one meter spike does nothing.
++        plan commands heat cannot be the compressor (``ImmersionWatch``).
+         While latched the COP learner skips (a resistive kW in the ratio
+         reads as catastrophic efficiency) and the settlement books the
+-        excess as its own ledger line.
+-
+-        #1067: a configured DHW booster books an event too, on its RISING
+-        EDGE only — one per run, matching what the latch above books per
+-        latch, so ``_immersion_dhw_margin`` can add the two. It never
+-        touches ``_immersion_active``: that latch is the meter's, and a flag
+-        cannot release it. Events are read only behind
++        excess as its own ledger line. Events are read only behind
+         ``CONF_IMMERSION_FEEDBACK_ENABLED``, off by default.
+         """
+         measured = self._measured_power
+         params = getattr(self, "_ctx", self)._thermal_params
+         now = dt_util.now()
+-        if immersion_over(measured, params, self._commanded_power()):
+-            self._immersion_over_count += 1
+-            self._immersion_clear_count = 0
+-            if not self._immersion_active and self._immersion_over_count >= 2:
+-                self._immersion_active = True
+-                self._immersion_log.note(
+-                    now,
+-                    f"measured {measured:.1f} kW over {params.max_electrical_power:.1f} kW "
+-                    "nameplate; immersion element running",
+-                )
+-                pump_signals.record_immersion(self._immersion_events, now)
+-                _LOGGER.info(
+-                    "Immersion element detected (%.1f kW measured, %.1f kW "
+-                    "nameplate)",
+-                    measured,
+-                    params.max_electrical_power,
+-                )
+-        else:
+-            self._immersion_clear_count += 1
+-            self._immersion_over_count = 0
+-            if self._immersion_active and self._immersion_clear_count >= 2:
+-                self._immersion_active = False
+-                self._immersion_log.note(now, "draw back under nameplate; released")
++        over = immersion_over(measured, params, self._commanded_power())
++        if self._immersion.observe(now, over, measured, params.max_electrical_power):
++            _LOGGER.info(
++                "Immersion element detected (%.1f kW measured, %.1f kW nameplate)", measured, params.max_electrical_power)
+         if pump_signals.claim_cycle_booster_edge(self.entry, self._pump_signals.electric_heat.dhw_booster, self._pump_signals.electric_heat.dhw_booster_started):
+-            pump_signals.record_immersion(self._immersion_events, now)
++            self._immersion.record(now)
+ 
+     # -- T5 comfort floors (#16 #54), both gated ---------------------------
+ 
+@@ -6512,7 +6421,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             return 0.0
+         cutoff = utc_shift(now, -timedelta(days=14))
+         recent = 0
+-        for raw in self._immersion_events:
++        for raw in self._immersion.events:
+             when = stored_instant(raw, now.tzinfo)
+             if when is None:
+                 continue
+@@ -7281,7 +7190,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             # T4a #11: resistive kWh are CARVED OUT of the spot line, not
+             # booked on top of it: the lines must sum to the metered energy.
+             metered = Metered(energy, dhw_energy, dhw_share, resistive_carve_out(
+-                self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=ctx._config.immersion_feedback_enabled,
++                self._pump_signals.electric_heat, latched=self._immersion.active, immersion_element=ctx._config.immersion_feedback_enabled,
+                 actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,
+             ) or ("", 0.0), actual)
+ 
+diff --git a/custom_components/heatpump_optimizer/event_watch.py b/custom_components/heatpump_optimizer/event_watch.py
+new file mode 100644
+index 0000000000..e3b6f75227
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/event_watch.py
+@@ -0,0 +1,126 @@
++"""The coordinator's event detectors, each the one owner of what it remembers between cycles.
++
++A detector is told what a cycle read and answers; nothing outside it writes its memory.
++"""
++from __future__ import annotations
++
++import math
++from collections.abc import Mapping
++from dataclasses import dataclass, field
++from datetime import datetime
++from typing import Any
++
++from .const import SNOW_HEAVY_CM, SNOW_ROOF_DAYS, finite_float
++from .drift import EvidenceLog, stored_instant, utc_elapsed_seconds
++
++
++def _stored_isoformat(raw: Any, kept: datetime | None) -> datetime | None:
++    """A stored ISO instant: ``kept`` where none is stored, None where it does not parse."""
++    if not isinstance(raw, str):
++        return kept
++    return stored_instant(raw, naive_zone=None)
++
++
++@dataclass
++class RoofSnow:
++    """#30's roof-snow memory: a decaying accumulator of snowfall and the instant it last crossed "heavy".
++
++    Weather memory, not learning; persisted so a restart mid-snow does not brighten the roof.
++    """
++
++    accum_cm: float = 0.0
++    read_at: datetime | None = None
++    heavy_at: datetime | None = None
++
++    def observe(self, now: datetime, rate_cm_h: float) -> bool:
++        """Fold this cycle's snowfall rate; True while solar should be damped.
++
++        A 24-hour decaying accumulator trips the "roof snowed over"
++        assumption at SNOW_HEAVY_CM, which then holds for SNOW_ROOF_DAYS.
++        """
++        if self.read_at is not None:
++            dt_true = max(0.0, utc_elapsed_seconds(now, self.read_at) / 3600.0)
++            # Decay over the FULL gap — clamping it would keep two-day-old
++            # snow "fresh" forever — but credit new fall only for a bounded
++            # window, so a long outage cannot book a blizzard from one rate
++            # sample.
++            self.accum_cm = self.accum_cm * math.exp(-dt_true / 24.0) + rate_cm_h * min(dt_true, 6.0)
++        self.read_at = now
++        if self.accum_cm >= SNOW_HEAVY_CM:
++            self.heavy_at = now
++        return self.heavy_at is not None and utc_elapsed_seconds(now, self.heavy_at) < SNOW_ROOF_DAYS * 86400.0
++
++    def stored(self) -> dict[str, Any]:
++        return {
++            "snow_accum_cm": round(self.accum_cm, 3),
++            "snow_accum_last": None if self.read_at is None else self.read_at.isoformat(),
++            "last_heavy_snow": None if self.heavy_at is None else self.heavy_at.isoformat(),
++        }
++
++    def restore(self, stored: Mapping[str, Any]) -> None:
++        """The accumulator's clock persists too: without it a restart after a multi-day
++        outage skipped the decay and stale accumulation could re-trip the damping."""
++        self.accum_cm = max(0.0, finite_float(stored.get("snow_accum_cm"), 0.0))
++        self.heavy_at = _stored_isoformat(stored.get("last_heavy_snow"), self.heavy_at)
++        self.read_at = _stored_isoformat(stored.get("snow_accum_last"), self.read_at)
++
++
++@dataclass
++class ImmersionWatch:
++    """#11: the immersion element announces itself as measured power beyond what the compressor can draw.
++
++    Two agreeing samples latch, two clear ones release, so one meter spike does nothing. ``events`` is each
++    latch and each run of a mapped booster (#1067), at most the last 20; a booster never touches the latch,
++    which is the meter's.
++    """
++
++    active: bool = False
++    log: EvidenceLog = field(default_factory=EvidenceLog)
++    events: list[str] = field(default_factory=list)
++    _over: int = 0
++    _clear: int = 0
++
++    def observe(self, now: datetime, over: bool, measured_kw: float | None, nameplate_kw: float) -> bool:
++        """Fold one reading; True on the sample that latches."""
++        self._over, self._clear = (self._over + 1, 0) if over else (0, self._clear + 1)
++        if over and not self.active and self._over >= 2:
++            self.active = True
++            self.log.note(
++                now, f"measured {measured_kw:.1f} kW over {nameplate_kw:.1f} kW nameplate; immersion element running")
++            self.record(now)
++            return True
++        if not over and self.active and self._clear >= 2:
++            self.active = False
++            self.log.note(now, "draw back under nameplate; released")
++        return False
++
++    def record(self, at: datetime) -> None:
++        """One rescue, by the element or by a mapped booster, keeping the last 20 (#4434)."""
++        self.events = [*self.events, at.isoformat()][-20:]
++
++    def restore(self, events: list[str]) -> None:
++        self.events = events
++
++
++@dataclass
++class FeedOutage:
++    """A feed that answers or does not: the failed cycles since it last did, and when they began."""
++
++    cycles: int = 0
++    since: datetime | None = None
++    #: One reauthentication flow per outage (D10-08).
++    reauth_asked: bool = False
++
++    def failed(self, now: datetime) -> int:
++        self.cycles += 1
++        if self.since is None:
++            self.since = now
++        return self.cycles
++
++    def ask_reauth(self) -> None:
++        self.reauth_asked = True
++
++    def recovered(self) -> int:
++        """Close the outage; the failed cycles it lasted."""
++        cycles, self.cycles, self.since, self.reauth_asked = self.cycles, 0, None, False
++        return cycles
+diff --git a/custom_components/heatpump_optimizer/pump_signals.py b/custom_components/heatpump_optimizer/pump_signals.py
+index 3d34db69fb..51475b0841 100644
+--- a/custom_components/heatpump_optimizer/pump_signals.py
++++ b/custom_components/heatpump_optimizer/pump_signals.py
+@@ -650,12 +650,6 @@ def read(
+ _BOOSTER_UNSUBS: WeakKeyDictionary[Any, list[Any]] = WeakKeyDictionary()
+ 
+ 
+-def record_immersion(events: list[str], now: datetime) -> None:
+-    """Append one immersion/booster rescue timestamp, keeping the last 20 (#4434)."""
+-    events.append(now.isoformat())
+-    del events[:-20]
+-
+-
+ def booster_rising_edge(old_raw: Any, new_raw: Any) -> bool:
+     """Whether a booster state-change event is a legible False -> True rising edge (#4434)."""
+     return parse_bool(old_raw) is False and parse_bool(new_raw) is True
+-- 
+2.47.3
+

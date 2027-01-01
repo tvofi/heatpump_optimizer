@@ -1,0 +1,166 @@
+From 21ab52227dd5b6f2004c30c3520573fea33fd731 Mon Sep 17 00:00:00 2001
+From: proto <proto@localhost>
+Date: Fri, 1 Jan 2027 15:06:52 +0000
+Subject: [PATCH] proto: one-step-drive
+
+---
+ .../heatpump_optimizer/zone_physics.py        | 76 +++++++++++--------
+ 1 file changed, 44 insertions(+), 32 deletions(-)
+
+diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
+index 0bc8d9583e..d451b71318 100644
+--- a/custom_components/heatpump_optimizer/zone_physics.py
++++ b/custom_components/heatpump_optimizer/zone_physics.py
+@@ -898,8 +898,11 @@ def _held_list(plant: _PreparedPlant, step: StepInput, u_t: tuple[float, ...], s
+ 
+ 
+ def _direct_q_list(
+-    plant: _PreparedPlant, x_list: list[float], pump_kw: float, total_heat: float, dt_hours: float, held_limits: StepLimits | None,
++    plant: _PreparedPlant, x_list: list[float], pump_kw: float, step: StepInput, dt_hours: float, limits: StepLimits | None,
+ ) -> tuple[list[float], float]:
++    """Each circuit's heat, kW, and what the pump's ceiling refused of it. A metered heat was delivered: no ceiling bounds it."""
++    total_heat = pump_kw + step.ext_kw
++    held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
+     if not plant.share_sum:
+         return [0.0] * len(plant.share_t), total_heat
+     q_list = [sh * total_heat for sh in plant.share_t]
+@@ -912,9 +915,19 @@ def _direct_q_list(
+     return q_list, refused
+ 
+ 
+-def _step_unvalved_prep(
++class _UnvalvedDrive(NamedTuple):
++    """What drives one unthrottled step, whatever the number of zones: losses, step law, sun and pump heat."""
++
++    u_t: tuple[float, ...]
++    law: np.ndarray
++    gain_air: np.ndarray
++    sun_kw: float
++    pump_kw: float
++
++
++def _unvalved_drive(
+     model: ThermalModel, plant: _PreparedPlant, state: ThermalState, step: StepInput, dt_hours: float,
+-) -> tuple[tuple[float, ...], np.ndarray, np.ndarray, float, float]:
++) -> _UnvalvedDrive:
+     if step.wind == 0.0 and step.rain == 0.0:
+         u_t, u_bytes = plant.u0_t, plant.u0_bytes
+     else:
+@@ -923,21 +936,20 @@ def _step_unvalved_prep(
+     sun_kw = model.compute_solar_gain(step.sun) if step.sun != 0.0 else 0.0
+     pump_kw = model._step_pump_heat(step, float(state.buffer_tank_temperature), False)
+     law, gain_air = plant.step_mats(u_bytes, dt_hours)
+-    return u_t, law, gain_air, sun_kw, pump_kw
++    return _UnvalvedDrive(u_t, law, gain_air, sun_kw, pump_kw)
+ 
+ 
+ def _step_unvalved_1z(
+     model: ThermalModel, plant: _PreparedPlant, state: ThermalState, step: StepInput, dt_hours: float, limits: StepLimits | None,
++    drive: _UnvalvedDrive,
+ ) -> ThermalState:
+-    u_t, law, gain_air, sun_kw, pump_kw = _step_unvalved_prep(model, plant, state, step, dt_hours)
+-    h0 = sun_kw * plant.solar_share_t[0] + model.internal_gains_at(step.hour_of_day) * plant.area_share_t[0] + u_t[0] * step.outdoor
++    h0 = drive.sun_kw * plant.solar_share_t[0] + model.internal_gains_at(step.hour_of_day) * plant.area_share_t[0] + drive.u_t[0] * step.outdoor
+     if step.room_heat_kw is not None:
+         h0 += float(step.room_heat_kw[0]) if len(step.room_heat_kw) == 1 else float(sum(step.room_heat_kw)) * plant.area_share_t[0]
+     x0, x1 = float(state.room_temperature), float(state.slab_temperature)
+-    held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
+-    q_list, refused = _direct_q_list(plant, [x0, x1] if plant.slabs_t else [x0], pump_kw, pump_kw + step.ext_kw, dt_hours, held_limits)
++    q_list, refused = _direct_q_list(plant, [x0, x1] if plant.slabs_t else [x0], drive.pump_kw, step, dt_hours, limits)
+     driven = [x0, x1, *q_list] if plant.slabs_t else [x0, *q_list]  # every circuit of the zone: radiators may stand beside its floor
+-    new_x = step_nodes(law, np.array(driven)[:, None], gain_air[:, :1] * h0)[:, 0].tolist()
++    new_x = step_nodes(drive.law, np.array(driven)[:, None], drive.gain_air[:, :1] * h0)[:, 0].tolist()
+     a0, s0 = new_x[0], new_x[1] if plant.slabs_t else x1
+     model._step_buffer_refused = refused
+     out = object.__new__(type(state))  # ``copy.copy`` without its reduce protocol, which costs as much as the step
+@@ -949,27 +961,33 @@ def _step_unvalved_1z(
+     return out
+ 
+ 
++def _state_after(
++    plant: _PreparedPlant, state: ThermalState, slab_t: tuple[float, ...], x: np.ndarray, step: StepInput, **tanks: float | None,
++) -> ThermalState:
++    """``state`` with the zones at the nodes ``x`` (each air, then each slab there is) and the step's weather."""
++    slab = np.array(slab_t)
++    slab[plant.slabs] = x[plant.k:]
++    return with_zone_temperatures(
++        plant.params, state, x[:plant.k], slab, zones=plant.zones,
++        outdoor_temperature=step.outdoor, solar_radiation=step.sun, **tanks)
++
++
+ def _step_unvalved_fast(
+     model: ThermalModel, plant: _PreparedPlant, state: ThermalState, step: StepInput, dt_hours: float, limits: StepLimits | None,
+ ) -> ThermalState:
+     """One unthrottled step of any number of zones, by the sums of a batch (``step_nodes``): a schedule stepped
+     ends on the floats of the same schedule run whole."""
++    drive = _unvalved_drive(model, plant, state, step, dt_hours)
+     if not plant.nzone_active and plant.k == 1:
+-        return _step_unvalved_1z(model, plant, state, step, dt_hours, limits)
+-    u_t, law, gain_air, sun_kw, pump_kw = _step_unvalved_prep(model, plant, state, step, dt_hours)
+-    held = _held_list(plant, step, u_t, sun_kw, model.internal_gains_at(step.hour_of_day))
++        return _step_unvalved_1z(model, plant, state, step, dt_hours, limits, drive)
++    held = _held_list(plant, step, drive.u_t, drive.sun_kw, model.internal_gains_at(step.hour_of_day))
+     air_t, slab_t = _state_tuples(plant, state)
+     x_list = [*air_t, *(slab_t[s] for s in plant.slabs_t)]
+-    held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
+-    q_list, refused = _direct_q_list(plant, x_list, pump_kw, pump_kw + step.ext_kw, dt_hours, held_limits)
+-    rise = np.einsum("kj,j->k", gain_air, np.array(held))
+-    new_x = step_nodes(law, np.array(x_list + q_list)[:, None], rise[:, None])[:, 0]
++    q_list, refused = _direct_q_list(plant, x_list, drive.pump_kw, step, dt_hours, limits)
++    rise = np.einsum("kj,j->k", drive.gain_air, np.array(held))
++    new_x = step_nodes(drive.law, np.array(x_list + q_list)[:, None], rise[:, None])[:, 0]
+     model._step_buffer_refused = refused
+-    new_slab = np.array(slab_t)
+-    new_slab[plant.slabs] = new_x[plant.k:]
+-    return with_zone_temperatures(
+-        model.params, state, new_x[:plant.k], new_slab, zones=plant.zones,
+-        outdoor_temperature=step.outdoor, solar_radiation=step.sun)
++    return _state_after(plant, state, slab_t, new_x, step)
+ 
+ 
+ def _step_valved_prep(
+@@ -996,15 +1014,13 @@ def _step_valved_prep(
+ 
+ 
+ def _step_valved_fast(
+-    model: ThermalModel, plant: _PreparedPlant, state: ThermalState, step: StepInput, dt_hours: float, limits: StepLimits | None,
++    model: ThermalModel, plant: _PreparedPlant, state: ThermalState, step: StepInput, dt_hours: float,
+ ) -> ThermalState:
+     p = model.params
+     law, rise, vstep, n_sub, dt, two_tank = _step_valved_prep(model, plant, state, step, dt_hours)
+     air_t, slab_t = _state_tuples(plant, state)
+-    air, slab = np.array(air_t, dtype=np.float64), np.array(slab_t, dtype=np.float64)
+-    x = np.concatenate([air, slab[plant.slabs]])
++    x = np.array([*air_t, *(slab_t[s] for s in plant.slabs_t)], dtype=np.float64)
+     driven = np.empty(plant.n_nodes + len(plant.places), dtype=np.float64)
+-    held_limits = (limits or plant.direct_limits(dt_hours)) if step.measured_kw is None else None
+     buffer = np.array([float(state.buffer_tank_temperature)], dtype=np.float64)
+     wood = None if state.wood_tank_temperature is None else np.array([float(state.wood_tank_temperature)], dtype=np.float64)
+     acc = np.zeros(6, dtype=np.float64)
+@@ -1021,12 +1037,8 @@ def _step_valved_fast(
+     (model._step_buffer_refused, model._step_wood_refused, model._step_source_kw, emitted_kw,
+      model._step_wood_draw_kw, model._step_wood_loss_kw) = (float(v) for v in acc)
+     model._step_emitter_kwh += emitted_kw * dt_hours
+-    new_slab = slab.copy()
+-    new_slab[plant.slabs] = x[plant.k:]
+-    return with_zone_temperatures(
+-        p, state, x[:plant.k], new_slab, zones=plant.zones,
+-        outdoor_temperature=step.outdoor, buffer_tank_temperature=float(buffer[0]),
+-        wood_tank_temperature=None if wood is None else float(wood[0]), solar_radiation=step.sun)
++    return _state_after(plant, state, slab_t, x, step, buffer_tank_temperature=float(buffer[0]),
++                        wood_tank_temperature=None if wood is None else float(wood[0]))
+ 
+ 
+ def step_implicit_nzone(
+@@ -1038,7 +1050,7 @@ def step_implicit_nzone(
+         out = _step_unvalved_fast(model, plant, state, step, dt_hours, limits)
+         out.buffer_tank_temperature = float(_stood(plant.params, float(state.buffer_tank_temperature), dt_hours))
+         return out
+-    return _step_valved_fast(model, plant, state, step, dt_hours, limits)
++    return _step_valved_fast(model, plant, state, step, dt_hours)
+ 
+ def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourced: bool) -> dict[str, Any]:
+     """``run`` as ``simulate_trajectory_batch`` returns one: the house's own
+-- 
+2.47.3
+

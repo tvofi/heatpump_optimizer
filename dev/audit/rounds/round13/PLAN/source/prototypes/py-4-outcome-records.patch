@@ -1,0 +1,398 @@
+From 993a8453bd53c84f7cbcc05ce15bfaff710cad98 Mon Sep 17 00:00:00 2001
+From: proto <proto@localhost>
+Date: Fri, 1 Jan 2027 15:06:52 +0000
+Subject: [PATCH] proto: outcome-records
+
+---
+ .../heatpump_optimizer/emitter_learning.py    | 34 ++--------
+ .../heatpump_optimizer/optimizer.py           | 62 +++++++++---------
+ .../heatpump_optimizer/sensor.py              | 63 ++++++-------------
+ .../heatpump_optimizer/topology.py            | 48 +++++++-------
+ 4 files changed, 81 insertions(+), 126 deletions(-)
+
+diff --git a/custom_components/heatpump_optimizer/emitter_learning.py b/custom_components/heatpump_optimizer/emitter_learning.py
+index 629175afd7..99e5bc1634 100644
+--- a/custom_components/heatpump_optimizer/emitter_learning.py
++++ b/custom_components/heatpump_optimizer/emitter_learning.py
+@@ -353,33 +353,6 @@ def _exchange_matrix(p: ThermalParameters) -> tuple[tuple[float, ...], ...]:
+     return ((0.0, float(p.inter_zone_transfer)), (float(p.inter_zone_transfer), 0.0)) if p.two_zone_enabled else ((0.0,),)
+ 
+ 
+-def make_sample(
+-    p: ThermalParameters, hour: float, *, tank_c: float | None, outlet_c: float | None,
+-    rooms_c: tuple[float | None, ...], outdoor_c: float, pump_heat_kw: float | None,
+-    pump_on: bool, has_heat_meter: bool, has_outlet: bool,
+-    water_moves: tuple[bool, ...] | None = None,
+-    thermostat_open: tuple[float | None, ...] | None = None,
+-    separable: tuple[bool, ...] | None = None,
+-    refused: bool = False, room_frozen: bool = False, reading_valid: bool = True,
+-    unmetered_heat: bool = False, store_stopped_reason: str | None = None,
+-) -> Sample:
+-    """Build a :class:`Sample` using ``p``'s tank capacity, standing loss, and exchange."""
+-    k = len(zone_specs(p))
+-    return Sample(
+-        hour=hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=outdoor_c,
+-        pump_heat_kw=pump_heat_kw, pump_on=pump_on, has_heat_meter=has_heat_meter, has_outlet=has_outlet,
+-        tank_capacity_kwh_per_k=buffer_capacity(p),
+-        tank_loss_kw=float(buffer_loss_kw(p, tank_c)) if tank_c is not None else 0.0,
+-        house_loss_scale=float(p.house_heat_loss_scale),
+-        exchange_kw_per_k=_exchange_matrix(p),
+-        water_moves=(True,) * k if water_moves is None else water_moves,
+-        thermostat_open=(None,) * k if thermostat_open is None else thermostat_open,
+-        separable=(True,) * k if separable is None else separable,
+-        refused=refused, room_frozen=room_frozen, reading_valid=reading_valid,
+-        unmetered_heat=unmetered_heat, store_stopped_reason=store_stopped_reason,
+-    )
+-
+-
+ def _nzone_vectors(params: ThermalParameters, state: Any, watch: Any) -> tuple[tuple[float | None, ...], tuple[float | None, ...], tuple[bool, ...]]:
+     groups = params.zone_groups
+     temps = tuple(state.zone_temperatures or ())
+@@ -440,9 +413,12 @@ def build_cycle_sample(
+         params, has_outlet, meter.served, flags.immersion, flags.defrost, wood, flags.fire, flags.cooling, flags.store_frozen,
+     )
+     rooms_c, calls, water_moves = _read_zone_vectors(params, state, reader, cfg, watch)
+-    return make_sample(
+-        params, meter.hour, tank_c=tank_c, outlet_c=outlet.ok_value, rooms_c=rooms_c, outdoor_c=state.outdoor_temperature,
++    return Sample(
++        hour=meter.hour, tank_c=tank_c, outlet_c=outlet.ok_value, rooms_c=rooms_c, outdoor_c=state.outdoor_temperature,
+         pump_heat_kw=store_heat_kw(meter.heat_kw, meter.served), pump_on=meter.pump_on, has_heat_meter=meter.has_meter, has_outlet=has_outlet,
++        tank_capacity_kwh_per_k=buffer_capacity(params),
++        tank_loss_kw=float(buffer_loss_kw(params, tank_c)) if tank_c is not None else 0.0,
++        house_loss_scale=float(params.house_heat_loss_scale), exchange_kw_per_k=_exchange_matrix(params),
+         water_moves=water_moves, thermostat_open=calls, separable=separable,
+         refused=refused, room_frozen=flags.room_frozen,
+         reading_valid=tank_c is not None and outlet.ok_value is not None,
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index b0b154108e..05d00eb1dd 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -2394,11 +2394,7 @@ def _dhw_reason_list(
+     h: _Horizon,
+     space_power: np.ndarray,
+     dhw_power: np.ndarray | None,
+-    dhw_temps: np.ndarray | None,
+-    in_window: np.ndarray | None,
+-    ready: np.ndarray | None,
+-    legionella_step: int | None,
+-    floors: np.ndarray | None,
++    hot_water: _HotWater,
+     surplus: np.ndarray | None,
+     caps: np.ndarray | None,
+ ) -> list[str]:
+@@ -2410,13 +2406,13 @@ def _dhw_reason_list(
+     if dhw_power is None:
+         return []
+     n = h.n_steps
+-    window = in_window if in_window is not None else np.zeros(n, dtype=bool)
+-    ready_arr = ready if ready is not None else np.zeros(n)
++    window = hot_water.in_window if hot_water.in_window is not None else np.zeros(n, dtype=bool)
++    ready_arr = hot_water.ready if hot_water.ready is not None else np.zeros(n)
+     return _mark_blocked_reasons(
+         _mark_manual_reasons(
+             mark_cap_reasons(classify_dhw_steps(
+-                dhw_power, window, ready_arr, legionella_step, n,
+-                idle=IdleContext(prices=h.prices, level=dhw_temps, floor=floors, surplus=surplus, other=space_power, caps=caps),
++                dhw_power, window, ready_arr, hot_water.legionella_step, n,
++                idle=IdleContext(prices=h.prices, level=hot_water.temps, floor=hot_water.floors, surplus=surplus, other=space_power, caps=caps),
+             ), h.power_caps_reasons),
+             h.dhw_pins,
+         ),
+@@ -3431,6 +3427,19 @@ class _Reference:
+     p_max: float
+ 
+ 
++@dataclass(frozen=True)
++class _HotWater:
++    """What a plan says of the tank beside its power; the default is a house whose hot water it does not plan."""
++
++    temps: np.ndarray | None = None
++    cost: float = 0.0
++    in_window: np.ndarray | None = None
++    ready: np.ndarray | None = None
++    legionella_step: int | None = None
++    floors: np.ndarray | None = None
++    info: dict[str, Any] = field(default_factory=dict)
++
++
+ @dataclass(frozen=True, kw_only=True)
+ class _Solved:
+     """What a path supplies: its plan, that plan's walk and end, and its bill. The fields with a
+@@ -3453,8 +3462,8 @@ class _Solved:
+     log: tuple[str, tuple[Any, ...], tuple[Any, ...]]
+     dhw_power: np.ndarray | None = None
+     end_caps: dict[str, float] | None = None
+-    #: ``_build_result``'s hot-water arguments, and the result fields stamped after it.
+-    reported: Mapping[str, Any] = field(default_factory=dict)
++    hot_water: _HotWater = field(default_factory=_HotWater)
++    #: The result fields stamped after ``_build_result``.
+     stamped: Mapping[str, Any] = field(default_factory=dict)
+     ranked_dhw_breach_cost: float | None = None
+     zone_walk: tuple[np.ndarray, np.ndarray] | None = None
+@@ -3493,7 +3502,6 @@ def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Reference], _
+         savings=savings,
+         deferred_cost=deferred_cost,
+         fuel_cost=fuel_cost,
+-        **plan.reported,
+     ), **plan.stamped)
+     res._ranked_dhw_breach_cost = plan.ranked_dhw_breach_cost
+     return res
+@@ -3910,17 +3918,10 @@ class HeatPumpOptimizer:
+         savings: float,
+         deferred_cost: float,
+         fuel_cost: dict[str, float],
+-        dhw_temps: np.ndarray | None = None,
+-        dhw_cost: float = 0.0,
+-        predictive_info: dict[str, Any] | None = None,
+-        dhw_in_window: np.ndarray | None = None,
+-        dhw_ready: np.ndarray | None = None,
+-        dhw_legionella_step: int | None = None,
+-        dhw_floors: np.ndarray | None = None,
+     ) -> OptimizationResult:
+         """Assemble the result both solve paths return, once, so the two cannot
+-        diverge; what is specific to hot water arrives through the optional
+-        arguments, and the zone groups' air and slab through ``zone_walk``.
++        diverge; what is specific to hot water is ``plan.hot_water``, and the
++        zone groups' air and slab ``plan.zone_walk``.
+         A step is judged on the group with the least margin over its own floor.
+         """
+ 
+@@ -3979,8 +3980,8 @@ class HeatPumpOptimizer:
+             dhw_power_schedule=_float_list(plan.dhw_power),
+             baseline_power_schedule=_baseline_power_list(plan.baseline_power),
+             settlement_schedule=_settlement_schedule(self, h, plan.trajectories, plan.buffer_temps, plan.baseline_power, plan.zone_walk),
+-            dhw_temp_trajectory=_float_list(dhw_temps),
+-            dhw_heating_cost=dhw_cost,
++            dhw_temp_trajectory=_float_list(plan.hot_water.temps),
++            dhw_heating_cost=plan.hot_water.cost,
+             space_cop=heat_price.space_cops(
+                 self.model, h.outdoor_temps, [step_humidity(h.humidity, i) for i in range(h.n_steps)], plan.buffer_temps),
+             space_reasons=_mark_blocked_reasons(
+@@ -4002,8 +4003,7 @@ class HeatPumpOptimizer:
+             ),
+             run_why=plan.run_why,
+             dhw_reasons=_dhw_reason_list(
+-                h, plan.space_power, plan.dhw_power, dhw_temps, dhw_in_window, dhw_ready,
+-                dhw_legionella_step, dhw_floors, self._pv_surplus, idle_caps,
++                h, plan.space_power, plan.dhw_power, plan.hot_water, self._pv_surplus, idle_caps,
+             ),
+             price_known=self._price_known_list(h.n_steps),
+             projected_peak_kw=grid["peak_kw"],
+@@ -4012,7 +4012,7 @@ class HeatPumpOptimizer:
+             pv_surplus=self._pv_surplus_list(h.n_steps),
+             pv_export_price=self.config.pv_export_price,
+             pv_self_consumed_kwh=self._pv_self_consumed(total_power, h.dt),
+-            predictive_info=predictive_info or {},
++            predictive_info=plan.hot_water.info,
+             duty_floor_kw=_duty_floor(self),
+         ), h.dt)
+ 
+@@ -5547,11 +5547,11 @@ class HeatPumpOptimizer:
+                  "%d steps), baseline=%.2f, savings=%s%%, windows=%s",
+                  (dhw_cost, len(hot_steps)), (dhw_plan.windows_text or "always",)),
+             dhw_power=optimal_dhw,
+-            reported=dict(
+-                dhw_temps=dhw_temps, dhw_cost=dhw_cost,
+-                dhw_in_window=dhw_plan.in_window, dhw_ready=dhw_plan.ready_temps,
+-                dhw_legionella_step=dhw_plan.legionella_step, dhw_floors=dhw_floor_temps,
+-                predictive_info=dhw_plan_info(self.model, dhw_plan, optimal_dhw, step_hours, dt),
++            hot_water=_HotWater(
++                temps=dhw_temps, cost=dhw_cost,
++                in_window=dhw_plan.in_window, ready=dhw_plan.ready_temps,
++                legionella_step=dhw_plan.legionella_step, floors=dhw_floor_temps,
++                info=dhw_plan_info(self.model, dhw_plan, optimal_dhw, step_hours, dt),
+             ),
+             stamped=dict(
+                 dhw_cop=heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps),
+diff --git a/custom_components/heatpump_optimizer/sensor.py b/custom_components/heatpump_optimizer/sensor.py
+index 2d37557d71..5c544e116f 100644
+--- a/custom_components/heatpump_optimizer/sensor.py
++++ b/custom_components/heatpump_optimizer/sensor.py
+@@ -3,7 +3,7 @@ from __future__ import annotations
+ 
+ from collections import Counter
+ from datetime import datetime
+-from typing import TYPE_CHECKING, Any, Literal, Mapping, TypedDict
++from typing import TYPE_CHECKING, Any, Literal, Mapping
+ 
+ from homeassistant.components.sensor import (
+     SensorDeviceClass,
+@@ -2872,26 +2872,13 @@ def _gap_energy_rate(data: Mapping[str, Any], config: Mapping[str, Any]) -> floa
+     return float(rate)
+ 
+ 
+-class _GapTerms(TypedDict):
+-    """The keyword terms ``rank_sensor_gaps`` takes from the probe series.
+-
+-    A named shape, not ``dict[str, float]``: unpacked with ``**`` a plain
+-    float dict could, to the type checker, also supply the ``language`` str.
+-    """
+-
+-    outdoor_load_kw: float
+-    outdoor_hours: float
+-    outdoor_price: float
+-    dhw_extra_kwh: float
+-    dhw_price: float
+-
+-
+ def _gap_probe_terms(
+     config: Mapping[str, Any],
+     hp_vals: list[float],
+     house_vals: list[float],
+     rate: float,
+-) -> _GapTerms:
++    peak: Mapping[str, Any],
++) -> topology.GapTerms:
+     """The COP-miss and DHW-coast inputs, from the series the payload carries.
+ 
+     With no measured power series there is nothing to price, so every term
+@@ -2910,15 +2897,8 @@ def _gap_probe_terms(
+     band. That kWh figure is the documented tank sizing, not reheat energy
+     observed in a series: the payload carries no DHW series to read one from.
+     """
+-    terms: _GapTerms = {
+-        "outdoor_load_kw": 0.0,
+-        "outdoor_hours": 0.0,
+-        "outdoor_price": 0.0,
+-        "dhw_extra_kwh": 0.0,
+-        "dhw_price": 0.0,
+-    }
+     if not (hp_vals or house_vals):
+-        return terms
++        return topology.GapTerms()
+     # The COP miss: the pump's mean observed load, standing for a month of
+     # the duty cycle the window shows.
+     duty = (
+@@ -2930,15 +2910,20 @@ def _gap_probe_terms(
+     # month, at the same resolved rate.
+     volume = EntryConfig.from_mapping(config).dhw_tank_volume
+     band = float(DEFAULT_DHW_SETPOINT) - float(DEFAULT_DHW_MIN_TEMP)
+-    terms["outdoor_load_kw"] = sum(hp_vals) / len(hp_vals) if hp_vals else 0.0
+-    terms["outdoor_hours"] = 24.0 * 30.0 * duty
+-    terms["outdoor_price"] = rate
+-    # An install with no hot water has no tank to coast (D8-s1-01): the
+-    # model's own answer, so the default volume is never priced for it.
+-    if dhw_enabled_from_config(config):
+-        terms["dhw_extra_kwh"] = volume * band * WATER_SPECIFIC_HEAT * 30.0
+-    terms["dhw_price"] = rate
+-    return terms
++    return topology.GapTerms(
++        house_kw=house_vals,
++        hp_kw=hp_vals,
++        peak_price=float(peak.get("price_per_kw") or topology.GapTerms.peak_price),
++        peak_window=int(peak.get("window_minutes") or topology.GapTerms.peak_window),
++        peak_count=int(peak.get("peaks_averaged") or topology.GapTerms.peak_count),
++        outdoor_load_kw=sum(hp_vals) / len(hp_vals) if hp_vals else 0.0,
++        outdoor_hours=24.0 * 30.0 * duty,
++        outdoor_price=rate,
++        # An install with no hot water has no tank to coast (D8-s1-01): the
++        # model's own answer, so the default volume is never priced for it.
++        dhw_extra_kwh=volume * band * WATER_SPECIFIC_HEAT * 30.0 if dhw_enabled_from_config(config) else 0.0,
++        dhw_price=rate,
++    )
+ 
+ 
+ class SensorGapAdvisorSensor(HeatPumpOptimizerSensorBase):
+@@ -2969,18 +2954,8 @@ class SensorGapAdvisorSensor(HeatPumpOptimizerSensorBase):
+         peak = data.get("peak_tariff") or {}
+         return topology.rank_sensor_gaps(
+             config,
+-            house_kw=house,
+-            hp_kw=hp,
+-            peak_price=float(peak.get("price_per_kw") or 45.0),
+-            peak_window=int(peak.get("window_minutes") or 60),
+-            peak_count=int(peak.get("peaks_averaged") or 3),
++            _gap_probe_terms(config, hp, house, _gap_energy_rate(data, config), peak),
+             language=self.coordinator.hass.config.language,
+-            **_gap_probe_terms(
+-                config,
+-                hp,
+-                house,
+-                _gap_energy_rate(data, config),
+-            ),
+         )
+ 
+     @property
+diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
+index d999438abf..145066e26a 100644
+--- a/custom_components/heatpump_optimizer/topology.py
++++ b/custom_components/heatpump_optimizer/topology.py
+@@ -1372,22 +1372,26 @@ def _combi_store_probed(config: Mapping[str, Any]) -> bool:
+     return bool(config.get(CONF_BUFFER_TANK_TEMP_ENTITY)) and ThermalParameters.from_config(config).one_store
+ 
+ 
++@dataclass(frozen=True)
++class GapTerms:
++    """What prices each missing sensor; the default prices nothing. Energy terms are a month's."""
++
++    house_kw: Sequence[float] = ()
++    hp_kw: Sequence[float] = ()
++    peak_price: float = 45.0
++    peak_window: int = 60
++    peak_count: int = 3
++    outdoor_load_kw: float = 0.0
++    outdoor_hours: float = 0.0
++    outdoor_price: float = 0.0
++    cop_true: float = 3.2
++    cop_guess: float = 2.6
++    dhw_extra_kwh: float = 0.0
++    dhw_price: float = 0.0
++
++
+ def rank_sensor_gaps(
+-    config: Mapping[str, Any],
+-    *,
+-    house_kw: Sequence[float] = (),
+-    hp_kw: Sequence[float] = (),
+-    peak_price: float = 45.0,
+-    peak_window: int = 60,
+-    peak_count: int = 3,
+-    outdoor_load_kw: float = 0.0,
+-    outdoor_hours: float = 0.0,
+-    outdoor_price: float = 0.0,
+-    cop_true: float = 3.2,
+-    cop_guess: float = 2.6,
+-    dhw_extra_kwh: float = 0.0,
+-    dhw_price: float = 0.0,
+-    language: str = "en",
++    config: Mapping[str, Any], terms: GapTerms = GapTerms(), *, language: str = "en",
+ ) -> list[dict[str, Any]]:
+     """Rank empty topology slots by estimated extra cost per month (#699).
+ 
+@@ -1399,7 +1403,7 @@ def rank_sensor_gaps(
+             0.0
+             if config.get(CONF_HOUSE_POWER_ENTITY)
+             else peak_miss_sek(
+-                house_kw, hp_kw, peak_price, peak_window, count=peak_count
++                terms.house_kw, terms.hp_kw, terms.peak_price, terms.peak_window, count=terms.peak_count
+             ),
+         ),
+         (
+@@ -1407,18 +1411,18 @@ def rank_sensor_gaps(
+             0.0
+             if config.get(CONF_OUTDOOR_TEMP_ENTITY)
+             else outdoor_cop_miss_sek(
+-                outdoor_load_kw,
+-                outdoor_hours,
+-                outdoor_price,
+-                cop_true,
+-                cop_guess,
++                terms.outdoor_load_kw,
++                terms.outdoor_hours,
++                terms.outdoor_price,
++                terms.cop_true,
++                terms.cop_guess,
+             ),
+         ),
+         (
+             CONF_DHW_TEMP_ENTITY,
+             0.0
+             if config.get(CONF_DHW_TEMP_ENTITY) or _combi_store_probed(config)
+-            else dhw_coast_miss_sek(dhw_extra_kwh, dhw_price),
++            else dhw_coast_miss_sek(terms.dhw_extra_kwh, terms.dhw_price),
+         ),
+     )
+     asked = {key for key, _sek in rows}
+-- 
+2.47.3
+
