@@ -1,0 +1,5 @@
+RESULT c1_false[M4:battery.py]=2 units
+RESULT c1_false_total=2 units
+RESULT thread_factor=1.00
+RESULT load1=0.22
+RESULT swapins=0

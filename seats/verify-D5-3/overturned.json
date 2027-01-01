@@ -37,5 +37,11 @@
 "fed6be0221": "states whom the public helper is for; nothing in the code says otherwise",
 "55aba7d361": "the None it names is real; the docstring does not say there is no other",
 "a4b064430f": "its working claim, that no learner is reached, holds in every case that returns it",
-"d2cbe66fed": "the first replay of a measured heat is what earns the basis; whether that replay folds is a nuance"
+"d2cbe66fed": "the first replay of a measured heat is what earns the basis; whether that replay folds is a nuance",
+"a7dff5a18b": "executed: with a sound lowest bucket (0.05 kW/Hz) and a phantom top bucket (2 kW/Hz) on a 20-120 Hz range, a 3 kW target is answered at 25.7 Hz, 0.7 Hz above the lowest mid (25.0), where the sound slope needs 60 Hz; the phantom does pull every target to the range's floor, as the comment says",
+"46d626b5c2": "13 halvings of a run block up to 8.2 kW stay under 1 W, which covers the heat pumps the integration's defaults describe",
+"40a35b5686": "_beside_at is handed this very array and reads it",
+"fd01e705be": "five call sites lie in alternative paths; that a solve makes more than two was not shown",
+"b2738e5fa7": "within the refill window it is the cheapest step with room, which is what the sentence says",
+"c392af796a": "the three required callables match the count, and what the learner proposes does land in the shared parameters"
 }

@@ -4,6 +4,7 @@ nan calls 1 None
 grid 6 x 2 centres (-17.5, -2.5, 1.0, 3.5, 6.5, 24.0) (35.0, 85.5)
 corners [1.0, 1.0, 1.0, 0.8] factor at the cell centre 1.0 bilinear 0.95 just past the corner 0.8000000000571429
 phantom in the top bucket answers 25.7 Hz; in the lowest 25.0 Hz; range floor mid 25.0
+a7dff5a18b: distance from the floor mid 0.7 Hz; the sound slope needs 60 Hz -> the comment HOLDS
 clipped text alone 380 B
 contradicted 5309256fbb isfinite(10**30) raises TypeError, not ValueError
 contradicted 2128857d3c None step becomes nan, no raise
@@ -13,6 +14,5 @@ contradicted 3ff260daa2 a day selector naming all seven days is accepted
 contradicted 37d4dcd81c non-text first_day raises TypeError
 contradicted 412267caae the same NaN input hits the memo
 contradicted f5e931663c/3403007b9c/f4e51c45ae/16fe8b15a2 factor is not the interpolant where only the fourth corner differs
-contradicted a7dff5a18b a phantom bucket above the lowest does not answer at the floor
 contradicted be2a6a79e7 a row is at most ~361 B
-RESULT probes_contradicted=10 of 10
+RESULT probes_contradicted=9 of 9

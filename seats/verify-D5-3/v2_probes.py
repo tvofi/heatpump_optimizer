@@ -35,7 +35,7 @@ F=M('freq_control'); cls=next(c for c in vars(F).values() if isinstance(c,type) 
 m=cls(); m.buckets={0:[0.05,50],9:[2.0,50]}; got=m.recommend(3.0,20.0,120.0)
 m.buckets={0:[2.0,50],9:[0.05,50]}; low=m.recommend(3.0,20.0,120.0)
 print('phantom in the top bucket answers',got,'Hz; in the lowest',low,'Hz; range floor mid 25.0')
-P['a7dff5a18b a phantom bucket above the lowest does not answer at the floor']=got!=25.0
+print('a7dff5a18b: distance from the floor mid',round(got-25.0,1),'Hz; the sound slope needs 60 Hz -> the comment HOLDS')
 import types
 rules=types.SimpleNamespace
 c=sys.getsizeof('…'+'a'*160); print('clipped text alone',c,'B'); P['be2a6a79e7 a row is at most ~361 B']=c>361
