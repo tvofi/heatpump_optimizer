@@ -1050,8 +1050,11 @@ writes, at every 15-minute plan step:
   both sides is served as hot water. An idle step keeps the mode before it, so
   a leg counts the idle steps after it. When a re-plan changes the step being
   served, the pump leaves neither a hot-water leg nor a heating leg entered
-  from hot water before its shortest length, and enters no duty the plan keeps
-  for less than that duty's shortest leg. A boost, a block, a disinfection
+  from hot water before its shortest length, and enters no duty the plan gives
+  less than that duty's shortest leg. A leg the plan made long enough starts
+  however late the plan came, and its shortest length then carries it into the
+  next step. Heating that is kept on while the plan asks for hot water alone is
+  asked for at its lowest level, not at the heating ceiling. A boost, a block, a disinfection
   cycle and a mode the plan does not command are never held. The plan prices
   the heating minutes this moves to hot water as heat the house does not get.
   Both default to 10 minutes; 0 turns either off.

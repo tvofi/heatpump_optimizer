@@ -9100,7 +9100,7 @@ def _bl_replans(derate, space_kw, dhw=None):
         _dhw_coil_wood_forecast=lambda *a: None,
         _build_dhw_requirements=lambda h, **k: calls.append(k) or (SimpleNamespace(schedule=_bl_plan), None))
     opt._co_optimize(
-        SimpleNamespace(power_caps_extra=None, dhw_blocked=False, off_steps=None),
+        SimpleNamespace(power_caps_extra=None, dhw_blocked=False, off_steps=None, held_kw=None),
         space_power=np.full(_BL_N, space_kw), dhw_power=_bl_plan if dhw is None else np.full(_BL_N, dhw), status="optimal", best_score=0.0,
         solve_space=None, p_max=5.0, planner=planner)
     return len(calls)

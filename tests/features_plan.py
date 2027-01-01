@@ -444,10 +444,10 @@ _ml_t1 = {name: _ml_writes(plans, options) for name, (plans, options) in {
     "adopted at 00:00": ({0: _ml_t1_both}, _ML_ON),
 }.items()}
 R.check(
-    "T1, a cycle pass inside a re-solved both step does not enter a hot-water leg the plan leaves 12 s later: "
-    "one Heating write; with the options at 0 the cycle writes hot water and the tick Heating 12 s on; null "
+    "T1, a cycle pass inside a re-solved both step enters its 10-min hot-water leg 12 s before the leg's end and "
+    "keeps it its minimum (#5079); with the options at 0 the tick writes Heating 12 s on; null "
     "control, the same plan adopted at 00:00 writes hot water at 00:00 and Heating at 00:10",
-    _ml_t1 == {"fixed": [(0, _ML_H)], "off": [(0, _ML_H), (588, _ML_D), (600, _ML_H)],
+    _ml_t1 == {"fixed": [(0, _ML_H), (588, _ML_D), (1200, _ML_H)], "off": [(0, _ML_H), (588, _ML_D), (600, _ML_H)],
                "adopted at 00:00": [(0, _ML_D), (600, _ML_H)]},
     str(_ml_t1),
 )
@@ -461,11 +461,11 @@ _ml_t1b = {name: _ml_writes(plans, options) for name, (plans, options) in {
     "next step idle": ({0: _ml_space2, 660: _ds_plan((0, 0.0, 1.0), (900, 0.0, 0.0))}, _ML_ON),
 }.items()}
 R.check(
-    "T1b, a re-solve's single duty is entered only if the plan keeps it for its minimum: hot water with 4 min "
-    "left is not written (with the options at 0 it is, for a 4-min leg); null controls, 11 min left is written "
+    "T1b, #5079: a re-solve's hot-water step with 4 min left is entered at once and its minimum carries it into the "
+    "next step, Heating at 00:21 (with the options at 0 it is a 4-min leg); null controls, 11 min left is written "
     "at once and left for Heating at the step's end, and 4 min followed by an idle step, which keeps the mode, "
     "is written",
-    _ml_t1b == {"fixed": [(0, _ML_H)], "off": [(0, _ML_H), (660, _ML_D), (900, _ML_H)],
+    _ml_t1b == {"fixed": [(0, _ML_H), (660, _ML_D), (1260, _ML_H)], "off": [(0, _ML_H), (660, _ML_D), (900, _ML_H)],
                 "re-solved at 00:04": [(0, _ML_H), (240, _ML_D), (900, _ML_H)],
                 "next step idle": [(0, _ML_H), (660, _ML_D)]},
     str(_ml_t1b),
@@ -1137,45 +1137,64 @@ R.check(
                 (False, True, False)),
     str(_ml_tie),
 )
-# #4401: _kept_minutes' run bounds. Plan (space first): step 0 space 10 then hot water 5, step 1 hot water, step 2
-# heating, step 3 hot water, step 4 heating. With no lateness allowed it reads what is left from now. That is 20
-# min exactly at minute 10, 0 exactly at minute 30 (the run's end), and 14.5 at minute 45.5. Allowed one minute
-# late, the pass at 45.5 is credited the half minute of step 3's run already past (15). It is not credited a
-# minute of the earlier run. A pass at minute 12, two minutes into the run, is credited one (19).
+# #4401, #5079: _planned_minutes' run bounds. Plan (space first): step 0 space 10 then hot water 5, step 1 hot
+# water, step 2 heating, step 3 hot water, step 4 heating. The run covering now is read whole, however late the pass.
 _ml_kr_plan = _ds_legs.plan_legs([2.0, 0.0, 1.0, 0.0, 1.0], [1.0, 1.0, 0.0, 1.0, 0.0],
                                  rule=_ds_legs.LegRule("space", None))
-_ml_kr = [_ds_mod._kept_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=m), "dhw", late)
-          for m, late in ((10, 0.0), (30, 0.0), (45.5, 0.0), (45.5, 1.0), (12, 1.0))]
+_ml_kr = [_ds_mod._planned_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=m), "dhw") for m in (9, 10, 29, 30, 45.5, 59)]
 R.check(
-    "#4401: the planned hot-water run reads 20, 0 and 14.5 min from now at minutes 10, 30 (its end) and 45.5; "
-    "allowed a minute late it reads 15 at 45.5 (the half minute of its own run past) and 19 at minute 12",
-    _ml_kr == [20.0, 0.0, 14.5, 15.0, 19.0],
+    "#4401, #5079: the planned hot-water run reads its own 20 min from its start to its last minute, 15 min in step 3, "
+    "and nothing before it begins or at its end",
+    _ml_kr == [0.0, 20.0, 20.0, 0.0, 15.0, 15.0],
     f"{_ml_kr} {_ml_kr_plan}",
 )
 # #4401 (D16-k2-9): a both step follows a heating step, its hot-water leg stretched by R1 to the 10-min minimum.
-# A pass landing 5 s into the step enters it from the heating leg, at every index 1..95 of a 96-step plan, when a
-# pass may land up to the arbiter's one-minute tick late. Those 5 s of the leg count, and the comparison holds
-# within LEG_TOLERANCE_MINUTES; the stretched leg reads 9.999999999999996 min at some indices. Null controls: with
-# no lateness allowed no index enters it. A plan whose hot-water leg is 6.67 min (minimum legs off in the plan) is
-# entered at none. A pass 2 min into the step, a minute later than a tick, is refused at every index.
+# A pass enters it from the heating leg at every index 1..95 of a 96-step plan, 5 s into the step and 2 min into it.
+# The comparison holds within LEG_TOLERANCE_MINUTES; the stretched leg reads 9.999999999999996 min at some indices.
+# Null control: a plan whose hot-water leg is 6.67 min (minimum legs off in the plan) is entered at none.
 _ml_hb_rec = _ds_mod._Record(None, None, leg=(_ML_H, _DS_T0, None))
-_ml_hb = {"fixed": set(), "no lateness": set(), "short plan": set(), "2 min in": set()}
+_ml_hb = {"5 s in": set(), "2 min in": set(), "short plan": set()}
 for _ml_i in range(1, 96):
     _ml_sp, _ml_dh = [0.0] * 96, [0.0] * 96
     _ml_sp[_ml_i - 1], _ml_sp[_ml_i], _ml_dh[_ml_i] = 1.0, 2.5, 2.0
     _ml_ti = _DS_T0 + timedelta(minutes=15 * _ml_i)
-    for _ml_k, _ml_pr, _ml_at, _ml_late in (("fixed", _ml_rule(10, 10), 5, 1.0), ("no lateness", _ml_rule(10, 10), 5, 0.0),
-                                            ("short plan", _ml_rule(0, 0), 5, 1.0),
-                                            ("2 min in", _ml_rule(10, 10), 120, 1.0)):
+    for _ml_k, _ml_pr, _ml_at in (("5 s in", _ml_rule(10, 10), 5), ("2 min in", _ml_rule(10, 10), 120),
+                                  ("short plan", _ml_rule(0, 0), 5)):
         _ml_hb[_ml_k].add(_ds_mod._kept_leg(_ml_hb_rec, "dhw", _ml_ti + timedelta(seconds=_ml_at), _ml_rule(10, 10),
-                                            _ds_legs.plan_legs(_ml_sp, _ml_dh, rule=_ml_pr)[_ml_i:], _ml_ti,
-                                            late_min=_ml_late))
+                                            _ds_legs.plan_legs(_ml_sp, _ml_dh, rule=_ml_pr)[_ml_i:], _ml_ti))
 R.check(
     "#4401: a both step after heating, its hot-water leg stretched to the 10-min minimum, is entered from heating "
-    "5 s into the step at every index 1..95 when a pass may land a tick late; null controls, with no lateness, a "
-    "6.67-min planned leg, or a pass 2 min in, it is entered at no index",
-    _ml_hb == {"fixed": {"dhw"}, "no lateness": {"space"}, "short plan": {"space"}, "2 min in": {"space"}},
+    "5 s and 2 min into the step at every index 1..95; null control, a 6.67-min planned leg is entered at no index",
+    _ml_hb == {"5 s in": {"dhw"}, "2 min in": {"dhw"}, "short plan": {"space"}},
     str(_ml_hb),
+)
+
+
+def _ml_entered(minimum, late, wanted="dhw"):
+    """(minutes past the step's start that ``wanted``, planned for that step alone, is entered, minutes it runs).
+
+    The plan comes ``late`` minutes into the step, the pump in the other duty for an hour; a pass each minute."""
+    here, other = (_ML_D, "space") if wanted == "dhw" else (_ML_H, "dhw")
+    rec = _ds_mod._Record(None, None, leg=(_ML_H if wanted == "dhw" else _ML_D, _DS_T0 - timedelta(minutes=60), None))
+    legs = tuple(((duty, 15.0),) for duty in (wanted, other, other))
+    served = []
+    for minute in range(late, 45):
+        now = _DS_T0 + timedelta(minutes=minute)
+        duty = _ds_mod._kept_leg(rec, legs[minute // 15][0][0], now, _ml_rule(minimum, minimum), legs[minute // 15:],
+                                 _DS_T0 + timedelta(minutes=minute // 15 * 15))
+        mode = here if duty == wanted else _ML_H if wanted == "dhw" else _ML_D
+        if mode != rec.leg[0]:
+            rec.leg = (mode, now, rec.leg[0])
+        served.append(duty)
+    return late + served.index(wanted) if wanted in served else None, served.count(wanted)
+
+
+_ml_late_runs = {(m, late, duty): _ml_entered(m, late, duty) for m in (0, 10, 15) for late in (0, 2, 5, 8, 13) for duty in ("dhw", "space")}
+R.check(
+    "#5079: a run the plan gives a whole step starts at once however late the plan came, hot water or heating after it, "
+    "and its minimum carries it into the next step",
+    all(got == (late, max(15 - late, m)) for (m, late, _duty), got in _ml_late_runs.items()),
+    str({k: v for k, v in _ml_late_runs.items() if v != (k[1], max(15 - k[1], k[0]))}),
 )
 # Heating's share of a step never goes below 0. Take a step whose heating leg
 # the hot-water minimum shortened from 10 to 5 min, moving 1/3 of it. Charged a
@@ -1262,21 +1281,37 @@ R.check(
 
 
 # --- R11-SEAM-inputs-freshness: age and expiry of live inputs ---
-# The arbiter tells the minimum legs that its pass may land a tick late: a both step after heating, its hot-water
-# leg exactly the 10-min minimum, is still entered by a pass 40 s into the step.
+# A both step after heating, its hot-water leg exactly the 10-min minimum, is entered by the arbiter's pass 40 s and
+# 100 s into the step (#4401, #5079).
 _ml_late_plan = _ds_plan((0, 1.0, 0.0), (900, 2.5, 2.0))
 _ml_late = [_ml_writes({0: _ml_late_plan, s: _ml_late_plan}, until_s=0, every=1) for s in (940, 1000)]
 R.check(
-    "#4401: the arbiter's pass 40 s into a step enters its 10-min hot-water leg; null control, 100 s in, past the "
-    "one-minute tick, it does not",
-    _ml_late == [[(0, _ML_H), (940, _ML_D)], [(0, _ML_H)]],
+    "#4401, #5079: the arbiter's pass 40 s or 100 s into a step enters its 10-min hot-water leg at once",
+    _ml_late == [[(0, _ML_H), (940, _ML_D)], [(0, _ML_H), (1000, _ML_D)]],
     str(_ml_late),
 )
 
 
+from unittest import mock as _ml_mock  # noqa: E402
+
+
+def _ml_flow(space, dhw, level, duty="space", low=1.0, high=5.0):
+    """The flow set-point, °C, written for ``duty`` in a step planned at ``space`` and ``dhw`` kW: 35 at the band's
+    lowest, the ceiling 55 at its top, ``level`` the heating level the pass maps."""
+    plan = SimpleNamespace(timestamps=[_DS_T0, _DS_T0 + timedelta(minutes=15)], power_schedule=[space, space],
+                           dhw_power_schedule=[dhw, dhw], duty_floor_kw=None)
+    got = SimpleNamespace(level_kw=level, low_kw=low, high_kw=high, heat_c=55.0, floor_c=35.0)
+    with _ml_mock.patch.object(_sa_pa, "_map_inputs", lambda *_a: got), _ml_mock.patch.object(_sa_pa, "_bounded", lambda _i, _r, v, *_a, **_k: v):
+        return _sa_pa._flow_target(SimpleNamespace(plan=plan, mode="eco", config={}), duty, _DS_T0)
+
+
+_ml_flows = [_ml_flow(0.0, 2.0, 0.0), _ml_flow(0.0, 2.0, 0.0, low=0.0), _ml_flow(0.0, 2.0, 5.0), _ml_flow(3.0, 0.0, 3.0),
+             _ml_flow(0.0, 0.0, 0.0), _ml_flow(0.0, 2.0, 0.0, high=1.0), _ml_flow(0.0, 2.0, 0.0, low=None)]
 R.check(
-    "#4401: a pass exactly at the planned run's end reads nothing left of it, lateness allowed or not",
-    _ds_mod._kept_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=30), "dhw", 1.0) == 0.0,
+    "#5079: heating a minimum leg keeps through a step planned as hot water alone is asked at the band's lowest, not at "
+    "the ceiling; a boost's level, a planned level, an idle plan, and a pump with no band to map keep theirs",
+    [round(c, 1) for c in _ml_flows] == [35.0, 35.4, 55.0, 45.0, 55.0, 55.0, 55.0],
+    str(_ml_flows),
 )
 
 
@@ -8023,7 +8058,7 @@ R.check("when _self_priced_rounds breaks on round 0 (score is None), _self_price
 _cr_sr_opt = SimpleNamespace(_space_avail=None, _dhw_requirement=None,
                              config=SimpleNamespace(clamp_planned_levels=False, duty_switch_off_seconds=(0.0, 0.0)),
                              model=SimpleNamespace(params=SimpleNamespace(min_electrical_power=1.0)))
-_cr_sr_h = SimpleNamespace(power_caps_extra=None, dhw_blocked=None, off_steps=None)
+_cr_sr_h = SimpleNamespace(power_caps_extra=None, dhw_blocked=None, off_steps=None, held_kw=None)
 _cr_sr_dhw = np.array([1.0, 1e-6, 1.0, 0.0])
 _cr_sr_sp = np.array([5.0 - 1e-3, 5.0, 1.0, 5.0])
 _cr_sr_seen: list[list[float]] = []
@@ -8122,7 +8157,7 @@ def _cr_stub_loop(moves):
         _dhw_coil_wood_forecast=lambda h, heat, dhw: dhw + 1.0,
         _build_dhw_requirements=lambda h, **k: (
             calls.append(k) or SimpleNamespace(schedule=k["wood_temps"] if moves else np.ones(4)), f"r{len(calls)}"))
-    h = SimpleNamespace(power_caps_extra=None, dhw_blocked=None, off_steps=None, dhw_pins=None, space_pins=None)
+    h = SimpleNamespace(power_caps_extra=None, dhw_blocked=None, off_steps=None, held_kw=None, dhw_pins=None, space_pins=None)
     real_walk = _wf_mod._walk_inputs
     _wf_mod._walk_inputs = lambda o, space, dhw, p_max: (space, np.asarray(dhw, float), space)
     try:

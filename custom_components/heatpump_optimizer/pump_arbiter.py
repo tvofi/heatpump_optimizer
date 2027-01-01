@@ -794,7 +794,7 @@ def _flow_target(
         return _bounded(
             inp,
             "space_setpoint",
-            flow_setpoint_for_level(m.level_kw, m.low_kw, m.high_kw, m.heat_c, m.floor_c),
+            flow_setpoint_for_level(flow_anchor.asked_kw(m.level_kw, m.low_kw, step_duty(inp.plan, now)), m.low_kw, m.high_kw, m.heat_c, m.floor_c),
             _gate_floor_c(inp.config),
             lo=min(m.floor_c, m.heat_c),
             hi=m.heat_c,
@@ -1882,7 +1882,7 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
         return duty
     return duty_switch.served_leg(
         duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES,
-        pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)), late_min=_TICK.total_seconds() / 60.0)
+        pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)))
 
 
 def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:

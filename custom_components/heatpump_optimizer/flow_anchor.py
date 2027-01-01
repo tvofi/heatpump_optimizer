@@ -38,6 +38,7 @@ from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
+    MIN_RUNNING_DRAW_KW,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
 )
 from .drift import utc_elapsed_seconds
@@ -204,3 +205,13 @@ class SwapLog:
 def diagnostics_view(log: SwapLog) -> dict[str, Any]:
     """The logged swap passes, oldest first."""
     return {"passes": list(log.rows)}
+
+
+def asked_kw(level_kw: float | None, low_kw: float | None, planned: str | None) -> float | None:
+    """The level a heating pass is asked at, kW: ``level_kw``, or the band's lowest in a step ``planned`` as hot water alone (#5079).
+
+    There a minimum leg keeps the heating, which the plan gives 0 kW: no heating asked for, where a 0 kW level over
+    an idle plan, a boost's, is the ceiling (``thermal_model.flow_setpoint_for_level``)."""
+    if level_kw == 0.0 and low_kw is not None and planned == "dhw":
+        return max(float(low_kw), MIN_RUNNING_DRAW_KW)
+    return level_kw
