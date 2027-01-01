@@ -9,3 +9,4 @@
 1798781042 CKPT mutants done: 15 of 16 killed snapshot 242a27f8ddcb
 1798781081 CKPT verdict published, gate running
 1798781086 HB waits for done-gate
+1798781455 HB waits for done-par
