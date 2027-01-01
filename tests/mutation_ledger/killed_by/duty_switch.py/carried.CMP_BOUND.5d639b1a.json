@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:carried CMP_BOUND 5d639b1a",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if not kw or at < since or i >= len(dhw) or not 0.0 <= utc_elapsed_seconds(now, since) < leg_rule(rec, cfg).dhw_min * 60.0 or plan_step_runs(plan, i):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not kw or at <= since or i >= len(dhw) or not 0.0 <= utc_elapsed_seconds(now, since) < leg_rule(rec, cfg).dhw_min * 60.0 or plan_step_runs(plan, i):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 4 sites under this anchor was killed."
-}
