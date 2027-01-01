@@ -19,3 +19,4 @@
 1798761847 HB load 5.72; dualci running 20m lines=0 last=; headers ended rc=0 lines=14 last=RESULT swapins=0; headers2 ended rc=0 lines=14 last=RESULT swapins=0; headers3 ended rc=0 lines=14 last=RESULT swapins=0; headers4 ended rc=0 lines=14 last=RESULT swapins=0; hperturb ended rc=0 lines=10 last=RESULT swapins=0
 1798762151 HB load 1.03; dualci ended rc=0 lines=5 last=RESULT swapins=0; headers ended rc=0 lines=14 last=RESULT swapins=0; headers2 ended rc=0 lines=14 last=RESULT swapins=0; headers3 ended rc=0 lines=14 last=RESULT swapins=0; headers4 ended rc=0 lines=14 last=RESULT swapins=0; hperturb ended rc=0 lines=10 last=RESULT swapins=0
 1798762205 DONE returned
+1798762212 DONE finished
