@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""The class ratchet: no audit class's seam count may grow (R11-CLASS-RATCHET).
+"""The class ratchet: an audit class's seam count is its record (R11-CLASS-RATCHET).
 
 Each class in `dev/audit/config/class_ratchet.json` has an enumerator under
 `tools/audit/classes/` that lists every seam of the class's shapes in the tree.
 This script runs every enumerator and refuses a count above the recorded one,
 printing each residual seam by name. The count is the class barrier
 (defect-root-cause.md, "Except an audit class"). The seams it lists are what
-the barrier still holds open. One-sided: a count below its record passes and
-asks for a re-record (lower `count` in the same pull request), so the ratchet
-only ever tightens. A count the enumerator does not print at all is a refusal:
+the barrier still holds open. A count below its record is refused too, until
+`count` is lowered in the same pull request: the difference would admit that
+many new seams (D14-s2-01). A count the enumerator does not print at all is a refusal:
 an enumerator that went silent would otherwise read as a pass.
 
 Each class whose `gate_self_test` is true also runs its null control (a
@@ -43,14 +43,15 @@ def judge_count(cid: str, entry: dict, got: int | None) -> tuple[bool, str]:
         return False, (f"FAIL {cid}: {entry['key']}={got} above its recorded {rec}{issue}: "
                        f"a new seam of the class; close it, or name why it is not one")
     if got < rec:
-        return True, f"ok   {cid}: {entry['key']}={got} below its recorded {rec}: re-record count={got} in class_ratchet.json"
+        return False, (f"FAIL {cid}: {entry['key']}={got} below its recorded {rec}: set count={got} in "
+                       f"{ratchet.CONFIG.name}, or the next {rec - got} new seam(s) of the class pass")
     return True, f"ok   {cid}: {entry['key']}={got} at its recorded {rec}"
 
 
 def judge_controls() -> list[str]:
-    """The ratchet's own controls: a count above its record, or none at all, fails; at or below passes."""
+    """The ratchet's own controls: only a count at its record passes; above, below or none at all fails."""
     e = {"count": 5, "key": "seams"}
-    want = {6: False, None: False, 5: True, 4: True}
+    want = {6: False, None: False, 5: True, 4: False}
     return [f"FAIL judge: {e['key']}={got} against {e['count']} read {'pass' if not ok else 'fail'}"
             for got, ok in want.items() if judge_count("X", e, got)[0] != ok]
 

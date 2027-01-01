@@ -1641,7 +1641,7 @@ def eval_class_ratchet(root: Path, changed: set[str], runner=None) -> dict:
                             f"the seam regex and the count disagree")
             summary.append(f"MISMATCH {cid}: {n_seams} seam line(s) for {key}={got}")
         elif got < rec:
-            drops.append(f"{cid}: {key}={got} below recorded {rec}: re-record count={got} in {CLASS_RATCHET_CONFIG}")
+            drops.append(f"{cid}: {key}={got} below recorded {rec}: set count={got} in {CLASS_RATCHET_CONFIG}")
             summary.append(f"DROP {cid}: {key}={got} below recorded {rec} (-{rec - got}; re-record count={got})")
         else:
             summary.append(f"ok {cid}: {key}={got} (recorded {rec})")
@@ -1650,12 +1650,11 @@ def eval_class_ratchet(root: Path, changed: set[str], runner=None) -> dict:
 
 def class_ratchet_preds(root: Path, changed: set[str], notes: list | None = None,
                         runner=None) -> list[tuple[str, str]]:
-    """Diff-scoped class_ratchet arm: refuse rises/silent enumerators, note drops and unmeasured classes."""
+    """Diff-scoped class_ratchet arm: refuse a count off its record, above or below, and a silent enumerator; note unmeasured classes."""
     res = eval_class_ratchet(root, changed, runner=runner)
     if notes is not None:
-        notes += [f"CLASS RATCHET DROP {d}" for d in res["drops"]]
         notes += [f"CLASS RATCHET UNAVAILABLE {u}" for u in res["unavailable"]]
-    return [("fast", f"CLASS RATCHET {r}") for r in res["refusals"]]
+    return [("fast", f"CLASS RATCHET {r}") for r in [*res["refusals"], *(f"DROP {d}" for d in res["drops"])]]
 
 
 # The arms, in the order they run. `--only` selects one where a caller needs a
