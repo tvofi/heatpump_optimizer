@@ -122,3 +122,5 @@
 1798787709 HB waits for done-pin
 1798787873 HB waits for done-gate
 1798788488 CKPT pins at 51faa806; prepr and gate running snapshot 975080c3897b
+1798788493 HB waits for done-prepr
+1798788494 HB waits for done-prepr
