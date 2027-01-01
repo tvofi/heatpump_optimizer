@@ -3,3 +3,4 @@ ok D17-s3
 ok D17-s1
 ok D17-s1
 ok D6-s4
+ok D6-s6
