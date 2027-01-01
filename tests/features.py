@@ -70635,7 +70635,7 @@ _P5_DISPOSED = {
     "reset_buffer": "the user's service write resets the rate and its count",
     "async_release_vent": "releases a starved ventilation latch; "
     "no evidence enters",
-    # _detect_immersion delegates to pump_signals.record_immersion (#4434).
+    "_record_rescue": "an electric rescue happened whatever learning is frozen (#4434)",
     "observe_water": "stores the supply reading fold_flow_lift folds; the fold consults",
     "observe_frequency": "one sample its only caller admits behind _freq_fold_blocked, which consults",
     "_update_snow_memory": "forecast weather memory, not house evidence",

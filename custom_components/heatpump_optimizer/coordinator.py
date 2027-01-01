@@ -6402,7 +6402,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _record_rescue(self, at: datetime) -> None:
         """Remember an electric rescue, saved at once: in summer no learner saves the store for it (D17-s1-04)."""
-        pump_signals.record_immersion(self._immersion_events, at)
+        self._immersion_events = pump_signals.record_immersion(self._immersion_events, at)
         self._spawn(self._learned.async_save())
 
     # -- T5 comfort floors (#16 #54), both gated ---------------------------
