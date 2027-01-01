@@ -50,7 +50,7 @@ Other rows, hold only against base: variants 0 of 162 over 1.1 x energy, 0 with 
 
 ## What hold only repairs and leaves
 
-- Repairs the climb: the set-point stays within 1 K of where it began (cases without a stop), against 9-22 K of climb.
+- Repairs the climb: the set-point settles within 1 K of where it began (2 K at most on the way), against 8-22 K of climb. A false 0 kW apart.
 - Repairs block 1: these rows equal the base.
 - Leaves the draw over the plan: 3.4-6.1 kWh on a plan of 1.5. Without a climb (exact sensor) it changes nothing.
 - Leaves block 2 in full. There the kept value itself stops the pump: it may stand up to 1 K under the water when the
@@ -58,4 +58,4 @@ Other rows, hold only against base: variants 0 of 162 over 1.1 x energy, 0 with 
 - False 0 kW for 6 min: 7.18 against the base's 7.68. The climb comes from the base's own start rule (round up, follow the
   water) acting on a stop that did not happen. Not worse than the base, but most of the repair is lost for that run.
 
-Harness: `holdonly.py <tree> <tree with plants.py>`; `hoprobe.py <tree> /dev/null` counts kept and stepped values on #3380's house.
+Harness: `holdonly.py <tree> <tree with plants.py>`; `hoprobe.py <tree> /dev/null` counts kept and stepped values on the #3380 house (save `house3380_cloud.py` as `house3380.py` beside it).
