@@ -65,7 +65,7 @@ instance by you counts toward the third. It runs in **its own seat**
 ## 4. The merge message is a second closing surface
 
 A pull request's closing references describe its **body**. You write the merge message at merge
-time, and GitHub parses it too; since `main` took to merge commits (`docs/decisions/0010-merge-commits-on-main.md`) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. **GitHub discards the negation**; only the keyword
+time, and GitHub parses it too; since `main` took to merge commits (decision 0010) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. **GitHub discards the negation**; only the keyword
 and the number matter.
 
 Check both surfaces, and write so the construction cannot arise: "**leaves #N
