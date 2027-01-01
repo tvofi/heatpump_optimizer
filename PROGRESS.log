@@ -18,3 +18,4 @@
 1798764652 HB alive
 1798764654 HB load 1.14; expect LOST lines=27 last=cell r11_sysid_measured_heat.py rc 0 55.5 s; expect2 ended rc=0 lines=80 last=RESULT load1=3.21; m3tsv ended rc=0 lines=7 last=RESULT swapins=0; m4tsv ended rc=0 lines=7 last=RESULT swapins=0
 1798764959 HB load 0.28; expect LOST lines=27 last=cell r11_sysid_measured_heat.py rc 0 55.5 s; expect2 ended rc=0 lines=80 last=RESULT load1=3.21; m3tsv ended rc=0 lines=7 last=RESULT swapins=0; m4tsv ended rc=0 lines=7 last=RESULT swapins=0
+1798765029 DONE returned
