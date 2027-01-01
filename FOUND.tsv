@@ -1,4 +1,4 @@
 sent_utc	head	finding	kind	settled_by	how_checked
 21:49Z	31f409aaca	F1 a capped source halves what the colder circuit gets, below no source and (small tank) below main	blocking	ac0f661fe1	circuit_split.py, 20 houses x 30 states x 6 capacities: no circuit under its no-source heat; 8 h walks: no floor colder than without the source, worst against main 1.07 K -> 0.05 K
 23:05Z	43f5790635	F2 a capped source makes the batch kernel 25 to 31 % slower (1 kW), the single step 6 to 12 %; the body counts only the step	blocking		
-2027-01-01T23:28Z	30d6c30e13bce1a8eae2f8b12d661c97c996271f	F3 valve_store.py:636: a source of capacity 0.0 with nothing to lift divides 0 by 0; 116 of 800 steps end not finite, base 0	note	open	zero_capacity.py beside fuzz.py
+2027-01-01T23:28Z	30d6c30e13bce1a8eae2f8b12d661c97c996271f	F3 valve_store.py:636: a source of capacity 0.0 with nothing to lift divides 0 by 0; 116 of 800 steps end not finite, base 0	note	295c1df04c	zero_capacity.py beside fuzz.py: 0 of 800 at 1db4ccab46; limits equal on 1920 cases
