@@ -25,3 +25,10 @@ for ln in(4452,5810,7905,7909):
     f=[x for x in ast.walk(T) if isinstance(x,(ast.FunctionDef,ast.AsyncFunctionDef)) and x.lineno<=ln<=x.end_lineno];f=max(f,key=lambda x:x.lineno)
     callers=[i+1 for i,l in enumerate(t.splitlines()) if f.name+'(' in l and 'def ' not in l]
     print(f'RESULT D1-s1-71_line_{ln}={f.name} (called at {callers[:5]})')
+# what a plan would pay: the mean actual price of the 6 hours the guess calls cheapest, against the day's mean (a flat guess)
+un=cl=be=0.
+for k in range(28,42):
+    d=d0+timedelta(days=k);act=.6*(shape/shape.mean())-.75+rng.normal(0,.03,24);lvl=float(act.mean())
+    p=np.array([m.predict(d+timedelta(hours=int(i)),lvl) for i in h]);q=np.maximum(0,p)
+    un+=act[np.argsort(p,kind='stable')[:6]].mean();cl+=act.mean() if np.ptp(q)==0 else act[np.argsort(q,kind='stable')[:6]].mean();be+=np.sort(act)[:6].mean()
+print(f'RESULT D2-s3-73_price_paid_unclamped={un/14:.3f} clamped={cl/14:.3f} best={be/14:.3f} price units')
