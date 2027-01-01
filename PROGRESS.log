@@ -32,3 +32,4 @@
 1798844334 CKPT prepr self-test at the head; gate next snapshot cbc3823b431a
 1798844340 HB waits for done-pp2
 1798844621 HB alive
+1798845059 HB waits for done-pp2
