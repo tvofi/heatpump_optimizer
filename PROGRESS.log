@@ -5,3 +5,4 @@
 1798775332 HB alive
 1798775333 HB load 1.01; feat_full LOST lines=3127 last=BrokenPipeError: [Errno 32] Broken pipe; num_coil ended rc=1 lines=1268 last=UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa3 in position 45: invalid; num_coil2 ended rc=0 lines=1663 last=cop_scale 1.0 margin K 0.9822; num_slab ended rc=0 lines=1251 last=two 36.0 tank drop at zero power K 0.9622
 1798775337 DONE returned
+1798775344 DONE finished
