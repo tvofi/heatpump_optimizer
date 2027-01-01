@@ -8000,6 +8000,7 @@
    "custom_components/heatpump_optimizer/zone_physics.py",
    "custom_components/heatpump_optimizer/zone_solver.py",
    "tests/env_drift.py",
+   "tests/golden.py",
    "tests/guard_pins.py",
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
@@ -8034,6 +8035,7 @@
    "tests/hastub/homeassistant/loader.py",
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
+   "tests/plants.py",
    "tests/profiles.py",
    "tests/solve_state.py"
   ],
