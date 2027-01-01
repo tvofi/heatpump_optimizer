@@ -491,6 +491,12 @@ class _PlanRecord:
     #: What its hot-water build owes the tank at each step's end, degC.
     requirement: np.ndarray | None = None
 
+    @property
+    def charge(self) -> np.ndarray:
+        """``dhw`` on the path that plans hot water."""
+        assert self.dhw is not None
+        return self.dhw
+
 
 @dataclass(frozen=True, kw_only=True)
 class _PlayedPlan(_PlanRecord):
@@ -556,7 +562,7 @@ def _avoid_priced_switches(
         # The steps the incumbent is itself short on excuse the candidate there.
         temps_of: dict[int, Any] = {}
         unheld: set[int] = set()
-        while (step := first_short(incumbent.dhw, incumbent.requirement, unheld)[1]) is not None:
+        while (step := first_short(incumbent.charge, incumbent.requirement, unheld)[1]) is not None:
             unheld.add(step)
         if (
             not np.any(plan.schedule[ban & ~forced_on] > 0)
@@ -1737,8 +1743,7 @@ def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incu
     p = opt.model.params
 
     def total(plan: _PlanRecord) -> float:
-        assert plan.dhw is not None
-        space, dhw = _realize_joint(opt.config.clamp_planned_levels, plan.space, plan.dhw, p.min_electrical_power, p.max_electrical_power)
+        space, dhw = _realize_joint(opt.config.clamp_planned_levels, plan.space, plan.charge, p.min_electrical_power, p.max_electrical_power)
         work.current().walked(len(space))
         tank = opt.model.simulate_trajectory_with_dhw(
             initial_state=h.initial_state, space_power_schedule=space, dhw_power_schedule=dhw, dt_hours=h.dt,
@@ -1752,8 +1757,7 @@ def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incu
 def _walk_inputs(opt: HeatPumpOptimizer, plan: _PlanRecord, p_max: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """W(S, D): the levels :func:`_realize_joint` ships and the space heat the walk receives through the
     vector the plan was scored with, never a rebuilt one (:func:`_shipped_and_received`)."""
-    assert plan.dhw is not None
-    space, dhw = _realize_joint(opt.config.clamp_planned_levels, plan.space, plan.dhw, opt.model.params.min_electrical_power, p_max)
+    space, dhw = _realize_joint(opt.config.clamp_planned_levels, plan.space, plan.charge, opt.model.params.min_electrical_power, p_max)
     space = duty_legs.served_heating(space, dhw, _duty_floor(opt), _leg_rule(opt))
     return space, dhw, _shipped_and_received(opt, space, dhw, plan.avail)[2]
 
@@ -1787,8 +1791,8 @@ def _self_priced_rounds(
     """Descended-arm self-pricing rounds on a coil; the last round's plan (or the unchanged schedule) at its own build's requirement."""
     walked = _walk_inputs(opt, plan, p_max)
     for step in range(_DESCENDED_PRICING_ROUNDS + 3):
-        space, dhw = plan.space, plan.dhw
-        assert dhw is not None and (wt := planner._dhw_coil_wood_forecast(h, walked[2], walked[1])) is not None
+        space, dhw = plan.space, plan.charge
+        assert (wt := planner._dhw_coil_wood_forecast(h, walked[2], walked[1])) is not None
         headroom = duty_legs.space_headroom(p_max, dhw, plan.avail, _duty_floor(opt))
         built, requirement = _dhw_build(
             planner, h, p_max, space_demand=np.where((dhw > 1e-6) & (space >= headroom - 1e-3), p_max, space),
@@ -1922,12 +1926,12 @@ def _played_plan(
     trail = WalkTrail()
     walk_of = partial(
         opt.model.simulate_trajectory_with_dhw, initial_state=h.initial_state, space_power_schedule=heat,
-        dhw_power_schedule=plan.dhw, weather=weather, step_hours=h.step_hours, dt_hours=h.dt,
+        dhw_power_schedule=plan.charge, weather=weather, step_hours=h.step_hours, dt_hours=h.dt,
         dhw_draw_rates=draw_rates, valve_targets=h.valve_targets)
     if whole:
         work.current().walked(h.n_steps)
     walk = walk_of(trail=trail) if whole else None
-    tank = planned_tank(opt.model, walk, walk_of, plan.dhw, weather, h.initial_state.dhw_temperature, draw_rates, h.dt)
+    tank = planned_tank(opt.model, walk, walk_of, plan.charge, weather, h.initial_state.dhw_temperature, draw_rates, h.dt)
     score = slot_drivers.scored(objective, plan.space, plan.dhw, plan.avail)
     breach = hot_water_breach_cost(plan.requirement, tank, h.prices) * opt.config.price_weight
     return score.with_hot_water(breach, tank, plan.requirement), breach, walk, trail
@@ -3925,8 +3929,7 @@ class HeatPumpOptimizer:
         to run to convergence. The wood-tank coil (#400) re-plans here against the solved space heating's
         wood trajectory; no compressor pin required.
         """
-        space_power, dhw_power = incumbent.space, incumbent.dhw
-        assert dhw_power is not None
+        space_power, dhw_power = incumbent.space, incumbent.charge
         try:
             headroom = duty_legs.space_headroom(
                 p_max, dhw_power, incumbent.avail, _duty_floor(self))
@@ -5289,8 +5292,8 @@ class HeatPumpOptimizer:
                 requirement=plan.requirement, heat=heat, score=score, walk=walk, end=trail.states[-1], dhw_breach_cost=breach)
 
         shipped = _lowest_arm(arm_through, h.branch_descents)
-        optimal_dhw, walk = shipped.dhw, shipped.walk
-        assert optimal_dhw is not None and isinstance(walk, DhwTracks)
+        optimal_dhw, walk = shipped.charge, shipped.walk
+        assert isinstance(walk, DhwTracks)
         dhw_temps = walk.dhw
 
         baseline_dhw, baseline_cost, predicted_cost, dhw_cost = (
