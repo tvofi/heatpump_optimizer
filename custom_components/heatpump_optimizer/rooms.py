@@ -164,7 +164,7 @@ def zones_published(
     if not groups:
         return {}
     air = zone_temperatures(params, state)[0].tolist()
-    own = zone_configs(config) or (config,) * len(groups)
+    own = zone_configs(config)
     reports = (report or {}).get("groups", {})
     rows: list[ZoneView] = []
     for i, (group, limits) in enumerate(zip(groups, own)):

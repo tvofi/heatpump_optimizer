@@ -15297,6 +15297,7 @@ import json as _zp_json  # noqa: E402
 from heatpump_optimizer import rooms as _zp_rooms, sensor as _zp_sensor, services as _zp_services  # noqa: E402
 from heatpump_optimizer import zone_answers as _zp_za, zone_groups as _zp_zg  # noqa: E402
 from heatpump_optimizer.optimizer import OptimizationConfig as _ZpConfig  # noqa: E402
+from heatpump_optimizer.zone_solver import zone_comforts as _zp_zones  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _ZpParams, ThermalState as _ZpState  # noqa: E402
 
 #: The recorder's limit on one state's attributes, bytes.
@@ -15359,7 +15360,7 @@ R.check("zones, null control: the hot-water plan and a house without groups show
 _zp_max = _zp_groups(32, "\U0001F3E0" * _zp_za.LABEL_MAX_CHARS)
 _zp_full = _zp_rooms.zones_published(
     _ZpParams(zone_groups=_zp_max), _ZpState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0),
-    _ZpConfig(), datetime.now(timezone.utc), [(20.55, 1234.5)] * 32,
+    _ZpConfig(zones=_zp_zones(_zp_max)), datetime.now(timezone.utc), [(20.55, 1234.5)] * 32,
     {"groups": {g.group_id: {"verdict": "always_calling", "call_share": 0.4567} for g in _zp_max}})["zones"]
 _zp_recorded = {key: value for key, value in _zp_attrs.items() if key not in _zp_plan._unrecorded_attributes}
 _zp_bytes = [len(_zp_json.dumps(v, ensure_ascii=False).encode()) for v in (_zp_full, _zp_recorded)]
