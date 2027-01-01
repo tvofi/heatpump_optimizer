@@ -1,0 +1,10 @@
+idle: Hz=None for 0.0 kW; differs={}; raw={'number.dhw': 30, 'number.water': 25, 'switch.hp': 'turn_off', 't/set': '-2', 'number.curve': -2, 'number.valve': 21.5}
+min-cold-tank: Hz=24.0 for 1.0 kW; differs={}; raw={'select.mode': 'Heating', 'switch.hp': 'turn_on', 't/set': '-2', 'number.curve': -2, 'number.freq': 24.0, 'number.valve': 21.5}
+partial: Hz=50.0 for 2.5 kW; differs={}; raw={'select.mode': 'Heating', 'switch.hp': 'turn_on', 't/set': '-2', 'number.curve': -2, 'number.freq': 50.0, 'number.valve': 21.5}
+full: Hz=80.0 for 4.0 kW; differs={}; raw={'select.mode': 'Heating', 'switch.hp': 'turn_on', 't/set': '-2', 'number.curve': -2, 'number.freq': 80.0, 'number.valve': 21.5}
+dhw-only: Hz=40.0 for 2.0 kW; differs={}; raw={'select.mode': 'DHW (Hot Water)', 'switch.hp': 'turn_on', 't/set': '-2', 'number.curve': -2, 'number.freq': 40.0, 'number.valve': 21.5}
+both: Hz=90.0 for 4.5 kW; differs={}; raw={'select.mode': 'Heating', 'switch.hp': 'turn_on', 't/set': '-2', 'number.curve': -2, 'number.freq': 90.0, 'number.valve': 21.5}
+RESULT writer_violations=0 of 30 writes
+RESULT thread_factor=1.00
+RESULT load1=3.09
+RESULT swapins=0 count
