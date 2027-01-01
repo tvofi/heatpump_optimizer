@@ -18,3 +18,4 @@
 1798802910 HB load 0.16; shard1 ended rc=0 lines=12 last=| D4-s3-10 | vacuous_states |  | 2 | by-hand | to_zero | 0 | moved | False | by-; shard2 ended rc=0 lines=7 last=| D4-s3-75 | banner_divergent_props |  | 4 | by-hand | to_zero |  | by-hand |  |
 1798802971 HB waits for never-d4
 1798803213 HB load 0.08; hand ended rc=0 lines=19 last=RESULT swapins=0 count; shard1 ended rc=0 lines=12 last=| D4-s3-10 | vacuous_states |  | 2 | by-hand | to_zero | 0 | moved | False | by-; shard2 ended rc=0 lines=7 last=| D4-s3-75 | banner_divergent_props |  | 4 | by-hand | to_zero |  | by-hand |  |
+1798803251 CKPT measurements done, writing report snapshot 3d73235d172f
