@@ -1124,9 +1124,9 @@ class ScaleProbe:
     """Whether the draw follows the HEAT ask, ``asked_kw x cop_scale``, and
     the scale owed while that is being found out.
 
-    A heat-led pump's draw answers the scale; a pump that sets its own power,
-    or that draws the electrical power it is asked for, does not, and its
-    ratio of draw to ask would walk the scale to a clamp (owner ruling D4). ``dither`` is the experiment that tells them apart,
+    A heat-led pump's draw answers the scale. A pump that sets its own power,
+    or draws the electrical power it is asked for, does not: its ratio of draw
+    to ask would walk the scale to a clamp (owner ruling D4). ``dither`` is the experiment that tells them apart,
     around ``base``, the scale the first admitted row was priced at. While
     ``response`` is pending no admitted row folds (``MeasuredCop.judge_ratio``),
     so the scale moves only as the probe moves it: :meth:`owed_scale` is the
@@ -1389,10 +1389,10 @@ class MeasuredCop:
 
     @staticmethod
     def _admits(state: str, draw: DrawRange | None, measured_heat: bool) -> bool:
-        """Whether an interval is judged on the heat ask (``scale_response``):
-        a window exists, its evidence is unobtainable or says the draw follows
-        the ELECTRICAL ask, which a pump commanded in power does whatever its
-        efficiency, and the install measures no heat (``probe_install(...).measured_heat``)."""
+        """Whether an interval is judged on the heat ask (``scale_response``): a window
+        exists, and the install measures no heat (``probe_install(...).measured_heat``).
+        Its evidence is unobtainable, or says the draw follows the ELECTRICAL
+        ask, which a pump commanded in power does whatever its efficiency."""
         return state in (ASK_UNOBTAINABLE, ASK_FOLLOWS) and draw is not None and not measured_heat
 
     def sets_own_power(self, draw: DrawRange | None) -> bool:
@@ -1433,13 +1433,12 @@ class MeasuredCop:
         (``draw_range.ask_evidence``) refuses every interval, within the
         tolerance or not (``COP_REFUSED_OFF_ASK``: a pump that sets its own
         power, whose ratio would fold as a COP shift, #2262). While the
-        evidence is pending the interval is HELD, not folded, at any ratio
-        where no heat is measured -- ``row`` joins ``held``, the interval reads
-        ``COP_REFUSED_NO_EVIDENCE``, and :meth:`release` folds or drops it once
-        the evidence says which -- so no pump's draw moves the scale it is
-        judged against while the window fills. Where the evidence is
-        unobtainable nothing would ever release it, so it folds only where base
-        would have -- :meth:`_base_folds`: an install whose asks never span
+        evidence is pending the interval is HELD, at any ratio where no heat is
+        measured: ``row`` joins ``held`` and reads ``COP_REFUSED_NO_EVIDENCE``.
+        :meth:`release` folds or drops it once the evidence says which, so no
+        pump's draw moves the scale it is judged against while the window
+        fills. Where the evidence is unobtainable nothing would release it, so
+        it folds only where :meth:`_base_folds`: an install whose asks never span
         ``FOLLOW_ASK_SPAN`` keeps base's reach for them. Where :meth:`_admits`
         holds, the interval joins the probe instead: under ``ASK_IGNORED`` it
         reads ``COP_REFUSED_OFF_ASK``, under ``ASK_FOLLOWS`` it folds, and

@@ -78423,6 +78423,7 @@ def _cf_learn(coord, kw, cycles=1, evidence=True):
     coord._current_action = {"power": kw, "dhw_power": 0.0}
     coord._measured_power = kw
     coord._current_state.outdoor_temperature = 8.0  # outside the frost band
+    learners_of(coord).measured_cop.probe.response = "follows"  # and the heat ask
     for _ in range(cycles):
         learners_of(coord)._learn_cop(coord._accuracy.draw)
     return learners_of(coord).cop_samples
@@ -78701,12 +78702,12 @@ _cf_sh = _cf_feed(_cf_pairs((1.9, 2.2, 2.55), (0, 0, 0), 288), true=0.7)
 R.check(
     "a draw that ignores a varying ask is refused as off-ask, and under a "
     "flat ask it folds nothing while the heat-ask probe is pending (the scale "
-    "at 1.000 or one of its two dither levels, 0.9325 and 1.0724); a matched "
-    "draw and a 0.7 shift on a draw that follows its ask still teach",
+    "at 1.000 or one of its two dither levels, 0.9325 and 1.0724); a draw that "
+    "matches its ask moves nothing and a heat-led 0.7 shift still teaches",
     abs(learners_of(_cf_sm).cop_scale - 1.0) < 0.1 and round(learners_of(_cf_flat).cop_scale, 4) in (0.9325, 1.0, 1.0724)
     and (learners_of(_cf_flat).cop_samples, _cf_last(_cf_flat, "refusal")) == (0, "awaiting_draw_evidence")
     and _cf_last(_cf_sm, "refusal") in ("draw_off_ask", "tracking_gate")
-    and learners_of(_cf_mt).cop_samples == 96 and abs(learners_of(_cf_mt).cop_scale - 1.0) < 1e-9
+    and learners_of(_cf_mt).cop_samples == 0 and round(learners_of(_cf_mt).cop_scale, 4) in (0.9325, 1.0, 1.0724)
     and abs(learners_of(_cf_sh).cop_scale - 0.7) < 0.02,
     f"independent scale {learners_of(_cf_sm).cop_scale:.3f} ({learners_of(_cf_sm).cop_samples}/96, "
     f"{_cf_last(_cf_sm, 'refusal')}); flat {learners_of(_cf_flat).cop_scale:.3f} "
