@@ -18,3 +18,4 @@
 1798778957 HB load 0.91; defrostfix running 20m lines=0 last=; entclean ended rc=0 lines=1 last=clean entities rc=1 fails=78 marks=0 secs=142; slotb ended rc=0 lines=14 last=clean setup_outcomes rc=0 fails=2 marks=0 secs=643; slotrest ended rc=0 lines=8 last=REST-DONE; v1 ended rc=0 lines=1 last=ALLDONE; warm ended rc=0 lines=0 last=; warm2 ended rc=0 lines=0 last=; warm3 ended rc=0 lines=0 last=
 1798779260 HB load 1.00; defrostfix running 25m lines=0 last=; entclean ended rc=0 lines=1 last=clean entities rc=1 fails=78 marks=0 secs=142; slotb ended rc=0 lines=14 last=clean setup_outcomes rc=0 fails=2 marks=0 secs=643; slotrest ended rc=0 lines=8 last=REST-DONE; v1 ended rc=0 lines=1 last=ALLDONE; warm ended rc=0 lines=0 last=; warm2 ended rc=0 lines=0 last=; warm3 ended rc=0 lines=0 last=
 1798779527 DONE returned
+1798779534 DONE finished
