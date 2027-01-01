@@ -1,0 +1,267 @@
+[
+ {
+  "id": "D2-s3-01",
+  "harness": "dev/audit/rounds/round13/D2/s3/m4_money.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "coordinator_comfort_weight_SEK",
+  "expected": null,
+  "got": "5",
+  "rc": 0,
+  "seconds": 70.8,
+  "reproduced": "by-hand",
+  "other": {
+   "coordinator_comfort_weight_EUR": "5",
+   "coordinator_comfort_weight_JPY": "5",
+   "added_breach_kh_k20_max": "0.359",
+   "added_breach_kh_k20_min": "0.000",
+   "added_breach_kh_k20_mean_drop_top": "0.026",
+   "worst_margin_k20": "-0.401",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.75",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": "5",
+  "perturbation": "not-moved",
+  "void": true,
+  "null_value": "5"
+ },
+ {
+  "id": "D2-s3-71",
+  "harness": "dev/audit/rounds/round13/D2/s3-twin/h_m4_dup_last_slot.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "dropped_steps_hourly",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "perturbed": "0",
+   "hooked_calls": "191",
+   "dropped_steps_15min": "1",
+   "covers_now_last_15min": "0",
+   "covers_now_last_hour": "0",
+   "machine": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.98",
+  "thread_factor": "1.0003",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s3-72",
+  "harness": "dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_sigma.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "min_sigma",
+  "expected": null,
+  "got": "-0.834305",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "perturbed": "0",
+   "hooked_calls": "72",
+   "max_sigma": "-0.233465",
+   "machine": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.98",
+  "thread_factor": "1.0006",
+  "direction": "sign_flip",
+  "perturbed": "0.233465",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s3-73",
+  "harness": "dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_extend_clamp.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "extended_mean_price",
+  "expected": null,
+  "got": "0.0",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "perturbed": "0",
+   "hooked_calls": "1",
+   "extended_min_price": "0.0",
+   "null_untrained_mean": "-0.5",
+   "machine": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.98",
+  "thread_factor": "1.0008",
+  "direction": "down",
+  "perturbed": "-0.626984",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0.0"
+ },
+ {
+  "id": "D2-s3-74",
+  "harness": "dev/audit/rounds/round13/D2/s3-twin/h_m4_topk_plateau_gap.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "fd_down_tied_runnerup",
+  "expected": null,
+  "got": "0.0",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "perturbed": "0",
+   "hooked_calls": "18",
+   "val_center": "400.0",
+   "batch_val_center": "400.0",
+   "fd_up_tied_runnerup": "20.0",
+   "machine": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.98",
+  "thread_factor": "1.0026",
+  "direction": "up",
+  "perturbed": "9.587131",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s3-75",
+  "harness": "dev/audit/rounds/round13/D2/s3-twin/h_m4_shortfall_scale.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "scale_ratio_001_vs_100",
+  "expected": null,
+  "got": "50.746269",
+  "rc": 0,
+  "seconds": 0.5,
+  "reproduced": "by-hand",
+  "other": {
+   "perturbed": "0",
+   "hooked_calls": "3",
+   "breach_scaled_001": "816000.0",
+   "breach_scaled_1": "24000.0",
+   "breach_scaled_100": "16080.0",
+   "machine": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.98",
+  "thread_factor": "1.0057",
+  "direction": "down",
+  "perturbed": "1.0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s3-76",
+  "harness": "dev/audit/rounds/round13/D2/s3-twin/h_m3_space_only_approach_end.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "end_slab_diff_k",
+  "expected": null,
+  "got": "0.4685",
+  "rc": 0,
+  "seconds": 6.0,
+  "reproduced": "by-hand",
+  "other": {
+   "perturbed": "0",
+   "hooked_calls": "1",
+   "end_room_diff_k": "0.248906",
+   "deferred_energy_cost": "33.509667",
+   "predicted_savings": "40.191819",
+   "machine": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.98",
+  "thread_factor": "1.0",
+  "direction": "to_zero",
+  "perturbed": "0.0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s3-77",
+  "harness": "dev/audit/rounds/round13/D2/s3-twin/h_m3_book_metered_none_spot.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "grid_fee_sek",
+  "expected": null,
+  "got": "0.25",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "perturbed": "0",
+   "hooked_calls": "1",
+   "grid_fee_true_sek": "0.1",
+   "grid_fee_error_sek": "0.15",
+   "machine": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.98",
+  "thread_factor": "1.0016",
+  "direction": "down",
+  "perturbed": "0.1",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s3-78",
+  "harness": "dev/audit/rounds/round13/D2/s3-twin/h_m4_cent_symbol.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "normalized_price",
+  "expected": null,
+  "got": "15.0",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "perturbed": "0",
+   "hooked_calls": "3",
+   "raw_normalize_none": "1",
+   "null_c_kwh_price": "0.15",
+   "machine": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.98",
+  "thread_factor": "1.0022",
+  "direction": "down",
+  "perturbed": "0.15",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "15.0"
+ }
+]

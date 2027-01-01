@@ -1,0 +1,401 @@
+| id | metric | expected | got | reproduced | direction | perturbed | perturbation | void | null_value | load1 | thread_factor | flags |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| D2-s3-01 | coordinator_comfort_weight_SEK |  | 5 | by-hand | down | 5 | not-moved | True | 5 | 0.75 | 1.000 | tree unchecked |
+| D2-s3-71 | dropped_steps_hourly |  | 4 | by-hand | to_zero | 0 | moved | False | by-hand | 0.98 | 1.0003 | tree unchecked |
+| D2-s3-72 | min_sigma |  | -0.834305 | by-hand | sign_flip | 0.233465 | moved | False | by-hand | 0.98 | 1.0006 | tree unchecked |
+| D2-s3-73 | extended_mean_price |  | 0.0 | by-hand | down | -0.626984 | moved | False | 0.0 | 0.98 | 1.0008 | tree unchecked |
+| D2-s3-74 | fd_down_tied_runnerup |  | 0.0 | by-hand | up | 9.587131 | moved | False | by-hand | 0.98 | 1.0026 | tree unchecked |
+| D2-s3-75 | scale_ratio_001_vs_100 |  | 50.746269 | by-hand | down | 1.0 | moved | False | by-hand | 0.98 | 1.0057 | tree unchecked |
+| D2-s3-76 | end_slab_diff_k |  | 0.4685 | by-hand | to_zero | 0.0 | moved | False | by-hand | 0.98 | 1.0 | tree unchecked |
+| D2-s3-77 | grid_fee_sek |  | 0.25 | by-hand | down | 0.1 | moved | False | by-hand | 0.98 | 1.0016 | tree unchecked |
+| D2-s3-78 | normalized_price |  | 15.0 | by-hand | down | 0.15 | moved | False | 15.0 | 0.98 | 1.0022 | tree unchecked |
+=== D2-s3-01 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3/m4_money.py --scale
+CELL shoulder two=1 k=20 cost/k=56.116 ratio=0.9856 breach_kh=0.059 margin=-0.17 mean=18.79 saving%=39.0
+CELL shoulder two=1 k=50 cost/k=55.992 ratio=0.9834 breach_kh=0.111 margin=-0.24 mean=18.71 saving%=39.1
+CELL summer_negative two=0 k=1 cost/k=13.341 ratio=1.0000 breach_kh=0.000 margin=2.24 mean=20.06 saving%=39.7
+CELL summer_negative two=0 k=0.1 cost/k=14.583 ratio=1.0931 breach_kh=0.000 margin=3.20 mean=20.43 saving%=30.8
+CELL summer_negative two=0 k=20 cost/k=8.527 ratio=0.6392 breach_kh=0.000 margin=-0.00 mean=18.31 saving%=46.6
+CELL summer_negative two=0 k=50 cost/k=8.485 ratio=0.6360 breach_kh=0.001 margin=-0.00 mean=18.31 saving%=46.6
+CELL summer_negative two=1 k=1 cost/k=16.936 ratio=1.0000 breach_kh=0.000 margin=0.55 mean=19.45 saving%=27.5
+CELL summer_negative two=1 k=0.1 cost/k=18.719 ratio=1.1053 breach_kh=0.000 margin=2.11 mean=19.97 saving%=20.4
+CELL summer_negative two=1 k=20 cost/k=15.009 ratio=0.8862 breach_kh=0.015 margin=-0.06 mean=18.71 saving%=33.4
+CELL summer_negative two=1 k=50 cost/k=14.809 ratio=0.8744 breach_kh=0.048 margin=-0.14 mean=18.61 saving%=34.0
+CELL summer_typical two=0 k=1 cost/k=15.073 ratio=1.0000 breach_kh=0.000 margin=2.70 mean=20.14 saving%=40.4
+CELL summer_typical two=0 k=0.1 cost/k=16.656 ratio=1.1050 breach_kh=0.000 margin=3.12 mean=20.41 saving%=39.0
+CELL summer_typical two=0 k=20 cost/k=7.509 ratio=0.4982 breach_kh=0.000 margin=0.01 mean=18.03 saving%=44.4
+CELL summer_typical two=0 k=50 cost/k=7.509 ratio=0.4982 breach_kh=0.000 margin=0.01 mean=18.03 saving%=44.4
+CELL summer_typical two=1 k=1 cost/k=19.566 ratio=1.0000 breach_kh=0.000 margin=0.00 mean=19.25 saving%=39.0
+CELL summer_typical two=1 k=0.1 cost/k=30.324 ratio=1.5498 breach_kh=0.000 margin=1.77 mean=19.90 saving%=20.8
+CELL summer_typical two=1 k=20 cost/k=18.964 ratio=0.9692 breach_kh=0.003 margin=-0.01 mean=19.19 saving%=39.9
+CELL summer_typical two=1 k=50 cost/k=18.667 ratio=0.9541 breach_kh=0.058 margin=-0.11 mean=19.13 saving%=40.2
+CELL winter_extreme two=0 k=1 cost/k=57.606 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=63.1
+CELL winter_extreme two=0 k=0.1 cost/k=89.412 ratio=1.5521 breach_kh=0.000 margin=1.94 mean=20.03 saving%=57.5
+CELL winter_extreme two=0 k=20 cost/k=57.606 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=63.1
+CELL winter_extreme two=0 k=50 cost/k=57.606 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=63.1
+CELL winter_extreme two=1 k=1 cost/k=112.939 ratio=1.0000 breach_kh=0.000 margin=-0.00 mean=18.94 saving%=57.5
+CELL winter_extreme two=1 k=0.1 cost/k=133.707 ratio=1.1839 breach_kh=0.000 margin=0.68 mean=19.56 saving%=53.6
+CELL winter_extreme two=1 k=20 cost/k=109.994 ratio=0.9739 breach_kh=0.359 margin=-0.40 mean=18.68 saving%=58.9
+CELL winter_extreme two=1 k=50 cost/k=106.005 ratio=0.9386 breach_kh=1.088 margin=-0.69 mean=18.54 saving%=59.6
+CELL winter_moderate two=0 k=1 cost/k=49.011 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=34.1
+CELL winter_moderate two=0 k=0.1 cost/k=81.382 ratio=1.6605 breach_kh=0.000 margin=2.62 mean=20.30 saving%=25.7
+CELL winter_moderate two=0 k=20 cost/k=46.100 ratio=0.9406 breach_kh=0.020 margin=-0.07 mean=19.02 saving%=34.7
+CELL winter_moderate two=0 k=50 cost/k=45.132 ratio=0.9208 breach_kh=0.085 margin=-0.16 mean=18.95 saving%=34.8
+CELL winter_moderate two=1 k=1 cost/k=93.148 ratio=1.0000 breach_kh=0.000 margin=-0.00 mean=18.84 saving%=30.1
+CELL winter_moderate two=1 k=0.1 cost/k=106.499 ratio=1.1433 breach_kh=0.000 margin=0.99 mean=19.62 saving%=23.0
+CELL winter_moderate two=1 k=20 cost/k=87.442 ratio=0.9387 breach_kh=0.094 margin=-0.24 mean=18.56 saving%=31.3
+CELL winter_moderate two=1 k=50 cost/k=86.287 ratio=0.9263 breach_kh=0.382 margin=-0.45 mean=18.56 saving%=31.7
+CELL winter_narrow two=0 k=1 cost/k=81.252 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=18.95 saving%=26.0
+CELL winter_narrow two=0 k=0.1 cost/k=113.150 ratio=1.3926 breach_kh=0.000 margin=2.81 mean=20.28 saving%=18.7
+CELL winter_narrow two=0 k=20 cost/k=77.203 ratio=0.9502 breach_kh=0.003 margin=-0.01 mean=18.57 saving%=26.7
+CELL winter_narrow two=0 k=50 cost/k=76.537 ratio=0.9420 breach_kh=0.054 margin=-0.05 mean=18.56 saving%=26.7
+CELL winter_narrow two=1 k=1 cost/k=123.830 ratio=1.0000 breach_kh=0.000 margin=0.00 mean=18.76 saving%=23.8
+CELL winter_narrow two=1 k=0.1 cost/k=137.250 ratio=1.1084 breach_kh=0.000 margin=0.97 mean=19.59 saving%=17.1
+CELL winter_narrow two=1 k=20 cost/k=121.583 ratio=0.9819 breach_kh=0.061 margin=-0.18 mean=18.64 saving%=24.9
+CELL winter_narrow two=1 k=50 cost/k=120.909 ratio=0.9764 breach_kh=0.285 margin=-0.40 mean=18.60 saving%=25.2
+CELL winter_typical two=0 k=1 cost/k=31.460 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.30 saving%=50.3
+CELL winter_typical two=0 k=0.1 cost/k=58.928 ratio=1.8731 breach_kh=0.000 margin=2.70 mean=20.34 saving%=44.4
+CELL winter_typical two=0 k=20 cost/k=31.460 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.30 saving%=50.3
+CELL winter_typical two=0 k=50 cost/k=31.460 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.30 saving%=50.3
+CELL winter_typical two=1 k=1 cost/k=68.882 ratio=1.0000 breach_kh=0.000 margin=-0.00 mean=19.13 saving%=45.8
+CELL winter_typical two=1 k=0.1 cost/k=87.155 ratio=1.2653 breach_kh=0.000 margin=1.11 mean=19.71 saving%=40.6
+CELL winter_typical two=1 k=20 cost/k=66.794 ratio=0.9697 breach_kh=0.111 margin=-0.23 mean=18.87 saving%=46.7
+CELL winter_typical two=1 k=50 cost/k=65.459 ratio=0.9503 breach_kh=0.365 margin=-0.40 mean=18.83 saving%=47.1
+RESULT added_breach_kh_k20_max=0.359 K*h
+RESULT added_breach_kh_k20_min=0.000 K*h
+RESULT added_breach_kh_k20_mean_drop_top=0.026 K*h
+RESULT worst_margin_k20=-0.401 K
+RESULT cost_ratio_k0.1_min=1.0931 ratio
+RESULT cost_ratio_k0.1_max=1.8731 ratio
+RESULT cost_ratio_k0.1_mean_drop_top=1.2580 ratio
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.99 load
+RESULT swapins=0 pages
+
+=== D2-s3-01 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3/m4_money.py --scale --perturb
+CELL shoulder two=1 k=20 cost/k=57.370 ratio=1.0076 breach_kh=0.000 margin=0.00 mean=18.71 saving%=37.9
+CELL shoulder two=1 k=50 cost/k=57.426 ratio=1.0086 breach_kh=0.000 margin=-0.00 mean=18.75 saving%=37.6
+CELL summer_negative two=0 k=1 cost/k=13.341 ratio=1.0000 breach_kh=0.000 margin=2.24 mean=20.06 saving%=39.7
+CELL summer_negative two=0 k=0.1 cost/k=13.074 ratio=0.9799 breach_kh=0.000 margin=2.23 mean=20.03 saving%=40.0
+CELL summer_negative two=0 k=20 cost/k=13.169 ratio=0.9871 breach_kh=0.000 margin=2.31 mean=20.07 saving%=39.6
+CELL summer_negative two=0 k=50 cost/k=13.277 ratio=0.9952 breach_kh=0.000 margin=2.34 mean=20.09 saving%=39.5
+CELL summer_negative two=1 k=1 cost/k=16.936 ratio=1.0000 breach_kh=0.000 margin=0.55 mean=19.45 saving%=27.5
+CELL summer_negative two=1 k=0.1 cost/k=17.016 ratio=1.0047 breach_kh=0.000 margin=0.53 mean=19.47 saving%=27.3
+CELL summer_negative two=1 k=20 cost/k=16.972 ratio=1.0021 breach_kh=0.000 margin=0.46 mean=19.43 saving%=27.4
+CELL summer_negative two=1 k=50 cost/k=17.071 ratio=1.0080 breach_kh=0.000 margin=0.57 mean=19.49 saving%=27.1
+CELL summer_typical two=0 k=1 cost/k=15.073 ratio=1.0000 breach_kh=0.000 margin=2.70 mean=20.14 saving%=40.4
+CELL summer_typical two=0 k=0.1 cost/k=15.073 ratio=1.0000 breach_kh=0.000 margin=2.70 mean=20.14 saving%=40.4
+CELL summer_typical two=0 k=20 cost/k=15.073 ratio=1.0000 breach_kh=0.000 margin=2.70 mean=20.14 saving%=40.4
+CELL summer_typical two=0 k=50 cost/k=15.073 ratio=1.0000 breach_kh=0.000 margin=2.70 mean=20.14 saving%=40.4
+CELL summer_typical two=1 k=1 cost/k=19.566 ratio=1.0000 breach_kh=0.000 margin=0.00 mean=19.25 saving%=39.0
+CELL summer_typical two=1 k=0.1 cost/k=19.602 ratio=1.0019 breach_kh=0.000 margin=-0.00 mean=19.29 saving%=39.0
+CELL summer_typical two=1 k=20 cost/k=19.553 ratio=0.9993 breach_kh=0.000 margin=0.00 mean=19.27 saving%=39.1
+CELL summer_typical two=1 k=50 cost/k=19.553 ratio=0.9993 breach_kh=0.000 margin=0.00 mean=19.27 saving%=39.1
+CELL winter_extreme two=0 k=1 cost/k=57.606 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=63.1
+CELL winter_extreme two=0 k=0.1 cost/k=57.606 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=63.1
+CELL winter_extreme two=0 k=20 cost/k=57.606 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=63.1
+CELL winter_extreme two=0 k=50 cost/k=57.606 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=63.1
+CELL winter_extreme two=1 k=1 cost/k=112.939 ratio=1.0000 breach_kh=0.000 margin=-0.00 mean=18.94 saving%=57.5
+CELL winter_extreme two=1 k=0.1 cost/k=113.085 ratio=1.0013 breach_kh=0.000 margin=-0.00 mean=18.89 saving%=57.7
+CELL winter_extreme two=1 k=20 cost/k=111.843 ratio=0.9903 breach_kh=0.000 margin=-0.00 mean=18.96 saving%=57.3
+CELL winter_extreme two=1 k=50 cost/k=116.551 ratio=1.0320 breach_kh=0.000 margin=-0.00 mean=18.99 saving%=57.5
+CELL winter_moderate two=0 k=1 cost/k=49.011 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=34.1
+CELL winter_moderate two=0 k=0.1 cost/k=49.011 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=34.1
+CELL winter_moderate two=0 k=20 cost/k=49.011 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=34.1
+CELL winter_moderate two=0 k=50 cost/k=49.011 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=34.1
+CELL winter_moderate two=1 k=1 cost/k=93.148 ratio=1.0000 breach_kh=0.000 margin=-0.00 mean=18.84 saving%=30.1
+CELL winter_moderate two=1 k=0.1 cost/k=95.689 ratio=1.0273 breach_kh=0.000 margin=-0.00 mean=18.87 saving%=29.5
+CELL winter_moderate two=1 k=20 cost/k=89.952 ratio=0.9657 breach_kh=0.000 margin=-0.00 mean=18.80 saving%=30.0
+CELL winter_moderate two=1 k=50 cost/k=93.764 ratio=1.0066 breach_kh=0.000 margin=-0.00 mean=18.89 saving%=29.6
+CELL winter_narrow two=0 k=1 cost/k=81.252 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=18.95 saving%=26.0
+CELL winter_narrow two=0 k=0.1 cost/k=81.240 ratio=0.9999 breach_kh=0.000 margin=0.31 mean=18.94 saving%=26.0
+CELL winter_narrow two=0 k=20 cost/k=81.252 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=18.95 saving%=26.0
+CELL winter_narrow two=0 k=50 cost/k=81.253 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=18.95 saving%=26.0
+CELL winter_narrow two=1 k=1 cost/k=123.830 ratio=1.0000 breach_kh=0.000 margin=0.00 mean=18.76 saving%=23.8
+CELL winter_narrow two=1 k=0.1 cost/k=122.463 ratio=0.9890 breach_kh=0.000 margin=0.00 mean=18.87 saving%=23.6
+CELL winter_narrow two=1 k=20 cost/k=123.559 ratio=0.9978 breach_kh=0.000 margin=-0.00 mean=18.80 saving%=24.0
+CELL winter_narrow two=1 k=50 cost/k=124.282 ratio=1.0037 breach_kh=0.000 margin=0.01 mean=18.88 saving%=23.8
+CELL winter_typical two=0 k=1 cost/k=31.460 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.30 saving%=50.3
+CELL winter_typical two=0 k=0.1 cost/k=31.460 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.30 saving%=50.3
+CELL winter_typical two=0 k=20 cost/k=31.460 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.30 saving%=50.3
+CELL winter_typical two=0 k=50 cost/k=31.460 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.30 saving%=50.3
+CELL winter_typical two=1 k=1 cost/k=68.882 ratio=1.0000 breach_kh=0.000 margin=-0.00 mean=19.13 saving%=45.8
+CELL winter_typical two=1 k=0.1 cost/k=68.301 ratio=0.9916 breach_kh=0.000 margin=0.00 mean=19.01 saving%=45.3
+CELL winter_typical two=1 k=20 cost/k=70.093 ratio=1.0176 breach_kh=0.000 margin=0.00 mean=19.11 saving%=45.5
+CELL winter_typical two=1 k=50 cost/k=69.095 ratio=1.0031 breach_kh=0.000 margin=-0.00 mean=19.10 saving%=45.6
+RESULT added_breach_kh_k20_max=0.000 K*h
+RESULT added_breach_kh_k20_min=-0.000 K*h
+RESULT added_breach_kh_k20_mean_drop_top=-0.000 K*h
+RESULT worst_margin_k20=-0.000 K
+RESULT cost_ratio_k0.1_min=0.9766 ratio
+RESULT cost_ratio_k0.1_max=1.0273 ratio
+RESULT cost_ratio_k0.1_mean_drop_top=0.9993 ratio
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.94 load
+RESULT swapins=0 pages
+
+=== D2-s3-01 null rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3/m4_money.py --scale --perturb
+CELL shoulder two=1 k=20 cost/k=57.370 ratio=1.0076 breach_kh=0.000 margin=0.00 mean=18.71 saving%=37.9
+CELL shoulder two=1 k=50 cost/k=57.426 ratio=1.0086 breach_kh=0.000 margin=-0.00 mean=18.75 saving%=37.6
+CELL summer_negative two=0 k=1 cost/k=13.341 ratio=1.0000 breach_kh=0.000 margin=2.24 mean=20.06 saving%=39.7
+CELL summer_negative two=0 k=0.1 cost/k=13.074 ratio=0.9799 breach_kh=0.000 margin=2.23 mean=20.03 saving%=40.0
+CELL summer_negative two=0 k=20 cost/k=13.169 ratio=0.9871 breach_kh=0.000 margin=2.31 mean=20.07 saving%=39.6
+CELL summer_negative two=0 k=50 cost/k=13.277 ratio=0.9952 breach_kh=0.000 margin=2.34 mean=20.09 saving%=39.5
+CELL summer_negative two=1 k=1 cost/k=16.936 ratio=1.0000 breach_kh=0.000 margin=0.55 mean=19.45 saving%=27.5
+CELL summer_negative two=1 k=0.1 cost/k=17.016 ratio=1.0047 breach_kh=0.000 margin=0.53 mean=19.47 saving%=27.3
+CELL summer_negative two=1 k=20 cost/k=16.972 ratio=1.0021 breach_kh=0.000 margin=0.46 mean=19.43 saving%=27.4
+CELL summer_negative two=1 k=50 cost/k=17.071 ratio=1.0080 breach_kh=0.000 margin=0.57 mean=19.49 saving%=27.1
+CELL summer_typical two=0 k=1 cost/k=15.073 ratio=1.0000 breach_kh=0.000 margin=2.70 mean=20.14 saving%=40.4
+CELL summer_typical two=0 k=0.1 cost/k=15.073 ratio=1.0000 breach_kh=0.000 margin=2.70 mean=20.14 saving%=40.4
+CELL summer_typical two=0 k=20 cost/k=15.073 ratio=1.0000 breach_kh=0.000 margin=2.70 mean=20.14 saving%=40.4
+CELL summer_typical two=0 k=50 cost/k=15.073 ratio=1.0000 breach_kh=0.000 margin=2.70 mean=20.14 saving%=40.4
+CELL summer_typical two=1 k=1 cost/k=19.566 ratio=1.0000 breach_kh=0.000 margin=0.00 mean=19.25 saving%=39.0
+CELL summer_typical two=1 k=0.1 cost/k=19.602 ratio=1.0019 breach_kh=0.000 margin=-0.00 mean=19.29 saving%=39.0
+CELL summer_typical two=1 k=20 cost/k=19.553 ratio=0.9993 breach_kh=0.000 margin=0.00 mean=19.27 saving%=39.1
+CELL summer_typical two=1 k=50 cost/k=19.553 ratio=0.9993 breach_kh=0.000 margin=0.00 mean=19.27 saving%=39.1
+CELL winter_extreme two=0 k=1 cost/k=57.606 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=63.1
+CELL winter_extreme two=0 k=0.1 cost/k=57.606 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=63.1
+CELL winter_extreme two=0 k=20 cost/k=57.606 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=63.1
+CELL winter_extreme two=0 k=50 cost/k=57.606 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=63.1
+CELL winter_extreme two=1 k=1 cost/k=112.939 ratio=1.0000 breach_kh=0.000 margin=-0.00 mean=18.94 saving%=57.5
+CELL winter_extreme two=1 k=0.1 cost/k=113.085 ratio=1.0013 breach_kh=0.000 margin=-0.00 mean=18.89 saving%=57.7
+CELL winter_extreme two=1 k=20 cost/k=111.843 ratio=0.9903 breach_kh=0.000 margin=-0.00 mean=18.96 saving%=57.3
+CELL winter_extreme two=1 k=50 cost/k=116.551 ratio=1.0320 breach_kh=0.000 margin=-0.00 mean=18.99 saving%=57.5
+CELL winter_moderate two=0 k=1 cost/k=49.011 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=34.1
+CELL winter_moderate two=0 k=0.1 cost/k=49.011 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=34.1
+CELL winter_moderate two=0 k=20 cost/k=49.011 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=34.1
+CELL winter_moderate two=0 k=50 cost/k=49.011 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.31 saving%=34.1
+CELL winter_moderate two=1 k=1 cost/k=93.148 ratio=1.0000 breach_kh=0.000 margin=-0.00 mean=18.84 saving%=30.1
+CELL winter_moderate two=1 k=0.1 cost/k=95.689 ratio=1.0273 breach_kh=0.000 margin=-0.00 mean=18.87 saving%=29.5
+CELL winter_moderate two=1 k=20 cost/k=89.952 ratio=0.9657 breach_kh=0.000 margin=-0.00 mean=18.80 saving%=30.0
+CELL winter_moderate two=1 k=50 cost/k=93.764 ratio=1.0066 breach_kh=0.000 margin=-0.00 mean=18.89 saving%=29.6
+CELL winter_narrow two=0 k=1 cost/k=81.252 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=18.95 saving%=26.0
+CELL winter_narrow two=0 k=0.1 cost/k=81.240 ratio=0.9999 breach_kh=0.000 margin=0.31 mean=18.94 saving%=26.0
+CELL winter_narrow two=0 k=20 cost/k=81.252 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=18.95 saving%=26.0
+CELL winter_narrow two=0 k=50 cost/k=81.253 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=18.95 saving%=26.0
+CELL winter_narrow two=1 k=1 cost/k=123.830 ratio=1.0000 breach_kh=0.000 margin=0.00 mean=18.76 saving%=23.8
+CELL winter_narrow two=1 k=0.1 cost/k=122.463 ratio=0.9890 breach_kh=0.000 margin=0.00 mean=18.87 saving%=23.6
+CELL winter_narrow two=1 k=20 cost/k=123.559 ratio=0.9978 breach_kh=0.000 margin=-0.00 mean=18.80 saving%=24.0
+CELL winter_narrow two=1 k=50 cost/k=124.282 ratio=1.0037 breach_kh=0.000 margin=0.01 mean=18.88 saving%=23.8
+CELL winter_typical two=0 k=1 cost/k=31.460 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.30 saving%=50.3
+CELL winter_typical two=0 k=0.1 cost/k=31.460 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.30 saving%=50.3
+CELL winter_typical two=0 k=20 cost/k=31.460 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.30 saving%=50.3
+CELL winter_typical two=0 k=50 cost/k=31.460 ratio=1.0000 breach_kh=0.000 margin=0.31 mean=19.30 saving%=50.3
+CELL winter_typical two=1 k=1 cost/k=68.882 ratio=1.0000 breach_kh=0.000 margin=-0.00 mean=19.13 saving%=45.8
+CELL winter_typical two=1 k=0.1 cost/k=68.301 ratio=0.9916 breach_kh=0.000 margin=0.00 mean=19.01 saving%=45.3
+CELL winter_typical two=1 k=20 cost/k=70.093 ratio=1.0176 breach_kh=0.000 margin=0.00 mean=19.11 saving%=45.5
+CELL winter_typical two=1 k=50 cost/k=69.095 ratio=1.0031 breach_kh=0.000 margin=-0.00 mean=19.10 saving%=45.6
+RESULT added_breach_kh_k20_max=0.000 K*h
+RESULT added_breach_kh_k20_min=-0.000 K*h
+RESULT added_breach_kh_k20_mean_drop_top=-0.000 K*h
+RESULT worst_margin_k20=-0.000 K
+RESULT cost_ratio_k0.1_min=0.9766 ratio
+RESULT cost_ratio_k0.1_max=1.0273 ratio
+RESULT cost_ratio_k0.1_mean_drop_top=0.9993 ratio
+RESULT thread_factor=1.000 ratio
+RESULT load1=1.01 load
+RESULT swapins=0 pages
+
+=== D2-s3-71 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_dup_last_slot.py
+RESULT perturbed=0 flag
+RESULT hooked_calls=191 count
+RESULT dropped_steps_15min=1 count
+RESULT dropped_steps_hourly=4 count
+RESULT covers_now_last_15min=0 flag
+RESULT covers_now_last_hour=0 flag
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0003 ratio
+RESULT load1=1.01 load
+RESULT swapins=0 count
+
+=== D2-s3-71 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_dup_last_slot.py --perturb
+RESULT perturbed=1 flag
+RESULT hooked_calls=194 count
+RESULT dropped_steps_15min=0 count
+RESULT dropped_steps_hourly=0 count
+RESULT covers_now_last_15min=1 flag
+RESULT covers_now_last_hour=1 flag
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0002 ratio
+RESULT load1=1.01 load
+RESULT swapins=0 count
+
+=== D2-s3-72 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_sigma.py
+RESULT perturbed=0 flag
+RESULT hooked_calls=72 count
+RESULT min_sigma=-0.834305 currency_per_kwh
+RESULT max_sigma=-0.233465 currency_per_kwh
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0007 ratio
+RESULT load1=1.01 load
+RESULT swapins=0 count
+
+=== D2-s3-72 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_sigma.py --perturb
+RESULT perturbed=1 flag
+RESULT hooked_calls=72 count
+RESULT min_sigma=0.233465 currency_per_kwh
+RESULT max_sigma=0.834305 currency_per_kwh
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0005 ratio
+RESULT load1=1.01 load
+RESULT swapins=0 count
+
+=== D2-s3-73 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_extend_clamp.py
+RESULT perturbed=0 flag
+RESULT hooked_calls=1 count
+RESULT extended_mean_price=0.0 currency_per_kwh
+RESULT extended_min_price=0.0 currency_per_kwh
+RESULT null_untrained_mean=-0.5 currency_per_kwh
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0007 ratio
+RESULT load1=1.01 load
+RESULT swapins=0 count
+
+=== D2-s3-73 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_extend_clamp.py --perturb
+RESULT perturbed=1 flag
+RESULT hooked_calls=1 count
+RESULT extended_mean_price=-0.626984 currency_per_kwh
+RESULT extended_min_price=-0.880952 currency_per_kwh
+RESULT null_untrained_mean=-0.5 currency_per_kwh
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0 ratio
+RESULT load1=1.01 load
+RESULT swapins=0 count
+
+=== D2-s3-73 null rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_extend_clamp.py
+RESULT perturbed=0 flag
+RESULT hooked_calls=1 count
+RESULT extended_mean_price=0.0 currency_per_kwh
+RESULT extended_min_price=0.0 currency_per_kwh
+RESULT null_untrained_mean=-0.5 currency_per_kwh
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0008 ratio
+RESULT load1=1.01 load
+RESULT swapins=0 count
+
+=== D2-s3-74 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_topk_plateau_gap.py
+RESULT perturbed=0 flag
+RESULT hooked_calls=18 count
+RESULT val_center=400.0 currency
+RESULT batch_val_center=400.0 currency
+RESULT fd_down_tied_runnerup=0.0 currency_per_kw
+RESULT fd_up_tied_runnerup=20.0 currency_per_kw
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0026 ratio
+RESULT load1=1.01 load
+RESULT swapins=0 count
+
+=== D2-s3-74 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_topk_plateau_gap.py --perturb
+RESULT perturbed=1 flag
+RESULT hooked_calls=18 count
+RESULT val_center=399.995484 currency
+RESULT batch_val_center=399.995484 currency
+RESULT fd_down_tied_runnerup=9.587131 currency_per_kw
+RESULT fd_up_tied_runnerup=9.570868 currency_per_kw
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0013 ratio
+RESULT load1=1.01 load
+RESULT swapins=0 count
+
+=== D2-s3-75 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_shortfall_scale.py
+RESULT perturbed=0 flag
+RESULT hooked_calls=3 count
+RESULT breach_scaled_001=816000.0 obj
+RESULT breach_scaled_1=24000.0 obj
+RESULT breach_scaled_100=16080.0 obj
+RESULT scale_ratio_001_vs_100=50.746269 ratio
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0044 ratio
+RESULT load1=1.01 load
+RESULT swapins=0 count
+
+=== D2-s3-75 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_shortfall_scale.py --perturb
+RESULT perturbed=1 flag
+RESULT hooked_calls=3 count
+RESULT breach_scaled_001=16000.0 obj
+RESULT breach_scaled_1=16000.0 obj
+RESULT breach_scaled_100=16000.0 obj
+RESULT scale_ratio_001_vs_100=1.0 ratio
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0048 ratio
+RESULT load1=1.01 load
+RESULT swapins=0 count
+
+=== D2-s3-76 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m3_space_only_approach_end.py
+RESULT perturbed=0 flag
+RESULT hooked_calls=1 count
+RESULT end_room_diff_k=0.248906 K
+RESULT end_slab_diff_k=0.4685 K
+RESULT deferred_energy_cost=33.509667 currency
+RESULT predicted_savings=40.191819 currency
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0 ratio
+RESULT load1=1.09 load
+RESULT swapins=0 count
+
+=== D2-s3-76 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m3_space_only_approach_end.py --perturb
+RESULT perturbed=1 flag
+RESULT hooked_calls=1 count
+RESULT end_room_diff_k=0.0 K
+RESULT end_slab_diff_k=0.0 K
+RESULT deferred_energy_cost=31.123467 currency
+RESULT predicted_savings=42.578019 currency
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0 ratio
+RESULT load1=1.08 load
+RESULT swapins=0 count
+
+=== D2-s3-77 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m3_book_metered_none_spot.py
+RESULT perturbed=0 flag
+RESULT hooked_calls=1 count
+RESULT grid_fee_sek=0.25 currency
+RESULT grid_fee_true_sek=0.1 currency
+RESULT grid_fee_error_sek=0.15 currency
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0 ratio
+RESULT load1=1.08 load
+RESULT swapins=0 count
+
+=== D2-s3-77 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m3_book_metered_none_spot.py --perturb
+RESULT perturbed=1 flag
+RESULT hooked_calls=1 count
+RESULT grid_fee_sek=0.1 currency
+RESULT grid_fee_true_sek=0.1 currency
+RESULT grid_fee_error_sek=0.0 currency
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0008 ratio
+RESULT load1=1.08 load
+RESULT swapins=0 count
+
+=== D2-s3-78 run rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_cent_symbol.py
+RESULT perturbed=0 flag
+RESULT hooked_calls=3 count
+RESULT normalized_price=15.0 currency_per_kwh
+RESULT raw_normalize_none=1 flag
+RESULT null_c_kwh_price=0.15 currency_per_kwh
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0031 ratio
+RESULT load1=1.08 load
+RESULT swapins=0 count
+
+=== D2-s3-78 perturb rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_cent_symbol.py --perturb
+RESULT perturbed=1 flag
+RESULT hooked_calls=3 count
+RESULT normalized_price=0.15 currency_per_kwh
+RESULT raw_normalize_none=0 flag
+RESULT null_c_kwh_price=0.15 currency_per_kwh
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0029 ratio
+RESULT load1=1.08 load
+RESULT swapins=0 count
+
+=== D2-s3-78 null rc=0: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_cent_symbol.py
+RESULT perturbed=0 flag
+RESULT hooked_calls=3 count
+RESULT normalized_price=15.0 currency_per_kwh
+RESULT raw_normalize_none=1 flag
+RESULT null_c_kwh_price=0.15 currency_per_kwh
+RESULT machine=Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39 info
+RESULT thread_factor=1.0015 ratio
+RESULT load1=1.08 load
+RESULT swapins=0 count
+
