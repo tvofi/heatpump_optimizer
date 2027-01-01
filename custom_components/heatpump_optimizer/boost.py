@@ -546,10 +546,10 @@ def overlay(action: CurrentAction, held: BoostState, specs: BoostOverlay) -> Non
         # publish a false Heat Pump Action (#1499).
         if action.get("mode") in (None, "off", "idle"):
             action["mode"] = "hot_water"
-    if held.wish(CHANNEL_SPACE) or held.wish(CHANNEL_DHW):  # one pump serves both: together they draw what it can
-        action["power"] = min(action.get("power", 0.0), specs.max_power - action.get("dhw_power", 0.0))
     _zero_unserved(action, *specs.no_duty)
     _zero_blocked(action, held, specs)
+    if held.wish(CHANNEL_SPACE) or held.wish(CHANNEL_DHW):  # one pump serves both: together they draw what it can
+        action["power"] = min(action.get("power", 0.0), specs.max_power - action.get("dhw_power", 0.0))
 
 
 def blocks(held: BoostState, now: datetime) -> tuple[bool, bool]:
