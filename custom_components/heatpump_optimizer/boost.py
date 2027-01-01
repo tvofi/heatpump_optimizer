@@ -1048,17 +1048,21 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
     return None
 
 
-def _space_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> str | None:
-    """Any zone at its own comfort floor less economy's widening ends the block, and the room at 15 degC whatever the zones say."""
+def _space_floor(comfort_floor_c: float, snap: Any, now: datetime, resume: bool = False) -> str | None:
+    """Released when a zone a thermometer reads is at the comfort floor in force less economy's widening, never under 15 degC."""
+    economy_floor_c = max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(comfort_floor_c, (ECONOMY_MIN_TEMP_WIDENING,)))
     room_k = RESUME_ROOM_K if resume else 0.0
-    room = snap.room_c()
-    if room is not None and any(
-            air <= max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(floor, (ECONOMY_MIN_TEMP_WIDENING,))) + SPACE_PUMP_FLOOR_MARGIN_C + room_k
-            for air, floor in (*coord.floor_rails(now), (float(room), ECONOMY_ABSOLUTE_FLOOR))):
+    if any(float(air) <= economy_floor_c + SPACE_PUMP_FLOOR_MARGIN_C + room_k for air in _zones_read_c(snap)):
         return RELEASE_ROOM
     if _cold_lease is not None and _cold_lease(snap, now, room_k, RESUME_OUTDOOR_K if resume else 0.0):
         return RELEASE_COLD
     return None
+
+
+def _zones_read_c(snap: Any) -> list[float]:
+    """The room and, in a house of two floors, the lower one, each where a thermometer reads it."""
+    lower = getattr(snap.state, "lower_floor_temperature", None) if getattr(snap, "lower_measured", False) else None
+    return [air for air in (snap.room_c(), lower) if air is not None]
 
 
 def block_release_reason(
@@ -1080,7 +1084,8 @@ def block_release_reason(
         if why is not None:
             return why
     elif channel == CHANNEL_SPACE:
-        why = _space_floor(coord, snap, now, resume)
+        # With zone groups the first one's floor: the indoor thermometer stands in it (``coordinator.house_level``).
+        why = _space_floor(coord.comfort_floors_c(now)[0], snap, now, resume)
         if why is not None:
             return why
     action = snap.action or {}

@@ -2827,40 +2827,60 @@ R.check(
 R.section("D17-s3-02: a space block holds the heat off down to the economy floor, not to 15.25 degC (#5108)")
 
 
-from dataclasses import replace as _bf_replace  # noqa: E402
 from heatpump_optimizer import away as _bf_away  # noqa: E402
+from heatpump_optimizer import zone_answers as _bf_za  # noqa: E402
 from heatpump_optimizer import zone_groups as _bf_zg  # noqa: E402
-from heatpump_optimizer.zone_solver import zone_comforts as _bf_comforts  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _BfTP  # noqa: E402
+
+_BF_REST = _bf_za.ZoneAnswer("Living", day_c=21.0, area_m2=60.0)
 
 
-def _bf_reason(indoor, floor=19.0, away_to=None, group_floors=()):
+def _bf_form(*answers):
+    """Zones as the options form stores them: a target of their own at most, never a lowest temperature."""
+    return _bf_za.build_groups(answers, {}, _BfTP())
+
+
+def _bf_stored(*floors):
+    """Zones stored with a lowest temperature of their own, which the form never writes."""
+    return _bf_zg.serialize_zone_groups([
+        _bf_zg.ZoneGroupSpec(f"z{i}", "Zone", emitter_share=0.5, comfort_min_c=f, comfort_day_c=f + 1.0, comfort_max_c=f + 4.0)
+        for i, f in enumerate(floors)])
+
+
+def _bf_reason(indoor, floor=19.0, away_to=None, two_zone=False, **config):
     """Why a space block is released for a room at ``indoor`` with the house's comfort floor ``floor``."""
-    c = _nh_cycle(indoor, None, outdoor=5.0, plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)))
-    ctx = c._ctx
-    opt, params = _bf_replace(ctx._opt_config, min_temp=floor), ctx._thermal_params
-    if group_floors:
-        groups = tuple(_bf_zg.ZoneGroupSpec(f"z{i}", "Zone", emitter_share=1.0 / len(group_floors), comfort_min_c=f,
-                                            comfort_day_c=f + 1.0, comfort_max_c=f + 4.0)
-                       for i, f in enumerate(group_floors))
-        opt = _bf_replace(opt, zones=_bf_comforts(groups))
-        params = _bf_replace(params, zone_groups=groups)
-    c._ctx = _bf_replace(ctx, _opt_config=opt, _thermal_params=params)
+    c = _nh_cycle(indoor, None, two_zone=two_zone, outdoor=5.0, min_temperature=floor, **config,
+                  plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)))
     if away_to is not None:
         c._away_state = _bf_away.AwayState(active=True, target_temperature=away_to)
     return _nh_boost.block_release_reason(c, "space", _NH_NOW, c.arbiter_inputs())
 
 
-# Each cell: at 0.1 K inside the release line, then 0.1 K above it.
+# Each cell: at 0.1 K inside the release line, then 0.1 K above it. The form's zones keep the house's
+# margin under their own target: 0.5 K here, from the night target of 19.5 to the floor of 19.
 _bf = {name: tuple(_bf_reason(t + d, **kw) for d in (-0.1, 0.1)) for name, t, kw in (
     ("floor 19", 17.8, {}), ("floor 21", 19.8, {"floor": 21.0}), ("floor 18", 16.8, {"floor": 18.0}),
     ("floor 16: the 15 degC guard", 15.3, {"floor": 16.0}), ("floor 14: the 15 degC guard", 15.3, {"floor": 14.0}),
-    ("away to 16", 15.3, {"away_to": 16.0}),
-    ("first group at 17", 15.8, {"group_floors": (17.0, 20.0)}), ("first group at 21", 19.8, {"group_floors": (21.0, 17.0)}))}
+    ("away to 16", 15.3, {"away_to": 16.0}), ("two floors", 17.8, {"two_zone": True}),
+    ("form, first 23/23", 21.3, {"zone_groups": _bf_form(_bf_za.ZoneAnswer("Bath", day_c=23.0, night_c=23.0), _BF_REST)}),
+    ("form, first 20/18.5", 16.8, {"zone_groups": _bf_form(_bf_za.ZoneAnswer("Hall", day_c=20.0, night_c=18.5), _BF_REST)}),
+    ("form, first 17/17", 15.3, {"zone_groups": _bf_form(_bf_za.ZoneAnswer("Bedrooms", day_c=17.0, night_c=17.0), _BF_REST)}),
+    ("form, first 23/23, away to 18", 16.8, {
+        "away_to": 18.0, "zone_groups": _bf_form(_bf_za.ZoneAnswer("Bath", day_c=23.0, night_c=23.0), _BF_REST)}),
+    ("form, no target of its own", 17.8, {"zone_groups": _bf_form(_bf_za.ZoneAnswer("Hall"), _BF_REST)}),
+    ("form, one zone at 23", 21.3, {"zone_groups": _bf_form(_bf_za.ZoneAnswer("House", day_c=23.0))}),
+    ("form, unheated first at 12", 15.3, {"zone_groups": _bf_form(_bf_za.ZoneAnswer("Store", emitter="none", day_c=12.0), _BF_REST)}),
+    ("form, unheated first without a target, second at 23", 17.8, {"zone_groups": _bf_form(
+        _bf_za.ZoneAnswer("Store", emitter="none"), _bf_za.ZoneAnswer("Bath", day_c=23.0))}),
+    ("assistant, first 23", 21.3, {"zone_groups": _bf_form(*_bf_za.suggested_answers(
+        [{"label": "Bath", "area_m2": 20, "day_c": 23.0}, {"label": "Living", "area_m2": 60}], {}))}),
+    ("stored at 17, 20", 15.8, {"zone_groups": _bf_stored(17.0, 20.0)}),
+    ("stored at 21, 17", 19.8, {"zone_groups": _bf_stored(21.0, 17.0)}))}
 R.check(
-    "D17-s3-02: the block is released within 0.3 K of the comfort floor in force less 1.5 K, never "
-    "below 15 degC, and not above it",
+    "D17-s3-02: the block is released within 0.3 K of the first zone's comfort floor in force less 1.5 K, "
+    "never below 15 degC, and not above it, whichever way the zones were made",
     _bf == {name: (_nh_boost.RELEASE_ROOM, None) for name in _bf},
-    str(_bf),
+    str({name: cell for name, cell in _bf.items() if cell != (_nh_boost.RELEASE_ROOM, None)}),
 )
 
 R.section("R11-D12-peak-guard-lever: the peak guard latches only with a lever, and always feeds the tariff")
@@ -7121,7 +7141,7 @@ def _zr_named(call):
 
 _ca_dt.freeze(_ZR_NOW)
 _zr_figures = [[_zr_named(call) for call in (
-    lambda: [floor for _air, floor in c.floor_rails(_ZR_NOW)], lambda: round(c._space_demand_kw(), 6),
+    lambda: [floor for _air, floor in c._floor_rails(_ZR_NOW)], lambda: round(c._space_demand_kw(), 6),
     lambda: _zr_ec.threshold(c.arbiter_inputs(), _ZR_NOW))] for c in (_zr_planned(_zr_coord(())), _zr_planned(_zr_coord(_ZR_THREE, _ZR_WARM)))]
 _zr_figures.append(_zr_named(lambda: _zr_ec._planned_room(None, _ZR_NOW, True)))
 R.check("a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold",
@@ -7137,6 +7157,30 @@ R.check("with three groups the power guard, the space pump and a comfort pin eac
         _zr_rails == {"all warm": (False,) * 3, "the second under its own floor": (True,) * 3,
                       "the second over its own floor, under the house's": (False,) * 3, "the store at 3": (False,) * 3,
                       "the second at its own floor": (False, True, False), "the second 0.3 over it": (False,) * 3, "the first under the house's floor": (True,) * 3}, str(_zr_rails))
+_ZR_HALL, _ZR_BATH = _bf_za.ZoneAnswer("Hall", day_c=18.0, night_c=17.0), _bf_za.ZoneAnswer("Bath", day_c=23.0)
+
+
+def _zr_form(hall, bath):
+    """(power guard, space pump, comfort pin) of a house whose two zones the options form stored, floors 16.5 and 22.5."""
+    coord = _zr_coord((), (hall, bath), room=hall, zone_groups=_bf_form(_ZR_HALL, _ZR_BATH))
+    return coord._guard_floor_hold(), _zr_pump(coord), _zr_pin(coord)
+
+
+_zr_formed = {name: _zr_form(*temps) for name, temps in {
+    "both over their own floors, the hall under the house's": (17.0, 23.0), "the hall at its own floor": (16.5, 23.0),
+    "the hall under its own floor": (16.4, 23.0), "the bath under its own floor, over the house's": (17.0, 22.4),
+    "the bath 0.2 over it": (17.0, 22.7), "the bath 0.3 over it": (17.0, 22.5 + _ZR_MARGIN)}.items()}
+R.check("zones from the options form: the power guard, the space pump and a comfort pin hold each to the floor the plan gives it, "
+        "not to the house's",
+        _zr_formed == {"both over their own floors, the hall under the house's": (False,) * 3, "the hall at its own floor": (False, True, False),
+                       "the hall under its own floor": (True,) * 3, "the bath under its own floor, over the house's": (True,) * 3,
+                       "the bath 0.2 over it": (False, True, False), "the bath 0.3 over it": (False,) * 3}, str(_zr_formed))
+_zr_solved = _zr_coord((), (17.0, 14.0, 21.0), zone_groups=_bf_form(
+    _ZR_HALL, _bf_za.ZoneAnswer("Store", emitter="none", day_c=12.0), _bf_za.ZoneAnswer("Living")))
+_zr_plan_floors = tuple(own.min_temp for own in _zr_ec.zone_configs(_zr_solved._solve_hubs(96, banded=True)[0]))
+R.check("the floors in force are the plan's own, zone by zone, an unheated one's included",
+        _zr_solved.comfort_floors_c(_ZR_NOW) == _zr_plan_floors == (16.5, 11.5, 19.0),
+        str((_zr_solved.comfort_floors_c(_ZR_NOW), _zr_plan_floors)))
 _zr_roomed = tuple(_zr_replace(g, rooms=(f"sensor.{g.group_id}1", f"sensor.{g.group_id}2")) for g in _ZR_THREE)
 
 
@@ -7170,7 +7214,7 @@ _zr_away = _zr_coord(_ZR_THREE, _ZR_WARM)
 _zr_floors = []
 for _zr_state in (_ZrAway(), _ZrAway(active=True, hours_until_return=48.0, target_temperature=16.0, setback_temperature=16.0)):
     _zr_away._away_state = _zr_state
-    _zr_floors.append([floor for _air, floor in _zr_away.floor_rails(_ZR_NOW)])
+    _zr_floors.append([floor for _air, floor in _zr_away._floor_rails(_ZR_NOW)])
 R.check("each heated group's rail is its own floor, and away lowers it to the away target, never raises it",
         _zr_floors == [[19.0, 17.0], [16.0, 16.0]], str(_zr_floors))
 
@@ -7482,7 +7526,7 @@ def _rf_rooms_on(temps, zones=1, problem=None, floor=20.0):
         try:
             await coord._update_current_state()
             _rf_rooms.record(coord, [_rf_rooms.RoomReading(f"sensor.r{i}", t, problem=problem) for i, t in enumerate(temps)])
-            coord.floor_rails = lambda _now, listed=(): _zr_cm.pump_schedule.floor_rails(
+            coord._floor_rails = lambda _now, listed=(): _zr_cm.pump_schedule.floor_rails(
                 coord._ctx._thermal_params, coord._ctx._current_state, (floor,), listed)
             await coord._async_drive_pumps()
         finally:
