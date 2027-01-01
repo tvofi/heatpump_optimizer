@@ -999,8 +999,8 @@ class DebugCollector:
         # (#1739): this module names no private member, as ``diagnostics.py``
         # does not. A coordinator publishing no view -- a duck-typed harness --
         # has no streak to report.
-        state = getattr(coordinator, "diagnostics_state", None)
-        streak = state().tibber_outage_cycles if state is not None else None
+        streak = (view().tibber_outage_cycles
+                  if (view := getattr(coordinator, "diagnostics_state", None)) is not None else None)
 
         async def read_stores() -> dict[str, Any]:
             stores.update(await self._read())
