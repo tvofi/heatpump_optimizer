@@ -3,3 +3,4 @@
 1798761700 HB load 2.04
 1798762005 HB load 2.29; suite running 1m lines=1652 last=  ok   and it holds dhw_min_temp to the repair's 0.05 K in-window at cop_scale 0; suite_pert running 1m lines=1652 last=  ok   and it holds dhw_min_temp to the repair's 0.05 K in-window at cop_scale 0
 1798762307 HB alive
+1798762309 HB load 1.37; suite running 2m lines=2041 last=  ok   with the flag off the margin is always zero  the detector is; suite_pert ended rc=1 lines=1988 last=IndexError: list index out of range
