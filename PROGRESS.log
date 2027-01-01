@@ -75,3 +75,4 @@
 1798845051 CKPT live review L1, L2 received; reproducing with the reviewer's probes snapshot 398d47bba64c
 1798845057 HB alive
 1798845292 HB alive
+1798845311 CKPT L1 and L2 repaired at f46072234949: reviewer's p1_decay reads 0.77 to 1.02 in every stepped cell; final gate starts snapshot ede3c8ff3f74
