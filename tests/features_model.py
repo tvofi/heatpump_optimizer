@@ -14073,8 +14073,10 @@ R.check("a configured house of two floors behind a valve gets its plan with one 
 
 
 def _kt_residuals(p, level):
-    """How far the steady house with its tank at ``level`` is from adding up, kW: the heat booked against its circuits' sum,
-    each floor's air and each slab against what its own circuits give, and the heat booked against the house's loss."""
+    """How far the steady house with its tank at ``level`` is from adding up, kW.
+
+    The heat booked is held against its circuits' sum and against the house's loss.
+    Each floor's air and each slab is held against what its own circuits give."""
     model, start = _oe_Model(p), _oe_State(**_FL_START)
     circuits, house = _oe_vs._valve_draw_circuits(model, start, *_kt_sky[:3]), _oe_em.house_emitters(p)
     held, booked = _oe_vs._settled_groups(model, start, _kt_sky, circuits, level)
