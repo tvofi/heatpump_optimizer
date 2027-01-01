@@ -15987,7 +15987,6 @@ function sourceNoteKey(row, source) {
   return cost === "estimated" ? `savings.${source}_estimated` : cost === "not_counted" ? `savings.${source}_note` : "";
 }
 
-/** The latest receipt's lines, its total and where its spot money went. */
 /** The newest month that states a saving, in the parts that sum to it. */
 function savingsPartsHtml(rows, cur) {
   const row = rows.filter((r) => r && finiteNum(r.cheaper_hours_sek) && finiteNum(r.less_energy_sek)).pop();
@@ -15997,12 +15996,13 @@ function savingsPartsHtml(rows, cur) {
   return `<table class="savings-table savings-parts">
     <thead><tr><th>${esc(L("savings.parts_title", { month: row.month }))}</th><th class="num">${esc(cur)}</th></tr></thead>
     <tbody>${line("hours", row.cheaper_hours_sek)}${line("energy", row.less_energy_sek)}${
-      line(row.comfort_sek < 0 ? "warmer" : "cooler", row.comfort_sek)}${
+      line(row.cooler_rooms_sek < 0 ? "warmer" : "cooler", row.cooler_rooms_sek)}${
       line(row.stored_heat_sek < 0 ? "taken" : "left", row.stored_heat_sek)}${fuel}</tbody>
     <tfoot><tr><th>${esc(L("savings.col_savings"))}</th><th class="num">${row.savings_sek.toFixed(2)}</th></tr></tfoot>
   </table>`;
 }
 
+/** The latest receipt's lines, its total and where its spot money went. */
 function receiptHtml(st, rows, cur) {
   const list = Array.isArray(st.attributes.receipts) ? st.attributes.receipts : [];
   const r = list.length ? list[list.length - 1] : null;

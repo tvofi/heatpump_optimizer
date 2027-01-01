@@ -976,8 +976,10 @@ def build_savings_row(
         baseline = ledger.line(key, baseline_name)
         hours = actual["kwh"] * baseline["sek"] / baseline["kwh"] - actual["sek"] if baseline["kwh"] > 0 else 0.0
         extra["cheaper_hours_sek"] = round(hours * line_factor, 2)
-        extra["less_energy_sek"] = round(
-            stated - stored_sek - comfort_sek - extra["cheaper_hours_sek"] + sum(extra.get("fuel_sek", {}).values()), 2)
+        fewer_kwh = stated - stored_sek - extra["cheaper_hours_sek"] + sum(extra.get("fuel_sek", {}).values())
+        # A pump too small for the day leaves the thermostat cold as well: no more than the kWh not bought.
+        extra["cooler_rooms_sek"] = round(min(comfort_sek, max(fewer_kwh, 0.0)), 2)
+        extra["less_energy_sek"] = round(fewer_kwh - extra["cooler_rooms_sek"], 2)
     return {
         "month": key,
         "baseline_sek": baseline_sek,
