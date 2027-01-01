@@ -54,9 +54,9 @@
   ],
   "report_dir": "dev/audit/rounds/round13/D0/s1",
   "judge_batch": {
-   "run": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 /root/rerun-D0-1/pick.py gain SEK 'dhw_gain[winter_extreme/winter_mild/single-zone/dhw/plain/24h]' /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/dhw_dp.py --out $(mktemp -d) --cells winter_extreme/winter_mild/single-zone/dhw/plain/24h,flat/winter_mild/single-zone/dhw/plain/24h",
-   "perturb": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 /root/rerun-D0-1/pick.py gain SEK 'dhw_gain[winter_extreme/winter_mild/single-zone/dhw/plain/24h]' /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/dhw_dp.py --out $(mktemp -d) --cells winter_extreme/winter_mild/single-zone/dhw/plain/24h,flat/winter_mild/single-zone/dhw/plain/24h --floor-power 0.17",
-   "null": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 /root/rerun-D0-1/pick.py gain SEK 'dhw_gain[flat/winter_mild/single-zone/dhw/plain/24h]' /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/dhw_dp.py --out $(mktemp -d) --cells flat/winter_mild/single-zone/dhw/plain/24h",
+   "run": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 $HOME/rerun-D0-1/pick.py gain SEK 'dhw_gain[winter_extreme/winter_mild/single-zone/dhw/plain/24h]' $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/dhw_dp.py --out $(mktemp -d) --cells winter_extreme/winter_mild/single-zone/dhw/plain/24h,flat/winter_mild/single-zone/dhw/plain/24h",
+   "perturb": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 $HOME/rerun-D0-1/pick.py gain SEK 'dhw_gain[winter_extreme/winter_mild/single-zone/dhw/plain/24h]' $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/dhw_dp.py --out $(mktemp -d) --cells winter_extreme/winter_mild/single-zone/dhw/plain/24h,flat/winter_mild/single-zone/dhw/plain/24h --floor-power 0.17",
+   "null": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 $HOME/rerun-D0-1/pick.py gain SEK 'dhw_gain[flat/winter_mild/single-zone/dhw/plain/24h]' $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/dhw_dp.py --out $(mktemp -d) --cells flat/winter_mild/single-zone/dhw/plain/24h",
    "metric": "gain",
    "tolerance": "\u00b10.01"
   }
@@ -115,9 +115,9 @@
   ],
   "report_dir": "dev/audit/rounds/round13/D0/s1",
   "judge_batch": {
-   "run": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 /root/rerun-D0-1/pick.py gap score 'starts_gap[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]' /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --out $(mktemp -d) --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h,flat/winter_cold/two-zone/dhw/valve-storage/24h",
-   "perturb": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 /root/rerun-D0-1/pick.py gap score 'starts_gap[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]' /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --out $(mktemp -d) --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h,flat/winter_cold/two-zone/dhw/valve-storage/24h --drop-seeds",
-   "null": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 /root/rerun-D0-1/pick.py gap score 'starts_gap[flat/winter_cold/two-zone/dhw/valve-storage/24h]' /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --out $(mktemp -d) --cells flat/winter_cold/two-zone/dhw/valve-storage/24h",
+   "run": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 $HOME/rerun-D0-1/pick.py gap score 'starts_gap[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]' $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --out $(mktemp -d) --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h,flat/winter_cold/two-zone/dhw/valve-storage/24h",
+   "perturb": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 $HOME/rerun-D0-1/pick.py gap score 'starts_gap[winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h]' $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --out $(mktemp -d) --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h,flat/winter_cold/two-zone/dhw/valve-storage/24h --drop-seeds",
+   "null": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 $HOME/rerun-D0-1/pick.py gap score 'starts_gap[flat/winter_cold/two-zone/dhw/valve-storage/24h]' $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --out $(mktemp -d) --cells flat/winter_cold/two-zone/dhw/valve-storage/24h",
    "metric": "gap",
    "tolerance": "\u00b10.01"
   }
@@ -176,9 +176,9 @@
   "class_guess": "P4",
   "report_dir": "dev/audit/rounds/round13/D0/s1-twin",
   "judge_batch": {
-   "run": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f1_dhw_twozone_continuation.py",
-   "perturb": "PYTHONPATH=tests/hastub DESCEND_WITH_CONT=0 /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f1_dhw_twozone_continuation.py",
-   "null": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 /root/rerun-D0-1/pick.py max_gap_non_flat SEK 'mean_gap_flat_null' /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f1_dhw_twozone_continuation.py",
+   "run": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f1_dhw_twozone_continuation.py",
+   "perturb": "PYTHONPATH=tests/hastub DESCEND_WITH_CONT=0 $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f1_dhw_twozone_continuation.py",
+   "null": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 $HOME/rerun-D0-1/pick.py max_gap_non_flat SEK 'mean_gap_flat_null' $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f1_dhw_twozone_continuation.py",
    "metric": "max_gap_non_flat",
    "tolerance": "+/-0.15"
   }
@@ -237,9 +237,9 @@
   "class_guess": "P4",
   "report_dir": "dev/audit/rounds/round13/D0/s1-twin",
   "judge_batch": {
-   "run": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f2_resolved_candidates_cap.py",
-   "perturb": "PYTHONPATH=tests/hastub RESOLVED_CAP_PERTURB=2 /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f2_resolved_candidates_cap.py",
-   "null": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 /root/rerun-D0-1/pick.py max_gap_non_flat SEK 'mean_gap_flat_null' /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f2_resolved_candidates_cap.py",
+   "run": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f2_resolved_candidates_cap.py",
+   "perturb": "PYTHONPATH=tests/hastub RESOLVED_CAP_PERTURB=2 $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f2_resolved_candidates_cap.py",
+   "null": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 $HOME/rerun-D0-1/pick.py max_gap_non_flat SEK 'mean_gap_flat_null' $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f2_resolved_candidates_cap.py",
    "metric": "max_gap_non_flat",
    "tolerance": "+/-0.15"
   }
@@ -291,8 +291,8 @@
   "class_guess": "P4",
   "report_dir": "dev/audit/rounds/round13/D0/s1-twin",
   "judge_batch": {
-   "run": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f3_unclipped_pin_start_ranking.py",
-   "null": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 /root/rerun-D0-1/pick.py max_score_distortion_abs SEK 'null_no_pins_distort' /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f3_unclipped_pin_start_ranking.py",
+   "run": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f3_unclipped_pin_start_ranking.py",
+   "null": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 $HOME/rerun-D0-1/pick.py max_score_distortion_abs SEK 'null_no_pins_distort' $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f3_unclipped_pin_start_ranking.py",
    "metric": "max_score_distortion_abs",
    "tolerance": "exact"
   }
@@ -351,9 +351,9 @@
   "class_guess": "P4",
   "report_dir": "dev/audit/rounds/round13/D0/s1-twin",
   "judge_batch": {
-   "run": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f4_peak_tariff_hinge.py",
-   "perturb": "PYTHONPATH=tests/hastub PEAK_HINGE_PERTURB=0 /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f4_peak_tariff_hinge.py",
-   "null": "PYTHONPATH=tests/hastub /root/venv-ci/bin/python3 /root/rerun-D0-1/pick.py max_gap_non_flat SEK 'mean_gap_flat_null' /root/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f4_peak_tariff_hinge.py",
+   "run": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f4_peak_tariff_hinge.py",
+   "perturb": "PYTHONPATH=tests/hastub PEAK_HINGE_PERTURB=0 $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f4_peak_tariff_hinge.py",
+   "null": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 $HOME/rerun-D0-1/pick.py max_gap_non_flat SEK 'mean_gap_flat_null' $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1-twin/f4_peak_tariff_hinge.py",
    "metric": "max_gap_non_flat",
    "tolerance": "+/-0.20"
   }

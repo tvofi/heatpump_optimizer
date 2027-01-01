@@ -1,0 +1,4 @@
+p2 rc=0
+dp done 1200
+strict done 309
+race done 800
