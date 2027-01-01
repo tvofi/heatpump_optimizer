@@ -243,7 +243,7 @@ def _():
     return "return {**table, **out}" in code(SEAT + "probe_bridge.py"), "the table is merged under the ok lines, not used only without them"
 
 
-@check(SEAT + "record_row.py", "R9-ROW-STALE", r"`handoff_push\.sh` and `self_row` all write", "handoff_push.sh:<script>")
+@check(SEAT + "record_row.py", "A row's STATUS is part of what it records", r"`handoff_push\.sh` and `self_row` all write", "handoff_push.sh:<script>")
 def _():
     return not re.search(r"delivery_row|commit_row|write_row|delivery/", code(SEAT + "handoff_push.sh")), "handoff_push.sh holds no row writer"
 
@@ -279,13 +279,6 @@ def _():
 def _():
     c = code(SEAT + "handoff_push.sh")
     return 'git show "$tip:BODY.md"' in c and "git show FETCH_HEAD" not in c, "the body is read at the ls-remote sha"
-
-
-@check(SEAT + "ref_privacy.py", "R10-FLY-NO-FOOTERS", r"The planted lines are built, so this file states no footer of its own", "ref_privacy:attribution")
-def _():
-    m = load(SEAT + "ref_privacy.py")
-    got = m.attribution(code(SEAT + "ref_privacy.py"))
-    return bool(got), f"attribution() over the file's own code finds {sorted(got)}"
 
 
 @check(SEAT + "review_packet.py", "What repairs a `head-note` refusal", r"No branch read, no command", "review_packet:head_note_repair")
@@ -387,6 +380,30 @@ def _():
 def _():
     hits = [p for p in ROOT.rglob("loop_effect.py")]
     return not hits, "no loop_effect.py is in the tree"
+
+
+@check(SEAT + "roster_queue.py", "The roster seat's queue runner", r"the report line says FAILED when none match", "roster_queue:readback")
+def _():
+    m = load(SEAT + "roster_queue.py")
+    f = TMP / "carry.txt"
+    f.write_text("the carry that never landed")
+    doc = json.dumps({"groups": [{"group": "G", "carry": ["another"]}]})
+    with mock.patch.object(m, "_git", lambda *_a, **_k: NS(returncode=0, stdout=doc, stderr="")):
+        line, hit = m.readback("a" * 40, "G", str(f), rel="r.json")
+    return not hit and "FAILED" not in line and "cwd=a.worktree)[0]" in code(SEAT + "roster_queue.py"), f"a carry that did not land reports {line[:60]!r}, without FAILED"
+
+
+@check(SEAT + "roster_queue.py", "Open issue numbers no roster group lists", r"^(?:\"+)?Open issue numbers", "roster_queue:unwired")
+def _():
+    m = load(SEAT + "roster_queue.py")
+    got = m.unwired({"groups": []}, [9])
+    return got == ["ISSUE-UNLISTED #9"], f"unwired returns {got}"
+
+
+@check(SEAT + "roster_queue.py", "--batch: a line the batch cannot parse", r"a line the batch cannot parse falls back to the single path", "roster_queue:_run_batch")
+def _():
+    c = code(SEAT + "roster_queue.py")
+    return bool(re.search(r"except \(SystemExit, re_\.Refuse\) as e:\s+why = .*\s+rep\(f\"roster: \{op\} \{g\} refused rc=2", c)), "the batch refuses that line in place and batches the rest"
 
 
 # ---- tools/ci, devices, merge, replay, site ------------------------------------------------------------
