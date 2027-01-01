@@ -12,3 +12,4 @@
 1798805761 HB alive
 1798805763 HB load 4.10; hand2 running 9m lines=0 last=; mt1 ended rc=0 lines=60 last=   live_freq_error=freq_control_needs_modulating code ; live_flow_error=flow_met; mt4 running 9m lines=79 last=   unplanned_charge_calls=60 count ; space_share_calls=0 count ; affected_cells=; mt8 running 1m lines=0 last=; own running 6m lines=0 last=
 1798806067 HB load 10.13; hand2 running 14m lines=1 last=ALLDONE jA; hand3 running 3m lines=0 last=; mt1 ended rc=0 lines=60 last=   live_freq_error=freq_control_needs_modulating code ; live_flow_error=flow_met; mt4 running 14m lines=81 last=   misbooked_other_winter_-3C_200L=0.357 kWh/day ; misbooked_other_mild_8C_200L=; mt8 running 7m lines=0 last=; own ended rc=0 lines=1 last=ALLDONE jV
+1798806366 HB alive
