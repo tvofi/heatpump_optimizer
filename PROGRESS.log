@@ -16,3 +16,4 @@
 1798763864 INIT r13-finder-D5-s1
 1798763995 HB alive
 1798763995 HB load 1.89
+1798764215 HB REPLY D5-s1 part 2: all cells done except 20 D5.M2 external links. Tried in two sessions: 11 URLs' hosts refused by this environment's network policy (CONNECT 403), the GitHub ones answer 403 as outside session scope. I will not route around the policy. finish refuses 465/485 although each obstacle is named. Report saved, 54 findings. Please accept it as returned, or allow those hosts.
