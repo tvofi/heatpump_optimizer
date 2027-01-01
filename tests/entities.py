@@ -4768,6 +4768,26 @@ def _p2_registry(sources):
                  "ledger.py::build_savings_row":
                      "reads the row's own baseline_name and actual_name",
              }),
+        # ADR-R13-008: a stored value no sample taught is no evidence. A loader
+        # that compares a count with 0 itself may answer otherwise, as house
+        # loss and the zone ratios did.
+        dict(fact="value_ever_taught", finding="D2-s4-74",
+             match=_p2_match_node(
+                 (ast.Compare,), r"sample|count",
+                 lambda n: isinstance(n.ops[0], (ast.Eq, ast.NotEq)) and not isinstance(n.left, ast.BinOp)
+                 and any(getattr(c, "value", None) == 0 for c in n.comparators)),
+             owners=["fabric_learning.py::taught"],
+             dispositions={
+                 "flow_lift.py::FlowCurveBias.from_dict":
+                     "a loader of its own record, answering as the owner does; "
+                     "fabric_learning sits above it",
+                 "emitter_learning.py::_skip_unmetered_store":
+                     "what the learner says it waits for, not whether a stored value loads",
+                 "emitter_learning.py::EmitterLearner._update_reason":
+                     "what the learner says it waits for, not whether a stored value loads",
+                 "price_model.py::extend_price_series":
+                     "a count of known prices, no learned value",
+             }),
     ]
 
 
@@ -5154,6 +5174,7 @@ R.check(
     all(_p2_channel_planted.values()),
     f"{_p2_channel_planted}",
 )
+_P2_PLANTS["value_ever_taught"] = "\n\ndef _p2_plant(stored):\n    return stored.get('cop_samples') == 0\n"
 _P2_PLANTS["dso_product_write"] = "\n\ndef _p2_plant(flow):\n    return flow.apply_catalog({})\n"
 #: Planted outside _P2_PLANTS: _p2_unfenced below removes a fence from the source.
 _P2_PLANTED_ELSEWHERE = {"fenced_cycle_step"}
