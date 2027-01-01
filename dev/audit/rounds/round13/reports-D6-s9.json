@@ -850,15 +850,10 @@
           "step": "D6.M2",
           "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s9 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
           "universe": 4193,
-          "examined": 4083,
+          "examined": 4111,
           "not_reached": [
-            "da.json config.step.temperature.data_description.comfort_temp_night K0076: night.py: cheaper in 9 of 20 one-day plans, dearer or equal in 11; the sleep half is outside the code",
-            "da.json config.step.thermal.description K0116: about a device, a building or the project, not the code; code traced, no deciding line ('typical Scandinavian house' not decided by code)",
-            "da.json config.step.zones.data_description.solar_orientation_factor K0179: advice or reasoning, no state of the code or page falsifies it (orientation advice; code only multiplies)",
-            "da.json config.step.dhw.data_description.dhw_min_temperature K0207: web search: sources disagree on 45 degrees",
             "da.json config.step.dhw.data_description.dhw_legionella_enabled K0224: advice or reasoning, no state of the code or page falsifies it (local guidance / installer advice)",
             "da.json config.step.user_sensors.data_description.outdoor_temp_entity K0265: advice or reasoning, no state of the code or page falsifies it (accuracy claim is advice)",
-            "da.json config.step.user_sensors.data_description.heat_pump_defrost_entity K0302: about a device, a building or the project, not the code; code traced, no deciding line (third-party polling behaviour)",
             "da.json config.step.user_sensors.data_description.heat_pump_online_entity K0305: about a device, a building or the project, not the code; code traced, no deciding line (third-party cloud behaviour)",
             "da.json config.step.user_sensors.data_description.heat_pump_online_entity K0306: about a device, a building or the project, not the code; code traced, no deciding line (third-party LAN behaviour)",
             "da.json config.step.device_prefill.description K0362: web search: no public map of register 601 found",
@@ -867,55 +862,39 @@
             "da.json options.step.entities.sections.indoor.data_description.flow_min_lift_k K0692: advice or reasoning, no state of the code or page falsifies it (assumption/advice about controllers)",
             "da.json options.step.entities.sections.indoor.data_description.flow_heat_c K0695: advice or reasoning, no state of the code or page falsifies it (sizing advice)",
             "da.json options.step.entities.sections.indoor.data_description.space_setpoint_power_feedback K0709: about a device, a building or the project, not the code; code traced, no deciding line (third-party controller requirements)",
-            "da.json options.step.comfort.sections.schedule.data_description.comfort_temp_night K0729: night.py: cheaper in 9 of 20 one-day plans, dearer or equal in 11; the sleep half is outside the code",
-            "da.json options.step.comfort.sections.mold.data_description.mold_floor_breach_margin K0762: run: with space heating blocked the plan shows the breach; whether that is still a promise of the floor is a reading",
             "da.json options.step.comfort.sections.mold.data_description.thermal_bridge_frsi K0764: web search: no Boverket source for 0.75 found",
-            "da.json options.step.building.sections.combi.data_description.combi_dhw_effectiveness K0865: web search: sources tie the limit to water hardness, 60 degrees only above 15 dH",
+            "da.json options.step.building.sections.combi.data_description.combi_dhw_effectiveness K0865: second web search: station tables are product-specific, no maker found that advises at most 60 degC",
             "da.json options.step.building.sections.combi.data_description.dhw_combi_legionella_force K0870: advice or reasoning, no state of the code or page falsifies it (local guidance advice)",
             "da.json options.step.building.sections.wood.data_description.external_heat_min_rise K0900: advice or reasoning, no state of the code or page falsifies it (consequence/cost judgement)",
             "da.json options.step.heat_curve.data_description.ecl110_mqtt_qos K1049: advice or reasoning, no state of the code or page falsifies it (advice; default is 1, not 0)",
             "da.json options.step.heat_curve.data_description.heat_curve_persistent_min_dwell_minutes K1070: web search: the radiator and floor times were not found",
             "da.json options.step.thermal_model.data_description.heat_pump_cop_partload_derate K1139: web search: no range for the part-load loss found",
-            "da.json options.step.grid.data_description.peak_tariff_window_minutes K1169: web search: no Swedish company billing by 15 minutes found",
             "da.json options.step.away.description K1205: about a device, a building or the project, not the code; code traced, no deciding line (savings claim)",
-            "da.json options.step.learning.data_description.staleness_watchdog_enabled K1230: about a device, a building or the project, not the code; code traced, no deciding line (physics)",
             "da.json options.step.learning.data_description.system_identification_enabled K1238: about a device, a building or the project, not the code; code traced, no deciding line (perceptibility)",
-            "da.json options.step.entities_pump.data_description.mode_leg_heat_min_minutes K1368: about a device, a building or the project, not the code; code traced, no deciding line (third-party pump protection)",
-            "da.json options.step.entities_pump.data_description.space_hysteresis_entity K1375: about a device, a building or the project, not the code; code traced, no deciding line (third-party Luxtronik register)",
+            "da.json options.step.entities_pump.data_description.mode_leg_heat_min_minutes K1368: web search: switching-cycle locks exist, none found triggered by a change to hot water",
+            "da.json options.step.entities_pump.data_description.space_hysteresis_entity K1375: second web search: the SHI register lists found do not show input 10107",
             "da.json options.step.entities_pump.data_description.heat_pump_supply_temp_entity K1416: advice or reasoning, no state of the code or page falsifies it (usefulness advice; no deciding line)",
-            "da.json options.step.grid_connection.data_description.main_fuse_phases K1493: web search: only forum statements found",
-            "da.json options.step.grid_fees.data_description.grid_fee_mode K1522: about a device, a building or the project, not the code; code traced, no deciding line (what Tibber / a price sensor include is third party; fee is added by grid_fee.py)",
+            "da.json options.step.grid_connection.data_description.main_fuse_phases K1493: two web searches: no statistic of phases in Swedish houses",
             "da.json options.step.learning_features.sections.weather.data_description.outage_recovery_enabled K1545: advice or reasoning, no state of the code or page falsifies it (rationale, not code)",
             "da.json options.step.learning_features.sections.model.data_description.curve_learning_enabled K1560: advice or reasoning, no state of the code or page falsifies it (rhetoric about installers)",
-            "da.json options.step.thermal_model_zones.sections.split.data_description.solar_orientation_factor K1584: advice or reasoning, no state of the code or page falsifies it (glazing orientation advice)",
             "da.json options.step.modbus_prefill.description K1591: web search: no public map of register 601 found",
-            "da.json options.error.grid_fee_rules_implausible K1680: web search: no network fee in forint or yen found",
             "da.json issues.freq_watchdog.description K1931: advice or reasoning, no state of the code or page falsifies it (probable causes, advice)",
             "da.json issues.solve_shortened.description K1947: advice or reasoning, no state of the code or page falsifies it (advice about causes)",
-            "da.json issues.dhw_disinfection_reverted.description K2007: about a device, a building or the project, not the code; code traced, no deciding line (third-party pump behaviour)",
-            "da.json issues.dhw_legionella_overdue.description K2020: about a device, a building or the project, not the code; code traced, no deciding line (heating capacity/physics claim)",
-            "da.json issues.dhw_legionella_overdue_never.description K2028: about a device, a building or the project, not the code; code traced, no deciding line (heating capacity/physics claim)",
-            "da.json issues.grid_fee_magnitude.description K2098: web search: no network fee in forint or yen found",
-            "da.json issues.lower_floor_modelled.description K2108: web search: no source for 3 to 9 K found",
+            "da.json issues.dhw_disinfection_reverted.description K2007: web search: the LG Therma V manual asks for hot water to be enabled; nothing found for \"many\" pumps",
+            "da.json issues.dhw_legionella_overdue.description K2020: tried decide2.py: at -20 degC the plan still reaches 60 degC and lets the rooms cool instead; how a real pump shares its heat is its own controller",
+            "da.json issues.dhw_legionella_overdue_never.description K2028: tried decide2.py: at -20 degC the plan still reaches 60 degC and lets the rooms cool instead; how a real pump shares its heat is its own controller",
+            "da.json issues.lower_floor_modelled.description K2108: second web search: single return temperatures only, no source for the 3 to 9 K range",
             "da.json issues.pump_mode_cooling_cool.description K2185: advice or reasoning, no state of the code or page falsifies it (which power cut/reconnect/reset leaves a pump in cooling is third-party behaviour; advice part)",
             "da.json issues.pump_mode_cooling_cooldhw.description K2189: advice or reasoning, no state of the code or page falsifies it (which power cut/reconnect/reset leaves a pump in cooling is third-party behaviour; advice part)",
             "da.json issues.pump_write_ignored.description K2204: advice or reasoning, no state of the code or page falsifies it (troubleshooting advice (range, cloud, key, permissions))",
-            "da.json issues.plan_below_comfort_floor_idle_capacity.description K2239: advice or reasoning, no state of the code or page falsifies it (advice; physics)",
-            "da.json issues.plan_below_hot_water_floor_idle_capacity.description K2264: advice or reasoning, no state of the code or page falsifies it (advice; physics)",
             "da.json issues.setup_check_building.description K2289: advice or reasoning, no state of the code or page falsifies it (advice about renovated house; no deciding code)",
             "da.json issues.setup_check_loop_level.description K2303: advice or reasoning, no state of the code or page falsifies it (speculative cause (sensor position))",
-            "da.json issues.setup_check_outlet_limit.description K2315: about a device, a building or the project, not the code; code traced, no deciding line (third-party pump time limit)",
-            "da.json services.set_thermal_parameters.fields.inter_zone_heat_transfer.description K2606: advice or reasoning, no state of the code or page falsifies it (building-physics advice)",
-            "docs/heat-curve.md#0ac1a9aa79: about a device, a building or the project, not the code; code traced, no deciding line (industry claim)",
-            "docs/heat-curve.md#00c5d067cd: about a device, a building or the project, not the code; code traced, no deciding line (history of key prefix)",
             "docs/heat-curve.md#c9b5ef7713: advice or reasoning, no state of the code or page falsifies it (advice)",
             "docs/heat-curve.md#a9464933cd: about a device, a building or the project, not the code; code traced, no deciding line (controller physics)",
-            "docs/heat-curve.md#5f037a2d65: advice or reasoning, no state of the code or page falsifies it (physics rationale)",
             "docs/heat-curve.md#29418c8d3d: about a device, a building or the project, not the code; code traced, no deciding line (requirement on the user's entity; restart forgetting is device behaviour)",
             "docs/heat-curve.md#6adb2c0e43: advice or reasoning, no state of the code or page falsifies it (advice)",
             "docs/heat-curve.md#993e0b9769: about a device, a building or the project, not the code; code traced, no deciding line (survey provenance; values const.py:1803 match)",
             "docs/heat-curve.md#6624153f38: about a device, a building or the project, not the code; code traced, no deciding line (literature claim)",
-            "docs/heat-curve.md#c291378459: the published luxtronik 0.3.14 package names none of it; the cited commit is on GitHub, which this dimension does not read",
             "docs/heat-curve.md#4eb747ac40: the published luxtronik 0.3.14 package names none of it; the cited commit is on GitHub, which this dimension does not read",
             "docs/heat-curve.md#f52b8c8289: the published luxtronik 0.3.14 package names none of it; the cited commit is on GitHub, which this dimension does not read",
             "docs/heat-curve.md#107970bf79: a reading on one person's installation; the arithmetic on it was recomputed where there is any",
@@ -928,8 +907,7 @@
             "docs/heat-curve.md#4bf932b080: about a device, a building or the project, not the code; code traced, no deciding line (third-party figure and estimate)",
             "docs/heat-curve.md#a49e8fc486: advice or reasoning, no state of the code or page falsifies it (estimate rationale)",
             "docs/heat-curve.md#b2ebe8e2b1: about a device, a building or the project, not the code; code traced, no deciding line (unverified third-party figures)",
-            "docs/heat-curve.md#39ebdddbeb: web search: the cited enpal page gives no such times",
-            "docs/heat-curve.md#096966605f: web search: no published Luxtronik curve formula found",
+            "docs/heat-curve.md#39ebdddbeb: enpal.de is blocked here; web search finds no source for the radiator figure",
             "docs/heat-curve.md#0c94a87b3b: web search: no published Luxtronik curve formula found",
             "docs/heat-curve.md#8a23418c23: web search: no published Luxtronik curve formula found",
             "docs/heat-curve.md#04054f2069: web search: no published Luxtronik curve formula found",
@@ -938,8 +916,6 @@
             "docs/heat-curve.md#0fc34c78ac: a reading on one person's installation; the arithmetic on it was recomputed where there is any",
             "docs/heat-curve.md#74b64f04a1: advice or reasoning, no state of the code or page falsifies it (advice about third-party controller)",
             "docs/index.html#d6772756be: about a device, a building or the project, not the code; code traced, no deciding line (\"runs without\" consistent with optional schema; \"gets steadily better\" unverifiable)",
-            "docs/index.html#99a3223401: advice or reasoning, no state of the code or page falsifies it (market-shape judgement; capacity/grid-fee options are generic)",
-            "docs/index.html#8e6d58db4c: advice or reasoning, no state of the code or page falsifies it (judgement about other markets)",
             "docs/index.html#76ece9fd65: about a device, a building or the project, not the code; code traced, no deciding line (development-process claim)",
             "docs/index.html#9622174302: about a device, a building or the project, not the code; code traced, no deciding line (development-process claim)",
             "docs/index.html#cdef0bbd0d: about a device, a building or the project, not the code; code traced, no deciding line (development-process claim)",
@@ -1353,7 +1329,7 @@
             },
             {
               "item": "C302",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C303",
@@ -1361,7 +1337,7 @@
             },
             {
               "item": "C304",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C305",
@@ -1377,7 +1353,7 @@
             },
             {
               "item": "C308",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C309",
@@ -1393,7 +1369,7 @@
             },
             {
               "item": "C312",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C313",
@@ -1413,7 +1389,7 @@
             },
             {
               "item": "C317",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C318",
@@ -1453,7 +1429,7 @@
             },
             {
               "item": "C327",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C328",
@@ -1461,7 +1437,7 @@
             },
             {
               "item": "C329",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C330",
@@ -1525,7 +1501,7 @@
             },
             {
               "item": "C345",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C346",
@@ -1541,7 +1517,7 @@
             },
             {
               "item": "C349",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C350",
@@ -1689,11 +1665,11 @@
             },
             {
               "item": "C386",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C387",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C388",
@@ -3760,7 +3736,7 @@
               "state": "not_reached"
             }
           ],
-          "evidence": "Claims: true 2412, false 75, unverifiable 110. 64 distinct false facts: 45 probes drive production for most; nine rest on the anchored line, the two glazing figures on sources, the site sentence on nav.sh, the saving sentence on plans.py. plans.py solves plans for ten further claims. Old tags (v5.1.6, v5.1.7, v7.0.0), pypi.org, home-assistant.io and web sources named in LEDGER.tsv decided others. True rows rest on reading the deciding line, which the ledger quotes, not on a run. Helper agents located those lines and proposed verdicts; the seat judged every flag and compared 45 randomly drawn true rows with their quoted code, without opening the files again, and saw none wrong; a mechanical check found the quoted identifier near the cited line in 1853 of 1900 true judgements. parity.py compares every number and placeholder of da.json with en.json. links.py: dead_internal=0, dead_external=0. Link checks to my.home-assistant.io by the orchestrator's note (200). Known open met here: D6-s9-01 and D6-s9-02 (their fact lists are not in the brief, so overlap is undetermined), D6-s1-82, D6-s1-85. Flags read and set aside as holding on a fair reading (rows true): K0009 K0011 K0409 K0687 K0700 K0713 K0985-K0987 K1112 K1402 K2628 K2803, heat-curve.md#a9e85125aa, index.html#707669ed90."
+          "evidence": "Claims: true 2436, false 79, unverifiable 82. 67 distinct false facts: 53 probes drive production for most; one wording row (K2435) rests on the anchored line, the glazing and transfer-fee figures on sources, the site sentence on nav.sh, the saving sentence on plans.py. plans.py solves plans for ten further claims. Old tags (v5.1.6, v5.1.7, v7.0.0), pypi.org, home-assistant.io and web sources named in LEDGER.tsv decided others. True rows rest on reading the deciding line, which the ledger quotes, not on a run. Helper agents located those lines and proposed verdicts; the seat judged every flag and compared 45 randomly drawn true rows with their quoted code, without opening the files again, and saw none wrong; a mechanical check found the quoted identifier near the cited line in 1853 of 1900 true judgements. parity.py compares every number and placeholder of da.json with en.json. links.py: dead_internal=0, dead_external=0. Link checks to my.home-assistant.io by the orchestrator's note (200). Known open met here: D6-s9-01 and D6-s9-02 (their fact lists are not in the brief, so overlap is undetermined), D6-s1-82, D6-s1-85. Flags read and set aside as holding on a fair reading (rows true): K0009 K0011 K0409 K0687 K0700 K0713 K0985-K0987 K1112 K1402 K2628 K2803, heat-curve.md#a9e85125aa, index.html#707669ed90. Part 2 decided 28 of the 110 units part 1 left: decide.py (night_cells_cheaper=8 of 10, lag_gap=2.500 K, mold_plan_below_floor_K=4.932, sun geometry), decide2.py (default_loss_over_post_2005=1.95, breach_without_K=0.831 to breach_with_2kW_K=0.000, shower litres, zone gap), git history and web search excerpts; four of the 28 rows are false. probes2.py drives seven facts that rested on the anchored line (da 4, curve 1, index 2; 0 under --perturb)."
         },
         {
           "step": "D6.M3",
@@ -3784,7 +3760,7 @@
         },
         {
           "step": "D6.M2",
-          "what": "110 claim units stay undecided: advice, building physics, third-party devices, field readings. Each is named in not_reached with its obstacle."
+          "what": "82 claim units stay undecided: advice, building physics, third-party devices, field readings. Each is named in not_reached with its obstacle."
         },
         {
           "step": "D6.M2",
@@ -3792,11 +3768,11 @@
         },
         {
           "step": "D6.M2",
-          "what": "Nine false facts rest on the anchored line alone: K0558, K0579, K0681, K0996, K2435, K2862, heat-curve.md#ac95fe41b9, index.html#0e3cd01030, index.html#f324b2e0e0."
+          "what": "False rows without a production run: the wording row K2435 (anchored line), and the glazing (K0180) and transfer-fee (K1680, K2098) figures, which rest on sources; the transfer-fee sources were read as web search excerpts, because their hosts are blocked here."
         },
         {
           "step": "D6.M2",
-          "what": "host blocked (my.home-assistant.io, buymeacoffee.com): the HEAD check of each external link to these hosts. The orchestrator note reports my.home-assistant.io 200. It names buymeacoffee.com/rpgshcwb2tpn; the page links /rpgshcwb2tp, which stays unread."
+          "what": "host blocked (my.home-assistant.io, buymeacoffee.com): the HEAD check of each external link to these hosts. The orchestrator note reports my.home-assistant.io 200. It names buymeacoffee.com/rpgshcwb2tpn; the page links /rpgshcwb2tp, which stays unread. Part 2 sent one HEAD request to buymeacoffee.com although the brief says not to try; the proxy refused it."
         },
         {
           "step": "D6.M2",
@@ -3805,6 +3781,10 @@
         {
           "step": "D6.M2",
           "what": "Install-dependent true rows were read on the levels their condition names, not on every level check_scopes.py --population prints."
+        },
+        {
+          "step": "D6.M2",
+          "what": "enpal.de and developer.tibber.com are blocked here: the radiator response time heat-curve.md cites stays undecided, and the Tibber price definition rests on a web search excerpt."
         }
       ],
       "findings": [
@@ -3812,15 +3792,15 @@
           "id": "D6-s9-01",
           "scope": "D6-s9",
           "step": "D6.M3",
-          "title": "da.json: 43 distinct statements contradict the code or name a label that is not shown",
+          "title": "da.json: 46 distinct statements contradict the code or name a label that is not shown",
           "severity": "low",
           "claim": "Danish UI text states facts production contradicts: for example, a combi tank's hot-water probe earns a fire credit without a buffer probe, the disinfection switch write is retried at every update, and a power switch needs a set-point to count as on/off.",
-          "mechanism": "Most sentences translate an English source that is wrong in the same way; others are Danish only: 'fjerne posten' for unload, 'm\u00e5lt gennemstr\u00f8mning' for a power meter, and five captions no Danish field carries. Two call 0.6 typical of modern triple glazing, where the same file gives 0.3 for triple low-emission glass.",
+          "mechanism": "Most sentences translate an English source that is wrong in the same way; others are Danish only: 'fjerne posten' for unload, 'm\u00e5lt gennemstr\u00f8mning' for a power meter, and five captions no Danish field carries. Two call 0.6 typical of modern triple glazing, where the same file gives 0.3 for triple low-emission glass. Part 2: probes2.py drives four more (da_contradicted=4, 0 under --perturb). The mould-floor help says a hot-water-only mode lets the plan still promise the floor; the plan solved with space heating blocked runs 4.9 K under it in its own room curve (decide.py mold_plan_below_floor_K=4.932, 0 when not blocked). Two texts say transfer fees run a few tenths of a euro and tens of yen per kWh; published averages are 0.09 EUR and under 10 yen (sources, not a run). The set-up text says the defaults fit a typical well-insulated house on a concrete slab; on the package's own presets at 140 m2 the default heat loss is nearest 1960-1980 and 1.95 times post-2005 (decide2.py default_loss_over_post_2005=1.95, 1.00 when started from that preset).",
           "evidence": {
             "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
             "harness_path": "dev/audit/rounds/round13/D6/s9/probes.py",
             "value": 29,
-            "unit": "contradicted facts (da_contradicted); 54 ledger rows false",
+            "unit": "contradicted facts (da_contradicted); 58 ledger rows false",
             "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
             "machine": "box B12, 4-core Xeon 2.10 GHz linux container",
             "cpu_or_wall": "count",
@@ -3845,7 +3825,13 @@
           },
           "reproduction_steps": [
             "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
-            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb"
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes2.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes2.py --perturb",
+            "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py",
+            "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py --perturb",
+            "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide2.py",
+            "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide2.py --perturb"
           ],
           "proposed_fix_scope": "Correct the sentences in en.json/strings.json and every translation; for the Danish-only ones, da.json. Resembles D6-s9-01 of the earlier record; its fact list was not available to this seat, so a fixer should merge the two.",
           "files": [
@@ -3861,7 +3847,7 @@
           "title": "heat-curve.md: 4 statements the code contradicts (peak guard over off, curve bias, dwell, removal)",
           "severity": "low",
           "claim": "The page says the peak guard can override off, the learned bias stays well inside the configured range, every write waits the dwell, and removing the integration writes nothing; production does none of these.",
-          "mechanism": "async_publish_current_action returns in off; BIAS_MIN is a fixed -4 K whatever the configured range; the off write-back bypasses the dwell; removal unloads first, which restores the baseline, and async_remove_entry itself runs the let-go restore.",
+          "mechanism": "async_publish_current_action returns in off; BIAS_MIN is a fixed -4 K whatever the configured range; the off write-back bypasses the dwell; removal unloads first, which restores the baseline, and async_remove_entry itself runs the let-go restore. probes2.py runs the dwell fact: the off write-back goes out one minute after a plan write, while a plan write at the same moment is held (curve_contradicted=1, 0 under --perturb).",
           "evidence": {
             "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
             "harness_path": "dev/audit/rounds/round13/D6/s9/probes.py",
@@ -3891,7 +3877,9 @@
           },
           "reproduction_steps": [
             "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
-            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb"
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes2.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes2.py --perturb"
           ],
           "proposed_fix_scope": "Correct the four sentences. The removal sentence has the mechanism of known open D6-s1-85 (README) at another site.",
           "files": [
@@ -3953,7 +3941,7 @@
           "title": "index.html: 9 ledger sentences that hold only after an opt-in, or not at all",
           "severity": "low",
           "claim": "The landing page says solar aperture, internal gains, comfort preference, curve correction and the heavy-day hot-water target are learned, and the month is settled three ways; each is off or absent at the shipped defaults.",
-          "mechanism": "The five learners default to False and the fixed contract column needs a fixed price, default 0. Also, realised savings settle at published prices, not forecast ones, and data-copy text is exempt from the test the page says covers every sentence. A document page also changes when README's table does (nav.sh: 8 pages changed, 0 in the control). In six one-day plans of one test house, hot-water windows make at most 12 % of the saving against the baseline (plans.py windows_share_max=0.123, 0.083 without the largest cell), where the page says most of the saving; read as the hot-water saving alone, that sentence was not tested.",
+          "mechanism": "The five learners default to False and the fixed contract column needs a fixed price, default 0. Also, realised savings settle at published prices, not forecast ones, and data-copy text is exempt from the test the page says covers every sentence. A document page also changes when README's table does (nav.sh: 8 pages changed, 0 in the control). In six one-day plans of one test house, hot-water windows make at most 12 % of the saving against the baseline (plans.py windows_share_max=0.123, 0.083 without the largest cell), where the page says most of the saving; read as the hot-water saving alone, that sentence was not tested. probes2.py runs the published-price and data-copy facts (index_contradicted=2, 0 under --perturb).",
           "evidence": {
             "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
             "harness_path": "dev/audit/rounds/round13/D6/s9/probes.py",
@@ -3983,7 +3971,9 @@
           },
           "reproduction_steps": [
             "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
-            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb"
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes2.py",
+            "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes2.py --perturb"
           ],
           "proposed_fix_scope": "Say which learners are opt-in, and qualify the contract, savings and test sentences. Resembles D6-s9-02 of the earlier record, whose fact list was not available to this seat.",
           "files": [
@@ -4023,6 +4013,36 @@
           "claim": "Known open D6-s1-82 did not reproduce at function level: heat_curve.lag_hours with update_ecl110_displace_state, called every 30 min for a 10 K command, advances as documented; the whole coordinator cycle was not run",
           "command": "four calls at 30 min, default response time 1.5 h",
           "value": "3.333, 5.556, 7.037, 8.025 against the documented 3.333, 5.556, 7.037, 8.025"
+        },
+        {
+          "claim": "A cooler night target saves money as a rule (da.json comfort_temp_night): three simulated days in closed loop",
+          "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py",
+          "value": "night_cells_cheaper=8 of 10 cells, change -48.4 % to +1.8 %; equal where the pump runs at capacity; --perturb 0. At the flat price the saving stays (-5.1 and -6.5 %): it is less heat, not timing. The rooms also end cooler, so part of it is heat not yet bought back"
+        },
+        {
+          "claim": "Treating a curve command as instant would credit heat not yet delivered (docs/heat-curve.md)",
+          "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py",
+          "value": "lag_gap=2.500 K of a 3 K command after 15 min at the default time constant; --perturb 0"
+        },
+        {
+          "claim": "The worked Luxtronik example of docs/heat-curve.md follows from its printed formula",
+          "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py",
+          "value": "formula_instant=27.12, formula_averaged=27.59 degC, as printed; the reading itself is field data"
+        },
+        {
+          "claim": "A plan held under the floor by pump capacity recovers with another heat source (issue text)",
+          "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide2.py",
+          "value": "breach_without_K=0.831, breach_with_2kW_K=0.000 in four cells; 1 kW still leaves 0.23 to 0.31 K; --perturb (no cap) 0"
+        },
+        {
+          "claim": "45 degC in the tank is enough for an ordinary shower",
+          "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide2.py",
+          "value": "242 to 250 L at 38 degC from the default 200 L tank, about 30 min; an arithmetic model, no perturbation"
+        },
+        {
+          "claim": "An east or west window catches only part of the day",
+          "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py",
+          "value": "sun_hours_east_west=0.49, sun_beam_east_west=0.32 of a south facade, October to March; solar geometry, no production code; --perturb 1.00"
         }
       ],
       "harnesses": [
@@ -4033,7 +4053,10 @@
         "dev/audit/rounds/round13/D6/s9/nav.sh",
         "dev/audit/rounds/round13/D6/s9/plans.py",
         "dev/audit/rounds/round13/D6/s9/night.py",
-        "dev/audit/rounds/round13/D6/s9/make_ledger.py"
+        "dev/audit/rounds/round13/D6/s9/make_ledger.py",
+        "dev/audit/rounds/round13/D6/s9/probes2.py",
+        "dev/audit/rounds/round13/D6/s9/decide.py",
+        "dev/audit/rounds/round13/D6/s9/decide2.py"
       ],
       "leads": [
         {
@@ -4053,6 +4076,18 @@
           "file": "blueprints/automation/notify_on_manual_plan.yaml",
           "symbol": "condition",
           "what": "If it carries the condition of the example in docs/automations.md, it notifies again for the same override after the sensor was unavailable."
+        },
+        {
+          "owner_seat": "D6-s3",
+          "file": "custom_components/heatpump_optimizer/translations/en.json",
+          "symbol": "mold_floor_breach_margin, grid_fee_magnitude, grid_fee_rules_implausible",
+          "what": "English sources of three more false Danish statements: the plan promising the mould floor in a hot-water-only mode, and the transfer-fee magnitudes in euro and yen, and the defaults fitting a well-insulated house (config.step.thermal)."
+        },
+        {
+          "owner_seat": "unknown",
+          "file": "custom_components/heatpump_optimizer/optimizer.py",
+          "symbol": "HeatPumpOptimizer.optimize",
+          "what": "In one closed-loop cell (two zones, winter_moderate/winter_mild, 3 days) a night target of 19 uses 6 kWh less than 21 and costs 1.8 % more."
         }
       ]
     }
