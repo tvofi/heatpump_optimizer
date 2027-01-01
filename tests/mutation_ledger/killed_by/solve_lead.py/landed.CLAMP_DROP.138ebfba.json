@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:landed CLAMP_DROP 138ebfba",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            legs[leg][k] = float(np.clip((legs[leg][k] - held[leg, k] * over) / (1.0 - over), 0.0, max(room, 0.0)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`legs[leg][k] = float(((legs[leg][k] - held[leg, k] * over) / (1.0 - over)))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}
