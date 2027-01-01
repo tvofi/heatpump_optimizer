@@ -24,7 +24,7 @@ Leave-one-out: every aggregate is a plain sum of units; dropping any one moves i
 | `LEDGER_M3.tsv` (D5-s1) | 1 of 30 | 3.3 % | M3-30 `README.md#d6772756be` |
 | `LEDGER_M4.tsv` (D5-s1) | 1 of 30 | 3.3 % | M4-5 `tools/plan/replan.py#159f67ea20` |
 
-Each row was read beside the code its anchor matches; for long docstrings (M4-9, M4-13, M4-15) I checked the lead claims and not every clause.
+Each row was read beside the code its anchor matches; for long docstrings (M4-9, M4-13, M4-15) I checked the lead claims and not every clause, and the on-page order in M3-29 was taken from its anchor, not from a rendered card. The rates are therefore lower bounds.
 
 Leads, not findings:
 
@@ -138,7 +138,7 @@ docs/configuration.md: 22 further sentences contradict the code
 
 - **Number:** 22 (finder 22). Reproduced: 22 units; 0 under --perturb-finding 11, the 49 others unchanged. Independent: 22 of 22 units by v2_units.py.
 - **Metric:** units whose quoted clause still stands in the unit text and whose refuting literal stands in the named code (comments and docstrings blanked in .py), by v2_units.py; for the behaviours named in independent_value or attacks, the production function run with a null control (v2_behaviour.py, v2_flow06.py).
-- **Attacks:** The harness's perturbation removes the finder's own judged rows, so it proves the counter and not the judgement; I therefore tested clause and code apart from it. Executed for 5: HUF bound 500, combi hot-water edge from the buffer, switch alone is on/off, a mode set by anybody is marked own, derived keys. No unit changes what the house does; 6a117f9d52 and 51346b7059 are the two a user could act on.
+- **Attacks:** The harness's perturbation removes the finder's own judged rows, so it proves the counter and not the judgement; I therefore tested clause and code apart from it. Executed for 4: HUF bound 500, combi hot-water edge from the buffer, switch alone is on/off, a mode set by anybody is marked own. No unit changes what the house does; 6a117f9d52 and 51346b7059 are the two a user could act on.
 - **Reach:** The sentence is read by users of the documentation; the code it misdescribes is production code.
 - **Class:** I5. **Seam rule:** Runs and returns 34 rows for 22 counted. It greps the whole question, not the phenomenon: most rows are candidates to read.
 
@@ -218,7 +218,7 @@ docs/setup.md: 3 further sentences contradict the code
 
 - **Number:** 3 (finder 3). Reproduced: 3 units; 0 under --perturb-finding 19, the 49 others unchanged. Independent: 3 of 3 units by v2_units.py.
 - **Metric:** units whose quoted clause still stands in the unit text and whose refuting literal stands in the named code (comments and docstrings blanked in .py), by v2_units.py.
-- **Attacks:** The harness's perturbation removes the finder's own judged rows, so it proves the counter and not the judgement; I therefore tested clause and code apart from it. Self-test run on two copies: see logs/v2_hooks.txt for both arm cases with the red stub kept.
+- **Attacks:** The harness's perturbation removes the finder's own judged rows, so it proves the counter and not the judgement; I therefore tested clause and code apart from it. Self-test run on two copies: with the red stub kept both arm cases still pass, so the comment that they fail with rc 2 is wrong; 19 helper cases pass before the end-to-end ones here (20 by the finder, one is skipped or counted apart), not 13.
 - **Reach:** Not a runtime path: a comment or docstring, read by developers.
 - **Class:** I5. **Seam rule:** Runs and returns 3 rows for 3 counted. It selects the finder's own false rows of the ledger, so it repeats the judgement and would not find a new false sentence.
 

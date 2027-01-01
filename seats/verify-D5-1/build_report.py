@@ -16,9 +16,9 @@ S={ # id: vote, severity, value, independent, reach, attacks
 '54':('weaken','low',2,'2 of 4 meet C4 when read: features_plan.py#9d8b4eca4a and replan.py#791d0ace8d','Not a runtime path.','The other two state a reason that deletion loses, which C4 excludes: arch_score_head.py#fd246efbc5 says why the table is empty (the write goes to a new context, which is no site), and replan.py#3519b45419 says why no mutation covers the admission order and which arm pins it instead.'),
 }
 N={'08':'The two notices are only ever cleared; a reader waits for a notice that cannot come. One loop holds all retired ids.',
-'09':'Executed for 09f83e7379: with a EUR feed on a SEK instance the figure currency is EUR.','11':'Executed for 5: HUF bound 500, combi hot-water edge from the buffer, switch alone is on/off, a mode set by anybody is marked own, derived keys. No unit changes what the house does; 6a117f9d52 and 51346b7059 are the two a user could act on.',
+'09':'Executed for 09f83e7379: with a EUR feed on a SEK instance the figure currency is EUR.','11':'Executed for 4: HUF bound 500, combi hot-water edge from the buffer, switch alone is on/off, a mode set by anybody is marked own. No unit changes what the house does; 6a117f9d52 and 51346b7059 are the two a user could act on.',
 '12':'35 units is a large count of small misses; none has a wrong money figure. The planning wait is bounded by the interval plus 1800 s (coordinator.py:3959), read in code.','14':'Executed for 4: weekly fuse advice, 8 kW beside a 9 kW peak bills above 4.0 kW, draw labels carry no day type, 20 C idle floor. 65af954395 misstates when a peak costs money, the strongest unit here.',
-'15':'8 pictures for the screens named; 8 temperature fields, not 7.','16':'Hook run: a subshell cd followed by git pull is let through (exit 0) where a bare git pull is refused (exit 2).','19':'Self-test run on two copies: see logs/v2_hooks.txt for both arm cases with the red stub kept.',
+'15':'8 pictures for the screens named; 8 temperature fields, not 7.','16':'Hook run: a subshell cd followed by git pull is let through (exit 0) where a bare git pull is refused (exit 2).','19':'Self-test run on two copies: with the red stub kept both arm cases still pass, so the comment that they fail with rc 2 is wrong; 19 helper cases pass before the end-to-end ones here (20 by the finder, one is skipped or counted apart), not 13.',
 '22':'168fe97d51 is the weakest unit: its text half-covers the re-solves, and only the served-space run is plainly missing from it.','30':'Half true: the real clock does trip the fallback, but it is later than the first sample, not earlier.',
 '34':'Executed for 3: a byte-identical inherited list passes, MAY_DRIFT_ALLOWED holds 3 more names than listed, two rewritten shape lines are both kept.','35':'b3cd8eb71d: the rounds are _DESCENDED_PRICING_ROUNDS + 3 = 9.','49':'Executed: substantive() is True on a whitespace-only change to a code line. 4 of the 15 units are one fault (batches, not fixes, drive the patch cadence). No XS in the r10 to r13 rosters.','50':'The list named unmeasured is built nowhere in the script.','37':'The cited line numbers are the easiest to refute and all moved.'}
 V=[];T=[]
@@ -62,7 +62,7 @@ Leave-one-out: every aggregate is a plain sum of units; dropping any one moves i
 | `LEDGER_M3.tsv` (D5-s1) | 1 of 30 | 3.3 % | M3-30 `README.md#d6772756be` |
 | `LEDGER_M4.tsv` (D5-s1) | 1 of 30 | 3.3 % | M4-5 `tools/plan/replan.py#159f67ea20` |
 
-Each row was read beside the code its anchor matches; for long docstrings (M4-9, M4-13, M4-15) I checked the lead claims and not every clause.
+Each row was read beside the code its anchor matches; for long docstrings (M4-9, M4-13, M4-15) I checked the lead claims and not every clause, and the on-page order in M3-29 was taken from its anchor, not from a rendered card. The rates are therefore lower bounds.
 
 Leads, not findings:
 
