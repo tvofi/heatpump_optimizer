@@ -12,7 +12,8 @@ pipe ``_run_in_process`` is replaced by an inline call so the solve is
 countable. Five readings are compared with ``tests/cycle_budgets.json``:
 
     solves      entries to optimizer._multi_start_minimize; FAIL above record
-    payload_b   bytes of json.dumps(returned dict); FAIL above 1.5 x record
+    payload_b   bytes of json.dumps(returned dict); FAIL above 1.5 x record, and
+                where the record would pass twice the reading (``outgrown``)
     retained_b_per_cycle
                 least-squares slope of tracemalloc current after gc.collect()
                 over TRACE_MEASURED cycles after TRACE_WARMUP cycles; FAIL
@@ -344,6 +345,15 @@ def limit_and_ok(ch: str, v, rec):
     return round(lim), v <= lim
 
 
+def outgrown(ch: str, v, rec) -> bool:
+    """Whether ``v`` is so far under its record that the record lets a doubled reading pass (D11-s1-01).
+
+    Then the record is wrong, not the reading, and the lane asks for it: ``RATIO`` above a record is a bound
+    only while the record follows the reading. Payload bytes alone: a count of calls or a slope may fall freely.
+    """
+    return ch == "payload_b" and 2 * v <= RATIO * rec
+
+
 def run(arm_name: str, record: bool) -> tuple[int, int, list]:
     check_profile_filter()
     floor_cap = RETAIN_FLOOR_MAX_B4_FACTOR * stress.RETAIN_BUDGET_B_PER_SOLVE
@@ -379,6 +389,10 @@ def run(arm_name: str, record: bool) -> tuple[int, int, list]:
                 results.append((label, ch, False))
                 continue
             lim, ok = limit_and_ok(ch, v, row[ch])
+            if outgrown(ch, v, row[ch]):
+                ok = False
+                print(f"{label}: {ch} {v} is far under its record {row[ch]}, which would pass twice as much; "
+                      "lower the record to the reading in tests/cycle_budgets.json")
             bad += not ok
             results.append((label, ch, ok))
             print(f"RESULT {label} {ch}={v} record={row[ch]} limit={lim} {'ok' if ok else 'FAIL'}")
