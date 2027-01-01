@@ -1,0 +1,1 @@
+typing: repair the seven results numpy 2.6 types more loosely
