@@ -282,7 +282,7 @@ from .legionella import LegionellaGuard, cycle_interrupt, planned_cycle, watch_t
 from .disinfection import DisinfectionSwitch
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
 from .emitters import slab_reading_flags, slabs
-from .drift import not_ahead, utc_elapsed_seconds, utc_shift
+from .drift import not_ahead, opens_day, utc_elapsed_seconds, utc_shift
 from .drift import EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
 from .ledger import (
     SETTLEMENT_KEYS,
@@ -7437,7 +7437,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         day = when.date().isoformat()
         book = self._score_day
-        if book.get("day") and book["day"] != day:
+        if book.get("day") and opens_day(day, book["day"]):
             self._close_score_day()
             book = self._score_day
         if not book.get("day"):

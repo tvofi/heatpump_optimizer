@@ -16077,6 +16077,21 @@ _ll_flaps = (_ll_flap((0, 1, 0, 1, 0, 1)), _ll_flap((0, 1)))
 R.check("D14-s1-75: a clock flapping over one midnight counts two days in every daily count, as without the flap",
         _ll_flaps[0] == _ll_flaps[1] == (1, 0.0, 2, False, 2), f"{_ll_flaps}")
 
+
+
+def _ll_scored(days):
+    """How often the driving score closes a day over noon samples on the day offsets ``days``."""
+    c, closed = _ll_t2(), []
+    c._close_score_day = lambda: (closed.append(c._score_day["day"]), setattr(c, "_score_day", {}))
+    for d in days:
+        c._fold_score_sample(_LL_D0 + _ll_td(days=d), 1.0, 1.0, 1.0, 1.0, True)
+    return closed, c._score_day["kwh"]
+
+
+_ll_scores = (_ll_scored((0, 1, 0, 1, 2)), _ll_scored((0, 1, 1, 1, 2)))
+R.check("D14-s1-75: the driving score closes each day once over a clock that flaps at midnight; null: no flap",
+        _ll_scores[0] == _ll_scores[1] == (["2026-12-10", "2026-12-11"], 1.0), f"{_ll_scores}")
+
 # D15-s2-04, D15-s2-05: each closed day is judged alone, on promises made half a day ahead.
 
 
