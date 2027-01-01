@@ -55,7 +55,8 @@
   default): unless the ledger holds an open train-stop (`open_train_stops`, the
   one read of that rule, which `churn_guard.py`'s front add also calls), it `add`s each head
   `queue` admits that no sweep added at that head, into the live train's
-  next batch or a bare `train.sh` launch it starts when none is live, never
+  next batch or a bare `train.sh` launch it starts when none is live (carrying
+  a default 12 h loop lease for the fields `HPO_LOOP_*` leaves open), never
   a second.
   A train launched through `train.sh` runs the recommended flags by default:
   `RECOMMENDED` in this file is their one definition (`--overlap`,
