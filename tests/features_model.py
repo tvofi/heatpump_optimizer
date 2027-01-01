@@ -16962,7 +16962,7 @@ _cm_rows = {  # level, configured, learned -> both after it: the weight that cos
     (_CM_EUR, 0.2, 1.0): (2.3, 5.0), (_CM_EUR, 0.5, 1.0): (5.0, 5.0), (_CM_EUR, 3.0, 3.0): (5.0, 5.0),
     (_CM_EUR, 5.0, 5.0): (5.0, 5.0), (_CM_EUR, 10.0, 12.0): (10.0, 12.0), (_CM_EUR, 5.0, 1.0): (5.0, 5.0),
     (_CM_JPY, 20.0, 20.0): (5.0, 5.0), (_CM_JPY, 2.0, 2.0): (2.0, 2.0), (1.5, 9.0, 6.0): (6.0, 5.0),
-    (1.0, 0.5, 1.0): (0.5, 1.0), (1.0, 12.0, 30.0): (12.0, 30.0)}
+    (1.0, 0.5, 1.0): (0.5, 1.0), (1.0, 12.0, 30.0): (12.0, 30.0), (1.0, 0.27, 3.27): (0.27, 3.27)}
 _cm_got = {row: _cm_restated(*row) for row in _cm_rows} if hasattr(_cm_cl, "restated") else {}
 R.check("#5184: each weight becomes the one that costs the same, no further than the default, and a second call moves nothing; "
         "a level of 1 moves none", _cm_got == {row: [want, want] for row, want in _cm_rows.items()},
@@ -16985,5 +16985,8 @@ _cm_marks = {  # a record of the weight in force says which scale it is on; with
 R.check("#5184: the scale is read from a record of the weight in force, else from the entry; what is saved carries it",
         list(_cm_marks.values()) == [False, False, True, True, False, True, False]
         and _CmLearner().as_dict().get("per_currency") is True, repr(_cm_marks))
+_cm_kept = [_cm_cl.restated(_CmLearner.from_dict(_cm_rec, 0.5), level).per_currency for level in (1.0, _CM_EUR)] if _cm_got else []
+R.check("#5184: a restated learner is marked, at the krona's level too, so a later change of currency moves nothing",
+        _cm_kept == [True, True], repr(_cm_kept))
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

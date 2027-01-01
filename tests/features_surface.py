@@ -15890,6 +15890,7 @@ _CL_ROWS = {  # (weight, stored record, more) -> (plan weight, in euro terms, en
     "no comfort record": ((0.5, {"mode": "auto"}), ((5.0, 5.0, 5.0, False), 1)),
     "changed since the last save": ((0.5, _CL_OLD(5.0)), ((5.0, 5.0, 5.0, False), 1)),
     "stopped between the writes": ((0.5, _CL_OLD(0.5), dict(lose_entry=True)), ((5.0, 5.0, 5.0, False), 1)),
+    "turned up, stopped between": ((10.0, _CL_OLD(10.0), dict(lose_entry=True)), ((10.0, 10.0, 10.0, False), 1)),
     "no prices yet": ((0.5, _CL_OLD(0.5), dict(prices=False)), ((5.0, 5.0, 5.0, False), 1)),
     "learned down": ((5.0, _CL_OLD(5.0, 1.0), dict(learn=True)), ((5.0, 5.0, 5.0, False), 0)),
     "learned up": ((5.0, _CL_OLD(5.0, 12.0), dict(learn=True)), ((12.0, 12.0, 5.0, False), 0)),
@@ -15911,9 +15912,23 @@ R.check("#5184: an updated euro home's weight costs what it did, up to the defau
 _cl_sek = {w: _cl_row(f"krona {w}", w, _CL_OLD(w), unit="SEK/kWh", instance="SEK") for w in (0.5, 5.0, 10.0)}
 R.check("#5184: null, a krona home keeps its weight and its entry is not written",
         all(isinstance(v, tuple) and v[0][0] == v[0][2] == w and v[1] == 0 for w, v in _cl_sek.items()), repr(_cl_sek))
-_cl_clip = _cl_row("krona learning", 0.5, learn=True, unit="SEK/kWh", instance="SEK")
-R.check("#5184: with learning on and nothing stored, the plan's weight is the learner's own floor from the first solve, as before",
-        isinstance(_cl_clip, tuple) and _cl_clip[0][0] == 1.0 and _cl_clip[0][2] == 0.5, repr(_cl_clip))
+async def _cl_at_once():
+    """The plan's weight with learning on, at construction and right after the restating, before any reload."""
+    hass, entry = _cl_home("at_once", comfort_weight=0.5, comfort_learning_enabled=True)
+    await _fl_integ.async_migrate_entry(hass, entry)
+    c = Coord(hass, entry)
+    first = c._solve_hubs(4, banded=True)[0].comfort_weight
+    c._prices = [{"total": 0.2}]
+    await _br_co._async_restate_comfort(c)
+    return first, c._solve_hubs(4, banded=True)[0].comfort_weight
+
+
+try:
+    _cl_now = asyncio.run(_cl_at_once())
+except Exception as _cl_err:  # noqa: BLE001 - as above
+    _cl_now = repr(_cl_err)
+R.check("#5184: with learning on and nothing stored the first plan has the learner's own floor, as before, "
+        "and the next one the restated weight without waiting for the reload", _cl_now == (1.0, 5.0), repr(_cl_now))
 _cl_feed = _cl_row("euro feed", 0.5, _CL_OLD(0.5), unit="EUR/kWh", instance="SEK")
 R.check("#5184: the feed's own currency decides, not the instance's", _cl_feed == ((5.0, 5.0, 5.0, False), 1), repr(_cl_feed))
 
@@ -15932,6 +15947,20 @@ async def _cl_new_and_later():
             await _br_co._async_restate_comfort(c)
             entry.options["comfort_weight"] = 0.5
         out.append(_cl_force(await _cl_started(hass, entry)))
+    hass, entry = _cl_home("undone", comfort_weight=0.5)
+    entry.minor_version = _br_const.CONFIG_ENTRY_MINOR_VERSION  # an undone reset puts an old record and weight back, unmarked
+    c = await _cl_started(hass, entry, _CL_OLD(0.5))
+    await _br_co._async_restate_comfort(c)
+    held = _cl_force(c)[0], c._comfort_learner.per_currency  # no prices held yet: nothing is restated
+    c._prices = [{"total": 0.2}]
+    await _br_co._async_restate_comfort(c)
+    out.append((held, entry.options["comfort_weight"]))
+    hass, entry = _cl_home("unset")
+    entry.options.pop("comfort_weight", None)
+    c = await _cl_started(hass, entry, _CL_OLD(5.0))
+    c._prices = [{"total": 0.2}]
+    await _br_co._async_restate_comfort(c)
+    out.append("comfort_weight" in entry.options)
     hass, entry = _cl_home("rollback")
     c = await _cl_started(hass, entry)
     c._apply_learner_payloads({"comfort": _CL_OLD(5.0, 1.0)["comfort"]})  # a snapshot from before the update
@@ -15944,8 +15973,57 @@ try:
     _cl_typed = asyncio.run(_cl_new_and_later())
 except Exception as _cl_err:  # noqa: BLE001 - as above
     _cl_typed = repr(_cl_err)
-R.check("#5184: a weight set on the new scale is kept as typed; a learned one restored from an older snapshot is restated",
-        _cl_typed == ([(0.5, 0.5, 0.5, False)] * 2, 5.0), repr(_cl_typed))
+R.check("#5184: a weight set on the new scale is kept as typed; one an undone reset or an older snapshot brings back is "
+        "restated once prices are held; a weight never stored stays unstored",
+        _cl_typed == ([(0.5, 0.5, 0.5, False)] * 2 + [((0.5, False), 5.0), False], 5.0), repr(_cl_typed))
+
+
+async def _cl_before_the_read():
+    """What is restated when the startup read, or an older snapshot of another weight, lands first."""
+    hass, entry = _cl_home("reading", comfort_learning_enabled=True)
+    await _fl_integ.async_migrate_entry(hass, entry)
+    c = Coord(hass, entry)
+    _fl_storage._DISK[c._accuracy_store._store_key] = _fl_json.dumps(_CL_OLD(5.0, 12.0))
+    waited = c._accuracy_store.async_wait_for_read
+
+    async def _landing():
+        c._accuracy_store.async_wait_for_read = waited
+        await c._async_load_accuracy()
+    c._accuracy_store.async_wait_for_read, c._prices = _landing, [{"total": 0.2}]
+    c._comfort_learner.per_currency = False
+    await _br_co._async_restate_comfort(c)
+    read = c._comfort_learner.learned_weight, c._comfort_learner.per_currency
+    hass, entry = _cl_home("rolled", comfort_weight=0.5)
+    c = await _cl_started(hass, entry, _CL_OLD(0.5))
+    c._apply_learner_payloads({"comfort": _CL_OLD(5.0)["comfort"]})
+    c._prices = [{"total": 0.2}]
+    await _br_co._async_restate_comfort(c)
+    return read, entry.options["comfort_weight"]
+
+
+try:
+    _cl_read = asyncio.run(_cl_before_the_read())
+except Exception as _cl_err:  # noqa: BLE001 - as above
+    _cl_read = repr(_cl_err)
+R.check("#5184: the restating waits for the record being read, and a rollback to another weight before it loses nothing",
+        _cl_read == ((12.0, True), 5.0), repr(_cl_read))
+
+
+def _cl_marked(minor, weight, known):
+    """Whether the migration of a release whose minor version is ``known`` marks the weight of an entry at ``minor``."""
+    hass, entry = _cl_home("marked", comfort_weight=weight)
+    entry.minor_version, was = minor, _fl_integ.CONFIG_ENTRY_MINOR_VERSION
+    _fl_integ.CONFIG_ENTRY_MINOR_VERSION = known
+    try:
+        asyncio.run(_fl_integ.async_migrate_entry(hass, entry))
+    finally:
+        _fl_integ.CONFIG_ENTRY_MINOR_VERSION = was
+    return "comfort_weight_old_scale" in entry.options
+
+
+_cl_marks = [_cl_marked(*row) for row in ((4, 0.5, 5), (4, 5.0, 5), (4, 0.5, 6), (5, 0.5, 6))]
+R.check("#5184: the migration marks a weight that is not the default, in an entry of before 7.5 only",
+        _cl_marks == [True, False, True, False], repr(_cl_marks))
 
 
 async def _cl_cycle():
