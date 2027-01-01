@@ -3,3 +3,4 @@
 1798803953 HB alive
 1798803966 CKPT setup READY snapshot 06cf635efd3c
 1798804230 CKPT INPUT.json written, s6 batch running snapshot 4fdf8e6db02d
+1798804237 HB waits for done-never
