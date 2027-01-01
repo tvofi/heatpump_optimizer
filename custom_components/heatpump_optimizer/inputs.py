@@ -1641,11 +1641,13 @@ def record_secondary(reader: InputReader, config: EntryConfig) -> None:
     The solve, the settlement and the frequency map read these at their own
     instants, so a dead one was in no health record and the Input Problem
     sensor read fine (D1-s2-11). A slot nothing stands on is left out
-    (:data:`~.slot_use.SLOT_IN_USE`). The forecast list shares one key, so its first failing entity
-    stands for it.
+    (:data:`~.slot_use.SLOT_IN_USE`). So is a compressor-frequency number beside a sensor that
+    reports: it is only written to, and one that takes a write is well, whatever it reads.
+    The forecast list shares one key, so its first failing entity stands for it.
     """
+    written = config.compressor_freq_sensor and delivers_to(reader.hass.states.get(config.compressor_freq_entity or ""))
     for key in _SECONDARY_KEYS:
-        if slot_in_use(config, key):
+        if slot_in_use(config, key) and not (written and key == CONF_COMPRESSOR_FREQ_ENTITY):
             reader.read(key)
     if slot_in_use(config, CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY):
         reader.read_bool(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, max_age_minutes=UNBOUNDED)

@@ -7458,6 +7458,12 @@ _SR_HZ = _ff_at("40")
 R.check("each frequency slot answers for its own entity: a lost number is not hidden by the sensor, a lost sensor not blamed on the number (D12-s2-73)",
         [_sr_freq(None, _SR_HZ), _sr_freq(_SR_HZ, None), _sr_freq(_SR_HZ, _SR_HZ), _sr_freq(None, _SR_HZ, compressor_modulation="on_off")]
         == [{"compressor_freq_entity": "number.hz"}, {"compressor_freq_sensor": "sensor.hz"}, {}, {}])
+R.check("a number beside a live sensor is only written to: unavailable is a fault; not yet written, or silent for long, is none",
+        [_sr_freq(FakeState("unavailable"), _SR_HZ), _sr_freq(FakeState("unknown"), _SR_HZ), _sr_freq(_ff_at("40", 2880, True), _SR_HZ)]
+        == [{"compressor_freq_entity": "number.hz"}, {}, {}])
+_sr_alone = _InReader(FakeHass({"number.hz": FakeState("unknown")}), {_in_const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz"}, now=lambda: _FR_NOW)
+_sr_in.record_secondary(_sr_alone, _gf_EC.from_mapping(_sr_alone.config))
+R.check("null: with no sensor the number is the reading, and one that reads nothing is named", _sr_alone.health.problem_entity_ids == ["number.hz"])
 
 R.section("a house meter that never repeats a value is held to its own record, and no machine's sensor is")
 _SR_W = _in_const.CONF_HOUSE_POWER_ENTITY
