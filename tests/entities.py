@@ -13488,13 +13488,10 @@ R.check("null control: the disinfection repair reworded to 'six hours' is one fi
         and len(_ut_number_findings([(*_UT_NUMBER_CLAIMS[0][:3], 360.0, "planted")], _UT_STRINGS)) == 1)
 
 
-# Every raise that hands Home Assistant a translation key also passes an English message, which the exception's str()
-# returns to logs, script and automation traces and API callers. This round judged the catalogue's message, so the
-# fallback may state nothing that message does not: its literal fragments, in order, spell exactly the catalogue's
-# English message, each of the fallback's own placeholders standing for any text (the catalogue's placeholder, or a
-# word it spells out, as "three" for REFIT_SETTLED_DAYS, which the numbers row above pins). A key or message passed
-# through a parameter of the raising function is read at every call of it, as a pair. A computed message (`str(err)`,
-# `comfort_band.describe(...)`, a caller's `reason`) has no literal of its own to judge; it is counted, not matched.
+# Every raise that hands Home Assistant a translation key passes no English of its own: the exception's str() is the
+# catalogue's English message, in logs, traces and API answers alike (#5172), so a message beside the key is a second
+# text that can differ from it. The key names a catalogue message. A key passed through a parameter of the raising
+# function is read at every call of it.
 # A key built from a code (#3798: f"windows_{reason}", or a conditional of two) is judged as every catalogue key it
 # can name, and a template that names none is a finding; an exception a helper returns for its caller to raise is
 # read like one raised in place.
@@ -13510,8 +13507,8 @@ def _ut_keys(key, catalogue: dict) -> list[str] | None:
     return None
 
 
-def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, list[str]]:
-    matched, computed, out = 0, 0, []
+def _ut_raise_findings(sources: dict, catalogue: dict) -> tuple[int, list[str]]:
+    named, out = 0, []
     for name, text in sorted(sources.items()):
         tree = ast.parse(text)
         calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
@@ -13546,43 +13543,30 @@ def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, lis
                         out.append(f"{where}: the translation key {ast.unparse(k) if k else None} is not a literal")
                         continue
                     for key_name in keys:
-                        want = (catalogue.get(key_name) or {}).get("message")
-                        if want is None:
+                        named += 1
+                        if not (catalogue.get(key_name) or {}).get("message"):
                             out.append(f"{where}: no catalogue message for {key_name}")
-                            continue
-                        if isinstance(m, ast.Constant) and isinstance(m.value, str):
-                            parts = [m.value]
-                        elif isinstance(m, ast.JoinedStr):
-                            parts = [v.value if isinstance(v, ast.Constant) else None for v in m.values]
-                        else:
-                            computed += 1
-                            continue
-                        if _re.fullmatch("".join(".+?" if p is None else _re.escape(p) for p in parts), want, _re.S):
-                            matched += 1
-                        else:
-                            out.append(f"{where}: the fallback {ast.unparse(m)[:90]!r} is not {key_name}'s message "
-                                       f"{want!r}")
-    return matched, computed, out
+                        if m is not None:
+                            out.append(f"{where}: {key_name} is passed beside a text of its own, {ast.unparse(m)[:90]!r}")
+    return named, out
 
 
 _UT_PY = {p.name: p.read_text() for p in sorted(ROOT.glob("*.py"))}
-_ut_matched, _ut_computed, _ut_bad = _ut_fallback_findings(_UT_PY, _UT_STRINGS["exceptions"])
-R.check("every raise that passes a translation key falls back to English its catalogue message states (anchor: at "
-        "least 30 literal fallbacks matched)", _ut_matched >= 30 and not _ut_bad,
-        f"{_ut_matched} matched, {_ut_computed} computed; " + "; ".join(_ut_bad[:4]))
+_ut_named, _ut_bad = _ut_raise_findings(_UT_PY, _UT_STRINGS["exceptions"])
+R.check("every raise that passes a translation key names a catalogue message and brings no second text (anchor: at "
+        "least 90 keys read)", _ut_named >= 90 and not _ut_bad, f"{_ut_named} read; " + "; ".join(_ut_bad[:4]))
 _ut_planted = dict(_UT_PY)
 _ut_planted["services.py"] = _UT_PY["services.py"].replace(
-    "settings and learned state are unchanged",
-    "nothing was changed")
+    'HomeAssistantError(translation_domain=DOMAIN, translation_key="factory_reset_not_applied"',
+    'HomeAssistantError("nothing was changed", translation_domain=DOMAIN, translation_key="factory_reset_not_applied"')
 _ut_planted["debugger.py"] = _UT_PY["debugger.py"].replace('translation_key="debug_collect_inactive"',
                                                            'translation_key="planted_unknown_key"')
 _ut_planted["coordinator.py"] = _UT_PY["coordinator.py"].replace(
-    '_raise_update_failed("update_failed", f"Error updating data; technical detail: {err}"',
-    '_raise_update_failed("update_failed", f"Planted: nothing was changed: {err}"', 1)
-R.check("null control: the factory reset's merge-base fallback ('nothing was changed'), a key the catalogue lacks and "
-        "a planted message passed through _raise_update_failed are three findings",
-        len(_ut_fallback_findings(_ut_planted, _UT_STRINGS["exceptions"])[2]) == 3,
-        repr(_ut_fallback_findings(_ut_planted, _UT_STRINGS["exceptions"])[2]))
+    '_raise_update_failed("update_failed"', '_raise_update_failed("planted_through_a_helper"', 1)
+R.check("null control: a text beside the factory reset's key, a key the catalogue lacks and one passed through "
+        "_raise_update_failed are three findings",
+        len(_ut_raise_findings(_ut_planted, _UT_STRINGS["exceptions"])[1]) == 3,
+        repr(_ut_raise_findings(_ut_planted, _UT_STRINGS["exceptions"])[1]))
 
 
 R.check("null control: a key template is every catalogue key it names, and one that names none is unreadable",

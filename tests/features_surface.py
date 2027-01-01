@@ -15818,6 +15818,8 @@ import json as _st_json  # noqa: E402
 
 from heatpump_optimizer import comfort_learning as _st_learn, quick_setup as _st_qs  # noqa: E402
 from heatpump_optimizer import slab_seed as _st_slab, store_schema as _st_schema  # noqa: E402
+from heatpump_optimizer import issues as _st_issues, settings_index as _st_index  # noqa: E402
+from homeassistant.helpers import issue_registry as _st_registry  # noqa: E402
 from heatpump_optimizer import setting_ranges as _st_rng, setting_rules as _st_rules  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _StEntry  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _StParams  # noqa: E402
@@ -15946,6 +15948,37 @@ async def _st_doors():
 
 _ad_asyncio.run(_st_doors())
 
+
+async def _st_emptied():
+    """One emptied field per kind, on a page another field gets refused: what the form shows for it then."""
+    def shown(form):
+        leaves = _st_index.schema_fields(form["data_schema"])
+        return {str(m): (getattr(m, "description", None) or {}).get("suggested_value") for _group, m, _widget in leaves}
+
+    got = {}
+    for key, page, held, faulty in (
+        ("wood_price_sek_m3", "building", 500.0, {"combi_store": "uniform"}),
+        ("space_setpoint_high_limit_c", "entities", 45.0, {"price_vat": 0.25}),
+        ("outdoor_temp_entity", "entities", "sensor.out", {"price_vat": 0.25}),
+    ):
+        flow = _st_flow({**_ST_BASE, "wood_furnace_enabled": True, "space_setpoint_entity": "number.water", "space_setpoint_unit": "flow", key: held})
+        before = shown(await getattr(flow, f"async_step_{page}")(None))
+        form = await getattr(flow, f"async_step_{page}")({**{k: v for k, v in before.items() if v is not None and k != key}, **faulty})
+        got[key] = (before[key] == held, bool(form.get("errors")), shown(form)[key])
+    R.check("a field the user emptied stays empty on the form another field's error shows again",
+            set(got.values()) == {(True, True, None)}, str(got))
+
+
+_ad_asyncio.run(_st_emptied())
+
+_st_hass, _st_mixed = FakeHass(), FakeEntry(data=dict(_ST_BASE), entry_id="st_mixed")
+_st_notices = []
+for _st_answer in ("unasked", "unasked", "unasked", "layered"):
+    _st_issues.sync_combi_store_issue(_st_hass, _st_mixed, True, _st_answer)
+    _st_notices.append(sorted(key for _domain, key in _st_registry.async_get(_st_hass).issues))
+R.check("a mixed tank whose question is unanswered has one standing notice however many updates pass, and none once answered",
+        _st_notices[0] == _st_notices[1] == _st_notices[2] and len(_st_notices[0]) == 1 and not _st_notices[3], str(_st_notices))
+
 _st_sent = [
     f"{rule.code}.{lang}" for lang in _ST_WORDS for rule in _st_rules.RULES
     if rule.code not in _ST_WORDS[lang]["options"]["error"]
@@ -16047,6 +16080,8 @@ def _st_form_differs(forms):
                 took = _or_schema_ranges(schema)[field]
                 if took is None: continue
                 seen += 1
+                # The call takes a wood price of 0 and answers that the fuel is not ready; the form offers usable prices.
+                took = (0.01, took[1]) if field == "wood_price_sek_m3" else took
                 if (form["number"]["min"], form["number"]["max"]) != took:
                     bad.append((service, field, took))
             elif "select" in form:

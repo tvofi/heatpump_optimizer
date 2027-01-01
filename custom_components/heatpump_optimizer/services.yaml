@@ -447,7 +447,7 @@ simulate_plan:
     wood_price_sek_m3:
       selector:
         number:
-          min: 0
+          min: 0.01
           max: 50000000
           step: any
           unit_of_measurement: /m³
