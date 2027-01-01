@@ -14,3 +14,4 @@
 1798824379 CKPT finder harness 20->0, null matrix 0 moved, settled state still; live probe and mutants running snapshot ce5286d1b669
 1798824385 HB waits for done-mut
 1798824733 HB waits for done-late
+1798824865 HB waits for done-fixnull
