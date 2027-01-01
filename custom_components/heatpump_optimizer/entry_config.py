@@ -749,3 +749,40 @@ def two_zone_from_config(config: Mapping[str, Any]) -> bool:
     if two_zone_mode == const.TWO_ZONE_MODE_OFF:
         return False
     return any(key in config for key in TWO_ZONE_FIELDS)
+
+
+def dhw_enabled_from_config(config: Mapping[str, Any]) -> bool:
+    """The explicit switch, else the presence of a hot water key.
+
+    A None value does NOT count as presence (v4.0.0 T3): clearing the DHW
+    temperature sensor on the entities page writes the key back as None, and
+    counting that as "configured" phantom-enabled hot water on entries that
+    never had it. An empty string still counts — an empty ``dhw_windows``
+    legitimately means "learned windows".
+    """
+    if const.CONF_DHW_ENABLED in config:
+        return bool(config[const.CONF_DHW_ENABLED])
+    return any(config.get(k) is not None for k in (const.CONF_DHW_TANK_VOLUME, const.CONF_DHW_TEMP_ENTITY, const.CONF_DHW_WINDOWS))
+
+
+def declared_modulation(config: Any) -> bool | None:
+    """Whether the user declared the compressor modulating, ``None`` undeclared.
+
+    The one reader of ``compressor_modulation`` and of the legacy
+    ``clamp_planned_levels`` (#3289): ``on_off`` -> ``False``,
+    ``modulating`` -> ``True``. ``auto``, absent, or any unrecognised value
+    falls through to the legacy key (``True`` clamping on/off, ``False``
+    modulating); otherwise returns ``None`` and the probe decides.
+    """
+    cfg = config or {}
+    mode = cfg.get(
+        const.CONF_COMPRESSOR_MODULATION, const.DEFAULT_COMPRESSOR_MODULATION
+    )
+    legacy = cfg.get(const.CONF_CLAMP_PLANNED_LEVELS)
+    return (
+        False if mode == const.COMPRESSOR_MODULATION_ON_OFF
+        else True if mode == const.COMPRESSOR_MODULATION_MODULATING
+        else False if legacy is True
+        else True if legacy is False
+        else None
+    )

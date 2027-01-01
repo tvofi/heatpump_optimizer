@@ -37,7 +37,7 @@ from . import issues
 from .const import CONF_HEAT_PUMP_FAULT_ENTITY, MODE_OFF
 from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
-from .inputs import UNBOUNDED, InputReader
+from .inputs import UNBOUNDED, entry_reader
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -88,7 +88,7 @@ def holding(entry: HeatPumpOptimizerConfigEntry, hass: Any, config: Any, *, off:
         latch.since = None
         return _move(latch, hass, False)
     now = dt_util.as_utc(now or dt_util.now())
-    reading = InputReader(hass, config).read_bool(CONF_HEAT_PUMP_FAULT_ENTITY, max_age_minutes=UNBOUNDED)
+    reading = entry_reader(hass, cfg, now=dt_util.utcnow).read_bool(CONF_HEAT_PUMP_FAULT_ENTITY, max_age_minutes=UNBOUNDED)
     if reading.flag is False and reading.ok:
         latch.since = None
     elif reading.flag and reading.ok and latch.since is None:

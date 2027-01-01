@@ -391,7 +391,7 @@ class FlowCurveBias:
         """Fold one (measured, curve) pair into the bias."""
         if not np.isfinite(measured_supply) or not np.isfinite(curve_supply):
             return
-        if measured_supply > FLOW_SUPPLY_MAX_C:
+        if not 0.0 <= measured_supply <= FLOW_SUPPLY_MAX_C:
             return
         residual = float(measured_supply) - float(curve_supply)
         if self.samples < FLOW_BIAS_MIN_SAMPLES:

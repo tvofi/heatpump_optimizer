@@ -70,7 +70,7 @@ from typing import Any, TypeVar
 
 from homeassistant.util import dt as dt_util
 
-from .const import DEFROST_STORE_VERSION, DERATE_MAX, DERATE_MIN
+from .const import DEFROST_STORE_VERSION, DERATE_MAX, DERATE_MIN, clamp
 from .payload import DefrostBucket
 
 _LOGGER = logging.getLogger(__name__)
@@ -189,8 +189,8 @@ def derate_from_duty(duty: float) -> float:
     ``1 - duty x DEFROST_LOSS_MULTIPLIER``, bounded. Separate from the class
     so the physics can be read, and tested, without a learner around it.
     """
-    duty = min(max(float(duty), 0.0), DEFROST_DUTY_MAX)
-    return min(DERATE_MAX, max(DERATE_MIN, 1.0 - duty * DEFROST_LOSS_MULTIPLIER))
+    duty = clamp(float(duty), 0.0, DEFROST_DUTY_MAX)
+    return clamp(1.0 - duty * DEFROST_LOSS_MULTIPLIER, DERATE_MIN, DERATE_MAX)
 
 
 @dataclass
@@ -383,7 +383,7 @@ class DefrostDerate:
         # The grids are about to move, so every memoized answer stops being
         # the answer; the next ask recomputes from the new grids.
         self._factor_memo.clear()
-        target = min(max(float(delivered_ratio), DERATE_MIN), DERATE_MAX)
+        target = clamp(float(delivered_ratio), DERATE_MIN, DERATE_MAX)
         current = self.factors[t][h]
         self.factors[t][h] = (1.0 - DERATE_ALPHA) * current + DERATE_ALPHA * target
         self.counts[t][h] += 1

@@ -29,6 +29,7 @@ from weakref import WeakKeyDictionary
 
 import numpy as np
 
+from .const import clamp
 from .drift import utc_step_starts
 from .payload import Room, RoomLift, Rooms, RoomsView
 from .zone_solver import zone_configs
@@ -351,7 +352,7 @@ def resolve(
         )
     if gated is not None or worst is None:
         return HeldLift(gate=gated)
-    raw_c = min(max(worst[0] - (target_c - house_c), 0.0), ROOM_LIFT_CAP_C)
+    raw_c = clamp(worst[0] - (target_c - house_c), 0.0, ROOM_LIFT_CAP_C)
     kept_c = 0.0 if previous is None else previous.lift_c
     lift_c = raw_c if abs(raw_c - kept_c) >= ROOM_LIFT_DEADBAND_C else kept_c
     return HeldLift(lift_c, worst[1], None, house_c - floor_c)

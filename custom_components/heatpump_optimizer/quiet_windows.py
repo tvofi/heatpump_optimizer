@@ -437,7 +437,7 @@ def measured_ceiling_kw(
     if get_state is None or p_max <= 0.0:
         return None
     cfg = EntryConfig.from_mapping(config)
-    r = reader if reader is not None else entry_reader(StateLookupHass(get_state), cfg)
+    r = reader if reader is not None else entry_reader(StateLookupHass(get_state), cfg, now=lambda: datetime.now(timezone.utc))
     if not _runs_silent(r):
         return None
     power_id = config.get(CONF_POWER_ENTITY)

@@ -157,7 +157,8 @@ def read_heat_output_kw(
 
     A configured heat counter answers alone and per span, so ``None`` here. A
     configured thermal entity answers alone: its reading in kW, ``None``
-    when unusable or negative. Otherwise the flow meter with both water
+    when unusable or negative, and on a hot-water run it does not see
+    (:data:`RUN_UNSEEN`), as the flow meter does. Otherwise the flow meter with both water
     probes (``probe_install``'s ``flow_heat``). ``temps`` is the cycle's
     (supply, return) when already read, so the two slots are not read twice.
     ``run`` is :func:`metered_run`'s: on a metered run a flow under
@@ -170,7 +171,7 @@ def read_heat_output_kw(
         return None
     if cfg.get(const.CONF_THERMAL_POWER_ENTITY):
         heat = reader.read_power_kw(const.CONF_THERMAL_POWER_ENTITY)
-        kw = heat.value if heat.ok else None
+        kw = heat.value if heat.ok and run != RUN_UNSEEN else None
         return kw if kw is not None and kw >= 0.0 else None
     if not probe_install(cfg).flow_heat:
         return None

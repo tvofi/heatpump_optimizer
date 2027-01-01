@@ -25,7 +25,7 @@ from .const import (
     POWER_UNIT_TO_KW,
 )
 from .drift import utc_instant, utc_step_starts
-from .inputs import has_value, read_entity_state
+from .inputs import has_value, plausible_kw, read_entity_state
 from .log_latch import log_held
 from .plan_step import PLAN_STEP_MINUTES
 from .replay_doc import PV_FORECAST_SPELLING, parse_pv_forecast_attributes
@@ -62,7 +62,7 @@ def _period_intervals(
     unit_kind: str,
     scale: float,
 ) -> list[tuple[float, float, float]]:
-    """Convert canonical period rows into ``(start_s, end_s, kw)`` intervals."""
+    """Convert canonical period rows into ``(start_s, end_s, kw)`` intervals, without those no panels could give."""
     starts_s = [_to_epoch(s) for s, _, _ in rows]
     spacings = [
         starts_s[i + 1] - starts_s[i]
@@ -82,7 +82,8 @@ def _period_intervals(
         if p1 <= p0:
             continue
         kw = val * scale if unit_kind == "power" else (val * scale) / ((p1 - p0) / 3600.0)
-        intervals.append((p0, p1, kw))
+        if plausible_kw(CONF_PV_FORECAST_ENTITIES, kw):
+            intervals.append((p0, p1, kw))
     return intervals
 
 
@@ -149,8 +150,10 @@ def _map_samples(
     n_steps = len(step_starts_s)
     values = np.zeros(n_steps, dtype=float)
     covered = np.zeros(n_steps, dtype=bool)
-    ts = np.array([_to_epoch(s) for s, _, _ in rows], dtype=float)
-    kws = np.array([v * scale for _, _, v in rows], dtype=float)
+    points = [(_to_epoch(s), v * scale) for s, _, v in rows if plausible_kw(CONF_PV_FORECAST_ENTITIES, v * scale)]
+    if not points:
+        return values, covered, "invalid_series"
+    ts, kws = np.array(points, dtype=float).T
     h_start = step_starts_s[0]
     if float(ts[-1]) <= h_start:
         return values, covered, "past_only"

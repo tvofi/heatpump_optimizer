@@ -36,6 +36,7 @@ import numpy as np
 # for the modules that import them from the frequency map's own module.
 from .const import (
     CONF_COMPRESSOR_FREQ_ENTITY,
+    CONF_COMPRESSOR_FREQ_SENSOR,
     CONF_FREQ_CONTROL_MODE,
     FREQ_MODE_CONTROL as FREQ_MODE_CONTROL,
     FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE,
@@ -178,8 +179,9 @@ def resolve_reading(
         lo, hi = finite_float(attrs.get("min")), finite_float(attrs.get("max"))
         hz_min = hz_min if lo is None else lo
         hz_max = hz_max if hi is None else hi
-    # One quantity, one key: the sensor's report wins over the number's echo.
-    reading = reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=sensor_id or number_id)
+    # The sensor's report wins over the number's echo, each under its own slot's key.
+    reading = (reader.read(CONF_COMPRESSOR_FREQ_SENSOR, entity_id=sensor_id) if sensor_id
+               else reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=number_id))
     return (reading.ok_value, hz_min, hz_max, source)
 
 
