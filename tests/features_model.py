@@ -3456,7 +3456,7 @@ from heatpump_optimizer.const import CONF_DHW_TEMP_ENTITY as _HY_DHW_KEY  # noqa
 _HY_K = _hy_lf.Sample
 _HY_ALL = tuple(_HY_K)
 
-_HY_SPACE = {_HY_K.ROOM_AIR, _HY_K.OCCUPANCY, _HY_K.COMFORT, _HY_K.SPACE_HEAT, _HY_K.PUMP_READING, _HY_K.METERED_SPACE_HEAT}
+_HY_SPACE = {_HY_K.ROOM_AIR, _HY_K.OCCUPANCY, _HY_K.COMFORT, _HY_K.SPACE_HEAT, _HY_K.PUMP_READING, _HY_K.EXPERIMENT, _HY_K.METERED_SPACE_HEAT}
 _HY_ADD = [
     (_hy_lf.Facts(hybrid_source=True), "hybrid_source", _HY_SPACE | {_HY_K.STORE}),
     (_hy_lf.Facts(hybrid_store_charge=True), "hybrid_store_charge", {_HY_K.PLANT, _HY_K.STORE}),
@@ -15231,7 +15231,7 @@ R.section("R12-OWNER-CIRCULATION-PLANNING: what a standing space pump keeps from
 
 from heatpump_optimizer import learning_freeze as _sp_lf  # noqa: E402
 
-_SP_ROOM = {_sp_lf.Sample.ROOM_AIR, _sp_lf.Sample.SPACE_HEAT, _sp_lf.Sample.PUMP_READING, _sp_lf.Sample.METERED_SPACE_HEAT, _sp_lf.Sample.DELIVERED_RATIO,
+_SP_ROOM = {_sp_lf.Sample.ROOM_AIR, _sp_lf.Sample.SPACE_HEAT, _sp_lf.Sample.PUMP_READING, _sp_lf.Sample.EXPERIMENT, _sp_lf.Sample.METERED_SPACE_HEAT, _sp_lf.Sample.DELIVERED_RATIO,
             _sp_lf.Sample.COMFORT, _sp_lf.Sample.OCCUPANCY}
 _SP_TABLE = [(None, None, set()), ("still", "space_pump_still", _SP_ROOM), ("mixed", "space_pump_mixed", _SP_ROOM | {_sp_lf.Sample.STORE})]
 _sp_bad = [(fact, kind.value) for fact, want, kinds in _SP_TABLE for kind in _sp_lf.Sample
@@ -17048,14 +17048,14 @@ _le_rest_kwh = {(rest, every): (round(_le_rested(rest, 5.0, every), 3), round(_l
 R.check("a counter that stands still because the pump rests reports nothing late: the charge after a rest gives the house none of its heat; null control, no rest",
         all(abs(charged - without) < 0.01 and charged > 8.0 for charged, without in _le_rest_kwh.values()), f"{_le_rest_kwh}")
 
-_LE_SPACE = (_la_lf.Sample.SPACE_HEAT, _la_lf.Sample.PUMP_READING, _la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.STORE, _la_lf.Sample.DELIVERED_RATIO)
+_LE_SPACE = (_la_lf.Sample.SPACE_HEAT, _la_lf.Sample.PUMP_READING, _la_lf.Sample.EXPERIMENT, _la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.STORE, _la_lf.Sample.DELIVERED_RATIO)
 _le_kinds = lambda facts, evidence=_la_lf.NO_EVIDENCE: {k for k in _la_lf.Sample if _la_lf.reason(facts, (), k, evidence) is not None}  # noqa: E731
 R.check("an interval nobody saw teaches no learner of space heat; null control, one the plan alone describes teaches them all",
         _le_kinds(_la_lf.Facts(), _la_lf.Evidence(duty_missed=True)) == set(_LE_SPACE) and _le_kinds(_la_lf.Facts()) == set())
 _LE_INSTANT = {_la_lf.Sample.STORE, _la_lf.Sample.PUMP_READING, _la_lf.Sample.CEILING, _la_lf.Sample.COMFORT}
 R.check("a defrost that stands refuses what reads the pump at the instant, metered heat with it; one just ended refuses the water, the draw and the "
-        "room, and leaves metered heat, which holds what it cost",
-        _le_kinds(_la_lf.Facts(defrosting=True)) == _LE_INSTANT | {_la_lf.Sample.METERED_SPACE_HEAT} and _le_kinds(_la_lf.Facts(defrosted=True)) == _LE_INSTANT)
+        "room, and leaves metered heat, which holds what it cost, and an experiment, which would never end in frost",
+        _le_kinds(_la_lf.Facts(defrosting=True)) == _LE_INSTANT | {_la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.EXPERIMENT} and _le_kinds(_la_lf.Facts(defrosted=True)) == _LE_INSTANT)
 
 
 def _le_supply(**facts):

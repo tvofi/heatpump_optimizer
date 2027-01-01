@@ -72,6 +72,8 @@ class Sample(enum.Enum):
     #: the pump's own supply water or draw at this read, against what the space plan asked of it (the heat curve's
     #: offset, a COP with no metered heat)
     PUMP_READING = "pump_reading"
+    #: a tick of the system-identification experiment, whose fit reads the room against the heat it asked for
+    EXPERIMENT = "experiment"
     #: the plan's space heat on metered heat: no room air in the sample (R10-COP-GATE item E)
     METERED_SPACE_HEAT = "metered_space_heat"
     #: a running-draw ceiling sample of a draw-range experiment
@@ -82,25 +84,26 @@ class Sample(enum.Enum):
     DELIVERED_RATIO = "delivered_ratio"
 
 
+#: The plan's space heat with no meter on it: replayed over the interval, read at its end, or asked by an experiment.
+_UNMETERED_SPACE = frozenset({Sample.SPACE_HEAT, Sample.PUMP_READING, Sample.EXPERIMENT})
+#: Kinds a room source falsifies: every one the room's own air decides.
+_ROOM_KINDS = frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT}) | _UNMETERED_SPACE
 #: Kinds the open-window detector refuses: every one with room air in it.
-_ROOM_AIR_KINDS = frozenset(
-    {Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT, Sample.PUMP_READING, Sample.CEILING}
-)
+_ROOM_AIR_KINDS = _ROOM_KINDS | {Sample.CEILING}
 #: Kinds that read the pump's water or the room at one instant: a defrost spoils them until the water has recovered.
 #: Every kind but these and the metered heat replays the interval, whose derate carries the defrost's loss, or reads
 #: a room or an idle tank.
 _INSTANT_KINDS = frozenset({Sample.STORE, Sample.PUMP_READING, Sample.CEILING, Sample.COMFORT})
 #: Kinds a defrost refuses only while it stands. What an ended one cost is in the metered heat, and below 0 degC
-#: nothing else brings it into the COP.
-_STANDING_KINDS = _INSTANT_KINDS | {Sample.METERED_SPACE_HEAT}
+#: nothing else brings it into the COP; an experiment runs for hours, and would never end in frost.
+_STANDING_KINDS = _INSTANT_KINDS | {Sample.METERED_SPACE_HEAT, Sample.EXPERIMENT}
 #: Kinds an away period falsifies: the occupancy-borne ones.
 _AWAY_KINDS = frozenset({Sample.OCCUPANCY, Sample.COMFORT, Sample.TANK_DRAW})
 #: Kinds a standing space pump falsifies: each replays or scores heat the plan
 #: believes reached a room. The comfort and the occupancy kind go with them: a
 #: room warm with no water moving says nothing of the curve, nor that the
 #: resident is content with what the plan did (R12-OWNER-CIRCULATION-PLANNING).
-_PUMPED_KINDS = frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT, Sample.PUMP_READING,
-                           Sample.METERED_SPACE_HEAT})
+_PUMPED_KINDS = _ROOM_KINDS | {Sample.METERED_SPACE_HEAT}
 
 
 @dataclass(frozen=True)
@@ -157,7 +160,6 @@ class Evidence:
 NO_EVIDENCE = Evidence()
 ACCOUNTED_ROOM_EVIDENCE = Evidence(room_heat=ROOM_HEAT_ACCOUNTED)
 EXCLUDED_ROOM_EVIDENCE = Evidence(room_heat=ROOM_HEAT_EXCLUDED)
-_ROOM_SOURCE_KINDS = frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT, Sample.PUMP_READING})
 
 
 def cop_sample(metered: bool) -> Sample:
@@ -174,16 +176,15 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
     (REASON_AWAY_RECOVERY, frozenset({Sample.COMFORT}), lambda f, e: f.away_recovery),
     # A second heat source (#4001): heat the pump did not supply, so every
     # kind with the house's response in it idles (design 558aa60aa6 4a, D8).
-    (REASON_HYBRID_SOURCE, frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT, Sample.PUMP_READING,
-                                      Sample.METERED_SPACE_HEAT, Sample.STORE}), lambda f, e: f.hybrid_source),
+    (REASON_HYBRID_SOURCE, _PUMPED_KINDS | {Sample.STORE}, lambda f, e: f.hybrid_source),
     (REASON_HYBRID_STORE_CHARGE, frozenset({Sample.PLANT, Sample.STORE}), lambda f, e: f.hybrid_store_charge),
     (REASON_HYBRID_OWNS_DHW, frozenset({Sample.TANK_DRAW, Sample.PLANT}), lambda f, e: f.hybrid_owns_dhw),
-    (REASON_ROOM_SOURCE_UNMODELLED, _ROOM_SOURCE_KINDS,
+    (REASON_ROOM_SOURCE_UNMODELLED, _ROOM_KINDS,
      lambda f, e: f.room_source_unknown and e.room_heat != ROOM_HEAT_EXCLUDED),
-    (REASON_ROOM_SOURCE, _ROOM_SOURCE_KINDS,
+    (REASON_ROOM_SOURCE, _ROOM_KINDS,
      lambda f, e: f.room_source_releasing and e.room_heat == ROOM_HEAT_UNSEEN),
     # The delivered ratio reads the whole meter against a space ask: a tank charge is no derate (#3760).
-    *((why, frozenset({Sample.SPACE_HEAT, Sample.PUMP_READING, Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.DELIVERED_RATIO}), stands) for why, stands in (
+    *((why, _UNMETERED_SPACE | {Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.DELIVERED_RATIO}, stands) for why, stands in (
         (REASON_UNPLANNED_CHARGE, lambda f, e: e.unplanned_charge), (REASON_DUTY_MISSED, lambda f, e: e.duty_missed))),
     (REASON_AT_RUNNING_FLOOR, frozenset({Sample.CEILING}), lambda f, e: e.at_running_floor),
     (REASON_CHARGE_OPEN, frozenset({Sample.TANK_DRAW}), lambda f, e: e.charge_open),

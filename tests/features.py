@@ -52271,6 +52271,7 @@ def _f14_learn(c):
         c._energy_totals[key] = 1234.5
     c._operation_score = 77.0
     learners_of(c)._apply_house_scale(1.3)
+    learners_of(c).house_heat_loss_samples = 9
     c._price_learner.days_seen = {"2026-01-10", "2026-01-11"}
     c._comfort_learner.learned_weight = 7.5
 
@@ -70750,10 +70751,10 @@ R.check(
 # with the experiment's freeze consult removed finds #1523's seam.
 # The consult is hold_reason's frozen argument (sysid.hold_reason, this PR's
 # move of the stand-down decision): the mutant passes None in its place.
-# R11-SEAM-learners: the consult asks the space-heat kind with the cycle's evidence.
+# R11-SEAM-learners: the consult asks the experiment's kind with the cycle's evidence.
 _P5_CONSULT = (
     "self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, "
-    "sample=learning_freeze.Sample.SPACE_HEAT,\n"
+    "sample=learning_freeze.Sample.EXPERIMENT,\n"
     "                                  evidence=self._learned.space_evidence(self._commanded_split()), since=self._sysid.samples[-1].when if self._sysid.samples else None)"
 )
 _p5_src_now = _p5_inspect.getsource(_p5_coord_mod)
@@ -78768,7 +78769,7 @@ if hasattr(learners_of(_cf_live), 'measured_cop'):
 _cf_store = _FakeLearnStore()
 learners_of(_cf_live).store = _cf_store
 _aio.run(learners_of(_cf_live).async_save())
-_cf_back = _cf_coord()
+_cf_back = _cf_metered()
 learners_of(_cf_back).store = _cf_store
 _aio.run(learners_of(_cf_back).async_load())
 R.check(
@@ -81333,7 +81334,7 @@ _asyncio.run(learners_of(_cu_old).async_load())
 _cu_new = _cu_coord(**_CU_METERED)
 _cu_fold(_cu_new, 6.0, False)
 _cu_new_payload = learners_of(_cu_new).payload()
-_cu_back = _cu_coord()
+_cu_back = _cu_coord(**_CU_METERED)
 
 
 async def _cu_new_load(_p=_cu_new_payload):
@@ -82075,10 +82076,10 @@ R.check(
     == (_DR_MIN, _dr_live_seen[1]),
 )
 R.check(
-    "S4 a declared on/off install whose plan writes the frequency still reads None",
+    "S4 a declared on/off install writes no frequency, so its range is the metered one (#5098)",
     _dr.planned_range(_dr_live, _dr_params(), _dr_probe(_mpf_on_off(
         {_MPF_SWITCH: "switch.hp", _MPF_FREQ: "number.hz", _MPF_FREQ_MODE: _MPF_FREQ_CONTROL}
-    ))) is None,
+    ))) == _dr.planned_range(_dr_live, _dr_params(), _dr_probe(_mpf_on_off({_MPF_SWITCH: "switch.hp"}))),
 )
 _dr_below_min = _dr_learner("live", cfg=(2.0, _DR_MAX))
 _dr_below_seen = _dr_below_min.observed()
@@ -88273,7 +88274,7 @@ _he_owned = _he_dwell((_he_t[0], _he_sig(_HE_DHW, changed=_he_t[0] - timedelta(h
                       (_he_t[1], _he_sig(_HE_DHW, changed=_he_t[0] - timedelta(hours=1), owned=True)))
 R.check(
     "a single-duty step the arbiter wrote (owned) counts as observed",
-    _he_owned.attribution((2.0, 0.0)) == _he.Attribution(0.0, 0.5, True),
+    _he_owned.attribution((2.0, 0.0)) == _he.Attribution(0.0, 0.5, True, _he.SEEN),
     f"{_he_owned.attribution((2.0, 0.0))}",
 )
 _he_excursion = _he_dwell((_he_t[0], _he_sig(_HE_HEAT, changed=_he_t[0] - timedelta(hours=3))),
@@ -89574,8 +89575,8 @@ _he_span_heat = _he_span_split(_HE_HEAT, -180)
 R.check(
     "a span that switched to hot water 20 min in splits 20/40 at its close, not "
     "by the plan (null control: no change reads all space)",
-    _he_span_dhw is not None and _he_span_dhw.attribution == _he.Attribution(20 / 60, 40 / 60, True)
-    and _he_span_heat is not None and _he_span_heat.attribution == _he.Attribution(1.0, 0.0, True),
+    _he_span_dhw is not None and _he_span_dhw.attribution == _he.Attribution(20 / 60, 40 / 60, True, _he.SEEN)
+    and _he_span_heat is not None and _he_span_heat.attribution == _he.Attribution(1.0, 0.0, True, _he.SEEN),
     f"switched {_he_span_dhw and _he_span_dhw.attribution}; held {_he_span_heat and _he_span_heat.attribution}",
 )
 
@@ -89720,7 +89721,7 @@ def _he_heartbeat(reasons):
     c = _t2_coord()
     c._snapshots_loaded = True
     feed = iter(reasons)
-    c._learning_frozen = lambda *keys, **_kw: next(feed)
+    c._inputs_unhealthy = lambda: next(feed)
     saves = []
 
     async def _save():
@@ -104219,11 +104220,11 @@ _LF_K = _lf.Sample
 _LF_ALL = tuple(_LF_K)
 # The nine shared reasons in today's order, each alone, and the kinds each refuses:
 # every kind but the delivered ratio, ventilation only the room-air ones, a defrost what reads the pump at the instant.
-_LF_ROOM = {_LF_K.ROOM_AIR, _LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.SPACE_HEAT, _LF_K.PUMP_READING, _LF_K.CEILING}
+_LF_ROOM = {_LF_K.ROOM_AIR, _LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.SPACE_HEAT, _LF_K.PUMP_READING, _LF_K.EXPERIMENT, _LF_K.CEILING}
 _LF_SHARED = [
     (_lf.Facts(external_heat=True), "external_heat_source", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
     (_lf.Facts(signals="heat_pump_fault"), "heat_pump_fault", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
-    (_lf.Facts(defrosting=True), "defrosting", {_LF_K.METERED_SPACE_HEAT, _LF_K.PUMP_READING, _LF_K.STORE, _LF_K.CEILING, _LF_K.COMFORT}),
+    (_lf.Facts(defrosting=True), "defrosting", {_LF_K.METERED_SPACE_HEAT, _LF_K.EXPERIMENT, _LF_K.PUMP_READING, _LF_K.STORE, _LF_K.CEILING, _LF_K.COMFORT}),
     (_lf.Facts(unusable={"k": "stale"}), "stale:k", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
     (_lf.Facts(ventilation=True), "ventilation", _LF_ROOM),
     (_lf.Facts(boost="boost_space"), "boost_space", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
@@ -104260,7 +104261,7 @@ _LF_ADD = [
     (_lf.Facts(away=True), _lf.NO_EVIDENCE, "away", {_LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.TANK_DRAW}),
     (_lf.Facts(away_recovery=True), _lf.NO_EVIDENCE, "away_recovery", {_LF_K.COMFORT}),
     (_lf.Facts(), _lf.Evidence(unplanned_charge=True), "unplanned_charge",
-     {_LF_K.SPACE_HEAT, _LF_K.PUMP_READING, _LF_K.METERED_SPACE_HEAT, _LF_K.STORE, _LF_K.DELIVERED_RATIO}),  # the whole meter vs a space ask, #3760
+     {_LF_K.SPACE_HEAT, _LF_K.PUMP_READING, _LF_K.EXPERIMENT, _LF_K.METERED_SPACE_HEAT, _LF_K.STORE, _LF_K.DELIVERED_RATIO}),  # the whole meter vs a space ask, #3760
     (_lf.Facts(), _lf.Evidence(at_running_floor=True), "at_running_floor", {_LF_K.CEILING}),
     (_lf.Facts(), _lf.Evidence(charge_open=True), "charge_open", {_LF_K.TANK_DRAW}),
     (_lf.Facts(), _lf.Evidence(ask_ignored=True), "ask_ignored", {_LF_K.DELIVERED_RATIO}),

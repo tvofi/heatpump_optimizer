@@ -7784,10 +7784,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         if not ctx._config.comfort_learning_enabled:
             return
-        # The shared freeze discipline its sibling ``ThermalLearning.track_comfort``
-        # consults: a defrost or a dead indoor sensor fakes a flat plan (#1332),
-        # and an empty house complains about nothing (D7-s2-01).
-        if self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.OCCUPANCY,
+        # Its sibling ``ThermalLearning.track_comfort``'s own kind: a defrost or a dead
+        # indoor sensor fakes a flat plan (#1332), and an empty house complains about nothing (D7-s2-01).
+        if self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT,
                                  evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE) is not None:
             return
         result = self._optimization_result
@@ -7836,7 +7835,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
         why = sysid.hold_reason(  # a space-heat ask: an unplanned charge's heat went to the tank
             self._pump_signals,
-            self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
+            self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.EXPERIMENT,
                                   evidence=self._learned.space_evidence(self._commanded_split()), since=self._sysid.samples[-1].when if self._sysid.samples else None),
             getattr(ctx, "_config", None),
             dt_util.now(),
