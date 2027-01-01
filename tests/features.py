@@ -56417,7 +56417,9 @@ R.check(
 
 
 # -- `pump_signals.watch_plant`, the defrost slot: a transition is a report by definition ------------
-from heatpump_optimizer import pump_signals as _t4_ps  # noqa: E402
+from heatpump_optimizer import learning_freeze as _t4_lf, pump_signals as _t4_ps  # noqa: E402
+
+_t4_key = FakeEntry(data={})
 
 
 class _T4DefrostState:
@@ -56439,8 +56441,8 @@ def _t4_defrost(new_state):
     c = _t4_coord()
     dt_util.freeze(_T4_NOW)
     try:
-        _t4_ps.watch_plant(c, None, {"heat_pump_defrost_entity": "binary_sensor.d"}, lambda _hass, _ids, action: action, dt_util.now)
-        c._t4_escaped = _t4_call(_t4_ps._PLANT_UNSUBS.pop(c), _T4DefrostEvent(new_state))
+        _t4_ps.watch_plant(_t4_key, _t4_lf.stood_of(c), None, {"heat_pump_defrost_entity": "binary_sensor.d"}, lambda _hass, _ids, action: action, dt_util.now, c._defrost_window.observe, None)
+        c._t4_escaped = _t4_call(_t4_ps._PLANT_UNSUBS.pop(_t4_key), _T4DefrostEvent(new_state))
     finally:
         dt_util.freeze(None)
     return c

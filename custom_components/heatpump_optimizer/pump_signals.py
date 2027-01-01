@@ -95,7 +95,7 @@ from .const import (
     finite_float,
 )
 from .entry_config import EntryConfig
-from .learning_freeze import REASON_DEFROSTING, REASON_EXTERNAL_HEAT, stood_of
+from .learning_freeze import REASON_COOLING, REASON_DEFROSTING, REASON_EXTERNAL_HEAT, Stood
 from .payload import (
     LINE_BACKUP_HEATER,
     LINE_DHW_BOOSTER,
@@ -115,7 +115,7 @@ _LOGGER = logging.getLogger(__name__)
 #: a starved learner names its cause instead of just going quiet.
 FREEZE_OFFLINE = "pump_offline"
 FREEZE_FAULT = "pump_fault"
-FREEZE_COOLING = "pump_cooling"
+FREEZE_COOLING = REASON_COOLING
 FREEZE_REASONS = (FREEZE_OFFLINE, FREEZE_FAULT, FREEZE_COOLING)
 
 #: Where :attr:`PumpSignals.mode` came from. ``absent`` covers both "no entity
@@ -681,7 +681,9 @@ _PLANT_SLOTS = (CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_ONLINE_ENTITY, *_STAN
 _PLANT_UNSUBS: WeakKeyDictionary[Any, Any] = WeakKeyDictionary()
 
 
-def watch_plant(coord: Any, hass: Any, config: Any, track: Any, now: Any) -> None:
+def watch_plant(
+    entry: HeatPumpOptimizerConfigEntry, stood: Stood, hass: Any, config: Any, track: Any, now: Any, defrost: Any, detecting: Any,
+) -> None:
     """Hear the changes of the slots that freeze a learner, when any is configured.
 
     The per-cycle read supplies a signal's *level*: Home Assistant fires no
@@ -689,30 +691,31 @@ def watch_plant(coord: Any, hass: Any, config: Any, track: Any, now: Any) -> Non
     and went between two reads, a defrost's minutes inside an interval of
     thirty above all. Each change marks what stood before it and what stands
     after (``learning_freeze.Stood``); a defrost's also feeds the duty window
-    (``DefrostWindow``). Not freshness-guarded: a change that has just
+    (``defrost``, ``DefrostWindow.observe``). ``detecting``: whether the
+    household lets the stove's flag count. Not freshness-guarded: a change that has just
     arrived is current.
     """
     slots = [(key, config.get(key)) for key in _PLANT_SLOTS if config.get(key)]
-    if not slots or coord in _PLANT_UNSUBS:
+    if not slots or entry in _PLANT_UNSUBS:
         return
 
     def _on_event(event: Any) -> None:
         data, at = event.data, now()
         for key in (key for key, entity in slots if entity == data.get("entity_id")):
-            if key == CONF_EXTERNAL_HEAT_ENTITY and not coord._external_heat.config.enabled:
+            if key == CONF_EXTERNAL_HEAT_ENTITY and not detecting():
                 continue  # the household turned the detection off
             for state in (data.get("old_state"), data.get("new_state")):
                 if (why := standing(key, state)) is not None:
-                    stood_of(coord).saw(why, at)
+                    stood.saw(why, at)
             if key == CONF_HEAT_PUMP_DEFROST_ENTITY:
-                coord._defrost_window.observe(at, parse_bool(getattr(data.get("new_state"), "state", None)))
+                defrost(at, parse_bool(getattr(data.get("new_state"), "state", None)))
 
-    _PLANT_UNSUBS[coord] = track(hass, sorted({entity for _, entity in slots}), _on_event)
+    _PLANT_UNSUBS[entry] = track(hass, sorted({entity for _, entity in slots}), _on_event)
 
 
-def detach_plant(coord: Any) -> None:
-    """Drop ``coord``'s plant listener; idempotent."""
-    if (unsub := _PLANT_UNSUBS.pop(coord, None)) is not None:
+def detach_plant(entry: HeatPumpOptimizerConfigEntry) -> None:
+    """Drop the plant listener for ``entry``; idempotent."""
+    if (unsub := _PLANT_UNSUBS.pop(entry, None)) is not None:
         unsub()
 
 

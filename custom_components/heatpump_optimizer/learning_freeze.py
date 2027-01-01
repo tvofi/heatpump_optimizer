@@ -29,6 +29,8 @@ from .drift import departed, not_ahead, utc_elapsed_seconds, utc_instant, utc_sh
 
 REASON_EXTERNAL_HEAT = "external_heat_source"
 REASON_DEFROSTING = "defrosting"
+#: The one of ``Facts.signals`` that says nothing against the sensors.
+REASON_COOLING = "pump_cooling"
 REASON_VENTILATION = "ventilation"
 REASON_AWAY = "away"
 REASON_AWAY_RECOVERY = "away_recovery"
@@ -222,7 +224,7 @@ def sensors_unsound(facts: Facts, keys: tuple[str, ...]) -> str | None:
     """Why the readings themselves cannot be trusted, or ``None``: a fault, an offline pump, an unusable reading.
 
     What the plant did (a defrost, a boost, cooling) is no fault of a sensor (#5412)."""
-    if facts.signals is not None and facts.signals != "pump_cooling":
+    if facts.signals is not None and facts.signals != REASON_COOLING:
         return facts.signals
     return next((f"{facts.unusable[k]}:{k}" for k in keys if k in facts.unusable), None)
 

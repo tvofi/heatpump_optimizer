@@ -17075,7 +17075,7 @@ def _le_heard(entity, old, new, **cfg):
     asks = tuple(c._learning_frozen(sample=kind, since=_le_at(0)) for kind in (_la_lf.Sample.ROOM_AIR, _la_lf.Sample.STORE))
     late = c._learning_frozen(since=_le_at(21))
     _la_dt.freeze(None)
-    _la_ps.detach_plant(c), _la_ps.detach_plant(c)
+    _la_ps.detach_plant(c.entry), _la_ps.detach_plant(c.entry)
     return sorted(marks.since(_le_at(0), _le_at(30))), asks, late, sum(entity in entities for entities, _ in c.hass.state_listeners)
 
 
@@ -17092,7 +17092,7 @@ R.check("a defrost, an offline pump, a fault, cooling or a stove that came and w
 _le_off = _le_heard("input_boolean.s", "on", "off", external_heat_detection_enabled=False)
 _le_none = _la_coord(entry_id="le_none")
 R.check("a stove flag marks nothing while the detection is off; an install with none of the five slots carries no listener",
-        _le_off[:2] == ([], (None, None)) and _le_none not in _la_ps._PLANT_UNSUBS, f"{_le_off}")
+        _le_off[:2] == ([], (None, None)) and _le_none.entry not in _la_ps._PLANT_UNSUBS, f"{_le_off}")
 
 _le_unsound = {name: _la_lf.sensors_unsound(_la_lf.Facts(**facts), ("k",)) for name, facts in {
     "nothing": {}, "a defrost": {"defrosting": True, "defrosted": True}, "a boost": {"boost": "boost_space"}, "cooling": {"signals": "pump_cooling"}, "a stove": {"external_heat": True},
