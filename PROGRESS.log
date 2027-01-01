@@ -6,3 +6,4 @@
 1798800523 HB waits for done-retake
 1798800635 HB load 0.97; batch ended rc=0 lines=16 last=| D1-s1-79 | unreaped_after_shutdown |  | 1 | by-hand | to_zero | 0 | moved | Fa; retake ended rc=0 lines=8 last=| D1-s1-73 | unguarded_seams |  | 4 | by-hand | to_zero | 0 | moved | False | by
 1798800647 DONE returned
+1798800664 DONE finished
