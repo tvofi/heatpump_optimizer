@@ -1,4 +1,4 @@
-ts=2027-01-01T00:51:10Z load1=5.28 current=fork:features_plan.py
-killed_unique=3376/5813 survived_any_unique=6
-top_scripts={'tests/guard_pins.py': 829, 'tests/config_flow_steps.py': 330, 'tests/features_surface.py': 316, 'tests/features_model.py': 255, 'tests/debug_collect.py': 236, 'tests/assistant.py': 229, 'tests/features_inputs.py': 225, 'tests/features_dhw.py': 181, 'tests/features_actuation.py': 173, 'tests/block_duty.py': 121, 'tests/typing_ruler.py': 108, 'tests/manual_plan.py': 92}
+ts=2027-01-01T01:09:11Z load1=4.92 current=fork:features_plan.py
+killed_unique=3423/5813 survived_any_unique=6
+top_scripts={'tests/guard_pins.py': 829, 'tests/config_flow_steps.py': 330, 'tests/features_surface.py': 316, 'tests/features_model.py': 255, 'tests/debug_collect.py': 236, 'tests/assistant.py': 229, 'tests/features_inputs.py': 225, 'tests/features_dhw.py': 181, 'tests/features_actuation.py': 173, 'tests/features_plan.py': 131, 'tests/block_duty.py': 121, 'tests/typing_ruler.py': 108}
 stages_done=5 last=['fork:features_surface.py:rc=0:414s', 'fork:features_actuation.py:rc=2:1462s', 'fork:features_model.py:rc=0:1494s']
