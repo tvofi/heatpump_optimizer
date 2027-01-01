@@ -778,3 +778,53 @@
 {"cell": "tools/audit/seat/pr_args.sh [13] @ heartbeat-andon", "rc": 0, "n": 13, "tail": ""}
 {"cell": "tools/audit/seat/topic_grammar.py [1] @ token-ledger", "rc": 0, "n": 1, "tail": ""}
 {"cell": "tools/audit/seat/pr_args.sh [13] @ obligations-ledger", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ pr-merger", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ seat-controls", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ seat-venv-recipe", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ body-patch", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ train-launcher", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/agy_wake.sh [1] @ agy-local-ports", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/agy_wake.sh [1] @ bare-array-expansion", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ app-push", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/audit/seat/topic_grammar.py [1] @ round-metrics", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ push-names-the-host", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/policy/fragments_sync.mjs [8] @ fragment-check", "rc": 0, "n": 8, "tail": ""}
+{"cell": "tools/audit/fold_ledger.py [1] @ mutant-driver-anchors", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/orchestrator_tick.py [2] @ dev-controls", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/orchestrator_tick.py [2] @ ledger-mutation-harness", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/orchestrator_tick.py [2] @ orchestrator-tick", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/pr_args.sh [13] @ tick-loop", "rc": 0, "n": 13, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ dev-controls", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/orchestrator_tick.py [2] @ roster-ops-mutation-harness", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ orchestrator-tick", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ plan-page", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ gantt-and-verdict-audit", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ record-row-generator", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ roster-library", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ stamp-round-close-mutation", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ state-doc-writer", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/audit/seat/finder_overlap.py [2] @ finder-overlap", "rc": 0, "n": 2, "tail": ""}
+{"cell": "tools/audit/seat/remerge_main_selftest.py [1] @ seat-controls", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/postmerge.py [1] @ dev-controls", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/audit/seat/postmerge.py [1] @ post-merge-bookkeeping", "rc": 0, "n": 1, "tail": ""}
+{"cell": "tools/policy/friction_issues.mjs [2] @ policy-lint-mutants", "rc": 137, "n": 2, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
+{"cell": "tools/policy/rules_sync.mjs [7] @ policy-lint-mutants", "rc": 137, "n": 7, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
+{"cell": "tools/audit/seat/outside_intake.py [4] @ outside-intake", "rc": 0, "n": 4, "tail": ""}
+{"cell": "tools/audit/worktree_gc.sh [15] @ bare-array-expansion", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/audit/worktree_gc.sh [15] @ dev-controls", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/audit/worktree_gc.sh [15] @ mutant-driver-anchors", "rc": 0, "n": 15, "tail": ""}
+{"cell": "tools/release/stamp.py [3] @ policy-lint-mutants", "rc": 137, "n": 3, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
+{"cell": "tools/policy/policy_lint.mjs [46] @ agy-local-ports", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ app-verdict-poster", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/fragments_sync.mjs [8] @ policy-lint-mutants", "rc": 137, "n": 8, "tail": "bash: line 1:    16 Killed                  node tools/policy/policy_lint_mutants.mjs\n"}
+{"cell": "tools/policy/policy_lint.mjs [46] @ critical-path-and-flow", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/audit/seat/corpus_mirror.py [3] @ corpus-mirror", "rc": 0, "n": 3, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ early-red-replay", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ merge-main-bot", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ policy-lint-mutants", "rc": 1, "n": 46, "tail": "ot track its findings -- `process.exit(0)` on that line, or any other unconditional status -- is the required `policy-docs` context reporting green over a corpus the same run prints as red. It said: .claude/workflows/fixtures/policy-rot/citations.md\n"}
+{"cell": "tools/policy/policy_lint.mjs [46] @ push-script-decisions", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ record-row-generator", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ review-packet", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ loop-ledger", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ review-strength-enumerator", "rc": 0, "n": 46, "tail": ""}
+{"cell": "tools/policy/policy_lint.mjs [46] @ selftest-absorb", "rc": 0, "n": 46, "tail": ""}
