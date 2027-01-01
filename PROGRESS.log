@@ -10,3 +10,5 @@
 1798765148 HB load 0.27; docclaims ended rc=1 lines=11 last=UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa3 in position 45: invalid; mdtables ended rc=0 lines=7 last=RESULT doc_misrendered_lines=0 count
 1798765286 HB REPLY D6-s1 NOT finished: harnesses and LEDGER.tsv saved, but auto mode blocked writing REPORT.md/REPORT.json (reason given: deception), so there is no report and finish was not run. Needs the owner's decision in the session. Most 'true' ledger rows rest on helper readings plus a light re-read, not on runs.
 1798773852 INIT r13-finder-D6-s1
+1798773984 HB alive
+1798773984 HB load 1.71
