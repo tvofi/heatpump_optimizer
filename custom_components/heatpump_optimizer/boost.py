@@ -568,14 +568,14 @@ def unblocked(held: BoostState, duty: str | None, now: datetime) -> str | None:
 
 
 def _zero_unserved(action: CurrentAction, no_space: bool, no_dhw: bool) -> None:
-    """Zero a duty the pump's own mode cannot serve, as the solver zeroes it.
+    """Zero a duty the pump's own mode cannot serve, as the solver zeroes it; one at zero keeps its words.
 
     ``heat_pump_on`` stays: the supply gate reads the same mode, and a pump left on in hot water makes its hot water.
     """
-    if no_dhw:
+    if no_dhw and action.get("dhw_power"):
         action["dhw_power"], action["dhw_heating_active"] = 0.0, False
         action["dhw_reason"] = REASON_PUMP_MODE
-    if no_space:
+    if no_space and action.get("power"):
         action["power"] = action["power_normalized"] = 0.0
         action["space_reason"] = REASON_PUMP_MODE
         action["mode"] = "hot_water" if action.get("dhw_heating_active") else "idle"

@@ -4122,7 +4122,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             cutter=lambda: HeatPumpOptimizer(self._thermal_model, _ctx_of(self)._opt_config),
         ), SolveEffects(
             announce=lambda: self.async_update_listeners(),
-            prepare=lambda: self._resolve_away(),
             planning=lambda limits: self._note_blocked_channels(limits),
             run_solver=lambda optimizer, inputs: _await_optimize(self.hass, optimizer, inputs),
             fixed_mode=lambda: boost.adopt_plan(self, self._fixed_mode_action()),

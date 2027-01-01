@@ -79,7 +79,6 @@ class SolveEffects:
     """What a solve causes on the hub, in the order :meth:`SolvePipeline.run_solve` calls them."""
 
     announce: Callable[[], None]
-    prepare: Callable[[], Awaitable[None]]
     planning: Callable[[Any], None]
     run_solver: Callable[[HeatPumpOptimizer, Any], Awaitable[OptimizationResult]]
     fixed_mode: Callable[[], None]
@@ -160,7 +159,6 @@ class SolvePipeline:
         _LOGGER.debug("%s", issued_forecasts.format_horizon_log(
             len(horizon.prices), int(np.sum(horizon.price_known)), horizon.wind_speeds, horizon.precipitation,
             horizon.solar_radiation))
-        await self.effects.prepare()  # away resolves before the record reads it
         pinned = self.reads.pinned()  # #1754: the override the pins come from, by identity
         # #5065: nothing is booked in what is over of a step when this plan lands, but what runs there already.
         record = solve_lead.held_record(self.reads.build_record(solve_now, horizon), self.hub.result, now,
