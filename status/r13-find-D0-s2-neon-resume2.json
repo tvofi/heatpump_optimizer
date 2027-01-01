@@ -1,7 +1,10 @@
 {
   "id": "r13-find-D0-s2-neon-resume2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-5",
-  "updated_at": "2027-01-01T02:25:41Z",
-  "note": "claimed by cloud-5"
+  "updated_at": "2027-01-01T12:57:21Z",
+  "note": "954c6fea07b9b0748e32dc019ceb3464541ce88b final; D0.M4/M5/M6 1200/1200 examined; D0-s2-71..74 updated; c10 115/115, mask48 17/17, de 45/45, f48 100/100",
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D0-s2-neon"
+  ]
 }
