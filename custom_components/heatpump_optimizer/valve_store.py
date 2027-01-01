@@ -824,6 +824,37 @@ def two_tank_rates(
     )
 
 
+def through_slab(zones: ZoneArrays, fed: np.ndarray, ua: np.ndarray) -> np.ndarray:
+    """What of ``fed`` a steady slab, held by circuits of ``ua`` (kW/K), passes on to its zone's air; 0 without a slab.
+    Of ``ua`` itself that is the conductance from the water to the air; of ``ua`` times the water, kW."""
+    return np.divide(fed * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0))
+
+
+def slab_at_rest(
+    zones: ZoneArrays, ua: np.ndarray, fed_kw: np.ndarray, air: np.ndarray, unfed: np.ndarray, pump_kw: Any = 0.0,
+) -> np.ndarray:
+    """The slabs' steady temperature between circuits of ``ua`` that bring ``fed_kw`` (``ua`` times the water), the
+    air and ``pump_kw`` straight into them; ``unfed`` where nothing holds one."""
+    return np.divide(fed_kw + zones.k_slab * air + pump_kw, ua + zones.k_slab,
+                     out=unfed.copy(), where=zones.is_slab & (ua + zones.k_slab > 0.0))
+
+
+def node_draw(
+    places: Sequence[tuple[int, bool]], circuits: Sequence[Any], water: Sequence[float], air: np.ndarray, slab: np.ndarray,
+    free_kw: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """The circuits' conductance at ``water``, summed over what each heats, then the same times its water:
+    ``(ua_air, ua_slab, kw_air, kw_slab)``, ``[K]``, the air's onto ``free_kw``. ``places`` is each circuit's zone and whether it heats the slab."""
+    ua_air, ua_slab, kw_slab = np.zeros((3, len(air)))
+    kw_air = free_kw.copy()
+    for (zone, on_slab), circuit, t_c in zip(places, circuits, water):
+        u_eff = bent(circuit.ua, max(t_c - float((slab if on_slab else air)[zone]), 0.1), circuit.bend)
+        ua, kw = (ua_slab, kw_slab) if on_slab else (ua_air, kw_air)
+        ua[zone] += u_eff
+        kw[zone] += u_eff * t_c
+    return ua_air, ua_slab, kw_air, kw_slab
+
+
 def _circuit_places(p: ThermalParameters, zones: ZoneArrays) -> tuple[np.ndarray, np.ndarray]:
     """``(zone, on_slab)``, ``[C]``: the zone each circuit heats, and whether it heats the slab there or the air.
     A zone group has one circuit, a floor one for each emitter it lists."""
@@ -1002,9 +1033,7 @@ def _nzone_steady(
     if not p.nzone_active and not (h := house_emitters(p)).alone:
         fed_slab = fed_kw * np.array([1.0 - a / kw if kw else 1.0 for kw, a in zip(*zone_heat(h, [c.share for c in h.circuits]))])
     slab_ua, slab_kw = (np.bincount(zone, np.where(on_slab, each, 0.0), len(zones.c_air)) for each in (ua, ua * water))
-    slab = np.divide(slab_kw + zones.k_slab * air + fed_slab, slab_ua + zones.k_slab,
-                     out=zone_temperatures(p, state)[1], where=zones.is_slab & (slab_ua + zones.k_slab > 0.0))
-    return air, slab
+    return air, slab_at_rest(zones, slab_ua, slab_kw, air, zone_temperatures(p, state)[1], fed_slab)
 
 
 def _settled_groups(
@@ -1041,25 +1070,12 @@ def _nzone_top_equilibrium(
     top = np.minimum([circuit.top_c for circuit in circuits], p.buffer_charge_max_c)
     specs = list(zip(*(place.tolist() for place in _circuit_places(p, zones))))
     air, slab = zone_temperatures(p, state)
-    k_n = len(zones.c_air)
     solar_vec = zones.solar_share * model.compute_solar_gain(solar_radiation) + zones.area_share * p.internal_gains
     for _ in range(12 if any(dc.bend for dc in circuits) else 1):
-        ua_air, ua_slab = np.zeros(k_n), np.zeros(k_n)
-        rhs_air, rhs_slab = zone_loss_kw_k * outdoor_temp + solar_vec, np.zeros(k_n)
-        for (z_idx, is_sl), dc, t_c in zip(specs, circuits, top.tolist()):
-            nd = float(slab[z_idx] if is_sl else air[z_idx])
-            u_eff = bent(dc.ua, max(t_c - nd, 0.1), dc.bend)
-            if is_sl:
-                ua_slab[z_idx] += u_eff
-                rhs_slab[z_idx] += u_eff * t_c
-            else:
-                ua_air[z_idx] += u_eff
-                rhs_air[z_idx] += u_eff * t_c
-        series = np.divide(ua_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
-        mat = np.diag(zone_loss_kw_k + ua_air + series + zones.conductance.sum(axis=1)) - zones.conductance
-        slab_to_air = np.divide(rhs_slab * zones.k_slab, ua_slab + zones.k_slab, out=np.zeros(k_n), where=zones.is_slab & (zones.k_slab > 0.0))
-        air = np.linalg.solve(mat, rhs_air + slab_to_air)
-        slab = np.divide(rhs_slab + zones.k_slab * air, ua_slab + zones.k_slab, out=slab.copy(), where=zones.is_slab & (ua_slab + zones.k_slab > 0.0))
+        ua_air, ua_slab, kw_air, kw_slab = node_draw(specs, circuits, top.tolist(), air, slab, zone_loss_kw_k * outdoor_temp + solar_vec)
+        mat = np.diag(zone_loss_kw_k + ua_air + through_slab(zones, ua_slab, ua_slab) + zones.conductance.sum(axis=1)) - zones.conductance
+        air = np.linalg.solve(mat, kw_air + through_slab(zones, kw_slab, ua_slab))
+        slab = slab_at_rest(zones, ua_slab, kw_slab, air, slab)
     if any((slab[z_idx] if is_sl else air[z_idx]) >= t_c for (z_idx, is_sl), dc, t_c in zip(specs, circuits, top.tolist()) if dc.ua > 0.0):
         return None
     return with_zone_temperatures(p, state, air, slab)
