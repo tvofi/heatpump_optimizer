@@ -1,0 +1,29 @@
+== the clock is wrong for two or more cycles
+400 days ahead, price always known (fixed price)           rows before 192, after 2 cycles on the wrong clock 2, three right cycles later 4
+400 days ahead, no price there (spot)                      rows before 192, after 2 cycles on the wrong clock 2, three right cycles later 4
+400 days behind, price always known (fixed price)          rows before 192, after 2 cycles on the wrong clock 2, three right cycles later 4
+400 days behind, no price there (spot)                     rows before 192, after 2 cycles on the wrong clock 2, three right cycles later 4
+6 h behind, price always known (fixed price)               rows before 192, after 2 cycles on the wrong clock 172, three right cycles later 176
+6 h behind, no price there (spot)                          rows before 192, after 2 cycles on the wrong clock 172, three right cycles later 176
+NULL right clock                                           rows before 192, after 2 cycles on the wrong clock 196, three right cycles later 202
+NULL one wrong cycle                                       rows before 192, after 1 cycles on the wrong clock 192, three right cycles later 196
+== share of quarters with a value, two days, room/outdoor/tank against space
+interval  10 min: {'space': '192/192', 'room': '192/192', 'outdoor': '192/192', 'tank': '192/192'}
+interval  15 min: {'space': '192/192', 'room': '192/192', 'outdoor': '192/192', 'tank': '192/192'}
+interval  30 min: {'space': '192/192', 'room': '96/192', 'outdoor': '96/192', 'tank': '96/192'}
+interval  60 min: {'space': '192/192', 'room': '48/192', 'outdoor': '48/192', 'tank': '48/192'}
+interval 120 min: {'space': '192/192', 'room': '24/192', 'outdoor': '24/192', 'tank': '24/192'}
+== the action that held a quarter longest, cut by a cycle
+A held 9 min, B 6 min, cycles at (): recorded A
+A held 9 min, B 6 min, cycles at (4,): recorded B
+A held 9 min, B 6 min, cycles at (3, 6): recorded B
+== one fault inside the record
+fault in None: {'total_energy_kwh': 0.95, 'total_cost': 1.377} | nothing raised | next prediction opened True
+fault in note_settled: {'total_energy_kwh': 0.95, 'total_cost': 0.0} | _record_accuracy raised | next prediction opened False
+fault in note_action: {'total_energy_kwh': 0.95, 'total_cost': 1.377} | adopt_action raised;  | next prediction opened True
+== one fault, then whole cycles: kWh booked over 3 h of 1.9 kW (5.7 is right)
+NULL no fault 5.7
+fault in the second of six cycles 6.65
+== debug bundle
+store_keys names the day record: True | and room_history: True
+the store document on disk carries columns: True
