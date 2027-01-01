@@ -22655,8 +22655,9 @@ def _drift_run(unhealthy_day=None):
     base = datetime(2026, 3, 1, 3, 0, tzinfo=UTC)
     real_now = _dt_mod.now
     try:
-        _dt_mod.now = lambda: base
-        _asyncio.run(c._async_watch_learning_drift())  # day 0: weekly take
+        for clean in (base - timedelta(days=1), base):  # the weekly take, then day 0 opens in band
+            _dt_mod.now = lambda clean=clean: clean
+            _asyncio.run(c._async_watch_learning_drift())
         learners_of(c)._apply_house_scale(1.4)
         c._accuracy.drift.closed_day_error = lambda today: 0.9
         for d in range(1, 6):
@@ -79114,7 +79115,8 @@ _dm_ripple = [(1.15, 0.87, 1.0)[i % 3] for i in range(len(_dm_asks))]
 
 
 def _dm_win(drawn):
-    return _cf_win_cfg([(a, drawn(a) * r) for a, r in zip(_dm_asks, _dm_ripple)], (0.5, 4.0))
+    # Twice over: the first pass lifts the floor, and its asks under it refuse nothing (D2-s4-79).
+    return _cf_win_cfg([(a, drawn(a) * r) for a, r in zip(_dm_asks, _dm_ripple)] * 2, (0.5, 4.0))
 
 
 _dm_shape = _dm_win(lambda a: 1.75 * a ** 0.7)
@@ -79126,7 +79128,7 @@ R.check(
     "span and 1.4 x at the top) does not follow its ask; one 1.70 x shift and a "
     "draw within tolerance of its ask follow, a self-set draw still does not",
     _dm_states == ("does_not_follow", "follows", "follows", "does_not_follow")
-    and len(_dm_shape._run_asked()) == 90,
+    and len(_dm_shape._run_asked()) == 180,
     f"{_dm_states}",
 )
 # Each half of the judgement on a window only it refuses: asks spanning 1.2

@@ -769,11 +769,10 @@ def meter_on_kw(draw: DrawRange | None, params: Any) -> float:
     ``thermal_model.on_threshold_kw``, raised to ``IDLE_MARGIN`` times the
     learned idle draw (``DrawRange.idle_kw``) where the pump's own standby sits
     above it -- a standby is not a start -- but never above a configured
-    minimum: a pump at its modulation floor is running. A minimum of 0 (unset)
-    says nothing of a run, so there the threshold starts at
-    ``RUNNING_FLOOR_KW`` and the raise stops at ``UNSET_MIN_IDLE_CAP_KW``: a
-    pump that runs on its own while the gate is held folds its running draw in
-    as idle (``is_idle_reading``), and still counts. With a set minimum and no
+    minimum: a pump at its modulation floor is running. With no minimum (0) the
+    threshold starts at ``RUNNING_FLOOR_KW`` and the raise stops at
+    ``UNSET_MIN_IDLE_CAP_KW``. A pump that runs on its own while the gate is
+    held folds its draw in as idle (``is_idle_reading``), and still counts. With a set minimum and no
     idle learned, or one under the threshold's margin, ``on_threshold_kw``
     stands bit for bit. The one threshold the start counter's signal
     (``running_signal.source``), the arbiter's ledger (``ran_kw``) and the
@@ -899,14 +898,22 @@ def ask_evidence(draw: DrawRange | None) -> str:
     """
     if draw is None:
         return ASK_UNOBTAINABLE
-    # Asks under a learned floor are the floor in force before it: the pump
-    # drew its floor on them, which is no refusal of an ask (D2-s4-79).
-    lowest_ask = floor_in_force_kw(draw) - ASK_ROUNDING_KW
-    pairs = np.array(draw._run_asked(ask=(lowest_ask, np.inf)), dtype=float).reshape(-1, 2)
+    state = _asks_state(draw._run_asked(), full=len(draw.samples) >= WINDOW)
+    if state != ASK_IGNORED or draw.floor_kw is None:
+        return state
+    # The pump draws its floor on an ask under it, which ignores no ask: those
+    # pairs refuse nothing where the rest can judge, or may yet (D2-s4-79).
+    at_floor = _asks_state(draw._run_asked(ask=(draw.floor_kw - ASK_ROUNDING_KW, np.inf)), full=False)
+    if at_floor in (ASK_FOLLOWS, ASK_IGNORED):
+        return at_floor
+    return ASK_PENDING if draw.floor_since < WINDOW else state
+
+
+def _asks_state(run_asked: list[tuple[float, float]], *, full: bool) -> str:
+    """:func:`ask_evidence` of these ``(drawn, asked)`` pairs; ``full``: the window they came from is."""
+    pairs = np.array(run_asked, dtype=float).reshape(-1, 2)
     if len(pairs) < MIN_SAMPLES:
-        # A window a floor moved in is refilling, full or not.
-        filled = draw.floor_since if draw.floor_kw is not None else len(draw.samples)
-        return ASK_UNOBTAINABLE if filled >= WINDOW else ASK_PENDING
+        return ASK_UNOBTAINABLE if full else ASK_PENDING
     low, high = np.percentile(pairs[:, 1], (LOW_PERCENTILE, HIGH_PERCENTILE))
     if high < FOLLOW_ASK_SPAN * low:
         return ASK_UNOBTAINABLE
@@ -981,10 +988,10 @@ def at_running_floor(draw: DrawRange, drawn_kw: float | None, cfg_min_kw: float)
     ``cfg_min_kw`` is the live configured minimum: the floor of a record with
     no window, or one keyed to another range (D2-k3-14).
 
-    Until runs asked at the floor have taught it (:func:`floor_evidence`), the
-    configured minimum may be set too low, and the true floor anywhere up to
-    ``UNTAUGHT_FLOOR_FACTOR`` times it (D2-s4-04) -- but not above the low end
-    of the run-asked draws, once there are enough to read one.
+    Before runs asked at the floor have taught it (:func:`floor_evidence`), the
+    configured minimum may be set too low (D2-s4-04). The true floor is then
+    anywhere up to ``UNTAUGHT_FLOOR_FACTOR`` times it, but not above the low end
+    of the run-asked draws once there are enough to read one.
     """
     minimum = float(cfg_min_kw)
     if drawn_kw is None or minimum <= 0.0:

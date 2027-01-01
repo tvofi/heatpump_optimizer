@@ -15885,8 +15885,8 @@ for _ll_i in range(276):
     _ll_lift.observe(_ll_ask, _ll_ask, 0.8, 5.0)
     if _ll_i in (46, 60, 275):
         _ll_after.append((len(_ll_lift.samples), _ll_dr.ask_evidence(_ll_lift)))
-R.check("D2-s4-79: a floor lifted to 1.6 kW leaves the evidence pending, and 48 exact asks at it follow",
-        _ll_after == [(1.6, "pending"), (107, "pending"), (121, "follows"), (336, "follows")], f"{_ll_after}")
+R.check("D2-s4-79: after a floor lifted to 1.6 kW, 47 exact asks at it leave the evidence pending and 48 follow",
+        _ll_after == [(1.6, "unobtainable"), (107, "pending"), (121, "follows"), (336, "follows")], f"{_ll_after}")
 _ll_stored = _ll_dr.DrawRange(config=(0.8, 5.0), floor_kw=1.60049, floor_since=336)
 for _ll_i in range(336):
     _ll_ask = (1.6, 1.6, 2.4, 3.2)[_ll_i % 4]
@@ -15896,6 +15896,22 @@ _ll_deaf.samples.extend([(1.6, 0.85)] * 336)
 R.check("D2-s4-79: an ask stored to three decimals is an ask at the floor it was made from",
         len(_ll_stored._run_asked(ask=(1.60049 - _ll_dr.ASK_ROUNDING_KW, 9.0))) == 336
         and _ll_dr.ask_evidence(_ll_stored) == "follows", _ll_dr.ask_evidence(_ll_stored))
+_ll_shift, _ll_own = _ll_dr.DrawRange(), _ll_dr.DrawRange()
+for _ll_i in range(120):
+    _ll_ask = (1.0, 1.0, 1.5, 2.5)[_ll_i % 4]
+    _ll_shift.observe(1.3 * _ll_ask, _ll_ask, 1.0, 5.0)
+    _ll_own.observe(2.2, _ll_ask, 1.0, 5.0)
+_ll_own_at = [_ll_dr.ask_evidence(_ll_own)]
+for _ll_i in range(320):
+    _ll_own.observe(2.2, (1.0, 1.0, 1.5, 2.5)[_ll_i % 4], 1.0, 5.0)
+_ll_own_at.append(_ll_dr.ask_evidence(_ll_own))
+for _ll_i in range(60):
+    _ll_own.observe(2.2, (2.2, 2.5, 3.5)[_ll_i % 3], 1.0, 5.0)
+_ll_own_at.append(_ll_dr.ask_evidence(_ll_own))
+R.check("D2-s4-79 null: a pump drawing 1.3 times every ask keeps following through the lift, and one that "
+        "draws 2.2 kW whatever it is asked never does, refused on the asks over its floor",
+        _ll_shift.floor_kw is not None and _ll_dr.ask_evidence(_ll_shift) == "follows"
+        and _ll_own_at == ["pending", "does_not_follow", "does_not_follow"], f"{_ll_own_at} {_ll_own.floor_since}")
 R.check("D2-s4-79: a window refilled since the lift that holds no ask at the floor says it cannot tell",
         _ll_dr.ask_evidence(_ll_deaf) == "unobtainable", _ll_dr.ask_evidence(_ll_deaf))
 

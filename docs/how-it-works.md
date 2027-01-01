@@ -667,6 +667,10 @@ run, the standby time constant follows from the decay itself:
 UA/C = -ln((T_end - T_ambient) / (T_start - T_ambient)) / Δt
 ```
 
+A sensor that reports in steps stands still and then falls a whole step at
+once. Its decay is therefore timed from one fall to the next, and three such
+falls make one observation. The buffer tank is read the same way.
+
 Hot water drawn during the interval can only make the tank *look* leakier than
 it is, never tighter, so observations are folded in as a **lower envelope**: the
 estimate moves quickly toward a quieter reading and only creeps upward. One
@@ -1567,9 +1571,11 @@ against that:
 - **A ring of weekly snapshots**, the last 8 kept, each being every learner's
   serialised state tagged with the accuracy summary and whether inputs were
   healthy at the time.
-- **A drift alarm**: the signed prediction bias out of band for **five
-  consecutive days** raises a repair issue, because a model reliably wrong in
-  one direction is not noise.
+- **A drift alarm**: each day is judged on its own, by the mean signed error of
+  the room temperatures promised 12 hours ahead. More than 0.5 °C off for
+  **five consecutive days** raises a repair issue, because a model reliably
+  wrong in one direction is not noise; one day back inside clears it. A day on
+  which too few promises could be checked neither counts nor clears.
 - **Restore** to the newest snapshot taken with healthy inputs and in-band
   accuracy. Automatic rollback happens only when the inputs were healthy
   throughout the drift window — if the sensors were the problem, the learners

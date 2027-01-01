@@ -1040,6 +1040,7 @@ def _nl_drift(opening, now, partial_first=False, **kw):
         for k in range(12):
             at = _NL_T1 + timedelta(days=d, hours=2 * k)
             c._pending_prediction = {"when": at - timedelta(minutes=30), "predicted_temp": 21.5, "power": 2.0}
+            c._accuracy.note_lead_prediction(at, 12.0, 21.5)
             _nl_dt.freeze(at)
             try:
                 if partial_first and d == 0 and k == 0:
@@ -10223,10 +10224,10 @@ def _la_lift(facts, split, unplanned=False):
     st = c._ctx._current_state
     st.buffer_tank_temperature, st.dhw_temperature, st.wood_tank_temperature = 35.0, 40.0, 38.0
     learners_of(c).flow_bias.coupling.rate = (0.25, 1.0)
-    with _la_facts(**facts), _la_unplanned(unplanned), _la_mock.patch.object(_la_fl, "coupling_sample", lambda *a: 0.5):
+    with _la_facts(**facts), _la_unplanned(unplanned), _la_mock.patch.object(_la_fl, "tanks_coupled", lambda _p: True):
         learners_of(c).fold_flow_lift(split)
     b = learners_of(c).flow_bias
-    return len(b.charge_space.samples), len(b.charge_dhw.samples), len(b.coupling.samples)
+    return len(b.charge_space.samples), len(b.charge_dhw.samples), int(b.coupling.due is not None)
 
 
 _la_booked = {n: (_la_lift(f, (3.0, 0.0), n == "unplanned charge"), _la_lift(f, (0.0, 3.0), n == "unplanned charge"))

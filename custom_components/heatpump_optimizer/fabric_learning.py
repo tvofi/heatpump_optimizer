@@ -244,11 +244,11 @@ class StandbyDecay:
 
     A sensor that reports in steps reads flat for some intervals and falls a
     whole step in one. That interval's fall over its own hours is the decay's
-    jumps without its pauses, up to ten times the rate (D2-s4-02). So once the
+    jumps without its pauses, up to ten times the rate (D2-s4-02). Once the
     reading has held still, a fall is measured from the fall before it, the
-    hours between included, and ``COARSE_FALLS`` of them make one observation:
-    one pause is a whole number of cycles, and the envelope would settle on
-    the longest. The first fall after a rise only sets the mark: how long the
+    hours between included. ``COARSE_FALLS`` of them make one observation: a
+    pause is a whole number of cycles, and the envelope would settle on the
+    longest. The first fall after a rise only sets the mark: how long the
     reading had already stood there is unknown. A sensor that moves every
     interval is measured interval by interval. In memory: a restart forgets it.
     """
