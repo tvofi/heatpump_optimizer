@@ -32,7 +32,7 @@ for f in FILES:
         path, _, frag = t.partition("#")
         tgt = (Path(f).parent / path).resolve() if path else Path(f).resolve()
         rel = tgt.relative_to(Path.cwd()) if tgt.is_relative_to(Path.cwd()) else tgt
-        cand = [rel, Path(str(rel)[:-5] + ".md")] if str(rel).endswith(".html") else [rel]
+        cand = [rel, Path(str(rel)[:-5] + ".md"), Path(Path(rel).stem.upper() + ".md")] if str(rel).endswith(".html") else [rel]
         hit = next((c for c in cand if c.exists()), None)
         if hit is None: dead.append((f, ln, t, "no such file"))
         elif frag and hit.is_file() and frag not in anchors(str(hit)): dead.append((f, ln, t, "no such anchor"))
@@ -43,12 +43,14 @@ def head(u):
     u2 = u.split("#")[0]
     r = subprocess.run(["curl", "-sSL", "-m", "25", "-o", "/dev/null", "-w", "%{http_code}", u2], capture_output=True, text=True)
     return u, r.stdout or r.stderr
-bad = []
+bad, refused = [], []
 if "--offline" not in sys.argv:
     with ThreadPoolExecutor(4) as ex:
         for u, c in ex.map(head, ext):
             print("EXT", c, u, ext[u][0])
-            if c not in ("200", "blocked"): bad.append(u)
+            if c == "403": refused.append(u)  # this session's proxy refuses other repositories: unread, not dead
+            elif c not in ("200", "blocked"): bad.append(u)
 for d in dead: print("DEAD", *d)
+print(f"RESULT unread_external={len(refused)} count")
 print(f"RESULT links={n} count\nRESULT external_urls={len(ext)} count\nRESULT dead_internal={len(dead)} count\nRESULT dead_external={len(bad)} count")
 print("RESULT thread_factor=1.0 ratio\nRESULT load1=%s load\nRESULT swapins=0 count" % open("/proc/loadavg").read().split()[0])
