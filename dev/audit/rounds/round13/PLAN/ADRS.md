@@ -55,7 +55,7 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 **Context.** A two-zone house with a small tank behind a valve takes 197 s on a Pi 4 at the baseline. The room law, the what-if page and the new objective all add solves. Two limits are in force: 60 s on a Pi 4 and an older 30 s on the test box.
 **Decision.** One limit: 60 s on a Pi 4, the box figure derived from it. The valved walk becomes one array operation. A solve after a changed limit starts from the plan in hand. One quick solve (today's plan, one start) serves the what-if page, the wish's answer and the room ceilings. Time is judged per kind of house, not over the sweep.
 **Alternatives.** A coarser step for the slow kind: it moves that house's plan. Fewer starts for all: it costs money in the houses that are fast already.
-**Consequences.** Re-measure first: two merged changes made a step cheaper after the baseline. If one kind stays above the limit, the objective's second descent is dropped for that kind and the page says `rough`.
+**Consequences.** Re-measure first: two merged changes made a step cheaper after the baseline. If one kind stays above the limit, the objective's second descent is dropped for that kind and the page says `rough`. Aim beside the limit: a what-if answer under 10 s on a Pi 4 in every kind of house, 9 s for the quick solve, paid for here, and 1 s for everything around it, paid for by the page. It is measured per kind and reported; it does not stop a merge.
 **Serves** S1, S11, S12.
 
 ## ADR-R13-008: the plan's word is not a measurement
@@ -71,7 +71,7 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 **Context.** Range, unit, default, page and dependency of a setting are written in the form, the service, the learners and the store. Three rankings and a typed word each name a different next sensor.
 **Decision.** One table of settings as data that form, services, learners and store read, with one judge of the configuration a save would leave, on every door. One function ranks every optional input with its gain, what is lost without it, and whether that is measured. The old assistant goes as its approved design says; the help page follows in its approved form, without AI.
 **Alternatives.** Generating the form code from a schema: harder to read and a second language. Keeping the money ranking and the model ranking side by side: this is the fault.
-**Consequences.** All 293 option rows must come out equal in key, order, default, widget and group. The removal goes first because it takes lines out of every file the others edit. Who may read the help page is the owner's answer.
+**Consequences.** All 293 option rows must come out equal in key, order, default, widget and group. The removal goes first because it takes lines out of every file the others edit. Everyone in the home may read the help page (ruled 1 January).
 **Serves** S13, S15.
 
 ## ADR-R13-010: feeds and lifecycle leave the hub
@@ -92,9 +92,9 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 
 ## ADR-R13-012: card helpers before the house, no split this round
 
-**Context.** Thirteen groups edit the one card file, which holds 24,129 lines. The approved house card would copy today's helpers again.
+**Context.** Fifteen groups edit the one card file, which holds 24,129 lines. The approved house card would copy today's helpers again.
 **Decision.** Helpers and one locale-aware formatter first. Then the house card in its own approved steps, each shipping alone: one zone and two floors first, zone groups after the zones are published. No split of the file in round 13. Splitting it, texts first, is the first move of round 14.
-**Alternatives.** Splitting before the house: two weeks of rebases for thirteen groups. Never splitting: the file grows again with six pages.
+**Alternatives.** Splitting before the house: two weeks of rebases for fifteen groups. Never splitting: the file grows again with six pages.
 **Consequences.** The locale replaces the decimal point in the approved pictures: 21.5 becomes 21,5 for a Swedish reader. What-if, look-back and the family view are parts of the same card.
 **Serves** S9, S12, S13, S15.
 
@@ -103,7 +103,7 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 **Context.** The owner wants the full n-zone model in this round. Parts 1 to 3 have an approved design; main has since gained an emitter learner per zone, which the design did not know.
 **Decision.** Publish the zones first, for the card. Finish the one engine. Then the room law in shadow, actuation through the door with holds in the ledger, and last the form that opens it to users. Houses behind a valve use main's learner; what is missing is the proof. The old prototype branches are not merged.
 **Alternatives.** A second engine for rooms: refused, one engine is the point. Waiting for the valve houses before the rest: it makes all others wait for one proof.
-**Consequences.** Room control waits for the thermostat (a turned room thermostat must change the plan, not only be stored) and for the power loop (both move the flow set point). Seven shadow days of ten pass before the first write in a house, so a live house shows control a week after the release. Four decisions in the design are the owner's.
+**Consequences.** Room control waits for the thermostat (a turned room thermostat must change the plan, not only be stored) and for the power loop (both move the flow set point). Seven shadow days of ten pass before the first write in a house, so a live house shows control a week after the release. Of the design's four open decisions three are ruled as it proposed; the fourth, valves without a thermostat, went the other way and is ADR-R13-019.
 **Serves** S8, S9, S10.
 
 ## ADR-R13-014: honest counters first
@@ -111,7 +111,7 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 **Context.** Some counters do not see what they claim (private reads through a dotted name or a view, protocol declarations counted as functions). The score could then move without the code moving.
 **Decision.** R13-MEASURES-HONEST corrects the counters in the first wave. It is not made an edge before every scored move, which would cost 17 hours: when it lands, baseline and predictions are read again. No move of this plan takes credit for a counter that moves there. New rows are first values. An existing row that rises needs the owner's word before the push.
 **Alternatives.** Correcting them at the end: every move would be judged by the old reading and then again.
-**Consequences.** Baseline and end are both read with the corrected counters, the weights and the calibration are untouched. Three repairs edit `archscore/counters.py`, which a plan may not do on its own word: the owner decides.
+**Consequences.** Baseline and end are both read with the corrected counters, the weights and the calibration are untouched. Three repairs edit `archscore/counters.py`, which a plan may not do on its own word: the owner has agreed (1 January).
 **Serves** S15, S16.
 
 ## ADR-R13-015: a check that did nothing is red, records are read in one place
@@ -135,7 +135,7 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 **Context.** The owner set three minor releases a round, hotfixes at once and a major release at the end, and asks whether trial versions would help.
 **Decision.** Three cuts: v12.1, v12.2, v12.3, then v13.0. Recommended: a beta channel with at most ten trial versions, each from a green main, on for this round only, because three groups migrate stores and one moves every plan. Without it, the three minor releases carry the same content. The severity text, the corrected planning workflow and the stand-in rules land as policy pull requests for the owner's review.
 **Alternatives.** A trial version per merge: it only asks for updates. No channel: the first home to run a store migration is then everybody's.
-**Consequences.** `stamp.py` ignores trial versions today; that is the work of R13-BETA-CHANNEL, built only if the owner says yes.
+**Consequences.** `stamp.py` ignores trial versions today; that is the work of R13-BETA-CHANNEL. Ruled yes on 1 January.
 **Serves** S9, S16.
 
 ## ADR-R13-018: text follows behaviour, verification last
@@ -145,3 +145,12 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 **Alternatives.** Six verification groups: one is enough when it reads in parallel. Text first: refused, by the owner's rule of 23 December.
 **Consequences.** The last four steps (text, verification, close-out, release) are serial and take about four days of the schedule.
 **Serves** S13, S16.
+
+## ADR-R13-019: a valve without a thermostat is controlled, with a warning where it does not open by itself
+
+**Context.** The approved design of room control writes to thermostats, which hold a room's wanted temperature on their own. A valve without one stays where it was put: closed, when the link, the battery or Home Assistant fails. The design left such valves out. The owner ruled on 1 January that they are built in round 13, and that control is allowed also for valves that do not open by themselves, with a very clear warning and disclaimer.
+**Decision.** A group of its own, R13-NZONE-BARE-VALVES, with a design note and a review before its fixer. A test at setup closes the valve, falls silent, and watches whether it opens. The result chooses the text, not whether control is allowed. Where the valve stays shut, or was not tested, the person reads and accepts a warning for that valve before control can be switched on, and the warning stays visible afterwards. It says what can happen: Home Assistant stops, the battery or the radio dies, or the integration is removed; the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low.
+**What the note answers with measurements.** Whether such valves can be opened in time before a planned stop, a restart and a removal. How long one may stay shut before it is opened or its command renewed, so that a crash at any hour finds few of them shut, and what that costs in battery and comfort. How many circuits must stay open for the pump's minimum flow, with a silent valve counted as shut. Who holds the room's temperature between two cycles of 30 minutes. That a house without the feature is unchanged, byte for byte.
+**Alternatives.** Control only for valves that open by themselves: this was the plan's first form, overruled. A list of makes in place of the test: a list ages, and settings differ between two valves of one make. Leaving all of them out: overruled.
+**Consequences.** After a crash nothing of ours can open a valve, so for some valves a cold room is an accepted risk, named to the person and not solved. The acceptance is stored per valve; another valve in its place asks again. The text stands in six languages and is the same in the form, on the card and in the documentation.
+**Serves** S3, S8, S17.

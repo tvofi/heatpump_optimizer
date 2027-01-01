@@ -1,5 +1,5 @@
 {
- "revision": 2,
+ "revision": 3,
  "base": "080843615d90567e9709fc13e88368f4169f3285",
  "short_of_target": "The sum (+26.2, before features) is over the floor of +22.2, but two rules are open. Spread: duplication_copies gives 17.86 of it, 68 % against 40 %; beside a fall from 3 to 0 the other metrics would have to give 26.8, beside 3 to 1 they would have to give 13.4, and 8.3 is planned. Admissible: reflective_writes stands at 15 on main against 13 at the baseline since the merged step-speed work; R13-SEAM-SPEED takes it back to 13. Options for the owner are in PLAN.md, section 3.",
  "spread_note": "duplication_copies 3 to 0 is two real moves in R13-SEAM-STEP-KERNEL (one step drive, one steady house), both measured on prototypes. Holding one copy back to stay under 40 % would keep a duplicated physics rule to satisfy a counter, which the plan refuses. Finding D7-s4-76 says the same of the target. The owner decides how the rule reads for this round.",
@@ -207,6 +207,20 @@
    "scenario": "A check is emptied, or its process killed: the pull request goes red.",
    "sensitivity": "exit status, tally line",
    "tradeoff": "a tally in every self-test"
+  },
+  {
+   "id": "S17",
+   "quality": "robustness",
+   "scenario": "A room's valve has no thermostat and does not open by itself. Home Assistant is stopped or restarted on purpose, or the integration is removed: the valve is opened first. After a crash, a dead battery or a dead link it stays where it was, and the person accepted that in plain words beforehand.",
+   "sensitivity": "how long a valve may stay shut",
+   "tradeoff": "battery and comfort against the room that goes cold"
+  },
+  {
+   "id": "S18",
+   "quality": "efficiency",
+   "scenario": "Someone lets go of a slider on the what-if page: new figures within 10 s on a Pi 4 in every kind of house as the aim, and a clear `calculating` for as long as it takes.",
+   "sensitivity": "the valved walk, background solves",
+   "tradeoff": "a quick plan misses the full one by 2.8 % or less in nine cases of ten"
   }
  ],
  "seam_search": [
@@ -279,7 +293,7 @@
   {
    "seam": "other writes",
    "best_move": "one hold ledger in place of five tables",
-   "made_in": "R13-SEAM-HOLD-LEDGER",
+   "made_in": "R13-SEAM-HOLD-LEDGER, read by room control and R13-NZONE-BARE-VALVES",
    "left": "none found"
   },
   {
@@ -310,7 +324,7 @@
    "seam": "surface",
    "best_move": "one gate per entity; card helpers before the card",
    "made_in": "R13-SEAM-ENTITIES, R13-CARD-HELPERS",
-   "left": "the card's source in parts, texts first (38 % of its bytes): moves every line under thirteen open groups. First move of round 14"
+   "left": "the card's source in parts, texts first (38 % of its bytes): moves every line under fifteen open groups. First move of round 14"
   },
   {
    "seam": "hub",
@@ -454,13 +468,13 @@
   },
   {
    "lane": "issue-numbers",
-   "what": "about 500 findings had no issue number when this was written",
+   "what": "the numbers are in: wording findings carry their checklist's",
    "files": [
     "dev/audit/rounds/round13/PLAN/"
    ],
    "may_start": "every group",
    "waits": [],
-   "why": "the plan is keyed by finding id; numbers join by id"
+   "why": "done on 1 January; numbers join by finding id"
   }
  ],
  "risks": [
@@ -485,7 +499,7 @@
    "check": "an upgrade test from v12.0.1's stores to each cut, run at every cut"
   },
   {
-   "risk": "The card file is edited by 13 groups.",
+   "risk": "The card file is edited by 15 groups.",
    "check": "HOT-FILES.md; a card group open longer than two days without a merge gives the file up"
   },
   {
@@ -507,6 +521,10 @@
   {
    "risk": "About 60 product faults of medium or above are estimated unseen.",
    "check": "this plan prefers mechanisms that close a class: 12 of 58 classes lose their last way in (PLAN.md, section 7)"
+  },
+  {
+   "risk": "A valve that does not open by itself is shut when Home Assistant crashes: the room goes cold, or the pump's flow falls too low. The owner has accepted it with a warning.",
+   "check": "the measured share of valves found shut by a crash at any hour, in the design note; the warning accepted for each valve; v12.3 does not wait for the group, v13.0 does"
   }
  ],
  "release_cuts": [
@@ -527,7 +545,7 @@
   },
   {
    "version": "v12.2.0",
-   "carries": "the new planning order, hot water, thermostat, pause, sensor ranking and placement, power limit, mold guard, safe stop, zones on the card",
+   "carries": "the new planning order, hot water, thermostat, pause, sensor ranking and placement, power limit, mold guard, safe stop, zones on the card, what-if page with six sliders",
    "needs": [
     "R13-SEAM-OBJECTIVE",
     "R13-HOT-WATER-STEP",
@@ -537,16 +555,17 @@
     "R13-CAPS-AND-FLOORS",
     "R13-SAFE-STOP",
     "R13-CARD-HOUSE-ZONES",
-    "R13-PAUSE"
+    "R13-PAUSE",
+    "R13-WHAT-IF-PAGE"
    ]
   },
   {
    "version": "v12.3.0",
-   "carries": "one zone per room, what-if page, hot water by a time, look back, family view, first hour",
+   "carries": "one zone per room, the what-if page's slider for warmth by day, hot water by a time, look back, family view, first hour",
    "needs": [
     "R13-NZONE-FORM",
     "R13-NZONE-VALVE-HOUSES",
-    "R13-WHAT-IF-PAGE",
+    "R13-WHAT-IF-DAY-WARMTH",
     "R13-HOT-WATER-WISH",
     "R13-LOOK-BACK",
     "R13-FAMILY-VIEW",
@@ -616,8 +635,8 @@
   }
  },
  "closing": {
-  "p50": "2027-01-23",
-  "p80": "2027-01-26",
+  "p50": "2027-01-24",
+  "p80": "2027-01-27",
   "start": "2027-01-03T06:00:00Z",
   "method": "closing_mc.py, 1200 seeded runs over the plan's own edges: 20 slots, three groups at once in coordinator.py, the weekly allowance priced at round 12's measured pace, design notes charged, 15 to 60 late groups, what an earlier release needs goes first",
   "allowance_no_limit": {
@@ -626,27 +645,28 @@
   },
   "allowance_half_again": {
    "p50": "2027-01-21",
-   "p80": "2027-01-22"
+   "p80": "2027-01-23"
   },
   "allowance_a_third_less": {
    "p50": "2027-01-29",
    "p80": "2027-02-03"
   },
   "two_at_once_in_coordinator": {
-   "p50": "2027-01-26",
+   "p50": "2027-01-25",
    "p80": "2027-01-29"
   },
   "late_groups_55_to_80": {
    "p50": "2027-01-25",
-   "p80": "2027-01-27"
+   "p80": "2027-01-29"
   },
   "replan": "2027-01-20T10:22Z with two at once in coordinator.py, without an allowance limit and without late groups of its own",
   "cuts_p50": {
    "v12.1.0": "2027-01-10",
    "v12.2.0": "2027-01-15",
    "v12.3.0": "2027-01-17",
-   "v13.0.0": "2027-01-23"
-  }
+   "v13.0.0": "2027-01-24"
+  },
+  "bare_valves": "about a day at even odds together with the slider's own group, against revision 2"
  },
  "wrong_way": [
   [

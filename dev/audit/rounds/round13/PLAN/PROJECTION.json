@@ -1,14 +1,14 @@
 {
  "a": {
   "closure": "2027-01-20T10:22:00Z",
-  "critical_path_hours": 305.4,
-  "lead_time_p50_hours": 105.77,
-  "lead_time_p90_hours": 256.48,
+  "critical_path_hours": 306.54,
+  "lead_time_p50_hours": 107.48,
+  "lead_time_p90_hours": 251.52,
   "wall_hours": 412.37
  },
  "b": {
   "closure": "2027-01-19T14:03:00Z",
-  "critical_path_hours": 285.09,
+  "critical_path_hours": 286.23,
   "dropped": [
    "R13-STAMP-ROUND-MAJOR"
   ],
@@ -89,7 +89,7 @@
    "stamp_unit": "batches"
   },
   "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176",
-  "roster_blob": "ae68faca7092426fbfdd43c15009e11ccf2ee024",
+  "roster_blob": "a76d049b2b1fb10b9b2053d254f393e9bdbabf3b",
   "roster_path": "dev/audit/rounds/round13/PLAN/roster/wave-r13-groups.json",
   "start": "2027-01-03T06:00:00Z"
  },
@@ -128,6 +128,7 @@
   "R13-MESSAGE-PATH",
   "R13-NUMBER-DOOR",
   "R13-NZONE-ACTUATION",
+  "R13-NZONE-BARE-VALVES",
   "R13-NZONE-FORM",
   "R13-NZONE-PUBLISH",
   "R13-NZONE-ROOM-LAW",
@@ -162,6 +163,7 @@
   "R13-TEXT-VERIFY",
   "R13-THERMOSTAT",
   "R13-TIMED-WISH",
+  "R13-WHAT-IF-DAY-WARMTH",
   "R13-WHAT-IF-PAGE"
  ]
 }

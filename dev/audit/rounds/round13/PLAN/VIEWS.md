@@ -65,6 +65,8 @@ Imports between seams were counted in the code; calls through an untyped object 
 | S14 | user experience | A stale input never reads `all is well`, and a healthy year gives no cold alarm. | urgency table | missed against false alarms |
 | S15 | maintainability | A new number, write, notice or learner is added: a check refuses it if it goes past its owner. | one door per kind | gate seconds |
 | S16 | process | A check is emptied, or its process killed: the pull request goes red. | exit status, tally line | a tally in every self-test |
+| S17 | robustness | A room's valve has no thermostat and does not open by itself. Home Assistant is stopped or restarted on purpose, or the integration is removed: the valve is opened first. After a crash, a dead battery or a dead link it stays where it was, and the person accepted that in plain words beforehand. | how long a valve may stay shut | battery and comfort against the room that goes cold |
+| S18 | efficiency | Someone lets go of a slider on the what-if page: new figures within 10 s on a Pi 4 in every kind of house as the aim, and a clear `calculating` for as long as it takes. | the valved walk, background solves | a quick plan misses the full one by 2.8 % or less in nine cases of ten |
 
 ## Facts that stand in two places
 
@@ -106,10 +108,10 @@ One owner each, and a test that compares the other side or a reader that takes t
 | house learning | one declaration per learner, one judge of a room reading, one fit | R13-SEAM-LEARN-EVIDENCE, R13-SENSOR-PLACEMENT, R13-SYSID-ONE-FIT | none found |
 | pump behaviour | one running threshold; time taken from drift, not through accuracy | R13-LEARNER-LAWS | none found |
 | pump duty | one door, one pass, the power loop in its own module | R13-SEAM-WRITE-DOOR, R13-SEAM-STEP-PASS, R13-SEAM-POWER-LOOP | none: splitting pump_arbiter further deletes nothing, refused |
-| other writes | one hold ledger in place of five tables | R13-SEAM-HOLD-LEDGER | none found |
+| other writes | one hold ledger in place of five tables | R13-SEAM-HOLD-LEDGER, read by room control and R13-NZONE-BARE-VALVES | none found |
 | overrides | one timed wish; a pin that answers for itself | R13-TIMED-WISH, R13-SEAM-PINS, R13-PAUSE | the manual plan's own expiry moves to the wish in round 14: it survives a restart today |
 | install services | a store that asks for its document; notices that end | R13-SEAM-LIFECYCLE, R13-SEAM-NOTICES | none: learners registering their own store domain would lose the safety check the closed list is, refused |
 | evidence | one loader of a home's download | R13-REPLAY-HOME | none found |
 | setup | one answer to the next sensor; the old assistant deleted | R13-INPUT-RANKING, R13-ASSISTANT-REMOVAL | none found |
-| surface | one gate per entity; card helpers before the card | R13-SEAM-ENTITIES, R13-CARD-HELPERS | the card's source in parts, texts first (38 % of its bytes): moves every line under thirteen open groups. First move of round 14 |
+| surface | one gate per entity; card helpers before the card | R13-SEAM-ENTITIES, R13-CARD-HELPERS | the card's source in parts, texts first (38 % of its bytes): moves every line under fifteen open groups. First move of round 14 |
 | hub | feeds, process worker and last saves leave the coordinator | R13-SEAM-FEEDS, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT | one writer for the context, and one registry for 43 per-install dictionaries: round 14, when a missed clear is measured |

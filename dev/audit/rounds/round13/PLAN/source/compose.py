@@ -27,7 +27,7 @@ out = repo / "dev/audit/rounds/round13/PLAN"
 (out / "holdouts").mkdir(exist_ok=True)
 
 tsv = lambda p: list(csv.DictReader(open(p), delimiter="\t", quoting=csv.QUOTE_NONE))  # noqa: E731
-table = {r["id"]: r for r in tsv(REG / "TABLE.tsv" if REG.exists() else W / "TABLE.tsv")}
+table = {r["id"]: r for r in tsv(W / "TABLE-with-issues.tsv" if (W / "TABLE-with-issues.tsv").exists() else W / "TABLE.tsv")}
 live = {g["group"]: g for g in json.loads((W / "live-roster.json").read_text() if (W / "live-roster.json").exists() else subprocess.run(["git", "-C", str(repo), "show", LIVE], capture_output=True, text=True, check=True).stdout)["groups"]}
 cards = json.loads((W / "cards.json").read_text())
 items = json.loads((W / "items.json").read_text())

@@ -6,16 +6,16 @@ For a session that takes the plan over with nothing but this branch, `plan/r13`.
 
 - The planning workflow for round 13: `source/tool/` (audit-plan.js, its checker, its tests, and CHANGES.md with every change and why). `.claude/workflows/` is untouched; making it permanent is the group R13-AUDIT-PLAN-PERMANENT.
 - Survey: eleven read-only seats, answers in `source/survey/`. The `.tsv` files give each finding its verdict, root and mechanism; the `.md` files explain them. `components.md`: seams, wrong-way calls, facts with two owners. `features.md`: every feature, who it may harm, its control. `moves-*.md`: measured architecture moves, and those refused. `intake.tsv`: every open issue and carry.
-- Plan: 955 findings, 17 cards, 62 open groups, 62 owner items and 333 carries, each placed once, in 101 groups. Architecture, scenarios, 18 decisions, roster draft, projections, closing date, convergence proposal.
+- Plan: 955 findings, 17 cards, 62 open groups, 64 owner items and 333 carries, each placed once, in 103 groups. Architecture, scenarios, 19 decisions, roster draft, projections, closing date, convergence proposal.
 - Checks: `plan_check.py` PASS, `brief_lint.mjs` 0 errors, `objective-check` PASS.
 
 - Attack: four seats against revision 1, 44 points, each answered in ATTACK.md; their own texts are in `source/attack/`. Revision 2 carries the changes, as one block at the end of `source/groups.py`.
+- Revision 3: the owner's answers of 1 January (PLAN.md, section 9), the issue numbers of 954 findings, and R13-NZONE-BARE-VALVES, as the last block of `source/groups.py`.
 
 ## Next
 
 1. The independent plan review, which the orchestrating session starts; only `Plan review: approve` sends the plan to the owner.
-2. Issue numbers: about 555 low findings are being folded into 27 checklist issues. Put the numbers in `source/TABLE.tsv` (column `issue`) and generate again. The plan is keyed by finding id, so nothing else changes.
-3. An update for the late lanes (D3, class sweep, severity rated again): list only what changes, and let `plan_check.py --previous <this PLAN.json> --late <ids>` prove that nothing else moved.
+2. An update for the late lanes (D3, class sweep, severity rated again): list only what changes, and let `plan_check.py --previous <this PLAN.json> --late <ids>` prove that nothing else moved.
 
 ## How to change the plan
 
@@ -39,12 +39,14 @@ Commit PROJECTION.json that the last command writes, run it again without `--wri
 | Group by owner of the concern, 62 open groups joined into 41 | two groups on one seam would each build half an owner |
 | One write door and one hold ledger before the other pump groups | 14 bugs of two classes come from sites each writing alone |
 | The write door, and kernel and speed, first | the two longest chains start there |
-| The card is not split this round | 13 groups edit it; a split would move every line under them |
-| Target read as measured, the 40 % rule reported as not met | the duplicated physics is the real fault; keeping a copy to please the rule is refused. The owner decides |
+| The card is not split this round | 15 groups edit it; a split would move every line under them |
+| Target read as measured, the 40 % rule reported as not met | the duplicated physics is the real fault; keeping a copy to please the rule is refused. Ruled on 1 January: as measured now, a new rule from round 14 |
 | Features first in their seam, text last | the owner's order; text corrected early is corrected twice |
 | Round 12's baseline for the objective | it is the newest record the checker accepts |
 | The closing date uses the pace round 12 reached | tokens, not edges, set the speed |
-| Three groups at once in coordinator.py | the owner's cap of November; two would cost three days. replan.py and so PROJECTION.json use two |
+| Three groups at once in coordinator.py | the owner's cap of November; two would cost about two days. replan.py and so PROJECTION.json use two |
+| Valves without a thermostat in a group of their own, not a need of v12.3 | a crash leaves some of them shut, which the owner accepted with a warning; their note may be turned back |
+| The what-if page without warmth by day, in v12.2 | ruled; only that slider needed the thermostat and the new objective |
 | Pause after the hold ledger, in v12.2 | Off must first give back every device |
 | Where no sensor can see it, the plan's word still teaches | otherwise a house with only an indoor sensor stops learning |
 

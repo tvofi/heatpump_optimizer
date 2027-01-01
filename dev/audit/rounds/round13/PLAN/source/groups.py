@@ -397,3 +397,30 @@ change("R13-LEARNER-LAWS", "")
 NOT_MERGED = {"D16-s3-75"}
 REASON = {x: "no self-test and no reader left: the tool is deleted, and the finding closes on the deletion" for x in ("D11-s4-02", "D11-s4-06", "D11-s5-04", "D11-s5-05")}
 RERUN = {"D2-s2-01": "the code at the baseline seems to do what the finding asks for", "D5-s3-01": "the Finnish sentence at the baseline has both figures in the right place"}
+
+
+# ---- revision 3: the owner's answers of 1 January (PLAN.md, section 9)
+G("R13-NZONE-BARE-VALVES", 3, "L", "other writes", "ADR-R13-019", "~/room_actuation.py ~/rooms.py ~/off_restore.py ~/zone_flow.py ~/config_flow.py ~/strings.json ~/www/heatpump-optimizer-card.js tests/room_plant.py docs/configuration.md",
+  "Rooms whose valve has no thermostat of its own. A design note and its review come first, and may start as soon as the plan is approved. Ruled: such a valve may be controlled even if it does not open by itself. The test at setup closes it, falls silent, and watches whether it opens; the result chooses the text, not whether control is allowed. A valve that stays shut, or was not tested, gets a very clear warning, which the person accepts for that valve before control can be switched on, and which stays visible afterwards in the form and on the card. It says: if Home Assistant stops, the battery or the radio dies, or the integration is removed, the valve stays where it was, the room may go cold, and the water flow past the pump may fall too low. Another valve in its place asks again. The note answers with measurements: does opening such valves before a planned stop, restart or removal reach them in time; how long may one stay shut before it is opened or the command renewed, so that a crash finds few of them shut, and what does that cost in battery and comfort; how many circuits must stay open for the pump's minimum flow, a silent valve counted as shut; and who holds the room's temperature between two cycles. Holds in the ledger, writes through the door, seven shadow days of ten as for thermostats. Control: a house that does not use it is unchanged, byte for byte. Its row in the form is its last commit, after R13-NZONE-FORM.",
+  items=["owner:bare-valves"], after=["R13-NZONE-ACTUATION"], design="owed", kind="feature", sev="medium")
+BY["R13-NZONE-BARE-VALVES"] = GROUPS[-1]
+change("R13-NZONE-ACTUATION", "Decided: a person's change holds to the room's next day or night boundary, two hours at least; seven of ten shadow days.")
+change("R13-NZONE-FORM", "Decided: without a buffer tank a room is offered only with its share of the flow entered.")
+change("R13-STRESS-GUARD", "One more row per kind of house: the quick solve, from today's plan with one start, beside the full one.")
+change("R13-SEAM-SPEED", "Aim: the quick solve under 9 s on a Pi 4 in every kind of house. This group pays for it. Estimated before its work: 1 to 4 s without a buffer tank, 12 s with one zone and a tank, 40 s with two, 33 to 45 s with a wood tank. So the two-zone tank house needs a walk about five times cheaper. An aim, not a gate: a kind that stays above it is named with its figure, and the page shows that it is calculating.",
+       fitness=["reflective_writes back to 13, its value at the baseline", "quick solve per kind of house reported against 9 s on a Pi 4"])
+swap("R13-WHAT-IF-PAGE", "The two sliders on the Plan tab go (owner's question).", "The two sliders on the Plan tab go. Warmth by day is not among them yet, since it hardly moves today's plan: R13-WHAT-IF-DAY-WARMTH adds it. Aim: under 10 s on a Pi 4 from letting go of a slider to the new figures, in every kind of house. This group pays for all but the solve, 1 s: the way to the worker and back, its turn before background solves, the drawing. Measured from release to figures, per kind. From the first 0.1 s the page shows that it is calculating and that the old figures are old, with the time expected for this house; for a tank house on a Pi 4 that may be 12 to 45 s.")
+swap("R13-WHAT-IF-PAGE", "Seven sliders, ", "Six sliders, ")
+change("R13-WHAT-IF-PAGE", drop=["R13-THERMOSTAT"], wave=2)  # only the warmth-by-day slider needed it
+G("R13-WHAT-IF-DAY-WARMTH", 3, "S", "card", "ADR-R13-012", "~/www/heatpump-optimizer-card.js ~/whatif.py tests/card.mjs",
+  "The seventh slider, warmth by day, and its place in the three ready positions. It comes when the thermostat and the new objective have made it move the house. Shown first, in the study's six houses: one degree more leaves no house cooler, where four of six became slightly cooler before. If that does not hold, the slider stays away and the figures go to the owner.",
+  items=["owner:day-warmth-slider"], after=["R13-WHAT-IF-PAGE", "R13-SEAM-OBJECTIVE", "R13-THERMOSTAT"], design="none", kind="feature", sev="low")
+BY["R13-WHAT-IF-DAY-WARMTH"] = GROUPS[-1]
+swap("R13-HELP-PAGE", "The owner still owes who may read it.", "Everyone in the home may read it; what it changes stays with administrators.")
+swap("R13-PRICE-SOURCES", "A price entity without a unit in öre is settled here (owner's question P3).", "A price entity without a unit: setup asks once, and never guesses from the size.")
+swap("R13-CARD-HELPERS", "The locale replaces the decimal point house.md C6 chose: tell the owner.", "Numbers stand in the reader's own language (21,5), in place of the point house.md C6 chose: decided.")
+swap("R13-BETA-CHANNEL", "Only if the owner takes the channel.", "Decided: yes, for this round.")
+swap("R13-SEVERITY-TEXT", "the owner approves the text.", "the definitions are approved, with at most 10 medium faults a round as the limit for converged; the pull request carries them into the policy files.")
+change("R13-MEASURES-HONEST", "Decided: the three counters may be corrected, and both ends are read again.")
+change("R13-FIX-TWO-FLOOR-VALVE", "Under way: ships in v12.0.1, before the plan.")
+BY["R13-MEASURES-HONEST"]["note"] = BY["R13-MEASURES-HONEST"]["note"].replace("the edit of archscore/counters.py needs the owner's word, the weights", "the weights")
