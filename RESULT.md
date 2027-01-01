@@ -1,6 +1,6 @@
 Plan review: revise 0d6f1f53a05612d890ddd34f749d836daa789b03
 
-Second and last round, on the difference from `b34cfb8d19a`. Round 1's four points are met, except that two sentences written for them are new faults. Four points ask for a change (S1 to S4). Each is a line or two, none removes a feature, and with all of them the close moves by less than a day. By the contract there is no third round: these points go to the owner with the plan.
+Second and last round, on the difference from `b34cfb8d19a`. Round 1's four points are met, except that two sentences written for them are new faults. Four points ask for a change (S1 to S4). Each is a line or two, none removes a feature, and with both edges (S1, S2) the close moves by 16 hours: P50 25 January 03:00, P80 28 January 07:00. By the contract there is no third round: these points go to the owner with the plan.
 The owner's decisions are taken as given.
 
 ## What has to change (all four came in with the delta)
