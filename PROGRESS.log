@@ -5,3 +5,4 @@
 1798798211 CKPT B1, B2, N1-N5 written; quick self-tests pass snapshot 32e93adf9836
 1798798233 HB alive
 1798798277 HB waits for done-prargs
+1798798569 HB waits for done-pa1
