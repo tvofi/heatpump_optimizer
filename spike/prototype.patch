@@ -51,7 +51,7 @@ index 1168b2f09..b6b4ea276 100644
  
          self._pending_prediction = {
 diff --git a/custom_components/heatpump_optimizer/fabric_learning.py b/custom_components/heatpump_optimizer/fabric_learning.py
-index 49d6fb042..44f5e967b 100644
+index 49d6fb042..e3feff01e 100644
 --- a/custom_components/heatpump_optimizer/fabric_learning.py
 +++ b/custom_components/heatpump_optimizer/fabric_learning.py
 @@ -13,7 +13,7 @@ import logging
@@ -132,7 +132,7 @@ index 49d6fb042..44f5e967b 100644
      *,
 -    joint_enabled: bool,
      fallback: tuple[Any, Any],
-+    trust: float,
++    trust: float = LEARNER_TRUST_REGION,
  ) -> tuple[float, float, list[float] | None] | None:
      """Fold one dark interval via joint ``(dT, z)`` OLS when enabled and ready, else legacy folds (#4667, #4668)."""
 -    if joint_enabled and (joint := fold_joint_heat_loss_and_gains(
