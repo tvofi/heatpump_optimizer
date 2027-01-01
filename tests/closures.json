@@ -2850,6 +2850,7 @@
    "tools/audit/classes/p7_dst_compare.py",
    "tools/audit/classes/pkg_types.py",
    "tools/audit/classes/ratchet.py",
+   "tools/audit/classes/service_calls.py",
    "tools/audit/enumerate.py",
    "tools/audit/judge_batch.py",
    "tools/audit/machinery_ratchet.py",
