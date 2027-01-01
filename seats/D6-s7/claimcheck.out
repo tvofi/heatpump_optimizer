@@ -59,6 +59,7 @@ STALE dev/programme/plan-2026-09-open-issues.md#dd1922fda5 L182: the docs-exampl
 STALE dev/programme/plan-2026-09-open-issues.md#cde11738ba L182: the flip no longer waits: docs-examples is done with the Blueprints Exchange listing cited (quality_scale.yaml:20-21,130-131)
 STALE dev/programme/plan-2026-09-open-issues.md#8df1593b17 L190: row says 'in review' but PR #1057 merged as 117663a (v6.5.1)
 STALE dev/programme/plan-2026-09-open-issues.md#ffd8113ee6 L191: row says 'in review' but PR #1056 merged as c662274
+FALSE dev/programme/plan-2026-09-open-issues.md#13236d46d2 L191: The one non-matching subject is 7dd68dd, not a direct push: it adds the row of PR #898 ('written before the merge, and it is this pull request'), a squash merge whose title lost (#898)
 STALE dev/programme/plan-2026-09-open-issues.md#b500e74b22 L192: tools/release/stamp.py now reads the window with --first-parent (window_log_args, stamp.py:492-500); fixed by #1057
 STALE dev/programme/plan-2026-09-open-issues.md#219c219f68 L192: status 'open, unscheduled' no longer holds: #1057 merged as 117663a fixed the enumerator
 STALE dev/programme/plan-2026-09-open-issues.md#0e7b50c9ef L192: the enumerator's log now carries --first-parent and its own format (stamp.py:500), not `git log <range> --format=%s`
@@ -80,6 +81,7 @@ STALE dev/programme/plan-2026-09-open-issues.md#e22f88d114 L290: README.md:10 ba
 STALE dev/programme/plan-2026-09-open-issues.md#b8b0f27c51.1 L335: W4-G10 is done (dev/archive/rosters/wave-4-groups.json: stage done, merged_pr 666) and Wave 4 is closed
 FALSE dev/programme/plan-2026-09-open-issues.md#04ce378434 L340: 3L-G2 (2abe2f7a2a) made node recording abort without strace ('closure: node recording requires strace'); it did not unblock a full derive on macOS
 STALE dev/programme/plan-2026-09-open-issues.md#ee4ff388c0 L385: coordinator.py coverage landed as six tranches (roster note 'Tranche 6 of 6'), not four
+FALSE dev/programme/plan-2026-09-open-issues.md#dff6021901 L401: Not silent: v6.3.15 coordinator.py logs _LOGGER.error('Optimization failed', exc_info=True) and raises the persistent 'solve_failures' repair issue (strings.json 'Optimization keeps failing')
 STALE dev/programme/plan-2026-09-open-issues.md#3ae61b5089 L402: 'unstamped': 6cd2c28 is in tag v6.3.17
 STALE dev/programme/plan-2026-09-open-issues.md#40f1c185b4 L403: 'unstamped' and docs/HANDOVER.md: b6a21f1 is in tag v6.3.17 and the handover is dev/programme/HANDOVER.md
 STALE dev/programme/plan-2026-09-open-issues.md#289e79881b L409: tools/audit/round4/ moved to dev/audit/rounds/round4/ and no RESUME.md is there
@@ -106,11 +108,14 @@ FALSE dev/programme/plan-2026-09-open-issues.md#6db54add4b L626: preflight's 0 o
 FALSE dev/programme/plan-2026-09-open-issues.md#25e10a3010 L627: a killed run does not report success: held-open stdin blocks and reports 143 when killed; it is empty stdin that prints clean and exits 0 (5a7c9e6 message and orchestrator.md diff)
 FALSE dev/programme/plan-2026-09-open-issues.md#2301b2fe09 L632: the rosters used four stage values (done, in-review, pending, blocked), not six, and a pending/blocked group was not skipped: it fell to the fresh-fixer branch (web-fix-wave.js at 6438406~1 lines 271-292; 6438406 message)
 FALSE dev/programme/plan-2026-09-open-issues.md#8689e5a73a L632: there is no `STAGES` definition: the symbols are STAGE_ALIASES and KNOWN_STAGES (web-fix-wave.js at 6438406 lines 163-164)
+FALSE dev/programme/plan-2026-09-open-issues.md#6a07b5af29 L641: _async_save is a prefix of twelve method names at 6b71e85^1 (eleven in coordinator.py, one in config_flow.py), not five; the rest holds
+FALSE dev/programme/plan-2026-09-open-issues.md#d9dee94407 L666: Only two of the three sites say why in place (__init__.py cancel callback, frontend.py getattr); b8de27d adds no comment at the services.py parsed-expiry local
 FALSE dev/programme/plan-2026-09-open-issues.md#7a9795fe22 L716: nightly-ha and slow run on workflow_dispatch as well as schedule (tests.yml nightly-ha/slow `if:` at 4e287241c8)
 FALSE dev/programme/plan-2026-09-open-issues.md#d43eb2c0e0 L721: GITHUB_TOKEN is also on the --stats and sunset steps of governance.yml at e49b2fb168; #720 only added it to the record step
 FALSE dev/programme/plan-2026-09-open-issues.md#328977560c L728: at a07f435e8a docs/HANDOVER.md is 408 lines against a cap of 406: over its cap, not at it
 FALSE dev/programme/plan-2026-09-open-issues.md#2ea76db769 L728: the re-flow did not leave the handover at its cap: 408 lines at a07f435e8a against cap 406
 FALSE dev/programme/plan-2026-09-open-issues.md#a8c3d2a65f L728: the handover landed at 408 lines against its 406 cap (a07f435e8a), over rather than at it
+FALSE dev/programme/plan-2026-09-open-issues.md#2107ae7811 L728: the handover is not at its cap: docs/HANDOVER.md has 408 lines against a cap of 406 at a07f435e8a
 FALSE dev/programme/plan-2026-09-open-issues.md#8dd200d755 L728: the handover was over its cap, not at it: 408 lines vs 406 at a07f435e8a (writing-for-agents.md 65/65 is right)
 FALSE dev/programme/plan-2026-09-open-issues.md#43d185a042 L734: stale_claims_judged was added to env_drift.py by #662 (2d06e06573); #658 (ac423c839a) did not touch env_drift.py
 STALE dev/programme/plan-2026-09-open-issues.md#89be1699d0 L746: at the baseline rows are one file per pull request (dev/programme/delivery/N.md) and no seat writes a per-PR row (delivery-status-tracking.md rule 1), so there is no shared anchor
@@ -229,15 +234,15 @@ RESULT contradicted[dev/governance/roles/standing-roster.md]=0 units
 RESULT contradicted[dev/governance/roles/standing-tick.md]=0 units
 RESULT contradicted[dev/governance/roles/standing.md]=1 units
 RESULT contradicted[dev/governance/roles/verifier.md]=1 units
-RESULT contradicted[dev/programme/plan-2026-09-open-issues.md]=134 units
+RESULT contradicted[dev/programme/plan-2026-09-open-issues.md]=139 units
 RESULT contradicted[docs/CONTRIBUTING.md]=4 units
 RESULT claims=3053 units
-RESULT true=1930 units
-RESULT false=87 units
+RESULT true=2094 units
+RESULT false=92 units
 RESULT stale=103 units
-RESULT unverifiable=933 units
+RESULT unverifiable=764 units
 RESULT check_errors=0 units
 RESULT mismatches=0 units
-RESULT thread_factor=9.79
-RESULT load1=2.64
+RESULT thread_factor=10.58
+RESULT load1=2.49
 RESULT swapins=0

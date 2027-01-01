@@ -4,11 +4,11 @@ Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Universe: 3927 text units in 
 
 ## Method
 
-Each unit was read and classed as a claim or as no claim. Each claim got a list of executed checks in `checks.jsonl` (path, pattern, JSON value, command output, merge, commit, tag, file at a commit); `claimcheck.py` runs them and writes LEDGER.tsv. Helper agents wrote the first draft of the checks and a second, adversarial pass; the seat read every row proposed false or stale, overruled those that did not stand, and read a random sample of 45 true rows.
+Each unit was read and classed as a claim or as no claim. Each claim got a list of executed checks in `checks.jsonl` (path, pattern, JSON value, command output, merge, commit, tag, file at a commit); `claimcheck.py` runs them and writes LEDGER.tsv. Helper agents drafted the checks, made an adversarial pass over the governance files and a second pass over every claim left open, which reads the content of the named commits; the seat read every row proposed false or stale, overruled those that did not stand, and read a random sample of 45 true rows.
 
 Rules of judgement: a record of the plan is read at its own commit; a status word ("in review", "unstamped", "next"), an open row and a standing section are read at the baseline. A claim supported only by the message of its own merge commit is unverifiable, not true.
 
-Result: 1930 true, 87 false, 103 stale, 933 unverifiable, 874 without a claim.
+Result: 2094 true, 92 false, 103 stale, 764 unverifiable, 874 without a claim.
 
 ## Findings
 
@@ -123,9 +123,9 @@ Severity low, hygiene, class I5. Value: 1; with one sentence taken out: 0.
 
 - L3 (false): Over SHARD_SIZE (15) findings a dimension gets several verifiers, split by finder seat: .claude/workflows/audit-verify.js:75, shardsFor :160, 'verifiers split by finder seat'
 
-### D6-s7-14 plan-2026-09-open-issues.md: 134 sentences the tree or its history contradicts, 21 on record at most
+### D6-s7-14 plan-2026-09-open-issues.md: 139 sentences the tree or its history contradicts, 21 on record at most
 
-Severity low, hygiene, class I5. Value: 134; with one sentence taken out: 133.
+Severity low, hygiene, class I5. Value: 139; with one sentence taken out: 138.
 
 `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo "$REPO" --file dev/programme/plan-2026-09-open-issues.md`
 
@@ -138,6 +138,7 @@ Severity low, hygiene, class I5. Value: 134; with one sentence taken out: 133.
 - L182 (stale): the flip no longer waits: docs-examples is done with the Blueprints Exchange listing cited (quality_scale.yaml:20-21,130-131)
 - L190 (stale): row says 'in review' but PR #1057 merged as 117663a (v6.5.1)
 - L191 (stale): row says 'in review' but PR #1056 merged as c662274
+- L191 (false): The one non-matching subject is 7dd68dd, not a direct push: it adds the row of PR #898 ('written before the merge, and it is this pull request'), a squash merge whose title lost (#898)
 - L192 (stale): tools/release/stamp.py now reads the window with --first-parent (window_log_args, stamp.py:492-500); fixed by #1057
 - L192 (stale): status 'open, unscheduled' no longer holds: #1057 merged as 117663a fixed the enumerator
 - L192 (stale): the enumerator's log now carries --first-parent and its own format (stamp.py:500), not `git log <range> --format=%s`
@@ -159,6 +160,7 @@ Severity low, hygiene, class I5. Value: 134; with one sentence taken out: 133.
 - L335 (stale): W4-G10 is done (dev/archive/rosters/wave-4-groups.json: stage done, merged_pr 666) and Wave 4 is closed
 - L340 (false): 3L-G2 (2abe2f7a2a) made node recording abort without strace ('closure: node recording requires strace'); it did not unblock a full derive on macOS
 - L385 (stale): coordinator.py coverage landed as six tranches (roster note 'Tranche 6 of 6'), not four
+- L401 (false): Not silent: v6.3.15 coordinator.py logs _LOGGER.error('Optimization failed', exc_info=True) and raises the persistent 'solve_failures' repair issue (strings.json 'Optimization keeps failing')
 - L402 (stale): 'unstamped': 6cd2c28 is in tag v6.3.17
 - L403 (stale): 'unstamped' and docs/HANDOVER.md: b6a21f1 is in tag v6.3.17 and the handover is dev/programme/HANDOVER.md
 - L409 (stale): tools/audit/round4/ moved to dev/audit/rounds/round4/ and no RESUME.md is there
@@ -185,11 +187,14 @@ Severity low, hygiene, class I5. Value: 134; with one sentence taken out: 133.
 - L627 (false): a killed run does not report success: held-open stdin blocks and reports 143 when killed; it is empty stdin that prints clean and exits 0 (5a7c9e6 message and orchestrator.md diff)
 - L632 (false): the rosters used four stage values (done, in-review, pending, blocked), not six, and a pending/blocked group was not skipped: it fell to the fresh-fixer branch (web-fix-wave.js at 6438406~1 lines 271-292; 6438406 message)
 - L632 (false): there is no `STAGES` definition: the symbols are STAGE_ALIASES and KNOWN_STAGES (web-fix-wave.js at 6438406 lines 163-164)
+- L641 (false): _async_save is a prefix of twelve method names at 6b71e85^1 (eleven in coordinator.py, one in config_flow.py), not five; the rest holds
+- L666 (false): Only two of the three sites say why in place (__init__.py cancel callback, frontend.py getattr); b8de27d adds no comment at the services.py parsed-expiry local
 - L716 (false): nightly-ha and slow run on workflow_dispatch as well as schedule (tests.yml nightly-ha/slow `if:` at 4e287241c8)
 - L721 (false): GITHUB_TOKEN is also on the --stats and sunset steps of governance.yml at e49b2fb168; #720 only added it to the record step
 - L728 (false): at a07f435e8a docs/HANDOVER.md is 408 lines against a cap of 406: over its cap, not at it
 - L728 (false): the re-flow did not leave the handover at its cap: 408 lines at a07f435e8a against cap 406
 - L728 (false): the handover landed at 408 lines against its 406 cap (a07f435e8a), over rather than at it
+- L728 (false): the handover is not at its cap: docs/HANDOVER.md has 408 lines against a cap of 406 at a07f435e8a
 - L728 (false): the handover was over its cap, not at it: 408 lines vs 406 at a07f435e8a (writing-for-agents.md 65/65 is right)
 - L734 (false): stale_claims_judged was added to env_drift.py by #662 (2d06e06573); #658 (ac423c839a) did not touch env_drift.py
 - L746 (stale): at the baseline rows are one file per pull request (dev/programme/delivery/N.md) and no seat writes a per-PR row (delivery-status-tracking.md rule 1), so there is no shared anchor
@@ -278,7 +283,7 @@ Severity low, hygiene, class I5. Value: 134; with one sentence taken out: 133.
 - known open D6-s7-22 still reproduces: dev/governance/roles/orchestrator.md holds 9 contradicted sentence(s), no more than the 9 on record: contradicted=9 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo "$REPO" --file dev/governance/roles/orchestrator.md`)
 - known open D6-s7-23 still reproduces: dev/governance/roles/standing.md holds 1 contradicted sentence(s), no more than the 1 on record: contradicted=1 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo "$REPO" --file dev/governance/roles/standing.md`)
 - known open D6-s7-01, D6-s7-25 still reproduces: docs/CONTRIBUTING.md holds 4 contradicted sentence(s), no more than the 6 on record: contradicted=4 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo "$REPO" --file docs/CONTRIBUTING.md`)
-- 1930 claims of the 43 files hold against their executed check: true=1930 check_errors=0 mismatches=0 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo "$REPO"`)
+- 2094 claims of the 43 files hold against their executed check: true=2094 check_errors=0 mismatches=0 (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo "$REPO"`)
 - every link of these files to this repository's own GitHub pages and to slsa.dev answers: links=448 not_ok=0 (`python3 dev/audit/rounds/round13/D6/s7/link_heads.py dev/audit/rounds/round13/D6/s7/LINKS.tsv <urls.json>`)
 - enumerate.py d16-writes does not crash on the repository: the crash seen in this box's export comes from untracked macOS ._*.py files: 1022 lines, exit 0 (`python3 -I tools/audit/enumerate.py d16-writes --cells, on a copy without ._* files`)
 - the plan row that the frame guard of an entry-less DataUpdateCoordinator dates from Home Assistant 2025.5 is wrong; it first appears in 2025.8.0: 2025.5.0=0 2025.7.4=0 2025.8.0=1 (`python3 dev/audit/rounds/round13/D6/s7/ha_wheel_frame.py`)
@@ -325,13 +330,14 @@ Severity low, hygiene, class I5. Value: 134; with one sentence taken out: 133.
 
 ## Harnesses
 
-- `claimcheck.py`: the ledger engine; about 20 s for all files.
+- `claimcheck.py`: the ledger engine; about 40 s for all files.
+- `past_record.sh`, `past_rows.py`: called by checks that replay a past commit.
 - `link_heads.py`: the link check.
 - `ha_wheel_frame.py`: reads three Home Assistant wheels from PyPI.
 
 ## Not finished
 
-- 933 claims have no deciding source in the tree or the git history: GitHub comments, runs and issue state, session events, outside products, or a merge commit's own message as the only record. Each has its reason in LEDGER.tsv.
+- 764 claims have no deciding source in the tree or the git history: GitHub comments, runs and issue state, session events, outside products, or a merge commit's own message as the only record. Obstacle tried: a second pass searched the tree and the content of the named commits for each of them; what is left needs GitHub comments, reviews, runs or issue state, which COMMON.md bars D6 from reading, or records nobody kept. Each has its reason in LEDGER.tsv.
 - host blocked (developers.home-assistant.io, img.shields.io): the HEAD check of each external link to these hosts. The orchestrator's note of 19:35Z reports that every link of the tree to them answers 200.
 - https://github.com/ossf/scorecard (D11.md) was not requested: this session may read no GitHub repository but tvofi/heatpump_optimizer.
 - Known open D6-s7-07 (D15.md, one claim), and part of D6-s7-10, -12, -18, -01 and -25, were not found again: fewer contradicted sentences were found in those files than are on record, so the true rows of these files may hold misses.
