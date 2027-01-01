@@ -1,0 +1,40 @@
+RESULT dhw_gap[winter_typical/winter_mild/single-zone/dhw/wood/48h]=0.0000 SEK dE=0.000 of 69.4 step0=False evals=0 cpu=6
+RESULT dhw_gap[winter_typical/winter_cold/single-zone/dhw/valve-storage/6h]=0.0000 SEK dE=0.000 of 18.0 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/summer_cool/single-zone/dhw/flow-setpoint-behind-valve/6h]=0.0000 SEK dE=0.000 of 0.0 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/summer_cool/single-zone/dhw/flow-setpoint-behind-valve/48h]=0.0000 SEK dE=0.000 of 9.7 step0=False evals=0 cpu=1
+RESULT dhw_gap[winter_typical/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h]=0.0000 SEK dE=0.000 of 92.9 step0=False evals=0 cpu=5
+RESULT dhw_gap[winter_typical/summer_warm/single-zone/dhw/flow-setpoint-behind-valve/48h]=0.0000 SEK dE=0.000 of 8.3 step0=False evals=0 cpu=1
+RESULT dhw_gap[winter_typical/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/6h]=0.0000 SEK dE=0.000 of 0.0 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/shoulder/single-zone/dhw/plain/24h]=0.0000 SEK dE=0.000 of 12.8 step0=False evals=0 cpu=1
+RESULT dhw_gap[winter_typical/summer_warm/single-zone/dhw/manual-valve-buffer/24h]=0.0000 SEK dE=0.000 of 4.6 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/shoulder/two-zone/dhw/valve-storage/6h]=0.0000 SEK dE=0.000 of 0.0 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/shoulder/two-zone/dhw/plain/6h]=0.0000 SEK dE=0.000 of 0.0 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/shoulder/two-zone/dhw/manual-valve-buffer/48h]=0.0000 SEK dE=0.000 of 29.2 step0=False evals=0 cpu=13
+RESULT dhw_gap[winter_typical/winter_mild/single-zone/dhw/flow-setpoint-behind-valve/24h]=0.0000 SEK dE=0.000 of 31.9 step0=False evals=0 cpu=5
+RESULT dhw_gap[winter_typical/winter_mild/single-zone/dhw/valve-storage/6h]=0.0000 SEK dE=0.000 of 0.0 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/summer_cool/single-zone/dhw/manual-valve-buffer/6h]=0.0000 SEK dE=0.000 of 0.0 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/summer_warm/single-zone/dhw/plain/48h]=0.0000 SEK dE=0.000 of 9.1 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/summer_warm/two-zone/dhw/manual-valve-buffer/48h]=0.0000 SEK dE=0.000 of 9.1 step0=False evals=0 cpu=1
+RESULT dhw_gap[winter_typical/summer_cool/single-zone/dhw/flow-setpoint-behind-valve/24h]=0.0000 SEK dE=0.000 of 4.5 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/winter_mild/two-zone/dhw/plain/24h]=0.0000 SEK dE=0.000 of 41.3 step0=False evals=0 cpu=1
+RESULT dhw_gap[winter_typical/summer_warm/single-zone/dhw/manual-valve-buffer/48h]=0.0000 SEK dE=0.000 of 9.1 step0=False evals=0 cpu=1
+RESULT dhw_gap[winter_typical/winter_mild/single-zone/dhw/manual-valve-buffer/48h]=0.0000 SEK dE=0.000 of 71.2 step0=False evals=0 cpu=12
+RESULT dhw_gap[winter_typical/winter_cold/single-zone/dhw/valve-storage/24h]=0.0000 SEK dE=0.000 of 74.2 step0=False evals=0 cpu=2
+RESULT dhw_gap[winter_typical/winter_mild/single-zone/dhw/plain/24h]=0.0000 SEK dE=0.000 of 35.1 step0=False evals=0 cpu=1
+RESULT dhw_gap[winter_typical/winter_mild/two-zone/dhw/valve-storage/48h]=0.0000 SEK dE=0.000 of 81.5 step0=False evals=0 cpu=6
+RESULT dhw_gap[winter_typical/winter_cold/single-zone/dhw/wood/48h]=0.0000 SEK dE=0.000 of 146.6 step0=False evals=0 cpu=6
+RESULT dhw_gap[winter_typical/summer_cool/single-zone/dhw/manual-valve-buffer/24h]=0.0000 SEK dE=0.000 of 7.2 step0=False evals=0 cpu=5
+RESULT dhw_gap[winter_typical/shoulder/two-zone/dhw/valve-storage/48h]=0.0000 SEK dE=0.000 of 28.7 step0=False evals=0 cpu=7
+RESULT dhw_gap[winter_typical/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/24h]=0.0000 SEK dE=0.000 of 38.4 step0=False evals=0 cpu=3
+RESULT dhw_gap[winter_typical/summer_warm/two-zone/dhw/wood/24h]=0.0000 SEK dE=0.000 of 4.6 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/summer_warm/two-zone/dhw/flow-setpoint-behind-valve/6h]=0.0000 SEK dE=0.000 of 0.0 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/shoulder/two-zone/dhw/manual-valve-buffer/24h]=0.0000 SEK dE=0.000 of 14.1 step0=False evals=0 cpu=4
+RESULT dhw_gap[winter_typical/summer_cool/single-zone/dhw/plain/48h]=0.0000 SEK dE=0.000 of 14.3 step0=False evals=0 cpu=1
+RESULT dhw_gap[winter_typical/shoulder/single-zone/dhw/wood/24h]=0.0000 SEK dE=0.000 of 12.2 step0=False evals=0 cpu=2
+RESULT dhw_gap[winter_typical/shoulder/single-zone/dhw/valve-storage/48h]=0.0000 SEK dE=0.000 of 21.9 step0=False evals=0 cpu=7
+RESULT dhw_gap[winter_typical/summer_cool/two-zone/dhw/plain/6h]=0.0000 SEK dE=0.000 of 0.0 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/summer_cool/single-zone/dhw/wood/24h]=0.0000 SEK dE=0.000 of 5.0 step0=False evals=0 cpu=0
+RESULT dhw_gap[winter_typical/summer_warm/single-zone/dhw/valve-storage/24h]=0.0000 SEK dE=0.000 of 4.6 step0=False evals=0 cpu=0
+RESULT thread_factor=1.001 ratio
+RESULT load1=2.03 load
+RESULT swapins=0 count

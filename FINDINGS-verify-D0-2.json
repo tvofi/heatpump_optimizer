@@ -1,0 +1,271 @@
+[
+ {
+  "id": "D0-s2-01",
+  "scope": "D0-s2",
+  "step": "D0.M4",
+  "severity": "low",
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "title": "Hot-water plan keeps minimum-level top-ups in the price peak that a cheaper hour could hold",
+  "claim": "In 240 of the 600 winter hot-water grid cells the shipped plan's energy costs 0.05 SEK and 0.25 % or more above the same plan with whole hot-water steps moved to cheaper hours, every requirement held; re-planned in closed loop the loss is not realised.",
+  "mechanism": "The linear program places fractional charges; _apply_dhw_min_run, _repair_dhw_floor and hold_to_the_hour each raise or add a whole 0.6 kW step, and no stage afterwards removes or moves a step that a later one made unnecessary. In the cited cell the program's hot water costs 10.42 SEK (fractional, not runnable as it is), the repair's 11.85 and the shipped plan's 12.94: the repair buys step 68 at 7.4 SEK/kWh, the hold then adds step 67 at the same price, and step 68 stays.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --cells winter_extreme/winter_mild/two-zone/dhw/plain/24h",
+   "harness_path": "dev/audit/rounds/round13/D0/s2/dhwmove.py",
+   "value": 1.02,
+   "unit": "SEK per 24 h plan",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, 4 vCPU x86_64, 15 GB, Linux 6.18, Python venv-ci",
+   "cpu_or_wall": "n/a",
+   "contention_note": "money, not time; three other harness processes ran beside it",
+   "tolerance": "±0.05 SEK",
+   "load1": 1.16,
+   "thread_factor": 1.001
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/optimizer.py:_played_plan",
+  "perturbation": {
+   "change": "--price flat (profiles.prices('flat')) in the same cell",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "V(shipped) - V(after greedy moves of whole hot-water steps to cheaper steps), V = _played_plan objective_value + dhw_breach_cost",
+  "phenomenon_property": "A shipped hot-water schedule holds no whole step that can move to a cheaper step while the planner's own walk keeps its requirement (within SHORTFALL_K), its set-point, its end temperature and the comfort band.",
+  "seam_rule": "python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --shard 0/1",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2/dhwmove.py --price flat --shard 0/1",
+   "value": 0,
+   "note": "0 of the 150 flat-price counterparts has a gap (max 0.0000 SEK)."
+  },
+  "leave_one_out": {
+   "cells": 600,
+   "min": 0.0,
+   "max": 1.155,
+   "drop_most_favourable": 0.1315
+  },
+  "reproduction_steps": [
+   "Run evidence.command: 1.0200 SEK of a 44.1 SEK bill",
+   "Run it with --price flat: 0.0000",
+   "Run dev/audit/rounds/round13/D0/s2/dhwstage.py winter_extreme/winter_mild/two-zone/dhw/plain/24h: the schedule and its cost after each planner stage",
+   "Run dev/audit/rounds/round13/D0/s2/dhw_agg.py: the 600-cell aggregate from results/"
+  ],
+  "proposed_fix_scope": "One pass after ship_charges that tries each whole step at the cheaper steps (or drops it) on the planner's own walk and keeps the move only where the requirement, ceiling, start condition and pins hold. What it improves is the published plan and its predicted cost, not the bill a re-planned house pays.",
+  "files": [
+   "custom_components/heatpump_optimizer/dhw_planner.py",
+   "custom_components/heatpump_optimizer/dhw_charges.py"
+  ],
+  "expected_golden_drift": [
+   "plans with hot water at a non-flat price"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D0/s2"
+ },
+ {
+  "id": "D0-s2-71",
+  "scope": "D0-s2",
+  "step": "D0.M4",
+  "title": "_derive_hold_schedule suppresses profitable valve holds when fixed-target solve returns off",
+  "severity": "high",
+  "claim": "On smart_write storage installs with start_price > 0, _derive_hold_schedule returns None whenever the fixed-target first solve runs <= 0.5*p_max during cheap hours, suppressing hold-schedule re-solves that strictly lower open-loop objective by up to 0.5610 SEK-eq (3.98%) and closed-loop 24h MPC Jr by up to 7.0481 SEK-eq (5.26%, bill +6.05 SEK/day).",
+  "mechanism": "optimizer.py:4968 gates hold-schedule generation on charging = (power > 0.5 * p_max) & (prices <= p40) from the fixed-valve-target solve. When start_price > 0 (default 0.1 on flow-setpoint-behind-valve or cycling_cost >= 0.1 on valve-storage), charging into an unheld valve can lose to start_price, so the fixed-target solve returns all-off (or low power) and _derive_hold_schedule returns None. Replacing that gate with a price-only pre-peak hold fallback (leaving the first two cheap steps open) lets optimize() adopt the hold schedule and strictly beat the fixed-target plan on the identical objective, realizability, and comfort bounds. Distinct from known open D0-s3-02 (missing all-off start on negative-price storage plants): here the fixed-target solve already chose all-off on positive winter prices and that choice prevents proposing the valve hold.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f1_hold_schedule_coupling.py --mode open-6h --out $TMPDIR/f1_hold_6h_clean.jsonl",
+   "harness_path": "dev/audit/rounds/round13/D0/s2-twin/f1_hold_schedule_coupling.py",
+   "value": 0.560968,
+   "unit": "sek_eq",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux container (4 vCPU, 15 GiB RAM, Python 3.14, numpy 2.5.5, scipy 1.18.1, threads pinned to 1)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared 4-vCPU box, provisional timing (wall_s=227.380, cpu_s=212.856, swapins=0)",
+   "tolerance": "±0.02 sek_eq",
+   "load1": 2.77,
+   "thread_factor": 1.0704
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._derive_hold_schedule",
+  "perturbation": {
+   "change": "When _derive_hold_schedule returns None, fall back to price_only_hold_schedule (hold = before_peak & ~expensive, keeping earliest two cheap steps open, ignoring power > 0.5*p_max).",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "prod_obj - pert_obj (SEK-eq) on identical production objective, realizability ({0} U [p_min, p_max]), and comfort parity (<= prod + 1e-5 K*h); MPC uses realised 24h Jr with executed valve_targets.",
+  "phenomenon_property": "On any smart_write storage install with non-flat prices (p85 > 1.05*p25), proposing a valve-hold candidate may not depend on the fixed-target solve having already chosen high charging power.",
+  "seam_rule": "dev/audit/rounds/round13/D0/s2-twin/f1_hold_schedule_coupling.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f1_hold_schedule_coupling.py --mode mpc --mpc-cases flat/winter_cold,flat/shoulder --cadences 2,8 --out $TMPDIR/f1_hold_mpc_flat.jsonl",
+   "value": 0.0,
+   "note": "0/15 flat open-6h cells > 0.01 (max=0.000000 sek_eq) and 0/4 flat MPC runs (all exact 0.0000 sek_eq, vt=0->0)."
+  },
+  "leave_one_out": {
+   "cells": 45,
+   "min": 0.016572,
+   "max": 0.560968,
+   "drop_most_favourable": 0.207628
+  },
+  "reproduction_steps": [
+   "Run f1_hold_schedule_coupling.py --mode open-6h: 45/60 non-flat cells > 0.01 sek_eq (max 0.560968 / 2.1472% at winter_narrow/shoulder/two-zone/no-dhw/flow-setpoint-behind-valve/6h; max pct 3.9847% at winter_typical/shoulder/two-zone), 10/45 flip step 0 by +6.000 kW, 0/15 flat nulls (all 0.000000), pert_residual=0.000000 on all 45 hits.",
+   "Closed-loop MPC (f1_hold_mpc.jsonl): winter_extreme/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/6h cad=30m gap_jr=+7.0481 sek_eq (+5.259%, bill 55.75->49.70 SEK/day, vt 7->19/48), cad=120m gap_jr=+1.2432 (+0.900%, bill 60.26->58.35, vt 2->5/12); winter_moderate cad=30m gap_jr=+1.9345 (+1.700%, vt 7->18/48), cad=120m gap_jr=+1.1330 (+0.986%, bill 54.51->52.68, vt 2->6/12)."
+  ],
+  "proposed_fix_scope": "In HeatPumpOptimizer._derive_hold_schedule (optimizer.py:4930-4994), add a price-only pre-peak hold fallback when the charging-gated heuristic returns None and p85 > 1.05 * p25 (keeping existing adoption comparison against the fixed-target solve).",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P4",
+  "report_dir": "dev/audit/rounds/round13/D0/s2-twin"
+ },
+ {
+  "id": "D0-s2-72",
+  "scope": "D0-s2",
+  "step": "D0.M4",
+  "title": "_run_plans omits zero-below-floor candidate while runs.commit locks terminal energy",
+  "severity": "low",
+  "claim": "On engaged (start_price > 0) installs, _run_plans / _projection only raise sub-floor steps to the floor while runs.commit penalizes terminal energy deviation past ±0.5 floor-steps, losing up to 0.096120 SEK-eq (0.5609%) open-loop when dropping a sub-floor run is feasible and strictly cheaper.",
+  "mechanism": "runs.py:299 penalizes ending energy balance past ±f*dt/2 (±0.125 kWh at f=1 kW, dt=0.25 h) with OUT_OF_BAND * max(|price|), preventing runs.commit() from dropping a small sub-floor run (e.g. 6 steps summing to 0.530 kWh in winter_typical/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/24h). Meanwhile optimizer.py:567-608 (_projection and _run_plans) only raise sub-floor steps upward to the floor and never offer the floor-zeroed candidate (free sub-floor space steps set to 0). Appending that realizable candidate in _run_plans reduces open-loop objective by 0.096120 SEK-eq (0.3465%) on winter_extreme/shoulder/two-zone, 0.095656 (0.5609%) on winter_typical/shoulder/single-zone (starts 2->1), 0.077072 (0.0619%) on winter_extreme/winter_cold/two-zone (starts 4->4), and 0.039633 (s0=+6.0 kW) on winter_narrow/winter_cold/single-zone/dhw. Both shoulder 120m MPC loops masked it (0.0000).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f2_commit_zero_floor.py --mode open --profiles winter_typical,winter_extreme,winter_narrow,winter_moderate,flat --weathers shoulder,winter_cold --dhw no-dhw --plants flow-setpoint-behind-valve --out $TMPDIR/f2_open_clean.jsonl",
+   "harness_path": "dev/audit/rounds/round13/D0/s2-twin/f2_commit_zero_floor.py",
+   "value": 0.09612,
+   "unit": "sek_eq",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux container (4 vCPU, 15 GiB RAM, Python 3.14, numpy 2.5.5, scipy 1.18.1, threads pinned to 1)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared 4-vCPU box; 19/20 rows in f2_open_clean.jsonl (rc=-1 at cap) plus 4/4 flat rows in f2_flat_clean.jsonl (rc=0, wall_s=114.443, cpu_s=67.753, swapins=0) and f2_quick.jsonl (rc=0, 0.095656)",
+   "tolerance": "±0.005 sek_eq",
+   "load1": 7.24,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/optimizer.py:_run_plans",
+  "perturbation": {
+   "change": "Append np.where(droppable, 0.0, space) for free sub-floor space steps (0 < space < floor - 1e-9, other <= 0, lo <= 0, ~cycled) to _run_plans output when realizable.",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "prod_obj - pert_obj (SEK-eq) on identical production objective, realizability, and comfort parity; pert_residual checked by re-running with the hook active.",
+  "phenomenon_property": "On engaged installs, the committed-run candidate stage must evaluate dropping free sub-floor steps to zero alongside raising them to the floor when comfort holds.",
+  "seam_rule": "dev/audit/rounds/round13/D0/s2-twin/f2_commit_zero_floor.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f2_commit_zero_floor.py --mode open --profiles flat --weathers shoulder,winter_cold --dhw no-dhw --plants flow-setpoint-behind-valve --out $TMPDIR/f2_flat_clean.jsonl",
+   "value": 0.007287,
+   "note": "0/4 flat rows > 0.01 sek_eq (three 0.000000; flat/winter_cold/single-zone = 0.007287 / 0.0075%, 13x smaller in SEK-eq and 75x smaller in % than 0.5609%). f2_mpc.jsonl (rc=0): all 3 shoulder 120m MPC runs = 0.0000 sek_eq."
+  },
+  "leave_one_out": {
+   "cells": 24,
+   "min": 0.0,
+   "max": 0.09612,
+   "drop_most_favourable": 0.008023
+  },
+  "reproduction_steps": [
+   "Run f2_commit_zero_floor.py --mode quick (rc=0, 20.6s): winter_typical/shoulder/single-zone/no-dhw/flow-setpoint-behind-valve/24h gap=0.095656 (0.5609%, starts 2->1, pert_residual=0.0), flat/shoulder gap=0.000000.",
+   "Across 24 unique non-flat cells (f2_open_s0 + f2_open_clean): 9 > 0, 3 > 0.01 (0.096120, 0.095656, 0.077072), all realizable=true, comfort_ok=true, pert_residual=0.0.",
+   "f2_commit_zero_floor.py --mode mpc (rc=0, wall_s=478.814): both shoulder 120m loops (winter_typical, winter_extreme) and flat/shoulder returned gap_jr=0.0000 (starts=0->0)."
+  ],
+  "proposed_fix_scope": "In optimizer.py:_run_plans (lines 583-608), append the realizable floor-zeroed candidate for free sub-floor space steps (where other<=0, lo<=0, ~cycled) alongside _projection and runs.candidates().",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py",
+   "custom_components/heatpump_optimizer/runs.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P4",
+  "report_dir": "dev/audit/rounds/round13/D0/s2-twin"
+ },
+ {
+  "id": "D0-s2-73",
+  "scope": "D0-s2",
+  "step": "D0.M4",
+  "title": "_run_bounds pins space[i]==0 beside active DHW draw inside _resolved_runs",
+  "severity": "low",
+  "claim": "_run_bounds ignores concurrent DHW draw (other >= floor - 1e-9), pinning space[0]=0.0 to (0.0, 0.0) even though DHW already runs the compressor above the floor; freeing it moves step 0 by +1.541 to +6.000 kW, saves 0.040478 SEK-eq on winter_narrow (0.085310 fixed-DHW), does not mask after one replan (+0.570 SEK), and also fires on flat prices (0.012100 SEK-eq).",
+  "mechanism": "optimizer.py:602 (_run_plans) marks steps with other > 0.0 as forced=1.0 because DHW already keeps the compressor running. Its sibling optimizer.py:622 (_run_bounds) inspects only space alone (on = plan >= floor - 1e-9, off = plan <= 0.0) and pins space[0]=0.0 to (0.0, 0.0) even when dhw[0]=4.459 kW is active. Thus _resolved_runs cannot use the remaining [0, p_max - dhw[0]] = [0, 1.541] kW headroom without incurring a start. Per D0.md step 5, this defect survives flat prices (+0.012100 SEK-eq, s0=+1.19415 kW, dhw_same=true), proving it is a structural sibling-predicate mismatch (P2) rather than a price-spread-only gap.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f3_run_bounds_dhw_headroom.py --quick --out $TMPDIR/f3_quick.jsonl",
+   "harness_path": "dev/audit/rounds/round13/D0/s2-twin/f3_run_bounds_dhw_headroom.py",
+   "value": 0.040478,
+   "unit": "sek_eq",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux container (4 vCPU, 15 GiB RAM, Python 3.14, numpy 2.5.5, scipy 1.18.1, threads pinned to 1)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared 4-vCPU box, provisional timing (wall_s=94.545, cpu_s=69.090, swapins=0); note dhw_same=false on winter_narrow (outer re-plan changed DHW) vs dhw_same=true on flat; fixed-DHW raw polish gave 0.085310 sek_eq (s0=+1.54130 kW)",
+   "tolerance": "±0.005 sek_eq",
+   "load1": 6.07,
+   "thread_factor": 1.0001
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/optimizer.py:_resolved_runs",
+  "perturbation": {
+   "change": "In _resolved_runs, leave steps where other[i] >= floor - 1e-9 (DHW already running the compressor) free across [lo[i], hi[i]] instead of pinning them to (0, 0) or (plan[i], plan[i]).",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "prod_obj - pert_obj (SEK-eq) on identical production objective, realizability, and comfort parity; fixed-DHW gap also measured by m6_masking_10.jsonl.",
+  "phenomenon_property": "When DHW draw already keeps the compressor at or above floor, _run_bounds must leave space headroom [lo[i], hi[i]] free so _resolved_runs preserves constant start count without locking out concurrent space power.",
+  "seam_rule": "dev/audit/rounds/round13/D0/s2-twin/f3_run_bounds_dhw_headroom.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f3_run_bounds_dhw_headroom.py --quick --out $TMPDIR/f3_quick.jsonl",
+   "value": 0.0121,
+   "note": "Flat control ALSO fires (flat/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h gap=0.012100 / 0.0114%, step0=+1.19415 kW, dhw_same=true, starts=3->3, pert_residual=0.0), confirming structural P2 predicate mismatch rather than price-spread-only sub-optimality."
+  },
+  "reproduction_steps": [
+   "Run f3_run_bounds_dhw_headroom.py --quick (rc=0, 94.5s): winter_narrow/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/24h gap=0.040478 (0.0304%, s0=+6.0, starts 5->5, realizable=true, comfort_ok=true, dhw_same=false, pert_residual=0.0); flat gap=0.012100 (0.0114%, s0=+1.19415, dhw_same=true, pert_residual=0.0).",
+   "One-replan masking (m6_masking_10.jsonl, rc=0): fixed-DHW open_gap_obj=0.08408, step0=+1.54130 kW, replan_max_diff_kw=1.24267, replan_cost_diff_sek=+0.57023, masked_after_replan=false."
+  ],
+  "proposed_fix_scope": "Pass `other` into optimizer.py:_run_bounds (lines 611-625) and keep indices where `other >= floor - 1e-9` unpinned within `[lo[i], hi[i]]`.",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D0/s2-twin"
+ },
+ {
+  "id": "D0-s2-74",
+  "scope": "D0-s2",
+  "step": "D0.M4",
+  "title": "_descend omits _with_continuation on two-zone DHW solves unlike _optimize_space_only",
+  "severity": "medium",
+  "claim": "On two-zone DHW installs where nzone_active is false, optimizer._descend drops move_starts=_with_continuation (present in sibling _optimize_space_only), losing 0.107-1.411 SEK-eq (0.11%-0.96%) across 10/10 winter_cold cells tested (bill up to -9.25 SEK/day on wood and -1.51 SEK/day on valve-storage) and failing to mask after one replan (+1.13 SEK).",
+  "mechanism": "optimizer.py:5356-5358 (_optimize_space_only) passes move_starts=partial(_with_continuation, ...) whenever several_zones is true and nzone_active is false (smoothing rounded two-zone comfort corners, R9-F2.1). Its DHW sibling optimizer.py:271-272 (_descend) only passes _with_group_continuation when nzone_active is true and passes {} otherwise, while _with_continuation (line 1584) hardcodes empty args (). Adding args=(dhw_plan,) and wiring _with_continuation into _descend cuts objective on 10/10 winter_cold two-zone DHW cells across all 5 plants with dhw_same=true, realizable=true, comfort_ok=true, and pert_residual=0.0. Also fires on flat-price two-zone storage cells (valve-storage +0.121453, wood +0.521024; plain -0.045258), reflecting the structural two-zone comfort-corner smoothing omission (2.7x smaller than winter_narrow wood).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f4_dhw_continuation.py --profiles winter_narrow,winter_moderate,flat --weathers winter_cold --plants wood --out $TMPDIR/f4_wood_extra.jsonl",
+   "harness_path": "dev/audit/rounds/round13/D0/s2-twin/f4_dhw_continuation.py",
+   "value": 1.410879,
+   "unit": "sek_eq",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux container (4 vCPU, 15 GiB RAM, Python 3.14, numpy 2.5.5, scipy 1.18.1, threads pinned to 1)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared 4-vCPU box, provisional timing (wall_s=186.726, cpu_s=163.326, swapins=0)",
+   "tolerance": "±0.02 sek_eq",
+   "load1": 4.64,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/optimizer.py:_descend",
+  "perturbation": {
+   "change": "Forward args=(dhw_plan,) through a mirror of _with_continuation (optimizer.py:1575-1589) and pass it as move_starts in _descend when not nzone_active.",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "prod_obj - pert_obj (SEK-eq) on identical production objective, dhw_same=true, realizable=true, and comfort_ok=true (<= prod + 1e-5 K*h).",
+  "phenomenon_property": "Two-zone DHW space descents must run the same comfort-corner continuation as two-zone space-only descents when nzone_active is false.",
+  "seam_rule": "dev/audit/rounds/round13/D0/s2-twin/f4_dhw_continuation.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s2-twin/f4_dhw_continuation.py --profiles winter_typical,winter_extreme,flat --weathers winter_cold --plants plain,valve-storage --out $TMPDIR/f4_dhw_cont_clean.jsonl",
+   "value": 0.521024,
+   "note": "Flat two-zone DHW nulls: plain=-0.045258 (-0.0490%), valve-storage=+0.121453 (+0.0946%), wood=+0.521024 (+0.4536%). Structural P2 omission hits flat two-zone comfort corners too, 2.7x smaller than winter_narrow wood (1.410879) and 5.6x smaller than winter_typical valve-storage (0.674559)."
+  },
+  "leave_one_out": {
+   "cells": 10,
+   "min": 0.106762,
+   "max": 1.410879,
+   "drop_most_favourable": 0.385311
+  },
+  "reproduction_steps": [
+   "Run f4_dhw_continuation.py on wood (rc=0, 186.7s): winter_narrow gap=1.410879 (0.9649%, s0=+1.50307 kW), winter_moderate gap=0.718034 (0.6493%, bill 64.21->54.96 SEK/day, s0=+0.66440 kW), flat gap=0.521024 (0.4536%); all dhw_same=true, realizable=true, comfort_ok=true, pert_residual=0.0.",
+   "Run f4_dhw_continuation.py on plain,valve-storage (rc=0, 273.3s): winter_typical/valve-storage=0.674559 (0.6637%, bill 48.14->46.63, starts 7->5), winter_typical/plain=0.351355 (0.4682%, bill 55.00->54.13), winter_extreme/plain=0.335510 (0.3058%, bill 93.13->92.20), winter_extreme/valve-storage=0.278646 (0.1950%); flat plain=-0.045258, valve-storage=+0.121453.",
+   "m4_deep_audit.py dhw_cont (8/8 hits before 10-min cap) also hit winter_typical/flow-setpoint-behind-valve=0.602518 (0.5867%), winter_extreme/wood=0.290832 (0.2211%), winter_typical/manual-valve-buffer=0.109585 (0.1078%), winter_typical/wood=0.106762 (0.1141%).",
+   "m6_masking_10.jsonl (rc=0): winter_narrow/winter_cold/two-zone/dhw/wood/24h did NOT mask after one replan (open_gap=0.24903, step0=+1.30097 kW, replan_max_diff=3.35663 kW, replan_cost_diff=+1.13379 SEK)."
+  ],
+  "proposed_fix_scope": "Add `args: tuple[Any, ...] = ()` to optimizer.py:_with_continuation (line 1575) and wire it into optimizer.py:_descend (line 271-272) when `not opt.model.params.nzone_active` (consider keeping original starts alongside moved starts so flat/plain never regresses -0.045).",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D0/s2-twin"
+ }
+]
