@@ -2,13 +2,17 @@
 """Execute the per-claim checks of seat D6-s5 and build LEDGER.tsv.
 
 metric: number of D6-s5 units whose statement the baseline tree contradicts, per file
-command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py [--tree DIR] [--units UNITS.tsv]
+command: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s5/run_checks.py [--file DOC.md] [--perturb] [--mismatch] [--tree DIR]
 expected: RESULT lines as committed in RESULTS.txt, exact
 baseline: 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
 machine: cloud container, 4 cores, linux x86_64
 
 Each checks/*.jsonl row: u (unit id), k (claim|no-claim), cmd (read-only shell command, run from
 the tree root), want (regex the output must match for the verdict to stand), v, why.
+A false or stale unit is counted while (1) text_ledger.units_of still yields it from the document and (2) its command
+still prints the contradicting line of the deciding code, so correcting either side moves the count; --perturb drops
+the contradicted sentences in memory and the count goes to 0. Four worker threads run the commands, so thread_factor
+is above 1 by design; every RESULT is a count.
 A claim whose command does not produce `want` is printed as MISMATCH and never rowed as decided.
 """
 import os
@@ -55,11 +59,24 @@ def run(row, tree):
         return row, f"BADREGEX {e}", False
 
 
+def live_units(tree, files, drop):
+    """The unit ids tools/audit/text_ledger.py:units_of yields from the tree's documents now, less `drop`:
+    a contradicted sentence counts only while the document still says it."""
+    sys.path.insert(0, str(Path(tree) / "tools/audit"))
+    import text_ledger
+    ids = set()
+    for f in files:
+        ids |= {x[0] for x in text_ledger.units_of(f, text_ledger.read(tree, f), "D6")}
+    return ids - drop
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--tree", default=str(HERE.parents[5]))
     a.add_argument("--units", default=str(HERE / "units.tsv"))
     a.add_argument("--only", default="*")
+    a.add_argument("--file", help="count only this document's contradicted units; writes no ledger")
+    a.add_argument("--perturb", action="store_true", help="drop the contradicted sentences from the documents in memory")
     a.add_argument("--mismatch", action="store_true")
     a = a.parse_args()
     lines = [l.split("\t", 3) for l in open(a.units, encoding="utf-8").read().split("\n") if l]
@@ -72,6 +89,11 @@ def main():
                     r = json.loads(l); r["_f"] = f.name; rows[r["u"]] = r
                 except (ValueError, KeyError) as e:
                     print("BADROW", f.name, n, e)
+    if a.file:
+        rows = {u: r for u, r in rows.items() if u.split("#")[0] == a.file}
+        units = {u: l for u, l in units.items() if u.split("#")[0] == a.file}
+    live = live_units(a.tree, sorted({u.split("#")[0] for u in rows}),
+                      {u for u, r in rows.items() if r["v"] in ("false", "stale")} if a.perturb else set())
     with ThreadPoolExecutor(4) as ex:
         res = list(ex.map(lambda r: run(r, a.tree), rows.values()))
     by = {r["u"]: (r, o, ok) for r, o, ok in res}
@@ -89,12 +111,15 @@ def main():
             v, why = "unverifiable", "check did not decide: " + cl(o)[:120]
         if r["k"] == "no-claim":
             out.append("\t".join([u, l[1], "no-claim", "-", "-", "-", ""])); tot["no-claim"] += 1; continue
+        if u not in live:
+            tot["gone"] += 1; continue
         tot[v] += 1
         if v in ("false", "stale"): files[u.split("#")[0]] += 1
         out.append("\t".join([u, l[1], "claim", cl(r.get("cmd") or "none"), cl(o) or "none", v, "" if v == "true" else (why or "no deciding source in the tree")]))
-    if a.only == "*":
+    if a.only == "*" and not a.file and not a.perturb:
         (HERE / "LEDGER.tsv").write_text("\n".join(out) + "\n", encoding="utf-8")
     for k, n in sorted(tot.items()): print(f"RESULT {k}={n} units")
+    if a.file: print(f"RESULT contradicted_in_file={files[a.file]} units")
     for f, n in sorted(files.items()): print(f"RESULT contradicted[{f}]={n} units")
     print(f"RESULT undecided_checks={bad} units")
     print(f"RESULT thread_factor={time.process_time()/max(time.thread_time(),1e-9):.2f}")
