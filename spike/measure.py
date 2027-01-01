@@ -99,6 +99,16 @@ a, ra, _ = house("meter, one zone, hot water", 30, days=1)
 b, rb, _ = house("meter, one zone, hot water", 30, start=T0 + timedelta(days=1), days=1, fresh=False)
 print("quarters with energy", sum(v != dr.NONE for v in rb.ring.cells["space"]), "of 192; kWh", round(total(rb, "space") + total(rb, "dhw"), 3))
 
+print("== the file cannot be read for the first six hours")
+real = dr.loaded; calls = [0]
+def late(raw):
+    calls[0] += 1
+    if calls[0] <= 12: raise OSError("not yet")
+    return real(raw)
+dr.loaded = late
+c, rec, run = house("meter, one zone, hot water", 30); dr.loaded = real
+print("kWh", round(total(rec, "space") + total(rec, "dhw"), 3), "of", round(c._energy_totals["total_energy_kwh"], 3), "; run s", round(total(rec, "on")), "of", run, "; reasons", sum(v != dr.NONE for v in rec.ring.cells["why_space"]), "of 192")
+
 print("== clock faults")
 def faulty(shift, label):
     c, rec, _ = house("meter, one zone, hot water", 30, days=2)
@@ -110,7 +120,7 @@ def faulty(shift, label):
     mid = sum(v != dr.NONE for v in rec.ring.cells["space"])
     right = T0 + timedelta(days=2, minutes=30)
     part = ledger.interval_parts({"when": right, "spot_price": 1.0, "grid_fee": 0.0}, 0.5)
-    rec.note_settled(SimpleNamespace(actual_power_kw=None, actual_temp=None), part, None, None, c_reader)
+    rec.note_settled(SimpleNamespace(actual_power_kw=None, actual_temp=None), part, None, None, c_reader); rec.take()
     print(f"{label:34s} rows before {before}, while wrong {mid}, after one right interval {sum(v != dr.NONE for v in rec.ring.cells['space'])}; newest row right {rec.ring.last == int((right.timestamp() + 1799) // 900)}")
 faulty(timedelta(hours=-1), "one hour behind")
 faulty(timedelta(days=-20000), "boots in 1972")
@@ -137,7 +147,7 @@ def step():
     at = run[0]
     ring.note_action({"mode": "optimizing", "space_reason": "cheap_price", "dhw_reason": "idle"}, at)
     ring.note_settled(SimpleNamespace(actual_power_kw=1.9, actual_temp=21.0), ledger.interval_parts({"when": at, "spot_price": 1.234567, "grid_fee": 0.1}, 1 / 6), ledger.Metered(0.3, 0.1, 1 / 3, ("", 0.0), 1.9), None, c_reader)
-    ring.note_run((at, True)); run[0] = at + timedelta(minutes=10)
+    ring.take(); ring.note_run((at, True)); run[0] = at + timedelta(minutes=10)
 for _ in range(200): step()
 gc.collect(); tracemalloc.start(); step(); gc.collect(); m0 = tracemalloc.get_traced_memory()[0]
 t0 = time.perf_counter()
@@ -149,6 +159,6 @@ tracemalloc.stop()
 print("== a price missing for one quarter")
 gap = dr.DayRecord(None)
 rows = [(T0, 1.0, 0.1, None, None), (T0 + timedelta(minutes=15), None, 0.1, None, None), (T0 + timedelta(minutes=30), 3.0, 0.1, None, None)]
-gap.note_settled(SimpleNamespace(actual_power_kw=2.0, actual_temp=21.0), ledger.interval_parts({"when": T0, "price_steps": rows}, 0.75), ledger.Metered(1.5, 0, 0, ("", 0.0), 2.0), None, c_reader)
+gap.note_settled(SimpleNamespace(actual_power_kw=2.0, actual_temp=21.0), ledger.interval_parts({"when": T0, "price_steps": rows}, 0.75), ledger.Metered(1.5, 0, 0, ("", 0.0), 2.0), None, c_reader); gap.take()
 q0 = int(T0.timestamp()) // 900
 print({n: [None if (v := gap.ring.cells[n][(q0 + i) % dr.QUARTERS]) == dr.NONE else v / dr.COLUMNS[n][0] for i in range(3)] for n in ("space", "price", "cost")})
