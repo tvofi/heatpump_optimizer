@@ -1,7 +1,7 @@
 The dashboard card wrote numbers with a fixed point and clocks in the language's usual form, whatever the reader's Home Assistant profile says. Chart text took its colour from the theme while the ground under it followed the dark-mode switch. And several small rules were spelled out at each use, which the new house card would have copied again.
 
 - **Numbers and clocks** follow the profile's number and time format. A percentage is written one way in each language, and the German receipt keeps its capitals. A price under 0.20 per kWh has three decimals, so prices in euro no longer merge in the tooltip or on the axis.
-- **Text and its ground come from one switch**: the chart's marks and lane labels with the whole drawing's ground, and the what-if panel's status words with their own. Dashed lines are drawn at full strength. Receipt amounts stay on one line with their unit.
+- **Text and its ground come from one switch**: the chart's marks and lane labels with the whole drawing's ground, and the what-if panel's status words with their own. Dashed lines are drawn at full strength. Receipt figures stay on one line with their unit.
 - **The chart's current temperature says its own unit**, and the recorded past of a household in °F is converted to the plan's °C.
 - **A step runs from 0.1 kW**, the program's own limit, and a test compares the two.
 - **Shared blocks**: one helper each for a button's name, the lane strip's position, the layout editor's open edit, the three remove buttons, and the number, span and object tests.
@@ -25,11 +25,11 @@ Includes R13-CARD-DRAWINGS, which goes first.
 
 ## Head
 
-@HEAD@
+4fca91e5d5025e455d6a15dc4378147d3332b0b3
 
 ## Mutation proof
 
-With main's card, the first seven of the new checks in `tests/card.mjs` go red and the block then stops at the formatter main does not have. So do the chart and status-word checks of `tests/card_browser.mjs` in the pairings of theme and dark mode where the finders measured them. 27 hand mutants of the changed lines, one at a time, each turn a check red; the unmutated card passes. Three examples:
+With main's card, the first seven of the new checks in `tests/card.mjs` go red and the block then stops at the formatter main does not have. So do the chart and status-word checks of `tests/card_browser.mjs` in the pairings of theme and dark mode where the finders measured them. 31 hand mutants of the changed lines, one at a time, each turn a check red; the unmutated card passes. Three examples:
 
 ```
 number format ignored          FAIL  D4-s1-02: each number and clock choice of the Home Assistant profile is followed
@@ -47,21 +47,22 @@ dearer without its own ground  FAIL  D4-s3-71: every status word of the what-if 
 
 ## Figures
 
-The finders' harnesses, main against this branch:
+The finders' harnesses, main against this branch. The count of parted figures reads either kind of blank, which the finder's own did not:
 
 | finding | main | here |
 |---|---|---|
 | texts with a decimal point in Danish, German, Finnish, Norwegian, Swedish | 223 each | 2, 2, 0, 0, 0 |
 | AM/PM texts with a 24-hour profile | 313 | 0 |
 | worst error of a hovered price in euro | 42.9 % | 1.2 % |
-| receipt amounts parted from their unit at 375 px | 20 of 96 | 0 |
-| receipt figures cut at a phone's edge, seven languages and currencies at 360, 375, 390 and 430 px | 0 | 0 |
+| receipt figures parted from their unit at 375 px | 20 of 96 | 0 |
 | percent styles in English, Swedish, German | 2 each | 1 each |
 | German nouns in lower case | 5 | 0 |
 | dashed lines under 3:1 | 8 | 0 |
 | what-if status words under 4.5:1, lowest | 4, 2.39 | 0 |
 | chart marks under their floor, lowest | 11, 1.06 | 0 |
 | step powers the card and the program judge differently | 5 of 10 | 0 |
+
+On a phone, in Roboto at 320, 360, 375 and 390 px, in seven languages and currencies: main cuts the receipt's costs in 4 of the 28 cases, this branch in none, and the hours under the replay stand apart. At 360 px the table has at least 20 px to spare; on main it had 11.5.
 
 The 2 left in Danish and German are `1.238 kWh`: a point that groups thousands, as those languages write it.
 
@@ -70,9 +71,9 @@ The 2 left in Danish and German are `1.238 kWh`: a point that groups thousands, 
 
 ## Architecture score
 
-@SCORE@
+Architecture score: dS +1.1979 IMPROVES
 
-`card_clone_copies` falls from 38 to 18 and `card_rule_copies` from 12 to 3; both caps are lowered to those values.
+`card_clone_copies` falls from 38 to 16 and `card_rule_copies` from 12 to 3; both caps are lowered to those values.
 
 ## Red checks
 
