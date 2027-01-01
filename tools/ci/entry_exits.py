@@ -28,6 +28,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -41,6 +42,10 @@ P = "tools/policy"
 ROT = f"{P}/fixtures/policy-rot/prepr"
 ZERO = "0" * 40
 Edit = Callable[[Path], None]
+# What the rows' programs read.
+HOLDS = ("tools", ".claude", ".cursor", ".agents", ".github", "dev/governance", "dev/programme/rosters", "dev/programme/carries", "dev/programme/*.*",
+         "dev/audit/config", "dev/audit/rounds/round6/D11/fix/codeowners_gap.py", "tests/layout.*", "tests/structure_budgets.json",
+         "tests/run.sh", "custom_components/heatpump_optimizer/manifest.json", "CLAUDE.md", "AGENTS.md", "VERSION")
 
 
 class Row(NamedTuple):
@@ -191,6 +196,21 @@ ROWS = (
 )
 
 
+def copied(dst: Path) -> Path:
+    """The files of HOLDS, as a repository of its own. Not a clone: that reads ROOT's objects, and a step
+    that does is started for every diff."""
+    ls = subprocess.run(["git", "ls-files", "-z", "-c", "-o", "--exclude-standard", "--", *HOLDS], cwd=ROOT, capture_output=True,
+                        text=True, check=True).stdout
+    for rel in filter(None, ls.split("\0")):
+        if (ROOT / rel).is_file():
+            (dst / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rel, dst / rel)
+    for cmd in (["init", "-q"], ["add", "-Af"], ["-c", "user.name=x", "-c", "user.email=x@x", "-c", "commit.gpgsign=false", "commit", "-q",
+                                                "--no-verify", "-m", "the tree under test"]):
+        subprocess.run(["git", *cmd], cwd=dst, check=True)
+    return dst
+
+
 def clean(tree: Path) -> None:
     for cmd in (["checkout", "-q", "--", "."], ["clean", "-qfd"]):
         subprocess.run(["git", *cmd], cwd=tree, check=True)
@@ -209,7 +229,7 @@ def drive(row: Row, tree: Path) -> str:
     if row.green:
         rc, out = run(row.green, tree)
         if rc:
-            return f"the green command exited {rc}: {out.strip()[-160:]}"
+            return f"the green command exited {rc}: {out.strip()[-900:]}"
     try:
         row.edit(tree)
         rc, out = run(row.red, tree)
@@ -220,7 +240,7 @@ def drive(row: Row, tree: Path) -> str:
     if rc == 0:
         return "the violation was accepted (exit 0)"
     gone = [s for s in ([row.says] if isinstance(row.says, str) else row.says) if s not in out]
-    return f"exit {rc} without {gone}: {out.strip()[-160:]}" if gone else ""
+    return f"exit {rc} without {gone}: {out.strip()[-900:]}" if gone else ""
 
 
 def planted(tree: Path) -> list[tuple[str, bool]]:
@@ -247,13 +267,9 @@ def planted(tree: Path) -> list[tuple[str, bool]]:
 
 
 def self_test(only: list[str]) -> int:
-    sys.path.insert(0, str(HERE))
-    from selftest_scope import scratch_clone
     bad = n = 0
     with tempfile.TemporaryDirectory() as d:
-        tree = scratch_clone(ROOT, Path(d) / "t")
-        subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@x", "-c", "commit.gpgsign=false", "commit", "-q",
-                        "--no-verify", "--allow-empty", "-m", "the tree under test"], cwd=tree, check=True)
+        tree = copied(Path(d) / "t")
         found = planted(tree) if not only else []
         found += [(r.name, drive(r, tree)) for r in ROWS if not only or any(o in r.name for o in only)]
         for name, why in found:
