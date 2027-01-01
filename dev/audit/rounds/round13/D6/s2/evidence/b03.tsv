@@ -1,0 +1,103 @@
+1314adc27b	nocode	n/a	n/a	Heading; the placeholder is filled from quick_setup.proposed_answers.
+dcf112646e	agree	quick_setup.py:323	CONF_TWO_ZONE_MODE: TWO_ZONE_MODE_ON if two_zone else TWO_ZONE_MODE_OFF,	On stores two-zone mode on, off stores it off.
+f92e9c169a	contradict	emitters.py:283	slab if any(one.kind == EMITTER_FLOOR for one in zone) else None	Minor: the lower floor has a slab only when its emitter is floor heating; with lower-floor radiators, selectable on this page, the two-zone model gives it none.
+5ef5c044d8	nocode	n/a	n/a	Physical description.
+c8f781c42a	agree	quick_setup.py:225	QUICK_SETUP_BUFFER_VOLUME if answer[FIELD_BUFFER_TANK] else DEFAULT_BUFFER_TANK_VOLUME	Writes 500 (qs:95), else 35.0 (const.py:1532).
+25b03cebfd	agree	thermal_model.py:326	mixing_valve.is_throttling(self.mixing_valve_mode)	Store only with a throttling valve and volume >= 100 L (thermal_model.py:327).
+1bc6910677	nocode	n/a	n/a	Description of the tank role.
+65bbd782a2	nocode	n/a	n/a	Instruction.
+cda366ab00	nocode	n/a	n/a	Physical description.
+019d087b70	contradict	quick_setup.py:327	CONF_WOOD_FURNACE_ENABLED: bool(	Minor: this answer writes only the furnace flag; no wood settings are written (probes and tank volume come from picks and the wood buffer tank question, qs:240-248).
+db956e7d84	agree	dhw_planner.py:1153	if getattr(initial_state, "external_heat_active", False) or getattr(	Detection needs furnace and option (coordinator.py:3596); covered discretionary charges in the next 2 h are masked, also during the decay after.
+ea59b0ea9f	agree	external_heat.py:535	state.free_heat_kw = state.displacement * max(	Free heat needs outlet, pump-tank and wood-top readings (eh:518-523) and is fed to the solve (coordinator.py:3723).
+b26cedbb16	agree	coordinator.py:3596	enabled=wood_furnace_on(ctx._config) and ctx._config.external_heat_detection_enabled,	No valve condition on detection or on the forecast.
+13467f99ae	nocode	n/a	n/a	Description of the physical tank.
+51c1f5d9d7	agree	config_flow.py:1247	_suggested_optional(current, CONF_WOOD_TANK_TOP_ENTITY): _prefill_row(CONF_WOOD_TANK_TOP_ENTITY).widget,	Both probe pickers are on the page.
+723f6ad722	agree	thermal_model.py:435	elif self.several_zones and self.wood_tank_configured:	Planning also needs the top reading (eh:97, coordinator.py:4347) and an override can select single tank; note the furnace answer must also be on (thermal_model.py:1148).
+d912b4ffd6	agree	external_heat.py:114	return mean - (hp_tank + WOOD_TANK_MIN_MARGIN)	Average (eh:99), margin 2.0 (const.py:397), clamped at zero (eh:503).
+ff62ca0861	agree	external_heat.py:100	return top - 5.0	Top-only bulk is top minus 5.0.
+3a458fd58f	nocode	n/a	n/a	Cross-reference.
+f3c559fd50	agree	external_heat.py:96	if top is None:	Bottom alone gives None, top alone gives an estimate (pump-side tank reading still needed, eh:112).
+5eaf07437c	nocode	n/a	n/a	Heading.
+246baea507	agree	topology.py:1179	value = slot["entity"] or _tr("not configured", lang)	Unassigned driven slots print as not configured; assign-only slots are left out (setup_slots.py:263).
+5b1823cf37	contradict	config_flow.py:3083	if user_input is None and not self._quick_path:	Quick setup opens this page unconditionally (device_prefill with no input never checks for a device), so the claim shows on installs with no heat pump device.
+f5a999155c	agree	config_flow.py:2965	return self._offer(suggested, notes)	First submit only shows suggestions; data is updated on the second (cf:2981).
+5b642d01cc	agree	config_flow.py:2948	return await self._after_device_page()	Empty pick continues to quick setup or finish_setup.
+c6cad35ab5	agree	modbus_prefill.py:289	"found": str(len(snap)),	Count of entities that resolved with a state.
+2deca6724c	partial	modbus_prefill.py:287	heater = _register(snap, 601)	Searched for any test of 601 or 7: only this display read, so the meaning of 7 is a device fact; no source table or name role resolves r601, so the device page always shows a dash.
+835f9bf515	agree	device_prefill.py:337	if source.get(role) == name_match.SOURCE	Lists the roles a name filled.
+a3343aac4f	agree	device_prefill.py:346	tables = sorted({label for label in source.values() if label != name_match.SOURCE})	Lists the table platforms used.
+7ed7ba3af2	nocode	n/a	n/a	Field help.
+f8df6e4c01	agree	device_prefill.py:304	for match in name_match.matches(pool, taken=roles):	Source tables first, names for the rest.
+b265f443a9	agree	config_flow.py:2948	return await self._after_device_page()	Empty pick skips the pre-fill.
+7a04f5901b	agree	device_prefill.py:131	("number", "DHWSET"): ("r404", 1.0),	Table or name match (name_match r404), scale 1.0.
+05d08d414a	nocode	n/a	n/a	Advice.
+8c80e4b8b2	agree	name_match.py:168	"r406": Role(("number",), (), "temperature"),	Only the name fallback fills r406, scale 1.0; suggested as min temperature (mp:244).
+c9447ebdc1	nocode	n/a	n/a	Advice.
+d74fd54124	agree	name_match.py:167	"r405": Role(("number",), (), "temperature"),	Name match only, suggested as legionella temperature (mp:243).
+1e0da1c40f	agree	modbus_prefill.py:243	round(capacity / cop, 1) if capacity and capacity > 0 else None	Capacity over the nominal COP in force (mp:255).
+b7914ec6c4	agree	modbus_prefill.py:269	if slot in snap and slot != "unit_capacity" and not current.get(slot):	Entity slots are suggested only while empty.
+7959d89e22	nocode	n/a	n/a	Advice.
+1a249614e7	agree	modbus_prefill.py:269	if slot in snap and slot != "unit_capacity" and not current.get(slot):	Suggested only while the slot is empty (table or name match).
+20bbfc7201	agree	modbus_prefill.py:269	if slot in snap and slot != "unit_capacity" and not current.get(slot):	Suggested only while the slot is empty (table or name match).
+382687c341	agree	modbus_prefill.py:269	if slot in snap and slot != "unit_capacity" and not current.get(slot):	Suggested only while the slot is empty (table or name match).
+5846a5996a	agree	modbus_prefill.py:269	if slot in snap and slot != "unit_capacity" and not current.get(slot):	Suggested only while the slot is empty (table or name match).
+51768fdbf9	agree	device_prefill.py:130	("switch", "night_mode"): (CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, 1.0),	Table match only; only while empty (mp:269).
+1aeb236f59	agree	device_prefill.py:130	("switch", "night_mode"): (CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, 1.0),	The matched entity is the switch domain.
+4b61d0a634	agree	modbus_prefill.py:104	CONF_HEAT_PUMP_FAULT_ENTITY: "binary_sensor.{p}_alarm",	Also the Tuya fault binary sensor (device_prefill.py:134); only while empty (mp:269).
+45bb5036e2	agree	pump_signals.py:612	elif fault is True:	Fault freezes learning; duty_switch.py:164 voids the measurement (it also holds actuation after 10 min by default, fault_hold.py:56).
+f163589128	partial	modbus_prefill.py:104	CONF_HEAT_PUMP_FAULT_ENTITY: "binary_sensor.{p}_alarm",	Any on reading counts as a fault (pump_signals.py:603-612); that the package alarm includes warnings is in an external package not in this tree, only a comment at mp:103.
+18037dffec	agree	modbus_prefill.py:275	if listed is not None and not current.get(CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES):	Tuya fault_description (device_prefill.py:135), only while empty.
+b2e186aac2	contradict	fault_log.py:110	if len(log.episodes) > EPISODES_MAX:	Minor: only the last 200 closed faults are kept, older ones are dropped (EPISODES_MAX = 200), not each fault.
+25bb831fa1	nocode	n/a	n/a	Advice.
+9a1513d72a	contradict	config_flow.py:3085	return await self.async_step_device_prefill()	After the assistant step the next form is the device pre-fill page; the suggested values are reviewed on the quick setup form after it (af:686).
+ab80a740b0	agree	assistant.py:857	def build_setup_brief() -> dict[str, Any]:	Brief takes no installation state and its keys hold no temperatures.
+16c2158db4	agree	assistant.py:46	_MAX_SUGGESTIONS: Final = 12	More than 12 is refused (az:525); accepted values pre-fill quick setup (af:685).
+aad056546f	agree	assistant_flow.py:678	return await self.async_step_finish_setup()	Empty answer or empty entity returns to the setup menu.
+745bee5c6f	contradict	assistant.py:879	extra = f"\nHouse description:\n{_sanitize_reason(notes)}\n" if notes.strip() else ""	Minor: the typed description is not sent as typed; it is stripped of URLs and markdown and cut to 200 characters (az:396-397).
+0be72533d3	agree	assistant.py:886	"mixing_valve_mode, pv_enabled, or temperatures"	Setup catalog (_SETUP_CATALOG in assistant.py) holds no temperature key.
+111423d2ae	contradict	assistant.py:397	cleaned = cleaned[: _MAX_REASON_CHARS - 1].rstrip() + "	Minor: free text is silently cut to 200 characters before it is added to the prompt (az:880).
+2d7b668aa4	agree	assistant_flow.py:711	instructions = assistant.render_setup_prompt(brief, lang, notes)	Notes go only into the prompt; never put in flow data.
+a330d34735	agree	zone_flow.py:340	return key in (CONF_TWO_ZONE_MODE, quick_setup.FIELD_TWO_ZONE) and bool(stored_groups(config))	Stored groups supersede the zone choice (thermal_model.py nzone_active).
+b402befb21	agree	zone_flow.py:161	write: dict[str, Any] = {CONF_ZONE_GROUPS: None} if config.get(CONF_ZONE_GROUPS) else {}	Removing all clears the stored groups.
+c1515f7507	agree	zone_flow.py:207	free = [room for room in configured_rooms(self.config()) if room not in taken]	Zone form offers the configured thermometers.
+559d99cfe3	agree	zone_flow.py:158	self.at = None if pick == PICK_ADD else int(pick.removeprefix("zone_")) - 1	Picking a zone opens its form.
+0f447a8934	contradict	zone_flow.py:161	write: dict[str, Any] = {CONF_ZONE_GROUPS: None} if config.get(CONF_ZONE_GROUPS) else {}	Minor: choosing Remove all zones also writes at once, without choosing Save the zones.
+37fbfb1805	agree	thermal_model.py:680	return tuple(house * g.ua_share / shares for g in self.zone_groups)	Loss is split by share; area is normalised too (zone_groups.py in_house).
+b484645916	agree	zone_answers.py:96	return "rooms", "zone_room_taken"	A room already in another zone is refused.
+2afb19152d	agree	zone_answers.py:160	emitter_share=0.0 if answer.emitter == EMITTER_NONE else answer.area_m2 * answer.loss_factor,	No emitter gets no heat share.
+8485325b36	agree	zone_answers.py:156	ua_share=answer.area_m2 * answer.loss_factor,	Factor multiplies area.
+c5e47f3f13	agree	zone_solver.py:95	if day is None or not zone.from_house:	No day target keeps the house band.
+6dc10675b3	agree	zone_answers.py:97	if answer.emitter == EMITTER_NONE and answer.day_c is None:	A zone without emitter and target is refused.
+9b8740949f	agree	zone_solver.py:97	night = day if zone.night_c is None else zone.night_c	Empty night uses the day target.
+cbb6718b33	nocode	n/a	n/a	Field help.
+67d155068a	agree	thermal_model.py:680	return tuple(house * g.ua_share / shares for g in self.zone_groups)	Shares only; in_house divides area by the total.
+649c1b7171	agree	zone_flow.py:181	self.draft = others	Removed from the draft that is written on save.
+b86c79a622	agree	config_flow.py:460	return None if verdict == "ok" else "invalid_tibber_token" if verdict == "invalid_auth" else "cannot_connect"	Only Tibber refusal gives invalid token.
+3cf872f82d	nocode	n/a	n/a	Advice.
+4aaae4987c	agree	config_flow.py:458	return "tibber_token_required"	Empty token refused.
+4b86c1bfcb	agree	config_flow.py:472	return "price_entity_required"	Empty entity refused.
+03891e9d38	agree	price_model.py:990	return PriceFailure("Price entity is empty", ENTITY_EMPTY)	Missing, unknown or unavailable state without a series.
+7a1374f38b	nocode	n/a	n/a	Advice.
+2a0be4b25e	agree	price_model.py:970	return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)	No series attributes.
+a570fd017f	nocode	n/a	n/a	Advice.
+07cba4e287	agree	config_flow.py:452	return "cannot_connect"	Network failure or unexpected HTTP status.
+5537adc959	nocode	n/a	n/a	Advice.
+f9b6c9cd74	agree	dhw_schedule.py:721	return ERROR_INVALID	Unparseable spec.
+f4f514c654	agree	dhw_schedule.py:178	f"Invalid time '{token}' (expected HH:MM)", reason="invalid_time", token=token	24-hour HH[:MM], comma separated (ds _segments).
+a5e6c544e2	agree	dhw_schedule.py:722	if any(window_minutes(w) < MIN_WINDOW_MINUTES for w in windows):	Minimum 15 minutes.
+5cf9709b9c	agree	dhw_schedule.py:566	opens = minutes - minutes % step	Openings are floored to the step, so a short frame binds a whole step.
+73ec155013	agree	dhw_schedule.py:567	out.append((start, end) if opens == minutes else (opens / 60.0, end))	Starting on the quarter before is what the plan binds.
+ef9089f575	agree	config_flow.py:2484	problem = "silent_mode_window_too_short"	Same 15 minute rule for silent windows.
+577e455087	agree	silent_mode.py:85	if hour_in_windows(step.hour + step.minute / 60.0, day):	Silent caps test only the step start, so a short frame can be missed.
+a325882ac7	agree	config_flow.py:2443	if saved.get(CONF_SILENT_MODE_WINDOWS) and fraction >= 1.0:	Refused at 1.0 with a kept schedule.
+0b75cae3f3	nocode	n/a	n/a	Fix hint.
+3714a6bd98	agree	silent_mode.py:117	and ceiling_kw(fraction, cfg.heat_pump_max_power) < cfg.heat_pump_min_power - 1e-9)	Declared on/off only; selector floor 0.6 makes ceiling fraction times max.
+1ba1b0aabf	nocode	n/a	n/a	Fix hint.
+6a9616c4cf	agree	const.py:1563	DHW_MIN_TEMP_SETPOINT_MARGIN: Final = 5.0	Margin 5.0; minimum above setpoint minus 5 is refused (cf:1016).
+e12fbfdc88	agree	comfort_band.py:336	if minimum > target:	Minimum above target.
+04bc73c9f2	agree	comfort_band.py:346	if target > maximum:	Maximum below target.
+fcde73ad5d	agree	comfort_band.py:238	if night > day:	Night above day.
+2a8fac750e	agree	comfort_band.py:283	if night_limit is not None and night < night_limit <= COMFORT_TEMP_NIGHT_SELECTOR_MAX:	Limit is minimum less night offset.
+fce54361a2	agree	comfort_band.py:250	if start >= end:	End at or before start.
+99e33c0e70	agree	comfort_band.py:272	if (night_limit is not None and day < minimum) or day > maximum:	Day outside band, or night above maximum (holiday day floor is exempt, error not raised there).

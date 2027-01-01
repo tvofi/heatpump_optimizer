@@ -1,0 +1,129 @@
+notifications.yaml#9aca57e6bb	agree	blueprints/automation/notifications.yaml:189	- "{{ trigger.event.event_type == 'heatpump_optimizer_manual_plan_released' }}"	notifier.py:53 defines this event name and notifier.py:316 fires it.
+notifications.yaml#de04bfd4f3	agree	blueprints/automation/notifications.yaml:190	- "{{ notify_manual_release }}"	Gates on the notify_manual_release input, default true.
+notifications.yaml#94ef3c66e0.3	agree	blueprints/automation/notifications.yaml:191	- "{{ not quiet }}"	Quiet template at the blueprint variables holds this event back.
+notifications.yaml#13b34c38fd.4	agree	blueprints/automation/notifications.yaml:193	- action: notify.send_message	The manual-release branch calls notify.send_message like the others.
+notifications.yaml#2a29fb0133.4	agree	blueprints/automation/notifications.yaml:195	entity_id: !input notify_entity	Target is the notify entity input, domain notify.
+notifications.yaml#263328d747	agree	blueprints/automation/notifications.yaml:197	title: Heat pump optimizer, manual plan released	Title of the released-branch message.
+notifications.yaml#27f45f7ba7	agree	blueprints/automation/notifications.yaml:199	Safety released {{ data.steps | length }} {{ data.channel }}	notifier.py:70-72 carries channel, steps list and reason.
+notify_on_manual_plan.yaml#344fb0dc8e	agree	blueprints/automation/notify_on_manual_plan.yaml:2	name: Heat Pump Optimizer - notify when a manual plan takes over	The blueprint triggers on manual_override and posts a notification.
+notify_on_manual_plan.yaml#0464d6ba39	contradict	blueprints/automation/notify_on_manual_plan.yaml:50	or (trigger.from_state.attributes.get('manual_override') or {}).get('expires_at')	"once per override" and "a replacing override notifies again" are false: only expires_at is compared, so a replacement with the same explicit expiry is silent, and an unavailable from_state (integration reload) re-notifies the same override.
+notify_on_manual_plan.yaml#2c006b86c9	agree	custom_components/heatpump_optimizer/manual_plan.py:317	"expires_at": self.expires_at.isoformat(),	state_at (manual_plan.py:314) returns None once expired or mode off, else a dict with expires_at; sensor.py:1693 publishes it.
+notify_on_manual_plan.yaml#3407af0944	agree	custom_components/heatpump_optimizer/optimizer.py:4573	rel_s, rel_d = self._safety_release_steps(	Forced-off pins are released on comfort floor and DHW requirement (includes legionella, optimizer.py:5081) and published as released_* (manual_plan.py:320); a blocked channel releases nothing since it cannot run.
+notify_on_manual_plan.yaml#140a37a9e7	agree	blueprints/automation/notify_on_manual_plan.yaml:18	name: Plan Space Heating sensor	The input is the Plan Space Heating sensor (strings.json:3409-3410).
+notify_on_manual_plan.yaml#d4cc1b9005	agree	custom_components/heatpump_optimizer/manual_plan.py:313	if mode == MODE_OFF or self.is_expired(solve_now):	The attribute is null once expired or with the optimizer off, otherwise set while the override is stored.
+notify_on_manual_plan.yaml#73db6a89d8	agree	custom_components/heatpump_optimizer/entity.py:431	object_id = f"heat_pump_optimizer_{lead}{translation_key}"	entity.py:432 assigns the id explicitly, independent of the entry title.
+notify_on_manual_plan.yaml#dcb718ec51	agree	custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:6967	space: ["_plan_space_heating", "_space_heating_plan"],	The registry keeps an existing id by unique_id and the default is the new id (notify_on_manual_plan.yaml:26); no code renames it.
+notify_on_manual_plan.yaml#6174cb24ff	agree	blueprints/automation/notify_on_manual_plan.yaml:30	integration: heatpump_optimizer	Selector filter is integration heatpump_optimizer, domain sensor (line 31).
+notify_on_manual_plan.yaml#543ae91b3e	agree	blueprints/automation/notify_on_manual_plan.yaml:34	description: The title of the notification.	Title input with name at line 33, used at line 55.
+notify_on_manual_plan.yaml#ccec90b811	agree	blueprints/automation/notify_on_manual_plan.yaml:35	default: "Manual plan active"	Default title.
+notify_on_manual_plan.yaml#528da71781	agree	blueprints/automation/notify_on_manual_plan.yaml:39	plan_sensor: !input plan_sensor	Variable bound to the plan sensor input.
+notify_on_manual_plan.yaml#4630838674	agree	blueprints/automation/notify_on_manual_plan.yaml:43	attribute: manual_override	State trigger on the manual_override attribute of the input sensor (lines 41-43).
+notify_on_manual_plan.yaml#c470a72f9b	agree	blueprints/automation/notify_on_manual_plan.yaml:45	- "{{ trigger.to_state.attributes.get('manual_override') is not none }}"	Condition requires a non-null attribute.
+notify_on_manual_plan.yaml#30319adf5a	partial	custom_components/heatpump_optimizer/manual_plan.py:272	[ReleasedStep(step=i, reason="safety") for i in steps]	released_* are re-derived each solve, but the attribute changes only if the indices differ, not necessarily at every releasing solve.
+notify_on_manual_plan.yaml#8140d54173	contradict	blueprints/automation/notify_on_manual_plan.yaml:50	or (trigger.from_state.attributes.get('manual_override') or {}).get('expires_at')	"only that notifies again" is false: a from_state that is unavailable or null-attribute (reload, optimizer off then on) yields None != expiry and re-notifies the same expiry.
+notify_on_manual_plan.yaml#40af98fb77	agree	blueprints/automation/notify_on_manual_plan.yaml:50	or (trigger.from_state.attributes.get('manual_override') or {}).get('expires_at')	This is the template line itself.
+notify_on_manual_plan.yaml#dc107a1946	agree	blueprints/automation/notify_on_manual_plan.yaml:53	- service: notify.persistent_notification	Action is notify.persistent_notification.
+notify_on_manual_plan.yaml#b7a7bfff60	agree	blueprints/automation/notify_on_manual_plan.yaml:55	title: !input notification_title	Title comes from the input.
+notify_on_manual_plan.yaml#9491c73dc8	agree	blueprints/automation/notify_on_manual_plan.yaml:58	{{ state_attr(plan_sensor, 'manual_override').expires_at }}.	Message states the override expires_at; manual_plan.py:431 holds that expiry.
+notify_wood_cheaper_window.yaml#9b622300d2	agree	blueprints/automation/notify_wood_cheaper_window.yaml:2	name: Heat Pump Optimizer - notify when wood beats the heat pump today	Automation notifies from the wood_cheaper binary sensor.
+notify_wood_cheaper_window.yaml#a980339cc8	agree	custom_components/heatpump_optimizer/wood_fuel.py:277	return max(utc_shift(first_start, -timedelta(minutes=lead_minutes)), now, key=utc_instant), first_start	Windows and lighting window are local ISO times (wood_fuel.py:593) formatted to HH:MM; a window already open means light now.
+notify_wood_cheaper_window.yaml#470910367f	agree	custom_components/heatpump_optimizer/binary_sensor.py:322	"cheaper_windows": fuel.get("cheaper_windows") or [],	Attributes at binary_sensor.py:322-324; the lead option is read at wood_fuel.py:594 and sits on the building page (config_flow.py:1825).
+notify_wood_cheaper_window.yaml#38928c3e3e	contradict	blueprints/automation/notify_wood_cheaper_window.yaml:135	seen = namespace(hit=false) %}{% for o in old %}{% if ws <	"optionally a follow-up" (one) is false: every qualifying cheaper_windows change sends again (no once-per-day guard), and new windows are compared only with the previous state, not all earlier plans.
+notify_wood_cheaper_window.yaml#6a72db2ad8	agree	blueprints/automation/notify_wood_cheaper_window.yaml:116	- "{{ windows | count > 0 }}"	Nothing is sent without a window.
+notify_wood_cheaper_window.yaml#33a160e577	agree	custom_components/heatpump_optimizer/strings.json:3537	"name": "Wood Cheaper Than Heat Pump"	The binary sensor name.
+notify_wood_cheaper_window.yaml#f9b674f2e0	agree	custom_components/heatpump_optimizer/binary_sensor.py:307	super().__init__(coordinator, entry, "wood_cheaper", "wood_cheaper")	This is the wood comparison binary sensor.
+notify_wood_cheaper_window.yaml#3c5e287e65	agree	custom_components/heatpump_optimizer/binary_sensor.py:302	_attr_entity_registry_enabled_default = False	Disabled in the registry by default.
+notify_wood_cheaper_window.yaml#93185bd1a8	agree	custom_components/heatpump_optimizer/entity.py:431	object_id = f"heat_pump_optimizer_{lead}{translation_key}"	Id is assigned from the translation key wood_cheaper, not the entry name.
+notify_wood_cheaper_window.yaml#7928936723	agree	blueprints/automation/notify_wood_cheaper_window.yaml:30	domain: binary_sensor	Selector filter is integration heatpump_optimizer, domain binary_sensor (line 29).
+notify_wood_cheaper_window.yaml#77064d5265	agree	blueprints/automation/notify_wood_cheaper_window.yaml:32	      name: Phone	Input name.
+notify_wood_cheaper_window.yaml#86dad0343b	agree	blueprints/automation/notify_wood_cheaper_window.yaml:141	- action: notify.mobile_app_{{ device_attr(notify_device, 'name') | slugify }}	Action is notify.mobile_app_<slugified device name>.
+notify_wood_cheaper_window.yaml#ef3c9f79a9	agree	blueprints/automation/notify_wood_cheaper_window.yaml:38	integration: mobile_app	Device selector limited to mobile_app.
+notify_wood_cheaper_window.yaml#126e16bc6e	agree	blueprints/automation/notify_wood_cheaper_window.yaml:40	name: Send time	Input name of the daily trigger time.
+notify_wood_cheaper_window.yaml#267ce8afa1	agree	blueprints/automation/notify_wood_cheaper_window.yaml:109	at: !input send_time	The daily trigger fires at send_time.
+notify_wood_cheaper_window.yaml#bc2ff19e09	nocode	blueprints/automation/notify_wood_cheaper_window.yaml:44	default: "06:00:00"	Rationale for the 06:00 default.
+notify_wood_cheaper_window.yaml#3ee3096f59	agree	blueprints/automation/notify_wood_cheaper_window.yaml:48	name: Follow up after a replan	Input name.
+notify_wood_cheaper_window.yaml#ea07457a0c	contradict	blueprints/automation/notify_wood_cheaper_window.yaml:135	seen = namespace(hit=false) %}{% for o in old %}{% if ws <	"one more notification" and "no window the plan had before" are false: each qualifying replan sends, and only from_state windows are compared, so a window that vanished and returned notifies again.
+notify_wood_cheaper_window.yaml#1866732e44	contradict	blueprints/automation/notify_wood_cheaper_window.yaml:131	{% set old = (trigger.from_state.attributes.get('cheaper_windows')	"overlaps one already announced, sends nothing" is false: overlap is checked only against the previous state, so a window returning after a gap sends although it overlaps an announced one (the unavailable clause holds, line 126).
+notify_wood_cheaper_window.yaml#1db64989df	agree	blueprints/automation/notify_wood_cheaper_window.yaml:60	name: No follow-up after	Input name.
+notify_wood_cheaper_window.yaml#24a4c9c242	agree	blueprints/automation/notify_wood_cheaper_window.yaml:129	- "{{ now() < today_at(followup_until) }}"	No follow-up once now reaches followup_until.
+notify_wood_cheaper_window.yaml#98f887cdbf	agree	blueprints/automation/notify_wood_cheaper_window.yaml:129	- "{{ now() < today_at(followup_until) }}"	23:59 lets follow-ups run up to 23:59.
+notify_wood_cheaper_window.yaml#768e0c1c69	agree	blueprints/automation/notify_wood_cheaper_window.yaml:68	      name: Title	Input name.
+notify_wood_cheaper_window.yaml#985b171a53	agree	blueprints/automation/notify_wood_cheaper_window.yaml:143	title: !input title_template	title_template is used as the notification title.
+notify_wood_cheaper_window.yaml#8fdb1ff663	agree	blueprints/automation/notify_wood_cheaper_window.yaml:101	lighting_start_text: >-	windows_text and the lighting texts (lines 96-106) are local HH:MM variables usable in the template.
+notify_wood_cheaper_window.yaml#58b1f5ff00	agree	blueprints/automation/notify_wood_cheaper_window.yaml:72	default: "Wood beats the heat pump today"	Default title.
+notify_wood_cheaper_window.yaml#68f4145fee	agree	blueprints/automation/notify_wood_cheaper_window.yaml:76	      name: Message	Input name.
+notify_wood_cheaper_window.yaml#e9822304a7	agree	blueprints/automation/notify_wood_cheaper_window.yaml:144	message: !input message_template	message_template is the notification text.
+notify_wood_cheaper_window.yaml#526f38c9f4	agree	blueprints/automation/notify_wood_cheaper_window.yaml:103	as_timestamp(t) | timestamp_custom('%H:%M') if t else '' }}	Local HH:MM strings; windows are today's only (wood_fuel.py:261).
+notify_wood_cheaper_window.yaml#a4a75d7aff	agree	blueprints/automation/notify_wood_cheaper_window.yaml:82	Firewood is cheaper than the heat pump {{ windows_text }}. Light the	Default message text.
+notify_wood_cheaper_window.yaml#bb94e5e3dc	agree	blueprints/automation/notify_wood_cheaper_window.yaml:83	furnace between {{ lighting_start_text }} and {{ lighting_end_text }}.	Default message text.
+notify_wood_cheaper_window.yaml#e495411107	agree	blueprints/automation/notify_wood_cheaper_window.yaml:86	multiline: true	multiline true (line 86), mode single, max_exceeded silent.
+notify_wood_cheaper_window.yaml#795cd3d681	agree	blueprints/automation/notify_wood_cheaper_window.yaml:95	windows: "{{ state_attr(wood_sensor, 'cheaper_windows') or [] }}"	Variables bound to the inputs and the cheaper_windows attribute (lines 90-95).
+notify_wood_cheaper_window.yaml#149285e10a	agree	blueprints/automation/notify_wood_cheaper_window.yaml:98	ns.parts + [as_timestamp(w.start) | timestamp_custom('%H:%M') ~ '–' ~	Joins each window as start-end in HH:MM.
+notify_wood_cheaper_window.yaml#25fad618b1	agree	blueprints/automation/notify_wood_cheaper_window.yaml:103	as_timestamp(t) | timestamp_custom('%H:%M') if t else '' }}	Formats lighting_start or empty.
+notify_wood_cheaper_window.yaml#d86a0c690f	agree	blueprints/automation/notify_wood_cheaper_window.yaml:106	as_timestamp(t) | timestamp_custom('%H:%M') if t else '' }}	Formats lighting_end or empty.
+notify_wood_cheaper_window.yaml#eee39c79ad	agree	blueprints/automation/notify_wood_cheaper_window.yaml:109	at: !input send_time	Daily time trigger with id daily.
+notify_wood_cheaper_window.yaml#d3e9eb0649	agree	blueprints/automation/notify_wood_cheaper_window.yaml:113	attribute: cheaper_windows	State trigger on cheaper_windows with id replan.
+notify_wood_cheaper_window.yaml#3b2da44f7f	agree	blueprints/automation/notify_wood_cheaper_window.yaml:116	- "{{ windows | count > 0 }}"	Requires at least one window.
+notify_wood_cheaper_window.yaml#3bb5bf7f2b	agree	blueprints/automation/notify_wood_cheaper_window.yaml:117	- "{{ state_attr(wood_sensor, 'lighting_start') is not none }}"	Requires a lighting start.
+notify_wood_cheaper_window.yaml#f7f0d87faa	agree	blueprints/automation/notify_wood_cheaper_window.yaml:118	- condition: or	Or of the daily and replan paths.
+notify_wood_cheaper_window.yaml#f2c6d537e7	agree	blueprints/automation/notify_wood_cheaper_window.yaml:120	- "{{ trigger.id == 'daily' }}"	Daily path.
+notify_wood_cheaper_window.yaml#48c044d476	agree	blueprints/automation/notify_wood_cheaper_window.yaml:121	- condition: and	And group for the replan path.
+notify_wood_cheaper_window.yaml#376ef68c41	agree	blueprints/automation/notify_wood_cheaper_window.yaml:123	- "{{ notify_on_replan }}"	Follow-up switch.
+notify_wood_cheaper_window.yaml#9bd7b38456	agree	blueprints/automation/notify_wood_cheaper_window.yaml:126	else none %}{{ prev is not none and prev.state not in	Excludes a missing or unavailable/unknown previous state.
+notify_wood_cheaper_window.yaml#7bb2e199a5	agree	blueprints/automation/notify_wood_cheaper_window.yaml:128	- "{{ now() >= today_at(send_time) }}"	Only after send time.
+notify_wood_cheaper_window.yaml#9a905ae901	agree	blueprints/automation/notify_wood_cheaper_window.yaml:129	- "{{ now() < today_at(followup_until) }}"	Only before the cut-off.
+notify_wood_cheaper_window.yaml#8d45b9a79b	agree	blueprints/automation/notify_wood_cheaper_window.yaml:131	{% set old = (trigger.from_state.attributes.get('cheaper_windows')	Compares new windows with the previous state windows.
+notify_wood_cheaper_window.yaml#7c3304e681	agree	blueprints/automation/notify_wood_cheaper_window.yaml:138	> as_timestamp(now()) %}{% set ns.new = true %}{% endif %}{% endfor	Only a not-yet-open unseen window sets new.
+notify_wood_cheaper_window.yaml#cf536ffa15	agree	blueprints/automation/notify_wood_cheaper_window.yaml:141	- action: notify.mobile_app_{{ device_attr(notify_device, 'name') | slugify }}	The action line itself.
+notify_wood_cheaper_window.yaml#429f077f4d	agree	blueprints/automation/notify_wood_cheaper_window.yaml:143	title: !input title_template	Title and message inputs (lines 143-144).
+manifest.json#b2bbf68d81	agree	custom_components/heatpump_optimizer/const.py:9	DOMAIN: Final = "heatpump_optimizer"	Matches the manifest domain.
+manifest.json#087bd12ed8	nocode	custom_components/heatpump_optimizer/manifest.json:3	"name": "Heat Pump Cost Optimizer",	Display name declaration.
+manifest.json#0697181780	agree	custom_components/heatpump_optimizer/assistant_flow.py:49	AI_TASK_DOMAIN: Final = "ai_task"	ai_task is used optionally, listed in after_dependencies.
+manifest.json#6c6756c82e	agree	custom_components/heatpump_optimizer/coordinator.py:37	from homeassistant.components import mqtt	mqtt is used; listed in after_dependencies.
+manifest.json#85b570a7d3	agree	custom_components/heatpump_optimizer/scenario_offer.py:40	EXTERNAL_INTEGRATION_DOMAIN: Final = "nuclear_whatif"	Optional external integration.
+manifest.json#08c8d80b06	agree	custom_components/heatpump_optimizer/debugger.py:1047	if "recorder" not in self._hass.config.components:	Recorder is optional and checked.
+manifest.json#8163992ffd	nocode	custom_components/heatpump_optimizer/manifest.json:11	"climate.heat_pumps_air_conditioning",	Category metadata.
+manifest.json#ab448533bd	nocode	custom_components/heatpump_optimizer/manifest.json:12	"energy.energy_prices"	Category metadata.
+manifest.json#7dd1e350f8	nocode	custom_components/heatpump_optimizer/manifest.json:14	"codeowners": [	Code owner metadata.
+manifest.json#77b5f8e343	agree	custom_components/heatpump_optimizer/frontend.py:50	await hass.http.async_register_static_paths(	http is used to serve the frontend.
+manifest.json#5c417adb97	nocode	custom_components/heatpump_optimizer/manifest.json:21	"documentation": "https://github.com/tvofi/heatpump_optimizer",	Documentation URL.
+manifest.json#5c8d1b37ea	agree	custom_components/heatpump_optimizer/open_meteo.py:340	session = async_get_clientsession(self._hass)	Data is polled from a cloud API over HTTP.
+manifest.json#a79e6508af	nocode	custom_components/heatpump_optimizer/manifest.json:23	"issue_tracker": "https://github.com/tvofi/heatpump_optimizer/issues",	Issue tracker URL.
+manifest.json#eefc1767fe	agree	custom_components/heatpump_optimizer/manifest.json:24	"quality_scale": "platinum",	Self-declared tier; quality_scale.yaml has no status: todo row.
+manifest.json#9e50c492c2	agree	custom_components/heatpump_optimizer/optimizer.py:55	import numpy as np	numpy is imported; the minimum version itself is a packaging choice.
+manifest.json#2d8b5dd3ac	agree	custom_components/heatpump_optimizer/optimizer.py:56	from scipy.optimize import minimize	scipy is imported; the minimum version itself is a packaging choice.
+services.yaml#1d3b6ce740	agree	custom_components/heatpump_optimizer/services.yaml:13	run_optimization:	The file holds only fields and selectors, no name or description keys.
+services.yaml#e27f98c98b	agree	custom_components/heatpump_optimizer/strings.json:3598	  "services": {	strings.json carries the services section.
+services.yaml#e8edb0d95f	agree	custom_components/heatpump_optimizer/strings.json:3598	  "services": {	The catalogue section named is "services" in strings.json.
+services.yaml#d96dd0197c	nocode	custom_components/heatpump_optimizer/services.yaml:3	# is what async_get_all_descriptions prefers over the value here (#558 D5).	Home Assistant core behaviour.
+services.yaml#b2198ae84e	nocode	custom_components/heatpump_optimizer/services.yaml:4	# hassfest allows a custom integration to keep them in either place, so	hassfest behaviour.
+services.yaml#8acb3a7ffb	nocode	custom_components/heatpump_optimizer/services.yaml:5	# nothing upstream would catch the two copies drifting apart.	Statement about upstream tooling.
+services.yaml#a8b7a72ae0	agree	custom_components/heatpump_optimizer/services.py:1635	async_register_admin_service(	Admin actions use async_register_admin_service.
+services.yaml#0ffe371bf0	agree	custom_components/heatpump_optimizer/services.py:1635	async_register_admin_service(	The HA helper rejects non-admin users and lets userless automation calls through.
+services.yaml#b3b5aaea26	agree	custom_components/heatpump_optimizer/services.py:1638	SERVICE_SET_THERMAL_PARAMS,	The ten admin registrations at services.py:1635-1732 include these.
+services.yaml#22a10a46f7	agree	custom_components/heatpump_optimizer/services.py:1721	SERVICE_DEBUG_COLLECT,	factory_reset, debug_collect and reset_heat_loss_learners are admin-registered.
+services.yaml#0c2cee7649	agree	custom_components/heatpump_optimizer/services.py:1727	hass, DOMAIN, SERVICE_EXPORT_TUNING_BRIEF, partial(handle_export_tuning_brief, hass),	restore_snapshot, export_tuning_brief and suggest_settings are admin-registered.
+services.yaml#2215e16479	agree	custom_components/heatpump_optimizer/services.py:1619	SERVICE_SET_MODE,	All other actions use hass.services.async_register and no handler checks is_admin.
+services.yaml#0d46b8338b	agree	custom_components/heatpump_optimizer/services.py:1675	SERVICE_APPLY_MANUAL_PLAN,	Remaining actions are registered without the admin helper.
+services.yaml#4c8a2b2fcc	agree	custom_components/heatpump_optimizer/services.py:124	SERVICE_SCHEMA_RUN_OPTIMIZATION = vol.Schema({})	Schema is empty.
+services.yaml#7a6be99dd3	agree	custom_components/heatpump_optimizer/strings.json:3598	  "services": {	Names and descriptions are in strings.json services.
+services.yaml#dd2986bfcb	agree	custom_components/heatpump_optimizer/strings.json:3598	  "services": {	run_optimization has fields {} here and its text in the catalogue.
+services.yaml#5ffe533b83	agree	custom_components/heatpump_optimizer/services.py:200	vol.Optional("active"): cv.boolean,	Example true matches the boolean field.
+services.yaml#2be88ca424	agree	custom_components/heatpump_optimizer/services.py:200	vol.Optional("active"): cv.boolean,	Boolean selector matches set_away active.
+services.yaml#2be88ca424.1	agree	custom_components/heatpump_optimizer/services.py:201	vol.Optional("return_time"): vol.Any(None, cv.string),	Text selector matches a string return_time.
+services.yaml#35431d3c1d	agree	custom_components/heatpump_optimizer/services.py:216	vol.Required("channel"): vol.In((*boost.CHANNELS, boost.CHANNEL_ALL)),	channel is required and dhw is allowed.
+services.yaml#b824bcb606	agree	custom_components/heatpump_optimizer/boost.py:138	CHANNEL_DHW = "dhw"	dhw is a channel.
+services.yaml#6304086896	agree	custom_components/heatpump_optimizer/boost.py:139	CHANNEL_SPACE = "space"	space is a channel.
+services.yaml#9da982bfbd	agree	custom_components/heatpump_optimizer/boost.py:68	CHANNEL_ALL = "all"	all is accepted (needs block true, services.py:719).
+services.yaml#2be88ca424.2	agree	custom_components/heatpump_optimizer/services.py:217	vol.Optional("entry_id"): cv.string,	Text selector matches an optional string entry_id.
+services.yaml#be2503d2d4	agree	custom_components/heatpump_optimizer/services.py:218	vol.Optional("active", default=True): cv.boolean,	Default true matches the schema.
+services.yaml#2be88ca424.3	agree	custom_components/heatpump_optimizer/services.py:218	vol.Optional("active", default=True): cv.boolean,	Boolean selector matches set_boost active.
+services.yaml#95f910df47	agree	custom_components/heatpump_optimizer/services.py:219	vol.Optional("block", default=False): cv.boolean,	Default false matches the schema.
+services.yaml#2be88ca424.4	agree	custom_components/heatpump_optimizer/services.py:219	vol.Optional("block", default=False): cv.boolean,	Boolean selector matches block.
+services.yaml#eaf3263222	agree	custom_components/heatpump_optimizer/boost.py:62	BOOST_MIN = timedelta(minutes=15)	Bounds 15 min to 8 h (const.py:1223); step 15 is a UI selector only.
+services.yaml#eaf3263222.1	agree	custom_components/heatpump_optimizer/const.py:1223	BOOST_MAX_HOURS: Final = 8.0	extend is checked against the same 15-480 minute bounds.
+services.yaml#5dd10a4f24	agree	custom_components/heatpump_optimizer/services.py:185	vol.Required("mode"): vol.In(	mode is required; auto is in OPERATION_MODES.
+services.yaml#563bb22063	agree	custom_components/heatpump_optimizer/const.py:1861	MODE_AUTO: Final = "auto"	In OPERATION_MODES (const.py:1865).
+services.yaml#fc13be8b66	agree	custom_components/heatpump_optimizer/const.py:1842	MODE_COMFORT: Final = "comfort"	In OPERATION_MODES (const.py:1865).
+services.yaml#23beb8acfd	agree	custom_components/heatpump_optimizer/const.py:1843	MODE_ECONOMY: Final = "economy"	In OPERATION_MODES (const.py:1865).
+services.yaml#74b106ac39	agree	custom_components/heatpump_optimizer/const.py:1860	MODE_BOOST: Final = "boost"	In OPERATION_MODES (const.py:1865).

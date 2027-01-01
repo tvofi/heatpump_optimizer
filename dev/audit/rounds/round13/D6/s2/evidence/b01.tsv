@@ -1,0 +1,103 @@
+7ba2d58eb0	agree	config_flow.py:1261	vol.Required(CONF_WEATHER_ENTITY): _prefill_row(CONF_WEATHER_ENTITY).widget,	First screen asks price source and weather entity.
+f77ce96402	agree	config_flow.py:2820	return await self.async_step_price_sensor()	Source page follows; scenario_offer.py after_user_step then goes to optional sensors.
+54833b930b	nocode			Disclaimer.
+9777ce36e9	agree	config_flow.py:3067	title=self._data.get(CONF_NAME, DEFAULT_DEVICE_NAME),	Name becomes the entry title.
+346a3d71c2	agree	entity.py:48	if title and title != DEFAULT_DEVICE_NAME:	Device name follows the title; object ids are pinned (entity.py:432) so HA suffixes a second entry.
+d35821aac6	agree	config_flow.py:2839	error = None if user_input is None else await tibber_token_error(self.hass, user_input.get(CONF_TIBBER_TOKEN))	Tibber path takes a token.
+1384117536	agree	price_model.py:1026	return EntryConfig.from_mapping(config).price_source == PRICE_SOURCE_ENTITY	Entity source reads a price sensor.
+a7d3cfd42d	agree	coordinator.py:2173	row["wind_speed"] = finite_float(entry.get("wind_speed"), 0.0) * wind	Weather entity forecast supplies wind and precipitation rows.
+91c5f2d9f1	agree	optimizer.py:2671	horizon_hours: float = 24.0	24 h horizon; weather field is vol.Required.
+e4fc40400c	agree	scenario_offer.py:726	return await flow.async_step_scenario_savings()	Ticking it opens the scenario page; booking runs at runtime (scenario_savings.py book_interval).
+23dcd45903	agree	price_model.py:1057	session, token, tibber_query_body(TIBBER_PRICE_QUERY_QUARTER)	Prices fetched from Tibber with the token.
+b4ed7ffcf3	agree	price_model.py:1071	session, token, tibber_query_body(TIBBER_PRICE_QUERY)	Quarter query first, hourly query when the quarter reply is unusable.
+6c186549fc	nocode			External instruction.
+1ee86fd09a	nocode			Instruction on reconfigure pre-fill.
+82dd4f2993	agree	price_model.py:1026	return EntryConfig.from_mapping(config).price_source == PRICE_SOURCE_ENTITY	Price entity is read only for the entity source.
+29387bd06c	agree	config_flow.py:3015	effective.pop(key, None)	Reconfigure keeps a submitted value and drops a cleared one.
+5b6fdb622d	agree	price_model.py:1026	return EntryConfig.from_mapping(config).price_source == PRICE_SOURCE_ENTITY	Entity source.
+0baad73745	agree	price_model.py:937	for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):	Reads today and tomorrow series.
+b91abcde7d	agree	price_model.py:937	for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):	raw_today/raw_tomorrow read.
+ceec02074e	agree	price_model.py:1053	token = config.get(CONF_TIBBER_TOKEN)	Only the Tibber fetch path reads the token for prices.
+63d8594cac	agree	scenario_savings.py:328	if not cfg.scenario_savings_enabled or not primary_settled or baseline_kw is None:	Opt-in comparison; currency is a form placeholder.
+ffafdd910a	agree	scenario_savings.py:343	book_priced(ledger, when, SCENARIO_ACTUAL_LINE, actual_kwh, drawn(over, export, actual_kwh / dt), export)	Actual and baseline energy are repriced at the scenario price.
+0baa577461	agree	const.py:576	SCENARIO_SOURCES: Final = (SCENARIO_SOURCE_TEMPLATE, SCENARIO_SOURCE_EXTERNAL)	Two sources.
+0cc07ff413	agree	scenario_savings.py:522	return (p_h + fee_h) if math.isfinite(p_h) else None	Template builds the price, grid fee added after.
+bc8d9d3ace	agree	scenario_savings.py:516	p_h = float(cfg.scenario_flat_price)	Flat constant, fee added after.
+8201f31b1f	agree	scenario_savings.py:197	val = float(spot_price) * float(cfg.scenario_scale) + float(cfg.scenario_offset)	Scale multiplies spot.
+50fbc3046b	agree	scenario_savings.py:197	val = float(spot_price) * float(cfg.scenario_scale) + float(cfg.scenario_offset)	Offset added after scaling.
+e509ba3334	agree	scenario_savings.py:474	or cfg.scenario_template == c.SCENARIO_TEMPLATE_ENTITY	Entity used for entity template or external source.
+1473f64335	agree	scenario_savings.py:223	scaled = [{**r, "total": float(r["total"]) * factor} for r in rows]	Factor multiplies entity prices; default 1.0.
+e372e8e768	nocode			Page introduction.
+1aaec84367	agree	optimizer.py:2842	floor = self.min_temp - under	A lower minimum widens the band the plan may coast in.
+51e95607e7	agree	climate.py:287	await self.coordinator.async_set_target_temperature(float(temp), override=True)	Thermostat entity shows and sets it.
+6265d334d9	contradict	optimizer.py:5340	(0.0, float(min(p_max, h.power_caps[i]))) for i in range(h.n_steps)	'only ... to avoid expensive hours' is false: fuse/peak power caps, capacity tariff and starts cost (optimizer.py:5258) and free solar heat also move the house off the comfort temperatures.
+1fb4f873ce	agree	comfort_band.py:336	if minimum > target:	min<=target<=max enforced (also comfort_band.py:346).
+da8cea7f4e	agree	optimizer.py:2841	under = 0.0 if day else self.night_min_offset	Night floor is minimum less offset, default 0.5; holiday/away setback can go lower.
+8e20be520d	agree	zone_solver.py:108	return min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))	Economy 1.5 K and gated open-window 1 K (coordinator.py:4035), not taken below 15.
+470fde94de	partial	optimizer.py:1235	_COMFORT_FLOOR_L1 = 2.0	Soft bound confirmed (zone_solver.py:408). Magnitude unproven: steady-state break-even at weight 5 is about 900/kWh, but by my estimate shifting one quarter-hour on a 15 kWh/K house breaks even near 2/kWh; searched comfort_terms and found no price-ratio bound; solver not run.
+871c341ab7	agree	optimizer.py:2842	floor = self.min_temp - under	Lower minimum widens the band.
+9b7ae9c265	agree	optimizer.py:2841	under = 0.0 if day else self.night_min_offset	Offset applies at night only.
+3ef4c86b87	agree	optimizer.py:2842	floor = self.min_temp - under	Measured below the minimum, not below the night comfort target; true read with the previous sentence.
+04436f1a44	agree	optimizer.py:2841	under = 0.0 if day else self.night_min_offset	0 gives floor = minimum at night.
+ba168c4563	agree	optimizer.py:2845	return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)	Maximum is the upper bound of planned temperatures (soft).
+d63715f387	agree	zone_solver.py:401	quadratic[start:stop] += w_q * row_sums(t) * 5.0	Over-max costs half the square of under-min and no linear price.
+307a4b9003	agree	zone_solver.py:402	np.subtract(ak, target_k, out=b)	Pull is to the comfort target only.
+dfc3d2fcf4	agree	optimizer.py:5343	bounds = [(0.0, p_max)] * h.n_steps	Power cannot go below zero, so free heat cannot be removed.
+d2b605afb2	agree	optimizer.py:2831	if start <= hour < end:	Day value used inside the day window.
+0cc2ad89ae	agree	optimizer.py:2833	return night	Night value used outside the day window.
+9c8a2f5e42	nocode			Advice about money and sleep.
+925af0556f	agree	optimizer.py:5208	np.maximum(comfort_targets - temp_min_bounds, 1.0))	Pull is summed over the whole horizon against the per-step target, so the plan may ease off before the night; nothing requires reaching it.
+725a181104	agree	optimizer.py:2831	if start <= hour < end:	Day value from day_start_hour.
+45634031ee	agree	optimizer.py:2831	if start <= hour < end:	Night value from day_end_hour.
+27af1b88e1	nocode			Introduction.
+2ed1e85695	agree	config_flow.py:1839	_F("thermal_model", CONF_HOUSE_THERMAL_MASS, _SUGGESTED	Derived values are editable in options.
+6ae320a3c2	nocode			Advice.
+eaaadc1722	nocode			Introduction.
+678336a7a4	agree	thermal_learning.py:825	self._ports.publish(house_heat_loss_scale=self.house_heat_loss_scale)	Learned loss scale corrects the preset; learning needs sensors.
+66ea07b8c1	nocode			Physics.
+561219bc93	nocode			Judgement; presets.py:116 maps era to loss per m2.
+3498cccb9e	agree	presets.py:95	FOUNDATION_BASEMENT: {"mass": 1.25, "loss": 1.18},	Crawlspace raises loss (1.12); basement raises mass and loss.
+629cf8e9f3	agree	presets.py:199	fast_mass = mass["fast"] * area * adjust["mass"]	Derived mass, slab and loss scale with area.
+151bd425bd	agree	presets.py:134	_EMITTER_RESPONSE_HOURS = {EMITTER_FLOOR: 4.0, EMITTER_RADIATORS: 0.3}	0.3 h vs 4 h.
+9cefbb7351	agree	presets.py:270	if preset.upper_emitter == EMITTER_FLOOR:	Upper answer is used only in the two-zone branch (mass and radiator fraction).
+ef9d6c7d4c	agree	emitters.py:154	kinds: tuple[str, ...] = (EMITTER_RADIATORS, EMITTER_FLOOR) if p.two_zone_enabled else (p.lower_floor_emitter or EMITTER_FLOOR,)	Single zone uses the lower answer.
+b055b56f49	agree	presets.py:236	slab_mass = slow_mass + _EMITTER_SLAB_MASS_PER_M2 * emitter_area	Floor heating gives a large slab store.
+17b2f73f21	agree	config_flow.py:2185	CONF_HEAT_PUMP_MIN_POWER: DEFAULT_HEAT_PUMP_MIN_POWER,	Three nameplate fields.
+125e3f796f	agree	config_flow.py:1841	_F("thermal_model", CONF_SLAB_THERMAL_MASS, _SUGGESTED	Derived fields appear on the thermal model and zones options pages.
+7aedba6b00	agree	const.py:1512	DEFAULT_HEAT_PUMP_COP_NOMINAL: Final = 3.5	Nominal COP.
+4c36a1a2eb	nocode			Market figures.
+e229273f5a	agree	const.py:1515	DEFAULT_HEAT_PUMP_MAX_POWER: Final = 5.0	Used as electrical bound.
+313e8974ee	agree	optimizer.py:5343	bounds = [(0.0, p_max)] * h.n_steps	Max power bounds each step.
+6609dabedf	agree	thermal_model.py:817	return max(0.8 * self.min_electrical_power, 0.2)	Used as the pump running floor; the planner may still duty-cycle below it (optimizer.py:5343).
+1fa1a2a499	nocode			Heading.
+5dd36cf9d3	nocode			Claim about a typical house; no code decides it.
+0a3b8669a8	nocode			Instruction.
+13b7a30b15	agree	presets.py:79	STRUCTURE_MASONRY: {"fast": 0.055, "slow": 0.070},	Fast mass 0.020 timber, 0.055 masonry.
+64aeed9759	agree	presets.py:236	slab_mass = slow_mass + _EMITTER_SLAB_MASS_PER_M2 * emitter_area	Floor-heated: slow mass goes to the slab figure.
+00b0839515	agree	presets.py:254	house_mass += slow_mass	Single-zone radiator house adds heavy mass to house mass.
+0893616ae4	agree	coordinator.py:3678	return max(0.0, float(params.house_heat_loss_base * params.house_heat_loss_scale * (state.room_temperature - state.outdoor_temperature)))	kW per degree.
+556941c5c5	agree	coordinator.py:3678	return max(0.0, float(params.house_heat_loss_base * params.house_heat_loss_scale * (state.room_temperature - state.outdoor_temperature)))	0.25 x 20 = 5 kW.
+2786fb5a5f	contradict	emitters.py:283	out = tuple([slab if any(one.kind == EMITTER_FLOOR for one in zone) else None for zone, slab in zip(zones, every[-len(zones):])])	False for radiators: no slab node is built (zone_groups.py:412), so Slab floor thermal mass has no effect; verified, zone table identical for 0.2 and 20 kWh/K.
+39b261dd7a	agree	presets.py:142	_EMITTER_RADIATOR_LOOP_MASS_PER_M2 = 0.002	Presets give 0.2 radiators and about 10 timber slab at 100 m2; the radiator figure is inert (see 2786fb5a5f).
+8ae60613db	agree	emitters.py:282	Slab(len(zones) - 1, p.slab_thermal_mass, p.slab_heat_transfer_floored, "slab_temperature", "slab"))	Slab-to-room conductance; floor houses only.
+eb82f0af0c	agree	zone_solver.py:515	need = (1.0 - part) * pos + zone.slab_transfer * (slab[k] - air[k]) + zone.slab_mass * (goal - slab[k]) / dt	Heat to room proportional to transfer.
+a88f1e748b	agree	presets.py:143	_EMITTER_RADIATOR_TRANSFER_PER_M2 = 0.002	Preset figures 0.2 vs 1.0 match; in the model a radiator house has no slab lag and ignores the value.
+0c1c340e79	agree	coordinator.py:2749	minutes=config.optimization_interval	Replan period.
+0f1678ee17	agree	coordinator.py:2749	minutes=config.optimization_interval	Shorter period, more solves.
+0dc8ed1a1f	agree	optimizer.py:3684	energy = energy_cost_of(grid_power) * weight	Price weight scales energy cost.
+36f31092e8	partial	optimizer.py:3642	weight = self.config.comfort_weight	Counterweight shown; 'most effective' is a judgement (price_weight at optimizer.py:3681 trades against it); searched cost terms, nothing ranks them.
+36e2afbd3b	agree	optimizer.py:5208	np.maximum(comfort_targets - temp_min_bounds, 1.0))	Pull is normalised by target minus minimum.
+b3a2c02938	contradict	config_flow.py:1864	_F("tuning", CONF_COMFORT_WEIGHT, DEFAULT_COMFORT_WEIGHT, _number(0.1, 20, 0.1)	5 is not the setting for 'biggest savings': the field goes down to 0.1 and both pull and breach cost scale with it (zone_solver.py:408). '20 behaves like a thermostat' not measured.
+99ba043cb9	agree	config_flow.py:1802	CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L')	Unit L.
+c5c0ade35e	nocode			Definition.
+458e8da6ed	agree	thermal_model.py:327	and self.buffer_tank_volume + (self.dhw_tank_volume if self.one_store else 0.0) >= BUFFER_STORE_MIN_VOLUME	Throttling valve and 100 L; for a combi the whole store counts.
+e16e016cbc	agree	config_flow.py:3281	CONF_SOLAR_HEAT_GAIN_COEFF: DEFAULT_SOLAR_HEAT_GAIN_COEFF,	Page holds zone and solar fields.
+d537e0f2db	agree	zone_flow.py:331	TWO_ZONE_MODE_ON if answers.pop(quick_setup.FIELD_TWO_ZONE) else TWO_ZONE_MODE_OFF	Untouched toggle stores two-zone off.
+e4ce0dbb46	agree	zone_groups.py:363	air = p.upper_floor_thermal_mass + p.lower_floor_thermal_mass if p.two_zone_enabled else p.room_thermal_mass	Zone figures read only with two zones.
+faa3737c69	agree	zone_groups.py:395	group_id="upper", label="upper", thermal_mass_kwh_per_k=p.upper_floor_thermal_mass,	Upper air-node mass; the upper emitter may also be floor heating.
+f7e5382400	agree	const.py:1525	DEFAULT_UPPER_FLOOR_THERMAL_MASS: Final = 3.0	3 vs slab default 5 and derived slabs far larger.
+b9cbdc25e8	contradict	presets.py:236	slab_mass = slow_mass + _EMITTER_SLAB_MASS_PER_M2 * emitter_area	The lower floor figure excludes the slab: slab heat is Slab floor thermal mass, a separate node (zone_groups.py:402; emitters.py:282).
+2b7692b413	agree	zone_groups.py:396	ua_share=p.upper_floor_heat_loss, emitter_share=above	Upper kW/K.
+0911861e13	agree	zone_groups.py:402	ua_share=p.lower_floor_heat_loss, emitter_share=below	Lower kW/K.
+095a000ee3	agree	zone_groups.py:398	adjacency=(("lower", p.inter_zone_transfer),),	Inter-floor conductance.
+d10363e50d	agree	zone_groups.py:398	adjacency=(("lower", p.inter_zone_transfer),),	Higher conductance couples the floors.

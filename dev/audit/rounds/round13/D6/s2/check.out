@@ -1,0 +1,11 @@
+RESULT units=4332
+RESULT rows=4332
+RESULT claims=3944
+RESULT false=167
+RESULT stale=10
+RESULT true=3740
+RESULT unverifiable=27
+RESULT unrowed=0
+RESULT orphan=0
+RESULT malformed=0
+RESULT plant_refused=1 planted_units=1 in blueprints/automation/charge_ev_from_grid_headroom.yaml

@@ -1,0 +1,103 @@
+81ea818595	agree	config_flow.py:3761	errors[CONF_FLOW_CURVE_COP_ENABLED] = "flow_curve_needs_direct_plant"	refused only when curve on and valve throttling; "none" is not throttling (mixing_valve.py:36,61-63,81-83)
+726bdbc231	contradict	config_flow.py:2331	return {key: value for key, value in inferred.items() if _prefill_fits(key, value)}	a held value that is out of the field's range (or a window with equal ends / schedule off, modbus_prefill.py:213,229) is dropped and shows this text though it is neither unreadable nor already set
+4e01b4b97d	nocode	config_flow.py:3965	user_input.get(CONF_MODBUS_PREFILL_PREFIX)	instruction text
+6ea0ea4985	agree	dhw_schedule.py:747	if parse_weekly_windows(spec) is not None:	per-day field refuses any day selector (ERROR_DAY_SELECTOR dhw_schedule.py:748)
+eaf69aa79f	agree	thermal_model.py:1181	values["dhw_weekly_windows"] = parse_weekly_windows(windows_spec)	the ordinary windows field is read by the weekly parser, and sits before the by-day rows (config_flow.py:1757,1764)
+99ade7956f	agree	const.py:1107	COMBI_STORE_VALUES: Final = (*COMBI_STORE_MODES, COMBI_STORE_UNASKED)	"separate" (const.py:1101) is not in COMBI_STORE_VALUES, so choosing it clears the fault (comfort_band.py:176)
+2d8ad1def5	agree	config_flow.py:2408	return {CONF_HEAT_CURVE_DISPLACE_ENTITY: "heat_curve_not_offset"}	range_excludes_zero (heat_curve.py:380-386) needs lo>0 or hi<0; non-persistent kind only
+a862c2c47f	nocode	config_flow.py:2408	return {CONF_HEAT_CURVE_DISPLACE_ENTITY: "heat_curve_not_offset"}	instruction
+2fa622b5d0	agree	heat_curve.py:170	return None if reading is None else reading.value	the value restored on off is the entity's own reading before the first write, so with no reading it is unknown (config_flow.py:2402)
+3a75a54ce6	nocode	config_flow.py:2403	return {CONF_HEAT_CURVE_DISPLACE_ENTITY: "heat_curve_unreadable"}	instruction; the save-time check re-runs on save
+9f8c905839	agree	config_flow.py:2405	return {CONF_HEAT_CURVE_DISPLACE_ENTITY: "heat_curve_out_of_range"}	outside_own_range (heat_curve.py:569-575) on persistent kind only
+c7fde4c3bf	nocode	config_flow.py:2405	return {CONF_HEAT_CURVE_DISPLACE_ENTITY: "heat_curve_out_of_range"}	instruction
+cc0147bb37	agree	config_flow.py:2669	return {CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: "too_many_fault_text_entities"}	FAULT_TEXT_ENTITIES_MAX = 4 (const.py:158), checked at config_flow.py:2668
+6cacb6566e	agree	thermal_model.py:433	value = TOPOLOGY_NO_VALVE	the refused no_valve layout is the one a non-throttling valve resolves to (thermal_model.py:432)
+a1c8c243c2	agree	hybrid_source.py:54	TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: "hybrid_direct_slab",	layout refused via _LAYOUT_REFUSALS (hybrid_source.py:190)
+4f4ad6001e	agree	const.py:493	return throttling	single_tank_valve is the one layout absent from _LAYOUT_REFUSALS and is valid with any throttling valve; wood furnace has its own refusal
+365f9af200	agree	hybrid_source.py:55	TOPOLOGY_TWO_TANK_4WAY: "hybrid_two_tank",	layout refused via _LAYOUT_REFUSALS (hybrid_source.py:190)
+b62a9719ab	agree	hybrid_source.py:56	TOPOLOGY_SLAB_SHUNT: "hybrid_slab_shunt",	refused via _LAYOUT_REFUSALS (hybrid_source.py:190)
+d18aa2fab4	agree	hybrid_source.py:190	(REFUSED_WITH_WOOD if wood_furnace_on(config) else None)	refused when wood furnace is on and hybrid configured (hybrid_source.py:184 configured() gate)
+a1dd8b4907	nocode	hybrid_source.py:58	REFUSED_WITH_WOOD = "hybrid_with_wood"	instruction
+c1bdfa2770	agree	room_source.py:336	errors[keys["kind"]] = "room_source_needs_input"	error when no surface/power probe and no flag entity (room_source.py:334-335)
+f066f703de	agree	room_source.py:345	errors[field_key] = "room_source_entity_shared"	entity already in the foreign set from other keys (room_source.py:329-331)
+46c51d0388	agree	room_source.py:332	for spec in specs(ec):	only active slots are checked (room_source.py:258 skips a kind with no preset), so turning the duplicate off clears it
+dd7a08bede	agree	settings_index.py:366	errors["base"] = _NO_MATCH	raised when _pages finds nothing (settings_index.py:364-366)
+57b52510de	nocode	settings_index.py:366	errors["base"] = _NO_MATCH	instruction
+6ad88ee5a9	agree	pv_forecast.py:270	if len(entities) > MAX_PV_FORECAST_ENTITIES:	MAX_PV_FORECAST_ENTITIES = 8 (pv_forecast.py:35)
+fd91473ac9	agree	pv_forecast.py:283	return {CONF_PV_FORECAST_ENTITIES: "pv_forecast_unreadable"}	attribute spellings forecast/detailedForecast/detailedHourly/watts (replay_doc.py:96-101)
+f262ce69fc	agree	replay_doc.py:206	return None, None, None, (first_err or "invalid_series") if seen_attr else "no_forecast_attribute"	no forecast attribute yields error, then pv_forecast.py:283 refuses
+3358b15d95	contradict	pv_forecast.py:57	if unit in ENERGY_UNIT_TO_KWH and kind == "period" else None	a kWh/Wh/MWh series with forecast_kind "sample" gets this "no recognised unit" refusal (pv_forecast.py:279-281) although the unit is recognised
+87d82e1fdd	agree	replay_doc.py:173	raw_u = attrs.get("forecast_unit") or attrs.get("unit") or attrs.get("unit_of_measurement")	unit read from these three attributes
+9be39e74cc	agree	assistant_flow.py:559	errors = {**(errors or {}), "base": "assistant_brief_failed"}	raised exactly when build_entry_brief raises ValueError (assistant_flow.py:556)
+35b74fb201	agree	assistant_flow.py:232	named = settings_index.named_range(*err.accepts) if isinstance(err, assistant.StoredValueError) else "-"	placeholder names the refused stored setting, or "-", and is passed to the form (assistant_flow.py:576)
+1937b059ae	nocode	assistant_flow.py:559	errors = {**(errors or {}), "base": "assistant_brief_failed"}	instruction
+f725e9bcbe	agree	assistant_flow.py:103	return answer, entity, "assistant_no_source"	empty answer and empty entity give this key (assistant_flow.py:101-102)
+aa78904b43	agree	emitters.py:214	(EMITTER_FLOOR in kinds) is not (answer == EMITTER_FLOOR)	both-or-neither rule; the answer drives slab/floor mass (presets.py:233-244,270-274)
+e07dbd2e67	agree	emitters.py:212	if size and kind not in kinds}	size set without a matching kind is refused (emitters.py:212)
+70c7eb8613	agree	emitters.py:212	if size and kind not in kinds}	clearing the size (falsy) removes the refusal; picking the kind removes it too
+cdfdc290eb	agree	comfort_band.py:177	short = [max(0.0, combi_store_needs(p) - p.buffer_max_temp) if p.one_store else 0.0	store_needed and store_max are those two figures (comfort_band.py:212-213)
+b5398c4b5d	agree	comfort_band.py:178	return "combi_store_max_below_dhw" if short[1] > short[0] else None	raising the maximum to the needed temperature clears the shortfall (comfort_band.py:161-162,176-178)
+5cc01e0657	agree	config_flow.py:554	raise AbortFlow("already_configured")	identity is token plus price entity and other entity keys (config_flow.py:501-515); raised before any write
+ef1362c5ac	nocode	config_flow.py:554	raise AbortFlow("already_configured")	instruction
+08ddc640f2	agree	config_flow.py:3636	return self.async_abort(reason="factory_reset_done" if done else "factory_reset_not_applied")	done key when async_factory_reset returns True
+10d5623e7a	agree	coordinator.py:1122	await hass.config_entries.async_setup(entry.entry_id)	entry set up again after the rewrite (coordinator.py:1110-1123)
+51804d6044	agree	coordinator.py:6776	if "before_reset" in snap:	restore_learned_snapshot undoes the reset via _async_undo_factory_reset (coordinator.py:6777)
+10b8947a45	agree	config_flow.py:3632	return self.async_abort(reason="factory_reset_not_loaded")	runtime_data None checked at config_flow.py:3631
+e498b4e2d2	nocode	config_flow.py:3632	return self.async_abort(reason="factory_reset_not_loaded")	instruction
+f1f347a6c9	agree	coordinator.py:1114	if not await hass.config_entries.async_unload(entry.entry_id):	unload refusal returns False before any write; unread store refused at coordinator.py:1130; log names store (store.py:526-527)
+dc0aef36d5	nocode	coordinator.py:1114	if not await hass.config_entries.async_unload(entry.entry_id):	instruction
+884c589654	agree	issues.py:186	key, placeholders = stale or ("price_feed_stale", {"error": reason})	RAW class shows detail as {error} (price_model.py:767-771)
+44b74f5ed6	agree	issues.py:177	bridged = bool(covering)	repair raised only while last prices still cover now (coordinator.py:4512 _known_prices_for)
+c0f51eaf08	agree	coordinator.py:8199	_raise_update_failed(f"tibber_fetch_failed{failure.price_suffix}"	an uncovered failure raises UpdateFailed (coordinator.py:4514), which marks coordinator entities unavailable
+23c4932522	agree	coordinator.py:4520	issues.clear_issue(self.hass, "price_feed_stale", self.entry.entry_id)	cleared on Tibber fetch success (_tibber_fetch_recovered)
+d747441086	agree	price_model.py:1055	return "fail", PriceFailure("No Tibber token configured", NO_TOKEN)	NO_TOKEN class maps to price_feed_stale_no_token
+20632a05d2	agree	price_model.py:1065	return "fail", PriceFailure(f"Tibber API error: {status}", HTTP_STATUS, status)	HTTP_STATUS with status placeholder (price_model.py:767-771)
+db6910ffe4	agree	price_model.py:885	return prices or PriceFailure("Tibber returned no usable price rows", NO_PRICES)	NO_PRICES when no usable rows (price_model.py:854 also NO_PRICES for no data)
+4abdde1a9b	agree	price_model.py:859	return PriceFailure("No homes found in Tibber data", NO_HOMES)	NO_HOMES class
+2216c32991	agree	price_model.py:777	return PriceFailure(detail, NETWORK if network else RAW)	NETWORK only for aiohttp.ClientError or TimeoutError (price_model.py:776)
+71a9e29a9a	agree	price_model.py:990	return PriceFailure("Price entity is empty", ENTITY_EMPTY)	ENTITY_EMPTY class
+ae68a51040	agree	price_model.py:970	return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)	ENTITY_NO_SERIES class
+312aa02ca3	agree	coordinator.py:6582	cost_month = None if factor is None else booked_kwh * factor * mean_price * shortfall	shortfall is heat-per-kWh drop vs baseline (coordinator.py:6580); "recent prices" is the mean of the current price list
+54ccd40431	nocode	coordinator.py:6594	translation_key="cop_degradation_no_cost" if cost_month is None else "cop_degradation",	causes are advice, not code
+fe5995d909	agree	thermal_learning.py:1219	self._ports.cop_watch(None)	CUSUM untrip calls cop_watch(None), which clears the issue (coordinator.py:2693-2696)
+7e7497b2c4	agree	coordinator.py:6594	translation_key="cop_degradation_no_cost" if cost_month is None else "cop_degradation",	no-cost key used when cost_month is None (coordinator.py:6582)
+38725c96f8	agree	coordinator.py:6573	factor = coverage_factor(month.get("meta") or {}, now) if booked_kwh > 0.0 else None	no cost when no draw is booked or coverage is below the minimum hours (ledger.py:448)
+2511805b12	agree	snapshots.py:167	if not self.alarmed and self._bias_days >= BIAS_TRIP_DAYS:	five consecutive days beyond 0.5 C (snapshots.py:50,52); the "usually means" clause is diagnosis
+6a8d3da0c3	nocode	snapshots.py:167	if not self.alarmed and self._bias_days >= BIAS_TRIP_DAYS:	instruction
+d3df31acf9	agree	coordinator.py:6771	snap = self._snapshot_ring.undo_target()	service restores the newest healthy in-band snapshot (snapshots.py:184); exception: a factory-reset undo point takes precedence while newest (snapshots.py:234)
+5b1cf576a0	agree	accuracy.py:698	REFIT_BAND_PERCENT = 10	card Advisor offers restore and refit (heatpump-optimizer-card.js:15097-15110) after 3 settled days; shown band is 10, inside the stated approximate 7-10 % (loose: never 7)
+50024a1b3f	agree	services.py:1433	async_adopt_heat_loss_refit(coord)	only caller is the user service; nothing auto-applied
+2e88887118	agree	snapshots.py:180	return self.alarmed and self._drift_inputs_healthy	rollback justified only when alarmed on healthy inputs; rolled_back key only when a snapshot was applied (coordinator.py:6735)
+a7b305fcf2	nocode	snapshots.py:180	return self.alarmed and self._drift_inputs_healthy	instruction
+e79330ab52	agree	coordinator.py:6782	self._apply_learner_payloads(snap.get("learners") or {})	restore only reloads learner state and re-plans; learning continues from it
+61ebc6ff1d	agree	accuracy.py:698	REFIT_BAND_PERCENT = 10	three-day gate (accuracy.py:692) and manual accept hold; shown band is 10, inside the stated approximate 7-10 % (loose: never 7)
+442ac6c906	agree	coordinator.py:7707	self._freq_fallback = True	stand-down after three divergent ticks (freq_control.py:426); write gate at coordinator.py:7735; observe via mode_in_force (freq_control.py:85-93)
+becd34d60f	nocode	coordinator.py:7707	self._freq_fallback = True	cause is speculation
+a3b52125d8	agree	coordinator.py:7677	) and self._freq_fallback:	switching to observe (or removing entity) clears the latch and issue (coordinator.py:7684-7686)
+faf976461b	contradict	off_restore.py:829	await async_restore(hass, entry, config, reason, only=_STOP_RESTORES)	only stop=True keys (pump power switch) are restored at an HA stop, so after a restart a written setpoint/curve offset stays until the first plan instead of the pump's own curve (fresh install: true)
+2886582fd9	nocode	issues.py:145	placeholders={"name": title, "minutes": f"{minutes:g}"})	slow-device explanation
+87bf22b6dc	agree	__init__.py:448	await coordinator.async_shutdown(	"it" is the first calculation: a restart or options reload cancels it and setup schedules a new one
+a666f8681d	nocode	issues.py:146	gate.unplanned = lambda: clear_issue(hass, ISSUE_UNPLANNED, gate.entry_id)	instruction
+09d20a82f0	agree	solve_gate.py:368	if gate.unplanned is not None and (extras or mode not in SOLVING_MODES):	cleared when a plan lands (solve_gate.py:369)
+05514f0615	contradict	coordinator.py:688	return max(PLAN_STALE_INTERVALS * interval, PLAN_STALE_FLOOR_MINUTES)	notice rises at the 3rd failure (~3 intervals) but the plan is acted on until 90 min, so below a 30-min interval it is still being acted on, not "until recently"
+7af91bcd08	agree	coordinator.py:688	return max(PLAN_STALE_INTERVALS * interval, PLAN_STALE_FLOOR_MINUTES)	stale plan is handed back (coordinator.py:2552-2553) after 3 intervals at default; the 90-min floor makes it up to 9 intervals at 10 min, still within loose "a few"
+1f54b02da9	nocode	coordinator.py:688	return max(PLAN_STALE_INTERVALS * interval, PLAN_STALE_FLOOR_MINUTES)	advice about causes
+17852d4a9e	agree	coordinator.py:4154	issues.clear_issue(self.hass, "solve_failures", self.entry.entry_id)	cleared in _solve_landed on the next successful plan
+8b5a67008d	agree	work.py:170	if not pace.kills or (pace.kills <= _TRUSTED_KILLS and _fits(pace)):	shortening happens only after a full solve was killed at the 1800 s deadline (work.py:50); 48 in a row (issues.py:217)
+751625593d	agree	work.py:283	return replace(inputs, limits=replace(limits, work_budget=units, min_temp_margins=margins))	shortened solves raise every floor, keeping temperatures at some extra cost
+42f30213c0	nocode	work.py:50	DEADLINE_S = 1800.0	cause advice
+c16355ca73	agree	issues.py:226	clear_issue(hass, "solve_shortened", entry_id)	cleared when shortened count returns to 0 (solve_gate.py:336)
+017666a634	agree	coordinator.py:1657	_note_worker_fallback(hass, err, entry_id)	ProcessWorkerUnavailable path runs optimize_in_process in executor (coordinator.py:1664-1666)
+afa1379141	agree	coordinator.py:1657	_note_worker_fallback(hass, err, entry_id)	fallback solves in an executor thread of the HA interpreter (coordinator.py:1664-1666), which holds its lock
+219a39f76c	agree	coordinator.py:1609	translation_placeholders={"cause": cause},	cause = type name and message (coordinator.py:1590)
+f183205e3f	nocode	coordinator.py:1609	translation_placeholders={"cause": cause},	instruction
+01b4f55c38	agree	coordinator.py:1668	_clear_worker_fallback(hass, entry_id)	called after a process-route success (coordinator.py:1667-1668)
+67e1dae78e	agree	notifier.py:231	if utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0:	60-minute silence threshold, only for configured problem input (notifier.py:224-231)
+c16ec60072	agree	slab_seed.py:116	if return_c is not None and refusal(return_c, state.room_temperature, signals, stopped, limit_k) is None:	without a reading the slab is not re-seeded and only the model advances it
+a17b72b0d0	nocode	notifier.py:228	if problem is None:	instruction
+3ea30571f2	agree	notifier.py:228	if problem is None:	a usable reading removes the problem and clears the issue (notifier.py:224-228)
+e527685a22	agree	const.py:1957	MODE_LAST_GOOD_MAX_AGE_MINUTES: Final = 180.0	180 min, shown as hours 3 (coordinator.py:3798 placeholder)
+028731e942	agree	pump_mode.py:139	label="Cooling",	Cooling has space_heat and dhw False (pump_mode.py:139-141), so it holds heating and hot water
+431ca68814	agree	coordinator.py:3776	self._pump_signals.mode_source == pump_signals.MODE_SOURCE_EXPIRED	expired mode stops holding (coordinator.py:3776-3782)
+d74e7d9c9f	agree	pump_signals.py:296	mode: ModeCapability = FULL_CAPABILITY	unconfigured and expired both resolve to FULL_CAPABILITY (pump_signals.py:582,593)
+4359989389	nocode	coordinator.py:3776	self._pump_signals.mode_source == pump_signals.MODE_SOURCE_EXPIRED	instruction
