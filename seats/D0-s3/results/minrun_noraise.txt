@@ -1,0 +1,50 @@
+flat/shoulder/single-zone/dhw/plain/24h                 ran saved=0.000 of dhw bill 5.587 (plan bill 12.60) obj=0.000 breach=0.0 window_min=(45.76830576143714, 45.76830576143714) raised=0
+flat/summer_cool/single-zone/dhw/plain/24h              ran saved=0.000 of dhw bill 4.909 (plan bill 7.45) obj=0.000 breach=615.2 window_min=(45.693453626632795, 45.78082201854457) raised=0
+flat/summer_warm/single-zone/dhw/plain/24h              ran saved=0.000 of dhw bill 4.097 (plan bill 4.10) obj=0.000 breach=2279.1 window_min=(45.76830576143714, 45.88547754546074) raised=0
+flat/winter_cold/single-zone/dhw/plain/24h              ran saved=0.000 of dhw bill 8.402 (plan bill 76.68) obj=0.002 breach=0.0 window_min=(45.03571950713502, 45.03136503859182) raised=0
+flat/winter_mild/single-zone/dhw/plain/24h              ran saved=0.000 of dhw bill 6.182 (plan bill 34.62) obj=0.000 breach=0.0 window_min=(45.76830576143714, 45.76830576143714) raised=0
+shoulder/shoulder/single-zone/dhw/plain/24h             ran saved=0.122 of dhw bill 3.574 (plan bill 8.15) obj=0.122 breach=0.0 window_min=(44.95475340529154, 44.953230741419546) raised=0
+shoulder/summer_cool/single-zone/dhw/plain/24h          ran saved=0.101 of dhw bill 3.430 (plan bill 5.33) obj=0.101 breach=4056.5 window_min=(45.28339940307419, 45.30166738858994) raised=0
+shoulder/summer_warm/single-zone/dhw/plain/24h          ran saved=0.087 of dhw bill 2.848 (plan bill 2.85) obj=0.087 breach=2112.4 window_min=(45.06507489275999, 45.103553473136095) raised=0
+shoulder/winter_cold/single-zone/dhw/plain/24h          ran saved=0.061 of dhw bill 6.011 (plan bill 46.42) obj=0.009 breach=0.0 window_min=(44.9529874128523, 44.95606042780178) raised=0
+shoulder/winter_mild/single-zone/dhw/plain/24h          ran saved=0.000 of dhw bill 4.274 (plan bill 18.84) obj=0.000 breach=0.0 window_min=(45.72274375404952, 45.72274375404952) raised=0
+summer_negative/shoulder/single-zone/dhw/plain/24h      ran saved=0.000 of dhw bill 0.871 (plan bill -0.73) obj=0.000 breach=0.0 window_min=(45.321983367641494, 45.321983367641494) raised=0
+summer_negative/summer_cool/single-zone/dhw/plain/24h   ran saved=0.000 of dhw bill 0.810 (plan bill 0.22) obj=0.000 breach=0.0 window_min=(45.380726061797986, 45.380726061797986) raised=0
+summer_negative/summer_warm/single-zone/dhw/plain/24h   ran saved=0.000 of dhw bill 0.676 (plan bill 0.68) obj=0.000 breach=1605.7 window_min=(45.506272608577945, 45.56499480580029) raised=0
+summer_negative/winter_cold/single-zone/dhw/plain/24h   ran saved=0.000 of dhw bill 2.220 (plan bill 13.25) obj=0.000 breach=0.0 window_min=(44.997302837017855, 44.992870223420084) raised=0
+summer_negative/winter_mild/single-zone/dhw/plain/24h   ran saved=0.000 of dhw bill 0.936 (plan bill 0.95) obj=0.001 breach=0.0 window_min=(45.20883532337293, 45.2280136442416) raised=0
+summer_typical/shoulder/single-zone/dhw/plain/24h       ran saved=0.054 of dhw bill 1.795 (plan bill 2.84) obj=0.054 breach=1654.0 window_min=(45.435856546669015, 45.44616342995501) raised=0
+summer_typical/summer_cool/single-zone/dhw/plain/24h    ran saved=0.000 of dhw bill 1.639 (plan bill 2.05) obj=0.000 breach=1654.8 window_min=(45.44405380861585, 45.45121019747159) raised=0
+summer_typical/summer_warm/single-zone/dhw/plain/24h    ran saved=0.088 of dhw bill 1.490 (plan bill 1.49) obj=0.088 breach=3673.2 window_min=(45.675739007403195, 45.85342599278467) raised=0
+summer_typical/winter_cold/single-zone/dhw/plain/24h    ran saved=0.051 of dhw bill 2.613 (plan bill 15.07) obj=0.048 breach=0.0 window_min=(44.96964736668106, 45.01259062691403) raised=0
+summer_typical/winter_mild/single-zone/dhw/plain/24h    ran saved=0.000 of dhw bill 1.942 (plan bill 7.67) obj=0.000 breach=0.0 window_min=(45.11614647102474, 45.11614647102474) raised=0
+winter_extreme/shoulder/single-zone/dhw/plain/24h       ran saved=0.342 of dhw bill 10.801 (plan bill 18.82) obj=0.342 breach=0.0 window_min=(44.97685796984277, 44.98419894124611) raised=0
+winter_extreme/summer_cool/single-zone/dhw/plain/24h    ran saved=-0.000 of dhw bill 9.738 (plan bill 12.35) obj=0.000 breach=4934.5 window_min=(45.28339940307419, 45.29464615114018) raised=0
+winter_extreme/summer_warm/single-zone/dhw/plain/24h    ran saved=0.232 of dhw bill 8.482 (plan bill 8.48) obj=0.232 breach=13085.5 window_min=(45.472840434356115, 45.536279096754974) raised=0
+winter_extreme/winter_cold/single-zone/dhw/plain/24h    ran saved=1.272 of dhw bill 17.650 (plan bill 57.60) obj=1.098 breach=0.0 window_min=(45.536283401575076, 45.06561390041222) raised=0
+winter_extreme/winter_mild/single-zone/dhw/plain/24h    ran saved=0.000 of dhw bill 12.703 (plan bill 39.07) obj=0.000 breach=0.0 window_min=(45.71853436169078, 45.71853436169078) raised=0
+winter_moderate/shoulder/single-zone/dhw/plain/24h      ran saved=0.133 of dhw bill 5.746 (plan bill 10.87) obj=0.133 breach=0.0 window_min=(44.97685796984277, 44.98419894124611) raised=0
+winter_moderate/summer_cool/single-zone/dhw/plain/24h   ran saved=0.000 of dhw bill 5.188 (plan bill 7.26) obj=0.000 breach=1674.2 window_min=(45.28339940307419, 45.29464615114018) raised=0
+winter_moderate/summer_warm/single-zone/dhw/plain/24h   ran saved=0.090 of dhw bill 4.495 (plan bill 4.49) obj=0.090 breach=4439.7 window_min=(45.472840434356115, 45.536279096754974) raised=0
+winter_moderate/winter_cold/single-zone/dhw/plain/24h   ran saved=0.253 of dhw bill 9.445 (plan bill 49.01) obj=0.152 breach=0.0 window_min=(45.536283401575076, 45.06561390041222) raised=0
+winter_moderate/winter_mild/single-zone/dhw/plain/24h   ran saved=0.000 of dhw bill 6.647 (plan bill 30.20) obj=0.000 breach=0.0 window_min=(45.71853436169078, 45.71853436169078) raised=0
+winter_narrow/shoulder/single-zone/dhw/plain/24h        ran saved=0.057 of dhw bill 6.945 (plan bill 14.01) obj=0.057 breach=0.0 window_min=(44.97685796984277, 44.98419894124611) raised=0
+winter_narrow/summer_cool/single-zone/dhw/plain/24h     ran saved=-0.000 of dhw bill 6.273 (plan bill 9.18) obj=0.000 breach=1762.3 window_min=(45.28339940307419, 45.29464615114018) raised=0
+winter_narrow/summer_warm/single-zone/dhw/plain/24h     ran saved=0.039 of dhw bill 5.435 (plan bill 5.44) obj=0.039 breach=4673.4 window_min=(45.472840434356115, 45.536279096754974) raised=0
+winter_narrow/winter_cold/single-zone/dhw/plain/24h     ran saved=0.139 of dhw bill 11.454 (plan bill 81.28) obj=0.052 breach=0.0 window_min=(45.567366786774706, 45.056155614748086) raised=0
+winter_narrow/winter_mild/single-zone/dhw/plain/24h     ran saved=0.000 of dhw bill 8.027 (plan bill 38.25) obj=0.000 breach=0.0 window_min=(45.71853436169078, 45.71853436169078) raised=0
+winter_typical/shoulder/single-zone/dhw/plain/24h       ran saved=0.073 of dhw bill 5.725 (plan bill 10.84) obj=0.073 breach=0.0 window_min=(45.20280382305786, 45.208624906445415) raised=0
+winter_typical/summer_cool/single-zone/dhw/plain/24h    ran saved=0.078 of dhw bill 5.211 (plan bill 7.13) obj=0.078 breach=1609.7 window_min=(45.28339940307419, 45.29124064181497) raised=0
+winter_typical/summer_warm/single-zone/dhw/plain/24h    ran saved=0.103 of dhw bill 4.546 (plan bill 4.55) obj=0.103 breach=5997.5 window_min=(45.472840434356115, 45.51595451647461) raised=0
+winter_typical/winter_cold/single-zone/dhw/plain/24h    ran saved=0.310 of dhw bill 9.181 (plan bill 31.46) obj=0.273 breach=0.0 window_min=(45.587452017323244, 45.01519276420915) raised=0
+winter_typical/winter_mild/single-zone/dhw/plain/24h    ran saved=0.311 of dhw bill 6.657 (plan bill 24.67) obj=0.286 breach=0.0 window_min=(45.65120853687975, 44.97006336761606) raised=0
+RESULT surplus_sek=3.1255 SEK/day over 21 non-flat cells
+RESULT surplus_share=2.328 % of their hot-water bill
+RESULT surplus_drop_best=1.8537 SEK/day
+RESULT surplus_min=0.0000 SEK
+RESULT surplus_max=1.2718 SEK
+RESULT surplus_flat=0.0000 SEK/day over 3 flat cells
+RESULT breached_cells=16 count
+RESULT thread_factor=1.003 ratio
+RESULT load1=10.01 load
+RESULT swapins=0 count

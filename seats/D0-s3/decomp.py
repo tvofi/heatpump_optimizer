@@ -37,8 +37,8 @@ PLAYED = om._played_plan
 def J(r):
     return float(r.objective_value) + float(r.dhw_breach_cost or 0.0)
 
-def solve(b):
-    r = b["optimizer"].optimize(inputs=L.inputs_of(b))
+def solve(b, inp=None):
+    r = b["optimizer"].optimize(inputs=inp or L.inputs_of(b))
     if r.status != "optimal":
         raise RuntimeError(f"status {r.status!r}")
     return r
@@ -62,17 +62,17 @@ def iterate(count):
         return space_power, dhw_power, status
     return co
 
-def moves(b, budget=240):
+def moves(b, budget=240, inp=None):
     """Single-step hot-water moves on the shipped pair, scored by production's own `_played_plan`."""
     opt, seen = b["optimizer"], []
     def rec(*a, **k):
         out = PLAYED(*a, **k); seen.append((a, k, out)); return out
     with mock.patch.object(om, "_played_plan", rec):
-        r = solve(b)
+        r = solve(b, inp)
     dhw = np.asarray(r.dhw_power_schedule, dtype=float); space = np.asarray(r.power_schedule, dtype=float)
     hits = [a for a, k, o in seen if len(a[6]) == len(dhw) and np.allclose(a[6], dhw) and np.allclose(a[5], space)]
     if not hits or dhw.max(initial=0) <= 1e-6:
-        return r, dict(move="no hot water planned" if hits else "shipped pair not seen", move_gain=0.0, evals=0)
+        return r, dict(move="no hot water planned" if hits else "shipped pair not seen", move_gain=0.0, evals=0, pair=(space, dhw))
     o_, h, objective, weather, draws = hits[-1][:5]
     pmax = opt.model.params.max_electrical_power
     extra = {}
@@ -82,7 +82,7 @@ def moves(b, budget=240):
         tank = np.asarray(p.walk[4], dtype=float)
         extra.update(breach=float(p.dhw_breach_cost), obj=float(p.objective_value)); return p.objective_value + p.dhw_breach_cost, tank, s, d
     j0, t0, _, _ = score(space, dhw); e0 = dict(extra)
-    win = np.array([hour_in_windows(q % 24.0, WIN) for q in (np.arange(1, len(dhw) + 1) * 0.25)])
+    win = np.array([hour_in_windows(q % 24.0, WIN) for q in (np.asarray(h.step_hours, dtype=float) + 0.25)])
     req = opt._dhw_requirement
     best, bs, bd, n = j0, space, dhw, 0
     price = np.asarray(h.prices, dtype=float)
@@ -106,7 +106,7 @@ def moves(b, budget=240):
                     break
             if improved:
                 break
-    return r, dict(move="ran", move_gain=j0 - best, j_replay=j0, evals=n, moved_kwh=float(np.abs(bd - dhw).sum() * 0.125),
+    return r, dict(pair=(bs, bd), move="ran", move_gain=j0 - best, j_replay=j0, evals=n, moved_kwh=float(np.abs(bd - dhw).sum() * 0.125),
                    step0_dhw=(float(dhw[0]), float(bd[0])), breach=(e0["breach"], eb["breach"]), obj=(e0["obj"], eb["obj"]),
                    window_min=(float(t0[1:][win].min(initial=99.0)), float(tb[1:][win].min(initial=99.0))), dhw_sek=(float((dhw * price).sum() * 0.25), float((bd * price).sum() * 0.25)),
                    moved_plan=[[int(i), round(float(bd[i]), 3)] for i in np.where(bd > 1e-6)[0]] if j0 - best > 1e-3 else None)
@@ -138,7 +138,7 @@ def one(args):
         with mock.patch.object(HPO, "_co_optimize", base_co):
             b = L.build(name)
             if dhw:
-                r, mv = moves(b); out.update(mv)
+                r, mv = moves(b); mv.pop("pair"); out.update(mv)
             else:
                 r = solve(b)
         out.update(J=J(r), cost=float(r.predicted_cost), term=tail(r, b))

@@ -1,0 +1,51 @@
+flat/shoulder/single-zone/dhw/plain/24h                 ran saved=0.000 of dhw bill 5.262 (plan bill 12.38) obj=0.000 breach=0.0 window_min=(45.00022219966921, 45.00022219966921) raised=12 redundant=2
+flat/summer_cool/single-zone/dhw/plain/24h              ran saved=0.000 of dhw bill 4.498 (plan bill 7.03) obj=0.000 breach=690.9 window_min=(45.17893500285166, 45.2050014354732) raised=14 redundant=3
+flat/summer_warm/single-zone/dhw/plain/24h              ran saved=0.000 of dhw bill 3.887 (plan bill 3.89) obj=0.000 breach=0.0 window_min=(45.26427300246156, 45.26427300246156) raised=12 redundant=4
+flat/winter_cold/single-zone/dhw/plain/24h              ran saved=0.000 of dhw bill 8.329 (plan bill 76.65) obj=0.000 breach=0.0 window_min=(44.950336898946226, 44.950336898946226) raised=6 redundant=1
+flat/winter_mild/single-zone/dhw/plain/24h              ran saved=0.000 of dhw bill 5.787 (plan bill 34.85) obj=0.000 breach=0.0 window_min=(45.06812859467574, 45.06812859467574) raised=10 redundant=2
+shoulder/shoulder/single-zone/dhw/plain/24h             ran saved=0.062 of dhw bill 3.572 (plan bill 8.11) obj=0.062 breach=0.0 window_min=(45.00257161180007, 45.00296623591029) raised=11 redundant=2
+shoulder/summer_cool/single-zone/dhw/plain/24h          ran saved=0.078 of dhw bill 3.187 (plan bill 4.86) obj=0.078 breach=2410.6 window_min=(45.179151978488946, 45.173682370372994) raised=14 redundant=3
+shoulder/summer_warm/single-zone/dhw/plain/24h          ran saved=0.177 of dhw bill 2.880 (plan bill 2.88) obj=0.177 breach=0.0 window_min=(45.26518698028356, 45.303757645096624) raised=12 redundant=4
+shoulder/winter_cold/single-zone/dhw/plain/24h          ran saved=0.060 of dhw bill 6.011 (plan bill 45.70) obj=0.009 breach=0.0 window_min=(44.95254203007401, 44.952543525549004) raised=6 redundant=1
+shoulder/winter_mild/single-zone/dhw/plain/24h          ran saved=0.000 of dhw bill 4.040 (plan bill 18.60) obj=0.000 breach=0.0 window_min=(45.06392907777059, 45.06392907777059) raised=11 redundant=1
+summer_negative/shoulder/single-zone/dhw/plain/24h      ran saved=0.000 of dhw bill 0.832 (plan bill -0.77) obj=0.000 breach=0.0 window_min=(44.989854074526, 44.989854074526) raised=11 redundant=2
+summer_negative/summer_cool/single-zone/dhw/plain/24h   ran saved=0.000 of dhw bill 0.794 (plan bill 0.21) obj=0.000 breach=0.0 window_min=(44.99048448740775, 44.99048448740775) raised=9 redundant=2
+summer_negative/summer_warm/single-zone/dhw/plain/24h   ran saved=0.000 of dhw bill 0.729 (plan bill 0.73) obj=0.000 breach=0.0 window_min=(44.98728716030553, 44.98728716030553) raised=9 redundant=3
+summer_negative/winter_cold/single-zone/dhw/plain/24h   ran saved=0.000 of dhw bill 2.225 (plan bill 13.34) obj=0.000 breach=0.0 window_min=(45.01203376332442, 45.007513659198516) raised=5 redundant=0
+summer_negative/winter_mild/single-zone/dhw/plain/24h   ran saved=0.000 of dhw bill 0.851 (plan bill 0.83) obj=0.001 breach=0.0 window_min=(45.06507489275999, 45.085978999036136) raised=9 redundant=1
+summer_typical/shoulder/single-zone/dhw/plain/24h       ran saved=0.117 of dhw bill 1.742 (plan bill 2.80) obj=0.117 breach=0.0 window_min=(45.035064003243136, 45.07226204983742) raised=12 redundant=2
+summer_typical/summer_cool/single-zone/dhw/plain/24h    ran saved=0.000 of dhw bill 1.466 (plan bill 1.88) obj=0.000 breach=540.2 window_min=(45.17924276878912, 45.18638579420953) raised=14 redundant=3
+summer_typical/summer_warm/single-zone/dhw/plain/24h    ran saved=0.000 of dhw bill 1.275 (plan bill 1.28) obj=0.000 breach=0.0 window_min=(45.264280600240845, 45.264280600240845) raised=13 redundant=4
+summer_typical/winter_cold/single-zone/dhw/plain/24h    ran saved=0.051 of dhw bill 2.612 (plan bill 15.07) obj=0.048 breach=0.0 window_min=(44.96964736668106, 45.0125929725713) raised=5 redundant=0
+summer_typical/winter_mild/single-zone/dhw/plain/24h    ran saved=0.066 of dhw bill 1.890 (plan bill 7.60) obj=0.061 breach=0.0 window_min=(45.05939060787487, 45.10228806861488) raised=10 redundant=1
+winter_extreme/shoulder/single-zone/dhw/plain/24h       ran saved=0.140 of dhw bill 10.731 (plan bill 18.69) obj=0.140 breach=0.0 window_min=(44.99530558273454, 44.998562693275126) raised=12 redundant=2
+winter_extreme/summer_cool/single-zone/dhw/plain/24h    ran saved=0.146 of dhw bill 9.523 (plan bill 12.14) obj=0.146 breach=0.0 window_min=(45.17905017929289, 45.17401149179313) raised=15 redundant=3
+winter_extreme/summer_warm/single-zone/dhw/plain/24h    ran saved=0.270 of dhw bill 8.674 (plan bill 8.67) obj=0.270 breach=4383.6 window_min=(45.26438780864766, 45.29294824630821) raised=13 redundant=4
+winter_extreme/winter_cold/single-zone/dhw/plain/24h    ran saved=0.339 of dhw bill 16.278 (plan bill 56.23) obj=0.197 breach=0.0 window_min=(44.963874741243934, 45.064292955695535) raised=6 redundant=2
+winter_extreme/winter_mild/single-zone/dhw/plain/24h    ran saved=0.000 of dhw bill 11.559 (plan bill 38.42) obj=0.000 breach=0.0 window_min=(45.05967756794752, 45.05967756794752) raised=10 redundant=2
+winter_moderate/shoulder/single-zone/dhw/plain/24h      ran saved=0.055 of dhw bill 5.713 (plan bill 10.84) obj=0.055 breach=0.0 window_min=(44.99530558273454, 44.998562693275126) raised=12 redundant=2
+winter_moderate/summer_cool/single-zone/dhw/plain/24h   ran saved=0.057 of dhw bill 5.016 (plan bill 7.09) obj=0.057 breach=0.0 window_min=(45.17905017929289, 45.17401149179313) raised=15 redundant=3
+winter_moderate/summer_warm/single-zone/dhw/plain/24h   ran saved=0.105 of dhw bill 4.395 (plan bill 4.40) obj=0.105 breach=1487.3 window_min=(45.26438780864766, 45.29294824630821) raised=13 redundant=4
+winter_moderate/winter_cold/single-zone/dhw/plain/24h   ran saved=0.132 of dhw bill 8.971 (plan bill 48.54) obj=0.059 breach=0.0 window_min=(44.963874741243934, 45.064292955695535) raised=6 redundant=2
+winter_moderate/winter_mild/single-zone/dhw/plain/24h   ran saved=0.000 of dhw bill 6.367 (plan bill 29.89) obj=0.000 breach=0.0 window_min=(45.05967756794752, 45.05967756794752) raised=10 redundant=2
+winter_narrow/shoulder/single-zone/dhw/plain/24h        ran saved=0.023 of dhw bill 6.923 (plan bill 14.14) obj=0.023 breach=0.0 window_min=(44.99530558273454, 44.998562693275126) raised=12 redundant=2
+winter_narrow/summer_cool/single-zone/dhw/plain/24h     ran saved=0.024 of dhw bill 6.066 (plan bill 8.97) obj=0.024 breach=0.0 window_min=(45.17905017929289, 45.17401149179313) raised=15 redundant=3
+winter_narrow/summer_warm/single-zone/dhw/plain/24h     ran saved=0.045 of dhw bill 5.319 (plan bill 5.32) obj=0.045 breach=1565.6 window_min=(45.26438780864766, 45.29294824630821) raised=13 redundant=4
+winter_narrow/winter_cold/single-zone/dhw/plain/24h     ran saved=0.056 of dhw bill 10.935 (plan bill 80.89) obj=0.006 breach=0.0 window_min=(44.963874741243934, 45.05491523784563) raised=6 redundant=1
+winter_narrow/winter_mild/single-zone/dhw/plain/24h     ran saved=0.000 of dhw bill 7.725 (plan bill 38.51) obj=0.000 breach=0.0 window_min=(45.05967756794752, 45.05967756794752) raised=10 redundant=2
+winter_typical/shoulder/single-zone/dhw/plain/24h       ran saved=0.051 of dhw bill 5.688 (plan bill 10.64) obj=0.051 breach=0.0 window_min=(44.995180025821654, 44.998493496668615) raised=11 redundant=2
+winter_typical/summer_cool/single-zone/dhw/plain/24h    ran saved=0.054 of dhw bill 5.001 (plan bill 6.90) obj=0.054 breach=0.0 window_min=(45.17930181046852, 45.174265059268855) raised=12 redundant=3
+winter_typical/summer_warm/single-zone/dhw/plain/24h    ran saved=0.103 of dhw bill 4.476 (plan bill 4.48) obj=0.103 breach=3988.4 window_min=(45.264865024214494, 45.29332424304622) raised=13 redundant=4
+winter_typical/winter_cold/single-zone/dhw/plain/24h    ran saved=0.050 of dhw bill 8.753 (plan bill 31.03) obj=0.001 breach=0.0 window_min=(44.99376568625059, 45.014144338636925) raised=7 redundant=1
+winter_typical/winter_mild/single-zone/dhw/plain/24h    ran saved=0.000 of dhw bill 6.229 (plan bill 24.24) obj=0.000 breach=0.0 window_min=(45.03509487058565, 45.03509487058565) raised=7 redundant=2
+RESULT surplus_sek=1.6609 SEK/day over 29 non-flat cells
+RESULT surplus_share=1.032 % of their hot-water bill
+RESULT surplus_drop_best=1.3221 SEK/day
+RESULT surplus_min=0.0000 SEK
+RESULT surplus_max=0.3388 SEK
+RESULT redundant_steps=91 count over 40 cells
+RESULT surplus_flat=0.0000 SEK/day over 4 flat cells
+RESULT breached_cells=7 count
+RESULT thread_factor=1.003 ratio
+RESULT load1=10.57 load
+RESULT swapins=0 count

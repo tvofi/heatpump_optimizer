@@ -1,0 +1,16 @@
+winter_typical/winter_mild/single-zone/dhw/plain/24h
+winter_typical/shoulder/single-zone/dhw/plain/24h
+winter_extreme/winter_mild/single-zone/dhw/plain/24h
+winter_extreme/shoulder/single-zone/dhw/plain/24h
+winter_moderate/winter_mild/single-zone/dhw/plain/24h
+winter_moderate/shoulder/single-zone/dhw/plain/24h
+winter_narrow/winter_mild/single-zone/dhw/plain/24h
+winter_narrow/shoulder/single-zone/dhw/plain/24h
+shoulder/winter_mild/single-zone/dhw/plain/24h
+shoulder/shoulder/single-zone/dhw/plain/24h
+summer_typical/winter_mild/single-zone/dhw/plain/24h
+summer_typical/shoulder/single-zone/dhw/plain/24h
+summer_negative/winter_mild/single-zone/dhw/plain/24h
+summer_negative/shoulder/single-zone/dhw/plain/24h
+flat/winter_mild/single-zone/dhw/plain/24h
+flat/shoulder/single-zone/dhw/plain/24h

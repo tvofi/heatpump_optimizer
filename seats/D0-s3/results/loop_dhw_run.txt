@@ -1,0 +1,7 @@
+RESULT loops=16 count
+RESULT realised_gain_prod=0.0000 SEK over 16 loops
+RESULT realised_gain_moved=0.8961 SEK over 16 loops
+RESULT realised_prod=212.1480 SEK
+RESULT thread_factor=1.000 ratio
+RESULT load1=5.64 load
+RESULT swapins=0 count

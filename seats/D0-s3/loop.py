@@ -7,7 +7,8 @@ Metric: realised = sum(price * grid power * dt) over the followed days + the ref
 Arms: prod (production); aug (every multi-start also descends from the race's
   structured seeds and all-off); first (the race's winning plan executed for one
   re-plan interval, production after: the one-re-plan masking test); model (the
-  optimizer given the plant's own loss: M8's C_same under a plant error).
+  optimizer given the plant's own loss: M8's C_same under a plant error); moved
+  (production, its hot water after decomp.py's single-step moves, at every re-plan).
 Hooks: heatpump_optimizer.optimizer:_multi_start_minimize through HeatPumpOptimizer.optimize.
 Perturbation: `--drop-starts` cuts production to its first start; realised must go UP.
 Null control: the `flat` cells of the same list.
@@ -73,6 +74,7 @@ def run(name, arm, days, replan, err, first_x=None, drop=False):
     every = max(1, int(round(replan / 60 / DT)))
     state, T = inp0.state, int(days * 96)
     xs, ds, rooms, tanks, starts, plan, ends, statuses = [], [], [], [], [], None, [], []
+    gains = []
     orig = L.ORIG_MS
     def cut(objective, candidates, *a, **k):
         return orig(objective, list(candidates)[:1], *a, **k)
@@ -88,16 +90,24 @@ def run(name, arm, days, replan, err, first_x=None, drop=False):
                     if isinstance(getattr(f.forecast, q.name), np.ndarray)}))
                 if plan is not None:
                     opt._prev_shipped_plan = np.asarray(plan.power_schedule, dtype=float).copy()  # solve_pipeline._optimizer
-                with L.Capture(seeds_aug if arm == "aug" else None) as cap:
-                    plan = opt.optimize(inputs=ff)
-                if not cap.calls:
+                if arm == "moved":  # production's plan, its hot water after decomp.py's single-step moves
+                    import decomp
+                    plan, mv = decomp.moves(dict(optimizer=opt), 240, ff)
+                    space, dhw = (np.asarray(v, dtype=float) for v in mv["pair"])
+                    gains.append(mv["move_gain"]); statuses.append(plan.status)
+                    if k == every:
+                        second = space.copy()
+                else:
+                  with L.Capture(seeds_aug if arm == "aug" else None) as cap:
+                      plan = opt.optimize(inputs=ff)
+                  if not cap.calls:
                     raise RuntimeError(f"fallback plan at step {k}: {plan.status}")
-                statuses.append(plan.status)
-                space = np.asarray(plan.power_schedule, dtype=float)
-                if arm == "first" and k == 0 and first_x is not None:
+                  statuses.append(plan.status)
+                  space = np.asarray(plan.power_schedule, dtype=float)
+                  if arm == "first" and k == 0 and first_x is not None:
                     space = np.asarray(first_x, dtype=float)
-                dhw = np.asarray(plan.dhw_power_schedule, dtype=float) if plan.dhw_power_schedule is not None and len(plan.dhw_power_schedule) else np.zeros(H)
-                if k == every:
+                  dhw = np.asarray(plan.dhw_power_schedule, dtype=float) if plan.dhw_power_schedule is not None and len(plan.dhw_power_schedule) else np.zeros(H)
+                  if k == every:
                     second = space.copy()
             o = k % every
             sp, dp = float(space[o]), float(dhw[o])
@@ -136,7 +146,7 @@ def run(name, arm, days, replan, err, first_x=None, drop=False):
     on = x > 0.05
     return dict(cost=cost, kwh=float(tot.sum() * DT), x=x, d=d, below=float(np.maximum(0, np.array(lo) - rm[:, 0]).sum() * DT),
                 above=float(np.maximum(0, rm[:, 1] - np.array(hi)).sum() * DT), mean_room=float(rm[:, 0].mean()), min_room=float(rm[:, 0].min()),
-                min_tank=float(min(tanks)), tank=tanks, tank_short=tank_short(opt, base, tanks, inp0.start_time), starts=int(np.sum(on[1:] & ~on[:-1]) + on[0]), peak=float(tot.max()), end=caps, refill=refill, cop=cop,
+                min_tank=float(min(tanks)), tank=tanks, dhw_sek=float(np.sum(d * per) * DT), dhw_starts=int(np.sum((d[1:] > 0.05) & (d[:-1] <= 0.05)) + (d[0] > 0.05)), plan_gain=float(sum(gains)), tank_short=tank_short(opt, base, tanks, inp0.start_time), starts=int(np.sum(on[1:] & ~on[:-1]) + on[0]), peak=float(tot.max()), end=caps, refill=refill, cop=cop,
                 second=second if T > every else None, bad=[s for s in statuses if s != "optimal"], params=base)
 
 def tank_short(opt, p, tanks, start):
@@ -179,7 +189,7 @@ def one(job):
                 if d1 <= 0.05:  # nothing executed before the next re-plan differs: the gap is not acted on here
                     continue
             r = run(name, arm, days, replan, err, x[0] if x else None, drop)
-            row = {k: r[k] for k in ("cost", "kwh", "below", "above", "mean_room", "min_room", "min_tank", "starts", "peak", "bad", "end", "tank_short")}
+            row = {k: r[k] for k in ("cost", "kwh", "below", "above", "mean_room", "min_room", "min_tank", "starts", "peak", "bad", "end", "tank_short", "dhw_sek", "dhw_starts", "plan_gain")}
             if ref is None:
                 ref = r
             tz = r["params"].two_zone_enabled
