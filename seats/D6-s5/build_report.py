@@ -122,7 +122,11 @@ for c in red:
     st = "examined" if (it.startswith(tuple(own)) and f in own) or c["id"] in EXTRA else "not_reached"
     by[c["step"]].append({"item": c["id"], "state": st})
 nu = sum(map(len, unv.values()))
-nr = [f"{f}: {len(r)} units undecided, reason per unit in LEDGER.tsv: " + ", ".join(x[0].split('#')[1] for x in r) for f, r in unv.items()]
+grp = collections.OrderedDict()
+for f, r in unv.items():
+    for c in r: grp.setdefault((f, c[6]), []).append(c[0].split("#")[1])
+nr = [f"{f}: {len(u)} unit{'s' * (len(u) > 1)} ({', '.join(u)}); obstacle: {w}" for (f, w), u in grp.items()]
+assert len(nr) <= 200, len(nr)
 EN = f"python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s5 --repo $REPO --ref {SHA}"
 cov = [
  {"step": "D6.M1", "enumerator": EN, "universe": U, "examined": U, "not_reached": [], "redispatched": by["D6.M1"], "evidence": f"LEDGER.tsv rows every unit ({tot['no-claim']} no-claim, {U - tot['no-claim']} claims). Redispatched items on files outside this seat's cells are not_reached."},
