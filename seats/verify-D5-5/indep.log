@@ -1,0 +1,135 @@
+CONTRADICTED custom_components/heatpump_optimizer/runs.py b04afbe40d | fine=5.0 at prices 0.1,-0.5; dearest would give 1.0; equal when no price is negative
+CONTRADICTED custom_components/heatpump_optimizer/runs.py 37ecbd9289 | cost beside an out-of-bounds cell=[0.0, 480.0]
+CONTRADICTED dev/audit/harnesses/ancestry_tip_runs.py 786f91d355 | branch walk does not depend on SHAs given: --merges", type=int, default=25)
+CONTRADICTED dev/audit/harnesses/archscore_layering_seam_census.py 9fd7cfc015 | 12 of 36 keys are read_*
+CONTRADICTED dev/audit/harnesses/archscore_layering_seam_census.py bf0aeda515 | snippet's unconditional last return is the guard spelling, so a new slot is planted as a guard
+CONTRADICTED dev/audit/harnesses/boost_freeze_fold_walk.py 0471d8242c | coordinator lacks the symbol; run rc in v1_hi.log
+CONTRADICTED dev/audit/harnesses/ceiling_probe.py ccc0c41d23 | 1 of 4 arms can print absent
+CONTRADICTED dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py 9bf6da3c7a | governance.yml jobs=['policy-docs', 'instrument-self-tests', 'env-matrix', 'wave-script', 'record']
+CONTRADICTED dev/audit/harnesses/ci3885_light.py bb51224e64 | printed literals: ['); job listings unread ']
+HOLDS dev/audit/harnesses/ci3885_queue.py d924196e5f | one job first started 10 min AFTER the newer head, 15 min long -> {'runs': 1, 'runner_min_after_newer_head': 15, 'jobs_started_after_newer_head': 1}: its minutes ARE counted, as the whole sentence ('never started before that moment') says
+CONTRADICTED dev/audit/harnesses/closing_keyword_ownership.py 5281f0202c | REVIEWER has 13; the comment's own split is 11+2=13
+CONTRADICTED dev/audit/harnesses/codescan_1217_regex.py d9719386e1 | longest tail at the #78 corpus=4 tokens
+CONTRADICTED dev/audit/harnesses/cop_dither_fabric.py c544fd54e5 | annotated float | None, string returns=[]
+CONTRADICTED tools/audit/seat/agy_cloud_admin_merge.py 481d50d927 | the finally is conditional and writes the value read before; it is 'active' whenever the rule was active
+CONTRADICTED tools/audit/seat/agy_cloud_dispatch.py 02a14b525b | ROLES=('fixer', 'reviewer', 'designer', 'design-reviewer', 'ci-runner'); fire synopsis: fire --role fixer|reviewer|designer|design-reviewer
+CONTRADICTED tools/audit/seat/agy_sync_from_claude.py c9cccc5f49 | compares on the stored record: ["prev.get('sources_sha256') == cur_digest"]
+CONTRADICTED tools/audit/seat/beat_jobs.py e22227c2cb | written under S/beatd: ['pulse.txt', 'scorecard.txt', 'toolchain.txt']
+CONTRADICTED tools/audit/seat/beat_jobs_selftest.py c0ba364f9a | real subprocess calls at [942, 945]
+CONTRADICTED tools/audit/seat/beat_jobs_selftest.py 408eccde1e | gantt runs git 3 times
+CONTRADICTED tools/audit/seat/beatd.py 1ef1aa0788 | the returned env carries PATH, which a caller then reads back (beatd.py:1123)
+CONTRADICTED tools/audit/seat/beatd.py e9438e44df | 2 of 12 CASES without a null key: ['case6_beat', 'case7_cli']
+CONTRADICTED tools/audit/seat/body_push.sh 1f89f53c5b | ['  git fetch -q origin "refs/heads/$REF" || { echo "body_push: could not fetch $REF" >&2; exit 1; }']
+CONTRADICTED tools/audit/seat/body_push.sh c5f6ee8df5 | refuse exit codes=['1', '4']
+CONTRADICTED tools/audit/seat/bottleneck_check.py e730069647 | functions planted: ['judge', 'remembered', 'state_of', 'worse']
+CONTRADICTED tools/audit/seat/churn_guard.py 13ad757512 | act called with {3} arguments
+CONTRADICTED tools/audit/seat/ci_pause.py 6e695a93d4 | roster_lib runs its own git: def git_in(repo: str): """A `git(argv) -> (returncode, output)` runner in `repo`, the shape `default_roster_ref` takes so a caller with its 
+CONTRADICTED tools/audit/seat/ci_predict_replay.sh d14ad1e379 | 5 columns printed, 4 documented
+CONTRADICTED tools/audit/seat/ci_probe.py 2be206fcc5 | '-F' argv literals=0
+CONTRADICTED tools/audit/seat/closeout.py 1ebab90c7d | flags=['--repo', '--remote', '--main', '--checkout', '--roster-file', '--seats-root', '--orch-root', '--keep-orch', '--report-dir', '--issues-file', '--successor', '--verdicts-drained', '--apply', '--self-test']
+CONTRADICTED tools/audit/seat/closeout.py b5d662fcff | every git read failed rc 128 -> {'heads': [], 'heads_by_family': {}, 'archive_tags': 0, 'worktrees': 0, 'local_branches': [], 'open_issues': None, 'open_prs': None}
+CONTRADICTED tools/audit/seat/closeout.py d15fad48f7 | keys=[['kept', 'removed', 'gc', 'problems']]
+CONTRADICTED tools/audit/seat/cloud_dispatch.py 7bfe6e790a | render's reviewer arm passes a well-formed topic with no pr
+CONTRADICTED tools/audit/seat/cloud_dispatch.py ca35740f96 | 4 commits, 2 seat-refused -> count 2
+CONTRADICTED tools/audit/seat/cloud_relay.sh 5760c14897 | recorded only when body_only_owed is false; the comment 2 lines below states the exception
+CONTRADICTED tools/audit/seat/cloud_relay.sh 6ac97ca85b | no worktree read; the function's own later comment says the registry alone holds a review
+CONTRADICTED tools/audit/seat/cloud_relay.sh 1901cfe3c6 | a second keep has a parent
+CONTRADICTED tools/audit/seat/content_guard.py 6c50ab0f3e | a third blob 'new here' is used
+CONTRADICTED tools/audit/seat/corpus_mirror.py 9030ef040c | exit 2
+CONTRADICTED tools/audit/seat/corpus_mirror.py 89851b6ad8 | scan returns: return 0 | return rc
+CONTRADICTED tools/audit/seat/corpus_mirror.py 332aa3b5c3 | cap read in ['asset', 's4']
+CONTRADICTED tools/audit/seat/corpus_mirror.py 67f3bda79c | ANSWERED=('ok', 'gone'), answered('refused: y')=True
+CONTRADICTED tools/audit/seat/corpus_mirror.py 2df97d4943 | `except Exception` catches MemoryError
+CONTRADICTED tools/audit/seat/delivery_row.sh 8d28afa0c6 | ROW_DIR uses in bus.sh: ['ROW_DIR=dev/programme/delivery', 'mkdir -p "$W/seat/$ROW_DIR"', 'printf -- \'- [#%s](https://github.com/o/r/pull/%s) — **open**\\n\' "$n" "$n" > "$W/seat/$ROW', 'git -C "$W/seat" checkout -q --detach "$h1"; printf \'edited\\n\' >> "$W/seat/$ROW_DIR/9.md"', 'git -C "$W/seat" checkout -q --detach "$cbase"; mkdir -p "$W/seat/$ROW_DIR"; printf \'main ', 'git -C "$W/seat" add "$ROW_DIR/9.md"; git -C "$W/seat" -c user.name=t -c user.email=t@t co', 'printf \'resolved by hand\\n\' > "$W/seat/$ROW_DIR/9.md"; git -C "$W/seat" add "$ROW_DIR/9.md', '&& [ "$(. "$ROOT/tools/audit/seat/delivery_row.sh"; echo "$ROW_DIR")" = "$ROW_DIR" ]', 'expect "the shared delivery-row writer passes its self-test, at the ROW_DIR dispatch reads']; its self-test: dispatch no longer requires the head to carry a delivery row (card C5)" 
+CONTRADICTED tools/audit/seat/failure_logs.sh bf5ee10584 | replay_draws.py reads at [288, 131]
+HOLDS tools/audit/seat/finder_overlap.py 64a98be34a | owner_only=['D1']; 'the one declaration' is scopes.json's key, and paired_dims reads that same key (True)
+CONTRADICTED tools/audit/seat/finder_overlap.py 09f308791f | '--prior-estimate' literal appears 1x (its add_argument)
+CONTRADICTED tools/audit/seat/gh_read.py df6848354f | the rule stands in instruments/gh_read.py.md
+CONTRADICTED tools/audit/seat/handoff_push.sh e481010eaf | regex takes 'Resolves #12'
+CONTRADICTED tools/audit/seat/handover_prompt.py 666735d150 | also left out: ['absorbed', 'refused', 'deferred']
+CONTRADICTED tools/audit/seat/hooks/git_identity.py c408a0dd60 | the line is appended inside a loop over 2 keys
+CONTRADICTED tools/audit/seat/hooks_setup.py 9b9c63e257 | ('SessionStart', 'PostCompact', 'UserPromptSubmit')
+CONTRADICTED tools/audit/seat/hooks_setup.py 9989033c93 | shapes absent from the stub: ['UNREADABLE', 'late']
+CONTRADICTED tools/audit/seat/ledger.py 9fc895d7fc | arms: ['REVIEW OWED:', 'RECORD-OWED:', 'DISPATCH:', 'OWNER FLAG:', 'MERGE-READY:', 'BLOCKED-UNFIXED:', 'APPROVAL-OWED:', 'UNLEVELLED:', 'REVIEW STALLED:']
+CONTRADICTED tools/audit/seat/ledger.py bbca103501 | {'draft-clean': ['MERGE-READY: #7 '], 'unsettled-clean': ['MERGE-READY: #7 '], 'null draft-blocked': [], 'null behind': []}
+CONTRADICTED tools/audit/seat/loop_ledger.py 55c706560a | 3 groups carry a cm_kind, 2 families
+CONTRADICTED tools/audit/seat/loop_ledger.py 0f3346df15 | 3 commits
+CONTRADICTED tools/audit/seat/owed_watch.py 87135fe74e | offsets from the one 60-min stamp: ['+ 120', '+ 300', '+ 60', '+ 90', '- 60'] s
+CONTRADICTED tools/audit/seat/orchestrator_tick.py 9d634c83e7 | ('refs/heads/dispatch/fixer-*', 'refs/heads/handoff/*', 'refs/heads/handoff-wip/*', 'refs/heads/handoff-body/*', 'refs/heads/fix/*')
+CONTRADICTED tools/audit/seat/orchestrator_tick.py ed0300baa2 | constant returns=['(no predecessor)', '(age unknown)']
+CONTRADICTED tools/audit/seat/orchestrator_tick.py 1d97026087 | repair word rewritten for held batch topics
+CONTRADICTED tools/audit/seat/orchestrator_tick.py 2429bc9aed | 3 ls-remote calls
+CONTRADICTED tools/audit/seat/orchestrator_tick.py dd411a6814 | slice [:50]
+CONTRADICTED tools/audit/seat/orchestrator_tick.py fd91ec9c86 | gate \bmandate(?: comment)?:? #?(\d{6,})\b|issuecomment-(\d{6,})\b / tick \bmandate(?: comment)?:?\s*#?(\d{6,})
+CONTRADICTED tools/audit/seat/merge_train.py a4cb2b2f3d | jobs needing gate: ['sweep-self']
+CONTRADICTED tools/audit/seat/merge_train.py 9ba4a78a6c | 9 other files: ['tools/audit/seat/replay_draws.py', 'dev/audit/rca/inherited_red.py', 'dev/audit/harnesses/r10_rca_gate_busy_defer_2.py', 'dev/audit/harnesses/ci3885_light.py', 'dev/audit/harnesses/r10_gate_busy_defer_3.py', 'dev/audit/harnesses/r10_seat_selftests_mutants.py', 'dev/audit/harnesses/case_select_p3_gain.py', 'dev/audit/harnesses/refresh_covering_reruns.py', 'dev/audit/harnesses/r10_sweep_token_actor.py']
+CONTRADICTED tools/audit/seat/merge_train.py fd3e3df7d9 | older failure unstamped -> False; all stamped -> True
+CONTRADICTED tools/audit/seat/merge_train.py b25616ea05 | bot tip without runs -> subj, with an approved run -> None
+CONTRADICTED tools/audit/seat/merge_train.py b498d526ed | [['git', 'fetch', '-q', 'origin', 'b']]
+CONTRADICTED tools/audit/seat/merge_train.py 4406be31dc | kind bug -> False
+CONTRADICTED tools/audit/seat/merge_train.py b0034fe334 | one of two proofs unread -> [1]
+CONTRADICTED tools/audit/seat/merge_train.py ec1208307b | 6 raises; returns ['return None', "return g.mandate_state(cid, comment, thread, now, at, 'merge', g.MANDATE_COVERS_POLICY, 'policy merging')", 'return read[cid]', 'return live']
+CONTRADICTED tools/audit/seat/merge_train.py 4f55010e8f | newest review has another body -> carry
+CONTRADICTED tools/audit/seat/merge_train.py 78048f2fc1 | only _mandate_read
+CONTRADICTED tools/audit/seat/merge_train.py 9037d66214 | every context green, review settling -> wait=True
+CONTRADICTED tools/audit/seat/merge_train.py 25feab4313 | a wait gives its attempt back; polls bounds it
+CONTRADICTED tools/audit/seat/merge_train.py 7e2000a3d2 | future hold -> -30673368846, and the docstring's next sentence says so too (self-contradiction)
+HOLDS tools/audit/seat/merge_train.py 4a66d9008f | ran ['worktrees', 'hold', 'resume']: both named steps run, in that order, second stop ignored; the third (pause_resume) is unnamed: an omission, not a false statement
+CONTRADICTED tools/audit/seat/merge_train.py eb967b39eb | route can hold 'bot-head', unknown to merge_fastpath
+CONTRADICTED tools/audit/seat/merge_train.py 3f116ef484 | two failing scripts, #1 in one closure only -> culprit 1
+CONTRADICTED tools/audit/seat/merge_train.py ff121620ef | a third check reads base and head; the key holds neither
+CONTRADICTED tools/audit/seat/merge_train.py 5cadda6761 | both parse one line: ('merge', 'aaaaaaaaaaaaaaaaaaa / ('merge', 'aaaaaaaaaaaaaaaaaaa
+CONTRADICTED tools/audit/seat/merge_train.py ad0447e385 | defs: ['_outside_gate', '_outside', 'outside_is_mains', 'outside_contract', 'real_outside']
+CONTRADICTED tools/audit/seat/merge_train.py a1365eaab5 | no such attribute
+CONTRADICTED tools/audit/seat/merge_train.py 5cfeab0815 | two priority entries: with blast keys [2, 1], without [1, 2]
+CONTRADICTED tools/audit/seat/merge_train.py ba56e7a7ba | one append per batch drain_batches returns
+CONTRADICTED tools/audit/seat/merge_train.py e5d6893505 | rules returned ['base', 'budget-raise', 'carry', 'open', 'policy', 'readiness', 'row', 'shape', 'verdict']; undocumented ['readiness']
+HOLDS tools/audit/seat/merge_train.py 840a7a40ed | drained [4, 1]: the three ranks it names hold for the entries its checks use; the later P420 comment 13 lines down adds outside/front: an omission
+CONTRADICTED tools/audit/seat/merge_train.py fe7af16723 | a carry PARK gets class PREFLIGHT_PARK
+HOLDS tools/audit/seat/merge_train.py ee6dacc619 | 502 branch guarded by ["f'commits/{x}/check-runs?check_name=' in a"]: None makes that push's check-runs LISTING answer HTTP 502, which is an unreadable listing (of check runs); the sentence speaks of 'the SELFTESTS runs at each of main's pushes', so it holds
+CONTRADICTED tools/audit/seat/merge_train.py 9ee5f796b0 | files=0
+CONTRADICTED tools/audit/seat/merge_train.py 73b8f806f2 | calls readiness_facts=True, readiness=False
+RESULT indep[custom_components/heatpump_optimizer/runs.py]=2 of 2 units
+RESULT indep[dev/audit/harnesses/ancestry_tip_runs.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/archscore_layering_seam_census.py]=2 of 2 units
+RESULT indep[dev/audit/harnesses/boost_freeze_fold_walk.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/ceiling_probe.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/ci3885_light.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/ci3885_queue.py]=0 of 1 units
+RESULT indep[dev/audit/harnesses/closing_keyword_ownership.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/codescan_1217_regex.py]=1 of 1 units
+RESULT indep[dev/audit/harnesses/cop_dither_fabric.py]=1 of 1 units
+RESULT indep[tools/audit/seat/agy_cloud_admin_merge.py]=1 of 1 units
+RESULT indep[tools/audit/seat/agy_cloud_dispatch.py]=1 of 1 units
+RESULT indep[tools/audit/seat/agy_sync_from_claude.py]=1 of 1 units
+RESULT indep[tools/audit/seat/beat_jobs.py]=1 of 1 units
+RESULT indep[tools/audit/seat/beat_jobs_selftest.py]=2 of 2 units
+RESULT indep[tools/audit/seat/beatd.py]=2 of 2 units
+RESULT indep[tools/audit/seat/body_push.sh]=2 of 2 units
+RESULT indep[tools/audit/seat/bottleneck_check.py]=1 of 1 units
+RESULT indep[tools/audit/seat/churn_guard.py]=1 of 1 units
+RESULT indep[tools/audit/seat/ci_pause.py]=1 of 1 units
+RESULT indep[tools/audit/seat/ci_predict_replay.sh]=1 of 1 units
+RESULT indep[tools/audit/seat/ci_probe.py]=1 of 1 units
+RESULT indep[tools/audit/seat/closeout.py]=3 of 3 units
+RESULT indep[tools/audit/seat/cloud_dispatch.py]=2 of 2 units
+RESULT indep[tools/audit/seat/cloud_relay.sh]=3 of 3 units
+RESULT indep[tools/audit/seat/content_guard.py]=1 of 1 units
+RESULT indep[tools/audit/seat/corpus_mirror.py]=5 of 5 units
+RESULT indep[tools/audit/seat/delivery_row.sh]=1 of 1 units
+RESULT indep[tools/audit/seat/failure_logs.sh]=1 of 1 units
+RESULT indep[tools/audit/seat/finder_overlap.py]=1 of 2 units
+RESULT indep[tools/audit/seat/gh_read.py]=1 of 1 units
+RESULT indep[tools/audit/seat/handoff_push.sh]=1 of 1 units
+RESULT indep[tools/audit/seat/handover_prompt.py]=1 of 1 units
+RESULT indep[tools/audit/seat/hooks/git_identity.py]=1 of 1 units
+RESULT indep[tools/audit/seat/hooks_setup.py]=2 of 2 units
+RESULT indep[tools/audit/seat/ledger.py]=2 of 2 units
+RESULT indep[tools/audit/seat/loop_ledger.py]=2 of 2 units
+RESULT indep[tools/audit/seat/owed_watch.py]=1 of 1 units
+RESULT indep[tools/audit/seat/orchestrator_tick.py]=6 of 6 units
+RESULT indep[tools/audit/seat/merge_train.py]=25 of 28 units
+RESULT checks=91 units
+RESULT thread_factor=1.00 ratio
+RESULT load1=1.09 load

@@ -1,0 +1,16 @@
+FALSE tools/audit/seat/orchestrator_tick.py:1691 #9d634c83e7 says '(dispatch/fixer-<topic>, handoff/<topic>, handoff-wip/<topic>)'; SEAT_REFS lists five families
+FALSE tools/audit/seat/orchestrator_tick.py:1816 #ed0300baa2 says '`n/a` for a group with no predecessor'; it returns `(no predecessor)`
+FALSE tools/audit/seat/orchestrator_tick.py:2637 #1d97026087 says 'Each ORPHAN line is printed whole'; a held topic's repair word is rewritten to `held by ruling`
+FALSE tools/audit/seat/orchestrator_tick.py:805 #2429bc9aed says 'One `ls-remote` over the handoff families'; one ls-remote per family: three
+FALSE tools/audit/seat/orchestrator_tick.py:1387 #dd411a6814 says 'One batched GraphQL read for every open PR's updatedAt'; only the first 50 pull requests are read
+FALSE tools/audit/seat/orchestrator_tick.py:169 #fd91ec9c86 says '(budget_raise_gate's own shape)'; the gate also takes `issuecomment-<id>`, which the tick's pattern misses
+FALSE tools/audit/seat/corpus_mirror.py:2 #9030ef040c says '[--checkout DIR]'; the parser refuses --checkout
+FALSE tools/audit/seat/corpus_mirror.py:657 #89851b6ad8 says 'in a way a later run cannot repair'; a failed depth-1 fetch returns 1, and the next run fetches again
+FALSE tools/audit/seat/corpus_mirror.py:119 #332aa3b5c3 says 'an asset or artifact above this'; the cap is read for release assets alone; no artifact is read
+FALSE tools/audit/seat/corpus_mirror.py:136 #67f3bda79c says 'Any other state is no answer'; answered() also takes every `refused: ` state
+FALSE tools/audit/seat/corpus_mirror.py:1252 #2df97d4943 says 'MemoryError is no Exception's child'; issubclass(MemoryError, Exception) is True
+FALSE tools/audit/seat/closeout.py:2 #1ebab90c7d says '[--json]'; the parser has no --json
+FALSE tools/audit/seat/closeout.py:323 #b5d662fcff says 'A count that cannot be read is None, never 0'; a failed tag, worktree or branch read counts 0
+FALSE tools/audit/seat/closeout.py:440 #d15fad48f7 says '"problems": [...]}'; the returned dict carries a fourth key, gc
+FALSE tools/audit/seat/finder_overlap.py:58 #64a98be34a says 'the one declaration, read by every caller'; paired_dims reads the raw key itself
+FALSE tools/audit/seat/finder_overlap.py:933 #09f308791f says '-> seat --prior-estimate'; the self-test never passes --prior-estimate

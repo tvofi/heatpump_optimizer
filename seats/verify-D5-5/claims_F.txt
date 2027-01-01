@@ -1,0 +1,15 @@
+FALSE dev/audit/harnesses/archscore_layering_seam_census.py:86 #9fd7cfc015 says 'as the product of the statement slots against their relations plus the dynamic and guard slots'; keys() also yields read_* slots
+FALSE dev/audit/harnesses/archscore_layering_seam_census.py:287 #bf0aeda515 says 'is planted here without a second edit'; snippet() returns the guard spelling for any slot it does not name
+FALSE dev/audit/harnesses/ci3885_light.py:316 #bb51224e64 says 'its line says jobs_unread'; the line prints `job listings unread`
+FALSE dev/audit/harnesses/codescan_1217_regex.py:218 #d9719386e1 says '3-token tails'; tails run to 4 tokens: range(0, 5)
+FALSE tools/audit/seat/agy_cloud_dispatch.py:2 #02a14b525b says 'fire --role fixer|reviewer|designer|design-reviewer --topic'; fire takes ROLES, ci-runner included
+FALSE tools/audit/seat/beat_jobs_selftest.py:1 #c0ba364f9a says 'no subprocess'; the loop-cwd cases start and poll real child processes
+FALSE tools/audit/seat/beat_jobs_selftest.py:1150 #408eccde1e says 'No row runs git itself'; the gantt row runs git fetch and git show
+FALSE tools/audit/seat/bottleneck_check.py:420 #e730069647 says '(`judge`'s, or `state_of`'s)'; run_mutants plants in `worse` and `remembered` too
+FALSE tools/audit/seat/ci_probe.py:107 #2be206fcc5 says 'JSON fields go as -F / --input'; only --input is ever sent
+FALSE tools/audit/seat/delivery_row.sh:2 #8d28afa0c6 says 'refuses a head without its row'; dispatch no longer reads the row; bus.sh's self-test pins that
+FALSE tools/audit/seat/hooks/git_identity.py:2 #c408a0dd60 says 'prints one `GIT-IDENTITY set` line'; one line per differing key: two when name and email both differ
+FALSE tools/audit/seat/ledger.py:916 #9fc895d7fc says 'of every owed-family kind this module decides'; DESIGN-BUILD and DESIGN-REVIEW OWED have no arm
+FALSE tools/audit/seat/ledger.py:850 #bbca103501 says 'A draft, DIRTY, BEHIND, UNKNOWN or an unsettled check (one_pr's) prints no merge level'; a draft or unsettled pull request whose merge state is CLEAN prints MERGE-READY
+FALSE tools/audit/seat/handoff_push.sh:196 #e481010eaf says 'the body's own "Fixes/Closes #N" lines'; `resolves #N` counts as well
+FALSE tools/audit/seat/owed_watch.py:403 #87135fe74e says 'every timestamp 60 min before now'; the world also stamps t+60, t+90, t+120 and t+300 seconds

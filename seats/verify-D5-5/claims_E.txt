@@ -1,0 +1,16 @@
+FALSE dev/audit/harnesses/ancestry_tip_runs.py:2 #786f91d355 says '(each SHA given, else each commit of'; the merged branches' commits are measured besides the SHAs given
+FALSE dev/audit/harnesses/boost_freeze_fold_walk.py:1 #0471d8242c says 'patched on the coordinator module'; the coordinator module has no fold_house_heat_loss: the harness dies with AttributeError when loaded (harness_imports.py)
+FALSE dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py:2 #9bf6da3c7a says 'step of .github/workflows/governance.yml'; governance.yml holds no pr-contract job; it has its own file, pr-contract.yml
+FALSE dev/audit/harnesses/closing_keyword_ownership.py:89 #5281f0202c says 'The twelve instances'; REVIEWER holds 13
+FALSE tools/audit/seat/agy_cloud_admin_merge.py:2 #481d50d927 says 'unconditionally restores `enforcement: active`'; the finally block puts back the enforcement it read, and only if that was not disabled
+FALSE tools/audit/seat/beat_jobs.py:2 #e22227c2cb says 'Outside `digest/` the one write is the pulse row's'; scorecard.txt, toolchain.txt and postmerge.drain.log are written outside digest/ too
+FALSE tools/audit/seat/body_push.sh:2 #1f89f53c5b says 'leaves a parentless commit the push then refuses as a non-fast-forward'; a failed fetch exits 1 before any commit is made; only a failed ls-remote goes on without a parent
+FALSE tools/audit/seat/body_push.sh:14 #c5f6ee8df5 says 'and still exit 1'; the CARRY-LANDED refusal exits 4, and the test expects 4
+FALSE tools/audit/seat/ci_predict_replay.sh:2 #d14ad1e379 says 'closures:<ci>/<predicted> mutation:<ci>/<predicted>'; each row ends in a fifth column, fast-unclassified
+FALSE tools/audit/seat/cloud_relay.sh:875 #5760c14897 says 'is recorded as applied and left alone'; a body newer than the head is owed and NOT recorded
+FALSE tools/audit/seat/cloud_relay.sh:572 #6ac97ca85b says 'or a detached worktree of this checkout at <head>'; review_freeze reads bus.sh's dispatched record alone
+FALSE tools/audit/seat/cloud_relay.sh:2668 #1901cfe3c6 says 'body_push.sh keeps each refused body as a NEW parentless commit'; a second refusal is committed onto the kept ref's tip
+FALSE tools/audit/seat/loop_ledger.py:812 #55c706560a says 'two countermeasures'; the fixture holds three groups with an rca
+FALSE tools/audit/seat/loop_ledger.py:1333 #0f3346df15 says 'a two-commit repository'; the loop commits three times
+FALSE tools/audit/seat/churn_guard.py:211 #13ad757512 says '`act(pr, c)` returns'; act is called with three arguments
+FALSE tools/audit/seat/content_guard.py:432 #6c50ab0f3e says 'each case's content is on main or is empty'; the second-name cases use a new blob, `new here`

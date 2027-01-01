@@ -1,0 +1,14 @@
+FALSE tools/audit/seat/merge_train.py:702 #a4cb2b2f3d says '`gate` is ci.yml's last job'; sweep-self needs gate and runs after it
+FALSE tools/audit/seat/merge_train.py:1486 #9ba4a78a6c says 'Every Actions job-log read in the tree goes through here'; replay_draws.py, inherited_red.py and others read the log endpoint themselves
+FALSE tools/audit/seat/merge_train.py:2652 #fd3e3df7d9 says 'the newest failed one carry a stamp'; every failed entry must carry one
+FALSE tools/audit/seat/merge_train.py:3064 #b25616ea05 says 'when a GITHUB_TOKEN push put it there'; None once the head's pull_request runs are approved
+FALSE tools/audit/seat/merge_train.py:3113 #b498d526ed says 'Reads only.'; it runs git fetch, which moves the remote-tracking ref
+FALSE tools/audit/seat/merge_train.py:3250 #4406be31dc says 'a HOTFIX name or kind "bug"'; is_hotfix ignores kind; it reads the hotfix field or the name
+FALSE tools/audit/seat/merge_train.py:3345 #b0034fe334 says '[] on any failed read'; one proof's failed read drops that proof alone
+FALSE tools/audit/seat/merge_train.py:3650 #ec1208307b says 'and returns None; success returns'; every refusal raises Stop
+FALSE tools/audit/seat/merge_train.py:3966 #4f55010e8f says 'the newest review at <h> must carry this body'; any approved review at the head carrying it passes
+FALSE tools/audit/seat/merge_train.py:3991 #78048f2fc1 says '`self.mandate_read` here'; the method is _mandate_read; Train has no mandate_read
+FALSE tools/audit/seat/merge_train.py:4649 #9037d66214 says 'anything else parks the entry with the reason'; a settling approver review run with every context green waits as well
+FALSE tools/audit/seat/merge_train.py:4726 #25feab4313 says 'merge_tries x 30-s loop bounds the wait'; a wait is given back to the attempt count and bounded by polls
+FALSE tools/audit/seat/merge_train.py:4887 #7e2000a3d2 says '(unreadable, or dated ahead of this clock)'; a hold dated ahead returns its negative age, not None
+FALSE tools/audit/seat/merge_train.py:4927 #4a66d9008f says 'release the worktrees, then the hold, ignoring a second stop'; it resumes the paused CI as a third step

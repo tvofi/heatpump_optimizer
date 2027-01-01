@@ -1,0 +1,539 @@
+{
+ "custom_components/heatpump_optimizer/runs.py": [
+  [
+   "b04afbe40d",
+   true,
+   "fine=5.0 at prices 0.1,-0.5; dearest would give 1.0; equal when no price is negative"
+  ],
+  [
+   "37ecbd9289",
+   true,
+   "cost beside an out-of-bounds cell=[0.0, 480.0]"
+  ]
+ ],
+ "dev/audit/harnesses/ancestry_tip_runs.py": [
+  [
+   "786f91d355",
+   true,
+   "branch walk does not depend on SHAs given: --merges\", type=int, default=25)"
+  ]
+ ],
+ "dev/audit/harnesses/archscore_layering_seam_census.py": [
+  [
+   "9fd7cfc015",
+   true,
+   "12 of 36 keys are read_*"
+  ],
+  [
+   "bf0aeda515",
+   true,
+   "snippet's unconditional last return is the guard spelling, so a new slot is planted as a guard"
+  ]
+ ],
+ "dev/audit/harnesses/boost_freeze_fold_walk.py": [
+  [
+   "0471d8242c",
+   true,
+   "coordinator lacks the symbol; run rc in v1_hi.log"
+  ]
+ ],
+ "dev/audit/harnesses/ceiling_probe.py": [
+  [
+   "ccc0c41d23",
+   true,
+   "1 of 4 arms can print absent"
+  ]
+ ],
+ "dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py": [
+  [
+   "9bf6da3c7a",
+   true,
+   "governance.yml jobs=['policy-docs', 'instrument-self-tests', 'env-matrix', 'wave-script', 'record']"
+  ]
+ ],
+ "dev/audit/harnesses/ci3885_light.py": [
+  [
+   "bb51224e64",
+   true,
+   "printed literals: ['); job listings unread ']"
+  ]
+ ],
+ "dev/audit/harnesses/ci3885_queue.py": [
+  [
+   "d924196e5f",
+   false,
+   "one job first started 10 min AFTER the newer head, 15 min long -> {'runs': 1, 'runner_min_after_newer_head': 15, 'jobs_started_after_newer_head': 1}: its minutes ARE counted, as the whole sentence ('never started before that moment') says"
+  ]
+ ],
+ "dev/audit/harnesses/closing_keyword_ownership.py": [
+  [
+   "5281f0202c",
+   true,
+   "REVIEWER has 13; the comment's own split is 11+2=13"
+  ]
+ ],
+ "dev/audit/harnesses/codescan_1217_regex.py": [
+  [
+   "d9719386e1",
+   true,
+   "longest tail at the #78 corpus=4 tokens"
+  ]
+ ],
+ "dev/audit/harnesses/cop_dither_fabric.py": [
+  [
+   "c544fd54e5",
+   true,
+   "annotated float | None, string returns=[]"
+  ]
+ ],
+ "tools/audit/seat/agy_cloud_admin_merge.py": [
+  [
+   "481d50d927",
+   true,
+   "the finally is conditional and writes the value read before; it is 'active' whenever the rule was active"
+  ]
+ ],
+ "tools/audit/seat/agy_cloud_dispatch.py": [
+  [
+   "02a14b525b",
+   true,
+   "ROLES=('fixer', 'reviewer', 'designer', 'design-reviewer', 'ci-runner'); fire synopsis: fire --role fixer|reviewer|designer|design-reviewer"
+  ]
+ ],
+ "tools/audit/seat/agy_sync_from_claude.py": [
+  [
+   "c9cccc5f49",
+   true,
+   "compares on the stored record: [\"prev.get('sources_sha256') == cur_digest\"]"
+  ]
+ ],
+ "tools/audit/seat/beat_jobs.py": [
+  [
+   "e22227c2cb",
+   true,
+   "written under S/beatd: ['pulse.txt', 'scorecard.txt', 'toolchain.txt']"
+  ]
+ ],
+ "tools/audit/seat/beat_jobs_selftest.py": [
+  [
+   "c0ba364f9a",
+   true,
+   "real subprocess calls at [942, 945]"
+  ],
+  [
+   "408eccde1e",
+   true,
+   "gantt runs git 3 times"
+  ]
+ ],
+ "tools/audit/seat/beatd.py": [
+  [
+   "1ef1aa0788",
+   true,
+   "the returned env carries PATH, which a caller then reads back (beatd.py:1123)"
+  ],
+  [
+   "e9438e44df",
+   true,
+   "2 of 12 CASES without a null key: ['case6_beat', 'case7_cli']"
+  ]
+ ],
+ "tools/audit/seat/body_push.sh": [
+  [
+   "1f89f53c5b",
+   true,
+   "['  git fetch -q origin \"refs/heads/$REF\" || { echo \"body_push: could not fetch $REF\" >&2; exit 1; }']"
+  ],
+  [
+   "c5f6ee8df5",
+   true,
+   "refuse exit codes=['1', '4']"
+  ]
+ ],
+ "tools/audit/seat/bottleneck_check.py": [
+  [
+   "e730069647",
+   true,
+   "functions planted: ['judge', 'remembered', 'state_of', 'worse']"
+  ]
+ ],
+ "tools/audit/seat/churn_guard.py": [
+  [
+   "13ad757512",
+   true,
+   "act called with {3} arguments"
+  ]
+ ],
+ "tools/audit/seat/ci_pause.py": [
+  [
+   "6e695a93d4",
+   true,
+   "roster_lib runs its own git: def git_in(repo: str): \"\"\"A `git(argv) -> (returncode, output)` runner in `repo`, the shape `default_roster_ref` takes so a caller with its "
+  ]
+ ],
+ "tools/audit/seat/ci_predict_replay.sh": [
+  [
+   "d14ad1e379",
+   true,
+   "5 columns printed, 4 documented"
+  ]
+ ],
+ "tools/audit/seat/ci_probe.py": [
+  [
+   "2be206fcc5",
+   true,
+   "'-F' argv literals=0"
+  ]
+ ],
+ "tools/audit/seat/closeout.py": [
+  [
+   "1ebab90c7d",
+   true,
+   "flags=['--repo', '--remote', '--main', '--checkout', '--roster-file', '--seats-root', '--orch-root', '--keep-orch', '--report-dir', '--issues-file', '--successor', '--verdicts-drained', '--apply', '--self-test']"
+  ],
+  [
+   "b5d662fcff",
+   true,
+   "every git read failed rc 128 -> {'heads': [], 'heads_by_family': {}, 'archive_tags': 0, 'worktrees': 0, 'local_branches': [], 'open_issues': None, 'open_prs': None}"
+  ],
+  [
+   "d15fad48f7",
+   true,
+   "keys=[['kept', 'removed', 'gc', 'problems']]"
+  ]
+ ],
+ "tools/audit/seat/cloud_dispatch.py": [
+  [
+   "7bfe6e790a",
+   true,
+   "render's reviewer arm passes a well-formed topic with no pr"
+  ],
+  [
+   "ca35740f96",
+   true,
+   "4 commits, 2 seat-refused -> count 2"
+  ]
+ ],
+ "tools/audit/seat/cloud_relay.sh": [
+  [
+   "5760c14897",
+   true,
+   "recorded only when body_only_owed is false; the comment 2 lines below states the exception"
+  ],
+  [
+   "6ac97ca85b",
+   true,
+   "no worktree read; the function's own later comment says the registry alone holds a review"
+  ],
+  [
+   "1901cfe3c6",
+   true,
+   "a second keep has a parent"
+  ]
+ ],
+ "tools/audit/seat/content_guard.py": [
+  [
+   "6c50ab0f3e",
+   true,
+   "a third blob 'new here' is used"
+  ]
+ ],
+ "tools/audit/seat/corpus_mirror.py": [
+  [
+   "9030ef040c",
+   true,
+   "exit 2"
+  ],
+  [
+   "89851b6ad8",
+   true,
+   "scan returns: return 0 | return rc"
+  ],
+  [
+   "332aa3b5c3",
+   true,
+   "cap read in ['asset', 's4']"
+  ],
+  [
+   "67f3bda79c",
+   true,
+   "ANSWERED=('ok', 'gone'), answered('refused: y')=True"
+  ],
+  [
+   "2df97d4943",
+   true,
+   "`except Exception` catches MemoryError"
+  ]
+ ],
+ "tools/audit/seat/delivery_row.sh": [
+  [
+   "8d28afa0c6",
+   true,
+   "ROW_DIR uses in bus.sh: ['ROW_DIR=dev/programme/delivery', 'mkdir -p \"$W/seat/$ROW_DIR\"', 'printf -- \\'- [#%s](https://github.com/o/r/pull/%s) \u2014 **open**\\\\n\\' \"$n\" \"$n\" > \"$W/seat/$ROW', 'git -C \"$W/seat\" checkout -q --detach \"$h1\"; printf \\'edited\\\\n\\' >> \"$W/seat/$ROW_DIR/9.md\"', 'git -C \"$W/seat\" checkout -q --detach \"$cbase\"; mkdir -p \"$W/seat/$ROW_DIR\"; printf \\'main ', 'git -C \"$W/seat\" add \"$ROW_DIR/9.md\"; git -C \"$W/seat\" -c user.name=t -c user.email=t@t co', 'printf \\'resolved by hand\\\\n\\' > \"$W/seat/$ROW_DIR/9.md\"; git -C \"$W/seat\" add \"$ROW_DIR/9.md', '&& [ \"$(. \"$ROOT/tools/audit/seat/delivery_row.sh\"; echo \"$ROW_DIR\")\" = \"$ROW_DIR\" ]', 'expect \"the shared delivery-row writer passes its self-test, at the ROW_DIR dispatch reads']; its self-test: dispatch no longer requires the head to carry a delivery row (card C5)\" "
+  ]
+ ],
+ "tools/audit/seat/failure_logs.sh": [
+  [
+   "bf5ee10584",
+   true,
+   "replay_draws.py reads at [288, 131]"
+  ]
+ ],
+ "tools/audit/seat/finder_overlap.py": [
+  [
+   "64a98be34a",
+   false,
+   "owner_only=['D1']; 'the one declaration' is scopes.json's key, and paired_dims reads that same key (True)"
+  ],
+  [
+   "09f308791f",
+   true,
+   "'--prior-estimate' literal appears 1x (its add_argument)"
+  ]
+ ],
+ "tools/audit/seat/gh_read.py": [
+  [
+   "df6848354f",
+   true,
+   "the rule stands in instruments/gh_read.py.md"
+  ]
+ ],
+ "tools/audit/seat/handoff_push.sh": [
+  [
+   "e481010eaf",
+   true,
+   "regex takes 'Resolves #12'"
+  ]
+ ],
+ "tools/audit/seat/handover_prompt.py": [
+  [
+   "666735d150",
+   true,
+   "also left out: ['absorbed', 'refused', 'deferred']"
+  ]
+ ],
+ "tools/audit/seat/hooks/git_identity.py": [
+  [
+   "c408a0dd60",
+   true,
+   "the line is appended inside a loop over 2 keys"
+  ]
+ ],
+ "tools/audit/seat/hooks_setup.py": [
+  [
+   "9b9c63e257",
+   true,
+   "('SessionStart', 'PostCompact', 'UserPromptSubmit')"
+  ],
+  [
+   "9989033c93",
+   true,
+   "shapes absent from the stub: ['UNREADABLE', 'late']"
+  ]
+ ],
+ "tools/audit/seat/ledger.py": [
+  [
+   "9fc895d7fc",
+   true,
+   "arms: ['REVIEW OWED:', 'RECORD-OWED:', 'DISPATCH:', 'OWNER FLAG:', 'MERGE-READY:', 'BLOCKED-UNFIXED:', 'APPROVAL-OWED:', 'UNLEVELLED:', 'REVIEW STALLED:']"
+  ],
+  [
+   "bbca103501",
+   true,
+   "{'draft-clean': ['MERGE-READY: #7 '], 'unsettled-clean': ['MERGE-READY: #7 '], 'null draft-blocked': [], 'null behind': []}"
+  ]
+ ],
+ "tools/audit/seat/loop_ledger.py": [
+  [
+   "55c706560a",
+   true,
+   "3 groups carry a cm_kind, 2 families"
+  ],
+  [
+   "0f3346df15",
+   true,
+   "3 commits"
+  ]
+ ],
+ "tools/audit/seat/owed_watch.py": [
+  [
+   "87135fe74e",
+   true,
+   "offsets from the one 60-min stamp: ['+ 120', '+ 300', '+ 60', '+ 90', '- 60'] s"
+  ]
+ ],
+ "tools/audit/seat/orchestrator_tick.py": [
+  [
+   "9d634c83e7",
+   true,
+   "('refs/heads/dispatch/fixer-*', 'refs/heads/handoff/*', 'refs/heads/handoff-wip/*', 'refs/heads/handoff-body/*', 'refs/heads/fix/*')"
+  ],
+  [
+   "ed0300baa2",
+   true,
+   "constant returns=['(no predecessor)', '(age unknown)']"
+  ],
+  [
+   "1d97026087",
+   true,
+   "repair word rewritten for held batch topics"
+  ],
+  [
+   "2429bc9aed",
+   true,
+   "3 ls-remote calls"
+  ],
+  [
+   "dd411a6814",
+   true,
+   "slice [:50]"
+  ],
+  [
+   "fd91ec9c86",
+   true,
+   "gate \\bmandate(?: comment)?:? #?(\\d{6,})\\b|issuecomment-(\\d{6,})\\b / tick \\bmandate(?: comment)?:?\\s*#?(\\d{6,})"
+  ]
+ ],
+ "tools/audit/seat/merge_train.py": [
+  [
+   "a4cb2b2f3d",
+   true,
+   "jobs needing gate: ['sweep-self']"
+  ],
+  [
+   "9ba4a78a6c",
+   true,
+   "9 other files: ['tools/audit/seat/replay_draws.py', 'dev/audit/rca/inherited_red.py', 'dev/audit/harnesses/r10_rca_gate_busy_defer_2.py', 'dev/audit/harnesses/ci3885_light.py', 'dev/audit/harnesses/r10_gate_busy_defer_3.py', 'dev/audit/harnesses/r10_seat_selftests_mutants.py', 'dev/audit/harnesses/case_select_p3_gain.py', 'dev/audit/harnesses/refresh_covering_reruns.py', 'dev/audit/harnesses/r10_sweep_token_actor.py']"
+  ],
+  [
+   "fd3e3df7d9",
+   true,
+   "older failure unstamped -> False; all stamped -> True"
+  ],
+  [
+   "b25616ea05",
+   true,
+   "bot tip without runs -> subj, with an approved run -> None"
+  ],
+  [
+   "b498d526ed",
+   true,
+   "[['git', 'fetch', '-q', 'origin', 'b']]"
+  ],
+  [
+   "4406be31dc",
+   true,
+   "kind bug -> False"
+  ],
+  [
+   "b0034fe334",
+   true,
+   "one of two proofs unread -> [1]"
+  ],
+  [
+   "ec1208307b",
+   true,
+   "6 raises; returns ['return None', \"return g.mandate_state(cid, comment, thread, now, at, 'merge', g.MANDATE_COVERS_POLICY, 'policy merging')\", 'return read[cid]', 'return live']"
+  ],
+  [
+   "4f55010e8f",
+   true,
+   "newest review has another body -> carry"
+  ],
+  [
+   "78048f2fc1",
+   true,
+   "only _mandate_read"
+  ],
+  [
+   "9037d66214",
+   true,
+   "every context green, review settling -> wait=True"
+  ],
+  [
+   "25feab4313",
+   true,
+   "a wait gives its attempt back; polls bounds it"
+  ],
+  [
+   "7e2000a3d2",
+   true,
+   "future hold -> -30673368846, and the docstring's next sentence says so too (self-contradiction)"
+  ],
+  [
+   "4a66d9008f",
+   false,
+   "ran ['worktrees', 'hold', 'resume']: both named steps run, in that order, second stop ignored; the third (pause_resume) is unnamed: an omission, not a false statement"
+  ],
+  [
+   "eb967b39eb",
+   true,
+   "route can hold 'bot-head', unknown to merge_fastpath"
+  ],
+  [
+   "3f116ef484",
+   true,
+   "two failing scripts, #1 in one closure only -> culprit 1"
+  ],
+  [
+   "ff121620ef",
+   true,
+   "a third check reads base and head; the key holds neither"
+  ],
+  [
+   "5cadda6761",
+   true,
+   "both parse one line: ('merge', 'aaaaaaaaaaaaaaaaaaa / ('merge', 'aaaaaaaaaaaaaaaaaaa"
+  ],
+  [
+   "ad0447e385",
+   true,
+   "defs: ['_outside_gate', '_outside', 'outside_is_mains', 'outside_contract', 'real_outside']"
+  ],
+  [
+   "a1365eaab5",
+   true,
+   "no such attribute"
+  ],
+  [
+   "5cfeab0815",
+   true,
+   "two priority entries: with blast keys [2, 1], without [1, 2]"
+  ],
+  [
+   "ba56e7a7ba",
+   true,
+   "one append per batch drain_batches returns"
+  ],
+  [
+   "e5d6893505",
+   true,
+   "rules returned ['base', 'budget-raise', 'carry', 'open', 'policy', 'readiness', 'row', 'shape', 'verdict']; undocumented ['readiness']"
+  ],
+  [
+   "840a7a40ed",
+   false,
+   "drained [4, 1]: the three ranks it names hold for the entries its checks use; the later P420 comment 13 lines down adds outside/front: an omission"
+  ],
+  [
+   "fe7af16723",
+   true,
+   "a carry PARK gets class PREFLIGHT_PARK"
+  ],
+  [
+   "ee6dacc619",
+   false,
+   "502 branch guarded by [\"f'commits/{x}/check-runs?check_name=' in a\"]: None makes that push's check-runs LISTING answer HTTP 502, which is an unreadable listing (of check runs); the sentence speaks of 'the SELFTESTS runs at each of main's pushes', so it holds"
+  ],
+  [
+   "9ee5f796b0",
+   true,
+   "files=0"
+  ],
+  [
+   "73b8f806f2",
+   true,
+   "calls readiness_facts=True, readiness=False"
+  ]
+ ]
+}

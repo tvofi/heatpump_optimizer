@@ -1,0 +1,50 @@
+RESULT false_units[custom_components/heatpump_optimizer/runs.py]=0 units
+RESULT false_units[dev/audit/harnesses/ancestry_tip_runs.py]=0 units
+RESULT false_units[dev/audit/harnesses/archscore_layering_seam_census.py]=0 units
+RESULT false_units[dev/audit/harnesses/boost_freeze_fold_walk.py]=0 units
+RESULT false_units[dev/audit/harnesses/ceiling_probe.py]=0 units
+RESULT false_units[dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py]=0 units
+RESULT false_units[dev/audit/harnesses/ci3885_light.py]=0 units
+RESULT false_units[dev/audit/harnesses/ci3885_queue.py]=0 units
+RESULT false_units[dev/audit/harnesses/closing_keyword_ownership.py]=0 units
+RESULT false_units[dev/audit/harnesses/codescan_1217_regex.py]=0 units
+RESULT false_units[dev/audit/harnesses/cop_dither_fabric.py]=0 units
+RESULT false_units[tools/audit/seat/agy_cloud_admin_merge.py]=0 units
+RESULT false_units[tools/audit/seat/agy_cloud_dispatch.py]=0 units
+RESULT false_units[tools/audit/seat/agy_sync_from_claude.py]=0 units
+RESULT false_units[tools/audit/seat/beat_jobs.py]=0 units
+RESULT false_units[tools/audit/seat/beat_jobs_selftest.py]=0 units
+RESULT false_units[tools/audit/seat/beatd.py]=0 units
+RESULT false_units[tools/audit/seat/body_push.sh]=0 units
+RESULT false_units[tools/audit/seat/bottleneck_check.py]=0 units
+RESULT false_units[tools/audit/seat/churn_guard.py]=0 units
+RESULT false_units[tools/audit/seat/ci_pause.py]=0 units
+RESULT false_units[tools/audit/seat/ci_predict_replay.sh]=0 units
+RESULT false_units[tools/audit/seat/ci_probe.py]=0 units
+RESULT false_units[tools/audit/seat/closeout.py]=0 units
+RESULT false_units[tools/audit/seat/cloud_dispatch.py]=0 units
+RESULT false_units[tools/audit/seat/cloud_relay.sh]=0 units
+RESULT false_units[tools/audit/seat/content_guard.py]=0 units
+RESULT false_units[tools/audit/seat/corpus_mirror.py]=0 units
+RESULT false_units[tools/audit/seat/delivery_row.sh]=0 units
+RESULT false_units[tools/audit/seat/failure_logs.sh]=0 units
+RESULT false_units[tools/audit/seat/finder_overlap.py]=0 units
+RESULT false_units[tools/audit/seat/gh_read.py]=0 units
+RESULT false_units[tools/audit/seat/handoff_push.sh]=0 units
+RESULT false_units[tools/audit/seat/handover_prompt.py]=0 units
+RESULT false_units[tools/audit/seat/hooks/git_identity.py]=0 units
+RESULT false_units[tools/audit/seat/hooks_setup.py]=0 units
+RESULT false_units[tools/audit/seat/ledger.py]=0 units
+RESULT false_units[tools/audit/seat/loop_ledger.py]=0 units
+RESULT false_units[tools/audit/seat/merge_train.py]=0 units
+RESULT false_units[tools/audit/seat/orchestrator_tick.py]=0 units
+RESULT false_units[tools/audit/seat/owed_watch.py]=0 units
+RESULT false_units_total=0 units
+RESULT check_errors=0 checks
+RESULT thread_factor=1.00 ratio
+RESULT load1=2.80 load
+RESULT swapins=0 count
+
+real	0m5.641s
+user	0m3.377s
+sys	0m0.072s

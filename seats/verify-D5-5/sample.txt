@@ -1,0 +1,1302 @@
+Counter({'true': 3695, '-': 435, 'false': 91, 'unverifiable': 51})
+DENOM D5-s5-01 886 | title: merge_train.py: 28 of 886 comment units contradict the code (C1)
+DENOM D5-s5-02 330 | title: orchestrator_tick.py: 6 of 330 comment units contradict the code (C1)
+DENOM D5-s5-03 104 | title: corpus_mirror.py: 5 of 104 comment units contradict the code (C1)
+DENOM D5-s5-04 63 | title: closeout.py: 3 of 63 comment units contradict the code (C1)
+DENOM D5-s5-05 322 | title: cloud_relay.sh: 3 of 322 comment units contradict the code (C1)
+DENOM D5-s5-06 36 | title: runs.py: 2 of 36 comment units contradict the code (C1)
+DENOM D5-s5-07 24 | title: archscore_layering_seam_census.py: 2 of 24 comment units contradict the code (C1)
+DENOM D5-s5-08 53 | title: beat_jobs_selftest.py: 2 of 53 comment units contradict the code (C1)
+DENOM D5-s5-09 65 | title: beatd.py: 2 of 65 comment units contradict the code (C1)
+DENOM D5-s5-10 48 | title: body_push.sh: 2 of 48 comment units contradict the code (C1)
+DENOM D5-s5-11 164 | title: cloud_dispatch.py: 2 of 164 comment units contradict the code (C1)
+DENOM D5-s5-12 25 | title: finder_overlap.py: 2 of 25 comment units contradict the code (C1)
+DENOM D5-s5-13 33 | title: hooks_setup.py: 2 of 33 comment units contradict the code (C1)
+DENOM D5-s5-14 80 | title: ledger.py: 2 of 80 comment units contradict the code (C1)
+DENOM D5-s5-15 66 | title: loop_ledger.py: 2 of 66 comment units contradict the code (C1)
+DENOM D5-s5-16 2 | title: ancestry_tip_runs.py: 1 of 2 comment units contradicts the code (C1)
+DENOM D5-s5-17 2 | title: boost_freeze_fold_walk.py: hooks coordinator.fold_house_heat_loss, which is gone; the harn
+DENOM D5-s5-18 5 | title: ceiling_probe.py: 1 of 5 comment units contradicts the code (C1)
+DENOM D5-s5-19 3 | title: pr_contract_shapes.py: 1 of 3 comment units contradicts the code (C1)
+DENOM D5-s5-20 12 | title: ci3885_light.py: 1 of 12 comment units contradicts the code (C1)
+DENOM D5-s5-21 15 | title: ci3885_queue.py: 1 of 15 comment units contradicts the code (C1)
+DENOM D5-s5-22 11 | title: closing_keyword_ownership.py: 1 of 11 comment units contradicts the code (C1)
+DENOM D5-s5-23 22 | title: codescan_1217_regex.py: 1 of 22 comment units contradicts the code (C1)
+DENOM D5-s5-24 8 | title: cop_dither_fabric.py: 1 of 8 comment units contradicts the code (C1)
+DENOM D5-s5-25 27 | title: agy_cloud_admin_merge.py: 1 of 27 comment units contradicts the code (C1)
+DENOM D5-s5-26 16 | title: agy_cloud_dispatch.py: 1 of 16 comment units contradicts the code (C1)
+DENOM D5-s5-27 9 | title: agy_sync_from_claude.py: 1 of 9 comment units contradicts the code (C1)
+DENOM D5-s5-28 64 | title: beat_jobs.py: 1 of 64 comment units contradicts the code (C1)
+DENOM D5-s5-29 20 | title: bottleneck_check.py: 1 of 20 comment units contradicts the code (C1)
+DENOM D5-s5-30 34 | title: churn_guard.py: 1 of 34 comment units contradicts the code (C1)
+DENOM D5-s5-31 21 | title: ci_pause.py: 1 of 21 comment units contradicts the code (C1)
+DENOM D5-s5-32 3 | title: ci_predict_replay.sh: 1 of 3 comment units contradicts the code (C1)
+DENOM D5-s5-33 22 | title: ci_probe.py: 1 of 22 comment units contradicts the code (C1)
+DENOM D5-s5-34 28 | title: content_guard.py: 1 of 28 comment units contradicts the code (C1)
+DENOM D5-s5-35 11 | title: delivery_row.sh: 1 of 11 comment units contradicts the code (C1)
+DENOM D5-s5-36 10 | title: failure_logs.sh: 1 of 10 comment units contradicts the code (C1)
+DENOM D5-s5-37 64 | title: gh_read.py: 1 of 64 comment units contradicts the code (C1)
+DENOM D5-s5-38 28 | title: handoff_push.sh: 1 of 28 comment units contradicts the code (C1)
+DENOM D5-s5-39 14 | title: handover_prompt.py: 1 of 14 comment units contradicts the code (C1)
+DENOM D5-s5-40 1 | title: git_identity.py: 1 of 1 comment unit contradicts the code (C1)
+DENOM D5-s5-41 47 | title: owed_watch.py: 1 of 47 comment units contradicts the code (C1)
+
+##### 1 tools/audit/seat/bus.sh#ed50c8fe6f line 2893
+UNIT ['tools/audit/seat/bus.sh#ed50c8fe6f', '2893', 'comment', '# The design steps (decision 0014): the same append-only writers, a verdict\n# that must name the design tip it judged.']
+--CODE
+    && outhas -q '^review_packet self-test: [1-9][0-9]* checks, 0 failed$'
+  expect "the packet renderer passes its self-test (each refusal signal, independence, byte identity)" $?
+
+  # The design steps (decision 0014): the same append-only writers, a verdict
+  # that must name the design tip it judged.
+  git -C "$W/seat" fetch -q origin 2>/dev/null
+  printf '# note\n' > "$W/dnote.md"
+  out=$(cd "$W/seat" && run push-design R10-G1 "$W/dnote.md"); rc=$?
+  d1=$(git -C "$W/origin.git" rev-parse refs/heads/design/R10-G1 2>/dev/null)
+  [ $rc = 0 ] && [ -n "$d1" ] && [ "$(git -C "$W/origin.git" show "$d1:design.md")" = "# note" ]
+  expect "push-design lands the note as design.md on design/<topic>" $?
+  out=$(cd "$W/seat" && run push-design 'bad topic' "$W/dnote.md"); rc=$?
+  [ $rc != 0 ] && outhas -q "is not letters, digits"; expect "push-design refuses a topic outside the ref grammar" $?
+  printf 'Design review: approve %s\n- ok\n' "$d1" > "$W/dverd.md"
+  out=$(cd "$W/seat" && run push-design-verdict R10-G1 "$W/dverd.md"); rc=$?
+  v1=$(git -C "$W/origin.git" rev-parse refs/heads/design-verdict/R10-G1 2>/dev/null)
+  [ $rc = 0 ] && [ -n "$v1" ] && git -C "$W/origin.git" show "$v1:verdict.md" | head -n 1 | grep -qx "Design review: approve $d1"
+  expect "push-design-verdict lands verdict.md on design-verdict/<topic>" $?
+  printf 'Design review: approve %s\n' "$(printf 'b%.0s' $(seq 40))" > "$W/dverd2.md"
+  out=$(cd "$W/seat" && run push-design-verdict R10-G1 "$W/dverd2.md"); rc=$?
+  [ $rc != 0 ] && outhas -q "moved under the review"; expect "a verdict naming a sha other than the design tip is refused" $?
+  printf 'Design review: maybe %s\n' "$d1" > "$W/dverd3.md"
+  out=$(cd "$W/seat" && run push-design-verdict R10-G1 "$W/dverd3.md"); rc=$?
+  [ $rc != 0 ] && outhas -q "outside design-review.md's grammar"; expect "a verdict first line outside the grammar is refused" $?
+  out=$(cd "$W/seat" && run push-design-verdict R10-G9 "$W/dverd.md"); rc=$?
+  [ $rc != 0 ] && outhas -q "no design/R10-G9"; expect "a verdict for a topic with no design ref is refused" $?
+
+  # CARRY 0 / P310: dispatch refuses a body carry its group does not hold, printing the roster op;
+  # the same body passes once the group's carries name this pull request (null control).
+  m0=$(git -C "$W/seat" ls-remote origin refs/heads/main | cut -f1)
+  lroster() { # <carry json list>: origin/main's roster with R10-LIVE holding those carries
+    local rb rt
+    rb=$(printf '{"groups": [{"group": "R10-LIVE", "resume": {"stage": "not-started"}, "brief": "b", "carry": %s}]}\n' "$1" \
+      | git -C "$W/seat" hash-object -w --stdin)
+    rt=$(printf '100644 blob %s\twave-r10-groups.json\n' "$rb" | git -C "$W/seat" mktree); rt=$(printf '040000 tree %s\trosters\n' "$rt" | git -C "$W/seat" mktree)
+    rt=$(printf '040000 tree %s\tprogramme\n' "$rt" | git -C "$W/seat" mktree); rt=$(printf '040000 tree %s\tdev\n' "$rt" | git -C "$W/seat" mktree)
+    git -C "$W/seat" push -q -f origin "$(git -C "$W/seat" -c user.name=t -c user.email=t@t commit-tree "$rt" -p "$m0" -m roster):refs/heads/main"
+    git -C "$W/seat" fetch -q origin main; }
+
+##### 2 tools/audit/seat/ci_priority.py#4afe1502ad line 57
+UNIT ['tools/audit/seat/ci_priority.py#4afe1502ad', '57', 'docstring', 'The setting, or SettingError naming the key that refused it.']
+--CODE
+
+
+def check_setting(s) -> dict:
+    """The setting, or SettingError naming the key that refused it."""
+    if not isinstance(s, dict):
+        raise SettingError("setting is not an object")
+    for k, v in s.items():
+        if k not in KEYS:
+            raise SettingError(f"{k}: not a knob (group-keyed data belongs in the roster, read "
+                               "through roster_lib)" + (" -- a map" if isinstance(v, dict) else ""))
+        if (isinstance(v, bool) and KEYS[k] is not bool) or not isinstance(v, KEYS[k]):
+            raise SettingError(f"{k}: wrong type {type(v).__name__}")
+        if isinstance(v, dict):
+            raise SettingError(f"{k}: a map is refused")
+    for k in KEYS:
+        if k != "_comment" and k not in s:
+            raise SettingError(f"{k}: missing")
+    if sorted(s["order"]) != sorted(TIERS):
+        raise SettingError(f"order: must name exactly {list(TIERS)}")
+    if s["order"][0] != "main-push":
+        raise SettingError("order: main-push must lead")
+    if sorted(s["tiebreak"]) != sorted(TIEBREAKS):
+        raise SettingError(f"tiebreak: must name exactly {list(TIEBREAKS)}")
+    for key, floor in (("never_pause", FLOOR_PAUSE), ("never_cancel", FLOOR_CANCEL)):
+        missing = [x for x in floor if x not in s[key]]
+        if missing:
+            raise SettingError(f"{key}: floor members {missing} may not be dropped")
+        unknown = [x for x in s[key] if x not in TIERS + GUARDS]
+        if unknown:
+            raise SettingError(f"{key}: unknown tier {unknown}")
+    if s["major_savings_h"] <= 0:
+        raise SettingError("major_savings_h: must be positive")
+    return s
+
+
+def load_setting(path: "Path | str | None" = None) -> dict:
+    p = Path(path) if path else CONFIG
+    try:
+
+##### 3 tools/audit/seat/merge_train.py#f01f934614 line 6760
+UNIT ['tools/audit/seat/merge_train.py#f01f934614', '6760', 'comment', "# pre-flight's findings read"]
+--CODE
+                return 0, world.get("preflight", "  clean    no refusal")
+            if "state,mergeCommit" in a:
+                return 0, world["merge"].pop(0) if world.get("merge") else "MERGED " + "d" * 40
+            if argv[:2] == ["gh", "api"] and re.search(r"/issues/\d+/comments", a):  # pre-flight's findings read
+                return 0, _jl(world.get("verdict_comments", []))
+            return 0, ""
+        return run, calls
+
+    green = [{"name": "fast", "status": "completed", "conclusion": "success", "started_at": "1"},
+             {"name": "nightly-status", "status": "completed", "conclusion": "failure", "started_at": "1"}]
+    item = {"pr": 7, "verdict": V, "verdict_comment": "42", "worktree": "/nonexistent-wt", "branch": "fix/x"}
+
+    def go(world: dict, mandate: str | None = None, q=None, min_runs: int = 1,
+           wrap=None, approval_carry: bool = False, base: str = "main",
+           **opts) -> tuple[int, list[str], list[list[str]]]:
+        world.setdefault("heads", [H0])
+        world.setdefault("contains", [])
+        world.setdefault("runs", green)
+        opts.setdefault("critical", lambda it: False)  # never the live roster in a fixture
+        opts.setdefault("outside", lambda it: False)
+        lines: list[str] = []
+        timeline: list[tuple[str, str]] = []  # calls and log lines, in order
+        run, calls = fake(world)
+        if wrap:
+            run = wrap(run)
+        base_run = run
+
+        def run_traced(argv, cwd=ROOT, stdin=None):
+            timeline.append(("call", " ".join(argv)))
+            return base_run(argv, cwd=cwd, stdin=stdin)
+
+        def logline(s: str) -> None:
+            lines.append(s)
+            timeline.append(("log", s))
+
+        gate_was, reader_was = globals()["_outside_gate"], Train.fork_head
+        if "gate" in world:  # a pulls object is answered: the real reader, over a stubbed outside.py
+            globals()["_outside_gate"], Train.fork_head = (lambda: world["gate"]), real_fork_head
+
+##### 4 tools/audit/seat/merge_train.py#1621faabfd line 6715
+UNIT ['tools/audit/seat/merge_train.py#1621faabfd', '6715', 'comment', "# the recarry's h0..h tree delta"]
+--CODE
+                return 0, "\n".join(world.get("content_diff", []))
+            if argv[:2] == ["git", "diff"] and world.get("carry_delta") \
+                    and argv[4:6] == list(world["carry_delta"][:2]):
+                return 0, world["carry_delta"][2]  # the recarry's h0..h tree delta
+            if "--carry" in a:
+                return 0, world.get("carry", "CARRY: yes")
+            if argv[:2] == ["git", "diff"]:
+                if "diff_fail" in world:
+                    return world["diff_fail"]
+                if "renamed" in world:  # git lists a rename's old path only with --no-renames
+                    old, new = world["renamed"]
+                    names = f"{old}\n{new}" if "--no-renames" in argv else new
+                    return 0, names + f"\n{ROW_DIR}/7.md"
+                return 0, "\n".join(world.get(
+                    "files",
+                    ["custom_components/x.py", f"{ROW_DIR}/7.md",
+                     f"{ROW_DIR}/8.md"]))
+            if "--corpus-filter" in a:
+                if world.get("broken_filter"):
+                    return 0, ""
+                return 0, "\n".join(f for f in (stdin or "").split() if f in ("CLAUDE.md", "AGENTS.md", "dev/governance/roles/fixer.md"))
+            if argv[:2] == ["gh", "api"] and "/pulls/" in a and "/reviews" in a:
+                return 0, _jl(world.get("reviews", []))
+            if argv[:2] == ["gh", "api"] and "/issues/comments/" in a:
+                return (0, json.dumps(world["mandate"])) if world.get("mandate") \
+                    else (1, "gh: Not Found (HTTP 404)")
+            if argv[:2] == ["gh", "api"] and any(f"/issues/{n}/comments" in a for n in _mandate_gate().RECORD_ISSUES):
+                # every record issue is read; the fixture's thread is #201's
+                return 0, _jl(world.get("thread", []) if "/issues/201/" in a else [])
+            if "/rulesets" in a:
+                return gh_read.fake_ruleset(argv, "7", world.get("required", "fast\n"))
+            if "app_approve.sh" in a:
+                return world.get("approve", (0, "APPROVED"))
+            if argv[:3] == ["gh", "api", "user"]:  # the acting account
+                return 0, world.get("post_user", {"login": "orchestrator"})["login"]
+            if argv[:3] == ["gh", "pr", "review"]:
+                # What GitHub would hold after the post: the next reviews read
+                # returns it -- unless the read-back is meant to fail.
+
+##### 5 tools/audit/seat/open_pr.sh#3cf242c0d9 line 47
+UNIT ['tools/audit/seat/open_pr.sh#3cf242c0d9', '47', 'comment', '# The soft cap gates DISPATCH, not opening (pr_cap.py; tvofi, 2026-10-20):\n# opening is how work leaves work-in-progress. --over-cap "<reason>" is still\n# accepted so existing callers do not break; it says it is advisory and is\n# otherwise ignored. The open count below is information.']
+--CODE
+PR_NAME=open_pr; OP_START=$(date +%s); pr_trap; unset GIT_AUTHOR_NAME; SEAT=$(cd "$(dirname -- "$0")" && pwd)
+pr_exit_trap  # every exit, a stop signal's included, ends the tree this run started
+PRT=$(cd "$(dirname -- "$0")/../../pr" && pwd)  # head_note.py: each ## Head note goes under the heading, not a quote of it
+# The soft cap gates DISPATCH, not opening (pr_cap.py; tvofi, 2026-10-20):
+# opening is how work leaves work-in-progress. --over-cap "<reason>" is still
+# accepted so existing callers do not break; it says it is advisory and is
+# otherwise ignored. The open count below is information.
+OVER=; OVER_SET=; if [ "${1:-}" = --over-cap ]; then [ $# -ge 2 ] || pr_refuse "--over-cap needs a reason"; OVER=$2; OVER_SET=1; shift 2; fi
+[ -z "$OVER_SET" ] || printf '%s: --over-cap is advisory: %s (the cap gates dispatch, not opening)\n' "$PR_NAME" "$OVER" >&2  # mut:overadvisory
+pr_need_args 4 $# "open_pr.sh [--over-cap <reason>] <topic> <code-sha> <title> <group> [intended-issue...]"
+pr_code_sha_shape "$2"
+# P806: scoped prepr is the default; a full run requires PREPR_FULL='<reason>'.
+if [ -n "${PREPR_FULL+x}" ]; then
+  [ -n "${PREPR_FULL//[[:space:]]/}" ] || pr_refuse "PREPR_FULL requires a non-empty reason"
+elif { [ -n "${PREPR_SKIP_CODE+x}" ] && [ -z "$PREPR_SKIP_CODE" ]; } \
+  || { [ -n "${PREPR_SKIP_CLOSURES+x}" ] && [ -z "$PREPR_SKIP_CLOSURES" ]; }; then
+  pr_refuse "a full prepr run requires PREPR_FULL='<reason>'"
+fi
+export PATH=${HPO_STATE_DIR:-$HOME/.local/state/hpo}/venv-ci/bin:$PATH
+M=$(cd "$(git -C "$(dirname -- "$0")" rev-parse --path-format=absolute --git-common-dir)/.." && pwd)
+T=$1; C=$2; TITLE=$3; G=$4; shift 4; ISS="$*"
+pr_state_root; D=$PR_STATE/pr/$T; WT=$D/wt; BR=${BR:-fix/$T}; R=tvofi/heatpump_optimizer
+# A topic's opener worktree $WT is shared by every opener of the topic (a seat's hand run, open_driver.py's), so the
+# branch it holds names the lock of the run holding it. A second opener adopts that branch and meets the first's lock
+# (BUSY) before it writes the shared body.md, not a -pr lock of its own. A detached worktree holds no branch: a
+# finished run's leftover, which takes the -pr name below as a lone run does.
+OP_REG=$(awk -v w="worktree $WT" '$0==w{f=1;next} f&&/^branch /{sub("refs/heads/","",$2);print $2;exit} f&&$0==""{exit}' <<<"$(git -C "$M" worktree list --porcelain)")  # mut:opreg
+if [ -n "${OP_REG:-}" ] && [ -z "${BR_FIXED:-}" ]; then BR=$OP_REG
+elif git -C "$M" show-ref -q --verify refs/heads/$BR && [ -z "${BR_FIXED:-}" ]; then BR=$BR-pr; fi  # a seat often holds a local branch of the default name
+mkdir -p "$D"; cd "$M"
+# The branch's lock, update_pr.sh's own, held to the end: cloud_relay's update_pr.sh detached this worktree
+# between the two pushes below and left the PR without its row (#2547, #2548); it now answers BUSY.
+pr_branch_lock "$(dirname -- "$D")/upd-${BR//\//-}.lock" "$BR" "$WT"  # mut:oplock
+PR_TIDY='pr_release_wt "$WT" "$BR" "${PR_PUSHED:-}"'  # set once the lock is this run's: a BUSY exit touches nothing
+PR_TIDY="$PR_TIDY"'; case "${PR_ATTEMPT:-}" in opened,PR=*) pr_collect_wt "$WT" "${PR_PUSHED:-}";; esac'  # mut:opcollect
+pr_handoff_tips "$T" 1
+# The attempt is the ledger's (R10-ORCH-LEDGER): `started` now, and on every exit, a stop
+# signal's included, `opened,PR=<n>` or `unopened` (bash's $? in an EXIT trap after a TERM is the
+
+##### 6 tools/audit/seat/orchestrator_tick.py#c468fc35dd line 3367
+UNIT ['tools/audit/seat/orchestrator_tick.py#c468fc35dd', '3367', 'comment', '# an escaped tool error is a missing line, read as a FAIL, not a crash']
+--CODE
+            t_ = tick(queue=str(q16), roster=tg_roster_path, gh_extra=gh_extra or [], carry=carry)
+            try:
+                t_.replan()
+            except OSError:  # an escaped tool error is a missing line, read as a FAIL, not a crash
+                pass
+            return t_
+
+        def ri_unreadable(t_):
+            return (any("UNREADABLE: roster invariants" in x["text"] for x in t_.findings)
+                    and not any("routing invariants broken" in x["text"] for x in t_.findings))
+
+        def ri_raise(argv):
+            raise OSError("carry_audit.py: cannot exec")
+
+        ri_bad_calls: list = []
+        t_os = ri_tick(ri_raise)
+        ri_tick(lambda argv: ri_bad_calls.append(argv) or (0, ["CARRY-ROSTER: r.json; 0 stranded carry(ies)"]),
+                gh_extra=[(("issue", "list"), 0, "not json")])
+        a, f = check("REPLAN routing invariants: an unreadable tool is never clean", [
+            ("exit 2 with no summary (a REFUSED roster ref) is one UNREADABLE line",
+             ri_unreadable(ri_tick(lambda argv: (2, ["carry_audit: REFUSED cannot list origin/x"])))),
+            ("exit 2 with a summary is still UNREADABLE (the rc arm alone)",
+             ri_unreadable(ri_tick(lambda argv: (2, ["CARRY-ROSTER: r.json; 0 stranded carry(ies)"])))),
+            ("exit 0 with no summary is UNREADABLE (the summary arm alone)",
+             ri_unreadable(ri_tick(lambda argv: (0, ["something else"])))),
+            ("an OSError from the tool is one UNREADABLE line naming it",
+             ri_unreadable(t_os) and any("cannot exec" in x["text"] for x in t_os.findings)),
+            ("a non-JSON issue list drops --open-issues and still runs the roster call",
+             len(ri_bad_calls) == 1 and "roster" in ri_bad_calls[0]
+             and "--open-issues" not in ri_bad_calls[0]),
+        ])
+        total, failed = total + a, failed + f
+        t = tick(procs=lambda pattern: [(11, "python3 merge_train.py"),
+                                        (12, "python3 merge_train.py")])
+        t.train()
+        a, f = check("TRAIN race", [
+            ("two trains flagged as a race", any("merge race" in x["text"]
+                                                 for x in t.findings)),
+
+##### 7 tools/audit/seat/owed_watch.py#a383b87d23 line 59
+UNIT ['tools/audit/seat/owed_watch.py#a383b87d23', '59', 'comment', "#: The fire ledger's one stamp grammar: a UTC minute or second, `Z` optional, led by nothing,\n#: `FIRED ` or `- FIRED ` (P634's shapes). `fire_stamp` is its one parse; sweep_gantt.py and\n#: verdict_audit.py read it and keep their own windows."]
+--CODE
+SEAT_WINDOW_MIN = 120      # "a seat is on it": a fire or a handoff ref move inside this window
+FIRE_GRACE_MIN = 15        # a rendered payload this old with no FIRED line is FIRE-OWED
+SEAT_KINDS = ("handoff-wip", "handoff", "handoff-body")
+#: The fire ledger's one stamp grammar: a UTC minute or second, `Z` optional, led by nothing,
+#: `FIRED ` or `- FIRED ` (P634's shapes). `fire_stamp` is its one parse; sweep_gantt.py and
+#: verdict_audit.py read it and keep their own windows.
+FIRED_STAMP = re.compile(r"^(?:- )?(?:FIRED )?(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?)Z?")
+#: carry 4's graces, minutes. UNFIRED takes FIRE_GRACE_MIN (the same step as FIRE-OWED: published,
+#: not fired) and FIXER-OWED the design-review step's 10 (verdict in, next seat not dispatched);
+#: the carry names no figure for either.
+GRACE_MIN = {"merge-no-approval": 10, "approved-unmerged": 45, "blocked-no-fire": 15,
+             "head-no-dispatch": 25, "UNFIRED": FIRE_GRACE_MIN, "DESIGN-REVIEW-OWED": 10,
+             "FIXER-OWED": 10, "SEAT-SILENT": 90}
+#: Roster stages with no seat yet; an UNDISPATCHED group is at one of them (moved from the tick).
+SEATLESS_STAGES = (None, "", "not-started", "carries-open")
+START_AFTER = re.compile(r"start after #(\d+)")
+#: The ref families that are a seat on a group, one ls-remote over them a pass (moved from the tick).
+SEAT_REFS = ("refs/heads/dispatch/fixer-*", "refs/heads/handoff/*", "refs/heads/handoff-wip/*",
+             "refs/heads/handoff-body/*", "refs/heads/fix/*")
+FIX_VERDICT = re.compile(r"^Fix review: (merge|blocked) ([0-9a-f]{40})(?: |$)")
+DESIGN_VERDICT = re.compile(r"^Design review: ([a-z-]+) ([0-9a-f]{40})(.*)$")
+DESIGN_BLOCKED = "Design blocked:"
+FAMILIES = ("verdict", "dispatch", "design", "design-verdict", "handoff", "handoff-wip", "handoff-body", "probe")
+RETURN_FAMILIES = ("handoff", "handoff-wip", "handoff-body", "design", "design-verdict")
+
+
+# ------------------------------------------------------------ the fired ledger (moved from the tick)
+
+def fired(path) -> "list[tuple]":
+    """[(utc datetime or None, line)] for each FIRED line of the dispatch seat's ledger."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            rows = [l.strip() for l in fh if "FIRED" in l]
+    except (OSError, TypeError):
+        return []
+    return [(fire_stamp(l), l) for l in rows]
+
+
+
+##### 8 tools/audit/seat/body_patch.sh#086e9e569d line 394
+UNIT ['tools/audit/seat/body_patch.sh#086e9e569d', '394', 'comment', '# name script args... -> rc; out/err captured in the case dir']
+--CODE
+  local d="$W/$1"; mkdir -p "$d/tmp"; : > "$d/log"
+  python3 "$W/prjson.py" new "$d/live.json" "${2:-$HEAD}" "$BASE" ${3:-}
+}
+run() { # name script args... -> rc; out/err captured in the case dir
+  local d="$W/$1" sc=$2; shift 2
+  ( cd "$W/repo" && export STUB="$d" PATH="$W/bin:$PATH" TMPDIR="$d/tmp" HPO_IDENTITY_DIR="${IDDIR:-$W/id}" \
+      BODY_PATCH_READBACK_SLEEP=0 && bash "$sc" "$@" > "$d/out" 2> "$d/err" )
+}
+BP=$W/tool/audit/seat/body_patch.sh
+calls() { grep -c "^$2" "$W/$1/log"; }
+leftover() { find "$W/$1/tmp" -mindepth 1 | wc -l | tr -d ' '; }
+leaks() { cat "$W/$1/out" "$W/$1/err" | grep -c -e "$TOKEN" -e STUBKEYMATERIAL -e STUBSIGNATURE; }
+livebody() { python3 -c 'import json, sys; sys.stdout.write(json.load(open(sys.argv[1]))["body"])' "$W/$1/live.json"; }
+livetitle() { python3 -c 'import json, sys; sys.stdout.write(json.load(open(sys.argv[1]))["title"])' "$W/$1/live.json"; }
+
+# The healthy run: the arm every refusal below is paired with.
+mkcase ok; printf 'fast (3.14)\nlint\n' > "$W/ok/reds"
+run ok "$BP" --repo o/r 7 "$HEAD" "$W/body.md"; st $? 0 "the head is as expected and the contract passes: the body is patched"
+st "$(livebody ok)" "$(cat "$W/body.md")" "the live body is the body file's exact bytes"
+st "$(calls ok 'curl PATCH repos/o/r/pulls/7')" 1 "one PATCH, no other write (POST $(calls ok 'curl POST repos/o/r/pulls$'))"
+st "$(calls ok 'curl POST repos/o/r/pulls$')" 0 "and no pull request created"
+st "$(grep -c '^body_patch: OK: #7 .* head '"$HEAD"' unmoved$' "$W/ok/out")" 1 "the last line is one OK line naming the unmoved head"
+st "$(calls ok 'curl GET repos/o/r/pulls/7')" 2 "the head is re-read before the write and the body read back after it"
+l1=$(grep -n '^gh api repos/o/r/pulls/7$' "$W/ok/log" | head -1 | cut -d: -f1); l2=$(grep -n '^node ' "$W/ok/log" | head -1 | cut -d: -f1)
+l3=$(grep -n '^curl GET repos/o/r/installation$' "$W/ok/log" | head -1 | cut -d: -f1); l4=$(grep -n '^curl PATCH ' "$W/ok/log" | head -1 | cut -d: -f1)
+if [ "$l1" -lt "$l2" ] && [ "$l2" -lt "$l3" ] && [ "$l3" -lt "$l4" ]; then ORD=ordered; else ORD="head=$l1 lint=$l2 mint=$l3 patch=$l4"; fi
+st "$ORD" ordered "live head read, then the contract, then the mint, then the PATCH (#678's ordering)"
+st "$(grep -c -- "--pr-body $W/body.md --head $HEAD --base $BASE --title fix: the title --author hpo-author --paths-file .* --existing-file .* --red fast (3.14) --red lint$" "$W/ok/log")" 1 "policy_lint gets pr-contract's arguments: body, head, base, title, author, paths, existing, one --red per check"
+st "$(grep '^treerev ' "$W/ok/log" | head -1)" "treerev $HEAD" "policy_lint runs with BRIEF_LINT_TREE_REV at the head, so cited paths resolve in the head's tree"
+st "$(cat "$W/ok/paths")" "$(printf 'a.txt\nb.txt')" "its paths are what the head changes against the base (three-dot): a.txt and b.txt, not the moved base's d.txt nor the later c.txt"
+st "$(cat "$W/ok/existing")" "a.txt" "its existing paths are the files the base already had (--diff-filter=a): a.txt, not the added b.txt"
+st "$(grep -c "^carry_audit --roster-ref origin/handoff/audit-r10-roster check --body $W/body.md$" "$W/ok/log")" 1 "carry_audit check --body runs on the same body, at the freshly fetched round roster branch"
+st "$(calls ok 'curl DELETE installation/token')" 1 "the installation token is revoked on exit"
+st "$(leftover ok)" 0 "the private directory is gone"
+st "$(leaks ok)" 0 "no token, key or signature text in stdout or stderr"
+st "$(grep -c "$TOKEN\|Authorization:" "$W/ok/log")" 0 "and none on any stubbed command line"
+
+# --dry-run prints the request and writes nothing.
+
+##### 9 tools/audit/seat/merge_train.py#32c7940e09 line 3717
+UNIT ['tools/audit/seat/merge_train.py#32c7940e09', '3717', 'comment', '# fail closed: an unread approval or mandate lands nothing']
+--CODE
+            return live
+        except Stop:
+            raise
+        except Exception as e:  # fail closed: an unread approval or mandate lands nothing
+            raise Stop("policy", head_pol + f": the policy read failed "
+                       f"({str(e).splitlines()[0][:160] if str(e) else type(e).__name__}); "
+                       "an unread mandate grants nothing") from None
+
+    def _carries_to(self, h: str):
+        """`budget_raise_gate.approval_carries` bound to head <h>, this train's
+        `git_read` and origin/main: the one rule for an owner approval given on
+        another commit, asked by every gate below that compares one with a head.
+        origin/main is fetched first when the commit is another one: a head that
+        merged a main this clone has not seen would read as edited."""
+        def carries(commit) -> "tuple[bool, str]":
+            if commit != h:
+                self.run(["git", "fetch", "-q", "origin", "main"])
+            return _mandate_gate().approval_carries(commit, h, "origin/main", self.git_read)
+        return carries
+
+    def git_read(self, *a: str) -> tuple[int, str]:
+        """(rc, stdout) by the gate's one reader, never `run`, whose answer has stderr behind it."""
+        return (self._git_read or _mandate_gate().git_reader(self.root))(*a)
+
+    def _policy_move(self, h: str, pol: list[str], reviews: list[dict]) -> str:
+        """When the approval read refused, name whether the policy CONTENT
+        moved after the owner's last approval: fetch the reviewed commit and
+        diff it to the merge head. A moved policy file is the case the stop
+        was written for -- fresh review or nothing. '' when the diff says
+        otherwise or cannot be read: the caller then names approval()'s own
+        refusal (a head moved only by blobs that did not touch policy is
+        still 'not this head' -- the train does not re-review)."""
+        g = _mandate_gate()
+        last = next((r for r in reversed(reviews)
+                     if g._is_owner(r.get("user")) and r.get("state") == "APPROVED"), None)
+        c = str((last or {}).get("commit_id") or "")
+        if not is_sha(c) or c == h or not self.ok("git", "fetch", "-q", "origin", c):
+            return ""
+
+##### 10 tools/audit/seat/bus.sh#d9973b8860 line 1377
+UNIT ['tools/audit/seat/bus.sh#d9973b8860', '1377', 'comment', '# A while-read over a heredoc, not a pipe: the counters survive the loop.']
+--CODE
+                  if ($2 > m[t]) m[t] = $2 } END { for (t in m) print t " " m[t] }')"$LF
+  case $merged_nl in *" "[0-9]*) ;; *) echo "orphans: merged pull requests unread; a merged handoff reads ORPHAN here" >&2 ;; esac
+  now=$(date +%s)
+  # A while-read over a heredoc, not a pipe: the counters survive the loop.
+  while read -r ref tip; do
+    [ -n "$ref" ] || continue
+    t=${ref#"$ns/handoff/"}
+    case $excl in *"$LF$t$LF"*) continue ;; esac
+    # OWED: the protocol's own statement that this ref owed a pull request,
+    # `open_pr.sh`'s precondition.
+    if [ "$no_body" != 1 ]; then
+      case $bodies_nl in *"$LF$ns/handoff-body/$t$LF"*) ;; *) nb=$((nb + 1)); continue ;; esac
+    fi
+    # NO PULL REQUEST: a topic whose return is a seat or state ref owes none (topic_grammar.py's owes_pr).
+    own=${topics_nl#*"$LF$t "}; own=${own%%"$LF"*}
+    case $own in returns*) nopr=$((nopr + 1)); continue ;; esac  # mut:nopr
+    # DISCHARGED, name half: the exact branch names (`fix/<t>` or `fix/<t>-pr`),
+    # at a head that carries the tip. A name alone is no discharge: a pull
+    # request behind its own newer handoff read as delivered for hours (#2411,
+    # 2026-10-18), and the repair word below names it `update`. A de-prefixed
+    # name is NOT a discharge either -- see the repair word.
+    hit=0
+    for dn in "$t" "$t-pr"; do
+      case $fix_nl in
+        *"$LF$ns/fix/$dn$LF"*) git merge-base --is-ancestor "$tip" "$ns/fix/$dn" && { hit=1; break; } ;;
+      esac
+    done
+    if [ "$hit" = 1 ]; then named=$((named + 1)); continue; fi
+    # DISCHARGED, ancestry half: the tip is inside `main` or the live `fix/*`
+    # heads already, or outside them only by clean merges. Both halves are
+    # required; each alone over-reports.
+    why=${landed_nl#*"$LF$tip "}; why=${why%%"$LF"*}
+    case $why in ancestor|merges-only) anc=$((anc + 1)); continue ;; esac
+    # AGED: a ref pushed moments ago is a lane's own in-flight handoff, not an
+    # orphan. A stamp ahead of the clock reads as young, never as aged.
+    ct=$(git log -1 --format=%ct "$tip" 2>/dev/null) || ct=""
+    if [ -z "$ct" ]; then
+      printf 'ORPHAN %s %s unknown-age uncovered=? repair=review\n' "$t" "$tip"
+
+##### 11 tools/audit/seat/merge_train.py#96ac61fd2f line 5159
+UNIT ['tools/audit/seat/merge_train.py#96ac61fd2f', '5159', 'comment', '# proof_watch imports the train']
+--CODE
+            prs = None
+        if not isinstance(prs, list):
+            raise Stop("queue", f"the open pull requests could not be read: {o.strip()[-160:]}")
+        sys.modules.setdefault("merge_train", sys.modules[__name__])  # proof_watch imports the train
+        import proof_watch
+        allow = proof_watch.verdict_allowlist(ROOT / "tools/pr/app_approve.sh")
+        if allow is None:
+            raise Stop("queue", "no VERDICT_AUTHORS / VERDICT_AUTHOR_ID in tools/pr/app_approve.sh")
+        code, o = self.run(["git", "ls-remote", "origin", "refs/heads/verdict/*"])
+        if code:
+            raise Stop("queue", f"the verdict bus could not be listed: {o.strip()[-160:]}")
+        tips = {}
+        for ln in o.splitlines():
+            sha, _, ref = ln.partition("\t")
+            n = ref.strip().rpartition("/")[2]
+            if is_sha(sha) and n.isdigit():
+                tips[int(n)] = sha
+        queue = []
+        for pr in sorted(prs, key=lambda p: int(p.get("number") or 0)):
+            got = self.admit_verdict(pr, tips.get(int(pr.get("number") or 0)), allow)
+            if isinstance(got, str):
+                self.log(f"LEFT #{pr.get('number')}: {got}")
+                continue
+            if not self.stamp and record_pr([f.get("path", "") for f in pr.get("files") or ()]):
+                self.log(f"HELD-FOR-STAMP #{got['pr']}: {HELD_FOR_STAMP}")
+                continue
+            self.log(f"QUEUE #{got['pr']} verdict {got['verdict'][:12]} comment {got['verdict_comment']}"
+                     + ("" if got["verdict"] == pr["headRefOid"] else f", carried to {pr['headRefOid'][:12]}"))
+            queue.append(got)
+            self.built_heads[got["pr"]] = pr["headRefOid"]
+        return queue
+
+    def admit_verdict(self, pr: dict, tip: "str | None", allow: "tuple[set, int]") -> "dict | str":
+        """The queue entry for one open pull request, or why it has none. In
+        order: not the record branch (`--bot-prs` merges that one, behind its
+        own guard); `posted_verdict`; and its head is the verdict's, or
+        `app_approve.sh --carry` says the verdict carries to it."""
+        sys.modules.setdefault("merge_train", sys.modules[__name__])  # record_row imports the train
+
+##### 12 tools/audit/seat/beat_jobs.py#5d94036dcc line 775
+UNIT ['tools/audit/seat/beat_jobs.py#5d94036dcc', '775', 'docstring', 'round_metrics.py produce, then scorecard.py report into S/beatd/scorecard.txt; report-only,\n    so the digest hears only of a failed run.']
+--CODE
+
+
+def scorecard(ctx: Ctx) -> None:
+    """round_metrics.py produce, then scorecard.py report into S/beatd/scorecard.txt; report-only,
+    so the digest hears only of a failed run."""
+    got = ctx.need("scorecard", "train_log", "repo")
+    if got is None:
+        return
+    rc, _, err = ctx.py("tools/audit/seat/token_ledger.py", "collect", "--out", str(ctx.state / "scorecard" / "tokens.tsv"),
+                        "--cloud-repo", str(ctx.repo),
+                        "--cloud-yield-out", str(ctx.state / "scorecard" / "cloud-yield.json"),
+                        *[a for p in claude_projects(ctx) for a in ("--projects", p)])
+    lines = [] if rc == 0 else [f"scorecard: UNREADABLE token_ledger rc={rc}: {(err.strip().splitlines() or [''])[-1]}"]
+    rc, _, err = ctx.py("tools/audit/seat/round_metrics.py", "produce", "--dir", str(ctx.state / "scorecard"),
+                        "--repo", str(ctx.repo), "--gh-repo", got[1])
+    if rc != 0:
+        return write_job(ctx, "scorecard", lines + [f"scorecard: UNREADABLE produce rc={rc}: {(err.strip().splitlines() or [''])[-1]}"])
+    args = ["report", "--dir", str(ctx.state / "scorecard"), "--train-log", got[0], "--repo", str(ctx.repo)]
+    if ctx.overlay.get("sweep_record"):
+        args += ["--sweep-record", str(ctx.overlay["sweep_record"])]
+    rc, out, err = ctx.py("tools/audit/seat/scorecard.py", *args)
+    if rc != 0 or not out.strip():
+        return write_job(ctx, "scorecard", lines + [f"scorecard: UNREADABLE rc={rc}: {(err.strip().splitlines() or [''])[-1]}"])
+    atomic(ctx.state / "beatd" / "scorecard.txt", out)
+    write_job(ctx, "scorecard", lines)
+
+
+def claude_projects(ctx: Ctx) -> list[str]:
+    """The Claude project directories whose transcripts the token ledger reads: the overlay's
+    `claude_projects` (one path or a list), else `token_ledger.project_dir(ctx.repo)`."""
+    got = ctx.overlay.get("claude_projects")
+    if got:
+        return [str(p) for p in ([got] if isinstance(got, str) else got)]
+    import token_ledger
+    return [str(token_ledger.project_dir(ctx.repo))]
+
+
+def toolchain_promote(ctx: Ctx) -> None:
+
+##### 13 tools/audit/seat/orchestrator_tick.py#92925e9c4c line 5862
+UNIT ['tools/audit/seat/orchestrator_tick.py#92925e9c4c', '5862', 'comment', "# ---- CARRY and RECORD-OWED through the tick's own call (R10-CARRY-RESIDUE): a real\n# checkout whose origin/main the tick's git_recarry reads. #80's head is its merge verdict's\n# head plus one clean main merge; #81 is an approved record PR open 40 minutes."]
+--CODE
+        ])
+        total, failed = total + a, failed + f
+
+        # ---- CARRY and RECORD-OWED through the tick's own call (R10-CARRY-RESIDUE): a real
+        # checkout whose origin/main the tick's git_recarry reads. #80's head is its merge verdict's
+        # head plus one clean main merge; #81 is an approved record PR open 40 minutes.
+        tgc = _module("throwaway_git_carry", "tests/throwaway_git.py")
+        with tempfile.TemporaryDirectory() as d:
+            env = tgc.throwaway_git_init(d, "-q", "-b", "main")
+
+            def cgit(*argv):
+                return subprocess.run(["git", *argv], cwd=d, env=env, capture_output=True, text=True).stdout.strip()
+
+            def cput(name: str, msg: str) -> str:
+                (Path(d) / name).write_text(msg + "\n")
+                cgit("add", "-A")
+                cgit("commit", "-qm", msg)
+                return cgit("rev-parse", "HEAD")
+
+            cput("base.txt", "base")
+            cgit("checkout", "-qb", "fix")
+            cvh = cput("fix.txt", "the reviewed fix")
+            cgit("checkout", "-q", "main")
+            cput("main.txt", "main moves on")
+            cgit("checkout", "-q", "fix")
+            cgit("merge", "-q", "--no-edit", "main")
+            cmh = cgit("rev-parse", "HEAD")
+            cgit("update-ref", "refs/remotes/origin/main", "main")
+            ca_board = [pr_obj(80, cmh), dict(pr_obj(81, h(81), branch="record/autofix", rd="APPROVED"),
+                                               createdAt=iso(NOW - datetime.timedelta(minutes=40)))]
+
+            def ca_run(verdict: str) -> list:
+                extra = [(("issues/80/comments?per_page=100",), 0, json.dumps([[vc(22, verdict)]])),
+                         (("issues/81/comments?per_page=100",), 0, json.dumps([[]]))]
+                t_ca = tick(prs=ca_board, gh_extra=extra, bus_state=str(tmp / "bus-ro"), checkout=d)
+                t_ca._git.on(("ls-remote",), out="")
+                t_ca._carries = lambda v, hd: False  # the train's predicate stays out: this row is git_recarry's
+                t_ca.verdict_levels("PRS", ca_board)
+
+##### 14 tools/audit/seat/bus.sh#b0f3049c76 line 1118
+UNIT ['tools/audit/seat/bus.sh#b0f3049c76', '1118', 'comment', '# topic sha reviewer [--model M] [--pr N] -> records `topic:<topic> <sha> ...`, prints the nonce']
+--CODE
+# for handoff-head..PR-head (the merge of main and the row commit), else it reports
+# HELD-STALE and the PR is re-dispatched at its head. Without a PR nothing here reads CI, a row
+# or a packet; with one (--pr or rekeyed), the review gate reads its live head and CI.
+dispatch_handoff() { # topic sha reviewer [--model M] [--pr N] -> records `topic:<topic> <sha> ...`, prints the nonce
+  local t=${1:-} h=${2:-} r=${3:-} m=- n tip pr= live
+  shift 3 2>/dev/null || shift $#
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --pr) numeric "${2:-}" || die "dispatch-handoff: --pr takes a pull-request number"; pr=$2; shift 2 ;;
+      --model) [[ ${2:-} =~ ^[A-Za-z0-9._-]+$ ]] || die "dispatch-handoff: --model takes one token"; m=$2; shift 2 ;;
+      *) die "dispatch-handoff: unknown argument '$1'" ;;
+    esac
+  done
+  [[ $t =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "dispatch-handoff: '$t' is not a topic (letters, digits, . _ -)"
+  [[ $h =~ ^[0-9a-f]{40}$ ]] || die "dispatch-handoff: '$h' is not a 40-hex head"
+  [[ $r =~ ^[A-Za-z0-9_-]+$ ]] || die "dispatch-handoff: name the reviewer's thread or session as one token"
+  tip=$(git ls-remote "$REMOTE" "refs/heads/handoff/$t") || die "dispatch-handoff: could not read handoff/$t on $REMOTE"
+  tip=${tip%%[[:space:]]*}
+  [ "$tip" = "$h" ] || die "dispatch-handoff: handoff/$t is at ${tip:-nothing}, not $h; a reviewer is dispatched at the handoff tip"  # mut:handofftip
+  [ -n "$(git ls-remote "$REMOTE" "refs/heads/handoff-body/$t")" ] || die "dispatch-handoff: handoff-body/$t does not exist, so the handoff is not complete"
+  if awk -v k="topic:$t $h " 'index($0, k) == 1 { f = 1 } END { exit !f }' "$S/dispatched" 2>/dev/null; then  # mut:handoffdup
+    die "dispatch-handoff: $t already has a reviewer dispatched at $h, so no second one is started"
+  fi
+  # The PR is known from --pr or a `<topic> <sha> <pr>` line in rekeyed (a local read, no API call).
+  [ -n "$pr" ] || pr=$(awk -v t="$t" '$1 == t && $3 ~ /^[0-9]+$/ { p = $3 } END { print p }' "$S/rekeyed" 2>/dev/null)  # mut:rekeyknown
+  # THE REVIEW GATE once a pull request exists (part B), at its live head: open_pr.sh merges main and
+  # a row over the handoff tip, and the relay carries this verdict there.
+  if [ -n "$pr" ]; then
+    live=$(${HPO_BUS_GH:-gh} api "repos/$REPO/pulls/$pr" --jq .head.sha 2>/dev/null) || live=
+    [[ $live =~ ^[0-9a-f]{40}$ ]] || die "dispatch-handoff: cannot read #$pr's live head, so no reviewer is dispatched (an unread head is never ready)"
+    review_gate "$pr" "$live" || exit $?  # mut:handoffgate
+  fi
+  n=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+  [[ $n =~ ^[0-9a-f]{32}$ ]] || die "dispatch-handoff: could not mint a nonce"
+  mkdir -p "$S" && printf 'topic:%s %s %s %s %s %s\n' "$t" "$h" "$r" "$n" "$(date -u +%FT%TZ)" "$m" >> "$S/dispatched" \
+    || die "dispatch-handoff: cannot record in $S"
+  # A known PR keys the new record at once. Else a reviewer dispatched after the PR opened stays
+  # HELD-NOPR (open_pr.sh ran rekey before it existed).
+
+##### 15 tools/audit/seat/merge_train.py#16617b0485 line 1923
+UNIT ['tools/audit/seat/merge_train.py#16617b0485', '1923', 'comment', '# A fixture comment id for both self-tests (the run arms and the batch arms\n# approve-and-mandate through these builders, so they read one shape).']
+--CODE
+    return mod
+
+
+# A fixture comment id for both self-tests (the run arms and the batch arms
+# approve-and-mandate through these builders, so they read one shape).
+MID = 4100000001
+
+
+def policy_fixture_builders():
+    """(gate module, owner_review, mandate, revoke) -- the objects the policy
+    stop reads, built from the gate's own pinned constants so a fixture can
+    never disagree with the pin it is checked against."""
+    g = _mandate_gate()
+    own = {"login": g.OWNER_LOGIN, "id": g.OWNER_ID, "type": g.OWNER_TYPE}
+
+    def iso(dt: datetime.datetime) -> str:
+        return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def owner_review(sha: str, at: datetime.datetime, cite: bool = True, state: str = "APPROVED") -> dict:
+        return {"user": own, "state": state, "commit_id": sha, "submitted_at": iso(at),
+                "body": (f"Agent approval (the orchestrator, not {g.OWNER_LOGIN} in person) "
+                         f"under mandate {MID}." if cite
+                         else f"Approved: the policy change reads right.")}
+
+    def mandate(at: datetime.datetime, scope: str = "all", from_min: int = -60, until_min: "int | None" = 60) -> dict:
+        created = iso(at + datetime.timedelta(minutes=from_min))
+        until = "programme-end" if until_min is None else iso(at + datetime.timedelta(minutes=until_min))
+        return {"id": MID, "user": own, "created_at": created, "updated_at": created,
+                "issue_url": f"https://api.github.com/repos/{g.DEFAULT_REPO}/issues/201",
+                "body": f"MANDATE: agents may approve as {g.OWNER_LOGIN}, scope {scope}, "
+                        f"from {created} until {until}"}
+
+    def revoke(comment_id: int = MID) -> dict:
+        return {"id": comment_id + 1, "user": own, "body": f"MANDATE REVOKED {comment_id}"}
+    return g, owner_review, mandate, revoke
+
+
+# The self-tests' budget worlds: {path: (text at the merge base, text at the
+
+##### 16 tools/audit/seat/merge_train.py#a73f7eb14c line 12275
+UNIT ['tools/audit/seat/merge_train.py#a73f7eb14c', '12275', 'comment', "# #3073 round 1 (class-open): the red SET never says why `gate` is red. gate.py fails a\n# SKIPPED, ABSENT or PENDING unit, and for reasons naming no unit at all, none of which\n# puts a unit into that set. Owed only when every reason in each red gate suite's own\n# log names RAISE_GATE; every other answer, an unread log included, stays RED."]
+--CODE
+                       BUDGET_F, RAISE_FIXTURE, None, False, "## Summary\n", "--pr", "3045")
+    check("P345 (null): a red gate whose units do not include budget-raise-gate stays RED, rc 1",
+          rc == 1 and out.startswith("RED "))
+    # #3073 round 1 (class-open): the red SET never says why `gate` is red. gate.py fails a
+    # SKIPPED, ABSENT or PENDING unit, and for reasons naming no unit at all, none of which
+    # puts a unit into that set. Owed only when every reason in each red gate suite's own
+    # log names RAISE_GATE; every other answer, an unread log included, stays RED.
+    raise_r = f"{RAISE_GATE}: failure (this run)"
+    for label, extra, reasons in (
+            ("a SKIPPED unit", [cr("tests / browser", conclusion="skipped")],
+             (raise_r, "tests / browser: SKIPPED (this run)")),
+            ("an ABSENT unit (no check run)", [], (raise_r, "tests / arch-instrument: ABSENT (this run)")),
+            ("a PENDING unit under a concluded gate", [cr("tests / browser", "in_progress")],
+             (raise_r, "tests / browser: PENDING (run 9)")),
+            ("a reason naming no unit (the deferral bound)", [],
+             ("run(s) [99] at this head are still being judged past the bound",)),
+            ("a reason naming no unit (the prelude cross-check)", [],
+             ("prelude says kind=code pr='', the event says kind=code pr='3045'",)),
+            ("the raise unit itself SKIPPED or PENDING, not failed (no approval judged)", [],
+             (f"{RAISE_GATE}: SKIPPED (this run)", f"{RAISE_GATE}: PENDING (run 9)"))):
+        rc, out = owed_cli([*shape3045, *extra], BUDGET_F, RAISE_FIXTURE, None, False, "## Summary\n",
+                           "--pr", "3045", logs={1: glog(*reasons)})
+        check(f"#3073: a raise whose gate is also red for {label} stays RED, rc 1",
+              rc == 1 and out.startswith("RED "))
+    rc, out = owed_cli(shape3045, BUDGET_F, RAISE_FIXTURE, None, False, "## Summary\n", "--pr", "3045",
+                       logs={1: None})
+    rc2, out2 = owed_cli(shape3045, BUDGET_F, RAISE_FIXTURE, None, False, "## Summary\n", "--pr", "3045",
+                         logs={1: glog("base ref malformed", step=False)})
+    check("#3073: a gate log that cannot be read, or whose gate.py step never ran, stays RED, rc 1",
+          rc == 1 and out.startswith("RED ") and rc2 == 1 and out2.startswith("RED "))
+    suites = [{**cr(GATE, conclusion="failure", started="2", cid=11), "check_suite": {"id": 1}},
+              {**cr(GATE, conclusion="failure", started="3", cid=12), "check_suite": {"id": 2}}, *shape3045[1:]]
+    rc, out = owed_cli(suites, BUDGET_F, RAISE_FIXTURE, None, False, "## Summary\n", "--pr", "3045",
+                       logs={11: RAISE_LOG, 12: RAISE_LOG})
+    rc2, out2 = owed_cli(suites, BUDGET_F, RAISE_FIXTURE, None, False, "## Summary\n", "--pr", "3045",
+                         logs={11: RAISE_LOG, 12: glog("tests / fast (3.14): failure (run 5)")})
+    check("#3073: every red gate suite is read -- two raise-only suites (#3045 carried four) are owed, rc 4; "
+          "one suite red for another unit is RED, rc 1",
+
+##### 17 tools/audit/seat/body_patch.sh#686a5f3579 line 519
+UNIT ['tools/audit/seat/body_patch.sh#686a5f3579', '519', 'comment', "# Argument and identity refusals, nothing called.\n# Its own two names are not reds to answer (N4): the contract's job, and `gate`, red whenever anything required is."]
+--CODE
+run refuse "$BP" --repo o/r 7 "$HEAD" "$W/body.md"; st $? 1 "REFUSE: GitHub refuses the PATCH"
+st "$(calls refuse 'curl DELETE installation/token')" 1 "(the token is revoked on a refusal too)"
+
+# Argument and identity refusals, nothing called.
+# Its own two names are not reds to answer (N4): the contract's job, and `gate`, red whenever anything required is.
+mkcase own; printf 'gate\npr-contract / pr-contract\nlint\n' > "$W/own/reds"
+run own "$BP" --repo o/r 7 "$HEAD" "$W/body.md"
+st "$(grep -c -- "--red lint$" "$W/own/log")$(grep -c -e "--red gate" -e "--red pr-contract" "$W/own/log")" 10 "only the real red is passed: neither gate nor pr-contract / pr-contract is asked of the body"
+mkcase args
+run args "$BP" --repo o/r 7 abc "$W/body.md"; st $? 1 "REFUSE: a short sha"
+run args "$BP" --repo o/r x "$HEAD" "$W/body.md"; st $? 1 "REFUSE: a non-numeric pull request"
+: > "$W/empty.md"; run args "$BP" --repo o/r 7 "$HEAD" "$W/empty.md"; st $? 1 "REFUSE: an empty body file"
+mkdir -p "$W/noid"; IDDIR=$W/noid run args "$BP" --repo o/r 7 "$HEAD" "$W/body.md"; st $? 1 "REFUSE: no App identity files (fail closed)"
+st "$(calls args curl)$(calls args gh)" 00 "none of those made a call"
+mkcase ghfail; : > "$W/ghfail/gh-fails"
+run ghfail "$BP" --repo o/r 7 "$HEAD" "$W/body.md"; st $? 1 "REFUSE: the live head cannot be read"
+st "$(calls ghfail curl)" 0 "(and nothing minted)"
+
+# --title (R10-FLY-ROW-HEAD-CARRY carry 4): the TITLE alone, on an open or a
+# merged pull request, so a row the record generator derives from it can be
+# corrected without moving a head.
+T2='triage: batch 32, P184-P191 (V104-V111)'
+mkcase tmerged "$HEAD" merged
+run tmerged "$BP" --repo o/r --title 7 "$HEAD" "$T2"; st $? 0 "--title on a MERGED pull request: patched"
+st "$(livetitle tmerged)" "$T2" "the live title is the new title, exactly"
+st "$(livebody tmerged)" "the old body, 111" "and the body is untouched (the PATCH carries the title only)"
+st "$(calls tmerged 'curl PATCH repos/o/r/pulls/7')" 1 "one PATCH"
+st "$(calls tmerged node)$(calls tmerged carry_audit)" 00 "no body contract on a merged pull request: pr-contract never re-runs on one"
+st "$(grep -c '^body_patch: OK: #7 title patched and read back identical; head '"$HEAD"' unmoved$' "$W/tmerged/out")" 1 "the last line is the title OK line"
+# The round trip the carry asks for: the record generator's own row for the
+# patched facts is the corrected row, and the row it made before is refused.
+RT=$(python3 - "$W/tmerged/live.json" "$HERE/record_row.py" <<'PY'
+import json, sys, importlib.util
+fact = json.load(open(sys.argv[1]))
+spec = importlib.util.spec_from_file_location("record_row", sys.argv[2]); rr = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rr)
+new = rr.row_line(7, fact["title"], fact["merge_commit_sha"], None)
+old = rr.row_line(7, "fix: the title", fact["merge_commit_sha"], None)
+
+##### 18 tools/audit/seat/batch_build.py#892f5ba708 line 312
+UNIT ['tools/audit/seat/batch_build.py#892f5ba708', '312', 'docstring', "Union of a constituent member's closing issues from roster and handoff-body/*."]
+--CODE
+
+
+def member_closing_issues(repo, m: Member, roster: dict | None, listing: str) -> set[int]:
+    """Union of a constituent member's closing issues from roster and handoff-body/*."""
+    owed: set[int] = set()
+    if roster:
+        byid = {g.get("group"): g for g in roster.get("groups", [])}
+        g = byid.get(m.group) if m.group else group_of(roster, m.name, m.sha)
+        if g:
+            for n in (g.get("fixes") or g.get("issues") or []):
+                if isinstance(n, int) and not isinstance(n, bool):
+                    owed.add(n)
+                elif isinstance(n, str) and n.isdigit():
+                    owed.add(int(n))
+    refs = {ref.removeprefix("refs/heads/"): sha for ref, sha in refs_of(listing)}
+    bsha = ""
+    if m.body and m.body.startswith("handoff-body/"):
+        bname = m.body.split(" ", 1)[0]
+        bsha = refs.get(bname, "")
+    if not bsha:
+        bname = f"handoff-body/{m.name}"
+        bsha = refs.get(bname, "")
+    if bsha:
+        fetch_missing(repo, [bsha])
+        found = blobs(repo, [f"{bsha}:BODY.md", f"{bsha}:body.md"])
+        btext = found.get(f"{bsha}:BODY.md") or found.get(f"{bsha}:body.md") or ""
+        owed |= closing_issues(btext)
+    return owed
+
+
+# --- verdicts --------------------------------------------------------------------------------------------------------
+
+def refs_of(listing: str) -> list[tuple[str, str]]:
+    return [(f[1], f[0]) for f in (line.split() for line in listing.splitlines()) if len(f) == 2 and SHA.fullmatch(f[0])]
+
+
+def read_verdicts(repo, listing: str) -> tuple[list[Verdict], list[str]]:
+    """Every published verdict inside the grammar, and the refs that could not be read."""
+
+##### 19 dev/audit/harnesses/boost_press_tail_walk.py#8bd2c6db17 line 139
+UNIT ['dev/audit/harnesses/boost_press_tail_walk.py#8bd2c6db17', '139', 'docstring', '``BoostState.settle`` with the tail ``tail_of(boosted sum)``.']
+--CODE
+
+
+def _settle_with(tail_of, press_min=timedelta(0)):
+    """``BoostState.settle`` with the tail ``tail_of(boosted sum)``."""
+    def settle(self, end, since):
+        if since is None or self.space_boosted is None:
+            self.space_boosted = None
+        else:
+            self.space_boosted += max(press_min, timedelta(seconds=utc_elapsed_seconds(end, since)))
+        until = utc_shift(end, tail_of(self.space_boosted))
+        held = self.space_settle_until
+        if held is None or utc_elapsed_seconds(until, held) > 0:
+            self.space_settle_until = until
+    return settle
+
+
+def _capped(boosted):
+    """The round-10 ``settle_tail``: the full tail from the two-hour window on."""
+    if boosted is None or boosted >= WINDOW:
+        return FULL
+    return _scaled(FULL / 2)(boosted)
+
+
+POLICIES = {
+    "production": None,
+    "basecap": _settle_with(_capped),
+    "full": _settle_with(lambda _b: FULL),
+    "none": _settle_with(lambda _b: timedelta(0)),
+    "slope6h": _settle_with(_scaled(FULL / 2)),
+    "slope3h": _settle_with(_scaled(FULL / 4), press_min=timedelta(minutes=10)),
+}
+
+
+def walk(out: dict) -> tuple[float, float]:
+    daily = out["daily"]
+    pre = daily[bdr.BOOST_DAYS[0] - 1]
+    later = [v / pre - 1.0 for d, v in sorted(daily.items()) if d >= bdr.BOOST_DAYS[0]]
+    return max(later, key=abs, default=0.0), out["hh_final"] / pre - 1.0
+
+##### 20 tools/audit/seat/ledger.py#0018bc2ec5 line 1505
+UNIT ['tools/audit/seat/ledger.py#0018bc2ec5', '1505', 'comment', '# ---- landed: the one classifier bus.sh orphans shares']
+--CODE
+        mn = g("rev-parse", "main")
+        check("covered: a hunk main carries beside a later change (the ecaf178c shape)", covered(gw, mn, cov))
+        check("null control: a hunk adding a line main lacks is not covered", not covered(gw, mn, unc))
+        # ---- landed: the one classifier bus.sh orphans shares
+        g("checkout", "-qb", "work4", cov + "~1")
+        put("g.txt", "x\nfi\ny\nfi\np\nq\nr\ns\nt\n", "g base")
+        gb = g("rev-parse", "HEAD")
+        rv = put("g.txt", "x\nfi\ny\np\nq\nr\ns\nt\n", "drop the second fi")
+        g("checkout", "-qb", "work5", gb)
+        put("g.txt", "x\nfi\ny\np\nq\nr\ns\nT\n", "main lands it beside a change")
+        rvm = g("rev-parse", "HEAD")
+        g("checkout", "-qb", "work6", gb)
+        rvn = put("g.txt", "x\ny\nfi\np\nq\nr\ns\nt\n", "drop the first fi")
+        check("landed: a patch main holds whose removed line main keeps elsewhere is reverse-apply, not content",
+              landed(gw, rvm, rv) == "reverse-apply" and not covered(gw, rvm, rv))
+        check("null control: a patch main does not hold lands nowhere", landed(gw, rvm, rvn) is None)
+        g("checkout", "-qb", "work13", gb)
+        body_ = ["h1", "h2", "h3", "h4", "c1", "c2", "c3", "fi", "c4", "c5", "c6", "t1", "t2", "t3", "t4"]
+        put("d.txt", "\n".join(body_) + "\n", "d base")
+        db = g("rev-parse", "HEAD")
+        dt = put("d.txt", "\n".join(x for x in body_ if x != "fi") + "\n", "drop fi")
+        g("checkout", "-qb", "work14", db)
+        dm = put("d.txt", "\n".join([x for x in body_ if x != "fi"] + body_[4:11] + ["e1", "e2", "e3"]) + "\n",
+                 "main holds the patched region and an unpatched copy")
+        check("null control: a patch that applies both ways (an unpatched copy remains) is not landed",
+              landed(gw, dm, dt) is None and not reverse_applies(gw, dm, dt))
+        check("landed: a tip inside main reads ancestor, not merges-only", landed(gw, mn, anc) == "ancestor")
+        check("landed: the re-applied hunk is content (reverse-apply cannot: forward applies too)",
+              landed(gw, mn, cov) == "content" and not reverse_applies(gw, mn, cov))
+        g("checkout", "-qb", "work18", mn)
+        put("tmp_add.txt", "added then removed\n", "add a file")
+        g("rm", "-q", "tmp_add.txt")
+        g("commit", "-qm", "remove it again")
+        emt = g("rev-parse", "HEAD")
+        rl = put("real_new.txt", "one real uncovered line\n", "one real uncovered add on the empty pair")
+        g("checkout", "-qb", "work7", gb)
+        mv = put("moved.txt", "same bytes\n", "add a file")
+        g("checkout", "-qb", "work8", gb)
+
+##### 21 tools/audit/seat/orchestrator_tick.py#48bfe619a5 line 2882
+UNIT ['tools/audit/seat/orchestrator_tick.py#48bfe619a5', '2882', 'comment', '# the mandate read lands before PRS: the stale-review and\n# mandate-cite checks read the live id, and PRS runs first']
+--CODE
+            self._main_sha = o.strip() if code == 0 else ""
+            if code == 0 and o.strip():
+                req = self.required("MAIN")
+            # the mandate read lands before PRS: the stale-review and
+            # mandate-cite checks read the live id, and PRS runs first
+            self.mandate_read()
+        for s in todo:
+            if s == "TRAIN":
+                self.train()
+            elif s == "CARRY":
+                self.carry_sweep()
+            elif s == "PRS":
+                self.prs(req)
+            elif s == "ETA":
+                self.eta()
+            elif s == "WORKERS":
+                self.workers()
+            elif s == "PLAN":
+                self.plan()
+            elif s == "MAIN":
+                self.main()
+            elif s == "STATE":
+                self.state()
+            elif s == "REPLAN":
+                self.replan()
+        return self.report()
+
+    def report(self) -> dict:
+        return {"repo": self.repo, "generated_at": self.now.isoformat(),
+                "measured_from": getattr(self, "provenance", None),
+                "api_calls": self.api_calls, "findings": self.findings,
+                "sections": self.sections}
+
+
+def render(report: dict) -> str:
+    """The compact text form: one line per fact, `-> ` on a flagged finding.
+    The first line is the board's own provenance: a stale board names the
+    sha and time it was measured from."""
+
+##### 22 tools/audit/seat/bus.sh#cf4e1187d7 line 606
+UNIT ['tools/audit/seat/bus.sh#cf4e1187d7', '606', 'comment', '# Names come from the commit, not from the extracted directory: tar on a case-insensitive\n# filesystem (APFS) has already folded HEAD.txt and head.txt into one file by then.']
+--CODE
+  d=$S/${fam}s/$pr/$c
+  rm -rf "$d" && mkdir -p "$d" && git archive "$c" | tar -x -C "$d" \
+    || { printf 'BUS refused %s %s: could not unpack the verdict tree\n' "$pr" "$c"; return 1; }
+  # Names come from the commit, not from the extracted directory: tar on a case-insensitive
+  # filesystem (APFS) has already folded HEAD.txt and head.txt into one file by then.
+  if cc=$(git ls-tree -r --name-only "$c" -- evidence 2>/dev/null | case_collision_names); then
+    why="evidence/ names collide case-insensitively: $cc"
+  elif [ ! -f "$d/VERDICT.md" ]; then why="the tree has no VERDICT.md"
+  else
+    first=$(head -n 1 "$d/VERDICT.md")
+    if ! hsha=$(verdict_sha "$first"); then why="the first line is outside fix-review.md's grammar: '$first'"
+    elif ! grep -rqF -- "$hsha" "$d/evidence" 2>/dev/null; then why="no file under evidence/ names the head $hsha"
+    fi
+  fi
+  [ -z "$why" ] || { printf 'BUS refused %s %s: %s\n' "$pr" "$c" "$why"; return 1; }
+}
+
+dispatched_to() { # uses pr c d hsha -> sets thread; prints BUS undispatched, rc 1
+  local nonce
+  nonce=$(verdict_nonce "$d/VERDICT.md")
+  thread=$(awk -v k="$pr $hsha " -v n="$nonce" 'index($0, k) == 1 && n != "" && $4 == n { print $3; exit }' "$S/dispatched" 2>/dev/null)
+  [ -n "$thread" ] && return 0
+  printf 'BUS undispatched %s %s: no dispatch record for #%s at %s with this verdict'"'"'s nonce\n' "$pr" "$c" "$pr" "$hsha"; return 1
+}
+
+review_status() { # pr [want] -> prints BUS undispatched|unconfirmed|refused; always rc 1 (nothing posts)
+  local pr c d first hsha thread
+  unpack review "$1" "${2:-}" || return 1
+  dispatched_to || return 1
+  printf 'BUS unconfirmed %s %s: read %s'"'"'s own output for this commit, then: bus.sh confirm %s %s\n' \
+    "$pr" "$c" "$thread" "$pr" "$c"; return 1
+}
+
+# THE AUTOMATIC CARRY (R11-OWNER-AUTO-CARRY; fix-review.md: a verdict carries while the PR's own
+# diff is unchanged). A merge verdict at <hsha> whose pull request's live head has since moved by
+# a range `review_carry.py` answers CARRY (a main merge, a bot commit inside its own paths) is
+# graded at that live head. So a red the carried commit cured no longer refuses it, and a head
+# still red still does. FRESH-REVIEW, an undecidable range or an unreadable head grade <hsha>, as
+
+##### 23 tools/audit/seat/merge_train.py#5557f57ac4 line 13057
+UNIT ['tools/audit/seat/merge_train.py#5557f57ac4', '13057', 'comment', '# the foreign commit is RED: only a main_green re-read sees it']
+--CODE
+        moved(w)
+        push = w["on_sleep"]
+
+        def push_red():  # the foreign commit is RED: only a main_green re-read sees it
+            push()
+            if (w["R"] / "c.txt").exists():
+                w["red"].add(g(w["R"], "rev-parse", w["base"])[1])
+        w["on_sleep"] = push_red
+    w = go({1: {"a.txt": "A\n"}, 2: {"b.txt": "B\n"}, 3: {"units/b": "b\n"}}, setup=moved_red, main_moved_tries=1)
+    check("--main-moved-tries: the FIRST merge on the re-proof re-reads the moved main green -- a "
+          "red foreign tip stops it right before #2, nothing landing on a red main",
+          w["rc"] == 1 and list(w["merged"]) == [1]
+          and any(ln.startswith("[MAIN-MOVED] before #2's merge") for ln in w["lines"])
+          and w["lines"][-1].startswith("TRAIN STOPPED main:") and "right before #2" in w["lines"][-1])
+
+    def moving(w):
+        def push():  # a foreign commit on EVERY wait once #1 merged: main never settles
+            if 1 in w["merged"]:
+                n = len(list((w["R"]).glob("f*.txt")))
+                (w["R"] / f"f{n}.txt").write_text("f\n")
+                g(w["R"], "add", "-A")
+                g(w["R"], "commit", "-qm", "someone else again")
+        w["on_sleep"] = push
+    w = go({1: {"a.txt": "A\n"}, 2: {"b.txt": "B\n"}, 3: {"units/b": "b\n"}}, setup=moving, main_moved_tries=1)
+    check("the batch recovery is bounded: a main still moving after the re-proof stops, naming the spent bound",
+          w["rc"] == 1 and list(w["merged"]) == [1] and "re-proof(s) on a moved main spent" in w["lines"][-1])
+
+    def mangled(w):
+        def amend():
+            (w["R"] / "c.txt").write_text("c\n")
+            g(w["R"], "add", "-A")
+            g(w["R"], "commit", "-q", "--amend", "--no-edit")
+        w["after_merge"][1] = amend
+    w = go({1: {"a.txt": "A\n"}, 2: {"b.txt": "B\n"}}, setup=mangled)
+    check("a merge whose tree is not the proof's stops the batch",
+          w["rc"] == 1 and list(w["merged"]) == [1] and "tree:" in w["lines"][-1])
+    w = go({1: {"a.txt": "A\n"}, 2: {"b.txt": "B\n"}}, setup=lambda w: w.update(target="main"))
+    check("a pull request aimed at another base stops the batch", w["rc"] == 1 and "base:" in w["lines"][-1])
+
+##### 24 tools/audit/seat/ci_probe.py#dfba1f337d line 152
+UNIT ['tools/audit/seat/ci_probe.py#dfba1f337d', '152', 'docstring', '/rate_limit first; below 20 % remaining is a refusal, and so is a read that fails.']
+--CODE
+            self.rate_ok = True
+
+    def rate_check(self) -> None:
+        """/rate_limit first; below 20 % remaining is a refusal, and so is a read that fails."""
+        rc, out = self.api("GET", "/rate_limit")
+        try:
+            core = json.loads(out)["resources"]["core"]
+            frac = core["remaining"] / core["limit"]
+        except (ValueError, KeyError, TypeError, ZeroDivisionError):
+            raise Refuse(f"could not read /rate_limit (rc {rc}); an unknown budget is not a full one")
+        if frac < MIN_REMAINING:
+            raise Refuse(f"rate limit {core['remaining']}/{core['limit']} is below "
+                         f"{int(MIN_REMAINING * 100)} % remaining; resets at epoch {core.get('reset')}")
+
+    def owner_check(self) -> None:
+        rc, out = self.api("GET", "/user")
+        try:
+            login = json.loads(out)["login"]
+        except (ValueError, KeyError, TypeError):
+            raise Refuse("could not read the acting account; review runs as the owner only")
+        if login != OWNER:
+            raise Refuse(f"review acts as the owner ({OWNER}); this token is not")
+
+    def record(self, sub: str, target: str, result: str) -> None:
+        line = f"{self.now()} {sub} {target} {result}"
+        why = ref_privacy.refusal("ci-probe/log", [("the log line", line)])
+        if why:
+            raise Refuse(f"the log line would publish this host: {why}")
+        with open(self.log, "a", encoding="utf-8") as fh:
+            fh.write(line + "\n")
+
+    def write(self, sub: str, target: str, method: str, path: str, fields=None, owner=False) -> str:
+        self.budget()
+        if owner:
+            self.owner_check()
+        if self.dry:
+            print(f"dry-run: {method} {path} {json.dumps(fields) if fields else ''}".rstrip())
+            self.record(sub, target, "dry-run")
+
+##### 25 custom_components/heatpump_optimizer/room_source.py#845f9da519 line 318
+UNIT ['custom_components/heatpump_optimizer/room_source.py#845f9da519', '318', 'docstring', 'Mutable slot-state dict held for ``coord``.']
+--CODE
+
+
+def states_for(coord: Any) -> dict[str, SlotState]:
+    """Mutable slot-state dict held for ``coord``."""
+    try:
+        return _STATES.setdefault(coord, {})
+    except TypeError:
+        return {}
+
+
+def refusal(config: Mapping[str, Any] | EntryConfig | None) -> dict[str, str]:
+    """Options errors keyed by form field: needs-input or shared entity (D1)."""
+    ec = _as_entry_config(config)
+    errors: dict[str, str] = {}
+    foreign = {
+        val for key in _FOREIGN_ENTITY_KEYS if isinstance((val := ec.raw.get(key)), str) and val
+    }
+    for spec in specs(ec):
+        keys = _SLOT_CONF[spec.slot]
+        has_probe = bool(spec.surface_entity if spec.stored else spec.power_entity)
+        if not has_probe and not spec.flag_entity:
+            errors[keys["kind"]] = "room_source_needs_input"
+        candidates = (
+            (keys["surface"], spec.surface_entity),
+            (keys["power"], spec.power_entity),
+            (keys["flag"], spec.flag_entity),
+        )
+        for field_key, entity_id in candidates:
+            if entity_id:
+                if entity_id in foreign:
+                    errors[field_key] = "room_source_entity_shared"
+                else:
+                    foreign.add(entity_id)
+    return errors
+
+
+def _zone_weights(zone: str, params: Any) -> tuple[float, ...]:
+    """The part of a source's heat each zone of ``params`` gets, one figure per zone.
+
+##### 26 tools/audit/seat/corpus_mirror.py#fb2b7a2da7 line 1022
+UNIT ['tools/audit/seat/corpus_mirror.py#fb2b7a2da7', '1022', 'docstring', 'A real repository with one commit on main; -> its file:// URL (depth needs a transport, not a path).']
+--CODE
+
+
+def git_source(where: Path, env: dict) -> str:
+    """A real repository with one commit on main; -> its file:// URL (depth needs a transport, not a path)."""
+    where.mkdir(parents=True, exist_ok=True)
+    throwaway_git().throwaway_git_init(where, "-q", "-b", "main")
+    tip(where, env)
+    return where.as_uri()
+
+
+def tip(where: Path, env: dict) -> str:
+    """One more commit on the source's main; -> its id."""
+    subprocess.run(["git", "-C", str(where), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "c"],
+                   env=env, check=True)
+    return subprocess.run(["git", "-C", str(where), "rev-parse", "HEAD"], env=env, capture_output=True, text=True).stdout.strip()
+
+
+def _raises(f, args) -> bool:
+    try:
+        f(*args)
+    except ValueError:
+        return True
+    return False
+
+
+def cases(m) -> dict[str, bool]:
+    import contextlib
+    import errno
+    import tempfile
+    r: dict[str, bool] = {}
+    site = "https://example.invalid/site/"
+    sec = Stub.inc(403, [("Retry-After", "600")], '{"message": "You have exceeded a secondary rate limit."}', "gh: (HTTP 403)\n")
+    spent = Stub.inc(403, [("X-Ratelimit-Remaining", "0"), ("X-Ratelimit-Reset", "4600")], '{"message": "API rate limit exceeded"}', "gh: (HTTP 403)\n")
+
+    def mirror(root, stub, only=("S3",), floor=None, said=None):
+        mm = m.Mirror(root, run=stub.run, run_bytes=stub.run_bytes, git=stub.git, http=stub.http, new_bare=stub.new_bare, sleep=stub.sleep,
+                      now=lambda: stub.clock, repo="o/r", site=site, say=(said if said is not None else []).append,
+                      **({} if floor is None else {"floor": floor}))
+
+##### 27 tools/audit/seat/bare_array.py#1c99e72dd1 line 160
+UNIT ['tools/audit/seat/bare_array.py#1c99e72dd1', '160', 'comment', '# at i == 0 the slice is "", which is in any string']
+--CODE
+            stack.pop() if c == '"' else None
+            i += 1
+            continue
+        word = text[i - 1:i] in BEFORE  # at i == 0 the slice is "", which is in any string
+        m = WORD.match(text, i) if word else None
+        kw = m.group() if m and text[m.end():m.end() + 1] in AFTER else None
+        if c == "\\":
+            i += 1
+        elif c == "}" and t == "param":
+            stack.pop()
+        elif c == "#" and word and t != "param":
+            i = EOL.match(text, i).end() - 1
+        elif c == "'" and t != "dq":
+            i = SQUOTE.match(text, i).end() - 1
+        elif c == '"':
+            stack.append("dq")
+        elif c == "`":
+            stack.pop() if t == "bt" else stack.append("bt")
+        elif text.startswith(("$(", "<(", ">("), i):
+            stack.append("sub")  # `$((` too: its `((` and `))` then pair as a paren
+            i += 1
+        elif text.startswith("${", i):
+            stack.append("param")
+        elif c == "(":
+            stack.append("paren")
+        elif c == ")" and t in ("sub", "paren"):
+            stack.pop()
+        elif HEREDOC.match(text, i) and not text.startswith("<<<", i):
+            h = HEREDOC.match(text, i)
+            insub = [e for e in stack if e in ("sub", "bt")][-1:] == ["sub"]
+            docs.append((re.compile("^" + "\t*" * len(h.group(1)) + h.group(3) + "$", re.M),
+                         text.count("\n", 0, i) + 1 if insub else 0))
+        elif c == "\n" and docs:
+            for d, at in docs:  # each body in turn, to its delimiter line or the end
+                e = d.search(text, i + 1)
+                if at and docs_out is not None and not neutral32(text[i + 1:e.start() if e else n]):
+                    docs_out.add(at)
+                i = e.end() if e else n
+
+##### 28 tools/audit/seat/orchestrator_tick.py#a11f2d90ec line 1333
+UNIT ['tools/audit/seat/orchestrator_tick.py#a11f2d90ec', '1333', 'comment', '# Only a red in the set `merge_train.py owed-reds` prints is owed an\n# answer (defect-root-cause.md); an unreadable set keeps every red.']
+--CODE
+                 "GREEN" if reading is not None and reading[1] == "green" and not waits else
+                 f"WAIT:{','.join(waits)}" if reading is not None else "UNJUDGED")
+        self.line(S, f"#{n} [{pr.get('headRefName')}] {state}")
+        # Only a red in the set `merge_train.py owed-reds` prints is owed an
+        # answer (defect-root-cause.md); an unreadable set keeps every red.
+        owed = mt.judged(mt.gating_names(req)) if req is not None else red
+        owed_red = [r for r in red if r in owed]
+        if owed_red:
+            body, why = self._body(n)
+            if body is None:
+                self.unreadable(S, f"body of #{n}", why)
+            else:
+                missing = [r for r in owed_red if r not in self.body_section(body, "Red checks")]
+                if missing:
+                    self.line(S, f"#{n}: RED unanswered in ## Red checks: "
+                                 f"{', '.join(missing)}", flag=True)
+        ms = (pr.get("mergeStateStatus") or "").upper()
+        if ms == "BLOCKED":
+            self.line(S, f"#{n}: mergeable state {ms}", flag=True)
+        if not self.fetch_head(head):
+            self.unreadable(S, f"fetch of #{n}'s head", "git fetch failed")
+            return
+        if ms == "DIRTY":
+            # K15 (c): the conflicted files first, then the repair they owe.
+            files = mt.conflicts(lambda argv: self.git(argv[1:]), "origin/main", head)
+            self.line(S, f"#{n}: mergeable state DIRTY -- " + (
+                mt.dirty_repair(files, CLAIM_FILES) if files else
+                "git merge-tree reads it clean against origin/main: re-read "
+                "GitHub's state" if files == [] else
+                "git merge-tree could not answer: name the conflicted files "
+                "before any repair"), flag=True)
+        files = self.three_dot_files(head)
+        self._last_files = files
+        if files is None:
+            self.unreadable(S, f"three-dot diff of #{n}", "git read failed")
+        else:
+            if not any(f.startswith(ROW_DIR) and f.endswith(".md") for f in files):
+                self.line(S, f"#{n}: no delivery row in its three-dot diff",
+
+##### 29 tools/audit/seat/merge_train.py#fc2e2b040f line 6721
+UNIT ['tools/audit/seat/merge_train.py#fc2e2b040f', '6721', 'comment', "# git lists a rename's old path only with --no-renames"]
+--CODE
+            if argv[:2] == ["git", "diff"]:
+                if "diff_fail" in world:
+                    return world["diff_fail"]
+                if "renamed" in world:  # git lists a rename's old path only with --no-renames
+                    old, new = world["renamed"]
+                    names = f"{old}\n{new}" if "--no-renames" in argv else new
+                    return 0, names + f"\n{ROW_DIR}/7.md"
+                return 0, "\n".join(world.get(
+                    "files",
+                    ["custom_components/x.py", f"{ROW_DIR}/7.md",
+                     f"{ROW_DIR}/8.md"]))
+            if "--corpus-filter" in a:
+                if world.get("broken_filter"):
+                    return 0, ""
+                return 0, "\n".join(f for f in (stdin or "").split() if f in ("CLAUDE.md", "AGENTS.md", "dev/governance/roles/fixer.md"))
+            if argv[:2] == ["gh", "api"] and "/pulls/" in a and "/reviews" in a:
+                return 0, _jl(world.get("reviews", []))
+            if argv[:2] == ["gh", "api"] and "/issues/comments/" in a:
+                return (0, json.dumps(world["mandate"])) if world.get("mandate") \
+                    else (1, "gh: Not Found (HTTP 404)")
+            if argv[:2] == ["gh", "api"] and any(f"/issues/{n}/comments" in a for n in _mandate_gate().RECORD_ISSUES):
+                # every record issue is read; the fixture's thread is #201's
+                return 0, _jl(world.get("thread", []) if "/issues/201/" in a else [])
+            if "/rulesets" in a:
+                return gh_read.fake_ruleset(argv, "7", world.get("required", "fast\n"))
+            if "app_approve.sh" in a:
+                return world.get("approve", (0, "APPROVED"))
+            if argv[:3] == ["gh", "api", "user"]:  # the acting account
+                return 0, world.get("post_user", {"login": "orchestrator"})["login"]
+            if argv[:3] == ["gh", "pr", "review"]:
+                # What GitHub would hold after the post: the next reviews read
+                # returns it -- unless the read-back is meant to fail.
+                if "--approve" in argv and not world.get("drop_posted"):
+                    world.setdefault("reviews", []).append(
+                        {"user": world.get("post_user", {"login": "orchestrator", "id": 1, "type": "User"}),
+                         "state": "APPROVED", "commit_id": world.get("_last_head", H0),
+                         "body": Path(argv[argv.index("--body-file") + 1]).read_text(), "id": 987654321})
+                return 0, "reviewed"
+
+##### 30 tools/audit/seat/merge_train.py#2170cca571 line 4802
+UNIT ['tools/audit/seat/merge_train.py#2170cca571', '4802', 'docstring', "Before the run's closing line (and again, a no-op, in `train`/`batch`'s\n        finally), remove the recarry worktrees THIS run created under\n        its state dir, so the next run's pre-flight does not find the train's\n        own worktree holding a branch (train-b5, #2290: PARKed by\n        ~/hpo-orch/train-b5/wt/2290). Never forced: one with changes stays,\n        logged NOT released; a queue entry's own `worktree` is never touched.\n        With <pr>, only that entry's (`skip`, P655: #3464's branch stayed\n        checked out in wt/3464 after its skip, so update_pr.sh exited 75 BUSY)."]
+--CODE
+                         f"({int(waited)} s of {cap} s)")
+
+    def release_worktrees(self, pr: "int | None" = None) -> None:
+        """Before the run's closing line (and again, a no-op, in `train`/`batch`'s
+        finally), remove the recarry worktrees THIS run created under
+        its state dir, so the next run's pre-flight does not find the train's
+        own worktree holding a branch (train-b5, #2290: PARKed by
+        ~/hpo-orch/train-b5/wt/2290). Never forced: one with changes stays,
+        logged NOT released; a queue entry's own `worktree` is never touched.
+        With <pr>, only that entry's (`skip`, P655: #3464's branch stayed
+        checked out in wt/3464 after its skip, so update_pr.sh exited 75 BUSY)."""
+        mine = [wt for wt in self.made_wts if pr is None or Path(wt) == self.state / "wt" / str(pr)]
+        if not mine:
+            return
+        lc, listed = self.run(["git", "worktree", "list", "--porcelain"])
+        reg = {str(Path(ln[9:]).resolve()) for ln in listed.splitlines() if ln.startswith("worktree ")}
+        for wt in mine:
+            if lc == 0 and str(Path(wt).resolve()) not in reg and not Path(wt).exists():
+                self.log(f"released {wt} (already collected)")  # worktree_gc.sh took it with the merged branch
+                continue
+            code, o = self.run(["git", "worktree", "remove", str(wt)])
+            self.log(f"released {wt}" if code == 0 else
+                     f"NOT released {wt} (rc={code}: {o.strip()[-160:]}); remove it by hand")
+        self.made_wts = [wt for wt in self.made_wts if wt not in mine]
+
+    def hold_refresh(self) -> None:
+        """Publish, or refresh, the record-beat hold ref (R10-TRAIN-HOLD).
+
+        The ref points at a commit made NOW, through the API and never a
+        `git push`: its committer date is the publication time the record
+        beat reads as the hold's age, and creating the ref through the API
+        starts no push-triggered run. A failure is logged and the train runs
+        on -- the pre-fix behaviour -- because the hold guards a bookkeeping
+        beat, and stopping a merge train for it is the worse failure."""
+        if not (self.real and self.hold_armed):
+            return
+        tip = self.out("git", "rev-parse", "origin/main")
+        tree = self.out("git", "rev-parse", tip + "^{tree}") if is_sha(tip) else ""

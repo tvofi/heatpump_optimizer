@@ -1,0 +1,16 @@
+FALSE custom_components/heatpump_optimizer/runs.py:54 #b04afbe40d says 'times the horizon's dearest price'; commit prices it at the largest ABSOLUTE price: a -0.5 hour beside 0.1 gives 0.5
+FALSE custom_components/heatpump_optimizer/runs.py:114 #37ecbd9289 says 'infinite where the scalar is out of bounds'; commit's own rule charges a finite `fine * outside`
+FALSE dev/audit/harnesses/ceiling_probe.py:1 #ccc0c41d23 says 'an arm whose symbols the tree lacks prints ``absent``'; one of the four arms has an absent branch
+FALSE dev/audit/harnesses/ci3885_queue.py:2 #d924196e5f says 'It also counts minutes of jobs that never started'; it counts the jobs, one each, and publishes jobs_started_after_newer_head
+FALSE dev/audit/harnesses/cop_dither_fabric.py:2 #c544fd54e5 says '("no space interval ...") ``_interval_space_power`` returns for several gates'; the coordinator's method returns a float or None; the text is built elsewhere
+FALSE tools/audit/seat/agy_sync_from_claude.py:2 #c9cccc5f49 says 'skip if origin/main SHA + outputs match'; the fast path compares a digest of the sources' content, never the SHA
+FALSE tools/audit/seat/beatd.py:1036 #1ef1aa0788 says 'no PATH: the fixture sets it'; _shim_env sets PATH from the environment
+FALSE tools/audit/seat/beatd.py:660 #e9438e44df says 'Each case has a null control'; case6_beat and case7_cli carry none
+FALSE tools/audit/seat/ci_pause.py:72 #6e695a93d4 says 'through train.run like every other read here'; _roster reads git through roster_lib, not train.run
+FALSE tools/audit/seat/cloud_dispatch.py:2 #7bfe6e790a says 'or a reviewer with no --pr'; render accepts a reviewer with a topic and no --pr
+FALSE tools/audit/seat/cloud_dispatch.py:852 #ca35740f96 says '(the verdict ref's commit count plus one)'; design_rounds leaves seat-refused commits out of the count
+FALSE tools/audit/seat/hooks_setup.py:2 #9b9c63e257 says 'liveness SessionStart, PostCompact hooks/liveness.py'; HOOKS wires liveness to UserPromptSubmit too
+FALSE tools/audit/seat/hooks_setup.py:256 #9989033c93 says 'each status line shape it reads'; the stub prints no UNREADABLE line, which liveness.py reads
+FALSE tools/audit/seat/gh_read.py:2 #df6848354f says 'stated once in `INSTRUMENTS.md`'; INSTRUMENTS.md states no such rule
+FALSE tools/audit/seat/handover_prompt.py:2 #666735d150 says 'neither not-started nor done'; absorbed, refused and deferred groups are left out as well
+FALSE tools/audit/seat/failure_logs.sh:42 #bf5ee10584 says 'the one reader'; replay_draws.py reads the job-log endpoint itself

@@ -1,0 +1,14 @@
+FALSE tools/audit/seat/merge_train.py:5341 #eb967b39eb says 'the merge_fastpath classes that route it serial'; a GITHUB_TOKEN tip adds BOT_ROUTE, which is no merge_fastpath class
+FALSE tools/audit/seat/merge_train.py:5475 #3f116ef484 says 'lie in the closure of every script the proof's failing jobs name'; a file in ONE failing script's closure is enough
+FALSE tools/audit/seat/merge_train.py:5647 #ff121620ef says 'is a function of two things and nothing else'; grade_tree also runs undefined_collisions over base and head, which the key omits
+FALSE tools/audit/seat/merge_train.py:5239 #5cadda6761 says 'the verdict grammar's one Python reader'; churn_guard.parse_verdict reads the same first line
+FALSE tools/audit/seat/merge_train.py:6571 #ad0447e385 says '`_outside_self_test` puts the real reader back'; no such function exists
+FALSE tools/audit/seat/merge_train.py:402 #a1365eaab5 says 'budget_raise_gate.stale_run'; budget_raise_gate has no stale_run
+FALSE tools/audit/seat/merge_train.py:6011 #5cfeab0815 says 'in spool order, then outside entries'; blast keys order the entries inside each rank
+FALSE tools/audit/seat/merge_train.py:6134 #ba56e7a7ba says 'drain the spool into ONE new batch'; every batch drain_batches returns is appended
+FALSE tools/audit/seat/merge_train.py:6184 #e5d6893505 says 'Rules: `shape`, `open`, `base`, `verdict`'; a ninth rule, `readiness`, refuses too
+FALSE tools/audit/seat/merge_train.py:9907 #840a7a40ed says 'the spool drains priority (HOTFIX) entries first, then critical-path, then arrival order'; front and roster-hotfix entries rank first, and outside entries with critical
+FALSE tools/audit/seat/merge_train.py:13686 #fe7af16723 says 'a `carry` PARK has none'; it is recorded with class PREFLIGHT_PARK
+FALSE tools/audit/seat/merge_train.py:9288 #ee6dacc619 says 'None an unreadable listing'; None makes one push's check-run read answer HTTP 502; `listed` False is the unreadable listing
+FALSE tools/audit/seat/merge_train.py:11230 #9ee5f796b0 says '(ev/check-runs-head.jsonl)'; no such file is tracked
+FALSE tools/audit/seat/merge_train.py:11711 #73b8f806f2 says 'asks head_ready's table through `Train.readiness`'; classify_cmd calls readiness_facts and head_ready.decide itself
