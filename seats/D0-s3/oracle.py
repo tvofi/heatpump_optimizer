@@ -4,8 +4,8 @@ Metric: regret = C_real - C_same, C_real the followed day's bill of production's
   (re-plan every 2 h, the oracle's own cadence), C_same the cheapest of: the executed
   day, its energy moved to the cheapest steps, and 300 random energy moves (seed 0),
   admitted by `regret_oracle.py`'s rule (power limits; bound violation no larger; no
-  store ends with less heat). model_gap = |C_real - C_model|, C_model the bill each
-  executed step was booked at by its own plan.
+  store ends with less heat), held here on the buffer and wood tanks too. The model gap
+  is not measured: the loop's forecast is the realised price, so a step is booked at it.
 Hooks: heatpump_optimizer.optimizer:HeatPumpOptimizer.optimize (loop.py `run`),
   heatpump_optimizer.thermal_model:ThermalModel.simulate_trajectory_with_dhw.
 Perturbation: `--drop-starts` cuts production to its first start: C_real and regret go UP.

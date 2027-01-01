@@ -10,7 +10,7 @@ Every cell is solved by production's `HeatPumpOptimizer.optimize`, its calls cap
 - `loop.py` (M6) follows the plan on the plant for one or two days. `realised` is the executed bill plus the refill price of heat the arm ends short of production.
 - `decomp.py` (M7) repeats the hot-water/space pass, moves single hot-water steps and switches the terminal credit off.
 - `minrun.py` is the finding's harness.
-- `tools/audit/regret_oracle.py` and `oracle.py` (M8) price the executed day against the cheapest admitted rearrangement of it.
+- `tools/audit/regret_oracle.py` and `oracle.py` (M8) price the executed day against the cheapest admitted rearrangement of it. Five helper boxes ran 214 of the 1,920 `oracle.py` cells on the orchestrator's instruction; the 121 cells run on both sides agree exactly.
 
 The round 11 builder library did not run at this baseline: its patch lacked `free_batch`, and `optimize()` then publishes its fallback plan. The copy here passes it and refuses a solve with no captured call.
 
@@ -29,7 +29,7 @@ The last stages of `_build_dhw_requirements` each add charge for a shortfall in 
 | flat null (4 cells) | 0.00 |
 | production, best cell dropped | 3.81 |
 
-4 flat cells. Closed loop, one day, 14 priced and 2 flat cells (loop.py, arm `moved`): saves 0.90 SEK of a 161 SEK bill at a 30 min re-plan and 1.23 SEK at 2 h; flat 0.00 and 0.00. Winter cells realise nothing: the redundant step lies past the next re-plan, which does not plan it. That bound is why the severity is low.
+4 flat cells. Closed loop, one day, 14 priced and 2 flat cells (loop.py, arm `moved`): saves 0.90 SEK of a 161 SEK bill at a 30 min re-plan and 1.23 SEK at 2 h; flat 0.00 and 0.00. The saving falls on days in `shoulder` weather; of the seven priced `winter_mild` days none saves at 30 min and one at 2 h (0.22 SEK), because the redundant step lies past the next re-plan, which does not plan it. That bound is why the severity is low.
 
 Fix scope: One pass after the last stage that adds charge, dearest step first, dropping a step whose removal leaves the requirement held to the planner's tolerance; whole charges where runs are planned.
 
@@ -41,9 +41,9 @@ Fix scope: One pass after the last stage that adds charge, dearest step first, d
 | D0.M5 | 1200 | 1200 | none |
 | D0.M6 | 83 | 83 | none |
 | D0.M7 | 2400 | 2400 | none |
-| D0.M8 | 2401 | 1977 | */*/single-zone/dhw/flow-setpoint-behind-valve/48h (26 cells); */*/single-zone/dhw/manual-valve-buffer/48h (26 cells); */*/single-zone/dhw/valve-storage/48h (26 cells); */*/single-zone/dhw/wood/48h (26 cells); */*/single-zone/no-dhw/flow-setpoint-behind-valve/48h (26 cells); */*/single-zone/no-dhw/manual-valve-buffer/48h (26 cells); */*/single-zone/no-dhw/valve-storage/48h (26 cells); */*/single-zone/no-dhw/wood/48h (26 cells); */*/two-zone/dhw/flow-setpoint-behind-valve/48h (26 cells); */*/two-zone/dhw/manual-valve-buffer/48h (27 cells); */*/two-zone/dhw/valve-storage/48h (27 cells); */*/two-zone/dhw/wood/48h (27 cells); */*/two-zone/no-dhw/flow-setpoint-behind-valve/48h (27 cells); */*/two-zone/no-dhw/manual-valve-buffer/48h (27 cells); */*/two-zone/no-dhw/valve-storage/48h (27 cells); */*/two-zone/no-dhw/wood/48h (27 cells); install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7 |
+| D0.M8 | 2401 | 2400 | install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7 |
 
-Redispatched: C14 examined, C15 examined, C1 examined, C2 examined, C3 examined, C4 examined, C5 examined, C6 examined, C7 examined, C8 examined, C9 examined, C10 examined, C11 examined, C16 examined, C17 examined, C12 not_reached, C13 not_reached, C18 not_reached.
+Redispatched: C14 examined, C15 examined, C1 examined, C2 examined, C3 examined, C4 examined, C5 examined, C6 examined, C7 examined, C8 examined, C9 examined, C10 examined, C11 examined, C16 examined, C17 examined, C12 not_reached, C13 not_reached, C18 examined.
 
 ## Non-findings
 
@@ -56,12 +56,11 @@ Redispatched: C14 examined, C15 examined, C1 examined, C2 examined, C3 examined,
 - The terminal credit does what its docstring says: cells whose room ends up under its floor without -> with the credit: 24 h 256 -> 43, 48 h 261 -> 71, 6 h 32 -> 0 of 800 each; the coldest zone ends 0.97 K warmer at 24 h (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/decomp.py`)
 - A plan that misses its own hot-water requirement still holds the delivery floor: 284 of 800 plans carry a priced shortfall (`dhw_breach_cost` > 0); the lowest in-window tank over all of them is 44.95 degC against a 45 degC floor and 0.05 K tolerance (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/decomp.py`)
 - Suspect refuted for D0-s3-01: raising weak steps to the run floor is not the main cause: share of the hot-water bill 2.93 % -> 2.33 % with no step raised by `_apply_dhw_min_run` (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/minrun.py --no-raise`)
-- Same-information regret is small and zero at flat prices: plant flow-setpoint-behind-valve n=375 C_real=5523.5 regret=1.658 (0.03%) drop1=1.147 max=0.511 n>1%=6 max_model_gap=0.0000; plant manual-valve-buffer n=374 C_real=5741.2 regret=1.450 (0.03%) drop1=1.155 max=0.295 n>1%=9 max_model_gap=0.0000; plant plain n=480 C_real=8426.2 regret=24.867 (0.29%) drop1=22.255 max=2.612 n>1%=39 max_model_gap=0.0000; plant valve-storage n=374 C_real=5531.1 regret=2.108 (0.04%) drop1=1.603 max=0.505 n>1%=7 max_model_gap=0.0000; plant wood n=374 C_real=4939.6 regret=1.931 (0.04%) drop1=1.390 max=0.541 n>1%=4 max_model_gap=0.0000; price flat n=300 C_real=7312.2 regret=0.000 (0.00%) drop1=0.000 max=0.000 n>1%=0 max_model_gap=0.0000 (`python3 -I tools/audit/regret_oracle.py grid --plane all --cells <plain cells>; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/oracle.py; python3 dev/audit/rounds/round13/D0/s3/oracle_sum.py`)
+- Same-information regret is small and zero at flat prices: plant flow-setpoint-behind-valve n=480 C_real=7304.3 regret=1.780 (0.02%) drop1=1.269 max=0.511 n>1%=6 max_model_gap=nan; plant manual-valve-buffer n=480 C_real=7572.0 regret=1.816 (0.02%) drop1=1.500 max=0.316 n>1%=10 max_model_gap=nan; plant plain n=480 C_real=8426.2 regret=24.867 (0.29%) drop1=22.255 max=2.612 n>1%=39 max_model_gap=0.0000; plant valve-storage n=480 C_real=7301.3 regret=2.190 (0.03%) drop1=1.685 max=0.505 n>1%=7 max_model_gap=nan; plant wood n=480 C_real=6539.5 regret=1.955 (0.03%) drop1=1.414 max=0.541 n>1%=4 max_model_gap=nan; price flat n=300 C_real=7312.2 regret=0.000 (0.00%) drop1=0.000 max=0.000 n>1%=0 max_model_gap=0.0000 (`python3 -I tools/audit/regret_oracle.py grid --plane all --cells <plain cells>; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/oracle.py; python3 dev/audit/rounds/round13/D0/s3/oracle_sum.py`)
 
 ## Unfinished
 
 - D0.M8: C12, C13: the oracle for install-1 2026-10-14; `regret_oracle.py installs` prints 'not read: no --bundle for install-1' because the household's bundle is not tracked. Needs the bundle file, not more time.
-- D0.M8: The same-information oracle on 423 grid cells: */*/single-zone/dhw/flow-setpoint-behind-valve/48h (26 cells); */*/single-zone/dhw/manual-valve-buffer/48h (26 cells); */*/single-zone/dhw/valve-storage/48h (26 cells); */*/single-zone/dhw/wood/48h (26 cells); */*/single-zone/no-dhw/flow-setpoint-behind-valve/48h (26 cells); */*/single-zone/no-dhw/manual-valve-buffer/48h (26 cells); */*/single-zone/no-dhw/valve-storage/48h (26 cells); */*/single-zone/no-dhw/wood/48h (26 cells); */*/two-zone/dhw/flow-setpoint-behind-valve/48h (26 cells); */*/two-zone/dhw/manual-valve-buffer/48h (27 cells); */*/two-zone/dhw/valve-storage/48h (27 cells); */*/two-zone/dhw/wood/48h (27 cells); */*/two-zone/no-dhw/flow-setpoint-behind-valve/48h (27 cells); */*/two-zone/no-dhw/manual-valve-buffer/48h (27 cells); */*/two-zone/no-dhw/valve-storage/48h (27 cells); */*/two-zone/no-dhw/wood/48h (27 cells)
 
 ## Harnesses
 

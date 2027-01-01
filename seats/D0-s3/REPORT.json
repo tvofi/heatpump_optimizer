@@ -108,24 +108,8 @@
    "step": "D0.M8",
    "enumerator": "python3 tools/audit/enumerate.py d0-grid; python3 tools/audit/enumerate.py d15-installs",
    "universe": 2401,
-   "examined": 1977,
+   "examined": 2400,
    "not_reached": [
-    "*/*/single-zone/dhw/flow-setpoint-behind-valve/48h (26 cells)",
-    "*/*/single-zone/dhw/manual-valve-buffer/48h (26 cells)",
-    "*/*/single-zone/dhw/valve-storage/48h (26 cells)",
-    "*/*/single-zone/dhw/wood/48h (26 cells)",
-    "*/*/single-zone/no-dhw/flow-setpoint-behind-valve/48h (26 cells)",
-    "*/*/single-zone/no-dhw/manual-valve-buffer/48h (26 cells)",
-    "*/*/single-zone/no-dhw/valve-storage/48h (26 cells)",
-    "*/*/single-zone/no-dhw/wood/48h (26 cells)",
-    "*/*/two-zone/dhw/flow-setpoint-behind-valve/48h (26 cells)",
-    "*/*/two-zone/dhw/manual-valve-buffer/48h (27 cells)",
-    "*/*/two-zone/dhw/valve-storage/48h (27 cells)",
-    "*/*/two-zone/dhw/wood/48h (27 cells)",
-    "*/*/two-zone/no-dhw/flow-setpoint-behind-valve/48h (27 cells)",
-    "*/*/two-zone/no-dhw/manual-valve-buffer/48h (27 cells)",
-    "*/*/two-zone/no-dhw/valve-storage/48h (27 cells)",
-    "*/*/two-zone/no-dhw/wood/48h (27 cells)",
     "install-1 2026-10-14 round=10 steps=M1,M2,M3,M4,M6,M7"
    ],
    "redispatched": [
@@ -139,20 +123,16 @@
     },
     {
      "item": "C18",
-     "state": "not_reached"
+     "state": "examined"
     }
    ],
-   "evidence": "regret_oracle.py grid --plane all on its 480 plain-plant cells (results/regret_oracle_plain.txt); oracle.py, the same candidates and admission rule, on the plants it prints NO-READ for. The install-day needs the install's own hpo-debug bundle, which is not in the tree: regret_oracle.py installs reads 0 of 1."
+   "evidence": "regret_oracle.py grid --plane all on its 480 plain-plant cells (results/regret_oracle_plain.txt); oracle.py on the 1,920 cells of the plants it prints NO-READ for, with the same candidates and an admission rule that also holds the buffer and wood tanks. 214 of its 48 h rows were run by five helper boxes with this seat's code at 62c7c9bf5a8b (`measured_by` in results/oracle.jsonl); 121 further helper rows repeat cells this seat ran, and all agree exactly. |C_real - C_model| is 0 on the plain cells; for the other plants it was not measured, since with the forecast realised it is 0 by construction. The install-day needs the install's own hpo-debug bundle, which is not in the tree: regret_oracle.py installs reads 0 of 1."
   }
  ],
  "unfinished": [
   {
    "step": "D0.M8",
    "what": "C12, C13: the oracle for install-1 2026-10-14; `regret_oracle.py installs` prints 'not read: no --bundle for install-1' because the household's bundle is not tracked. Needs the bundle file, not more time."
-  },
-  {
-   "step": "D0.M8",
-   "what": "The same-information oracle on 423 grid cells: */*/single-zone/dhw/flow-setpoint-behind-valve/48h (26 cells); */*/single-zone/dhw/manual-valve-buffer/48h (26 cells); */*/single-zone/dhw/valve-storage/48h (26 cells); */*/single-zone/dhw/wood/48h (26 cells); */*/single-zone/no-dhw/flow-setpoint-behind-valve/48h (26 cells); */*/single-zone/no-dhw/manual-valve-buffer/48h (26 cells); */*/single-zone/no-dhw/valve-storage/48h (26 cells); */*/single-zone/no-dhw/wood/48h (26 cells); */*/two-zone/dhw/flow-setpoint-behind-valve/48h (26 cells); */*/two-zone/dhw/manual-valve-buffer/48h (27 cells); */*/two-zone/dhw/valve-storage/48h (27 cells); */*/two-zone/dhw/wood/48h (27 cells); */*/two-zone/no-dhw/flow-setpoint-behind-valve/48h (27 cells); */*/two-zone/no-dhw/manual-valve-buffer/48h (27 cells); */*/two-zone/no-dhw/valve-storage/48h (27 cells); */*/two-zone/no-dhw/wood/48h (27 cells)"
   }
  ],
  "findings": [
@@ -264,7 +244,7 @@
   {
    "claim": "Same-information regret is small and zero at flat prices",
    "command": "python3 -I tools/audit/regret_oracle.py grid --plane all --cells <plain cells>; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D0/s3/oracle.py; python3 dev/audit/rounds/round13/D0/s3/oracle_sum.py",
-   "value": "plant flow-setpoint-behind-valve n=375 C_real=5523.5 regret=1.658 (0.03%) drop1=1.147 max=0.511 n>1%=6 max_model_gap=0.0000; plant manual-valve-buffer n=374 C_real=5741.2 regret=1.450 (0.03%) drop1=1.155 max=0.295 n>1%=9 max_model_gap=0.0000; plant plain n=480 C_real=8426.2 regret=24.867 (0.29%) drop1=22.255 max=2.612 n>1%=39 max_model_gap=0.0000; plant valve-storage n=374 C_real=5531.1 regret=2.108 (0.04%) drop1=1.603 max=0.505 n>1%=7 max_model_gap=0.0000; plant wood n=374 C_real=4939.6 regret=1.931 (0.04%) drop1=1.390 max=0.541 n>1%=4 max_model_gap=0.0000; price flat n=300 C_real=7312.2 regret=0.000 (0.00%) drop1=0.000 max=0.000 n>1%=0 max_model_gap=0.0000"
+   "value": "plant flow-setpoint-behind-valve n=480 C_real=7304.3 regret=1.780 (0.02%) drop1=1.269 max=0.511 n>1%=6 max_model_gap=nan; plant manual-valve-buffer n=480 C_real=7572.0 regret=1.816 (0.02%) drop1=1.500 max=0.316 n>1%=10 max_model_gap=nan; plant plain n=480 C_real=8426.2 regret=24.867 (0.29%) drop1=22.255 max=2.612 n>1%=39 max_model_gap=0.0000; plant valve-storage n=480 C_real=7301.3 regret=2.190 (0.03%) drop1=1.685 max=0.505 n>1%=7 max_model_gap=nan; plant wood n=480 C_real=6539.5 regret=1.955 (0.03%) drop1=1.414 max=0.541 n>1%=4 max_model_gap=nan; price flat n=300 C_real=7312.2 regret=0.000 (0.00%) drop1=0.000 max=0.000 n>1%=0 max_model_gap=0.0000"
   }
  ],
  "harnesses": [
