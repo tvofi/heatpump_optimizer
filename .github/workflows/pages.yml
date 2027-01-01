@@ -3,9 +3,9 @@ name: Pages
 # The product page (docs/index.html) and the documentation sub-pages, served by
 # GitHub Pages (R9-WEB-2; design of record DESIGN-SITE.md, "Hosting").
 #
-# * It deploys on the same trigger as release.yml -- a pushed `v*` tag, which
-#   the stamp pushes over the deploy key -- so the served page is the release
-#   HACS installs; a dispatch re-deploys. Nothing a pull request does runs it,
+# * It deploys on release.yml's trigger less the trial versions -- a pushed
+#   `vN.N.N` tag, which the stamp pushes over the deploy key -- so the served
+#   page is the release HACS installs; a dispatch re-deploys. Nothing a pull request does runs it,
 #   and it is not a required check.
 # * It publishes docs/index.html, docs/site/**, every tracked *.png and *.svg
 #   under docs/ at its own path, the sub-pages tools/site/build_docs.mjs renders
@@ -29,7 +29,8 @@ name: Pages
 #   that carried a page. A closed round's state ref stays the newest until
 #   `closeout.py --apply` deletes it, so its page is served until then; with
 #   no state ref, or no page at the newest, the site deploys without one and
-#   warns. The docs are always the newest `v*` tag's -- on a
+#   warns. The docs are always the newest `vN.N.N` tag's, never a trial
+#   version's -- on a
 #   dispatch the build checks that tag out after staging the plan -- so a plan
 #   refresh never serves main's unreleased documentation.
 #
@@ -40,6 +41,8 @@ on:
   push:
     tags:
       - "v*"
+      # A trial version's documentation is not the released version's.
+      - "!v*-beta.*"
   workflow_dispatch:
 
 # Nothing is granted at the workflow level; each job declares its own grants.
@@ -110,7 +113,7 @@ jobs:
           set -euo pipefail
           # awk reads to the end: `| head -n 1` closed the pipe early, and the listing's
           # SIGPIPE failed the step under pipefail (exit 141, run 45663211757).
-          tag=$(git ls-remote --tags --refs --sort=-v:refname origin 'refs/tags/v*' | awk 'NR == 1 { sub(/.*refs\/tags\//, ""); print }')
+          tag=$(git ls-remote --tags --refs --sort=-v:refname origin 'refs/tags/v*' | awk '/\/v[0-9]+\.[0-9]+\.[0-9]+$/ && !seen++ { sub(/.*refs\/tags\//, ""); print }')
           if [ -z "$tag" ]; then
             echo "::warning title=No release tag::no v* tag; the docs are the dispatched ref's"
             exit 0

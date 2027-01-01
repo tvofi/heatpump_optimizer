@@ -109,8 +109,8 @@ jobs:
           # $GITHUB_ENV, whose format is line-based, so a newline in it defines
           # arbitrary further variables for every later step in this job.
           # `[[ =~ ]]` matches the whole string, newline included, in one process.
-          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "refusing to release '$TAG': not a vN.N.N tag name" >&2
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta\.[1-9][0-9]*)?$ ]]; then
+            echo "refusing to release '$TAG': not a vN.N.N or vN.N.N-beta.N tag name" >&2
             exit 1
           fi
           echo "TAG=$TAG" >> "$GITHUB_ENV"
@@ -126,15 +126,33 @@ jobs:
       # setting the owner holds. The stamp is not affected: it pushes its
       # commit to main before the tag (tools/release/stamp.py). `is-ancestor`
       # exits 1 for "not an ancestor" and 128 for an error, and both refuse.
+      #
+      # A trial version (vN.N.N-beta.N) is tagged on a commit main never gets
+      # (stamp.py --trial), so for it the parent must be on main, and the commit
+      # may change only the one version line of VERSION, the manifest and the
+      # card, and the notes: what it ships is main's own code.
       - name: Refuse a commit that is not on main
         run: |
           set -euo pipefail
           git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          if ! git merge-base --is-ancestor "${GITHUB_SHA}" refs/remotes/origin/main; then
-            echo "refusing to release ${TAG}: ${GITHUB_SHA} is not on main" >&2
+          on_main="${GITHUB_SHA}"
+          if [[ "${TAG}" == *-beta.* ]]; then
+            on_main="$(git rev-parse --verify "${GITHUB_SHA}^")"
+            integration=custom_components/heatpump_optimizer
+            want="$(printf '1\t1\t%s\n' VERSION "${integration}/manifest.json" \
+              "${integration}/www/heatpump-optimizer-card.js")"
+            got="$(git diff --no-renames --numstat "${on_main}" "${GITHUB_SHA}" -- . ':!RELEASE_NOTES.md')"
+            if [ "${got}" != "${want}" ]; then
+              echo "refusing to release ${TAG}: beside its notes it changes more or less than three version lines:" >&2
+              echo "${got}" >&2
+              exit 1
+            fi
+          fi
+          if ! git merge-base --is-ancestor "${on_main}" refs/remotes/origin/main; then
+            echo "refusing to release ${TAG}: ${on_main} is not on main" >&2
             exit 1
           fi
-          echo "${GITHUB_SHA} is on main"
+          echo "${on_main} is on main"
 
       # A TAG ITS TREE DOES NOT STAMP STOPS HERE (R10-HOTFIX-STAMP-BASE).
       # v7.1.2 was tagged by hand at a tree whose VERSION read 7.1.1 and was
@@ -286,10 +304,17 @@ jobs:
           # commit this run checked out, and publishing the draft creates the
           # tag there. On a tag push the tag exists and --target is ignored by
           # GitHub for an existing tag.
+          # A trial version is a pre-release: HACS and the Marketplace offer one
+          # only to a home that switched pre-releases on for this repository.
+          kind=()
+          if [[ "${TAG}" == *-beta.* ]]; then
+            kind=(--prerelease)
+          fi
           gh release create "${TAG}" \
             "${RUNNER_TEMP}/${ASSET}" \
             "${RUNNER_TEMP}/${ASSET}.sigstore.json" \
             --draft \
+            "${kind[@]}" \
             --target "${GITHUB_SHA}" \
             --title "${TAG}" \
             --notes-file /tmp/notes.md
